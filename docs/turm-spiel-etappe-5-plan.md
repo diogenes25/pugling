@@ -25,6 +25,12 @@ vom Rest; 3 und 4 berühren beide `words/`, also nacheinander; 5 und 6 berühren
 
 ## Schritt 1 – „Ende“ am Startbildschirm
 
+> **Gebaut und geprüft (2026-11-28):** `ui/confirm_dialog.gd` (Frage, rotes Ja, grünes Nein, `confirmed`/`cancelled`),
+> Tür-Symbol `Icon.Kind.EXIT` („Ende“) neben dem Zahnrad, `HomeScreen.back()` öffnet bzw. schließt die Rückfrage,
+> `main.gd` beendet nur noch über `quit_confirmed`. Beenden läuft über `main.quit_app`, das der Smoke-Lauf durch einen
+> Zähler ersetzt – sonst sähe eine sofort schließende Startseite mit Exit-Code 0 grün aus. `smoke_screens` grün; rote
+> Probe (Zurück beendet sofort / Knopf ohne Rückfrage / zweites Zurück fragt erneut / Nein beendet) je am Ende-Schritt rot.
+
 **Ist:** `screens/home.gd` hat keinen Ende-Knopf. Die Android-Zurück-Taste beendet auf dem Startbildschirm sofort
 (`screens/main.gd:86`, `_back = _quit`). Im Level gibt es `ui/pause_menu.gd` mit „Weiter/Aufhören“.
 

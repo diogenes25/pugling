@@ -21,6 +21,9 @@ signal open_hero
 ## The server said how many trophies the child has.
 signal trophies_known(total: int)
 
+## "Ja" was pressed on the question behind the exit button: the player wants to stop.
+signal quit_confirmed
+
 ## The server did not answer; the text is ready for the screen. Main tries a fresh login once.
 signal load_failed(error: String)
 
@@ -58,6 +61,9 @@ var _play: Button = UiKit.card(Icon.Kind.SWORDS, Color(0.95, 0.66, 0.08), 54)
 ## The line for progress and error messages.
 var status: Label = UiKit.caption("")
 
+## The question behind the exit button and the back button: "Willst du aufhören?".
+var quit_dialog: ConfirmDialog = ConfirmDialog.make("Willst du aufhören?")
+
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -72,6 +78,8 @@ func _ready() -> void:
 	_build_bottom()
 	_show_hero_level()
 	_show_choice()
+	quit_dialog.confirmed.connect(quit_confirmed.emit)
+	add_child(quit_dialog)
 	_load()
 
 
@@ -98,6 +106,9 @@ func _build_top() -> void:
 	var settings := UiKit.icon_button(Icon.Kind.GEAR, UiKit.NIGHT, 60)
 	settings.pressed.connect(open_settings.emit)
 	bar.add_child(settings)
+	var leave := UiKit.icon_button(Icon.Kind.EXIT, UiKit.NIGHT, 60)
+	leave.pressed.connect(quit_dialog.ask)
+	bar.add_child(leave)
 
 
 func _build_left() -> void:
@@ -408,3 +419,12 @@ static func _best() -> int:
 	for level: LevelDef in Catalog.LEVELS:
 		best = maxi(best, Records.best(level.title))
 	return best
+
+
+## The Android back button on the start screen: asks before the app closes, and a second press takes the question
+## back like "Nein".
+func back() -> void:
+	if quit_dialog.visible:
+		quit_dialog.cancel()
+	else:
+		quit_dialog.ask()
