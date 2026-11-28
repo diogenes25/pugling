@@ -5,6 +5,8 @@ extends Control
 ## and the joystick. It only reads the game state; the level asks for a redraw every frame.
 
 const FULL_AMMO_BAR: int = 20
+const RANK_COLORS: Array[Color] = [Color(0.08, 0.1, 0.2, 0.82), Color(0.22, 0.27, 0.36, 0.88),
+	Color(0.45, 0.18, 0.05, 0.88), Color(0.6, 0.1, 0.05, 0.92)]
 const INK := Color(0.2, 0.12, 0.0)
 
 ## The level's clock, for pulsing.
@@ -112,18 +114,17 @@ func _draw_tower(tower: Tower, screen: Vector2) -> void:
 	var border := UiKit.GOLD if is_chosen else Color(1.0, 0.3, 0.25) if low else Color(1, 1, 1, 0.3)
 	var label := "fertig"
 	if asking:
-		label = "★ " + tower.target.prompt if ammo.is_strong() else tower.target.prompt
+		label = tower.target.prompt
 	var at := _project(Geo.to3(tower.pos, 4.6), screen)
 	if _inside(at, screen, 40.0):
 		var width := maxf(150, _font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x + 34)
 		var panel := Rect2(at - Vector2(width / 2, 40), Vector2(width, 66))
 		var pulse := 1 + 0.06 * sin(clock * 8) if is_chosen else 1.0
 		panel = panel.grow((pulse - 1) * 40)
-		var fill_color := UiKit.NIGHT
+		# The panel takes the rank's colour: night for wood, slate for stone, embers for the catapults.
+		var fill_color: Color = RANK_COLORS[mini(tower.rank, RANK_COLORS.size() - 1)]
 		if not asking:
 			fill_color = Color(0.2, 0.2, 0.2, 0.7)
-		elif ammo.is_strong():
-			fill_color = Color(0.45, 0.18, 0.05, 0.88)
 		_box(panel, fill_color, border, 5 if is_chosen else 2, 16)
 		_text(Vector2(panel.get_center().x, panel.position.y + 22), label, 26, Color.WHITE if asking else Color(1, 1, 1, 0.6))
 		if not asking:

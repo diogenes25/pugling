@@ -44,9 +44,9 @@ const REFILL_PER_VALUE: int = 2
 ## Shots a wrong word costs (user decision of 2026-11-26; it was 1 before).
 const WRONG_PENALTY: int = 3
 
-## A tower with more shots than STRONG_AMMO, or refilled MASTER_REFILLS times, shoots its strong projectile.
-const STRONG_AMMO: int = 30
-const MASTER_REFILLS: int = 5
+## Kills that add one point to a tower's power (decision of the father, 2026-11-28: kills count, but every rank also
+## needs correct words - see [member TowerRank.min_words]).
+const KILLS_PER_POWER: int = 5
 
 ## Skeletons that may reach the castle before it falls.
 const CASTLE_LIVES: int = 10

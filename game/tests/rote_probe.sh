@@ -15,9 +15,6 @@ test_a_run_fed_with_every_word_keeps_its_towers_stocked_for_twenty_waves|data/ba
 test_a_run_without_words_clears_the_first_wave_and_runs_dry_in_the_second|data/balance.gd|s/START_AMMO: int = 16/START_AMMO: int = 30/
 test_the_words_of_the_first_wave_outweigh_the_shots_of_the_second|data/balance.gd|s/REFILL_PER_VALUE: int = 2/REFILL_PER_VALUE: int = 0/
 test_a_penalty_never_drives_the_ammo_below_zero|core/tower_ammo.gd|s/count = maxi(0, count - Balance.WRONG_PENALTY)/count = count - Balance.WRONG_PENALTY/
-test_more_than_thirty_shots_make_a_tower_strong_and_the_turn_is_reported_once|core/tower_ammo.gd|s/return not was_strong and is_strong()/return was_strong or is_strong()/
-test_five_refills_keep_a_tower_strong_even_when_its_ammo_runs_low|core/tower_ammo.gd|s/ or refills >= Balance.MASTER_REFILLS//
-test_a_shot_reports_the_strength_it_was_fired_with|core/tower_ammo.gd|s/^\treturn strong$/\treturn strong and is_strong()/
 test_three_shots_or_fewer_count_as_low|core/tower_ammo.gd|s/count <= Balance.WRONG_PENALTY/count < Balance.WRONG_PENALTY/
 test_only_correct_words_count_towards_the_goal|core/run_tally.gd|s/if was_correct:/if was_correct or true:/
 test_the_castle_falls_with_the_tenth_skeleton|core/run_tally.gd|s/return lives <= 0/return lives <= 1/
@@ -36,7 +33,7 @@ test_several_paths_take_turns|core/wave_plan.gd|s/spawn.path = spawned % _paths/
 test_a_tower_gains_its_second_level_at_four_value_points|data/balance.gd|s/LEVEL_STEP: int = 4/LEVEL_STEP: int = 3/
 test_every_level_costs_one_step_more_than_the_one_before|core/tower_level.gd|s|current \* (current + 1) / 2|current|
 test_a_new_word_lifts_a_tower_faster_than_a_well_learned_one|core/tower_level.gd|s/^\tpower += value$/\tpower += 1 + value * 0/
-test_one_big_word_can_lift_a_tower_two_levels_and_reports_it_once|core/tower_level.gd|s/^\twhile power >= needed(level):$/\tif power >= needed(level):/
+test_one_big_word_can_lift_a_tower_two_levels_and_reports_it_once|core/tower_level.gd|s/^\twhile total() >= needed(level):$/\tif total() >= needed(level):/
 test_every_level_adds_one_damage|core/tower_level.gd|s/^\treturn level - 1$/\treturn level/
 test_the_progress_runs_from_the_last_threshold_to_the_next|core/tower_level.gd|s/var from := 0 if level == 1 else needed(level - 1)/var from := 0 * level/
 test_a_kill_pays_what_the_enemy_is_worth|core/run_score.gd|s/_kill_points += kind.points/_kill_points += 10 + kind.points * 0/
@@ -60,6 +57,12 @@ test_a_stored_word_lasts_five_minutes|data/balance.gd|s/STORED_LIFETIME: float =
 test_a_stored_word_lasts_five_minutes|words/word_book.gd|s/\t\tKeep.STORED:/\t\tKeep.LOOSE:/
 test_every_kind_blinks_during_its_last_five_seconds|words/word_book.gd|s/return age > lifetime_of(keep) - Balance.TOKEN_BLINK_WARNING/return age > Balance.TOKEN_LIFETIME - Balance.TOKEN_BLINK_WARNING/
 test_the_store_has_eight_places|data/balance.gd|s/STORE_SLOTS: int = 8/STORE_SLOTS: int = 6/
+test_five_kills_add_one_point_of_power|data/balance.gd|s/KILLS_PER_POWER: int = 5/KILLS_PER_POWER: int = 4/
+test_kills_alone_never_open_the_stone_tower|data/rank_stone.tres|s/^min_words = 2/min_words = 0/
+test_a_rank_needs_its_level_and_its_correct_words|data/tower_kind.gd|s/ and level.words >= ranks\[i\].min_words//
+test_a_rank_needs_its_level_and_its_correct_words|data/rank_master.tres|s/^from_level = 8/from_level = 7/
+test_the_ranks_shoot_arrows_then_stones_then_fire_then_fire_that_burns_around|data/rank_catapult.tres|s/^shot_interval = 1.5/shot_interval = 1.0/
+test_the_ranks_shoot_arrows_then_stones_then_fire_then_fire_that_burns_around|data/master_boulder.tres|s/^splash = 2.0/splash = 0.0/
 test_the_next_step_is_the_first_one_not_reached_yet|core/trophy_path.gd|s/if total < step.trophies:/if total <= step.trophies:/
 test_reached_counts_the_steps_at_or_below_the_total|core/trophy_path.gd|s/if total >= step.trophies:/if total > step.trophies:/
 test_the_progress_runs_from_the_last_reached_step_to_the_next|core/trophy_path.gd|s/var from := 0 if done == 0 else steps\[done - 1\].trophies/var from := 0 * done/
@@ -76,7 +79,7 @@ test_a_healer_marches_in_the_middle_from_the_sixth_wave_on_up_to_three|core/wave
 test_a_plan_without_special_kinds_sends_none|core/wave_plan.gd|s/if runner != null and number >= Balance.RUNNER_FROM/if number >= Balance.RUNNER_FROM/
 test_the_special_enemies_do_not_starve_a_fed_run|data/shield.tres|s/^armor = 1/armor = 9/
 test_a_started_cooldown_holds_until_its_time_has_passed|core/cooldown.gd|s/_left = seconds/_left = seconds * 0.0/
-test_no_exported_packed_array_defaults_to_an_array_literal|data/tower_kind.gd|s/PackedStringArray = PackedStringArray()/PackedStringArray = []/
+test_no_exported_packed_array_defaults_to_an_array_literal|data/level_def.gd|s/tower_spots: PackedVector2Array = PackedVector2Array()/tower_spots: PackedVector2Array = []/
 '
 
 run_tests() {

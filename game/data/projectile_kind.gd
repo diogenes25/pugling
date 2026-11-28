@@ -1,6 +1,6 @@
 class_name ProjectileKind
 extends Resource
-## One kind of projectile as data (bolt.tres, fire_arrow.tres, boulder.tres, fire_boulder.tres).
+## One kind of projectile as data (bolt.tres, fire_arrow.tres, boulder.tres, fire_boulder.tres, master_boulder.tres).
 
 ## Name for logs and for picking the sound.
 @export var id: String = ""
@@ -25,3 +25,6 @@ extends Resource
 
 ## Leaves a trail of sparks while it flies.
 @export var burning: bool = false
+
+## Enemies within this radius of the hit take one point too (the master catapult's fire); 0 hits only the target.
+@export var splash: float = 0.0

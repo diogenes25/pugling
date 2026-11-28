@@ -21,6 +21,7 @@ func setup(events: GameEvents, scene: Node3D, controls: LevelControls, towers: T
 	events.projectile_hit.connect(_on_projectile_hit)
 	events.hero_struck.connect(_on_hero_struck)
 	events.tower_fired.connect(_on_tower_fired)
+	events.tower_grew.connect(_on_tower_grew)
 	events.word_appeared.connect(_on_word_appeared)
 	events.sparks_dropped.connect(_on_sparks_dropped)
 	events.castle_hit.connect(_on_castle_hit)
@@ -47,9 +48,9 @@ func _on_hero_struck(_target: Enemy, _damage: int, at: Vector3) -> void:
 
 func _on_tower_fired(shot: Towers.Shot) -> void:
 	var tower := shot.tower
-	if not tower.kind.blast:
+	if not tower.current().blast:
 		return
-	Fx.blast(_scene, Geo.to3(tower.pos, tower.kind.muzzle_height))
+	Fx.blast(_scene, Geo.to3(tower.pos, tower.current().muzzle_height))
 	Fx.recoil(tower.model)
 
 
@@ -74,13 +75,29 @@ func _on_word_assigned(graded: GameEvents.Assignment) -> void:
 	Fx.burst(_scene, Geo.to3(graded.tower.pos, 3.2), GOOD if graded.correct else BAD, 40)
 	if not graded.correct:
 		_controls.say("Falsch – „%s“ heißt „%s“  −%d Schuss" % [graded.target.prompt, graded.expected, Balance.WRONG_PENALTY], Color.SALMON)
+	elif graded.ranked_up:
+		_rank_up(graded.tower)
 	elif graded.leveled:
 		Fx.burst(_scene, Geo.to3(graded.tower.pos, 4.4), UiKit.GOLD, 70, 1.4)
 		_controls.say("Turm steigt auf Stufe %d!  +%d Schaden" % [graded.tower.level.level, graded.tower.level.damage_bonus()], UiKit.GOLD)
-	elif graded.became_strong:
-		_controls.say("Richtig! Der Turm schießt jetzt %s ★" % graded.tower.kind.strong_shot_name, Color.LIGHT_GREEN)
 	else:
 		_controls.say("Richtig! „%s“ = „%s“  +%d Schuss  +%d Kraft" % [graded.word.word, graded.target.prompt, TowerAmmo.refill_size(graded.value), graded.value], Color.LIGHT_GREEN)
+
+
+func _on_tower_grew(tower: Tower, leveled: bool, ranked_up: bool) -> void:
+	if ranked_up:
+		_rank_up(tower)
+	elif leveled:
+		Fx.burst(_scene, Geo.to3(tower.pos, 4.4), UiKit.GOLD, 40, 1.0)
+
+
+## A tower reached its next rank: dust and gold where the new model stands, the rank as a banner.
+func _rank_up(tower: Tower) -> void:
+	var rank := tower.current()
+	Fx.burst(_scene, Geo.to3(tower.pos, 1.0), Color(0.6, 0.5, 0.4), 60, 1.6)
+	Fx.burst(_scene, Geo.to3(tower.pos, 4.4), UiKit.GOLD, 90, 1.6)
+	_controls.announce("%s!" % rank.title, rank.news, UiKit.GOLD)
+	_controls.say(rank.news, UiKit.GOLD)
 
 
 func _on_wave_started(number: int) -> void:

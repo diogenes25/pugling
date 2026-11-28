@@ -36,6 +36,9 @@ func _first_dry_wave(waves: int, fed: bool, specials: bool = false) -> int:
 					return number
 				ammo[tower].use()
 				hp -= EnemyRules.damage_taken(1 + level[tower].damage_bonus(), kind.armor)
+				# The last hit counts as the tower's kill and feeds its level.
+				if hp <= 0:
+					level[tower].kill()
 			words += kind.drops
 		# A tenth of a wave's shots hits an enemy that is already falling.
 		var wasted := plan.troop(number).size() / 10 + 1

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TowerKind" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://data/tower_kind.gd" id="1"]
+[ext_resource type="Resource" path="res://data/rank_wood.tres" id="2"]
+[ext_resource type="Resource" path="res://data/rank_stone.tres" id="3"]
+[ext_resource type="Resource" path="res://data/rank_catapult.tres" id="4"]
+[ext_resource type="Resource" path="res://data/rank_master.tres" id="5"]
+[ext_resource type="Script" path="res://data/tower_rank.gd" id="6"]
+
+[resource]
+script = ExtResource("1")
+id = "tower"
+attack_range = 8.0
+footprint = 1.0
+ranks = Array[ExtResource("6")]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5")])

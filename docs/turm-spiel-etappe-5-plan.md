@@ -181,6 +181,17 @@ Ablegen im Lager → eingelagert, außerhalb → abgelegt, volles Lager → abge
 
 ## Schritt 5 – Sichtbare Turm-Stufen: Pfeil → Stein → Feuerball
 
+> **Gebaut und geprüft (2026-11-28):** Eine Turmart `data/tower.tres` mit vier Rängen (`TowerRank`, je eigene `.tres`):
+> Holzturm (ab Stufe 1, Pfeile 1 Schaden alle 0,8 s) → Steinturm (Stufe 3 + 2 Wörter, Steine 2 Schaden im Bogen,
+> 1,1 s) → Katapult (Stufe 5 + 5 Wörter, Feuerbälle 3 Schaden, 1,5 s, Mündungsfeuer) → Meister-Katapult (Stufe 8 +
+> 10 Wörter, Feuerbälle mit 1 Punkt Flächenschaden im Radius 2, Glühring am Boden). Abschüsse zählen mit (5 = 1 Kraft,
+> `Projectile.tower` trägt den Schützen), öffnen aber keinen Rang ohne Wörter. „Stark“ ist ganz entfallen. Rangwechsel:
+> Modell getauscht, Staub und Gold, Banner mit dem Rangnamen, `level_up`-Klang; Turmschild in der Farbe des Rangs.
+> Regeltests in `test_tower_level.gd` (Abschüsse, Mindestwörter, Rang aus Stufe, Geschosse je Rang), die
+> Balance-Gegenprobe rechnet Abschüsse mit (ohne Wörter weiter trocken in Welle 2); Smoke `_tower_ranks` führt einen
+> Turm durch alle vier Ränge, `_waves` prüft, dass jeder Abschuss dem schießenden Turm zählt; rote Proben je Regel.
+> `fire_arrow.tres` bleibt für die Burg (Schritt 6).
+
 **Ist:** Zwei Turmarten wechseln sich ab (`Catalog.TOWER_MIX`: Bolzenturm, Katapult). Ein Turm hat eine Stufe aus der
 Kraft seiner Wörter (`core/tower_level.gd`, +1 Schaden je Stufe) und unabhängig davon „stark“ ab 30 Schuss oder fünf
 Füllungen (`TowerAmmo.is_strong` → `strong_shot`). Das Modell ändert sich nie.

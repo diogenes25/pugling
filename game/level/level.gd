@@ -94,7 +94,7 @@ func _ready() -> void:
 	Log.line("start Lauf %d Karte %s, Ziel %d, Held Stufe %d (%s)" % [_session.run.run_id, _def.title, _session.run.goal,
 		_hero_level, _skin.title])
 	_map = MapBuilder.build(_def, _world)
-	towers.setup(_def, _map, Catalog.TOWER_MIX, _session.next_target)
+	towers.setup(_def, _map, Catalog.TOWER, _session.next_target)
 	hero.setup(_map, HERO_LOOK.instantiate() as HeroLook, _def.player_start)
 	hero.look.wear(_skin)
 	enemies.setup(_def)
@@ -231,13 +231,21 @@ func _strike_hero(dt: float) -> void:
 
 func _move_projectiles(dt: float) -> void:
 	for hit: Projectiles.Hit in projectiles.move(dt):
-		events.projectile_hit.emit(hit.projectile, hit.at)
-		_on_hit(hit.projectile.target, hit.projectile.damage, hit.projectile.from)
+		var projectile := hit.projectile
+		events.projectile_hit.emit(projectile, hit.at)
+		_on_hit(projectile.target, projectile.damage, projectile.from, projectile.tower)
+		# The master catapult's fire burns everyone around the target a little.
+		if projectile.kind.splash > 0.0:
+			var at := Vector2(hit.at.x, hit.at.z)
+			for other: Enemy in enemies.all.duplicate():
+				if other != projectile.target and other.ground().distance_to(at) <= projectile.kind.splash:
+					_on_hit(other, 1, projectile.from, projectile.tower)
 
 
-## A hit by a projectile or the hero's sword: armour takes its share, and a kill brings its points and its words.
-## An enemy that fell earlier in the same frame takes nothing more - a second hit must not kill twice.
-func _on_hit(enemy: Enemy, damage: int, by: Projectile.Shooter) -> void:
+## A hit by a projectile or the hero's sword: armour takes its share, and a kill brings its points and its words - and
+## counts for the tower that fired. An enemy that fell earlier in the same frame takes nothing more: a second hit
+## must not kill twice.
+func _on_hit(enemy: Enemy, damage: int, by: Projectile.Shooter, tower: Tower = null) -> void:
 	if enemy.dying or not is_instance_valid(enemy.node):
 		return
 	enemy.hp -= EnemyRules.damage_taken(damage, enemy.kind.armor)
@@ -246,6 +254,11 @@ func _on_hit(enemy: Enemy, damage: int, by: Projectile.Shooter) -> void:
 	Enemies.defeat(enemy)
 	if by == Projectile.Shooter.HERO:
 		tally.hero_kill()
+	if tower != null:
+		var leveled := tower.level.kill()
+		var ranked := _grow(tower, leveled)
+		if leveled or ranked:
+			events.tower_grew.emit(tower, leveled, ranked)
 	score.kill(enemy.kind)
 	events.enemy_defeated.emit(enemy, by)
 	# Small enemies bring points only; the bigger ones carry the words - from the groups the towers ask for. A full
@@ -341,12 +354,10 @@ func _assign() -> void:
 	if graded.correct:
 		words.pool.consume(token.token_id)
 		graded.value = target.value
-		graded.became_strong = tower.ammo.refill(target.value)
+		tower.ammo.refill(target.value)
 		graded.leveled = tower.level.add(target.value)
 		score.word(target.value)
-		if graded.leveled:
-			score.tower_level(tower.level.level)
-			Log.line("turm '%s' Stufe %d" % [tower.kind.id, tower.level.level])
+		graded.ranked_up = _grow(tower, graded.leveled)
 		tower.target = _session.next_target()
 	else:
 		# The word is gone from the hand; it goes back into the pool and drops again later.
@@ -354,6 +365,17 @@ func _assign() -> void:
 		tower.ammo.penalize()
 	hero.look.play(HeroLook.Action.CORRECT if graded.correct else HeroLook.Action.WRONG)
 	events.word_assigned.emit(graded)
+
+
+## Books a tower's new level and lifts it to the rank it reached; returns whether the rank rose.
+func _grow(tower: Tower, leveled: bool) -> bool:
+	if leveled:
+		score.tower_level(tower.level.level)
+		Log.line("turm Stufe %d" % tower.level.level)
+	if not towers.promote(tower):
+		return false
+	Log.line("turm Rang %s" % tower.current().title)
+	return true
 
 
 ## The run for the result screen.

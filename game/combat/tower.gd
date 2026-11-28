@@ -2,6 +2,11 @@ class_name Tower
 extends RefCounted
 ## A tower on the map: it shoots while it has ammo and asks for the word of one meaning.
 
+
+## The rank it has reached.
+func current() -> TowerRank:
+	return kind.ranks[rank]
+
 ## What it is.
 var kind: TowerKind
 
@@ -14,8 +19,14 @@ var target: TowerTarget
 ## Its ammunition.
 var ammo: TowerAmmo = TowerAmmo.new()
 
-## Its level, grown by the value of the words it got.
+## Its level, grown by the value of the words it got and its kills.
 var level: TowerLevel = TowerLevel.new()
+
+## Its rank, an index into [member TowerKind.ranks].
+var rank: int = 0
+
+## Marks the top rank on the ground, or null.
+var glow: Node3D
 
 ## Its reload timer.
 var reload: Cooldown = Cooldown.new()

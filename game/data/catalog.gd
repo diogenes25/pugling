@@ -10,11 +10,8 @@ const LEVELS: Array[LevelDef] = [
 	preload("res://data/schlucht.tres"),
 ]
 
-## The tower types a map's tower spots take in turn.
-const TOWER_MIX: Array[TowerKind] = [
-	preload("res://data/bolt_tower.tres"),
-	preload("res://data/catapult.tres"),
-]
+## The tower every spot gets: it starts as a wooden tower and grows through its ranks.
+const TOWER: TowerKind = preload("res://data/tower.tres")
 
 ## The hero's skins; the first one is the free knight every child has. The server keeps what a skin costs and who
 ## owns it, by [member HeroSkin.id].

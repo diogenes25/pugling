@@ -7,8 +7,8 @@ extends Node
 
 const LEVEL: PackedScene = preload("res://level/level.tscn")
 const WATCHDOG_SECONDS: float = 600.0
-const ALL_SOUNDS: Array[String] = ["arrow", "fire_arrow", "cannon", "punch", "sword", "bones", "castle_hit", "pickup",
-	"drop", "correct", "wrong", "victory", "defeat", "wave_start", "wave_clear", "level_up"]
+const ALL_SOUNDS: Array[String] = ["arrow", "cannon", "punch", "sword", "bones", "castle_hit", "pickup", "drop", "correct",
+	"wrong", "victory", "defeat", "wave_start", "wave_clear", "level_up"]
 ## A plain tower arrow of one damage, for hits the run fires itself.
 const BOLT: ProjectileKind = preload("res://data/bolt.tres")
 
@@ -60,7 +60,7 @@ func _ready() -> void:
 	await _words_expire()
 	await _word_cap()
 	await _store()
-	await _catapult_and_fire()
+	await _tower_ranks()
 	await _special_enemies()
 	await _hero_level_and_skin()
 	for sound: String in ALL_SOUNDS:
@@ -92,9 +92,9 @@ func _play_to_goal(index: int) -> void:
 	await _start(def)
 	var hero := _level.hero
 	var towers := _level.towers
-	_check("%s: %d Türme, Bolzenturm und Katapult reihum" % [def.title, towers.all.size()],
-			towers.all.size() == def.tower_spots.size() and towers.all[0].kind.id == "bolt-tower" and towers.all[1].kind.id == "catapult"
-			and towers.all[2].kind.id == "bolt-tower")
+	_check("%s: %d Türme, alle starten als Holzturm mit Pfeilen" % [def.title, towers.all.size()],
+			towers.all.size() == def.tower_spots.size()
+			and towers.all.all(func(t: Tower) -> bool: return t.kind == Catalog.TOWER and t.rank == 0 and t.current().shot.id == "bolt"))
 	_check("%s: jeder Turm startet mit 16 Schuss und einer Bedeutung" % def.title,
 			towers.all.all(func(t: Tower) -> bool: return t.ammo.count == Balance.START_AMMO and Balance.START_AMMO == 16 and t.target != null))
 	_check("%s: Kamera folgt dem Helden, Abstand (0, 15, 9,5), Sichtwinkel 42" % def.title, _camera_follows())
@@ -146,9 +146,11 @@ func _play_to_goal(index: int) -> void:
 				await _frames(2)
 		var tower := towers.nearest_asking(hero.ground, 1000.0)
 		if gives == 3 and index == 0:
-			# One refill short of strong: this correct word must turn the tower and say so.
-			tower.ammo.count = 27
-			tower.level.power = 0
+			# One word short of the stone tower (level 2 one point before 3, one correct word): this one must lift it.
+			tower.level.level = 2
+			tower.level.words = 1
+			tower.level.kills = 0
+			tower.level.power = TowerLevel.needed(2) - 1
 		if gives == 3 and index == 1:
 			# One value point short of the second level: this correct word must lift the tower and say so.
 			tower.level.power = 3
@@ -182,8 +184,7 @@ func _play_to_goal(index: int) -> void:
 	_check_enemies(def)
 	if index == 0:
 		_check("Lichtung: der Held schießt nicht mehr, er kämpft mit dem Schwert", not _shots.has("hero-bolt"))
-		_check("Lichtung: starker Turm meldet sich und schießt Feuer (%s)" % ", ".join(_unique(_shots)),
-				_messages.has("Richtig! Der Turm schießt jetzt Feuerpfeile ★") or _messages.has("Richtig! Der Turm schießt jetzt Feuerkugeln ★"))
+		_check("Lichtung: der Steinturm wird groß angekündigt", _banners.has("Steinturm!") and _messages.has("Der Turm wirft jetzt Steine!"))
 	await _stop()
 
 
@@ -466,34 +467,81 @@ func _word_cap() -> void:
 	await _stop()
 
 
-## Only the catapult may shoot first, then both towers are stocked beyond thirty: stone in a bow with fire, smoke and
-## recoil, then fire arrows and fire boulders.
-func _catapult_and_fire() -> void:
+## A tower grows through its ranks. Kills alone lift its level but never open the stone tower; two correct words do.
+## The stone tower throws stones in a bow, the catapult fire with flash, smoke and recoil, and the master catapult's
+## fire burns the enemy next to its target too.
+func _tower_ranks() -> void:
 	await _start(Catalog.LEVELS[0])
-	var towers := _level.towers.all
-	towers[0].ammo.count = 0
-	towers[2].ammo.count = 0
-	# Next to the catapult, away from the road: the hero must not finish the skeletons before the stone lands.
-	_level.hero.ground = Vector2(16, 19.5)
-	# Measured once a stone has landed: its bow peaks halfway, long after the launch effects.
-	while (_blasts == 0 or _boulders_landed == 0) and not _ended:
+	var towers := _level.towers
+	var tower := towers.all[1]
+	towers.all[0].ammo.count = 0
+	towers.all[2].ammo.count = 0
+	tower.ammo.count = 500
+	_level.hero.ground = Vector2(2, 24)
+	for i: int in 100:
+		tower.level.kill()
+	_check("Ränge: Abschüsse allein heben die Stufe (%d), aber nicht den Rang" % tower.level.level,
+			tower.level.level >= 3 and not towers.promote(tower) and tower.rank == 0)
+	var wood := tower.model
+	tower.level.add(1)
+	tower.level.add(1)
+	_check("Ränge: zwei richtige Wörter machen den Steinturm, das Modell wird getauscht",
+			towers.promote(tower) and tower.current().title == "Steinturm" and tower.model != wood and wood.is_queued_for_deletion()
+			and tower.model.get_parent() == towers)
+	# Measured once a stone has landed: its bow peaks halfway. Each wait gives up after 30 game seconds, so a tower
+	# that never throws turns the check red instead of hanging the run.
+	var waited := 0.0
+	while _boulders_landed == 0 and not _ended and waited < 30.0:
+		_level.tally.lives = 10
+		waited += get_process_delta_time()
 		await get_tree().process_frame
-	_check("Katapult: wirft im Bogen (höchster Punkt %.1f über Mündung 3,4) mit Feuer, Rauch und Rückstoß" % _highest_boulder,
-			_highest_boulder > 4.5 and _blasts > 0 and _shots.has("boulder"))
-	towers[0].ammo.count = 40
-	towers[1].ammo.count = 40
-	await _frames(2)
-	_check("Stark: mehr als 30 Schuss zeigen ★ am Turmschild", towers[0].ammo.is_strong() and towers[1].ammo.is_strong())
-	await UiDriver.shot(get_tree(), "level-stark")
-	while not (_shots.has("fire-arrow") and _shots.has("fire-boulder")) and not _ended:
+	_check("Steinturm: wirft im Bogen (höchster Punkt %.1f über Mündung %.1f)" % [_highest_boulder, tower.current().muzzle_height],
+			_highest_boulder > tower.current().muzzle_height + 1.0 and _shots.has("boulder"))
+	tower.level.power += TowerLevel.needed(4)
+	for i: int in 3:
+		tower.level.add(1)
+	_check("Ränge: Stufe 5 und fünf Wörter machen das Katapult", towers.promote(tower) and tower.current().title == "Katapult")
+	_blasts = 0
+	waited = 0.0
+	while (_blasts == 0 or not _shots.has("fire-boulder")) and not _ended and waited < 30.0:
+		_level.tally.lives = 10
+		waited += get_process_delta_time()
 		await get_tree().process_frame
-	_check("Stark: Bolzenturm schießt Feuerpfeile, Katapult Feuerkugeln (Schaden 2 und 3, mit Funkenschweif)",
-			_shots.has("fire-arrow") and _shots.has("fire-boulder") and towers[0].kind.strong_shot.damage == 2
-			and towers[1].kind.strong_shot.damage == 3 and towers[1].kind.strong_shot.burning)
-	towers[0].ammo.count = 3
+	_check("Katapult: Feuerbälle mit Feuer, Rauch und Rückstoß", _blasts > 0 and _shots.has("fire-boulder") and tower.current().shot.burning)
+	await UiDriver.shot(get_tree(), "level-katapult")
+	tower.level.power += TowerLevel.needed(7)
+	for i: int in 5:
+		tower.level.add(1)
+	_check("Ränge: Stufe 8 und zehn Wörter machen das Meister-Katapult mit Glühring",
+			towers.promote(tower) and tower.current().title == "Meister-Katapult" and tower.glow != null)
+	# Its fire burns around the target: another skeleton is put right behind the target while the fireball flies.
+	var burned: Array[bool] = []
+	var neighbour: Array[Enemy] = []
+	var before: Array[int] = []
+	_level.events.shot_fired.connect(func(projectile: Projectile) -> void:
+		if projectile.kind.id != "master-boulder" or not neighbour.is_empty():
+			return
+		for other: Enemy in _level.enemies.all:
+			if other != projectile.target and not other.dying and other.path == projectile.target.path:
+				other.distance = projectile.target.distance - 0.6
+				neighbour.append(other)
+				before.append(other.hp)
+				return)
+	_level.events.projectile_hit.connect(func(projectile: Projectile, _at: Vector3) -> void:
+		if projectile.kind.id == "master-boulder" and not neighbour.is_empty() and burned.is_empty():
+			burned.append(true))
+	waited = 0.0
+	while burned.is_empty() and not _ended and waited < 30.0:
+		_level.tally.lives = 10
+		waited += get_process_delta_time()
+		await get_tree().process_frame
+	await _frames(1)
+	_check("Meister-Katapult: das Feuer trifft auch das Skelett daneben (%d → %d)" % [before[0] if not before.is_empty() else -1,
+			neighbour[0].hp if not neighbour.is_empty() else -1],
+			not neighbour.is_empty() and (neighbour[0].hp < before[0] or neighbour[0].dying))
+	tower.ammo.count = 3
 	await _frames(2)
-	_check("Wenig Munition: drei Schuss oder weniger gelten als knapp (rot)", towers[0].ammo.is_low())
-	# The tower at the far end of the map is off screen from here: its badge sits on the edge.
+	_check("Wenig Munition: drei Schuss oder weniger gelten als knapp (rot)", tower.ammo.is_low())
 	await UiDriver.shot(get_tree(), "level-randmarker")
 	_level.toggle_pause()
 	await _frames(2)
@@ -529,6 +577,10 @@ func _waves() -> void:
 	_check("Wellen: Welle 1 geschafft nach %d besiegten Monstern, Bonus %d" % [kills, bonuses[0]],
 			cleared == ([1] as Array[int]) and kills == 9 and bonuses[0] == 100 and _level.score.waves == 1)
 	_check("Wellen: Punkte = 5 kleine × 10 + 4 Krieger × 30 + 100 Bonus (%d)" % _level.score.total(), _level.score.total() == 270)
+	var tower_kills := 0
+	for tower: Tower in _level.towers.all:
+		tower_kills += tower.level.kills
+	_check("Wellen: jeder Abschuss zählt für den Turm, der ihn getroffen hat (%d von %d)" % [tower_kills, kills], tower_kills == kills)
 	_check("Wellen: eine Welle ohne Durchbruch repariert die Burg um 1 (Leben %d)" % _level.tally.lives, _level.tally.lives == 9)
 	await _frames(3)
 	_check("Wellen: Banner „Welle 1 geschafft!“ und der Ritter jubelt mitten im Lauf", _banners.has("Welle 1 geschafft!") and _clip() == "Cheer")
@@ -546,7 +598,7 @@ func _waves() -> void:
 			and _banners.has("Welle 2"))
 	_check("Wellen: stärkere Türme treffen härter (Stufe %d, +%d Schaden)" % [_level.towers.all[0].level.level, _level.towers.all[0].level.damage_bonus()],
 			_level.towers.all[0].level.level == 4 and _level.towers.all[0].level.damage_bonus() == 3
-			and _hardest_hit == _level.towers.all[0].kind.strong_shot.damage + 3)
+			and _hardest_hit == _level.towers.all[0].current().shot.damage + 3)
 	_level.toggle_pause()
 	await _frames(2)
 	UiDriver.press(_level, "Aufhören")
@@ -755,7 +807,8 @@ func _give_and_check(tower: Tower, map: String) -> void:
 	var word := _level.hero.carried
 	var target := tower.target
 	var ammo := tower.ammo.count
-	var strong := tower.ammo.is_strong()
+	var rank := tower.rank
+	var model := tower.model
 	var power := tower.level.power
 	var level := tower.level.level
 	var shots_before := _shot_count_of(tower)
@@ -772,12 +825,14 @@ func _give_and_check(tower: Tower, map: String) -> void:
 				tower.ammo.count == ammo + refill - spent and tower.target != target)
 		_check("%s: der Turm bekommt den Wert des Wortes (%d) als Kraft" % [map, target.value],
 				tower.level.power == power + target.value and target.value >= 1 and target.value <= 3)
-		if tower.level.level > level:
+		if tower.rank > rank:
+			_check("%s: das Wort macht den Turm zum %s: neues Modell, Steine statt Pfeile" % [map, tower.current().title],
+					tower.current().title == "Steinturm" and tower.model != model and model.is_queued_for_deletion()
+					and tower.current().shot.id == "boulder" and _level.score.tower_levels == 1)
+		elif tower.level.level > level:
 			_check("%s: der Turm steigt auf Stufe %d, meldet es und schießt mit +%d Schaden" % [map, tower.level.level, tower.level.damage_bonus()],
 					tower.level.level == 2 and tower.level.damage_bonus() == 1
 					and _messages.has("Turm steigt auf Stufe 2!  +1 Schaden") and _level.score.tower_levels == 1)
-		elif not strong and tower.ammo.is_strong():
-			_check("%s: mehr als 30 Schuss machen den Turm stark (★ im Schild)" % map, tower.ammo.count > 30)
 		else:
 			_check("%s: Rückmeldezeile richtig" % map,
 					_messages.has("Richtig! „%s“ = „%s“  +%d Schuss  +%d Kraft" % [word.word, target.prompt, 8 + 2 * target.value, target.value]))
@@ -859,7 +914,7 @@ func _start(def: LevelDef, prepare: Callable = Callable()) -> void:
 	events.hero_swung.connect(_on_hero_swung)
 	events.hero_struck.connect(func(_target: Enemy, damage: int, _at: Vector3) -> void: _hero_damage = damage)
 	events.projectile_hit.connect(func(projectile: Projectile, _at: Vector3) -> void:
-		if projectile.kind.id == "fire-arrow":
+		if projectile.kind.id == "bolt":
 			_hardest_hit = maxi(_hardest_hit, projectile.damage))
 	events.tower_fired.connect(_on_tower_fired)
 	events.pause_changed.connect(func(paused: bool) -> void: _pauses.append(paused))
@@ -889,7 +944,7 @@ func _on_hero_swung(_target: Enemy) -> void:
 
 func _check_sound_matches(projectile: Projectile) -> void:
 	var wanted: Dictionary[String, String] = {"bolt": "arrow", "fire-arrow": "fire_arrow", "boulder": "cannon",
-		"fire-boulder": "cannon"}
+		"fire-boulder": "cannon", "master-boulder": "cannon"}
 	if LevelSounds.shot_sound(projectile.kind) != wanted[projectile.kind.id]:
 		_check("Sound zum Geschoss %s" % projectile.kind.id, false)
 
@@ -904,7 +959,7 @@ func _follow_boulder(projectile: Projectile) -> void:
 ## A catapult's launch must leave fire, smoke and a squashed model behind.
 func _on_tower_fired(shot: Towers.Shot) -> void:
 	_fired[shot.tower] = _fired.get(shot.tower, 0) + 1
-	if not shot.tower.kind.blast:
+	if not shot.tower.current().blast:
 		return
 	var rest := shot.tower.model.scale
 	await _frames(2)

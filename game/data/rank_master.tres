@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="TowerRank" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/tower_rank.gd" id="1"]
+[ext_resource type="Resource" path="res://data/master_boulder.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "Meister-Katapult"
+from_level = 8
+min_words = 10
+model = "building_tower_catapult_blue"
+model_scale = 1.8
+shot = ExtResource("2")
+shot_interval = 1.5
+muzzle_height = 3.6
+blast = true
+glow = true
+news = "Feuerbälle, die ringsum brennen!"

@@ -19,6 +19,9 @@ var damage: int = 1
 ## Who fired it.
 var from: Shooter
 
+## The tower that fired it (null for anything else): a kill counts for that tower.
+var tower: Tower
+
 ## The enemy it flies at.
 var target: Enemy
 

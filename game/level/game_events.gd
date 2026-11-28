@@ -24,8 +24,8 @@ class Assignment:
 	## The right word for the tower's meaning (shown after a wrong one).
 	var expected: String
 
-	## The refill just turned the tower strong.
-	var became_strong: bool
+	## The word lifted the tower to its next rank.
+	var ranked_up: bool
 
 	## What the word was worth for the tower (0 for a wrong one).
 	var value: int
@@ -62,6 +62,10 @@ signal hero_swung(target: Enemy)
 ## The hero's stroke landed on this enemy with that much damage, at the given point.
 @warning_ignore("unused_signal")
 signal hero_struck(target: Enemy, damage: int, at: Vector3)
+
+## A tower's kill lifted it a level or a rank (a correct word reports that with [signal word_assigned]).
+@warning_ignore("unused_signal")
+signal tower_grew(tower: Tower, leveled: bool, ranked_up: bool)
 
 ## A projectile reached its living target, at the given point.
 @warning_ignore("unused_signal")
