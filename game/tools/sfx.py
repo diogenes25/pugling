@@ -123,4 +123,11 @@ save("level_up", sweep + sparkle * 0.6, 0.7)
 
 # UI tap.
 save("tap", tone(1000, 0.04) * env(int(SR * 0.04), 0.001, 0.015), 0.4)
+
+# Hero's sword swing: a rising, band-limited swish with a faint metallic ring.
+x = t(0.32)
+swish = (lowpass(rng.standard_normal(len(x)), 0.35) - lowpass(rng.standard_normal(len(x)), 0.04)) \
+    * np.sin(np.pi * np.clip(x / 0.32, 0, 1)) ** 2
+ring = tone(2600 + 600 * x, 0.32, "tri") * env(len(x), 0.08, 0.06) * 0.25
+save("sword", swish + ring, 0.65)
 print("ok")

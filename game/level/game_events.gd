@@ -55,11 +55,19 @@ signal shot_fired(projectile: Projectile)
 @warning_ignore("unused_signal")
 signal tower_fired(shot: Towers.Shot)
 
+## The hero started a swing at this enemy; the stroke lands a moment later (or misses if it got away).
+@warning_ignore("unused_signal")
+signal hero_swung(target: Enemy)
+
+## The hero's stroke landed on this enemy with that much damage, at the given point.
+@warning_ignore("unused_signal")
+signal hero_struck(target: Enemy, damage: int, at: Vector3)
+
 ## A projectile reached its living target, at the given point.
 @warning_ignore("unused_signal")
 signal projectile_hit(projectile: Projectile, at: Vector3)
 
-## A skeleton was defeated; the shooter says who finished it off.
+## A skeleton was defeated; the shooter says who finished it off (a tower or the hero's sword).
 @warning_ignore("unused_signal")
 signal enemy_defeated(enemy: Enemy, by: Projectile.Shooter)
 

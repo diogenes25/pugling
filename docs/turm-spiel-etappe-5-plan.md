@@ -51,6 +51,21 @@ stehen; Zurück-Taste öffnet die Rückfrage. `quit()` selbst nicht im Test ausl
 
 ## Schritt 2 – Ritter im Nahkampf
 
+> **Gebaut und geprüft (2026-11-28):** Der Ritter schlägt mit dem Schwert (`Level._strike_hero`, Clips
+> `1H_Melee_Attack_Chop`/`…_Slice_Diagonal` im Wechsel, Schwertklang `sword.wav` aus `tools/sfx.py`, Funken am Ziel).
+> Projektil und Schwert teilen die Treffer-Auswertung `Level._on_hit`; `Catalog.HERO_BOLT`/`hero_bolt.tres` entfallen,
+> `RunTally.hero_strikes`, Endzeile „Heldenschläge“.
+>
+> **Abweichung von den Vorschlagswerten:** Schaden **2** alle **1,6 s** (Reichweite 1,6, Treffer nach 0,25 s, trifft noch
+> bis 2,2), nicht 3 alle 0,7 s. Gemessen mit einem Modell zugunsten des Ritters (er läuft jedem Skelett kostenlos nach
+> und schlägt immer das, das zuerst die Burg erreicht): Mit 3/0,7 s hält er **acht Wellen allein** ohne einen Durchbruch –
+> stärker als alle drei Türme zusammen, die Leitlinie wäre gebrochen. Schon der alte Bolzen-Held (1 Schaden/s) hielt in
+> diesem Modell vier Wellen; mit 2/1,6 s fällt der erste Durchbruch wie früher in Welle 5, die Burg in Welle 7. Ein
+> Krieger fällt weiter in zwei Schlägen, ein Riese nicht. „Ab Welle 3“ ist mit einem mitlaufenden Ritter für keinen
+> Schwert-Wert erreichbar; im echten Lauf muss er zusätzlich laufen und Wörter tragen. Regeltest
+> `test_a_hero_alone_cannot_hold_the_waves_even_walking_along_every_skeleton` (rote Probe: Takt 0,7 bzw. Schaden 3).
+> Helden-Stufe: 5 % schneller je Stufe bis 0,8 s, +1 Schaden alle vier Stufen (Stufe 5: 1,28 s, 3 Schaden).
+
 **Ist:** `level.gd` `_shoot_hero` feuert alle `HeroLevel.shot_interval` einen blauen Bolzen (`Catalog.HERO_BOLT`)
 auf den nächsten Gegner in `Balance.HERO_RANGE` = 5,5. `knight_look.gd` hat keinen Clip für `SHOOT`.
 

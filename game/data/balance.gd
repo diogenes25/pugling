@@ -15,16 +15,22 @@ const PICKUP_RADIUS: float = 2.6
 ## A tower closer than this to the hero accepts the carried word.
 const TOWER_REACH: float = 3.6
 
-## The hero's own shot: shorter range and slower than a tower and only ever one damage, so the towers stay the main
-## defence - but without ammo, so empty towers never end a run alone.
-const HERO_RANGE: float = 5.5
-const HERO_SHOT_INTERVAL: float = 1.0
+## The hero's sword: one enemy within arm's length, a harder hit than a tower's arrow (a warrior falls in two strokes,
+## a giant does not), but a slow swing - he takes about as many hit points per second as his old bolt did, so even a
+## hero who walks along every skeleton cannot hold the waves alone (test_balance.gd). Without ammo, so empty towers
+## never end a run alone. A stroke lands HERO_STRIKE_DELAY after the swing starts, if the target is then still within
+## HERO_STRIKE_REACH: a skeleton walks on while the blade comes down, and a stroke that misses by a step feels unfair.
+const HERO_MELEE_RANGE: float = 1.6
+const HERO_SWING_INTERVAL: float = 1.6
+const HERO_MELEE_DAMAGE: int = 2
+const HERO_STRIKE_DELAY: float = 0.25
+const HERO_STRIKE_REACH: float = 2.2
 
 ## The hero's lasting level: the trophies its second level needs (see [method HeroLevel.needed]), the share of his
-## reload time each level takes off down to the floor, and how many levels add one damage to his shot.
+## swing time each level takes off down to the floor, and how many levels add one damage to his stroke.
 const HERO_LEVEL_STEP: int = 30
 const HERO_RELOAD_GAIN: float = 0.05
-const HERO_RELOAD_FLOOR: float = 0.5
+const HERO_RELOAD_FLOOR: float = 0.8
 const HERO_DAMAGE_EVERY: int = 4
 
 ## Shots a tower starts with: enough for the first wave, not for the second - without words a run tips soon.

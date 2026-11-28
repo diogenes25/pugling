@@ -6,7 +6,7 @@ extends RefCounted
 enum Shooter {
 	## A tower.
 	TOWER,
-	## The hero himself.
+	## The hero's sword (it fires nothing, but a kill counts the same way).
 	HERO,
 }
 

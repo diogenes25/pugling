@@ -1,6 +1,6 @@
 class_name ProjectileKind
 extends Resource
-## One kind of projectile as data (bolt.tres, fire_arrow.tres, boulder.tres, fire_boulder.tres, hero_bolt.tres).
+## One kind of projectile as data (bolt.tres, fire_arrow.tres, boulder.tres, fire_boulder.tres).
 
 ## Name for logs and for picking the sound.
 @export var id: String = ""

@@ -39,6 +39,8 @@ func _ready() -> void:
 ## Connects the sounds to the level's events.
 func setup(events: GameEvents) -> void:
 	events.shot_fired.connect(_on_shot_fired)
+	events.hero_swung.connect(_on_hero_swung)
+	events.hero_struck.connect(_on_hero_struck)
 	events.enemy_defeated.connect(_on_enemy_defeated)
 	events.castle_hit.connect(_on_castle_hit)
 	events.word_picked_up.connect(_on_word_picked_up)
@@ -52,8 +54,6 @@ func setup(events: GameEvents) -> void:
 ## The sound of a shot, by what was fired.
 static func shot_sound(kind: ProjectileKind) -> String:
 	match kind.id:
-		"hero-bolt":
-			return "punch"
 		"boulder", "fire-boulder":
 			return "cannon"
 		"fire-arrow":
@@ -62,7 +62,15 @@ static func shot_sound(kind: ProjectileKind) -> String:
 
 
 func _on_shot_fired(projectile: Projectile) -> void:
-	_at(shot_sound(projectile.kind), projectile.node.position, -4.0 if projectile.from == Projectile.Shooter.HERO else -9.0)
+	_at(shot_sound(projectile.kind), projectile.node.position, -9.0)
+
+
+func _on_hero_swung(target: Enemy) -> void:
+	_at("sword", target.node.position, -4.0)
+
+
+func _on_hero_struck(_target: Enemy, _damage: int, at: Vector3) -> void:
+	_at("punch", at, -4.0)
 
 
 func _on_enemy_defeated(enemy: Enemy, _by: Projectile.Shooter) -> void:

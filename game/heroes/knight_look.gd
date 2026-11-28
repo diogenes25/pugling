@@ -7,6 +7,8 @@ const KEEP: Array[String] = ["Knight_", "1H_Sword", "Round_Shield"]
 var _anim: AnimationPlayer
 # While a one-shot clip plays, walking and standing must not cut it off.
 var _action_time: float = 0.0
+# The sword strokes take turns, so a fight does not look like one clip on repeat.
+var _chop: bool = false
 
 
 func _ready() -> void:
@@ -35,13 +37,17 @@ func play(action: Action) -> void:
 			_act(0.4, ["PickUp", "Interact"])
 		Action.GIVE:
 			_act(0.6, ["Interact", "PickUp"])
+		Action.STRIKE:
+			_chop = not _chop
+			var stroke: Array[String] = ["1H_Melee_Attack_Chop" if _chop else "1H_Melee_Attack_Slice_Diagonal"]
+			_act(0.55, stroke)
 		Action.CHEER:
 			_act(1.6, ["Cheer"])
 		Action.VICTORY:
 			Models.play(_anim, false, ["Cheer"])
 		Action.DEFEAT:
 			Models.play(_anim, false, ["Death_A"])
-		# The knight has no clips for shooting or for a graded word; his sword arm stays as it is.
+		# The knight has no clip for a graded word; he stays as he is.
 
 
 func _act(seconds: float, clips: Array[String]) -> void:

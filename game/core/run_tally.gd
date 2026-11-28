@@ -1,6 +1,6 @@
 class_name RunTally
 extends RefCounted
-## The client's count of one run: words given, the castle's lives, the hero's shots. Only for the screen and the log -
+## The client's count of one run: words given, the castle's lives, the hero's strokes. Only for the screen and the log -
 ## whether the level is won is the server's own count (B-851).
 
 ## Correct words the server pays the run for (it counts them itself).
@@ -18,10 +18,10 @@ var lives: int = Balance.CASTLE_LIVES
 ## Played seconds, without pauses.
 var elapsed: float = 0.0
 
-## Shots the hero fired himself.
-var hero_shots: int = 0
+## Swings of the hero's sword.
+var hero_strikes: int = 0
 
-## Skeletons the hero's own shots finished off.
+## Skeletons the hero's sword finished off.
 var hero_kills: int = 0
 
 
@@ -52,9 +52,9 @@ func castle_hit() -> bool:
 	return lives <= 0
 
 
-## Counts one shot of the hero.
-func hero_shot() -> void:
-	hero_shots += 1
+## Counts one swing of the hero's sword.
+func hero_strike() -> void:
+	hero_strikes += 1
 
 
 ## Counts one skeleton the hero finished off.
@@ -64,5 +64,5 @@ func hero_kill() -> void:
 
 ## The run's last log line; the reports on the phone are read from it, so keep its words stable.
 func summary(reason: String) -> String:
-	return "ende %s %d/%d richtig, %.0fs, Burg %d/%d, Heldenschüsse %d, Heldentreffer %d" % [
-		reason, correct, total, elapsed, lives, Balance.CASTLE_LIVES, hero_shots, hero_kills]
+	return "ende %s %d/%d richtig, %.0fs, Burg %d/%d, Heldenschläge %d, Heldentreffer %d" % [
+		reason, correct, total, elapsed, lives, Balance.CASTLE_LIVES, hero_strikes, hero_kills]

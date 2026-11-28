@@ -1,7 +1,8 @@
 class_name Projectiles
 extends Node3D
-## All projectiles in flight - the towers' and the hero's. They home in on their target: straight like an arrow, or
-## in a bow like a catapult stone (see [member ProjectileKind.arc]).
+## All projectiles in flight. They home in on their target: straight like an arrow, or in a bow like a catapult stone
+## (see [member ProjectileKind.arc]). What a hit does is the level's business ([method Level._on_hit]), the same way
+## for a projectile and for the hero's sword.
 
 
 ## A projectile that reached its living target.
@@ -13,9 +14,6 @@ class Hit:
 
 	## Where it struck.
 	var at: Vector3
-
-	## The hit took the target's last hit points.
-	var killed: bool
 
 
 var _flying: Array[Projectile] = []
@@ -48,8 +46,7 @@ func fire(kind: ProjectileKind, shooter: Projectile.Shooter, from: Vector3, targ
 	return projectile
 
 
-## Flies every projectile; returns the ones that struck a living target this frame. An enemy killed by a hit is
-## already marked as defeated when this returns.
+## Flies every projectile; returns the ones that reached a living target this frame, in the order they arrived.
 func move(dt: float) -> Array[Hit]:
 	var hits: Array[Hit] = []
 	for i: int in range(_flying.size() - 1, -1, -1):
@@ -73,14 +70,9 @@ func move(dt: float) -> Array[Hit]:
 		_flying.remove_at(i)
 		if not alive:
 			continue
-		target.hp -= EnemyRules.damage_taken(projectile.damage, target.kind.armor)
 		var hit := Hit.new()
 		hit.projectile = projectile
 		hit.at = dest
-		hit.killed = target.hp <= 0
-		# Dying right away: a second projectile arriving in the same frame must fizzle, not kill twice.
-		if hit.killed:
-			Enemies.defeat(target)
 		hits.append(hit)
 	return hits
 

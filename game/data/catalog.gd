@@ -25,9 +25,6 @@ const SKINS: Array[HeroSkin] = [
 	preload("res://data/skin_shadow.tres"),
 ]
 
-## The hero's own shot: a quick blue bolt, weaker than a tower's.
-const HERO_BOLT: ProjectileKind = preload("res://data/hero_bolt.tres")
-
 ## The common skeleton: quick and weak, worth points only.
 const MINION: EnemyKind = preload("res://data/minion.tres")
 

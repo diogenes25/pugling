@@ -13,8 +13,8 @@ enum Action {
 	LAY_DOWN,
 	## Handed a word to a tower.
 	GIVE,
-	## Fired his own shot.
-	SHOOT,
+	## Swung his sword.
+	STRIKE,
 	## The server graded his word as correct.
 	CORRECT,
 	## The server graded his word as wrong.

@@ -6,8 +6,8 @@ extends Node3D
 ## A correct word refills the tower, adds its value to the tower's level and gives it the next meaning; a wrong one
 ## is gone and costs the tower three shots. The run is endless: the skeletons come in waves that grow, small ones
 ## bring points and the bigger ones drop the words, and it ends when the castle falls, the day's play time is up or
-## the player stops. The hero shoots too - weaker than a tower but without ammo - so a run with empty towers still
-## has a way back; words he lays down stay where they are.
+## the player stops. The hero fights too, with his sword: one skeleton within arm's length, without ammo, so a run
+## with empty towers still has a way back; words he lays down stay where they are.
 ##
 ## The level only coordinates: each part is its own node of level.tscn (hero, enemies, towers, projectiles, word
 ## books, controls, overlay), the rules run here in one frame order, and everything worth a sound or an effect is
@@ -145,7 +145,7 @@ func _process(delta: float) -> void:
 		_spawn_enemies(delta)
 		_move_enemies(delta)
 		_shoot_towers(delta)
-		_shoot_hero(delta)
+		_strike_hero(delta)
 		_update_context()
 	_move_projectiles(delta)
 	words.animate(delta, _clock, _over)
@@ -202,36 +202,58 @@ func _shoot_towers(dt: float) -> void:
 		events.tower_fired.emit(shot)
 
 
-## Plan B: the hero shoots the nearest skeleton in reach by himself; no ammo, so empty towers never end a run alone.
-func _shoot_hero(dt: float) -> void:
-	if not hero.reload.tick(dt):
+## Plan B: the hero swings his sword at the nearest skeleton within arm's length by himself and turns to it; no ammo,
+## so empty towers never end a run alone. The stroke lands a moment after the swing starts, and only on a skeleton
+## that is still alive and close - the player steers the fight by walking.
+func _strike_hero(dt: float) -> void:
+	if hero.striking != null:
+		hero.strike_left -= dt
+		if hero.strike_left <= 0.0:
+			var enemy := hero.striking
+			hero.striking = null
+			if not enemy.dying and is_instance_valid(enemy.node) and enemy.ground().distance_to(hero.ground) <= Balance.HERO_STRIKE_REACH:
+				var damage := Balance.HERO_MELEE_DAMAGE + HeroLevel.damage_bonus(_hero_level)
+				events.hero_struck.emit(enemy, damage, enemy.node.position + Vector3(0, 1, 0))
+				_on_hit(enemy, damage, Projectile.Shooter.HERO)
+	if not hero.swing.tick(dt):
 		return
-	var target := enemies.nearest(hero.ground, Balance.HERO_RANGE)
+	var target := enemies.nearest(hero.ground, Balance.HERO_MELEE_RANGE)
 	if target == null:
 		return
-	hero.reload.start(HeroLevel.shot_interval(_hero_level))
-	tally.hero_shot()
-	hero.look.play(HeroLook.Action.SHOOT)
-	events.shot_fired.emit(projectiles.fire(Catalog.HERO_BOLT, Projectile.Shooter.HERO, Geo.to3(hero.ground, 1.4), target,
-			HeroLevel.damage_bonus(_hero_level)))
+	hero.swing.start(HeroLevel.swing_interval(_hero_level))
+	hero.striking = target
+	hero.strike_left = Balance.HERO_STRIKE_DELAY
+	hero.face(target.ground())
+	tally.hero_strike()
+	hero.look.play(HeroLook.Action.STRIKE)
+	events.hero_swung.emit(target)
 
 
 func _move_projectiles(dt: float) -> void:
 	for hit: Projectiles.Hit in projectiles.move(dt):
 		events.projectile_hit.emit(hit.projectile, hit.at)
-		if not hit.killed:
-			continue
-		var enemy := hit.projectile.target
-		if hit.projectile.from == Projectile.Shooter.HERO:
-			tally.hero_kill()
-		score.kill(enemy.kind)
-		events.enemy_defeated.emit(enemy, hit.projectile.from)
-		# Small enemies bring points only; the bigger ones carry the words.
-		var fell := enemies.path_point(enemy)
-		for i: int in enemy.kind.drops:
-			var book := words.drop_beside(fell.pos, fell.dir)
-			if book != null:
-				events.word_appeared.emit(book)
+		_on_hit(hit.projectile.target, hit.projectile.damage, hit.projectile.from)
+
+
+## A hit by a projectile or the hero's sword: armour takes its share, and a kill brings its points and its words.
+## An enemy that fell earlier in the same frame takes nothing more - a second hit must not kill twice.
+func _on_hit(enemy: Enemy, damage: int, by: Projectile.Shooter) -> void:
+	if enemy.dying or not is_instance_valid(enemy.node):
+		return
+	enemy.hp -= EnemyRules.damage_taken(damage, enemy.kind.armor)
+	if enemy.hp > 0:
+		return
+	Enemies.defeat(enemy)
+	if by == Projectile.Shooter.HERO:
+		tally.hero_kill()
+	score.kill(enemy.kind)
+	events.enemy_defeated.emit(enemy, by)
+	# Small enemies bring points only; the bigger ones carry the words.
+	var fell := enemies.path_point(enemy)
+	for i: int in enemy.kind.drops:
+		var book := words.drop_beside(fell.pos, fell.dir)
+		if book != null:
+			events.word_appeared.emit(book)
 
 
 func _update_context() -> void:

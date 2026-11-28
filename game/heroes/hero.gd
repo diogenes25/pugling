@@ -1,7 +1,7 @@
 class_name Hero
 extends Node3D
-## The hero in the world: where he stands, how he walks around obstacles, the word he carries and his own shot. How
-## he looks is the business of a [HeroLook]. The camera follows this node.
+## The hero in the world: where he stands, how he walks around obstacles, the word he carries and his sword. How he
+## looks is the business of a [HeroLook]. The camera follows this node.
 
 ## His place on the ground.
 var ground: Vector2
@@ -9,8 +9,14 @@ var ground: Vector2
 ## The word he carries, or null.
 var carried: TowerToken
 
-## Reload timer of his own shot.
-var reload: Cooldown = Cooldown.new()
+## Time until his sword can swing again.
+var swing: Cooldown = Cooldown.new()
+
+## The enemy his running swing is aimed at, or null; the stroke lands when [member strike_left] runs out.
+var striking: Enemy
+
+## Seconds until the running swing lands.
+var strike_left: float = 0.0
 
 ## How he is shown.
 var look: HeroLook
@@ -49,6 +55,13 @@ func move(dt: float, direction: Vector2, clock: float) -> void:
 		_yaw = lerp_angle(_yaw, atan2(direction.x, direction.y), 1 - exp(-14 * dt))
 	look.update(dt, moving, _yaw)
 	_place(clock)
+
+
+## Turns him towards a point on the ground (the enemy he strikes); he keeps facing it until he walks again.
+func face(at: Vector2) -> void:
+	var to := at - ground
+	if to.length() > 0.01:
+		_yaw = atan2(to.x, to.y)
 
 
 ## Takes a word into the hand.

@@ -22,6 +22,8 @@ test_three_shots_or_fewer_count_as_low|core/tower_ammo.gd|s/count <= Balance.WRO
 test_only_correct_words_count_towards_the_goal|core/run_tally.gd|s/if was_correct:/if was_correct or true:/
 test_the_castle_falls_with_the_tenth_skeleton|core/run_tally.gd|s/return lives <= 0/return lives <= 1/
 test_the_summary_keeps_the_words_the_run_reports_are_read_by|core/run_tally.gd|s/Heldentreffer %d/Treffer des Helden %d/
+test_a_hero_alone_cannot_hold_the_waves_even_walking_along_every_skeleton|data/balance.gd|s/HERO_SWING_INTERVAL: float = 1.6/HERO_SWING_INTERVAL: float = 0.7/
+test_a_hero_alone_cannot_hold_the_waves_even_walking_along_every_skeleton|data/balance.gd|s/HERO_MELEE_DAMAGE: int = 2/HERO_MELEE_DAMAGE: int = 3/
 test_a_repair_gives_lives_back_but_never_more_than_ten|core/run_tally.gd|s/lives = mini(Balance.CASTLE_LIVES, lives + amount)/lives = lives + amount/
 test_the_first_wave_starts_after_two_seconds|data/balance.gd|s/FIRST_SPAWN_DELAY: float = 2.0/FIRST_SPAWN_DELAY: float = 1.0/
 test_a_wave_grows_by_two_minions_and_a_carrier_every_second_wave|data/balance.gd|s/WAVE_MINIONS_GROWTH: int = 2/WAVE_MINIONS_GROWTH: int = 3/
@@ -53,8 +55,8 @@ test_the_progress_runs_from_the_last_reached_step_to_the_next|core/trophy_path.g
 test_every_hero_level_costs_one_step_more_than_the_one_before|data/balance.gd|s/HERO_LEVEL_STEP: int = 30/HERO_LEVEL_STEP: int = 25/
 test_the_level_follows_the_trophies|core/hero_level.gd|s/while trophies >= needed(level + 1):/while trophies > needed(level + 1):/
 test_the_way_to_the_next_level_runs_from_zero_to_one|core/hero_level.gd|s/return float(trophies - needed(level)) \//return float(trophies) \//
-test_a_higher_level_shoots_a_little_quicker_down_to_a_floor|data/balance.gd|s/HERO_RELOAD_FLOOR: float = 0.5/HERO_RELOAD_FLOOR: float = 0.4/
-test_every_fourth_level_adds_one_damage_to_the_heros_shot|data/balance.gd|s/HERO_DAMAGE_EVERY: int = 4/HERO_DAMAGE_EVERY: int = 3/
+test_a_higher_level_swings_a_little_quicker_down_to_a_floor|data/balance.gd|s/HERO_RELOAD_FLOOR: float = 0.8/HERO_RELOAD_FLOOR: float = 0.7/
+test_every_fourth_level_adds_one_damage_to_the_heros_stroke|data/balance.gd|s/HERO_DAMAGE_EVERY: int = 4/HERO_DAMAGE_EVERY: int = 3/
 test_armour_swallows_its_share_of_every_hit_but_never_all_of_it|core/enemy_rules.gd|s/return maxi(1, damage - armor)/return maxi(0, damage - armor)/
 test_a_healer_never_mends_beyond_the_hit_points_an_enemy_came_with|core/enemy_rules.gd|s/return mini(max_hp, hp + amount)/return hp + amount/
 test_runners_take_every_third_small_place_from_the_third_wave_on|data/balance.gd|s/RUNNER_FROM: int = 3/RUNNER_FROM: int = 2/
