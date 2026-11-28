@@ -95,14 +95,15 @@ func refresh_nearby() -> void:
 	_pick_signature = ""
 
 
-## Shows the give button for a word (or hides it with "") and the lay-down button for the carried word.
-func show_carry(give_word: String, drop_word: String) -> void:
+## Shows the give button for a word (or hides it with "") and the lay-down button for the carried word; in the store
+## (with a free place) it stores the word instead.
+func show_carry(give_word: String, drop_word: String, storing: bool = false) -> void:
 	_give.visible = give_word != ""
 	if give_word != "":
 		_give.text = "„%s“\ngeben" % give_word
 	_drop.visible = drop_word != ""
 	if drop_word != "":
-		_drop.text = "„%s“ ablegen" % drop_word
+		_drop.text = ("„%s“ einlagern" if storing else "„%s“ ablegen") % drop_word
 
 
 ## Hides the give button while the server grades.

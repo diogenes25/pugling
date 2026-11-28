@@ -46,7 +46,11 @@ func _draw() -> void:
 	for book: WordBook in _words.all:
 		var at := _project(book.node.position + Vector3(0, 1.1, 0), screen)
 		if book.node.visible and _inside(at, screen, 0.0):
-			_pill(at, book.data.word, 24, Color(UiKit.GOLD, 0.95), INK)
+			# Stored words stand close together: a smaller, paler label keeps them apart and marks them as kept.
+			if book.keep == WordBook.Keep.STORED:
+				_pill(at, book.data.word, 20, Color(0.95, 0.9, 0.75, 0.95), INK)
+			else:
+				_pill(at, book.data.word, 24, Color(UiKit.GOLD, 0.95), INK)
 
 	for enemy: Enemy in _enemies.all:
 		var at := _project(enemy.node.position + Vector3(0, 2.1, 0), screen)
@@ -89,6 +93,15 @@ func _draw_hud() -> void:
 	_text(Vector2(hud.position.x + 348, hud.get_center().y + 25), "Burg", 14, Color.WHITE, 0)
 	_text(Vector2(hud.position.x + 474, hud.get_center().y - 4), str(_tally.correct), 30, Color.LIGHT_GREEN)
 	_text(Vector2(hud.position.x + 474, hud.get_center().y + 25), "Wörter", 14, Color.WHITE, 0)
+	# What the store holds, below the HUD: the words the child collected for later.
+	var store := Rect2(hud.position.x, hud.end.y + 8, 150, 40)
+	_box(store, UiKit.NIGHT, Color(1, 1, 1, 0.25), 2, 14)
+	_text(store.get_center(), store_label(_words.stored()), 20, Color(0.95, 0.9, 0.75))
+
+
+## The store's line in the HUD.
+static func store_label(count: int) -> String:
+	return "Lager %d/%d" % [count, Balance.STORE_SLOTS]
 
 
 func _draw_tower(tower: Tower, screen: Vector2) -> void:

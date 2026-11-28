@@ -140,6 +140,16 @@ er nichts (siehe CLAUDE.md, „Eine Zusicherung, die den Ausgangszustand prüft 
 
 ## Schritt 4 – Lager und gestaffelte Haltbarkeit
 
+> **Gebaut und geprüft (2026-11-28):** `WordBook.Keep` (LOOSE 30 s / LAID 90 s / STORED 300 s, Blinken in den letzten 5 s
+> für alle), Lager je Karte (`LevelDef.store_spot`: Lichtung 23/16,5, Flussfurt 12,5/22, Burgberg 8,5/24, Schlucht
+> 16,5/25 – 7,5 von der Burg, mindestens 4,5 vom Weg) mit Bodenring, Zelt, Kisten, Sack und Fass, acht Plätze in zwei
+> Spalten (1,2 links/rechts, 1,0 übereinander, damit die Schilder nicht überlappen; eingelagerte Wörter mit kleinerem,
+> hellerem Schild). Ablegen im Radius 2,5 → eingelagert („einlagern“ am Knopf), sonst oder bei vollem Lager →
+> abgelegt; ein herausgenommenes Wort gibt seinen Platz frei. Eingelagerte zählen nicht zum Deckel. Anzeige „Lager n/8“
+> unter dem HUD. Regeltest `test_word_book.gd`, Smoke `_store` und je Karte `_check_store`; rote Proben je Regel.
+> Nebenwirkung: Die Freifläche ums Lager verschiebt die zufällig gestreuten Bäume und Steine auf allen Karten (der
+> Zufall läuft danach anders weiter) – die Karten sehen weiter jedes Mal gleich aus, aber anders als vorher.
+
 **Ist:** Fallen gelassene Wörter verfallen nach 30 s (`Balance.TOKEN_LIFETIME`) und gehen zurück in den Pool;
 vom Ritter abgelegte bleiben **für immer** (`WordBook.placed`).
 

@@ -51,8 +51,17 @@ const MASTER_REFILLS: int = 5
 ## Skeletons that may reach the castle before it falls.
 const CASTLE_LIVES: int = 10
 
-## Seconds a dropped book lies on the field before it goes back into the pool; laid-down books stay.
+## Seconds a book lies on the field before it goes back into the pool, by how it got there - each holds longer than
+## the one before (decision of the father, 2026-11-28): dropped by a carrier and untouched, laid down by the hero
+## anywhere, or stored by him in the store.
 const TOKEN_LIFETIME: float = 30.0
+const LAID_LIFETIME: float = 90.0
+const STORED_LIFETIME: float = 300.0
+
+## The store near the castle: a word laid down within STORE_RADIUS of its spot is stored on one of STORE_SLOTS fixed
+## places; a full store takes nothing, the word is then only laid down.
+const STORE_RADIUS: float = 2.5
+const STORE_SLOTS: int = 8
 
 ## A book blinks during its last seconds on the field.
 const TOKEN_BLINK_WARNING: float = 5.0

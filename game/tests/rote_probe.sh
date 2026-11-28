@@ -54,6 +54,12 @@ test_drops_from_the_asked_groups_fit_a_tower_more_often_than_drops_from_the_fron
 test_without_a_waiting_word_of_the_asked_groups_the_drop_comes_from_the_front|core/token_pool.gd|s/var index := _random.randi_range(0, mini(Balance.DROP_WINDOW, _queue.size()) - 1)/var index := _queue.size() - 1/
 test_a_run_names_the_group_of_every_meaning|data/tower_run.gd|s|target.group = run.towers.size() / run.token_group|target.group = 0 * run.towers.size() / run.token_group|
 test_golden_sparks_pay_twenty_each_and_show_as_their_own_line|data/balance.gd|s/SPARK_POINTS: int = 20/SPARK_POINTS: int = 25/
+test_a_dropped_word_lasts_thirty_seconds|data/balance.gd|s/TOKEN_LIFETIME: float = 30.0/TOKEN_LIFETIME: float = 31.0/
+test_a_laid_word_lasts_ninety_seconds|data/balance.gd|s/LAID_LIFETIME: float = 90.0/LAID_LIFETIME: float = 60.0/
+test_a_stored_word_lasts_five_minutes|data/balance.gd|s/STORED_LIFETIME: float = 300.0/STORED_LIFETIME: float = 240.0/
+test_a_stored_word_lasts_five_minutes|words/word_book.gd|s/\t\tKeep.STORED:/\t\tKeep.LOOSE:/
+test_every_kind_blinks_during_its_last_five_seconds|words/word_book.gd|s/return age > lifetime_of(keep) - Balance.TOKEN_BLINK_WARNING/return age > Balance.TOKEN_LIFETIME - Balance.TOKEN_BLINK_WARNING/
+test_the_store_has_eight_places|data/balance.gd|s/STORE_SLOTS: int = 8/STORE_SLOTS: int = 6/
 test_the_next_step_is_the_first_one_not_reached_yet|core/trophy_path.gd|s/if total < step.trophies:/if total <= step.trophies:/
 test_reached_counts_the_steps_at_or_below_the_total|core/trophy_path.gd|s/if total >= step.trophies:/if total > step.trophies:/
 test_the_progress_runs_from_the_last_reached_step_to_the_next|core/trophy_path.gd|s/var from := 0 if done == 0 else steps\[done - 1\].trophies/var from := 0 * done/

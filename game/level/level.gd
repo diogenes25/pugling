@@ -276,7 +276,8 @@ func _update_context() -> void:
 	# The give button stays up as long as the hero carries a word next to a tower that still asks for one.
 	var carried: TowerToken = null if _busy else hero.carried
 	_give_tower = towers.nearest_asking(hero.ground, Balance.TOWER_REACH) if carried != null else null
-	controls.show_carry(carried.word if _give_tower != null else "", carried.word if carried != null else "")
+	controls.show_carry(carried.word if _give_tower != null else "", carried.word if carried != null else "",
+			words.can_store(hero.ground))
 
 
 func _pick_up(book: WordBook) -> void:
@@ -286,20 +287,22 @@ func _pick_up(book: WordBook) -> void:
 	# One word at a time (B-822): picking another one puts the carried one down here.
 	var previous := hero.release()
 	if previous != null:
-		events.word_appeared.emit(words.lay_down(previous, hero.ground))
+		events.word_appeared.emit(words.put_down(previous, hero.ground))
 	hero.carry(book.data)
 	hero.look.play(HeroLook.Action.PICK_UP)
 	events.word_picked_up.emit(book.data)
 	controls.refresh_nearby()
 
 
-## Sorting words: the carried word goes down next to the hero and stays there for later.
+## Sorting words: the carried word goes down next to the hero for later - into the store when he stands in it (it
+## keeps longest there), otherwise beside him.
 func _lay_down() -> void:
 	var token := hero.carried
 	if _over or _busy or token == null:
 		return
-	events.word_appeared.emit(words.lay_down(token, hero.ground))
-	Log.line("abgelegt '%s'" % token.word)
+	var book := words.put_down(token, hero.ground)
+	events.word_appeared.emit(book)
+	Log.line("%s '%s'" % ["eingelagert" if book.keep == WordBook.Keep.STORED else "abgelegt", token.word])
 	hero.release()
 	hero.look.play(HeroLook.Action.LAY_DOWN)
 	events.word_laid_down.emit(token)

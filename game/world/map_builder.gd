@@ -16,6 +16,14 @@ const RIVER_HALF_CELLS: float = 2.2
 const TREES: Array[String] = ["trees_A_large", "trees_A_medium", "trees_B_large", "trees_B_medium", "tree_single_A", "tree_single_B"]
 const ROCKS: Array[String] = ["rock_single_A", "rock_single_B", "rock_single_C"]
 const MOUNTAINS: Array[String] = ["mountain_A_grass_trees", "mountain_B_grass_trees", "hills_A_trees"]
+## The store's tent and goods around its edge, as offsets from its spot (left out where a road runs).
+const STORE_GOODS: Dictionary[Vector2, String] = {
+	Vector2(0, -3.4): "tent",
+	Vector2(3.2, 0.6): "crate_A_big",
+	Vector2(-3.2, 0.8): "sack",
+	Vector2(2.6, -2.2): "barrel",
+	Vector2(-2.6, -2.2): "crate_A_big",
+}
 const CAMP: Dictionary[Vector2, String] = {
 	Vector2(-2.6, 2.2): "flag_blue",
 	Vector2(2.7, 2.0): "flag_blue",
@@ -97,6 +105,7 @@ static func build(def: LevelDef, parent: Node3D) -> MapInfo:
 	for spot: Vector2 in def.tower_spots:
 		draft.keep_clear(spot, 2.8)
 	draft.keep_clear(def.player_start, 2.5)
+	_add_store(def, parent, map, draft)
 
 	for spot: Vector2 in def.mountains:
 		var mountain := MOUNTAINS[rng.randi_range(0, MOUNTAINS.size() - 1)]
@@ -142,6 +151,23 @@ static func build(def: LevelDef, parent: Node3D) -> MapInfo:
 	for model: String in draft.placed:
 		_add_multi(parent, model, draft.placed[model])
 	return map
+
+
+## The store: a pale ring on the ground for its border, a tent and goods around it - no random draws, so the map
+## around it looks the same as before.
+static func _add_store(def: LevelDef, parent: Node3D, map: MapInfo, draft: Draft) -> void:
+	parent.add_child(Fx.ring(Geo.to3(def.store_spot, 0.08), Balance.STORE_RADIUS, Color(0.95, 0.9, 0.7, 0.55)))
+	draft.keep_clear(def.store_spot, Balance.STORE_RADIUS + 1.6)
+	for offset: Vector2 in STORE_GOODS:
+		var at := def.store_spot + offset
+		var off_road := true
+		for path: PackedVector2Array in def.paths:
+			off_road = off_road and Geo.dist_to_polyline(at, path) > 1.6
+		if not off_road:
+			continue
+		var model := STORE_GOODS[offset]
+		draft.put(model, at, 1.6 if model == "tent" else 1.2, atan2(-offset.x, -offset.y))
+		map.block(at, 1.1 if model == "tent" else 0.6)
 
 
 static func _far_from_bridges(def: LevelDef, at: Vector2) -> bool:
