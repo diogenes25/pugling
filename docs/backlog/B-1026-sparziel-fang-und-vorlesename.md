@@ -12,7 +12,7 @@ quelle: docs/pm-sitzung-2026-11-26.md#retrospektive
 grund: ""
 ersetzt_durch: []
 entgangen_bei: [B-593]
-nachgeschaut: ""
+nachgeschaut: 2026-11-29
 ---
 
 # B-1026 · Sparziel: zu weiter Fang machte Serverfehler zum 404, Vorlesename ohne den sichtbaren Text
@@ -27,3 +27,4 @@ als Story abgelegt in der Retrospektive von Sprint 192.
 
 - **2026-11-26** — angelegt und `abgenommen` mit Commit `5446640c` (E2E prüft den angehefteten Namen; Suite am Endstand
   `4e70c583` 2609/2609); Rollengang: E2E `sparziel` lief im Merge-Review grün (B-1020 Verlauf).
+- **2026-11-29** — Nachschau (Nachtlauf R, Sprint R1): ohne Befund. Geprüft: `SavingsGoalService.SetAsync` fängt nur `SqliteException` mit `SqliteErrorCode == 19` (Primärcode, `SqliteExtendedErrorCode` wäre 787 für den FK); `ExecuteUpdateAsync` wickelt die Ausnahme nicht in `DbUpdateException`, der Filter greift also. Eine belegte DB (`SQLITE_BUSY`, 5) bleibt 500.

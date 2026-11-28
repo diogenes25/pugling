@@ -86,6 +86,12 @@ Reihe, sonst ein werkunabhängiges des Fachs der Reihe (B-488). Ein werkunabhän
 Buch des Kindes in seinem Fach ab, ohne Kind braucht es `--series`. Den Stoff liest der Agent immer aus der Unit, in
 der die Übung entsteht (B-484).
 
+**Rückmeldungen der Kinder** (B-630) stehen im Briefing als Regeln, eine je Grund, mit höchstens 15 gemeldeten
+Karten: Gründe an der Übung (falsch übersetzt, zu viel verlangt, zu streng, mehrdeutig) für jeden Lauf, Gründe am
+Kind (zu schwer/leicht, noch nicht dran, gut so) nur mit `--child` für genau dieses Kind, nie mit `--general`.
+Erledigte zählen mit. Ohne Schreibrecht an einer Übung liest der Agent mit Kind die Meldungen der eigenen Kinder.
+`briefing` zeigt den Abschnitt, bevor erzeugt wird.
+
 Fachliche Kernregel: **Interessen kleiden den Stoff ein, sie ersetzen ihn nie.**
 
 **Gute Übungen brauchen eine Wortliste in der Unit** (B-460). Hat die Unit Vokabelübungen, nimmt eine erzeugte

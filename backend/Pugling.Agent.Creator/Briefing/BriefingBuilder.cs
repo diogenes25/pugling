@@ -129,7 +129,92 @@ public sealed class BriefingBuilder(CreatorApi creator, SupervisorApi supervisor
             WordPairs: wordPairs,
             // The same threshold the vocabulary strategy applies to a slice: a list too short for one exercise is no
             // word list, and the plan generates instead.
-            UnitWordLists: pool.Count >= Drafting.DraftRules.MinItems ? wordLists : []);
+            UnitWordLists: pool.Count >= Drafting.DraftRules.MinItems ? wordLists : [],
+            Feedback: await LoadFeedbackAsync(existing, child, dressedChild, ct));
+    }
+
+    /// <summary>
+    /// What children reported about the unit's exercises, cut to the reach of this request (B-630, B-623 decision 2):
+    /// reasons that lie with the exercise for everyone, reasons that lie with a child only for that child - so
+    /// `--general` and a profile run see only the former. <paramref name="child"/> is the loaded child (it grants reading
+    /// the supervisor views), <paramref name="dressedChild"/> the one the content is tailored to (null under `--general`).
+    /// <para>
+    /// The reasons for everyone come from the creator's counted view, which covers every family's children but carries
+    /// neither child nor text (decision 7); the card is read back from the side-effect-free preview check, which grades the
+    /// cards in the order the feedback indexes them. That view needs write permission on the exercise. Where it is missing, the
+    /// supervisor's view stands in with the reports of the account's own children - only with a child, because only then
+    /// may the agent read supervisor views at all; `--general` keeps this, the reasons for everyone hold for every run.
+    /// </para>
+    /// </summary>
+    private async Task<FeedbackFacts> LoadFeedbackAsync(IReadOnlyList<ExerciseSummary> unitExercises, ChildFacts? child,
+        ChildFacts? dressedChild, CancellationToken ct)
+    {
+        if (unitExercises.Count == 0) return FeedbackFacts.None;
+        var titles = unitExercises.ToDictionary(e => e.Id, e => e.Title);
+        IReadOnlyList<FeedbackResponse> own = child is null
+            ? []
+            : [.. (await supervisor.ListFeedbackAsync(ct: ct)).Where(f => f.Reason is not null && titles.ContainsKey(f.ExerciseId))];
+
+        var notes = new List<FeedbackNote>();
+        // The child's own reasons: only its reports, and only reasons that lie with the child.
+        if (dressedChild is not null)
+            notes.AddRange(own.Where(f => f.ChildId == dressedChild.ChildId && f.Reach == FeedbackReach.ThisChild)
+                .Select(f => new FeedbackNote(f.Reason!.Value, f.ExerciseTitle, Card(f.Cue, f.Solution), f.Count)));
+
+        foreach (var exercise in unitExercises)
+        {
+            ExerciseFeedbackSummary summary;
+            try
+            {
+                summary = await creator.GetFeedbackSummaryAsync(exercise.Id, ct);
+            }
+            catch (PuglingApiException ex) when (ex.StatusCode is System.Net.HttpStatusCode.Forbidden)
+            {
+                notes.AddRange(own.Where(f => f.ExerciseId == exercise.Id && f.Reach == FeedbackReach.Everyone)
+                    .Select(f => new FeedbackNote(f.Reason!.Value, f.ExerciseTitle, Card(f.Cue, f.Solution), f.Count)));
+                continue;
+            }
+            catch (PuglingApiException ex) when (ex.StatusCode is System.Net.HttpStatusCode.NotFound)
+            {
+                // Deleted since the unit was listed: nothing to learn from any more.
+                continue;
+            }
+
+            var everyone = summary.ByCard
+                .SelectMany(card => card.Reasons.Where(r => r.Reach == FeedbackReach.Everyone).Select(r => (card.ItemIndex, r)))
+                .ToList();
+            if (everyone.Count == 0) continue;
+            var cards = await CardTextsAsync(exercise.Id, ct);
+            notes.AddRange(everyone.Select(x => new FeedbackNote(x.r.Reason, exercise.Title,
+                x.ItemIndex is { } index && cards.TryGetValue(index, out var card) ? card : null, x.r.Count)));
+        }
+
+        return new FeedbackFacts(notes);
+    }
+
+    // "hello = hallo" where the solution is known, otherwise the prompt alone.
+    private static string? Card(string? cue, string? solution) =>
+        string.IsNullOrWhiteSpace(cue) ? null : string.IsNullOrWhiteSpace(solution) ? cue : $"{cue} = {solution}";
+
+    /// <summary>
+    /// The cards of an exercise as text, by the index feedback anchors them with: prompt and expected answer from the
+    /// side-effect-free preview check (an empty answer sheet grades every card and discloses its solution). The prompt
+    /// alone could name a card only by its translation, since the preview may ask a word list backwards. An exercise
+    /// without gradable cards has no check (the server answers with an error); its reports then name the exercise.
+    /// </summary>
+    private async Task<IReadOnlyDictionary<int, string>> CardTextsAsync(int exerciseId, CancellationToken ct)
+    {
+        try
+        {
+            var result = await creator.CheckPreviewAsync(exerciseId, new PreviewCheckDto([]), ct);
+            return result.Items.Where(i => !string.IsNullOrWhiteSpace(i.Prompt))
+                .GroupBy(i => i.ItemIndex).ToDictionary(g => g.Key, g => Card(g.First().Prompt, g.First().Expected)!);
+        }
+        catch (PuglingApiException ex) when (ex.StatusCode is System.Net.HttpStatusCode.BadRequest
+                                                 or System.Net.HttpStatusCode.NotFound)
+        {
+            return new Dictionary<int, string>();
+        }
     }
 
     /// <summary>
