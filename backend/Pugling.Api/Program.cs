@@ -752,7 +752,8 @@ app.MapHealthChecks("/health");
     app.MapMethods("/download/pugling-tower.apk", ["GET", "HEAD"], () =>
         File.Exists(apkPath)
             ? Results.File(new FileInfo(apkPath).OpenRead(), "application/vnd.android.package-archive", "pugling-tower.apk")
-            : Results.NotFound()).AllowAnonymous();
+            : Results.NotFound()).AllowAnonymous()
+        .WithSummary("Downloads the tower game Android package; 404 when no package is deployed.");
 }
 app.MapControllers();
 // Client-side routing: let every path not served by /api, /swagger, /health etc. fall back to the SPA, so

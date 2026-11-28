@@ -248,13 +248,15 @@ public partial class ContractDocumentTests
     private static partial System.Text.RegularExpressions.Regex RawTag();
 
     /// <summary>
-    /// The only two operations in the whole document that may lack a 401 response: anonymous registration,
-    /// whose failure modes are validation/conflict, never "missing or invalid token".
+    /// The only operations in the whole document that may lack a 401 response: anonymous registration,
+    /// whose failure modes are validation/conflict, never "missing or invalid token", and the public
+    /// tower-game APK download, which has no token to check (it is 200 or 404).
     /// </summary>
     private static readonly HashSet<string> Unauthorized401Exceptions =
     [
         "POST /api/v1/supervisor/adults",
         "POST /api/v1/creator/teacher-accounts",
+        "GET /download/pugling-tower.apk",
     ];
 
     private static async Task<string> GenerateAsync()

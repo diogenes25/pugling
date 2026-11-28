@@ -33892,6 +33892,30 @@
           }
         }
       }
+    },
+    "/download/pugling-tower.apk": {
+      "get": {
+        "tags": [
+          "Pugling.Api"
+        ],
+        "summary": "Downloads the tower game Android package; 404 when no package is deployed.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Pugling.Api"
+        ],
+        "summary": "Downloads the tower game Android package; 404 when no package is deployed.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -57979,6 +58003,9 @@
     },
     {
       "name": "Student \u2013 Vocabulary Progress"
+    },
+    {
+      "name": "Pugling.Api"
     },
     {
       "name": "Remarks"
