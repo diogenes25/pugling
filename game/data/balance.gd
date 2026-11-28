@@ -97,8 +97,13 @@ const WAVE_INTERVAL_FLOOR: float = 0.25
 const WAVE_SPEED_RAMP: float = 0.06
 const MAX_SPEED_RAMP: float = 0.8
 
-## Drops come from this many tokens at the front of the pool's queue.
+## Drops come from this many tokens at the front of the pool's queue (of the asked groups first, see [TokenPool]).
 const DROP_WINDOW: int = 8
+
+## With this many words lying on the field outside the store, a carrier drops golden sparks and SPARK_POINTS instead
+## of another word: the field stays clear, and the player is not buried under words he cannot use yet.
+const MAX_LOOSE_WORDS: int = 6
+const SPARK_POINTS: int = 20
 
 ## The summed word value a tower needs for its second level; see [method TowerLevel.needed].
 const LEVEL_STEP: int = 4

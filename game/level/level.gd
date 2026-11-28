@@ -98,7 +98,7 @@ func _ready() -> void:
 	hero.setup(_map, HERO_LOOK.instantiate() as HeroLook, _def.player_start)
 	hero.look.wear(_skin)
 	enemies.setup(_def)
-	words.setup(_def, _map, _session.run.tokens)
+	words.setup(_def, _map, _session.run.tokens, _session.run.token_group)
 
 	_camera.look_at_from_position(CAMERA_OFFSET, Vector3.ZERO)
 	_camera.make_current()
@@ -248,12 +248,26 @@ func _on_hit(enemy: Enemy, damage: int, by: Projectile.Shooter) -> void:
 		tally.hero_kill()
 	score.kill(enemy.kind)
 	events.enemy_defeated.emit(enemy, by)
-	# Small enemies bring points only; the bigger ones carry the words.
+	# Small enemies bring points only; the bigger ones carry the words - from the groups the towers ask for. A full
+	# field gets golden sparks instead, so the player is never buried under words.
 	var fell := enemies.path_point(enemy)
 	for i: int in enemy.kind.drops:
-		var book := words.drop_beside(fell.pos, fell.dir)
+		if words.loose() >= Balance.MAX_LOOSE_WORDS:
+			score.spark()
+			events.sparks_dropped.emit(Geo.to3(fell.pos, 0.8))
+			continue
+		var book := words.drop_beside(fell.pos, fell.dir, asking_groups())
 		if book != null:
 			events.word_appeared.emit(book)
+
+
+## The token groups of the meanings the towers ask for right now; empty when the server named no groups.
+func asking_groups() -> Array[int]:
+	var groups: Array[int] = []
+	for tower: Tower in towers.all:
+		if tower.target != null and tower.target.group >= 0 and not groups.has(tower.target.group):
+			groups.append(tower.target.group)
+	return groups
 
 
 func _update_context() -> void:

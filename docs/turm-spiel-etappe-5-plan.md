@@ -95,6 +95,22 @@ Gegner → Schlag-Ereignis, Gegner verliert Leben; Gegner außerhalb 1,6 → kei
 
 ## Schritt 3 – Mehr brauchbare Wörter auf dem Feld
 
+> **Gebaut und geprüft (2026-11-28):** Der Server schickt `tokenGroup` (6) in `TowerRunResponse`
+> (`TowerGameService.TokenGroup` öffentlich; Integrationstest
+> `Run_NenntDieGruppengroesse_UndJedeTokenGruppeTraegtGenauDieWoerterIhrerTurmGruppe` mit 13 Wörtern, rote Probe: über
+> den ganzen Lauf gemischt). Der Client gibt jeder Bedeutung ihre Gruppe (`TowerTarget.group`), `TokenPool.draw(asked)`
+> zieht aus den ersten acht wartenden Wörtern der gefragten Gruppen und erst ohne solche von der Spitze; ein älterer
+> Server ohne Feld → Verhalten wie bisher. Deckel: ab `MAX_LOOSE_WORDS` = 6 Wörtern auf dem Feld lässt ein Träger
+> goldene Funken und 20 Punkte fallen (eigene Zeile „Goldfunken“ im Ergebnis, nur wenn es welche gab).
+>
+> **Messung** (Regeltest, fünf Seeds à 400 Abwürfe, 5 Türme, 40 Wörter, jedes passende Wort geht sofort an seinen
+> Turm): aus den Gruppen **0,51**, von der Spitze **0,45**. Die Erwartung „≥ 1 von 2“ ist damit knapp erreicht, der
+> Gewinn aus den Gruppen ist aber nur ~6 Punkte: eine Sechsergruppe trägt die Wörter von ein, zwei fragenden Türmen
+> und vier, fünf, die gerade keiner braucht. Lässt der Spieler jedes zweite passende Wort liegen (die Reihenfolgen
+> laufen auseinander), sind es 0,44 gegen 0,38 (Python-Nachbau). Mehr ginge nur mit kleineren Gruppen am Server –
+> das verrät mehr von der Zuordnung und ist eine Anti-Cheat-Entscheidung, nicht Teil dieses Schritts. Den „Berg“
+> verhindert vor allem der Deckel.
+
 **Ist und Ursache:** Der Client weiß nicht, welches Wort zu welchem Turm passt (Anti-Cheat). Der Server schickt
 die Wörter in Turm-Reihenfolge, nur innerhalb von Sechsergruppen gemischt (`TowerGameService.TokenGroup = 6`), und
 der Client lässt zufällig aus den vordersten acht des Pools fallen (`Balance.DROP_WINDOW`). Mit der Zeit laufen die

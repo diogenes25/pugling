@@ -58,6 +58,7 @@ func _ready() -> void:
 	await _castle_falls()
 	await _sword()
 	await _words_expire()
+	await _word_cap()
 	await _catapult_and_fire()
 	await _special_enemies()
 	await _hero_level_and_skin()
@@ -346,6 +347,40 @@ func _words_expire() -> void:
 	await _stop()
 
 
+## Six words lie on the field already: the next carrier drops golden sparks and points instead of a seventh word.
+func _word_cap() -> void:
+	await _start(Catalog.LEVELS[0])
+	for tower: Tower in _level.towers.all:
+		tower.ammo.count = 0
+	_level.hero.ground = Vector2(2, 24)
+	var sparks: Array[Vector3] = []
+	_level.events.sparks_dropped.connect(func(at: Vector3) -> void: sparks.append(at))
+	var spot := _open_ground(_level.get("_map") as MapInfo)
+	for i: int in Balance.MAX_LOOSE_WORDS:
+		_level.words.lay_down(TowerToken.new("cap%d" % i, "deckel%d" % i), spot)
+	var carrier: Enemy = null
+	while carrier == null and not _ended:
+		for enemy: Enemy in _spawned:
+			if enemy.kind.drops > 0 and is_instance_valid(enemy.node):
+				carrier = enemy
+		_level.tally.lives = 10
+		await get_tree().process_frame
+	var points := _level.score.total()
+	_level.projectiles.fire(BOLT, Projectile.Shooter.TOWER, carrier.node.position + Vector3(0, 2, 0), carrier, 20)
+	while not carrier.dying and not _ended:
+		await get_tree().process_frame
+	await _frames(2)
+	_check("Deckel: bei sechs Wörtern lässt der Krieger kein siebtes fallen (%d)" % _level.words.all.size(),
+			_level.words.all.size() == Balance.MAX_LOOSE_WORDS and Balance.MAX_LOOSE_WORDS == 6)
+	_check("Deckel: stattdessen goldene Funken und %d Punkte (+%d)" % [Balance.SPARK_POINTS, _level.score.total() - points],
+			sparks.size() == 1 and _level.score.sparks == 1 and _level.score.total() - points == Balance.SPARK_POINTS + carrier.kind.points)
+	_level.toggle_pause()
+	await _frames(2)
+	UiDriver.press(_level, "Aufhören")
+	await _until_finished()
+	await _stop()
+
+
 ## Only the catapult may shoot first, then both towers are stocked beyond thirty: stone in a bow with fire, smoke and
 ## recoil, then fire arrows and fire boulders.
 func _catapult_and_fire() -> void:
@@ -399,6 +434,8 @@ func _waves() -> void:
 		bonuses.append(bonus))
 	var started: Array[int] = []
 	_level.events.wave_started.connect(func(number: int) -> void: started.append(number))
+	# The fake server sends its forty words in groups of six; the three towers ask for meanings 1 to 3 (group 0).
+	_check("Wörter: die Türme fragen nach Gruppe %s" % str(_level.asking_groups()), _level.asking_groups() == ([0] as Array[int]))
 	await _seconds(2.5)
 	_check("Wellen: die erste Welle wird groß angekündigt", _banners.has("Welle 1") and started == ([1] as Array[int]))
 	while cleared.is_empty() and not _ended:
@@ -413,6 +450,9 @@ func _waves() -> void:
 	await UiDriver.shot(get_tree(), "level-welle-geschafft")
 	var words_dropped := _level.words.all.size()
 	_check("Wellen: vier Krieger haben vier Wörter fallen lassen (%d)" % words_dropped, words_dropped == 4)
+	var fitting := _level.words.all.filter(func(book: WordBook) -> bool: return int(book.data.word.substr(4)) <= 6)
+	_check("Wörter: alle gefallenen Wörter stammen aus der Gruppe der gefragten Türme (%s)" % ", ".join(
+			_level.words.all.map(func(book: WordBook) -> String: return book.data.word)), fitting.size() == words_dropped)
 	var before := _spawned.size()
 	await _seconds(Balance.WAVE_REST - 1.0)
 	_check("Wellen: während der Pause von 5 s kommt niemand", _spawned.size() == before and _level.enemies.waves.wave == 1)

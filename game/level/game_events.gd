@@ -83,6 +83,10 @@ signal castle_hit(at: Vector3)
 @warning_ignore("unused_signal")
 signal word_appeared(book: WordBook)
 
+## A carrier fell while the field was full: golden sparks and points at the given point instead of a word.
+@warning_ignore("unused_signal")
+signal sparks_dropped(at: Vector3)
+
 ## A book went back into the pool unpicked.
 @warning_ignore("unused_signal")
 signal word_expired(token: TowerToken)

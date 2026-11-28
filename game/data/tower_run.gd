@@ -17,6 +17,9 @@ var towers: Array[TowerTarget] = []
 ## The words that drop as books.
 var tokens: Array[TowerToken] = []
 
+## The server shuffles the tokens only within groups of this size along the tower order; 0 from an older server.
+var token_group: int = 0
+
 
 ## Reads the answer of "POST tower-game/runs". JSON numbers arrive as float, hence the int().
 static func from_json(json: Dictionary) -> TowerRun:
@@ -24,9 +27,14 @@ static func from_json(json: Dictionary) -> TowerRun:
 	run.run_id = int(json.get("runId", 0))
 	run.plan_position_id = int(json.get("planPositionId", 0))
 	run.goal = int(json.get("goal", 0))
+	run.token_group = int(json.get("tokenGroup", 0))
 	for tower: Dictionary in json.get("towers", []):
-		run.towers.append(TowerTarget.new(str(tower.get("towerId", "")), str(tower.get("prompt", "")),
-				int(tower.get("value", Balance.DEFAULT_WORD_VALUE))))
+		var target := TowerTarget.new(str(tower.get("towerId", "")), str(tower.get("prompt", "")),
+				int(tower.get("value", Balance.DEFAULT_WORD_VALUE)))
+		if run.token_group > 0:
+			@warning_ignore("integer_division")
+			target.group = run.towers.size() / run.token_group
+		run.towers.append(target)
 	for token: Dictionary in json.get("tokens", []):
 		run.tokens.append(TowerToken.new(str(token.get("tokenId", "")), str(token.get("word", ""))))
 	return run

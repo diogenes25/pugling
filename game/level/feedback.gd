@@ -22,6 +22,7 @@ func setup(events: GameEvents, scene: Node3D, controls: LevelControls, towers: T
 	events.hero_struck.connect(_on_hero_struck)
 	events.tower_fired.connect(_on_tower_fired)
 	events.word_appeared.connect(_on_word_appeared)
+	events.sparks_dropped.connect(_on_sparks_dropped)
 	events.castle_hit.connect(_on_castle_hit)
 	events.enemy_healed.connect(_on_enemy_healed)
 	events.word_assigned.connect(_on_word_assigned)
@@ -54,6 +55,10 @@ func _on_tower_fired(shot: Towers.Shot) -> void:
 
 func _on_word_appeared(book: WordBook) -> void:
 	Fx.burst(_scene, Geo.to3(book.pos, 0.8), UiKit.GOLD, 14, 0.5)
+
+
+func _on_sparks_dropped(at: Vector3) -> void:
+	Fx.burst(_scene, at, UiKit.GOLD, 36, 0.9)
 
 
 func _on_enemy_healed(enemy: Enemy) -> void:

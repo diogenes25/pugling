@@ -17,20 +17,26 @@ var _map: MapInfo
 var _by_id: Dictionary[String, TowerToken] = {}
 
 
-## Binds the books to a map and the run's words.
-func setup(def: LevelDef, map: MapInfo, tokens: Array[TowerToken]) -> void:
+## Binds the books to a map and the run's words; [param group_size] is the server's token group (0: none known).
+func setup(def: LevelDef, map: MapInfo, tokens: Array[TowerToken], group_size: int = 0) -> void:
 	_def = def
 	_map = map
 	var ids: Array[String] = []
 	for token: TowerToken in tokens:
 		_by_id[token.token_id] = token
 		ids.append(token.token_id)
-	pool = TokenPool.new(ids)
+	pool = TokenPool.new(ids, null, group_size)
 
 
-## Drops a random word of the pool beside the road at a path point; null when the pool is empty.
-func drop_beside(at: Vector2, dir: Vector2) -> WordBook:
-	var id := pool.draw()
+## Words on the field that count against [constant Balance.MAX_LOOSE_WORDS].
+func loose() -> int:
+	return all.size()
+
+
+## Drops a word of the pool beside the road at a path point, preferably one of the [param asked] token groups; null
+## when the pool is empty.
+func drop_beside(at: Vector2, dir: Vector2, asked: Array[int] = []) -> WordBook:
+	var id := pool.draw(asked)
 	if id == "":
 		return null
 	# The book lands beside the road, inside the map, where the hero can reach it.

@@ -35,10 +35,14 @@ var tower_levels: int = 0
 ## Cleared waves.
 var waves: int = 0
 
+## Golden sparks a carrier dropped instead of a word because the field was full.
+var sparks: int = 0
+
 var _kill_points: int = 0
 var _word_points: int = 0
 var _level_points: int = 0
 var _wave_points: int = 0
+var _spark_points: int = 0
 
 
 ## An enemy went down; its kind says what it is worth.
@@ -67,16 +71,25 @@ func wave(number: int) -> int:
 	return bonus
 
 
+## A carrier dropped golden sparks instead of a word.
+func spark() -> void:
+	sparks += 1
+	_spark_points += Balance.SPARK_POINTS
+
+
 ## All points of the run.
 func total() -> int:
-	return _kill_points + _word_points + _level_points + _wave_points
+	return _kill_points + _word_points + _level_points + _wave_points + _spark_points
 
 
-## The summary, one line per source of points.
+## The summary, one line per source of points; the sparks only when there were any.
 func lines() -> Array[Line]:
-	return [
+	var result: Array[Line] = [
 		Line.new("Wellen geschafft", waves, _wave_points),
 		Line.new("Monster besiegt", kills, _kill_points),
 		Line.new("Vokabeln richtig", words, _word_points),
 		Line.new("Turm-Aufstiege", tower_levels, _level_points),
 	]
+	if sparks > 0:
+		result.append(Line.new("Goldfunken", sparks, _spark_points))
+	return result

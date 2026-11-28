@@ -49,6 +49,11 @@ test_returning_a_token_twice_does_not_double_it|core/token_pool.gd|/^func give_b
 test_drops_come_from_the_first_eight_of_the_queue|data/balance.gd|s/DROP_WINDOW: int = 8/DROP_WINDOW: int = 40/
 test_a_wrongly_given_token_goes_back_to_its_old_place|core/token_pool.gd|s/_rank\[_queue\[at\]\] < _rank\[id\]/false/
 test_a_correctly_given_token_queues_up_again_behind_all_others|core/token_pool.gd|/^func consume/,$ s/^\t_rank\[id\] = _next_rank$/\tpass/
+test_a_drop_comes_from_the_groups_the_towers_ask_for|core/token_pool.gd|s/\tif not fitting.is_empty():/\tif fitting.size() > 999:/
+test_drops_from_the_asked_groups_fit_a_tower_more_often_than_drops_from_the_front|core/token_pool.gd|s/\tif not fitting.is_empty():/\tif fitting.size() > 999:/
+test_without_a_waiting_word_of_the_asked_groups_the_drop_comes_from_the_front|core/token_pool.gd|s/var index := _random.randi_range(0, mini(Balance.DROP_WINDOW, _queue.size()) - 1)/var index := _queue.size() - 1/
+test_a_run_names_the_group_of_every_meaning|data/tower_run.gd|s|target.group = run.towers.size() / run.token_group|target.group = 0 * run.towers.size() / run.token_group|
+test_golden_sparks_pay_twenty_each_and_show_as_their_own_line|data/balance.gd|s/SPARK_POINTS: int = 20/SPARK_POINTS: int = 25/
 test_the_next_step_is_the_first_one_not_reached_yet|core/trophy_path.gd|s/if total < step.trophies:/if total <= step.trophies:/
 test_reached_counts_the_steps_at_or_below_the_total|core/trophy_path.gd|s/if total >= step.trophies:/if total > step.trophies:/
 test_the_progress_runs_from_the_last_reached_step_to_the_next|core/trophy_path.gd|s/var from := 0 if done == 0 else steps\[done - 1\].trophies/var from := 0 * done/
