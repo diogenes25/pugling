@@ -161,6 +161,8 @@ export const en = {
       title: "My account",
       intro: "Learning earns you 🪙 coins and 💎 gems. Spend coins in the <b>🛒 Shop</b> on real rewards, and gems in the <b>🎭 Skins</b> shop on characters.",
       aboutMe: "🙂 This is me – what I like",
+      installTower: "📲 Install the tower game",
+      installTowerHint: "Open the file once it has downloaded. If the phone asks about \"unknown apps\", allow it once for Chrome.",
       history: "History",
       noEntries: "No transactions yet.",
     },

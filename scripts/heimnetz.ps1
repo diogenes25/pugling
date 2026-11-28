@@ -147,6 +147,20 @@ if (-not $SkipBuild) {
 if (-not (Test-Path (Join-Path $webRoot 'index.html'))) { throw "Kein gebautes Frontend in '$webRoot' – ohne -SkipBuild starten." }
 if (-not (Test-Path (Join-Path $appDir 'Pugling.Api.dll'))) { throw "Keine veröffentlichte API in '$appDir' – ohne -SkipBuild starten." }
 
+# The tower game's Android build: the API serves it at /download/pugling-tower.apk so a phone can install it from
+# this very address. Copied on every start (also with -SkipBuild) so a freshly exported APK goes live with a restart.
+# Deliberately the debug-signed pugling-tower.apk, the one already installed on the sons' phones: Android only
+# updates an app over a build with the same signature, and the -release.apk is a separate, older build.
+$apiDownloads = Join-Path $appDir 'downloads'
+$apk = Join-Path $repo 'game\build\pugling-tower.apk'
+if (Test-Path $apk) {
+    New-Item -ItemType Directory -Force $apiDownloads | Out-Null
+    Copy-Item $apk (Join-Path $apiDownloads 'pugling-tower.apk') -Force
+    Write-Host "Turm-Spiel zum Download: pugling-tower.apk"
+} elseif (Test-Path $apiDownloads) {
+    Remove-Item -Recurse -Force $apiDownloads
+}
+
 # 5. Adressen, unter denen das Handy die App findet: nur Netze mit Standard-Gateway, also WLAN/LAN zum Router –
 #    virtuelle Adapter (VirtualBox, Hyper-V, VPN) hätten sonst gleichrangig in der Liste gestanden.
 $addresses = Get-NetIPConfiguration -ErrorAction SilentlyContinue |
