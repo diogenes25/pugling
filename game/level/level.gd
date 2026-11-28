@@ -54,6 +54,9 @@ var score: RunScore = RunScore.new()
 ## The run beat the map's best score (known once the level is over).
 var record: bool = false
 
+## The tower the right thumb aims at with a word in hand: letting go hands the word over. Null otherwise.
+var aim_tower: Tower
+
 var _session: RunSession
 var _def: LevelDef
 var _map: MapInfo
@@ -144,7 +147,8 @@ func _input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	_clock += delta
 	_overlay.clock = _clock
-	_overlay.chosen = _give_tower
+	_overlay.chosen = aim_tower if aim_tower != null else _give_tower
+	_overlay.giving = aim_tower
 	if _paused:
 		_overlay.queue_redraw()
 		return
@@ -160,7 +164,8 @@ func _process(delta: float) -> void:
 	_move_projectiles(delta)
 	words.animate(delta, _clock, _over)
 	controls.layout(get_viewport().get_visible_rect().size)
-	_overlay.chosen = _give_tower
+	_overlay.chosen = aim_tower if aim_tower != null else _give_tower
+	_overlay.giving = aim_tower
 	_overlay.queue_redraw()
 
 
@@ -168,6 +173,7 @@ func _move_hero(dt: float) -> void:
 	# Keyboard arrows as a desktop fallback for the left thumb. Screen up is world -Z (the camera looks north).
 	var keys := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	hero.aiming = _aim.vector if _aim.aiming() else Vector2.ZERO
+	aim_tower = aimed_tower(hero.aiming)
 	hero.move(dt, _stick.vector if _stick.vector != Vector2.ZERO else keys, _clock)
 	_follow_hero()
 
@@ -218,7 +224,30 @@ func _shoot_towers(dt: float) -> void:
 func _shoot_hero(dt: float) -> void:
 	hero.quiver.tick(dt, HeroLevel.reload_time(_hero_level))
 	for direction: Vector2 in _aim.take_released():
-		shoot(direction)
+		var tower := aimed_tower(direction)
+		if tower != null:
+			_give_to(tower)
+		else:
+			shoot(direction)
+
+
+## The asking tower the aim line along [param direction] runs into while the hero carries a word, or null: no word,
+## the server still grading the last one, no aim, no tower in line, or a skeleton in front of it.
+func aimed_tower(direction: Vector2) -> Tower:
+	if hero.carried == null or _busy or _over or direction == Vector2.ZERO:
+		return null
+	var asking: Array[Tower] = []
+	var spots := PackedVector2Array()
+	for tower: Tower in towers.all:
+		if tower.target != null:
+			asking.append(tower)
+			spots.append(tower.pos)
+	var walking := PackedVector2Array()
+	for enemy: Enemy in enemies.all:
+		if not enemy.dying:
+			walking.append(enemy.ground())
+	var hit := AimLine.tower_hit(hero.ground, direction, spots, walking, Balance.HERO_SHOT_RANGE, Balance.GIVE_AIM_RADIUS)
+	return asking[hit] if hit >= 0 else null
 
 
 ## Fires one bolt of the hero's crossbow along [param direction] (ground plane: x east, y south), or at the nearest
@@ -357,13 +386,19 @@ func _lay_down() -> void:
 
 
 func _assign() -> void:
-	var tower := _give_tower
+	_give_to(_give_tower)
+
+
+## Hands the carried word to [param tower] - by the give button beside it, or thrown along the aim line - and lets
+## the server grade it.
+func _give_to(tower: Tower) -> void:
 	var token := hero.carried
 	if _busy or _over or tower == null or tower.target == null or token == null:
 		return
 	var target := tower.target
 	_busy = true
 	controls.hide_give()
+	hero.face(tower.pos - hero.ground)
 	hero.look.play(HeroLook.Action.GIVE)
 	events.word_given.emit(tower, token)
 	var result := await _session.assign(token, target)

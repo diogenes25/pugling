@@ -30,6 +30,10 @@ const HERO_SHOT_GAP: float = 0.22
 const HERO_SHOT_RANGE: float = 9.0
 const HERO_HIT_RADIUS: float = 0.9
 
+## With a word in hand, the aim line that passes within GIVE_AIM_RADIUS of an asking tower (and no further than
+## HERO_SHOT_RANGE) hands the word over on letting go instead of firing (see [AimLine]).
+const GIVE_AIM_RADIUS: float = 1.6
+
 ## What a bolt takes (see [HeroShot]): a tap HERO_AUTO_DAMAGE, an aimed shot HERO_AIMED_DAMAGE and one more for every
 ## HERO_RANGE_STEP units it flew - a long shot counts most.
 const HERO_AUTO_DAMAGE: int = 1

@@ -54,6 +54,7 @@ func _ready() -> void:
 	await _run_closed()
 	await _castle_falls()
 	await _crossbow()
+	await _throw_word()
 	await _words_expire()
 	await _word_cap()
 	await _store()
@@ -330,6 +331,74 @@ func _crossbow() -> void:
 	UiDriver.press(_level, "Aufhören")
 	await _until_finished()
 	await _stop()
+
+
+## Handing a word over by aiming: without a word the aim line never turns gold; with one, aiming at a tower turns it
+## gold and letting go throws the word there (the server grades it, no bolt leaves, no shot is used); dragging back
+## to the middle before letting go cancels and keeps the word in hand.
+func _throw_word() -> void:
+	await _start(Catalog.LEVELS[0])
+	var hero := _level.hero
+	var tower := _level.towers.all[1]
+	var given: Array[Tower] = []
+	var bolts: Array[Projectile] = []
+	_level.events.word_given.connect(func(at: Tower, _token: TowerToken) -> void: given.append(at))
+	_level.events.shot_fired.connect(func(projectile: Projectile) -> void:
+		if projectile.from == Projectile.Shooter.HERO:
+			bolts.append(projectile))
+	# West of the store, with no road between the hero and the tower: no skeleton can step into the line.
+	var spot := tower.pos + Vector2(6, 0)
+	hero.ground = spot
+	_check("Wurf: ohne Wort führt die Ziellinie zu keinem Turm", _level.aimed_tower(Vector2(-1, 0)) == null)
+	var book := await _wait_for_book()
+	await _stand_at(book.pos)
+	_level.controls.book_picked.emit(book)
+	await _frames(2)
+	hero.ground = spot
+	var word := hero.carried
+	var screen := get_viewport().get_visible_rect().size
+	var thumb := Vector2(screen.x * 0.68, screen.y * 0.55)
+	_touch_at(thumb, true)
+	_drag_to(thumb + Vector2(-80, 0))
+	await _frames(3)
+	_check("Wurf: mit Wort und Ziel auf den Turm wird die Linie golden (Ziel %s)" % [_level.aim_tower],
+			word != null and _level.aim_tower == tower and (_level.get("_overlay") as Overlay).giving == tower)
+	await UiDriver.shot(get_tree(), "level-wurf-ziel")
+	# Back to the middle and let go: nothing happens.
+	_drag_to(thumb + Vector2(-3, 1))
+	_touch_at(thumb + Vector2(-3, 1), false)
+	await _frames(3)
+	_check("Wurf: zurück in die Mitte und loslassen bricht ab – Wort bleibt in der Hand, kein Schuss",
+			given.is_empty() and bolts.is_empty() and hero.carried == word)
+	var total := _level.tally.total
+	_aim_and_release(thumb, thumb + Vector2(-80, 0))
+	var left := 2.0
+	while _level.tally.total == total and left > 0.0:
+		left -= get_process_delta_time()
+		await get_tree().process_frame
+	_check("Wurf: Loslassen wirft das Wort an den Turm, der Server bewertet es, kein Bolzen, kein Schuss verbraucht",
+			given == ([tower] as Array[Tower]) and _level.tally.total == total + 1 and bolts.is_empty()
+			and hero.quiver.charges == Balance.HERO_CHARGES and hero.carried == null)
+	_level.toggle_pause()
+	await _frames(2)
+	UiDriver.press(_level, "Aufhören")
+	await _until_finished()
+	await _stop()
+
+
+func _touch_at(at: Vector2, pressed: bool) -> void:
+	var touch := InputEventScreenTouch.new()
+	touch.index = 1
+	touch.pressed = pressed
+	touch.position = at
+	_touch(touch)
+
+
+func _drag_to(at: Vector2) -> void:
+	var drag := InputEventScreenDrag.new()
+	drag.index = 1
+	drag.position = at
+	_touch(drag)
 
 
 ## One stroke of the right thumb: lands at [param from], drags to [param to] and lets go, in the same frame.

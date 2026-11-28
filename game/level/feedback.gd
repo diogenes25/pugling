@@ -19,6 +19,7 @@ func setup(events: GameEvents, scene: Node3D, controls: LevelControls, towers: T
 	_towers = towers
 	_controls = controls
 	events.projectile_hit.connect(_on_projectile_hit)
+	events.word_given.connect(_on_word_given)
 	events.tower_fired.connect(_on_tower_fired)
 	events.tower_grew.connect(_on_tower_grew)
 	events.word_appeared.connect(_on_word_appeared)
@@ -31,6 +32,12 @@ func setup(events: GameEvents, scene: Node3D, controls: LevelControls, towers: T
 	events.wave_started.connect(_on_wave_started)
 	events.wave_cleared.connect(_on_wave_cleared)
 	events.level_ended.connect(_on_level_ended)
+
+
+## The word flies from the hero to the tower - from beside it (give button) or across the field (thrown by aiming).
+func _on_word_given(tower: Tower, _token: TowerToken) -> void:
+	var hero := (_scene as Level).hero
+	Fx.fly(_scene, Models.character("spellbook_closed.gltf"), hero.position + Vector3(0, 2.5, 0), Geo.to3(tower.pos, 3.0), 0.35)
 
 
 func _on_projectile_hit(projectile: Projectile, at: Vector3) -> void:

@@ -64,3 +64,12 @@ func test_letting_go_after_a_pause_fires_nothing() -> void:
 	stick.release()
 	stick.handle(_touch(1, false, Vector2(790, 400)), WIDTH, _free)
 	equal(0, stick.take_released().size())
+
+
+func test_dragging_back_to_the_middle_and_letting_go_cancels() -> void:
+	var stick := AimStick.new()
+	stick.handle(_touch(1, true, Vector2(700, 400)), WIDTH, _free)
+	stick.handle(_drag(1, Vector2(780, 400)), WIDTH, _free)
+	stick.handle(_drag(1, Vector2(703, 401)), WIDTH, _free)
+	stick.handle(_touch(1, false, Vector2(703, 401)), WIDTH, _free)
+	equal(0, stick.take_released().size())

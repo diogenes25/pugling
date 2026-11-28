@@ -366,3 +366,13 @@ nicht lesbar, weil adb die Freigabe verlor):
    Das Balance-Modell schießt aus mittlerer Entfernung (3 Schaden) und hielt damit bei 1,6 s Nachladen bis Welle 9;
    mit **2,0 s** fällt die Burg ohne Wörter in Welle 8 – eine Welle später als mit dem Schwert, bewusst als Preis fürs
    gute Zielen. Wenn sich 2,0 s zu träge anfühlt, ist das der Regler.
+
+## Wort per Zielen übergeben (Idee des Vaters, 2026-11-28 abends)
+
+Mit einem Wort in der Hand führt die Ziellinie zu einem fragenden Turm (Burg eingeschlossen), wenn sie höchstens
+1,6 Felder an ihm vorbeiläuft und er höchstens 9 Felder weit steht: Linie, Stick und Turmschild werden golden, im
+Stick-Knopf steht das Wort, Loslassen wirft das Buch an den Turm und der Server bewertet wie beim Geben-Knopf. Steht
+ein Skelett auf der Linie vor dem Turm, ist es ein Schuss – so wird kein Wort aus Versehen verschenkt (`AimLine`).
+Neu für beide Fälle: zurück in die Mitte ziehen und loslassen bricht ab (vorher war das ein Auto-Schuss). Der
+Geben-Knopf bleibt als Rückfall. Geprüft: Regeltests 100/100 (Linie, Abbrechen), Smoke-Szenario `_throw_word` mit
+echten Gesten, rote Proben für Wurf und Abbrechen; am Gerät offen: trifft man die Türme bequem, ist 1,6 zu eng/zu weit?

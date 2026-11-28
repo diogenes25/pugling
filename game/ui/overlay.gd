@@ -16,6 +16,9 @@ var clock: float = 0.0
 ## The tower the give button currently points at, or null.
 var chosen: Tower
 
+## The tower the aim line leads to with a word in hand (letting go gives the word), or null.
+var giving: Tower
+
 var _camera: Camera3D
 var _words: WordBooks
 var _enemies: Enemies
@@ -99,18 +102,27 @@ func _draw_aim(screen: Vector2) -> void:
 		if fill > 0.0:
 			_box(Rect2(bar.position, Vector2(maxf(8, bar.size.x * fill), bar.size.y)),
 					SHOT_READY if i < quiver.charges else Color(SHOT_READY, 0.45), Color.TRANSPARENT, 0, 4)
+	# Gold means "letting go hands the word to that tower"; orange is a shot.
+	var tint := UiKit.GOLD if giving != null else Color(1, 0.6, 0.3)
 	if _aim.aiming():
 		var direction := Vector3(_aim.vector.x, 0, _aim.vector.y).normalized()
 		var from := _project(_hero.position + Vector3(0, 0.15, 0) + direction * 0.8, screen)
 		var to := _project(_hero.position + Vector3(0, 0.15, 0) + direction * Balance.HERO_SHOT_RANGE, screen)
 		var color := Color(SHOT_READY, 0.75) if quiver.ready() else Color(1, 1, 1, 0.3)
+		if giving != null:
+			to = _project(Geo.to3(giving.pos, 0.15), screen)
+			color = Color(UiKit.GOLD, 0.9)
 		draw_line(from, to, Color(0, 0, 0, 0.35), 22, true)
 		draw_line(from, to, color, 12, true)
-		draw_circle(to, 16, color)
+		draw_circle(to, 26 if giving != null else 16, color)
 	var center := _aim.center if _aim.held() else aim_hint(screen)
-	draw_circle(center, 95, Color(1, 0.55, 0.2, 0.12))
-	draw_arc(center, 95, 0, TAU, 48, Color(1, 0.6, 0.3, 0.45), 3, true)
-	draw_circle(center + _aim.vector * AimStick.REACH, 40, Color(1, 0.6, 0.3, 0.55))
+	draw_circle(center, 95, Color(tint, 0.14 if giving != null else 0.12))
+	draw_arc(center, 95, 0, TAU, 48, Color(tint, 0.6 if giving != null else 0.45), 4 if giving != null else 3, true)
+	var knob := center + _aim.vector * AimStick.REACH
+	draw_circle(knob, 40, Color(tint, 0.7 if giving != null else 0.55))
+	# With a word in hand the knob carries it: the right thumb can throw it as well as shoot.
+	if _hero.carried != null:
+		_pill(knob, short_label(_hero.carried.word, 12), 20, Color(UiKit.GOLD, 0.95), INK)
 
 
 ## A long word or meaning cut down for the field: without the parts in brackets, only the first of several
