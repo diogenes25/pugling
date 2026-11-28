@@ -73,7 +73,9 @@ func _on_castle_hit(at: Vector3) -> void:
 
 func _on_word_assigned(graded: GameEvents.Assignment) -> void:
 	Fx.burst(_scene, Geo.to3(graded.tower.pos, 3.2), GOOD if graded.correct else BAD, 40)
-	if not graded.correct:
+	if not graded.correct and graded.tower.ammo.unlimited:
+		_controls.say("Falsch – „%s“ heißt „%s“  −%d Kraft" % [graded.target.prompt, graded.expected, graded.lost], Color.SALMON)
+	elif not graded.correct:
 		_controls.say("Falsch – „%s“ heißt „%s“  −%d Schuss" % [graded.target.prompt, graded.expected, Balance.WRONG_PENALTY], Color.SALMON)
 	elif graded.ranked_up:
 		_rank_up(graded.tower)

@@ -31,6 +31,9 @@ extends Resource
 ## A shot comes with a muzzle flash, smoke and a recoil of the model (see level/feedback.gd).
 @export var blast: bool = false
 
+## Projectiles per shot, each at another enemy when there are enough in reach.
+@export var volley: int = 1
+
 ## A golden ring on the ground marks the top rank.
 @export var glow: bool = false
 

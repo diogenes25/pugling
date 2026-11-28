@@ -1,7 +1,7 @@
 class_name TowerKind
 extends Resource
-## One kind of tower as data (tower.tres): its reach and its ranks. Every tower starts at the first rank and grows
-## through the others; see [TowerRank].
+## One kind of tower as data (tower.tres, castle_tower.tres): its reach and its ranks. Every tower starts at the
+## first rank and grows through the others; see [TowerRank].
 
 ## Name for logs.
 @export var id: String = ""

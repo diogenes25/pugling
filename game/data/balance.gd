@@ -51,6 +51,11 @@ const KILLS_PER_POWER: int = 5
 ## Skeletons that may reach the castle before it falls.
 const CASTLE_LIVES: int = 10
 
+## The castle is a tower that never runs out of arrows, so it rises this many times slower than a tower (decision of
+## the father, 2026-11-28: half as fast). Its arrows are weak and slow (castle_arrows.tres): measured on the first
+## map, the castle alone falls in wave 3 and together with the hero no later than the hero alone (test_balance.gd).
+const CASTLE_LEVEL_FACTOR: int = 2
+
 ## Seconds a book lies on the field before it goes back into the pool, by how it got there - each holds longer than
 ## the one before (decision of the father, 2026-11-28): dropped by a carrier and untouched, laid down by the hero
 ## anywhere, or stored by him in the store.

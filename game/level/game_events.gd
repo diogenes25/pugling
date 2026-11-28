@@ -27,6 +27,9 @@ class Assignment:
 	## The word lifted the tower to its next rank.
 	var ranked_up: bool
 
+	## Power a wrong word took from the castle (0 at a tower: there it costs shots).
+	var lost: int
+
 	## What the word was worth for the tower (0 for a wrong one).
 	var value: int
 

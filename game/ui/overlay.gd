@@ -136,10 +136,12 @@ func _draw_tower(tower: Tower, screen: Vector2) -> void:
 		_text(badge, str(tower.level.level), 24, UiKit.GOLD, 4)
 		var bar := Rect2(panel.position.x + 14, panel.end.y - 22, panel.size.x - 64, 12)
 		_box(bar, Color(0, 0, 0, 0.55), Color.TRANSPARENT, 0, 6)
-		var fill := clampf(float(ammo.count) / FULL_AMMO_BAR, 0.0, 1.0)
+		# The castle's arrows never run out: a full bar and the sign for "without end".
+		var fill := 1.0 if ammo.unlimited else clampf(float(ammo.count) / FULL_AMMO_BAR, 0.0, 1.0)
+		var shots_color := _ammo_color(FULL_AMMO_BAR if ammo.unlimited else ammo.count)
 		if fill > 0.0:
-			_box(Rect2(bar.position, Vector2(maxf(12, bar.size.x * fill), bar.size.y)), _ammo_color(ammo.count), Color.TRANSPARENT, 0, 6)
-		_text(Vector2(panel.end.x - 26, bar.get_center().y), str(ammo.count), 20, _ammo_color(ammo.count), 4)
+			_box(Rect2(bar.position, Vector2(maxf(12, bar.size.x * fill), bar.size.y)), shots_color, Color.TRANSPARENT, 0, 6)
+		_text(Vector2(panel.end.x - 26, bar.get_center().y), "∞" if ammo.unlimited else str(ammo.count), 20, shots_color, 4)
 		return
 
 	if not asking:
@@ -154,7 +156,7 @@ func _draw_tower(tower: Tower, screen: Vector2) -> void:
 	var side := dir.orthogonal() * 16
 	draw_colored_polygon(PackedVector2Array([tip, edge + dir * 24 + side, edge + dir * 24 - side]), border)
 	_box(Rect2(edge - Vector2(34, 34), Vector2(68, 68)), Color(0.85, 0.2, 0.2, 0.92) if low else UiKit.NIGHT, border, 3, 34)
-	_text(edge, str(ammo.count), 26, _ammo_color(ammo.count))
+	_text(edge, "∞" if ammo.unlimited else str(ammo.count), 26, _ammo_color(FULL_AMMO_BAR if ammo.unlimited else ammo.count))
 	_pill(edge + Vector2(0, -54 if dir.y > 0 else 54), label, 18, UiKit.NIGHT, Color.WHITE)
 
 

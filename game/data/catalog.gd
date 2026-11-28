@@ -13,6 +13,9 @@ const LEVELS: Array[LevelDef] = [
 ## The tower every spot gets: it starts as a wooden tower and grows through its ranks.
 const TOWER: TowerKind = preload("res://data/tower.tres")
 
+## The castle as a tower: arrows without end, fire arrows later, its model stays the castle.
+const CASTLE_TOWER: TowerKind = preload("res://data/castle_tower.tres")
+
 ## The hero's skins; the first one is the free knight every child has. The server keeps what a skin costs and who
 ## owns it, by [member HeroSkin.id].
 const SKINS: Array[HeroSkin] = [

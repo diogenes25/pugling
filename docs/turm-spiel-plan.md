@@ -233,9 +233,9 @@ game/
   project.godot, export_presets.cfg, Main.tscn
   autoload/   log.gd (Log.line → „TURM hh:mm:ss …“), api.gd (alle Server-Aufrufe), tower_server.gd (was das
               Spiel von einem Server verlangt), fake_api.gd (Attrappe für Läufe ohne Server), api_result.gd
-  data/       balance.gd (Stellschrauben), catalog.gd (Listen: Karten, Turm-Mix, Gegner),
-              level_def.gd + lichtung/flussfurt/burgberg/schlucht.tres, tower_kind.gd + bolt_tower/catapult.tres,
-              projectile_kind.gd + 5 .tres, enemy_kind.gd + minion/warrior/boss/runner/shield/healer.tres,
+  data/       balance.gd (Stellschrauben), catalog.gd (Listen: Karten, Turm, Burg-Turm, Gegner),
+              level_def.gd + lichtung/flussfurt/burgberg/schlucht.tres, tower_kind.gd + tower/castle_tower.tres,
+              tower_rank.gd + rank_*.tres/castle_*.tres (Ränge), projectile_kind.gd + 5 .tres, enemy_kind.gd + minion/warrior/boss/runner/shield/healer.tres,
               hero_skin.gd + skin_*.tres, game_progress.gd (Trophäen, Serie, Spiel-Truhe vom Server), home_info.gd,
               tower_run.gd, tower_target.gd, tower_token.gd (was der Server zu einem Lauf schickt)
   core/       reine Regeln, einzeln getestet: tower_ammo, tower_level, run_tally, run_score, wave_plan,
@@ -267,7 +267,7 @@ Spielstand.
   erweitert (`heroes/hero_look.gd`).
   - `update(dt, moving, yaw)` schaltet zwischen Stehen und Laufen um. Ein flaches Bild spiegelt sich dabei
     höchstens nach `yaw`.
-  - `play(action)` spielt die Momente `PICK_UP`, `LAY_DOWN`, `GIVE`, `SHOOT`, `CORRECT`, `WRONG`, `VICTORY` und
+  - `play(action)` spielt die Momente `PICK_UP`, `LAY_DOWN`, `GIVE`, `STRIKE`, `CORRECT`, `WRONG`, `VICTORY` und
     `DEFEAT`. Für Learning Dad passen etwa thumbs-up zu `CORRECT`, facepalm zu `WRONG` und boxing-win zu
     `VICTORY`.
   - Danach in `level/level.gd` die Konstante `HERO_LOOK` auf die neue Szene zeigen lassen. Position, Tragen und
@@ -275,14 +275,14 @@ Spielstand.
 - **… Sound:** eine Datei nach `assets/sfx/`, dann in `level/sounds.gd` einen Handler an das passende Signal
   hängen (`shot_fired`, `enemy_defeated`, `word_picked_up`, `word_assigned`, `castle_hit`, `level_ended` …).
   `shot_fired` liefert das Geschoss mit Typ und Schütze, daran entscheidet sich der Klang (`shot_sound`).
-- **… einen Turmtyp** (Kanone): eine neue `.tres` neben `data/catapult.tres` und ein Eintrag in
-  `Catalog.TOWER_MIX`.
-  - Felder: Modell, Reichweite, Takt, Mündungshöhe, normales und starkes Geschoss (je eine
-    `ProjectileKind`-Ressource).
+- **… einen Turm-Rang** (Kanone): eine neue `data/rank_*.tres` (`TowerRank`) und ihr Eintrag in `ranks` von
+  `data/tower.tres` (seit Etappe 5 gibt es eine Turmart, die durch ihre Ränge wächst).
+  - Felder: Name fürs Banner, ab welcher Stufe und mit wie vielen richtigen Wörtern, Modell, Geschoss
+    (`ProjectileKind`), Takt, Mündungshöhe, `volley` (Geschosse je Schuss), `glow` (Ring am Boden), Rückmeldezeile.
   - `blast = true` gibt Mündungsfeuer, Rauch und Rückstoß (`level/feedback.gd`, Signal `tower_fired`).
-  - Ein Geschoss mit Bogen ist `arc > 0`, ein eigenes Modell statt der Kugel steht in `model`.
-  - Die Turmplätze einer Karte nehmen die Typen aus `TOWER_MIX` reihum. Für feste Typen je Platz braucht
-    `LevelDef` ein Feld dafür.
+  - Ein Geschoss mit Bogen ist `arc > 0`, ein eigenes Modell statt der Kugel steht in `model`, `splash > 0` brennt
+    die Gegner im Umkreis mit.
+  - Die Burg ist ein eigener Turm (`data/castle_tower.tres`, Ränge ohne Modell – die Burg bleibt die Burg).
 - **… eine Karte:** eine neue `.tres` neben `data/lichtung.tres` und ein Eintrag in `Catalog.LEVELS`.
 - **… einen Skin:** eine neue `data/skin_*.tres` (Id, Name, Farbton), ein Eintrag in `Catalog.SKINS` und derselbe
   Id mit Preis in `Gamification:TowerGame:Skins` (appsettings.json des Servers). Ein Skin, den der Server anbietet,
@@ -364,13 +364,10 @@ Die drei Erweiterungen, jeweils an der vorgesehenen Nahtstelle:
   - Derselbe Klang spielt höchstens alle 0,09 s, sonst wird Dauerfeuer zu Lärm.
   - Die 13 Effekte sind selbst erzeugt (`game/tools/sfx.py`), ohne Download und ohne fremde Lizenz. Zwölf davon
     hängen an einem Ereignis. `tap.wav` ist für Knöpfe gedacht und noch nicht angeschlossen.
-- **Katapult-Turm** (`data/catapult.tres`): Er wirft Steinbrocken im Bogen (`arc`, Modell
-  `projectile_catapult`).
-  - Werte: Reichweite 8,5, ein Wurf alle 1,5 s, Schaden 2.
-  - Ein starker Turm wirft „Feuerkugeln“ (Schaden 3, mit Funkenschweif).
-  - Beim Abschuss gibt es Mündungsfeuer, Rauch und einen Rückstoß des Turmmodells (`Fx.blast`, `Fx.recoil`,
-    über das Signal `tower_fired`).
-  - Die Karten nehmen `Catalog.TOWER_MIX` reihum: Bolzenturm, Katapult, Bolzenturm, …
+- **Turm-Ränge** (seit Etappe 5, [turm-spiel-etappe-5-plan.md](turm-spiel-etappe-5-plan.md)): Jeder Turm startet als
+  Holzturm mit Pfeilen und wächst zum Steinturm (Steine im Bogen), Katapult (Feuerbälle mit Mündungsfeuer, Rauch und
+  Rückstoß) und Meister-Katapult (Feuer mit Flächenschaden). Ein Rang verlangt eine Stufe **und** richtige Wörter;
+  Abschüsse heben nur die Stufe. Die Burg schießt selbst, ohne Munition, und steigt halb so schnell auf.
 
 ### Netz & Betrieb
 

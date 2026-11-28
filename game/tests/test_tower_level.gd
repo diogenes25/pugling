@@ -108,3 +108,40 @@ func test_the_ranks_shoot_arrows_then_stones_then_fire_then_fire_that_burns_arou
 		check(ranks[i].shot_interval > ranks[i - 1].shot_interval, "rank %d to fire more slowly than rank %d" % [i + 1, i])
 	check(ranks[3].shot.splash > 0.0 and ranks[2].shot.splash == 0.0, "only the master catapult's fire to burn around")
 
+
+func test_the_castle_needs_twice_the_power_for_every_level() -> void:
+	var castle := TowerLevel.new()
+	castle.factor = Balance.CASTLE_LEVEL_FACTOR
+	check(not castle.add(3), "three points not to lift the castle")
+	check(not castle.add(3), "six points not to lift the castle (a tower would be on level 2)")
+	check(castle.add(2), "eight points to lift the castle")
+	equal(2, castle.level)
+	near(0.0, castle.progress())
+
+
+func test_a_wrong_word_takes_back_progress_but_never_a_level() -> void:
+	var castle := TowerLevel.new()
+	castle.factor = Balance.CASTLE_LEVEL_FACTOR
+	castle.add(3)
+	castle.add(3)
+	castle.add(3)
+	equal(2, castle.level)
+	equal(1, castle.lose(3))
+	equal(8, castle.total())
+	equal(2, castle.level)
+	equal(0, castle.lose(2))
+	equal(8, castle.total())
+	var young := TowerLevel.new()
+	young.factor = Balance.CASTLE_LEVEL_FACTOR
+	young.add(3)
+	equal(2, young.lose(2))
+	equal(1, young.total())
+
+
+func test_the_castle_shoots_arrows_then_fire_arrows_then_two_at_once() -> void:
+	var ranks := Catalog.CASTLE_TOWER.ranks
+	equal(["bolt", "fire-arrow", "fire-arrow"] as Array[String], ranks.map(func(r: TowerRank) -> String: return r.shot.id) as Array[String])
+	equal([1, 1, 2] as Array[int], ranks.map(func(r: TowerRank) -> int: return r.volley) as Array[int])
+	equal([0, 2, 5] as Array[int], ranks.map(func(r: TowerRank) -> int: return r.min_words) as Array[int])
+	check(ranks.all(func(r: TowerRank) -> bool: return r.model == ""), "the castle to keep its model through every rank")
+

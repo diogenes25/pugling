@@ -113,11 +113,14 @@ func path_point(enemy: Enemy) -> Geo.PathPoint:
 	return Geo.point_at(_def.paths[enemy.path], enemy.distance)
 
 
-## The living enemy in reach that is closest to the castle (what a tower shoots at), or null.
-func foremost(from: Vector2, reach: float) -> Enemy:
+## The living enemy in reach that is closest to the castle (what a tower shoots at), or null; [param skip] are left
+## out (the other arrows of a volley).
+func foremost(from: Vector2, reach: float, skip: Array[Enemy] = []) -> Enemy:
 	var best: Enemy = null
 	for enemy: Enemy in all:
-		if not enemy.dying and enemy.ground().distance_to(from) <= reach and (best == null or enemy.remaining < best.remaining):
+		if enemy.dying or skip.has(enemy):
+			continue
+		if enemy.ground().distance_to(from) <= reach and (best == null or enemy.remaining < best.remaining):
 			best = enemy
 	return best
 

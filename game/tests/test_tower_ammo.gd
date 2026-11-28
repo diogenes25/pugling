@@ -39,3 +39,20 @@ func test_three_shots_or_fewer_count_as_low() -> void:
 	check(not ammo.is_low(), "4 shots not to be low")
 	ammo.use()
 	check(ammo.is_low(), "3 shots to be low")
+
+
+func test_the_castle_never_spends_or_loses_a_shot() -> void:
+	var ammo := TowerAmmo.new()
+	ammo.unlimited = true
+	for i: int in 40:
+		ammo.use()
+	ammo.penalize()
+	ammo.refill(3)
+	equal(Balance.START_AMMO, ammo.count)
+	check(not ammo.is_low(), "the castle never to count as low")
+	ammo.count = 0
+	check(not ammo.empty(), "the castle never to be empty, whatever its count says")
+	var tower := TowerAmmo.new()
+	tower.count = 0
+	check(tower.empty(), "a tower without shots to be empty")
+

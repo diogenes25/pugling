@@ -16,6 +16,10 @@ var words: int = 0
 ## Enemies the tower's shots finished off.
 var kills: int = 0
 
+## How many times the usual power every level costs: 1 for a tower, [constant Balance.CASTLE_LEVEL_FACTOR] for the
+## castle.
+var factor: int = 1
+
 
 ## The summed word value a tower needs to reach the level after [param current]: each level costs one step more
 ## than the one before (4, 12, 24, 40 ...).
@@ -43,9 +47,22 @@ func total() -> int:
 	return power + kills / Balance.KILLS_PER_POWER
 
 
+## A wrong word at the castle: takes [param value] off the way to the next level, but never below the level it has
+## reached. Returns the power it took.
+func lose(value: int) -> int:
+	var lost := mini(value, total() - _threshold(level - 1))
+	power -= lost
+	return lost
+
+
+## The power that reaches the level after [param current] for this tower (0 for current 0).
+func _threshold(current: int) -> int:
+	return needed(current) * factor
+
+
 func _grow() -> bool:
 	var before := level
-	while total() >= needed(level):
+	while total() >= _threshold(level):
 		level += 1
 	return level > before
 
@@ -57,5 +74,5 @@ func damage_bonus() -> int:
 
 ## How far the tower is on its way to the next level, 0 to 1.
 func progress() -> float:
-	var from := 0 if level == 1 else needed(level - 1)
-	return float(total() - from) / float(needed(level) - from)
+	var from := 0 if level == 1 else _threshold(level - 1)
+	return float(total() - from) / float(_threshold(level) - from)

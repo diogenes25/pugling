@@ -33,9 +33,9 @@ test_several_paths_take_turns|core/wave_plan.gd|s/spawn.path = spawned % _paths/
 test_a_tower_gains_its_second_level_at_four_value_points|data/balance.gd|s/LEVEL_STEP: int = 4/LEVEL_STEP: int = 3/
 test_every_level_costs_one_step_more_than_the_one_before|core/tower_level.gd|s|current \* (current + 1) / 2|current|
 test_a_new_word_lifts_a_tower_faster_than_a_well_learned_one|core/tower_level.gd|s/^\tpower += value$/\tpower += 1 + value * 0/
-test_one_big_word_can_lift_a_tower_two_levels_and_reports_it_once|core/tower_level.gd|s/^\twhile total() >= needed(level):$/\tif total() >= needed(level):/
+test_one_big_word_can_lift_a_tower_two_levels_and_reports_it_once|core/tower_level.gd|s/^\twhile total() >= _threshold(level):$/\tif total() >= _threshold(level):/
 test_every_level_adds_one_damage|core/tower_level.gd|s/^\treturn level - 1$/\treturn level/
-test_the_progress_runs_from_the_last_threshold_to_the_next|core/tower_level.gd|s/var from := 0 if level == 1 else needed(level - 1)/var from := 0 * level/
+test_the_progress_runs_from_the_last_threshold_to_the_next|core/tower_level.gd|s/var from := 0 if level == 1 else _threshold(level - 1)/var from := 0 * level/
 test_a_kill_pays_what_the_enemy_is_worth|core/run_score.gd|s/_kill_points += kind.points/_kill_points += 10 + kind.points * 0/
 test_a_new_word_pays_three_times_a_well_learned_one|core/run_score.gd|s/_word_points += Balance.WORD_POINTS \* value/_word_points += Balance.WORD_POINTS + value * 0/
 test_a_tower_level_pays_a_hundred_times_the_level|core/run_score.gd|s/_level_points += Balance.LEVEL_POINTS \* level/_level_points += Balance.LEVEL_POINTS + level * 0/
@@ -63,6 +63,12 @@ test_a_rank_needs_its_level_and_its_correct_words|data/tower_kind.gd|s/ and leve
 test_a_rank_needs_its_level_and_its_correct_words|data/rank_master.tres|s/^from_level = 8/from_level = 7/
 test_the_ranks_shoot_arrows_then_stones_then_fire_then_fire_that_burns_around|data/rank_catapult.tres|s/^shot_interval = 1.5/shot_interval = 1.0/
 test_the_ranks_shoot_arrows_then_stones_then_fire_then_fire_that_burns_around|data/master_boulder.tres|s/^splash = 2.0/splash = 0.0/
+test_the_castle_never_spends_or_loses_a_shot|core/tower_ammo.gd|/^func use/,/^func refill_size/ s/\tif not unlimited:/\tif true:/
+test_the_castle_never_spends_or_loses_a_shot|core/tower_ammo.gd|s/return not unlimited and count <= 0/return count <= 0/
+test_the_castle_needs_twice_the_power_for_every_level|data/balance.gd|s/CASTLE_LEVEL_FACTOR: int = 2/CASTLE_LEVEL_FACTOR: int = 1/
+test_a_wrong_word_takes_back_progress_but_never_a_level|core/tower_level.gd|s/var lost := mini(value, total() - _threshold(level - 1))/var lost := value/
+test_the_castle_shoots_arrows_then_fire_arrows_then_two_at_once|data/castle_double.tres|s/^volley = 2/volley = 1/
+test_the_castle_alone_falls_early_and_does_not_carry_the_hero_further|data/castle_arrows.tres|s/^shot_interval = 2.0/shot_interval = 1.2/
 test_the_next_step_is_the_first_one_not_reached_yet|core/trophy_path.gd|s/if total < step.trophies:/if total <= step.trophies:/
 test_reached_counts_the_steps_at_or_below_the_total|core/trophy_path.gd|s/if total >= step.trophies:/if total > step.trophies:/
 test_the_progress_runs_from_the_last_reached_step_to_the_next|core/trophy_path.gd|s/var from := 0 if done == 0 else steps\[done - 1\].trophies/var from := 0 * done/

@@ -4,7 +4,7 @@ tags: [bereich/turmspiel, typ/plan]
 
 # Vokabel-Türme, Etappe 5: Rückmeldung des Vaters nach der Handy-Runde
 
-Stand 2026-11-28, **nur geplant, nichts gebaut; Fragen an den Vater entschieden (am Ende)**. Grundlage ist die Rückmeldung des Vaters nach der Runde mit der
+Stand 2026-11-28, **alle sechs Schritte gebaut und headless geprüft** (je Schritt ein Vermerk); Handy-Runde steht aus (siehe „Am Gerät prüfen“ am Ende). Grundlage ist die Rückmeldung des Vaters nach der Runde mit der
 Etappe-4-APK („schon ziemlich gut, einige Änderungen“). Umgesetzt wird in einer eigenen Sitzung auf dem Branch
 `turmspiel-gdscript` (Stand `ea91c200`). Vorgänger: [turm-spiel-ausbau-plan.md](turm-spiel-ausbau-plan.md),
 Technik: [turm-spiel-plan.md](turm-spiel-plan.md).
@@ -231,6 +231,29 @@ Wörter kein Rang 2), `tests/test_balance.gd` neu gerechnet (Rang 3 schießt lan
 
 ## Schritt 6 – Die Burg als Turm
 
+> **Gebaut und geprüft (2026-11-28):** Die Burg ist der letzte Eintrag in `Towers.all` (`Towers.castle`,
+> `data/castle_tower.tres`): sie fragt wie jeder Turm nach einer Bedeutung, schießt ohne Munition (`TowerAmmo.unlimited`,
+> nie „leer“, nie „knapp“, Schild zeigt ∞) und steigt mit doppelter Kraft je Stufe auf (`TowerLevel.factor`,
+> `CASTLE_LEVEL_FACTOR` = 2). Ein falsches Wort zieht ihr den Wortwert vom Weg zur nächsten Stufe ab, nie unter die
+> erreichte Stufe (`TowerLevel.lose`), Rückmeldung „−n Kraft“. Ränge ohne Modell (die Burg bleibt die Burg): Burg
+> (Pfeile) → Feuerburg (Stufe 3 + 2 Wörter, Feuerpfeile) → Doppelte Feuerburg (Stufe 5 + 5 Wörter, zwei Feuerpfeile
+> je Schuss, `TowerRank.volley`).
+>
+> **Server:** keine Änderung. `AssignAsync` bewertet über das versiegelte Item der Bedeutung und die Lauf-Zeile,
+> `TowerSlots` ist nur Auskunft in der Antwort und wird vom Spiel nicht gelesen; ein sechster fragender Turm geht.
+>
+> **Abweichung vom Startwert:** 1 Schaden alle **2,0 s** (Reichweite 6), nicht 1,2 s. Gemessen (Regeltest
+> `test_the_castle_alone_falls_early_and_does_not_carry_the_hero_further`, Modell zugunsten der Spieler): die Burg allein
+> fällt in Welle 3, mit dem Ritter in Welle 7 – so spät wie der Ritter allein. Mit 1,2 s hielten beide eine Welle
+> länger. „Burg + Ritter verlieren spätestens in Welle 3“ ist mit dem Ritter aus Schritt 2 nicht erreichbar, weil
+> schon der Ritter allein (wie früher der Bolzen-Held) bis Welle 7 hält; die Burg macht einen Lauf ohne Wörter
+> nicht länger. Smoke `_castle_tower`, `_castle_falls` (Burg schießt, fällt trotzdem spätestens in Welle 3, wenn der
+> Ritter fern steht); rote Proben je Regel.
+>
+> **Nebenbei behoben:** Pfeile, die nach dem Laufende noch flogen, zählten weiter – das Ergebnis zeigte dann mehr Punkte
+> als der gespeicherte Rekord (mit der dauerfeuernden Burg wurde das wahrscheinlich und fiel im Smoke-Lauf auf). Nach
+> dem Ende verpuffen Treffer jetzt (`Level._on_hit`), Smoke-Fall in `_time_up`.
+
 **Ist:** Die Burg ist nur Ziel (`Balance.CASTLE_LIVES`), sie schießt nicht.
 
 **Soll:** Die Burg ist ein Turm, der nie ohne Pfeile dasteht, aber langsamer aufsteigt.
@@ -272,3 +295,24 @@ Balance-Gegenprobe wie oben.
 4. **Deckel fürs Feld:** Ab 6 losen Wörtern lässt ein Träger goldene Funken und ein paar Punkte fallen, kein Wort.
 5. **Ritter:** nicht eigens gefragt – es gilt der Vorschlag: er schlägt den nächsten Gegner in Reichweite, der
    Spieler steuert durch Hinlaufen.
+
+## Am Gerät prüfen (Handy-Runde nach Etappe 5)
+
+Headless geprüft ist alles oben; nicht ohne Bildschirm und Daumen zu sehen ist:
+
+1. **Ende-Knopf:** Tür-Symbol oben rechts neben dem Zahnrad erkennbar? Rückfrage gut lesbar, „Ja“ beendet die App
+   wirklich (auf Android `get_tree().quit()`), die Zurück-Taste öffnet/schließt die Rückfrage.
+2. **Schwert:** Wirken die Schläge (Clip, Funken, Schwertklang) und dreht sich der Ritter zum Gegner? Fühlt sich
+   1,6 s zwischen zwei Schlägen zu träge an? (Bewusst langsam, siehe Schritt 2 – sonst hält der Ritter allein.)
+3. **Wörter:** Passen gefühlt mehr gefallene Wörter zu den Türmen? Bleibt das Feld mit dem Deckel (6 Wörter, dann
+   Goldfunken) übersichtlich, und versteht das Kind die Funken?
+4. **Lager:** Zelt, Kisten und Ring an jeder Karte gut sichtbar und nicht im Weg? Lassen sich die acht Schilder im
+   Lager lesen, ohne dass sie sich überdecken? Knopf „einlagern“, Anzeige „Lager n/8“, Blinken vor dem Verfall.
+5. **Turm-Ränge:** Modellwechsel Holz → Stein → Katapult → Meister mit Staub, Gold, Banner und Klang; Steine im Bogen,
+   Feuerbälle, Glühring; Schildfarbe je Rang.
+6. **Burg als Turm:** Schild über der Burg (Bedeutung, ∞) gut platziert? Geben-Knopf an der Burg erreichbar, Feuerpfeile
+   und Doppelschuss sichtbar, Rückmeldung „−n Kraft“ bei falschem Wort.
+7. **Balance im echten Lauf:** Kippt ein Lauf ohne Wörter weiterhin früh (Ritter + Burg)? Wie schnell kommen die Ränge
+   mit Wörtern (Steinturm braucht Stufe 3 und 2 Wörter)?
+8. **Karten:** Die Freifläche ums Lager hat die Bäume und Steine aller Karten neu gestreut – sehen die Karten noch gut
+   aus, ist nichts Wichtiges zugestellt?
