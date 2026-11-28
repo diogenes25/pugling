@@ -20,6 +20,10 @@ extends Resource
 ## A model from the scenery pack instead of the plain sphere ("" for the sphere).
 @export var model: String = ""
 
+## A prop from the character pack that flies nose first, by file name ("" for none): the arrow. It wins over
+## [member model].
+@export var prop: String = ""
+
 ## Height of the bow the projectile flies, in units; 0 flies straight (arrows), more is a lobbed stone.
 @export var arc: float = 0.0
 

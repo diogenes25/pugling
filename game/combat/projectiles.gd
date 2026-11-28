@@ -61,6 +61,7 @@ func fire_aimed(kind: ProjectileKind, shooter: Projectile.Shooter, from: Vector3
 	projectile.node.position = from
 	projectile.node.scale = Vector3.ONE * kind.size
 	add_child(projectile.node)
+	_point(projectile.node, projectile.aim)
 	if kind.burning:
 		projectile.node.add_child(Fx.trail(kind.color))
 	_flying.append(projectile)
@@ -95,6 +96,8 @@ func move(dt: float, enemies: Array[Enemy] = []) -> Array[Hit]:
 			projectile.node.position = projectile.track + Vector3.UP * (projectile.kind.arc * 4 * share * (1 - share))
 			if projectile.kind.arc > 0.0:
 				projectile.node.rotate_x(6 * dt)
+			else:
+				_point(projectile.node, to)
 			continue
 		projectile.node.queue_free()
 		_flying.remove_at(i)
@@ -114,6 +117,7 @@ func _fly_aimed(projectile: Projectile, dt: float, enemies: Array[Enemy]) -> Hit
 		var step := minf(left, Balance.HERO_HIT_RADIUS * 0.5)
 		left -= step
 		projectile.reach -= step
+		projectile.flown += step
 		projectile.track += projectile.aim * step
 		projectile.node.position = projectile.track
 		var at := Vector2(projectile.track.x, projectile.track.z)
@@ -129,7 +133,21 @@ func _fly_aimed(projectile: Projectile, dt: float, enemies: Array[Enemy]) -> Hit
 	return null
 
 
+## Turns a projectile's node so its nose points along [param direction].
+static func _point(node: Node3D, direction: Vector3) -> void:
+	if direction.length() > 0.001 and absf(direction.normalized().y) < 0.99:
+		node.basis = Basis.looking_at(direction).scaled(node.scale)
+
+
 func _body(kind: ProjectileKind) -> Node3D:
+	if kind.prop != "":
+		# The pack's arrow is long along y with its point at -y; the holder's -z is the direction of flight.
+		var holder := Node3D.new()
+		var arrow := Models.character(kind.prop).instantiate() as Node3D
+		arrow.rotation = Vector3(PI / 2, 0, 0)
+		arrow.scale = Vector3.ONE * 1.8
+		holder.add_child(arrow)
+		return holder
 	if kind.model != "":
 		return Models.scenery(kind.model).instantiate() as Node3D
 	if not _materials.has(kind):

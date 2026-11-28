@@ -34,6 +34,11 @@ func setup(events: GameEvents, scene: Node3D, controls: LevelControls, towers: T
 
 
 func _on_projectile_hit(projectile: Projectile, at: Vector3) -> void:
+	if projectile.from == Projectile.Shooter.HERO:
+		# The hero sees what his bolt took: gold and bigger for a long shot, so aiming from afar feels worth it.
+		var long := HeroShot.long_shot(projectile.aimed, projectile.flown)
+		Fx.number(_scene, at + Vector3(0, 0.6, 0), ("-%d!" if long else "-%d") % projectile.damage,
+				UiKit.GOLD if long else Color.WHITE, 1.4 if long else 1.0)
 	var kind := projectile.kind
 	if kind.arc > 0.0:
 		Fx.burst(_scene, at, kind.color.lightened(0.3), 22, 0.7)

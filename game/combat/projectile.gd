@@ -31,6 +31,9 @@ var aim: Vector3 = Vector3.ZERO
 ## How far an aimed bolt may still fly before it falls to the ground.
 var reach: float = 0.0
 
+## The hero's thumb aimed it (a tap lets the game aim, see [HeroShot]).
+var aimed: bool = false
+
 ## Its node in the scene.
 var node: Node3D
 

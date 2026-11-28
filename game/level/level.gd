@@ -167,6 +167,7 @@ func _process(delta: float) -> void:
 func _move_hero(dt: float) -> void:
 	# Keyboard arrows as a desktop fallback for the left thumb. Screen up is world -Z (the camera looks north).
 	var keys := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	hero.aiming = _aim.vector if _aim.aiming() else Vector2.ZERO
 	hero.move(dt, _stick.vector if _stick.vector != Vector2.ZERO else keys, _clock)
 	_follow_hero()
 
@@ -227,7 +228,8 @@ func shoot(direction: Vector2) -> Projectile:
 	if _over or _paused or not hero.quiver.ready():
 		return null
 	var aim := direction
-	if aim.length() < 0.01:
+	var aimed := aim.length() >= 0.01
+	if not aimed:
 		var target := enemies.nearest(hero.ground, Balance.HERO_SHOT_RANGE)
 		if target == null:
 			return null
@@ -235,7 +237,9 @@ func shoot(direction: Vector2) -> Projectile:
 	hero.quiver.use(HeroLevel.reload_time(_hero_level))
 	hero.face(aim)
 	var bolt := projectiles.fire_aimed(Catalog.HERO_BOLT, Projectile.Shooter.HERO, hero.position + Vector3(0, 1.2, 0),
-			aim, Balance.HERO_SHOT_RANGE, HeroLevel.damage_bonus(_hero_level))
+			aim, Balance.HERO_SHOT_RANGE)
+	bolt.aimed = aimed
+	bolt.damage = HeroShot.damage(aimed, 0.0, _hero_level)
 	tally.hero_shot()
 	hero.look.play(HeroLook.Action.SHOOT)
 	events.shot_fired.emit(bolt)
@@ -245,6 +249,9 @@ func shoot(direction: Vector2) -> Projectile:
 func _move_projectiles(dt: float) -> void:
 	for hit: Projectiles.Hit in projectiles.move(dt, enemies.all):
 		var projectile := hit.projectile
+		# A bolt's damage depends on how far it flew (a long aimed shot counts most).
+		if projectile.from == Projectile.Shooter.HERO:
+			projectile.damage = HeroShot.damage(projectile.aimed, projectile.flown, _hero_level)
 		events.projectile_hit.emit(projectile, hit.at)
 		_on_hit(projectile.target, projectile.damage, projectile.from, projectile.tower)
 		# The master catapult's fire burns everyone around the target a little.
@@ -283,13 +290,22 @@ func _on_hit(enemy: Enemy, damage: int, by: Projectile.Shooter, tower: Tower = n
 			score.spark()
 			events.sparks_dropped.emit(Geo.to3(fell.pos, 0.8))
 			continue
-		var book := words.drop_beside(fell.pos, fell.dir, asking_groups())
+		var book := words.drop_beside(fell.pos, fell.dir, asking_groups(), asking_targets())
 		if book != null:
 			events.word_appeared.emit(book)
 		else:
 			# Every word of the run is out on the field or in the store: sparks, so a carrier is never worth nothing.
 			score.spark()
 			events.sparks_dropped.emit(Geo.to3(fell.pos, 0.8))
+
+
+## The meanings (tower ids) the towers ask for right now.
+func asking_targets() -> Array[String]:
+	var ids: Array[String] = []
+	for tower: Tower in towers.all:
+		if tower.target != null:
+			ids.append(tower.target.tower_id)
+	return ids
 
 
 ## The token groups of the meanings the towers ask for right now; empty when the server named no groups.
@@ -370,7 +386,7 @@ func _assign() -> void:
 	Log.line("assign '%s' -> '%s': %s" % [token.word, target.prompt,
 		"richtig" if graded.correct else "falsch, erwartet " + graded.expected])
 	if graded.correct:
-		words.pool.consume(token.token_id)
+		words.pool.consume(token.token_id, target.tower_id)
 		graded.value = target.value
 		tower.ammo.refill(target.value)
 		graded.leveled = tower.level.add(target.value)

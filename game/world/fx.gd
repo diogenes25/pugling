@@ -112,6 +112,25 @@ static func burst(parent: Node3D, at: Vector3, color: Color, amount: int, size: 
 	parent.get_tree().create_timer(1.3).timeout.connect(particles.queue_free)
 
 
+## A number that rises above a hit and fades (the damage of the hero's bolt).
+static func number(parent: Node3D, at: Vector3, text: String, color: Color, size: float = 1.0) -> void:
+	var label := Label3D.new()
+	label.text = text
+	label.modulate = color
+	label.outline_modulate = Color(0, 0, 0, 0.9)
+	label.font_size = int(72 * size)
+	label.outline_size = 18
+	label.pixel_size = 0.01
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	label.position = at
+	parent.add_child(label)
+	var tween := label.create_tween().set_parallel()
+	tween.tween_property(label, "position", at + Vector3(0, 1.6, 0), 0.8).set_ease(Tween.EASE_OUT)
+	tween.tween_property(label, "modulate:a", 0.0, 0.8).set_delay(0.3)
+	tween.chain().tween_callback(label.queue_free)
+
+
 static func _sphere(radius: float, segments: int, rings: int) -> SphereMesh:
 	var sphere := SphereMesh.new()
 	sphere.radius = radius

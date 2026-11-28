@@ -3,9 +3,12 @@ extends Node3D
 ## All enemies of a level: spawns them by the [WavePlan], walks them along the paths, and answers the towers'
 ## and the hero's question "whom do I shoot at".
 
-const DEATH_SECONDS: float = 1.3
+## A defeated skeleton collapses into a heap of bones (the pack's skeleton clip, not a doll falling over) and sinks
+## into the ground during its last SINK_SECONDS.
+const DEATH_SECONDS: float = 1.8
+const SINK_SECONDS: float = 0.5
 const WALK_CLIPS: Array[String] = ["Walking_A", "Walking_B", "Running_A"]
-const DEATH_CLIPS: Array[String] = ["Death_A", "Death_B"]
+const DEATH_CLIPS: Array[String] = ["Death_C_Skeletons", "Death_A"]
 
 ## The enemies on the map, the dying ones included.
 var all: Array[Enemy] = []
@@ -69,6 +72,8 @@ func move(dt: float) -> int:
 		if enemy.dying:
 			enemy.dying_time -= dt
 			if enemy.dying_time > 0.0:
+				if enemy.dying_time < SINK_SECONDS:
+					enemy.node.position.y -= dt * 1.2
 				continue
 			enemy.node.queue_free()
 			all.remove_at(i)

@@ -6,9 +6,10 @@
 script = ExtResource("1")
 id = "hero-bolt"
 color = Color(0.55, 0.9, 1, 1)
-size = 1.1
+size = 1.0
 speed = 24
 damage = 2
 model = ""
+prop = "arrow.gltf"
 arc = 0
-burning = true
+burning = false

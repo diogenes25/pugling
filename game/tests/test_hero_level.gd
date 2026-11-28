@@ -26,10 +26,10 @@ func test_the_way_to_the_next_level_runs_from_zero_to_one() -> void:
 
 
 func test_a_higher_level_reloads_a_little_quicker_down_to_a_floor() -> void:
-	near(1.6, HeroLevel.reload_time(1))
-	near(1.52, HeroLevel.reload_time(2))
-	near(1.28, HeroLevel.reload_time(5))
-	near(0.8, HeroLevel.reload_time(11))
+	near(2.0, HeroLevel.reload_time(1))
+	near(1.9, HeroLevel.reload_time(2))
+	near(1.6, HeroLevel.reload_time(5))
+	near(1.0, HeroLevel.reload_time(11))
 	near(0.8, HeroLevel.reload_time(40))
 
 

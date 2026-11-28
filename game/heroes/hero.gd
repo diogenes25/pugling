@@ -15,6 +15,9 @@ var quiver: Quiver = Quiver.new()
 ## How he is shown.
 var look: HeroLook
 
+## Where the right thumb aims (ground plane), or zero while it does not: he turns that way instead of where he walks.
+var aiming: Vector2 = Vector2.ZERO
+
 var _map: MapInfo
 var _book: Node3D
 var _yaw: float = 0.0
@@ -45,8 +48,11 @@ func move(dt: float, direction: Vector2, clock: float) -> void:
 			ground.x += step.x
 		elif _map.walkable(ground + Vector2(0, step.y), Balance.HERO_RADIUS):
 			ground.y += step.y
-		# He turns smoothly towards where the thumb points, so the direction of travel is always visible.
-		_yaw = lerp_angle(_yaw, atan2(direction.x, direction.y), 1 - exp(-14 * dt))
+	# He turns smoothly towards where a thumb points: the aim first, otherwise the direction of travel.
+	var facing := aiming if aiming != Vector2.ZERO else direction if moving else Vector2.ZERO
+	if facing != Vector2.ZERO:
+		_yaw = lerp_angle(_yaw, atan2(facing.x, facing.y), 1 - exp(-14 * dt))
+	look.aim(aiming != Vector2.ZERO)
 	look.update(dt, moving, _yaw)
 	_place(clock)
 

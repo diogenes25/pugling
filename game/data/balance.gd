@@ -21,13 +21,23 @@ const TOWER_REACH: float = 3.6
 ## HERO_SHOT_GAP apart. A bolt flies straight in the aimed direction up to HERO_SHOT_RANGE and hits the first skeleton
 ## within HERO_HIT_RADIUS of its line; a tap without aiming fires at the nearest skeleton in range. Even a hero whose
 ## every bolt lands cannot hold the waves alone (test_balance.gd) - the towers stay the plan, the hero the way back.
-## Measured 2026-11-28: a refill of 1.5 s let the perfect hero hold one wave longer than the old sword; 1.6 s (the
-## sword's swing time, so the same damage per second plus the burst) keeps him at wave 7.
+## Measured 2026-11-28: with 2 damage for every bolt, 1.6 s kept the perfect hero at wave 7 like the old sword. Since
+## aimed and long shots take more (see [HeroShot], wish of the father), a hero shooting from mid range would hold to
+## wave 9 at 1.6 s; 2.0 s brings him back to wave 8 - one wave more than the sword, the price of rewarding good aim.
 const HERO_CHARGES: int = 3
-const HERO_RELOAD: float = 1.6
+const HERO_RELOAD: float = 2.0
 const HERO_SHOT_GAP: float = 0.22
 const HERO_SHOT_RANGE: float = 9.0
 const HERO_HIT_RADIUS: float = 0.9
+
+## What a bolt takes (see [HeroShot]): a tap HERO_AUTO_DAMAGE, an aimed shot HERO_AIMED_DAMAGE and one more for every
+## HERO_RANGE_STEP units it flew - a long shot counts most.
+const HERO_AUTO_DAMAGE: int = 1
+const HERO_AIMED_DAMAGE: int = 2
+const HERO_RANGE_STEP: float = 3.0
+
+## The distance the balance model lets the hero shoot from (test_balance.gd): a fair middle of his range.
+const HERO_MODEL_DISTANCE: float = 4.5
 
 ## The hero's lasting level: the trophies its second level needs (see [method HeroLevel.needed]), the share of his
 ## reload time each level takes off down to the floor, and how many levels add one damage to his bolt.

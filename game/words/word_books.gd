@@ -60,8 +60,8 @@ func can_store(at: Vector2) -> bool:
 
 ## Drops a word of the pool beside the road at a path point, preferably one of the [param asked] token groups; null
 ## when the pool is empty.
-func drop_beside(at: Vector2, dir: Vector2, asked: Array[int] = []) -> WordBook:
-	var id := pool.draw(asked)
+func drop_beside(at: Vector2, dir: Vector2, asked: Array[int] = [], asked_targets: Array[String] = []) -> WordBook:
+	var id := pool.draw(asked, asked_targets)
 	if id == "":
 		return null
 	# The book lands beside the road, inside the map, where the hero can reach it.

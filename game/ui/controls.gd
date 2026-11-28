@@ -18,6 +18,9 @@ signal give_up_pressed
 ## A word of the pick-up list was pressed.
 signal book_picked(book: WordBook)
 
+## Width of the bottom right corner kept free for the aim stick.
+const AIM_CORNER: float = 330.0
+
 const PAUSE_MENU: PackedScene = preload("res://ui/pause_menu.tscn")
 
 var _pick_panel: VBoxContainer = VBoxContainer.new()
@@ -171,8 +174,11 @@ func covers(point: Vector2) -> bool:
 ## Places the controls for the current screen size; call every frame.
 func layout(screen: Vector2) -> void:
 	_pick_panel.position = Vector2(screen.x - _pick_panel.size.x - 28, 110)
-	_give.position = screen - _give.size - Vector2(28, 28)
-	_drop.position = Vector2(screen.x - _drop.size.x - 28, (_give.position.y if _give.visible else screen.y) - _drop.size.y - 18)
+	# The bottom right corner belongs to the aim stick - shooting is what the right thumb does most (wish of the
+	# father, 2026-11-28); giving and laying down sit left of it.
+	var right := screen.x - AIM_CORNER
+	_give.position = Vector2(right - _give.size.x, screen.y - _give.size.y - 28)
+	_drop.position = Vector2(right - _drop.size.x, (_give.position.y if _give.visible else screen.y) - _drop.size.y - 18)
 	_pause.position = Vector2(screen.x - _pause.size.x - 20, 14)
 	_feedback.size = Vector2(screen.x, 60)
 	_feedback.position = Vector2(0, screen.y * 0.16)

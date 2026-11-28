@@ -88,7 +88,7 @@ func _escaped_from_hero(number: int, hero_level: int) -> int:
 	var gap := maxf(def.spawn_interval * Balance.WAVE_INTERVAL_FLOOR,
 			def.spawn_interval * (Balance.WAVE_INTERVAL_START - Balance.WAVE_INTERVAL_RAMP * (number - 1)))
 	var speed := def.monster_speed + minf(Balance.MAX_SPEED_RAMP, Balance.WAVE_SPEED_RAMP * (number - 1))
-	var damage := Catalog.HERO_BOLT.damage + HeroLevel.damage_bonus(hero_level)
+	var damage := HeroShot.damage(true, Balance.HERO_MODEL_DISTANCE, hero_level)
 	var reload := HeroLevel.reload_time(hero_level)
 	var quiver := Quiver.new()
 	var step := 0.05
@@ -128,7 +128,8 @@ func _escaped_from_hero(number: int, hero_level: int) -> int:
 
 func test_a_hero_alone_cannot_hold_the_waves_even_walking_along_every_skeleton() -> void:
 	# Measured with the old bolt (one damage every second): the first skeleton got through in wave 5, the castle fell
-	# in wave 7. The crossbow fires bursts of three but refills slowly and must not be stronger than that.
+	# in wave 7. Aimed shots from mid range take three (decision of the father, 2026-11-28: good aim pays), which buys
+	# the hero one wave more - and no more than that.
 	var lost := 0
 	var first_breach := 0
 	var fallen := 0
@@ -139,8 +140,8 @@ func test_a_hero_alone_cannot_hold_the_waves_even_walking_along_every_skeleton()
 		lost += escaped
 		if lost >= Balance.CASTLE_LIVES and fallen == 0:
 			fallen = number
-	check(first_breach > 0 and first_breach <= 5, "the first skeleton to get past the hero by wave 5 (wave %d)" % first_breach)
-	check(fallen > 0 and fallen <= 7, "the castle to fall by wave 7 with the hero alone (wave %d)" % fallen)
+	check(first_breach > 0 and first_breach <= 7, "the first skeleton to get past the hero by wave 7 (wave %d)" % first_breach)
+	check(fallen > 0 and fallen <= 8, "the castle to fall by wave 8 with the hero alone (wave %d)" % fallen)
 
 
 ## The castle and (when [param with_hero]) the hero on the first map without words, step by step: the hero as in
@@ -184,7 +185,7 @@ func _escaped_from_castle(number: int, with_hero: bool) -> int:
 			for enemy: Array in on_map:
 				if enemy[5] < first[5]:
 					first = enemy
-			first[2] -= EnemyRules.damage_taken(Catalog.HERO_BOLT.damage, first[3])
+			first[2] -= EnemyRules.damage_taken(HeroShot.damage(true, Balance.HERO_MODEL_DISTANCE, 1), first[3])
 			if first[2] <= 0:
 				on_map.erase(first)
 		quiver.tick(step, reload)
@@ -213,10 +214,10 @@ func _castle_falls(escaped: Callable) -> int:
 
 
 func test_the_castle_alone_falls_early_and_does_not_carry_the_hero_further() -> void:
-	# Measured 2026-11-28: the castle alone falls in wave 3, the hero alone in wave 7, both together in wave 7. The
+	# Measured 2026-11-28: the castle alone falls in wave 3, the hero alone in wave 8, both together in wave 8. The
 	# castle's arrows must not turn a run without words into a longer one.
 	var alone := _castle_falls(func(number: int) -> int: return _escaped_from_castle(number, false))
 	var together := _castle_falls(func(number: int) -> int: return _escaped_from_castle(number, true))
 	check(alone > 0 and alone <= 3, "the castle alone to fall by wave 3 (wave %d)" % alone)
-	check(together > 0 and together <= 7, "castle and hero without words to fall by wave 7 like the hero alone (wave %d)" % together)
+	check(together > 0 and together <= 8, "castle and hero without words to fall by wave 8 like the hero alone (wave %d)" % together)
 

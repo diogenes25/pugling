@@ -173,3 +173,47 @@ func test_drops_from_the_asked_groups_fit_a_tower_more_often_than_drops_from_the
 		front += _fitting_share(false, seed_value) / 5.0
 		grouped += _fitting_share(true, seed_value) / 5.0
 	check(grouped >= 0.475, "about every second drop to fit an asking tower (%.3f; from the front %.3f)" % [grouped, front])
+
+
+## Draws every token once, consumes each as correct for the tower "T<id>", so the pool knows all pairs.
+func _all_known(pool: TokenPool) -> void:
+	var drawn: Array[String] = []
+	var id := pool.draw()
+	while id != "":
+		drawn.append(id)
+		id = pool.draw()
+	for token: String in drawn:
+		pool.consume(token, "T" + token)
+
+
+func test_a_proven_word_drops_first_while_its_tower_asks() -> void:
+	var random := RandomNumberGenerator.new()
+	random.seed = 3
+	var pool := TokenPool.new(_ids(12), random, 6)
+	_all_known(pool)
+	var asked: Array[String] = ["Tt09", "Tt02", "Tt11"]
+	var drops: Array[String] = []
+	for i: int in 3:
+		drops.append(pool.draw([0, 1] as Array[int], asked))
+	drops.sort()
+	equal(["t02", "t09", "t11"] as Array[String], drops)
+
+
+func test_a_proven_word_whose_tower_does_not_ask_waits_while_other_words_can_drop() -> void:
+	var random := RandomNumberGenerator.new()
+	random.seed = 5
+	var pool := TokenPool.new(_ids(12), random, 6)
+	var drawn: Array[String] = []
+	for i: int in 12:
+		drawn.append(pool.draw())
+	# The proven word queues up first, the eleven others (given correctly before the pool knew pairs) behind it.
+	var proven := drawn[0]
+	pool.consume(proven, "T" + proven)
+	for i: int in range(1, 12):
+		pool.consume(drawn[i])
+	equal(proven, pool.order()[0])
+	# Nobody asks for its meaning: eleven draws give the eleven others although it stands at the front.
+	for i: int in 11:
+		check(pool.draw([0, 1] as Array[int], ["Tnobody"] as Array[String]) != proven, "the proven word %s to wait" % proven)
+	# Only it is left: rather a word than none.
+	equal(proven, pool.draw([0, 1] as Array[int], ["Tnobody"] as Array[String]))

@@ -340,3 +340,29 @@ Zwei Läufe auf der Lichtung gegen den Heimnetz-Server (Welle 11 und 8, Burg gef
 Am Gerät noch zu sehen: Liegt der Zielstick gut unter dem rechten Daumen neben „geben“/„ablegen“? Trifft man laufende
 Skelette, oder braucht das Tippen-Zielen einen Vorhalt? Sieht die Armbrust in der Hand richtig aus (Griff aus dem
 Rogue-Modell übernommen, nur headless geprüft)?
+
+## Zweite Handy-Runde 2026-11-28 (abends)
+
+Befund des Vaters und Umbau (Regeltests 93/93, Level-, Screens- und Export-Smoke grün; das Handy-Log der Runde war
+nicht lesbar, weil adb die Freigabe verlor):
+
+1. **Wieder viele unbrauchbare Wörter.** Bei 12 Wörtern im Lauf gibt es nur zwei Sechsergruppen, und sechs fragende
+   Türme fragen aus beiden – die Gruppenregel filtert dann nichts. Der Wortvorrat merkt sich jetzt jedes im Lauf
+   richtig zugeordnete Paar: so ein Wort fällt bevorzugt, wenn sein Turm fragt, und gar nicht, solange noch andere
+   Wörter fallen können und keiner danach fragt (`TokenPool.draw`, zwei Regeltests mit roter Probe).
+2. **Zielstick ganz nach rechts.** Die rechte untere Ecke (330 px) gehört dem Zielstick; „geben“/„ablegen“ stehen links
+   daneben.
+3. **Lange Vokabeltexte.** Auf dem Feld steht die Kurzform (ohne Klammern, nur die erste Bedeutung, höchstens 16 Zeichen);
+   die volle Bedeutung zeigt nur der Turm, an dem der Held steht (`Overlay.short_label`).
+4. **Bäume und Steine im Feld** sind weg; nur Türme, Burg, Berge und das Lager blocken (Smoke-Prüfung je Karte). Der Wald
+   jenseits des Randes bleibt.
+5. **Schuss sichtbarer:** Der Ritter hebt die Armbrust, solange der Daumen zielt (Clip `1H_Ranged_Aiming`), und schaut in
+   Zielrichtung; Bolzen und Turmpfeile sind das Pfeil-Modell aus dem Paket und fliegen mit der Spitze voran. Über jedem
+   Treffer des Helden steht die Schadenszahl, golden bei einem Fernschuss.
+6. **Skelette sacken zusammen** (Clip `Death_C_Skeletons`) und versinken danach im Boden.
+7. **Sound:** `tools/sfx.py` neu – gezupfte Saiten, Glocken, Hörner, Trommel, Raumhall statt Rechteck-Piepen; neu sind
+   `crossbow` (Schuss des Helden, lauter als die Türme) und `hit` (Treffer des Helden). Nicht selbst angehört – am Handy prüfen.
+8. **Gezielt mehr Schaden, Fernschuss am meisten** (`HeroShot`): Tippen 1, gezielt 2, +1 je 3 Felder Flug (bis 5).
+   Das Balance-Modell schießt aus mittlerer Entfernung (3 Schaden) und hielt damit bei 1,6 s Nachladen bis Welle 9;
+   mit **2,0 s** fällt die Burg ohne Wörter in Welle 8 – eine Welle später als mit dem Schwert, bewusst als Preis fürs
+   gute Zielen. Wenn sich 2,0 s zu träge anfühlt, ist das der Regler.

@@ -1,7 +1,7 @@
 class_name MapBuilder
 extends Object
 ## Builds the 3D scenery of a map from its [LevelDef]: a hex field (grass, or water where the river runs), the roads
-## of the monster paths, bridges, the castle, mountains, and trees and rocks scattered by the map's seed. Whatever
+## of the monster paths, bridges, the castle, mountains, and a forest beyond the edge (the field itself stays open). Whatever
 ## repeats is drawn as a MultiMesh - a few draw calls instead of thousands of nodes. The order of the random draws
 ## decides how a map looks, so keep it when changing this file.
 
@@ -113,18 +113,8 @@ static func build(def: LevelDef, parent: Node3D) -> MapInfo:
 		map.block(spot, 2.0)
 		draft.keep_clear(spot, 3.2)
 
-	# Inside: loose trees and rocks the hero walks around.
-	var inside := int(def.size.x * def.size.y / 16)
-	for i: int in inside:
-		var at := Vector2(rng.randf_range(1, def.size.x - 1), rng.randf_range(1, def.size.y - 1))
-		if not draft.clear(at, 2.6):
-			continue
-		var rock := rng.randf() < 0.25
-		var size := rng.randf_range(0.9, 1.3)
-		var model := ROCKS[rng.randi_range(0, ROCKS.size() - 1)] if rock else TREES[rng.randi_range(0, TREES.size() - 1)]
-		draft.put(model, at, size, rng.randf() * TAU)
-		map.block(at, (0.45 if rock else 0.7) * size)
-		draft.keep_clear(at, 1.7)
+	# Inside the map no trees or rocks (wish of the father, 2026-11-28): they looked walkable, the hero kept walking
+	# around them, and the field is for running back and forth between words and towers.
 
 	# Beyond the edge: a dense forest with the odd mountain, so the world does not end on screen.
 	var z := -BORDER
