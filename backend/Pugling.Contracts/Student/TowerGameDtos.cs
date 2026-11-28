@@ -59,11 +59,13 @@ public record StartTowerRunDto(int PlanPositionId);
 /// (and pay its coins), but the run goes on for as long as the castle stands. <paramref name="Tokens"/> hold the words
 /// of all towers; they follow the order of the towers only roughly (shuffled within small groups), so the client can
 /// drop words the towers on the field are likely to ask for without learning which token fits which tower. A token
-/// whose tower is not on the field yet acts as a distractor. The app sends a heartbeat about every 15 seconds while the
-/// level is in the foreground.
+/// whose tower is not on the field yet acts as a distractor. <paramref name="TokenGroup"/> is the size of those groups:
+/// the tokens at positions <c>g*TokenGroup</c> to <c>(g+1)*TokenGroup-1</c> are exactly the words of the towers at the
+/// same positions, in another order. The app sends a heartbeat about every 15 seconds while the level is in the
+/// foreground.
 /// </summary>
 public record TowerRunResponse(int RunId, int PlanPositionId, int Goal, int TowerSlots, IReadOnlyList<TowerTarget> Towers,
-    IReadOnlyList<TowerToken> Tokens);
+    IReadOnlyList<TowerToken> Tokens, int TokenGroup);
 
 /// <summary>
 /// A tower: an opaque id and the meaning (German) it asks for. <paramref name="Value"/> is what the word is worth for
