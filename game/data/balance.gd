@@ -15,19 +15,22 @@ const PICKUP_RADIUS: float = 2.6
 ## A tower closer than this to the hero accepts the carried word.
 const TOWER_REACH: float = 3.6
 
-## The hero's sword: one enemy within arm's length, a harder hit than a tower's arrow (a warrior falls in two strokes,
-## a giant does not), but a slow swing - he takes about as many hit points per second as his old bolt did, so even a
-## hero who walks along every skeleton cannot hold the waves alone (test_balance.gd). Without ammo, so empty towers
-## never end a run alone. A stroke lands HERO_STRIKE_DELAY after the swing starts, if the target is then still within
-## HERO_STRIKE_REACH: a skeleton walks on while the blade comes down, and a stroke that misses by a step feels unfair.
-const HERO_MELEE_RANGE: float = 1.6
-const HERO_SWING_INTERVAL: float = 1.6
-const HERO_MELEE_DAMAGE: int = 2
-const HERO_STRIKE_DELAY: float = 0.25
-const HERO_STRIKE_REACH: float = 2.2
+## The hero's crossbow (wish of the father, 2026-11-28: aim and shoot like in Brawl Stars instead of chasing a
+## skeleton with a slow sword). He holds HERO_CHARGES shots; an empty one refills after HERO_RELOAD seconds, one after
+## the other, so he can fire a quick burst at one skeleton and then has to wait. Shots follow each other at least
+## HERO_SHOT_GAP apart. A bolt flies straight in the aimed direction up to HERO_SHOT_RANGE and hits the first skeleton
+## within HERO_HIT_RADIUS of its line; a tap without aiming fires at the nearest skeleton in range. Even a hero whose
+## every bolt lands cannot hold the waves alone (test_balance.gd) - the towers stay the plan, the hero the way back.
+## Measured 2026-11-28: a refill of 1.5 s let the perfect hero hold one wave longer than the old sword; 1.6 s (the
+## sword's swing time, so the same damage per second plus the burst) keeps him at wave 7.
+const HERO_CHARGES: int = 3
+const HERO_RELOAD: float = 1.6
+const HERO_SHOT_GAP: float = 0.22
+const HERO_SHOT_RANGE: float = 9.0
+const HERO_HIT_RADIUS: float = 0.9
 
 ## The hero's lasting level: the trophies its second level needs (see [method HeroLevel.needed]), the share of his
-## swing time each level takes off down to the floor, and how many levels add one damage to his stroke.
+## reload time each level takes off down to the floor, and how many levels add one damage to his bolt.
 const HERO_LEVEL_STEP: int = 30
 const HERO_RELOAD_GAIN: float = 0.05
 const HERO_RELOAD_FLOOR: float = 0.8
@@ -110,6 +113,9 @@ const WAVE_INTERVAL_FLOOR: float = 0.25
 ## Enemies get faster by this per wave, by at most MAX_SPEED_RAMP.
 const WAVE_SPEED_RAMP: float = 0.06
 const MAX_SPEED_RAMP: float = 0.8
+
+## The token group a server that does not name one is assumed to use (see [member TowerRun.token_group]).
+const DEFAULT_TOKEN_GROUP: int = 6
 
 ## Drops come from this many tokens at the front of the pool's queue (of the asked groups first, see [TokenPool]).
 const DROP_WINDOW: int = 8

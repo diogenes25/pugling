@@ -1,7 +1,7 @@
 class_name Hero
 extends Node3D
-## The hero in the world: where he stands, how he walks around obstacles, the word he carries and his sword. How he
-## looks is the business of a [HeroLook]. The camera follows this node.
+## The hero in the world: where he stands, how he walks around obstacles, the word he carries and his crossbow's
+## shots. How he looks is the business of a [HeroLook]. The camera follows this node.
 
 ## His place on the ground.
 var ground: Vector2
@@ -9,14 +9,8 @@ var ground: Vector2
 ## The word he carries, or null.
 var carried: TowerToken
 
-## Time until his sword can swing again.
-var swing: Cooldown = Cooldown.new()
-
-## The enemy his running swing is aimed at, or null; the stroke lands when [member strike_left] runs out.
-var striking: Enemy
-
-## Seconds until the running swing lands.
-var strike_left: float = 0.0
+## His crossbow's shots.
+var quiver: Quiver = Quiver.new()
 
 ## How he is shown.
 var look: HeroLook
@@ -57,11 +51,10 @@ func move(dt: float, direction: Vector2, clock: float) -> void:
 	_place(clock)
 
 
-## Turns him towards a point on the ground (the enemy he strikes); he keeps facing it until he walks again.
-func face(at: Vector2) -> void:
-	var to := at - ground
-	if to.length() > 0.01:
-		_yaw = atan2(to.x, to.y)
+## Turns him towards a direction on the ground (where he shoots); he keeps facing it until he walks again.
+func face(direction: Vector2) -> void:
+	if direction.length() > 0.01:
+		_yaw = atan2(direction.x, direction.y)
 
 
 ## Takes a word into the hand.

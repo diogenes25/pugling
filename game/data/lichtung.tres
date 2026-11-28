@@ -5,10 +5,10 @@
 [resource]
 script = ExtResource("1")
 title = "Lichtung"
-description = "Ein langer Weg, drei Türme nah beieinander – zum Eingewöhnen."
+description = "Ein langer Weg, fünf Türme nah beieinander – zum Eingewöhnen."
 size = Vector2(36, 26)
 paths = Array[PackedVector2Array]([PackedVector2Array(40, 4, 25, 4, 25, 12, 9, 12, 9, 21, 29, 21)])
-tower_spots = PackedVector2Array(17, 7.5, 16, 16.5, 31, 13)
+tower_spots = PackedVector2Array(17, 7.5, 16, 16.5, 31, 13, 31.5, 7.5, 4.5, 16.5)
 player_start = Vector2(19, 16)
 store_spot = Vector2(23, 16.5)
 river = PackedVector2Array()

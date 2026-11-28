@@ -160,6 +160,14 @@ func banner() -> String:
 	return _banner.text if _banner.modulate.a > 0.0 else ""
 
 
+## Whether a screen point lies on one of the buttons, so the aim stick leaves that touch to the button.
+func covers(point: Vector2) -> bool:
+	for control: Control in [_give, _drop, _pause, _pick_panel] as Array[Control]:
+		if control.visible and control.get_global_rect().grow(8).has_point(point):
+			return true
+	return _pause_menu.visible
+
+
 ## Places the controls for the current screen size; call every frame.
 func layout(screen: Vector2) -> void:
 	_pick_panel.position = Vector2(screen.x - _pick_panel.size.x - 28, 110)

@@ -76,8 +76,8 @@ func test_the_words_of_the_first_wave_outweigh_the_shots_of_the_second() -> void
 
 
 ## The hero alone on the first map: how many skeletons of wave [param number] reach the castle. The model is on the
-## hero's side - he walks along with every skeleton for free and always strikes the one that will reach the castle
-## first, every swing lands - so a wave he cannot hold here he cannot hold in a real run either.
+## hero's side - he is always in range of every skeleton, fires at the one that will reach the castle first the moment
+## a shot is loaded, and every bolt lands - so a wave he cannot hold here he cannot hold in a real run either.
 func _escaped_from_hero(number: int, hero_level: int) -> int:
 	var def := Catalog.LEVELS[0]
 	var plan := WavePlan.new(def.spawn_interval, def.monster_speed, 1, MINION, WARRIOR, BOSS)
@@ -88,8 +88,10 @@ func _escaped_from_hero(number: int, hero_level: int) -> int:
 	var gap := maxf(def.spawn_interval * Balance.WAVE_INTERVAL_FLOOR,
 			def.spawn_interval * (Balance.WAVE_INTERVAL_START - Balance.WAVE_INTERVAL_RAMP * (number - 1)))
 	var speed := def.monster_speed + minf(Balance.MAX_SPEED_RAMP, Balance.WAVE_SPEED_RAMP * (number - 1))
-	var damage := Balance.HERO_MELEE_DAMAGE + HeroLevel.damage_bonus(hero_level)
-	var swing := HeroLevel.swing_interval(hero_level)
+	var damage := Catalog.HERO_BOLT.damage + HeroLevel.damage_bonus(hero_level)
+	var reload := HeroLevel.reload_time(hero_level)
+	var quiver := Quiver.new()
+	var step := 0.05
 	# Every skeleton as [arrival on the map, arrival at the castle, hit points, armour].
 	var coming: Array[Array] = []
 	var troop := plan.troop(number)
@@ -108,22 +110,25 @@ func _escaped_from_hero(number: int, hero_level: int) -> int:
 				escaped += 1
 		if on_map.is_empty():
 			if not coming.is_empty():
+				quiver.tick(coming[0][0] - clock, reload)
 				clock = coming[0][0]
 			continue
-		var first: Array = on_map[0]
-		for enemy: Array in on_map:
-			if enemy[1] < first[1]:
-				first = enemy
-		first[2] -= EnemyRules.damage_taken(damage, first[3])
-		if first[2] <= 0:
-			on_map.erase(first)
-		clock += swing
+		if quiver.use(reload):
+			var first: Array = on_map[0]
+			for enemy: Array in on_map:
+				if enemy[1] < first[1]:
+					first = enemy
+			first[2] -= EnemyRules.damage_taken(damage, first[3])
+			if first[2] <= 0:
+				on_map.erase(first)
+		quiver.tick(step, reload)
+		clock += step
 	return escaped
 
 
 func test_a_hero_alone_cannot_hold_the_waves_even_walking_along_every_skeleton() -> void:
 	# Measured with the old bolt (one damage every second): the first skeleton got through in wave 5, the castle fell
-	# in wave 7. The sword hits harder but swings slower and must not be stronger than that.
+	# in wave 7. The crossbow fires bursts of three but refills slowly and must not be stronger than that.
 	var lost := 0
 	var first_breach := 0
 	var fallen := 0
@@ -161,7 +166,8 @@ func _escaped_from_castle(number: int, with_hero: bool) -> int:
 		coming.append([i * gap, walk, kind.hp + int(kind.hp_per_wave * (number - 1)), kind.armor, 0.0, i * gap + length / walk])
 	var on_map: Array[Array] = []
 	var clock := 0.0
-	var hero_ready := 0.0
+	var quiver := Quiver.new()
+	var reload := HeroLevel.reload_time(1)
 	var castle_ready := 0.0
 	var escaped := 0
 	var step := 0.05
@@ -173,15 +179,15 @@ func _escaped_from_castle(number: int, with_hero: bool) -> int:
 			if enemy[4] >= length:
 				on_map.erase(enemy)
 				escaped += 1
-		if with_hero and not on_map.is_empty() and clock >= hero_ready:
+		if with_hero and not on_map.is_empty() and quiver.use(reload):
 			var first: Array = on_map[0]
 			for enemy: Array in on_map:
 				if enemy[5] < first[5]:
 					first = enemy
-			first[2] -= EnemyRules.damage_taken(Balance.HERO_MELEE_DAMAGE, first[3])
-			hero_ready = clock + HeroLevel.swing_interval(1)
+			first[2] -= EnemyRules.damage_taken(Catalog.HERO_BOLT.damage, first[3])
 			if first[2] <= 0:
 				on_map.erase(first)
+		quiver.tick(step, reload)
 		if clock >= castle_ready:
 			var closest: Array = []
 			for enemy: Array in on_map:

@@ -7,7 +7,7 @@ extends Node
 
 const LEVEL: PackedScene = preload("res://level/level.tscn")
 const WATCHDOG_SECONDS: float = 600.0
-const ALL_SOUNDS: Array[String] = ["arrow", "fire_arrow", "cannon", "punch", "sword", "bones", "castle_hit", "pickup",
+const ALL_SOUNDS: Array[String] = ["arrow", "fire_arrow", "cannon", "bones", "castle_hit", "pickup",
 	"drop", "correct", "wrong", "victory", "defeat", "wave_start", "wave_clear", "level_up"]
 ## A plain tower arrow of one damage, for hits the run fires itself.
 const BOLT: ProjectileKind = preload("res://data/bolt.tres")
@@ -27,12 +27,9 @@ var _min_book_gap: float = INF
 var _highest_boulder: float = 0.0
 var _blinked: bool = false
 var _boulders_landed: int = 0
-var _last_hero_swing: float = -1.0
-var _shortest_hero_gap: float = INF
 var _fired: Dictionary[Tower, int] = {}
 var _banners: Array[String] = []
 var _hardest_hit: int = 0
-var _hero_damage: int = 0
 var _next_hero_level: int = 1
 var _next_skin: HeroSkin
 ## The knight's clip at the moment he picked a word up (read then: a slow frame may outlast the gesture).
@@ -43,7 +40,7 @@ func _ready() -> void:
 	get_tree().create_timer(WATCHDOG_SECONDS, true, false, true).timeout.connect(_give_up)
 	Engine.time_scale = 3.0 if UiDriver.arg("shots") != "" else 5.0
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Records.FILE))
-	# "-- --only=_sword" runs one scenario, for working on it; the full run is what counts.
+	# "-- --only=_crossbow" runs one scenario, for working on it; the full run is what counts.
 	var only := UiDriver.arg("only")
 	if only != "":
 		await call(only)
@@ -56,7 +53,7 @@ func _ready() -> void:
 	await _time_up()
 	await _run_closed()
 	await _castle_falls()
-	await _sword()
+	await _crossbow()
 	await _words_expire()
 	await _word_cap()
 	await _store()
@@ -94,8 +91,8 @@ func _play_to_goal(index: int) -> void:
 	var hero := _level.hero
 	var towers := _level.towers
 	var spots := towers.all.filter(func(t: Tower) -> bool: return t != towers.castle)
-	_check("%s: %d Türme, alle starten als Holzturm mit Pfeilen, dazu die Burg als Turm" % [def.title, spots.size()],
-			spots.size() == def.tower_spots.size() and towers.all.back() == towers.castle and towers.castle.pos == def.castle()
+	_check("%s: %d Türme (mindestens fünf), alle starten als Holzturm mit Pfeilen, dazu die Burg als Turm" % [def.title, spots.size()],
+			spots.size() == def.tower_spots.size() and spots.size() >= 5 and towers.all.back() == towers.castle and towers.castle.pos == def.castle()
 			and spots.all(func(t: Tower) -> bool: return t.kind == Catalog.TOWER and t.rank == 0 and t.current().shot.id == "bolt"))
 	_check("%s: jeder Turm startet mit 16 Schuss und einer Bedeutung, die Burg fragt auch" % def.title,
 			spots.all(func(t: Tower) -> bool: return t.ammo.count == Balance.START_AMMO and Balance.START_AMMO == 16 and t.target != null)
@@ -189,7 +186,7 @@ func _play_to_goal(index: int) -> void:
 			absi(_fake.beats() - int(_level.tally.elapsed / 15.0)) <= 1)
 	_check_enemies(def)
 	if index == 0:
-		_check("Lichtung: der Held schießt nicht mehr, er kämpft mit dem Schwert", not _shots.has("hero-bolt"))
+		_check("Lichtung: der Held schießt nicht von selbst, nur wenn der rechte Daumen zielt", not _shots.has("hero-bolt"))
 		_check("Lichtung: der Steinturm wird groß angekündigt", _banners.has("Steinturm!") and _messages.has("Der Turm wirft jetzt Steine!"))
 	await _stop()
 
@@ -227,61 +224,104 @@ func _run_closed() -> void:
 	await _stop()
 
 
-## The sword: a skeleton just outside arm's length is left alone; one within it gets a stroke that turns the hero
-## towards it and takes two hit points a moment later; a skeleton that gets away before the blade comes down takes
-## nothing.
-func _sword() -> void:
+## The crossbow: a tap with nobody in range fires nothing; the right thumb dragged towards a skeleton and let go fires
+## a bolt straight there, turns the knight to it with the shooting clip and takes two hit points; three quick shots
+## empty the quiver, a fourth goes nowhere, and one shot is back after the refill time. A bolt aimed where no skeleton
+## walks hits nothing, and the buttons are not part of the aim stick's ground.
+func _crossbow() -> void:
 	await _start(Catalog.LEVELS[0])
 	for tower: Tower in _level.towers.all:
 		tower.ammo.count = 0
-	var swings: Array[Enemy] = []
-	var strokes: Array[int] = []
-	# What the swing looked like at the moment it started (a slow frame may otherwise let the blade land first).
-	var at_swing: Dictionary = {}
-	_level.events.hero_swung.connect(func(target: Enemy) -> void:
-		swings.append(target)
-		if at_swing.is_empty():
-			var to := target.ground() - _level.hero.ground
-			at_swing.merge({"clip": _clip(), "turn": absf(angle_difference(_level.hero.get("_yaw") as float, atan2(to.x, to.y))),
-				"strokes": strokes.size(), "hp": target.hp, "at": _level.tally.elapsed}))
-	var landed: Array[float] = []
-	_level.events.hero_struck.connect(func(_target: Enemy, damage: int, _at: Vector3) -> void:
-		strokes.append(damage)
-		landed.append(_level.tally.elapsed))
-	_level.hero.ground = Vector2(2, 24)
+	var hero := _level.hero
+	var bolts: Array[Projectile] = []
+	var hits: Array[int] = []
+	var at_shot: Dictionary = {}
+	_level.events.shot_fired.connect(func(projectile: Projectile) -> void:
+		if projectile.from != Projectile.Shooter.HERO:
+			return
+		bolts.append(projectile)
+		if at_shot.is_empty():
+			at_shot.merge({"clip": _clip(), "yaw": hero.get("_yaw") as float}))
+	_level.events.projectile_hit.connect(func(projectile: Projectile, _at: Vector3) -> void:
+		if projectile.from == Projectile.Shooter.HERO:
+			hits.append(projectile.damage))
+	_check("Armbrust: ohne Skelett in Reichweite schießt ein Tippen nicht", _level.shoot(Vector2.ZERO) == null
+			and hero.quiver.charges == Balance.HERO_CHARGES and Balance.HERO_CHARGES == 3)
 	while _spawned.is_empty() and not _ended:
 		await get_tree().process_frame
 	var first := _spawned[0]
-	await _walk_beside(first, Balance.HERO_MELEE_RANGE + 0.3, 1.5, func() -> bool: return false)
-	_check("Schwert: ein Skelett knapp außerhalb von 1,6 bekommt keinen Schlag", swings.is_empty() and not first.dying)
+	await _seconds(1.0)
+	var point := _level.enemies.path_point(first)
+	hero.ground = point.pos + point.dir.orthogonal() * 5.0
 	var before := first.hp
-	await _walk_beside(first, 1.0, 3.0, func() -> bool: return not swings.is_empty())
-	var hero := _level.hero
-	_check("Schwert: neben dem Skelett holt der Ritter aus (%s) und dreht sich zu ihm (%.2f rad daneben)" % [at_swing.get("clip", ""),
-			at_swing.get("turn", 9.0)], swings.size() >= 1 and swings[0] == first and str(at_swing.get("clip", "")).begins_with("1H_Melee_Attack")
-			and float(at_swing.get("turn", 9.0)) < 0.3)
-	_check("Schwert: beim Ausholen hat das Skelett noch alle Leben", at_swing.get("strokes", -1) == 0 and at_swing.get("hp", -1) == before)
-	await _walk_beside(first, 1.0, 1.0, func() -> bool: return not strokes.is_empty() or first.dying)
-	var delay: float = (landed[0] if not landed.is_empty() else -1.0) - float(at_swing.get("at", 0.0))
-	_check("Schwert: der Treffer kommt 0,25 s nach dem Ausholen (%.2f s)" % delay, delay >= 0.249 and delay < 0.5)
-	_check("Schwert: der Schlag nimmt 2 Leben, das kleine Skelett fällt und zählt für den Helden (%d → %d)" % [before, first.hp],
-			strokes == ([2] as Array[int]) and first.hp == before - 2 and first.dying and _level.tally.hero_kills == 1
-			and _level.score.kills == 1)
-	# The next skeleton: the hero swings, then is gone before the blade comes down.
-	while _spawned.size() < 2 and not _ended:
+	var toward := (point.pos - hero.ground).normalized()
+	# The right thumb lands beside the screen's middle, drags towards the skeleton and lets go - all in one frame.
+	var screen := get_viewport().get_visible_rect().size
+	var thumb := Vector2(screen.x * 0.68, screen.y * 0.55)
+	_aim_and_release(thumb, thumb + toward * 80)
+	await _frames(2)
+	var wanted := atan2(toward.x, toward.y)
+	var turn := absf(angle_difference(float(at_shot.get("yaw", 9.0)), wanted))
+	_check("Armbrust: rechter Daumen zielt auf das Skelett und lässt los – ein Bolzen fliegt, der Ritter dreht sich hin (%s, %.2f rad daneben)"
+			% [at_shot.get("clip", ""), turn], bolts.size() == 1 and at_shot.get("clip", "") == "1H_Ranged_Shoot" and turn < 0.3
+			and hero.quiver.charges == 2)
+	var left := 1.0
+	while hits.is_empty() and left > 0.0:
+		left -= get_process_delta_time()
 		await get_tree().process_frame
-	var second := _spawned[1]
-	await _walk_beside(second, 1.0, 4.0, func() -> bool: return swings.size() == 2)
-	before = second.hp
-	hero.ground = Vector2(2, 24)
-	await _seconds(0.6)
-	_check("Schwert: ist das Skelett beim Treffer schon weg, verfehlt der Schlag", swings.size() == 2 and strokes.size() == 1
-			and second.hp == before and _level.tally.hero_strikes == 2)
+	_check("Armbrust: der Bolzen trifft geradeaus und nimmt 2 Leben, das kleine Skelett fällt und zählt für den Helden (%d → %d)"
+			% [before, first.hp], hits == ([2] as Array[int]) and first.hp == before - 2 and first.dying
+			and _level.tally.hero_kills == 1 and _level.score.kills == 1)
+
+	# The level tells the aim stick which touches belong to a button (the stick itself is tested in test_aim_stick.gd).
+	var on_button := UiDriver.find_button(_level, "II").get_global_rect().get_center()
+	_check("Armbrust: der Pause-Knopf gehört nicht zum Zielen, die freie Fläche rechts schon",
+			_level.controls.covers(on_button) and not _level.controls.covers(thumb))
+
+	# Wait for a full quiver, then three bolts into the empty field: a burst, then nothing until the refill.
+	while hero.quiver.charges < 3 and not _ended:
+		await get_tree().process_frame
+	hero.ground = Vector2(4, 24)
+	var away := Vector2(-1, 0.3)
+	var burst := 0
+	var started := _level.tally.elapsed
+	for i: int in 3:
+		if _level.shoot(away) != null:
+			burst += 1
+		await _seconds(Balance.HERO_SHOT_GAP + 0.05)
+	_check("Armbrust: drei Schüsse kurz hintereinander, dann ist der Köcher leer (%d, %d übrig)" % [burst, hero.quiver.charges],
+			burst == 3 and hero.quiver.charges == 0 and _level.shoot(away) == null)
+	while hero.quiver.charges == 0 and not _ended:
+		await get_tree().process_frame
+	var refill := _level.tally.elapsed - started
+	_check("Armbrust: der erste Schuss ist nach %.1f s wieder da (%.2f s)" % [Balance.HERO_RELOAD, refill],
+			refill >= Balance.HERO_RELOAD - 0.05 and refill < Balance.HERO_RELOAD + 0.3)
+	await _seconds(0.5)
+	_check("Armbrust: ins Leere gezielt trifft nichts", hits.size() == 1)
+	await UiDriver.shot(get_tree(), "level-armbrust")
 	_level.toggle_pause()
 	await _frames(2)
 	UiDriver.press(_level, "Aufhören")
 	await _until_finished()
 	await _stop()
+
+
+## One stroke of the right thumb: lands at [param from], drags to [param to] and lets go, in the same frame.
+func _aim_and_release(from: Vector2, to: Vector2) -> void:
+	var touch := InputEventScreenTouch.new()
+	touch.index = 1
+	touch.pressed = true
+	touch.position = from
+	_touch(touch)
+	var drag := InputEventScreenDrag.new()
+	drag.index = 1
+	drag.position = to
+	_touch(drag)
+	var lifted := InputEventScreenTouch.new()
+	lifted.index = 1
+	lifted.pressed = false
+	lifted.position = to
+	_touch(lifted)
 
 
 ## Keeps the hero [param distance] beside a walking skeleton for up to [param seconds] game seconds, or until
@@ -571,8 +611,9 @@ func _tower_ranks() -> void:
 	await _start(Catalog.LEVELS[0])
 	var towers := _level.towers
 	var tower := towers.all[1]
-	towers.all[0].ammo.count = 0
-	towers.all[2].ammo.count = 0
+	# Only this tower shoots (the castle has arrows without end, but too short a reach to get there first).
+	for other: Tower in towers.all:
+		other.ammo.count = 0
 	tower.ammo.count = 500
 	_level.hero.ground = Vector2(2, 24)
 	for i: int in 100:
@@ -770,7 +811,7 @@ func _special_enemies() -> void:
 	await _stop()
 
 
-## A hero of level 5 in the red skin: he swings every 1.28 s instead of every 1.6 s and with one more damage.
+## A hero of level 5 in the red skin: a shot refills in 1.28 s instead of 1.6 s, and his bolt takes one more.
 func _hero_level_and_skin() -> void:
 	_next_hero_level = 5
 	_next_skin = Catalog.skin("tower-red")
@@ -779,14 +820,15 @@ func _hero_level_and_skin() -> void:
 	_next_skin = null
 	for tower: Tower in _level.towers.all:
 		tower.ammo.count = 0
-	# On the road, where the skeletons pass: only the hero fights.
-	_level.hero.ground = Vector2(25, 8)
-	while _level.tally.hero_strikes < 5 and not _ended:
-		_level.tally.lives = 10
+	_level.hero.ground = Vector2(4, 24)
+	var started := _level.tally.elapsed
+	var bolt := _level.shoot(Vector2(-1, 0.3))
+	while _level.hero.quiver.charges < Balance.HERO_CHARGES and not _ended:
 		await get_tree().process_frame
-	_check("Held Stufe 5: schlägt alle 1,28 s statt alle 1,6 s (kürzester Abstand %.2f s)" % _shortest_hero_gap,
-			_shortest_hero_gap >= 1.28 and _shortest_hero_gap < 1.45)
-	_check("Held Stufe 5: sein Schlag trifft mit 3 statt 2 (%d)" % _hero_damage, _hero_damage == 3)
+	var refill := _level.tally.elapsed - started
+	_check("Held Stufe 5: ein Schuss lädt in 1,28 s statt in 1,6 s nach (%.2f s)" % refill, refill >= 1.25 and refill < 1.45)
+	_check("Held Stufe 5: sein Bolzen trifft mit 3 statt 2 (%d)" % (bolt.damage if bolt != null else 0),
+			bolt != null and bolt.damage == 3)
 	var tinted := 0
 	for node: Node in _level.hero.look.find_children("*", "MeshInstance3D", true, false):
 		var material := (node as MeshInstance3D).get_surface_override_material(0) as BaseMaterial3D
@@ -816,10 +858,11 @@ func _check_walking(def: LevelDef) -> void:
 	var start := hero.ground
 	var player := Models.animator(hero.look)
 	var has_clips := true
-	for clip: String in ["Idle", "Running_A", "PickUp", "Interact", "Cheer", "Death_A", "1H_Melee_Attack_Chop",
-			"1H_Melee_Attack_Slice_Diagonal"]:
+	for clip: String in ["Idle", "Running_A", "PickUp", "Interact", "Cheer", "Death_A", "1H_Ranged_Shoot"]:
 		has_clips = has_clips and player != null and player.has_animation(clip)
-	_check("Ritter: Modell mit den Clips Idle, Running_A, PickUp, Interact, Cheer, Death_A und zwei Schwertschlägen", has_clips)
+	_check("Ritter: Modell mit den Clips Idle, Running_A, PickUp, Interact, Cheer, Death_A und dem Armbrustschuss, Armbrust in der Hand, kein Schwert", has_clips
+			and hero.look.find_child("Crossbow", true, false) != null
+			and not (hero.look.find_child("1H_Sword", true, false) as MeshInstance3D).visible)
 	Input.action_press("ui_right")
 	await _seconds(0.4)
 	var running := _clip()
@@ -996,14 +1039,11 @@ func _start(def: LevelDef, prepare: Callable = Callable()) -> void:
 	_highest_boulder = 0.0
 	_blinked = false
 	_boulders_landed = 0
-	_last_hero_swing = -1.0
-	_shortest_hero_gap = INF
 	_fired.clear()
 	_banners.clear()
 	_hardest_hit = 0
 	_level = LEVEL.instantiate()
 	_level.setup(_fake, TowerRun.from_json(started.data), def, _next_hero_level, _next_skin)
-	_hero_damage = 0
 	_level.finished.connect(_on_finished)
 	add_child(_level)
 	_level.sounds.played.connect(func(sound: String) -> void: _sounds[sound] = _sounds.get(sound, 0) + 1)
@@ -1011,8 +1051,6 @@ func _start(def: LevelDef, prepare: Callable = Callable()) -> void:
 	events.enemy_spawned.connect(func(enemy: Enemy) -> void: _spawned.append(enemy))
 	events.shot_fired.connect(_on_shot)
 	events.word_picked_up.connect(func(_token: TowerToken) -> void: _picked_clip = _clip())
-	events.hero_swung.connect(_on_hero_swung)
-	events.hero_struck.connect(func(_target: Enemy, damage: int, _at: Vector3) -> void: _hero_damage = damage)
 	events.projectile_hit.connect(func(projectile: Projectile, _at: Vector3) -> void:
 		if projectile.kind.id == "bolt":
 			_hardest_hit = maxi(_hardest_hit, projectile.damage))
@@ -1036,14 +1074,8 @@ func _on_shot(projectile: Projectile) -> void:
 		_follow_boulder(projectile)
 
 
-func _on_hero_swung(_target: Enemy) -> void:
-	if _last_hero_swing >= 0.0:
-		_shortest_hero_gap = minf(_shortest_hero_gap, _level.tally.elapsed - _last_hero_swing)
-	_last_hero_swing = _level.tally.elapsed
-
-
 func _check_sound_matches(projectile: Projectile) -> void:
-	var wanted: Dictionary[String, String] = {"bolt": "arrow", "fire-arrow": "fire_arrow", "boulder": "cannon",
+	var wanted: Dictionary[String, String] = {"bolt": "arrow", "hero-bolt": "arrow", "fire-arrow": "fire_arrow", "boulder": "cannon",
 		"fire-boulder": "cannon", "master-boulder": "cannon"}
 	if LevelSounds.shot_sound(projectile.kind) != wanted[projectile.kind.id]:
 		_check("Sound zum Geschoss %s" % projectile.kind.id, false)

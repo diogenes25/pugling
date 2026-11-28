@@ -316,3 +316,27 @@ Headless geprüft ist alles oben; nicht ohne Bildschirm und Daumen zu sehen ist:
    mit Wörtern (Steinturm braucht Stufe 3 und 2 Wörter)?
 8. **Karten:** Die Freifläche ums Lager hat die Bäume und Steine aller Karten neu gestreut – sehen die Karten noch gut
    aus, ist nichts Wichtiges zugestellt?
+
+## Handy-Runde 2026-11-28 und was daraus wurde
+
+Zwei Läufe auf der Lichtung gegen den Heimnetz-Server (Welle 11 und 8, Burg gefallen). Befund des Vaters und Umbau
+(Branch `turmspiel-gdscript`, alle Regeltests, Level-/Screens-Smoke und Export-Smoke grün):
+
+1. **„Nur vier Türme und die Burg, es sollten fünf sein.“** Lichtung hatte 3, Schlucht 4 Turmplätze, der Server legt
+   aber 5 Türme an (`TowerGameService.TowerSlots`). Beide Karten haben jetzt 5 Plätze plus Burg; der Level-Smoke
+   verlangt je Karte mindestens fünf. Burgberg (6) und Flussfurt (5) unverändert.
+2. **„Ein Berg Wörter, die ich nirgends einsetzen konnte.“** Der Heimnetz-Server (main) schickt `tokenGroup` noch nicht;
+   das Spiel ließ dann Wörter von vorn aus der Schlange fallen statt aus den Gruppen, nach denen die Türme fragen.
+   Da der Server schon immer in Sechsergruppen mischt, nimmt das Spiel ohne Angabe jetzt 6 an
+   (`Balance.DEFAULT_TOKEN_GROUP`). Sind alle Wörter des Laufs draußen, lässt ein Träger Goldfunken statt nichts.
+3. **„Der Ritter schlägt nur alle paar Sekunden, ewig hinter dem Monster her.“** Das Schwert ist ersetzt durch eine
+   Armbrust (CC0, KayKit-Rogue – ein Bogen ist in den Paketen nicht drin) wie in Brawl Stars: der rechte Daumen setzt
+   frei auf, zieht in die Richtung (Ziellinie am Boden), Loslassen schießt; kurzes Tippen zielt auf das nächste
+   Skelett, Leertaste am PC ebenso. **Drei Schüsse** (Balken unter dem Ritter), je einer lädt in 1,6 s nach, Abstand
+   mindestens 0,22 s. Bolzen fliegen gerade 9 Felder weit, 2 Schaden. 1,5 s Nachladen ließ den perfekt zielenden
+   Ritter im Balance-Modell eine Welle länger halten als das Schwert, 1,6 s hält die Regel „allein fällt die Burg bis
+   Welle 7“.
+
+Am Gerät noch zu sehen: Liegt der Zielstick gut unter dem rechten Daumen neben „geben“/„ablegen“? Trifft man laufende
+Skelette, oder braucht das Tippen-Zielen einen Vorhalt? Sieht die Armbrust in der Hand richtig aus (Griff aus dem
+Rogue-Modell übernommen, nur headless geprüft)?

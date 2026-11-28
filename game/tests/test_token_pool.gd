@@ -98,9 +98,16 @@ func test_a_run_names_the_group_of_every_meaning() -> void:
 		groups.append(target.group)
 	equal([0, 0, 1, 1, 2] as Array[int], groups)
 	equal(2, grouped.token_group)
-	# An older server names no group: the client drops from the front as before.
+	# A server that does not name the size (the home server on main) still shuffles in groups of six: the client
+	# assumes them, or its drops ignore what the towers ask for and the child hoards words that fit nowhere.
+	for i: int in range(5, 8):
+		towers.append({"towerId": "T%d" % i, "prompt": "p%d" % i, "value": 2.0})
 	var older := TowerRun.from_json({"towers": towers, "tokens": []})
-	check(older.towers.all(func(t: TowerTarget) -> bool: return t.group == -1) and older.token_group == 0, "no groups without tokenGroup")
+	groups.clear()
+	for target: TowerTarget in older.towers:
+		groups.append(target.group)
+	equal([0, 0, 0, 0, 0, 0, 1, 1] as Array[int], groups)
+	equal(Balance.DEFAULT_TOKEN_GROUP, older.token_group)
 
 
 ## A long run on five towers and forty words with a fixed seed: the share of dropped words that fit a tower asking

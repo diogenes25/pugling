@@ -6,7 +6,7 @@ extends RefCounted
 enum Shooter {
 	## A tower.
 	TOWER,
-	## The hero's sword (it fires nothing, but a kill counts the same way).
+	## The hero's crossbow.
 	HERO,
 }
 
@@ -22,8 +22,14 @@ var from: Shooter
 ## The tower that fired it (null for anything else): a kill counts for that tower.
 var tower: Tower
 
-## The enemy it flies at.
+## The enemy it homes in on; for an aimed bolt null until it hits someone.
 var target: Enemy
+
+## An aimed bolt flies straight along this direction (on the ground plane) instead of homing; zero for homing ones.
+var aim: Vector3 = Vector3.ZERO
+
+## How far an aimed bolt may still fly before it falls to the ground.
+var reach: float = 0.0
 
 ## Its node in the scene.
 var node: Node3D

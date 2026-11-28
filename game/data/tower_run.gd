@@ -17,7 +17,8 @@ var towers: Array[TowerTarget] = []
 ## The words that drop as books.
 var tokens: Array[TowerToken] = []
 
-## The server shuffles the tokens only within groups of this size along the tower order; 0 from an older server.
+## The server shuffles the tokens only within groups of this size along the tower order. A server that does not say
+## it gets [constant Balance.DEFAULT_TOKEN_GROUP]: it has grouped by six since B-853, it just did not name the size.
 var token_group: int = 0
 
 
@@ -28,6 +29,8 @@ static func from_json(json: Dictionary) -> TowerRun:
 	run.plan_position_id = int(json.get("planPositionId", 0))
 	run.goal = int(json.get("goal", 0))
 	run.token_group = int(json.get("tokenGroup", 0))
+	if run.token_group <= 0:
+		run.token_group = Balance.DEFAULT_TOKEN_GROUP
 	for tower: Dictionary in json.get("towers", []):
 		var target := TowerTarget.new(str(tower.get("towerId", "")), str(tower.get("prompt", "")),
 				int(tower.get("value", Balance.DEFAULT_WORD_VALUE)))

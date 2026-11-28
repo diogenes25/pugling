@@ -5,10 +5,10 @@
 [resource]
 script = ExtResource("1")
 title = "Schlucht"
-description = "Ein enger Weg im Zickzack, vier Türme. Hier wird es schnell eng."
+description = "Ein enger Weg im Zickzack, fünf Türme. Hier wird es schnell eng."
 size = Vector2(48, 34)
 paths = Array[PackedVector2Array]([PackedVector2Array(52, 28, 36, 28, 36, 17, 22, 17, 22, 7, 9, 7, 9, 25)])
-tower_spots = PackedVector2Array(41, 23, 30, 22, 27, 12, 15, 12)
+tower_spots = PackedVector2Array(41, 23, 30, 22, 27, 12, 15, 12, 4.5, 15)
 player_start = Vector2(16, 19)
 store_spot = Vector2(16.5, 25)
 river = PackedVector2Array()

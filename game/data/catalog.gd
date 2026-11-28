@@ -16,6 +16,9 @@ const TOWER: TowerKind = preload("res://data/tower.tres")
 ## The castle as a tower: arrows without end, fire arrows later, its model stays the castle.
 const CASTLE_TOWER: TowerKind = preload("res://data/castle_tower.tres")
 
+## The bolt of the hero's crossbow: flies straight where he aims, two hit points (see Balance.HERO_CHARGES).
+const HERO_BOLT: ProjectileKind = preload("res://data/hero_bolt.tres")
+
 ## The hero's skins; the first one is the free knight every child has. The server keeps what a skin costs and who
 ## owns it, by [member HeroSkin.id].
 const SKINS: Array[HeroSkin] = [

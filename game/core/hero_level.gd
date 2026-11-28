@@ -1,8 +1,8 @@
 class_name HeroLevel
 extends RefCounted
 ## The hero's lasting level. It follows the trophies the server counted over all runs, so it grows only with
-## correct words. A higher level makes the hero's sword a little quicker and, every few levels, harder - he stays
-## the towers' plan B and never replaces them.
+## correct words. A higher level makes the hero's crossbow reload a little quicker and, every few levels, hit harder -
+## he stays the towers' plan B and never replaces them.
 
 
 ## The trophies that reach [param level]: each level costs one step more than the one before (0, 30, 90, 180 ...).
@@ -25,12 +25,12 @@ static func progress(trophies: int) -> float:
 	return float(trophies - needed(level)) / float(needed(level + 1) - needed(level))
 
 
-## Seconds between two swings of a hero of that level, never below [constant Balance.HERO_RELOAD_FLOOR].
-static func swing_interval(level: int) -> float:
-	return maxf(Balance.HERO_RELOAD_FLOOR, Balance.HERO_SWING_INTERVAL * (1.0 - Balance.HERO_RELOAD_GAIN * (level - 1)))
+## Seconds one empty shot of a hero of that level takes to refill, never below [constant Balance.HERO_RELOAD_FLOOR].
+static func reload_time(level: int) -> float:
+	return maxf(Balance.HERO_RELOAD_FLOOR, Balance.HERO_RELOAD * (1.0 - Balance.HERO_RELOAD_GAIN * (level - 1)))
 
 
-## Extra hit points the hero's stroke takes: one more every [constant Balance.HERO_DAMAGE_EVERY] levels.
+## Extra hit points the hero's bolt takes: one more every [constant Balance.HERO_DAMAGE_EVERY] levels.
 @warning_ignore("integer_division")
 static func damage_bonus(level: int) -> int:
 	return (level - 1) / Balance.HERO_DAMAGE_EVERY

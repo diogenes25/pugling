@@ -58,14 +58,6 @@ signal shot_fired(projectile: Projectile)
 @warning_ignore("unused_signal")
 signal tower_fired(shot: Towers.Shot)
 
-## The hero started a swing at this enemy; the stroke lands a moment later (or misses if it got away).
-@warning_ignore("unused_signal")
-signal hero_swung(target: Enemy)
-
-## The hero's stroke landed on this enemy with that much damage, at the given point.
-@warning_ignore("unused_signal")
-signal hero_struck(target: Enemy, damage: int, at: Vector3)
-
 ## A tower's kill lifted it a level or a rank (a correct word reports that with [signal word_assigned]).
 @warning_ignore("unused_signal")
 signal tower_grew(tower: Tower, leveled: bool, ranked_up: bool)

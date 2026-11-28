@@ -6,8 +6,9 @@ extends Node3D
 ## A correct word refills the tower, adds its value to the tower's level and gives it the next meaning; a wrong one
 ## is gone and costs the tower three shots. The run is endless: the skeletons come in waves that grow, small ones
 ## bring points and the bigger ones drop the words, and it ends when the castle falls, the day's play time is up or
-## the player stops. The hero fights too, with his sword: one skeleton within arm's length, without ammo, so a run
-## with empty towers still has a way back; words he lays down stay where they are.
+## the player stops. The hero fights too, with his crossbow: the right thumb aims and lets go, three shots that refill
+## one after the other and need no words, so a run with empty towers still has a way back; words he lays down stay
+## where they are.
 ##
 ## The level only coordinates: each part is its own node of level.tscn (hero, enemies, towers, projectiles, word
 ## books, controls, overlay), the rules run here in one frame order, and everything worth a sound or an effect is
@@ -57,6 +58,7 @@ var _session: RunSession
 var _def: LevelDef
 var _map: MapInfo
 var _stick: TouchStick = TouchStick.new()
+var _aim: AimStick = AimStick.new()
 var _give_tower: Tower
 var _clock: float = 0.0
 var _busy: bool = false
@@ -104,7 +106,7 @@ func _ready() -> void:
 	_camera.make_current()
 	_follow_hero()
 
-	_overlay.setup(_camera, words, enemies, towers, hero, tally, _stick, score)
+	_overlay.setup(_camera, words, enemies, towers, hero, tally, _stick, score, _aim)
 	controls.give_pressed.connect(_assign)
 	controls.drop_pressed.connect(_lay_down)
 	controls.pause_pressed.connect(toggle_pause)
@@ -123,12 +125,20 @@ func toggle_pause() -> void:
 	controls.show_pause(_paused)
 	Log.line("pause" if _paused else "weiter")
 	_stick.release()
+	_aim.release()
 	events.pause_changed.emit(_paused)
 
 
 func _input(event: InputEvent) -> void:
-	if not _paused:
-		_stick.handle(event, get_viewport().get_visible_rect().size.x)
+	if _paused or _over:
+		return
+	var width := get_viewport().get_visible_rect().size.x
+	_stick.handle(event, width)
+	_aim.handle(event, width, controls.covers)
+	# Space fires at the nearest skeleton: the desktop fallback for a tap of the right thumb.
+	var key := event as InputEventKey
+	if key != null and key.pressed and not key.echo and key.keycode == KEY_SPACE:
+		shoot(Vector2.ZERO)
 
 
 func _process(delta: float) -> void:
@@ -145,7 +155,7 @@ func _process(delta: float) -> void:
 		_spawn_enemies(delta)
 		_move_enemies(delta)
 		_shoot_towers(delta)
-		_strike_hero(delta)
+		_shoot_hero(delta)
 		_update_context()
 	_move_projectiles(delta)
 	words.animate(delta, _clock, _over)
@@ -202,35 +212,38 @@ func _shoot_towers(dt: float) -> void:
 		events.tower_fired.emit(shot)
 
 
-## Plan B: the hero swings his sword at the nearest skeleton within arm's length by himself and turns to it; no ammo,
-## so empty towers never end a run alone. The stroke lands a moment after the swing starts, and only on a skeleton
-## that is still alive and close - the player steers the fight by walking.
-func _strike_hero(dt: float) -> void:
-	if hero.striking != null:
-		hero.strike_left -= dt
-		if hero.strike_left <= 0.0:
-			var enemy := hero.striking
-			hero.striking = null
-			if not enemy.dying and is_instance_valid(enemy.node) and enemy.ground().distance_to(hero.ground) <= Balance.HERO_STRIKE_REACH:
-				var damage := Balance.HERO_MELEE_DAMAGE + HeroLevel.damage_bonus(_hero_level)
-				events.hero_struck.emit(enemy, damage, enemy.node.position + Vector3(0, 1, 0))
-				_on_hit(enemy, damage, Projectile.Shooter.HERO)
-	if not hero.swing.tick(dt):
-		return
-	var target := enemies.nearest(hero.ground, Balance.HERO_MELEE_RANGE)
-	if target == null:
-		return
-	hero.swing.start(HeroLevel.swing_interval(_hero_level))
-	hero.striking = target
-	hero.strike_left = Balance.HERO_STRIKE_DELAY
-	hero.face(target.ground())
-	tally.hero_strike()
-	hero.look.play(HeroLook.Action.STRIKE)
-	events.hero_swung.emit(target)
+## Plan B: the hero's crossbow. The quiver refills by itself; every shot the right thumb let go since the last frame
+## goes out, as long as a charge is ready - a released shot with nothing loaded is simply lost, like in Brawl Stars.
+func _shoot_hero(dt: float) -> void:
+	hero.quiver.tick(dt, HeroLevel.reload_time(_hero_level))
+	for direction: Vector2 in _aim.take_released():
+		shoot(direction)
+
+
+## Fires one bolt of the hero's crossbow along [param direction] (ground plane: x east, y south), or at the nearest
+## skeleton within range for a zero direction (a tap). Returns the bolt, or null when no charge was ready or a tap
+## found nobody to aim at.
+func shoot(direction: Vector2) -> Projectile:
+	if _over or _paused or not hero.quiver.ready():
+		return null
+	var aim := direction
+	if aim.length() < 0.01:
+		var target := enemies.nearest(hero.ground, Balance.HERO_SHOT_RANGE)
+		if target == null:
+			return null
+		aim = target.ground() - hero.ground
+	hero.quiver.use(HeroLevel.reload_time(_hero_level))
+	hero.face(aim)
+	var bolt := projectiles.fire_aimed(Catalog.HERO_BOLT, Projectile.Shooter.HERO, hero.position + Vector3(0, 1.2, 0),
+			aim, Balance.HERO_SHOT_RANGE, HeroLevel.damage_bonus(_hero_level))
+	tally.hero_shot()
+	hero.look.play(HeroLook.Action.SHOOT)
+	events.shot_fired.emit(bolt)
+	return bolt
 
 
 func _move_projectiles(dt: float) -> void:
-	for hit: Projectiles.Hit in projectiles.move(dt):
+	for hit: Projectiles.Hit in projectiles.move(dt, enemies.all):
 		var projectile := hit.projectile
 		events.projectile_hit.emit(projectile, hit.at)
 		_on_hit(projectile.target, projectile.damage, projectile.from, projectile.tower)
@@ -242,7 +255,7 @@ func _move_projectiles(dt: float) -> void:
 					_on_hit(other, 1, projectile.from, projectile.tower)
 
 
-## A hit by a projectile or the hero's sword: armour takes its share, and a kill brings its points and its words - and
+## A hit by a tower's projectile or the hero's bolt: armour takes its share, and a kill brings its points and its words - and
 ## counts for the tower that fired. An enemy that fell earlier in the same frame takes nothing more: a second hit
 ## must not kill twice.
 func _on_hit(enemy: Enemy, damage: int, by: Projectile.Shooter, tower: Tower = null) -> void:
@@ -273,6 +286,10 @@ func _on_hit(enemy: Enemy, damage: int, by: Projectile.Shooter, tower: Tower = n
 		var book := words.drop_beside(fell.pos, fell.dir, asking_groups())
 		if book != null:
 			events.word_appeared.emit(book)
+		else:
+			# Every word of the run is out on the field or in the store: sparks, so a carrier is never worth nothing.
+			score.spark()
+			events.sparks_dropped.emit(Geo.to3(fell.pos, 0.8))
 
 
 ## The token groups of the meanings the towers ask for right now; empty when the server named no groups.

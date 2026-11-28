@@ -19,7 +19,6 @@ func setup(events: GameEvents, scene: Node3D, controls: LevelControls, towers: T
 	_towers = towers
 	_controls = controls
 	events.projectile_hit.connect(_on_projectile_hit)
-	events.hero_struck.connect(_on_hero_struck)
 	events.tower_fired.connect(_on_tower_fired)
 	events.tower_grew.connect(_on_tower_grew)
 	events.word_appeared.connect(_on_word_appeared)
@@ -40,10 +39,6 @@ func _on_projectile_hit(projectile: Projectile, at: Vector3) -> void:
 		Fx.burst(_scene, at, kind.color.lightened(0.3), 22, 0.7)
 	else:
 		Fx.burst(_scene, at, SPARK, 10, 0.4)
-
-
-func _on_hero_struck(_target: Enemy, _damage: int, at: Vector3) -> void:
-	Fx.burst(_scene, at, SPARK, 14, 0.45)
 
 
 func _on_tower_fired(shot: Towers.Shot) -> void:

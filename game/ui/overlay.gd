@@ -1,13 +1,14 @@
 class_name Overlay
 extends Control
 ## Draws everything that has to stay readable on a phone flat over the 3D scene: the words on the books, the
-## skeletons' health bars, the tower panels with meaning and ammo, the badges pointing to towers off screen, the HUD
-## and the joystick. It only reads the game state; the level asks for a redraw every frame.
+## skeletons' health bars, the tower panels with meaning and ammo, the badges pointing to towers off screen, the HUD,
+## the joystick, and the aim stick with the hero's shots and his aim line. It only reads the game state; the level asks for a redraw every frame.
 
 const FULL_AMMO_BAR: int = 20
 const RANK_COLORS: Array[Color] = [Color(0.08, 0.1, 0.2, 0.82), Color(0.22, 0.27, 0.36, 0.88),
 	Color(0.45, 0.18, 0.05, 0.88), Color(0.6, 0.1, 0.05, 0.92)]
 const INK := Color(0.2, 0.12, 0.0)
+const SHOT_READY := Color(1.0, 0.65, 0.2)
 
 ## The level's clock, for pulsing.
 var clock: float = 0.0
@@ -22,6 +23,7 @@ var _towers: Towers
 var _hero: Hero
 var _tally: RunTally
 var _stick: TouchStick
+var _aim: AimStick
 var _score: RunScore
 var _boxes: Dictionary[String, StyleBoxFlat] = {}
 var _font: Font = ThemeDB.fallback_font
@@ -29,7 +31,7 @@ var _font: Font = ThemeDB.fallback_font
 
 ## Hands the overlay what it draws.
 func setup(camera: Camera3D, words: WordBooks, enemies: Enemies, towers: Towers, hero: Hero, tally: RunTally, stick: TouchStick,
-		score: RunScore) -> void:
+		score: RunScore, aim: AimStick) -> void:
 	_camera = camera
 	_words = words
 	_enemies = enemies
@@ -38,6 +40,7 @@ func setup(camera: Camera3D, words: WordBooks, enemies: Enemies, towers: Towers,
 	_tally = tally
 	_stick = stick
 	_score = score
+	_aim = aim
 
 
 func _draw() -> void:
@@ -72,6 +75,7 @@ func _draw() -> void:
 		if _inside(head, screen, 0.0):
 			_pill(head, _hero.carried.word, 26, UiKit.GOLD, INK, Color.WHITE, 3)
 
+	_draw_aim(screen)
 	_draw_hud()
 
 	# Joystick: a hint where the left thumb goes, and the stick while it is held.
@@ -79,6 +83,39 @@ func _draw() -> void:
 	draw_circle(center, 95, Color(1, 1, 1, 0.12))
 	draw_arc(center, 95, 0, TAU, 48, Color(1, 1, 1, 0.35), 3, true)
 	draw_circle(center + _stick.vector * TouchStick.REACH, 40, Color(1, 1, 1, 0.45))
+
+
+## The hero's crossbow: his shots below his feet, the line where the bolt will fly while the right thumb aims, and
+## the aim stick (a hint where the right thumb goes while it is not held).
+func _draw_aim(screen: Vector2) -> void:
+	var feet := _project(_hero.position, screen)
+	var quiver := _hero.quiver
+	var width := 30.0
+	var left := feet.x - (quiver.capacity() * (width + 5) - 5) / 2
+	for i: int in quiver.capacity():
+		var bar := Rect2(left + i * (width + 5), feet.y + 22, width, 10)
+		_box(bar.grow(2), Color(0, 0, 0, 0.6), Color.TRANSPARENT, 0, 5)
+		var fill := 1.0 if i < quiver.charges else quiver.refill_progress() if i == quiver.charges else 0.0
+		if fill > 0.0:
+			_box(Rect2(bar.position, Vector2(maxf(8, bar.size.x * fill), bar.size.y)),
+					SHOT_READY if i < quiver.charges else Color(SHOT_READY, 0.45), Color.TRANSPARENT, 0, 4)
+	if _aim.aiming():
+		var direction := Vector3(_aim.vector.x, 0, _aim.vector.y).normalized()
+		var from := _project(_hero.position + Vector3(0, 0.15, 0) + direction * 0.8, screen)
+		var to := _project(_hero.position + Vector3(0, 0.15, 0) + direction * Balance.HERO_SHOT_RANGE, screen)
+		var color := Color(SHOT_READY, 0.75) if quiver.ready() else Color(1, 1, 1, 0.3)
+		draw_line(from, to, Color(0, 0, 0, 0.35), 22, true)
+		draw_line(from, to, color, 12, true)
+		draw_circle(to, 16, color)
+	var center := _aim.center if _aim.held() else aim_hint(screen)
+	draw_circle(center, 95, Color(1, 0.55, 0.2, 0.12))
+	draw_arc(center, 95, 0, TAU, 48, Color(1, 0.6, 0.3, 0.45), 3, true)
+	draw_circle(center + _aim.vector * AimStick.REACH, 40, Color(1, 0.6, 0.3, 0.55))
+
+
+## Where the aim stick is hinted while the right thumb rests: left of the give button.
+static func aim_hint(screen: Vector2) -> Vector2:
+	return Vector2(screen.x - 470, screen.y - 150)
 
 
 ## The wave, the points, the castle's lives and the correct words.
