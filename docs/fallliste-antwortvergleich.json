@@ -140,7 +140,7 @@
       "warum": "Leerzeichen auf einer Seite des Schraegstrichs (B-993)"
     },
     {
-      "a": "up /\tdown",
+      "a": "up\u00a0/\tdown",
       "b": "up/down",
       "gleich": true,
       "warum": "geschuetztes Leerzeichen und Tab am Schraegstrich (B-993)"
@@ -156,6 +156,12 @@
       "b": "icecream",
       "gleich": false,
       "warum": "Leerzeichen zwischen Woertern zaehlt weiter (B-993 faltet nur am Schraegstrich)"
+    },
+    {
+      "a": "non solum ..., sed etiam",
+      "b": "non solum \u2026, sed etiam",
+      "gleich": true,
+      "warum": "drei Punkte mitten im Wort sind das Auslassungszeichen"
     }
   ]
 }

@@ -7,7 +7,7 @@ namespace Pugling.Api.Services.Shared;
 /// comparison: which stage is "typed" (objectively checkable) and how an answer is normalized for
 /// comparison. Deliberately stateless statics – the single source of truth for these small rules.
 /// </summary>
-public static class StageMechanics
+public static partial class StageMechanics
 {
     /// <summary>
     /// Vocabulary stages that are objectively checkable (server-side against the solution) – as
@@ -40,7 +40,7 @@ public static class StageMechanics
     // Whitespace next to a slash is dropped (B-993): the word list prints "up/down" and "station / Mr Bell" alike, and
     // which of the two the child types is not the vocabulary. Runs after the collapse, so one space per side is all left.
     public static string Normalize(string? s) =>
-        string.Join(' ', WithoutClosingMarks(FoldApostrophes((s ?? "").Replace("\uFEFF", "")).Trim()).ToLowerInvariant()
+        string.Join(' ', WithoutClosingMarks(FoldEllipsis(FoldApostrophes((s ?? "").Replace("\uFEFF", ""))).Trim()).ToLowerInvariant()
             .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).Replace(" /", "/").Replace("/ ", "/");
 
     private static readonly char[] ClosingMarks = ['.', '?', '!', '…'];
@@ -53,6 +53,12 @@ public static class StageMechanics
             stripped = stripped[..^1].TrimEnd();
         return stripped.Length > 0 ? stripped : s;
     }
+
+    // Three or more typed dots are the ellipsis character: "non solum ..., sed etiam" is "non solum …, sed etiam".
+    internal static string FoldEllipsis(string s) => EllipsisDots().Replace(s, "…");
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"\.{3,}")]
+    private static partial System.Text.RegularExpressions.Regex EllipsisDots();
 
     // Right and left single quotation mark, modifier apostrophe, acute and grave accent as stand-alone characters.
     internal static string FoldApostrophes(string s) =>
