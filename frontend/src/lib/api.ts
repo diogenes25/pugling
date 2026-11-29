@@ -210,6 +210,11 @@ const GERMAN_PROBLEM_TEXT: Record<string, string> = {
   timetable_slot_taken: "Dieses Fach steht an diesem Wochentag schon im Stundenplan.",
   // B-737: der Reset läuft einmal; danach gibt es keinen zweiten Stichtag, also keinen Ausweg.
   planner_already_live: "Der Stichtag ist schon gesetzt – der Tagesplaner ist wirksam, und der Reset läuft nur einmal.",
+  // B-1203: gestrichen wird nur eine heutige, nicht begonnene Aufgabe; keiner der drei Fälle hat einen Ausweg.
+  task_started: "Diese Aufgabe hat das Kind heute schon angefangen – sie bleibt im Plan.",
+  task_not_today: "Nur Aufgaben des heutigen Plans lassen sich streichen.",
+  task_struck: "Diese Aufgabe ist schon gestrichen.",
+  task_not_enforced: "Ein Schattenplan wirkt nicht – gestrichen wird nur im wirksamen Plan.",
   purchase_not_open: "Dieser Kauf ist schon storniert.",
   activation_not_pending: "Diese Anfrage ist schon beantwortet.",
   // B-767: ein zweiter Betreuer urteilt über eine Meldung, die schon als berechtigt gebucht ist – endgültig, kein Ausweg.
@@ -444,6 +449,9 @@ export const api = {
   // Stichtag (B-737): setzt Lernstand und Pläne des Kindes zurück und schaltet den Planer scharf – nur mit seinem Namen.
   plannerCutoff: (childId: number, confirmation: string) =>
     http<PlannerCutoff>(`${V1}/supervisor/children/${childId}/planner/cutoff`, "POST", { confirmation }),
+  // Eingriff (B-1203): streicht eine heutige, nicht begonnene Aufgabe; sie schuldet danach nichts mehr.
+  strikeDailyTask: (childId: number, taskId: number) =>
+    http<void>(`${V1}/supervisor/children/${childId}/daily-tasks/${taskId}`, "DELETE"),
   childMissingDailyPlans: (childId: number) =>
     http<string[]>(`${V1}/supervisor/children/${childId}/daily-plans/missing`),
   childEvaluationProfile: (childId: number) =>

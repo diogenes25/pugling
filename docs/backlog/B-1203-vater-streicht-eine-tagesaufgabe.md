@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/lehrplan, bereich/training, bereich/auswertung, rolle/supervisor]
+tags: [typ/story, status/in-arbeit, bereich/lehrplan, bereich/training, bereich/auswertung, rolle/supervisor]
 aliases: [Tagesaufgabe streichen, Notbremse des Vaters, Eingriff Streichen]
-status: geschaetzt
+status: in-arbeit
 prio: P1
 art: Wunsch
 groesse: M
@@ -94,3 +94,29 @@ Vitest für die Maske.
 
 - **2026-11-29** — angelegt durch Teilung von B-738 (Nachtlauf A) und `geschaetzt` mit den geerbten Entscheidungen und den Schätz-Annahmen
   oben, nach Muster der Teilung von B-736.
+- **2026-11-29** — Nachtlauf A, Sprint A2: **gebaut, nicht abgenommen**. Migration `20261129205859_TagesaufgabeGestrichen`
+  (`DailyTask.StruckAt`, `DailyEvaluation.TasksPlanned`/`TasksStruck`, alle nullable). Eingebaut:
+  - `DailyTaskStrikeService` und `DELETE supervisor/children/{childId}/daily-tasks/{taskId}` mit den Codes `task_started`,
+    `task_not_today`, `task_not_enforced` und `task_struck`.
+  - Filter an der Senke `DutyCalendar` sowie an Dosis, `DoneAt`-Stempel, Aufgaben-Malus und „gestern offen“.
+  - Zähler in der Tagesauswertung; Spalten „Eingriff“ (Tagesplan) und „Tagesplan“ (Verlauf) im Vater-Web.
+  - Tests: `TagesplanEingriffeTests` 11/11, Vitest grün. Suite (Release) **2833/2833 grün**.
+- **2026-11-29** — Review `pugling-reviewer`: 0 🔴; zwei 🟡 behoben und getestet.
+  - Die Test-Vorschau des Vaters (`BySupervisor`, Test-Antworten) zählte als „begonnen“ → ausgenommen.
+  - Streichen im Schattenplan ging beim Umschalten spurlos verloren → nur im scharfen Plan (`task_not_enforced`).
+  - Festgehalten: Eine Übungssitzung des Vaters zählt als begonnen; sie ist ein Nachtrag und trägt keinen Akteur.
+- **2026-11-29** — Review `frontend-reviewer`: 0 🔴, vier 🟡. Damit überschreitet der Fünfer-Zähler des Sprints die Grenze. Nach
+  Freigabe 3 **endet der Lauf**; diese Funde sind **offen** und vor der Abnahme zu beheben:
+  1. Nach einer `409` liest die Tagesplan-Liste nicht neu, der Knopf „Streichen“ bleibt stehen (`Tagesplaene.tsx`, `if (ok) plans.reload()`
+     → immer neu lesen; dazu ein Test mit scheiterndem `strikeDailyTask`).
+  2. Der Knopf heißt in jeder Zeile „Streichen“. Gebraucht wird `aria-label` „„<Übung>“ streichen“; die Tests sollen danach per Rolle
+     und Name wählen.
+  3. „von dir gestrichen“ kann falsch sein, wenn ein zweiter Betreuer gestrichen hat; der Server speichert keinen Akteur. Neutral
+     formulieren („gestrichen am …“, „… 1 gestrichen“) und `VaterAuswertung.test.tsx`/`Tagesplaene.test.tsx` anpassen.
+  4. Der Vitest-Fall trennt Id und Rang nicht (`aufgabe(id)` setzt `order: id`). Eine Verwechslung `task.order`/`task.id` bliebe grün.
+  - 🟢, ohne Zählung: der Fokus nach dem Streichen; die Meldung steht über allen Plänen.
+- **Noch offen für die Abnahme:**
+  - Mutanten-Probe nach den Fixes. Ungemessen bleibt der Dosis-Filter (`PositionPlayService.EnforcedTaskNewWordsAsync`), kein Test
+    macht ihn rot. Der Filter im `DoneAt`-Stempel ist nicht beobachtbar.
+  - Migrationsprobe an einer Kopie der echten DB.
+  - Rollengang Vater (Kopie/E2E).

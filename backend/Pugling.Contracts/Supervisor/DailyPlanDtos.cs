@@ -43,5 +43,9 @@ public record DailyPlanResponse(DateOnly Day, DateTime CreatedAt, PlannerMode Mo
 /// <param name="Stage">The stage the planner suggests, one easier after a failure the day before; <c>null</c> = the
 /// position's own stage.</param>
 /// <param name="Reason">Why the task is in the plan, built from the inputs (due reviews, yesterday's errors, tempo).</param>
+/// <param name="Id">The task, for striking it (B-1203).</param>
+/// <param name="StruckAt">When the supervisor struck the task (UTC); <c>null</c> = in force. A struck task owes nothing.</param>
+/// <param name="Strikable">Whether the supervisor may strike it now: a task of today's enforced plan, not struck, and not started - no
+/// answer, session, test or tower run of the child at its position today and its goal not met.</param>
 public record DailyTaskResponse(int? PlanPositionId, int ExerciseId, string ExerciseTitle, int? SubjectId, string SubjectName,
-    int Order, int DueReviews, int NewWords, int? Stage, string Reason);
+    int Order, int DueReviews, int NewWords, int? Stage, string Reason, int Id, DateTime? StruckAt, bool Strikable);

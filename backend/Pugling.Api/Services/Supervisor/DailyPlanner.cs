@@ -200,7 +200,8 @@ public class DailyPlanner(PuglingDbContext db, LearningDay learningDay, DutyCale
         // Unstamped is only the candidate: a goal met on a path that books no stamp (a round never closed) is judged below.
         var missed = lastLearningDay is { } md
             ? (await db.DailyTasks.AsNoTracking()
-                .Where(t => t.DailyPlan!.ChildId == childId && t.DailyPlan.Day == md && t.DoneAt == null && t.PlanPositionId != null)
+                .Where(t => t.DailyPlan!.ChildId == childId && t.DailyPlan.Day == md && t.DoneAt == null && t.StruckAt == null
+                    && t.PlanPositionId != null)
                 .Select(t => t.PlanPositionId!.Value).ToListAsync(ct)).ToHashSet()
             : [];
         var plans = await db.StudyPlans.AsNoTracking()

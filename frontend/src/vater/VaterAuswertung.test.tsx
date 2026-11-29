@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { fehlerartText, verlaufFenster, verlaufTage } from "./VaterAuswertung";
+import { fehlerartText, tagesplanText, verlaufFenster, verlaufTage } from "./VaterAuswertung";
 import type { DailyEvaluation } from "../lib/types";
 
 const row = (day: string, subjectId: number | null, extra: Partial<DailyEvaluation> = {}): DailyEvaluation => ({
   day, subjectId, subjectName: subjectId ? "Französisch" : "", newWords: 0, consolidatedWords: 0, fellBackWords: 0,
-  correctAnswers: 1, wrongAnswers: 0, practicedSeconds: 0, errorKinds: {}, dutiesMet: 0, dutiesMissed: 0, live: false, ...extra,
+  correctAnswers: 1, wrongAnswers: 0, practicedSeconds: 0, errorKinds: {}, dutiesMet: 0, dutiesMissed: 0, live: false,
+  tasksPlanned: null, tasksStruck: null, ...extra,
 });
 
 describe("verlaufTage (B-733, AK 7)", () => {
@@ -39,5 +40,14 @@ describe("fehlerartText (B-733)", () => {
     expect(fehlerartText({ Typo: 1, Accent: 3, Neu: 2 })).toBe("Akzent 3×, Neu 2×, Tippfehler 1×");
     expect(fehlerartText({ WrongWord: 1, Synonym: 1 })).toBe("Synonym 1×, falsches Wort 1×");
     expect(fehlerartText({})).toBe("");
+  });
+});
+
+describe("tagesplanText (B-1203 AK 3)", () => {
+  // Rot, wenn ein Tag ohne Plan wie ein Plan ohne Aufgaben aussähe oder der Eingriff des Vaters in der Auswertung fehlte.
+  it("nennt Planer-Aufgaben und gestrichene getrennt, ohne Plan einen Strich", () => {
+    expect(tagesplanText(row("2026-11-30", 1))).toBe("–");
+    expect(tagesplanText(row("2026-11-30", 1, { tasksPlanned: 1, tasksStruck: 0 }))).toBe("1 Aufgabe");
+    expect(tagesplanText(row("2026-11-30", 1, { tasksPlanned: 3, tasksStruck: 1 }))).toBe("3 Aufgaben, 1 von dir gestrichen");
   });
 });

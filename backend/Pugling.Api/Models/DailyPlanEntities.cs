@@ -59,6 +59,11 @@ public class DailyTask
     /// (yet). A goal once met stays met for the settlement, like the reward lock of a position.
     /// </summary>
     public DateTime? DoneAt { get; set; }
+    /// <summary>
+    /// When the supervisor struck the task from its day (B-1203); <c>null</c> = in force. A struck task owes nothing - no duty, no
+    /// penalty, no dose - and the row stays as the record that the supervisor stepped in.
+    /// </summary>
+    public DateTime? StruckAt { get; set; }
 }
 
 /// <summary>

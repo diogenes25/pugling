@@ -297,6 +297,7 @@ public class DailyEvaluationService(PuglingDbContext db, PositionProgressService
             Row(s.ExerciseId is { } id ? subjectOf(id, s.PlanPositionId) : s.SubjectId).PracticedSeconds += s.ActiveSeconds;
 
         await AddDutiesAsync(childId, day, Row, ct);
+        await AddTasksAsync(childId, day, Row, ct);
         return rows.Values.ToList();
     }
 
@@ -321,6 +322,24 @@ public class DailyEvaluationService(PuglingDbContext db, PositionProgressService
             var target = row(plan.SubjectId);
             target.DutiesMet += owed.Count(s => s.GoalMet);
             target.DutiesMissed += owed.Count(s => !s.GoalMet);
+        }
+    }
+
+    /// <summary>
+    /// The supervisor's interventions of the day (B-1203): per task subject the tasks of the day's plan and how many of them the
+    /// supervisor struck, so the evaluation tells the planner's set from what the supervisor changed. A day without a plan adds
+    /// nothing; the counters stay <c>null</c>. A struck task can only be struck on its own day, so a closed day's count is final.
+    /// </summary>
+    private async Task AddTasksAsync(int childId, DateOnly day, Func<int?, DailyEvaluation> row, CancellationToken ct)
+    {
+        var tasks = await db.DailyTasks.AsNoTracking()
+            .Where(t => t.DailyPlan!.ChildId == childId && t.DailyPlan.Day == day)
+            .Select(t => new { t.SubjectId, Struck = t.StruckAt != null }).ToListAsync(ct);
+        foreach (var subject in tasks.GroupBy(t => t.SubjectId))
+        {
+            var target = row(subject.Key);
+            target.TasksPlanned = subject.Count();
+            target.TasksStruck = subject.Count(t => t.Struck);
         }
     }
 
@@ -383,5 +402,6 @@ public class DailyEvaluationService(PuglingDbContext db, PositionProgressService
 
     private static DailyEvaluationResponse Map(DailyEvaluation d, bool live, string? subjectName = null) =>
         new(d.Day, d.SubjectId, subjectName ?? d.Subject?.Name ?? "", d.NewWords, d.ConsolidatedWords, d.FellBackWords,
-            d.CorrectAnswers, d.WrongAnswers, d.PracticedSeconds, d.ErrorKinds, d.DutiesMet, d.DutiesMissed, live);
+            d.CorrectAnswers, d.WrongAnswers, d.PracticedSeconds, d.ErrorKinds, d.DutiesMet, d.DutiesMissed, live, d.TasksPlanned,
+            d.TasksStruck);
 }

@@ -22,10 +22,15 @@ public class DutyCalendar(PuglingDbContext db, IOptions<LearningDayOptions> opti
         var child = await db.Children.AsNoTracking().Where(c => c.Id == childId)
             .Select(c => new { c.PlannerMode, c.PlannerSince, c.PenaltyCoinsPerMissedTask }).FirstOrDefaultAsync(ct);
         var enforcedSince = child is { PlannerMode: PlannerMode.Enforced } ? child.PlannerSince : null;
-        // The plan's mode is a snapshot: a day planned enforced stays judged by its tasks after the planner is switched back.
+        // The plan's mode is a snapshot: a day planned enforced stays judged by its tasks after the planner is switched back. A task
+        // the supervisor struck owes nothing (B-1203); a day whose tasks are all struck is judged like a plan without tasks.
         var plans = await db.DailyPlans.AsNoTracking()
             .Where(p => p.ChildId == childId && p.Mode == PlannerMode.Enforced)
-            .Select(p => new { p.Day, Positions = p.Tasks.Where(t => t.PlanPositionId != null).Select(t => t.PlanPositionId!.Value).ToList() })
+            .Select(p => new
+            {
+                p.Day,
+                Positions = p.Tasks.Where(t => t.PlanPositionId != null && t.StruckAt == null).Select(t => t.PlanPositionId!.Value).ToList(),
+            })
             .ToListAsync(ct);
         // A booked day keeps the amount it was charged, whatever the child's amount is now (B-1041).
         var booked = await db.DailyTaskPenalties.AsNoTracking()

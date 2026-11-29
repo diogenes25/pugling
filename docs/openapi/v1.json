@@ -1469,6 +1469,84 @@
         }
       }
     },
+    "/api/v1/supervisor/children/{childId}/daily-tasks/{taskId}": {
+      "delete": {
+        "tags": [
+          "Supervisor \u2013 Daily plans"
+        ],
+        "summary": "Strikes a task of today\u0027s plan the child has not started: no answer, session, test or tower run at its position today and its\ngoal not met. From then on the task owes nothing - no duty, no penalty, no dose - and it stays in the plan marked as struck, so\nthe evaluation tells the planner\u0027s set from the supervisor\u0027s change. Booked coins and penalties are untouched. A started task\nanswers \u0060409 task_started\u0060, a task of another day \u0060409 task_not_today\u0060, a task of a shadow plan\n\u0060409 task_not_enforced\u0060, a struck one \u0060409 task_struck\u0060.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/supervisor/children/{childId}/evaluations": {
       "get": {
         "tags": [
@@ -38397,6 +38475,26 @@
           "live": {
             "type": "boolean",
             "description": "Today\u0027s row, computed on reading and not stored."
+          },
+          "tasksPlanned": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "Tasks of the day\u0027s plan in this subject as the planner made them, shadow plans included; \u0060null\u0060\n= no task in this subject that day (B-1203).",
+            "format": "int32"
+          },
+          "tasksStruck": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "Of those, the tasks the supervisor struck; \u0060null\u0060 = no task in this subject that day (B-1203).",
+            "format": "int32"
           }
         },
         "description": "One day and subject of a child (B-733). A closed day is stored once and never recomputed; Live marks\ntoday\u0027s row, computed on reading and not stored. A day without a row is a gap (no practice, no duty owed), not a zero."
@@ -38457,9 +38555,11 @@
           "dueReviews",
           "exerciseId",
           "exerciseTitle",
+          "id",
           "newWords",
           "order",
           "reason",
+          "strikable",
           "subjectName"
         ],
         "type": "object",
@@ -38541,6 +38641,27 @@
           "reason": {
             "type": "string",
             "description": "Why the task is in the plan, built from the inputs (due reviews, yesterday\u0027s errors, tempo)."
+          },
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The task, for striking it (B-1203).",
+            "format": "int32"
+          },
+          "struckAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the supervisor struck the task (UTC); \u0060null\u0060 = in force. A struck task owes nothing.",
+            "format": "date-time"
+          },
+          "strikable": {
+            "type": "boolean",
+            "description": "Whether the supervisor may strike it now: a task of today\u0027s enforced plan, not struck, and not started - no\nanswer, session, test or tower run of the child at its position today and its goal not met."
           }
         },
         "description": "One task of a daily plan: a position of an active plan with what the planner asks of it and why."
@@ -50925,6 +51046,10 @@
               "stage_not_testable",
               "subject_in_use",
               "tag_locked_by_class_test",
+              "task_not_enforced",
+              "task_not_today",
+              "task_started",
+              "task_struck",
               "test_already_submitted",
               "test_attempts_exhausted",
               "timetable_slot_taken",

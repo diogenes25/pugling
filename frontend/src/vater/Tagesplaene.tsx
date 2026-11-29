@@ -67,6 +67,14 @@ export function TagesplanerSection({ child, onSaved }: { child: ChildResponse; o
   const plans = useAsync(() => (an ? api.childDailyPlans(child.id) : Promise.resolve(null)), [child.id, child.plannerMode]);
   const missing = useAsync(() => (an ? api.childMissingDailyPlans(child.id) : Promise.resolve(null)), [child.id, child.plannerMode]);
   const planListe = plans.data;
+  // Eine Sperre für die ganze Liste: ein Streichen nach dem anderen, die Liste liest danach neu.
+  const streichen = useAction();
+
+  async function aufgabeStreichen(task: DailyPlan["tasks"][number]) {
+    if (!confirmAction(`„${task.exerciseTitle}“ aus dem heutigen Plan von ${child.name} streichen? Sie zählt dann nicht mehr zur Pflicht und kostet keinen Malus.`)) return;
+    const ok = await streichen.run(() => api.strikeDailyTask(child.id, task.id), `„${task.exerciseTitle}“ gestrichen.`);
+    if (ok) plans.reload();
+  }
   const fehlTage = missing.data;
 
   async function schalten() {
@@ -111,6 +119,7 @@ export function TagesplanerSection({ child, onSaved }: { child: ChildResponse; o
             </p>
           )}
           <ListenAusfall was="Die Tagespläne" fehler={plans.error} laedt={plans.loading} onRetry={plans.reload} schluessel={child.id} />
+          <StatusBanner message={streichen.message} />
           {plans.loading && planListe === null && <div className="loading">Lade…</div>}
           {planListe && planListe.length === 0 && (
             <p className="muted">Noch kein Plan – er entsteht an einem Lerntag ab 6 Uhr.</p>
@@ -125,17 +134,26 @@ export function TagesplanerSection({ child, onSaved }: { child: ChildResponse; o
               {plan.tasks.length > 0 && (
                 <table className="table" aria-label={`Aufgaben ${formatDate(plan.day)}`}>
                   <thead>
-                    <tr><th>#</th><th>Fach</th><th>Übung</th><th>Wiederholungen</th><th>Neue Wörter</th><th>Warum</th></tr>
+                    <tr><th>#</th><th>Fach</th><th>Übung</th><th>Wiederholungen</th><th>Neue Wörter</th><th>Warum</th><th>Eingriff</th></tr>
                   </thead>
                   <tbody>
                     {plan.tasks.map((t) => (
-                      <tr key={t.order}>
+                      <tr key={t.order} className={t.struckAt ? "muted" : undefined}>
                         <td>{t.order}</td>
                         <td>{t.subjectName || "–"}</td>
                         <td>{t.exerciseTitle}</td>
                         <td>{t.dueReviews}</td>
                         <td>{t.newWords}</td>
                         <td>{t.reason}</td>
+                        <td>
+                          {t.struckAt ? `von dir gestrichen ${formatDateTime(t.struckAt)}`
+                            : t.strikable ? (
+                              <button type="button" className="btn ghost small" style={{ width: "auto" }}
+                                disabled={streichen.busy} onClick={() => aufgabeStreichen(t)}>
+                                Streichen
+                              </button>
+                            ) : "–"}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

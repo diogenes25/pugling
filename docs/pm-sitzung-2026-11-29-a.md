@@ -136,3 +136,64 @@ oder der Eingriff nirgends vermerkt ist.
 - *Migration:* `DailyTask.StruckAt`, `DailyEvaluation.TasksPlanned`/`TasksStruck` (nullable) – an die Kette gehängt. Läuft parallel ein
   anderer Lauf mit Migration, ordnet der Merge.
 - *Testweg:* `TagesplanEingriffeTests`, Migrationstest per Roh-SQL, Vitest.
+
+## Iteration A2 — umgesetzt (nicht abgenommen)
+
+- **Backend:**
+  - `DailyTask.StruckAt` und die Auswertungs-Zähler `TasksPlanned`/`TasksStruck`. Migration `20261129205859_TagesaufgabeGestrichen`:
+    drei nullable `AddColumn`, kein Tabellen-Neubau, Snapshot +9 Zeilen.
+  - `DailyTaskStrikeService`, `ChildDailyTasksController` (`DELETE …/daily-tasks/{taskId}`), `DailyTaskResponse.Id/StruckAt/Strikable`.
+  - Filter an `DutyCalendar` und vier weiteren Lesern. Vier neue 409-Codes. `Pugling.Client`: `SetPlannerCutoffAsync`,
+    `StrikeDailyTaskAsync`.
+- **Frontend:** Spalte „Eingriff“ im Tagesplan mit Knopf „Streichen“ (Rückfrage, eigene Meldung, Liste liest neu) und Spalte „Tagesplan“
+  im Verlauf der Auswertung. Deutsche Texte für die vier Codes.
+- **Verifikation:** Suite (Release) **2833/2833 grün**. Vitest komplett **1561/1561**, `tsc -b` grün. `TagesplanEingriffeTests` 11/11.
+- **Review `pugling-reviewer`:** 0 🔴, 2 🟡 behoben: die Test-Vorschau des Vaters zählte als begonnen; ein Streichen im Schattenplan ging
+  beim Umschalten verloren. Dazu 🟢: Doku zu `null`, Test „alles gestrichen“.
+- **Review `frontend-reviewer`:** 0 🔴, **4 🟡 offen** (Liste nach 409 veraltet, Knopfname je Zeile gleich, „von dir gestrichen“ bei
+  mehreren Betreuern falsch, Testfall trennt Id und Rang nicht). Einzeln stehen sie im `## Verlauf` von B-1203.
+- **Fünfer-Zähler Sprint A2: 7** (Backend-Review 2, Frontend-Review 4, roter Wächter `ProblemTextGuardTests` 1) — über der Grenze.
+
+## Halt — der Lauf endet nach Freigabe 3
+
+Der Zähler von Sprint A2 überschreitet 5. Nach Freigabe 3 ist das keine Korrektur mehr, sondern eine Endlosschleife: Der **gesamte Lauf
+endet sofort**. Darum gab es für A2 keine Fixes der vier Frontend-Funde, keine Mutanten-Probe, keine Kopie-Messung, keinen Rollengang und
+keine Retrospektive. B-1203 bleibt auf `in-arbeit`; der Code-Stand ist grün und committet.
+
+**Was die Grenze gerissen hat** (für die nächste Retro): Drei der vier Frontend-Funde gehören zu einer Klasse, die das UI-Handwerk kennt
+(Knopfname je Zeile, Neu-Lesen auch nach Fehler, Akteur im Vermerk). Ein Blick in vergleichbare Listen-Knöpfe (`CatalogAdmin.tsx`)
+vor dem Bauen hätte sie vermieden. Vorschlag ohne Landung: Den Satz „Ein Knopf in einer Tabellenzeile trägt den Zeilennamen
+(`aria-label`), und eine Liste liest nach jedem Ausgang einer Mutation neu“ in `frontend/CLAUDE.md` aufnehmen. Er stünde neben der
+Regel „Jeder Knopf, der eine Mutation auslöst, trägt `disabled={busy}`“.
+
+## Abschlussbericht Nachtlauf A
+
+- **Branch:** `claude/2026-11-29-a-d027e9` (Worktree `.claude/worktrees/2026-11-29-a-d027e9`), von `main` `d7568d4e`. Nicht gepusht,
+  nicht gemergt. Letzter Commit siehe `git log -1` auf dem Branch (Commit „B-1203 in Arbeit …“).
+- **Abgenommen:** **B-737** (Stichtag) mit Commit `d89525a6`, Abnahme `a51563b2`. Rollengang Vater an der Kopie der echten DB (:5201)
+  und per E2E; Sohn und Creator als Regressionszeugen.
+- **Angehalten:** **B-1203** (Streichen) auf `in-arbeit`, gebaut und grün. Vier 🟡 aus dem Frontend-Review sind offen, dazu Mutanten,
+  Kopie-Messung und Rollengang. Halt nach Freigabe 3 (Zähler 7).
+- **Geteilt:** B-738 → `verworfen` (`grund: geteilt`), ersetzt durch B-1203, B-1204 (`ausformuliert`, offene Frage), B-1205 und B-1206
+  (`geschaetzt`, nicht begonnen).
+- **Testzahlen:**
+  - Sprint A1: Suite 2822/2822, Vitest 1553/1553, Mutanten 29/29 rot, E2E `stichtag.spec.ts` grün.
+  - Stand am Ende: Suite (Release) **2833/2833 grün**. Vitest 1561/1561.
+- **Migrationen:** genau eine, `20261129205859_TagesaufgabeGestrichen` (B-1203), an `20261128232515_FeedbackPracticeAnswer` gehängt. Legt ein
+  paralleler Lauf ebenfalls eine an, ordnet der Merge sie (die spätere neu auf die frühere setzen, nie falten). Noch **nicht** an einer
+  Kopie der echten DB geprobt. B-737 kommt ohne Migration aus.
+- **Neue Stories:** B-1200, B-1201, B-1202 (Fragen aus B-737); B-1203 bis B-1206 (Teilung von B-738). Ids im Bereich B-1200..B-1209.
+- **Liegen gelassen:** B-1101 und B-1153 (Aufräumer auf `idee`, nach der Freigabe unzulässig).
+- **Offene Fragen an den Vater:**
+  1. **B-1202 (P1):** Darf der Planer nach dem Stichtag wieder ausgeschaltet werden? Heute sperrt `PATCH` das, damit kein zweiter Reset
+     möglich ist. B-1039 Entscheidung 2 setzt aber ein Zurückschalten voraus.
+  2. **B-1204:** Woraus besteht eine Aufgabe, die der Vater dazulegt (Position mit Planer-Dosis, eigene Wortzahl oder beliebige Übung)?
+  3. **B-1200:** Soll der Stichtag-Tag selbst schon eine Pflicht tragen?
+  4. **B-1201:** Sollen die Turm-Trophäen den Stichtag überleben?
+  5. **Vor dem echten Stichtag:** Auf der echten DB läuft der Planer bei keinem Kind. Die Schattenwoche (B-737 Entscheidung 3) steht also
+     noch aus, und der Reset nimmt die Klausurpläne bis 20.12. mit.
+- **Merge-Hinweise:**
+  - Berührt wurden Dateien der Pflicht-Strecke: `DutyCalendar`, `PositionProgressService` (Abrechnung, Stempel), `PositionPlayService`
+    (Dosis), `DailyPlanner`, `DailyEvaluationService`, `ChildrenController`, `ApiErrors`, `frontend/src/lib/api.ts`
+    (`GERMAN_PROBLEM_TEXT`), `Tagesplaene.tsx` und `VaterAuswertung.tsx`.
+  - Nicht berührt: `ReviewOutcome`, die Antwort-Verträge der Üben-, Test- und Turm-Endpunkte, `HomeworkService`.

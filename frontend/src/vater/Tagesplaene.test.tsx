@@ -27,6 +27,7 @@ const plan: DailyPlan = {
   tasks: [{
     planPositionId: 7, exerciseId: 9, exerciseTitle: "Unité 5", subjectId: 1, subjectName: "Französisch", order: 1,
     dueReviews: 3, newWords: 2, stage: null, reason: "3 fällige Wiederholungen; 2 neue Wörter (Boden 2, noch kein Tempo)",
+    id: 11, struckAt: null, strikable: false,
   }],
 };
 
@@ -195,5 +196,64 @@ describe("Stichtag (B-737 AK 8)", () => {
     // Nach dem Stichtag lehnt der Server das Ausschalten ab (409) – die Fläche bietet es nicht an und sagt warum.
     expect(screen.queryByRole("button", { name: "Tagesplaner ausschalten" })).toBeNull();
     expect(screen.getByText(/lässt sich nicht mehr ausschalten/)).toBeTruthy();
+  });
+});
+
+describe("Streichen einer Tagesaufgabe (B-1203 AK 6)", () => {
+  afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+  const aufgabe = (id: number, titel: string, extra: Partial<DailyPlan["tasks"][number]> = {}): DailyPlan["tasks"][number] => ({
+    ...plan.tasks[0], id, order: id, exerciseTitle: titel, ...extra,
+  });
+  const heute: DailyPlan = {
+    ...plan, mode: "Enforced",
+    tasks: [aufgabe(1, "Offen", { strikable: true }), aufgabe(2, "Angefangen"), aufgabe(3, "Weg", { struckAt: "2026-11-30T08:15:00Z" })],
+  };
+  const scharf = () => kind({ ...gesetzt, plannerMode: "Enforced", plannerSince: "2026-11-25" });
+
+  // Rot, wenn eine angefangene oder gestrichene Aufgabe einen Streich-Knopf bekäme (der Server lehnte mit 409 ab) oder der Vermerk fehlte.
+  it("bietet Streichen nur an, wo der Server es erlaubt, und zeigt den Vermerk", async () => {
+    vi.spyOn(api, "childDailyPlans").mockResolvedValue([heute]);
+    vi.spyOn(api, "childMissingDailyPlans").mockResolvedValue([]);
+    render(<AuthProvider><TagesplanerSection child={scharf()} onSaved={vi.fn()} /></AuthProvider>);
+
+    const offen = await screen.findByRole("row", { name: /Offen/ });
+    expect(offen.querySelector("button")?.textContent).toBe("Streichen");
+    expect(screen.getByRole("row", { name: /Angefangen/ }).querySelector("button")).toBeNull();
+    const weg = screen.getByRole("row", { name: /Weg/ });
+    expect(weg.querySelector("button")).toBeNull();
+    expect(weg.textContent).toMatch(/von dir gestrichen 30\.11\.2026/);
+  });
+
+  // Rot, wenn Streichen ohne Rückfrage liefe, eine andere Aufgabe träfe oder die Liste danach nicht neu läse.
+  it("fragt nach, streicht die Aufgabe und liest den Plan neu", async () => {
+    const liste = vi.spyOn(api, "childDailyPlans").mockResolvedValue([heute]);
+    vi.spyOn(api, "childMissingDailyPlans").mockResolvedValue([]);
+    const streichen = vi.spyOn(api, "strikeDailyTask").mockResolvedValue(undefined);
+    const frage = vi.fn(() => true);
+    vi.stubGlobal("confirm", frage);
+    render(<AuthProvider><TagesplanerSection child={scharf()} onSaved={vi.fn()} /></AuthProvider>);
+
+    const knopf = (await screen.findByRole("row", { name: /Offen/ })).querySelector("button")!;
+    const gelesen = liste.mock.calls.length;
+    fireEvent.click(knopf);
+    await act(async () => {});
+
+    expect(frage).toHaveBeenCalled();
+    expect(streichen).toHaveBeenCalledWith(4, 1);
+    expect(liste.mock.calls.length).toBeGreaterThan(gelesen);
+    expect(screen.getByText("„Offen“ gestrichen.")).toBeTruthy();
+  });
+
+  // Rot, wenn ein „Abbrechen“ trotzdem striche.
+  it("streicht nach „Abbrechen“ nichts", async () => {
+    vi.spyOn(api, "childDailyPlans").mockResolvedValue([heute]);
+    vi.spyOn(api, "childMissingDailyPlans").mockResolvedValue([]);
+    const streichen = vi.spyOn(api, "strikeDailyTask").mockResolvedValue(undefined);
+    vi.stubGlobal("confirm", () => false);
+    render(<AuthProvider><TagesplanerSection child={scharf()} onSaved={vi.fn()} /></AuthProvider>);
+
+    fireEvent.click((await screen.findByRole("row", { name: /Offen/ })).querySelector("button")!);
+    await act(async () => {});
+    expect(streichen).not.toHaveBeenCalled();
   });
 });

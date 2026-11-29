@@ -770,6 +770,12 @@ namespace Pugling.Api.Data.Migrations
                     b.Property<int?>("SubjectId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("TasksPlanned")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("TasksStruck")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("WrongAnswers")
                         .HasColumnType("INTEGER");
 
@@ -861,6 +867,9 @@ namespace Pugling.Api.Data.Migrations
 
                     b.Property<int?>("Stage")
                         .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("StruckAt")
+                        .HasColumnType("TEXT");
 
                     b.Property<int?>("SubjectId")
                         .HasColumnType("INTEGER");

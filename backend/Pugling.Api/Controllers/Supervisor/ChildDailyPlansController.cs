@@ -18,7 +18,7 @@ namespace Pugling.Api.Controllers.Supervisor;
 [Produces("application/json")]
 [Authorize(Roles = Roles.Supervisor)]
 [ServiceFilter(typeof(ChildOwnershipFilter))]
-public class ChildDailyPlansController(DailyPlanner planner, LearningDay learningDay) : ControllerBase
+public class ChildDailyPlansController(DailyPlanner planner, DailyTaskStrikeService strike, LearningDay learningDay) : ControllerBase
 {
     /// <summary>Default length of the period: the last 14 days up to today, the shadow week and the one before.</summary>
     private const int DefaultDays = 14;
@@ -40,7 +40,8 @@ public class ChildDailyPlansController(DailyPlanner planner, LearningDay learnin
         if (problem is not null) return problem;
         await planner.TryEnsureTodayAsync(childId, ct);
         var plans = await planner.ListAsync(childId, start, end, ct);
-        return plans.Select(Map).ToPagedList(Response, skip, take);
+        var strikable = await strike.StrikableAsync(childId, [.. plans.SelectMany(p => p.Tasks).Select(t => t.Id)], ct);
+        return plans.Select(p => Map(p, strikable)).ToPagedList(Response, skip, take);
     }
 
     /// <summary>
@@ -69,8 +70,9 @@ public class ChildDailyPlansController(DailyPlanner planner, LearningDay learnin
             : (start, end, null);
     }
 
-    private static DailyPlanResponse Map(DailyPlan p) =>
+    private static DailyPlanResponse Map(DailyPlan p, IReadOnlySet<int> strikable) =>
         new(p.Day, p.CreatedAt, p.Mode, p.NewWordsBudget, p.Warnings,
             [.. p.Tasks.OrderBy(t => t.Order).Select(t => new DailyTaskResponse(t.PlanPositionId, t.ExerciseId,
-                t.ExerciseTitle, t.SubjectId, t.Subject?.Name ?? "", t.Order, t.DueReviews, t.NewWords, t.Stage, t.Reason))]);
+                t.ExerciseTitle, t.SubjectId, t.Subject?.Name ?? "", t.Order, t.DueReviews, t.NewWords, t.Stage, t.Reason, t.Id, t.StruckAt,
+                strikable.Contains(t.Id)))]);
 }
