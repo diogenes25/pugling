@@ -2,7 +2,8 @@
 
 Ein Lehrwerk ist ein Ordner unter raw/ (gitignored, Urheberrecht) mit
     buch.json               Reihe, Klasse, Fachlehrer-Profil, Grammatik-Themen, Units, optional Kind
-    vokabeln-unit<N>.tsv    Wortliste je Unit (abschnitt, wort, uebersetzung, hinweis, notiz, unsicher)
+    vokabeln-unit<N>.tsv    Wortliste je Unit (abschnitt, wort, uebersetzung, hinweis, notiz, unsicher,
+                            wortart, artikel, genus, plural, genitiv, grundform)
     uebungen.json           optionale Start-Übungen (eigene Formulierung, nie Aufgaben des Buchs)
 Das Format beschreibt FORMAT.md neben diesem Skript.
 
@@ -23,7 +24,17 @@ import unicodedata
 import urllib.error
 import urllib.request
 
-TSV_COLUMNS = ["abschnitt", "wort", "uebersetzung", "hinweis", "notiz", "unsicher"]
+LEGACY_COLUMNS = ["abschnitt", "wort", "uebersetzung", "hinweis", "notiz", "unsicher"]
+# B-647: the grammar of the learnt word, so every loaded entry is complete in the store (?incomplete=true).
+GRAMMAR_COLUMNS = ["wortart", "artikel", "genus", "plural", "genitiv", "grundform"]
+TSV_COLUMNS = LEGACY_COLUMNS + GRAMMAR_COLUMNS
+# Part of speech in the TSV (German, as the father reads it) -> PartOfSpeech of the contract.
+WORTARTEN = {"nomen": "Noun", "verb": "Verb", "adjektiv": "Adjective", "adverb": "Adverb", "pronomen": "Pronoun",
+             "praeposition": "Preposition", "präposition": "Preposition", "konjunktion": "Conjunction",
+             "artikel": "Article", "zahlwort": "Numeral", "interjektion": "Interjection", "wendung": "Phrase"}
+GENERA = {"m": "Masculine", "f": "Feminine", "n": "Neuter"}
+# Mirrors VocabularyGrammar on the server: which noun details make an entry complete, per learnt language.
+GENDERED = {"fr", "de", "es", "it"}
 # Typed exercise routes of the Creator API (ExerciseControllers.cs); the loader passes the config through as is.
 ROUTES = {"vocabulary", "cloze", "grammar", "matching", "translation", "reading", "list", "birkenbihl"}
 # Field limits of the Creator API (SeriesUnit/CreatorProfile); checked offline so a run never stops halfway.
@@ -157,6 +168,67 @@ def unknown_fields(typ, config):
     return out
 
 
+def cell(row, key):
+    return (row.get(key) or "").strip()
+
+
+def grammar_problems(row, language, words_of_unit):
+    """What keeps a TSV row with grammar columns from being a complete store entry (decision 2 of B-646)."""
+    pos = WORTARTEN.get(cell(row, "wortart").lower())
+    if pos is None:
+        return [f"wortart '{cell(row, 'wortart')}' unbekannt ({', '.join(sorted(WORTARTEN))})"]
+    out = []
+    if cell(row, "genus") and cell(row, "genus").lower() not in GENERA:
+        out.append(f"genus '{cell(row, 'genus')}' unbekannt (m, f, n)")
+    if pos == "Noun":
+        lang = language.split("-")[0].lower()
+        need = ["genitiv", "genus"] if lang == "la" else (["artikel", "genus", "plural"] if lang in GENDERED else ["plural"])
+        out += [f"Nomen ohne {k}" for k in need if not cell(row, k)]
+    base = cell(row, "grundform")
+    if base and pos != "Verb":
+        out.append("grundform gibt es nur bei Verben")
+    if pos == "Verb" and base and base != cell(row, "wort") and base not in words_of_unit:
+        out.append(f"Grundform '{base}' steht nicht in dieser Wortliste")
+    return out
+
+
+def store_entry(row, source, target):
+    """The POST body of a store entry from a TSV row; without grammar columns only word and translation."""
+    body = {"sourceLanguage": source, "targetLanguage": target, "word": cell(row, "wort"),
+            "translation": cell(row, "uebersetzung"), "reuseExisting": True}
+    pos = WORTARTEN.get(cell(row, "wortart").lower())
+    if pos is None:
+        return body
+    body["partOfSpeech"] = pos
+    if pos == "Noun":
+        body["noun"] = {"article": cell(row, "artikel") or None, "genus": GENERA.get(cell(row, "genus").lower()),
+                        "plural": cell(row, "plural") or None, "genitive": cell(row, "genitiv") or None}
+    if pos == "Verb":
+        base = cell(row, "grundform")
+        body["verb"] = {"isBaseForm": not base or base == body["word"], "infinitive": base or body["word"]}
+    return body
+
+
+def load_vocabulary(api, rows, source, target):
+    """Creates every word of a unit in the store first (base forms before their forms) and returns word -> id, so the
+    word lists reference complete entries instead of inline pairs that the server would store as bare Other."""
+    ids, keys = {}, {}
+    ordered = sorted((w for _, w in rows), key=lambda w: bool(cell(w, "grundform")) and cell(w, "grundform") != cell(w, "wort"))
+    for w in ordered:
+        body = store_entry(w, source, target)
+        base = cell(w, "grundform")
+        if base and base != body["word"]:
+            body["baseFormKey"] = keys[base]
+        entry = api.call("POST", "/creator/vocabulary", body)
+        if any(entry.get(k) != body[k] for k in ("partOfSpeech", "noun", "verb") if k in body):
+            # reuseExisting merges only alternatives and tags into an entry that is already there; the TSV is the
+            # source of its grammar, so the details follow by PATCH.
+            patch = {k: body[k] for k in ("partOfSpeech", "noun", "verb", "baseFormKey") if k in body}
+            entry = api.call("PATCH", f"/creator/vocabulary/{entry['id']}", patch)
+        ids[body["word"]], keys[body["word"]] = entry["id"], entry["key"]
+    return ids
+
+
 def check(book, words, exercises):
     """Returns (errors, warnings). Errors stop the load; warnings are for the father's review."""
     err, warn = [], []
@@ -197,7 +269,10 @@ def check(book, words, exercises):
         name = f"vokabeln-unit{nr}.tsv"
         if nr not in units:
             err.append(f"{name}: keine Unit {nr} in buch.json")
-        if columns != TSV_COLUMNS:
+        if columns == LEGACY_COLUMNS:
+            warn.append(f"{name}: ohne Grammatik-Spalten ({', '.join(GRAMMAR_COLUMNS)}) – die Einträge bleiben im "
+                        f"Speicher unvollständig (?incomplete=true)")
+        elif columns != TSV_COLUMNS:
             err.append(f"{name}: Spalten {columns}, erwartet {TSV_COLUMNS} (Tab-getrennt)")
             continue
         seen = {}
@@ -212,6 +287,9 @@ def check(book, words, exercises):
             if word.lower() in seen:
                 err.append(f"{name}:{line}: '{word}' steht schon in Zeile {seen[word.lower()]}")
             seen[word.lower()] = line
+            if columns == TSV_COLUMNS:
+                err.extend(f"{name}:{line}: {p}" for p in grammar_problems(row, book["reihe"]["source"],
+                                                                          {(w["wort"] or "").strip() for _, w in rows}))
             if word.lower() == translation.lower():
                 warn.append(f"{name}:{line}: Wort und Übersetzung sind gleich ({word}) – lernt das Kind hier etwas?")
             hint = (row["hinweis"] or "").strip()
@@ -447,11 +525,11 @@ def load(folder, book, words, exercises, args):
     plan = []
     for u in book["units"]:
         rows = words.get(u["nr"], ([], []))[1]
+        vocab_ids = load_vocabulary(api, rows, r["source"], r["target"]) if rows else {}
         sections = list(dict.fromkeys(w["abschnitt"].strip() for _, w in rows))
         short = u.get("kurz") or f"Unit {u['nr']}"
         for i, section in enumerate(sections, 1):
-            items = [{"front": w["wort"].strip(), "back": w["uebersetzung"].strip(),
-                      "hint": (w["hinweis"] or "").strip() or None}
+            items = [{"vocabularyId": vocab_ids[cell(w, "wort")], "hint": cell(w, "hinweis") or None}
                      for _, w in rows if w["abschnitt"].strip() == section]
             label = u.get("abschnitte", {}).get(section, section)
             plan.append({"unit": u["nr"], "typ": "vocabulary", "titel": f"{short} · Wörter {label}",

@@ -73,7 +73,8 @@ Die Stoffnotiz zum Wortschatz einer Unit baut das Skript selbst: `Wortfelder` pl
 
 ## vokabeln-unit\<N\>.tsv
 
-Tab-getrennt, UTF-8, genau diese sechs Spalten in dieser Reihenfolge:
+Tab-getrennt, UTF-8, genau diese zwölf Spalten in dieser Reihenfolge (die alten sechs ohne die Grammatik-Spalten
+lädt das Skript noch, warnt aber: die Einträge bleiben im Speicher unvollständig):
 
 | Spalte | Inhalt | sieht das Kind? |
 |---|---|---|
@@ -83,6 +84,17 @@ Tab-getrennt, UTF-8, genau diese sechs Spalten in dieser Reihenfolge:
 | `hinweis` | nur, was dem Kind beim Lernen hilft: unregelmäßige Formen, Plural, Aussprache, falsche Freunde. Darf die Übersetzung **nicht** nennen | ja |
 | `notiz` | Seitenzahl, Lesbarkeit, Rückfragen – bleibt intern | nein |
 | `unsicher` | leer, wenn sicher gelesen; sonst **warum** („Akzent unleserlich“, „Zeile angeschnitten“). Eine nicht leere Zeile stoppt das Laden | nein |
+| `wortart` | `nomen`, `verb`, `adjektiv`, `adverb`, `pronomen`, `praeposition`, `konjunktion`, `artikel`, `zahlwort`, `interjektion`, `wendung` (mehrere Wörter, „at the weekend“) | nein |
+| `artikel` | bestimmter Artikel **des Lernworts** (`la`, `le`, `l'`); steht er auch im `wort`, muss es derselbe sein | nein |
+| `genus` | `m`, `f` oder `n` des Lernworts | nein |
+| `plural` | Plural des Lernworts (`les villes`, `houses`) | nein |
+| `genitiv` | nur Latein: Genitiv Singular (`patris`) | nein |
+| `grundform` | nur Verben: leer bei der Grundform; bei einer gebeugten Form das `wort` der Grundform, das in derselben Datei stehen muss | nein |
+
+**Vollständig** (das prüft `--pruefen`, und so zählt der Speicher-Filter `?incomplete=true`): ein Nomen trägt im
+Französischen (auch de/es/it) Artikel, Genus und Plural, im Englischen den Plural, im Latein Genitiv und Genus. Jede
+andere Wortart braucht nur die Wortart. Das Skript legt jedes Wort zuerst vollständig im Vokabelspeicher an
+(Grundformen vor ihren Formen) und verweist die Wortlisten danach per `vocabularyId` darauf.
 
 Eine Unit braucht mindestens 3 Wörter, damit der KI-Creator sie als Wortliste nimmt; sonst erfindet er wieder
 eigene Paare.

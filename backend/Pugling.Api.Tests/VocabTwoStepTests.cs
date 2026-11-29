@@ -48,10 +48,10 @@ public class VocabTwoStepTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         var id = created.GetProperty("id").GetInt32();
 
         var patched = await (await father.PatchAsJsonAsync($"/api/v1/creator/vocabulary/{id}",
-            new { partOfSpeech = "Noun", noun = new { article = "das", plural = "Häuser" } }))
+            new { partOfSpeech = "Noun", noun = new { plural = "houses" } }))
             .Content.ReadFromJsonAsync<JsonElement>();
 
         Assert.Equal("Noun", patched.GetProperty("partOfSpeech").GetString());
-        Assert.Equal("das", patched.GetProperty("noun").GetProperty("article").GetString());
+        Assert.Equal("houses", patched.GetProperty("noun").GetProperty("plural").GetString());
     }
 }

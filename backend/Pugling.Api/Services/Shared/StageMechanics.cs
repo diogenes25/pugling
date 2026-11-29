@@ -75,6 +75,34 @@ public static partial class StageMechanics
     };
 
     /// <summary>
+    /// The article words and elision prefixes of <paramref name="language"/> (empty for a language without articles), for
+    /// a lookup that has to find "la ville" from "ville" (B-648).
+    /// </summary>
+    public static (IReadOnlyList<string> Words, IReadOnlyList<string> Prefixes) ArticlesOf(string language) =>
+        Articles.TryGetValue(language.Split('-')[0].ToLowerInvariant(), out var table) ? (table.Words, table.Prefixes) : ([], []);
+
+    /// <summary>
+    /// The leading article of <paramref name="text"/> in <paramref name="language"/>, lower-cased and with folded
+    /// apostrophes ("la" for "La ville", "l'" for "l’école"), or <c>null</c> when the text starts with none or is only
+    /// the article. Same table as <see cref="WithoutLeadingArticle"/>, so the store and the grader agree on what an
+    /// article is (B-647).
+    /// </summary>
+    public static string? LeadingArticle(string text, string language)
+    {
+        if (!Articles.TryGetValue(language.Split('-')[0].ToLowerInvariant(), out var table)) return null;
+        var t = FoldApostrophes(text.Trim()).ToLowerInvariant();
+        var space = t.IndexOf(' ');
+        if (space > 0 && table.Words.Contains(t[..space]) && t[(space + 1)..].Trim().Length > 0)
+            return t[..space];
+        foreach (var prefix in table.Prefixes)
+        {
+            if (t.Length > prefix.Length && t.StartsWith(prefix, StringComparison.Ordinal))
+                return prefix;
+        }
+        return null;
+    }
+
+    /// <summary>
     /// The normalized answer without its leading article in <paramref name="language"/> (an ISO code, a region suffix
     /// like <c>de-DE</c> is ignored), or <c>null</c> when it has none - or nothing would be left after it: an answer that
     /// is only an article has nothing to leave the article off.

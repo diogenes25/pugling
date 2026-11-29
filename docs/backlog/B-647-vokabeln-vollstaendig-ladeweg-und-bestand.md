@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt]
+tags: [typ/story, status/in-arbeit]
 aliases: []
-status: geschaetzt
+status: in-arbeit
 prio: P2
 art: Wunsch
 groesse: L
@@ -158,3 +158,6 @@ sind schon abgetrennt.
 
 - **2026-11-17** — aus B-646 geteilt (Entscheidung 8), Stufe `gegrillt` mit den Entscheidungen 1–3, 6, 7 aus B-646.
 - **2026-11-17** — geschätzt: L, beides, keine Migration, Vertragsbruch in der Bedeutung (Entscheidung 9 aus B-646, beim Schätzen mit dem Vater nachgeholt).
+- **2026-11-29** — geteilt (Nachtlauf C): der Datenteil (AK 5, die Wortart-Zählung aus AK 7, AK 8; Angriffsplan 4–6) läuft als [B-1220](B-1220-vokabelbestand-nachfuellen.md) weiter, weil er die Stichprobe des Vaters braucht. Hier bleiben AK 1–4 und 6 sowie die Tipp-Zählung aus AK 7.
+- **2026-11-29** — in Arbeit (Nachtlauf C, Sprint C1): `VocabularyGrammar` (Vollständigkeit + Widerspruch), `NounInfo.Genitive`, Filter in-memory über eine schmale Projektion (Seite und `X-Total-Count` bleiben in SQL), Tipp aus der Übersetzung, Seed, Editor-Feld Genitiv, `laden.py` mit sechs Grammatik-Spalten und Anlage über `POST creator/vocabulary`. Auslegung von Entscheidung 2: Englisch hat keinen lexikalischen Artikel und kein Genus, ein englisches Nomen braucht nur den Plural; eine unbekannte Sprache ebenso.
+- **2026-11-29** — Risiko 2 auf einer Kopie der echten DB gemessen (`tipp_zaehlung.py`, Lauf-C-Scratchpad): 7 Einträge tragen Nomen-Angaben, alle aus dem Seed (`house`, sechs französische); bei allen 7 ändert sich der Tipp (`house`: „das“ → keiner; die französischen: keiner → „die/das/der“). **Keiner davon steckt in einer Position eines aktiven Plans** – der sichtbare Tipp in den laufenden Plänen der Söhne bleibt gleich.

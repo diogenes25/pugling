@@ -422,7 +422,10 @@ export function VocabRow({ v, onChanged, childId, globalTags, reloadGlobalTags, 
     };
     // Nur die zur Wortart passenden Detail-Blöcke mitschicken (Server merged partiell).
     if (pos === "Noun")
-      patch.noun = { article: noun.article?.trim() || null, genus: noun.genus ?? null, plural: noun.plural?.trim() || null };
+      patch.noun = {
+        article: noun.article?.trim() || null, genus: noun.genus ?? null, plural: noun.plural?.trim() || null,
+        genitive: noun.genitive?.trim() || null,
+      };
     if (pos === "Verb")
       patch.verb = {
         isBaseForm: verb.isBaseForm, infinitive: verb.infinitive?.trim() || null,
@@ -538,7 +541,8 @@ export function VocabRow({ v, onChanged, childId, globalTags, reloadGlobalTags, 
 function detailSummary(v: VocabularyResponse): string {
   const parts: string[] = [];
   if (v.noun) {
-    const n = [v.noun.article, v.noun.plural ? `Pl. ${v.noun.plural}` : null].filter(Boolean).join(" ");
+    const n = [v.noun.article, v.noun.plural ? `Pl. ${v.noun.plural}` : null, v.noun.genitive ? `Gen. ${v.noun.genitive}` : null]
+      .filter(Boolean).join(" ");
     if (n) parts.push(n);
     if (v.noun.genus) parts.push(GENUS_LABEL[v.noun.genus]);
   }
@@ -606,9 +610,10 @@ function VocabDetailsEditor({ pos, noun, setNoun, verb, setVerb, alternatives, s
       </div>
       {pos === "Noun" && (
         <div className="row" style={{ gap: 8, alignItems: "flex-end", flexWrap: "wrap" }}>
-          <span className="muted" style={{ minWidth: 96, fontSize: 12 }}>Substantiv</span>
+          {/* B-647: Artikel, Genus, Plural und Genitiv beschreiben das Lernwort („la ville"), nicht die Übersetzung. */}
+          <span className="muted" style={{ minWidth: 96, fontSize: 12 }}>Substantiv (Lernwort)</span>
           <div className="field" style={{ maxWidth: 120 }}><label>Artikel</label>
-            <input aria-label="Artikel" value={noun.article ?? ""} placeholder="der/die/das"
+            <input aria-label="Artikel" value={noun.article ?? ""} placeholder="la/le/l'"
               onChange={(e) => setNoun((n) => ({ ...n, article: e.target.value }))} /></div>
           <div className="field" style={{ maxWidth: 140 }}><label>Genus</label>
             <select aria-label="Genus" value={noun.genus ?? ""}
@@ -619,6 +624,9 @@ function VocabDetailsEditor({ pos, noun, setNoun, verb, setVerb, alternatives, s
           <div className="field" style={{ maxWidth: 160 }}><label>Plural</label>
             <input aria-label="Plural" value={noun.plural ?? ""}
               onChange={(e) => setNoun((n) => ({ ...n, plural: e.target.value }))} /></div>
+          <div className="field" style={{ maxWidth: 160 }}><label>Genitiv</label>
+            <input aria-label="Genitiv" value={noun.genitive ?? ""} placeholder="Latein: patris"
+              onChange={(e) => setNoun((n) => ({ ...n, genitive: e.target.value }))} /></div>
         </div>
       )}
       {pos === "Verb" && (
