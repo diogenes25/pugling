@@ -236,12 +236,14 @@ public class ExerciseFeedbackService(PuglingDbContext db, PositionPlayService pl
 
     /// <summary>
     /// The counted reasons of an exercise for its creator: no child, no text (decision 7). Text-only entries carry no
-    /// reason and are left out.
+    /// reason and are left out. A "wrong translation" a supervisor rejected is left out too: the translation was right, and the
+    /// creator agent turns this reason into "do not reuse" for the card it names (B-630).
     /// </summary>
     public async Task<ExerciseFeedbackSummary> SummaryAsync(int exerciseId, CancellationToken ct)
     {
         var rows = await db.ExerciseFeedbacks.AsNoTracking()
-            .Where(f => f.ExerciseId == exerciseId && f.Reason != null)
+            .Where(f => f.ExerciseId == exerciseId && f.Reason != null
+                && !(f.Reason == FeedbackReason.WrongTranslation && f.Outcome == FeedbackOutcome.Rejected))
             .Select(f => new { f.ItemIndex, Reason = f.Reason!.Value, f.Count })
             .ToListAsync(ct);
 

@@ -250,6 +250,27 @@ public class ExerciseFeedbackTests(PuglingWebAppFactory factory) : IClassFixture
     }
 
     /// <summary>
+    /// Review of B-630: a "wrong translation" the supervisor rejected (the app was right) leaves the summary - the creator agent
+    /// would name the right card under "do not reuse". Another rejected reason stays counted (done reports are experience). Red
+    /// when the rejected translation report is still counted, or the filter drops every rejected report.
+    /// </summary>
+    [Fact]
+    public async Task Abgewiesene_falsche_Uebersetzung_zaehlt_nicht()
+    {
+        var k = await KidAsync();
+        await OkJsonAsync(await k.Child.PostAsJsonAsync(k.FeedbackUrl, new { reasons = new[] { "WrongTranslation" }, itemIndex = 1 }));
+        await OkJsonAsync(await k.Child.PostAsJsonAsync(k.FeedbackUrl, new { reasons = new[] { "TooHard" }, itemIndex = 0 }));
+        foreach (var entry in (await OkJsonAsync(await k.Father.GetAsync($"/api/v1/supervisor/feedback?childId={k.ChildId}"))).EnumerateArray())
+            await OkJsonAsync(await JudgeAsync(k.Father, entry.GetProperty("id").GetInt32(), "Done", "Rejected"));
+
+        var summary = await OkJsonAsync(await k.Father.GetAsync($"/api/v1/creator/exercises/{k.ExerciseId}/feedback"));
+
+        var reason = Assert.Single(summary.GetProperty("byReason").EnumerateArray());
+        Assert.Equal("TooHard", reason.GetProperty("reason").GetString());
+        Assert.Equal(1, summary.GetProperty("total").GetInt32());
+    }
+
+    /// <summary>
     /// AK 7: a done entry appears to the child once as a notice with the card's cue; the child acknowledges it and it is
     /// gone; the supervisor cannot acknowledge for the child, and an open entry is no notice. Red if notices list open
     /// entries, if seen is not stored, or if the supervisor's read swallows the notice.
