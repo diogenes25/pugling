@@ -120,3 +120,4 @@ Vitest für die Maske.
     macht ihn rot. Der Filter im `DoneAt`-Stempel ist nicht beobachtbar.
   - Migrationsprobe an einer Kopie der echten DB.
   - Rollengang Vater (Kopie/E2E).
+- **2026-11-29** — Merge `merge-1129`: `frontend-reviewer` bestätigte die vier offenen Funde. Behoben in `7f45504c`: Neu-Lesen auch nach Ablehnung, Knopfname je Zeile, Test trennt Rang und Id (rote Proben je am erwarteten Test). Der Vermerk „von dir gestrichen“ ist eine Entscheidung → [B-1240](B-1240-gestrichen-von-dir-bei-mehreren-betreuern.md). Migration `TagesaufgabeGestrichen` (neu erzeugt als `20261129214700`, hinter `SchulZugang`) an einer Kopie der echten DB geprobt. Weiter offen: Mutanten-Probe, Rollengang.
