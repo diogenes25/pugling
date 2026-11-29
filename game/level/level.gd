@@ -232,7 +232,7 @@ func _shoot_hero(dt: float) -> void:
 
 
 ## The asking tower the aim line along [param direction] runs into while the hero carries a word, or null: no word,
-## the server still grading the last one, no aim, no tower in line, or a skeleton in front of it.
+## the server still grading the last one, no aim or no tower in line. Skeletons in between do not stop the throw.
 func aimed_tower(direction: Vector2) -> Tower:
 	if hero.carried == null or _busy or _over or direction == Vector2.ZERO:
 		return null
@@ -242,11 +242,7 @@ func aimed_tower(direction: Vector2) -> Tower:
 		if tower.target != null:
 			asking.append(tower)
 			spots.append(tower.pos)
-	var walking := PackedVector2Array()
-	for enemy: Enemy in enemies.all:
-		if not enemy.dying:
-			walking.append(enemy.ground())
-	var hit := AimLine.tower_hit(hero.ground, direction, spots, walking, Balance.HERO_SHOT_RANGE, Balance.GIVE_AIM_RADIUS)
+	var hit := AimLine.tower_hit(hero.ground, direction, spots, Balance.HERO_SHOT_RANGE, Balance.GIVE_AIM_RADIUS)
 	return asking[hit] if hit >= 0 else null
 
 
