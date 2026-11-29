@@ -141,6 +141,7 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
     public DbSet<Homework> Homeworks => Set<Homework>();
     public DbSet<HomeworkSubmission> HomeworkSubmissions => Set<HomeworkSubmission>();
     public DbSet<HomeworkPenalty> HomeworkPenalties => Set<HomeworkPenalty>();
+    public DbSet<SchoolAccount> SchoolAccounts => Set<SchoolAccount>();
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
@@ -1243,6 +1244,13 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
             e.HasIndex(p => p.HomeworkId).IsUnique();
         });
 
+        // A child's WebUntis access (B-654): one row per child, keyed by it, gone with it.
+        modelBuilder.Entity<SchoolAccount>(e =>
+        {
+            e.HasKey(a => a.ChildId);
+            e.HasOne(a => a.Child).WithOne().HasForeignKey<SchoolAccount>(a => a.ChildId).OnDelete(DeleteBehavior.Cascade);
+        });
+
         ApplyEnumConvention(modelBuilder);
         ApplyStringLengthConvention(modelBuilder);
     }
@@ -1382,6 +1390,7 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
         ["PlanPosition.TimeSlots"] = "Points time slots of this obligation as a JSON list.",
         ["PracticeSession.Order"] = "Frozen play-out order as a JSON list - as long as the pool.",
         ["TestAttempt.Order"] = "Frozen test order as a JSON list - as long as the pool.",
+        ["SchoolAccount.ProtectedPassword"] = "Data Protection payload - its length follows the key ring's algorithm, not the password.",
     };
 
     /// <summary>Whether the column deliberately stays unlimited. Guard G3 reads this list instead of keeping a second one.</summary>

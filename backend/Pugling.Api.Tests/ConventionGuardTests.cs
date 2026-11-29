@@ -196,7 +196,9 @@ public class ConventionGuardTests
     // sender's list takes `take`.
     // 36 since B-731 (merged): the pauses of one child - entered by hand, a few a year.
     // 37 since B-734: the days without a daily plan - at most one per day of the period, and only since the planner is on.
-    private const int UnpaginatedArrayGetCount = 37;
+    // 38 since B-654: a child's school homework - fetched live from WebUntis for a period of at most a school year, which
+    // the school bounds by itself; nothing is stored that a page could cut.
+    private const int UnpaginatedArrayGetCount = 38;
 
     [Fact]
     public void Unpaginierte_Array_GETs_Sind_Gepinnt()

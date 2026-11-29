@@ -67,7 +67,8 @@ export function VaterExerciseCreate() {
   // grauen Knopf ohne Grund.
   const route = types.route(type);
   const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
+  // Aus einer Schul-Hausaufgabe (B-655) reist ihr Text als Beschreibung mit – nie als Titel, der steht im Katalog.
+  const [description, setDescription] = useState(() => params.get("description") ?? "");
   /*
    * 20, nicht 10: seit B-45 erbt eine neue Position diesen Wert als Zielbelohnung, und der Vorgabewert der
    * Position ist 20. Eine unberührte Vorbelegung muss ihn reproduzieren – sonst zöge jede Übung, deren

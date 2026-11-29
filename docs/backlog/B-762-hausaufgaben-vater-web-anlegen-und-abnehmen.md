@@ -77,3 +77,4 @@ Die gesamte Oberfläche; das Backend (B-760, B-761) liefert die Wege.
   jede würde zur Frist den Malus kosten. Die Backend-Wege aus B-760 stehen bereit (`supervisor/children/{childId}/homework`,
   `…/accept`, `…/rework`, `DELETE`, `take`); die Beträge je Kind gehören als zwei Felder auf die Kind-Einstellungen
   (Muster `towerGameMinutesPerDay` in `VaterKind.tsx`). Offene Entscheidung im Protokoll `pm-sitzung-2026-11-24-j.md`.
+- **2026-11-29** — geprüft im Nachtlauf b, **nicht gebaut**: der Ablageweg der Fotos (B-684 weiter `idee`) und die Frage „Abgabe vorerst ohne Foto?“ sind unverändert offen (Protokoll `pm-sitzung-2026-11-29-b.md`, offene Fragen an den Vater).

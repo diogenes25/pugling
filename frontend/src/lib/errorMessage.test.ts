@@ -153,6 +153,11 @@ describe("errorMessage – deutsche Fassung fachlicher Codes", () => {
     ["purchase_not_open", "storniert"],
     ["activation_not_pending", "beantwortet"],
     ["concurrency_conflict", "überschnitten"],
+    // B-654: der Schulzugang – jeder Satz nennt, was am Zugang selbst zu richten ist.
+    ["school_account_missing", "kein Schulzugang"],
+    ["school_login_failed", "Anmeldung abgelehnt"],
+    ["school_unreachable", "nicht erreichbar"],
+    ["school_secret_lost", "nicht mehr lesbar"],
   ])("übersetzt %s", (code, keyword) => {
     const text = problem(code);
 

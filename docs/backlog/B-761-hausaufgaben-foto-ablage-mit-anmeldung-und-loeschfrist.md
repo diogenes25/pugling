@@ -106,3 +106,4 @@ Nachgesehen am 2026-11-20:
   `HomeworkSubmission` (eine Zeile je Abgabe mit `SubmittedAt`) bekommt hier die Datei-Referenz, AK 5 („zählt erst mit Foto“)
   setzt an `HomeworkService.SettleAsync`/`InTime` an. Aus dem Review von B-760 (🟢, hierher verschoben): die Abgabe-Route kennt
   keine Obergrenze je Hausaufgabe – mit Dateien braucht sie eine (oder „letzte ersetzen“).
+- **2026-11-29** — geprüft im Nachtlauf b, **nicht gebaut**: der Ablageweg der Fotos (B-684 weiter `idee`) und die Frage „Abgabe vorerst ohne Foto?“ sind unverändert offen (Protokoll `pm-sitzung-2026-11-29-b.md`, offene Fragen an den Vater).

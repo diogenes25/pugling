@@ -23,6 +23,7 @@ namespace Pugling.Api.Tests;
 public abstract class PuglingWebAppFactoryBase : WebApplicationFactory<Program>
 {
     private readonly string _mediaPath = Path.Combine(Path.GetTempPath(), $"pugling_media_{Guid.NewGuid():N}");
+    private readonly string _keysPath = Path.Combine(Path.GetTempPath(), $"pugling_keys_{Guid.NewGuid():N}");
 
     /// <summary>
     /// The SQLite file this host runs against – a fresh throwaway file per factory instance unless a
@@ -85,6 +86,8 @@ public abstract class PuglingWebAppFactoryBase : WebApplicationFactory<Program>
         // legitimate needs to override them.
         builder.UseSetting("ConnectionStrings:Default", $"Data Source={DbPath}");
         builder.UseSetting("Media:RootPath", _mediaPath);
+        // The Data Protection key ring would otherwise land next to the test database in the shared temp folder (B-654).
+        builder.UseSetting("DataProtection:KeysPath", _keysPath);
     }
 
     /// <inheritdoc />
@@ -133,8 +136,11 @@ public abstract class PuglingWebAppFactoryBase : WebApplicationFactory<Program>
             try { if (File.Exists(file)) File.Delete(file); }
             catch { /* Temp file; cleaning up is best effort. */ }
         }
-        try { if (Directory.Exists(_mediaPath)) Directory.Delete(_mediaPath, recursive: true); }
-        catch { /* ditto */ }
+        foreach (var folder in new[] { _mediaPath, _keysPath })
+        {
+            try { if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true); }
+            catch { /* ditto */ }
+        }
     }
 }
 

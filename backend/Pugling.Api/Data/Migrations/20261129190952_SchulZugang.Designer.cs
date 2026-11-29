@@ -11,8 +11,8 @@ using Pugling.Api.Data;
 namespace Pugling.Api.Data.Migrations
 {
     [DbContext(typeof(PuglingDbContext))]
-    [Migration("20261129205859_TagesaufgabeGestrichen")]
-    partial class TagesaufgabeGestrichen
+    [Migration("20261129190952_SchulZugang")]
+    partial class SchulZugang
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -773,12 +773,6 @@ namespace Pugling.Api.Data.Migrations
                     b.Property<int?>("SubjectId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int?>("TasksPlanned")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int?>("TasksStruck")
-                        .HasColumnType("INTEGER");
-
                     b.Property<int>("WrongAnswers")
                         .HasColumnType("INTEGER");
 
@@ -870,9 +864,6 @@ namespace Pugling.Api.Data.Migrations
 
                     b.Property<int?>("Stage")
                         .HasColumnType("INTEGER");
-
-                    b.Property<DateTime?>("StruckAt")
-                        .HasColumnType("TEXT");
 
                     b.Property<int?>("SubjectId")
                         .HasColumnType("INTEGER");
@@ -2804,6 +2795,48 @@ namespace Pugling.Api.Data.Migrations
                     b.HasIndex("PracticeSessionId");
 
                     b.ToTable("ReviewEvents");
+                });
+
+            modelBuilder.Entity("Pugling.Api.Models.SchoolAccount", b =>
+                {
+                    b.Property<int>("ChildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("LastFetchAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LastFetchError")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ProtectedPassword")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("School")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Server")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ChildId");
+
+                    b.ToTable("SchoolAccounts");
                 });
 
             modelBuilder.Entity("Pugling.Api.Models.SeriesUnit", b =>
@@ -4819,6 +4852,17 @@ namespace Pugling.Api.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("PracticeSession");
+                });
+
+            modelBuilder.Entity("Pugling.Api.Models.SchoolAccount", b =>
+                {
+                    b.HasOne("Pugling.Api.Models.Child", "Child")
+                        .WithOne()
+                        .HasForeignKey("Pugling.Api.Models.SchoolAccount", "ChildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Child");
                 });
 
             modelBuilder.Entity("Pugling.Api.Models.SeriesUnit", b =>
