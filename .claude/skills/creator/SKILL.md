@@ -47,7 +47,7 @@ die Seed-IDs sind stabil. Der gemeinsame Helfer `.claude/scripts/tutorial-api.sh
    - `POST /api/v1/creator/textbook-series` `{"name":"…","subjectId":…}` → merke `seriesId`
      (slug-idempotent; optional `publisherId` aus `POST /api/v1/creator/publishers`).
    - `POST …/textbook-series/{seriesId}/units` `{"label":"…","orderIndex":1}` → merke `unitId`.
-     Kapitel gibt es seit B-106 nicht mehr – jede Übung hängt an einer Unit.
+     Jede Übung hängt an einer Unit.
    - `GET /api/v1/creator/vocabulary?take=2` → Store-Einträge; Refs sind **ID-basiert** (`vocabularyId`).
    - `POST …/textbook-series/{seriesId}/units/{unitId}/vocabulary` mit `config.refs=[{"vocabularyId":…}]`. **Fallstrick:** Sollen später
      inline `{"front","back"}`-Items angelegt werden, muss die Config `sourceLang`+`targetLang` tragen —
@@ -60,7 +60,7 @@ die Seed-IDs sind stabil. Der gemeinsame Helfer `.claude/scripts/tutorial-api.sh
    - `GET /api/v1/creator/exercises/{id}/preview` → **Testmodus**: Aufgaben ohne Lösung (bzw. `reveal` je
      Stufe), nebenwirkungsfrei — der Creator probiert die Übung selbst durch.
    - Optional: ein zweiter Übungstyp (`…/cloze`, `…/matching`, `…/arithmetic`) und `/api/v1/creator/tags`.
-   - `GET /api/v1/creator/exercise-types` → Typ-Manifest (12 Typen; auch für Student lesbar).
+   - `GET /api/v1/creator/exercise-types` → Typ-Manifest (auch für Student lesbar).
 4. **Tutorial schreiben/aktualisieren**: `docs/tutorial-creator.md` mit den **echt beobachteten** Requests
    und den für den nächsten Schritt relevanten Response-Feldern (volle Bodies per Link auf
    `docs/api-examples/catalog.md`). Konvention aus `docs/obsidian.md`: Frontmatter-Tags

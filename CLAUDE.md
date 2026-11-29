@@ -58,8 +58,7 @@ Skill `ki-creator`, Pipeline und Regeln in
   (`ExerciseGrant.CreatorId`). „Vater" bleibt richtig, wo ein Vater gemeint ist – etwa
   `SupervisorRelation.Father` als Verwandtschaftsangabe und in der Oberfläche. Im Vertrag heißt es
   durchgehend `Adult` (`AdultResponse`, `supervisor/adults`, `auth/adult`, `…AdultId`-Felder); der
-  Token-Claim heißt weiter `fid`, der Zugriff `User.AdultId()`. Auch die internen Namen sind nachgezogen
-  (`EnsureForAdultAsync`, `SupervisorOwnsChildAsync`, `supervisorId`).
+  Token-Claim heißt `fid`, der Zugriff `User.AdultId()`.
 - **Identität/Auth** ([Auth/](backend/Pugling.Api/Auth/)): Ein `Account` (Login/PIN-Hash) trägt über
   `AccountProfile` **mehrere Rollen** (`ProfileRole` Creator/Supervisor/Student → `Adult`/`Child`-Profil);
   ein Vater ist zugleich Creator+Supervisor. PIN-Login (`auth/{adult|child}` oder konto-zentrisch `auth/login`)
@@ -109,9 +108,6 @@ Lernstand – positionsgebunden *und* plan-übergreifend je Vokabel-Item.
   Regressionstests je Fall benennen, *welche* Änderung ihn rot macht; lautet die Antwort „keine", wird er
   umgeschrieben oder ausdrücklich als Absichtserklärung beschriftet (Vorbild `wizardSearch.test.ts`). **Die
   rote Probe je Datei fängt das nicht** – sie fragt, ob *irgendein* Fall fällt, nicht ob *jeder* etwas trägt.
-  Viermal gemessen (B-154, B-161, B-157 zweimal), jedes Mal von einem Reviewer gefunden und von keinem Tor:
-  zwei leere Zusicherungen auf einen Knopf bzw. ein Feld, das es im Ausgangszustand nie gibt, und zwei
-  Akzeptanzkriterien, die nur als Kommentar existierten.
 - **Unbekannte Felder werden abgelehnt** (`UnmappedMemberHandling.Disallow`): ein Feld, das der Vertrag
   nicht kennt, liefert `400` mit `code: unknown_field` – nicht `201` mit stillem Datenverlust. Wer einen
   Payload schreibt (Test, Client, Frontend), muss die Feldnamen des DTOs **treffen**.
@@ -146,8 +142,7 @@ Lernstand – positionsgebunden *und* plan-übergreifend je Vokabel-Item.
   `OwnedSkins`, `SuggestedBonus`): tragen alle einen `ValueComparer` aus
   [Data/JsonValueComparer.cs](backend/Pugling.Api/Data/JsonValueComparer.cs) – EF erkennt Änderungen also
   auch bei In-Place-Mutation. **Neue JSON-Spalte? Comparer nicht vergessen**, sonst gehen Änderungen still
-  verloren, solange niemand die Liste neu zuweist. Das fängt jetzt Tor **G7** – die Regel hing vorher an
-  Disziplin, und ihr Bruch ist unsichtbar.
+  verloren, solange niemand die Liste neu zuweist. Tor **G7** fängt den fehlenden Comparer.
 
 ## Arbeitsweise
 

@@ -97,8 +97,8 @@ beim eingeklappten Formularblock am schwächsten, weil sie ohne Frontend-Brille 
 | `beides` | **Backend zuerst** — API-First ist keine Stilfrage, das Frontend hängt an der API. Beide Brillen, in dieser Reihenfolge | beide Reviewer |
 | `doku` | Obsidian-Konventionen aus `docs/obsidian.md`; `markdownlint-cli2` (CI-Job „Markdown-Lint") | kein Agent, aber Lint muss grün sein |
 
-**Keine Discipline-Skills erfinden.** Die Konventionen laden in diesem Repo **nach Verzeichnis** (fünf
-verschachtelte `CLAUDE.md`). Ein „UI-Dev-Skill", der `frontend/CLAUDE.md` nacherzählt, wäre eine zweite
+**Keine Discipline-Skills erfinden.** Die Konventionen laden in diesem Repo **nach Verzeichnis** (eine
+verschachtelte `CLAUDE.md` je Bereich). Ein „UI-Dev-Skill", der `frontend/CLAUDE.md` nacherzählt, wäre eine zweite
 Fassung derselben Regel — und nach der Erfahrung dieses Projekts gewinnt dann die veraltete. Ein Skill lohnt
 nur, wo er ein **Verfahren** beiträgt, keine Fakten. (`dotnet-ui` ist übrigens Blazor/MAUI und für dieses
 React-Frontend nutzlos — nicht ziehen.)
@@ -176,8 +176,7 @@ Regeln der Ernte:
 - **Nicht bauen, wenn nur weitergeschoben werden soll**, und nicht weiterschieben, wenn gebaut werden soll.
 - **`## Verlauf` ist append-only.** Alte Einträge werden nicht umgeschrieben; auf dem letzten rechnet die
   Alterung.
-- **Datum aus der Shell** (`date -u +%F`). Nahe Mitternacht weicht das lokale Datum ab — das Projekt rechnet
-  in UTC (`CLAUDE.md`, „Zeit/UTC"), also auch hier.
+- **Datum aus der Shell** (`date -u +%F`, wie im README festgelegt) — nicht schätzen.
 - Nach jeder Änderung an einer Story: `bash .claude/scripts/backlog-index.sh`. Der Index ist generiert;
   von Hand gepflegt driftet er.
 - Story- **und Ticket**-Dateien liegen unter `docs/` und werden von `markdownlint-cli2` geprüft (CI-Job „Markdown-Lint"):

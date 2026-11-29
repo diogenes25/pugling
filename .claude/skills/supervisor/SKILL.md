@@ -52,7 +52,6 @@ Gegen die **Wegwerf-Instanz** (Port 5280, Temp-DB) über `.claude/scripts/tutori
      `"keyResults":[{"subjectId":1,"seriesUnitId":null,"exerciseId":null,"metric":"MasteredPercent","targetValue":80}]}`.
      Metrik-Enum: `AvgMastery | MasteredPercent | MaxWeakItems | ClassTestGrade` (Feld heißt `targetValue`,
      **nicht** `target`; Scope ist `subjectId`/`seriesUnitId`/`exerciseId`, **nicht** scopeType/scopeId).
-     Die frühere zweite Ebene `learn-goals` gibt es nicht mehr – sie war ein KeyResult ohne Klammer.
    - Familien-Shop: `POST /api/v1/supervisor/shop/articles` `{articleNumber,title,unitType,actionType}` →
      dann `POST …/shop/articles/{id}/listings` `{title,coinPrice,gemPrice,unitsPerPurchase,currentStock,maxStock}`.
    - `POST …/children/{childId}/missions` `{"title":"…","metric":"CorrectReviews","target":10,"period":"Daily","rewardPoints":15}`
@@ -71,8 +70,8 @@ Gegen die **Wegwerf-Instanz** (Port 5280, Temp-DB) über `.claude/scripts/tutori
 4. **Tutorial** `docs/tutorial-supervisor.md` schreiben — echte Requests + Schlüssel-Response-Felder, volle
    Bodies per Link auf `docs/api-examples/study-plans.md`/`children.md`/`shop.md`. Frontmatter
    `[typ/tutorial, bereich/training, bereich/auswertung, rolle/supervisor]`, relative Links, „Verwandt"-Footer,
-   Brücken-Satz *Vater = Creator + Supervisor*. Für Tiefe auf `wiki/04-lernplan-bauen.md`-Themen aufsetzen
-   (das wird zum Stub → dieses Tutorial ist die neue kanonische Fassung).
+   Brücken-Satz *Vater = Creator + Supervisor*. Dieses Tutorial ist die kanonische Fassung;
+   `wiki/04-lernplan-bauen.md` verweist hierher.
 5. **Herunterfahren & Bericht**: `stop`; kurz grün/rot + Mängel (z. B. der `requireTypedTest`/`stageSchedule`-
    Fallstrick), `pugling.db` unberührt.
 

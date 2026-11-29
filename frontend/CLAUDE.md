@@ -51,8 +51,8 @@ Nachfolgende mit ([B-109](../docs/backlog/B-109-full-flow-spec-flackert-bei-frag
 **Jeder Knopf, der eine Mutation auslöst, trägt `disabled={busy}`** – auch wenn `useAction` seinen
 Wiedereintritt selbst sperrt (`useRef`, synchron): es ist der Wartepunkt der Playwright-Actionability und der
 sichtbare Grund, warum eine verworfene zweite Aktion nicht wie „nichts passiert" aussieht. Die Sperre gilt je
-**Hook-Instanz**, in Listen mit *geteilter* `ActionState` also listenweit. Als **Regel**, nicht als Zustand:
-die Sohn-Arcade (B-49) folgt ihr noch nicht. **Pflichtfeld leer → Speichern `disabled`**, das Label trägt
+**Hook-Instanz**, in Listen mit *geteilter* `ActionState` also listenweit.
+**Pflichtfeld leer → Speichern `disabled`**, das Label trägt
 „(Pflicht)" über `<Pflicht />` (`src/components/Pflicht.tsx`), die Bedingung steht inline am Knopf
 (`disabled={busy || !wert.trim()}`), die Prüfzeile im Handler kehrt stumm zurück; keine lokale Meldung (B-233, B-380).
 Bewusste Ausnahme: das Anmerkungs-Widget meldet einen leeren Text nach Enter (Hauptweg Enter, kein Speichern-Knopf). Den Fokus eines gesperrten `busy`-Knopfs nimmt ohne

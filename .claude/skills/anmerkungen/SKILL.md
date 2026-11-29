@@ -226,7 +226,7 @@ api_get "/api/v1/remarks?status=Open&scope=all&take=100"
 ```
 
 Nichts offen? Sagen und aufhören – kein Befund über ein leeres Feld. (Aber erst prüfen, ob `scope=all`
-wirklich griff: ohne Admin-Rolle wäre die Antwort `403`, und `api_get` gibt den Fehler mit aus.)
+wirklich griff: ist `Remarks:GlobalRead` aus, wäre die Antwort `403`, und `api_get` gibt den Fehler mit aus.)
 
 **Was auf `Open` steht, kann ein Wiederaufgriff sein:** Hakt der Nutzer an einer erledigten Anmerkung nach,
 setzt der Server sie zurück. Eine Anmerkung mit `commentCount > 0` und vorhandener `answer` ist also kein

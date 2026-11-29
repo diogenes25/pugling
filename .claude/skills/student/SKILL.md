@@ -74,8 +74,8 @@ Gegen die **Wegwerf-Instanz** (Port 5280, Temp-DB) über `.claude/scripts/tutori
 4. **Tutorial** `docs/tutorial-student.md` schreiben — echte Requests + Schlüssel-Response-Felder, volle
    Bodies per Link auf `docs/api-examples/me.md`/`vocabulary.md`. Frontmatter
    `[typ/tutorial, bereich/training, rolle/student, lerntechnik/vokabeln]`, relative Links, „Verwandt"-Footer,
-   Brücken-Satz *Sohn = Student*. Für Tiefe auf `wiki/06-sohn-app.md`-Themen aufsetzen (das wird zum Stub →
-   dieses Tutorial ist die neue kanonische Fassung).
+   Brücken-Satz *Sohn = Student*. Dieses Tutorial ist die kanonische Fassung; `wiki/06-sohn-app.md` verweist
+   hierher.
 5. **Herunterfahren & Bericht**: `stop`; kurz grün/rot + Mängel (z. B. Selbsteinschätzung vs. getippt,
    `totalItems`=eingeführte), `pugling.db` unberührt.
 

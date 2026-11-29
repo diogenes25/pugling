@@ -5,10 +5,9 @@ allowed-tools: Read, Edit, Write, Grep, Glob, Bash
 
 Hilf beim Hinzufügen eines neuen Übungstyps / Lernverfahrens: `$ARGUMENTS`.
 
-Seit dem Registry-Umbau gilt: **ein Typ = eine Klasse** ([`IExerciseType`](backend/Pugling.Api/Exercises/IExerciseType.cs),
+**Ein Typ = eine Klasse** ([`IExerciseType`](backend/Pugling.Api/Exercises/IExerciseType.cs),
 i. d. R. über [`ExerciseTypeBase`](backend/Pugling.Api/Exercises/ExerciseTypeBase.cs)), aufgelöst über die
-[`ExerciseTypeRegistry`](backend/Pugling.Api/Exercises/ExerciseTypeRegistry.cs) per String-`Key`. **Kein
-`ExerciseType`-Enum, kein `switch`, kein `ExerciseAnswerChecker` mehr** — alle typ-spezifischen Regeln
+[`ExerciseTypeRegistry`](backend/Pugling.Api/Exercises/ExerciseTypeRegistry.cs) per String-`Key`; alle typ-spezifischen Regeln
 leben an der Typklasse. Die generischen Play-/Test-Pfade (`PositionPracticeController`/
 `PositionTestsController`) und der Testmodus (`ExercisePreviewService`) spielen den neuen Typ automatisch.
 
