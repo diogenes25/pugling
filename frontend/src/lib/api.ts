@@ -1,7 +1,7 @@
 import type {
   AchievementDef, UpdateAchievementDto, AchievementStatus, AnswerDto, CategoryResponse, ChildResponse, CreateAchievementDto,
   CreateChildDto, CreateExercisePayload, CreateKlassenarbeitDto, CreateMissionDto, CreatePlanDto, CreateVocabularyDto,
-  UpdateChildDto, SupervisorLink, SupervisorRelation, TimetableEntry, CreateTimetableEntryDto, ChildPause, CreateChildPauseDto, DailyEvaluation, DailyPlan, EvaluationProfile, ProblemWord,
+  UpdateChildDto, SupervisorLink, SupervisorRelation, TimetableEntry, CreateTimetableEntryDto, ChildPause, CreateChildPauseDto, DailyEvaluation, DailyPlan, PlannerCutoff, EvaluationProfile, ProblemWord,
   ClozeResponse, CreateClozeDto, UpdateClozeDto,
   ExerciseGrant, ExerciseRating, GrantPermission,
   CreateFeedbackDto, ExerciseFeedbackSummary, FeedbackEntry, FeedbackNotice, FeedbackReceipt,
@@ -208,6 +208,8 @@ const GERMAN_PROBLEM_TEXT: Record<string, string> = {
   // fürs Umhängen gibt es keinen (B-673).
   plan_has_data: "Mit diesem Plan wurde schon geübt oder getestet. Der Lernstand gehört dem Kind, das damit gelernt hat, darum lässt sich der Plan nicht löschen (stattdessen „Deaktivieren“) und keinem anderen Kind mehr geben.",
   timetable_slot_taken: "Dieses Fach steht an diesem Wochentag schon im Stundenplan.",
+  // B-737: der Reset läuft einmal; danach gibt es keinen zweiten Stichtag, also keinen Ausweg.
+  planner_already_live: "Der Stichtag ist schon gesetzt – der Tagesplaner ist wirksam, und der Reset läuft nur einmal.",
   purchase_not_open: "Dieser Kauf ist schon storniert.",
   activation_not_pending: "Diese Anfrage ist schon beantwortet.",
   // B-767: ein zweiter Betreuer urteilt über eine Meldung, die schon als berechtigt gebucht ist – endgültig, kein Ausweg.
@@ -439,6 +441,9 @@ export const api = {
   // Tagesplaner (B-734): die eingefrorenen Pläne der letzten 14 Tage und die Lerntage ohne Plan (Server aus).
   childDailyPlans: (childId: number) =>
     http<DailyPlan[]>(`${V1}/supervisor/children/${childId}/daily-plans`),
+  // Stichtag (B-737): setzt Lernstand und Pläne des Kindes zurück und schaltet den Planer scharf – nur mit seinem Namen.
+  plannerCutoff: (childId: number, confirmation: string) =>
+    http<PlannerCutoff>(`${V1}/supervisor/children/${childId}/planner/cutoff`, "POST", { confirmation }),
   childMissingDailyPlans: (childId: number) =>
     http<string[]>(`${V1}/supervisor/children/${childId}/daily-plans/missing`),
   childEvaluationProfile: (childId: number) =>

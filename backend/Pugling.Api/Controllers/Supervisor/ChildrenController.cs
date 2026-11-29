@@ -174,6 +174,7 @@ public class ChildrenController(PuglingDbContext db, WalletService wallet, Accou
     /// <summary>Changes a child (partial).</summary>
     [HttpPatch("{childId:int}")]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<ChildResponse>> Update(int childId, UpdateChildDto dto, CancellationToken ct = default)
     {
         var child = await db.Children.FirstOrDefaultAsync(c => c.Id == childId, ct);
@@ -187,10 +188,16 @@ public class ChildrenController(PuglingDbContext db, WalletService wallet, Accou
         // The string-enum converter also takes numbers; an undefined mode would switch the planner on as an unknown kind.
         if (dto.PlannerMode is { } sentMode && !Enum.IsDefined(sentMode))
             return this.ProblemWithCode(ApiErrors.ValidationError, "Unknown planner mode; send Off or Shadow.");
-        // B-1036: the enforced mode arrives with the cutoff-day reset (B-737) - before it, a duty from tasks would run beside
-        // learning states and plans the reset is meant to clear, and no task penalty is booked yet (B-1037).
-        if (dto.PlannerMode == PlannerMode.Enforced)
-            return this.ProblemWithCode(ApiErrors.ValidationError, "The enforced planner mode is not available yet; send Off or Shadow.");
+        // B-737: the enforced mode comes only with the cutoff-day reset - without it a duty from tasks would run beside the
+        // learning states and plans the reset clears. A child already enforced may keep the mode in a PATCH that resends it.
+        if (dto.PlannerMode == PlannerMode.Enforced && child.PlannerMode != PlannerMode.Enforced)
+            return this.ProblemWithCode(ApiErrors.ValidationError,
+                "The enforced planner mode starts with the cutoff day: POST planner/cutoff for this child.");
+        // The cutoff runs once (B-737): leaving the enforced mode would make a second cutoff possible, and that one would delete
+        // everything learnt since the first.
+        if (child.PlannerMode == PlannerMode.Enforced && dto.PlannerMode is { } leaving && leaving != PlannerMode.Enforced)
+            return this.ProblemWithCode(ApiErrors.PlannerAlreadyLive,
+                "The planner is enforced since the cutoff day and cannot be switched back.");
         // Value first, clear switch second - as for every other field.
         int? Limit(int? sent, int? stored) => dto.ClearPlannerLimits ? null : sent ?? stored;
         var tasksMin = Limit(dto.DailyTasksMin, child.DailyTasksMin);
@@ -235,7 +242,6 @@ public class ChildrenController(PuglingDbContext db, WalletService wallet, Accou
         // The day it was switched on: days before it are no missing plans (B-734, decision 5).
         if (mode != child.PlannerMode) child.PlannerSince = mode == PlannerMode.Off ? null : learningDay.Today;
         var switchedOn = child.PlannerMode == PlannerMode.Off && mode != PlannerMode.Off;
-        var switchedToEnforced = child.PlannerMode != PlannerMode.Enforced && mode == PlannerMode.Enforced;
         child.PlannerMode = mode;
         // Mirror the name onto the login account - in the SAME commit, or a renamed child is still greeted with the
         // old name after the next login (the display name comes from the account). See AccountService.MirrorAsync.
@@ -246,8 +252,6 @@ public class ChildrenController(PuglingDbContext db, WalletService wallet, Accou
         // The planner reads the child's tempo from the evaluated days; the first evaluation covers four weeks. The supervisor's
         // switch pays for it here, so the child's next login does not.
         if (switchedOn) await planner.WarmUpAsync(childId, ct);
-        // B-1039, decision 1: enforced counts from the moment of the switch - today's plan is (re)made enforced at once.
-        if (switchedToEnforced) await planner.SwitchedToEnforcedAsync(childId, ct);
 
         return (await ProjectOne(childId, ct))!;
     }

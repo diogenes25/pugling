@@ -145,6 +145,7 @@ describe("errorMessage – deutsche Fassung fachlicher Codes", () => {
     ["vocabulary_in_use", "Grundform"],
     ["position_has_data", "geübt"],
     ["timetable_slot_taken", "Stundenplan"],
+    ["planner_already_live", "Stichtag ist schon gesetzt"],
     ["purchase_not_open", "storniert"],
     ["activation_not_pending", "beantwortet"],
     ["concurrency_conflict", "überschnitten"],

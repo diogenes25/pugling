@@ -321,6 +321,8 @@ public static class ApiErrors
     public static readonly ApiError NoTagMatches = new("no_tag_matches", 400, "No vocabulary matched these tags.");
     /// <summary>Timetable slot (weekday + subject) is already taken (409).</summary>
     public static readonly ApiError TimetableSlotTaken = new("timetable_slot_taken", 409, "Timetable slot already taken.");
+    /// <summary>The child's day planner is already enforced: the cutoff-day reset ran once and does not run again (B-737) (409).</summary>
+    public static readonly ApiError PlannerAlreadyLive = new("planner_already_live", 409, "The day planner is already enforced.");
     /// <summary>The exercise carries a type key the <see cref="Exercises.ExerciseTypeRegistry"/> does not know – a data integrity error, not a user error (500).</summary>
     public static readonly ApiError UnknownExerciseType = new("unknown_exercise_type", 500, "The exercise has an unknown type.");
     /// <summary>Remark does not exist or is not visible to the caller (404).</summary>
