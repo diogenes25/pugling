@@ -11,6 +11,7 @@ vertragsbruch: nein
 quelle: "docs/pm-sitzung-2026-11-24-k.md (pugling-reviewer, Sprint 151)"
 grund: ""
 ersetzt_durch: []
+nachgeschaut: 2026-11-29
 ---
 
 # B-971 · Zwei gleichzeitige Urteile über dieselbe Meldung können eine gebuchte Korrektur als „abgewiesen“ zeigen
@@ -109,4 +110,4 @@ Reviewer `pugling-reviewer`.
 - Rollengang (Vater): E2E `meldung-berechtigt.spec.ts`, `rueckmeldung.spec.ts`, `ein-meldungsplatz.spec.ts` auf :5232/:5182 gegen
   die Wegwerf-DB, 4 passed.
 - **2026-11-29** — `abgenommen` (Nachtlauf R).
-
+- **2026-11-29** — Nachschau (Retro Sprint R3): ohne Befund. Geprüft: `JudgeAsync` hat genau einen Aufrufer (`Supervisor/FeedbackController.cs:72`), der `DbUpdateConcurrencyException` fängt; der Eintrag kommt dort getrackt aus demselben Kontext (`:63`), sodass der gelesene Stand in `JudgeAsync` der von `CheckChange` geprüfte ist.

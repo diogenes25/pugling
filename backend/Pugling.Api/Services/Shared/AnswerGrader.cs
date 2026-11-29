@@ -60,6 +60,11 @@ public class AnswerGrader
         if (own.Count == 0) return false;
         var nearest = own.Min(a => Distance(g, a));
         if (!own.Any(a => Distance(g, a) == nearest && nearest <= (a.Length <= 5 ? 1 : 2))) return false;
+        // B-994: the distance is the slot's kind ("turn to sth" for "turn to sb"): the child does not know the phrase fully
+        // (B-990, decision 3), which is no spelling slip. Swapping the kind costs 2, the whole tolerance, so only a pure swap
+        // reaches this line.
+        if (own.Any(a => Distance(g, a) == nearest
+                && Distance(AnswerVariants.MaskSlots(g), AnswerVariants.MaskSlots(a)) < nearest)) return false;
         // Another atom's solution that is just as close makes the answer a different word, not a spelling slip.
         // Solutions shared with the asked atom are its own and do not compete.
         return !siblings.Where(s => s.Index != item.Index)

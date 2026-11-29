@@ -12,7 +12,7 @@ quelle: docs/pm-sitzung-2026-11-26.md#iteration-193--umgesetzt
 grund: ""
 ersetzt_durch: []
 entgangen_bei: [B-767]
-nachgeschaut: ""
+nachgeschaut: 2026-11-29
 ---
 
 # B-1029 · Zwei Meldungen zu zwei verschiedenen Übungsantworten verschmelzen zu einer
@@ -142,4 +142,4 @@ Grundlinie nach dem Zurückspielen grün.
 - Rollengang (Sohn meldet, Vater sieht): E2E `rueckmeldung.spec.ts`, `meldung-berechtigt.spec.ts`, `ein-meldungsplatz.spec.ts` auf
   :5232/:5182, 4 passed.
 - **2026-11-29** — `abgenommen` (Nachtlauf R).
-
+- **2026-11-29** — Nachschau (Retro Sprint R3): ohne Befund. Geprüft: `ReportAsync` hat genau einen Aufrufer (`Student/ExerciseFeedbackController.cs:71`), der `card` aus `ItemsOfAsync` des heute gespielten Levels nimmt; damit ist `card.ItemId` das Item der gemeldeten Stufe, und der eingefrorene Event gehört zu derselben Karte, die `ChildAnswerAsync` über `ExerciseItemId` liest.

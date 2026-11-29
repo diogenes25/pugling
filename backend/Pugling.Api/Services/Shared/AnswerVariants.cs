@@ -162,6 +162,15 @@ public static partial class AnswerVariants
     public static string CanonicalSlots(string normalized) =>
         ChildSlot().Replace(normalized, m => m.Groups["thing"].Success ? "sth" : "sb");
 
+    /// <summary>
+    /// A form from <see cref="CanonicalSlots"/> with every slot replaced by one neutral mark: two answers that differ only
+    /// in the slot's kind ("turn to sth" and "turn to sb") are equal here (B-994).
+    /// </summary>
+    public static string MaskSlots(string canonical) => CanonicalSlot().Replace(canonical, "\u0001");
+
+    [GeneratedRegex(@"(?<![\p{L}\p{N}.])(?:sth|sb)(?![\p{L}\p{N}])", RegexOptions.CultureInvariant)]
+    private static partial Regex CanonicalSlot();
+
     // Whole words only: not inside a word ("smbx"), and not the tail of a dotted abbreviation ("s.o.sb").
     [GeneratedRegex(@"(?<![\p{L}\p{N}.])(?:(?<thing>smth|smt|sth|s\.th)|smbd|smb|sbd|sb)\.?(?![\p{L}\p{N}])",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

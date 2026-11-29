@@ -111,3 +111,39 @@ Spalte). *Testweg:* Dienst-Tests mit veraltetem Stand, API-Tests mit echten Übu
   diese Entität **laden** (statt projizieren), und sie meldet. Gemessen müsste vorher werden, wie viele Migrationstests heute Entitäten
   laden; ohne Messung kein Tor (Konvention „erst messen“).
 - **Bewusst ungedeckt:** dass die Prüfung in derselben Transaktion wie die Buchung liegt (im Prozess nicht messbar).
+
+## Sprint R3 — Ziel & Umfang
+
+**Sprint-Ziel (Vatersicht):** Im Report steht „falsch geschrieben“ nur, wo mein Kind sich verschrieben hat, nicht wo es den falschen
+Platzhalter einer Wendung gewählt hat. Widerlegt, wenn „turn to smth“ für „turn to sb.“ als Schreibfehler erscheint oder ein Tippfehler
+neben dem richtigen Platzhalter keiner mehr ist.
+**Umfang:** B-994 (`Defekt`, im Lauf autonom gegrillt). B-860 (Aufbau-Weg) liegt in einem anderen Themengebiet und bleibt für einen
+eigenen Sprint.
+**Entwickler-Brief:** *Senke* `AnswerGrader.IsMisspelled`, von der Vorschau, dem Üben, dem Test und der gespeicherten Fehlerart gelesen.
+Ein Maskenvergleich der Platzhalter direkt dort, keine Regel je Aufrufer. Keine Migration.
+
+## Iteration R3 — umgesetzt
+
+- `AnswerVariants.MaskSlots` und eine Zeile in `IsMisspelled`. Tests in `AnswerGraderTests` (2 Fälle), Mutanten-Probe 3/3 rot nach der
+  letzten Änderung.
+- Review (`pugling-reviewer`): 🟡 eine Testzeile lag außerhalb der Toleranz und konnte nie fallen → ersetzt; 🟡 AK 2 so nicht
+  erreichbar → umformuliert (Doku, ohne Zählung). 🟢 B-1152 neu. **Fünfer-Zähler Sprint R3: 1.**
+
+## Runde 4 — Abnahme Sprint R3
+
+- **Vater — abgenommen.** An der Kopie der echten DB (:5231) prüft die Vorschau von Übung 15 (Access Unit 1, Karte „sich jm.
+  zuwenden“): „turn to smth“ falsch, nicht falsch geschrieben; „trun to sb“ falsch geschrieben; „turn to sb“ richtig. Genau die
+  Karte, an der B-990 den Fund hatte.
+- **Sohn — Regressionszeuge.** Die Wertung bleibt binär (nur die Anzeige ändert sich); `AnswerGraderTests`, `FehlerartTests`,
+  `KuerzelPfadTests`, `SchulVokabeltestTests` grün.
+- **Creator — Regressionszeuge.** Kein Pfad des Katalogs im Diff.
+
+## Retrospektive Sprint R3
+
+**Nachschau:** B-1029 und B-971 (Sprint R2), beide ohne Befund, Prüfpunkte in den Stories (je ein Aufrufer, Herkunft von Karte bzw. Eintrag).
+
+- **Was die eigenen Tore durchließen:** Wieder eine Testzeile ohne Biss (die Regel im Root-`CLAUDE.md`, „eine Zusicherung, die den
+  Ausgangszustand prüft …“). Die rote Probe je Datei fing sie nicht, weil die andere Zeile fiel – genau der dort beschriebene Fall.
+- **Vorschlag (CR-3, nicht gelandet):** `mutant-probe.py` um eine Spalte je Theory-Zeile erweitern: Mit `fails` auf den **Zeilennamen**
+  (xUnit druckt die InlineData-Werte im Testnamen) ließe sich je Zeile verlangen, dass sie fällt. Das wäre ein Tor für genau diese
+  Lücke; zuerst messen, wie oft Theorien mit mehreren Zeilen in den Proben dieses Monats vorkamen.
