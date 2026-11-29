@@ -20,10 +20,10 @@ func is_low() -> bool:
 	return not unlimited and count <= Balance.WRONG_PENALTY
 
 
-## Uses one shot.
-func use() -> void:
+## Uses one shot; [param cost] is what it costs (see [method Balance.shot_cost]), never below zero.
+func use(cost: int = 1) -> void:
 	if not unlimited:
-		count -= 1
+		count = maxi(0, count - cost)
 
 
 ## Shots a correct word of the given value adds.

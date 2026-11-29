@@ -203,3 +203,18 @@ das als Aufgabe („verteile die Wörter klug“) gut ist oder der vordere Turm 
 5. **Gems aus dem Spiel:** Die Spiel-Aufgaben (3 × 10 Gems am Tag), die Spiel-Truhe (3–8) und der Trophäen-Pfad
    zahlen Gems; ein Skin kostet 150 bis 900. Passt die Größenordnung zu den Gems aus dem Lern-Teil (Combo rund 10)?
 6. **Bestenliste:** Soll es den Vergleich Theodor gegen Friedrich geben?
+
+## Etappe 6 – Mehr Wörter, früher und schneller zuweisen (gebaut 2026-11-29)
+
+Anlass: Friedrichs Lauf 30 (52 Minuten, Welle 44, 399 Zuordnungen, 97 % richtig) kam nie unter Druck. Das Log zeigt nur
+**40 verschiedene Wörter** (je ~10-mal gefragt), ab Welle ~10 einen festen Takt von ~72 s und ~9 Zuordnungen je Welle,
+und die Burg mit unendlichen Pfeilen trug die ersten Wellen allein.
+
+| Hebel | Umsetzung |
+|---|---|
+| Mehr Wörter | Server: `MaxTowers` 40 → 150. Das Spiel fragt die Bedeutungen der Reihe nach, ein langer Lauf trifft also lange neue Wörter. |
+| Schneller zuweisen | Ab Welle 15 kostet jeder Turmschuss einen Munitionspunkt mehr je 15 Wellen (`Balance.shot_cost`), die Wellen wachsen weiter (bis 50 Skelette, 14 Wortträger, Tempo +1,6). Das vorsichtige Rechenmodell (`test_balance.gd`) läuft mit allen Wörtern gefüttert in Welle 27 leer, mit Spezialgegnern in Welle 17. |
+| Früher zuweisen | Die Burg schießt erst ab Welle 3 (`Balance.CASTLE_FROM_WAVE`); ohne Wörter fällt sie in Welle 2. |
+
+Offen, nur Spielrunden zeigen es: ob 15 Wellen je Kostenstufe für Theodor zu hart ist, und ob 150 Wörter bei kleinen
+Positionen (weniger Wörter) nichts ändern – dann gilt weiter die Zahl der Wörter der Position.

@@ -56,3 +56,20 @@ func test_the_castle_never_spends_or_loses_a_shot() -> void:
 	tower.count = 0
 	check(tower.empty(), "a tower without shots to be empty")
 
+
+
+func test_a_late_wave_makes_every_shot_cost_more_ammo() -> void:
+	equal(1, Balance.shot_cost(1))
+	equal(1, Balance.shot_cost(Balance.AMMO_COST_EVERY - 1))
+	equal(2, Balance.shot_cost(Balance.AMMO_COST_EVERY))
+	equal(3, Balance.shot_cost(44))
+	var ammo := TowerAmmo.new()
+	ammo.use(Balance.shot_cost(44))
+	equal(Balance.START_AMMO - 3, ammo.count)
+
+
+func test_a_costly_shot_never_drives_the_ammo_below_zero() -> void:
+	var ammo := TowerAmmo.new()
+	ammo.count = 2
+	ammo.use(5)
+	equal(0, ammo.count)

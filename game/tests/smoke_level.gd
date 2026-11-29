@@ -54,6 +54,7 @@ func _ready() -> void:
 	await _time_up()
 	await _run_closed()
 	await _castle_falls()
+	await _castle_waits()
 	await _crossbow()
 	await _throw_word()
 	await _words_expire()
@@ -460,6 +461,21 @@ func _castle_falls() -> void:
 	await _stop()
 
 
+func _castle_waits() -> void:
+	await _start(Catalog.LEVELS[0])
+	_level.towers.castle_from_wave = Balance.CASTLE_FROM_WAVE
+	for tower: Tower in _level.towers.all:
+		if tower != _level.towers.castle:
+			tower.ammo.count = 0
+	_level.hero.ground = Vector2(2, 24)
+	await _until_finished()
+	_check("Burg: vor Welle %d schießt sie nicht, ohne Wörter fällt die Burg in Welle %d (Pfeile %d, Welle %d)" % [
+			Balance.CASTLE_FROM_WAVE, _level.enemies.waves.wave, _shot_count_of(_level.towers.castle), _level.enemies.waves.wave],
+			_shot_count_of(_level.towers.castle) == 0 and _end_reason == LevelEnd.Reason.CASTLE_FALLEN
+			and _level.enemies.waves.wave < Balance.CASTLE_FROM_WAVE)
+	await _stop()
+
+
 func _words_expire() -> void:
 	await _start(Catalog.LEVELS[0])
 	var first := await _wait_for_book()
@@ -638,6 +654,7 @@ func _castle_tower() -> void:
 		if tower != castle:
 			tower.ammo.count = 0
 	_level.hero.ground = Vector2(2, 24)
+	_level.towers.castle_from_wave = 1
 	_check("Burgturm: die Burg fragt nach einer Bedeutung und schießt Pfeile", castle.target != null and castle.current().title == "Burg"
 			and castle.ammo.unlimited)
 	var waited := 0.0
@@ -1146,6 +1163,8 @@ func _start(def: LevelDef, prepare: Callable = Callable()) -> void:
 	_level.setup(_fake, TowerRun.from_json(started.data), def, _next_hero_level, _next_skin)
 	_level.finished.connect(_on_finished)
 	add_child(_level)
+	# The scenarios below expect the castle to shoot from the first wave; _castle_waits checks the real delay.
+	_level.towers.castle_from_wave = 1
 	_level.sounds.played.connect(func(sound: String) -> void: _sounds[sound] = _sounds.get(sound, 0) + 1)
 	_level.sounds.spoken.connect(func(text: String, lang: String) -> void: _spoken.append("%s:%s" % [lang, text]))
 	var events := _level.events

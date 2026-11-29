@@ -21,6 +21,9 @@ var all: Array[Tower] = []
 ## The castle as a tower, or null.
 var castle: Tower
 
+## The first wave in which the castle shoots (see [constant Balance.CASTLE_FROM_WAVE]); a test may bring it forward.
+var castle_from_wave: int = Balance.CASTLE_FROM_WAVE
+
 
 ## Builds one tower of [param kind] per spot, at its first rank, and the castle as a tower of [param castle_kind]
 ## when one is given. [param next_target] hands out the meanings in the server's order (it returns a [TowerTarget] or
@@ -49,17 +52,19 @@ func setup(def: LevelDef, map: MapInfo, kind: TowerKind, next_target: Callable, 
 
 
 ## Lets every loaded tower with an enemy in range fire its rank's projectile; returns the shots of this frame.
-func shoot(dt: float, enemies: Enemies, projectiles: Projectiles) -> Array[Shot]:
+func shoot(dt: float, enemies: Enemies, projectiles: Projectiles, wave: int = 0) -> Array[Shot]:
 	var shots: Array[Shot] = []
 	for tower: Tower in all:
 		if not tower.reload.tick(dt) or tower.ammo.empty():
+			continue
+		if tower == castle and wave < castle_from_wave:
 			continue
 		var enemy := enemies.foremost(tower.pos, tower.kind.attack_range)
 		if enemy == null:
 			continue
 		var rank := tower.current()
 		tower.reload.start(rank.shot_interval)
-		tower.ammo.use()
+		tower.ammo.use(Balance.shot_cost(wave))
 		# A volley spreads over the enemies in reach; with fewer of them the rest fly at the foremost.
 		var aimed: Array[Enemy] = [enemy]
 		for i: int in rank.volley - 1:

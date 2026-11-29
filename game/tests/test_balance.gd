@@ -34,7 +34,7 @@ func _first_dry_wave(waves: int, fed: bool, specials: bool = false) -> int:
 				next += 1
 				if ammo[tower].count <= 0:
 					return number
-				ammo[tower].use()
+				ammo[tower].use(Balance.shot_cost(number))
 				hp -= EnemyRules.damage_taken(1 + level[tower].damage_bonus(), kind.armor)
 				# The last hit counts as the tower's kill and feeds its level.
 				if hp <= 0:
@@ -51,16 +51,20 @@ func _first_dry_wave(waves: int, fed: bool, specials: bool = false) -> int:
 	return 0
 
 
-func test_a_run_fed_with_every_word_keeps_its_towers_stocked_for_twenty_waves() -> void:
-	equal(0, _first_dry_wave(20, true))
+func test_a_run_fed_with_every_word_keeps_its_towers_stocked_for_twenty_waves_but_not_for_ever() -> void:
+	# Measured 2026-11-29: without the rising shot cost a fed run never ran dry (a boy played 44 waves at his ease);
+	# with it the cautious model runs dry in wave 27, so a real child who is slower than the model feels it earlier.
+	var dry := _first_dry_wave(60, true)
+	check(dry > 20 and dry <= 40, "a fed run to run dry between waves 21 and 40 (wave %d)" % dry)
 
 
 func test_a_run_without_words_clears_the_first_wave_and_runs_dry_in_the_second() -> void:
 	equal(2, _first_dry_wave(20, false))
 
 
-func test_the_special_enemies_do_not_starve_a_fed_run() -> void:
-	equal(0, _first_dry_wave(20, true, true))
+func test_the_special_enemies_do_not_starve_a_fed_run_before_wave_sixteen() -> void:
+	var dry := _first_dry_wave(60, true, true)
+	check(dry > 15 and dry <= 40, "a fed run with the specials to run dry between waves 16 and 40 (wave %d)" % dry)
 	equal(2, _first_dry_wave(20, false, true))
 
 

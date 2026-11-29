@@ -41,8 +41,8 @@ func test_a_wave_grows_by_two_minions_and_a_carrier_every_second_wave() -> void:
 	equal(4, _count(plan.troop(2), WARRIOR))
 	equal(9, _count(plan.troop(3), MINION))
 	equal(5, _count(plan.troop(3), WARRIOR))
-	equal(30, _count(plan.troop(40), MINION))
-	equal(10, _count(plan.troop(40), WARRIOR))
+	equal(Balance.MAX_MINIONS, _count(plan.troop(40), MINION))
+	equal(Balance.MAX_CARRIERS, _count(plan.troop(40), WARRIOR))
 
 
 func test_carriers_march_spread_among_the_minions() -> void:
@@ -103,7 +103,7 @@ func test_enemies_get_faster_and_tougher_with_the_wave() -> void:
 	var late := _plan(5.0, 2.0, 1)
 	late.wave = 99
 	late.tick(0.0, 0)
-	near(2.8, late.tick(5.0, 0).speed)
+	near(2.0 + Balance.MAX_SPEED_RAMP, late.tick(5.0, 0).speed)
 
 
 func test_several_paths_take_turns() -> void:

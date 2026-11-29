@@ -53,6 +53,16 @@ const HERO_DAMAGE_EVERY: int = 4
 ## Shots a tower starts with: enough for the first wave, not for the second - without words a run tips soon.
 const START_AMMO: int = 16
 
+## Playtest of 2026-11-29 (a boy played 44 waves in 52 minutes with 40 words and never came under pressure): from wave
+## AMMO_COST_EVERY on, one shot of a tower costs one ammo more per that many waves, so a late tower empties faster and
+## wants words more often. A tower that is level 11 hits ten times as hard as at the start, so without this the ammo
+## per kill falls steadily and the need for words fades.
+const AMMO_COST_EVERY: int = 15
+
+## The castle's arrows never run out, so before this wave it would carry the first waves alone and a child could pass
+## waves 1 to 3 without handing a single word over. It joins the fight from here on.
+const CASTLE_FROM_WAVE: int = 3
+
 ## Shots a correct word adds, plus REFILL_PER_VALUE for every value point of the word: a new or weak word (value 3)
 ## stocks a tower better than a well learned one (value 1).
 const REFILL_AMMO: int = 8
@@ -97,12 +107,12 @@ const WAVE_REST: float = 5.0
 ## Small enemies of the first wave, and how many more each further wave brings, up to MAX_MINIONS.
 const WAVE_MINIONS: int = 5
 const WAVE_MINIONS_GROWTH: int = 2
-const MAX_MINIONS: int = 30
+const MAX_MINIONS: int = 50
 
 ## Word carriers of the first wave; every second wave brings one more, up to MAX_CARRIERS. Each drops a word, so
 ## they are what a run lives on: their words have to outweigh the shots the wave costs.
 const WAVE_CARRIERS: int = 4
-const MAX_CARRIERS: int = 10
+const MAX_CARRIERS: int = 14
 
 ## The special enemies join later, so the first waves stay simple. From RUNNER_FROM on every RUNNER_EVERY-th small
 ## enemy is a runner, from SHIELD_FROM on every SHIELD_EVERY-th carrier bears a shield, and from HEALER_FROM on a
@@ -126,7 +136,7 @@ const WAVE_INTERVAL_FLOOR: float = 0.25
 
 ## Enemies get faster by this per wave, by at most MAX_SPEED_RAMP.
 const WAVE_SPEED_RAMP: float = 0.06
-const MAX_SPEED_RAMP: float = 0.8
+const MAX_SPEED_RAMP: float = 1.6
 
 ## The token group a server that does not name one is assumed to use (see [member TowerRun.token_group]).
 const DEFAULT_TOKEN_GROUP: int = 6
@@ -156,3 +166,9 @@ const WAVE_REPAIR: int = 1
 
 ## The app reports the foreground play time about this often (B-851: the server clamps each beat).
 const BEAT_INTERVAL: float = 15.0
+
+
+## What one shot of a tower costs in ammo during [param wave] (1 up to [constant AMMO_COST_EVERY] - 1, then more).
+@warning_ignore("integer_division")
+static func shot_cost(wave: int) -> int:
+	return 1 + maxi(0, wave) / AMMO_COST_EVERY

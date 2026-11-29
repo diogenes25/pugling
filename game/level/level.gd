@@ -214,7 +214,7 @@ func _move_enemies(dt: float) -> void:
 
 
 func _shoot_towers(dt: float) -> void:
-	for shot: Towers.Shot in towers.shoot(dt, enemies, projectiles):
+	for shot: Towers.Shot in towers.shoot(dt, enemies, projectiles, enemies.waves.wave):
 		events.shot_fired.emit(shot.projectile)
 		events.tower_fired.emit(shot)
 

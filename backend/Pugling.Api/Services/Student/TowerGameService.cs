@@ -39,8 +39,12 @@ public class TowerGameService(PuglingDbContext db, IDataProtectionProvider prote
     public const int TowerSlots = 5;
     /// <summary>A run needs at least as many words as towers on the field, or there is nothing to tell apart.</summary>
     public const int MinWords = TowerSlots;
-    /// <summary>Upper bound of towers per run. A run is endless (waves), so it carries far more words than the goal.</summary>
-    private const int MaxTowers = 40;
+    /// <summary>
+    /// Upper bound of towers per run. A run is endless (waves), so it carries far more words than the goal; the game asks
+    /// for them one after the other, so a long run meets new words for a long time (playtest 2026-11-29: 40 words were
+    /// all through after nine waves and then repeated ten times).
+    /// </summary>
+    private const int MaxTowers = 150;
     /// <summary>
     /// Tokens are shuffled only within groups of this size along the tower order, and the run tells the client the size
     /// (<see cref="TowerRunResponse.TokenGroup"/>). The client cannot know which token fits which tower, so it drops from
