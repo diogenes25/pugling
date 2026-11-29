@@ -169,6 +169,81 @@ public class WebUntisConnectorTests
             connector.FetchHomeworkAsync(Login, new DateOnly(2026, 11, 2), new DateOnly(2026, 11, 3), cts.Token));
     }
 
+    [Fact]
+    public async Task Eigene_Zeitueberschreitung_Ist_Unreachable()
+    {
+        // A timeout cancels the request although the caller did not: that is the school not answering, not an abort.
+        var (connector, _) = Connector((_, _) => throw new TaskCanceledException("timeout"));
+        var ex = await Assert.ThrowsAsync<SchoolConnectorException>(() =>
+            connector.FetchHomeworkAsync(Login, new DateOnly(2026, 11, 2), new DateOnly(2026, 11, 3), CancellationToken.None));
+        Assert.Equal(SchoolConnectorFailure.Unreachable, ex.Failure);
+    }
+
+    [Fact]
+    public async Task Abmeldung_Laeuft_Auch_Nach_Einem_Gescheiterten_Abruf()
+    {
+        var (connector, handler) = Connector((r, b) =>
+            IsRpc(r, b, "authenticate") ? Json("""{"result":{"sessionId":"S1"}}""")
+            : IsRpc(r, b, "logout") ? Json("""{"result":null}""")
+            : new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
+        await Assert.ThrowsAsync<SchoolConnectorException>(() =>
+            connector.FetchHomeworkAsync(Login, new DateOnly(2026, 11, 2), new DateOnly(2026, 11, 3), CancellationToken.None));
+        Assert.Contains(handler.Requests, r => r.Body.Contains("\"method\":\"logout\"", StringComparison.Ordinal)
+            && r.Cookie.Contains("JSESSIONID=S1", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Zwei_Abrufe_Tragen_Je_Ihre_Eigene_Sitzung()
+    {
+        var session = 0;
+        var (connector, handler) = Connector((r, b) =>
+            IsRpc(r, b, "authenticate") ? Json("{\"result\":{\"sessionId\":\"S" + ++session + "\"}}")
+            : IsRpc(r, b, "logout") ? Json("""{"result":null}""")
+            : Json("""{"data":{}}"""));
+        await connector.FetchHomeworkAsync(Login, new DateOnly(2026, 11, 2), new DateOnly(2026, 11, 3), CancellationToken.None);
+        await connector.FetchHomeworkAsync(Login, new DateOnly(2026, 11, 2), new DateOnly(2026, 11, 3), CancellationToken.None);
+
+        var fetches = handler.Requests.Where(r => r.Uri.Contains("homeworks", StringComparison.Ordinal)).ToList();
+        Assert.Equal(2, fetches.Count);
+        Assert.Contains("JSESSIONID=S1", fetches[0].Cookie, StringComparison.Ordinal);
+        Assert.Contains("JSESSIONID=S2", fetches[1].Cookie, StringComparison.Ordinal);
+        Assert.DoesNotContain("S1", fetches[1].Cookie, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("""{"result":null}""")]
+    [InlineData("""{"result":{"sessionId":123}}""")]
+    [InlineData("{\"result\":{\"sessionId\":\"S1\\r\\nX-Evil: 1\"}}")]
+    [InlineData("""[1,2]""")]
+    public async Task Ein_Login_In_Fremder_Form_Ist_Unreachable_Statt_500(string answer)
+    {
+        var (connector, handler) = Connector((_, _) => Json(answer));
+        var ex = await Assert.ThrowsAsync<SchoolConnectorException>(() =>
+            connector.FetchHomeworkAsync(Login, new DateOnly(2026, 11, 2), new DateOnly(2026, 11, 3), CancellationToken.None));
+        Assert.Equal(SchoolConnectorFailure.Unreachable, ex.Failure);
+        Assert.DoesNotContain(handler.Requests, r => r.Uri.Contains("homeworks", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Parser_Ueberspringt_Fremde_Werte_In_Den_Listen()
+    {
+        var list = WebUntisHomeworkParser.Parse("""
+            { "records": [ null, 7, { "homeworkId": 1, "teacherId": null, "elementIds": [ "4711", null, true ] } ],
+              "lessons": [ 42, { "id": 2, "subject": "Mathe" } ], "teachers": [ "x" ],
+              "homeworks": [ null, { "id": 1, "lessonId": 2, "date": 20261101, "dueDate": 20261102, "text": "x" } ] }
+            """);
+        var only = Assert.Single(list);
+        Assert.Equal(("Mathe", 1L), (only.Subject, only.Id));
+        Assert.Equal([4711L], only.ElementIds);
+    }
+
+    [Fact]
+    public void Ein_Login_Zeigt_Sein_Passwort_Nicht_Als_Text()
+    {
+        Assert.DoesNotContain("pw-123", Login.ToString(), StringComparison.Ordinal);
+        Assert.Contains("eltern.test", Login.ToString(), StringComparison.Ordinal);
+    }
+
     /// <summary>One recorded request: its URI, body and Cookie header, read before the message is disposed.</summary>
     private sealed record Recorded(string Uri, string Body, string Cookie);
 

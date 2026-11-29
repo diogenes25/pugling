@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Pugling.Api.Data;
 
@@ -208,14 +209,94 @@ public class SchoolHomeworkTests(SchoolWebAppFactory host) : IClassFixture<Schoo
         await AssertProblemAsync(await father.GetAsync(Homework(childId)), HttpStatusCode.Conflict, "school_login_failed");
         Assert.Equal("school_login_failed", (await JsonAsync(await father.GetAsync(Account(childId)))).GetProperty("lastFetchError").GetString());
 
-        _fake.Next = (_, _, _) => throw new SchoolConnectorException(SchoolConnectorFailure.Unreachable, "timeout");
-        await AssertProblemAsync(await father.GetAsync(Homework(childId)), HttpStatusCode.BadGateway, "school_unreachable");
-        Assert.Equal("school_unreachable", (await JsonAsync(await father.GetAsync(Account(childId)))).GetProperty("lastFetchError").GetString());
-
         // Correcting the access clears the stale verdict before any fetch.
         var corrected = await JsonAsync(await father.PutAsJsonAsync(Account(childId), Access(password: "neu-5678")));
         Assert.Equal(JsonValueKind.Null, corrected.GetProperty("lastFetchError").ValueKind);
         Assert.Equal(JsonValueKind.Null, corrected.GetProperty("lastFetchAt").ValueKind);
+
+        _fake.Next = (_, _, _) => throw new SchoolConnectorException(SchoolConnectorFailure.Unreachable, "timeout");
+        await AssertProblemAsync(await father.GetAsync(Homework(childId)), HttpStatusCode.BadGateway, "school_unreachable");
+        Assert.Equal("school_unreachable", (await JsonAsync(await father.GetAsync(Account(childId)))).GetProperty("lastFetchError").GetString());
+        // An unreachable school is no verdict on the login: the next fetch tries again.
+        _fake.Next = (_, _, _) => [];
+        await JsonAsync(await father.GetAsync(Homework(childId)));
+    }
+
+    [Fact]
+    public async Task Ein_Abgelehnter_Login_Wird_Erst_Nach_Dem_Speichern_Wieder_Versucht()
+    {
+        var (father, childId) = await FreshChildAsync();
+        await JsonAsync(await father.PutAsJsonAsync(Account(childId), Access()));
+        _fake.Next = (_, _, _) => throw new SchoolConnectorException(SchoolConnectorFailure.LoginFailed, "rejected");
+        await AssertProblemAsync(await father.GetAsync(Homework(childId)), HttpStatusCode.Conflict, "school_login_failed");
+        Assert.Equal(1, _fake.Calls);
+
+        // Every retry with the known-wrong password would count toward the school's lockout of the parents' login.
+        await AssertProblemAsync(await father.GetAsync(Homework(childId)), HttpStatusCode.Conflict, "school_login_failed");
+        Assert.Equal(1, _fake.Calls);
+
+        // The way out the message names: save the access again - here without retyping the password.
+        await JsonAsync(await father.PutAsJsonAsync(Account(childId), Access(password: null)));
+        _fake.Next = (_, _, _) => [];
+        await JsonAsync(await father.GetAsync(Homework(childId)));
+        Assert.Equal(2, _fake.Calls);
+    }
+
+    [Fact]
+    public async Task Ein_Waehrend_Des_Abrufs_Gespeicherter_Zugang_Erbt_Das_Alte_Urteil_Nicht()
+    {
+        var (father, childId) = await FreshChildAsync();
+        await JsonAsync(await father.PutAsJsonAsync(Account(childId), Access()));
+        _fake.Next = (_, _, _) =>
+        {
+            // The father saves a corrected password while the fetch with the old one is still at the school.
+            using var scope = _host.Services.CreateScope();
+            scope.ServiceProvider.GetRequiredService<PuglingDbContext>().SchoolAccounts.Where(a => a.ChildId == childId)
+                .ExecuteUpdate(a => a.SetProperty(x => x.UpdatedAt, DateTime.UtcNow.AddMinutes(1)));
+            throw new SchoolConnectorException(SchoolConnectorFailure.LoginFailed, "rejected");
+        };
+        await AssertProblemAsync(await father.GetAsync(Homework(childId)), HttpStatusCode.Conflict, "school_login_failed");
+
+        var account = await JsonAsync(await father.GetAsync(Account(childId)));
+        Assert.Equal(JsonValueKind.Null, account.GetProperty("lastFetchError").ValueKind);
+        _fake.Next = (_, _, _) => [];
+        await JsonAsync(await father.GetAsync(Homework(childId)));
+    }
+
+    [Fact]
+    public async Task Nur_Von_Ohne_Bis_Laeuft_Einen_Monat_Ab_Von()
+    {
+        var (father, childId) = await FreshChildAsync();
+        await JsonAsync(await father.PutAsJsonAsync(Account(childId), Access()));
+        var from = Today.AddDays(40);
+        await JsonAsync(await father.GetAsync($"{Homework(childId)}?from={from:yyyy-MM-dd}"));
+        Assert.Equal((from, from.AddDays(30)), (_fake.LastFrom, _fake.LastTo));
+    }
+
+    [Fact]
+    public async Task Ein_Gespeicherter_Server_Ausserhalb_Der_Regel_Bekommt_Das_Passwort_Nicht()
+    {
+        var (father, childId) = await FreshChildAsync();
+        await JsonAsync(await father.PutAsJsonAsync(Account(childId), Access()));
+        using (var scope = _host.Services.CreateScope())
+        {
+            // As if the allowed suffix had been tightened after this access was saved.
+            await scope.ServiceProvider.GetRequiredService<PuglingDbContext>().SchoolAccounts.Where(a => a.ChildId == childId)
+                .ExecuteUpdateAsync(a => a.SetProperty(x => x.Server, "evil.example.com"));
+        }
+        await AssertProblemAsync(await father.GetAsync(Homework(childId)), HttpStatusCode.BadRequest, "validation_error");
+        Assert.Equal(0, _fake.Calls);
+    }
+
+    [Fact]
+    public async Task Der_Schluesselbund_Liegt_Im_Konfigurierten_Ordner()
+    {
+        var (father, childId) = await FreshChildAsync();
+        await JsonAsync(await father.PutAsJsonAsync(Account(childId), Access()));
+        var keys = _host.Services.GetRequiredService<IConfiguration>()["DataProtection:KeysPath"];
+        Assert.False(string.IsNullOrEmpty(keys));
+        // Red when the registration falls back to a bare AddDataProtection(): the ring would then sit in the user profile.
+        Assert.NotEmpty(Directory.GetFiles(keys!, "key-*.xml"));
     }
 
     [Fact]
@@ -297,6 +378,9 @@ public sealed class FakeWebUntisConnector : IWebUntisConnector
     /// <summary>The login of the last fetch, <c>null</c> before the first.</summary>
     public WebUntisLogin? LastLogin { get; private set; }
 
+    /// <summary>How many fetches reached the connector since the last <see cref="Reset"/>.</summary>
+    public int Calls { get; private set; }
+
     /// <summary>The first day of the last fetch.</summary>
     public DateOnly LastFrom { get; private set; }
 
@@ -306,7 +390,7 @@ public sealed class FakeWebUntisConnector : IWebUntisConnector
     /// <summary>Forgets the last call and answers with an empty list again (tests of a class share the host).</summary>
     public FakeWebUntisConnector Reset()
     {
-        (Next, LastLogin, LastFrom, LastTo) = ((_, _, _) => [], null, default, default);
+        (Next, LastLogin, LastFrom, LastTo, Calls) = ((_, _, _) => [], null, default, default, 0);
         return this;
     }
 
@@ -315,6 +399,7 @@ public sealed class FakeWebUntisConnector : IWebUntisConnector
         CancellationToken ct)
     {
         (LastLogin, LastFrom, LastTo) = (login, from, to);
+        Calls++;
         return Task.FromResult(Next(login, from, to));
     }
 }

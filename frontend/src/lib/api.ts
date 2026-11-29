@@ -99,7 +99,7 @@ const GERMAN_PROBLEM_TEXT: Record<string, string> = {
   homework_not_submitted: "Zu dieser Hausaufgabe liegt keine neue Abgabe vor – annehmen geht erst, wenn das Kind (wieder) abgegeben hat.",
   // Schulzugang (B-654): jede Meldung nennt, was der Vater am Zugang selbst richten kann.
   school_account_missing: "Für dieses Kind ist noch kein Schulzugang eingerichtet.",
-  school_login_failed: "Die Schule hat die Anmeldung abgelehnt – Benutzer, Passwort oder Schule im Schulzugang prüfen.",
+  school_login_failed: "Die Schule hat die Anmeldung abgelehnt – Benutzer, Passwort oder Schule prüfen und den Schulzugang neu speichern. Bis dahin versucht Pugling diese Anmeldung nicht noch einmal.",
   school_unreachable: "WebUntis der Schule ist gerade nicht erreichbar. Später noch einmal abrufen.",
   school_secret_lost: "Das gespeicherte Passwort ist nicht mehr lesbar – bitte das Passwort im Schulzugang neu eingeben.",
   // B-584: dieselbe Wortmenge zweimal wäre dieselbe Pflicht doppelt – auch, wenn es die Übung ist, aus der die Wörter stammen.

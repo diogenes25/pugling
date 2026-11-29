@@ -195,14 +195,12 @@ builder.Services.AddScoped<TowerGameService>();
 // Data Protection encrypts the tower game's item references (B-851) and the children's school passwords (B-654). The key
 // ring lives next to the database (or at DataProtection:KeysPath) so that a backup of the database folder carries it: without
 // it a stored school password is unreadable. Deliberately not the user profile - a service account or a moved instance
-// would silently start a new ring.
-var keysPath = builder.Configuration["DataProtection:KeysPath"] is { Length: > 0 } configuredKeys
-    ? configuredKeys
-    : Path.Combine(Path.GetDirectoryName(Path.GetFullPath(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder(
-        builder.Configuration.GetConnectionString("Default") ?? "Data Source=pugling.db").DataSource)) ?? ".", "pugling-keys");
+// would silently start a new ring. Accepted for now (B-654, open question B-1210): the key files are not encrypted at rest, so
+// whoever holds the database folder or its backups can decrypt the school passwords; the encryption guards a leaked bare
+// database file, not the whole folder.
 builder.Services.AddDataProtection()
     .SetApplicationName("Pugling")
-    .PersistKeysToFileSystem(new DirectoryInfo(keysPath));
+    .PersistKeysToFileSystem(new DirectoryInfo(DataProtectionKeys.ResolvePath(builder.Configuration)));
 // B-654: the school's WebUntis - the first outgoing call of the API. Cookies are carried per fetch by hand, never in a
 // shared container, so two children's sessions cannot mix.
 builder.Services.Configure<WebUntisOptions>(builder.Configuration.GetSection(WebUntisOptions.SectionName));

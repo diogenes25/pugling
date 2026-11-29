@@ -14,7 +14,7 @@ namespace Pugling.Api.Services.Supervisor;
 /// (B-651 decision 4), only the time and result of the last fetch stay on the access.
 /// </summary>
 public class SchoolHomeworkService(PuglingDbContext db, IDataProtectionProvider protection, IWebUntisConnector connector,
-    LearningDay learningDay, TimeProvider time, IOptions<WebUntisOptions> options)
+    LearningDay learningDay, TimeProvider time, IOptions<WebUntisOptions> options, ILogger<SchoolHomeworkService> logger)
 {
     /// <summary>Upper bound of each text field of the access; WebUntis names and passwords are far shorter.</summary>
     public const int MaxFieldLength = 200;
@@ -84,22 +84,32 @@ public class SchoolHomeworkService(PuglingDbContext db, IDataProtectionProvider 
     /// <summary>
     /// Fetches the child's homework of the period live from WebUntis: only homework recorded for the child's student id,
     /// subject matched to a Pugling subject by name (case ignored), "missed" when not completed and its due day is over.
-    /// The outcome is noted on the access either way.
+    /// The outcome is noted on the access either way. After the school rejected the login, the stored credentials are not tried
+    /// again until the access is saved anew: every retry with a known-wrong password counts toward the school's lockout of the
+    /// (often the parents') login.
     /// </summary>
     public async Task<Outcome<IReadOnlyList<SchoolHomeworkResponse>>> FetchAsync(int childId, DateOnly? from, DateOnly? to,
         CancellationToken ct)
     {
         var today = learningDay.Today;
         var start = from ?? today.AddDays(-DefaultDaysBack);
-        var end = to ?? today.AddDays(DefaultDaysAhead);
+        // Without "to" the period runs a month ahead of whichever is later, today or "from" - never ends before a given start.
+        var end = to ?? (start > today ? start : today).AddDays(DefaultDaysAhead);
         if (end < start) return Fail<IReadOnlyList<SchoolHomeworkResponse>>(ApiErrors.ValidationError, "to must not be before from.");
         if (end.DayNumber - start.DayNumber >= MaxRangeDays)
             return Fail<IReadOnlyList<SchoolHomeworkResponse>>(ApiErrors.ValidationError, $"The period may span at most {MaxRangeDays} days.");
 
-        var account = await db.SchoolAccounts.FirstOrDefaultAsync(a => a.ChildId == childId, ct);
+        var account = await db.SchoolAccounts.AsNoTracking().FirstOrDefaultAsync(a => a.ChildId == childId, ct);
         if (account is null)
             return Fail<IReadOnlyList<SchoolHomeworkResponse>>(ApiErrors.SchoolAccountMissing,
                 "The child has no school access. Set it up first (PUT school-account).");
+        // The host rule is checked again here, not only on saving: a tightened rule must stop a stored access from sending the
+        // password to a host it no longer allows.
+        if (!IsAllowedServer(account.Server))
+            return Fail<IReadOnlyList<SchoolHomeworkResponse>>(ApiErrors.ValidationError,
+                $"The stored server is not under {options.Value.AllowedHostSuffix}. Set the school access again.");
+        if (account.LastFetchError == ApiErrors.SchoolLoginFailed.Code)
+            return Fail<IReadOnlyList<SchoolHomeworkResponse>>(ApiErrors.SchoolLoginFailed, LoginFailedDetail);
 
         string password;
         try
@@ -108,7 +118,7 @@ public class SchoolHomeworkService(PuglingDbContext db, IDataProtectionProvider 
         }
         catch (CryptographicException)
         {
-            await NoteAsync(account, ApiErrors.SchoolSecretLost.Code, ct);
+            await NoteAsync(account, ApiErrors.SchoolSecretLost.Code, CancellationToken.None);
             return Fail<IReadOnlyList<SchoolHomeworkResponse>>(ApiErrors.SchoolSecretLost,
                 "The stored password can no longer be read. Set the password of the school access again.");
         }
@@ -121,10 +131,12 @@ public class SchoolHomeworkService(PuglingDbContext db, IDataProtectionProvider 
         }
         catch (SchoolConnectorException ex)
         {
+            // The cause stays in the log (its texts never carry the password); the API answers with the code only.
+            logger.LogWarning(ex, "WebUntis fetch for child {ChildId} failed: {Failure}", childId, ex.Failure);
             var (error, detail) = ex.Failure == SchoolConnectorFailure.LoginFailed
-                ? (ApiErrors.SchoolLoginFailed, "The school rejected the login. Check user name, password and school of the school access.")
+                ? (ApiErrors.SchoolLoginFailed, LoginFailedDetail)
                 : (ApiErrors.SchoolUnreachable, "The school's WebUntis is not reachable right now. Try again later.");
-            await NoteAsync(account, error.Code, ct);
+            await NoteAsync(account, error.Code, CancellationToken.None);
             return Fail<IReadOnlyList<SchoolHomeworkResponse>>(error, detail);
         }
 
@@ -139,7 +151,7 @@ public class SchoolHomeworkService(PuglingDbContext db, IDataProtectionProvider 
                 h.Teacher, h.AssignedOn, h.DueOn, h.Text, h.Remark, h.Completed, !h.Completed && h.DueOn < today))
             .ToList();
 
-        await NoteAsync(account, null, ct);
+        await NoteAsync(account, null, CancellationToken.None);
         return new(list);
     }
 
@@ -151,11 +163,20 @@ public class SchoolHomeworkService(PuglingDbContext db, IDataProtectionProvider 
         return server == suffix || server.EndsWith("." + suffix, StringComparison.Ordinal);
     }
 
+    private const string LoginFailedDetail =
+        "The school rejected the login. Check user name, password and school, then save the school access again - until then the "
+        + "stored login is not tried again.";
+
+    /// <summary>
+    /// Notes the fetch's outcome on the access - only if the access is still the one the fetch used. A change saved meanwhile
+    /// (new password) must not inherit the old login's verdict, or the corrected access would stay locked.
+    /// </summary>
     private async Task NoteAsync(SchoolAccount account, string? error, CancellationToken ct)
     {
-        account.LastFetchAt = time.GetUtcNow().UtcDateTime;
-        account.LastFetchError = error;
-        await db.SaveChangesAsync(ct);
+        var now = time.GetUtcNow().UtcDateTime;
+        var loadedAt = account.UpdatedAt;
+        await db.SchoolAccounts.Where(a => a.ChildId == account.ChildId && a.UpdatedAt == loadedAt)
+            .ExecuteUpdateAsync(a => a.SetProperty(x => x.LastFetchAt, now).SetProperty(x => x.LastFetchError, error), ct);
     }
 
     private static SchoolAccountResponse Map(SchoolAccount? a) => a is null

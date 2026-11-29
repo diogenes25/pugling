@@ -47,15 +47,16 @@ public static class WebUntisHomeworkParser
                 var own = records.TryGetValue(id, out var r) ? r : [];
                 var teacher = own.Select(x => Long(x, "teacherId")).OfType<long>()
                     .Select(t => teachers.GetValueOrDefault(t)).FirstOrDefault(n => !string.IsNullOrEmpty(n));
-                var elementIds = own.SelectMany(x => List(x, "elementIds")).Select(AsLong).OfType<long>().Distinct().ToList();
+                var elementIds = own.SelectMany(x => Values(x, "elementIds")).Select(AsLong).OfType<long>().Distinct().ToList();
 
                 result.Add(new WebUntisHomework(id, subject, teacher, assigned, due, text.Trim(), NullIfBlank(Str(h, "remark")),
                     h.TryGetProperty("completed", out var c) && c.ValueKind == JsonValueKind.True, elementIds));
             }
             return result;
         }
-        catch (JsonException ex)
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException or FormatException)
         {
+            // A value of an unexpected kind where a member is read: the answer's form changed - unreachable, never a 500.
             throw new SchoolConnectorException(SchoolConnectorFailure.Unreachable, "WebUntis answered in an unknown form.", ex);
         }
     }
@@ -63,7 +64,14 @@ public static class WebUntisHomeworkParser
     private static SchoolConnectorException Unreadable(string what) =>
         new(SchoolConnectorFailure.Unreachable, $"WebUntis answered in an unknown form: {what}.");
 
+    /// <summary>The objects of a list; anything else in it (<c>null</c>, a number) is skipped, as an unknown member would be.</summary>
     private static IEnumerable<JsonElement> List(JsonElement parent, string name) =>
+        parent.TryGetProperty(name, out var list) && list.ValueKind == JsonValueKind.Array
+            ? list.EnumerateArray().Where(e => e.ValueKind == JsonValueKind.Object)
+            : [];
+
+    /// <summary>The raw values of a list (the student ids), whatever their kind; <see cref="AsLong"/> keeps the numbers.</summary>
+    private static IEnumerable<JsonElement> Values(JsonElement parent, string name) =>
         parent.TryGetProperty(name, out var list) && list.ValueKind == JsonValueKind.Array ? list.EnumerateArray() : [];
 
     private static long? Long(JsonElement e, string name) => e.TryGetProperty(name, out var v) ? AsLong(v) : null;

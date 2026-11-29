@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using Microsoft.Extensions.Options;
 
 namespace Pugling.Api.Services.Supervisor;
@@ -24,7 +25,11 @@ public sealed class WebUntisOptions
 }
 
 /// <summary>The login the connector uses - decrypted only for the duration of one fetch.</summary>
-public sealed record WebUntisLogin(string Server, string School, string UserName, string Password);
+public sealed record WebUntisLogin(string Server, string School, string UserName, string Password)
+{
+    /// <summary>Without the password: the generated record text would print it into any log or test message that shows a login.</summary>
+    public override string ToString() => $"WebUntisLogin {{ Server = {Server}, School = {School}, UserName = {UserName} }}";
+}
 
 /// <summary>One homework as WebUntis lists it, before it is narrowed to a child.</summary>
 /// <param name="Id">The WebUntis id of the homework.</param>
@@ -72,7 +77,7 @@ public interface IWebUntisConnector
 /// <c>authenticate</c> yields a session, <c>api/homeworks/lessons</c> lists the homework with that session's cookie, and
 /// <c>logout</c> ends it. Cookies are carried by hand per fetch - a shared cookie container would mix two children's sessions.
 /// </summary>
-public sealed class WebUntisConnector(HttpClient http, IOptions<WebUntisOptions> options, ILogger<WebUntisConnector> logger)
+public sealed partial class WebUntisConnector(HttpClient http, IOptions<WebUntisOptions> options, ILogger<WebUntisConnector> logger)
     : IWebUntisConnector
 {
     private const string Client = "pugling";
@@ -145,18 +150,22 @@ public sealed class WebUntisConnector(HttpClient http, IOptions<WebUntisOptions>
         {
             using var doc = JsonDocument.Parse(body);
             // JSON-RPC reports wrong credentials as an "error" member, not as an HTTP status.
-            if (doc.RootElement.TryGetProperty("error", out _))
+            if (doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("error", out _))
                 throw new SchoolConnectorException(SchoolConnectorFailure.LoginFailed, "WebUntis rejected the login.");
-            sessionId = doc.RootElement.TryGetProperty("result", out var result) && result.TryGetProperty("sessionId", out var sid)
-                ? sid.GetString()
-                : null;
+            // The interface is unofficial: any other shape than an object with a string session counts as unreadable, never as a 500.
+            sessionId = doc.RootElement.ValueKind == JsonValueKind.Object
+                && doc.RootElement.TryGetProperty("result", out var result) && result.ValueKind == JsonValueKind.Object
+                && result.TryGetProperty("sessionId", out var sid) && sid.ValueKind == JsonValueKind.String
+                    ? sid.GetString()
+                    : null;
         }
         catch (JsonException ex)
         {
             throw new SchoolConnectorException(SchoolConnectorFailure.Unreachable, "WebUntis answered the login in an unknown form.", ex);
         }
-        if (string.IsNullOrEmpty(sessionId))
-            throw new SchoolConnectorException(SchoolConnectorFailure.Unreachable, "WebUntis answered the login without a session.");
+        // The session goes into a Cookie header: a value with other characters would make the header itself throw.
+        if (string.IsNullOrEmpty(sessionId) || !SessionIdPattern().IsMatch(sessionId))
+            throw new SchoolConnectorException(SchoolConnectorFailure.Unreachable, "WebUntis answered the login without a usable session.");
 
         // The web app also wants the school as a cookie ("_" + base64 of its name), as the browser sends it.
         var schoolCookie = "_" + Convert.ToBase64String(Encoding.UTF8.GetBytes(login.School));
@@ -182,6 +191,9 @@ public sealed class WebUntisConnector(HttpClient http, IOptions<WebUntisOptions>
             logger.LogInformation("WebUntis logout failed: {Message}", ex.Message);
         }
     }
+
+    [GeneratedRegex("^[A-Za-z0-9._-]+$")]
+    private static partial Regex SessionIdPattern();
 
     /// <summary>A network failure or our own timeout - but not the caller cancelling, which must stay a cancellation.</summary>
     private static bool IsTransport(Exception ex, CancellationToken callerToken) =>
