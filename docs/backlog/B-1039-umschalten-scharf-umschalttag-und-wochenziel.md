@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/lehrplan, bereich/training, rolle/supervisor]
+tags: [typ/story, status/gegrillt, bereich/lehrplan, bereich/training, rolle/supervisor]
 aliases: [Umschalttag scharf, Wochenziel beim Zurückschalten]
-status: idee
+status: gegrillt
 prio: P1
 art: Frage
 wo: backend
@@ -31,6 +31,22 @@ Sie verlangen eine Entscheidung des Vaters und gehören **vor** B-737.
    die alte Abrechnung dagegen ganz (`JudgedByTasks`). *Optionen:* die Woche wie den Malus auch für Zielpunkte überspringen, oder
    Tagesziel-Zeilen der Woche als „bezahlt“ zählen.
 
+## Entscheidungen (Vater, 2026-11-29)
+
+1. **Der Umschalttag gilt sofort.** Schaltet der Vater auf scharf, ersetzt der Planer den heutigen Schattenplan durch einen scharfen;
+   `PlannerSince` bleibt heute. *Begründung:* Der Vater schaltet bewusst um und erwartet, dass es heute zählt. *Kosten:* Beim
+   Umschalten muss der Planer neu planen und den Schattenplan des Tages ersetzen. Schon Gelerntes zählt auf die neuen Aufgaben (der
+   Planer liest den Stand des Tages). Vor 6 Uhr legt das Umschalten den Plan des Tages ebenso sofort an.
+2. **Die angebrochene Woche wird beim Zurückschalten übersprungen, auch für Zielpunkte.** Eine Woche, in der ein Tag nach Aufgaben
+   gerichtet wurde (`JudgedByTasks`), zahlt nach der alten Regel weder Wochen-Zielpunkte noch Malus. *Begründung:* symmetrisch zum
+   Malus, keine Doppelzahlung aus der Runde vom Montag. *Kosten:* Ein in der Woche danach erfülltes Wochenziel bringt in dieser Woche
+   keine Wochenpunkte; die Tagesziel-Zeilen von Montag/Dienstag bleiben die Belohnung.
+
+Akzeptanzkriterien: (1) Umschalten auf scharf um 15 Uhr: der heutige Plan ist scharf, seine Aufgaben schulden heute, die Truhe öffnet
+nach ihnen. (2) Umschalten zurück am Mittwoch nach zwei erfüllten Aufgaben-Tagen einer Wochenposition: kein zweites Wochenziel, kein
+Malus für diese Woche; ab der Folgewoche rechnet die Position wieder normal.
+
 ## Verlauf
 
 - **2026-11-27** — angelegt aus dem Review von B-1036 (Nachtlauf P); Frage an den Vater, im Nachtlauf nicht entschieden (Freigabe 1).
+- **2026-11-29** — gegrillt: Vater entscheidet „sofort, Plan neu“ (statt ab morgen) und „Woche überspringen“; gehört weiter vor B-737.

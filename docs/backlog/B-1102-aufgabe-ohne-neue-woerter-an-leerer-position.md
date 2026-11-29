@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/lehrplan, bereich/training, rolle/student, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/lehrplan, bereich/training, rolle/student, rolle/supervisor]
 aliases: [Aufgabe mit 0 neuen Wörtern an leerer Position, leerer Test unter scharfer Aufgabe]
-status: idee
+status: abgenommen
 prio: P1
 art: Frage
 wo: backend
@@ -33,7 +33,14 @@ Soll
 2. der Test ohne prüfbaren Inhalt abgewiesen werden, ohne einen Versuch zu verbrauchen, und die Aufgabe dann als erfüllt gelten, oder
 3. die Aufgabe ohne prüfbaren Inhalt einfach keine Pflicht sein (kein Malus, keine Serie)?
 
+## Entscheidung (Vater, 2026-11-29)
+
+Option 1, zweite Hälfte: **der Planer wählt eine solche Position dann gar nicht.** Eine Vokabel-Position ohne eingeführtes Wort, die
+0 neue Wörter bekäme, wird keine Aufgabe; der Plan nennt sie in einer Warnung. Gebaut im Merge-Review von Lauf Q+R
+(`58d70753`, `DailyPlanRules.Compose`, `PlannerCandidate.Cold`; Test `Kalte_Position_ohne_neue_Woerter_bekommt_keine_Aufgabe`).
+
 ## Verlauf
 
 - **2026-11-28** — angelegt aus dem Review von B-1038 (Lauf Q, Sprint Q2); Frage an den Vater, nicht entschieden. Der Lauf hat das Verhalten
   so gelassen, wie B-1038 AK 1 es verlangt.
+- **2026-11-29** — Vater bestätigt die im Merge-Review gebaute Lösung (keine Aufgabe, Warnung); abgenommen mit `58d70753`.
