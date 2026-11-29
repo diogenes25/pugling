@@ -71,6 +71,7 @@ Mutanten-Probe (`mutant-probe.py`, Debug, 2026-11-29 02:32):
 | M1 | AnswerGrader.cs:66 | red | red |
 | M2 | AnswerVariants.cs:171 | red | red |
 | M3 | AnswerVariants.cs:171 | red | red |
+
 - Review (`pugling-reviewer`): 🟡 die zweite Testzeile („trun to sth“) lag schon außerhalb der Toleranz und konnte nie fallen →
   ersetzt durch den Tausch in die andere Richtung (`sb` statt `sth`), Kommentar berichtigt. 🟡 AK 2 war so nicht erreichbar →
   umformuliert (Entscheidung 1 nennt jetzt den Grund). 🟢 als Story: [B-1152](B-1152-platzhalter-art-franzoesisch-deutsch.md)

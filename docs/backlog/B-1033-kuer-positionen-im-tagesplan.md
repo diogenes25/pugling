@@ -34,6 +34,7 @@ Pflicht mit Malus.
 ## Die Frage an den Vater
 
 Soll der Planer
+
 1. nur aus Positionen mit Pflicht wählen (Kür bleibt Kür),
 2. Kür-Positionen weiter nehmen, sie aber als Bonus statt als Pflicht führen (Anschluss an B-738), oder
 3. alle Positionen gleich behandeln, weil der Planer die Taktung der Position ablösen soll?

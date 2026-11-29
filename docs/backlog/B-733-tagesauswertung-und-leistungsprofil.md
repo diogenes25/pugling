@@ -216,6 +216,7 @@ Nach [B-730](B-730-tagesbegriff-in-deutscher-zeit.md), [B-731](B-731-lerntage-pa
   | R5 Lernkarte zählt | `:267` | red | red |
   | C19 Wasserstand (nur Arbeit) | `:55` | green | green |
   | C20 Gate freier Tag (nur Arbeit) | `:244` | green | green |
+
 - **2026-11-26** — `abgenommen` mit Commit `e18934f0`. Rollengang Vater an einer frischen Kopie der echten DB (Migration beim Start
   eingespielt): Verlauf Friedrich 12 Tage, verpasste Pflicht ohne Übung als Zeile, Sonntag ohne Pflicht, Problemwort „une côte“
   2 falsch / 36 richtig, zuletzt „un côte“; Profil je Fach; erster Aufruf 2,2 s, danach 0,13 s; Lehrer und Sohn 403. Benannt offen:

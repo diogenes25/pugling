@@ -110,6 +110,8 @@ def graded(word):
     s = word.replace(chr(0xFEFF), "")
     for c in "’‘ʼ´`":
         s = s.replace(c, "'")
+    # Three or more typed dots are the ellipsis character, like the server's FoldEllipsis.
+    s = re.sub(r"\.{3,}", "…", s)
     s = s.strip()
     stripped = s.rstrip()
     while stripped and stripped[-1] in ".?!…":

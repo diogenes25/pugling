@@ -124,6 +124,8 @@ Vom Vater am 2026-11-26:
 3. Maßstab, Ungleichheit, Ort der Messung (Punkte 1, 4, 6): nicht entschieden, weil nichts nachgeregelt wird; die Messung liest
    der Vater künftig in der Auswertung (B-733).
 
+Vom Vater am 2026-11-21:
+
 1. **Vorerst wird nur festgehalten, dass die Söhne mit der Münzausbeute unzufrieden sind; es gibt keinen
    Zielwert.** (Vater, 2026-11-21, auf Punkt 1.) Begründung: Das Gefühl der Kinder ist der Befund, eine
    Kennzahl soll noch nicht festgelegt werden. Kosten: Ohne Maßstab lässt sich „zu wenig“ nicht prüfen. Eine
