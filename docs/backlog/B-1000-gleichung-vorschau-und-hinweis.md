@@ -67,4 +67,3 @@ Mutanten-Probe (`mutant-probe.py`, nach der letzten Änderung, 2026-11-29):
 - Rollengang (Vater legt an, Sohn tippt die Lösungsmengen): E2E `gleichung-loesen.spec.ts` auf :5232/:5182, 1 passed.
 - Suite (Release): 2786 grün, 1 rot (B-1150, außerhalb des Diffs); Vitest 1531/1531.
 - **2026-11-29** — `abgenommen` (Nachtlauf R).
-
