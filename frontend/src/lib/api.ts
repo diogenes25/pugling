@@ -1,7 +1,7 @@
 import type {
   AchievementDef, UpdateAchievementDto, AchievementStatus, AnswerDto, CategoryResponse, ChildResponse, CreateAchievementDto,
   CreateChildDto, CreateExercisePayload, CreateKlassenarbeitDto, CreateMissionDto, CreatePlanDto, CreateVocabularyDto,
-  UpdateChildDto, SupervisorLink, SupervisorRelation, TimetableEntry, CreateTimetableEntryDto, ChildPause, CreateChildPauseDto, DailyEvaluation, DailyPlan, EvaluationProfile, ProblemWord,
+  UpdateChildDto, SupervisorLink, SupervisorRelation, TimetableEntry, CreateTimetableEntryDto, SchoolAccount, SetSchoolAccountDto, SchoolHomework, ChildPause, CreateChildPauseDto, DailyEvaluation, DailyPlan, EvaluationProfile, ProblemWord,
   ClozeResponse, CreateClozeDto, UpdateClozeDto,
   ExerciseGrant, ExerciseRating, GrantPermission,
   CreateFeedbackDto, ExerciseFeedbackSummary, FeedbackEntry, FeedbackNotice, FeedbackReceipt,
@@ -97,6 +97,11 @@ const GERMAN_PROBLEM_TEXT: Record<string, string> = {
   // Hausaufgaben (B-760): die Sperre nennt, was gebucht ist bzw. worauf sie wartet.
   homework_accepted: "Diese Hausaufgabe ist schon angenommen, die Münzen sind gebucht.",
   homework_not_submitted: "Zu dieser Hausaufgabe liegt keine neue Abgabe vor – annehmen geht erst, wenn das Kind (wieder) abgegeben hat.",
+  // Schulzugang (B-654): jede Meldung nennt, was der Vater am Zugang selbst richten kann.
+  school_account_missing: "Für dieses Kind ist noch kein Schulzugang eingerichtet.",
+  school_login_failed: "Die Schule hat die Anmeldung abgelehnt – Benutzer, Passwort oder Schule im Schulzugang prüfen.",
+  school_unreachable: "WebUntis der Schule ist gerade nicht erreichbar. Später noch einmal abrufen.",
+  school_secret_lost: "Das gespeicherte Passwort ist nicht mehr lesbar – bitte das Passwort im Schulzugang neu eingeben.",
   // B-584: dieselbe Wortmenge zweimal wäre dieselbe Pflicht doppelt – auch, wenn es die Übung ist, aus der die Wörter stammen.
   review_already_in_plan: "Genau diese Wörter übt dieser Plan schon in einer Position.",
   review_subject_mismatch: "Diese Wörter gehören zu einem anderen Fach als dieser Plan.",
@@ -420,6 +425,16 @@ export const api = {
     http<TimetableEntry>(`${V1}/supervisor/children/${childId}/timetable`, "POST", dto),
   removeTimetableEntry: (childId: number, entryId: number) =>
     http<void>(`${V1}/supervisor/children/${childId}/timetable/${entryId}`, "DELETE"),
+  // Schulzugang (B-654): WebUntis je Kind. Das Passwort ist nur schreibbar; leer beim Ändern = das gespeicherte bleibt.
+  childSchoolAccount: (childId: number) =>
+    http<SchoolAccount>(`${V1}/supervisor/children/${childId}/school-account`),
+  setChildSchoolAccount: (childId: number, dto: SetSchoolAccountDto) =>
+    http<SchoolAccount>(`${V1}/supervisor/children/${childId}/school-account`, "PUT", dto),
+  removeChildSchoolAccount: (childId: number) =>
+    http<void>(`${V1}/supervisor/children/${childId}/school-account`, "DELETE"),
+  // Live aus WebUntis, nichts davon wird gespeichert; Fehler als `school_login_failed`/`school_unreachable`.
+  childSchoolHomework: (childId: number, from: string, to: string) =>
+    http<SchoolHomework[]>(`${V1}/supervisor/children/${childId}/school-homework?from=${from}&to=${to}`),
   // Pausen (B-731): Tage, an denen das Kind weder Malus noch einen Serienbruch bekommt – auch rückwirkend für heute.
   childPauses: (childId: number) =>
     http<ChildPause[]>(`${V1}/supervisor/children/${childId}/pauses`),

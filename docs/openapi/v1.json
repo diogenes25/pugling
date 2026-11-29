@@ -7003,6 +7003,321 @@
         }
       }
     },
+    "/api/v1/supervisor/children/{childId}/school-account": {
+      "get": {
+        "tags": [
+          "Supervisor \u2013 School"
+        ],
+        "summary": "The child\u0027s school access without its password; \u0060configured: false\u0060 when none is set up.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolAccountResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Supervisor \u2013 School"
+        ],
+        "summary": "Sets up or changes the school access. The password is required on setting up; on a change an empty password keeps\nthe stored one. The server must be a host under the allowed WebUntis domain.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetSchoolAccountDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetSchoolAccountDto"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/SetSchoolAccountDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolAccountResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Supervisor \u2013 School"
+        ],
+        "summary": "Removes the school access with its stored password.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supervisor/children/{childId}/school-homework": {
+      "get": {
+        "tags": [
+          "Supervisor \u2013 School"
+        ],
+        "summary": "The child\u0027s homework from WebUntis for the period (both days inclusive; default a week back to a month ahead), due day\nfirst. Only homework recorded for the child\u0027s student id; \u0060subjectId\u0060 is the Pugling subject of the same name.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SchoolHomeworkResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/supervisor/shop/articles": {
       "get": {
         "tags": [
@@ -50691,6 +51006,10 @@
               "remark_scope_forbidden",
               "review_already_in_plan",
               "review_subject_mismatch",
+              "school_account_missing",
+              "school_login_failed",
+              "school_secret_lost",
+              "school_unreachable",
               "series_subject_in_use",
               "series_without_subject",
               "shop_insufficient_stock",
@@ -52105,6 +52424,147 @@
         },
         "description": "The child\u0027s savings goal. \u0060ListingId\u0060 is \u0060null\u0060 when the listing was deleted - then only the\n\u0060Title\u0060 snapshot is left and \u0060Available\u0060 is false. Prices are read live from the listing (\u0060null\u0060\nwhen it is gone or no longer in the child\u0027s shop). \u0060MissingCoins\u0060 counts from the real balance, debts\nincluded. \u0060DaysAtPace\u0060 is a forecast \u0022at your pace, about N days\u0022: the missing coins divided by the average\nearned coins per calendar day of the seven full days before today; \u0060null\u0060 without a coin price, when the\ngoal is not available, when nothing was earned in those days or when the child\u0027s history is shorter than seven\ndays. \u0060CurrentStock\u0060/\u0060NextRefillAtUtc\u0060 are the child\u0027s own stock of the listing, as in the shop."
       },
+      "SchoolAccountResponse": {
+        "required": [
+          "configured"
+        ],
+        "type": "object",
+        "properties": {
+          "configured": {
+            "type": "boolean",
+            "description": "Whether an access is set up; all other fields are \u0060null\u0060 when not."
+          },
+          "server": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The WebUntis host."
+          },
+          "school": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The school\u0027s login name."
+          },
+          "userName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The WebUntis user name."
+          },
+          "studentId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The child\u0027s WebUntis student id.",
+            "format": "int32"
+          },
+          "updatedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the access was last set or changed (UTC).",
+            "format": "date-time"
+          },
+          "lastFetchAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When homework was last fetched with it (UTC), successful or not.",
+            "format": "date-time"
+          },
+          "lastFetchError": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The error code of the last fetch (\u0060school_login_failed\u0060, \u0060school_unreachable\u0060, \u2026), \u0060null\u0060 after a success."
+          }
+        },
+        "description": "A child\u0027s WebUntis access as the supervisor sees it - never with the password."
+      },
+      "SchoolHomeworkResponse": {
+        "required": [
+          "assignedOn",
+          "completed",
+          "dueOn",
+          "id",
+          "missed",
+          "subject",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The WebUntis id of the homework.",
+            "format": "int64"
+          },
+          "subject": {
+            "type": "string",
+            "description": "The subject as WebUntis names it."
+          },
+          "subjectId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The Pugling subject of the same name (case ignored), \u0060null\u0060 without a match.",
+            "format": "int32"
+          },
+          "teacher": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The teacher\u0027s name, if WebUntis gives one."
+          },
+          "assignedOn": {
+            "type": "string",
+            "description": "The day it was set.",
+            "format": "date"
+          },
+          "dueOn": {
+            "type": "string",
+            "description": "The due day.",
+            "format": "date"
+          },
+          "text": {
+            "type": "string",
+            "description": "What is to be done."
+          },
+          "remark": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The teacher\u0027s remark, if any."
+          },
+          "completed": {
+            "type": "boolean",
+            "description": "Whether it is ticked off in WebUntis."
+          },
+          "missed": {
+            "type": "boolean",
+            "description": "Not completed and its due day is over (learning-day calendar)."
+          }
+        },
+        "description": "One homework of the child as WebUntis lists it, fetched live (nothing of it is stored)."
+      },
       "SchoolTypes": {
         "type": "string",
         "description": "School types for which an exercise is suitable. A \u0060[Flags]\u0060 enum so that an exercise\ncan be assigned to multiple school types (e.g. Realschule | Gymnasium).\nSchoolTypes.None means \u0022for all school types\u0022 (no filter exclusion).\n\nComma-separated combination of: None, Grundschule, Hauptschule, Realschule, Gymnasium, Gesamtschule, Berufsschule."
@@ -52520,6 +52980,46 @@
           }
         },
         "description": "Pins a listing of the child\u0027s own family shop as its savings goal; a second pin replaces the first."
+      },
+      "SetSchoolAccountDto": {
+        "required": [
+          "school",
+          "server",
+          "studentId",
+          "userName"
+        ],
+        "type": "object",
+        "properties": {
+          "server": {
+            "type": "string",
+            "description": "The WebUntis host only, e.g. \u0060nessa.webuntis.com\u0060 (no scheme, no path)."
+          },
+          "school": {
+            "type": "string",
+            "description": "The school\u0027s login name in WebUntis."
+          },
+          "userName": {
+            "type": "string",
+            "description": "The WebUntis user name (a parents\u0027 or the child\u0027s own login)."
+          },
+          "password": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The password. Required when setting the access up; \u0060null\u0060 or empty on a change keeps the stored one."
+          },
+          "studentId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The child\u0027s WebUntis student id: only homework recorded for it is the child\u0027s.",
+            "format": "int32"
+          }
+        },
+        "description": "Sets or changes a child\u0027s WebUntis access."
       },
       "SetShopListingStockRequest": {
         "required": [
@@ -57938,6 +58438,9 @@
     },
     {
       "name": "Supervisor \u2013 Praise"
+    },
+    {
+      "name": "Supervisor \u2013 School"
     },
     {
       "name": "Supervisor \u2013 Shop"

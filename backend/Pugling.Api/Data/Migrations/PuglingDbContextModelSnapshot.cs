@@ -2794,6 +2794,48 @@ namespace Pugling.Api.Data.Migrations
                     b.ToTable("ReviewEvents");
                 });
 
+            modelBuilder.Entity("Pugling.Api.Models.SchoolAccount", b =>
+                {
+                    b.Property<int>("ChildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("LastFetchAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LastFetchError")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ProtectedPassword")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("School")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Server")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ChildId");
+
+                    b.ToTable("SchoolAccounts");
+                });
+
             modelBuilder.Entity("Pugling.Api.Models.SeriesUnit", b =>
                 {
                     b.Property<int>("Id")
@@ -4807,6 +4849,17 @@ namespace Pugling.Api.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("PracticeSession");
+                });
+
+            modelBuilder.Entity("Pugling.Api.Models.SchoolAccount", b =>
+                {
+                    b.HasOne("Pugling.Api.Models.Child", "Child")
+                        .WithOne()
+                        .HasForeignKey("Pugling.Api.Models.SchoolAccount", "ChildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Child");
                 });
 
             modelBuilder.Entity("Pugling.Api.Models.SeriesUnit", b =>

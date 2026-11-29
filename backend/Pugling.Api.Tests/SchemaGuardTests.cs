@@ -342,6 +342,7 @@ public class SchemaGuardTests
             ["RemarkComment.AuthorAccountId"] = DeleteBehavior.SetNull, // -> Account
             ["RemarkComment.RemarkId"] = DeleteBehavior.Cascade, // -> Remark
             ["ReviewEvent.PracticeSessionId"] = DeleteBehavior.Cascade, // -> PracticeSession
+            ["SchoolAccount.ChildId"] = DeleteBehavior.Cascade, // -> Child (B-654: the school access is the child's, 1:1)
             ["SeriesUnit.SeriesId"] = DeleteBehavior.Cascade, // -> TextbookSeries
             // Cascade stays intentional: an adult with articles must be able to delete themselves.
             ["ShopArticle.AdultId"] = DeleteBehavior.Cascade, // -> Adult

@@ -264,6 +264,20 @@ public static class ApiErrors
     /// be accepted only with a new hand-in (409).
     /// </summary>
     public static readonly ApiError HomeworkNotSubmitted = new("homework_not_submitted", 409, "No new hand-in.");
+    /// <summary>The child has no school access set up (B-654): set one before fetching homework (409).</summary>
+    public static readonly ApiError SchoolAccountMissing = new("school_account_missing", 409, "No school access set up.");
+    /// <summary>The school rejected the stored login (B-654): user name, password or school name are wrong - set them anew (409).</summary>
+    public static readonly ApiError SchoolLoginFailed = new("school_login_failed", 409, "The school rejected the login.");
+    /// <summary>
+    /// The school's WebUntis did not answer, timed out or answered in a form the connector does not read (B-654). Nothing on
+    /// the Pugling side is wrong; try again later (502).
+    /// </summary>
+    public static readonly ApiError SchoolUnreachable = new("school_unreachable", 502, "The school's system is unreachable.");
+    /// <summary>
+    /// The stored school password can no longer be decrypted (B-654): the key ring next to the database was lost or replaced.
+    /// Setting the password again repairs it (409).
+    /// </summary>
+    public static readonly ApiError SchoolSecretLost = new("school_secret_lost", 409, "The stored school password is unreadable.");
     /// <summary>The bonus run has already been submitted (409).</summary>
     public static readonly ApiError ExtraRunCompleted = new("extra_run_completed", 409, "Bonus run already submitted.");
     /// <summary>
