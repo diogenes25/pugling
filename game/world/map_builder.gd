@@ -1,7 +1,7 @@
 class_name MapBuilder
 extends Object
 ## Builds the 3D scenery of a map from its [LevelDef]: a hex field (grass, or water where the river runs), the roads
-## of the monster paths, bridges, the castle, mountains, and a forest beyond the edge (the field itself stays open). Whatever
+## of the monster paths, bridges, the castle, and a forest with mountains beyond the edge (the field itself stays open). Whatever
 ## repeats is drawn as a MultiMesh - a few draw calls instead of thousands of nodes. The order of the random draws
 ## decides how a map looks, so keep it when changing this file.
 
@@ -107,14 +107,8 @@ static func build(def: LevelDef, parent: Node3D) -> MapInfo:
 	draft.keep_clear(def.player_start, 2.5)
 	_add_store(def, parent, map, draft)
 
-	for spot: Vector2 in def.mountains:
-		var mountain := MOUNTAINS[rng.randi_range(0, MOUNTAINS.size() - 1)]
-		draft.put(mountain, spot, 2.4, rng.randf() * TAU)
-		map.block(spot, 2.0)
-		draft.keep_clear(spot, 3.2)
-
-	# Inside the map no trees or rocks (wish of the father, 2026-11-28): they looked walkable, the hero kept walking
-	# around them, and the field is for running back and forth between words and towers.
+	# Inside the map no trees, rocks or mountains (wish of the father, 2026-11-28 and 2026-11-29): they were hard to
+	# see from above, the hero got stuck on them, and the field is for running back and forth between words and towers.
 
 	# Beyond the edge: a dense forest with the odd mountain, so the world does not end on screen.
 	var z := -BORDER
@@ -157,7 +151,9 @@ static func _add_store(def: LevelDef, parent: Node3D, map: MapInfo, draft: Draft
 			continue
 		var model := STORE_GOODS[offset]
 		draft.put(model, at, 1.6 if model == "tent" else 1.2, atan2(-offset.x, -offset.y))
-		map.block(at, 1.1 if model == "tent" else 0.6)
+		# Only the tent blocks: a sack or a barrel is too small to see in time, the hero just walks over it.
+		if model == "tent":
+			map.block(at, 1.1)
 
 
 static func _far_from_bridges(def: LevelDef, at: Vector2) -> bool:

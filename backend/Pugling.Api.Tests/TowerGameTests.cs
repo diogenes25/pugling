@@ -43,6 +43,8 @@ public class TowerGameTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
         Assert.Equal(Words.Select(w => w.Front).Order(), run.Tokens.Select(t => t.Word).Order());
         // Red if ids were plain item ids: tower and token of the same word would then be matchable by equality.
         Assert.Empty(run.Towers.Select(t => t.TowerId).Intersect(run.Tokens.Select(t => t.TokenId)));
+        // Red if the run stopped naming the words' language: the game then has no voice to read a correct word in.
+        Assert.All(run.Tokens, t => Assert.Equal("en", t.SpeechLang));
 
         var overview = await child.GetFromJsonAsync<TowerGameOverview>(Base());
         Assert.Contains(overview!.Positions, p => p.PlanPositionId == positionId && p.WordCount == Words.Length);

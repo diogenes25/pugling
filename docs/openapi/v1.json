@@ -54888,9 +54888,15 @@
           },
           "word": {
             "type": "string"
+          },
+          "speechLang": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
-        "description": "A dropped vocabulary token: an opaque id and the foreign word it carries."
+        "description": "A dropped vocabulary token: an opaque id and the foreign word it carries. SpeechLang is the\nlanguage the game may read the word aloud in once it was assigned correctly (the code of the vocabulary store,\ne.g. \u0022en\u0022); \u0060null\u0060 when the word has none. It is the same for every token of a run, so it reveals no pairing."
       },
       "TowerTrophyStep": {
         "required": [

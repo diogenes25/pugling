@@ -80,6 +80,10 @@ func _on_castle_hit(at: Vector3) -> void:
 
 func _on_word_assigned(graded: GameEvents.Assignment) -> void:
 	Fx.burst(_scene, Geo.to3(graded.tower.pos, 3.2), GOOD if graded.correct else BAD, 40)
+	if graded.correct:
+		# The check and the word stand above the tower while the voice reads it ([LevelSounds]).
+		Fx.check(_scene, Geo.to3(graded.tower.pos, 6.4), GOOD)
+		Fx.number(_scene, Geo.to3(graded.tower.pos, 4.6), VoicePick.spoken_text(graded.word.word), GOOD, 1.2)
 	if not graded.correct and graded.tower.ammo.unlimited:
 		_controls.say("Falsch – „%s“ heißt „%s“  −%d Kraft" % [graded.target.prompt, graded.expected, graded.lost], Color.SALMON)
 	elif not graded.correct:

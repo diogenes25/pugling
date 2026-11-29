@@ -147,6 +147,53 @@ static func number(parent: Node3D, at: Vector3, text: String, color: Color, size
 	tween.chain().tween_callback(label.queue_free)
 
 
+## A big check mark that pops up above a spot and fades: the word given there was right. Drawn, not written - the
+## game's font has no such glyph on every device.
+static func check(parent: Node3D, at: Vector3, color: Color) -> void:
+	var sprite := Sprite3D.new()
+	sprite.texture = _check_texture()
+	sprite.modulate = color
+	sprite.pixel_size = 0.02
+	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sprite.no_depth_test = true
+	sprite.shaded = false
+	sprite.position = at
+	sprite.scale = Vector3.ONE * 0.2
+	parent.add_child(sprite)
+	var tween := sprite.create_tween()
+	tween.tween_property(sprite, "scale", Vector3.ONE * 1.25, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(sprite, "scale", Vector3.ONE, 0.1)
+	tween.tween_interval(0.7)
+	tween.tween_property(sprite, "modulate:a", 0.0, 0.35)
+	tween.tween_callback(sprite.queue_free)
+
+
+static var _check: ImageTexture
+
+
+## The check mark as a white picture with a dark rim: two thick strokes, painted once.
+static func _check_texture() -> ImageTexture:
+	if _check != null:
+		return _check
+	var size := 96
+	var image := Image.create_empty(size, size, false, Image.FORMAT_RGBA8)
+	var strokes: Array[PackedVector2Array] = [
+		PackedVector2Array([Vector2(16, 50), Vector2(38, 72)]),
+		PackedVector2Array([Vector2(38, 72), Vector2(80, 22)]),
+	]
+	for y: int in size:
+		for x: int in size:
+			var distance := INF
+			for stroke: PackedVector2Array in strokes:
+				distance = minf(distance, Geo.dist_to_segment(Vector2(x, y), stroke[0], stroke[1]))
+			if distance <= 8.0:
+				image.set_pixel(x, y, Color.WHITE)
+			elif distance <= 12.0:
+				image.set_pixel(x, y, Color(0.05, 0.1, 0.05, 0.9))
+	_check = ImageTexture.create_from_image(image)
+	return _check
+
+
 static func _sphere(radius: float, segments: int, rings: int) -> SphereMesh:
 	var sphere := SphereMesh.new()
 	sphere.radius = radius

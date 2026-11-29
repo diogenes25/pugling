@@ -14,6 +14,12 @@ const MIN_GAP: float = 0.09
 ## Emitted for every sound that actually starts; nothing in the game listens, the smoke runs count by it.
 signal played(sound: String)
 
+## Emitted for every correct word handed to the device's voice, with the text and the language it is read in.
+signal spoken(text: String, lang: String)
+
+## The voice waits this long, so the word is not buried under the "correct" chime.
+const SPEAK_DELAY: float = 0.35
+
 var _streams: Dictionary[String, AudioStream] = {}
 var _last_played: Dictionary[String, float] = {}
 var _voices: Array[AudioStreamPlayer3D] = []
@@ -95,6 +101,29 @@ func _on_word_assigned(graded: GameEvents.Assignment) -> void:
 	_play_flat(_flat, "correct" if graded.correct else "wrong", -2.0)
 	if graded.leveled or graded.ranked_up:
 		_play_flat(_fanfare, "level_up", 0.0)
+	if graded.correct:
+		_speak(graded.word)
+
+
+## Reads a correct word aloud in its own language, so the child hears what he just matched. Silent when the server
+## named no language, when the sound is off (the voice does not run through the audio bus) or when the device has
+## no voice for the language.
+func _speak(token: TowerToken) -> void:
+	if token.speech_lang.is_empty() or not Settings.sound() or not is_inside_tree():
+		return
+	var text := VoicePick.spoken_text(token.word)
+	spoken.emit(text, token.speech_lang)
+	if not DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
+		return
+	var voice := VoicePick.voice_for(DisplayServer.tts_get_voices(), token.speech_lang)
+	if voice.is_empty():
+		return
+	await get_tree().create_timer(SPEAK_DELAY).timeout
+	if not is_inside_tree():
+		return
+	# A word still being read is cut off: the newest correct word is the one that matters.
+	DisplayServer.tts_stop()
+	DisplayServer.tts_speak(text, voice)
 
 
 func _on_tower_grew(_tower: Tower, _leveled: bool, ranked_up: bool) -> void:

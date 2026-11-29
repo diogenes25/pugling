@@ -122,6 +122,19 @@ a { color: var(--cyan); }
 .chip { display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-display); font-size: 13px; padding: 5px 9px 5px 6px; border-radius: 999px; background: #0c0e2c; border: 1.5px solid var(--stroke); }
 .chip b { font-variant-numeric: tabular-nums; }
 .chip.flame { margin-left: auto; color: #ffd9a3; }
+/* Ein Zähler, der sich gerade geändert hat (CountChip): das Symbol hüpft, die Zahl leuchtet kurz auf. */
+.chip-symbol { display: inline-block; }
+.chip-symbol.huepft { animation: chip-huepf .7s cubic-bezier(.3, 1.6, .5, 1); }
+.chip b.zaehlt { display: inline-block; animation: chip-zaehlt .9s ease-out; }
+@keyframes chip-huepf {
+  0% { transform: scale(1); } 25% { transform: scale(1.7) rotate(-12deg); } 50% { transform: scale(.85) rotate(8deg); }
+  75% { transform: scale(1.25); } 100% { transform: scale(1); }
+}
+@keyframes chip-zaehlt {
+  0% { transform: scale(1); } 20% { transform: scale(1.35); color: #ffe27a; text-shadow: 0 0 10px rgba(255, 199, 56, .9); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .chip-symbol.huepft, .chip b.zaehlt { animation: none; } }
 .mute-toggle { cursor: pointer; color: inherit; font-size: 15px; line-height: 1; padding: 5px 8px; }
 .mute-toggle[aria-pressed="true"] { opacity: .6; }
 .avatar-mini { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--ink); flex: 0 0 auto; display: grid; place-items: center; font-size: 16px; }

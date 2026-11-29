@@ -33,9 +33,6 @@ extends Resource
 ## Points on the river where a bridge lets the hero (and a path) cross.
 @export var bridges: PackedVector2Array = PackedVector2Array()
 
-## Spots for large mountains inside the map; they block the hero.
-@export var mountains: PackedVector2Array = PackedVector2Array()
-
 ## Seed for the scattered scenery, so a map looks the same every time.
 @export var map_seed: int = 0
 

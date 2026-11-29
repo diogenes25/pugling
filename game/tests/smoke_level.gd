@@ -18,6 +18,7 @@ var _failed: int = 0
 var _ended: bool = false
 var _end_reason: LevelEnd.Reason
 var _sounds: Dictionary[String, int] = {}
+var _spoken: Array[String] = []
 var _spawned: Array[Enemy] = []
 var _shots: Array[String] = []
 var _messages: Array[String] = []
@@ -62,6 +63,9 @@ func _ready() -> void:
 	await _castle_tower()
 	await _special_enemies()
 	await _hero_level_and_skin()
+	# Red if a correct word were no longer handed to the voice, or without the language the server named.
+	_check("richtige Wörter werden vorgelesen, in ihrer Sprache (%d×)" % _spoken.size(),
+			not _spoken.is_empty() and _spoken.all(func(said: String) -> bool: return said.begins_with("en:word")))
 	for sound: String in ALL_SOUNDS:
 		_check("Sound %s gespielt (%d×)" % [sound, _sounds.get(sound, 0)], _sounds.get(sound, 0) > 0)
 	Log.line("check fertig, %d Abweichungen" % _failed)
@@ -99,16 +103,17 @@ func _play_to_goal(index: int) -> void:
 			spots.all(func(t: Tower) -> bool: return t.ammo.count == Balance.START_AMMO and Balance.START_AMMO == 16 and t.target != null)
 			and towers.castle.target != null)
 	_check("%s: Kamera folgt dem Helden, Abstand (0, 15, 9,5), Sichtwinkel 42" % def.title, _camera_follows())
-	# The field stays open (wish of the father, 2026-11-28): only towers, castle, mountains and the store's goods block.
+	# The field stays open (wish of the father, 2026-11-28 and 2026-11-29): only towers, the castle and the store's
+	# tent block - no mountain, and no sack or barrel the hero could get stuck on.
 	var stray := 0
 	for obstacle: Vector3 in (_level.get("_map") as MapInfo).obstacles:
 		var at := Vector2(obstacle.x, obstacle.y)
-		var known := at.distance_to(def.castle()) < 0.1 or at.distance_to(def.store_spot) < Balance.STORE_RADIUS + 1.6
-		for spot: Vector2 in def.tower_spots + def.mountains:
+		var known := at.distance_to(def.castle()) < 0.1 or at.distance_to(def.store_spot + Vector2(0, -3.4)) < 0.1
+		for spot: Vector2 in def.tower_spots:
 			known = known or at.distance_to(spot) < 0.1
 		if not known:
 			stray += 1
-	_check("%s: keine Bäume und Steine im Feld (%d fremde Hindernisse)" % [def.title, stray], stray == 0)
+	_check("%s: keine Bäume, Steine, Berge und Kisten im Weg (%d fremde Hindernisse)" % [def.title, stray], stray == 0)
 	if index == 0:
 		await _check_walking(def)
 	if index == 1:
@@ -1142,6 +1147,7 @@ func _start(def: LevelDef, prepare: Callable = Callable()) -> void:
 	_level.finished.connect(_on_finished)
 	add_child(_level)
 	_level.sounds.played.connect(func(sound: String) -> void: _sounds[sound] = _sounds.get(sound, 0) + 1)
+	_level.sounds.spoken.connect(func(text: String, lang: String) -> void: _spoken.append("%s:%s" % [lang, text]))
 	var events := _level.events
 	events.enemy_spawned.connect(func(enemy: Enemy) -> void: _spawned.append(enemy))
 	events.shot_fired.connect(_on_shot)

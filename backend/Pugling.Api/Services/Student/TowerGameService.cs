@@ -65,7 +65,7 @@ public class TowerGameService(PuglingDbContext db, IDataProtectionProvider prote
         public static implicit operator Outcome<T>(T value) => new(value);
     }
 
-    private sealed record Word(int ItemId, int ExerciseId, int VocabularyId, string Foreign, string Meaning);
+    private sealed record Word(int ItemId, int ExerciseId, int VocabularyId, string Foreign, string Meaning, string? Language);
 
     /// <summary>The vocabulary positions of the child's playable plans with enough words, plus today's time and coins.</summary>
     public async Task<TowerGameOverview> OverviewAsync(int childId, CancellationToken ct)
@@ -313,7 +313,8 @@ public class TowerGameService(PuglingDbContext db, IDataProtectionProvider prote
         return new TowerRunResponse(run.Id, planPositionId, Math.Min(Goal, towerOrder.Count), TowerSlots,
             [.. towerOrder.Select(w => new TowerTarget(Seal(childId, run.Id, w.ItemId, 'T'), w.Meaning,
                 WordValue(boxes.TryGetValue(w.ItemId, out var box) ? box : null)))],
-            [.. tokenOrder.Select(w => new TowerToken(Seal(childId, run.Id, w.ItemId, 'K'), w.Foreign))], TokenGroup);
+            [.. tokenOrder.Select(w => new TowerToken(Seal(childId, run.Id, w.ItemId, 'K'), w.Foreign,
+                string.IsNullOrWhiteSpace(w.Language) ? null : w.Language.Trim()))], TokenGroup);
     }
 
     /// <summary>
@@ -524,7 +525,7 @@ public class TowerGameService(PuglingDbContext db, IDataProtectionProvider prote
         var rows = await db.ExerciseItems.AsNoTracking()
             .Where(i => i.ExerciseId == exerciseId)
             .Join(db.Vocabularies.AsNoTracking(), i => i.VocabularyId, v => v.Id,
-                (i, v) => new Word(i.Id, i.ExerciseId, v.Id, v.Word, v.Translation))
+                (i, v) => new Word(i.Id, i.ExerciseId, v.Id, v.Word, v.Translation, v.SourceLanguage))
             .ToListAsync(ct);
         return [.. rows.Where(w => !string.IsNullOrWhiteSpace(w.Foreign) && !string.IsNullOrWhiteSpace(w.Meaning))];
     }

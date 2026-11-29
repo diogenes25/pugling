@@ -23,6 +23,7 @@ import { CelebrationLayer, useCelebration } from "../components/Celebration";
 import { RemarkWidget } from "../components/RemarkWidget";
 import { SavedNotice } from "../components/SavedNotice";
 import { StatusBanner } from "../components/StatusBanner";
+import { CountChip } from "../components/CountChip";
 import { isMuted, setMuted } from "../lib/feedback";
 import { useKopierSperre } from "./kopierSperre";
 
@@ -30,6 +31,8 @@ interface SohnContextValue {
   childId: number;
   coins: number;
   gems: number;
+  /** Der Kontostand ist geladen – vorher steht der Platzhalter 0, dessen Ablösung kein Zähler feiern soll. */
+  walletReady: boolean;
   refreshWallet: () => void;
   skin: Skin;
   setSkin: (s: Skin) => void;
@@ -82,7 +85,11 @@ function SohnShell({ childId }: { childId: number }) {
     const raw = localStorage.getItem(PLAN_KEY(childId));
     return raw ? Number(raw) : null;
   });
-  const [streak, setStreak] = useState(0);
+  const [streak, setStreakState] = useState(0);
+  // Erst ein geladener Wert darf hochzählen: der Sprung vom Platzhalter 0 auf den Bestand ist keine Belohnung.
+  const [walletReady, setWalletReady] = useState(false);
+  const [streakReady, setStreakReady] = useState(false);
+  const setStreak = useCallback((n: number) => { setStreakState(n); setStreakReady(true); }, []);
   const [muted, setMutedState] = useState(isMuted());
   const { celebration, celebrate, encourage } = useCelebration();
   const { t, i18n } = useTranslation();
@@ -101,7 +108,7 @@ function SohnShell({ childId }: { childId: number }) {
   const lang = isLanguage(i18n.language) ? i18n.language : "de";
 
   const refreshWallet = useCallback(() => {
-    api.wallet().then((w) => { setCoins(w.coins); setGems(w.gems); }).catch(() => { /* Wallet ist Beiwerk */ });
+    api.wallet().then((w) => { setCoins(w.coins); setGems(w.gems); setWalletReady(true); }).catch(() => { /* Wallet ist Beiwerk */ });
   }, []);
 
   useEffect(() => { refreshWallet(); }, [refreshWallet]);
@@ -117,8 +124,8 @@ function SohnShell({ childId }: { childId: number }) {
   }, [childId]);
 
   const value = useMemo<SohnContextValue>(() => ({
-    childId, coins, gems, refreshWallet, skin, setSkin, planId, setPlanId, streak, setStreak, celebrate, encourage,
-  }), [childId, coins, gems, refreshWallet, skin, planId, setPlanId, streak, celebrate, encourage]);
+    childId, coins, gems, walletReady, refreshWallet, skin, setSkin, planId, setPlanId, streak, setStreak, celebrate, encourage,
+  }), [childId, coins, gems, walletReady, refreshWallet, skin, planId, setPlanId, streak, setStreak, celebrate, encourage]);
 
   const toggleMute = useCallback(() => {
     setMutedState((m) => {
@@ -137,9 +144,9 @@ function SohnShell({ childId }: { childId: number }) {
               ? <img src="/character/dad/dad_head_happy.png" alt="" width={32} height={32} style={{ objectFit: "cover" }} />
               : skin.emoji}
           </div>
-          <div className="chip" aria-live="polite"><span aria-hidden="true">🪙</span><b className="tabnum" aria-label={t("hud.coins", { count: coins })}>{coins}</b></div>
-          <div className="chip" aria-live="polite"><span aria-hidden="true">💎</span><b className="tabnum" aria-label={t("hud.gems", { count: gems })}>{gems}</b></div>
-          <div className="chip flame" aria-live="polite"><span aria-hidden="true">🔥</span><b className="tabnum" aria-label={t("hud.streak", { count: streak })}>{streak}</b></div>
+          <CountChip icon="🪙" value={coins} ready={walletReady} label={t("hud.coins", { count: coins })} />
+          <CountChip icon="💎" value={gems} ready={walletReady} label={t("hud.gems", { count: gems })} />
+          <CountChip icon="🔥" value={streak} ready={streakReady} label={t("hud.streak", { count: streak })} className="flame" />
           <button
             type="button"
             className="chip mute-toggle"

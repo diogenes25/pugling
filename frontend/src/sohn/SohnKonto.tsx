@@ -5,6 +5,7 @@ import { useAsync } from "../lib/useAsync";
 import { ledgerLabelKey, signedAmount } from "../lib/labels";
 import { TurmSpielImBrowser, TurmSpielInstallieren } from "./TurmSpielInstallieren";
 import type { Paged, WalletBalance, WalletEntry } from "../lib/types";
+import { CountChip } from "../components/CountChip";
 
 export function SohnKonto() {
   const { t } = useTranslation();
@@ -18,8 +19,8 @@ export function SohnKonto() {
     <div className="sohn-body">
       <div className="row">
         <span className="screen-title" style={{ margin: 0 }}>{t("account.title")}</span>
-        <span className="chip" style={{ marginLeft: "auto" }}>🪙<b className="tabnum">{coins}</b></span>
-        <span className="chip">💎<b className="tabnum">{gems}</b></span>
+        <CountChip icon="🪙" value={coins} ready={wallet.data != null} style={{ marginLeft: "auto" }} />
+        <CountChip icon="💎" value={gems} ready={wallet.data != null} />
       </div>
       <p className="sub"><Trans i18nKey="account.intro" components={{ b: <b /> }} /></p>
 

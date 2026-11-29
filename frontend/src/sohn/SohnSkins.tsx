@@ -9,13 +9,14 @@ import { SKINS, skinById } from "../lib/skins";
 import { Mascot } from "../components/Mascot";
 import { confirmAction } from "../lib/ui";
 import { useSohn } from "./SohnApp";
+import { CountChip } from "../components/CountChip";
 import { useSkinText } from "../lib/skinText";
 
 export function SohnSkins() {
   const { t } = useTranslation();
   const skinText = useSkinText();
   const { signOut } = useAuth();
-  const { gems, refreshWallet, skin, setSkin } = useSohn();
+  const { gems, walletReady, refreshWallet, skin, setSkin } = useSohn();
   const [owned, setOwned] = useState<string[]>([]);
   const [selected, setSelected] = useState<string>(skin.id);
   const [ready, setReady] = useState(false);
@@ -55,7 +56,7 @@ export function SohnSkins() {
     <div className="sohn-body">
       <div className="row">
         <span className="screen-title" style={{ margin: 0 }}>{t("skins.title")}</span>
-        <span className="chip" style={{ marginLeft: "auto" }}>💎<b className="tabnum">{gems}</b></span>
+        <CountChip icon="💎" value={gems} ready={walletReady} style={{ marginLeft: "auto" }} />
       </div>
       <p className="sub">{t("skins.intro")}</p>
 

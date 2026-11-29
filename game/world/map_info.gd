@@ -11,7 +11,7 @@ const BRIDGE_REACH: float = 2.3
 ## The map this was built from.
 var def: LevelDef
 
-## Circles the hero cannot walk into (trees, rocks, towers, the castle): x and y are the centre, z the radius.
+## Circles the hero cannot walk into (towers, the castle, the store's tent): x and y are the centre, z the radius.
 var obstacles: Array[Vector3] = []
 
 

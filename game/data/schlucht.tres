@@ -13,7 +13,6 @@ player_start = Vector2(16, 19)
 store_spot = Vector2(16.5, 25)
 river = PackedVector2Array()
 bridges = PackedVector2Array()
-mountains = PackedVector2Array(44, 7, 3, 31, 30, 31, 44, 14)
 map_seed = 53
 monster_speed = 2.0
 spawn_interval = 4.0

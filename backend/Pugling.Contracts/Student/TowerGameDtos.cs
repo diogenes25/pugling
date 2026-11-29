@@ -74,8 +74,12 @@ public record TowerRunResponse(int RunId, int PlanPositionId, int Goal, int Towe
 /// </summary>
 public record TowerTarget(string TowerId, string Prompt, int Value);
 
-/// <summary>A dropped vocabulary token: an opaque id and the foreign word it carries.</summary>
-public record TowerToken(string TokenId, string Word);
+/// <summary>
+/// A dropped vocabulary token: an opaque id and the foreign word it carries. <paramref name="SpeechLang"/> is the
+/// language the game may read the word aloud in once it was assigned correctly (the code of the vocabulary store,
+/// e.g. "en"); <c>null</c> when the word has none. It is the same for every token of a run, so it reveals no pairing.
+/// </summary>
+public record TowerToken(string TokenId, string Word, string? SpeechLang = null);
 
 /// <summary>Assigns a token to a tower; both ids come from the run <paramref name="RunId"/>.</summary>
 public record AssignTowerTokenDto(int RunId, string TokenId, string TowerId);

@@ -10,6 +10,7 @@ import { StatusBanner } from "../components/StatusBanner";
 import { ACTION_EMOJI, priceLabel } from "../lib/shop";
 import type { MyInventoryItem, MyActivation, MyShopPurchase, SavingsGoal, ShopAvailableListing, ShopView, UnitType } from "../lib/types";
 import { useSohn } from "./SohnApp";
+import { CountChip } from "../components/CountChip";
 import { SparzielStreifen } from "./Sparziel";
 
 type Tab = "buy" | "stuff" | "requests" | "history";
@@ -46,7 +47,7 @@ export function useShopText() {
  * Gegenstück zu {@link SohnSkins} (dort werden 💎 Gems gegen Charaktere getauscht).
  */
 export function SohnShop() {
-  const { coins, gems, refreshWallet, celebrate } = useSohn();
+  const { coins, gems, walletReady, refreshWallet, celebrate } = useSohn();
   const { t, amount, price } = useShopText();
   const [tab, setTab] = useState<Tab>("buy");
   const [view, setView] = useState<ShopView | null>(null);
@@ -192,8 +193,8 @@ export function SohnShop() {
     <div className="sohn-body">
       <div className="row">
         <span className="screen-title" style={{ margin: 0 }}>{t("shop.title")}</span>
-        <span className="chip" style={{ marginLeft: "auto" }}>🪙<b className="tabnum">{coins}</b></span>
-        <span className="chip">💎<b className="tabnum">{gems}</b></span>
+        <CountChip icon="🪙" value={coins} ready={walletReady} style={{ marginLeft: "auto" }} />
+        <CountChip icon="💎" value={gems} ready={walletReady} />
       </div>
       <p className="sub"><Trans i18nKey="shop.intro" components={{ b: <b /> }} /></p>
       <SparzielStreifen goal={goal} imShop busy={action.busy} onRemove={removeGoal} />

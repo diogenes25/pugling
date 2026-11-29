@@ -39,5 +39,6 @@ static func from_json(json: Dictionary) -> TowerRun:
 			target.group = run.towers.size() / run.token_group
 		run.towers.append(target)
 	for token: Dictionary in json.get("tokens", []):
-		run.tokens.append(TowerToken.new(str(token.get("tokenId", "")), str(token.get("word", ""))))
+		run.tokens.append(TowerToken.new(str(token.get("tokenId", "")), str(token.get("word", "")),
+				str(token.get("speechLang", "")) if token.get("speechLang") != null else ""))
 	return run
