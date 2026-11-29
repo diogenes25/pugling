@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/lehrplan, bereich/training, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/lehrplan, bereich/training, rolle/supervisor]
 aliases: [Stichtag, Reset, Lernstand zurücksetzen, Planer scharf schalten, Etappe E3b]
-status: geschaetzt
+status: abgenommen
 prio: P1
 art: Wunsch
 groesse: M
@@ -178,3 +178,4 @@ und [B-739](B-739-foerder-uebungen-und-zusammenfassung.md), die den scharfen Pla
     Turm-Läufe gehen mit (Friedrich 5, Testjunge 25 → 0; B-1201).
   - `PATCH Enforced` vorher: `400` mit Verweis auf den Stichtag. Falscher Name: `400`. Zweiter Aufruf und Ausschalten danach: `409`.
   - Der Reset nimmt die laufenden Klausurpläne mit. Den Zeitpunkt setzt der Vater, die Maske warnt.
+- **2026-11-29** — **abgenommen** (`d89525a6`): Rollengang Vater an der Kopie und per E2E, Sohn und Creator als Regressionszeugen; Suite 2822/2822, Vitest 1553/1553. Protokoll: `docs/pm-sitzung-2026-11-29-a.md`, Runde 2.
