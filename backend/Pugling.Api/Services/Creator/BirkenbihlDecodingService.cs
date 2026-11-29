@@ -116,7 +116,12 @@ public partial class BirkenbihlDecodingService(PuglingDbContext db)
         var (words, prefixes) = StageMechanics.ArticlesOf(learningLang);
         var result = new HashSet<string>(StringComparer.Ordinal) { lowered };
         foreach (var w in words) result.Add($"{w} {lowered}");
-        foreach (var p in prefixes) result.Add(p + lowered);
+        // A photographed textbook spells the elision with the typographic apostrophe ("l’école").
+        foreach (var p in prefixes)
+        {
+            result.Add(p + lowered);
+            result.Add(p.Replace('\'', '’') + lowered);
+        }
         if (learningLang.Split('-')[0].Equals("en", StringComparison.OrdinalIgnoreCase))
         {
             result.Add($"(to) {lowered}");

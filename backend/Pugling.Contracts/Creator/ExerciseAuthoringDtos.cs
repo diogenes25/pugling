@@ -145,7 +145,9 @@ public record BirkenbihlSentenceInput(string LearningSentence, string? NaturalTr
 /// (correct meaning for homonyms). Only <paramref name="Gloss"/> set → free gloss without a card. Both
 /// empty → remove gloss (word stays undecoded). <paramref name="BaseForm"/> set → the word is an inflected form of that
 /// store entry: it is stored as its own entry with a link to the base form and linked to the word (B-648); the gloss is
-/// <paramref name="Gloss"/> if given, else the base form's translation. Confirming the same form again reuses the entry.
+/// <paramref name="Gloss"/> if given, else the base form's translation. Confirming the same form again reuses the entry and
+/// keeps its gloss. <paramref name="BaseForm"/> wins over <paramref name="VocabularyId"/>. The base form must be a verb (or
+/// unclassified) without a base form of its own, and an existing entry of another base form or part of speech is refused.
 /// </summary>
 public record WordOverride(int? VocabularyId, string? Gloss, BaseFormConfirmation? BaseForm = null);
 

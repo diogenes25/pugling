@@ -35,6 +35,20 @@ WORTARTEN = {"nomen": "Noun", "verb": "Verb", "adjektiv": "Adjective", "adverb":
 GENERA = {"m": "Masculine", "f": "Feminine", "n": "Neuter"}
 # Mirrors VocabularyGrammar on the server: which noun details make an entry complete, per learnt language.
 GENDERED = {"fr", "de", "es", "it"}
+# Mirrors StageMechanics.Articles: the store refuses a word whose leading article contradicts noun.article, so the
+# offline check has to know the same table - otherwise a run stops halfway with words already in the store.
+ARTICLES = {"de": (["der", "die", "das", "ein", "eine"], []), "en": (["the", "a", "an"], []),
+            "fr": (["le", "la", "les", "un", "une", "des"], ["l'"])}
+
+
+def leading_article(text, language):
+    """The leading article of text in language, lower-cased, typographic apostrophe folded - or None."""
+    words, prefixes = ARTICLES.get(language.split("-")[0].lower(), ([], []))
+    t = text.strip().replace("’", "'").lower()
+    head, _, rest = t.partition(" ")
+    if rest.strip() and head in words:
+        return head
+    return next((p for p in prefixes if len(t) > len(p) and t.startswith(p)), None)
 # Typed exercise routes of the Creator API (ExerciseControllers.cs); the loader passes the config through as is.
 ROUTES = {"vocabulary", "cloze", "grammar", "matching", "translation", "reading", "list", "birkenbihl"}
 # Field limits of the Creator API (SeriesUnit/CreatorProfile); checked offline so a run never stops halfway.
@@ -182,6 +196,9 @@ def grammar_problems(row, language, words_of_unit):
         out.append(f"genus '{cell(row, 'genus')}' unbekannt (m, f, n)")
     if pos == "Noun":
         lang = language.split("-")[0].lower()
+        in_word, declared = leading_article(cell(row, "wort"), lang), cell(row, "artikel").replace("’", "'").lower()
+        if in_word and declared and declared != in_word and not (in_word == "l'" and declared in ("le", "la")):
+            out.append(f"Artikel im Wort ({in_word}) widerspricht der Spalte artikel ({cell(row, 'artikel')})")
         need = ["genitiv", "genus"] if lang == "la" else (["artikel", "genus", "plural"] if lang in GENDERED else ["plural"])
         out += [f"Nomen ohne {k}" for k in need if not cell(row, k)]
     base = cell(row, "grundform")

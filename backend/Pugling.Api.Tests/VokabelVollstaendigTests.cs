@@ -128,8 +128,8 @@ public class VokabelVollstaendigTests(PuglingWebAppFactory factory) : IClassFixt
         await AssertProblemAsync(res, HttpStatusCode.BadRequest, "validation_error");
     }
 
-    // The matching article, the elided one for "le"/"la", and a capitalized word pass. Red if the comparison stops
-    // folding case or apostrophes, or the elision rule goes.
+    // The matching article, the elided one for "le"/"la", and a capitalized word pass. Red if the elision rule goes
+    // ("l'ami" with "le"), or the check starts comparing the declared article against the raw, unfolded word.
     [Theory]
     [InlineData("La ville", "la")]
     [InlineData("l’école", "la")]
@@ -148,6 +148,26 @@ public class VokabelVollstaendigTests(PuglingWebAppFactory factory) : IClassFixt
             noun = new { article },
         });
         Assert.Equal(HttpStatusCode.Created, res.StatusCode);
+    }
+
+    // A capitalized article and a typographic apostrophe are still the word's article, so a different declared one is a
+    // contradiction. Red if LeadingArticle stops folding case ("La" would be no article) or apostrophes ("l’" neither).
+    [Theory]
+    [InlineData("La gare", "le")]
+    [InlineData("l’hôtel", "les")]
+    public async Task Gefalteter_Artikel_Im_Wort_Widerspricht_Trotzdem(string word, string article)
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var res = await PostAsync(father, new
+        {
+            sourceLanguage = "fr",
+            targetLanguage = "de",
+            word = $"{word} {TestApi.UniqueName("w")}",
+            translation = "x",
+            partOfSpeech = "Noun",
+            noun = new { article },
+        });
+        await AssertProblemAsync(res, HttpStatusCode.BadRequest, "validation_error");
     }
 
     // PATCH checks the state after the change: only the word moves onto another article. Red if the check reads the

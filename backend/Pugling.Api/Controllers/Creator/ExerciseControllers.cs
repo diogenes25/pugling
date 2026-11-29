@@ -599,7 +599,8 @@ public class BirkenbihlController(PuglingDbContext db, ExerciseTypeRegistry regi
 
     /// <summary>
     /// Swaps the meaning of a single word (homonym correction). With <c>vocabularyId</c>, the gloss follows
-    /// the chosen card; with only <c>gloss</c>, a free gloss without a card is set.
+    /// the chosen card; with only <c>gloss</c>, a free gloss without a card is set. With <c>baseForm</c>, the word is
+    /// stored as an inflected form of that base form and linked (B-648).
     /// </summary>
     [HttpPut("{exerciseId:int}/words/{wordId:int}")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -627,8 +628,13 @@ public class BirkenbihlController(PuglingDbContext db, ExerciseTypeRegistry regi
             if (baseForm is null) return this.ProblemWithCode(ApiErrors.InvalidReference, "Base form not found or its language pair does not match the exercise.");
             if (string.Equals(baseForm.Word, word.LearningWord, StringComparison.OrdinalIgnoreCase))
                 return this.ProblemWithCode(ApiErrors.ValidationError, "The word is its base form; link it with vocabularyId instead.");
-            var form = await ConfirmFormAsync(config, word.LearningWord, baseForm, confirmation, body.Gloss, ct);
-            updated = word with { Gloss = form.Translation, VocabularyId = form.Id };
+            // The same rule the decoder suggests by: a base form is a verb or unclassified entry without a base form of its
+            // own - an inflected form would build a chain, a noun would become a verb's infinitive.
+            if (baseForm.BaseFormId is not null || baseForm.PartOfSpeech is not (PartOfSpeech.Verb or PartOfSpeech.Other))
+                return this.ProblemWithCode(ApiErrors.ValidationError, "The chosen entry is no base form: it must be a verb (or unclassified) without a base form of its own.");
+            var (form, refusal) = await ConfirmFormAsync(config, word.LearningWord, baseForm, confirmation, body.Gloss, ct);
+            if (refusal is not null) return this.ProblemWithCode(ApiErrors.ValidationError, refusal);
+            updated = word with { Gloss = form!.Translation, VocabularyId = form.Id };
         }
         else if (body.VocabularyId is { } vocabId)
         {
@@ -667,9 +673,10 @@ public class BirkenbihlController(PuglingDbContext db, ExerciseTypeRegistry regi
     /// <summary>
     /// B-648 decision 5: the inflected form as its own store entry, linked to its base form - found again on a second
     /// confirmation (same spelling and base form in the language pair), so nothing is created twice. An entry with the same
-    /// word and gloss but no base form yet is the same word and gets the link.
+    /// word and gloss but no base form yet is the same word and gets the link. An existing entry that already belongs to
+    /// another base form, is another part of speech, or is the base form itself is refused instead of being rewritten.
     /// </summary>
-    private async Task<Vocabulary> ConfirmFormAsync(BirkenbihlConfig config, string learningWord, Vocabulary baseForm,
+    private async Task<(Vocabulary? Form, string? Refusal)> ConfirmFormAsync(BirkenbihlConfig config, string learningWord, Vocabulary baseForm,
         BaseFormConfirmation confirmation, string? gloss, CancellationToken ct)
     {
         var lowered = learningWord.ToLowerInvariant();
@@ -677,6 +684,12 @@ public class BirkenbihlController(PuglingDbContext db, ExerciseTypeRegistry regi
             && v.TargetLanguage == config.NativeLang && v.BaseFormId == baseForm.Id && v.Word.ToLower() == lowered, ct);
         form ??= await store.GetOrCreateAsync(config.LearningLang, learningWord, config.NativeLang,
             string.IsNullOrWhiteSpace(gloss) ? baseForm.Translation : gloss.Trim(), PartOfSpeech.Verb, ct);
+        if (form.Id == baseForm.Id)
+            return (null, "The word folds to its base form; link it with vocabularyId instead.");
+        if (form.BaseFormId is { } other && other != baseForm.Id)
+            return (null, $"'{form.Word}' ({form.Translation}) is already a form of another base form; correct it in the vocabulary store first.");
+        if (form.PartOfSpeech is not (PartOfSpeech.Verb or PartOfSpeech.Other))
+            return (null, $"'{form.Word}' ({form.Translation}) is stored as {form.PartOfSpeech}; only a verb form can be linked to a base form.");
         form.BaseFormId ??= baseForm.Id;
         if (form.PartOfSpeech == PartOfSpeech.Other) form.PartOfSpeech = PartOfSpeech.Verb;
         form.Verb = new VerbInfo
@@ -688,7 +701,7 @@ public class BirkenbihlController(PuglingDbContext db, ExerciseTypeRegistry regi
             Number = Blank(confirmation.Number) ?? form.Verb?.Number,
         };
         await Db.SaveChangesAsync(ct);
-        return form;
+        return (form, null);
     }
 
     private static string? Blank(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();

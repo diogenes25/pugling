@@ -62,6 +62,9 @@ public class BirkenbihlDecodingServiceTests(PuglingWebAppFactory factory) : ICla
         Assert.Equal("la ville", (await decoder.LookupAsync("fr", native, "ville"))[0].Best?.Word);
         Assert.Equal("l'école", (await decoder.LookupAsync("fr", native, "école"))[0].Best?.Word);
         Assert.Equal("(to) live", (await decoder.LookupAsync("en", native, "live"))[0].Best?.Word);
+        // Review fix: a photographed book spells the elision typographically.
+        await TestApi.CreateStoreVocabAsync(father, "l’hôpital", "Krankenhaus", src: "fr", tgt: native);
+        Assert.Equal("l’hôpital", (await decoder.LookupAsync("fr", native, "hôpital"))[0].Best?.Word);
         // An article alone never finds the noun it stands in front of.
         Assert.Null((await decoder.LookupAsync("fr", native, "la"))[0].Best);
     }
@@ -115,6 +118,7 @@ public class BirkenbihlDecodingServiceTests(PuglingWebAppFactory factory) : ICla
         var lookups = await decoder.LookupAsync("en", native, "cats goes");
 
         Assert.Null(lookups[0].BaseFormSuggestion);
-        Assert.Null(lookups[1].BaseFormSuggestion); // "go" is not in this store
+        // Statement of intent, not a guard: "go" is not in this store, and a suggestion is always a store entry.
+        Assert.Null(lookups[1].BaseFormSuggestion);
     }
 }
