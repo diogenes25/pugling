@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/turmspiel]
+tags: [typ/story, status/abgenommen, bereich/turmspiel]
 aliases: [Turm-Missionstest datumsabhängig]
-status: idee
+status: abgenommen
 prio: P2
 art: Defekt
 groesse: ""
@@ -9,7 +9,7 @@ wo: backend
 migration: ""
 vertragsbruch: ""
 quelle: docs/pm-sitzung-2026-11-28-r.md#sprint-r1--ziel--umfang
-unverifiziert: true
+unverifiziert: false
 grund: ""
 ersetzt_durch: []
 ---
@@ -25,3 +25,4 @@ Nicht untersucht, weil das Turmspiel nicht zum Revier von Lauf R gehört. Zuerst
 ## Verlauf
 
 - **2026-11-29** — angelegt im Nachtlauf R (Sprint R1, Gesamtsuite: 2776 grün, dieser eine rot, auch allein reproduziert).
+- **2026-11-29** — Ursache: die geseedete Wochenmission „25 neue Wörter“ zählt Montag bis Sonntag; am Sonntag fallen alle zurückdatierten Einführungen des Seeds in die Woche und sie zahlt zu Recht. Der Test schaltet die übrigen Missionen von Kind 1 für seine Dauer ab (Merge-Review Q+R).

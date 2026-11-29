@@ -219,6 +219,24 @@ public class TowerGameCollectTests(PuglingWebAppFactory factory) : IClassFixture
         // The seeded family carries the three tower tasks.
         Assert.Equal(3, Db(db => db.Missions.Count(m => m.ChildId == 1 && (m.Metric == ProgressMetric.TowerWordsCorrect
             || m.Metric == ProgressMetric.TowerBestWave || m.Metric == ProgressMetric.TowerNewWordsCorrect))));
+        // The seeded weekly "new words" mission legitimately pays on a Sunday, when the seed's back-dated introductions
+        // all fall into the Monday-to-Sunday week (B-1150); this test is about the tower tasks alone.
+        var others = Db(db => db.Missions.Where(m => m.ChildId == 1 && m.Active && m.Metric != ProgressMetric.TowerWordsCorrect
+            && m.Metric != ProgressMetric.TowerBestWave && m.Metric != ProgressMetric.TowerNewWordsCorrect)
+            .Select(m => m.Id).ToList());
+        Db(db => db.Missions.Where(m => others.Contains(m.Id)).ExecuteUpdate(m => m.SetProperty(x => x.Active, false)));
+        try
+        {
+            await TowerTasksPayOnceAsync(Awarded);
+        }
+        finally
+        {
+            Db(db => db.Missions.Where(m => others.Contains(m.Id)).ExecuteUpdate(m => m.SetProperty(x => x.Active, true)));
+        }
+    }
+
+    private async Task TowerTasksPayOnceAsync(Func<string[]> Awarded)
+    {
 
         // Two new words and wave 4: no task is met.
         var (child, run) = await StartAsync();
