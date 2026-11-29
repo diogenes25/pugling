@@ -187,6 +187,18 @@ describe("Mischrunde – Spielseite", () => {
     expect(screen.getByTestId("state").textContent).toBe("null");
   });
 
+  // B-1000: the server drops only the separator hint from a set card. Red when the mixed review hides every hint on
+  // `setAnswer` cards again.
+  it("zeigt einen echten Hinweis auch auf einer Mengen-Karte", async () => {
+    const menge = {
+      runId: 52, coinsLeftToday: 90,
+      cards: [{ cardId: 10, positionId: 3, planTitle: "Mathe-Plan", subjectName: "Mathe", exerciseTitle: "Gleichungen", stage: 1, typed: true,
+        card: { itemIndex: 0, prompt: "x^2 - 6x + 8 = 0", hint: "Erst ausklammern", setAnswer: true, coinsPerHit: 3, answerLength: null } }],
+    } as unknown as MixedReviewRunResponse;
+    spiele({ run: menge });
+    expect(await screen.findByText(/Erst ausklammern/)).toBeTruthy();
+  });
+
   // Rot, wenn die Seite ohne mitgegebene Runde nicht selbst startet (Neuladen).
   it("startet ohne mitgegebene Runde selbst und setzt fort", async () => {
     startMixedReview.mockResolvedValue(runde);

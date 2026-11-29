@@ -155,6 +155,27 @@ describe("Bonus-Runde – Hinweis zum Wert", () => {
 });
 
 /*
+ * B-1000 – the server drops only the separator hint from a set card; a real hint stays on the card.
+ */
+describe("Bonus-Runde – Hinweis auf einer Mengen-Karte (B-1000)", () => {
+  // Red when the bonus run hides every hint on `setAnswer` cards again.
+  it("zeigt einen echten Hinweis auch auf einer Mengen-Karte", async () => {
+    startExtraRun.mockResolvedValue({
+      runId: 1000, exerciseId: 4, title: "Gleichungen", type: "QuadraticEquation", form: "Typed", stage: 1, typed: true,
+      coinsPerHit: 3, runPercent: 100,
+      cards: [{ itemIndex: 0, coinsPerHit: 3, prompt: "x^2 - 6x + 8 = 0", hint: "Erst ausklammern", setAnswer: true }],
+    } as unknown as ExtraRunResponse);
+    render(
+      <MemoryRouter initialEntries={["/sohn/bonus/4"]}>
+        <Routes><Route path="/sohn/bonus/:exerciseId" element={<SohnBonusRun />} /></Routes>
+      </MemoryRouter>,
+    );
+    await screen.findByText("x^2 - 6x + 8 = 0");
+    expect(screen.getByText(/Erst ausklammern/)).toBeTruthy();
+  });
+});
+
+/*
  * B-785 – der Aufwärm-Hinweis einer Karteikarten-Runde verspricht nur, was stimmt: die Auswahl zahlt so viel wie die
  * Karteikarte (`ExtraTrainingOptions`, 1 und 1), mehr gibt es erst beim Tippen (3). Dass die Sätze so bleiben, hält
  * `ExtraTrainingRatesTests` am Server.

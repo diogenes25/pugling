@@ -477,6 +477,16 @@ describe("SohnPractice, falsche Antwort", () => {
     expect(screen.queryByRole("button", { name: de.sohn.practice.hint })).toBeNull();
   });
 
+  // B-1000: the server drops only the separator hint from a set card; a real hint stays. Red when the practice
+  // round hides every hint on `setAnswer` cards again.
+  it("zeigt einen echten Hinweis auch auf einer Mengen-Karte", async () => {
+    cards.mockImplementation(() => Promise.resolve([{ ...card(0, "$x^2 - 6x + 8 = 0$"), hint: "Erst ausklammern", setAnswer: true }]));
+    renderPractice();
+    fireEvent.click(await screen.findByRole("button", { name: de.sohn.practice.hint }));
+
+    expect(await screen.findByText(/Erst ausklammern/)).toBeTruthy();
+  });
+
   // Review B-526. Rot, wenn ein Doppeltipp auf „Weiter" die nächste Karte trifft: die Kennenlern-Karte wäre gebucht
   // (ein zweites `review`), ohne dass das Kind sie gesehen hat. Nach der Ruhezeit nimmt derselbe Knopf wieder an –
   // rot auch, wenn die Sperre nie endet.
