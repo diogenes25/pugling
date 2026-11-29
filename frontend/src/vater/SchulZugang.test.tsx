@@ -100,9 +100,9 @@ describe("Schulzugang (B-655)", () => {
   it("zeigt erledigt, verpasst und offen unterscheidbar", async () => {
     vi.spyOn(api, "childSchoolAccount").mockResolvedValue(mitZugang);
     const abruf = vi.spyOn(api, "childSchoolHomework").mockResolvedValue([
-      aufgabe({ id: 1, text: "A erledigt", completed: true }),
-      aufgabe({ id: 2, text: "B verpasst", missed: true }),
-      aufgabe({ id: 3, text: "C offen" }),
+      aufgabe({ id: 1, text: "Aufgabe A", completed: true }),
+      aufgabe({ id: 2, text: "Aufgabe B", missed: true }),
+      aufgabe({ id: 3, text: "Aufgabe C" }),
     ]);
     zeige();
     const abrufen = await screen.findByRole("button", { name: "Hausaufgaben abrufen" });
@@ -115,6 +115,7 @@ describe("Schulzugang (B-655)", () => {
     expect(zeilen[2].textContent).toContain("offen");
     expect(zeilen[0].textContent).not.toContain("verpasst");
     expect(zeilen[1].textContent).not.toContain("erledigt");
+    expect(zeilen[2].textContent).not.toMatch(/verpasst|erledigt/);
   });
 
   // AK 4 – rot, wenn die Meldung fehlt, roh als Code erscheint oder der Zugang danach nicht mehr bearbeitbar ist.
