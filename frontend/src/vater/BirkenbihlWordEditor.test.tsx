@@ -36,6 +36,13 @@ describe("Birkenbihl: Wort für Wort", () => {
     expect(screen.getByText("unvollständig")).toBeTruthy();
   });
 
+  // Rot, wenn jede Zeile nur „Übernehmen“ hieße: ein Screenreader könnte die Wörter nicht auseinanderhalten.
+  it("der Übernehmen-Knopf nennt sein Wort", () => {
+    view();
+    expect(screen.getByRole("button", { name: "Übernehmen: is (Satz 1)" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Übernehmen: It (Satz 1)" })).toBeTruthy();
+  });
+
   it("ohne unvollständige Wörter keine Marke", () => {
     view([satz.decoding[0], { ...satz.decoding[1], gloss: "ist", vocabularyId: 8 }]);
     expect(screen.queryByText("unvollständig")).toBeNull();

@@ -132,7 +132,7 @@ function WordRow({ word, scope, suggestion, busy, onGloss, onConfirm }: {
       <span style={{ minWidth: 90 }}><b>{word.learningWord}</b></span>
       <input aria-label={`wörtlich: ${label}`} value={draft} placeholder="wörtlich"
         onChange={(e) => setDraft(e.target.value)} />
-      <button type="button" className="btn ghost inline-btn" style={{ width: "auto" }}
+      <button type="button" className="btn ghost inline-btn" style={{ width: "auto" }} aria-label={`Übernehmen: ${label}`}
         disabled={busy || draft.trim() === saved.trim()} onClick={() => onGloss(word.wordId, draft.trim())}>
         Übernehmen
       </button>
