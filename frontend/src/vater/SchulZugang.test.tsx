@@ -165,6 +165,46 @@ describe("Schulzugang (B-655)", () => {
     expect(screen.queryByText("Aufgabe von Kind A")).toBeNull();
   });
 
+  // Rot, wenn der Zugang des vorigen Kindes nach einem Wechsel stehen bleibt, solange das neue lädt (Speichern/Löschen
+  // wirkten sonst mit dessen Werten auf das neue Kind).
+  it("zeigt nach einem Kindwechsel den alten Zugang nicht, solange der neue lädt", async () => {
+    vi.spyOn(api, "childSchoolAccount").mockImplementation((id) =>
+      id === 4 ? Promise.resolve(mitZugang) : new Promise<SchoolAccount>(() => {}));
+    const { rerender } = zeige();
+    await screen.findByText(/Benutzer eltern\.test/);
+
+    rerender(<AuthProvider><MemoryRouter><SchulZugangSection childId={5} /></MemoryRouter></AuthProvider>);
+    await act(async () => {});
+    expect(screen.queryByText(/Benutzer eltern\.test/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Schulzugang ändern" })).toBeNull();
+  });
+
+  // Rot, wenn ein gescheiterter Abruf die Liste des vorigen Abrufs stehen lässt – sie sähe aktuell aus.
+  it("räumt die alte Liste, wenn der nächste Abruf scheitert", async () => {
+    vi.spyOn(api, "childSchoolAccount").mockResolvedValue(mitZugang);
+    vi.spyOn(api, "childSchoolHomework")
+      .mockResolvedValueOnce([aufgabe({ id: 1, text: "Alte Aufgabe" })])
+      .mockRejectedValueOnce(new ApiError(502, "unreachable", undefined, "school_unreachable"));
+    zeige();
+    const abrufen = await screen.findByRole("button", { name: "Hausaufgaben abrufen" });
+    await act(async () => { fireEvent.click(abrufen); });
+    expect(screen.getByText("Alte Aufgabe")).toBeTruthy();
+    await act(async () => { fireEvent.click(abrufen); });
+    expect(screen.queryByText("Alte Aufgabe")).toBeNull();
+  });
+
+  // Rot, wenn ein Zeitraum mit „Von“ nach „Bis“ abgeschickt werden kann – der Server antwortete englisch.
+  it("sperrt den Abruf, wenn Von nach Bis liegt", async () => {
+    vi.spyOn(api, "childSchoolAccount").mockResolvedValue(mitZugang);
+    zeige();
+    const abrufen = await screen.findByRole("button", { name: "Hausaufgaben abrufen" }) as HTMLButtonElement;
+    fireEvent.change(feld("Von"), { target: { value: "2026-12-10" } });
+    fireEvent.change(feld("Bis"), { target: { value: "2026-12-01" } });
+    expect(abrufen.disabled).toBe(true);
+    fireEvent.change(feld("Bis"), { target: { value: "2026-12-10" } });
+    expect(abrufen.disabled).toBe(false);
+  });
+
   // AK 5 – rot, wenn das Fach ohne `subjectId` gesetzt wird oder der Text fehlt.
   it("führt mit Text und nur mit zugeordnetem Fach zur Übungserstellung", () => {
     const mitFach = new URL(exerciseFromHomeworkHref(aufgabe({ subjectId: 3, text: "S. 80 Nr. 1+2" })), "http://x");

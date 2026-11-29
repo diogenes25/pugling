@@ -57,9 +57,10 @@ test("Der Vater richtet den Schulzugang ein, ruft Hausaufgaben ab und macht dara
   await expect(liste.getByRole("listitem").nth(1)).toContainText("erledigt");
 
   // AK 5: der Text reist als Beschreibung in die Übungserstellung.
-  await liste.getByRole("listitem").nth(0).getByRole("link", { name: "Übung daraus erstellen" }).click();
+  await liste.getByRole("listitem").nth(0).getByRole("link", { name: /^Übung aus Franz\., fällig/ }).click();
   await expect(page).toHaveURL(/\/vater\/exercises\/neu\?/);
   await expect(page.locator("#ex-description")).toHaveValue("Vokabeln Unité 5 lernen");
   // Ohne subjectId bleibt das Fach leer – kein Standardfach.
   expect(new URL(page.url()).searchParams.has("subjectId")).toBe(false);
+  await expect(page.locator("#ex-subject")).toHaveValue("");
 });

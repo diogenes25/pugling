@@ -54,7 +54,9 @@ export function SchulZugangSection({ childId }: { childId: number }) {
   // Die Zeilen tragen das Kind, für das sie abgerufen wurden: nach einem Kindwechsel stehen sonst fremde Aufgaben da.
   const [homework, setHomework] = useState<{ childId: number; rows: SchoolHomework[] } | null>(null);
 
-  const data = account.data;
+  // `stale`: nach einem Kindwechsel steht bis zur Antwort noch der Zugang des vorigen Kindes in `data` – Speichern und Löschen
+  // wirkten dann mit dessen Werten auf das neue Kind (B-164). Bis dahin also nichts zeigen.
+  const data = account.stale ? null : account.data;
   const configured = data?.configured === true;
 
   // Die gespeicherten Werte ins Formular – nie das Passwort, das kennt die Antwort nicht. Nur wenn sich der gespeicherte
@@ -84,6 +86,8 @@ export function SchulZugangSection({ childId }: { childId: number }) {
     }), "Schulzugang gespeichert.");
     if (!ok) return;
     setPassword("");
+    // Die Liste gehörte zum alten Zugang (etwa einer anderen Schüler-ID) – sie gilt nicht mehr.
+    setHomework(null);
     account.reload();
   }
 
@@ -98,7 +102,8 @@ export function SchulZugangSection({ childId }: { childId: number }) {
     const rows = await fetchAction.runFor(() => api.childSchoolHomework(childId, from, to));
     // Ob gelungen oder nicht: der Zugang vermerkt den Abruf, die Zeile „zuletzt …“ zieht nach.
     account.reload();
-    if (rows) setHomework({ childId, rows });
+    // Ein gescheiterter Abruf räumt die alte Liste ab: sie gehört zu einem anderen Zeitraum oder Zugang und sähe aktuell aus.
+    setHomework(rows ? { childId, rows } : null);
   }
 
   const rows = homework?.childId === childId ? homework.rows : null;
@@ -111,7 +116,7 @@ export function SchulZugangSection({ childId }: { childId: number }) {
         daraus eine Übung zu machen. Gespeichert wird nur der Zugang, das Passwort verschlüsselt und nie wieder angezeigt.
       </p>
 
-      <ListenAusfall was="Der Schulzugang" fehler={account.error} laedt={account.loading} onRetry={account.reload} schluessel={childId} />
+      <ListenAusfall was="Die Angaben zum Schulzugang" fehler={account.error} laedt={account.loading} onRetry={account.reload} schluessel={childId} />
       {data && (configured
         ? <p><strong>eingerichtet</strong> · Benutzer {data.userName} · {lastFetchText(data)}</p>
         : <p className="muted">Noch kein Schulzugang eingerichtet.</p>)}
@@ -172,7 +177,7 @@ export function SchulZugangSection({ childId }: { childId: number }) {
               <input id="school-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
             </div>
             <button type="button" className="btn inline-btn" style={{ width: "auto" }}
-              disabled={fetchAction.busy || !from || !to} onClick={fetchHomework}>
+              disabled={fetchAction.busy || !from || !to || from > to} onClick={fetchHomework}>
               {fetchAction.busy ? "Rufe ab…" : "Hausaufgaben abrufen"}
             </button>
           </div>
@@ -195,7 +200,10 @@ export function SchulZugangSection({ childId }: { childId: number }) {
                     {/* Fremder Text aus der Schule: als Text gerendert, nie als HTML. */}
                     <div style={{ whiteSpace: "pre-wrap" }}>{h.text}</div>
                     {h.remark && <div className="muted">Hinweis: {h.remark}</div>}
-                    <Link to={exerciseFromHomeworkHref(h)}>Übung daraus erstellen</Link>
+                    <Link to={exerciseFromHomeworkHref(h)}
+                      aria-label={`Übung aus ${h.subject || "Aufgabe"}, fällig ${formatDate(h.dueOn)}, erstellen`}>
+                      Übung daraus erstellen
+                    </Link>
                   </li>
                 ))}
               </ul>
