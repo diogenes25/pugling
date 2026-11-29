@@ -1,6 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Pugling.Api.Data;
 
 namespace Pugling.Api.Tests;
 
@@ -191,6 +194,39 @@ public class VokabelVollstaendigTests(PuglingWebAppFactory factory) : IClassFixt
         var res = await father.PatchAsJsonAsync($"/api/v1/creator/vocabulary/{id}", new { word = $"le {u}" });
 
         await AssertProblemAsync(res, HttpStatusCode.BadRequest, "validation_error");
+    }
+
+    // Stock from before B-647 carries the German article in noun.article ("die" on "la ville"). A PATCH of the translation
+    // alone must still go through. Red if the article check runs on every PATCH instead of only when word, source
+    // language or noun change.
+    [Fact]
+    public async Task Altbestand_Mit_Deutschem_Artikel_Laesst_Sich_Ohne_Nomen_Patchen()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var u = TestApi.UniqueName("ville");
+        var created = await (await PostAsync(father, new
+        {
+            sourceLanguage = "fr",
+            targetLanguage = "de",
+            word = $"la {u}",
+            translation = "die Stadt",
+            partOfSpeech = "Noun",
+            noun = new { article = "la" },
+        })).Content.ReadFromJsonAsync<JsonElement>();
+        var id = created.GetProperty("id").GetInt32();
+        using (var scope = factory.Services.CreateScope())
+        {
+            // The API refuses this state since B-647; only the existing stock still has it.
+            var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            var vocab = await db.Vocabularies.SingleAsync(v => v.Id == id);
+            vocab.Noun = new NounInfo { Article = "die" };
+            await db.SaveChangesAsync();
+        }
+
+        var res = await father.PatchAsJsonAsync($"/api/v1/creator/vocabulary/{id}", new { translation = "die Großstadt" });
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Equal("die Großstadt", (await res.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("translation").GetString());
     }
 
     // The batch saves later items through the same context: a refused item must not ride along. Red if the check runs

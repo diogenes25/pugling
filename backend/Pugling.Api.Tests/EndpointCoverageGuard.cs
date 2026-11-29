@@ -22,7 +22,7 @@ namespace Pugling.Api.Tests;
 public sealed class EndpointCoverageGuard : IAsyncDisposable
 {
     /// <summary>
-    /// Actions successfully touched in a complete run (measured 2026-11-29 with the school access and school homework of B-654: 339). Serves as
+    /// Actions successfully touched in a complete run (measured 2026-11-29 after merging the night runs a, b and c: 341). Serves as
     /// <b>partial-run detection</b>, not a ratio: the actual check is the list of untouched
     /// actions against <see cref="Exceptions"/>. If coverage increases, the countermeasure below
     /// requires updating this value accordingly.

@@ -337,7 +337,10 @@ public class VocabularyStoreController(PuglingDbContext db, VocabularyStoreServi
         if (vocab is null) return (UpdateStatus.NotFound, null, null);
         // Against the state after this PATCH (changing only the word or only the article can create the contradiction),
         // but before touching the tracked entity: the batch saves later items through the same context.
-        if (VocabularyGrammar.ArticleConflict(dto.Word ?? vocab.Word, dto.SourceLanguage ?? vocab.SourceLanguage,
+        // Only when the PATCH touches one of the three inputs: a stored entry from before B-647 may carry the German
+        // article ("die" on "la ville"), and an unrelated edit (translation, tags) must not be blocked by that.
+        var touchesArticle = dto.Word is not null || dto.SourceLanguage is not null || dto.Noun is not null;
+        if (touchesArticle && VocabularyGrammar.ArticleConflict(dto.Word ?? vocab.Word, dto.SourceLanguage ?? vocab.SourceLanguage,
                 dto.Noun ?? vocab.Noun) is { } conflict)
             return (UpdateStatus.Error, null, conflict);
 
