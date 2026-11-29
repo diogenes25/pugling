@@ -1,10 +1,10 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { api } from "../lib/api";
+import { ApiError, api } from "../lib/api";
 import { AuthProvider } from "../lib/auth";
 import type { ChildResponse, DailyPlan } from "../lib/types";
 import { LeitplankenSection } from "./ChildCarePanels";
-import { TagesplanerSection, planWirkung, planerSchalterHinweis } from "./Tagesplaene";
+import { TagesplanerSection, planWirkung, planerSchalterHinweis, stichtagBestaetigt } from "./Tagesplaene";
 
 /*
  * B-734: der Tagesplaner im Vater-Web. Geplant wird am Server; hier steht, dass der Schalter nur mit Leitplanken schaltet,
@@ -27,6 +27,7 @@ const plan: DailyPlan = {
   tasks: [{
     planPositionId: 7, exerciseId: 9, exerciseTitle: "Unité 5", subjectId: 1, subjectName: "Französisch", order: 1,
     dueReviews: 3, newWords: 2, stage: null, reason: "3 fällige Wiederholungen; 2 neue Wörter (Boden 2, noch kein Tempo)",
+    id: 11, struckAt: null, strikable: false,
   }],
 };
 
@@ -98,5 +99,161 @@ describe("Tagesplaner (B-734 AK 11)", () => {
 
     expect((screen.getByRole("button", { name: "Leitplanken entfernen" }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByText(/erst den Planer ausschalten/)).toBeTruthy();
+  });
+});
+
+describe("Stichtag (B-737 AK 8)", () => {
+  afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+  const schatten = () => kind({ ...gesetzt, plannerMode: "Shadow", plannerSince: "2026-11-25" });
+  const ergebnis = {
+    mode: "Enforced" as const, plannerSince: "2026-11-30", studyPlans: 2, planPositions: 7, practiceSessions: 9, testAttempts: 3,
+    itemProgress: 40, itemReviewEvents: 120, dailyPlans: 5, dailyEvaluations: 4,
+  };
+
+  // Rot, wenn die Freigabe einen anderen Namen durchließe oder Groß-/Kleinschreibung und Rand-Leerzeichen anders als der Server zählte.
+  it("gibt den Stichtag nur mit dem Namen des Kindes frei", () => {
+    expect(stichtagBestaetigt(schatten(), "Friedrich")).toBe(true);
+    expect(stichtagBestaetigt(schatten(), "  friedrich ")).toBe(true);
+    expect(stichtagBestaetigt(schatten(), "Friedric")).toBe(false);
+    expect(stichtagBestaetigt(schatten(), "")).toBe(false);
+  });
+
+  // Rot, wenn der Knopf ohne Namen klickbar wäre, nach der Rückfrage nicht den eingetippten Namen schickte oder das Kind nicht
+  // neu lädt – dann stünde der Modus nicht vom Server da.
+  it("sperrt den Knopf bis zum Namen, fragt nach und lädt das Kind neu", async () => {
+    const plaene = vi.spyOn(api, "childDailyPlans").mockResolvedValue([]);
+    vi.spyOn(api, "childMissingDailyPlans").mockResolvedValue([]);
+    const setzen = vi.spyOn(api, "plannerCutoff").mockResolvedValue(ergebnis);
+    const frage = vi.fn(() => true);
+    vi.stubGlobal("confirm", frage);
+    const neuLaden = vi.fn();
+    const { rerender } = render(<AuthProvider><TagesplanerSection child={schatten()} onSaved={neuLaden} /></AuthProvider>);
+
+    const knopf = screen.getByRole("button", { name: "Stichtag setzen" }) as HTMLButtonElement;
+    expect(knopf.disabled).toBe(true);
+    expect(screen.getByText(/kein Zurück außer der Datensicherung/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(/Namen „Friedrich“ eintippen/), { target: { value: "friedrich" } });
+    expect(knopf.disabled).toBe(false);
+    fireEvent.click(knopf);
+    await act(async () => {});
+
+    expect(frage).toHaveBeenCalled();
+    expect(setzen).toHaveBeenCalledWith(4, "friedrich");
+    expect(neuLaden).toHaveBeenCalled();
+    expect(screen.getByText(/Stichtag gesetzt – der Tagesplaner ist wirksam\. Gelöscht: 2 Pläne mit 7 Positionen/)).toBeTruthy();
+
+    // Das neu geladene Kind ist scharf: der Schritt verschwindet, die Meldung bleibt, und die gelöschten Tagespläne werden neu
+    // gelesen. Rot, wenn die Meldung am Schritt hinge oder die Liste nur am Ein/Aus-Schalter neu lüde.
+    const geladen = plaene.mock.calls.length;
+    rerender(<AuthProvider><TagesplanerSection child={kind({ ...gesetzt, plannerMode: "Enforced", plannerSince: "2026-11-30" })} onSaved={neuLaden} /></AuthProvider>);
+    await act(async () => {});
+    expect(screen.queryByRole("button", { name: "Stichtag setzen" })).toBeNull();
+    expect(screen.getByText(/Stichtag gesetzt – der Tagesplaner ist wirksam/)).toBeTruthy();
+    expect(plaene.mock.calls.length).toBeGreaterThan(geladen);
+  });
+
+  // Rot, wenn ein abgelehnter Stichtag still bliebe oder das Kind trotzdem neu lüde, als wäre er gesetzt.
+  it("meldet einen abgelehnten Stichtag und lädt nichts neu", async () => {
+    vi.spyOn(api, "childDailyPlans").mockResolvedValue([]);
+    vi.spyOn(api, "childMissingDailyPlans").mockResolvedValue([]);
+    vi.spyOn(api, "plannerCutoff").mockRejectedValue(new ApiError(409, "The cutoff day is set.", "trace-1", "planner_already_live"));
+    vi.stubGlobal("confirm", () => true);
+    const neuLaden = vi.fn();
+    render(<AuthProvider><TagesplanerSection child={schatten()} onSaved={neuLaden} /></AuthProvider>);
+
+    fireEvent.change(screen.getByLabelText(/Namen „Friedrich“ eintippen/), { target: { value: "Friedrich" } });
+    fireEvent.click(screen.getByRole("button", { name: "Stichtag setzen" }));
+    await act(async () => {});
+
+    expect(screen.getByText(/Der Stichtag ist schon gesetzt/)).toBeTruthy();
+    expect(neuLaden).not.toHaveBeenCalled();
+  });
+
+  // Rot, wenn ein „Abbrechen“ in der Rückfrage den Stichtag trotzdem setzte.
+  it("setzt nach „Abbrechen“ nichts", async () => {
+    vi.spyOn(api, "childDailyPlans").mockResolvedValue([]);
+    vi.spyOn(api, "childMissingDailyPlans").mockResolvedValue([]);
+    const setzen = vi.spyOn(api, "plannerCutoff").mockResolvedValue(ergebnis);
+    vi.stubGlobal("confirm", () => false);
+    render(<AuthProvider><TagesplanerSection child={schatten()} onSaved={vi.fn()} /></AuthProvider>);
+
+    fireEvent.change(screen.getByLabelText(/Namen „Friedrich“ eintippen/), { target: { value: "Friedrich" } });
+    fireEvent.click(screen.getByRole("button", { name: "Stichtag setzen" }));
+    await act(async () => {});
+
+    expect(setzen).not.toHaveBeenCalled();
+  });
+
+  // Rot, wenn der Schritt ausgeschaltet oder nach dem Stichtag noch angeboten würde (der Server antwortete dann 400 bzw. 409)
+  // oder nach dem Stichtag der Ausschalter stünde.
+  it("bietet den Stichtag nur im Schattenmodus an", () => {
+    vi.spyOn(api, "childDailyPlans").mockResolvedValue([]);
+    vi.spyOn(api, "childMissingDailyPlans").mockResolvedValue([]);
+    const { rerender } = render(<AuthProvider><TagesplanerSection child={kind(gesetzt)} onSaved={vi.fn()} /></AuthProvider>);
+    expect(screen.queryByRole("button", { name: "Stichtag setzen" })).toBeNull();
+    rerender(<AuthProvider><TagesplanerSection child={kind({ ...gesetzt, plannerMode: "Enforced" })} onSaved={vi.fn()} /></AuthProvider>);
+    expect(screen.queryByRole("button", { name: "Stichtag setzen" })).toBeNull();
+    // Nach dem Stichtag lehnt der Server das Ausschalten ab (409) – die Fläche bietet es nicht an und sagt warum.
+    expect(screen.queryByRole("button", { name: "Tagesplaner ausschalten" })).toBeNull();
+    expect(screen.getByText(/lässt sich nicht mehr ausschalten/)).toBeTruthy();
+  });
+});
+
+describe("Streichen einer Tagesaufgabe (B-1203 AK 6)", () => {
+  afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+  const aufgabe = (id: number, titel: string, extra: Partial<DailyPlan["tasks"][number]> = {}): DailyPlan["tasks"][number] => ({
+    ...plan.tasks[0], id, order: id, exerciseTitle: titel, ...extra,
+  });
+  const heute: DailyPlan = {
+    ...plan, mode: "Enforced",
+    tasks: [aufgabe(1, "Offen", { strikable: true }), aufgabe(2, "Angefangen"), aufgabe(3, "Weg", { struckAt: "2026-11-30T08:15:00Z" })],
+  };
+  const scharf = () => kind({ ...gesetzt, plannerMode: "Enforced", plannerSince: "2026-11-25" });
+
+  // Rot, wenn eine angefangene oder gestrichene Aufgabe einen Streich-Knopf bekäme (der Server lehnte mit 409 ab) oder der Vermerk fehlte.
+  it("bietet Streichen nur an, wo der Server es erlaubt, und zeigt den Vermerk", async () => {
+    vi.spyOn(api, "childDailyPlans").mockResolvedValue([heute]);
+    vi.spyOn(api, "childMissingDailyPlans").mockResolvedValue([]);
+    render(<AuthProvider><TagesplanerSection child={scharf()} onSaved={vi.fn()} /></AuthProvider>);
+
+    const offen = await screen.findByRole("row", { name: /Offen/ });
+    expect(offen.querySelector("button")?.textContent).toBe("Streichen");
+    expect(screen.getByRole("row", { name: /Angefangen/ }).querySelector("button")).toBeNull();
+    const weg = screen.getByRole("row", { name: /Weg/ });
+    expect(weg.querySelector("button")).toBeNull();
+    expect(weg.textContent).toMatch(/von dir gestrichen 30\.11\.2026/);
+  });
+
+  // Rot, wenn Streichen ohne Rückfrage liefe, eine andere Aufgabe träfe oder die Liste danach nicht neu läse.
+  it("fragt nach, streicht die Aufgabe und liest den Plan neu", async () => {
+    const liste = vi.spyOn(api, "childDailyPlans").mockResolvedValue([heute]);
+    vi.spyOn(api, "childMissingDailyPlans").mockResolvedValue([]);
+    const streichen = vi.spyOn(api, "strikeDailyTask").mockResolvedValue(undefined);
+    const frage = vi.fn(() => true);
+    vi.stubGlobal("confirm", frage);
+    render(<AuthProvider><TagesplanerSection child={scharf()} onSaved={vi.fn()} /></AuthProvider>);
+
+    const knopf = (await screen.findByRole("row", { name: /Offen/ })).querySelector("button")!;
+    const gelesen = liste.mock.calls.length;
+    fireEvent.click(knopf);
+    await act(async () => {});
+
+    expect(frage).toHaveBeenCalled();
+    expect(streichen).toHaveBeenCalledWith(4, 1);
+    expect(liste.mock.calls.length).toBeGreaterThan(gelesen);
+    expect(screen.getByText("„Offen“ gestrichen.")).toBeTruthy();
+  });
+
+  // Rot, wenn ein „Abbrechen“ trotzdem striche.
+  it("streicht nach „Abbrechen“ nichts", async () => {
+    vi.spyOn(api, "childDailyPlans").mockResolvedValue([heute]);
+    vi.spyOn(api, "childMissingDailyPlans").mockResolvedValue([]);
+    const streichen = vi.spyOn(api, "strikeDailyTask").mockResolvedValue(undefined);
+    vi.stubGlobal("confirm", () => false);
+    render(<AuthProvider><TagesplanerSection child={scharf()} onSaved={vi.fn()} /></AuthProvider>);
+
+    fireEvent.click((await screen.findByRole("row", { name: /Offen/ })).querySelector("button")!);
+    await act(async () => {});
+    expect(streichen).not.toHaveBeenCalled();
   });
 });

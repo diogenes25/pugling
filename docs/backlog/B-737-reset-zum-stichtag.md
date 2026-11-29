@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/lehrplan, bereich/training, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/lehrplan, bereich/training, rolle/supervisor]
 aliases: [Stichtag, Reset, Lernstand zurücksetzen, Planer scharf schalten, Etappe E3b]
-status: geschaetzt
+status: abgenommen
 prio: P1
 art: Wunsch
 groesse: M
@@ -147,3 +147,35 @@ und [B-739](B-739-foerder-uebungen-und-zusammenfassung.md), die den scharfen Pla
   [B-1039](B-1039-umschalten-scharf-umschalttag-und-wochenziel.md) (Umschalttag, angebrochene Woche) und
   [B-1102](B-1102-aufgabe-ohne-neue-woerter-an-leerer-position.md) (Aufgabe mit 0 neuen Wörtern an einer Position ohne bekanntes Wort).
   Abrechnung (B-1037), Termin-Druck (B-1040) und Dosis (B-1038) sind abgenommen.
+- **2026-11-29** — Nachtlauf A, Sprint A1: gebaut. `PlannerCutoffService` + `POST supervisor/children/{childId}/planner/cutoff`. Der Modus
+  liegt seit B-734 **am Kind**, darum gilt der Stichtag je Kind statt global (Schätz-Annahme 2 durch den Code überholt). Bestätigung ist der
+  Name des Kindes. Vor dem Reset bucht der Dienst offene Malus-Perioden und unbezahlte Etappen von Zielen. `PATCH` lehnt das Verlassen von
+  „scharf“ ab (sonst wäre ein zweiter Reset möglich): Frage [B-1202](B-1202-planer-nach-dem-stichtag-ausschalten.md). Keine Migration.
+  Folge-Fragen: [B-1200](B-1200-stichtag-tag-ohne-pflicht.md) (Stichtag-Tag ohne Pflicht), [B-1201](B-1201-turm-trophaeen-nach-dem-stichtag.md)
+  (Turm-Trophäen gehen mit den Positionen).
+- **2026-11-29** — Belege je AK. Rot gemessen mit `mutant-probe.py` nach der letzten Code-Änderung, 29 von 29 rot, zwei Läufe; erwartet
+  jeweils rot, gemessen rot:
+  - AK 1, Kassenbuch mitgelöscht → `StichtagTests.Stichtag_leert_Lernstand_und_Plaene_und_behaelt_das_Verdiente`, M1 rot.
+  - AK 1, Lernstand bleibt (`ItemProgress`/`ItemReviewEvent`/Tests/Sitzungen/Pläne/Tagespläne) → derselbe Test, M2/M3/M5/M6/M7/M8 rot.
+  - AK 1, Kindfilter fehlt (Geschwister) → derselbe Test, M4 rot.
+  - AK 1, Wiederholungen: fertige mitgelöscht oder offene bleibt → derselbe Test, M11/M12 rot.
+  - AK 2, Umschalter committet eigenständig → `Abbruch_in_der_Mitte_laesst_Modus_und_Lernstand_stehen` (Trigger bricht ab), M13 rot.
+  - AK 3, Serie läuft weiter → `Stichtag_leert_…` (Serie 2 → 0), M7 rot.
+  - AK 4, Verweis von Rückmeldung und Anmerkung wird leer → `Stichtag_leert_…`. Das trägt die Datenbank (`SetNull`); kein Code-Mutant möglich.
+  - AK 5, Gates/Bestätigung/Leitplanken/zweiter Aufruf → `Stichtag_prueft_Rolle_Eigentum_Bestaetigung_und_laeuft_einmal`, M14/M15/M16/M17 rot.
+  - AK 5, PATCH-Sperre → derselbe Test, M22/M23 rot; PATCH ohne Reset auf scharf → `Patch_auf_scharf_verweist_…`, M21 rot.
+  - AK 6, Klassenarbeit gelöscht → `Stichtag_leert_…`, M10 rot.
+  - AK 7, Modus nicht scharf / Auswertungen bleiben (Tempo) → `Stichtag_leert_…` bzw. `Nach_dem_Stichtag_plant_der_Planer_scharf_am_Boden`,
+    M18/M9 rot. Heutiger Plan nicht sofort → M24 rot.
+  - Review-Fund, offene Malus/Ziel-Belohnungen → `Stichtag_bucht_offene_Malus_und_Zielbelohnungen_vorher`, M19/M20 rot.
+  - AK 8, Maske → Vitest `Tagesplaene.test.tsx`, F1–F6 rot (Freigabe ohne Namen, Knopf frei, Modus nicht neu gelesen, Rückfrage fehlt,
+    Schritt außerhalb des Schattens, Ausschalter nach dem Stichtag). E2E `stichtag.spec.ts` grün (Ausweichports 5241/5191).
+- **2026-11-29** — AK 9, **Messung an einer Kopie der echten DB** (`kopie-server.sh`, :5201). Die echte DB hat bei keinem Kind den Planer an,
+  die Schattenwoche hat also noch nicht begonnen. Auf der Kopie: Schatten eingeschaltet, dann Stichtag für Theodor, Friedrich und den Testjungen.
+  - Gelöscht: Theodor 5 Pläne/53 Positionen/845 Antworten, Friedrich 6/97/1643, Testjunge 4/63/2122. `ItemProgress`, Sitzungen und
+    Tests sind danach 0.
+  - Unverändert: Kassenbuch (397/683/452 Zeilen, Summen 940/2654/3136), Skins, Käufe, Inventar, Truhen, Klassenarbeiten und Rückmeldungen.
+    Turm-Läufe gehen mit (Friedrich 5, Testjunge 25 → 0; B-1201).
+  - `PATCH Enforced` vorher: `400` mit Verweis auf den Stichtag. Falscher Name: `400`. Zweiter Aufruf und Ausschalten danach: `409`.
+  - Der Reset nimmt die laufenden Klausurpläne mit. Den Zeitpunkt setzt der Vater, die Maske warnt.
+- **2026-11-29** — **abgenommen** (`d89525a6`): Rollengang Vater an der Kopie und per E2E, Sohn und Creator als Regressionszeugen; Suite 2822/2822, Vitest 1553/1553. Protokoll: `docs/pm-sitzung-2026-11-29-a.md`, Runde 2.

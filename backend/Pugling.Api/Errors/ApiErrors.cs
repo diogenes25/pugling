@@ -321,6 +321,16 @@ public static class ApiErrors
     public static readonly ApiError NoTagMatches = new("no_tag_matches", 400, "No vocabulary matched these tags.");
     /// <summary>Timetable slot (weekday + subject) is already taken (409).</summary>
     public static readonly ApiError TimetableSlotTaken = new("timetable_slot_taken", 409, "Timetable slot already taken.");
+    /// <summary>The child's day planner is already enforced: the cutoff-day reset ran once and does not run again (B-737) (409).</summary>
+    public static readonly ApiError PlannerAlreadyLive = new("planner_already_live", 409, "The day planner is already enforced.");
+    /// <summary>The daily task is started - the child answered, played or tested at its position today - and stays (B-1203) (409).</summary>
+    public static readonly ApiError TaskStarted = new("task_started", 409, "The task is already started.");
+    /// <summary>The daily task is not of today's plan; only today's tasks can be struck (B-1203) (409).</summary>
+    public static readonly ApiError TaskNotToday = new("task_not_today", 409, "The task is not of today's plan.");
+    /// <summary>The daily task is already struck (B-1203) (409).</summary>
+    public static readonly ApiError TaskStruck = new("task_struck", 409, "The task is already struck.");
+    /// <summary>The daily task belongs to a shadow plan, which owes nothing; only enforced tasks can be struck (B-1203) (409).</summary>
+    public static readonly ApiError TaskNotEnforced = new("task_not_enforced", 409, "The task is not of an enforced plan.");
     /// <summary>The exercise carries a type key the <see cref="Exercises.ExerciseTypeRegistry"/> does not know – a data integrity error, not a user error (500).</summary>
     public static readonly ApiError UnknownExerciseType = new("unknown_exercise_type", 500, "The exercise has an unknown type.");
     /// <summary>Remark does not exist or is not visible to the caller (404).</summary>

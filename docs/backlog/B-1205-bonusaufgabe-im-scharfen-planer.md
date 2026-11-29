@@ -1,0 +1,48 @@
+---
+tags: [typ/story, status/geschaetzt, bereich/lehrplan, bereich/training, rolle/student, rolle/supervisor]
+aliases: [Bonusaufgabe, vorgeschlagenes Bonus-Training]
+status: geschaetzt
+prio: P1
+art: Wunsch
+groesse: M
+wo: beides
+migration: ja
+vertragsbruch: nein
+quelle: B-738
+grund: ""
+ersetzt_durch: []
+---
+
+# B-1205 · Der scharfe Planer schlägt eine Bonusaufgabe vor
+
+Dritte Teilstory aus der Teilung von [B-738](B-738-eingriffe-bonus-und-sohn-begruendung.md) (Nachtlauf A, 2026-11-29): B-738 AK 6.
+
+## User Story
+
+Als *Sohn* möchte ich nach der Pflicht ein vorgeschlagenes Bonus-Training mit Begründung sehen, das mir im Rahmen des Bonus-Deckels Münzen
+bringt.
+
+## Entscheidungen (geerbt)
+
+1. **Eine Bonusaufgabe ist ein vom Planer vorgeschlagenes Bonus-Training mit Begründung, gedeckelt durch `BonusDailyCoinCap`; Tagesbox und
+   Missionen bleiben unverändert** (B-644 Entscheidung 15, stellvertretend, unbestätigt). Schließt aus: Bonus ohne Münzdeckel.
+
+### Schätz-Annahmen (aus B-738, stellvertretend, unbestätigt)
+
+1. Die Bonusaufgabe ist ein `DailyTask` der Art Bonus mit einer Übung und ohne eigene Münze; das Kind startet sie über den vorhandenen
+   `POST extra-training/{exerciseId}/runs`. Die Sperre „erst die Pflicht“ bleibt; ist der Deckel voll, erscheint der Vorschlag nicht mehr.
+2. Eine Bonusaufgabe ist nie Pflicht: `DutyCalendar` und die Malus-Abrechnung lesen sie nicht.
+
+## Akzeptanzkriterien
+
+1. Eine Bonusaufgabe bucht nur im Rahmen von `BonusDailyCoinCap`; ist der Deckel voll, wird sie nicht vorgeschlagen. *Rot, wenn* eine
+   Bonusaufgabe Münzen außerhalb des Deckels bucht.
+2. Eine Bonusaufgabe zählt nicht zur Pflicht und kostet keinen Malus. *Rot, wenn* sie den Tag offen hält.
+
+## Schätzung
+
+**Größe: M**, `migration: ja` (Art der Aufgabe an `DailyTask`), `wo: beides`. Berührt `ExtraTrainingService` und die Sohn-Sicht.
+
+## Verlauf
+
+- **2026-11-29** — angelegt durch Teilung von B-738 (Nachtlauf A), `geschaetzt` mit den geerbten Entscheidungen.

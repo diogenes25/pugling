@@ -122,6 +122,16 @@ function Profil({ childId }: { childId: number }) {
   );
 }
 
+/**
+ * Der Eingriff des Vaters an einem Tag (B-1203): wie viele Aufgaben der Planer im Fach stellte und wie viele davon gestrichen wurden.
+ * Ohne Tagesplan „–“; die Zahlen kommen vom Server, damit die Auswertung Planer-Menge und Vater-Eingriff unterscheidet.
+ */
+export function tagesplanText(r: DailyEvaluation): string {
+  if (r.tasksPlanned == null) return "–";
+  const aufgaben = `${r.tasksPlanned} ${r.tasksPlanned === 1 ? "Aufgabe" : "Aufgaben"}`;
+  return r.tasksStruck ? `${aufgaben}, ${r.tasksStruck} von dir gestrichen` : aufgaben;
+}
+
 function Verlauf({ childId }: { childId: number }) {
   // Fenster einmal je Kind gebildet und an den Server gegeben: Gezeichnetes und Geliefertes kommen aus denselben Werten.
   const [{ from, to: today }] = useState(() => verlaufFenster());
@@ -136,14 +146,14 @@ function Verlauf({ childId }: { childId: number }) {
         <table className="table" aria-label="Verlauf">
           <thead>
             <tr><th>Tag</th><th>Fach</th><th>Neu</th><th>Gefestigt</th><th>Zurückgefallen</th><th>Richtig / Falsch</th>
-              <th>Übungszeit</th><th>Pflicht</th><th>Fehlerarten</th></tr>
+              <th>Übungszeit</th><th>Pflicht</th><th>Tagesplan</th><th>Fehlerarten</th></tr>
           </thead>
           <tbody>
             {tage.flatMap((t) => t.rows.length === 0
               ? [(
                 <tr key={t.day} className="muted" data-luecke="true">
                   <td>{formatDate(t.day)}</td>
-                  <td colSpan={8}>{t.day === today ? "heute noch nichts" : "Lücke – nicht geübt, keine Tagespflicht"}</td>
+                  <td colSpan={9}>{t.day === today ? "heute noch nichts" : "Lücke – nicht geübt, keine Tagespflicht"}</td>
                 </tr>
               )]
               : t.rows.map((r) => (
@@ -158,6 +168,7 @@ function Verlauf({ childId }: { childId: number }) {
                   <td>{r.dutiesMet + r.dutiesMissed === 0 ? "–"
                     : r.dutiesMissed === 0 ? `✅ ${r.dutiesMet}`
                       : `${r.live ? "offen" : "❌ verpasst"} ${r.dutiesMissed}${r.dutiesMet ? ` · ✅ ${r.dutiesMet}` : ""}`}</td>
+                  <td>{tagesplanText(r)}</td>
                   <td>{fehlerartText(r.errorKinds) || "–"}</td>
                 </tr>
               )))}

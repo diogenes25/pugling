@@ -33,6 +33,13 @@ public class DailyEvaluation
     public int DutiesMet { get; set; }
     /// <summary>Daily duties owed this day and left open.</summary>
     public int DutiesMissed { get; set; }
+    /// <summary>
+    /// Tasks of the day's plan in this subject as the planner made them (B-1203), shadow plans included; <c>null</c> = no task in
+    /// this subject that day.
+    /// </summary>
+    public int? TasksPlanned { get; set; }
+    /// <summary>Of <see cref="TasksPlanned"/>, the tasks the supervisor struck (B-1203); <c>null</c> = no task in this subject that day.</summary>
+    public int? TasksStruck { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 

@@ -1469,6 +1469,84 @@
         }
       }
     },
+    "/api/v1/supervisor/children/{childId}/daily-tasks/{taskId}": {
+      "delete": {
+        "tags": [
+          "Supervisor \u2013 Daily plans"
+        ],
+        "summary": "Strikes a task of today\u0027s plan the child has not started: no answer, session, test or tower run at its position today and its\ngoal not met. From then on the task owes nothing - no duty, no penalty, no dose - and it stays in the plan marked as struck, so\nthe evaluation tells the planner\u0027s set from the supervisor\u0027s change. Booked coins and penalties are untouched. A started task\nanswers \u0060409 task_started\u0060, a task of another day \u0060409 task_not_today\u0060, a task of a shadow plan\n\u0060409 task_not_enforced\u0060, a struck one \u0060409 task_struck\u0060.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/supervisor/children/{childId}/evaluations": {
       "get": {
         "tags": [
@@ -2354,6 +2432,108 @@
         }
       }
     },
+    "/api/v1/supervisor/children/{childId}/planner/cutoff": {
+      "post": {
+        "tags": [
+          "Supervisor \u2013 Daily plans"
+        ],
+        "summary": "Sets the cutoff day: deletes the child\u0027s study plans, positions, practice sessions, test attempts, per-word learning\nstate and history, daily plans and day evaluations, and switches the planner to enforced - in one transaction. Coins, gems,\nskins, shop purchases, the point ledger, class tests, the timetable and the reward history stay. The streak starts at 0.\nNot undoable through the API: the request must carry the child\u0027s name as confirmation. Today\u0027s plan is made at once; with\nno study plan left it is empty and owes nothing, so the planner\u0027s duty starts with the plans the supervisor creates next.\nA second call answers \u0060409 planner_already_live\u0060 and changes nothing.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlannerCutoffDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlannerCutoffDto"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/PlannerCutoffDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlannerCutoffResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/supervisor/children": {
       "get": {
         "tags": [
@@ -2603,6 +2783,16 @@
         "responses": {
           "404": {
             "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
             "content": {
               "application/json": {
                 "schema": {
@@ -38285,6 +38475,26 @@
           "live": {
             "type": "boolean",
             "description": "Today\u0027s row, computed on reading and not stored."
+          },
+          "tasksPlanned": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "Tasks of the day\u0027s plan in this subject as the planner made them, shadow plans included; \u0060null\u0060\n= no task in this subject that day (B-1203).",
+            "format": "int32"
+          },
+          "tasksStruck": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "Of those, the tasks the supervisor struck; \u0060null\u0060 = no task in this subject that day (B-1203).",
+            "format": "int32"
           }
         },
         "description": "One day and subject of a child (B-733). A closed day is stored once and never recomputed; Live marks\ntoday\u0027s row, computed on reading and not stored. A day without a row is a gap (no practice, no duty owed), not a zero."
@@ -38345,9 +38555,11 @@
           "dueReviews",
           "exerciseId",
           "exerciseTitle",
+          "id",
           "newWords",
           "order",
           "reason",
+          "strikable",
           "subjectName"
         ],
         "type": "object",
@@ -38429,6 +38641,27 @@
           "reason": {
             "type": "string",
             "description": "Why the task is in the plan, built from the inputs (due reviews, yesterday\u0027s errors, tempo)."
+          },
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The task, for striking it (B-1203).",
+            "format": "int32"
+          },
+          "struckAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the supervisor struck the task (UTC); \u0060null\u0060 = in force. A struck task owes nothing.",
+            "format": "date-time"
+          },
+          "strikable": {
+            "type": "boolean",
+            "description": "Whether the supervisor may strike it now: a task of today\u0027s enforced plan, not struck, and not started - no\nanswer, session, test or tower run of the child at its position today and its goal not met."
           }
         },
         "description": "One task of a daily plan: a position of an active plan with what the planner asks of it and why."
@@ -49183,6 +49416,118 @@
         "type": "string",
         "description": "Part of speech of a store vocabulary item. Determines which additional details make sense\n(NounInfo for nouns, VerbInfo for verbs) and is a filter criterion\nin the vocabulary store. PartOfSpeech.Other is the default when the author specifies nothing.\n\nAllowed values: Noun, Verb, Adjective, Adverb, Pronoun, Preposition, Conjunction, Article, Numeral, Interjection, Phrase, Other."
       },
+      "PlannerCutoffDto": {
+        "type": "object",
+        "properties": {
+          "confirmation": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The child\u0027s name, exactly as stored (surrounding spaces and letter case are ignored)."
+          }
+        },
+        "description": "The supervisor\u0027s confirmation of the cutoff day. The reset cannot be undone through the API (only from the database backup), so\nthe request must name the child: a mistyped or missing name answers \u0060400 validation_error\u0060 and changes nothing."
+      },
+      "PlannerCutoffResponse": {
+        "required": [
+          "dailyEvaluations",
+          "dailyPlans",
+          "itemProgress",
+          "itemReviewEvents",
+          "mode",
+          "planPositions",
+          "plannerSince",
+          "practiceSessions",
+          "studyPlans",
+          "testAttempts"
+        ],
+        "type": "object",
+        "properties": {
+          "mode": {
+            "description": "The planner mode after the cutoff: always \u0060Enforced\u0060.",
+            "$ref": "#/components/schemas/PlannerMode"
+          },
+          "plannerSince": {
+            "type": "string",
+            "description": "The learning day the enforced planner counts from (the cutoff day).",
+            "format": "date"
+          },
+          "studyPlans": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Deleted study plans.",
+            "format": "int32"
+          },
+          "planPositions": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Deleted plan positions, with their per-position learning state, goal rewards and penalties.",
+            "format": "int32"
+          },
+          "practiceSessions": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Deleted practice sessions.",
+            "format": "int32"
+          },
+          "testAttempts": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Deleted test attempts.",
+            "format": "int32"
+          },
+          "itemProgress": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Deleted per-word learning states across plans.",
+            "format": "int32"
+          },
+          "itemReviewEvents": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Deleted per-word answer history.",
+            "format": "int32"
+          },
+          "dailyPlans": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Deleted daily plans (shadow plans included).",
+            "format": "int32"
+          },
+          "dailyEvaluations": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Deleted day evaluations: they were computed from the deleted answers.",
+            "format": "int32"
+          }
+        },
+        "description": "The result of the cutoff day: the planner now runs enforced, and these rows of the child were deleted in the same transaction.\nCoins, gems, skins, shop purchases, the point ledger, class tests, the timetable and the reward history stay untouched."
+      },
       "PlannerMode": {
         "enum": [
           "Off",
@@ -50682,6 +51027,7 @@
               "not_owner",
               "plan_has_data",
               "plan_inactive",
+              "planner_already_live",
               "position_has_data",
               "publisher_in_use",
               "purchase_not_open",
@@ -50700,6 +51046,10 @@
               "stage_not_testable",
               "subject_in_use",
               "tag_locked_by_class_test",
+              "task_not_enforced",
+              "task_not_today",
+              "task_started",
+              "task_struck",
               "test_already_submitted",
               "test_attempts_exhausted",
               "timetable_slot_taken",

@@ -206,6 +206,8 @@ builder.Services.AddScoped<DutyCalendar>();
 // B-733: the supervisor's evaluation per day and subject, stored once per closed day.
 builder.Services.AddScoped<DailyEvaluationService>();
 builder.Services.AddScoped<DailyPlanner>();
+builder.Services.AddScoped<PlannerCutoffService>();
+builder.Services.AddScoped<DailyTaskStrikeService>();
 // B-734: the day planner's timer; off in the test hosts, where it would run in every integration test.
 if (builder.Configuration.GetValue("Planner:BackgroundEnabled", true))
     builder.Services.AddHostedService<DailyPlanTimer>();
