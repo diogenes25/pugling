@@ -161,6 +161,18 @@ if (Test-Path $apk) {
     Remove-Item -Recurse -Force $apiDownloads
 }
 
+# The tower game's web build (game/build/web, made with the Web preset): the API serves it at /turm/ - a PWA the
+# phone installs through Chrome, which Family Link treats like Pugling itself instead of as an unknown APK.
+$apiTurm = Join-Path $appDir 'turm'
+$webGame = Join-Path $repo 'game/build/web'
+if (Test-Path (Join-Path $webGame 'index.html')) {
+    if (Test-Path $apiTurm) { Remove-Item -Recurse -Force $apiTurm }
+    Copy-Item -Recurse $webGame $apiTurm
+    Write-Host 'Turm-Spiel im Browser: /turm/'
+} elseif (Test-Path $apiTurm) {
+    Remove-Item -Recurse -Force $apiTurm
+}
+
 # 5. Adressen, unter denen das Handy die App findet: nur Netze mit Standard-Gateway, also WLAN/LAN zum Router –
 #    virtuelle Adapter (VirtualBox, Hyper-V, VPN) hätten sonst gleichrangig in der Liste gestanden.
 $addresses = Get-NetIPConfiguration -ErrorAction SilentlyContinue |

@@ -650,6 +650,33 @@ app.UseStaticFiles();
         });
 }
 
+// The tower game as a web build (Godot Web export, dropped next to the API by scripts/heimnetz.ps1): playable and
+// installable as a PWA at /turm/, which is the way onto phones whose Family Link forbids installing an APK. Absent
+// folder = nothing mapped. .pck (the game data) has no registered mime type, so unknown extensions are served too.
+{
+    var webGame = Path.Combine(AppContext.BaseDirectory, "turm");
+    if (Directory.Exists(webGame))
+    {
+        var files = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(webGame);
+        app.UseStaticFiles(new StaticFileOptions { FileProvider = files, RequestPath = "/turm", ServeUnknownFileTypes = true });
+        // The folder itself, answered by hand: UseDefaultFiles with its own provider did not rewrite /turm/ (the request
+        // fell through to the SPA), and a MapGet is an ambiguous match with the SPA fallback. Without the slash the
+        // page's relative asset URLs would resolve against the site root, hence the redirect.
+        app.Use(async (ctx, next) =>
+        {
+            if (ctx.Request.Path.Equals("/turm", StringComparison.OrdinalIgnoreCase))
+                ctx.Response.Redirect("/turm/");
+            else if (ctx.Request.Path.Equals("/turm/", StringComparison.OrdinalIgnoreCase))
+            {
+                ctx.Response.ContentType = "text/html";
+                await ctx.Response.SendFileAsync(Path.Combine(webGame, "index.html"));
+            }
+            else
+                await next();
+        });
+    }
+}
+
 // One summary line per request (method, path, status, duration) instead of the noisy framework defaults;
 // enriched with identity/traceId so that a 4xx/5xx can be attributed immediately.
 app.UseSerilogRequestLogging(options =>

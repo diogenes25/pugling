@@ -34,3 +34,43 @@ public class AppDownloadTests(PuglingWebAppFactory factory) : IClassFixture<Pugl
         }
     }
 }
+
+/// <summary>
+/// The tower game's web build is served at <c>/turm/</c> (a PWA for phones whose Family Link forbids an APK).
+/// The route only exists when the folder is there at host start, so it is created before the first client.
+/// </summary>
+public class TowerWebGameTests : IClassFixture<PuglingWebAppFactory>, IDisposable
+{
+    private static readonly string Folder = Path.Combine(AppContext.BaseDirectory, "turm");
+    private readonly HttpClient _client;
+
+    public TowerWebGameTests(PuglingWebAppFactory factory)
+    {
+        Directory.CreateDirectory(Folder);
+        File.WriteAllText(Path.Combine(Folder, "index.html"), "<html>tower</html>");
+        File.WriteAllBytes(Path.Combine(Folder, "index.pck"), [1, 2, 3]);
+        _client = factory.CreateClient(new() { AllowAutoRedirect = false });
+    }
+
+    public void Dispose() => Directory.Delete(Folder, recursive: true);
+
+    [Fact]
+    public async Task Ordner_Liefert_Die_Startseite_Und_Ohne_Schraegstrich_Eine_Weiterleitung()
+    {
+        var folder = await _client.GetAsync("/turm/");
+        Assert.Equal(HttpStatusCode.OK, folder.StatusCode);
+        Assert.Equal("<html>tower</html>", await folder.Content.ReadAsStringAsync());
+
+        var bare = await _client.GetAsync("/turm");
+        Assert.Equal(HttpStatusCode.Redirect, bare.StatusCode);
+        Assert.Equal("/turm/", bare.Headers.Location?.OriginalString);
+    }
+
+    [Fact]
+    public async Task Spieldaten_Mit_Unbekannter_Endung_Werden_Ausgeliefert()
+    {
+        var pck = await _client.GetAsync("/turm/index.pck");
+        Assert.Equal(HttpStatusCode.OK, pck.StatusCode);
+        Assert.Equal([1, 2, 3], await pck.Content.ReadAsByteArrayAsync());
+    }
+}
