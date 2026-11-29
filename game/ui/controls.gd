@@ -33,6 +33,9 @@ var _banner_note: Label = Label.new()
 var _pause_menu: PauseMenu = PAUSE_MENU.instantiate()
 # The pick list is rebuilt only when the books in reach change, so a finger on a button is not cut off.
 var _pick_signature: String = ""
+## True after a pick or lay-down: the next [method show_nearby] rebuilds even if the ids look the same. An empty
+## signature is a real list too (nothing in reach), so it cannot double as the "rebuild" marker.
+var _pick_stale: bool = true
 
 
 func _ready() -> void:
@@ -81,9 +84,10 @@ func show_nearby(near: Array[WordBook]) -> void:
 	for book: WordBook in near:
 		ids.append(book.data.token_id)
 	var signature := "|".join(ids)
-	if signature == _pick_signature:
+	if signature == _pick_signature and not _pick_stale:
 		return
 	_pick_signature = signature
+	_pick_stale = false
 	_clear_picks()
 	if not near.is_empty():
 		_pick_panel.add_child(UiKit.caption("Aufheben:"))
@@ -93,9 +97,19 @@ func show_nearby(near: Array[WordBook]) -> void:
 		_pick_panel.add_child(button)
 
 
+## The words on the pick list's buttons right now (buttons already queued for removal do not count).
+func listed_words() -> PackedStringArray:
+	var words := PackedStringArray()
+	for child: Node in _pick_panel.get_children():
+		var button := child as Button
+		if button != null and not button.is_queued_for_deletion():
+			words.append(button.text)
+	return words
+
+
 ## Forces the pick list to be rebuilt on the next [method show_nearby].
 func refresh_nearby() -> void:
-	_pick_signature = ""
+	_pick_stale = true
 
 
 ## Shows the give button for a word (or hides it with "") and the lay-down button for the carried word; in the store
