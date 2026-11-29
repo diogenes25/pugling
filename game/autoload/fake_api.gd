@@ -121,7 +121,7 @@ func start_run(plan_position_id: int) -> ApiResult:
 		tokens.append({"tokenId": "t%d" % i, "word": "word%d" % i})
 	return ApiResult.success({
 		"runId": 1.0, "planPositionId": float(plan_position_id), "goal": float(goal), "towerSlots": 6.0,
-		"towers": towers, "tokens": tokens,
+		"towers": towers, "tokens": tokens, "tokenGroup": 6.0,
 	})
 
 

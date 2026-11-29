@@ -12,7 +12,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 <!-- backlog-index:start -->
 <!-- Erzeugt von .claude/scripts/backlog-index.sh — nicht von Hand pflegen. -->
 
-### Offen (74)
+### Offen (83)
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -23,6 +23,11 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-737](B-737-reset-zum-stichtag.md) | Stichtag: Reset von Lernstand und Plänen und Umschalten auf den scharfen Planer (B-644, Etappe E3b) | Wunsch | `geschaetzt` | P1 | M | beides | — |
 | [B-738](B-738-eingriffe-bonus-und-sohn-begruendung.md) | Eingriffe des Vaters, Bonusaufgaben und die Begründung in der Sohn-App (B-644, Etappe E4b) | Wunsch | `geschaetzt` | P1 | L | beides | Migration |
 | [B-748](B-748-vater-morgenuebersicht-tagesmission-lernstand-klausurchance.md) | Vater-Übersicht: Tagesmission geschafft? Lernstand? Chance auf die nächste Klausur? | Wunsch | `idee` | P1 | — | — | — |
+| [B-1043](B-1043-turmspiel-rekord-ohne-vokabeln.md) | Turmspiel: ein verlorener Lauf ohne eine einzige Vokabel wird als „Neuer Rekord!“ gefeiert | Defekt | `idee` | P2 | — | game | — |
+| [B-1044](B-1044-turmspiel-rekord-je-geraet-statt-je-kind.md) | Turmspiel: der Rekord gilt je Gerät statt je Kind | Defekt | `idee` | P2 | — | game | — |
+| [B-1046](B-1046-turmspiel-held-bleibt-an-hindernissen-haengen.md) | Turmspiel: der Held bleibt frontal an Lager-Kisten und Türmen stehen | Defekt | `idee` | P2 | — | game | — |
+| [B-1047](B-1047-turmspiel-schilder-ueberdecken-sich.md) | Turmspiel: Schilder, HUD und Banner überdecken sich und den Helden | Defekt | `idee` | P2 | — | game | — |
+| [B-1048](B-1048-turmspiel-woerterliste-doppelt-und-ungruppiert.md) | Turmspiel: die Wörterliste zeigt dieselbe Übung doppelt und ohne Ordnung | Defekt | `idee` | P2 | — | beides | — |
 | [B-31](B-31-geraete-vorbehalt-klang.md) | Geräte-Vorbehalt: Klang und Haptik am echten Handy gegenhören | Frage | `geschaetzt` | P2 | XS | frontend | — |
 | [B-1100](B-1100-planer-zaehlt-karten-nicht-woerter.md) | Meinen Deckel, Budget und Meldung des Tagesplaners Wörter oder Karten? | Frage | `idee` | P2 | — | backend | — |
 | [B-220](B-220-learning-queue-im-sohn-dashboard.md) | Eine Learning Queue in der Sohn-Arcade: heute, diese Woche, überfällig | Wunsch | `geschaetzt` | P2 | L | beides | — |
@@ -51,11 +56,15 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-664](B-664-diktat-und-einfuegen-beim-vokabeltippen-erkennen.md) | Diktieren, Einfügen und Autovervollständigung beim Vokabeltippen erkennen | Wunsch | `ausformuliert` | P2 | — | frontend | — |
 | [B-1031](B-1031-tempo-vor-b732-unbekannt-nicht-null.md) | Gefestigt und Tempo sind für Tage vor B-732 unbekannt, nicht null | Wunsch | `idee` | P2 | — | beides | — |
 | [B-1032](B-1032-muenzen-tagessumme-in-der-arcade.md) | Die Münzen des Tages sichtbar machen: Tagessumme in der Arcade, kleine „+1“ gebündelt | Wunsch | `idee` | P2 | — | — | — |
+| [B-1042](B-1042-turmspiel-skelettmuenzen-turm-ausbau.md) | Turmspiel: Skelettmünzen als Währung eines Laufs, mit der Türme ausgebaut werden | Wunsch | `idee` | P2 | — | game | — |
+| [B-1045](B-1045-turmspiel-graue-standardbildschirme.md) | Turmspiel: Anmeldung, Wörterliste und Ergebnis sehen aus wie Godot-Standard | Wunsch | `idee` | P2 | — | game | — |
+| [B-1050](B-1050-turmspiel-level-optik-und-einfuehrung.md) | Turmspiel: das Level sieht aus wie ein Prototyp, und der erste Lauf erklärt nichts | Wunsch | `idee` | P2 | — | game | — |
 | [B-773](B-773-dad-sequenz-vortag-verfehlt.md) | Learning Dad reagiert auf verfehlte Tagesziele vom Vortag (wütend → Monster → Kampfansage) | Wunsch | `idee` | P2 | — | — | — |
 | [B-779](B-779-mehr-zufall-und-arcade-mechaniken.md) | Mehr Arcade: Zufallsboxen und Bindungs-Mechaniken über die eine Tagestruhe hinaus | Wunsch | `idee` | P2 | — | — | — |
 | [B-781](B-781-lernzeit-anzeige-mit-aktivitaetsnachweis.md) | Lernzeit-Anzeige: wie viele Minuten das Kind heute aktiv geübt hat – ohne dass sich Zeit absitzen lässt | Wunsch | `idee` | P2 | — | — | — |
 | [B-821](B-821-freies-ueben-info-modus-in-der-sohn-app.md) | Freies Üben ohne Münzen nach einer erledigten Aufgabe | Wunsch | `idee` | P2 | — | frontend | — |
 | [B-882](B-882-stufe-im-positions-bearbeiten.md) | Die Stufe einer bestehenden Position ändern und einen wartenden Aufstieg sehen | Wunsch | `idee` | P2 | — | beides | — |
+| [B-1049](B-1049-turmspiel-anmeldung-kind-nummer.md) | Turmspiel: beim Kindwechsel wird die Nummer angehängt, und das Kind tippt eine „Kind-Nr.“ | Defekt | `idee` | P3 | — | game | — |
 | [B-1101](B-1101-positions-malus-preis-gebuchter-tag.md) | Ein abgerechneter Positions-Tag zeigt den heutigen Malus der Position, nicht den gebuchten | Defekt | `idee` | P3 | — | backend | — |
 | [B-860](B-860-aufbau-weg-wettlauf-baut-kette.md) | Zwei gleichzeitige Bearbeitungen bauen am Aufbau-Weg eine Kette oder einen Kreis | Defekt | `idee` | P3 | — | backend | Migration? + Vertrag? |
 | [B-1152](B-1152-platzhalter-art-franzoesisch-deutsch.md) | Gilt die falsche Platzhalter-Art auch im Französischen und Deutschen nicht als Schreibfehler? | Frage | `idee` | P3 | — | backend | — |

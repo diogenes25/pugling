@@ -29,6 +29,8 @@ var _renewed: bool = false
 var _trophies: int = 0
 ## A run is being started on the server.
 var _starting: bool = false
+## How the app closes; a smoke run swaps it for a recorder, so a quit that comes too early cannot end it green.
+var quit_app: Callable = func() -> void: get_tree().quit()
 
 
 func _ready() -> void:
@@ -56,7 +58,7 @@ func _nothing() -> void:
 
 
 func _quit() -> void:
-	get_tree().quit()
+	quit_app.call()
 
 
 func _replace(screen: Node) -> void:
@@ -124,8 +126,9 @@ func _show_home() -> void:
 	home.open_hero.connect(_show_skins)
 	home.trophies_known.connect(func(total: int) -> void: _trophies = total)
 	home.load_failed.connect(_on_home_failed)
+	home.quit_confirmed.connect(_quit)
 	_replace(home)
-	_back = _quit
+	_back = home.back
 
 
 ## The start screen got no answer. A login token runs out after a while: one fresh login with the stored PIN, and

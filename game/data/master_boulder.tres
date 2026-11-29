@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ProjectileKind" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/projectile_kind.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "master-boulder"
+color = Color(1, 0.75, 0.3, 1)
+size = 2.0
+speed = 13
+damage = 3
+model = ""
+arc = 3.5
+burning = true
+splash = 2.0

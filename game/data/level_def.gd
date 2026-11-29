@@ -24,6 +24,9 @@ extends Resource
 ## Where the hero starts.
 @export var player_start: Vector2 = Vector2.ZERO
 
+## The middle of the store: near the castle, off the roads, with room for its tent and crates around it.
+@export var store_spot: Vector2 = Vector2.ZERO
+
 ## A river as a polyline (empty: none); it blocks the hero except at the bridges.
 @export var river: PackedVector2Array = PackedVector2Array()
 

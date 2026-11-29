@@ -4,7 +4,7 @@ tags: [bereich/turmspiel, typ/plan]
 
 # Vokabel-Türme, Etappe 5: Rückmeldung des Vaters nach der Handy-Runde
 
-Stand 2026-11-28, **nur geplant, nichts gebaut; Fragen an den Vater entschieden (am Ende)**. Grundlage ist die Rückmeldung des Vaters nach der Runde mit der
+Stand 2026-11-28, **alle sechs Schritte gebaut und headless geprüft** (je Schritt ein Vermerk); Handy-Runde steht aus (siehe „Am Gerät prüfen“ am Ende). Grundlage ist die Rückmeldung des Vaters nach der Runde mit der
 Etappe-4-APK („schon ziemlich gut, einige Änderungen“). Umgesetzt wird in einer eigenen Sitzung auf dem Branch
 `turmspiel-gdscript` (Stand `ea91c200`). Vorgänger: [turm-spiel-ausbau-plan.md](turm-spiel-ausbau-plan.md),
 Technik: [turm-spiel-plan.md](turm-spiel-plan.md).
@@ -25,6 +25,12 @@ vom Rest; 3 und 4 berühren beide `words/`, also nacheinander; 5 und 6 berühren
 
 ## Schritt 1 – „Ende“ am Startbildschirm
 
+> **Gebaut und geprüft (2026-11-28):** `ui/confirm_dialog.gd` (Frage, rotes Ja, grünes Nein, `confirmed`/`cancelled`),
+> Tür-Symbol `Icon.Kind.EXIT` („Ende“) neben dem Zahnrad, `HomeScreen.back()` öffnet bzw. schließt die Rückfrage,
+> `main.gd` beendet nur noch über `quit_confirmed`. Beenden läuft über `main.quit_app`, das der Smoke-Lauf durch einen
+> Zähler ersetzt – sonst sähe eine sofort schließende Startseite mit Exit-Code 0 grün aus. `smoke_screens` grün; rote
+> Probe (Zurück beendet sofort / Knopf ohne Rückfrage / zweites Zurück fragt erneut / Nein beendet) je am Ende-Schritt rot.
+
 **Ist:** `screens/home.gd` hat keinen Ende-Knopf. Die Android-Zurück-Taste beendet auf dem Startbildschirm sofort
 (`screens/main.gd:86`, `_back = _quit`). Im Level gibt es `ui/pause_menu.gd` mit „Weiter/Aufhören“.
 
@@ -44,6 +50,21 @@ stehen; Zurück-Taste öffnet die Rückfrage. `quit()` selbst nicht im Test ausl
 ---
 
 ## Schritt 2 – Ritter im Nahkampf
+
+> **Gebaut und geprüft (2026-11-28):** Der Ritter schlägt mit dem Schwert (`Level._strike_hero`, Clips
+> `1H_Melee_Attack_Chop`/`…_Slice_Diagonal` im Wechsel, Schwertklang `sword.wav` aus `tools/sfx.py`, Funken am Ziel).
+> Projektil und Schwert teilen die Treffer-Auswertung `Level._on_hit`; `Catalog.HERO_BOLT`/`hero_bolt.tres` entfallen,
+> `RunTally.hero_strikes`, Endzeile „Heldenschläge“.
+>
+> **Abweichung von den Vorschlagswerten:** Schaden **2** alle **1,6 s** (Reichweite 1,6, Treffer nach 0,25 s, trifft noch
+> bis 2,2), nicht 3 alle 0,7 s. Gemessen mit einem Modell zugunsten des Ritters (er läuft jedem Skelett kostenlos nach
+> und schlägt immer das, das zuerst die Burg erreicht): Mit 3/0,7 s hält er **acht Wellen allein** ohne einen Durchbruch –
+> stärker als alle drei Türme zusammen, die Leitlinie wäre gebrochen. Schon der alte Bolzen-Held (1 Schaden/s) hielt in
+> diesem Modell vier Wellen; mit 2/1,6 s fällt der erste Durchbruch wie früher in Welle 5, die Burg in Welle 7. Ein
+> Krieger fällt weiter in zwei Schlägen, ein Riese nicht. „Ab Welle 3“ ist mit einem mitlaufenden Ritter für keinen
+> Schwert-Wert erreichbar; im echten Lauf muss er zusätzlich laufen und Wörter tragen. Regeltest
+> `test_a_hero_alone_cannot_hold_the_waves_even_walking_along_every_skeleton` (rote Probe: Takt 0,7 bzw. Schaden 3).
+> Helden-Stufe: 5 % schneller je Stufe bis 0,8 s, +1 Schaden alle vier Stufen (Stufe 5: 1,28 s, 3 Schaden).
 
 **Ist:** `level.gd` `_shoot_hero` feuert alle `HeroLevel.shot_interval` einen blauen Bolzen (`Catalog.HERO_BOLT`)
 auf den nächsten Gegner in `Balance.HERO_RANGE` = 5,5. `knight_look.gd` hat keinen Clip für `SHOOT`.
@@ -74,6 +95,22 @@ Gegner → Schlag-Ereignis, Gegner verliert Leben; Gegner außerhalb 1,6 → kei
 
 ## Schritt 3 – Mehr brauchbare Wörter auf dem Feld
 
+> **Gebaut und geprüft (2026-11-28):** Der Server schickt `tokenGroup` (6) in `TowerRunResponse`
+> (`TowerGameService.TokenGroup` öffentlich; Integrationstest
+> `Run_NenntDieGruppengroesse_UndJedeTokenGruppeTraegtGenauDieWoerterIhrerTurmGruppe` mit 13 Wörtern, rote Probe: über
+> den ganzen Lauf gemischt). Der Client gibt jeder Bedeutung ihre Gruppe (`TowerTarget.group`), `TokenPool.draw(asked)`
+> zieht aus den ersten acht wartenden Wörtern der gefragten Gruppen und erst ohne solche von der Spitze; ein älterer
+> Server ohne Feld → Verhalten wie bisher. Deckel: ab `MAX_LOOSE_WORDS` = 6 Wörtern auf dem Feld lässt ein Träger
+> goldene Funken und 20 Punkte fallen (eigene Zeile „Goldfunken“ im Ergebnis, nur wenn es welche gab).
+>
+> **Messung** (Regeltest, fünf Seeds à 400 Abwürfe, 5 Türme, 40 Wörter, jedes passende Wort geht sofort an seinen
+> Turm): aus den Gruppen **0,51**, von der Spitze **0,45**. Die Erwartung „≥ 1 von 2“ ist damit knapp erreicht, der
+> Gewinn aus den Gruppen ist aber nur ~6 Punkte: eine Sechsergruppe trägt die Wörter von ein, zwei fragenden Türmen
+> und vier, fünf, die gerade keiner braucht. Lässt der Spieler jedes zweite passende Wort liegen (die Reihenfolgen
+> laufen auseinander), sind es 0,44 gegen 0,38 (Python-Nachbau). Mehr ginge nur mit kleineren Gruppen am Server –
+> das verrät mehr von der Zuordnung und ist eine Anti-Cheat-Entscheidung, nicht Teil dieses Schritts. Den „Berg“
+> verhindert vor allem der Deckel.
+
 **Ist und Ursache:** Der Client weiß nicht, welches Wort zu welchem Turm passt (Anti-Cheat). Der Server schickt
 die Wörter in Turm-Reihenfolge, nur innerhalb von Sechsergruppen gemischt (`TowerGameService.TokenGroup = 6`), und
 der Client lässt zufällig aus den vordersten acht des Pools fallen (`Balance.DROP_WINDOW`). Mit der Zeit laufen die
@@ -102,6 +139,16 @@ er nichts (siehe CLAUDE.md, „Eine Zusicherung, die den Ausgangszustand prüft 
 ---
 
 ## Schritt 4 – Lager und gestaffelte Haltbarkeit
+
+> **Gebaut und geprüft (2026-11-28):** `WordBook.Keep` (LOOSE 30 s / LAID 90 s / STORED 300 s, Blinken in den letzten 5 s
+> für alle), Lager je Karte (`LevelDef.store_spot`: Lichtung 23/16,5, Flussfurt 12,5/22, Burgberg 8,5/24, Schlucht
+> 16,5/25 – 7,5 von der Burg, mindestens 4,5 vom Weg) mit Bodenring, Zelt, Kisten, Sack und Fass, acht Plätze in zwei
+> Spalten (1,2 links/rechts, 1,0 übereinander, damit die Schilder nicht überlappen; eingelagerte Wörter mit kleinerem,
+> hellerem Schild). Ablegen im Radius 2,5 → eingelagert („einlagern“ am Knopf), sonst oder bei vollem Lager →
+> abgelegt; ein herausgenommenes Wort gibt seinen Platz frei. Eingelagerte zählen nicht zum Deckel. Anzeige „Lager n/8“
+> unter dem HUD. Regeltest `test_word_book.gd`, Smoke `_store` und je Karte `_check_store`; rote Proben je Regel.
+> Nebenwirkung: Die Freifläche ums Lager verschiebt die zufällig gestreuten Bäume und Steine auf allen Karten (der
+> Zufall läuft danach anders weiter) – die Karten sehen weiter jedes Mal gleich aus, aber anders als vorher.
 
 **Ist:** Fallen gelassene Wörter verfallen nach 30 s (`Balance.TOKEN_LIFETIME`) und gehen zurück in den Pool;
 vom Ritter abgelegte bleiben **für immer** (`WordBook.placed`).
@@ -133,6 +180,17 @@ Ablegen im Lager → eingelagert, außerhalb → abgelegt, volles Lager → abge
 ---
 
 ## Schritt 5 – Sichtbare Turm-Stufen: Pfeil → Stein → Feuerball
+
+> **Gebaut und geprüft (2026-11-28):** Eine Turmart `data/tower.tres` mit vier Rängen (`TowerRank`, je eigene `.tres`):
+> Holzturm (ab Stufe 1, Pfeile 1 Schaden alle 0,8 s) → Steinturm (Stufe 3 + 2 Wörter, Steine 2 Schaden im Bogen,
+> 1,1 s) → Katapult (Stufe 5 + 5 Wörter, Feuerbälle 3 Schaden, 1,5 s, Mündungsfeuer) → Meister-Katapult (Stufe 8 +
+> 10 Wörter, Feuerbälle mit 1 Punkt Flächenschaden im Radius 2, Glühring am Boden). Abschüsse zählen mit (5 = 1 Kraft,
+> `Projectile.tower` trägt den Schützen), öffnen aber keinen Rang ohne Wörter. „Stark“ ist ganz entfallen. Rangwechsel:
+> Modell getauscht, Staub und Gold, Banner mit dem Rangnamen, `level_up`-Klang; Turmschild in der Farbe des Rangs.
+> Regeltests in `test_tower_level.gd` (Abschüsse, Mindestwörter, Rang aus Stufe, Geschosse je Rang), die
+> Balance-Gegenprobe rechnet Abschüsse mit (ohne Wörter weiter trocken in Welle 2); Smoke `_tower_ranks` führt einen
+> Turm durch alle vier Ränge, `_waves` prüft, dass jeder Abschuss dem schießenden Turm zählt; rote Proben je Regel.
+> `fire_arrow.tres` bleibt für die Burg (Schritt 6).
 
 **Ist:** Zwei Turmarten wechseln sich ab (`Catalog.TOWER_MIX`: Bolzenturm, Katapult). Ein Turm hat eine Stufe aus der
 Kraft seiner Wörter (`core/tower_level.gd`, +1 Schaden je Stufe) und unabhängig davon „stark“ ab 30 Schuss oder fünf
@@ -172,6 +230,29 @@ Wörter kein Rang 2), `tests/test_balance.gd` neu gerechnet (Rang 3 schießt lan
 ---
 
 ## Schritt 6 – Die Burg als Turm
+
+> **Gebaut und geprüft (2026-11-28):** Die Burg ist der letzte Eintrag in `Towers.all` (`Towers.castle`,
+> `data/castle_tower.tres`): sie fragt wie jeder Turm nach einer Bedeutung, schießt ohne Munition (`TowerAmmo.unlimited`,
+> nie „leer“, nie „knapp“, Schild zeigt ∞) und steigt mit doppelter Kraft je Stufe auf (`TowerLevel.factor`,
+> `CASTLE_LEVEL_FACTOR` = 2). Ein falsches Wort zieht ihr den Wortwert vom Weg zur nächsten Stufe ab, nie unter die
+> erreichte Stufe (`TowerLevel.lose`), Rückmeldung „−n Kraft“. Ränge ohne Modell (die Burg bleibt die Burg): Burg
+> (Pfeile) → Feuerburg (Stufe 3 + 2 Wörter, Feuerpfeile) → Doppelte Feuerburg (Stufe 5 + 5 Wörter, zwei Feuerpfeile
+> je Schuss, `TowerRank.volley`).
+>
+> **Server:** keine Änderung. `AssignAsync` bewertet über das versiegelte Item der Bedeutung und die Lauf-Zeile,
+> `TowerSlots` ist nur Auskunft in der Antwort und wird vom Spiel nicht gelesen; ein sechster fragender Turm geht.
+>
+> **Abweichung vom Startwert:** 1 Schaden alle **2,0 s** (Reichweite 6), nicht 1,2 s. Gemessen (Regeltest
+> `test_the_castle_alone_falls_early_and_does_not_carry_the_hero_further`, Modell zugunsten der Spieler): die Burg allein
+> fällt in Welle 3, mit dem Ritter in Welle 7 – so spät wie der Ritter allein. Mit 1,2 s hielten beide eine Welle
+> länger. „Burg + Ritter verlieren spätestens in Welle 3“ ist mit dem Ritter aus Schritt 2 nicht erreichbar, weil
+> schon der Ritter allein (wie früher der Bolzen-Held) bis Welle 7 hält; die Burg macht einen Lauf ohne Wörter
+> nicht länger. Smoke `_castle_tower`, `_castle_falls` (Burg schießt, fällt trotzdem spätestens in Welle 3, wenn der
+> Ritter fern steht); rote Proben je Regel.
+>
+> **Nebenbei behoben:** Pfeile, die nach dem Laufende noch flogen, zählten weiter – das Ergebnis zeigte dann mehr Punkte
+> als der gespeicherte Rekord (mit der dauerfeuernden Burg wurde das wahrscheinlich und fiel im Smoke-Lauf auf). Nach
+> dem Ende verpuffen Treffer jetzt (`Level._on_hit`), Smoke-Fall in `_time_up`.
 
 **Ist:** Die Burg ist nur Ziel (`Balance.CASTLE_LIVES`), sie schießt nicht.
 
@@ -214,3 +295,84 @@ Balance-Gegenprobe wie oben.
 4. **Deckel fürs Feld:** Ab 6 losen Wörtern lässt ein Träger goldene Funken und ein paar Punkte fallen, kein Wort.
 5. **Ritter:** nicht eigens gefragt – es gilt der Vorschlag: er schlägt den nächsten Gegner in Reichweite, der
    Spieler steuert durch Hinlaufen.
+
+## Am Gerät prüfen (Handy-Runde nach Etappe 5)
+
+Headless geprüft ist alles oben; nicht ohne Bildschirm und Daumen zu sehen ist:
+
+1. **Ende-Knopf:** Tür-Symbol oben rechts neben dem Zahnrad erkennbar? Rückfrage gut lesbar, „Ja“ beendet die App
+   wirklich (auf Android `get_tree().quit()`), die Zurück-Taste öffnet/schließt die Rückfrage.
+2. **Schwert:** Wirken die Schläge (Clip, Funken, Schwertklang) und dreht sich der Ritter zum Gegner? Fühlt sich
+   1,6 s zwischen zwei Schlägen zu träge an? (Bewusst langsam, siehe Schritt 2 – sonst hält der Ritter allein.)
+3. **Wörter:** Passen gefühlt mehr gefallene Wörter zu den Türmen? Bleibt das Feld mit dem Deckel (6 Wörter, dann
+   Goldfunken) übersichtlich, und versteht das Kind die Funken?
+4. **Lager:** Zelt, Kisten und Ring an jeder Karte gut sichtbar und nicht im Weg? Lassen sich die acht Schilder im
+   Lager lesen, ohne dass sie sich überdecken? Knopf „einlagern“, Anzeige „Lager n/8“, Blinken vor dem Verfall.
+5. **Turm-Ränge:** Modellwechsel Holz → Stein → Katapult → Meister mit Staub, Gold, Banner und Klang; Steine im Bogen,
+   Feuerbälle, Glühring; Schildfarbe je Rang.
+6. **Burg als Turm:** Schild über der Burg (Bedeutung, ∞) gut platziert? Geben-Knopf an der Burg erreichbar, Feuerpfeile
+   und Doppelschuss sichtbar, Rückmeldung „−n Kraft“ bei falschem Wort.
+7. **Balance im echten Lauf:** Kippt ein Lauf ohne Wörter weiterhin früh (Ritter + Burg)? Wie schnell kommen die Ränge
+   mit Wörtern (Steinturm braucht Stufe 3 und 2 Wörter)?
+8. **Karten:** Die Freifläche ums Lager hat die Bäume und Steine aller Karten neu gestreut – sehen die Karten noch gut
+   aus, ist nichts Wichtiges zugestellt?
+
+## Handy-Runde 2026-11-28 und was daraus wurde
+
+Zwei Läufe auf der Lichtung gegen den Heimnetz-Server (Welle 11 und 8, Burg gefallen). Befund des Vaters und Umbau
+(Branch `turmspiel-gdscript`, alle Regeltests, Level-/Screens-Smoke und Export-Smoke grün):
+
+1. **„Nur vier Türme und die Burg, es sollten fünf sein.“** Lichtung hatte 3, Schlucht 4 Turmplätze, der Server legt
+   aber 5 Türme an (`TowerGameService.TowerSlots`). Beide Karten haben jetzt 5 Plätze plus Burg; der Level-Smoke
+   verlangt je Karte mindestens fünf. Burgberg (6) und Flussfurt (5) unverändert.
+2. **„Ein Berg Wörter, die ich nirgends einsetzen konnte.“** Der Heimnetz-Server (main) schickt `tokenGroup` noch nicht;
+   das Spiel ließ dann Wörter von vorn aus der Schlange fallen statt aus den Gruppen, nach denen die Türme fragen.
+   Da der Server schon immer in Sechsergruppen mischt, nimmt das Spiel ohne Angabe jetzt 6 an
+   (`Balance.DEFAULT_TOKEN_GROUP`). Sind alle Wörter des Laufs draußen, lässt ein Träger Goldfunken statt nichts.
+3. **„Der Ritter schlägt nur alle paar Sekunden, ewig hinter dem Monster her.“** Das Schwert ist ersetzt durch eine
+   Armbrust (CC0, KayKit-Rogue – ein Bogen ist in den Paketen nicht drin) wie in Brawl Stars: der rechte Daumen setzt
+   frei auf, zieht in die Richtung (Ziellinie am Boden), Loslassen schießt; kurzes Tippen zielt auf das nächste
+   Skelett, Leertaste am PC ebenso. **Drei Schüsse** (Balken unter dem Ritter), je einer lädt in 1,6 s nach, Abstand
+   mindestens 0,22 s. Bolzen fliegen gerade 9 Felder weit, 2 Schaden. 1,5 s Nachladen ließ den perfekt zielenden
+   Ritter im Balance-Modell eine Welle länger halten als das Schwert, 1,6 s hält die Regel „allein fällt die Burg bis
+   Welle 7“.
+
+Am Gerät noch zu sehen: Liegt der Zielstick gut unter dem rechten Daumen neben „geben“/„ablegen“? Trifft man laufende
+Skelette, oder braucht das Tippen-Zielen einen Vorhalt? Sieht die Armbrust in der Hand richtig aus (Griff aus dem
+Rogue-Modell übernommen, nur headless geprüft)?
+
+## Zweite Handy-Runde 2026-11-28 (abends)
+
+Befund des Vaters und Umbau (Regeltests 93/93, Level-, Screens- und Export-Smoke grün; das Handy-Log der Runde war
+nicht lesbar, weil adb die Freigabe verlor):
+
+1. **Wieder viele unbrauchbare Wörter.** Bei 12 Wörtern im Lauf gibt es nur zwei Sechsergruppen, und sechs fragende
+   Türme fragen aus beiden – die Gruppenregel filtert dann nichts. Der Wortvorrat merkt sich jetzt jedes im Lauf
+   richtig zugeordnete Paar: so ein Wort fällt bevorzugt, wenn sein Turm fragt, und gar nicht, solange noch andere
+   Wörter fallen können und keiner danach fragt (`TokenPool.draw`, zwei Regeltests mit roter Probe).
+2. **Zielstick ganz nach rechts.** Die rechte untere Ecke (330 px) gehört dem Zielstick; „geben“/„ablegen“ stehen links
+   daneben.
+3. **Lange Vokabeltexte.** Auf dem Feld steht die Kurzform (ohne Klammern, nur die erste Bedeutung, höchstens 16 Zeichen);
+   die volle Bedeutung zeigt nur der Turm, an dem der Held steht (`Overlay.short_label`).
+4. **Bäume und Steine im Feld** sind weg; nur Türme, Burg, Berge und das Lager blocken (Smoke-Prüfung je Karte). Der Wald
+   jenseits des Randes bleibt.
+5. **Schuss sichtbarer:** Der Ritter hebt die Armbrust, solange der Daumen zielt (Clip `1H_Ranged_Aiming`), und schaut in
+   Zielrichtung; Bolzen und Turmpfeile sind das Pfeil-Modell aus dem Paket und fliegen mit der Spitze voran. Über jedem
+   Treffer des Helden steht die Schadenszahl, golden bei einem Fernschuss.
+6. **Skelette sacken zusammen** (Clip `Death_C_Skeletons`) und versinken danach im Boden.
+7. **Sound:** `tools/sfx.py` neu – gezupfte Saiten, Glocken, Hörner, Trommel, Raumhall statt Rechteck-Piepen; neu sind
+   `crossbow` (Schuss des Helden, lauter als die Türme) und `hit` (Treffer des Helden). Nicht selbst angehört – am Handy prüfen.
+8. **Gezielt mehr Schaden, Fernschuss am meisten** (`HeroShot`): Tippen 1, gezielt 2, +1 je 3 Felder Flug (bis 5).
+   Das Balance-Modell schießt aus mittlerer Entfernung (3 Schaden) und hielt damit bei 1,6 s Nachladen bis Welle 9;
+   mit **2,0 s** fällt die Burg ohne Wörter in Welle 8 – eine Welle später als mit dem Schwert, bewusst als Preis fürs
+   gute Zielen. Wenn sich 2,0 s zu träge anfühlt, ist das der Regler.
+
+## Wort per Zielen übergeben (Idee des Vaters, 2026-11-28 abends)
+
+Mit einem Wort in der Hand führt die Ziellinie zu einem fragenden Turm (Burg eingeschlossen), wenn sie höchstens
+1,6 Felder an ihm vorbeiläuft und er höchstens 9 Felder weit steht: Linie, Stick und Turmschild werden golden, im
+Stick-Knopf steht das Wort, Loslassen wirft das Buch an den Turm und der Server bewertet wie beim Geben-Knopf. Steht
+ein Skelett auf der Linie vor dem Turm, ist es ein Schuss – so wird kein Wort aus Versehen verschenkt (`AimLine`).
+Neu für beide Fälle: zurück in die Mitte ziehen und loslassen bricht ab (vorher war das ein Auto-Schuss). Der
+Geben-Knopf bleibt als Rückfall. Geprüft: Regeltests 100/100 (Linie, Abbrechen), Smoke-Szenario `_throw_word` mit
+echten Gesten, rote Proben für Wurf und Abbrechen; am Gerät offen: trifft man die Türme bequem, ist 1,6 zu eng/zu weit?

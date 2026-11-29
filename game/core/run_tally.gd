@@ -1,6 +1,6 @@
 class_name RunTally
 extends RefCounted
-## The client's count of one run: words given, the castle's lives, the hero's shots. Only for the screen and the log -
+## The client's count of one run: words given, the castle's lives, the hero's strokes. Only for the screen and the log -
 ## whether the level is won is the server's own count (B-851).
 
 ## Correct words the server pays the run for (it counts them itself).
@@ -18,10 +18,10 @@ var lives: int = Balance.CASTLE_LIVES
 ## Played seconds, without pauses.
 var elapsed: float = 0.0
 
-## Shots the hero fired himself.
+## Bolts the hero fired.
 var hero_shots: int = 0
 
-## Skeletons the hero's own shots finished off.
+## Skeletons the hero's sword finished off.
 var hero_kills: int = 0
 
 
@@ -52,7 +52,7 @@ func castle_hit() -> bool:
 	return lives <= 0
 
 
-## Counts one shot of the hero.
+## Counts one bolt of the hero.
 func hero_shot() -> void:
 	hero_shots += 1
 

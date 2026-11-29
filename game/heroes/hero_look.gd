@@ -13,7 +13,7 @@ enum Action {
 	LAY_DOWN,
 	## Handed a word to a tower.
 	GIVE,
-	## Fired his own shot.
+	## Fired his crossbow.
 	SHOOT,
 	## The server graded his word as correct.
 	CORRECT,
@@ -41,4 +41,9 @@ func play(action: Action) -> void
 
 ## Puts a skin on the figure. A look that cannot change simply stays as it is.
 func wear(_skin: HeroSkin) -> void:
+	pass
+
+
+## Whether the right thumb is aiming right now: a look may raise its weapon. Without a pose for it, nothing changes.
+func aim(_aiming: bool) -> void:
 	pass

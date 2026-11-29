@@ -10,11 +10,14 @@ const LEVELS: Array[LevelDef] = [
 	preload("res://data/schlucht.tres"),
 ]
 
-## The tower types a map's tower spots take in turn.
-const TOWER_MIX: Array[TowerKind] = [
-	preload("res://data/bolt_tower.tres"),
-	preload("res://data/catapult.tres"),
-]
+## The tower every spot gets: it starts as a wooden tower and grows through its ranks.
+const TOWER: TowerKind = preload("res://data/tower.tres")
+
+## The castle as a tower: arrows without end, fire arrows later, its model stays the castle.
+const CASTLE_TOWER: TowerKind = preload("res://data/castle_tower.tres")
+
+## The bolt of the hero's crossbow: flies straight where he aims, two hit points (see Balance.HERO_CHARGES).
+const HERO_BOLT: ProjectileKind = preload("res://data/hero_bolt.tres")
 
 ## The hero's skins; the first one is the free knight every child has. The server keeps what a skin costs and who
 ## owns it, by [member HeroSkin.id].
@@ -24,9 +27,6 @@ const SKINS: Array[HeroSkin] = [
 	preload("res://data/skin_gold.tres"),
 	preload("res://data/skin_shadow.tres"),
 ]
-
-## The hero's own shot: a quick blue bolt, weaker than a tower's.
-const HERO_BOLT: ProjectileKind = preload("res://data/hero_bolt.tres")
 
 ## The common skeleton: quick and weak, worth points only.
 const MINION: EnemyKind = preload("res://data/minion.tres")

@@ -1,6 +1,7 @@
 class_name Towers
 extends Node3D
-## All towers of a level: places them on the map's tower spots and lets them shoot.
+## All towers of a level: places them on the map's tower spots, lets them shoot, and shows each one's rank - the
+## model and the projectile change when a tower reaches the next one.
 
 
 ## A shot a tower just fired.
@@ -14,43 +15,75 @@ class Shot:
 	var projectile: Projectile
 
 
-## The towers, in the order of the map's tower spots.
+## The towers, in the order of the map's tower spots, and the castle last.
 var all: Array[Tower] = []
 
+## The castle as a tower, or null.
+var castle: Tower
 
-## Builds one tower per spot; the kinds take turns over the spots. [param next_target] hands out the meanings in the
-## server's order (it returns a [TowerTarget] or null).
-func setup(def: LevelDef, map: MapInfo, kinds: Array[TowerKind], next_target: Callable) -> void:
+
+## Builds one tower of [param kind] per spot, at its first rank, and the castle as a tower of [param castle_kind]
+## when one is given. [param next_target] hands out the meanings in the server's order (it returns a [TowerTarget] or
+## null) - the castle asks like every tower.
+func setup(def: LevelDef, map: MapInfo, kind: TowerKind, next_target: Callable, castle_kind: TowerKind = null) -> void:
 	for i: int in def.tower_spots.size():
 		var tower := Tower.new()
-		tower.kind = kinds[i % kinds.size()]
+		tower.kind = kind
 		tower.pos = def.tower_spots[i]
-		tower.model = Models.scenery(tower.kind.models[i % tower.kind.models.size()]).instantiate() as Node3D
-		tower.model.position = Geo.to3(tower.pos)
-		tower.model.scale = Vector3.ONE * tower.kind.model_scale
-		add_child(tower.model)
-		add_child(Fx.ring(Geo.to3(tower.pos, 0.06), tower.kind.attack_range, Color(1, 1, 1, 0.13)))
-		map.block(tower.pos, tower.kind.footprint)
+		_dress(tower)
+		add_child(Fx.ring(Geo.to3(tower.pos, 0.06), kind.attack_range, Color(1, 1, 1, 0.13)))
+		map.block(tower.pos, kind.footprint)
 		tower.target = next_target.call()
 		all.append(tower)
+	if castle_kind == null:
+		return
+	# The castle never runs dry, so it rises slower; the map builder already put its model there and blocked it.
+	castle = Tower.new()
+	castle.kind = castle_kind
+	castle.pos = def.castle()
+	castle.ammo.unlimited = true
+	castle.level.factor = Balance.CASTLE_LEVEL_FACTOR
+	add_child(Fx.ring(Geo.to3(castle.pos, 0.06), castle_kind.attack_range, Color(1, 1, 1, 0.13)))
+	castle.target = next_target.call()
+	all.append(castle)
 
 
-## Lets every loaded tower with an enemy in range fire; returns the shots of this frame.
+## Lets every loaded tower with an enemy in range fire its rank's projectile; returns the shots of this frame.
 func shoot(dt: float, enemies: Enemies, projectiles: Projectiles) -> Array[Shot]:
 	var shots: Array[Shot] = []
 	for tower: Tower in all:
-		if not tower.reload.tick(dt) or tower.ammo.count <= 0:
+		if not tower.reload.tick(dt) or tower.ammo.empty():
 			continue
 		var enemy := enemies.foremost(tower.pos, tower.kind.attack_range)
 		if enemy == null:
 			continue
-		tower.reload.start(tower.kind.shot_interval)
-		var shot := Shot.new()
-		shot.tower = tower
-		shot.projectile = projectiles.fire(tower.kind.strong_shot if tower.ammo.use() else tower.kind.shot,
-				Projectile.Shooter.TOWER, Geo.to3(tower.pos, tower.kind.muzzle_height), enemy, tower.level.damage_bonus())
-		shots.append(shot)
+		var rank := tower.current()
+		tower.reload.start(rank.shot_interval)
+		tower.ammo.use()
+		# A volley spreads over the enemies in reach; with fewer of them the rest fly at the foremost.
+		var aimed: Array[Enemy] = [enemy]
+		for i: int in rank.volley - 1:
+			var next := enemies.foremost(tower.pos, tower.kind.attack_range, aimed)
+			aimed.append(next if next != null else enemy)
+		for target: Enemy in aimed:
+			var shot := Shot.new()
+			shot.tower = tower
+			shot.projectile = projectiles.fire(rank.shot, Projectile.Shooter.TOWER, Geo.to3(tower.pos, rank.muzzle_height), target,
+					tower.level.damage_bonus())
+			shot.projectile.tower = tower
+			shots.append(shot)
 	return shots
+
+
+## Moves a tower up to the rank its level and words have reached; returns whether it rose. The model is swapped in
+## place.
+func promote(tower: Tower) -> bool:
+	var reached := tower.kind.rank_for(tower.level)
+	if reached <= tower.rank:
+		return false
+	tower.rank = reached
+	_dress(tower)
+	return true
 
 
 ## The nearest tower within reach that still asks for a word, or null.
@@ -63,3 +96,20 @@ func nearest_asking(from: Vector2, reach: float) -> Tower:
 			best = tower
 			best_distance = distance
 	return best
+
+
+## Puts the model of the tower's rank on its spot, and the golden ring for the top rank. A rank without a model (the
+## castle's) keeps what the map shows.
+func _dress(tower: Tower) -> void:
+	var rank := tower.current()
+	if rank.model == "":
+		return
+	if tower.model != null:
+		tower.model.queue_free()
+	tower.model = Models.scenery(rank.model).instantiate() as Node3D
+	tower.model.position = Geo.to3(tower.pos)
+	tower.model.scale = Vector3.ONE * rank.model_scale
+	add_child(tower.model)
+	if rank.glow and tower.glow == null:
+		tower.glow = Fx.ring(Geo.to3(tower.pos, 0.1), 1.8, Color(UiKit.GOLD, 0.8))
+		add_child(tower.glow)

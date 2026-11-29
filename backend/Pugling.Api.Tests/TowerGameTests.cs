@@ -48,6 +48,31 @@ public class TowerGameTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
         Assert.Contains(overview!.Positions, p => p.PlanPositionId == positionId && p.WordCount == Words.Length);
     }
 
+    [Fact]
+    public async Task Run_NenntDieGruppengroesse_UndJedeTokenGruppeTraegtGenauDieWoerterIhrerTurmGruppe()
+    {
+        // Thirteen words: two full groups of six and a last one of one, so a group boundary is crossed twice.
+        (string Front, string Back)[] many = [.. Enumerable.Range(1, 13).Select(i => ($"word{i:00}", $"Wort{i:00}"))];
+        var father = await TestApi.AdultAsync(factory);
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, many);
+        var (_, positionId) = TestApi.SeedLeitnerPosition(factory, exerciseId, stage: 1);
+        var child = await TestApi.ChildAsync(factory);
+        var run = (await (await child.PostAsJsonAsync($"{Base()}/runs", new StartTowerRunDto(positionId)))
+            .Content.ReadFromJsonAsync<TowerRunResponse>())!;
+
+        // Red if the field were missing (0) or named a size the shuffle does not use.
+        Assert.Equal(6, run.TokenGroup);
+        Assert.Equal(TowerGameService.TokenGroup, run.TokenGroup);
+        var meaningOf = many.ToDictionary(w => w.Front, w => w.Back);
+        // Red if the tokens were shuffled over the whole run instead of within the groups of the tower order.
+        for (var group = 0; group * run.TokenGroup < run.Towers.Count; group++)
+        {
+            var towers = run.Towers.Skip(group * run.TokenGroup).Take(run.TokenGroup).Select(t => t.Prompt).Order();
+            var tokens = run.Tokens.Skip(group * run.TokenGroup).Take(run.TokenGroup).Select(t => meaningOf[t.Word]).Order();
+            Assert.Equal(towers, tokens);
+        }
+    }
+
     [Theory]
     [InlineData(null, 3)]
     [InlineData(1, 3)]

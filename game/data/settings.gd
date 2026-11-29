@@ -14,8 +14,15 @@ static var file: String = "user://settings.cfg"
 
 
 ## The server's address; the emulator (the only x86_64 target) starts on the throwaway API, a phone on the home server.
+## The web build is served by the API itself, so its own address is the server.
 static func server() -> String:
-	return str(_read("server", EMULATOR_SERVER if OS.has_feature("x86_64") else HOME_SERVER))
+	return str(_read("server", _default_server()))
+
+
+static func _default_server() -> String:
+	if OS.has_feature("web"):
+		return str(JavaScriptBridge.eval("window.location.origin"))
+	return EMULATOR_SERVER if OS.has_feature("x86_64") else HOME_SERVER
 
 
 ## The child's number.
@@ -85,7 +92,8 @@ static func apply_sound() -> void:
 
 
 static func _key() -> String:
-	var id := OS.get_unique_id()
+	# The web platform has no device id (the call logs an error); the browser keeps the file per site anyway.
+	var id := "" if OS.has_feature("web") else OS.get_unique_id()
 	return "pugling-tower-" + (id if id != "" else "device")
 
 

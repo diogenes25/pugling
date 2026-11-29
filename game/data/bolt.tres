@@ -10,5 +10,6 @@ size = 1
 speed = 20
 damage = 1
 model = ""
+prop = "arrow.gltf"
 arc = 0
 burning = false

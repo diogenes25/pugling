@@ -6,8 +6,9 @@ extends Node3D
 ## A correct word refills the tower, adds its value to the tower's level and gives it the next meaning; a wrong one
 ## is gone and costs the tower three shots. The run is endless: the skeletons come in waves that grow, small ones
 ## bring points and the bigger ones drop the words, and it ends when the castle falls, the day's play time is up or
-## the player stops. The hero shoots too - weaker than a tower but without ammo - so a run with empty towers still
-## has a way back; words he lays down stay where they are.
+## the player stops. The hero fights too, with his crossbow: the right thumb aims and lets go, three shots that refill
+## one after the other and need no words, so a run with empty towers still has a way back; words he lays down stay
+## where they are.
 ##
 ## The level only coordinates: each part is its own node of level.tscn (hero, enemies, towers, projectiles, word
 ## books, controls, overlay), the rules run here in one frame order, and everything worth a sound or an effect is
@@ -53,10 +54,14 @@ var score: RunScore = RunScore.new()
 ## The run beat the map's best score (known once the level is over).
 var record: bool = false
 
+## The tower the right thumb aims at with a word in hand: letting go hands the word over. Null otherwise.
+var aim_tower: Tower
+
 var _session: RunSession
 var _def: LevelDef
 var _map: MapInfo
 var _stick: TouchStick = TouchStick.new()
+var _aim: AimStick = AimStick.new()
 var _give_tower: Tower
 var _clock: float = 0.0
 var _busy: bool = false
@@ -94,17 +99,17 @@ func _ready() -> void:
 	Log.line("start Lauf %d Karte %s, Ziel %d, Held Stufe %d (%s)" % [_session.run.run_id, _def.title, _session.run.goal,
 		_hero_level, _skin.title])
 	_map = MapBuilder.build(_def, _world)
-	towers.setup(_def, _map, Catalog.TOWER_MIX, _session.next_target)
+	towers.setup(_def, _map, Catalog.TOWER, _session.next_target, Catalog.CASTLE_TOWER)
 	hero.setup(_map, HERO_LOOK.instantiate() as HeroLook, _def.player_start)
 	hero.look.wear(_skin)
 	enemies.setup(_def)
-	words.setup(_def, _map, _session.run.tokens)
+	words.setup(_def, _map, _session.run.tokens, _session.run.token_group)
 
 	_camera.look_at_from_position(CAMERA_OFFSET, Vector3.ZERO)
 	_camera.make_current()
 	_follow_hero()
 
-	_overlay.setup(_camera, words, enemies, towers, hero, tally, _stick, score)
+	_overlay.setup(_camera, words, enemies, towers, hero, tally, _stick, score, _aim)
 	controls.give_pressed.connect(_assign)
 	controls.drop_pressed.connect(_lay_down)
 	controls.pause_pressed.connect(toggle_pause)
@@ -123,18 +128,27 @@ func toggle_pause() -> void:
 	controls.show_pause(_paused)
 	Log.line("pause" if _paused else "weiter")
 	_stick.release()
+	_aim.release()
 	events.pause_changed.emit(_paused)
 
 
 func _input(event: InputEvent) -> void:
-	if not _paused:
-		_stick.handle(event, get_viewport().get_visible_rect().size.x)
+	if _paused or _over:
+		return
+	var width := get_viewport().get_visible_rect().size.x
+	_stick.handle(event, width)
+	_aim.handle(event, width, controls.covers)
+	# Space fires at the nearest skeleton: the desktop fallback for a tap of the right thumb.
+	var key := event as InputEventKey
+	if key != null and key.pressed and not key.echo and key.keycode == KEY_SPACE:
+		shoot(Vector2.ZERO)
 
 
 func _process(delta: float) -> void:
 	_clock += delta
 	_overlay.clock = _clock
-	_overlay.chosen = _give_tower
+	_overlay.chosen = aim_tower if aim_tower != null else _give_tower
+	_overlay.giving = aim_tower
 	if _paused:
 		_overlay.queue_redraw()
 		return
@@ -150,13 +164,16 @@ func _process(delta: float) -> void:
 	_move_projectiles(delta)
 	words.animate(delta, _clock, _over)
 	controls.layout(get_viewport().get_visible_rect().size)
-	_overlay.chosen = _give_tower
+	_overlay.chosen = aim_tower if aim_tower != null else _give_tower
+	_overlay.giving = aim_tower
 	_overlay.queue_redraw()
 
 
 func _move_hero(dt: float) -> void:
 	# Keyboard arrows as a desktop fallback for the left thumb. Screen up is world -Z (the camera looks north).
 	var keys := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	hero.aiming = _aim.vector if _aim.aiming() else Vector2.ZERO
+	aim_tower = aimed_tower(hero.aiming)
 	hero.move(dt, _stick.vector if _stick.vector != Vector2.ZERO else keys, _clock)
 	_follow_hero()
 
@@ -202,36 +219,131 @@ func _shoot_towers(dt: float) -> void:
 		events.tower_fired.emit(shot)
 
 
-## Plan B: the hero shoots the nearest skeleton in reach by himself; no ammo, so empty towers never end a run alone.
+## Plan B: the hero's crossbow. The quiver refills by itself; every shot the right thumb let go since the last frame
+## goes out, as long as a charge is ready - a released shot with nothing loaded is simply lost, like in Brawl Stars.
 func _shoot_hero(dt: float) -> void:
-	if not hero.reload.tick(dt):
-		return
-	var target := enemies.nearest(hero.ground, Balance.HERO_RANGE)
-	if target == null:
-		return
-	hero.reload.start(HeroLevel.shot_interval(_hero_level))
+	hero.quiver.tick(dt, HeroLevel.reload_time(_hero_level))
+	for direction: Vector2 in _aim.take_released():
+		var tower := aimed_tower(direction)
+		if tower != null:
+			_give_to(tower)
+		else:
+			shoot(direction)
+
+
+## The asking tower the aim line along [param direction] runs into while the hero carries a word, or null: no word,
+## the server still grading the last one, no aim, no tower in line, or a skeleton in front of it.
+func aimed_tower(direction: Vector2) -> Tower:
+	if hero.carried == null or _busy or _over or direction == Vector2.ZERO:
+		return null
+	var asking: Array[Tower] = []
+	var spots := PackedVector2Array()
+	for tower: Tower in towers.all:
+		if tower.target != null:
+			asking.append(tower)
+			spots.append(tower.pos)
+	var walking := PackedVector2Array()
+	for enemy: Enemy in enemies.all:
+		if not enemy.dying:
+			walking.append(enemy.ground())
+	var hit := AimLine.tower_hit(hero.ground, direction, spots, walking, Balance.HERO_SHOT_RANGE, Balance.GIVE_AIM_RADIUS)
+	return asking[hit] if hit >= 0 else null
+
+
+## Fires one bolt of the hero's crossbow along [param direction] (ground plane: x east, y south), or at the nearest
+## skeleton within range for a zero direction (a tap). Returns the bolt, or null when no charge was ready or a tap
+## found nobody to aim at.
+func shoot(direction: Vector2) -> Projectile:
+	if _over or _paused or not hero.quiver.ready():
+		return null
+	var aim := direction
+	var aimed := aim.length() >= 0.01
+	if not aimed:
+		var target := enemies.nearest(hero.ground, Balance.HERO_SHOT_RANGE)
+		if target == null:
+			return null
+		aim = target.ground() - hero.ground
+	hero.quiver.use(HeroLevel.reload_time(_hero_level))
+	hero.face(aim)
+	var bolt := projectiles.fire_aimed(Catalog.HERO_BOLT, Projectile.Shooter.HERO, hero.position + Vector3(0, 1.2, 0),
+			aim, Balance.HERO_SHOT_RANGE)
+	bolt.aimed = aimed
+	bolt.damage = HeroShot.damage(aimed, 0.0, _hero_level)
 	tally.hero_shot()
 	hero.look.play(HeroLook.Action.SHOOT)
-	events.shot_fired.emit(projectiles.fire(Catalog.HERO_BOLT, Projectile.Shooter.HERO, Geo.to3(hero.ground, 1.4), target,
-			HeroLevel.damage_bonus(_hero_level)))
+	events.shot_fired.emit(bolt)
+	return bolt
 
 
 func _move_projectiles(dt: float) -> void:
-	for hit: Projectiles.Hit in projectiles.move(dt):
-		events.projectile_hit.emit(hit.projectile, hit.at)
-		if not hit.killed:
+	for hit: Projectiles.Hit in projectiles.move(dt, enemies.all):
+		var projectile := hit.projectile
+		# A bolt's damage depends on how far it flew (a long aimed shot counts most).
+		if projectile.from == Projectile.Shooter.HERO:
+			projectile.damage = HeroShot.damage(projectile.aimed, projectile.flown, _hero_level)
+		events.projectile_hit.emit(projectile, hit.at)
+		_on_hit(projectile.target, projectile.damage, projectile.from, projectile.tower)
+		# The master catapult's fire burns everyone around the target a little.
+		if projectile.kind.splash > 0.0:
+			var at := Vector2(hit.at.x, hit.at.z)
+			for other: Enemy in enemies.all.duplicate():
+				if other != projectile.target and other.ground().distance_to(at) <= projectile.kind.splash:
+					_on_hit(other, 1, projectile.from, projectile.tower)
+
+
+## A hit by a tower's projectile or the hero's bolt: armour takes its share, and a kill brings its points and its words - and
+## counts for the tower that fired. An enemy that fell earlier in the same frame takes nothing more: a second hit
+## must not kill twice.
+func _on_hit(enemy: Enemy, damage: int, by: Projectile.Shooter, tower: Tower = null) -> void:
+	# Once the level is over the score is final (it went into the record): arrows still in flight only fizzle.
+	if _over or enemy.dying or not is_instance_valid(enemy.node):
+		return
+	enemy.hp -= EnemyRules.damage_taken(damage, enemy.kind.armor)
+	if enemy.hp > 0:
+		return
+	Enemies.defeat(enemy)
+	if by == Projectile.Shooter.HERO:
+		tally.hero_kill()
+	if tower != null:
+		var leveled := tower.level.kill()
+		var ranked := _grow(tower, leveled)
+		if leveled or ranked:
+			events.tower_grew.emit(tower, leveled, ranked)
+	score.kill(enemy.kind)
+	events.enemy_defeated.emit(enemy, by)
+	# Small enemies bring points only; the bigger ones carry the words - from the groups the towers ask for. A full
+	# field gets golden sparks instead, so the player is never buried under words.
+	var fell := enemies.path_point(enemy)
+	for i: int in enemy.kind.drops:
+		if words.loose() >= Balance.MAX_LOOSE_WORDS:
+			score.spark()
+			events.sparks_dropped.emit(Geo.to3(fell.pos, 0.8))
 			continue
-		var enemy := hit.projectile.target
-		if hit.projectile.from == Projectile.Shooter.HERO:
-			tally.hero_kill()
-		score.kill(enemy.kind)
-		events.enemy_defeated.emit(enemy, hit.projectile.from)
-		# Small enemies bring points only; the bigger ones carry the words.
-		var fell := enemies.path_point(enemy)
-		for i: int in enemy.kind.drops:
-			var book := words.drop_beside(fell.pos, fell.dir)
-			if book != null:
-				events.word_appeared.emit(book)
+		var book := words.drop_beside(fell.pos, fell.dir, asking_groups(), asking_targets())
+		if book != null:
+			events.word_appeared.emit(book)
+		else:
+			# Every word of the run is out on the field or in the store: sparks, so a carrier is never worth nothing.
+			score.spark()
+			events.sparks_dropped.emit(Geo.to3(fell.pos, 0.8))
+
+
+## The meanings (tower ids) the towers ask for right now.
+func asking_targets() -> Array[String]:
+	var ids: Array[String] = []
+	for tower: Tower in towers.all:
+		if tower.target != null:
+			ids.append(tower.target.tower_id)
+	return ids
+
+
+## The token groups of the meanings the towers ask for right now; empty when the server named no groups.
+func asking_groups() -> Array[int]:
+	var groups: Array[int] = []
+	for tower: Tower in towers.all:
+		if tower.target != null and tower.target.group >= 0 and not groups.has(tower.target.group):
+			groups.append(tower.target.group)
+	return groups
 
 
 func _update_context() -> void:
@@ -240,7 +352,8 @@ func _update_context() -> void:
 	# The give button stays up as long as the hero carries a word next to a tower that still asks for one.
 	var carried: TowerToken = null if _busy else hero.carried
 	_give_tower = towers.nearest_asking(hero.ground, Balance.TOWER_REACH) if carried != null else null
-	controls.show_carry(carried.word if _give_tower != null else "", carried.word if carried != null else "")
+	controls.show_carry(carried.word if _give_tower != null else "", carried.word if carried != null else "",
+			words.can_store(hero.ground))
 
 
 func _pick_up(book: WordBook) -> void:
@@ -250,20 +363,22 @@ func _pick_up(book: WordBook) -> void:
 	# One word at a time (B-822): picking another one puts the carried one down here.
 	var previous := hero.release()
 	if previous != null:
-		events.word_appeared.emit(words.lay_down(previous, hero.ground))
+		events.word_appeared.emit(words.put_down(previous, hero.ground))
 	hero.carry(book.data)
 	hero.look.play(HeroLook.Action.PICK_UP)
 	events.word_picked_up.emit(book.data)
 	controls.refresh_nearby()
 
 
-## Sorting words: the carried word goes down next to the hero and stays there for later.
+## Sorting words: the carried word goes down next to the hero for later - into the store when he stands in it (it
+## keeps longest there), otherwise beside him.
 func _lay_down() -> void:
 	var token := hero.carried
 	if _over or _busy or token == null:
 		return
-	events.word_appeared.emit(words.lay_down(token, hero.ground))
-	Log.line("abgelegt '%s'" % token.word)
+	var book := words.put_down(token, hero.ground)
+	events.word_appeared.emit(book)
+	Log.line("%s '%s'" % ["eingelagert" if book.keep == WordBook.Keep.STORED else "abgelegt", token.word])
 	hero.release()
 	hero.look.play(HeroLook.Action.LAY_DOWN)
 	events.word_laid_down.emit(token)
@@ -271,13 +386,19 @@ func _lay_down() -> void:
 
 
 func _assign() -> void:
-	var tower := _give_tower
+	_give_to(_give_tower)
+
+
+## Hands the carried word to [param tower] - by the give button beside it, or thrown along the aim line - and lets
+## the server grade it.
+func _give_to(tower: Tower) -> void:
 	var token := hero.carried
 	if _busy or _over or tower == null or tower.target == null or token == null:
 		return
 	var target := tower.target
 	_busy = true
 	controls.hide_give()
+	hero.face(tower.pos - hero.ground)
 	hero.look.play(HeroLook.Action.GIVE)
 	events.word_given.emit(tower, token)
 	var result := await _session.assign(token, target)
@@ -300,21 +421,34 @@ func _assign() -> void:
 	Log.line("assign '%s' -> '%s': %s" % [token.word, target.prompt,
 		"richtig" if graded.correct else "falsch, erwartet " + graded.expected])
 	if graded.correct:
-		words.pool.consume(token.token_id)
+		words.pool.consume(token.token_id, target.tower_id)
 		graded.value = target.value
-		graded.became_strong = tower.ammo.refill(target.value)
+		tower.ammo.refill(target.value)
 		graded.leveled = tower.level.add(target.value)
 		score.word(target.value)
-		if graded.leveled:
-			score.tower_level(tower.level.level)
-			Log.line("turm '%s' Stufe %d" % [tower.kind.id, tower.level.level])
+		graded.ranked_up = _grow(tower, graded.leveled)
 		tower.target = _session.next_target()
 	else:
-		# The word is gone from the hand; it goes back into the pool and drops again later.
+		# The word is gone from the hand; it goes back into the pool and drops again later. A tower loses shots, the
+		# castle - which has shots without end - a piece of its way to the next level.
 		words.pool.give_back(token.token_id)
-		tower.ammo.penalize()
+		if tower.ammo.unlimited:
+			graded.lost = tower.level.lose(target.value)
+		else:
+			tower.ammo.penalize()
 	hero.look.play(HeroLook.Action.CORRECT if graded.correct else HeroLook.Action.WRONG)
 	events.word_assigned.emit(graded)
+
+
+## Books a tower's new level and lifts it to the rank it reached; returns whether the rank rose.
+func _grow(tower: Tower, leveled: bool) -> bool:
+	if leveled:
+		score.tower_level(tower.level.level)
+		Log.line("turm Stufe %d" % tower.level.level)
+	if not towers.promote(tower):
+		return false
+	Log.line("turm Rang %s" % tower.current().title)
+	return true
 
 
 ## The run for the result screen.

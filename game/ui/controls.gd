@@ -18,6 +18,9 @@ signal give_up_pressed
 ## A word of the pick-up list was pressed.
 signal book_picked(book: WordBook)
 
+## Width of the bottom right corner kept free for the aim stick.
+const AIM_CORNER: float = 330.0
+
 const PAUSE_MENU: PackedScene = preload("res://ui/pause_menu.tscn")
 
 var _pick_panel: VBoxContainer = VBoxContainer.new()
@@ -95,14 +98,15 @@ func refresh_nearby() -> void:
 	_pick_signature = ""
 
 
-## Shows the give button for a word (or hides it with "") and the lay-down button for the carried word.
-func show_carry(give_word: String, drop_word: String) -> void:
+## Shows the give button for a word (or hides it with "") and the lay-down button for the carried word; in the store
+## (with a free place) it stores the word instead.
+func show_carry(give_word: String, drop_word: String, storing: bool = false) -> void:
 	_give.visible = give_word != ""
 	if give_word != "":
 		_give.text = "„%s“\ngeben" % give_word
 	_drop.visible = drop_word != ""
 	if drop_word != "":
-		_drop.text = "„%s“ ablegen" % drop_word
+		_drop.text = ("„%s“ einlagern" if storing else "„%s“ ablegen") % drop_word
 
 
 ## Hides the give button while the server grades.
@@ -159,11 +163,22 @@ func banner() -> String:
 	return _banner.text if _banner.modulate.a > 0.0 else ""
 
 
+## Whether a screen point lies on one of the buttons, so the aim stick leaves that touch to the button.
+func covers(point: Vector2) -> bool:
+	for control: Control in [_give, _drop, _pause, _pick_panel] as Array[Control]:
+		if control.visible and control.get_global_rect().grow(8).has_point(point):
+			return true
+	return _pause_menu.visible
+
+
 ## Places the controls for the current screen size; call every frame.
 func layout(screen: Vector2) -> void:
 	_pick_panel.position = Vector2(screen.x - _pick_panel.size.x - 28, 110)
-	_give.position = screen - _give.size - Vector2(28, 28)
-	_drop.position = Vector2(screen.x - _drop.size.x - 28, (_give.position.y if _give.visible else screen.y) - _drop.size.y - 18)
+	# The bottom right corner belongs to the aim stick - shooting is what the right thumb does most (wish of the
+	# father, 2026-11-28); giving and laying down sit left of it.
+	var right := screen.x - AIM_CORNER
+	_give.position = Vector2(right - _give.size.x, screen.y - _give.size.y - 28)
+	_drop.position = Vector2(right - _drop.size.x, (_give.position.y if _give.visible else screen.y) - _drop.size.y - 18)
 	_pause.position = Vector2(screen.x - _pause.size.x - 20, 14)
 	_feedback.size = Vector2(screen.x, 60)
 	_feedback.position = Vector2(0, screen.y * 0.16)

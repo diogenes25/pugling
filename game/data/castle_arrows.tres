@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="TowerRank" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/tower_rank.gd" id="1"]
+[ext_resource type="Resource" path="res://data/bolt.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "Burg"
+from_level = 1
+min_words = 0
+model = ""
+model_scale = 1.4
+shot = ExtResource("2")
+shot_interval = 2.0
+muzzle_height = 4.6
+volley = 1
+blast = false
+glow = false
+news = "Die Burg schießt Pfeile."

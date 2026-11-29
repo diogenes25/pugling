@@ -19,13 +19,14 @@ enum Kind {
 	TOWER,
 	CHECK,
 	RING,
+	EXIT,
 }
 
 ## The German word for each kind: what a screen reader - and the smoke runs - read in place of the picture.
 const CAPTIONS: Dictionary[Kind, String] = {
 	Kind.COIN: "Münzen", Kind.GEM: "Gems", Kind.TROPHY: "Trophäen", Kind.FLAME: "Serie", Kind.CHEST: "Truhe",
 	Kind.CLOCK: "Spielzeit", Kind.GEAR: "Einstellungen", Kind.BOOK: "Wörter", Kind.MAP: "Karte", Kind.STAR: "Rekord",
-	Kind.SWORDS: "Spielen", Kind.TOWER: "Turm", Kind.CHECK: "erledigt", Kind.RING: "offen",
+	Kind.SWORDS: "Spielen", Kind.TOWER: "Turm", Kind.CHECK: "erledigt", Kind.RING: "offen", Kind.EXIT: "Ende",
 }
 
 const OUTLINE := Color(0.1, 0.07, 0.05)
@@ -133,6 +134,14 @@ func _draw() -> void:
 			draw_polyline(PackedVector2Array([Vector2(0.26, 0.52), Vector2(0.44, 0.7), Vector2(0.76, 0.32)]), Color.WHITE, 0.1)
 		Kind.RING:
 			draw_arc(Vector2(0.5, 0.5), 0.36, 0.0, TAU, 32, Color(1, 1, 1, 0.7), 0.08, true)
+		Kind.EXIT:
+			# An open door with an arrow leading out of it.
+			_shape([Vector2(0.12, 0.08), Vector2(0.62, 0.08), Vector2(0.62, 0.92), Vector2(0.12, 0.92)], OUTLINE)
+			_shape([Vector2(0.18, 0.14), Vector2(0.56, 0.14), Vector2(0.56, 0.86), Vector2(0.18, 0.86)], Color(0.2, 0.16, 0.12))
+			_shape([Vector2(0.18, 0.14), Vector2(0.42, 0.22), Vector2(0.42, 0.94), Vector2(0.18, 0.86)], Color(0.72, 0.45, 0.2))
+			_disc(Vector2(0.37, 0.54), 0.03, Color(1.0, 0.82, 0.25))
+			draw_line(Vector2(0.5, 0.5), Vector2(0.86, 0.5), Color(0.95, 0.35, 0.3), 0.09)
+			_shape([Vector2(0.96, 0.5), Vector2(0.78, 0.34), Vector2(0.78, 0.66)], Color(0.95, 0.35, 0.3))
 
 
 func _disc(centre: Vector2, radius: float, color: Color) -> void:

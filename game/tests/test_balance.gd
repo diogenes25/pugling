@@ -36,6 +36,9 @@ func _first_dry_wave(waves: int, fed: bool, specials: bool = false) -> int:
 					return number
 				ammo[tower].use()
 				hp -= EnemyRules.damage_taken(1 + level[tower].damage_bonus(), kind.armor)
+				# The last hit counts as the tower's kill and feeds its level.
+				if hp <= 0:
+					level[tower].kill()
 			words += kind.drops
 		# A tenth of a wave's shots hits an enemy that is already falling.
 		var wasted := plan.troop(number).size() / 10 + 1
@@ -70,3 +73,151 @@ func test_the_words_of_the_first_wave_outweigh_the_shots_of_the_second() -> void
 	for kind: EnemyKind in plan.troop(2):
 		demand += kind.hp + int(kind.hp_per_wave)
 	check(supply >= demand, "the first wave's words (%d shots, even well learned ones) to cover the second wave (%d hits)" % [supply, demand])
+
+
+## The hero alone on the first map: how many skeletons of wave [param number] reach the castle. The model is on the
+## hero's side - he is always in range of every skeleton, fires at the one that will reach the castle first the moment
+## a shot is loaded, and every bolt lands - so a wave he cannot hold here he cannot hold in a real run either.
+func _escaped_from_hero(number: int, hero_level: int) -> int:
+	var def := Catalog.LEVELS[0]
+	var plan := WavePlan.new(def.spawn_interval, def.monster_speed, 1, MINION, WARRIOR, BOSS)
+	plan.runner = Catalog.RUNNER
+	plan.shield = Catalog.SHIELD
+	plan.healer = Catalog.HEALER
+	var length := Geo.length(def.paths[0])
+	var gap := maxf(def.spawn_interval * Balance.WAVE_INTERVAL_FLOOR,
+			def.spawn_interval * (Balance.WAVE_INTERVAL_START - Balance.WAVE_INTERVAL_RAMP * (number - 1)))
+	var speed := def.monster_speed + minf(Balance.MAX_SPEED_RAMP, Balance.WAVE_SPEED_RAMP * (number - 1))
+	var damage := HeroShot.damage(true, Balance.HERO_MODEL_DISTANCE, hero_level)
+	var reload := HeroLevel.reload_time(hero_level)
+	var quiver := Quiver.new()
+	var step := 0.05
+	# Every skeleton as [arrival on the map, arrival at the castle, hit points, armour].
+	var coming: Array[Array] = []
+	var troop := plan.troop(number)
+	for i: int in troop.size():
+		var kind := troop[i]
+		coming.append([i * gap, i * gap + length / (speed * kind.speed_factor), kind.hp + int(kind.hp_per_wave * (number - 1)), kind.armor])
+	var on_map: Array[Array] = []
+	var clock := 0.0
+	var escaped := 0
+	while not coming.is_empty() or not on_map.is_empty():
+		while not coming.is_empty() and coming[0][0] <= clock:
+			on_map.append(coming.pop_front())
+		for enemy: Array in on_map.duplicate():
+			if enemy[1] < clock:
+				on_map.erase(enemy)
+				escaped += 1
+		if on_map.is_empty():
+			if not coming.is_empty():
+				quiver.tick(coming[0][0] - clock, reload)
+				clock = coming[0][0]
+			continue
+		if quiver.use(reload):
+			var first: Array = on_map[0]
+			for enemy: Array in on_map:
+				if enemy[1] < first[1]:
+					first = enemy
+			first[2] -= EnemyRules.damage_taken(damage, first[3])
+			if first[2] <= 0:
+				on_map.erase(first)
+		quiver.tick(step, reload)
+		clock += step
+	return escaped
+
+
+func test_a_hero_alone_cannot_hold_the_waves_even_walking_along_every_skeleton() -> void:
+	# Measured with the old bolt (one damage every second): the first skeleton got through in wave 5, the castle fell
+	# in wave 7. Aimed shots from mid range take three (decision of the father, 2026-11-28: good aim pays), which buys
+	# the hero one wave more - and no more than that.
+	var lost := 0
+	var first_breach := 0
+	var fallen := 0
+	for number: int in range(1, 11):
+		var escaped := _escaped_from_hero(number, 1)
+		if escaped > 0 and first_breach == 0:
+			first_breach = number
+		lost += escaped
+		if lost >= Balance.CASTLE_LIVES and fallen == 0:
+			fallen = number
+	check(first_breach > 0 and first_breach <= 7, "the first skeleton to get past the hero by wave 7 (wave %d)" % first_breach)
+	check(fallen > 0 and fallen <= 8, "the castle to fall by wave 8 with the hero alone (wave %d)" % fallen)
+
+
+## The castle and (when [param with_hero]) the hero on the first map without words, step by step: the hero as in
+## [method _escaped_from_hero], the castle shooting its first rank at the enemy closest to it within its reach of the
+## path's end. Returns how many skeletons of wave [param number] reach the castle.
+func _escaped_from_castle(number: int, with_hero: bool) -> int:
+	var def := Catalog.LEVELS[0]
+	var plan := WavePlan.new(def.spawn_interval, def.monster_speed, 1, MINION, WARRIOR, BOSS)
+	plan.runner = Catalog.RUNNER
+	plan.shield = Catalog.SHIELD
+	plan.healer = Catalog.HEALER
+	var length := Geo.length(def.paths[0])
+	var gap := maxf(def.spawn_interval * Balance.WAVE_INTERVAL_FLOOR,
+			def.spawn_interval * (Balance.WAVE_INTERVAL_START - Balance.WAVE_INTERVAL_RAMP * (number - 1)))
+	var speed := def.monster_speed + minf(Balance.MAX_SPEED_RAMP, Balance.WAVE_SPEED_RAMP * (number - 1))
+	var arrows := Catalog.CASTLE_TOWER.ranks[0]
+	# Every skeleton as [arrival, speed, hit points, armour, distance walked, arrival at the castle].
+	var coming: Array[Array] = []
+	var troop := plan.troop(number)
+	for i: int in troop.size():
+		var kind := troop[i]
+		var walk := speed * kind.speed_factor
+		coming.append([i * gap, walk, kind.hp + int(kind.hp_per_wave * (number - 1)), kind.armor, 0.0, i * gap + length / walk])
+	var on_map: Array[Array] = []
+	var clock := 0.0
+	var quiver := Quiver.new()
+	var reload := HeroLevel.reload_time(1)
+	var castle_ready := 0.0
+	var escaped := 0
+	var step := 0.05
+	while not coming.is_empty() or not on_map.is_empty():
+		while not coming.is_empty() and coming[0][0] <= clock:
+			on_map.append(coming.pop_front())
+		for enemy: Array in on_map.duplicate():
+			enemy[4] += enemy[1] * step
+			if enemy[4] >= length:
+				on_map.erase(enemy)
+				escaped += 1
+		if with_hero and not on_map.is_empty() and quiver.use(reload):
+			var first: Array = on_map[0]
+			for enemy: Array in on_map:
+				if enemy[5] < first[5]:
+					first = enemy
+			first[2] -= EnemyRules.damage_taken(HeroShot.damage(true, Balance.HERO_MODEL_DISTANCE, 1), first[3])
+			if first[2] <= 0:
+				on_map.erase(first)
+		quiver.tick(step, reload)
+		if clock >= castle_ready:
+			var closest: Array = []
+			for enemy: Array in on_map:
+				if enemy[4] >= length - Catalog.CASTLE_TOWER.attack_range and (closest.is_empty() or enemy[4] > closest[4]):
+					closest = enemy
+			if not closest.is_empty():
+				closest[2] -= EnemyRules.damage_taken(arrows.shot.damage, closest[3])
+				castle_ready = clock + arrows.shot_interval
+				if closest[2] <= 0:
+					on_map.erase(closest)
+		clock += step
+	return escaped
+
+
+## The wave in which ten skeletons have reached the castle, or 0 within twelve waves.
+func _castle_falls(escaped: Callable) -> int:
+	var lost := 0
+	for number: int in range(1, 13):
+		lost += escaped.call(number)
+		if lost >= Balance.CASTLE_LIVES:
+			return number
+	return 0
+
+
+func test_the_castle_alone_falls_early_and_does_not_carry_the_hero_further() -> void:
+	# Measured 2026-11-28: the castle alone falls in wave 3, the hero alone in wave 8, both together in wave 8. The
+	# castle's arrows must not turn a run without words into a longer one.
+	var alone := _castle_falls(func(number: int) -> int: return _escaped_from_castle(number, false))
+	var together := _castle_falls(func(number: int) -> int: return _escaped_from_castle(number, true))
+	check(alone > 0 and alone <= 3, "the castle alone to fall by wave 3 (wave %d)" % alone)
+	check(together > 0 and together <= 8, "castle and hero without words to fall by wave 8 like the hero alone (wave %d)" % together)
+

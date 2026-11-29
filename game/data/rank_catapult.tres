@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="TowerRank" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/tower_rank.gd" id="1"]
+[ext_resource type="Resource" path="res://data/fire_boulder.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "Katapult"
+from_level = 5
+min_words = 5
+model = "building_tower_catapult_blue"
+model_scale = 1.6
+shot = ExtResource("2")
+shot_interval = 1.5
+muzzle_height = 3.4
+blast = true
+glow = false
+news = "Der Turm schleudert jetzt Feuerbälle!"

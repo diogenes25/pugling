@@ -19,8 +19,11 @@ func setup(events: GameEvents, scene: Node3D, controls: LevelControls, towers: T
 	_towers = towers
 	_controls = controls
 	events.projectile_hit.connect(_on_projectile_hit)
+	events.word_given.connect(_on_word_given)
 	events.tower_fired.connect(_on_tower_fired)
+	events.tower_grew.connect(_on_tower_grew)
 	events.word_appeared.connect(_on_word_appeared)
+	events.sparks_dropped.connect(_on_sparks_dropped)
 	events.castle_hit.connect(_on_castle_hit)
 	events.enemy_healed.connect(_on_enemy_healed)
 	events.word_assigned.connect(_on_word_assigned)
@@ -31,7 +34,18 @@ func setup(events: GameEvents, scene: Node3D, controls: LevelControls, towers: T
 	events.level_ended.connect(_on_level_ended)
 
 
+## The word flies from the hero to the tower - from beside it (give button) or across the field (thrown by aiming).
+func _on_word_given(tower: Tower, _token: TowerToken) -> void:
+	var hero := (_scene as Level).hero
+	Fx.fly(_scene, Models.character("spellbook_closed.gltf"), hero.position + Vector3(0, 2.5, 0), Geo.to3(tower.pos, 3.0), 0.35)
+
+
 func _on_projectile_hit(projectile: Projectile, at: Vector3) -> void:
+	if projectile.from == Projectile.Shooter.HERO:
+		# The hero sees what his bolt took: gold and bigger for a long shot, so aiming from afar feels worth it.
+		var long := HeroShot.long_shot(projectile.aimed, projectile.flown)
+		Fx.number(_scene, at + Vector3(0, 0.6, 0), ("-%d!" if long else "-%d") % projectile.damage,
+				UiKit.GOLD if long else Color.WHITE, 1.4 if long else 1.0)
 	var kind := projectile.kind
 	if kind.arc > 0.0:
 		Fx.burst(_scene, at, kind.color.lightened(0.3), 22, 0.7)
@@ -41,14 +55,18 @@ func _on_projectile_hit(projectile: Projectile, at: Vector3) -> void:
 
 func _on_tower_fired(shot: Towers.Shot) -> void:
 	var tower := shot.tower
-	if not tower.kind.blast:
+	if not tower.current().blast:
 		return
-	Fx.blast(_scene, Geo.to3(tower.pos, tower.kind.muzzle_height))
+	Fx.blast(_scene, Geo.to3(tower.pos, tower.current().muzzle_height))
 	Fx.recoil(tower.model)
 
 
 func _on_word_appeared(book: WordBook) -> void:
 	Fx.burst(_scene, Geo.to3(book.pos, 0.8), UiKit.GOLD, 14, 0.5)
+
+
+func _on_sparks_dropped(at: Vector3) -> void:
+	Fx.burst(_scene, at, UiKit.GOLD, 36, 0.9)
 
 
 func _on_enemy_healed(enemy: Enemy) -> void:
@@ -62,15 +80,33 @@ func _on_castle_hit(at: Vector3) -> void:
 
 func _on_word_assigned(graded: GameEvents.Assignment) -> void:
 	Fx.burst(_scene, Geo.to3(graded.tower.pos, 3.2), GOOD if graded.correct else BAD, 40)
-	if not graded.correct:
+	if not graded.correct and graded.tower.ammo.unlimited:
+		_controls.say("Falsch – „%s“ heißt „%s“  −%d Kraft" % [graded.target.prompt, graded.expected, graded.lost], Color.SALMON)
+	elif not graded.correct:
 		_controls.say("Falsch – „%s“ heißt „%s“  −%d Schuss" % [graded.target.prompt, graded.expected, Balance.WRONG_PENALTY], Color.SALMON)
+	elif graded.ranked_up:
+		_rank_up(graded.tower)
 	elif graded.leveled:
 		Fx.burst(_scene, Geo.to3(graded.tower.pos, 4.4), UiKit.GOLD, 70, 1.4)
 		_controls.say("Turm steigt auf Stufe %d!  +%d Schaden" % [graded.tower.level.level, graded.tower.level.damage_bonus()], UiKit.GOLD)
-	elif graded.became_strong:
-		_controls.say("Richtig! Der Turm schießt jetzt %s ★" % graded.tower.kind.strong_shot_name, Color.LIGHT_GREEN)
 	else:
 		_controls.say("Richtig! „%s“ = „%s“  +%d Schuss  +%d Kraft" % [graded.word.word, graded.target.prompt, TowerAmmo.refill_size(graded.value), graded.value], Color.LIGHT_GREEN)
+
+
+func _on_tower_grew(tower: Tower, leveled: bool, ranked_up: bool) -> void:
+	if ranked_up:
+		_rank_up(tower)
+	elif leveled:
+		Fx.burst(_scene, Geo.to3(tower.pos, 4.4), UiKit.GOLD, 40, 1.0)
+
+
+## A tower reached its next rank: dust and gold where the new model stands, the rank as a banner.
+func _rank_up(tower: Tower) -> void:
+	var rank := tower.current()
+	Fx.burst(_scene, Geo.to3(tower.pos, 1.0), Color(0.6, 0.5, 0.4), 60, 1.6)
+	Fx.burst(_scene, Geo.to3(tower.pos, 4.4), UiKit.GOLD, 90, 1.6)
+	_controls.announce("%s!" % rank.title, rank.news, UiKit.GOLD)
+	_controls.say(rank.news, UiKit.GOLD)
 
 
 func _on_wave_started(number: int) -> void:

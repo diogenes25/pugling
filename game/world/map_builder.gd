@@ -1,7 +1,7 @@
 class_name MapBuilder
 extends Object
 ## Builds the 3D scenery of a map from its [LevelDef]: a hex field (grass, or water where the river runs), the roads
-## of the monster paths, bridges, the castle, mountains, and trees and rocks scattered by the map's seed. Whatever
+## of the monster paths, bridges, the castle, mountains, and a forest beyond the edge (the field itself stays open). Whatever
 ## repeats is drawn as a MultiMesh - a few draw calls instead of thousands of nodes. The order of the random draws
 ## decides how a map looks, so keep it when changing this file.
 
@@ -16,6 +16,14 @@ const RIVER_HALF_CELLS: float = 2.2
 const TREES: Array[String] = ["trees_A_large", "trees_A_medium", "trees_B_large", "trees_B_medium", "tree_single_A", "tree_single_B"]
 const ROCKS: Array[String] = ["rock_single_A", "rock_single_B", "rock_single_C"]
 const MOUNTAINS: Array[String] = ["mountain_A_grass_trees", "mountain_B_grass_trees", "hills_A_trees"]
+## The store's tent and goods around its edge, as offsets from its spot (left out where a road runs).
+const STORE_GOODS: Dictionary[Vector2, String] = {
+	Vector2(0, -3.4): "tent",
+	Vector2(3.2, 0.6): "crate_A_big",
+	Vector2(-3.2, 0.8): "sack",
+	Vector2(2.6, -2.2): "barrel",
+	Vector2(-2.6, -2.2): "crate_A_big",
+}
 const CAMP: Dictionary[Vector2, String] = {
 	Vector2(-2.6, 2.2): "flag_blue",
 	Vector2(2.7, 2.0): "flag_blue",
@@ -97,6 +105,7 @@ static func build(def: LevelDef, parent: Node3D) -> MapInfo:
 	for spot: Vector2 in def.tower_spots:
 		draft.keep_clear(spot, 2.8)
 	draft.keep_clear(def.player_start, 2.5)
+	_add_store(def, parent, map, draft)
 
 	for spot: Vector2 in def.mountains:
 		var mountain := MOUNTAINS[rng.randi_range(0, MOUNTAINS.size() - 1)]
@@ -104,18 +113,8 @@ static func build(def: LevelDef, parent: Node3D) -> MapInfo:
 		map.block(spot, 2.0)
 		draft.keep_clear(spot, 3.2)
 
-	# Inside: loose trees and rocks the hero walks around.
-	var inside := int(def.size.x * def.size.y / 16)
-	for i: int in inside:
-		var at := Vector2(rng.randf_range(1, def.size.x - 1), rng.randf_range(1, def.size.y - 1))
-		if not draft.clear(at, 2.6):
-			continue
-		var rock := rng.randf() < 0.25
-		var size := rng.randf_range(0.9, 1.3)
-		var model := ROCKS[rng.randi_range(0, ROCKS.size() - 1)] if rock else TREES[rng.randi_range(0, TREES.size() - 1)]
-		draft.put(model, at, size, rng.randf() * TAU)
-		map.block(at, (0.45 if rock else 0.7) * size)
-		draft.keep_clear(at, 1.7)
+	# Inside the map no trees or rocks (wish of the father, 2026-11-28): they looked walkable, the hero kept walking
+	# around them, and the field is for running back and forth between words and towers.
 
 	# Beyond the edge: a dense forest with the odd mountain, so the world does not end on screen.
 	var z := -BORDER
@@ -142,6 +141,23 @@ static func build(def: LevelDef, parent: Node3D) -> MapInfo:
 	for model: String in draft.placed:
 		_add_multi(parent, model, draft.placed[model])
 	return map
+
+
+## The store: a pale ring on the ground for its border, a tent and goods around it - no random draws, so the map
+## around it looks the same as before.
+static func _add_store(def: LevelDef, parent: Node3D, map: MapInfo, draft: Draft) -> void:
+	parent.add_child(Fx.ring(Geo.to3(def.store_spot, 0.08), Balance.STORE_RADIUS, Color(0.95, 0.9, 0.7, 0.55)))
+	draft.keep_clear(def.store_spot, Balance.STORE_RADIUS + 1.6)
+	for offset: Vector2 in STORE_GOODS:
+		var at := def.store_spot + offset
+		var off_road := true
+		for path: PackedVector2Array in def.paths:
+			off_road = off_road and Geo.dist_to_polyline(at, path) > 1.6
+		if not off_road:
+			continue
+		var model := STORE_GOODS[offset]
+		draft.put(model, at, 1.6 if model == "tent" else 1.2, atan2(-offset.x, -offset.y))
+		map.block(at, 1.1 if model == "tent" else 0.6)
 
 
 static func _far_from_bridges(def: LevelDef, at: Vector2) -> bool:

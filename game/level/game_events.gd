@@ -24,8 +24,11 @@ class Assignment:
 	## The right word for the tower's meaning (shown after a wrong one).
 	var expected: String
 
-	## The refill just turned the tower strong.
-	var became_strong: bool
+	## The word lifted the tower to its next rank.
+	var ranked_up: bool
+
+	## Power a wrong word took from the castle (0 at a tower: there it costs shots).
+	var lost: int
 
 	## What the word was worth for the tower (0 for a wrong one).
 	var value: int
@@ -55,11 +58,15 @@ signal shot_fired(projectile: Projectile)
 @warning_ignore("unused_signal")
 signal tower_fired(shot: Towers.Shot)
 
+## A tower's kill lifted it a level or a rank (a correct word reports that with [signal word_assigned]).
+@warning_ignore("unused_signal")
+signal tower_grew(tower: Tower, leveled: bool, ranked_up: bool)
+
 ## A projectile reached its living target, at the given point.
 @warning_ignore("unused_signal")
 signal projectile_hit(projectile: Projectile, at: Vector3)
 
-## A skeleton was defeated; the shooter says who finished it off.
+## A skeleton was defeated; the shooter says who finished it off (a tower or the hero's sword).
 @warning_ignore("unused_signal")
 signal enemy_defeated(enemy: Enemy, by: Projectile.Shooter)
 
@@ -74,6 +81,10 @@ signal castle_hit(at: Vector3)
 ## A book appeared on the field (dropped by a skeleton or laid down by the hero).
 @warning_ignore("unused_signal")
 signal word_appeared(book: WordBook)
+
+## A carrier fell while the field was full: golden sparks and points at the given point instead of a word.
+@warning_ignore("unused_signal")
+signal sparks_dropped(at: Vector3)
 
 ## A book went back into the pool unpicked.
 @warning_ignore("unused_signal")

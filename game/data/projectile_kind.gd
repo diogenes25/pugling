@@ -1,6 +1,6 @@
 class_name ProjectileKind
 extends Resource
-## One kind of projectile as data (bolt.tres, fire_arrow.tres, boulder.tres, fire_boulder.tres, hero_bolt.tres).
+## One kind of projectile as data (bolt.tres, fire_arrow.tres, boulder.tres, fire_boulder.tres, master_boulder.tres).
 
 ## Name for logs and for picking the sound.
 @export var id: String = ""
@@ -20,8 +20,15 @@ extends Resource
 ## A model from the scenery pack instead of the plain sphere ("" for the sphere).
 @export var model: String = ""
 
+## A prop from the character pack that flies nose first, by file name ("" for none): the arrow. It wins over
+## [member model].
+@export var prop: String = ""
+
 ## Height of the bow the projectile flies, in units; 0 flies straight (arrows), more is a lobbed stone.
 @export var arc: float = 0.0
 
 ## Leaves a trail of sparks while it flies.
 @export var burning: bool = false
+
+## Enemies within this radius of the hit take one point too (the master catapult's fire); 0 hits only the target.
+@export var splash: float = 0.0

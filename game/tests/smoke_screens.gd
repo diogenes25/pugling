@@ -160,6 +160,32 @@ Lichtung  ›]", "[Einstellungen]"])
 	await _back("einstellungen")
 	_expect("zurück von einstellungen", ["[SPIELEN]"])
 
+	# "Ende" asks before the app closes; "Nein" and a second back press keep the start screen. Quitting is recorded
+	# here instead of done, so a start screen that closed at once would turn this red instead of ending the run green.
+	var quits: Array[int] = [0]
+	var real_quit: Callable = _main.get("quit_app")
+	_main.set("quit_app", func() -> void: quits[0] += 1)
+	_check(not _quit_question_open(), "die Rückfrage ist zu, bevor jemand fragt")
+	_press("Ende")
+	await _frames(2)
+	_expect("ende gefragt", ["Willst du aufhören?", "[Ja]", "[Nein]"])
+	_check(_quit_question_open(), "„Ende“ öffnet die Rückfrage")
+	await UiDriver.shot(get_tree(), "4a-ende")
+	_press("Nein")
+	await _frames(2)
+	_check(not _quit_question_open() and quits[0] == 0, "„Nein“ schließt die Rückfrage, ohne zu beenden")
+	_expect("ende abgelehnt", ["[SPIELEN]"])
+	await _back("startseite")
+	_check(_quit_question_open() and quits[0] == 0, "die Zurück-Taste auf der Startseite fragt, statt die App zu schließen")
+	_expect("zurück auf der startseite", ["Willst du aufhören?", "[SPIELEN]"])
+	await _back("rückfrage")
+	_check(not _quit_question_open() and quits[0] == 0, "ein zweites Zurück schließt die Rückfrage wie „Nein“")
+	_press("Ende")
+	_press("Ja")
+	await _frames(2)
+	_check(quits[0] == 1 and not _quit_question_open(), "„Ja“ beendet die App")
+	_main.set("quit_app", real_quit)
+
 	# One tap starts a run on the chosen map with the chosen words.
 	_press("SPIELEN")
 	await _play_until_result()
@@ -272,6 +298,13 @@ func _back(from: String) -> void:
 	Log.line("bild Zurück-Taste auf %s" % from)
 	_main.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
 	await _frames(6)
+
+
+func _quit_question_open() -> bool:
+	for node: Node in _main.find_children("*", "", true, false):
+		if node is ConfirmDialog and (node as ConfirmDialog).visible:
+			return true
+	return false
 
 
 func _frames(count: int) -> void:

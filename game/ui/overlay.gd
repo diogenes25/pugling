@@ -1,17 +1,23 @@
 class_name Overlay
 extends Control
 ## Draws everything that has to stay readable on a phone flat over the 3D scene: the words on the books, the
-## skeletons' health bars, the tower panels with meaning and ammo, the badges pointing to towers off screen, the HUD
-## and the joystick. It only reads the game state; the level asks for a redraw every frame.
+## skeletons' health bars, the tower panels with meaning and ammo, the badges pointing to towers off screen, the HUD,
+## the joystick, and the aim stick with the hero's shots and his aim line. It only reads the game state; the level asks for a redraw every frame.
 
 const FULL_AMMO_BAR: int = 20
+const RANK_COLORS: Array[Color] = [Color(0.08, 0.1, 0.2, 0.82), Color(0.22, 0.27, 0.36, 0.88),
+	Color(0.45, 0.18, 0.05, 0.88), Color(0.6, 0.1, 0.05, 0.92)]
 const INK := Color(0.2, 0.12, 0.0)
+const SHOT_READY := Color(1.0, 0.65, 0.2)
 
 ## The level's clock, for pulsing.
 var clock: float = 0.0
 
 ## The tower the give button currently points at, or null.
 var chosen: Tower
+
+## The tower the aim line leads to with a word in hand (letting go gives the word), or null.
+var giving: Tower
 
 var _camera: Camera3D
 var _words: WordBooks
@@ -20,6 +26,7 @@ var _towers: Towers
 var _hero: Hero
 var _tally: RunTally
 var _stick: TouchStick
+var _aim: AimStick
 var _score: RunScore
 var _boxes: Dictionary[String, StyleBoxFlat] = {}
 var _font: Font = ThemeDB.fallback_font
@@ -27,7 +34,7 @@ var _font: Font = ThemeDB.fallback_font
 
 ## Hands the overlay what it draws.
 func setup(camera: Camera3D, words: WordBooks, enemies: Enemies, towers: Towers, hero: Hero, tally: RunTally, stick: TouchStick,
-		score: RunScore) -> void:
+		score: RunScore, aim: AimStick) -> void:
 	_camera = camera
 	_words = words
 	_enemies = enemies
@@ -36,6 +43,7 @@ func setup(camera: Camera3D, words: WordBooks, enemies: Enemies, towers: Towers,
 	_tally = tally
 	_stick = stick
 	_score = score
+	_aim = aim
 
 
 func _draw() -> void:
@@ -46,7 +54,11 @@ func _draw() -> void:
 	for book: WordBook in _words.all:
 		var at := _project(book.node.position + Vector3(0, 1.1, 0), screen)
 		if book.node.visible and _inside(at, screen, 0.0):
-			_pill(at, book.data.word, 24, Color(UiKit.GOLD, 0.95), INK)
+			# Stored words stand close together: a smaller, paler label keeps them apart and marks them as kept.
+			if book.keep == WordBook.Keep.STORED:
+				_pill(at, short_label(book.data.word), 18, Color(0.95, 0.9, 0.75, 0.95), INK)
+			else:
+				_pill(at, short_label(book.data.word), 22, Color(UiKit.GOLD, 0.95), INK)
 
 	for enemy: Enemy in _enemies.all:
 		var at := _project(enemy.node.position + Vector3(0, 2.1, 0), screen)
@@ -66,6 +78,7 @@ func _draw() -> void:
 		if _inside(head, screen, 0.0):
 			_pill(head, _hero.carried.word, 26, UiKit.GOLD, INK, Color.WHITE, 3)
 
+	_draw_aim(screen)
 	_draw_hud()
 
 	# Joystick: a hint where the left thumb goes, and the stick while it is held.
@@ -73,6 +86,71 @@ func _draw() -> void:
 	draw_circle(center, 95, Color(1, 1, 1, 0.12))
 	draw_arc(center, 95, 0, TAU, 48, Color(1, 1, 1, 0.35), 3, true)
 	draw_circle(center + _stick.vector * TouchStick.REACH, 40, Color(1, 1, 1, 0.45))
+
+
+## The hero's crossbow: his shots below his feet, the line where the bolt will fly while the right thumb aims, and
+## the aim stick (a hint where the right thumb goes while it is not held).
+func _draw_aim(screen: Vector2) -> void:
+	var feet := _project(_hero.position, screen)
+	var quiver := _hero.quiver
+	var width := 30.0
+	var left := feet.x - (quiver.capacity() * (width + 5) - 5) / 2
+	for i: int in quiver.capacity():
+		var bar := Rect2(left + i * (width + 5), feet.y + 22, width, 10)
+		_box(bar.grow(2), Color(0, 0, 0, 0.6), Color.TRANSPARENT, 0, 5)
+		var fill := 1.0 if i < quiver.charges else quiver.refill_progress() if i == quiver.charges else 0.0
+		if fill > 0.0:
+			_box(Rect2(bar.position, Vector2(maxf(8, bar.size.x * fill), bar.size.y)),
+					SHOT_READY if i < quiver.charges else Color(SHOT_READY, 0.45), Color.TRANSPARENT, 0, 4)
+	# Gold means "letting go hands the word to that tower"; orange is a shot.
+	var tint := UiKit.GOLD if giving != null else Color(1, 0.6, 0.3)
+	if _aim.aiming():
+		var direction := Vector3(_aim.vector.x, 0, _aim.vector.y).normalized()
+		var from := _project(_hero.position + Vector3(0, 0.15, 0) + direction * 0.8, screen)
+		var to := _project(_hero.position + Vector3(0, 0.15, 0) + direction * Balance.HERO_SHOT_RANGE, screen)
+		var color := Color(SHOT_READY, 0.75) if quiver.ready() else Color(1, 1, 1, 0.3)
+		if giving != null:
+			to = _project(Geo.to3(giving.pos, 0.15), screen)
+			color = Color(UiKit.GOLD, 0.9)
+		draw_line(from, to, Color(0, 0, 0, 0.35), 22, true)
+		draw_line(from, to, color, 12, true)
+		draw_circle(to, 26 if giving != null else 16, color)
+	var center := _aim.center if _aim.held() else aim_hint(screen)
+	draw_circle(center, 95, Color(tint, 0.14 if giving != null else 0.12))
+	draw_arc(center, 95, 0, TAU, 48, Color(tint, 0.6 if giving != null else 0.45), 4 if giving != null else 3, true)
+	var knob := center + _aim.vector * AimStick.REACH
+	draw_circle(knob, 40, Color(tint, 0.7 if giving != null else 0.55))
+	# With a word in hand the knob carries it: the right thumb can throw it as well as shoot.
+	if _hero.carried != null:
+		_pill(knob, short_label(_hero.carried.word, 12), 20, Color(UiKit.GOLD, 0.95), INK)
+
+
+## A long word or meaning cut down for the field: without the parts in brackets, only the first of several
+## meanings (split by ";" or ","), and at most [param limit] characters. What is left is never empty.
+static func short_label(text: String, limit: int = 16) -> String:
+	var plain := ""
+	var depth := 0
+	for c: String in text:
+		if c == "(":
+			depth += 1
+		elif c == ")":
+			depth = maxi(0, depth - 1)
+		elif depth == 0:
+			plain += c
+	plain = plain.strip_edges()
+	if plain == "":
+		plain = text.strip_edges()
+	for separator: String in [";", ","]:
+		var first := plain.get_slice(separator, 0).strip_edges()
+		if first != "":
+			plain = first
+	plain = " ".join(plain.split(" ", false))
+	return plain if plain.length() <= limit else plain.left(limit - 1).strip_edges() + "…"
+
+
+## Where the aim stick is hinted while the right thumb rests: the bottom right corner, where the thumb lies.
+static func aim_hint(screen: Vector2) -> Vector2:
+	return Vector2(screen.x - LevelControls.AIM_CORNER / 2, screen.y - 160)
 
 
 ## The wave, the points, the castle's lives and the correct words.
@@ -89,6 +167,15 @@ func _draw_hud() -> void:
 	_text(Vector2(hud.position.x + 348, hud.get_center().y + 25), "Burg", 14, Color.WHITE, 0)
 	_text(Vector2(hud.position.x + 474, hud.get_center().y - 4), str(_tally.correct), 30, Color.LIGHT_GREEN)
 	_text(Vector2(hud.position.x + 474, hud.get_center().y + 25), "Wörter", 14, Color.WHITE, 0)
+	# What the store holds, below the HUD: the words the child collected for later.
+	var store := Rect2(hud.position.x, hud.end.y + 8, 150, 40)
+	_box(store, UiKit.NIGHT, Color(1, 1, 1, 0.25), 2, 14)
+	_text(store.get_center(), store_label(_words.stored()), 20, Color(0.95, 0.9, 0.75))
+
+
+## The store's line in the HUD.
+static func store_label(count: int) -> String:
+	return "Lager %d/%d" % [count, Balance.STORE_SLOTS]
 
 
 func _draw_tower(tower: Tower, screen: Vector2) -> void:
@@ -98,21 +185,24 @@ func _draw_tower(tower: Tower, screen: Vector2) -> void:
 	var is_chosen := tower == chosen
 	var border := UiKit.GOLD if is_chosen else Color(1.0, 0.3, 0.25) if low else Color(1, 1, 1, 0.3)
 	var label := "fertig"
+	# The full meaning only on the tower the hero stands at; the others show its short form, so a screen full of
+	# towers stays readable (wish of the father, 2026-11-28).
+	var near := tower.pos.distance_to(_hero.ground) <= Balance.TOWER_REACH * 1.5
 	if asking:
-		label = "★ " + tower.target.prompt if ammo.is_strong() else tower.target.prompt
+		label = tower.target.prompt if is_chosen or near else short_label(tower.target.prompt)
 	var at := _project(Geo.to3(tower.pos, 4.6), screen)
 	if _inside(at, screen, 40.0):
-		var width := maxf(150, _font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x + 34)
+		var font_size := 26 if is_chosen or near else 22
+		var width := maxf(130, _font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 34)
 		var panel := Rect2(at - Vector2(width / 2, 40), Vector2(width, 66))
 		var pulse := 1 + 0.06 * sin(clock * 8) if is_chosen else 1.0
 		panel = panel.grow((pulse - 1) * 40)
-		var fill_color := UiKit.NIGHT
+		# The panel takes the rank's colour: night for wood, slate for stone, embers for the catapults.
+		var fill_color: Color = RANK_COLORS[mini(tower.rank, RANK_COLORS.size() - 1)]
 		if not asking:
 			fill_color = Color(0.2, 0.2, 0.2, 0.7)
-		elif ammo.is_strong():
-			fill_color = Color(0.45, 0.18, 0.05, 0.88)
 		_box(panel, fill_color, border, 5 if is_chosen else 2, 16)
-		_text(Vector2(panel.get_center().x, panel.position.y + 22), label, 26, Color.WHITE if asking else Color(1, 1, 1, 0.6))
+		_text(Vector2(panel.get_center().x, panel.position.y + 22), label, font_size, Color.WHITE if asking else Color(1, 1, 1, 0.6))
 		if not asking:
 			return
 		# The level badge on the panel's corner, with a ring that fills towards the next level.
@@ -122,10 +212,12 @@ func _draw_tower(tower: Tower, screen: Vector2) -> void:
 		_text(badge, str(tower.level.level), 24, UiKit.GOLD, 4)
 		var bar := Rect2(panel.position.x + 14, panel.end.y - 22, panel.size.x - 64, 12)
 		_box(bar, Color(0, 0, 0, 0.55), Color.TRANSPARENT, 0, 6)
-		var fill := clampf(float(ammo.count) / FULL_AMMO_BAR, 0.0, 1.0)
+		# The castle's arrows never run out: a full bar and the sign for "without end".
+		var fill := 1.0 if ammo.unlimited else clampf(float(ammo.count) / FULL_AMMO_BAR, 0.0, 1.0)
+		var shots_color := _ammo_color(FULL_AMMO_BAR if ammo.unlimited else ammo.count)
 		if fill > 0.0:
-			_box(Rect2(bar.position, Vector2(maxf(12, bar.size.x * fill), bar.size.y)), _ammo_color(ammo.count), Color.TRANSPARENT, 0, 6)
-		_text(Vector2(panel.end.x - 26, bar.get_center().y), str(ammo.count), 20, _ammo_color(ammo.count), 4)
+			_box(Rect2(bar.position, Vector2(maxf(12, bar.size.x * fill), bar.size.y)), shots_color, Color.TRANSPARENT, 0, 6)
+		_text(Vector2(panel.end.x - 26, bar.get_center().y), "∞" if ammo.unlimited else str(ammo.count), 20, shots_color, 4)
 		return
 
 	if not asking:
@@ -140,8 +232,8 @@ func _draw_tower(tower: Tower, screen: Vector2) -> void:
 	var side := dir.orthogonal() * 16
 	draw_colored_polygon(PackedVector2Array([tip, edge + dir * 24 + side, edge + dir * 24 - side]), border)
 	_box(Rect2(edge - Vector2(34, 34), Vector2(68, 68)), Color(0.85, 0.2, 0.2, 0.92) if low else UiKit.NIGHT, border, 3, 34)
-	_text(edge, str(ammo.count), 26, _ammo_color(ammo.count))
-	_pill(edge + Vector2(0, -54 if dir.y > 0 else 54), label, 18, UiKit.NIGHT, Color.WHITE)
+	_text(edge, "∞" if ammo.unlimited else str(ammo.count), 26, _ammo_color(FULL_AMMO_BAR if ammo.unlimited else ammo.count))
+	_pill(edge + Vector2(0, -54 if dir.y > 0 else 54), short_label(label), 18, UiKit.NIGHT, Color.WHITE)
 
 
 static func _ammo_color(ammo: int) -> Color:

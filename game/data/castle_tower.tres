@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TowerKind" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://data/tower_kind.gd" id="1"]
+[ext_resource type="Resource" path="res://data/castle_arrows.tres" id="2"]
+[ext_resource type="Resource" path="res://data/castle_fire.tres" id="3"]
+[ext_resource type="Resource" path="res://data/castle_double.tres" id="4"]
+[ext_resource type="Script" path="res://data/tower_rank.gd" id="5"]
+
+[resource]
+script = ExtResource("1")
+id = "castle"
+attack_range = 6.0
+footprint = 0.0
+ranks = Array[ExtResource("5")]([ExtResource("2"), ExtResource("3"), ExtResource("4")])

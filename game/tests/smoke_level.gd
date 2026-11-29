@@ -3,12 +3,14 @@ extends Node
 ## (pause, a wrong word, lay down, the right word), then stages the other endings and checks the rules a player
 ## relies on. Every check is logged as "check <what>: ok" or "ABWEICHUNG"; exit code 0 only when none deviated.
 ## Run: godot --headless --path . res://tests/smoke_level.tscn
-## With a window and "-- --shots=<folder>" it also saves pictures of the level.
+## With a window and "-- --shots=<folder>" it also saves pictures of the level; "-- --only=<scenario>" runs one.
 
 const LEVEL: PackedScene = preload("res://level/level.tscn")
 const WATCHDOG_SECONDS: float = 600.0
-const ALL_SOUNDS: Array[String] = ["arrow", "fire_arrow", "cannon", "punch", "bones", "castle_hit", "pickup", "drop",
-	"correct", "wrong", "victory", "defeat", "wave_start", "wave_clear", "level_up"]
+const ALL_SOUNDS: Array[String] = ["arrow", "fire_arrow", "cannon", "crossbow", "hit", "bones", "castle_hit", "pickup",
+	"drop", "correct", "wrong", "victory", "defeat", "wave_start", "wave_clear", "level_up"]
+## A plain tower arrow of one damage, for hits the run fires itself.
+const BOLT: ProjectileKind = preload("res://data/bolt.tres")
 
 var _level: Level
 var _fake: FakeApi
@@ -25,28 +27,39 @@ var _min_book_gap: float = INF
 var _highest_boulder: float = 0.0
 var _blinked: bool = false
 var _boulders_landed: int = 0
-var _last_hero_shot: float = -1.0
-var _shortest_hero_gap: float = INF
 var _fired: Dictionary[Tower, int] = {}
 var _banners: Array[String] = []
 var _hardest_hit: int = 0
-var _hero_damage: int = 0
 var _next_hero_level: int = 1
 var _next_skin: HeroSkin
+## The knight's clip at the moment he picked a word up (read then: a slow frame may outlast the gesture).
+var _picked_clip: String = ""
 
 
 func _ready() -> void:
 	get_tree().create_timer(WATCHDOG_SECONDS, true, false, true).timeout.connect(_give_up)
 	Engine.time_scale = 3.0 if UiDriver.arg("shots") != "" else 5.0
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Records.FILE))
+	# "-- --only=_crossbow" runs one scenario, for working on it; the full run is what counts.
+	var only := UiDriver.arg("only")
+	if only != "":
+		await call(only)
+		Log.line("check fertig (nur %s), %d Abweichungen" % [only, _failed])
+		get_tree().quit(1 if _failed > 0 else 0)
+		return
 	for index: int in Catalog.LEVELS.size():
 		await _play_to_goal(index)
 	await _waves()
 	await _time_up()
 	await _run_closed()
 	await _castle_falls()
+	await _crossbow()
+	await _throw_word()
 	await _words_expire()
-	await _catapult_and_fire()
+	await _word_cap()
+	await _store()
+	await _tower_ranks()
+	await _castle_tower()
 	await _special_enemies()
 	await _hero_level_and_skin()
 	for sound: String in ALL_SOUNDS:
@@ -62,7 +75,7 @@ func _process(_delta: float) -> void:
 	if banner != "" and not _banners.has(banner):
 		_banners.append(banner)
 	for a: WordBook in _level.words.all:
-		if not a.placed and a.age > Balance.TOKEN_LIFETIME - Balance.TOKEN_BLINK_WARNING and not a.node.visible:
+		if a.keep == WordBook.Keep.LOOSE and a.expiring() and not a.node.visible:
 			_blinked = true
 		for b: WordBook in _level.words.all:
 			if a != b:
@@ -78,18 +91,31 @@ func _play_to_goal(index: int) -> void:
 	await _start(def)
 	var hero := _level.hero
 	var towers := _level.towers
-	_check("%s: %d Türme, Bolzenturm und Katapult reihum" % [def.title, towers.all.size()],
-			towers.all.size() == def.tower_spots.size() and towers.all[0].kind.id == "bolt-tower" and towers.all[1].kind.id == "catapult"
-			and towers.all[2].kind.id == "bolt-tower")
-	_check("%s: jeder Turm startet mit 16 Schuss und einer Bedeutung" % def.title,
-			towers.all.all(func(t: Tower) -> bool: return t.ammo.count == Balance.START_AMMO and Balance.START_AMMO == 16 and t.target != null))
+	var spots := towers.all.filter(func(t: Tower) -> bool: return t != towers.castle)
+	_check("%s: %d Türme (mindestens fünf), alle starten als Holzturm mit Pfeilen, dazu die Burg als Turm" % [def.title, spots.size()],
+			spots.size() == def.tower_spots.size() and spots.size() >= 5 and towers.all.back() == towers.castle and towers.castle.pos == def.castle()
+			and spots.all(func(t: Tower) -> bool: return t.kind == Catalog.TOWER and t.rank == 0 and t.current().shot.id == "bolt"))
+	_check("%s: jeder Turm startet mit 16 Schuss und einer Bedeutung, die Burg fragt auch" % def.title,
+			spots.all(func(t: Tower) -> bool: return t.ammo.count == Balance.START_AMMO and Balance.START_AMMO == 16 and t.target != null)
+			and towers.castle.target != null)
 	_check("%s: Kamera folgt dem Helden, Abstand (0, 15, 9,5), Sichtwinkel 42" % def.title, _camera_follows())
+	# The field stays open (wish of the father, 2026-11-28): only towers, castle, mountains and the store's goods block.
+	var stray := 0
+	for obstacle: Vector3 in (_level.get("_map") as MapInfo).obstacles:
+		var at := Vector2(obstacle.x, obstacle.y)
+		var known := at.distance_to(def.castle()) < 0.1 or at.distance_to(def.store_spot) < Balance.STORE_RADIUS + 1.6
+		for spot: Vector2 in def.tower_spots + def.mountains:
+			known = known or at.distance_to(spot) < 0.1
+		if not known:
+			stray += 1
+	_check("%s: keine Bäume und Steine im Feld (%d fremde Hindernisse)" % [def.title, stray], stray == 0)
 	if index == 0:
 		await _check_walking(def)
 	if index == 1:
 		_check_river(def)
 	if index == 2:
 		_check("Burgberg: zwei Wege, beide enden an der Burg", def.paths.size() == 2 and def.paths[0][def.paths[0].size() - 1] == def.paths[1][def.paths[1].size() - 1])
+	_check_store(def)
 
 	await _seconds(2.5)
 	_level.toggle_pause()
@@ -113,8 +139,8 @@ func _play_to_goal(index: int) -> void:
 		await _frames(2)
 		if gives == 0 and index == 0:
 			var floating := hero.get("_book") as Node3D
-			_check("Ritter: PickUp beim Aufheben, das Buch schwebt über ihm (Höhe %.1f)" % floating.position.y,
-					_clip() == "PickUp" and floating.visible and floating.position.y > 2.3)
+			_check("Ritter: PickUp beim Aufheben (%s), das Buch schwebt über ihm (Höhe %.1f)" % [_picked_clip, floating.position.y],
+					_picked_clip == "PickUp" and floating.visible and floating.position.y > 2.3)
 		if gives % 2 == 1:
 			# Sorting: lay the word down, see that it stays as a placed book, and take it again.
 			var word := hero.carried
@@ -122,17 +148,23 @@ func _play_to_goal(index: int) -> void:
 			_level.controls.drop_pressed.emit()
 			await _frames(2)
 			var laid := _book_of(word)
-			_check("%s: abgelegtes Wort liegt als bleibendes Buch" % def.title, hero.carried == null and laid != null and laid.placed)
+			_check("%s: abgelegtes Wort liegt als Buch mit weißem Ring" % def.title, hero.carried == null and laid != null
+					and laid.keep == WordBook.Keep.LAID)
 			if gives == 1 and index == 0:
 				await _check_swap(laid)
 			else:
 				_level.controls.book_picked.emit(laid)
 				await _frames(2)
+		# The castle has its own scenario; here the words go to the towers on the spots.
 		var tower := towers.nearest_asking(hero.ground, 1000.0)
+		if tower == towers.castle:
+			tower = towers.all[0]
 		if gives == 3 and index == 0:
-			# One refill short of strong: this correct word must turn the tower and say so.
-			tower.ammo.count = 27
-			tower.level.power = 0
+			# One word short of the stone tower (level 2 one point before 3, one correct word): this one must lift it.
+			tower.level.level = 2
+			tower.level.words = 1
+			tower.level.kills = 0
+			tower.level.power = TowerLevel.needed(2) - 1
 		if gives == 3 and index == 1:
 			# One value point short of the second level: this correct word must lift the tower and say so.
 			tower.level.power = 3
@@ -165,13 +197,8 @@ func _play_to_goal(index: int) -> void:
 			absi(_fake.beats() - int(_level.tally.elapsed / 15.0)) <= 1)
 	_check_enemies(def)
 	if index == 0:
-		_check("Lichtung: Held schießt selbst (%d Schüsse, alle hero-bolt als punch)" % _level.tally.hero_shots,
-				_level.tally.hero_shots > 0 and _shots.has("hero-bolt"))
-		_check("Lichtung: Heldenschuss mit Reichweite 5,5, Takt 1,0 s (kürzester Abstand %.2f s) und 1 Schaden" % _shortest_hero_gap,
-				Balance.HERO_RANGE == 5.5 and Balance.HERO_SHOT_INTERVAL == 1.0 and Catalog.HERO_BOLT.damage == 1
-				and _shortest_hero_gap >= 1.0 and _shortest_hero_gap < 100.0)
-		_check("Lichtung: starker Turm meldet sich und schießt Feuer (%s)" % ", ".join(_unique(_shots)),
-				_messages.has("Richtig! Der Turm schießt jetzt Feuerpfeile ★") or _messages.has("Richtig! Der Turm schießt jetzt Feuerkugeln ★"))
+		_check("Lichtung: der Held schießt nicht von selbst, nur wenn der rechte Daumen zielt", not _shots.has("hero-bolt"))
+		_check("Lichtung: der Steinturm wird groß angekündigt", _banners.has("Steinturm!") and _messages.has("Der Turm wirft jetzt Steine!"))
 	await _stop()
 
 
@@ -181,6 +208,15 @@ func _time_up() -> void:
 	_check("Zeit um: Heartbeat nach 15 s beendet den Level (%.0f s)" % _level.tally.elapsed,
 			_end_reason == LevelEnd.Reason.TIME_UP and _level.tally.elapsed >= 15.0 and _level.tally.elapsed < 17.0)
 	_check("Zeit um: Rückmeldezeile", _messages.has("Die Spielzeit für heute ist um."))
+	# The score is final once the level is over (it went into the record): an arrow still flying only fizzles.
+	var points := _level.score.total()
+	var living := _level.enemies.all.filter(func(enemy: Enemy) -> bool: return not enemy.dying)
+	if not living.is_empty():
+		var late: Enemy = living[0]
+		_level.projectiles.fire(BOLT, Projectile.Shooter.TOWER, late.node.position + Vector3(0, 2, 0), late, 50)
+		await _seconds(1.0)
+	_check("Zeit um: ein Pfeil nach dem Ende zählt nicht mehr (%d Gegner da, %d → %d Punkte)" % [living.size(), points,
+			_level.score.total()], not living.is_empty() and _level.score.total() == points)
 	await _stop()
 
 
@@ -199,6 +235,201 @@ func _run_closed() -> void:
 	await _stop()
 
 
+## The crossbow: a tap with nobody in range fires nothing; the right thumb dragged towards a skeleton and let go fires
+## a bolt straight there, turns the knight to it with the shooting clip and takes two hit points; three quick shots
+## empty the quiver, a fourth goes nowhere, and one shot is back after the refill time. A bolt aimed where no skeleton
+## walks hits nothing, and the buttons are not part of the aim stick's ground.
+func _crossbow() -> void:
+	await _start(Catalog.LEVELS[0])
+	for tower: Tower in _level.towers.all:
+		tower.ammo.count = 0
+	var hero := _level.hero
+	var bolts: Array[Projectile] = []
+	var hits: Array[int] = []
+	var at_shot: Dictionary = {}
+	_level.events.shot_fired.connect(func(projectile: Projectile) -> void:
+		if projectile.from != Projectile.Shooter.HERO:
+			return
+		bolts.append(projectile)
+		if at_shot.is_empty():
+			at_shot.merge({"clip": _clip(), "yaw": hero.get("_yaw") as float}))
+	_level.events.projectile_hit.connect(func(projectile: Projectile, _at: Vector3) -> void:
+		if projectile.from == Projectile.Shooter.HERO:
+			hits.append(projectile.damage))
+	_check("Armbrust: ohne Skelett in Reichweite schießt ein Tippen nicht", _level.shoot(Vector2.ZERO) == null
+			and hero.quiver.charges == Balance.HERO_CHARGES and Balance.HERO_CHARGES == 3)
+	while _spawned.is_empty() and not _ended:
+		await get_tree().process_frame
+	var first := _spawned[0]
+	await _seconds(1.0)
+	var point := _level.enemies.path_point(first)
+	hero.ground = point.pos + point.dir.orthogonal() * 5.0
+	var toward := (point.pos - hero.ground).normalized()
+	# The right thumb lands beside the screen's middle, drags towards the skeleton and lets go - all in one frame.
+	var screen := get_viewport().get_visible_rect().size
+	var thumb := Vector2(screen.x * 0.68, screen.y * 0.55)
+	_aim_and_release(thumb, thumb + toward * 80)
+	await _frames(2)
+	var wanted := atan2(toward.x, toward.y)
+	var turn := absf(angle_difference(float(at_shot.get("yaw", 9.0)), wanted))
+	_check("Armbrust: rechter Daumen zielt auf das Skelett und lässt los – ein Bolzen fliegt, der Ritter dreht sich hin (%s, %.2f rad daneben)"
+			% [at_shot.get("clip", ""), turn], bolts.size() == 1 and at_shot.get("clip", "") == "1H_Ranged_Shoot" and turn < 0.3
+			and hero.quiver.charges == 2)
+	var left := 1.0
+	while hits.is_empty() and left > 0.0:
+		left -= get_process_delta_time()
+		await get_tree().process_frame
+	# Aimed from five units away: two for the aim, one more for the three units of flight.
+	_check("Armbrust: der gezielte Bolzen trifft geradeaus mit 3 (gezielt 2 + 1 für die Weite), das Skelett fällt und zählt für den Helden (%s)"
+			% [hits], hits == ([3] as Array[int]) and first.dying and _level.tally.hero_kills == 1 and _level.score.kills == 1)
+
+	# A tap lets the game aim, and takes only one.
+	while _spawned.size() < 2 and not _ended:
+		await get_tree().process_frame
+	var second := _spawned[1]
+	await _seconds(1.0)
+	while hero.quiver.charges < 3 and not _ended:
+		await get_tree().process_frame
+	var next := _level.enemies.path_point(second)
+	hero.ground = next.pos + next.dir.orthogonal() * 3.0
+	var tapped := _level.shoot(Vector2.ZERO)
+	left = 1.0
+	while hits.size() < 2 and left > 0.0:
+		left -= get_process_delta_time()
+		await get_tree().process_frame
+	_check("Armbrust: Tippen zielt selbst auf das nächste Skelett und nimmt nur 1 (%s)" % [hits],
+			tapped != null and not tapped.aimed and hits.size() == 2 and hits[1] == 1)
+
+	# The level tells the aim stick which touches belong to a button (the stick itself is tested in test_aim_stick.gd).
+	var on_button := UiDriver.find_button(_level, "II").get_global_rect().get_center()
+	_check("Armbrust: der Pause-Knopf gehört nicht zum Zielen, die freie Fläche rechts schon",
+			_level.controls.covers(on_button) and not _level.controls.covers(thumb))
+
+	# Wait for a full quiver, then three bolts into the empty field: a burst, then nothing until the refill.
+	while hero.quiver.charges < 3 and not _ended:
+		await get_tree().process_frame
+	hero.ground = Vector2(4, 24)
+	var away := Vector2(-1, 0.3)
+	var burst := 0
+	var started := _level.tally.elapsed
+	for i: int in 3:
+		if _level.shoot(away) != null:
+			burst += 1
+		await _seconds(Balance.HERO_SHOT_GAP + 0.05)
+	_check("Armbrust: drei Schüsse kurz hintereinander, dann ist der Köcher leer (%d, %d übrig)" % [burst, hero.quiver.charges],
+			burst == 3 and hero.quiver.charges == 0 and _level.shoot(away) == null)
+	while hero.quiver.charges == 0 and not _ended:
+		await get_tree().process_frame
+	var refill := _level.tally.elapsed - started
+	_check("Armbrust: der erste Schuss ist nach %.1f s wieder da (%.2f s)" % [Balance.HERO_RELOAD, refill],
+			refill >= Balance.HERO_RELOAD - 0.05 and refill < Balance.HERO_RELOAD + 0.3)
+	await _seconds(0.5)
+	_check("Armbrust: ins Leere gezielt trifft nichts", hits.size() == 2)
+	await UiDriver.shot(get_tree(), "level-armbrust")
+	_level.toggle_pause()
+	await _frames(2)
+	UiDriver.press(_level, "Aufhören")
+	await _until_finished()
+	await _stop()
+
+
+## Handing a word over by aiming: without a word the aim line never turns gold; with one, aiming at a tower turns it
+## gold and letting go throws the word there (the server grades it, no bolt leaves, no shot is used); dragging back
+## to the middle before letting go cancels and keeps the word in hand.
+func _throw_word() -> void:
+	await _start(Catalog.LEVELS[0])
+	var hero := _level.hero
+	var tower := _level.towers.all[1]
+	var given: Array[Tower] = []
+	var bolts: Array[Projectile] = []
+	_level.events.word_given.connect(func(at: Tower, _token: TowerToken) -> void: given.append(at))
+	_level.events.shot_fired.connect(func(projectile: Projectile) -> void:
+		if projectile.from == Projectile.Shooter.HERO:
+			bolts.append(projectile))
+	# West of the store, with no road between the hero and the tower: no skeleton can step into the line.
+	var spot := tower.pos + Vector2(6, 0)
+	hero.ground = spot
+	_check("Wurf: ohne Wort führt die Ziellinie zu keinem Turm", _level.aimed_tower(Vector2(-1, 0)) == null)
+	var book := await _wait_for_book()
+	await _stand_at(book.pos)
+	_level.controls.book_picked.emit(book)
+	await _frames(2)
+	hero.ground = spot
+	var word := hero.carried
+	var screen := get_viewport().get_visible_rect().size
+	var thumb := Vector2(screen.x * 0.68, screen.y * 0.55)
+	_touch_at(thumb, true)
+	_drag_to(thumb + Vector2(-80, 0))
+	await _frames(3)
+	_check("Wurf: mit Wort und Ziel auf den Turm wird die Linie golden (Ziel %s)" % [_level.aim_tower],
+			word != null and _level.aim_tower == tower and (_level.get("_overlay") as Overlay).giving == tower)
+	await UiDriver.shot(get_tree(), "level-wurf-ziel")
+	# Back to the middle and let go: nothing happens.
+	_drag_to(thumb + Vector2(-3, 1))
+	_touch_at(thumb + Vector2(-3, 1), false)
+	await _frames(3)
+	_check("Wurf: zurück in die Mitte und loslassen bricht ab – Wort bleibt in der Hand, kein Schuss",
+			given.is_empty() and bolts.is_empty() and hero.carried == word)
+	var total := _level.tally.total
+	_aim_and_release(thumb, thumb + Vector2(-80, 0))
+	var left := 2.0
+	while _level.tally.total == total and left > 0.0:
+		left -= get_process_delta_time()
+		await get_tree().process_frame
+	_check("Wurf: Loslassen wirft das Wort an den Turm, der Server bewertet es, kein Bolzen, kein Schuss verbraucht",
+			given == ([tower] as Array[Tower]) and _level.tally.total == total + 1 and bolts.is_empty()
+			and hero.quiver.charges == Balance.HERO_CHARGES and hero.carried == null)
+	_level.toggle_pause()
+	await _frames(2)
+	UiDriver.press(_level, "Aufhören")
+	await _until_finished()
+	await _stop()
+
+
+func _touch_at(at: Vector2, pressed: bool) -> void:
+	var touch := InputEventScreenTouch.new()
+	touch.index = 1
+	touch.pressed = pressed
+	touch.position = at
+	_touch(touch)
+
+
+func _drag_to(at: Vector2) -> void:
+	var drag := InputEventScreenDrag.new()
+	drag.index = 1
+	drag.position = at
+	_touch(drag)
+
+
+## One stroke of the right thumb: lands at [param from], drags to [param to] and lets go, in the same frame.
+func _aim_and_release(from: Vector2, to: Vector2) -> void:
+	var touch := InputEventScreenTouch.new()
+	touch.index = 1
+	touch.pressed = true
+	touch.position = from
+	_touch(touch)
+	var drag := InputEventScreenDrag.new()
+	drag.index = 1
+	drag.position = to
+	_touch(drag)
+	var lifted := InputEventScreenTouch.new()
+	lifted.index = 1
+	lifted.pressed = false
+	lifted.position = to
+	_touch(lifted)
+
+
+## Keeps the hero [param distance] beside a walking skeleton for up to [param seconds] game seconds, or until
+## [param done] says so.
+func _walk_beside(enemy: Enemy, distance: float, seconds: float, done: Callable) -> void:
+	var left := seconds
+	while left > 0.0 and not _ended and not enemy.dying and not done.call():
+		var point := _level.enemies.path_point(enemy)
+		_level.hero.ground = point.pos + point.dir.orthogonal() * distance
+		left -= get_process_delta_time()
+		await get_tree().process_frame
+
+
 func _castle_falls() -> void:
 	await _start(Catalog.LEVELS[0])
 	for tower: Tower in _level.towers.all:
@@ -206,14 +437,21 @@ func _castle_falls() -> void:
 	# Far from the road, so the hero's own shot does not hold the skeletons.
 	_level.hero.ground = Vector2(2, 24)
 	await _until_finished()
-	_check("Burg: nach 10 Skeletten fällt sie (Leben %d, Welle %d)" % [_level.tally.lives, _level.enemies.waves.wave],
-			_end_reason == LevelEnd.Reason.CASTLE_FALLEN and _level.tally.lives == 0 and _level.enemies.waves.wave == 2)
+	_check("Burg: nach 10 Skeletten fällt sie trotz ihrer Pfeile spätestens in Welle 3 (Leben %d, Welle %d)" % [_level.tally.lives,
+		_level.enemies.waves.wave], _end_reason == LevelEnd.Reason.CASTLE_FALLEN and _level.tally.lives == 0
+		and _level.enemies.waves.wave <= 3)
 	_check("Burg: eine Welle mit Durchbruch ist nur überstanden und repariert nichts", _banners.has("Welle 1 überstanden")
 			and not _banners.has("Welle 1 geschafft!"))
-	_check("Burg: kein Rekord, der Lauf endet als Niederlage", not _level.record)
+	# A lost run may still set a record (its points count); the castle's own arrows now bring some.
+	_check("Burg: ihre Pfeile besiegen Skelette und bringen Punkte (%d)" % _level.score.kills, _level.score.kills > 0)
 	_check("Burg: Rückmeldezeile", _messages.has("Ein Skelett hat die Burg erreicht!"))
 	_check("Burg: Ritter fällt (Death_A)", _clip() == "Death_A")
-	_check("Burg: leere Türme schießen nicht", not _shots.has("bolt") and not _shots.has("boulder"))
+	var spot_shots := 0
+	for tower: Tower in _level.towers.all:
+		if tower != _level.towers.castle:
+			spot_shots += _shot_count_of(tower)
+	_check("Burg: leere Türme schießen nicht, nur die Burg (%d Pfeile)" % _shot_count_of(_level.towers.castle),
+			spot_shots == 0 and _shot_count_of(_level.towers.castle) > 0)
 	await _stop()
 
 
@@ -221,7 +459,7 @@ func _words_expire() -> void:
 	await _start(Catalog.LEVELS[0])
 	var first := await _wait_for_book()
 	_check("Wörter: Buch fällt neben den Weg (Abstand %.1f)" % Geo.dist_to_polyline(first.pos, Catalog.LEVELS[0].paths[0]),
-			Geo.dist_to_polyline(first.pos, Catalog.LEVELS[0].paths[0]) > 1.0 and not first.placed)
+			Geo.dist_to_polyline(first.pos, Catalog.LEVELS[0].paths[0]) > 1.0 and first.keep == WordBook.Keep.LOOSE)
 	# A laid-down word next to it: it must outlive the dropped one.
 	var second := await _wait_for_book(first)
 	await _stand_at(second.pos)
@@ -261,7 +499,7 @@ func _words_expire() -> void:
 	await UiDriver.shot(get_tree(), "level-aufheben-liste")
 	_level.hero.ground = Vector2(2, 24)
 	var laid := _book_of(word)
-	_check("Wörter: abgelegtes Buch bleibt liegen", laid != null and laid.placed)
+	_check("Wörter: abgelegtes Buch liegt nach 38 s noch", laid != null and laid.keep == WordBook.Keep.LAID)
 	_level.toggle_pause()
 	await _frames(2)
 	UiDriver.press(_level, "Aufhören")
@@ -270,34 +508,273 @@ func _words_expire() -> void:
 	await _stop()
 
 
-## Only the catapult may shoot first, then both towers are stocked beyond thirty: stone in a bow with fire, smoke and
-## recoil, then fire arrows and fire boulders.
-func _catapult_and_fire() -> void:
+## The store: a word put down in it is stored on its own place (the button says "einlagern"), outside it only laid
+## down, and a full store takes nothing more. Stored words do not count against the field's cap, and every kind
+## keeps its own time.
+func _store() -> void:
 	await _start(Catalog.LEVELS[0])
-	var towers := _level.towers.all
-	towers[0].ammo.count = 0
-	towers[2].ammo.count = 0
-	# Next to the catapult, away from the road: the hero must not finish the skeletons before the stone lands.
-	_level.hero.ground = Vector2(16, 19.5)
-	# Measured once a stone has landed: its bow peaks halfway, long after the launch effects.
-	while (_blasts == 0 or _boulders_landed == 0) and not _ended:
-		await get_tree().process_frame
-	_check("Katapult: wirft im Bogen (höchster Punkt %.1f über Mündung 3,4) mit Feuer, Rauch und Rückstoß" % _highest_boulder,
-			_highest_boulder > 4.5 and _blasts > 0 and _shots.has("boulder"))
-	towers[0].ammo.count = 40
-	towers[1].ammo.count = 40
+	var words := _level.words
+	var hero := _level.hero
+	_level.hero.ground = Vector2(2, 24)
+	var tokens: Array[TowerToken] = []
+	for i: int in Balance.STORE_SLOTS + 2:
+		tokens.append(TowerToken.new("store%d" % i, "lager%d" % i))
+	hero.carry(tokens[0])
+	await _stand_at(words.store_spot + Vector2(1.0, 0.5))
+	_check("Lager: im Lager heißt der Knopf „einlagern“", UiDriver.find_button(_level, "„lager0“ einlagern") != null)
+	_level.controls.drop_pressed.emit()
 	await _frames(2)
-	_check("Stark: mehr als 30 Schuss zeigen ★ am Turmschild", towers[0].ammo.is_strong() and towers[1].ammo.is_strong())
-	await UiDriver.shot(get_tree(), "level-stark")
-	while not (_shots.has("fire-arrow") and _shots.has("fire-boulder")) and not _ended:
-		await get_tree().process_frame
-	_check("Stark: Bolzenturm schießt Feuerpfeile, Katapult Feuerkugeln (Schaden 2 und 3, mit Funkenschweif)",
-			_shots.has("fire-arrow") and _shots.has("fire-boulder") and towers[0].kind.strong_shot.damage == 2
-			and towers[1].kind.strong_shot.damage == 3 and towers[1].kind.strong_shot.burning)
-	towers[0].ammo.count = 3
+	var first := _book_of(tokens[0])
+	_check("Lager: das Wort steht eingelagert auf Platz 1, das Lager zeigt 1/8",
+			first != null and first.keep == WordBook.Keep.STORED and first.slot == 0 and first.pos == words.slot_position(0)
+			and words.stored() == 1 and Overlay.store_label(words.stored()) == "Lager 1/8")
+	for i: int in range(1, Balance.STORE_SLOTS):
+		hero.carry(tokens[i])
+		_level.controls.drop_pressed.emit()
+		await _frames(1)
+	var places: Dictionary[Vector2, bool] = {}
+	for book: WordBook in words.all:
+		if book.keep == WordBook.Keep.STORED:
+			places[book.pos] = true
+	_check("Lager: acht Wörter auf acht eigenen Plätzen (%d)" % places.size(), words.stored() == 8 and places.size() == 8)
+	hero.carry(tokens[Balance.STORE_SLOTS])
 	await _frames(2)
-	_check("Wenig Munition: drei Schuss oder weniger gelten als knapp (rot)", towers[0].ammo.is_low())
-	# The tower at the far end of the map is off screen from here: its badge sits on the edge.
+	_check("Lager: ist es voll, heißt der Knopf wieder „ablegen“", UiDriver.find_button(_level, "„lager8“ ablegen") != null)
+	_level.controls.drop_pressed.emit()
+	await _frames(2)
+	_check("Lager: volles Lager – das Wort wird nur abgelegt", _book_of(tokens[Balance.STORE_SLOTS]).keep == WordBook.Keep.LAID
+			and words.stored() == 8)
+	# A ring is a mesh hung straight under the book; the stored book has one fewer than the laid one.
+	var rings := func(book: WordBook) -> int: return book.node.get_children().filter(func(n: Node) -> bool: return n is MeshInstance3D).size()
+	_check("Lager: das eingelagerte Wort steht ohne Ring, das abgelegte hat einen (%d/%d)" % [rings.call(first),
+			rings.call(_book_of(tokens[Balance.STORE_SLOTS]))], rings.call(first) + 1 == rings.call(_book_of(tokens[Balance.STORE_SLOTS])))
+	_check("Lager: eingelagerte Wörter zählen nicht zum Deckel (%d lose)" % words.loose(), words.loose() == 1)
+	# Taking a stored word frees its place.
+	_level.controls.book_picked.emit(first)
+	await _frames(2)
+	_check("Lager: ein herausgenommenes Wort macht seinen Platz frei", words.stored() == 7 and words.can_store(hero.ground))
+	hero.release()
+	hero.carry(tokens[Balance.STORE_SLOTS + 1])
+	await _stand_at(words.store_spot + Vector2(Balance.STORE_RADIUS + 3.0, 0))
+	_check("Lager: außerhalb heißt der Knopf „ablegen“", UiDriver.find_button(_level, "„lager9“ ablegen") != null)
+	_level.controls.drop_pressed.emit()
+	await _frames(2)
+	_check("Lager: außerhalb wird abgelegt", _book_of(tokens[Balance.STORE_SLOTS + 1]).keep == WordBook.Keep.LAID)
+	# The times run out by kind: a stored word just before its five minutes, a laid one just before its ninety seconds.
+	var stored := _book_of(tokens[1])
+	var laid := _book_of(tokens[Balance.STORE_SLOTS + 1])
+	stored.age = Balance.STORED_LIFETIME - 1.0
+	laid.age = Balance.LAID_LIFETIME - 1.0
+	var fresh := _book_of(tokens[2])
+	await _seconds(1.5)
+	_check("Lager: ein eingelagertes Wort geht nach 5 min, ein abgelegtes nach 90 s, andere bleiben",
+			not words.all.has(stored) and not words.all.has(laid) and words.all.has(fresh) and words.stored() == 6)
+	await UiDriver.shot(get_tree(), "level-lager")
+	_level.toggle_pause()
+	await _frames(2)
+	UiDriver.press(_level, "Aufhören")
+	await _until_finished()
+	await _stop()
+
+
+## Every map's store lies off the roads and inside the map, and each of its places can be reached.
+func _check_store(def: LevelDef) -> void:
+	var map := _level.get("_map") as MapInfo
+	var reachable := true
+	for i: int in Balance.STORE_SLOTS:
+		reachable = reachable and map.walkable(_level.words.slot_position(i), 0.3)
+	var road := INF
+	for path: PackedVector2Array in def.paths:
+		road = minf(road, Geo.dist_to_polyline(def.store_spot, path))
+	_check("%s: Lager bei %s, %.1f vom Weg, alle acht Plätze erreichbar" % [def.title, def.store_spot, road],
+			reachable and road >= Balance.STORE_RADIUS + 1.0 and def.store_spot.distance_to(def.castle()) < 12.0)
+
+
+## Six words lie on the field already: the next carrier drops golden sparks and points instead of a seventh word.
+func _word_cap() -> void:
+	await _start(Catalog.LEVELS[0])
+	for tower: Tower in _level.towers.all:
+		tower.ammo.count = 0
+	_level.hero.ground = Vector2(2, 24)
+	var sparks: Array[Vector3] = []
+	_level.events.sparks_dropped.connect(func(at: Vector3) -> void: sparks.append(at))
+	var spot := _open_ground(_level.get("_map") as MapInfo)
+	for i: int in Balance.MAX_LOOSE_WORDS:
+		_level.words.lay_down(TowerToken.new("cap%d" % i, "deckel%d" % i), spot)
+	var carrier: Enemy = null
+	while carrier == null and not _ended:
+		for enemy: Enemy in _spawned:
+			if enemy.kind.drops > 0 and is_instance_valid(enemy.node):
+				carrier = enemy
+		_level.tally.lives = 10
+		await get_tree().process_frame
+	var points := _level.score.total()
+	_level.projectiles.fire(BOLT, Projectile.Shooter.TOWER, carrier.node.position + Vector3(0, 2, 0), carrier, 20)
+	while not carrier.dying and not _ended:
+		await get_tree().process_frame
+	await _frames(2)
+	_check("Deckel: bei sechs Wörtern lässt der Krieger kein siebtes fallen (%d)" % _level.words.all.size(),
+			_level.words.all.size() == Balance.MAX_LOOSE_WORDS and Balance.MAX_LOOSE_WORDS == 6)
+	_check("Deckel: stattdessen goldene Funken und %d Punkte (+%d)" % [Balance.SPARK_POINTS, _level.score.total() - points],
+			sparks.size() == 1 and _level.score.sparks == 1 and _level.score.total() - points == Balance.SPARK_POINTS + carrier.kind.points)
+	_level.toggle_pause()
+	await _frames(2)
+	UiDriver.press(_level, "Aufhören")
+	await _until_finished()
+	await _stop()
+
+
+## The castle is a tower too: it asks for a meaning and shoots without ever running out; a correct word lifts it half as
+## fast as a tower, a wrong one takes back progress but no shots; its ranks bring fire arrows, then two at once.
+func _castle_tower() -> void:
+	await _start(Catalog.LEVELS[0])
+	var castle := _level.towers.castle
+	for tower: Tower in _level.towers.all:
+		if tower != castle:
+			tower.ammo.count = 0
+	_level.hero.ground = Vector2(2, 24)
+	_check("Burgturm: die Burg fragt nach einer Bedeutung und schießt Pfeile", castle.target != null and castle.current().title == "Burg"
+			and castle.ammo.unlimited)
+	var waited := 0.0
+	while _shot_count_of(castle) < 3 and not _ended and waited < 60.0:
+		_level.tally.lives = 10
+		waited += get_process_delta_time()
+		await get_tree().process_frame
+	_check("Burgturm: sie schießt ohne Munition zu verbrauchen (%d Pfeile, Vorrat %d)" % [_shot_count_of(castle), castle.ammo.count],
+			_shot_count_of(castle) >= 3 and castle.ammo.count == Balance.START_AMMO and _shots.has("bolt"))
+	# The first assignment of the fake server is wrong, the second right.
+	castle.level.power = 5
+	var target := castle.target
+	_level.hero.carry(TowerToken.new("c1", "burgwort1"))
+	await _stand_at(castle.pos + Vector2(0, 2.8))
+	_check("Burgturm: an der Burg erscheint der Geben-Knopf", UiDriver.find_button(_level, "geben") != null)
+	_level.controls.give_pressed.emit()
+	while _level.hero.carried != null and not _ended:
+		await get_tree().process_frame
+	_note_feedback()
+	_check("Burgturm: ein falsches Wort kostet sie %d Kraft statt Schuss und keine Stufe (Kraft %d)" % [target.value, castle.level.power],
+			castle.level.power == 5 - target.value and castle.level.level == 1 and castle.ammo.count == Balance.START_AMMO
+			and _messages.has("Falsch – „%s“ heißt „x“  −%d Kraft" % [target.prompt, target.value]))
+	castle.level.power = 3
+	castle.level.kills = 0
+	target = castle.target
+	_level.hero.carry(TowerToken.new("c2", "burgwort2"))
+	await _frames(2)
+	_level.controls.give_pressed.emit()
+	while _level.hero.carried != null and not _ended:
+		await get_tree().process_frame
+	_check("Burgturm: ein richtiges Wort hebt sie halb so schnell – %d Kraft reichen einem Turm, ihr nicht" % castle.level.power,
+			castle.level.power == 3 + target.value and castle.level.power >= TowerLevel.needed(1) and castle.level.level == 1)
+	# Fire arrows, then two at once.
+	castle.level.power = TowerLevel.needed(2) * Balance.CASTLE_LEVEL_FACTOR
+	castle.level.words = 2
+	castle.level.kill()
+	_check("Burgturm: Stufe 3 und zwei Wörter – Feuerpfeile, die Burg bleibt die Burg",
+			_level.towers.promote(castle) and castle.current().title == "Feuerburg" and castle.model == null)
+	var before := _shots.size()
+	waited = 0.0
+	while not _shots.slice(before).has("fire-arrow") and not _ended and waited < 30.0:
+		_level.tally.lives = 10
+		waited += get_process_delta_time()
+		await get_tree().process_frame
+	_check("Burgturm: sie schießt Feuerpfeile", _shots.slice(before).has("fire-arrow"))
+	castle.level.power = TowerLevel.needed(4) * Balance.CASTLE_LEVEL_FACTOR
+	castle.level.words = 5
+	castle.level.kill()
+	_check("Burgturm: Stufe 5 und fünf Wörter – zwei Feuerpfeile auf einmal", _level.towers.promote(castle) and castle.current().volley == 2)
+	var volleys: Array[int] = []
+	_level.events.tower_fired.connect(func(shot: Towers.Shot) -> void:
+		if shot.tower == castle:
+			volleys.append(Engine.get_process_frames()))
+	waited = 0.0
+	while volleys.size() < 2 and not _ended and waited < 30.0:
+		_level.tally.lives = 10
+		waited += get_process_delta_time()
+		await get_tree().process_frame
+	_check("Burgturm: beide Pfeile fliegen im selben Augenblick", volleys.size() >= 2 and volleys[0] == volleys[1])
+	_level.toggle_pause()
+	await _frames(2)
+	UiDriver.press(_level, "Aufhören")
+	await _until_finished()
+	await _stop()
+
+
+## A tower grows through its ranks. Kills alone lift its level but never open the stone tower; two correct words do.
+## The stone tower throws stones in a bow, the catapult fire with flash, smoke and recoil, and the master catapult's
+## fire burns the enemy next to its target too.
+func _tower_ranks() -> void:
+	await _start(Catalog.LEVELS[0])
+	var towers := _level.towers
+	var tower := towers.all[1]
+	# Only this tower shoots (the castle has arrows without end, but too short a reach to get there first).
+	for other: Tower in towers.all:
+		other.ammo.count = 0
+	tower.ammo.count = 500
+	_level.hero.ground = Vector2(2, 24)
+	for i: int in 100:
+		tower.level.kill()
+	_check("Ränge: Abschüsse allein heben die Stufe (%d), aber nicht den Rang" % tower.level.level,
+			tower.level.level >= 3 and not towers.promote(tower) and tower.rank == 0)
+	var wood := tower.model
+	tower.level.add(1)
+	tower.level.add(1)
+	_check("Ränge: zwei richtige Wörter machen den Steinturm, das Modell wird getauscht",
+			towers.promote(tower) and tower.current().title == "Steinturm" and tower.model != wood and wood.is_queued_for_deletion()
+			and tower.model.get_parent() == towers)
+	# Measured once a stone has landed: its bow peaks halfway. Each wait gives up after 30 game seconds, so a tower
+	# that never throws turns the check red instead of hanging the run.
+	var waited := 0.0
+	while _boulders_landed == 0 and not _ended and waited < 30.0:
+		_level.tally.lives = 10
+		waited += get_process_delta_time()
+		await get_tree().process_frame
+	_check("Steinturm: wirft im Bogen (höchster Punkt %.1f über Mündung %.1f)" % [_highest_boulder, tower.current().muzzle_height],
+			_highest_boulder > tower.current().muzzle_height + 1.0 and _shots.has("boulder"))
+	tower.level.power += TowerLevel.needed(4)
+	for i: int in 3:
+		tower.level.add(1)
+	_check("Ränge: Stufe 5 und fünf Wörter machen das Katapult", towers.promote(tower) and tower.current().title == "Katapult")
+	_blasts = 0
+	waited = 0.0
+	while (_blasts == 0 or not _shots.has("fire-boulder")) and not _ended and waited < 30.0:
+		_level.tally.lives = 10
+		waited += get_process_delta_time()
+		await get_tree().process_frame
+	_check("Katapult: Feuerbälle mit Feuer, Rauch und Rückstoß", _blasts > 0 and _shots.has("fire-boulder") and tower.current().shot.burning)
+	await UiDriver.shot(get_tree(), "level-katapult")
+	tower.level.power += TowerLevel.needed(7)
+	for i: int in 5:
+		tower.level.add(1)
+	_check("Ränge: Stufe 8 und zehn Wörter machen das Meister-Katapult mit Glühring",
+			towers.promote(tower) and tower.current().title == "Meister-Katapult" and tower.glow != null)
+	# Its fire burns around the target: another skeleton is put right behind the target while the fireball flies.
+	var burned: Array[bool] = []
+	var neighbour: Array[Enemy] = []
+	var before: Array[int] = []
+	_level.events.shot_fired.connect(func(projectile: Projectile) -> void:
+		if projectile.kind.id != "master-boulder" or not neighbour.is_empty():
+			return
+		for other: Enemy in _level.enemies.all:
+			if other != projectile.target and not other.dying and other.path == projectile.target.path:
+				other.distance = projectile.target.distance - 0.6
+				neighbour.append(other)
+				before.append(other.hp)
+				return)
+	_level.events.projectile_hit.connect(func(projectile: Projectile, _at: Vector3) -> void:
+		if projectile.kind.id == "master-boulder" and not neighbour.is_empty() and burned.is_empty():
+			burned.append(true))
+	waited = 0.0
+	while burned.is_empty() and not _ended and waited < 30.0:
+		_level.tally.lives = 10
+		waited += get_process_delta_time()
+		await get_tree().process_frame
+	await _frames(1)
+	_check("Meister-Katapult: das Feuer trifft auch das Skelett daneben (%d → %d)" % [before[0] if not before.is_empty() else -1,
+			neighbour[0].hp if not neighbour.is_empty() else -1],
+			not neighbour.is_empty() and (neighbour[0].hp < before[0] or neighbour[0].dying))
+	tower.ammo.count = 3
+	await _frames(2)
+	_check("Wenig Munition: drei Schuss oder weniger gelten als knapp (rot)", tower.ammo.is_low())
 	await UiDriver.shot(get_tree(), "level-randmarker")
 	_level.toggle_pause()
 	await _frames(2)
@@ -323,6 +800,8 @@ func _waves() -> void:
 		bonuses.append(bonus))
 	var started: Array[int] = []
 	_level.events.wave_started.connect(func(number: int) -> void: started.append(number))
+	# The fake server sends its forty words in groups of six; the three towers ask for meanings 1 to 3 (group 0).
+	_check("Wörter: die Türme fragen nach Gruppe %s" % str(_level.asking_groups()), _level.asking_groups() == ([0] as Array[int]))
 	await _seconds(2.5)
 	_check("Wellen: die erste Welle wird groß angekündigt", _banners.has("Welle 1") and started == ([1] as Array[int]))
 	while cleared.is_empty() and not _ended:
@@ -331,12 +810,19 @@ func _waves() -> void:
 	_check("Wellen: Welle 1 geschafft nach %d besiegten Monstern, Bonus %d" % [kills, bonuses[0]],
 			cleared == ([1] as Array[int]) and kills == 9 and bonuses[0] == 100 and _level.score.waves == 1)
 	_check("Wellen: Punkte = 5 kleine × 10 + 4 Krieger × 30 + 100 Bonus (%d)" % _level.score.total(), _level.score.total() == 270)
+	var tower_kills := 0
+	for tower: Tower in _level.towers.all:
+		tower_kills += tower.level.kills
+	_check("Wellen: jeder Abschuss zählt für den Turm, der ihn getroffen hat (%d von %d)" % [tower_kills, kills], tower_kills == kills)
 	_check("Wellen: eine Welle ohne Durchbruch repariert die Burg um 1 (Leben %d)" % _level.tally.lives, _level.tally.lives == 9)
 	await _frames(3)
 	_check("Wellen: Banner „Welle 1 geschafft!“ und der Ritter jubelt mitten im Lauf", _banners.has("Welle 1 geschafft!") and _clip() == "Cheer")
 	await UiDriver.shot(get_tree(), "level-welle-geschafft")
 	var words_dropped := _level.words.all.size()
 	_check("Wellen: vier Krieger haben vier Wörter fallen lassen (%d)" % words_dropped, words_dropped == 4)
+	var fitting := _level.words.all.filter(func(book: WordBook) -> bool: return int(book.data.word.substr(4)) <= 6)
+	_check("Wörter: alle gefallenen Wörter stammen aus der Gruppe der gefragten Türme (%s)" % ", ".join(
+			_level.words.all.map(func(book: WordBook) -> String: return book.data.word)), fitting.size() == words_dropped)
 	var before := _spawned.size()
 	await _seconds(Balance.WAVE_REST - 1.0)
 	_check("Wellen: während der Pause von 5 s kommt niemand", _spawned.size() == before and _level.enemies.waves.wave == 1)
@@ -345,7 +831,7 @@ func _waves() -> void:
 			and _banners.has("Welle 2"))
 	_check("Wellen: stärkere Türme treffen härter (Stufe %d, +%d Schaden)" % [_level.towers.all[0].level.level, _level.towers.all[0].level.damage_bonus()],
 			_level.towers.all[0].level.level == 4 and _level.towers.all[0].level.damage_bonus() == 3
-			and _hardest_hit == _level.towers.all[0].kind.strong_shot.damage + 3)
+			and _hardest_hit == _level.towers.all[0].current().shot.damage + 3)
 	_level.toggle_pause()
 	await _frames(2)
 	UiDriver.press(_level, "Aufhören")
@@ -390,12 +876,12 @@ func _special_enemies() -> void:
 	_check("Spezial: der Schildträger trägt ein Wort wie ein Krieger", Catalog.SHIELD.drops == 1 and Catalog.SHIELD.armor == 1)
 	# A shot of three damage takes two from the shield bearer; a shot of one still takes one.
 	var before := shield.hp
-	_level.projectiles.fire(Catalog.HERO_BOLT, Projectile.Shooter.TOWER, shield.node.position + Vector3(0, 2, 0), shield, 2)
+	_level.projectiles.fire(BOLT, Projectile.Shooter.TOWER, shield.node.position + Vector3(0, 2, 0), shield, 2)
 	while shield.hp == before and not _ended:
 		await get_tree().process_frame
 	_check("Spezial: der Schild nimmt 1 von jedem Treffer (3 Schaden kosten %d)" % (before - shield.hp), before - shield.hp == 2)
 	before = shield.hp
-	_level.projectiles.fire(Catalog.HERO_BOLT, Projectile.Shooter.TOWER, shield.node.position + Vector3(0, 2, 0), shield)
+	_level.projectiles.fire(BOLT, Projectile.Shooter.TOWER, shield.node.position + Vector3(0, 2, 0), shield)
 	while shield.hp == before and not _ended:
 		await get_tree().process_frame
 	_check("Spezial: ein Treffer nimmt immer mindestens 1 (%d)" % (before - shield.hp), before - shield.hp == 1)
@@ -420,7 +906,7 @@ func _special_enemies() -> void:
 	await _stop()
 
 
-## A hero of level 5 in the red skin: he shoots every 0.8 s instead of every second and with one more damage.
+## A hero of level 5 in the red skin: a shot refills in 1.6 s instead of 2.0 s, and his bolt takes one more.
 func _hero_level_and_skin() -> void:
 	_next_hero_level = 5
 	_next_skin = Catalog.skin("tower-red")
@@ -429,14 +915,15 @@ func _hero_level_and_skin() -> void:
 	_next_skin = null
 	for tower: Tower in _level.towers.all:
 		tower.ammo.count = 0
-	# On the road, where the skeletons pass: only the hero shoots.
-	_level.hero.ground = Vector2(25, 8)
-	while _level.tally.hero_shots < 5 and not _ended:
-		_level.tally.lives = 10
+	_level.hero.ground = Vector2(4, 24)
+	var started := _level.tally.elapsed
+	var bolt := _level.shoot(Vector2(-1, 0.3))
+	while _level.hero.quiver.charges < Balance.HERO_CHARGES and not _ended:
 		await get_tree().process_frame
-	_check("Held Stufe 5: schießt alle 0,8 s statt jede Sekunde (kürzester Abstand %.2f s)" % _shortest_hero_gap,
-			_shortest_hero_gap >= 0.8 and _shortest_hero_gap < 0.95)
-	_check("Held Stufe 5: sein Schuss trifft mit 2 statt 1 (%d)" % _hero_damage, _hero_damage == 2)
+	var refill := _level.tally.elapsed - started
+	_check("Held Stufe 5: ein Schuss lädt in 1,6 s statt in 2,0 s nach (%.2f s)" % refill, refill >= 1.57 and refill < 1.8)
+	_check("Held Stufe 5: sein Bolzen trifft mit 3 statt 2 (%d)" % (bolt.damage if bolt != null else 0),
+			bolt != null and bolt.damage == 3)
 	var tinted := 0
 	for node: Node in _level.hero.look.find_children("*", "MeshInstance3D", true, false):
 		var material := (node as MeshInstance3D).get_surface_override_material(0) as BaseMaterial3D
@@ -466,9 +953,11 @@ func _check_walking(def: LevelDef) -> void:
 	var start := hero.ground
 	var player := Models.animator(hero.look)
 	var has_clips := true
-	for clip: String in ["Idle", "Running_A", "PickUp", "Interact", "Cheer", "Death_A"]:
+	for clip: String in ["Idle", "Running_A", "PickUp", "Interact", "Cheer", "Death_A", "1H_Ranged_Shoot"]:
 		has_clips = has_clips and player != null and player.has_animation(clip)
-	_check("Ritter: Modell mit den Clips Idle, Running_A, PickUp, Interact, Cheer, Death_A", has_clips)
+	_check("Ritter: Modell mit den Clips Idle, Running_A, PickUp, Interact, Cheer, Death_A und dem Armbrustschuss, Armbrust in der Hand, kein Schwert", has_clips
+			and hero.look.find_child("Crossbow", true, false) != null
+			and not (hero.look.find_child("1H_Sword", true, false) as MeshInstance3D).visible)
 	Input.action_press("ui_right")
 	await _seconds(0.4)
 	var running := _clip()
@@ -545,15 +1034,17 @@ func _check_swap(laid: WordBook) -> void:
 	_level.controls.book_picked.emit(other)
 	await _frames(2)
 	var back := _book_of(first)
-	_check("Tauschen: neues Wort in der Hand, das getragene liegt als bleibendes Buch",
-			hero.carried == other.data and back != null and back.placed)
+	_check("Tauschen: neues Wort in der Hand, das getragene liegt abgelegt da",
+			hero.carried == other.data and back != null and back.keep != WordBook.Keep.LOOSE)
 
 
 func _give_and_check(tower: Tower, map: String) -> void:
 	var word := _level.hero.carried
 	var target := tower.target
 	var ammo := tower.ammo.count
-	var strong := tower.ammo.is_strong()
+	var rank := tower.rank
+	var model := tower.model
+	var levels_before := _level.score.tower_levels
 	var power := tower.level.power
 	var level := tower.level.level
 	var shots_before := _shot_count_of(tower)
@@ -570,12 +1061,16 @@ func _give_and_check(tower: Tower, map: String) -> void:
 				tower.ammo.count == ammo + refill - spent and tower.target != target)
 		_check("%s: der Turm bekommt den Wert des Wortes (%d) als Kraft" % [map, target.value],
 				tower.level.power == power + target.value and target.value >= 1 and target.value <= 3)
-		if tower.level.level > level:
-			_check("%s: der Turm steigt auf Stufe %d, meldet es und schießt mit +%d Schaden" % [map, tower.level.level, tower.level.damage_bonus()],
-					tower.level.level == 2 and tower.level.damage_bonus() == 1
-					and _messages.has("Turm steigt auf Stufe 2!  +1 Schaden") and _level.score.tower_levels == 1)
-		elif not strong and tower.ammo.is_strong():
-			_check("%s: mehr als 30 Schuss machen den Turm stark (★ im Schild)" % map, tower.ammo.count > 30)
+		if tower.rank > rank:
+			_check("%s: das Wort macht den Turm zum %s: neues Modell, Steine statt Pfeile" % [map, tower.current().title],
+					tower.current().title == "Steinturm" and tower.model != model and model.is_queued_for_deletion()
+					and tower.current().shot.id == "boulder" and _level.score.tower_levels == levels_before + 1)
+		elif tower.level.level > level:
+			var reached := tower.level.level
+			_check("%s: der Turm steigt auf Stufe %d, meldet es und schießt mit +%d Schaden" % [map, reached, tower.level.damage_bonus()],
+					reached == level + 1 and tower.level.damage_bonus() == reached - 1
+					and _messages.has("Turm steigt auf Stufe %d!  +%d Schaden" % [reached, reached - 1])
+					and _level.score.tower_levels == levels_before + 1)
 		else:
 			_check("%s: Rückmeldezeile richtig" % map,
 					_messages.has("Richtig! „%s“ = „%s“  +%d Schuss  +%d Kraft" % [word.word, target.prompt, 8 + 2 * target.value, target.value]))
@@ -639,22 +1134,20 @@ func _start(def: LevelDef, prepare: Callable = Callable()) -> void:
 	_highest_boulder = 0.0
 	_blinked = false
 	_boulders_landed = 0
-	_last_hero_shot = -1.0
-	_shortest_hero_gap = INF
 	_fired.clear()
 	_banners.clear()
 	_hardest_hit = 0
 	_level = LEVEL.instantiate()
 	_level.setup(_fake, TowerRun.from_json(started.data), def, _next_hero_level, _next_skin)
-	_hero_damage = 0
 	_level.finished.connect(_on_finished)
 	add_child(_level)
 	_level.sounds.played.connect(func(sound: String) -> void: _sounds[sound] = _sounds.get(sound, 0) + 1)
 	var events := _level.events
 	events.enemy_spawned.connect(func(enemy: Enemy) -> void: _spawned.append(enemy))
 	events.shot_fired.connect(_on_shot)
+	events.word_picked_up.connect(func(_token: TowerToken) -> void: _picked_clip = _clip())
 	events.projectile_hit.connect(func(projectile: Projectile, _at: Vector3) -> void:
-		if projectile.kind.id == "fire-arrow":
+		if projectile.kind.id == "bolt":
 			_hardest_hit = maxi(_hardest_hit, projectile.damage))
 	events.tower_fired.connect(_on_tower_fired)
 	events.pause_changed.connect(func(paused: bool) -> void: _pauses.append(paused))
@@ -671,19 +1164,14 @@ func _clip() -> String:
 
 func _on_shot(projectile: Projectile) -> void:
 	_shots.append(projectile.kind.id)
-	if projectile.from == Projectile.Shooter.HERO:
-		_hero_damage = projectile.damage
-		if _last_hero_shot >= 0.0:
-			_shortest_hero_gap = minf(_shortest_hero_gap, _level.tally.elapsed - _last_hero_shot)
-		_last_hero_shot = _level.tally.elapsed
 	_check_sound_matches(projectile)
 	if projectile.kind.arc > 0.0:
 		_follow_boulder(projectile)
 
 
 func _check_sound_matches(projectile: Projectile) -> void:
-	var wanted: Dictionary[String, String] = {"bolt": "arrow", "fire-arrow": "fire_arrow", "boulder": "cannon",
-		"fire-boulder": "cannon", "hero-bolt": "punch"}
+	var wanted: Dictionary[String, String] = {"bolt": "arrow", "hero-bolt": "crossbow", "fire-arrow": "fire_arrow", "boulder": "cannon",
+		"fire-boulder": "cannon", "master-boulder": "cannon"}
 	if LevelSounds.shot_sound(projectile.kind) != wanted[projectile.kind.id]:
 		_check("Sound zum Geschoss %s" % projectile.kind.id, false)
 
@@ -698,7 +1186,7 @@ func _follow_boulder(projectile: Projectile) -> void:
 ## A catapult's launch must leave fire, smoke and a squashed model behind.
 func _on_tower_fired(shot: Towers.Shot) -> void:
 	_fired[shot.tower] = _fired.get(shot.tower, 0) + 1
-	if not shot.tower.kind.blast:
+	if not shot.tower.current().blast:
 		return
 	var rest := shot.tower.model.scale
 	await _frames(2)

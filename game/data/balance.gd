@@ -15,16 +15,39 @@ const PICKUP_RADIUS: float = 2.6
 ## A tower closer than this to the hero accepts the carried word.
 const TOWER_REACH: float = 3.6
 
-## The hero's own shot: shorter range and slower than a tower and only ever one damage, so the towers stay the main
-## defence - but without ammo, so empty towers never end a run alone.
-const HERO_RANGE: float = 5.5
-const HERO_SHOT_INTERVAL: float = 1.0
+## The hero's crossbow (wish of the father, 2026-11-28: aim and shoot like in Brawl Stars instead of chasing a
+## skeleton with a slow sword). He holds HERO_CHARGES shots; an empty one refills after HERO_RELOAD seconds, one after
+## the other, so he can fire a quick burst at one skeleton and then has to wait. Shots follow each other at least
+## HERO_SHOT_GAP apart. A bolt flies straight in the aimed direction up to HERO_SHOT_RANGE and hits the first skeleton
+## within HERO_HIT_RADIUS of its line; a tap without aiming fires at the nearest skeleton in range. Even a hero whose
+## every bolt lands cannot hold the waves alone (test_balance.gd) - the towers stay the plan, the hero the way back.
+## Measured 2026-11-28: with 2 damage for every bolt, 1.6 s kept the perfect hero at wave 7 like the old sword. Since
+## aimed and long shots take more (see [HeroShot], wish of the father), a hero shooting from mid range would hold to
+## wave 9 at 1.6 s; 2.0 s brings him back to wave 8 - one wave more than the sword, the price of rewarding good aim.
+const HERO_CHARGES: int = 3
+const HERO_RELOAD: float = 2.0
+const HERO_SHOT_GAP: float = 0.22
+const HERO_SHOT_RANGE: float = 9.0
+const HERO_HIT_RADIUS: float = 0.9
+
+## With a word in hand, the aim line that passes within GIVE_AIM_RADIUS of an asking tower (and no further than
+## HERO_SHOT_RANGE) hands the word over on letting go instead of firing (see [AimLine]).
+const GIVE_AIM_RADIUS: float = 1.6
+
+## What a bolt takes (see [HeroShot]): a tap HERO_AUTO_DAMAGE, an aimed shot HERO_AIMED_DAMAGE and one more for every
+## HERO_RANGE_STEP units it flew - a long shot counts most.
+const HERO_AUTO_DAMAGE: int = 1
+const HERO_AIMED_DAMAGE: int = 2
+const HERO_RANGE_STEP: float = 3.0
+
+## The distance the balance model lets the hero shoot from (test_balance.gd): a fair middle of his range.
+const HERO_MODEL_DISTANCE: float = 4.5
 
 ## The hero's lasting level: the trophies its second level needs (see [method HeroLevel.needed]), the share of his
-## reload time each level takes off down to the floor, and how many levels add one damage to his shot.
+## reload time each level takes off down to the floor, and how many levels add one damage to his bolt.
 const HERO_LEVEL_STEP: int = 30
 const HERO_RELOAD_GAIN: float = 0.05
-const HERO_RELOAD_FLOOR: float = 0.5
+const HERO_RELOAD_FLOOR: float = 0.8
 const HERO_DAMAGE_EVERY: int = 4
 
 ## Shots a tower starts with: enough for the first wave, not for the second - without words a run tips soon.
@@ -38,15 +61,29 @@ const REFILL_PER_VALUE: int = 2
 ## Shots a wrong word costs (user decision of 2026-11-26; it was 1 before).
 const WRONG_PENALTY: int = 3
 
-## A tower with more shots than STRONG_AMMO, or refilled MASTER_REFILLS times, shoots its strong projectile.
-const STRONG_AMMO: int = 30
-const MASTER_REFILLS: int = 5
+## Kills that add one point to a tower's power (decision of the father, 2026-11-28: kills count, but every rank also
+## needs correct words - see [member TowerRank.min_words]).
+const KILLS_PER_POWER: int = 5
 
 ## Skeletons that may reach the castle before it falls.
 const CASTLE_LIVES: int = 10
 
-## Seconds a dropped book lies on the field before it goes back into the pool; laid-down books stay.
+## The castle is a tower that never runs out of arrows, so it rises this many times slower than a tower (decision of
+## the father, 2026-11-28: half as fast). Its arrows are weak and slow (castle_arrows.tres): measured on the first
+## map, the castle alone falls in wave 3 and together with the hero no later than the hero alone (test_balance.gd).
+const CASTLE_LEVEL_FACTOR: int = 2
+
+## Seconds a book lies on the field before it goes back into the pool, by how it got there - each holds longer than
+## the one before (decision of the father, 2026-11-28): dropped by a carrier and untouched, laid down by the hero
+## anywhere, or stored by him in the store.
 const TOKEN_LIFETIME: float = 30.0
+const LAID_LIFETIME: float = 90.0
+const STORED_LIFETIME: float = 300.0
+
+## The store near the castle: a word laid down within STORE_RADIUS of its spot is stored on one of STORE_SLOTS fixed
+## places; a full store takes nothing, the word is then only laid down.
+const STORE_RADIUS: float = 2.5
+const STORE_SLOTS: int = 8
 
 ## A book blinks during its last seconds on the field.
 const TOKEN_BLINK_WARNING: float = 5.0
@@ -91,8 +128,16 @@ const WAVE_INTERVAL_FLOOR: float = 0.25
 const WAVE_SPEED_RAMP: float = 0.06
 const MAX_SPEED_RAMP: float = 0.8
 
-## Drops come from this many tokens at the front of the pool's queue.
+## The token group a server that does not name one is assumed to use (see [member TowerRun.token_group]).
+const DEFAULT_TOKEN_GROUP: int = 6
+
+## Drops come from this many tokens at the front of the pool's queue (of the asked groups first, see [TokenPool]).
 const DROP_WINDOW: int = 8
+
+## With this many words lying on the field outside the store, a carrier drops golden sparks and SPARK_POINTS instead
+## of another word: the field stays clear, and the player is not buried under words he cannot use yet.
+const MAX_LOOSE_WORDS: int = 6
+const SPARK_POINTS: int = 20
 
 ## The summed word value a tower needs for its second level; see [method TowerLevel.needed].
 const LEVEL_STEP: int = 4

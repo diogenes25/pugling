@@ -112,6 +112,41 @@ static func burst(parent: Node3D, at: Vector3, color: Color, amount: int, size: 
 	parent.get_tree().create_timer(1.3).timeout.connect(particles.queue_free)
 
 
+## A copy of [param model] flies in an arc from [param from] to [param to] in [param seconds], spinning, then bursts
+## into gold sparks.
+static func fly(parent: Node3D, model: PackedScene, from: Vector3, to: Vector3, seconds: float) -> void:
+	var node := model.instantiate() as Node3D
+	node.scale = Vector3.ONE * 1.4
+	node.position = from
+	parent.add_child(node)
+	var tween := node.create_tween()
+	tween.tween_method(func(share: float) -> void:
+		node.position = from.lerp(to, share) + Vector3.UP * 2.0 * 4 * share * (1 - share)
+		node.rotation.y = share * TAU * 1.5, 0.0, 1.0, seconds)
+	tween.tween_callback(func() -> void:
+		burst(parent, to, Color(1.0, 0.85, 0.3), 16, 0.5)
+		node.queue_free())
+
+
+## A number that rises above a hit and fades (the damage of the hero's bolt).
+static func number(parent: Node3D, at: Vector3, text: String, color: Color, size: float = 1.0) -> void:
+	var label := Label3D.new()
+	label.text = text
+	label.modulate = color
+	label.outline_modulate = Color(0, 0, 0, 0.9)
+	label.font_size = int(72 * size)
+	label.outline_size = 18
+	label.pixel_size = 0.01
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	label.position = at
+	parent.add_child(label)
+	var tween := label.create_tween().set_parallel()
+	tween.tween_property(label, "position", at + Vector3(0, 1.6, 0), 0.8).set_ease(Tween.EASE_OUT)
+	tween.tween_property(label, "modulate:a", 0.0, 0.8).set_delay(0.3)
+	tween.chain().tween_callback(label.queue_free)
+
+
 static func _sphere(radius: float, segments: int, rings: int) -> SphereMesh:
 	var sphere := SphereMesh.new()
 	sphere.radius = radius

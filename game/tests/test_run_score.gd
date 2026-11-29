@@ -56,3 +56,15 @@ func test_the_summary_lines_add_up_to_the_total() -> void:
 	equal(score.total(), sum)
 	equal(410, sum)
 	equal([1, 1, 1, 1] as Array[int], counts)
+
+
+func test_golden_sparks_pay_twenty_each_and_show_as_their_own_line() -> void:
+	var score := RunScore.new()
+	equal(4, score.lines().size())
+	score.spark()
+	score.spark()
+	equal(40, score.total())
+	var last: RunScore.Line = score.lines()[4]
+	equal("Goldfunken", last.label)
+	equal(2, last.count)
+	equal(40, last.points)

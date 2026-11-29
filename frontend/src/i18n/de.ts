@@ -174,6 +174,8 @@ export const de = {
       title: "Mein Konto",
       intro: "Fürs Lernen verdienst du 🪙 Münzen und 💎 Gems. Münzen gibst du im <b>🛒 Shop</b> für echte Belohnungen aus, Gems im <b>🎭 Skins</b>-Shop für Charaktere.",
       aboutMe: "🙂 Das bin ich – was ich mag",
+      installTower: "📲 Turm-Spiel installieren",
+      installTowerHint: "Nach dem Laden die Datei öffnen. Fragt das Handy nach „Unbekannte Apps“, einmal für Chrome erlauben.",
       history: "Verlauf",
       noEntries: "Noch keine Buchungen.",
     },

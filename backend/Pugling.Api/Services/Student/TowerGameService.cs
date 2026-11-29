@@ -42,11 +42,12 @@ public class TowerGameService(PuglingDbContext db, IDataProtectionProvider prote
     /// <summary>Upper bound of towers per run. A run is endless (waves), so it carries far more words than the goal.</summary>
     private const int MaxTowers = 40;
     /// <summary>
-    /// Tokens are shuffled only within groups of this size along the tower order. The client cannot know which token
-    /// fits which tower, so it drops from the front of the token list; the grouping keeps the share of dropped words
-    /// that fit a tower on the field high without giving the pairing away.
+    /// Tokens are shuffled only within groups of this size along the tower order, and the run tells the client the size
+    /// (<see cref="TowerRunResponse.TokenGroup"/>). The client cannot know which token fits which tower, so it drops from
+    /// the groups of the towers on the field; the grouping keeps the share of dropped words that fit a tower high without
+    /// giving away more of the pairing than the group.
     /// </summary>
-    private const int TokenGroup = 6;
+    public const int TokenGroup = 6;
 
     private readonly IDataProtector protector = protection.CreateProtector("Pugling.TowerGame.v1");
     private readonly TowerGameOptions opts = options.Value;
@@ -312,7 +313,7 @@ public class TowerGameService(PuglingDbContext db, IDataProtectionProvider prote
         return new TowerRunResponse(run.Id, planPositionId, Math.Min(Goal, towerOrder.Count), TowerSlots,
             [.. towerOrder.Select(w => new TowerTarget(Seal(childId, run.Id, w.ItemId, 'T'), w.Meaning,
                 WordValue(boxes.TryGetValue(w.ItemId, out var box) ? box : null)))],
-            [.. tokenOrder.Select(w => new TowerToken(Seal(childId, run.Id, w.ItemId, 'K'), w.Foreign))]);
+            [.. tokenOrder.Select(w => new TowerToken(Seal(childId, run.Id, w.ItemId, 'K'), w.Foreign))], TokenGroup);
     }
 
     /// <summary>
