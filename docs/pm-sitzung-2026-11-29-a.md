@@ -106,3 +106,33 @@ voraus, was B-737 jetzt sperrt; das steht in B-1202. Index: Nachgeschaut 607 von
   - *Bewusst ungedeckt:* Die Umweg-Klasse (1) fängt kein Tor; sie bleibt Sache des Reviews.
 - **Halt-Prüfung:** Kein neues Tor gelandet. Die Review-Funde lagen im Increment und sind behoben; Zähler 5, nicht überschritten. Der Lauf
   darf weiter (Freigabe 3).
+
+## Refinement vor Sprint A2 — B-738 geteilt
+
+B-738 (L) ist am Code gemessen faktisch XL. `DailyTask` hat weder Herkunft noch Streichzeit; die Annahme, beides käme aus B-734, stimmt
+nicht. Dazu kommen Bonus-Anbindung, eine Sohn-Kurve, die Sohn-App und das Vater-Web. Nach Freigabe 3 wird geteilt:
+
+- [B-1203](backlog/B-1203-vater-streicht-eine-tagesaufgabe.md) **Streichen** – `geschaetzt`, wird gebaut.
+- [B-1204](backlog/B-1204-vater-legt-eine-tagesaufgabe-dazu.md) **Hinzufügen** – `ausformuliert`. Die Entscheidungen sagen nicht, woraus
+  eine Vater-Aufgabe besteht: Position mit Planer-Dosis, eine vom Vater gesetzte Wortzahl (gegen Entscheidung 22) oder eine beliebige Übung
+  (gegen B-734 Entscheidung 7). Nicht entschieden (Freigabe 8).
+- [B-1205](backlog/B-1205-bonusaufgabe-im-scharfen-planer.md) **Bonusaufgabe** – `geschaetzt`, offen für einen späteren Sprint.
+- [B-1206](backlog/B-1206-sohn-sieht-begruendung-und-eigene-kurve.md) **Sohn: Begründung und Kurve** – `geschaetzt`, offen.
+
+## Sprint A2 — Ziel & Umfang
+
+**Sprint-Ziel (Vatersicht):** Sehe ich am Morgen eine Aufgabe im scharfen Plan, die heute nicht passt, und hat mein Kind sie noch nicht
+angefangen, streiche ich sie. Danach hält sie den Tag nicht mehr offen und kostet keinen Malus. Ich sehe am Plan und in der Auswertung,
+dass ich gestrichen habe. Widerlegt, wenn eine begonnene Aufgabe streichbar ist, eine gestrichene Aufgabe noch Pflicht ist oder Malus kostet,
+oder der Eingriff nirgends vermerkt ist.
+**Umfang:** B-1203.
+**Entwickler-Brief:**
+
+- *Quelle der Wahrheit:* `DailyTask.StruckAt`. *Senke:* `DutyCalendar` (Aufgaben eines Tages) – dort fällt die gestrichene Aufgabe heraus.
+  Die übrigen Leser der Aufgaben-Zeilen werden je einzeln angefasst: Dosis, `DoneAt`-Stempel, Malus-Abrechnung, „gestern offen“ im Planer
+  und die Vater-Liste.
+- *Guards:* Supervisor, `ChildOwnershipFilter`, Aufgabe gehört dem Kind (`404`), nur heute (`409 task_not_today`), nicht begonnen
+  (`409 task_started`), nicht schon gestrichen (`409 task_struck`). Prüfung und Schreiben in einer Transaktion, der Stempel zuerst.
+- *Migration:* `DailyTask.StruckAt`, `DailyEvaluation.TasksPlanned`/`TasksStruck` (nullable) – an die Kette gehängt. Läuft parallel ein
+  anderer Lauf mit Migration, ordnet der Merge.
+- *Testweg:* `TagesplanEingriffeTests`, Migrationstest per Roh-SQL, Vitest.
