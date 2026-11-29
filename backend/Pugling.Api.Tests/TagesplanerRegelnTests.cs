@@ -214,4 +214,23 @@ public class TagesplanerRegelnTests
         Assert.Empty(r.Tasks);
         Assert.Single(r.Warnings);
     }
+    /// <summary>
+    /// Review of B-1038: a vocabulary position that met no word yet and gets no new words of the budget has nothing to play - its
+    /// round and test are empty, and the enforced task would only cost the penalty. It is left out with a warning; a position that
+    /// knows words keeps its task without new ones. Red when the cold position still gets a task with 0 new words, or the warm one
+    /// is dropped too.
+    /// </summary>
+    [Fact]
+    public void Kalte_Position_ohne_neue_Woerter_bekommt_keine_Aufgabe()
+    {
+        var floor = new PlannerLimits(TasksMin: 3, TasksMax: 10, WordsMin: 1, WordsMax: 2);
+        var r = DailyPlanRules.Compose(
+            [C(1, 1, newAvailable: 5) with { Introduced = 0 }, C(2, 2, newAvailable: 5) with { Introduced = 0 },
+                C(3, 3, newAvailable: 3) with { Introduced = 2 }],
+            floor, tempo: 2);
+
+        Assert.Equal([1, 3], Ids(r));
+        Assert.Equal([2, 0], r.Tasks.Select(t => t.NewWords));
+        Assert.Contains(r.Warnings, w => w.StartsWith("1 Position ohne bekannte Wörter", StringComparison.Ordinal));
+    }
 }

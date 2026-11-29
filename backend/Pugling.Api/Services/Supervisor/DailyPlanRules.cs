@@ -28,11 +28,18 @@ namespace Pugling.Api.Services.Supervisor;
 /// comes back the next learning day, within the ceiling of tasks.</param>
 /// <param name="ExamNewAvailable">The words a class test still needs from this position (B-1040): the exercise's words the child
 /// met at none of its positions, counted at one position per exercise and 0 at the others; <c>null</c> = <paramref name="NewAvailable"/>.</param>
+/// <param name="Introduced">Words of the pool the position introduced already; <c>null</c> = not known (treated as some).</param>
 public sealed record PlannerCandidate(int PositionId, int ExerciseId, string ExerciseTitle, int? SubjectId, int Order,
     int DueReviews, int NewAvailable, int WrongYesterday, int CorrectYesterday, bool FailedTestYesterday, int DayStage,
     int? EasierStage, DateOnly? ExamDate = null, int ExamLearningDays = 0, bool LessonSoon = false, double Weakness = 0,
-    bool ExamPresses = true, bool MissedYesterday = false, int? ExamNewAvailable = null)
+    bool ExamPresses = true, bool MissedYesterday = false, int? ExamNewAvailable = null, int? Introduced = null)
 {
+    /// <summary>
+    /// A position that introduces its cards but has not met one yet: without new words its round and its test are empty, so a
+    /// task there could never be met and would only cost the missed-task penalty.
+    /// </summary>
+    public bool Cold => NewAvailable > 0 && Introduced == 0;
+
     /// <summary>
     /// New words per learning day this position needs so that every word of its exercise is introduced before its test - a word
     /// the child met at another position of the same exercise is not new (B-1040).
@@ -139,16 +146,27 @@ public static class DailyPlanRules
             remaining -= own;
         }
         var tasks = new List<PlannedTask>(chosen.Count);
+        var unplayable = 0;
         foreach (var c in chosen)
         {
             var newWords = granted.GetValueOrDefault(c.PositionId);
             var extra = Math.Min(remaining, c.NewAvailable - newWords);
             remaining -= extra;
             newWords += extra;
+            // An enforced task with nothing to play is a penalty without a chance (review of B-1038): leave it out.
+            if (newWords == 0 && c.Cold)
+            {
+                unplayable++;
+                continue;
+            }
             var stage = c.Failed ? c.EasierStage : null;
             tasks.Add(new PlannedTask(c, tasks.Count + 1, newWords, stage,
                 Reason(c, newWords, stage, budget, tempo, limits, examNeed, filled.Contains(c.PositionId))));
         }
+        if (unplayable > 0)
+            warnings.Add(unplayable == 1
+                ? "1 Position ohne bekannte Wörter bekam heute keine neuen – ohne Aufgabe, sie hätte nichts zu spielen."
+                : $"{unplayable} Positionen ohne bekannte Wörter bekamen heute keine neuen – ohne Aufgabe, sie hätten nichts zu spielen.");
         var introduced = budget - remaining;
         if (introduced < limits.WordsMin)
             warnings.Add($"Nur {introduced} neue Wörter verfügbar – weniger als der Boden von {limits.WordsMin}.");

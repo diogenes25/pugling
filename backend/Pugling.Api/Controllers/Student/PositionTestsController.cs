@@ -180,9 +180,9 @@ public class PositionTestsController(PuglingDbContext db, PositionPlayService pl
             .ToDictionaryAsync(p => p.ItemIndex, ct);
         var introduced = atomProgress.Values.Where(p => p.IntroducedAt != null).Select(p => p.ItemIndex).ToList();
         // With a daily dose (B-04) the test checks the day's portion; otherwise everything introduced.
-        var dose = await play.DoseInForceAsync(pos, day, ct);
+        var (dose, metElsewhere) = await play.TaskDoseAsync(pos, day, ct);
         var pool = dose is { } d
-            ? PositionPlayService.DailyTestPortion(d, poolSize, atomProgress.Values, day, learningDay)
+            ? PositionPlayService.DailyTestPortion(d, poolSize, atomProgress.Values, day, learningDay, metElsewhere)
             : introduced.Count > 0 ? introduced : Enumerable.Range(0, poolSize).ToList();
         // FREEZE the examination order per the position's strategy (strictly server-driven, no going back).
         var order = PositionPlayService.OrderIndices(pool.Select(i => (i, atomProgress.GetValueOrDefault(i))), pos.OrderStrategy);

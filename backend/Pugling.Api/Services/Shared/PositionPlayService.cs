@@ -241,12 +241,42 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
     {
         if (PlayedExercise(pos, day) is { } exercise && types.ByKey(exercise.Type)?.GradesAsSet(ConfigOf(exercise)) == true)
             return null;
-        return taskNewWords ?? (pos.NewItemsPerDay > 0 ? pos.NewItemsPerDay : null);
+        return TaskDoseApplies(pos, types, day, taskNewWords) ? taskNewWords
+            : pos.NewItemsPerDay > 0 ? pos.NewItemsPerDay : null;
     }
+
+    /// <summary>
+    /// Whether the task's new words set the dose: only for a type that introduces its cards - the same rule by which the planner
+    /// counts new words (<see cref="IntroductionStage"/>). A cloze or equation task always carries 0 new words; read as a dose, it
+    /// would hold back every unplayed item and the task could never be met.
+    /// </summary>
+    private static bool TaskDoseApplies(PlanPosition pos, ExerciseTypeRegistry types, DateOnly day, int? taskNewWords) =>
+        taskNewWords is not null && PlayedExercise(pos, day) is { } exercise && types.ByKey(exercise.Type) is { } type
+            && IntroductionStage(type) is not null;
 
     /// <summary><see cref="DoseInForce(PlanPosition, ExerciseTypeRegistry, DateOnly, int?)"/> with the task read from the database.</summary>
     public async Task<int?> DoseInForceAsync(PlanPosition pos, DateOnly day, CancellationToken ct) =>
-        DoseInForce(pos, registry, day, (await EnforcedTaskNewWordsAsync([pos.Id], day, ct)).TryGetValue(pos.Id, out var n) ? n : null);
+        (await TaskDoseAsync(pos, day, ct)).Dose;
+
+    /// <summary>
+    /// The dose in force and, when an enforced task sets it, the words of the exercise the child met at another position: the
+    /// planner counts only words met nowhere as new for a class test (B-1040), so the day's new words take those first.
+    /// Without a task the set is empty and the order of the book stands.
+    /// </summary>
+    public async Task<(int? Dose, IReadOnlySet<int> MetElsewhere)> TaskDoseAsync(PlanPosition pos, DateOnly day,
+        CancellationToken ct)
+    {
+        int? task = (await EnforcedTaskNewWordsAsync([pos.Id], day, ct)).TryGetValue(pos.Id, out var n) ? n : null;
+        var dose = DoseInForce(pos, registry, day, task);
+        if (dose is null || !TaskDoseApplies(pos, registry, day, task)) return (dose, new HashSet<int>());
+        var exerciseId = PlayedExerciseId(pos, day);
+        var childId = db.StudyPlans.Where(s => s.Id == pos.StudyPlanId).Select(s => s.ChildId);
+        var met = await db.PositionItemProgress.AsNoTracking()
+            .Where(p => p.ExerciseId == exerciseId && p.PlanPositionId != pos.Id && p.IntroducedAt != null
+                && childId.Contains(p.PlanPosition!.StudyPlan!.ChildId))
+            .Select(p => p.ItemIndex).Distinct().ToListAsync(ct);
+        return (dose, met.ToHashSet());
+    }
 
     /// <summary>
     /// The new words of the enforced day plan's task per position on <paramref name="day"/> (B-1038). A shadow plan sets nothing: it
@@ -517,9 +547,9 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
         // the day's new words - 6 a day with 2 open from yesterday are 2 open and 4 new. Counted from this round's own
         // contents (a word the scope or its due date keeps out takes no place), and for the whole day: imprinted in the
         // first round, it still took its place, or a second round would bring new words beyond the dose.
-        if (dueOnly && await DoseInForceAsync(pos, day, ct) is { } dose)
+        if (dueOnly && await TaskDoseAsync(pos, day, ct) is ({ } dose, var metElsewhere))
             due = WithinDailyDose(due, dose, progress.Values.Count(p => p.IntroducedAt == day)
-                + OpenLearnCards(pos, items, due.Select(x => x.Prog), day));
+                + OpenLearnCards(pos, items, due.Select(x => x.Prog), day), metElsewhere);
 
         return OrderIndices(due, strategy);
     }
@@ -589,15 +619,17 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
 
     /// <summary>
     /// Applies the daily dose (B-04): of the never-shown contents only as many pass as the day still has room for,
-    /// lowest index first - the order of the book. What was introduced earlier today counts against the dose, so a
-    /// second round on the same day brings no further new ones. Known contents pass untouched.
+    /// lowest index first - the order of the book - after the words met at none of the child's positions
+    /// (<paramref name="metElsewhere"/>, see <see cref="TaskDoseAsync"/>). What was introduced earlier today counts against
+    /// the dose, so a second round on the same day brings no further new ones. Known contents pass untouched.
     /// </summary>
     private static List<(int Index, PositionItemProgress? Prog)> WithinDailyDose(
-        IEnumerable<(int Index, PositionItemProgress? Prog)> due, int newItemsPerDay, int introducedToday)
+        IEnumerable<(int Index, PositionItemProgress? Prog)> due, int newItemsPerDay, int introducedToday,
+        IReadOnlySet<int> metElsewhere)
     {
         var room = Math.Max(0, newItemsPerDay - introducedToday);
         var result = new List<(int Index, PositionItemProgress? Prog)>();
-        foreach (var x in due.OrderBy(x => x.Index))
+        foreach (var x in due.OrderBy(x => x.Prog?.IntroducedAt is null && metElsewhere.Contains(x.Index)).ThenBy(x => x.Index))
         {
             if (x.Prog?.IntroducedAt is not null) result.Add(x);
             else if (room-- > 0) result.Add(x);
@@ -619,9 +651,12 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
     /// On a day with nothing met and nothing new left, the weakest known contents are checked, twice the dose at
     /// most - the duty stays meetable after the pool is through.
     /// </para>
+    /// <para>
+    /// The optional set of words met at another position goes last among the new ones (<see cref="TaskDoseAsync"/>).
+    /// </para>
     /// </summary>
     public static IReadOnlyList<int> DailyTestPortion(int newItemsPerDay, int poolSize,
-        IEnumerable<PositionItemProgress> progress, DateOnly day, LearningDay learningDay)
+        IEnumerable<PositionItemProgress> progress, DateOnly day, LearningDay learningDay, IReadOnlySet<int>? metElsewhere = null)
     {
         var introduced = progress.Where(p => p.IntroducedAt is not null && p.ItemIndex < poolSize).ToList();
         var known = introduced.Select(p => p.ItemIndex).ToHashSet();
@@ -633,7 +668,8 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
             .Where(p => p.IntroducedAt == day || IsDue(p, day)
                 || (p.LastReviewedAt is { } at && learningDay.DayOf(at) == day))
             .Select(p => p.ItemIndex)
-            .Concat(Enumerable.Range(0, poolSize).Where(i => !known.Contains(i)).Take(room))
+            .Concat(Enumerable.Range(0, poolSize).Where(i => !known.Contains(i))
+                .OrderBy(i => metElsewhere?.Contains(i) == true).ThenBy(i => i).Take(room))
             .ToList();
         if (portion.Count > 0) return portion;
 

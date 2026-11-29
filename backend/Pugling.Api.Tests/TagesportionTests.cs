@@ -89,4 +89,15 @@ public class TagesportionTests
 
         Assert.Equal([1, 4], PositionPlayService.DailyTestPortion(0, poolSize: 10, all, Today, Utc));
     }
+
+    /// <summary>
+    /// Review of B-1038 x B-1040: under a task the day's new words come first from those the child met at no other position of
+    /// the exercise - the planner counted only those as new for a class test. Red when the portion keeps the order of the book
+    /// and asks words 0 and 1 again.
+    /// </summary>
+    [Fact]
+    public void Neue_Woerter_zuerst_die_nirgends_gesehenen()
+    {
+        Assert.Equal([2, 3], PositionPlayService.DailyTestPortion(2, poolSize: 5, [], Today, Utc, metElsewhere: new HashSet<int> { 0, 1 }));
+    }
 }

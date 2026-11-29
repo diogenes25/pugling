@@ -192,4 +192,101 @@ public class TagesdosisScharfTests : IClassFixture<LerntageWebAppFactory>
             Assert.Equal(taskToday, task.ValueKind == JsonValueKind.Null ? null : task.GetInt32());
         }
     }
+
+    /// <summary>
+    /// Review of B-1038 x B-1040: a second position of the same exercise met words 2 and 3. Under a task with 2 new words the round
+    /// brings word 4, met nowhere, before word 2 - the planner counted only words met nowhere as new for a class test, so the
+    /// order of the book would spend the day's words on known ones. Red when the round keeps the order of the book (0, 1, 2, 3).
+    /// Without a task the order of the book stands (statement of intent: the stored dose was never part of the planner's count).
+    /// </summary>
+    [Theory]
+    [InlineData(true, new[] { 0, 1, 2, 4 })]
+    [InlineData(false, new[] { 0, 1, 2, 3 })]
+    public async Task Aufgabe_Bringt_Zuerst_Die_Nirgends_Gesehenen_Woerter(bool task, int[] expected)
+    {
+        var s = await SetupAsync();
+        Write(db =>
+        {
+            var main = db.PlanPositions.Single(p => p.Id == s.PositionId);
+            var sister = new PlanPosition
+            {
+                StudyPlanId = s.PlanId,
+                ExerciseId = main.ExerciseId,
+                Order = main.Order + 1,
+                Stage = main.Stage,
+                Cadence = GoalCadence.Weekly,
+                UseLeitner = true,
+                CreatedAt = main.CreatedAt,
+            };
+            db.PlanPositions.Add(sister);
+            db.SaveChanges();
+            foreach (var i in new[] { 2, 3 })
+                db.PositionItemProgress.Add(new PositionItemProgress
+                {
+                    PlanPositionId = sister.Id,
+                    ExerciseId = main.ExerciseId,
+                    ItemIndex = i,
+                    Box = 2,
+                    DueOn = Today.AddDays(3),
+                    IntroducedAt = Today.AddDays(-2),
+                    ImprintedAt = Today.AddDays(-2),
+                });
+        });
+        if (task) DayPlan(s, PlannerMode.Enforced, 2);
+
+        Assert.Equal(expected, await RoundAsync(s));
+    }
+
+    /// <summary>
+    /// Review of B-1038: a cloze carries no new words - the planner gives its task 0 - and that 0 is no dose. Under an enforced
+    /// task the round still brings the unplayed gaps. Red when the task's 0 holds back every gap never played (an empty round,
+    /// a task that can never be met).
+    /// </summary>
+    [Fact]
+    public async Task Lueckentext_Aufgabe_Haelt_Keine_Luecke_Zurueck()
+    {
+        var s = await SetupAsync();
+        var subjectId = await TestApi.IdAsync(await s.Father.PostAsJsonAsync("/api/v1/creator/subjects",
+            new { name = TestApi.UniqueName("Dosis-Cloze") }));
+        var seriesId = await TestApi.IdAsync(await s.Father.PostAsJsonAsync("/api/v1/creator/textbook-series",
+            new { name = TestApi.UniqueName("Dosis-Cloze-Reihe"), subjectId }));
+        var unitId = await TestApi.IdAsync(await s.Father.PostAsJsonAsync($"/api/v1/creator/textbook-series/{seriesId}/units",
+            new { label = "Unit 1", orderIndex = 1 }));
+        var cloze = await TestApi.IdAsync(await s.Father.PostAsJsonAsync($"/api/v1/creator/textbook-series/{seriesId}/units/{unitId}/cloze", new
+        {
+            title = TestApi.UniqueName("Dosis-Lückentext"),
+            orderIndex = 1,
+            rewardPoints = 5,
+            config = new
+            {
+                text = "A: {{1}}, how are you? B: I'm {{2}}.",
+                gaps = new[]
+                {
+                    new { index = 1, answer = "Hello", alternatives = new[] { "Hi" } },
+                    new { index = 2, answer = "fine", alternatives = new[] { "good" } },
+                },
+                wordBank = new[] { "Hello", "Hi", "fine", "good" },
+            },
+        }));
+        int clozePosition = 0;
+        Write(db =>
+        {
+            var pos = new PlanPosition
+            {
+                StudyPlanId = s.PlanId,
+                ExerciseId = cloze,
+                Order = 5,
+                Stage = (int)TestStage.FreeText,
+                Cadence = GoalCadence.Daily,
+                UseLeitner = true,
+                CreatedAt = Today.AddDays(-7).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc),
+            };
+            db.PlanPositions.Add(pos);
+            db.SaveChanges();
+            clozePosition = pos.Id;
+        });
+        DayPlan(s with { PositionId = clozePosition }, PlannerMode.Enforced, 0);
+
+        Assert.Equal([0, 1], await RoundAsync(s with { PositionId = clozePosition }));
+    }
 }
