@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/motivation, rolle/student, lerntechnik/vokabeln]
+tags: [typ/story, status/abgenommen, bereich/motivation, rolle/student, lerntechnik/vokabeln]
 aliases: [Wissens-Prozent, Wissensgrad]
-status: in-arbeit
+status: abgenommen
 prio: P1
 art: Wunsch
 groesse: L
@@ -231,3 +231,13 @@ halb liegt: **(1)** Rechner, Lesepfad und Vater-Anzeige, **(2)** Sohn-Wortliste 
 - **2026-11-29** — `geschaetzt` → `in-arbeit`: gebaut im Worktree `b-1158` (Branch `b-1158-wissensgrad`). Backend-Review und
   Frontend-Review gelesen und eingearbeitet (Bestandszeilen ohne Kasten, Pause über alle Items eines Worts, Wortliste mit Weg
   zurück bei Ladefehler und Seiten-Test); Rest unter „Beim Bauen gefunden und entschieden".
+- **2026-11-29** — `in-arbeit` → `abgenommen` (Commit `3cca0bce` auf Branch `b-1158-wissensgrad`, nicht gemergt, nicht gepusht).
+  Belegt: volle Suite 2851 von 2851 grün (Release, 12 min 18 s; darin 35 neue Fälle: 24 Rechner, 7 über die API, 4 auf Service-Ebene),
+  Vitest 1556 von 1556 in 139 Dateien (ein Durchlauf davon riss unter Last eine 4-s-Zeitgrenze in `SohnTest.test.tsx`, allein
+  dreimal grün, der Wiederholungslauf grün), Typecheck, `dotnet format --verify-no-changes`, `pugling-reviewer` und
+  `frontend-reviewer` (ihre Funde unter „Beim Bauen gefunden und entschieden" eingearbeitet), rote Proben je neuem Verhalten (acht
+  im Backend, sieben im Frontend; je am zugehörigen Test rot). Rollengang als Sohn: E2E `wissensgrad.spec.ts` (Kennenlernen,
+  Abfrage richtig und falsch mit Sprung 60 → 100 und 60 → 30, „Meine Wörter" ohne Lösung) sowie `erstbegegnung`, `full-flow`,
+  `lektion`, `mischrunde`, `test-durchgefallen-ueben` grün (7 von 7). **Nicht gefahren:** die Vater-Anzeige (`VaterLernstand`)
+  an der laufenden App – nur gebaut und typgeprüft –, der Markdown-Lint der CI (`markdownlint-cli2` liegt lokal nicht vor), der
+  Sprung im Turm-Spiel am Handy (zeigt ihn nicht), und die Abfragekosten an einer Kopie der echten DB.
