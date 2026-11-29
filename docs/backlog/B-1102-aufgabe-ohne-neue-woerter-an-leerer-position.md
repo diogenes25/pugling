@@ -1,0 +1,39 @@
+---
+tags: [typ/story, status/idee, bereich/lehrplan, bereich/training, rolle/student, rolle/supervisor]
+aliases: [Aufgabe mit 0 neuen Wörtern an leerer Position, leerer Test unter scharfer Aufgabe]
+status: idee
+prio: P1
+art: Frage
+wo: backend
+quelle: B-1038
+unverifiziert: false
+grund: ""
+ersetzt_durch: []
+---
+
+# B-1102 · Was gilt, wenn der Tagesplan einer Position ohne bekannte Wörter „0 neue Wörter“ gibt?
+
+Gefunden vom `pugling-reviewer` im Review von [B-1038](B-1038-dosis-aus-der-tagesaufgabe.md) (Lauf Q, 2026-11-28). Das Verhalten ist für Sohn
+und Vater sichtbar und widerspricht einem Akzeptanzkriterium, darum eine Frage und keine Reparatur. Heute nicht erreichbar: den scharfen Modus
+setzt die API erst mit [B-737](B-737-reset-zum-stichtag.md). Gehört **vor** B-737.
+
+## Ist-Stand (gebaut mit B-1038, Lauf Q)
+
+- B-1038 AK 1: eine scharfe Aufgabe mit `NewWords = 0` bringt keine neuen Wörter – Runde, Antwortprüfung und Test.
+- Der Planer vergibt 0, wenn das Budget verbraucht ist und eine Position trotzdem in den Plan kommt: als Gescheitertes oder Verpasstes vom
+  letzten Lerntag (`MissedYesterday`, `Failed`) oder als Füllung bis zum Boden (`DailyPlanRules.Compose`, `filled`).
+- Hat das Kind an dieser Position **noch kein Wort** eingeführt, ist die Runde leer, und der Test startet mit 0 Fragen
+  (`PositionTestsController`, `DailyTestPortion` hat nichts Bekanntes für die Rückfallregel): der Versuch zählt, scheitert, die Aufgabe ist
+  nie erfüllbar – und kostet am nächsten Morgen den Aufgaben-Malus aus [B-1037](B-1037-malus-je-tagesaufgabe-und-rueckstand.md).
+
+## Die Frage an den Vater
+
+Soll
+1. der Planer einer Position ohne eingeführte Wörter nie 0 neue Wörter geben (mindestens eins, oder er wählt sie dann gar nicht),
+2. der Test ohne prüfbaren Inhalt abgewiesen werden, ohne einen Versuch zu verbrauchen, und die Aufgabe dann als erfüllt gelten, oder
+3. die Aufgabe ohne prüfbaren Inhalt einfach keine Pflicht sein (kein Malus, keine Serie)?
+
+## Verlauf
+
+- **2026-11-28** — angelegt aus dem Review von B-1038 (Lauf Q, Sprint Q2); Frage an den Vater, nicht entschieden. Der Lauf hat das Verhalten
+  so gelassen, wie B-1038 AK 1 es verlangt.

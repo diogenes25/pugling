@@ -129,7 +129,12 @@ public record UpdatePlanDto(string? Title, int? SubjectId, DateOnly? StartDate, 
 /// </param>
 /// <param name="DailyDoseInForce">
 /// The dose the play actually applies: <paramref name="NewItemsPerDay"/>, but 0 while the exercise grades as a set (an
-/// unordered list) - the stored dose then rests and comes back when the list is ordered again (B-478, B-480).
+/// unordered list) - the stored dose then rests and comes back when the list is ordered again (B-478, B-480). On a day with a
+/// task in an enforced day plan, the task's new words (see <paramref name="TaskNewWordsToday"/>, which tells its 0 from "no dose").
+/// </param>
+/// <param name="TaskNewWordsToday">
+/// The new words of the position's task in today's enforced day plan, which the play applies instead of
+/// <paramref name="NewItemsPerDay"/> - also 0, "no new words today" (B-1038); <c>null</c> = no such task, or a dose that rests.
 /// </param>
 /// <param name="LearningCheck">
 /// What meets this position's goal, computed by the server from the rules it grades by (B-550) - stage schedule,
@@ -170,7 +175,7 @@ public record PositionResponse(int Id, int StudyPlanId, int ExerciseId, string E
     int NewContentPoints, int ComboThreshold, int ComboBonusPoints, int SpeedThresholdSeconds, int SpeedBonusPoints,
     List<ScoringTimeSlot>? TimeSlots, int NewItemsPerDay, int DailyDoseInForce, LearningCheck? LearningCheck = null,
     bool ForgivingDemotion = false, bool Remediation = false, int CompletionBonus = 0, DateOnly? CompletedOn = null,
-    int? CurrentBuildLevel = null, BuildPath? Build = null, bool AccentLenient = true);
+    int? CurrentBuildLevel = null, BuildPath? Build = null, bool AccentLenient = true, int? TaskNewWordsToday = null);
 
 /// <summary>What carries a position's goal - the honest answer to "how strictly is this duty checked?" (B-550).</summary>
 public enum LearningCheckKind

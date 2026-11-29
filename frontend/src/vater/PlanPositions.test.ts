@@ -282,6 +282,11 @@ describe("Positionszeile – Tagesdosis", () => {
     expect(dosisText({ newItemsPerDay: 2, dailyDoseInForce: 2 })).toBe("2 neue je Tag");
     expect(dosisText({ newItemsPerDay: 2, dailyDoseInForce: 0 })).toMatch(/ruht/);
     expect(dosisText({ newItemsPerDay: 0, dailyDoseInForce: 0 })).toBeNull();
+    // B-1038: die Aufgabe im scharfen Tagesplan gilt vor der gespeicherten Dosis, auch mit 0 neuen Wörtern.
+    expect(dosisText({ newItemsPerDay: 2, dailyDoseInForce: 0, taskNewWordsToday: 0 })).toBe("heute keine neuen laut Tagesplan");
+    expect(dosisText({ newItemsPerDay: 2, dailyDoseInForce: 2, taskNewWordsToday: 3 })).toBe("heute 3 neue laut Tagesplan");
+    // Hält den null-Zweig: ohne Aufgabe gilt die wirksame Dosis (rot, wenn `!== undefined` statt `!= null` prüft).
+    expect(dosisText({ newItemsPerDay: 2, dailyDoseInForce: 2, taskNewWordsToday: null })).toBe("2 neue je Tag");
   });
 });
 

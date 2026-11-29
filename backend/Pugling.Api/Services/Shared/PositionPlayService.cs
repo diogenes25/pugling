@@ -222,21 +222,44 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
     }
 
     /// <summary>
-    /// The daily dose in force: the position's <see cref="PlanPosition.NewItemsPerDay"/>, but 0 while its exercise grades
-    /// as a set (an unordered list). Such an exercise accepts any entry not yet named, and a dose would hide most of them -
-    /// a right answer outside the day's portion would count as wrong. Assigning rejects the combination; this covers the
-    /// list a creator switches to any order after it was assigned (B-478).
+    /// The dose the play applies on <paramref name="day"/> (B-1038): on a day the position holds a task of an enforced day plan, the
+    /// task's new words - also 0, "no new words"; otherwise <see cref="PlanPosition.NewItemsPerDay"/>. <c>null</c> = no dose, the
+    /// round may introduce every word (the position sets none, or its exercise grades as a set, B-478). The one place this rule
+    /// lives: the round, the answer check, the test portion and the supervisor's position view read it.
+    /// <para>
+    /// An exercise that grades as a set (an unordered list) has no dose: it accepts any entry not yet named, and a dose would hide
+    /// most of them - a right answer outside the day's portion would count as wrong. Assigning rejects the combination; this covers
+    /// the list a creator switches to any order after it was assigned (B-478).
+    /// </para>
     /// </summary>
-    public int DailyDose(PlanPosition pos, DateOnly day) => DailyDose(pos, registry, day);
+    /// <param name="pos">The position, with its exercise loaded.</param>
+    /// <param name="types">The type registry.</param>
+    /// <param name="day">The day played.</param>
+    /// <param name="taskNewWords">The new words of the position's enforced task that day (<see cref="EnforcedTaskNewWordsAsync"/>);
+    /// <c>null</c> = no such task.</param>
+    public static int? DoseInForce(PlanPosition pos, ExerciseTypeRegistry types, DateOnly day, int? taskNewWords)
+    {
+        if (PlayedExercise(pos, day) is { } exercise && types.ByKey(exercise.Type)?.GradesAsSet(ConfigOf(exercise)) == true)
+            return null;
+        return taskNewWords ?? (pos.NewItemsPerDay > 0 ? pos.NewItemsPerDay : null);
+    }
+
+    /// <summary><see cref="DoseInForce(PlanPosition, ExerciseTypeRegistry, DateOnly, int?)"/> with the task read from the database.</summary>
+    public async Task<int?> DoseInForceAsync(PlanPosition pos, DateOnly day, CancellationToken ct) =>
+        DoseInForce(pos, registry, day, (await EnforcedTaskNewWordsAsync([pos.Id], day, ct)).TryGetValue(pos.Id, out var n) ? n : null);
 
     /// <summary>
-    /// <see cref="DailyDose(PlanPosition, DateOnly)"/> for callers without the service (the position response, B-480) - the one place
-    /// the rule lives, so what the father reads and what the play applies cannot drift apart. Needs the exercise loaded.
+    /// The new words of the enforced day plan's task per position on <paramref name="day"/> (B-1038). A shadow plan sets nothing: it
+    /// only shows what would apply (B-734). A position without a task is absent.
     /// </summary>
-    public static int DailyDose(PlanPosition pos, ExerciseTypeRegistry types, DateOnly today) =>
-        pos.NewItemsPerDay > 0 && PlayedExercise(pos, today) is { } exercise && types.ByKey(exercise.Type)?.GradesAsSet(ConfigOf(exercise)) == true
-            ? 0
-            : pos.NewItemsPerDay;
+    public async Task<Dictionary<int, int>> EnforcedTaskNewWordsAsync(IReadOnlyCollection<int> positionIds, DateOnly day,
+        CancellationToken ct) =>
+        (await db.DailyTasks.AsNoTracking()
+            .Where(t => t.PlanPositionId != null && positionIds.Contains(t.PlanPositionId.Value)
+                && t.DailyPlan!.Day == day && t.DailyPlan.Mode == PlannerMode.Enforced)
+            .Select(t => new { Position = t.PlanPositionId!.Value, t.NewWords }).ToListAsync(ct))
+        // No constraint keeps two tasks of a day on one position; the fewer new words win, never an exception.
+        .GroupBy(t => t.Position).ToDictionary(g => g.Key, g => g.Min(t => t.NewWords));
 
     /// <summary>Default Leitner intervals in days (index = box; index 0 unused).</summary>
     private static readonly int[] DefaultBoxIntervalDays = [0, 1, 2, 4, 7, 14];
@@ -494,7 +517,7 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
         // the day's new words - 6 a day with 2 open from yesterday are 2 open and 4 new. Counted from this round's own
         // contents (a word the scope or its due date keeps out takes no place), and for the whole day: imprinted in the
         // first round, it still took its place, or a second round would bring new words beyond the dose.
-        if (dueOnly && DailyDose(pos, day) is > 0 and var dose)
+        if (dueOnly && await DoseInForceAsync(pos, day, ct) is { } dose)
             due = WithinDailyDose(due, dose, progress.Values.Count(p => p.IntroducedAt == day)
                 + OpenLearnCards(pos, items, due.Select(x => x.Prog), day));
 
@@ -615,7 +638,8 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
         if (portion.Count > 0) return portion;
 
         return [.. introduced.OrderBy(p => p.Box).ThenBy(p => p.LastReviewedAt).ThenBy(p => p.ItemIndex)
-            .Take(newItemsPerDay * 2).Select(p => p.ItemIndex)];
+            // A task without new words (B-1038) still checks the two weakest words: an empty test could never meet the duty.
+            .Take(Math.Max(1, newItemsPerDay) * 2).Select(p => p.ItemIndex)];
     }
 
     /// <summary>

@@ -23,7 +23,7 @@ namespace Pugling.Api.Controllers.Supervisor;
 [Authorize(Roles = Roles.Supervisor)]
 [ServiceFilter(typeof(PlanOwnershipFilter))]
 public class PlanPositionsController(PuglingDbContext db, ExercisePermissionService perms, ExerciseTypeRegistry types,
-    TimeProvider time, LearningDay learningDay, PositionProgressService progress) : ControllerBase
+    TimeProvider time, LearningDay learningDay, PositionProgressService progress, PositionPlayService play) : ControllerBase
 {
     /// <summary>
     /// Is the exercise <b>not yet filled</b>? Applies only to types that carry their content as an item table
@@ -38,19 +38,28 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
         && !await db.ExerciseItems.AnyAsync(i => i.ExerciseId == exercise.Id, ct);
 
     // The supervisor reads the position as it plays today (B-849): a level raised today shows from tomorrow.
-    private PositionResponse Map(PlanPosition p) => Map(p, learningDay.Today);
+    private async Task<PositionResponse> MapAsync(PlanPosition p, CancellationToken ct)
+    {
+        var today = learningDay.Today;
+        return Map(p, today, await play.EnforcedTaskNewWordsAsync([p.Id], today, ct));
+    }
 
-    private PositionResponse Map(PlanPosition p, DateOnly today) =>
-        new(p.Id, p.StudyPlanId, p.ExerciseId, p.Exercise?.Title ?? "", p.Exercise?.Type.ToString() ?? "",
+    // `tasks`: today's enforced task per position (B-1038), whose new words the play applies instead of the position's dose.
+    private PositionResponse Map(PlanPosition p, DateOnly today, IReadOnlyDictionary<int, int> tasks)
+    {
+        var task = tasks.TryGetValue(p.Id, out var n) ? n : (int?)null;
+        var dose = PositionPlayService.DoseInForce(p, types, today, task);
+        return new(p.Id, p.StudyPlanId, p.ExerciseId, p.Exercise?.Title ?? "", p.Exercise?.Type.ToString() ?? "",
             p.Order, p.Stage, p.ItemCount, p.Scope, p.Cadence, p.OrderStrategy, p.GoalThreshold, p.RequireTypedTest,
             p.UseLeitner, p.MaxBox, p.BoxIntervalDays, p.StageSchedule, p.PointsGoalMet, p.PenaltyCoins, p.NewContentPoints,
             p.ComboThreshold, p.ComboBonusPoints, p.SpeedThresholdSeconds, p.SpeedBonusPoints, p.TimeSlots,
-            p.NewItemsPerDay, PositionPlayService.DailyDose(p, types, today),
+            p.NewItemsPerDay, dose ?? 0,
             // B-848: judged on the exercise the position plays, whose type a prerequisite may not share.
             types.ByKey(PositionPlayService.PlayedExercise(p, today)?.Type ?? "") is { } type
                 ? PositionPlayService.LearningCheckOf(p, type, today) : null,
             p.ForgivingDemotion, p.Remediation, p.CompletionBonus, p.CompletedOn, p.CurrentBuildLevel,
-            PositionPlayService.BuildPathOf(p, today), p.AccentLenient);
+            PositionPlayService.BuildPathOf(p, today), p.AccentLenient, task is not null ? dose : null);
+    }
 
     /// <summary>All positions of the study plan in their order.</summary>
     [HttpGet]
@@ -61,7 +70,9 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
             .Where(p => p.StudyPlanId == planId)
             .OrderBy(p => p.Order).ThenBy(p => p.Id)
             .ToListAsync(ct);
-        return positions.Select(Map);
+        var today = learningDay.Today;
+        var tasks = await play.EnforcedTaskNewWordsAsync([.. positions.Select(p => p.Id)], today, ct);
+        return positions.Select(p => Map(p, today, tasks));
     }
 
     // No default for `ct` (as in IsUnfilledAsync): it would make the call site look correct while the
@@ -216,7 +227,7 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
     public async Task<ActionResult<PositionResponse>> Get(int planId, int positionId, CancellationToken ct = default)
     {
         var pos = await FindAsync(planId, positionId, ct);
-        return pos is null ? NotFound() : Map(pos);
+        return pos is null ? NotFound() : await MapAsync(pos, ct);
     }
 
     /// <summary>Adds a position to the study plan for a catalog exercise.</summary>
@@ -331,7 +342,7 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
         await db.SaveChangesAsync(ct);
 
         pos.Exercise = exercise;
-        return CreatedAtAction(nameof(Get), new { planId, positionId = pos.Id }, Map(pos));
+        return CreatedAtAction(nameof(Get), new { planId, positionId = pos.Id }, await MapAsync(pos, ct));
     }
 
     /// <summary>
@@ -354,7 +365,7 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
         var outcome = await reviews.CreateAsync(plan, dto.VocabularyIds, User.AdultId(), ct);
         if (outcome.Error is { } error) return this.ProblemWithCode(error, outcome.Detail!);
         var pos = outcome.Position!;
-        return CreatedAtAction(nameof(Get), new { planId, positionId = pos.Id }, Map(pos));
+        return CreatedAtAction(nameof(Get), new { planId, positionId = pos.Id }, await MapAsync(pos, ct));
     }
 
     /// <summary>Changes a position (partial). Only fields that are set are changed.</summary>
@@ -399,7 +410,7 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
         }
 
         // The set check only judges a dose being set now: a list the creator switched to any order after it was assigned
-        // keeps its stored dose, which play ignores (PositionPlayService.DailyDose) - blocking every other edit of the
+        // keeps its stored dose, which play ignores (PositionPlayService.DoseInForce) - blocking every other edit of the
         // position over it would lock the father out of a setting he did not touch (B-478).
         // Judged only when switched on now: a position keeps its setting through every other edit.
         if (dto.Remediation == true && !pos.Remediation && RemediationProblem(types.ByKey(exercise.Type), exercise) is { } remediationProblem)
@@ -500,7 +511,7 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
         await progress.StampFinishedRemediationAsync(pos, learningDay.Today, ct);
 
         await db.SaveChangesAsync(ct);
-        return Map(pos);
+        return await MapAsync(pos, ct);
     }
 
     /// <summary>

@@ -592,7 +592,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             return this.ProblemWithCode(ApiErrors.NotFound, "The content does not belong to this position.");
         // Under a daily dose (B-04) only the cards of this round can be reviewed: any other index would introduce a
         // content the day has no room for, and the dose would be a suggestion.
-        if (play.DailyDose(pos, session.Day) > 0 && !session.Order.Contains(dto.ItemIndex))
+        if (await play.DoseInForceAsync(pos, session.Day, ct) is not null && !session.Order.Contains(dto.ItemIndex))
             return this.ProblemWithCode(ApiErrors.NotFound, "The content is not part of this practice round.");
 
         // Enforce the stage server-side (not selectable by the client) and grade type-agnostically.

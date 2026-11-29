@@ -74,3 +74,15 @@ pm-loop Step 4 zu einem Befehl – derselbe Vorschlag wie in Nachtlauf P (`plane
 **Bewusst ungedeckt:** `IsTaskMetAsync` in der Erstattung ohne eigenen Fall (B-1041, Entscheidung 4); Reconcile-Aufruf im Zeitgeber ohne Fall.
 
 **Neues Tor:** keines. **Defekt im Increment:** der 🟡 wurde im Sprint behoben (Zähler 3) – kein Halt.
+
+## Sprint Q2 — Ziel & Umfang
+
+**Sprint-Ziel (Vatersicht):** Steht im scharfen Tagesplan „0 neue Wörter“, bekommt mein Kind an dieser Position keine neuen Wörter – in
+Runde, Antwort und Test –, steht dort 3, genau 3; und meine Positionsansicht sagt dasselbe. Widerlegt, wenn eine Aufgabe mit 0 Wörter
+einführt, eine mit 3 eine andere Zahl bringt, ein Schattenplan die Dosis ändert oder die Ansicht eine andere Zahl zeigt als das Spiel.
+**Umfang:** B-1038.
+**Entwickler-Brief:** *Quelle der Wahrheit* eine Regel `PositionPlayService.DoseInForce` (Aufgabe des scharfen Plans, sonst gespeicherte
+Dosis, `null` = keine) – jeder Leser fragt sie, auch die Vater-Maske. *Leserliste vor dem Bau* (Vorschlag aus Retro 199): Runde, Antwortprüfung,
+Testanteil samt Kalteinführung, Vater-Maske; die alte Abrechnung (Einführungstag) bleibt bei der gespeicherten Dosis, weil sie scharfe Tage
+nicht rechnet. *Guards* „0“ ist eine Dosis, kein „alles“. *Migration* keine; Vertrag additiv (`TaskNewWordsToday`). *Testweg*
+`TagesdosisScharfTests`, `TagesportionTests`, `PlanPositions.test.ts`, Mutanten.

@@ -95,7 +95,8 @@ Response — `HTTP 201`:
   "completedOn": null,
   "currentBuildLevel": null,
   "build": null,
-  "accentLenient": true
+  "accentLenient": true,
+  "taskNewWordsToday": null
 }
 ```
 

@@ -75,4 +75,18 @@ public class TagesportionTests
         // The pool is through (five of five introduced), so no new content is left to add.
         Assert.Equal([1, 4], PositionPlayService.DailyTestPortion(1, poolSize: 5, all, Today, Utc));
     }
+
+    /// <summary>
+    /// B-1038: a day plan's task without new words (dose 0) on a day with nothing due still checks the two weakest words and adds
+    /// no new one, though the pool has new words left. Red when the fallback takes "twice the dose" of 0 - an empty test the child
+    /// could never pass.
+    /// </summary>
+    [Fact]
+    public void Dosis_Null_Prueft_Die_Zwei_Schwaechsten_Ohne_Neue()
+    {
+        var later = Today.AddDays(5);
+        PositionItemProgress[] all = [Known(0, 5, later), Known(1, 2, later), Known(2, 4, later), Known(3, 3, later), Known(4, 2, later)];
+
+        Assert.Equal([1, 4], PositionPlayService.DailyTestPortion(0, poolSize: 10, all, Today, Utc));
+    }
 }

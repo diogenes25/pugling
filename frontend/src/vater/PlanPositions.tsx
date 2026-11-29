@@ -1182,9 +1182,15 @@ export function NacharbeitReport({ report, stufenName }: { report: PositionRepor
 /**
  * Was die Positionszeile zur Tagesdosis sagt – die Dosis, die das Spiel anwendet (`dailyDoseInForce`), nicht die
  * gespeicherte. Wertet die Liste als Menge, ruht die Dosis; die Zeile sagt das, statt „2 neue je Tag" zu versprechen
- * (B-480).
+ * (B-480). Steht die Position heute im scharfen Tagesplan, gilt die Zahl der Aufgabe – auch 0 (B-1038).
  */
-export function dosisText(pos: { newItemsPerDay: number; dailyDoseInForce: number }): string | null {
+export function dosisText(
+  pos: Pick<PositionResponse, "newItemsPerDay" | "dailyDoseInForce" | "taskNewWordsToday">,
+): string | null {
+  if (pos.taskNewWordsToday != null)
+    return pos.taskNewWordsToday > 0
+      ? `heute ${pos.taskNewWordsToday} neue laut Tagesplan`
+      : "heute keine neuen laut Tagesplan";
   if (pos.dailyDoseInForce > 0) return `${pos.dailyDoseInForce} neue je Tag`;
   // Der Grund kommt vom Server (die Übung wertet als Menge, `GradesAsSet`) – der Satz nennt ihn so, nicht über einen Typ.
   return pos.newItemsPerDay > 0 ? "Tagesdosis ruht (die Übung wertet als Menge)" : null;

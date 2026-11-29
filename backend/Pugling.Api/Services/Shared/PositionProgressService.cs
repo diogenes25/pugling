@@ -957,7 +957,8 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
 
         var pool = play.PoolSize(pos, day, (await play.ItemsOfAsync(pos, day, ct: ct)).Count);
         if (pool == 0) return false;
-        var portion = play.DailyDose(pos, day) is > 0 and var dose ? Math.Min(dose, pool) : pool;
+        // The stored dose: this old settlement never judges a day of an enforced task (B-1036), so no task dose applies.
+        var portion = PositionPlayService.DoseInForce(pos, registry, day, taskNewWords: null) is { } dose ? Math.Min(dose, pool) : pool;
         var exerciseId = PositionPlayService.PlayedExerciseId(pos, day);
         var introduced = await db.PositionItemProgress.CountAsync(
             p => p.PlanPositionId == pos.Id && p.ExerciseId == exerciseId
