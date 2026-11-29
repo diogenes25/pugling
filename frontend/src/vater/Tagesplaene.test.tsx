@@ -202,7 +202,8 @@ describe("Stichtag (B-737 AK 8)", () => {
 describe("Streichen einer Tagesaufgabe (B-1203 AK 6)", () => {
   afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
   const aufgabe = (id: number, titel: string, extra: Partial<DailyPlan["tasks"][number]> = {}): DailyPlan["tasks"][number] => ({
-    ...plan.tasks[0], id, order: id, exerciseTitle: titel, ...extra,
+    // Rang und Id bewusst verschieden: ein Streichen über `order` statt `id` fiele sonst nicht auf.
+    ...plan.tasks[0], id, order: id + 100, exerciseTitle: titel, ...extra,
   });
   const heute: DailyPlan = {
     ...plan, mode: "Enforced",
@@ -218,6 +219,8 @@ describe("Streichen einer Tagesaufgabe (B-1203 AK 6)", () => {
 
     const offen = await screen.findByRole("row", { name: /Offen/ });
     expect(offen.querySelector("button")?.textContent).toBe("Streichen");
+    // Der Knopfname trägt die Übung, sonst hört ein Screenreader in jeder Zeile nur „Streichen“.
+    expect(screen.getByRole("button", { name: "„Offen“ streichen" })).toBeTruthy();
     expect(screen.getByRole("row", { name: /Angefangen/ }).querySelector("button")).toBeNull();
     const weg = screen.getByRole("row", { name: /Weg/ });
     expect(weg.querySelector("button")).toBeNull();
@@ -242,6 +245,21 @@ describe("Streichen einer Tagesaufgabe (B-1203 AK 6)", () => {
     expect(streichen).toHaveBeenCalledWith(4, 1);
     expect(liste.mock.calls.length).toBeGreaterThan(gelesen);
     expect(screen.getByText("„Offen“ gestrichen.")).toBeTruthy();
+  });
+
+  // Rot, wenn die Liste nur nach Erfolg neu läse: nach einem 409 bliebe der Streich-Knopf an einer inzwischen begonnenen Aufgabe stehen.
+  it("liest den Plan auch nach einer Ablehnung neu", async () => {
+    const liste = vi.spyOn(api, "childDailyPlans").mockResolvedValue([heute]);
+    vi.spyOn(api, "childMissingDailyPlans").mockResolvedValue([]);
+    vi.spyOn(api, "strikeDailyTask").mockRejectedValue(new ApiError(409, "The task has been started.", "trace-2", "task_started"));
+    vi.stubGlobal("confirm", () => true);
+    render(<AuthProvider><TagesplanerSection child={scharf()} onSaved={vi.fn()} /></AuthProvider>);
+
+    const knopf = await screen.findByRole("button", { name: "„Offen“ streichen" });
+    const gelesen = liste.mock.calls.length;
+    fireEvent.click(knopf);
+    await act(async () => {});
+    expect(liste.mock.calls.length).toBeGreaterThan(gelesen);
   });
 
   // Rot, wenn ein „Abbrechen“ trotzdem striche.

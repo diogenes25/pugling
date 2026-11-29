@@ -72,8 +72,10 @@ export function TagesplanerSection({ child, onSaved }: { child: ChildResponse; o
 
   async function aufgabeStreichen(task: DailyPlan["tasks"][number]) {
     if (!confirmAction(`„${task.exerciseTitle}“ aus dem heutigen Plan von ${child.name} streichen? Sie zählt dann nicht mehr zur Pflicht und kostet keinen Malus.`)) return;
-    const ok = await streichen.run(() => api.strikeDailyTask(child.id, task.id), `„${task.exerciseTitle}“ gestrichen.`);
-    if (ok) plans.reload();
+    await streichen.run(() => api.strikeDailyTask(child.id, task.id), `„${task.exerciseTitle}“ gestrichen.`);
+    // Auch nach einem Fehler neu lesen: ein 409 (inzwischen begonnen oder von einem anderen Betreuer gestrichen) heißt,
+    // die Zeile ist veraltet – sonst bliebe ein Knopf stehen, den der Server ablehnt.
+    plans.reload();
   }
   const fehlTage = missing.data;
 
@@ -138,7 +140,7 @@ export function TagesplanerSection({ child, onSaved }: { child: ChildResponse; o
                   </thead>
                   <tbody>
                     {plan.tasks.map((t) => (
-                      <tr key={t.order} className={t.struckAt ? "muted" : undefined}>
+                      <tr key={t.id} className={t.struckAt ? "muted" : undefined}>
                         <td>{t.order}</td>
                         <td>{t.subjectName || "–"}</td>
                         <td>{t.exerciseTitle}</td>
@@ -149,6 +151,7 @@ export function TagesplanerSection({ child, onSaved }: { child: ChildResponse; o
                           {t.struckAt ? `von dir gestrichen ${formatDateTime(t.struckAt)}`
                             : t.strikable ? (
                               <button type="button" className="btn ghost small" style={{ width: "auto" }}
+                                aria-label={`„${t.exerciseTitle}“ streichen`}
                                 disabled={streichen.busy} onClick={() => aufgabeStreichen(t)}>
                                 Streichen
                               </button>
