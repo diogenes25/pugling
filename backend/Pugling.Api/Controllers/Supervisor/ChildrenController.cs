@@ -235,6 +235,7 @@ public class ChildrenController(PuglingDbContext db, WalletService wallet, Accou
         // The day it was switched on: days before it are no missing plans (B-734, decision 5).
         if (mode != child.PlannerMode) child.PlannerSince = mode == PlannerMode.Off ? null : learningDay.Today;
         var switchedOn = child.PlannerMode == PlannerMode.Off && mode != PlannerMode.Off;
+        var switchedToEnforced = child.PlannerMode != PlannerMode.Enforced && mode == PlannerMode.Enforced;
         child.PlannerMode = mode;
         // Mirror the name onto the login account - in the SAME commit, or a renamed child is still greeted with the
         // old name after the next login (the display name comes from the account). See AccountService.MirrorAsync.
@@ -245,6 +246,8 @@ public class ChildrenController(PuglingDbContext db, WalletService wallet, Accou
         // The planner reads the child's tempo from the evaluated days; the first evaluation covers four weeks. The supervisor's
         // switch pays for it here, so the child's next login does not.
         if (switchedOn) await planner.WarmUpAsync(childId, ct);
+        // B-1039, decision 1: enforced counts from the moment of the switch - today's plan is (re)made enforced at once.
+        if (switchedToEnforced) await planner.SwitchedToEnforcedAsync(childId, ct);
 
         return (await ProjectOne(childId, ct))!;
     }

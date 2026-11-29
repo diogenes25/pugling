@@ -997,4 +997,36 @@ public class TagesplanerTests : IClassFixture<LerntageWebAppFactory>
         public override Task<DailyPlan?> EnsureTodayAsync(int childId, CancellationToken ct) =>
             childId == failFor ? throw new InvalidOperationException("Planer kaputt (Test).") : base.EnsureTodayAsync(childId, ct);
     }
+
+    /// <summary>
+    /// B-1039, decision 1: switching to enforced counts today. At 07:00 today's shadow plan stands; after the switch today's plan
+    /// is enforced and carries tasks - one plan for the day, not two. Before 6 a.m. there is no plan yet; the switch makes it at
+    /// once. Red when the switch keeps the shadow plan (the day would be judged by tasks without any) or waits for 6 a.m.
+    /// The API rejects the mode until B-737, so the switch is set in the database and the planner's switch path is called.
+    /// </summary>
+    [Theory]
+    [InlineData(7)]
+    [InlineData(5)]
+    public async Task Umschalten_auf_scharf_gilt_sofort(int hour)
+    {
+        factory.Clock.FreezeAt(At(Today, hour));
+        var s = await SetupAsync();
+        if (hour >= DailyPlanner.ReadyHour)
+            Assert.Equal("Shadow", (await TodayPlanAsync(s)).GetProperty("mode").GetString());
+        Write(db =>
+        {
+            var child = db.Children.Single(c => c.Id == s.ChildId);
+            child.PlannerMode = PlannerMode.Enforced;
+            child.PlannerSince = Today;
+        });
+
+        using (var scope = factory.Services.CreateScope())
+            await scope.ServiceProvider.GetRequiredService<DailyPlanner>().SwitchedToEnforcedAsync(s.ChildId, CancellationToken.None);
+
+        var plans = Read(db => db.DailyPlans.Where(p => p.ChildId == s.ChildId && p.Day == Today)
+            .Select(p => new { p.Mode, Tasks = p.Tasks.Count }).ToList());
+        var plan = Assert.Single(plans);
+        Assert.Equal(PlannerMode.Enforced, plan.Mode);
+        Assert.True(plan.Tasks > 0);
+    }
 }

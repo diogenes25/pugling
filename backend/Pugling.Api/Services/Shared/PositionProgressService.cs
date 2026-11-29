@@ -755,6 +755,12 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
         if (cadence == GoalCadence.None || pos.PointsGoalMet <= 0 || !await IsGoalMetInAsync(pos, plan, day, cadence, ct))
             return false;
         var periodStart = PeriodStart(cadence, day);
+        // B-1039, decision 2: a week touched by a day judged by tasks pays no goal by the position - its task days paid as daily
+        // goals already, and the round of such a day would pay the week a second time after switching back. Symmetric to the
+        // penalty, which skips such a week too (SettleClosedPeriodsAsync).
+        if (dutyDays.TaskPositionsOn(day) is null && cadence == GoalCadence.Weekly
+            && dutyDays.JudgedByTasks(periodStart, periodStart.AddDays(6)))
+            return false;
         var samePeriod = SamePeriodCadences(cadence);
         if (await db.PositionGoalRewards.AnyAsync(r => r.PlanPositionId == pos.Id
                 && samePeriod.Contains(r.Cadence) && r.PeriodStart == periodStart, ct))

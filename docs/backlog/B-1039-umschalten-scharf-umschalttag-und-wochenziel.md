@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/gegrillt, bereich/lehrplan, bereich/training, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/lehrplan, bereich/training, rolle/supervisor]
 aliases: [Umschalttag scharf, Wochenziel beim Zurückschalten]
-status: gegrillt
+status: abgenommen
 prio: P1
 art: Frage
 wo: backend
@@ -50,3 +50,8 @@ Malus für diese Woche; ab der Folgewoche rechnet die Position wieder normal.
 
 - **2026-11-27** — angelegt aus dem Review von B-1036 (Nachtlauf P); Frage an den Vater, im Nachtlauf nicht entschieden (Freigabe 1).
 - **2026-11-29** — gegrillt: Vater entscheidet „sofort, Plan neu“ (statt ab morgen) und „Woche überspringen“; gehört weiter vor B-737.
+- **2026-11-29** — gebaut und abgenommen. Entscheidung 1: `DailyPlanner.SwitchedToEnforcedAsync` ersetzt den heutigen Schattenplan
+  durch einen scharfen und legt ihn vor 6 Uhr sofort an; `PATCH supervisor/children/{id}` ruft es beim Wechsel auf scharf auf (bis
+  B-737 lehnt der Endpunkt den Modus noch ab, darum testet `TagesplanerTests.Umschalten_auf_scharf_gilt_sofort` den Dienst direkt).
+  Entscheidung 2: `AddGoalRewardIfDueAsync` zahlt kein Wochenziel für eine Woche, die ein nach Aufgaben gerichteter Tag berührt
+  (`TagespflichtScharfTests.Angebrochene_Woche_Zahlt_Nach_Dem_Zurueckschalten_Kein_Wochenziel`). Rote Probe je Baustein gemessen.

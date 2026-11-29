@@ -25,7 +25,31 @@ public class DailyPlanner(PuglingDbContext db, LearningDay learningDay, DutyCale
     /// and today owes a duty (never on a Sunday or in a pause, B-734 acceptance 9). <c>null</c> when no plan is due. Idempotent
     /// and safe to race: a second caller that loses the unique index reads the winner's plan.
     /// </summary>
-    public virtual async Task<DailyPlan?> EnsureTodayAsync(int childId, CancellationToken ct)
+    public virtual Task<DailyPlan?> EnsureTodayAsync(int childId, CancellationToken ct) => ComposeTodayAsync(childId, true, ct);
+
+    /// <summary>
+    /// The supervisor switched the child's planner to enforced (B-1039, decision 1): the switch counts today. A shadow plan made
+    /// earlier today is replaced by an enforced one, and before 6 a.m. today's plan is made at once - otherwise the day would be
+    /// judged by tasks without having any, owe nothing and keep the chest shut until tomorrow. The caller saved the mode first.
+    /// </summary>
+    public async Task<DailyPlan?> SwitchedToEnforcedAsync(int childId, CancellationToken ct)
+    {
+        var today = learningDay.Today;
+        var shadow = await db.DailyPlans.Include(p => p.Tasks)
+            .FirstOrDefaultAsync(p => p.ChildId == childId && p.Day == today && p.Mode != PlannerMode.Enforced, ct);
+        if (shadow is not null)
+        {
+            // A shadow plan carries no penalty and no effect, so nothing else points at it: its tasks go with it.
+            db.DailyTasks.RemoveRange(shadow.Tasks);
+            db.DailyPlans.Remove(shadow);
+            await db.SaveChangesAsync(ct);
+            db.ChangeTracker.Clear();
+        }
+        return await ComposeTodayAsync(childId, false, ct);
+    }
+
+    // Composes and stores today's plan unless one is stored; waitForReadyHour holds it back before 6 a.m. (B-644, decision 9).
+    private async Task<DailyPlan?> ComposeTodayAsync(int childId, bool waitForReadyHour, CancellationToken ct)
     {
         var today = learningDay.Today;
         var existing = await LoadAsync(childId, today, ct);
@@ -38,7 +62,7 @@ public class DailyPlanner(PuglingDbContext db, LearningDay learningDay, DutyCale
                 DailyNewWordsMin: { } wordsMin, DailyNewWordsMax: { } wordsMax
             })
             return null;
-        if (learningDay.LocalNow.Hour < ReadyHour) return null;
+        if (waitForReadyHour && learningDay.LocalNow.Hour < ReadyHour) return null;
         var dutyDays = await calendar.ForChildAsync(childId, ct);
         if (!dutyDays.IsDutyDay(today)) return null;
 

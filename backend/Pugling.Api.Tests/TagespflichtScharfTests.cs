@@ -755,4 +755,48 @@ public class TagespflichtScharfTests : IClassFixture<LerntageWebAppFactory>
         Assert.Empty(TaskPenaltyDays(s));
         Assert.DoesNotContain(PenaltyLedger(s), e => e.Reason.StartsWith("[Tagesplan", StringComparison.Ordinal));
     }
+
+    /// <summary>
+    /// B-1039, decision 2: Monday is judged by tasks (task W, met, paid as a daily goal); on Wednesday the supervisor switches
+    /// back and W is met again. The week touched by Monday pays no weekly goal on top - only the next week pays W by the week
+    /// again. Red when Wednesday's award pays the week a second time from Monday's round, or the skip outlives the week.
+    /// </summary>
+    [Fact]
+    public async Task Angebrochene_Woche_Zahlt_Nach_Dem_Zurueckschalten_Kein_Wochenziel()
+    {
+        var s = await SetupAsync();
+        Enforce(s, Today);
+        DayPlan(s, Today, PlannerMode.Enforced, s.W);
+        Test(s, s.W, Today);
+        await AwardAsync(s, Today);
+
+        var wednesday = Today.AddDays(2);
+        factory.Clock.FreezeAt(new DateTimeOffset(2026, 12, 2, 12, 0, 0, TimeSpan.Zero));
+        Write(db =>
+        {
+            var child = db.Children.Single(c => c.Id == s.ChildId);
+            child.PlannerMode = PlannerMode.Shadow;
+            child.PlannerSince = wednesday;
+        });
+        Test(s, s.W, wednesday);
+        await AwardAsync(s, wednesday);
+
+        var nextWednesday = Today.AddDays(9);
+        factory.Clock.FreezeAt(new DateTimeOffset(2026, 12, 9, 12, 0, 0, TimeSpan.Zero));
+        Test(s, s.W, nextWednesday);
+        await AwardAsync(s, nextWednesday);
+
+        var rewards = Read(db => db.PositionGoalRewards.Where(r => r.PlanPositionId == s.W)
+            .OrderBy(r => r.PeriodStart).Select(r => new { r.Cadence, r.PeriodStart }).ToList())
+            .Select(r => (r.Cadence, r.PeriodStart)).ToList();
+        Assert.Equal([(GoalCadence.Daily, Today), (GoalCadence.Weekly, Today.AddDays(7))], rewards);
+    }
+
+    private async Task AwardAsync(Setup s, DateOnly day) =>
+        await ServiceAsync<PositionProgressService, bool>(async p =>
+        {
+            var plan = Read(db => db.StudyPlans.AsNoTracking().Single(x => x.Id == s.PlanId));
+            await p.EvaluateAndAwardAsync(plan, day, CancellationToken.None);
+            return true;
+        });
 }
