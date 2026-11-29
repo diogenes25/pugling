@@ -38,6 +38,8 @@ describe("Schulzugang (B-655)", () => {
     vi.spyOn(api, "childSchoolAccount").mockResolvedValue(ohneZugang);
     zeige();
     await screen.findByText("Noch kein Schulzugang eingerichtet.");
+    // Erst die Effekte abarbeiten: sie setzen die Felder aus dem geladenen Zugang und überschrieben sonst die Eingabe.
+    await act(async () => {});
 
     fireEvent.change(feld("Server"), { target: { value: "nessa.webuntis.com" } });
     fireEvent.change(feld("Schule"), { target: { value: "test-gym" } });
@@ -56,6 +58,7 @@ describe("Schulzugang (B-655)", () => {
     const setzen = vi.spyOn(api, "setChildSchoolAccount").mockResolvedValue(mitZugang);
     zeige();
     await screen.findByText(/eingerichtet/);
+    await act(async () => {});
     fireEvent.click(screen.getByRole("button", { name: "Schulzugang ändern" }));
 
     // Beim Ändern darf das Feld leer bleiben.
@@ -128,6 +131,37 @@ describe("Schulzugang (B-655)", () => {
     expect(screen.getByText(new RegExp(klartext))).toBeTruthy();
     expect(document.body.textContent).not.toContain(code);
     expect((screen.getByRole("button", { name: "Schulzugang ändern" }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  // Rot, wenn das Neuladen des Zugangs nach einem Abruf (neuer „zuletzt …“-Stand) die laufende Eingabe im Formular überschreibt.
+  it("lässt eine laufende Eingabe beim Abruf stehen", async () => {
+    vi.spyOn(api, "childSchoolAccount")
+      .mockResolvedValueOnce(mitZugang)
+      .mockResolvedValue({ ...mitZugang, lastFetchAt: "2026-11-29T11:00:00Z" });
+    vi.spyOn(api, "childSchoolHomework").mockResolvedValue([]);
+    zeige();
+    await screen.findByText(/eingerichtet/);
+    await act(async () => {});
+    fireEvent.click(screen.getByRole("button", { name: "Schulzugang ändern" }));
+    fireEvent.change(feld("Schüler-ID"), { target: { value: "999" } });
+
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Hausaufgaben abrufen" })); });
+    await screen.findByText(/zuletzt abgerufen/);
+    expect(feld("Schüler-ID").value).toBe("999");
+  });
+
+  // Rot, wenn die Zeilen nach einem Kindwechsel stehen bleiben: dann sähe der Vater bei Kind B die Aufgaben von Kind A.
+  it("zeigt nach einem Kindwechsel keine Aufgaben des vorigen Kindes", async () => {
+    vi.spyOn(api, "childSchoolAccount").mockResolvedValue(mitZugang);
+    vi.spyOn(api, "childSchoolHomework").mockResolvedValue([aufgabe({ id: 1, text: "Aufgabe von Kind A" })]);
+    const { rerender } = zeige();
+    const abrufen = await screen.findByRole("button", { name: "Hausaufgaben abrufen" });
+    await act(async () => { fireEvent.click(abrufen); });
+    expect(screen.getByText("Aufgabe von Kind A")).toBeTruthy();
+
+    rerender(<AuthProvider><MemoryRouter><SchulZugangSection childId={5} /></MemoryRouter></AuthProvider>);
+    await act(async () => {});
+    expect(screen.queryByText("Aufgabe von Kind A")).toBeNull();
   });
 
   // AK 5 – rot, wenn das Fach ohne `subjectId` gesetzt wird oder der Text fehlt.

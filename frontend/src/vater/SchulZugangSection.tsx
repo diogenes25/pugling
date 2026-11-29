@@ -57,14 +57,19 @@ export function SchulZugangSection({ childId }: { childId: number }) {
   const data = account.data;
   const configured = data?.configured === true;
 
-  // Die gespeicherten Werte ins Formular – nie das Passwort, das kennt die Antwort nicht.
+  // Die gespeicherten Werte ins Formular – nie das Passwort, das kennt die Antwort nicht. Nur wenn sich der gespeicherte
+  // Zugang ändert (Kind, Speichern, Löschen): ein Neuladen nach einem Abruf bringt nur „zuletzt …“ und darf eine laufende
+  // Eingabe nicht überschreiben.
+  const savedStamp = data ? `${childId}|${data.configured}|${data.updatedAt ?? ""}` : null;
   useEffect(() => {
+    if (savedStamp === null) return;
     setServer(data?.server ?? "");
     setSchool(data?.school ?? "");
     setUserName(data?.userName ?? "");
     setStudentId(data?.studentId != null ? String(data.studentId) : "");
     setPassword("");
-  }, [data]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- bewusst nur am gespeicherten Stand, siehe oben
+  }, [savedStamp]);
 
   const studentIdNumber = Number(studentId);
   const incomplete = !server.trim() || !school.trim() || !userName.trim()
