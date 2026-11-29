@@ -16,6 +16,7 @@ import { Antwortflaeche, Aufgabe, LektionsRahmen, RueckmeldungsBlatt, type Rueck
 import { SelfAssessAnswer } from "./SohnTest";
 import { Mascot } from "../components/Mascot";
 import type { PracticeCard, PositionSession, ReviewInput, ReviewOutcome } from "../lib/types";
+import { wissensSprung } from "../lib/wissen";
 import { KartenMeldung } from "./KartenMeldung";
 import { NochEinmal } from "./NochEinmal";
 
@@ -301,7 +302,7 @@ export function SohnPractice() {
               comboBonus: feedback.comboBonus, tempoBonus: feedback.speedBonus, lob: feedback.combo,
               // Eine Lernkarte bewegt keinen Kasten: ein Fälligkeitsdatum sähe wie ein Leitner-Termin aus, den es nicht gibt.
               faelligAm: card.learnCard ? null : outcome?.dueOn ?? null, erklaerung: outcome?.explanation ?? null,
-              naechsteRunde, nochmal: outcome?.repeatsAtEnd ?? false,
+              naechsteRunde, nochmal: outcome?.repeatsAtEnd ?? false, wissen: wissensSprung(outcome?.knowledge),
             });
             // Die Ansage für die Region, die schon dasteht – das Blatt selbst ist keine (B-134).
             setToast(abschluss > 0
@@ -320,6 +321,7 @@ export function SohnPractice() {
             richtig: false, gegeben: payload.givenAnswer ?? "", loesung: feedback.expected, muenzen: 0, comboBonus: 0,
             tempoBonus: 0, lob: 0, faelligAm: null, falschGeschrieben: feedback.misspelled, akzent: feedback.accentSlip,
             erklaerung: outcome?.explanation ?? null, nochmal: outcome?.repeatsAtEnd ?? false, naechsteRunde,
+            wissen: wissensSprung(outcome?.knowledge),
           });
           const absage = feedback.expected ? t("practice.solution", { expected: feedback.expected }) : t("practice.wrong");
           setToast(feedback.accentSlip && feedback.expected ? `${t("lektion.accentSlip")} ${feedback.expected}`

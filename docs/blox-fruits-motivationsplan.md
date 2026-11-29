@@ -71,7 +71,7 @@ den Belohnungs-Shop; die Spiel-Schicht wächst *aus* dem Lernen, zieht ihn nicht
 | B2 | Teufelsfrucht-Gacha | Kiste mit **sichtbaren Seltenheiten** (gewöhnlich/selten/legendär) und Pity-Zähler (nach N Kisten garantiert selten). Nur mit verdienten Gems/Münzen, nie echtes Geld. |
 | B3 | Drei Meere (Welten) | **Welten = Units/Bücher**: neue Karte/Welt im Turm-Spiel öffnet sich, wenn die Unit (z. B. Unité 5) zu X % beherrscht ist. Das Buch wird zur Weltkarte. |
 | B4 | Boss & Raid | **Klausur = Boss.** Wochen-/Klausurvorbereitung als Boss-Kampf mit Lebensbalken (jede gelernte Vokabel nimmt Leben). Echte Klausur nicht ersetzt, nur gerahmt. |
-| B5 | Sammlung/Vollständigkeit | Sammelalbum: Skins, Titel, Gegner-Gesichter; Fortschritt „14/40“. |
+| B5 | Sammlung/Vollständigkeit | Sammelkarten: jede gemeisterte Vokabel wird eine Karte, Sets je Unit, später Quartett und Verschmelzen ([B-1157](backlog/B-1157-sammelkarten-aus-gemeisterten-vokabeln.md)). Grundlage ist ein Wissens-Prozent je Vokabel, gewichtet nach gehört/gesehen/gewusst/abgeschrieben ([B-1158](backlog/B-1158-wissens-prozent-je-vokabel.md)). |
 | B6 | Doppel-XP-Events | Zeitfenster-Multiplikator (existiert: `Scoring:TimeSlots`) als **Event** benennen und anzeigen („Doppel-XP bis 18 Uhr“) – vom Vater setzbar, gezielt vor Klausuren. |
 
 ### C. Langfristig / größer

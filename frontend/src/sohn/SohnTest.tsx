@@ -401,7 +401,7 @@ export function TestResult({ result, stageName, titleRef, onHome, onRetry, onPra
             <div key={o.itemIndex}>
               <ErgebnisZeile prompt={o.prompt} gapIndex={o.gapIndex} expected={o.expected}
                 givenAnswer={o.givenAnswer} wasCorrect={o.wasCorrect} misspelled={o.misspelled}
-                zeigeAntwort={o.givenAnswer != null} />
+                zeigeAntwort={o.givenAnswer != null} wissen={o.knowledge} />
               {rueckmeldung && <KartenMeldung {...rueckmeldung} itemIndex={o.itemIndex} />}
             </div>
           ))}

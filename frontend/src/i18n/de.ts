@@ -277,7 +277,26 @@ export const de = {
       skipped: "{{title}}: übersprungen – inzwischen geübt oder geändert, zählt nicht",
       voluntary: "Die Mischrunde ist freiwillig – verpasst du sie, kostet das nichts.",
     },
+    // B-1158: der Wissensgrad – wie wertvoll das Wissen um ein Wort ist (getippt zählt mehr als gesehen).
+    knowledge: {
+      jumpUp: "Dein Wissen wächst: {{from}} % → {{to}} %",
+      jumpDown: "Das Wort wackelt: {{from}} % → {{to}} %",
+      level: "Wissensgrad {{percent}} %",
+    },
+    words: {
+      title: "📚 Meine Wörter",
+      sub: "So gut sitzt jedes Wort. Tippe auf ein Wort, um die Lösung zu sehen.",
+      loading: "Lade deine Wörter…",
+      loadFailed: "Deine Wörter konnten nicht geladen werden:",
+      retry: "Nochmal versuchen",
+      empty: "Hier erscheinen die Wörter, die du schon geübt hast.",
+      reveal: "Lösung zeigen",
+      hide: "Lösung verbergen",
+      back: "Zurück zu den Erfolgen",
+      truncated: "Es werden die ersten {{shown}} von {{total}} Wörtern gezeigt.",
+    },
     progress: {
+      myWords: "📚 Meine Wörter",
       noPlan: "Wähle zuerst eine Mission auf dem Pfad.",
       choosePlan: "Plan wählen",
       toHome: "Zum Pfad",

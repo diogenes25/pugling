@@ -32,13 +32,15 @@ public class ItemProgressService(PuglingDbContext db, TimeProvider time)
     /// <paramref name="today"/> is the learning day the answer belongs to (the round's or test's day), stored on the history
     /// row (B-1028): a supervisor's catch-up for a past day belongs to that day, not to the moment it was entered.
     /// </summary>
-    public async Task RecordAsync(int childId, int exerciseId, ContentItem item, bool wasCorrect, int stageValue,
+    public async Task<KnowledgeJump?> RecordAsync(int childId, int exerciseId, ContentItem item, bool wasCorrect, int stageValue,
         string? givenAnswer, ItemReviewSource source, int? planPositionId, DateOnly today, bool countsForMastery,
         bool accentSlip, AnswerErrorKind? errorKind, CancellationToken ct = default)
     {
-        if (item.ItemId is not { } itemId || item.VocabularyId is not { } vocabId) return;
+        if (item.ItemId is not { } itemId || item.VocabularyId is not { } vocabId) return null;
 
         var now = time.GetUtcNow().UtcDateTime;
+        // The word's answers before this one - read before the new row joins the tracker.
+        var prior = await AnswersOfWordAsync(childId, vocabId, ct);
 
         // The history records every answer - including ungraded repetitions (that is genuine history).
         var review = new ItemReviewEvent
@@ -59,13 +61,22 @@ public class ItemProgressService(PuglingDbContext db, TimeProvider time)
         };
         db.ItemReviewEvents.Add(review);
 
-        if (!countsForMastery) return;
-
         // The tracker first: a test submission records all its answers before saving, and with "both" two cards share
         // one item (B-472). The query alone does not see a row added earlier in the same run - a second row for the
         // same item would then break the unique index.
         var prog = db.ItemProgress.Local.FirstOrDefault(p => p.ChildId == childId && p.ItemId == itemId)
             ?? await db.ItemProgress.FirstOrDefaultAsync(p => p.ChildId == childId && p.ItemId == itemId, ct);
+        // The pause the grade decays over is the word's, as the list reads it (KnowledgeService): the box and the last answer
+        // of the item of this word answered most recently - not of this item alone, a word sits in several exercises.
+        var latest = await db.ItemProgress.AsNoTracking()
+            .Where(p => p.ChildId == childId && p.VocabularyId == vocabId && p.LastAnswerAt != null)
+            .OrderByDescending(p => p.LastAnswerAt)
+            .Select(p => new { p.Box, LastAnswerAt = p.LastAnswerAt!.Value })
+            .FirstOrDefaultAsync(ct);
+        var stoodAt = latest is null ? ((int, DateTime)?)null : (latest.Box, latest.LastAnswerAt);
+
+        if (!countsForMastery) return JumpOf(prior, review, stoodAt, now);
+
         if (prog is null)
         {
             prog = new ItemProgress { ChildId = childId, ItemId = itemId, IntroducedAt = today };
@@ -83,5 +94,40 @@ public class ItemProgressService(PuglingDbContext db, TimeProvider time)
         prog.MasteryPercent = MasteryOf(prog.Box);
         prog.LastAnswerAt = now;
         prog.LastCorrect = wasCorrect;
+        return JumpOf(prior, review, stoodAt, now);
+    }
+
+    /// <summary>
+    /// How the answer just recorded moved the word's knowledge grade (B-1158). The grade before is read through the decay of
+    /// the pause since the item's last answer; an answer that does not move the grade leaves it exactly where it stood (decayed),
+    /// so equal values mean "did not count".
+    /// </summary>
+    private static KnowledgeJump JumpOf(List<KnowledgeCalculator.Answer> prior, ItemReviewEvent review,
+        (int Box, DateTime LastAnswerAt)? stoodAt, DateTime now)
+    {
+        var from = KnowledgeCalculator.Grade(prior);
+        if (stoodAt is { } s) from = KnowledgeCalculator.Decayed(from, s.Box, s.LastAnswerAt, now);
+        var next = KnowledgeCalculator.AnswerOf(review, DateTime.MinValue);
+        if (!KnowledgeCalculator.Moves(prior, next)) return new KnowledgeJump(from, from);
+        return new KnowledgeJump(from, KnowledgeCalculator.Grade([.. prior, next]));
+    }
+
+    /// <summary>
+    /// The recorded answers of one word in the order they were given: the saved history plus what this unit of work added and
+    /// has not saved yet (a test records all its answers before one save, and two cards may share a word).
+    /// </summary>
+    private async Task<List<KnowledgeCalculator.Answer>> AnswersOfWordAsync(int childId, int vocabularyId, CancellationToken ct)
+    {
+        var legacyUntil = await KnowledgeService.LegacyUntilAsync(db, childId, ct);
+        var saved = await db.ItemReviewEvents.AsNoTracking()
+            .Where(e => e.ChildId == childId && e.VocabularyId == vocabularyId)
+            .OrderBy(e => e.At).ThenBy(e => e.Id)
+            .ToListAsync(ct);
+        var answers = saved.ConvertAll(e => KnowledgeCalculator.AnswerOf(e, legacyUntil));
+        // A row not yet saved is never old: it counted exactly when its box is set.
+        answers.AddRange(db.ChangeTracker.Entries<ItemReviewEvent>()
+            .Where(en => en.State == EntityState.Added && en.Entity.ChildId == childId && en.Entity.VocabularyId == vocabularyId)
+            .Select(en => KnowledgeCalculator.AnswerOf(en.Entity, DateTime.MinValue)));
+        return answers;
     }
 }

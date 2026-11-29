@@ -57,7 +57,9 @@ public record MixedReviewResult(int RunId, int Total, int Correct, int CoinsAwar
 /// exercise changed since the start. <paramref name="AccentSlip"/> (B-624): wrong only by its diacritics on a position with
 /// accent leniency - <paramref name="WasCorrect"/> stays false and nothing is paid, but the box held, as in the position's
 /// own practice.
+/// <paramref name="Knowledge"/> (B-1158) is how the card's answer moved the knowledge grade of its word; <c>null</c> for a
+/// skipped card.
 /// </summary>
 public record MixedReviewOutcome(int CardId, int PositionId, string ExerciseTitle, string? Prompt, string Expected,
     string? GivenAnswer, bool WasCorrect, bool Skipped, int CoinsAwarded, int? Box, DateOnly? DueOn, int? GapIndex,
-    bool AccentSlip = false);
+    bool AccentSlip = false, KnowledgeJump? Knowledge = null);

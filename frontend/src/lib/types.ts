@@ -324,6 +324,8 @@ export type ItemProgressResponse = S["ItemProgressResponse"];
 
 /** Beherrschung eines Store-Wortes über **alle** Übungen, die es benutzen – die „schlecht gelernten Wörter". */
 export type WordMastery = S["WordMasteryResponse"];
+/** B-1158: wie eine Antwort den Wissensgrad ihres Wortes bewegt hat (von → nach). */
+export type KnowledgeJump = S["KnowledgeJump"];
 
 /** Ein protokolliertes Antwort-Ereignis (Übung oder Test). */
 export type ItemHistoryEntry = S["HistoryResponse"];

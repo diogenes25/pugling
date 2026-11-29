@@ -267,6 +267,7 @@ builder.Services.AddScoped<ExerciseItemService>();
 builder.Services.AddScoped<WeakWordReviewService>();
 // Rolls the cross-plan learning state per (child, item) forward and records the answer history.
 builder.Services.AddScoped<ItemProgressService>();
+builder.Services.AddScoped<KnowledgeService>();
 // B-732: why a typed answer was wrong, decided where it is graded (the synonym check reads the vocabulary store).
 builder.Services.AddScoped<AnswerErrorClassifier>();
 // Child-centric drill-down view on vocabulary progress along the catalog hierarchy (subject→series unit→exercise→item).
