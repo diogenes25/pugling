@@ -169,7 +169,7 @@ Regel „Jeder Knopf, der eine Mutation auslöst, trägt `disabled={busy}`“.
 ## Abschlussbericht Nachtlauf A
 
 - **Branch:** `claude/2026-11-29-a-d027e9` (Worktree `.claude/worktrees/2026-11-29-a-d027e9`), von `main` `d7568d4e`. Nicht gepusht,
-  nicht gemergt. Letzter Commit siehe `git log -1` auf dem Branch (Commit „B-1203 in Arbeit …“).
+  nicht gemergt. Letzter Code-Commit `774a6988` („B-1203 in Arbeit …“), danach nur dieser Log-Nachtrag.
 - **Abgenommen:** **B-737** (Stichtag) mit Commit `d89525a6`, Abnahme `a51563b2`. Rollengang Vater an der Kopie der echten DB (:5201)
   und per E2E; Sohn und Creator als Regressionszeugen.
 - **Angehalten:** **B-1203** (Streichen) auf `in-arbeit`, gebaut und grün. Vier 🟡 aus dem Frontend-Review sind offen, dazu Mutanten,
