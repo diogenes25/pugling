@@ -74,3 +74,12 @@ Testweg wie B-736 (`TagespflichtTests`, `TagespflichtWalletTests`, Mutanten), Me
 - **2026-11-27** — Review `pugling-reviewer`: kein 🔴; Zähler des Sprints lief über 5 (Liste in `docs/pm-sitzung-2026-11-27-p.md`, „Halt des
   Nachtlaufs“). Behoben: „verpasst“ liest im Planer Stempel **und** Regel; der Zeitgeber bucht erst ab 6 Uhr. Offen: [B-1041](B-1041-restpunkte-review-b-1037.md).
   **Bleibt `in-arbeit`:** Rollengang und Abnahme stehen aus; wartet auf den Nutzer.
+- **2026-11-28** — Restpunkte aus dem Review in [B-1041](B-1041-restpunkte-review-b-1037.md) gebaut (Lauf Q, Sprint Q1): ein gebuchter Tag zeigt
+  den gebuchten Betrag (damit hält das Zusatzkriterium „Anzeige und Buchung kennen denselben Betrag“ auch nach einer Betragsänderung), der
+  Teilfall „Freitag ohne Plan“ von AK 5 trägt jetzt eine Zusicherung aufs Kassenbuch.
+- **2026-11-28** — **Rollengang** (Lauf Q) an einer Kopie der echten DB (`kopie-server.sh`, :5221, Lernzeit-Zone und Sonntag verschoben, damit
+  um Mitternacht ein Plan entsteht; Friedrich von Hand scharf ab 28.11., Betrag 3, Samstagsplan mit den drei Aufgaben 133, 134, 202 als
+  scharfer Plan nachgelegt). Kind-Login rechnet ab: genau **zwei** Zeilen „[Tagesplan · Unit 1 · Wörter Part A/B …] Tagesziel vom Sa 28.11.
+  verpasst“ zu −3; die am Samstag bestandene Aufgabe 202 (Stempel fehlte, Regel erfüllt) kostet nichts; für den scharfen Samstag bucht die
+  alte Positions-Abrechnung nichts, die Tage davor (vor `PlannerSince`) rechnet sie wie bisher ab.
+

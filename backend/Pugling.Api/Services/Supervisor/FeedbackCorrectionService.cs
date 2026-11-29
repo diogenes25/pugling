@@ -72,7 +72,7 @@ public class FeedbackCorrectionService(PuglingDbContext db, ExerciseFeedbackServ
                     ChildId = entry.ChildId,
                     Kind = PointKind.GoalPenalty,
                     Amount = taskPenalty.Points,
-                    Reason = $"[Tagesplan · {pos.Exercise?.Title}] Malus zurückgenommen (berechtigte Meldung #{entry.Id})",
+                    Reason = $"[Tagesplan · {taskPenalty.DailyTask!.ExerciseTitle}] Malus zurückgenommen (berechtigte Meldung #{entry.Id})",
                     CreatedAt = now,
                 });
             }

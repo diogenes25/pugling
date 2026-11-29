@@ -27,9 +27,18 @@ public class DutyCalendar(PuglingDbContext db, IOptions<LearningDayOptions> opti
             .Where(p => p.ChildId == childId && p.Mode == PlannerMode.Enforced)
             .Select(p => new { p.Day, Positions = p.Tasks.Where(t => t.PlanPositionId != null).Select(t => t.PlanPositionId!.Value).ToList() })
             .ToListAsync(ct);
+        // A booked day keeps the amount it was charged, whatever the child's amount is now (B-1041).
+        var booked = await db.DailyTaskPenalties.AsNoTracking()
+            .Where(p => p.DailyTask!.DailyPlan!.ChildId == childId && p.DailyTask.PlanPositionId != null)
+            .Select(p => new { p.DailyTask!.DailyPlan!.Day, PositionId = p.DailyTask.PlanPositionId!.Value, p.Points })
+            .ToListAsync(ct);
         return new(options.Value.SundayFree, pauses,
             new EnforcedDuty(enforcedSince, plans.ToDictionary(p => p.Day, p => (IReadOnlySet<int>)p.Positions.ToHashSet()),
-                child?.PenaltyCoinsPerMissedTask ?? 0));
+                child?.PenaltyCoinsPerMissedTask ?? 0)
+            {
+                // No constraint keeps two tasks of a day on one position; the first booking names the price, never an exception.
+                BookedPenalties = booked.GroupBy(b => (b.Day, b.PositionId)).ToDictionary(g => g.Key, g => g.First().Points),
+            });
     }
 }
 
@@ -42,6 +51,13 @@ public class DutyCalendar(PuglingDbContext db, IOptions<LearningDayOptions> opti
 /// <param name="PenaltyCoins">What a missed task costs the child (B-1037), the amount the day view shows and the settlement books.</param>
 public sealed record EnforcedDuty(DateOnly? Since, IReadOnlyDictionary<DateOnly, IReadOnlySet<int>> TasksByDay, int PenaltyCoins)
 {
+    /// <summary>
+    /// The coins booked per missed task (B-1037), by day and position - the price a settled day keeps (B-1041), also after a
+    /// justified feedback took it back (the day then shows as met).
+    /// </summary>
+    public IReadOnlyDictionary<(DateOnly Day, int PositionId), int> BookedPenalties { get; init; } =
+        new Dictionary<(DateOnly Day, int PositionId), int>();
+
     /// <summary>No enforced day at all: every day is judged by the positions.</summary>
     public static readonly EnforcedDuty None = new(null, new Dictionary<DateOnly, IReadOnlySet<int>>(), 0);
 }
@@ -69,6 +85,13 @@ public sealed class ChildDutyDays(bool sundayFree, IReadOnlyList<PauseSpan> paus
 
     /// <summary>What a missed task costs the child (B-1037); 0 = no penalty.</summary>
     public int TaskPenaltyCoins => enforced.PenaltyCoins;
+
+    /// <summary>
+    /// The price of the task of <paramref name="positionId"/> on <paramref name="day"/>: what the settlement booked for it, else
+    /// the child's amount now (B-1041) - so the day view and the ledger never name two different amounts for one missed task.
+    /// </summary>
+    public int TaskPenaltyCoinsOn(DateOnly day, int positionId) =>
+        enforced.BookedPenalties.TryGetValue((day, positionId), out var booked) ? booked : enforced.PenaltyCoins;
 
     /// <summary>Is any day of [<paramref name="from"/>, <paramref name="to"/>] judged by the planner's tasks?</summary>
     public bool JudgedByTasks(DateOnly from, DateOnly to)

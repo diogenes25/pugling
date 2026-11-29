@@ -184,6 +184,8 @@ public class DailyPlanner(PuglingDbContext db, LearningDay learningDay, DutyCale
             .OrderBy(p => p.StartDate).ThenBy(p => p.Id)
             .ToListAsync(ct);
         var candidates = new List<PlannerCandidate>();
+        // Per candidate: its pool and how many of its words it introduced itself - the inputs of the exam count per exercise below.
+        var pools = new Dictionary<int, (int Pool, int Introduced)>();
         var order = 0;
         foreach (var plan in plans)
         {
@@ -224,9 +226,47 @@ public class DailyPlanner(PuglingDbContext db, LearningDay learningDay, DutyCale
                     stage, EasierStage(type, stage), examDate, examDate is { } ed ? LearningDaysUntil(day, ed, dutyDays) : 0,
                     subjectId is { } sid && lessonSubjects.Contains(sid), subjectId is { } wid ? weakness.GetValueOrDefault(wid) : 0, named is not null,
                     missed.Contains(pos.Id) && !await progress.IsTaskMetAsync(pos, plan, lastLearningDay!.Value, ct)));
+                pools[pos.Id] = (pool, introduced.Count);
             }
         }
-        return candidates;
+        return await CountExamWordsOncePerExerciseAsync(childId, candidates, pools, ct);
+    }
+
+    /// <summary>
+    /// A class test needs each word of an exercise once, however many positions play it (B-1040): two positions of one exercise -
+    /// Friedrich's day and week position - would otherwise each count the whole pool. A word the child met at any of its positions
+    /// of the exercise, in any plan, is not new. The rest goes to one position that can still introduce words: the one with the
+    /// largest pool (a word only a larger pool holds is still new), then the one that introduced the most (it carries the
+    /// learning), then the plan's order; the others of the exercise add nothing to the need. A position with a larger pool and
+    /// nothing left to introduce has met every word of it, so the carrier's pool covers all that is new. All positions of one
+    /// exercise share its tests, so the carrier is pressed exactly when the others are.
+    /// </summary>
+    private async Task<List<PlannerCandidate>> CountExamWordsOncePerExerciseAsync(int childId, List<PlannerCandidate> candidates,
+        Dictionary<int, (int Pool, int Introduced)> pools, CancellationToken ct)
+    {
+        var result = new List<PlannerCandidate>(candidates.Count);
+        foreach (var group in candidates.GroupBy(c => c.ExerciseId))
+        {
+            var carrier = group.Where(c => c.NewAvailable > 0)
+                .OrderByDescending(c => pools[c.PositionId].Pool).ThenByDescending(c => pools[c.PositionId].Introduced)
+                .ThenBy(c => c.Order).ThenBy(c => c.PositionId).FirstOrDefault();
+            // Nothing left to introduce (or a type without new words), or no test presses the exercise: no query, no need.
+            if (carrier is not { ExamDate: not null, ExamPresses: true })
+            {
+                result.AddRange(group.Select(c => c with { ExamNewAvailable = 0 }));
+                continue;
+            }
+            var pool = pools[carrier.PositionId].Pool;
+            var exerciseId = group.Key;
+            var known = await db.PositionItemProgress.AsNoTracking()
+                .Where(p => p.ExerciseId == exerciseId && p.IntroducedAt != null && p.ItemIndex < pool
+                    && p.PlanPosition!.StudyPlan!.ChildId == childId)
+                .Select(p => p.ItemIndex).Distinct().CountAsync(ct);
+            foreach (var c in group)
+                result.Add(c with { ExamNewAvailable = c.PositionId == carrier.PositionId ? Math.Max(0, pool - known) : 0 });
+        }
+        // The rules read the plan's order from the candidates' own fields; the list order is kept for the reader only.
+        return [.. result.OrderBy(c => c.Order).ThenBy(c => c.PositionId)];
     }
 
     /// <summary>An upcoming class test with the exercises its bundle covers (B-751): none = the whole subject.</summary>

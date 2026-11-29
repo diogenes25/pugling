@@ -449,8 +449,9 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
                 testable, goalMet, goalProgress, dueCount, poolSize, pos.PointsGoalMet,
                 introducedByPosition[pos.Id].Count(p => p.ItemIndex < poolSize),
                 // A free position is never charged, so it must not advertise a price either. A task shows the child's amount per
-                // missed task, the one the settlement books (B-1037); the position's own penalty is not charged on such a day.
-                cadence == GoalCadence.None ? 0 : dutyDays.TaskPositionsOn(day) is not null ? dutyDays.TaskPenaltyCoins : pos.PenaltyCoins,
+                // missed task, the one the settlement books (B-1037), or on a settled day the amount it booked (B-1041); the
+                // position's own penalty is not charged on such a day.
+                cadence == GoalCadence.None ? 0 : dutyDays.TaskPositionsOn(day) is not null ? dutyDays.TaskPenaltyCoinsOn(day, pos.Id) : pos.PenaltyCoins,
                 OwesDutyOn(pos, plan, cadence, day, dutyDays),
                 played?.SeriesUnitId ?? 0, played?.SeriesUnit?.Label ?? "",
                 played?.SeriesUnit?.Series?.Name ?? "", played?.BookPages,
@@ -784,7 +785,7 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
     /// task counterpart of <see cref="OpenPenaltyAroundAsync"/>.
     /// </summary>
     public Task<DailyTaskPenalty?> OpenTaskPenaltyAsync(int positionId, DateOnly day, CancellationToken ct) =>
-        db.DailyTaskPenalties.FirstOrDefaultAsync(p => p.RefundedAt == null && p.DailyTask!.PlanPositionId == positionId
+        db.DailyTaskPenalties.Include(p => p.DailyTask).FirstOrDefaultAsync(p => p.RefundedAt == null && p.DailyTask!.PlanPositionId == positionId
             && p.DailyTask.DailyPlan!.Day == day, ct);
 
     /// <summary>Is the position's task met on <paramref name="day"/> - the rule the settlement charges by (B-1037)?</summary>
@@ -968,7 +969,8 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
     /// Recalculates all <b>closed</b> mandatory periods for a child and books the coin penalty
     /// (<see cref="PlanPosition.PenaltyCoins"/>) once for every period <b>missed</b> (goal not reached),
     /// as a negative <see cref="PointKind.GoalPenalty"/> ledger entry. The "penalty" against not learning.
-    /// There is no scheduler; this method is called at POST seams (login, shop purchase) and is
+    /// It runs lazily at login and the shop purchase, and for an enforced child also from the day
+    /// planner's timer (B-1037); it is
     /// <b>idempotent</b> via the unique index (<see cref="PositionGoalPenalty"/>) and the existence
     /// checks – triggering it multiple times doesn't double it. Debt is allowed: the coin balance may go
     /// negative (no clamp).

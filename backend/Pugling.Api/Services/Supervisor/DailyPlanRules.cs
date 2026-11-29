@@ -26,15 +26,20 @@ namespace Pugling.Api.Services.Supervisor;
 /// test without any only orders the position by its date (B-1034: without material there is nothing to count back from).</param>
 /// <param name="MissedYesterday">The position's task of the last learning day before was left open (B-1037): the missed material
 /// comes back the next learning day, within the ceiling of tasks.</param>
+/// <param name="ExamNewAvailable">The words a class test still needs from this position (B-1040): the exercise's words the child
+/// met at none of its positions, counted at one position per exercise and 0 at the others; <c>null</c> = <paramref name="NewAvailable"/>.</param>
 public sealed record PlannerCandidate(int PositionId, int ExerciseId, string ExerciseTitle, int? SubjectId, int Order,
     int DueReviews, int NewAvailable, int WrongYesterday, int CorrectYesterday, bool FailedTestYesterday, int DayStage,
     int? EasierStage, DateOnly? ExamDate = null, int ExamLearningDays = 0, bool LessonSoon = false, double Weakness = 0,
-    bool ExamPresses = true, bool MissedYesterday = false)
+    bool ExamPresses = true, bool MissedYesterday = false, int? ExamNewAvailable = null)
 {
-    /// <summary>New words per learning day this position needs to have all its pool introduced before its test.</summary>
-    public int NewWordsNeededPerDay => ExamDate is null || !ExamPresses || NewAvailable == 0
+    /// <summary>
+    /// New words per learning day this position needs so that every word of its exercise is introduced before its test - a word
+    /// the child met at another position of the same exercise is not new (B-1040).
+    /// </summary>
+    public int NewWordsNeededPerDay => ExamDate is null || !ExamPresses || (ExamNewAvailable ?? NewAvailable) == 0
         ? 0
-        : (int)Math.Ceiling(NewAvailable / (double)Math.Max(1, ExamLearningDays));
+        : (int)Math.Ceiling((ExamNewAvailable ?? NewAvailable) / (double)Math.Max(1, ExamLearningDays));
 
     /// <summary>Failed the day before: a test below the pass mark, or more wrong than right answers.</summary>
     public bool Failed => FailedTestYesterday || WrongYesterday > CorrectYesterday;

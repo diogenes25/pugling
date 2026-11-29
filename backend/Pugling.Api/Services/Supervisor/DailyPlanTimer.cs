@@ -56,8 +56,12 @@ public sealed class DailyPlanTimer(IServiceScopeFactory scopes, TimeProvider tim
                 // only from the plan's hour on: a round begun before midnight still counts for its day when it ends after it.
                 var day = scope.ServiceProvider.GetRequiredService<LearningDay>();
                 if (mode == PlannerMode.Enforced && day.LocalNow.Hour >= DailyPlanner.ReadyHour)
+                {
+                    // As on login and purchase (B-752): the class-test preparation is reconciled before the settlement reads it.
+                    await scope.ServiceProvider.GetRequiredService<ClassTestPrepService>().ReconcileAsync(childId, day.Today, ct);
                     await scope.ServiceProvider.GetRequiredService<PositionProgressService>().SettleClosedPeriodsAsync(childId,
                         day.Today, ct);
+                }
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
