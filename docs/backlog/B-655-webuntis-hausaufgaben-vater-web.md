@@ -1,8 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/frontend, rolle/supervisor, rolle/creator]
+tags: [typ/story, status/abgenommen, bereich/frontend, rolle/supervisor, rolle/creator]
 aliases: [Hausaufgaben im Vater-Web, Schulzugang einrichten]
-status: geschaetzt
-wartet_auf: "B-654 (Endpunkt und DTO)"
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: M
@@ -12,6 +11,8 @@ vertragsbruch: nein
 quelle: B-651
 grund: ""
 ersetzt_durch: []
+nachgeschaut: ""
+wartet_auf: "Vater: Rollengang im Heimnetz mit Friedrichs Zugang (Abruf echter Hausaufgaben, Übung daraus erstellen)"
 ---
 
 # B-655 · Vater-Web: WebUntis-Zugang je Kind einrichten, Hausaufgaben ansehen, Übung daraus erstellen
@@ -135,3 +136,32 @@ Voraussetzung: **B-654 gebaut** und `npm run gen:contract` gelaufen.
   Schicht); Entscheidungen aus B-651 übernommen, damit auf `gegrillt`.
 - **2026-11-19** — geschaetzt (Vorbereitungslauf, Sonnet): M, frontend, keine Migration, kein Vertragsbruch. Das eine AK aus B-651 in fünf mit je einer roten Änderung geteilt; nachgemessen, dass die Query der Übungserstellung keinen Text kennt (neu zu bauen). Drei Annahmen stellvertretend und unbestätigt (Text in die Beschreibung, Abruf auf Knopfdruck statt beim Öffnen, Reiter „Schule“); `wartet_auf` gesetzt. Baubar erst nach B-654.
 - **2026-11-19** — Annahmen bestätigt (Aufgabentext in die Beschreibung, Abruf auf Knopfdruck, Reiter „Schule“); baubar erst nach B-654. Stellvertretend auf Anweisung des Nutzers („nimm für alle Fragen deine Empfehlung“): die Empfehlung der Sonnet-Entscheidungen wurde übernommen.
+- **2026-11-29** — gebaut im Nachtlauf b (Sprint b1), Commits `c3b3f6a9`, `9f8275d4`, `5c355f2e` (Client-Methoden und deutsche
+  Fehlertexte stecken in `e207bfcd`). `SchulZugangSection` im Reiter „Schule“ unter dem Stundenplan; Zugang in einem `AddPanel`
+  („Schulzugang einrichten“/„ändern“, Leerfall offen), Abruf darunter nur mit Zugang.
+- **2026-11-29** — Selbst gefunden vor der Abnahme (kein Defekt einer abgenommenen Story): ein `reload` des Zugangs nach dem Abruf
+  überschrieb eine laufende Eingabe; jetzt übernimmt das Formular den gespeicherten Stand nur, wenn er sich ändert (`9f8275d4`).
+  Die Mutantenprobe fand außerdem einen wertlosen Fall (F5 grün: der Testtext trug „verpasst“ selbst) – behoben `5c355f2e`.
+- **2026-11-29** — AK-Fälle → Test → Mutante (alle rot am richtigen Ort):
+  - AK 1 Speichern ohne Passwort beim Einrichten gesperrt → `SchulZugang.test.tsx:37` (F2); Löschen ruft auf → `:80` (Zeile in der
+    Probe nicht mutiert, der Fall fällt ohne Aufruf).
+  - AK 2 Feld nach dem Speichern leer, Ändern ohne Passwort schickt `null` → `:56` (F1, F3); nach `page.reload()` leer und der Wert
+    nicht im Dokument → `e2e/schul-hausaufgaben.spec.ts`.
+  - AK 3 ohne Zugang kein Abruf → `:92` (F4); erledigt/verpasst/offen unterscheidbar → `:100` (F5).
+  - AK 4 Klartext je Code, Zugang bleibt bearbeitbar → `:122` und `errorMessage.test.ts` (F10).
+  - AK 5 Fach nur mit `subjectId` → `:169` (F6), Text in der Beschreibung (F7); das Formular liest `description` → E2E (F11).
+  - Kindwechsel blendet fremde Zeilen aus → `:155` (F8); laufende Eingabe bleibt beim Abruf → `:138` (F9).
+- **2026-11-29** — Verifikation: Vitest 1561/1561 (voller Lauf nach dem letzten Commit), `tsc`
+  sauber, E2E `schul-hausaufgaben.spec.ts` 1/1 auf `:5202/:5175` (Rollengang Vater im Browser).
+- **2026-11-29** — Review `frontend-reviewer`: kein Blocker. Behoben (`6b29c687`): 🟡 ein gescheiterter Abruf ließ die Liste des
+  vorigen Zeitraums/Zugangs stehen (V2); 🟡 „Von“ nach „Bis“ landete in einer englischen Servermeldung – der Knopf ist jetzt gesperrt
+  (V3); 🟡 nach einem Kindwechsel stand bis zur Antwort der Zugang des vorigen Kindes da, Speichern/Löschen hätten mit dessen Werten
+  auf das neue gewirkt (heute latent, weil die Kind-Seite keinen Wechsel ohne Neuladen hat; `account.stale`, V1); 🟢 Grammatik des
+  Lesefehlers, unterscheidbare Linknamen je Aufgabe, E2E prüft das leere Fach. Nur vermerkt: 🟢 der Fehler steht nach einem
+  Abruf zweimal (Banner und „zuletzt …“, gewollt); 🟢 ein unbekannter Code erschiene roh (heute speichert der Server nur drei
+  bekannte); 🟢 React spiegelt das Passwort beim Tippen ins `value`-Attribut (nach dem Speichern weg, so getestet).
+  Fehlerzähler Sprint b1 (Frontend): 3. Mutanten V1–V3 rot am richtigen Ort; Vitest 1564/1564, E2E 1/1 (Debug, `:5202/:5175`).
+- **2026-11-29** — **abgenommen** (Sprint b1, Nachtlauf b), Commits `c3b3f6a9`, `9f8275d4`, `5c355f2e`, `6b29c687`. Vater:
+  AK 1–5 im Browser durch `e2e/schul-hausaufgaben.spec.ts` gefahren (Abruf gestubbt); der Gang mit echten Hausaufgaben ruht auf
+  dem Mensch-Check aus B-654 AK 6 (`wartet_auf`). Creator: das Übungsformular liest nur zusätzlich `description` aus der Query –
+  E2E belegt den Text, bestehende Übungs-Specs unberührt. Sohn: Regressionszeuge, keine Arcade-Datei im Diff.
