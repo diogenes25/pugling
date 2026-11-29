@@ -3,6 +3,7 @@ import { api, errorMessage } from "../lib/api";
 import { Modal } from "../components/Modal";
 import { GrammarTopicPicker } from "../components/GrammarTopicChips";
 import { StatusBanner } from "../components/StatusBanner";
+import { BirkenbihlWordEditor } from "./BirkenbihlWordEditor";
 import { RepeatedTextFields, nonEmpty } from "../components/RepeatedTextFields";
 import { FieldLabel, InfoHint } from "../components/InfoHint";
 import { SCHOOL_TYPES } from "../lib/labels";
@@ -198,7 +199,8 @@ export function ExerciseEditModal({ exercise, onClose, onSaved }: {
           {type !== "Vocabulary" && isContentEditable(type) && content && (
             <ContentEditor type={type} content={content} setContent={setContent} />
           )}
-          {type !== "Vocabulary" && !isContentEditable(type) && (
+          {type === "Birkenbihl" && route && <BirkenbihlWordEditor detail={detail} route={route} onChanged={nachladen} />}
+          {type !== "Vocabulary" && type !== "Birkenbihl" && !isContentEditable(type) && (
             <div className="banner">
               Der <b>Inhalt</b> dieses Typs wird hier nicht bearbeitet: seine Sätze und Wörter tragen Ids, an
               denen der Wort-Austausch und die Vokabel-Bindung hängen – ein Vollersatz würde sie neu vergeben.

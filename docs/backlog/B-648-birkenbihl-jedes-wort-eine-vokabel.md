@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt]
+tags: [typ/story, status/in-arbeit]
 aliases: []
-status: geschaetzt
+status: in-arbeit
 prio: P2
 art: Wunsch
 groesse: L
@@ -179,3 +179,4 @@ Aussage („jedes Wort hat eine Vokabel“) und werden zusammen abgenommen.
   `POST …/sentences` prüfte nichts, weil der Satz-Input keine Glosse trägt. Entscheidungen 10 bis 12
   stellvertretend, unbestätigt (`wartet_auf`).
 - **2026-11-19** — Entscheidungen 10 bis 12 bestätigt. Stellvertretend auf Anweisung des Nutzers („nimm für alle Fragen deine Empfehlung“): die Empfehlung der Sonnet-Entscheidungen wurde übernommen.
+- **2026-11-29** — in Arbeit (Nachtlauf C, Sprint C1): Faltung auf der Speicherseite (`StoredSpellings`), Grundform-Vorschlag (`BaseFormGuesser`, nur Verb/unbestimmt ohne eigene Grundform), Verankern in `NormalizeConfigAsync`, Bestätigungszweig `WordOverride.BaseForm`. Im Frontend gab es für die Wort-Endpunkte keine Oberfläche: neues Panel „Wort für Wort“ im Bearbeiten-Dialog (Marke, Glosse setzen, Grundform bestätigen, Satz anfügen); die Marke steht darum in `BirkenbihlWordEditor.test.tsx`, nicht in `BirkenbihlDecoding.test.tsx` (das ist die Kartenansicht des Kindes). AK 6 (Übung #3 auf der Kopie) bleibt mit dem Datenlauf hinter der Freigabe des Vaters.
