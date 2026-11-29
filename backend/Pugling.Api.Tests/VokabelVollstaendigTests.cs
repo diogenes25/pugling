@@ -223,10 +223,37 @@ public class VokabelVollstaendigTests(PuglingWebAppFactory factory) : IClassFixt
             await db.SaveChangesAsync();
         }
 
+        // The API caller sends only the translation; the edit form (VaterVocab.save) resends word and noun unchanged.
+        // Red if the check refuses the stored contradiction instead of only a new one.
         var res = await father.PatchAsJsonAsync($"/api/v1/creator/vocabulary/{id}", new { translation = "die Großstadt" });
-
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
-        Assert.Equal("die Großstadt", (await res.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("translation").GetString());
+        var form = await father.PatchAsJsonAsync($"/api/v1/creator/vocabulary/{id}",
+            new { word = $"la {u}", translation = "die Weltstadt", noun = new { article = "die" } });
+
+        Assert.Equal(HttpStatusCode.OK, form.StatusCode);
+        Assert.Equal("die Weltstadt", (await form.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("translation").GetString());
+    }
+
+    // The article alone moves onto a contradiction. Red if the check stops seeing a changed noun (only the word counted).
+    [Fact]
+    public async Task Widerspruch_Durch_Patch_Nur_Des_Artikels_Wird_Abgewiesen()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var u = TestApi.UniqueName("rue");
+        var created = await (await PostAsync(father, new
+        {
+            sourceLanguage = "fr",
+            targetLanguage = "de",
+            word = $"la {u}",
+            translation = "die Straße",
+            partOfSpeech = "Noun",
+            noun = new { article = "la" },
+        })).Content.ReadFromJsonAsync<JsonElement>();
+        var id = created.GetProperty("id").GetInt32();
+
+        var res = await father.PatchAsJsonAsync($"/api/v1/creator/vocabulary/{id}", new { noun = new { article = "le" } });
+
+        await AssertProblemAsync(res, HttpStatusCode.BadRequest, "validation_error");
     }
 
     // The batch saves later items through the same context: a refused item must not ride along. Red if the check runs
