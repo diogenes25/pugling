@@ -84,4 +84,16 @@ describe("Testmodus – Lösungsmenge", () => {
     await vi.waitFor(() => expect(pruefen).toHaveBeenCalled());
     expect(pruefen.mock.calls[0][1]).toEqual([{ itemIndex: 0, givenAnswer: "2;4" }]);
   });
+
+  // B-1000: den Trenner-Hinweis lässt der Server auf der Karte weg; ein anderer Hinweis einer Mengen-Karte bleibt sichtbar.
+  // Rot, wenn der Testmodus auf `setAnswer`-Karten wieder jeden Hinweis ausblendet.
+  it("zeigt einen echten Hinweis auch auf einer Mengen-Karte", async () => {
+    vi.spyOn(api, "previewExercise").mockResolvedValue({
+      gradable: true, typed: true, stage: 0, stages: [], type: "QuadraticEquation",
+      items: [{ itemIndex: 0, prompt: "$x^2 - 6x + 8 = 0$", hint: "Erst ausklammern", setAnswer: true }],
+    } as never);
+    render(<ExercisePreviewModal exerciseId={1} title="Gleichungen" onClose={() => {}} />);
+
+    expect(await screen.findByText(/Erst ausklammern/)).toBeTruthy();
+  });
 });

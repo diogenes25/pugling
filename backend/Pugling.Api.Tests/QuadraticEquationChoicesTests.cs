@@ -131,13 +131,23 @@ public class QuadraticEquationChoicesTests
         Assert.True(_type.IsTypedStage(Type));
     }
 
-    // The separator hint stays on the typed card and leaves the choice card. Red when the choice card keeps it or the
-    // typed card loses it.
+    // B-1000: the separator hint leaves both cards - buttons on the choice stage, fields on the typed one (B-712) - while
+    // the atom keeps it. Red when either card keeps it.
     [Fact]
-    public void Hinweis_Nur_Auf_Der_Tippkarte()
+    public void Kein_Trenner_Hinweis_Auf_Einer_Karte()
     {
         var item = _type.ItemsOf(Config(new QuadraticEquation(1, -6, 8)))[0];
         Assert.Null(_type.CardForStage(item, Pick).Hint);
-        Assert.Equal(QuadraticEquationExerciseType.SeparatorHint, _type.CardForStage(item, Type).Hint);
+        Assert.Null(_type.CardForStage(item, Type).Hint);
+        Assert.Equal(QuadraticEquationExerciseType.SeparatorHint, item.Hint);
+    }
+
+    // B-1000: only the separator hint goes - another hint on the card stays. A design guard: no atom of this type carries
+    // another hint today. Red when the card drops every hint.
+    [Fact]
+    public void Anderer_Hinweis_Bleibt_Auf_Der_Karte()
+    {
+        var item = _type.ItemsOf(Config(new QuadraticEquation(1, -6, 8)))[0] with { Hint = "Erst ausklammern" };
+        Assert.Equal("Erst ausklammern", _type.CardForStage(item, Type).Hint);
     }
 }

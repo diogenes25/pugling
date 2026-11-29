@@ -147,3 +147,34 @@ Ein Maskenvergleich der Platzhalter direkt dort, keine Regel je Aufrufer. Keine 
 - **Vorschlag (CR-3, nicht gelandet):** `mutant-probe.py` um eine Spalte je Theory-Zeile erweitern: Mit `fails` auf den **Zeilennamen**
   (xUnit druckt die InlineData-Werte im Testnamen) ließe sich je Zeile verlangen, dass sie fällt. Das wäre ein Tor für genau diese
   Lücke; zuerst messen, wie oft Theorien mit mehreren Zeilen in den Proben dieses Monats vorkamen.
+
+## Sprint R4 — Ziel & Umfang
+
+**Sprint-Ziel (Sohnsicht):** Auf einer Karte „Gleichung lösen“ steht kein Hinweis zu einer Eingabe, die ich gar nicht mache, und ein
+echter Tipp würde nicht mehr verschluckt. Widerlegt, wenn der Server den „;“-Hinweis an eine Mengen-Karte schickt oder ein Client einen
+anderen Hinweis auf ihr ausblendet.
+**Umfang:** B-1000 Teil 2 (`Aufräumen`). B-860 (Aufbau-Weg) bleibt liegen: Der Wettlauf ist im Prozess nicht herstellbar, eine
+Absicherung per Trigger überlebte den nächsten Tabellen-Neubau von EF nicht, und `verworfen` entscheidet der Mensch.
+**Entwickler-Brief:** *Senke* `IExerciseType.CardForStage`, durch die alle sieben Kartenwege laufen. Vier Client-Bedingungen fallen weg.
+
+## Iteration R4 — umgesetzt
+
+- `CardForStage` nimmt den Trenner-Hinweis auf jeder Stufe weg; Arcade und Testmodus blenden Hinweise auf Mengen-Karten nicht mehr aus.
+- Verifikation: `QuadraticEquation*` 78 grün, Vitest-Fall neu, Mutanten-Probe 3/3 rot, E2E `gleichung-loesen` 1 passed.
+- Review: `frontend-reviewer` und `pugling-reviewer` ohne Fund mit Zählung (ein 🟡 betraf nur eine Summary). **Fünfer-Zähler Sprint R4:
+  1** – der eigene rote Test (falscher JSON-Pfad zum `setAnswer` in meiner neuen Zusicherung) zählt nach Freigabe 11 mit.
+
+## Runde 5 — Abnahme Sprint R4
+
+- **Sohn — abgenommen (Maschinengang).** `gleichung-loesen.spec.ts`: Vater legt per Koeffizienten an, Sohn tippt die Lösungsmengen in
+  Felder. Kein sichtbarer Unterschied heute (der Hinweis war schon ausgeblendet); die Wirkung ist, dass ein künftiger echter Tipp ankommt.
+- **Vater — abgenommen.** Der Testmodus zeigt auf Mengen-Karten Hinweise wie die Arcade (Vitest-Fall).
+- **Creator — Regressionszeuge.** Der Selbsttest des KI-Agenten liest keinen Hinweis (Review geprüft).
+
+## Retrospektive Sprint R4
+
+**Nachschau:** B-994 (Sprint R3), ohne Befund, Prüfpunkt in der Story (Ergebnisbogen und gespeicherte Fehlerart lesen dieselbe Methode).
+
+- **Was die eigenen Tore durchließen:** nichts Neues; der eine eigene Fund war ein falscher JSON-Pfad in einer frischen Zusicherung,
+  sofort rot.
+- **Vorschlag:** keiner. Kein Mechanismus hätte etwas gefangen, was nicht schon gefangen wurde.

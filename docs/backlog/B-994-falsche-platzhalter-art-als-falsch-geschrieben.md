@@ -11,6 +11,7 @@ vertragsbruch: nein
 quelle: docs/backlog/B-990-eigene-platzhalter-kuerzel-des-kindes.md
 grund: ""
 ersetzt_durch: []
+nachgeschaut: 2026-11-29
 ---
 
 # B-994 · Eine Antwort mit der falschen Platzhalter-Art erscheint als „falsch geschrieben“
@@ -79,4 +80,4 @@ Mutanten-Probe (`mutant-probe.py`, Debug, 2026-11-29 02:32):
 - Rollengang (Vater) an der Kopie der echten DB, Vorschau-Prüfung von Übung 15, Karte 15 („sich jm. zuwenden“): „turn to smth“ →
   falsch, nicht falsch geschrieben; „trun to sb“ → falsch geschrieben; „turn to sb“ → richtig.
 - **2026-11-29** — `abgenommen` (Nachtlauf R).
-
+- **2026-11-29** — Nachschau (Retro Sprint R4): ohne Befund. Geprüft: Der Ergebnisbogen des Tests (`PositionTestsController.cs:478`) und die gespeicherte Fehlerart (`AnswerErrorClassifier`, über `SpellingSlip`) lesen dieselbe Methode `IsMisspelled`; die Regel kann zwischen Anzeige und gespeicherter Art nicht auseinanderlaufen.
