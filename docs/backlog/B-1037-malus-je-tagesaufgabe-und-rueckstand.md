@@ -11,7 +11,7 @@ vertragsbruch: nein
 quelle: B-736
 grund: ""
 ersetzt_durch: []
-nachgeschaut: ""
+nachgeschaut: 2026-11-28
 ---
 
 # B-1037 · Malus je verpasster Tagesaufgabe und Rückstand am nächsten Lerntag
@@ -84,3 +84,7 @@ Testweg wie B-736 (`TagespflichtTests`, `TagespflichtWalletTests`, Mutanten), Me
   alte Positions-Abrechnung nichts, die Tage davor (vor `PlannerSince`) rechnet sie wie bisher ab.
 - **2026-11-28** — **abgenommen** (Lauf Q, Sprint Q1; Bau `d8b86343` aus Nachtlauf P, Restpunkte `94ba6d09`): Rollengang an der Kopie oben
   (Vater), Sohn und Creator als Regressionszeugen; Review aus P plus B-1041; Suite Release 2771/2771. Protokoll `docs/pm-sitzung-2026-11-28-q.md`, Runde 2.
+- **2026-11-28** — **Nachschau** (Retro Sprint Q2, Lauf Q): `AddMissedTaskPenaltiesAsync` gegen die neue Dosisregel aus B-1038 gelesen – eine Aufgabe
+  mit 0 neuen Wörtern an einer Position ohne bekanntes Wort ist nie erfüllbar und würde hier Malus kosten; das ist ein Folgefall von B-1038, kein
+  Durchrutscher von B-1037 (vorher galt dort die gespeicherte Dosis) → Frage B-1102. Idempotenz an der Kopie zweimal nachgefahren (zwei Logins,
+  zwei Zeilen). Kein Defekt.

@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/lehrplan, bereich/training, rolle/student, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/lehrplan, bereich/training, rolle/student, rolle/supervisor]
 aliases: [Dosis aus der Tagesaufgabe]
-status: in-arbeit
+status: abgenommen
 prio: P1
 art: Wunsch
 groesse: S
@@ -11,6 +11,7 @@ vertragsbruch: nein
 quelle: B-736
 grund: ""
 ersetzt_durch: []
+nachgeschaut: ""
 ---
 
 # B-1038 · Im scharfen Modus nennt die Tagesaufgabe die Zahl der neuen Wörter
@@ -99,4 +100,11 @@ Beim Bau nötig, von den Entscheidungen nicht ausdrücklich gedeckt; jede hält 
     Einführungstag der alten Abrechnung liest sie ohne Aufgabe). 🟢 benannt, nicht gebaut: der Hinweis der Klassenarbeits-Vorbereitung
     (`ClassTestPrepService`, Karten je Tag) summiert die gespeicherte Dosis; eine Runde, die vor dem scharfen Plan des Tages begann, behält ihre
     eingefrorene Reihenfolge; eine Abfrage mehr je Runde.
-
+- **2026-11-28** — Nach den Review-Funden erneut gemessen (`488fc364 + Arbeitsbaum`, 2026-11-29 02:32): D1–D8 rot (Zeilen nach dem Zusammenlegen
+  von `DailyDose`: PositionPlayService.cs:244/242/259/642); Vitest-Mutanten der Vater-Zeile F1 (`!== undefined`), F2 (Aufgabenzweig weg), F3
+  (falsches Feld) rot. Suite Release **2780/2780**, Vitest `src/vater` 636/636, `tsc -b` grün, `dotnet format --verify-no-changes` grün.
+- **2026-11-28** — **Rollengang** an einer frischen Kopie der echten DB (:5221, nach der letzten Änderung gestartet), Friedrich, Position 134
+  (gespeicherte Dosis 4): im Schatten zeigt die Vater-Ansicht 4 ohne Aufgabenzahl, die Lernrunde des Kindes bringt 4 neue Wörter; von Hand
+  scharf gestellt (Tagesplan nennt für 134 „0 neue“) zeigt sie `dailyDoseInForce 0`, `taskNewWordsToday 0`, und die Runde hat 17 fällige
+  Karten und **0** neue; Position 133 zeigt die 8 ihrer Aufgabe. **abgenommen** (`f897af50`); Protokoll `docs/pm-sitzung-2026-11-28-q.md`,
+  Runde 3.

@@ -11,7 +11,7 @@ vertragsbruch: nein
 quelle: docs/pm-sitzung-2026-11-27-p.md
 grund: ""
 ersetzt_durch: []
-nachgeschaut: ""
+nachgeschaut: 2026-11-28
 entgangen_bei: [B-680]
 ---
 
@@ -106,3 +106,6 @@ Sprint 197 den Fall nicht). Testweg: `TagesplanerTests` (Integration, echte Fort
 - **2026-11-28** — Verifikation: Suite Release 2771/2771 grün; `dotnet format --verify-no-changes` für die geänderten Dateien grün.
   **abgenommen** (`94ba6d09`): Rollengang an der Kopie (Vater, siehe Trockenlauf oben, nach der letzten Änderung neu gestartet), Sohn und
   Creator als Regressionszeugen; `docs/pm-sitzung-2026-11-28-q.md`, Runde 2.
+- **2026-11-28** — **Nachschau** (Retro Sprint Q2): Zusammenspiel mit B-1038 gelesen – die Positionen einer Übung ohne Bedarf bekommen im Plan
+  0 neue Wörter und spielen im scharfen Modus jetzt auch 0 (Runde, Test) – stimmig mit Entscheidung 2. `Compose` gegen den Träger
+  nachgerechnet: `granted` = min(Budget-Rest, NewAvailable des Trägers, Bedarf). Kein Defekt.

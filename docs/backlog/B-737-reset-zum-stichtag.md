@@ -143,3 +143,7 @@ und [B-739](B-739-foerder-uebungen-und-zusammenfassung.md), die den scharfen Pla
   Eintrittsbedingung `gegrillt` aus B-644 geerbt. Nachgesehen: Das Kassenbuch ist frei von Positionsverweisen, `ExerciseFeedback` und `Remark`
   verweisen nullable. Ein Reset-Weg existiert nicht. M, beides, keine Migration, kein Vertragsbruch.
 - **2026-11-27** — Nachtlauf P: [B-1039](B-1039-umschalten-scharf-umschalttag-und-wochenziel.md) (Umschalttag, angebrochene Woche) vor dem Bau beantworten; [B-1037](B-1037-malus-je-tagesaufgabe-und-rueckstand.md) muss vor dieser Story stehen, sonst gilt der scharfe Modus ohne Malus.
+- **2026-11-28** — Lauf Q: vor dem Bau stehen zwei Vater-Fragen, die erst mit dem scharfen Modus erreichbar werden –
+  [B-1039](B-1039-umschalten-scharf-umschalttag-und-wochenziel.md) (Umschalttag, angebrochene Woche) und
+  [B-1102](B-1102-aufgabe-ohne-neue-woerter-an-leerer-position.md) (Aufgabe mit 0 neuen Wörtern an einer Position ohne bekanntes Wort).
+  Abrechnung (B-1037), Termin-Druck (B-1040) und Dosis (B-1038) sind abgenommen.

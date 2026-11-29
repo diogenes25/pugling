@@ -11,7 +11,7 @@ vertragsbruch: nein
 quelle: B-1037
 grund: ""
 ersetzt_durch: []
-nachgeschaut: ""
+nachgeschaut: 2026-11-28
 entgangen_bei: []
 ---
 
@@ -102,3 +102,5 @@ nirgends Malus kostet – auch nicht über die alte Positions-Abrechnung.
   Integrationstest.
 - **2026-11-28** — Verifikation: Suite Release 2771/2771 grün. Rollengang an der frisch gestarteten Kopie: zweimal Kind-Login → genau zwei
   Aufgaben-Malus-Zeilen (−3); der Preis der offenen heutigen Aufgabe 202 folgt der Betragsänderung 3 → 5 (ungebucht). **abgenommen** (`94ba6d09`).
+- **2026-11-28** — **Nachschau** (Retro Sprint Q2): Leser von `TaskPenaltyCoinsOn` erneut gegrept (einziger: `ComputeDayAsync`); B-1038 ändert
+  `DutyCalendar` nicht. `GroupBy` statt `ToDictionary` gegen einen doppelten Aufgabeneintrag gelesen. Kein Defekt.

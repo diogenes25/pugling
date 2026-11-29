@@ -86,3 +86,52 @@ Dosis, `null` = keine) – jeder Leser fragt sie, auch die Vater-Maske. *Leserli
 Testanteil samt Kalteinführung, Vater-Maske; die alte Abrechnung (Einführungstag) bleibt bei der gespeicherten Dosis, weil sie scharfe Tage
 nicht rechnet. *Guards* „0“ ist eine Dosis, kein „alles“. *Migration* keine; Vertrag additiv (`TaskNewWordsToday`). *Testweg*
 `TagesdosisScharfTests`, `TagesportionTests`, `PlanPositions.test.ts`, Mutanten.
+
+## Iteration Q2 — umgesetzt
+
+Siehe `## Verlauf` in [B-1038](backlog/B-1038-dosis-aus-der-tagesaufgabe.md): eine Dosisregel (`PositionPlayService.DoseInForce`) mit der
+Aufgabe des scharfen Plans als Quelle, vier Leser darauf, Vertragsfeld `TaskNewWordsToday`, Zeile im Vater-Web. Suite Release **2780/2780**,
+Vitest `src/vater` 636/636, `tsc -b` grün, Mutanten D1–D8 und F1–F3 rot. Commit `f897af50`.
+
+## Runde 3 — Re-Review / Abnahme (Sprint Q2)
+
+Frische Kopie (:5221, nach der letzten Änderung gestartet), Friedrich, Position 134 (gespeicherte Dosis 4):
+
+- **Vater — abgenommen.** „Im Schattenmodus steht an 134 weiter ‚4 neue je Tag‘, und mein Sohn bekommt 4 neue Wörter. Scharf gestellt sagt der
+  Tagesplan für 134 ‚0 neue‘ – meine Ansicht sagt dasselbe (‚heute keine neuen laut Tagesplan‘), und die Runde hat nur seine 17 fälligen Karten.
+  133 zeigt die 8 aus dem Plan.“ Die Vater-Zeile ist über Vitest belegt, nicht im Browser geklickt.
+- **Sohn — abgenommen (Maschinengang).** „Meine Runde an 134 hat 17 Karten, alle bekannt – heute kommt nichts Neues dazu, so wie der Plan es
+  sagt.“ Über die echte Sohn-API gefahren (Session-Start, Karten), nicht in der Arcade. **Benannt offen:** an einer Position ohne bekanntes
+  Wort wäre die Runde leer und der Test nie bestehbar → [B-1102](backlog/B-1102-aufgabe-ohne-neue-woerter-an-leerer-position.md) (Frage, vor B-737).
+- **Creator — Regressionszeuge.** Kein Creator-Pfad im Diff; Suite grün.
+
+Abgenommen: B-1038.
+
+## Retrospektive (Sprint Q2)
+
+**Nachschau:** Sprint Q1 (B-1037, B-1040, B-1041, `94ba6d09`) nachgesehen – je Story mit benanntem Prüfpunkt im `## Verlauf`; kein Defekt.
+Der Fund B-1102 berührt die Abrechnung von B-1037, entsteht aber erst mit der Dosisregel von B-1038 – kein Durchrutscher. `nachgeschaut:
+2026-11-28` an allen drei.
+
+**Was die eigenen Tore durchließen und wer es fand (Zähler 2 von 5):**
+
+- **Review (Frontend):** eine Zusicherung mit gleichen Zahlen für zwei Felder; der Parametertyp als Handkopie des Vertrags.
+- **Review (Backend):** der Zielkonflikt „0 neue Wörter“ gegen „Pflicht erfüllbar“ an einer leeren Position – meine Schätz-Annahme 2 deckte
+  nur Positionen mit bekannten Wörtern. Als Frage abgelegt, nicht gezählt.
+
+**Vorschlag (Freigabe 3: nur vorgeschlagen):** Eine Schätz-Annahme, die eine Rückfallregel für „0“ einführt, prüft im Brief beide Ränder: mit
+und ohne bekannten Inhalt. Das ist die Fehlerklasse „Regel getestet, Grenzfall offen“ aus dem Testplan; Prosa in pm-loop Step 4, kein Tor.
+
+**Neues Tor:** keines. **Defekt im Increment:** keiner offen (B-1102 ist eine Frage).
+
+## Halt des Laufs
+
+Das Revier ist leer: [B-737](backlog/B-737-reset-zum-stichtag.md) (scharfer Modus über die API) wartet auf die Vater-Fragen
+[B-1039](backlog/B-1039-umschalten-scharf-umschalttag-und-wochenziel.md) und [B-1102](backlog/B-1102-aufgabe-ohne-neue-woerter-an-leerer-position.md),
+[B-738](backlog/B-738-eingriffe-bonus-und-sohn-begruendung.md) auf B-737. Offen als Frage außerdem
+[B-1100](backlog/B-1100-planer-zaehlt-karten-nicht-woerter.md); [B-1101](backlog/B-1101-positions-malus-preis-gebuchter-tag.md) ist ein
+unverifizierter P3-Defekt ohne sichtbaren Leser.
+
+## Offene Roadmap
+
+Siehe `docs/backlog/`. Reihenfolge: B-1039 und B-1102 beantworten → B-737 → B-738. B-1100 klärt die Beschriftung des Planers.
