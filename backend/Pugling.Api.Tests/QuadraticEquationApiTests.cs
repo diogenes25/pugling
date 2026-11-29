@@ -121,10 +121,10 @@ public class QuadraticEquationApiTests(PuglingWebAppFactory factory) : IClassFix
         Assert.True((await right.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("wasCorrect").GetBoolean());
     }
 
-    // AK 7 on the card, AK 9: the practice card shows the separator hint and neither the set nor the coefficients'
-    // solution before the answer. Red when the card reveals the answer on the typed stage or drops the hint.
+    // AK 9: the practice card shows neither the set nor the coefficients' solution before the answer; since B-1000 it shows
+    // set fields instead of the separator hint. Red when the card reveals the answer on the typed stage or keeps the hint.
     [Fact]
-    public async Task Karte_Zeigt_Hinweis_Aber_Keine_Loesung()
+    public async Task Karte_Zeigt_Mengenfelder_Aber_Keine_Loesung()
     {
         var (father, seriesId, unitId) = await UnitAsync();
         var id = await TestApi.IdAsync(await father.PostAsJsonAsync(Base(seriesId, unitId),
@@ -136,7 +136,9 @@ public class QuadraticEquationApiTests(PuglingWebAppFactory factory) : IClassFix
         var card = await child.GetFromJsonAsync<JsonElement>($"{TestApi.PracticeBase(planId, positionId)}/{sessionId}/next");
         var texts = Strings(card).ToList();
         Assert.Contains("$x^2 - 6x + 8 = 0$", texts);
-        Assert.Contains(QuadraticEquationExerciseType.SeparatorHint, texts);
+        // B-1000: the typed card takes the set in fields (setAnswer), so the separator hint describes no input of it.
+        Assert.DoesNotContain(QuadraticEquationExerciseType.SeparatorHint, texts);
+        Assert.True(card.GetProperty("card").GetProperty("setAnswer").GetBoolean());
         Assert.DoesNotContain(texts, t => t.Contains("2;4"));
     }
 

@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/agent, bereich/katalog, rolle/creator]
+tags: [typ/story, status/abgenommen, bereich/agent, bereich/katalog, rolle/creator]
 aliases: [Rückmeldung im KI-Creator, Feedback im Briefing]
-status: geschaetzt
+status: abgenommen
 prio: P1
 art: Wunsch
 groesse: M
@@ -11,6 +11,7 @@ vertragsbruch: nein
 quelle: B-623
 grund: ""
 ersetzt_durch: []
+nachgeschaut: 2026-11-29
 ---
 
 # B-630 · Der KI-Creator berücksichtigt die Rückmeldungen beim Erstellen neuer Übungen
@@ -86,3 +87,54 @@ Prompt-Regeln; keine Schemaänderung.
 ## Verlauf
 
 - **2026-11-17** — angelegt beim Schätzen von B-623 (Teil 3 von 3: KI-Creator), geschätzt M.
+- **2026-11-28** — gebaut im Nachtlauf R, Sprint R1 (Wunsch auf `geschaetzt`, Freigabe 8; E2/E3 tragen alles). Rückmeldungen
+  kommen als `FeedbackFacts` ins `CreatorBriefing`, die Senke von `create`, `plan`, `exam` und `briefing`. Gründe für alle aus der
+  gezählten Creator-Sicht, die Karte aus der nebenwirkungsfreien Vorschau-Prüfung (Lösung offen, weil die Vorschau Listen auch
+  rückwärts fragt). Gründe am Kind nur aus der Supervisor-Liste für genau dieses Kind und nie mit `--general`. Ohne Schreibrecht
+  an einer Übung liest ein Lauf mit Kind die Meldungen der eigenen Kinder. Kein Kindertext im Prompt.
+- AK 1, Kind A/Kind B/ohne Kind/`--general` → `FeedbackBriefingTests.cs` `Reichweite_Je_Grund_Kind_A_Kind_B_Und_Ohne_Kind`; Mutanten
+  M1 (Kindfilter weg), M2 (eigene Gründe nicht geladen), M3 (Reichweitenfilter der Creator-Sicht weg), M5 (`child` statt
+  `dressedChild`), M10 (Abschnitt nicht gedruckt) → rot.
+- AK 1, ohne Schreibrecht (403) → `Ohne_Schreibrecht_Liest_Der_Lauf_Mit_Kind_Die_Eigenen_Kinder`; M4 (Rückfall weg), M11 (Rückfall
+  unter `--general` weg) → rot.
+- AK 2, je Grund seine Regel → `Jeder_Grund_Wird_Seine_Regel` (8 Fälle); M6 (Schwierigkeit bei Gleichstand), M9 (Grund vertauscht) → rot.
+- AK 3, erledigte zählen → `Erledigte_Rueckmeldung_Zaehlt_Weiter`; M2 → rot. AK 3, Obergrenze → `Obergrenze_Haelt_Den_Prompt_Klein_Und_Behaelt_Jede_Regel`
+  und `Eine_Karte_In_Mehreren_Zeilen_Belegt_Einen_Platz`; M7 (keine Kappe), M8 (Regel hängt an genannten Karten), M12 (keine
+  Summe je Karte) → rot.
+- AK 4, `briefing` zeigt den Abschnitt → `AgentCommands.cs:304` druckt `ToPromptText()`, dieselbe Senke; an der Kopie belegt (unten).
+
+Mutanten-Probe nach der letzten Änderung (`mutant-probe.py`, Debug, 2026-11-29 00:14):
+
+| Mutante | Stelle | erwartet | gemessen |
+|---|---|---|---|
+| M1 | BriefingBuilder.cs:161 | red | red |
+| M2 | BriefingBuilder.cs:161 | red | red |
+| M3 | BriefingBuilder.cs:184 | red | red |
+| M4 | BriefingBuilder.cs:173 | red | red |
+| M5 | BriefingBuilder.cs:133 | red | red |
+| M11 | BriefingBuilder.cs:133 | red | red |
+| M6 | FeedbackFacts.cs:37 | red | red |
+| M7 | FeedbackFacts.cs:72 | red | red |
+| M12 | FeedbackFacts.cs:69 | red | red |
+| M8 | FeedbackFacts.cs:61 | red | red |
+| M9 | FeedbackFacts.cs:44 | red | red |
+| M10 | CreatorBriefing.cs:168 | red | red |
+
+Grundlinie nach dem Zurückspielen grün.
+
+- **Review** (`pugling-reviewer`): keine 🔴, zwei 🟡, beide behoben und nachgemessen: die Kappe zählte Zeilen statt Karten (M12) und
+  `--general` mit Kind verlor den Rückfall (M11). 🟢 ohne Zählung behoben: ein ungefilterter `catch` (jetzt nur 400/404) und eine
+  gelöschte Übung zwischen Suche und Zählung. 🟢 als Story: [B-1151](B-1151-falsch-uebersetzt-filtert-die-wortliste.md) (die Regel
+  „nicht wiederverwenden“ greift bei C#-gewählten Wortpaaren nicht). 🟢 bewusst offen: ein gemeldeter Lückentext steht mit dem
+  ganzen Text im Prompt.
+- **Suite:** `dotnet test Pugling.sln -c Release`: 2776 grün, 1 rot (`TowerGameCollectTests…MissionenAbgerechnet`). Der Test fällt
+  seit dem Datumswechsel auf Sonntag, auch allein, außerhalb dieses Diffs → [B-1150](B-1150-turm-missionstest-faellt-datumsabhaengig.md).
+  `FeedbackBriefingTests` 13/13 grün.
+- **Rollengang (Creator)** an der Kopie der echten DB (`kopie-server.sh`, :5231): `briefing --child 1 --series 5 --series-unit 7`
+  zeigt Theodors echte Meldungen aus Access Unit 1 als drei Regeln mit Karten („sich drehen = (to) turn“ falsch übersetzt,
+  „erstaunlich, unglaublich = amazing“ zu streng …), `--general` dieselben. Unit 24: `--child 4` zeigt das „Gut angekommen“ des
+  Testjungen, `--child 1` nicht. Ein Lauf mit dem Sprachmodell (`create`) fand nicht statt (kein Ollama nachts); ob das Modell die
+  Regeln befolgt, prüft eine Stichprobe des Vaters.
+- **2026-11-29** — `abgenommen` (Nachtlauf R).
+- Commit: `00501357` (Sprint R1).
+- **2026-11-29** — Nachschau (Retro Sprint R2): ohne Befund. Geprüft: Das Briefing liest die Übungen der Unit mit `take: 50` (`BriefingBuilder.cs:80`) und damit auch nur deren Meldungen; an der Kopie hat die größte Unit 20 Übungen (Unit 7), das Fenster schneidet also nichts ab. Das Fenster ist älter als B-630 und gilt für die Titelliste genauso.

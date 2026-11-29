@@ -226,7 +226,7 @@ export function ExercisePreviewModal({ exerciseId, title, onClose }: {
                     {isSet ? <b>Antwort {it.itemIndex + 1}</b>
                       : isOrderedList ? <b>Eintrag {it.itemIndex + 1}</b>
                       : (it.prompt || isCloze) && <b>{isCloze ? `Lücke ${it.gapIndex}` : it.prompt}</b>}
-                    {it.hint && !it.setAnswer && <span className="muted" style={{ fontSize: 13 }}>💡 {it.hint}</span>}
+                    {it.hint && <span className="muted" style={{ fontSize: 13 }}>💡 {it.hint}</span>}
                   </div>
                   {/* Dieselbe Wort-für-Wort-Ansicht wie beim Kind: wer die Dekodierung pflegt, muss sie so
                       prüfen können, wie sie ankommt (B-78). */}

@@ -20,18 +20,24 @@ public class FeedbackCorrectionService(PuglingDbContext db, ExerciseFeedbackServ
     /// checked the change (<see cref="ExerciseFeedbackService.CheckChange"/>). A justified feedback can be confirmed
     /// again: the trail is recomputed from all justified answers and every booking has its own idempotency mark.
     /// </summary>
-    /// <exception cref="DbUpdateConcurrencyException">A parallel booking on the child's wallet won; retry.</exception>
+    /// <exception cref="DbUpdateConcurrencyException">
+    /// A parallel booking on the child's wallet won, or another judgement changed the entry since it was read (B-971); retry.
+    /// </exception>
     public async Task JudgeAsync(ExerciseFeedback entry, FeedbackStatus status, FeedbackOutcome? outcome, int? adultId,
         CancellationToken ct)
     {
+        // The state the caller checked the change against (CheckChange): the write below only lands where it still holds.
+        var (readStatus, readOutcome) = (entry.Status, entry.Outcome);
         feedback.SetStatus(entry, status, outcome, adultId);
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        await ClaimAsync(entry, readStatus, readOutcome, ct);
         if (entry.Outcome != FeedbackOutcome.Justified || entry.TestItemResultId is not { } resultId)
         {
             await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
             return;
         }
 
-        await using var tx = await db.Database.BeginTransactionAsync(ct);
         // The child first: its stamp serializes this booking against a purchase or a second confirmation running at once.
         var child = await db.Children.FirstAsync(c => c.Id == entry.ChildId, ct);
         var attempt = await db.TestAttempts.Include(t => t.Results)
@@ -82,6 +88,23 @@ public class FeedbackCorrectionService(PuglingDbContext db, ExerciseFeedbackServ
             await db.SaveChangesAsync(ct);
         }
         await tx.CommitAsync(ct);
+    }
+
+    /// <summary>
+    /// Writes status and judgement only where the row still has the state that was checked (B-971): two supervisors judging
+    /// the same entry at once both pass <see cref="ExerciseFeedbackService.CheckChange"/>, and without this condition the
+    /// later write could show "rejected" over a booked correction. The transaction begins immediate and holds SQLite's write
+    /// lock, so the condition and every booking after it see one state. Only this one place: a report merging into the
+    /// entry or the child's "seen" must not fail because a judgement ran at the same time.
+    /// </summary>
+    private async Task ClaimAsync(ExerciseFeedback entry, FeedbackStatus readStatus, FeedbackOutcome? readOutcome,
+        CancellationToken ct)
+    {
+        var claimed = await db.ExerciseFeedbacks
+            .Where(f => f.Id == entry.Id && f.Status == readStatus && f.Outcome == readOutcome)
+            .ExecuteUpdateAsync(s => s.SetProperty(f => f.Status, entry.Status).SetProperty(f => f.Outcome, entry.Outcome), ct);
+        if (claimed == 0)
+            throw new DbUpdateConcurrencyException($"Meldung {entry.Id} wurde seit dem Lesen von jemand anderem beurteilt.");
     }
 
     /// <summary>

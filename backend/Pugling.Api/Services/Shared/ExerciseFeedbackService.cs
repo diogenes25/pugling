@@ -44,14 +44,23 @@ public class ExerciseFeedbackService(PuglingDbContext db, PositionPlayService pl
                     .OrderByDescending(r => r.Id).Select(r => (int?)r.Id).FirstOrDefault())
                 .FirstOrDefaultAsync(ct)
             : null;
+        // B-1029: the latest stored answer to the card's vocabulary item is frozen the same way - practice or test. Not a tower
+        // move: its "answer" is a pick on the board, not something the child typed. A supervisor's make-up (B-542) writes the
+        // child's history too and cannot be told apart here.
+        int? practiceId = card?.ItemId is { } itemId
+            ? await db.ItemReviewEvents.AsNoTracking()
+                .Where(e => e.ChildId == childId && e.ItemId == itemId && e.GivenAnswer != null && e.Source != ItemReviewSource.Game)
+                .OrderByDescending(e => e.At).ThenByDescending(e => e.Id)
+                .Select(e => (int?)e.Id).FirstOrDefaultAsync(ct)
+            : null;
         var entries = new List<ExerciseFeedback>();
         foreach (var reason in reasons.Count > 0 ? reasons.Select(r => (FeedbackReason?)r) : [null])
         {
             // Decision 3 of B-767: one entry per answer - a report about another answer of the same card opens its own
-            // entry, or one judgement would have to stand for several answers.
+            // entry, or one judgement would have to stand for several answers. That holds for a practice answer too (B-1029).
             var entry = await db.ExerciseFeedbacks.FirstOrDefaultAsync(f => f.ChildId == childId
                 && f.ExerciseId == exerciseId && f.ItemIndex == itemIndex && f.Reason == reason
-                && f.TestItemResultId == resultId && f.Status == FeedbackStatus.Open, ct);
+                && f.TestItemResultId == resultId && f.ItemReviewEventId == practiceId && f.Status == FeedbackStatus.Open, ct);
             if (entry is null)
             {
                 entry = new ExerciseFeedback
@@ -62,6 +71,7 @@ public class ExerciseFeedbackService(PuglingDbContext db, PositionPlayService pl
                     ExerciseItemId = card?.ItemId,
                     VocabularyId = card?.VocabularyId,
                     TestItemResultId = resultId,
+                    ItemReviewEventId = practiceId,
                     Reason = reason,
                     Count = 0,
                     CreatedAt = now,
@@ -167,7 +177,11 @@ public class ExerciseFeedbackService(PuglingDbContext db, PositionPlayService pl
                 })
                 .FirstOrDefaultAsync(ct)
             : null;
-        var practiced = f.ExerciseItemId is { } itemId
+        // B-1029: the answer frozen with the report; reports from before it read the last one up to the report (B-1027).
+        var practiced = f.ItemReviewEventId is { } practiceId
+            ? await db.ItemReviewEvents.AsNoTracking().Where(e => e.Id == practiceId)
+                .Select(e => new { e.GivenAnswer, e.At }).FirstOrDefaultAsync(ct)
+            : f.ExerciseItemId is { } itemId
             ? await db.ItemReviewEvents.AsNoTracking()
                 .Where(e => e.ChildId == f.ChildId && e.ItemId == itemId && e.GivenAnswer != null && e.At <= reportedAt)
                 .OrderByDescending(e => e.At).ThenByDescending(e => e.Id)

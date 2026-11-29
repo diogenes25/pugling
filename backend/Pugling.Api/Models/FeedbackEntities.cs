@@ -50,6 +50,15 @@ public class ExerciseFeedback
     public int? TestItemResultId { get; set; }
     public TestItemResult? TestItemResult { get; set; }
 
+    /// <summary>
+    /// The child's practice answer the report is about (B-1029): its most recent stored answer to the card's vocabulary item,
+    /// frozen when the report is sent like <see cref="TestItemResultId"/>, so a second report about another practice answer
+    /// opens its own entry. <c>null</c> without one (a card without a vocabulary item, nothing typed yet, reports from before
+    /// B-1029). SetNull: the observation outlives its answer.
+    /// </summary>
+    public int? ItemReviewEventId { get; set; }
+    public ItemReviewEvent? ItemReviewEvent { get; set; }
+
     /// <summary>The reported reason, or <c>null</c> for a text-only report.</summary>
     public FeedbackReason? Reason { get; set; }
 

@@ -32,8 +32,12 @@ public sealed record CreatorBriefing(
     IReadOnlyList<int> GrammarTopicIds,
     IReadOnlyList<string> GrammarTopicLabels,
     IReadOnlyList<VocabPair> WordPairs,
-    IReadOnlyList<UnitWordList> UnitWordLists)
+    IReadOnlyList<UnitWordList> UnitWordLists,
+    FeedbackFacts Feedback)
 {
+    // Feedback is what children reported about this unit's exercises, already cut to the reach of this request (B-630):
+    // a reason that lies with a child only when creating for that child.
+
     // UnitWordLists are the exercises the whole word list comes from; empty when the unit has none or the list is too
     // short to count as one (DraftRules.MinItems). A study plan assigns them instead of generating slices (B-463).
 
@@ -159,6 +163,12 @@ public sealed record CreatorBriefing(
             text.AppendLine("## Schwach beherrschte Wörter (dürfen häufiger vorkommen)");
             foreach (var weak in WeakWords)
                 text.AppendLine($"- {weak.Word} = {weak.Translation} ({weak.CorrectPercent} % richtig)");
+        }
+
+        if (Feedback.Notes.Count > 0)
+        {
+            text.AppendLine();
+            text.Append(Feedback.ToPromptText());
         }
 
         if (ExistingExerciseTitles.Count > 0)

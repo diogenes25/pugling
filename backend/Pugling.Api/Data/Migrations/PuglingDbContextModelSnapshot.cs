@@ -1090,6 +1090,9 @@ namespace Pugling.Api.Data.Migrations
                     b.Property<int?>("ItemIndex")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("ItemReviewEventId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime>("LastReportedAt")
                         .HasColumnType("TEXT");
 
@@ -1126,6 +1129,8 @@ namespace Pugling.Api.Data.Migrations
                     b.HasIndex("ExerciseId");
 
                     b.HasIndex("ExerciseItemId");
+
+                    b.HasIndex("ItemReviewEventId");
 
                     b.HasIndex("PlanPositionId");
 
@@ -4122,6 +4127,11 @@ namespace Pugling.Api.Data.Migrations
                         .HasForeignKey("ExerciseItemId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("Pugling.Api.Models.ItemReviewEvent", "ItemReviewEvent")
+                        .WithMany()
+                        .HasForeignKey("ItemReviewEventId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Pugling.Api.Models.PlanPosition", "PlanPosition")
                         .WithMany()
                         .HasForeignKey("PlanPositionId")
@@ -4139,6 +4149,8 @@ namespace Pugling.Api.Data.Migrations
                     b.Navigation("Exercise");
 
                     b.Navigation("ExerciseItem");
+
+                    b.Navigation("ItemReviewEvent");
 
                     b.Navigation("PlanPosition");
 

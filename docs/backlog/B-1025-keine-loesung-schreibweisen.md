@@ -12,7 +12,7 @@ quelle: docs/pm-sitzung-2026-11-26.md#retrospektive
 grund: ""
 ersetzt_durch: []
 entgangen_bei: [B-712]
-nachgeschaut: ""
+nachgeschaut: 2026-11-29
 ---
 
 # B-1025 · „keine Lösung“ wurde nur in einer Schreibweise erkannt
@@ -26,3 +26,4 @@ Retrospektive von Sprint 192, weil ein Defekt in abgenommener Arbeit eine eigene
 
 - **2026-11-26** — angelegt und `abgenommen` mit Commit `61a11f55` (Test in `61a11f55`, Suite am Endstand `4e70c583`
   2609/2609); Rollengang entfällt, Bewertungsregel ohne eigene Oberfläche.
+- **2026-11-29** — Nachschau (Nachtlauf R, Sprint R1): ohne Befund. Geprüft: `NumericAnswer.IsNoSolution` faltet nach NFC und dann mit `StageMechanics.Normalize` (`StageMechanics.cs:42-44`: klein, Leerraum zusammengefasst), die Ersatzschreibweisen stehen klein im Array, also trifft auch „Keine  Loesung“. Einziger weiterer Leser von `NoSolution` ist der Löser (`QuadraticEquationSolver.cs:57`), der den Text erzeugt, nicht vergleicht.

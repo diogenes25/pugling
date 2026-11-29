@@ -12,8 +12,9 @@ namespace Pugling.Api.Exercises;
 public sealed class QuadraticEquationExerciseType : ExerciseTypeBase
 {
     /// <summary>
-    /// The card's hint while the child types into the plain text field (B-710, decision 9): the separator rule stands
-    /// nowhere else on the card. It names the form of the answer, never a solution.
+    /// The atom's description of the answer's text form ("2;4", "keine Lösung", B-710 decision 9) - the form the grader
+    /// parses. No card shows it since B-1000: the choice stage answers with buttons, the typed one with set fields
+    /// (<see cref="CardForStage"/>). It names the form of the answer, never a solution.
     /// </summary>
     public const string SeparatorHint = "Mehrere Lösungen mit ; trennen, ohne Lösung: keine Lösung";
 
@@ -57,13 +58,14 @@ public sealed class QuadraticEquationExerciseType : ExerciseTypeBase
     ];
 
     /// <summary>
-    /// The separator hint belongs to the typed card only: next to buttons that already read "2;4" it would describe an
-    /// input the child does not make.
+    /// No card shows the separator hint: the choice stage answers with buttons that already read "2;4", and the typed stage
+    /// takes the set in separate fields with a "no solution" switch (B-712, <c>SetAnswer</c>). On either card the hint would
+    /// describe an input the child does not make - and because it goes here, at the card, a real hint of a later card stays
+    /// visible instead of every hint of a set card being hidden in the client (B-1000). The atom keeps it only as the
+    /// documented text form; no reader shows it.
     /// </summary>
     public override ContentItem CardForStage(ContentItem item, int stage) =>
-        (QuadraticEquationStage)stage == QuadraticEquationStage.Distractors && item.Hint == SeparatorHint
-            ? item with { Hint = null }
-            : item;
+        item.Hint == SeparatorHint ? item with { Hint = null } : item;
 
     /// <summary>Most wrong sets on the choice stage, next to the right one (four buttons at most).</summary>
     public const int MaxWrongChoices = 3;

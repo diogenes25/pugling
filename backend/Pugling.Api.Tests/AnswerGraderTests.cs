@@ -144,4 +144,16 @@ public class AnswerGraderTests
         var item = Entry(entry);
         Assert.True(_grader.IsMisspelled(given, item, [item]));
     }
+
+    // B-994: a slot of the wrong kind is not a spelling slip - "turn to smth" maps to "turn to sth", two letters off "turn to sb",
+    // but the child chose the wrong slot (B-990 decision 3). Red without the masked comparison. A typo beside the wrong slot
+    // needs no row: swapping the kind alone costs 2, the whole tolerance, so such an answer is already out of it.
+    [Theory]
+    [InlineData("(to) turn to sb.", "turn to smth")]
+    [InlineData("(to) turn sth. up/down", "turn smb up/down")]
+    public void Falsche_Platzhalter_Art_Ist_Nicht_Falsch_Geschrieben(string entry, string given)
+    {
+        var item = Entry(entry);
+        Assert.False(_grader.IsMisspelled(given, item, [item]));
+    }
 }
