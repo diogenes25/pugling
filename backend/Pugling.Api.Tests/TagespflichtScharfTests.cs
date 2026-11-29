@@ -600,7 +600,8 @@ public class TagespflichtScharfTests : IClassFixture<LerntageWebAppFactory>
 
     /// <summary>
     /// B-736 AK 5: Thursday's task open costs; Friday enforced without a plan, Saturday's task open but paused afterwards, and today
-    /// (not closed yet) cost nothing. Red when a day without a plan, a paused day or today is charged.
+    /// (not closed yet) cost nothing - neither per task nor by the old position penalty, whose clock Thursday's failed test started
+    /// (B-1041). Red when a day without a plan, a paused day or today is charged, or Friday falls back to the positions' cadence.
     /// </summary>
     [Fact]
     public async Task Tag_Ohne_Plan_Pause_Und_Heute_Kosten_Nichts()
@@ -608,6 +609,7 @@ public class TagespflichtScharfTests : IClassFixture<LerntageWebAppFactory>
         var s = await SetupAsync();
         Enforce(s, Thursday, penalty: 3);
         DayPlan(s, Thursday, PlannerMode.Enforced, s.D);
+        Test(s, s.D, Thursday, passed: false);
         DayPlan(s, Saturday, PlannerMode.Enforced, s.D);
         DayPlan(s, Today, PlannerMode.Enforced, s.D);
         var pause = await s.Father.PostAsJsonAsync($"/api/v1/supervisor/children/{s.ChildId}/pauses",
@@ -617,6 +619,7 @@ public class TagespflichtScharfTests : IClassFixture<LerntageWebAppFactory>
         await SettleAsync(s);
 
         Assert.Equal([Thursday], TaskPenaltyDays(s));
+        Assert.DoesNotContain(PenaltyLedger(s), e => e.Reason.EndsWith("gerissen", StringComparison.Ordinal));
     }
 
     /// <summary>
@@ -650,6 +653,29 @@ public class TagespflichtScharfTests : IClassFixture<LerntageWebAppFactory>
         DayPlan(s, Today, PlannerMode.Enforced, s.W);
 
         Assert.Equal(3, Position(await TodayAsync(s), s.W).GetProperty("penaltyCoins").GetInt32());
+    }
+
+    /// <summary>
+    /// B-1041: a settled day keeps the price it was charged. Friday's open task cost 3; the father then raises the amount to 7.
+    /// Friday's day view still shows 3 (the ledger's amount), today's open task the new 7. Red when a booked day shows the amount
+    /// of now, or an unbooked task the booked one.
+    /// </summary>
+    [Fact]
+    public async Task Gebuchter_Tag_Zeigt_Den_Gebuchten_Betrag()
+    {
+        var s = await SetupAsync();
+        Enforce(s, Thursday, penalty: 3);
+        DayPlan(s, Friday, PlannerMode.Enforced, s.D);
+        DayPlan(s, Today, PlannerMode.Enforced, s.D);
+        await SettleAsync(s);
+        Write(db => db.Children.Single(c => c.Id == s.ChildId).PenaltyCoinsPerMissedTask = 7);
+
+        var plan = Read(db => db.StudyPlans.AsNoTracking().Single(p => p.Id == s.PlanId));
+        var friday = await ServiceAsync<PositionProgressService, DayOverview>(p => p.ComputeDayAsync(plan, Friday));
+
+        Assert.Equal(-3, Assert.Single(PenaltyLedger(s)).Amount);
+        Assert.Equal(3, friday.Positions.Single(p => p.PositionId == s.D).PenaltyCoins);
+        Assert.Equal(7, Position(await TodayAsync(s), s.D).GetProperty("penaltyCoins").GetInt32());
     }
 
     /// <summary>

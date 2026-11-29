@@ -261,6 +261,8 @@ public class MeldungBuchtNachTests(PuglingWebAppFactory factory) : IClassFixture
         await JustifyAsync(k, feedbackId);
 
         Assert.Equal([-Penalty, Penalty], Ledger(k, PointKind.GoalPenalty).Select(e => e.Amount).Order());
+        // The refund names the task's snapshot title, like the booking (B-1041) - not the exercise's title of now.
+        Assert.Contains(Ledger(k, PointKind.GoalPenalty), e => e.Reason == $"[Tagesplan · Aufgabe] Malus zurückgenommen (berechtigte Meldung #{feedbackId})");
         Assert.Equal(feedbackId, WithDb(db => db.DailyTaskPenalties.AsNoTracking()
             .Single(p => p.DailyTask!.PlanPositionId == k.PositionId).RefundedByFeedbackId));
         Assert.Equal(0, await SettleAsync(k));

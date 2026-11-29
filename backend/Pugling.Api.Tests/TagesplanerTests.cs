@@ -331,6 +331,174 @@ public class TagesplanerTests : IClassFixture<LerntageWebAppFactory>
         Assert.DoesNotContain(plan.GetProperty("warnings").EnumerateArray(), w => w.GetString()!.Contains("Klassenarbeit"));
     }
 
+    // A second, weekly position E on C's exercise in C's plan (B-1040: Friedrich's plan 16 holds a day and a week position per exercise);
+    // C introduced the words at `cIntroduced`, E those at `eIntroduced`; `itemCount` limits both pools, `cItemCount` only C's.
+    private int SecondPositionOnC(Setup s, int[] cIntroduced, int[] eIntroduced, int? itemCount = null, int? cItemCount = null)
+    {
+        var e = 0;
+        Write(db =>
+        {
+            var c = db.PlanPositions.Single(p => p.Id == s.C);
+            c.ItemCount = cItemCount ?? itemCount;
+            var second = new PlanPosition
+            {
+                StudyPlanId = c.StudyPlanId,
+                ExerciseId = c.ExerciseId,
+                Order = c.Order + 1,
+                Stage = c.Stage,
+                Cadence = GoalCadence.Weekly,
+                UseLeitner = true,
+                CreatedAt = c.CreatedAt,
+                ItemCount = itemCount,
+            };
+            db.PlanPositions.Add(second);
+            db.SaveChanges();
+            e = second.Id;
+            foreach (var i in cIntroduced) db.PositionItemProgress.Add(Progress(db, s.C, i, Today.AddDays(5)));
+            foreach (var i in eIntroduced) db.PositionItemProgress.Add(Progress(db, e, i, Today.AddDays(5)));
+        });
+        return e;
+    }
+
+    /// <summary>
+    /// B-1040 AK 1 and 2: E (the same exercise, later in the plan) knows one of the exercise's five words, C none. A test tomorrow
+    /// needs the four unseen words once: budget 4, carried by E, no warning, and C brings no new word. Red when C counts the
+    /// exercise's words again (5 + 4 = 9, budget at the ceiling of 6 with a warning), or the need goes to C, which knows nothing.
+    /// </summary>
+    [Fact]
+    public async Task Zwei_Positionen_einer_Uebung_zaehlen_ihre_Woerter_einmal()
+    {
+        var s = await SetupAsync(switchOn: false);
+        var e = SecondPositionOnC(s, [], [0]);
+        await AddExamAsync(s, Today.AddDays(1));
+        await SwitchAsync(s, "Shadow");
+
+        var plan = await TodayPlanAsync(s);
+        Assert.Equal(4, plan.GetProperty("newWordsBudget").GetInt32());
+        Assert.DoesNotContain(plan.GetProperty("warnings").EnumerateArray(), w => w.GetString()!.Contains("Klassenarbeit"));
+        Assert.Contains("4 neue Wörter", ReasonOf(plan, e));
+        Assert.DoesNotContain(plan.GetProperty("tasks").EnumerateArray(),
+            t => t.GetProperty("planPositionId").GetInt32() == s.C && t.GetProperty("newWords").GetInt32() > 0);
+    }
+
+    /// <summary>
+    /// B-1040 AK 3: a word introduced at either position is known - C knows word 0, E word 1, so three of five are new: budget 3.
+    /// Another child that learned words 2 and 3 of the same exercise changes nothing. Red when "new" is counted from one position
+    /// only (the one with the most: 4), or the other child's words count (1, held at the floor of 2).
+    /// </summary>
+    [Fact]
+    public async Task Ein_Wort_aus_der_anderen_Position_ist_nicht_neu()
+    {
+        var s = await SetupAsync(switchOn: false);
+        SecondPositionOnC(s, [0], [1]);
+        var other = await SetupAsync(switchOn: false);
+        Write(db =>
+        {
+            var plan = db.StudyPlans.First(p => p.ChildId == other.ChildId);
+            var foreign = new PlanPosition
+            {
+                StudyPlanId = plan.Id,
+                ExerciseId = TestApi.ExerciseOf(db, s.C),
+                Order = 9,
+                Stage = (int)TestStage.FreeText,
+                Cadence = GoalCadence.Daily,
+                UseLeitner = true,
+                CreatedAt = plan.StartDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc),
+            };
+            db.PlanPositions.Add(foreign);
+            db.SaveChanges();
+            db.PositionItemProgress.AddRange(Progress(db, foreign.Id, 2, Today.AddDays(5)), Progress(db, foreign.Id, 3, Today.AddDays(5)));
+        });
+        await AddExamAsync(s, Today.AddDays(1));
+        await SwitchAsync(s, "Shadow");
+
+        Assert.Equal(3, (await TodayPlanAsync(s)).GetProperty("newWordsBudget").GetInt32());
+    }
+
+    /// <summary>
+    /// B-1040: only words of the pool count. Both positions play four of the five words; E knows word 1 and word 4 (outside the
+    /// pool), C none - E carries the test, and three words of the pool are new: budget 3. Red when a word outside the pool counts
+    /// as known (2).
+    /// </summary>
+    [Fact]
+    public async Task Wort_ausserhalb_des_Pools_zaehlt_nicht()
+    {
+        var s = await SetupAsync(switchOn: false);
+        SecondPositionOnC(s, [], [1, 4], itemCount: 4);
+        await AddExamAsync(s, Today.AddDays(1));
+        await SwitchAsync(s, "Shadow");
+
+        Assert.Equal(3, (await TodayPlanAsync(s)).GetProperty("newWordsBudget").GetInt32());
+    }
+
+    /// <summary>
+    /// B-1040, review: the positions' pools differ. C plays three of the five words and knows two, E plays all five and knows none -
+    /// three words are new, carried by E, whose pool holds them: budget 3, all of them E's. Red when the words are counted up to
+    /// the pool of the position that introduced the most (C: one new word, budget at the floor of 2), or C carries the test and
+    /// can place only one of the three.
+    /// </summary>
+    [Fact]
+    public async Task Der_groessere_Pool_zaehlt()
+    {
+        var s = await SetupAsync(switchOn: false);
+        var e = SecondPositionOnC(s, [0, 1], [], cItemCount: 3);
+        await AddExamAsync(s, Today.AddDays(1));
+        await SwitchAsync(s, "Shadow");
+
+        var plan = await TodayPlanAsync(s);
+        Assert.Equal(3, plan.GetProperty("newWordsBudget").GetInt32());
+        Assert.Contains("3 neue Wörter", ReasonOf(plan, e));
+    }
+
+    /// <summary>
+    /// B-1040: a type that introduces no cards (cloze) has no new words for a test to count, also as the only position of its
+    /// exercise. A test tomorrow naming C's exercise and a cloze in C's plan needs C's five words: budget 5. Red when the cloze's
+    /// two gaps count as new words (7, held at the ceiling of 6).
+    /// </summary>
+    [Fact]
+    public async Task Lueckentext_bringt_der_Klassenarbeit_keine_neuen_Woerter()
+    {
+        var s = await SetupAsync(switchOn: false);
+        var subjectId = await TestApi.IdAsync(await s.Father.PostAsJsonAsync("/api/v1/creator/subjects",
+            new { name = TestApi.UniqueName("Planer-Cloze") }));
+        var seriesId = await TestApi.IdAsync(await s.Father.PostAsJsonAsync("/api/v1/creator/textbook-series",
+            new { name = TestApi.UniqueName("Planer-Cloze-Reihe"), subjectId }));
+        var unitId = await TestApi.IdAsync(await s.Father.PostAsJsonAsync($"/api/v1/creator/textbook-series/{seriesId}/units",
+            new { label = "Unit 1", orderIndex = 1 }));
+        var cloze = await TestApi.IdAsync(await s.Father.PostAsJsonAsync($"/api/v1/creator/textbook-series/{seriesId}/units/{unitId}/cloze", new
+        {
+            title = TestApi.UniqueName("Planer-Lückentext"),
+            orderIndex = 1,
+            rewardPoints = 5,
+            config = new
+            {
+                text = "A: {{1}}, how are you? B: I'm {{2}}.",
+                gaps = new[]
+                {
+                    new { index = 1, answer = "Hello", alternatives = new[] { "Hi" } },
+                    new { index = 2, answer = "fine", alternatives = new[] { "good" } },
+                },
+                wordBank = new[] { "Hello", "Hi", "fine", "good" },
+            },
+        }));
+        Write(db =>
+        {
+            var c = db.PlanPositions.Single(p => p.Id == s.C);
+            db.PlanPositions.Add(new PlanPosition
+            {
+                StudyPlanId = c.StudyPlanId,
+                ExerciseId = cloze,
+                Order = c.Order + 1,
+                Cadence = GoalCadence.Daily,
+                CreatedAt = c.CreatedAt,
+            });
+        });
+        await AddExamAsync(s, Today.AddDays(1), [Read(db => TestApi.ExerciseOf(db, s.C)), cloze]);
+        await SwitchAsync(s, "Shadow");
+
+        Assert.Equal(5, (await TodayPlanAsync(s)).GetProperty("newWordsBudget").GetInt32());
+    }
+
     private static async Task SwitchAsync(Setup s, string mode)
     {
         var res = await s.Father.PatchAsJsonAsync($"/api/v1/supervisor/children/{s.ChildId}", new { plannerMode = mode });

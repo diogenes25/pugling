@@ -49660,7 +49660,7 @@
               "integer",
               "string"
             ],
-            "description": "The dose the play actually applies: NewItemsPerDay, but 0 while the exercise grades as a set (an\nunordered list) - the stored dose then rests and comes back when the list is ordered again (B-478, B-480).",
+            "description": "The dose the play actually applies: NewItemsPerDay, but 0 while the exercise grades as a set (an\nunordered list) - the stored dose then rests and comes back when the list is ordered again (B-478, B-480). On a day with a\ntask in an enforced day plan, the task\u0027s new words (see TaskNewWordsToday, which tells its 0 from \u0022no dose\u0022).",
             "format": "int32"
           },
           "learningCheck": {
@@ -49727,6 +49727,16 @@
             "type": "boolean",
             "description": "Accent leniency (B-624): in practice, an answer wrong only by its diacritics (\u0022ecole\u0022 for \u0022\u00E9cole\u0022) counts half - the\ncard keeps its box, earns no coins and does not break the combo. The final test and the cross-plan learning state\nper word stay strict. On by default.",
             "default": true
+          },
+          "taskNewWordsToday": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The new words of the position\u0027s task in today\u0027s enforced day plan, which the play applies instead of\nNewItemsPerDay - also 0, \u0022no new words today\u0022 (B-1038); \u0060null\u0060 = no such task, or a dose that rests.",
+            "format": "int32"
           }
         },
         "description": "A position in the study plan: the referenced exercise together with its own goal, points, stage, and Leitner settings."

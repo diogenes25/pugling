@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/lehrplan, bereich/training, rolle/student, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/lehrplan, bereich/training, rolle/student, rolle/supervisor]
 aliases: [Malus je Tagesaufgabe, Abrechnung je Aufgabe, Rückstand]
-status: in-arbeit
+status: abgenommen
 prio: P1
 art: Wunsch
 groesse: M
@@ -11,7 +11,7 @@ vertragsbruch: nein
 quelle: B-736
 grund: ""
 ersetzt_durch: []
-wartet_auf: "Nutzer: Rollengang und Abnahme; Nachtlauf P endete am Fünfer-Zähler (B-1041)"
+nachgeschaut: 2026-11-28
 ---
 
 # B-1037 · Malus je verpasster Tagesaufgabe und Rückstand am nächsten Lerntag
@@ -74,3 +74,17 @@ Testweg wie B-736 (`TagespflichtTests`, `TagespflichtWalletTests`, Mutanten), Me
 - **2026-11-27** — Review `pugling-reviewer`: kein 🔴; Zähler des Sprints lief über 5 (Liste in `docs/pm-sitzung-2026-11-27-p.md`, „Halt des
   Nachtlaufs“). Behoben: „verpasst“ liest im Planer Stempel **und** Regel; der Zeitgeber bucht erst ab 6 Uhr. Offen: [B-1041](B-1041-restpunkte-review-b-1037.md).
   **Bleibt `in-arbeit`:** Rollengang und Abnahme stehen aus; wartet auf den Nutzer.
+- **2026-11-28** — Restpunkte aus dem Review in [B-1041](B-1041-restpunkte-review-b-1037.md) gebaut (Lauf Q, Sprint Q1): ein gebuchter Tag zeigt
+  den gebuchten Betrag (damit hält das Zusatzkriterium „Anzeige und Buchung kennen denselben Betrag“ auch nach einer Betragsänderung), der
+  Teilfall „Freitag ohne Plan“ von AK 5 trägt jetzt eine Zusicherung aufs Kassenbuch.
+- **2026-11-28** — **Rollengang** (Lauf Q) an einer Kopie der echten DB (`kopie-server.sh`, :5221, Lernzeit-Zone und Sonntag verschoben, damit
+  um Mitternacht ein Plan entsteht; Friedrich von Hand scharf ab 28.11., Betrag 3, Samstagsplan mit den drei Aufgaben 133, 134, 202 als
+  scharfer Plan nachgelegt). Kind-Login rechnet ab: genau **zwei** Zeilen „[Tagesplan · Unit 1 · Wörter Part A/B …] Tagesziel vom Sa 28.11.
+  verpasst“ zu −3; die am Samstag bestandene Aufgabe 202 (Stempel fehlte, Regel erfüllt) kostet nichts; für den scharfen Samstag bucht die
+  alte Positions-Abrechnung nichts, die Tage davor (vor `PlannerSince`) rechnet sie wie bisher ab.
+- **2026-11-28** — **abgenommen** (Lauf Q, Sprint Q1; Bau `d8b86343` aus Nachtlauf P, Restpunkte `94ba6d09`): Rollengang an der Kopie oben
+  (Vater), Sohn und Creator als Regressionszeugen; Review aus P plus B-1041; Suite Release 2771/2771. Protokoll `docs/pm-sitzung-2026-11-28-q.md`, Runde 2.
+- **2026-11-28** — **Nachschau** (Retro Sprint Q2, Lauf Q): `AddMissedTaskPenaltiesAsync` gegen die neue Dosisregel aus B-1038 gelesen – eine Aufgabe
+  mit 0 neuen Wörtern an einer Position ohne bekanntes Wort ist nie erfüllbar und würde hier Malus kosten; das ist ein Folgefall von B-1038, kein
+  Durchrutscher von B-1037 (vorher galt dort die gespeicherte Dosis) → Frage B-1102. Idempotenz an der Kopie zweimal nachgefahren (zwei Logins,
+  zwei Zeilen). Kein Defekt.
