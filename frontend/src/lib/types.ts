@@ -282,6 +282,10 @@ export type Weekday = S["DayOfWeek"];
 export type CreateTimetableEntryDto = S["CreateEntryDto"];
 
 export type TimetableEntry = S["EntryResponse"];
+// Schulzugang (B-654/B-655): das Passwort geht nur hinein, die Antwort trägt es nie.
+export type SchoolAccount = S["SchoolAccountResponse"];
+export type SetSchoolAccountDto = S["SetSchoolAccountDto"];
+export type SchoolHomework = S["SchoolHomeworkResponse"];
 /** B-731: eine Pause des Kindes von Datum bis Datum – kein Malus, die Serie steht. */
 export type ChildPause = S["ChildPauseResponse"];
 // Auswertung je Kind, Tag und Fach (B-733): Verlauf, Profil über 7/28 Tage, Problemwörter mit Fehlerart.
