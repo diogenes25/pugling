@@ -12,7 +12,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 <!-- backlog-index:start -->
 <!-- Erzeugt von .claude/scripts/backlog-index.sh — nicht von Hand pflegen. -->
 
-### Offen (79)
+### Offen (81)
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -27,9 +27,10 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-737](B-737-reset-zum-stichtag.md) | Stichtag: Reset von Lernstand und Plänen und Umschalten auf den scharfen Planer (B-644, Etappe E3b) | Wunsch | `geschaetzt` | P1 | M | beides | — |
 | [B-738](B-738-eingriffe-bonus-und-sohn-begruendung.md) | Eingriffe des Vaters, Bonusaufgaben und die Begründung in der Sohn-App (B-644, Etappe E4b) | Wunsch | `geschaetzt` | P1 | L | beides | Migration |
 | [B-748](B-748-vater-morgenuebersicht-tagesmission-lernstand-klausurchance.md) | Vater-Übersicht: Tagesmission geschafft? Lernstand? Chance auf die nächste Klausur? | Wunsch | `idee` | P1 | — | — | — |
-| [B-1040](B-1040-termin-druck-zaehlt-woerter-doppelt.md) | Zwei Positionen derselben Übung zählen ihre Wörter im Termin-Druck doppelt | Defekt | `idee` | P2 | — | backend | — |
-| [B-1041](B-1041-restpunkte-review-b-1037.md) | Restpunkte aus dem Review von B-1037 (Malus je Tagesaufgabe) | Defekt | `idee` | P2 | — | backend | — |
+| [B-1040](B-1040-termin-druck-zaehlt-woerter-doppelt.md) | Zwei Positionen derselben Übung zählen ihre Wörter im Termin-Druck doppelt | Defekt | `in-arbeit` | P2 | S | backend | — |
+| [B-1041](B-1041-restpunkte-review-b-1037.md) | Restpunkte aus dem Review von B-1037 (Malus je Tagesaufgabe) | Defekt | `in-arbeit` | P2 | S | backend | — |
 | [B-31](B-31-geraete-vorbehalt-klang.md) | Geräte-Vorbehalt: Klang und Haptik am echten Handy gegenhören | Frage | `geschaetzt` | P2 | XS | frontend | — |
+| [B-1100](B-1100-planer-zaehlt-karten-nicht-woerter.md) | Meinen Deckel, Budget und Meldung des Tagesplaners Wörter oder Karten? | Frage | `idee` | P2 | — | backend | — |
 | [B-220](B-220-learning-queue-im-sohn-dashboard.md) | Eine Learning Queue in der Sohn-Arcade: heute, diese Woche, überfällig | Wunsch | `geschaetzt` | P2 | L | beides | — |
 | [B-586](B-586-kind-fragt-den-betreuer-zur-aufgabe.md) | Das Kind stellt zur aktuellen Aufgabe eine Frage an seine Betreuer und bekommt die Antwort in der App | Wunsch | `geschaetzt` | P2 | M | beides | Migration |
 | [B-596](B-596-vokabeluebung-hoechstens-zehn-vokabeln.md) | Eine Vokabelübung hat 5 bis 10 Vokabeln | Wunsch | `geschaetzt` | P2 | L | beides | — |
@@ -62,6 +63,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-821](B-821-freies-ueben-info-modus-in-der-sohn-app.md) | Freies Üben ohne Münzen nach einer erledigten Aufgabe | Wunsch | `idee` | P2 | — | frontend | — |
 | [B-882](B-882-stufe-im-positions-bearbeiten.md) | Die Stufe einer bestehenden Position ändern und einen wartenden Aufstieg sehen | Wunsch | `idee` | P2 | — | beides | — |
 | [B-1029](B-1029-zwei-uebungsmeldungen-verschmelzen.md) | Zwei Meldungen zu zwei verschiedenen Übungsantworten verschmelzen zu einer | Defekt | `idee` | P3 | — | backend | — |
+| [B-1101](B-1101-positions-malus-preis-gebuchter-tag.md) | Ein abgerechneter Positions-Tag zeigt den heutigen Malus der Position, nicht den gebuchten | Defekt | `idee` | P3 | — | backend | — |
 | [B-860](B-860-aufbau-weg-wettlauf-baut-kette.md) | Zwei gleichzeitige Bearbeitungen bauen am Aufbau-Weg eine Kette oder einen Kreis | Defekt | `idee` | P3 | — | backend | Migration? + Vertrag? |
 | [B-971](B-971-urteil-pruefung-ausserhalb-der-transaktion.md) | Zwei gleichzeitige Urteile über dieselbe Meldung können eine gebuchte Korrektur als „abgewiesen“ zeigen | Defekt | `idee` | P3 | — | — | — |
 | [B-994](B-994-falsche-platzhalter-art-als-falsch-geschrieben.md) | Eine Antwort mit der falschen Platzhalter-Art erscheint als „falsch geschrieben“ | Defekt | `idee` | P3 | — | backend | — |
@@ -778,7 +780,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-1026](B-1026-sparziel-fang-und-vorlesename.md) | Sparziel: zu weiter Fang machte Serverfehler zum 404, Vorlesename ohne den sichtbaren Text | [B-593] | `abgenommen` |
 | [B-1027](B-1027-rueckmeldung-zeigt-spaetere-antwort.md) | Der Rückmeldungs-Eingang zeigt eine Antwort, die das Kind erst nach der Meldung gegeben hat | [B-628] | `abgenommen` |
 | [B-1029](B-1029-zwei-uebungsmeldungen-verschmelzen.md) | Zwei Meldungen zu zwei verschiedenen Übungsantworten verschmelzen zu einer | [B-767] | `idee` |
-| [B-1040](B-1040-termin-druck-zaehlt-woerter-doppelt.md) | Zwei Positionen derselben Übung zählen ihre Wörter im Termin-Druck doppelt | [B-680] | `idee` |
+| [B-1040](B-1040-termin-druck-zaehlt-woerter-doppelt.md) | Zwei Positionen derselben Übung zählen ihre Wörter im Termin-Druck doppelt | [B-680] | `in-arbeit` |
 | [B-110](B-110-kaufverlauf-ueberspringt-zeilen.md) | Der Kaufverlauf überspringt Zeilen und verpasst den eigenen Kauf | [B-99] | `abgenommen` |
 | [B-111](B-111-verlauf-luegt-im-fehlerfall.md) | Scheitert das Laden des Verlaufs, sagt die App „Noch nichts gekauft" | [B-99] | `abgenommen` |
 | [B-114](B-114-showboth-position-unspielbar.md) | Eine Kennenlern-Position hatte für das Kind keinen einzigen Knopf — und kostete Münzen | [B-96] | `abgenommen` |
@@ -1087,8 +1089,9 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1034](B-1034-klassenarbeit-ohne-uebungen-und-der-planer.md) | `verworfen` | Abschnitt „Verlauf" |
 | [B-1038](B-1038-dosis-aus-der-tagesaufgabe.md) | `geschaetzt` | Abschnitt „User Story" |
 | [B-1039](B-1039-umschalten-scharf-umschalttag-und-wochenziel.md) | `idee` | `unverifiziert: true` |
-| [B-1040](B-1040-termin-druck-zaehlt-woerter-doppelt.md) | `idee` | `unverifiziert: true` |
-| [B-1041](B-1041-restpunkte-review-b-1037.md) | `idee` | `unverifiziert: true` |
+| [B-1040](B-1040-termin-druck-zaehlt-woerter-doppelt.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Ist-Stand…" |
+| [B-1041](B-1041-restpunkte-review-b-1037.md) | `in-arbeit` | Abschnitt „Schätzung" |
+| [B-1100](B-1100-planer-zaehlt-karten-nicht-woerter.md) | `idee` | `unverifiziert: true` |
 | [B-139](B-139-e2e-nachtlauf-login-bricht-ab-test-2.md) | `abgenommen` | Abschnitt „Ist-Stand…", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-146](B-146-anlegeformular-schickt-toten-fachnamen.md) | `abgenommen` | Abschnitt „Entscheidungen" |
 | [B-153](B-153-bilder-spec-flackert-im-vollen-lauf.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |

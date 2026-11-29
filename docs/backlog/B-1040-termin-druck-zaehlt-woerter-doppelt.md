@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/lehrplan, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/lehrplan, rolle/supervisor]
 aliases: [Termin-Druck doppelt, Planer zählt Wörter doppelt]
-status: in-arbeit
+status: abgenommen
 prio: P2
 art: Defekt
 groesse: S
@@ -11,6 +11,7 @@ vertragsbruch: nein
 quelle: docs/pm-sitzung-2026-11-27-p.md
 grund: ""
 ersetzt_durch: []
+nachgeschaut: ""
 entgangen_bei: [B-680]
 ---
 
@@ -102,4 +103,6 @@ Sprint 197 den Fall nicht). Testweg: `TagesplanerTests` (Integration, echte Fort
 - **2026-11-28** — Trockenlauf an der Kopie (Friedrich, Schatten, Leitplanken 2–5 Aufgaben / 2–8 Wörter): „Bis zur Klassenarbeit am 04.12.
   braucht der Stoff **54** neue Wörter pro Lerntag“ – nachgerechnet aus den Zeilen der Kopie: Übung 78 (206 Karten, 33 bekannt) 35, Übung 79
   (88/17) 15, Übung 131 (Arbeit 08.12.) 4; die Wochenpositionen 218/219 tragen 0 (vorher je 42 bzw. 18 dazu). Die Zahl zählt Karten → B-1100.
-
+- **2026-11-28** — Verifikation: Suite Release 2771/2771 grün; `dotnet format --verify-no-changes` für die geänderten Dateien grün.
+  **abgenommen** (`94ba6d09`): Rollengang an der Kopie (Vater, siehe Trockenlauf oben, nach der letzten Änderung neu gestartet), Sohn und
+  Creator als Regressionszeugen; `docs/pm-sitzung-2026-11-28-q.md`, Runde 2.

@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/lehrplan, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/lehrplan, rolle/supervisor]
 aliases: [Restpunkte B-1037]
-status: in-arbeit
+status: abgenommen
 prio: P2
 art: Defekt
 groesse: S
@@ -11,6 +11,7 @@ vertragsbruch: nein
 quelle: B-1037
 grund: ""
 ersetzt_durch: []
+nachgeschaut: ""
 entgangen_bei: []
 ---
 
@@ -99,4 +100,5 @@ nirgends Malus kostet – auch nicht über die alte Positions-Abrechnung.
   Preis-Befund an der alten Positions-Abrechnung → [B-1101](B-1101-positions-malus-preis-gebuchter-tag.md). Rollengang: kein Leser zeigt den
   Preis eines **vergangenen** Tages (Kind-Sicht nur heute, Verlauf ohne Preis) – AK 1 ist an der Oberfläche nicht sichtbar, belegt durch den
   Integrationstest.
-
+- **2026-11-28** — Verifikation: Suite Release 2771/2771 grün. Rollengang an der frisch gestarteten Kopie: zweimal Kind-Login → genau zwei
+  Aufgaben-Malus-Zeilen (−3); der Preis der offenen heutigen Aufgabe 202 folgt der Betragsänderung 3 → 5 (ungebucht). **abgenommen** (`94ba6d09`).

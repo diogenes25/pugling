@@ -31,3 +31,46 @@ Wochenposition mitzählt.
 einen Senke aller Pflicht-Leser); für den Termin-Druck die Fortschrittszeilen aller Positionen des Kindes auf der gespielten Übung.
 *Guards* `DailyPlanRules` bleibt eine reine Funktion (neues Feld mit `null` = wie bisher). *Migration* keine. *Testweg*
 `TagespflichtScharfTests`, `MeldungBuchtNachTests`, `TagesplanerTests`, Mutanten, Trockenlauf an der Kopie.
+
+## Iteration Q1 — umgesetzt
+
+Siehe `## Verlauf` in [B-1041](backlog/B-1041-restpunkte-review-b-1037.md) und [B-1040](backlog/B-1040-termin-druck-zaehlt-woerter-doppelt.md):
+gebuchter Preis je Aufgabe aus `DutyCalendar`, Erstattungstext aus dem Schnappschuss, Reconcile im Zeitgeber; Termin-Druck je Übung einmal
+(`DailyPlanner.CountExamWordsOncePerExerciseAsync`). Suite Release **2771/2771**, Mutanten Q1–Q4 und P1–P7 rot, P8 erwartet grün. Commit
+`94ba6d09`.
+
+## Runde 2 — Re-Review / Abnahme (Sprint Q1)
+
+Kopie der echten DB (`kopie-server.sh`, :5221; Lernzeit-Zone Asia/Bangkok und Sonntag als Lerntag, damit um Mitternacht ein Plan entsteht),
+nach der letzten Code-Änderung neu gestartet, Vater-Sitz:
+
+- **Vater — abgenommen.** „Schatten für Friedrich eingeschaltet: der Plan nennt 133, 134 und 202 und meldet für die Arbeit am 04.12. 54 neue
+  Wörter pro Lerntag – das sind die Karten der Tagespositionen und der Unité 5; die Wochenpositionen 218/219 zählen nicht mehr mit (vorher kämen
+  60 dazu). Von Hand scharf gestellt, Samstag als scharfer Plan nachgelegt: zwei Logins meines Sohns, genau zwei Malus-Zeilen zu 3 für die
+  zwei offenen Aufgaben, die bestandene Aufgabe kostet nichts. Ich ändere den Betrag auf 5: die offene Aufgabe von heute zeigt 5.“
+  **Benannt offen:** die 54 sind Karten, nicht Wörter → [B-1100](backlog/B-1100-planer-zaehlt-karten-nicht-woerter.md) (Frage); den Preis
+  eines vergangenen Tages zeigt keine Oberfläche (Beleg dafür nur der Integrationstest) → [B-1101](backlog/B-1101-positions-malus-preis-gebuchter-tag.md).
+- **Sohn — Regressionszeuge.** Kein Kind ist in der echten DB scharf; die Sohn-Sicht liest `penaltyCoins` unverändert aus einer Quelle. Suite
+  grün; keine E2E gefahren (kein Frontend-Pfad im Diff).
+- **Creator — Regressionszeuge.** Kein Creator-Pfad im Diff; Suite grün.
+
+Abgenommen: B-1037, B-1040, B-1041.
+
+## Retrospektive (Sprint Q1)
+
+**Nachschau:** Vorsprint (Sprint 199, Nachtlauf P) hat nichts abgenommen; B-1036 (Sprint 198) ist seit 2026-11-27 nachgeschaut. Index:
+596 von 645 nachgeschaut. B-1037 wird in der Nachschau von Sprint Q2 gelesen.
+
+**Was die eigenen Tore durchließen und wer es fand (Zähler 3 von 5):**
+
+- **Mutantenprobe:** die Bedingung „nur eine Position mit Neuem trägt“ hatte keinen Fall (P6/P7 grün) → Lückentext-Fall; der Träger-Fall
+  unterschied „meiste Einführungen“ nicht von der Planreihenfolge (P2 grün) → Fall gedreht.
+- **Review:** verschieden große Pools derselben Übung drückten den Bedarf auf 0 – meine Fälle setzten nur gleiche Pools.
+
+**Vorschlag (Freigabe 3: nur vorgeschlagen):** Die Schatten-Trockenläufe an der Kopie brauchen derzeit zwei Kunstgriffe (Zeitzone und
+Sonntag), weil der Planer erst ab 6 Uhr plant. Ein Schalter im Kopie-Skript (`--plan-jetzt`), der beides setzt, machte den Trockenlauf aus
+pm-loop Step 4 zu einem Befehl – derselbe Vorschlag wie in Nachtlauf P (`planer-trockenlauf`), jetzt mit dem gemessenen Hindernis. Kein Tor.
+
+**Bewusst ungedeckt:** `IsTaskMetAsync` in der Erstattung ohne eigenen Fall (B-1041, Entscheidung 4); Reconcile-Aufruf im Zeitgeber ohne Fall.
+
+**Neues Tor:** keines. **Defekt im Increment:** der 🟡 wurde im Sprint behoben (Zähler 3) – kein Halt.
