@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/training, rolle/supervisor, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/training, rolle/supervisor, rolle/student]
 aliases: [Übungsmeldungen verschmelzen]
-status: geschaetzt
+status: abgenommen
 prio: P3
 art: Defekt
 groesse: S
@@ -61,6 +61,11 @@ Autonom gegrillt im Nachtlauf R (2026-11-28), `art: Defekt`.
    und eine neue Meldung (Id gesetzt) haben verschiedene Schlüssel. Das ist richtig, weil der Alt-Eintrag nicht sagt, welche
    Antwort er meinte. Kosten: höchstens ein zweiter Eintrag je Karte in der Übergangszeit.
 
+4. **Ein Zug im Turmspiel wird nicht eingefroren** (`Source = Game`): Seine „Antwort“ ist ein Griff aufs Spielfeld, kein
+   getipptes Wort. Vorbild ist der Tagesplaner (`DailyPlanner.cs:210`), der die Spielzeilen ebenso auslässt. Ein Nachtrag
+   des Vaters (B-542) schreibt in die Historie des Kindes und ist hier nicht unterscheidbar. Das steht als Grenze im Kommentar.
+   *Ergänzt nach dem Review (Nachtlauf R).* Kosten: keine.
+
 ## Akzeptanzkriterien
 
 1. Kind tippt „amazong“, meldet „zu streng“, tippt „amazinng“, meldet wieder: zwei offene Einträge mit Zahl 1, der erste zeigt
@@ -94,3 +99,47 @@ Kind-Löschen. Reviewer `pugling-reviewer`.
 
 - **2026-11-26** — angelegt aus dem Review von B-1027 (Sprint 193).
 - **2026-11-28** — ausformuliert, autonom gegrillt (`art: Defekt`) und geschätzt im Nachtlauf R: S, Migration.
+- **2026-11-29** — gebaut im Nachtlauf R, Sprint R2. Neue Spalte `ExerciseFeedback.ItemReviewEventId` (FK `SetNull`), Migration
+  `20261128232515_FeedbackPracticeAnswer`, Zeile im Schema-Tor. `ReportAsync` friert die letzte gespeicherte Antwort des Kindes auf
+  das Vokabel-Item der Karte ein (ohne Turmzüge) und nimmt sie in den Schlüssel; `ChildAnswerAsync` zeigt die eingefrorene Antwort,
+  ältere Meldungen lesen weiter nach B-1027.
+- AK 1, zwei Antworten → `ExerciseFeedbackTests.cs` `Zwei_Uebungsantworten_ergeben_zwei_Eintraege`; M6 (Event nicht im Schlüssel) → rot.
+- AK 2, dieselbe Antwort → `Dieselbe_Uebungsantwort_zweimal_gemeldet_bleibt_ein_Eintrag`; M7 (nicht gespeichert), M8 (ohne
+  Kind), M9 (ohne Text), M10 (anderes Item), M11 (Turmzug zählt) → rot.
+- AK 3, Anzeige der eingefrorenen Antwort → derselbe Test (Turmzug vor der zweiten Meldung); M12 (Anzeige liest die neueste statt
+  der eingefrorenen) → rot.
+- AK 4, Migration → Probe an der Kopie der echten DB (`kopie-server.sh`, :5231): 13 von 13 Meldungen, Summe der Zahlen 14 wie in
+  der echten DB, `ItemReviewEventId` überall leer, FK `SET NULL`. EF meldet beim Neubau der Tabelle wie bei jeder FK-Ergänzung auf
+  SQLite, dass `PRAGMA foreign_keys = 0` außerhalb der Transaktion läuft (Vorbild B-767, schon an der echten DB gelaufen).
+  Kind-Löschen: Absichtserklärung im Test, die Löschregel hält `SchemaGuardTests`.
+
+Mutanten-Probe nach der letzten Änderung (`mutant-probe.py`, Debug, gemeinsam mit B-971):
+
+| Mutante | Stelle | erwartet | gemessen |
+|---|---|---|---|
+| M1 | FeedbackCorrectionService.cs:104 | red | red |
+| M2 | FeedbackCorrectionService.cs:104 | red | red |
+| M3 | FeedbackCorrectionService.cs:104 | red | red |
+| M4 | FeedbackCorrectionService.cs:106 | red | red |
+| M5 | FeedbackCorrectionService.cs:33 | red | red |
+| M6 | ExerciseFeedbackService.cs:63 | red | red |
+| M7 | ExerciseFeedbackService.cs:74 | red | red |
+| M8 | ExerciseFeedbackService.cs:52 | red | red |
+| M9 | ExerciseFeedbackService.cs:52 | red | red |
+| M10 | ExerciseFeedbackService.cs:52 | red | red |
+| M11 | ExerciseFeedbackService.cs:52 | red | red |
+| M12 | ExerciseFeedbackService.cs:181 | red | red |
+
+Grundlinie nach dem Zurückspielen grün.
+
+- Review (`pugling-reviewer`): 🟡 der Kommentar behauptete, nur das Kind schreibe die Historie (ein Nachtrag des Vaters tut es
+  auch), und ein Turmzug wäre eingefroren worden → Entscheidung 4, Filter, Kommentar berichtigt (M11). 🟡 AK 3 hatte keinen Test
+  und die Anzeige war zunächst unverändert gelassen → Anzeige liest die eingefrorene Antwort (M12). 🟢 offen: Bei einer Meldung zu
+  einer Testantwort trennt der Schlüssel jetzt auch nach Übungsantwort (zwei Zeilen zu einer Testantwort möglich, die Korrektur
+  zählt je Antwort einmal).
+- Roter Bestandstest in der vollen Suite: `MeldungBuchtNachMigrationTests` lud die ganze Meldung auf einem älteren Schema → projiziert.
+- Suite (Release) nach allen Änderungen: 2783 grün, 1 rot (B-1150, außerhalb des Diffs).
+- Rollengang (Sohn meldet, Vater sieht): E2E `rueckmeldung.spec.ts`, `meldung-berechtigt.spec.ts`, `ein-meldungsplatz.spec.ts` auf
+  :5232/:5182, 4 passed.
+- **2026-11-29** — `abgenommen` (Nachtlauf R).
+

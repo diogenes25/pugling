@@ -74,7 +74,7 @@ public class FeedbackController(PuglingDbContext db, ExerciseFeedbackService fee
         catch (DbUpdateConcurrencyException)
         {
             return this.ProblemWithCode(ApiErrors.ConcurrencyConflict,
-                "Another booking on the child's coins ran at the same time; please try again.");
+                "This feedback or the child's coins were changed at the same time; please reload and try again.");
         }
         return (await feedback.ListAsync([entry.ChildId], null, null, ct)).Single(f => f.Id == entry.Id);
     }

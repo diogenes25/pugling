@@ -1215,6 +1215,8 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
             e.HasOne(f => f.DoneByAdult).WithMany().HasForeignKey(f => f.DoneByAdultId).OnDelete(DeleteBehavior.SetNull);
             // The answer reported on (B-767) may fade with its attempt; the report stays as an observation.
             e.HasOne(f => f.TestItemResult).WithMany().HasForeignKey(f => f.TestItemResultId).OnDelete(DeleteBehavior.SetNull);
+            // So may the practice answer reported on (B-1029).
+            e.HasOne(f => f.ItemReviewEvent).WithMany().HasForeignKey(f => f.ItemReviewEventId).OnDelete(DeleteBehavior.SetNull);
             // The read paths: a child's list and notices (supervisor view, child notices) and the creator's count.
             e.HasIndex(f => new { f.ChildId, f.Status });
             e.HasIndex(f => f.ExerciseId);

@@ -549,4 +549,84 @@ public class ExerciseFeedbackTests(PuglingWebAppFactory factory) : IClassFixture
         Assert.Equal([(2, ResultOf(first, 0).Id), (1, ResultOf(second, 0).Id)],
             rows.Select(r => (r.Count, r.TestItemResultId!.Value)));
     }
+
+    // A further practice answer of the child to card 0, a millisecond after the first report (written directly: a typed card
+    // does not come back typed in the next session); the second report follows it in real time.
+    private void PracticedAgain(Kid k, int reportId, string? answer, int? childId = null, bool otherCard = false,
+        ItemReviewSource? source = null) => WithDb(db =>
+    {
+        var first = db.ItemReviewEvents.AsNoTracking().First(e => e.ChildId == k.ChildId && e.GivenAnswer != null);
+        db.ItemReviewEvents.Add(new ItemReviewEvent
+        {
+            ChildId = childId ?? first.ChildId,
+            ItemId = otherCard
+                ? db.ExerciseItems.AsNoTracking().First(i => i.ExerciseId == first.ExerciseId && i.Id != first.ItemId).Id
+                : first.ItemId,
+            ExerciseId = first.ExerciseId,
+            VocabularyId = first.VocabularyId,
+            PlanPositionId = first.PlanPositionId,
+            Source = source ?? first.Source,
+            StageValue = first.StageValue,
+            GivenAnswer = answer,
+            WasCorrect = false,
+            At = db.ExerciseFeedbacks.AsNoTracking().Single(f => f.Id == reportId).LastReportedAt.AddMilliseconds(1),
+        });
+        return db.SaveChanges();
+    });
+
+    /// <summary>
+    /// B-1029 AK 1: two reports of the same reason about two different practice answers stay two entries, each with count 1
+    /// and showing its own answer. Red if the practice answer is not in the merge key (one entry, count 2, showing only the
+    /// second answer). AK 4 (statement of intent, green before the fix too): deleting the child takes reports and answers
+    /// along; the delete rule itself is pinned in SchemaGuardTests.
+    /// </summary>
+    [Fact]
+    public async Task Zwei_Uebungsantworten_ergeben_zwei_Eintraege()
+    {
+        var k = await KidAsync();
+        var sessionId = await TestApi.StartPositionSessionAsync(k.Child, k.PlanId, k.PositionId);
+        (await TestApi.PositionReviewAsync(k.Child, k.PlanId, k.PositionId, sessionId, 0, givenAnswer: "hallo"))
+            .EnsureSuccessStatusCode();
+        var first = FirstId(await ReportAsync(k, "TooStrict", 0));
+        PracticedAgain(k, first, "halo");
+        var second = FirstId(await ReportAsync(k, "TooStrict", 0));
+
+        Assert.NotEqual(first, second);
+        Assert.Equal([1, 1], Rows(k.ChildId).Select(r => r.Count));
+        Assert.Equal(("hallo", "halo"), (await ChildAnswerShownAsync(k, first), await ChildAnswerShownAsync(k, second)));
+
+        WithDb(db => db.Children.Where(c => c.Id == k.ChildId).ExecuteDelete());
+        Assert.Empty(Rows(k.ChildId));
+    }
+
+    /// <summary>
+    /// B-1029 AK 2: the same practice answer reported twice stays one entry with count 2 - also when in between another
+    /// child answered the same card, the child itself only self-assessed it (no text: nothing to report on), typed an answer
+    /// to another card and picked the word in the tower game. AK 3: the entry shows the frozen answer. Red if every report
+    /// opens its own entry, if the frozen answer is taken without the child, without a text, from another card or from the
+    /// game, or if the display reads the latest answer instead of the frozen one.
+    /// </summary>
+    [Fact]
+    public async Task Dieselbe_Uebungsantwort_zweimal_gemeldet_bleibt_ein_Eintrag()
+    {
+        var k = await KidAsync();
+        var sessionId = await TestApi.StartPositionSessionAsync(k.Child, k.PlanId, k.PositionId);
+        (await TestApi.PositionReviewAsync(k.Child, k.PlanId, k.PositionId, sessionId, 0, givenAnswer: "hallo"))
+            .EnsureSuccessStatusCode();
+
+        var first = FirstId(await ReportAsync(k, "TooStrict", 0));
+        PracticedAgain(k, first, "hello", childId: 1);
+        PracticedAgain(k, first, null);
+        PracticedAgain(k, first, "tschüs", otherCard: true);
+        PracticedAgain(k, first, "hello", source: ItemReviewSource.Game);
+        var again = FirstId(await ReportAsync(k, "TooStrict", 0));
+
+        Assert.Equal(first, again);
+        var row = Assert.Single(Rows(k.ChildId));
+        Assert.Equal(2, row.Count);
+        Assert.NotNull(row.ItemReviewEventId);
+        // AK 3: the entry shows its frozen answer, not the tower pick that came before its latest report.
+        Assert.Equal("hallo", await ChildAnswerShownAsync(k, first));
+    }
 }
+

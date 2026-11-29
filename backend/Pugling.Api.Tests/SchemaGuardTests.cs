@@ -248,6 +248,7 @@ public class SchemaGuardTests
             ["ExerciseFeedback.DoneByAdultId"] = DeleteBehavior.SetNull, // -> Adult
             ["ExerciseFeedback.ExerciseId"] = DeleteBehavior.Cascade, // -> Exercise
             ["ExerciseFeedback.ExerciseItemId"] = DeleteBehavior.SetNull, // -> ExerciseItem
+            ["ExerciseFeedback.ItemReviewEventId"] = DeleteBehavior.SetNull, // -> ItemReviewEvent
             ["ExerciseFeedback.PlanPositionId"] = DeleteBehavior.SetNull, // -> PlanPosition
             ["ExerciseFeedback.TestItemResultId"] = DeleteBehavior.SetNull, // -> TestItemResult
             ["Homework.ChildId"] = DeleteBehavior.Cascade, // -> Child

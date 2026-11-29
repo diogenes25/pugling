@@ -69,3 +69,45 @@ Stories); B-1036 aus Sprint 198 gehört zur Strecke von Lauf Q und bleibt dort. 
   mit Zusammenlege-Schlüssel bekommt einen Fall mit Dubletten dieser Quelle.* Ein Tor dafür sehe ich nicht: Ob eine Quelle Dubletten
   liefert, steht nicht im Typ.
 - **Bewusst ungedeckt:** die Wirkung der Regeln auf das Sprachmodell.
+
+## Sprint R2 — Ziel & Umfang
+
+**Sprint-Ziel (Vatersicht):** Eine Meldung meines Kindes zeigt genau die Antwort, die es gemeint hat, und genau das Urteil, das
+gebucht ist, auch wenn es dieselbe Karte zweimal meldet oder die Mutter im selben Augenblick anders urteilt. Widerlegt, wenn zwei
+Übungsantworten zu einem Eintrag verschmelzen oder eine gebuchte Korrektur unter „abgewiesen“ steht.
+**Umfang:** B-1029, B-971 (beide `Defekt`, im Lauf autonom gegrillt und geschätzt, Refinement oben in den Stories).
+**Entwickler-Brief:** *Quelle der Wahrheit* `ExerciseFeedbackService.ReportAsync` (Schlüssel) und `FeedbackCorrectionService.JudgeAsync`
+(Urteil). *Guards:* Melden und „gesehen“ dürfen an einem gleichzeitigen Urteil nicht scheitern (darum kein Concurrency-Token auf der
+Spalte); die Rücknahme des Tagesaufgaben-Malus (B-1037, Lauf Q) bleibt unberührt. *Migration:* `FeedbackPracticeAnswer` (eine nullable
+Spalte). *Testweg:* Dienst-Tests mit veraltetem Stand, API-Tests mit echten Übungsantworten, E2E der Rückmeldung.
+
+## Iteration R2 — umgesetzt
+
+- **B-971:** `ClaimAsync` schreibt Status und Urteil per `ExecuteUpdate` nur gegen den gelesenen Stand, in der Transaktion beider Wege.
+- **B-1029:** `ItemReviewEventId` eingefroren (ohne Turmzüge), im Schlüssel und in der Anzeige.
+- **Verifikation:** Mutanten-Probe 12/12 rot nach der letzten Änderung; Suite (Release) 2783 grün, 1 rot (B-1150, außerhalb des
+  Diffs); Migrationsprobe an der Kopie (13/13 Meldungen); E2E 4 passed.
+- **Fünfer-Zähler Sprint R2: 4** – Probe fand M1 grün (Testfall umgestellt), Review 🟡 Turmzug/Kommentar, Review 🟡 AK 3 ohne Test und
+  Anzeige, roter Bestandstest `MeldungBuchtNachMigrationTests`. Nicht gezählt: zwei Anpassungen an den eigenen neuen Tests vor der
+  ersten Messung (Zeitstempel, zusätzlicher Fall für die Item-Bedingung) – Testbau, kein Fund im Increment.
+
+## Runde 3 — Abnahme Sprint R2
+
+- **Vater — abgenommen.** E2E `meldung-berechtigt` und `rueckmeldung` fahren „Sohn meldet → Vater urteilt → Korrektur gebucht“ grün;
+  der Wettlauf selbst ist nur im Dienst-Test herstellbar (vier Fälle, je Bedingung ein roter Mutant).
+- **Sohn — Regressionszeuge.** Melden unverändert erreichbar (`ein-meldungsplatz.spec.ts` grün), keine neue Sperre beim Melden.
+- **Creator — Regressionszeuge.** Gezählte Sicht unverändert (`rueckmeldung.spec.ts` prüft die Zählung).
+
+## Retrospektive Sprint R2
+
+**Nachschau:** B-630 (Sprint R1), ohne Befund, Prüfpunkt in der Story (Lesefenster der Unit gegen die größte echte Unit). Index:
+599 von 648.
+
+- **Was die eigenen Tore durchließen:** Die Behauptung „nur das Kind schreibt die Historie“ stand ungeprüft im Kommentar; erst der
+  Reviewer fand die Schreiber (Nachtrag des Vaters, Turmspiel). Das ist dieselbe Regel wie in pm-loop Step 4 („grep every writer“) –
+  ich habe die Schreiber von `ItemReviewEvent` nur für Löschen gesucht, nicht für das Schreiben. Und ein älterer Migrationstest fiel erst
+  in der vollen Suite, wie `backend/Pugling.Api/CLAUDE.md` es für neue Spalten vorhersagt.
+- **Vorschlag (CR-2, nicht gelandet):** ein Wächter, der für jede neue nullable Spalte einer Tabelle die `*MigrationTests` sucht, die
+  diese Entität **laden** (statt projizieren), und sie meldet. Gemessen müsste vorher werden, wie viele Migrationstests heute Entitäten
+  laden; ohne Messung kein Tor (Konvention „erst messen“).
+- **Bewusst ungedeckt:** dass die Prüfung in derselben Transaktion wie die Buchung liegt (im Prozess nicht messbar).

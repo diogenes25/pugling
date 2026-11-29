@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, rolle/supervisor, bereich/training]
+tags: [typ/story, status/abgenommen, rolle/supervisor, bereich/training]
 aliases: [Zwei Urteile gleichzeitig]
-status: geschaetzt
+status: abgenommen
 prio: P3
 art: Defekt
 groesse: S
@@ -91,3 +91,22 @@ Reviewer `pugling-reviewer`.
 
 - **2026-11-24** — angelegt (Nachtlauf K, Sprint 151, Review-Hinweis 🟢 ohne Zählung).
 - **2026-11-28** — ausformuliert, am Code nachgestellt, autonom gegrillt (`art: Defekt`) und geschätzt im Nachtlauf R: S.
+- **2026-11-29** — gebaut im Nachtlauf R, Sprint R2. `FeedbackCorrectionService.JudgeAsync` merkt Status und Urteil, wie sie
+  gelesen und von `CheckChange` geprüft wurden, und schreibt beide per `ExecuteUpdate` nur dort, wo die Zeile sie noch hat
+  (`ClaimAsync`), in einer Transaktion für beide Wege; 0 Zeilen → `DbUpdateConcurrencyException` → 409 `concurrency_conflict`.
+  Die Rücknahme des Tagesaufgaben-Malus (B-1037) ist unverändert.
+- AK 1, nur das Urteil unterscheidet sich → `UrteilWettlaufTests.cs` `Abgewiesen_Auf_Veraltetem_Stand_Ueberschreibt_Berechtigt_Nicht`;
+  M1 (Bedingung aufs Urteil weg), M4 (`claimed < 0`) → rot. AK 1, nur der Status unterscheidet sich →
+  `Berechtigt_Auf_Inzwischen_Wieder_Geoeffneter_Meldung_Bucht_Nichts`; M2 (Bedingung auf den Status weg) → rot.
+- AK 2, kein Buchen auf veraltetem Stand → `Berechtigt_Auf_Veraltetem_Stand_Bucht_Nichts`; M5 (`ClaimAsync` weg) → rot. Dass die
+  Prüfung in der Transaktion der Buchung liegt, ist im Prozess nicht messbar (Kommentar im Test).
+- AK 3, ohne Gegenspieler → `Ohne_Gegenspieler_Landet_Das_Urteil`; M3 (Vergleich mit dem neuen statt dem gelesenen Stand) → rot;
+  dazu die Bestandstests von B-767/B-768 (`MeldungBuchtNachTests`, `ExerciseFeedbackTests`) grün.
+- Mutanten-Probe mit B-1029 gemeinsam (Tabelle dort), M1–M5 rot. Die erste Messung fand M1 grün (beide Fälle unterschieden
+  sich auch im Status) → Fall umgestellt, nachgemessen rot.
+- Review (`pugling-reviewer`): keine Funde an B-971 außer zwei 🟢 (Kommentar zum Schreib-Lock präzisiert, Testkommentar „außerhalb
+  der Transaktion“ als nicht messbar beschriftet). Bewusst hingenommen: zwei gleichzeitige gleiche Urteile geben dem zweiten 409.
+- Rollengang (Vater): E2E `meldung-berechtigt.spec.ts`, `rueckmeldung.spec.ts`, `ein-meldungsplatz.spec.ts` auf :5232/:5182 gegen
+  die Wegwerf-DB, 4 passed.
+- **2026-11-29** — `abgenommen` (Nachtlauf R).
+

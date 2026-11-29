@@ -11,6 +11,7 @@ vertragsbruch: nein
 quelle: B-623
 grund: ""
 ersetzt_durch: []
+nachgeschaut: 2026-11-29
 ---
 
 # B-630 · Der KI-Creator berücksichtigt die Rückmeldungen beim Erstellen neuer Übungen
@@ -135,4 +136,5 @@ Grundlinie nach dem Zurückspielen grün.
   Testjungen, `--child 1` nicht. Ein Lauf mit dem Sprachmodell (`create`) fand nicht statt (kein Ollama nachts); ob das Modell die
   Regeln befolgt, prüft eine Stichprobe des Vaters.
 - **2026-11-29** — `abgenommen` (Nachtlauf R).
-
+- Commit: `00501357` (Sprint R1).
+- **2026-11-29** — Nachschau (Retro Sprint R2): ohne Befund. Geprüft: Das Briefing liest die Übungen der Unit mit `take: 50` (`BriefingBuilder.cs:80`) und damit auch nur deren Meldungen; an der Kopie hat die größte Unit 20 Übungen (Unit 7), das Fenster schneidet also nichts ab. Das Fenster ist älter als B-630 und gilt für die Titelliste genauso.

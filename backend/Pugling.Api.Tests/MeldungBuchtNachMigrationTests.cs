@@ -101,7 +101,10 @@ public sealed class MeldungBuchtNachMigrationTests
 
             await using (var db = new PuglingDbContext(options))
             {
-                var feedback = await db.ExerciseFeedbacks.AsNoTracking().SingleAsync(f => f.Id == feedbackId);
+                // Projected, not loaded: a feedback column added by a later migration (B-1029's ItemReviewEventId) does not
+                // exist at the target yet.
+                var feedback = await db.ExerciseFeedbacks.AsNoTracking().Where(f => f.Id == feedbackId)
+                    .Select(f => new { f.Status, f.Text, f.TestItemResultId, f.Outcome }).SingleAsync();
                 Assert.Equal((FeedbackStatus.Done, "nur ein l", (int?)null, (FeedbackOutcome?)null),
                     (feedback.Status, feedback.Text, feedback.TestItemResultId, feedback.Outcome));
                 var attempt = await db.TestAttempts.AsNoTracking().SingleAsync(t => t.Id == attemptId);
