@@ -35,6 +35,7 @@ vom Rest; 3 und 4 berühren beide `words/`, also nacheinander; 5 und 6 berühren
 (`screens/main.gd:86`, `_back = _quit`). Im Level gibt es `ui/pause_menu.gd` mit „Weiter/Aufhören“.
 
 **Soll:**
+
 - Oben rechts neben dem Zahnrad (`home.gd` `_build_top`) ein Knopf „Ende“ (Icon: Tür oder X; ggf. neues
   `Icon.Kind.EXIT` in `ui/icon.gd`).
 - Er öffnet eine Rückfrage im Stil des Pause-Menüs: dunkler Schleier, „Willst du aufhören?“, Knöpfe **Ja** (rot)
@@ -71,6 +72,7 @@ auf den nächsten Gegner in `Balance.HERO_RANGE` = 5,5. `knight_look.gd` hat kei
 
 **Soll:** Der Ritter schlägt mit dem Schwert zu – der Spieler steuert damit gezielt, welches Monster fällt
 (erwartet: er geht auf die Wortträger).
+
 - Neue Konstanten in `data/balance.gd` statt `HERO_RANGE`/`HERO_SHOT_INTERVAL`: `HERO_MELEE_RANGE` ≈ 1,6,
   `HERO_SWING_INTERVAL` ≈ 0,7 s, `HERO_MELEE_DAMAGE` ≈ 3 (ein Krieger fällt in 1–2 Schlägen, ein Riese nicht).
 - Schaden ohne Geschoss: Schlag beginnt (Clip `1H_Melee_Attack_Slice_Diagonal`, abwechselnd `…_Chop`), der Treffer
@@ -119,6 +121,7 @@ während die Türme ihre Bedeutungen in der Ziel-Reihenfolge weiterdrehen (`RunS
 jedes Wort eines Trägers, auch wenn schon zehn unbrauchbare herumliegen – so entstand der „Berg“.
 
 **Soll:**
+
 1. **Abwurf aus den Gruppen der gefragten Türme.** Gruppe eines Wortes = seine Stelle in der Server-Liste / 6,
    Gruppe einer Bedeutung = ihre Stelle in der Ziel-Liste / 6 – beide Listen kommen in derselben Gruppierung vom
    Server, das verrät nichts über die Sechsergruppe hinaus. `TokenPool.draw` bekommt die Menge der Gruppen, die
@@ -197,6 +200,7 @@ Kraft seiner Wörter (`core/tower_level.gd`, +1 Schaden je Stufe) und unabhängi
 Füllungen (`TowerAmmo.is_strong` → `strong_shot`). Das Modell ändert sich nie.
 
 **Soll:** Ein Turm sieht man an, wie gut er ist, und er schießt mit jeder Rangstufe etwas Besseres.
+
 - **Ränge** (sichtbar) über den bestehenden Stufen (Zahl):
 
   | Rang | ab Stufe (Vorschlag) | Modell | Geschoss |
@@ -257,6 +261,7 @@ Wörter kein Rang 2), `tests/test_balance.gd` neu gerechnet (Rang 3 schießt lan
 **Ist:** Die Burg ist nur Ziel (`Balance.CASTLE_LIVES`), sie schießt nicht.
 
 **Soll:** Die Burg ist ein Turm, der nie ohne Pfeile dasteht, aber langsamer aufsteigt.
+
 - Ein zusätzlicher `Tower` an `def.castle()` mit eigener Art `data/castle_tower.tres`: Pfeile, Reichweite ≈ 6,
   gemächlicher Takt. `TowerAmmo` bekommt `unlimited: bool` – die Burg verbraucht nichts, eine falsche Zuordnung
   kostet sie nichts an Munition (sie könnte stattdessen Wortwert verlieren – s. Fragen).

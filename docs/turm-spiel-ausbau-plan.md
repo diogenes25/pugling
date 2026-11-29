@@ -2,11 +2,11 @@
 tags: [bereich/turmspiel, typ/plan]
 ---
 
+# Vokabel-Türme: Ausbau zum Endlos-Spiel mit Sammelanreizen
+
 > **Weiter mit Etappe 5:** Die Rückmeldung des Vaters nach der Handy-Runde mit der Etappe-4-APK (Ende-Knopf,
 > Schwert-Ritter, brauchbare Wörter, Lager, Turm-Ränge, Burg als Turm) steht samt Umsetzung in
 > [turm-spiel-etappe-5-plan.md](turm-spiel-etappe-5-plan.md).
-
-# Vokabel-Türme: Ausbau zum Endlos-Spiel mit Sammelanreizen
 
 Stand 2026-11-28 (Etappen 1 bis 4 gebaut, eine Handy-Runde mit der neuen APK gespielt). Auftrag des Vaters: Das Turmspiel soll so lange fesseln wie ein gutes Handyspiel – mit dem Effekt,
 dass das Kind die Vokabeln seines Unterrichtsstoffs lernt. Dieser Plan teilt den Auftrag in Etappen. Technik und

@@ -33,6 +33,7 @@ Budget sitzt dauerhaft am Deckel.
 ## Die Frage an den Vater
 
 Soll eine Klassenarbeit ohne Übungen und Tags
+
 1. den Planer **nicht** unter Druck setzen (ohne Bündel ist der Stoff unbekannt; sie ordnet höchstens die Reihenfolge),
 2. wie heute das ganze Fach unter Druck setzen, oder
 3. verlangen, dass der Vater ein Bündel angibt, bevor der Planer sie liest?

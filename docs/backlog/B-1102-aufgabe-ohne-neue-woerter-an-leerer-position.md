@@ -29,6 +29,7 @@ setzt die API erst mit [B-737](B-737-reset-zum-stichtag.md). Gehört **vor** B-7
 ## Die Frage an den Vater
 
 Soll
+
 1. der Planer einer Position ohne eingeführte Wörter nie 0 neue Wörter geben (mindestens eins, oder er wählt sie dann gar nicht),
 2. der Test ohne prüfbaren Inhalt abgewiesen werden, ohne einen Versuch zu verbrauchen, und die Aufgabe dann als erfüllt gelten, oder
 3. die Aufgabe ohne prüfbaren Inhalt einfach keine Pflicht sein (kein Malus, keine Serie)?

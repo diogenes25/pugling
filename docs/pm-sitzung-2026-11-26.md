@@ -234,7 +234,7 @@ eingespielt – zugleich die Migrationsprobe an echten Daten).
 
 Abgenommen: B-1027, B-733.
 
-## Retrospektive
+## Retrospektive (Sprint 193)
 
 **Nachschau:** B-1023 (Commit `9cf14491`) und B-732 nachgesehen. B-1023: der zweite Leser (`HomeworkResponse.PenaltyCoins`) ist schon
 als Hinweis an B-763 vermerkt, keine Oberfläche zeigt ihn – kein neuer Defekt. B-732: an echten Wegen trägt eine getippte
@@ -260,7 +260,7 @@ belegt. **Neues Tor → der Lauf hält hier**, der Nutzer sieht es zuerst.
 **Bewusst ungedeckt:** Ein Test, der den Lesern einer Historie nur von Hand gesäte Zeilen gibt, bleibt möglich; das fängt weiterhin
 nur ein Review.
 
-## Offene Roadmap (priorisiert)  ·  Konkreter Änderungsstand (für Review)
+## Offene Roadmap (Stand nach Sprint 193)
 
 Siehe `docs/backlog/`. Aus diesem Sprint neu: B-1030 (P2, Fehlerart am Testweg), B-1031 (P2, Tempo vor B-732), B-1028 (P2, Antworten
 des Vaters im Lernstand), B-1029 (P3). Danach geht B-644 mit B-734 (Planer im Schattenmodus) weiter, das das Profil aus B-733 liest.
@@ -371,7 +371,7 @@ Kopie-Server nach der letzten Änderung frisch gestartet (frische Kopie, Migrati
 
 Abgenommen: B-1028 (verengt).
 
-## Retrospektive
+## Retrospektive (Sprint 194)
 
 **Nachschau:** B-733 und B-1027 (Sprint 193, `e18934f0`) nachgesehen. B-1027 ohne neuen Fund (B-1029 lag schon vor). B-733: der
 Nachtrag am falschen Tag ist B-1028 selbst, vom Review bewusst ausgelagert – kein Durchrutscher; `EvaluatedDay.CreatedAt` aus der
@@ -395,7 +395,7 @@ rot belegt (Exit 2 vor der Suite). **Neues Tor → der Lauf hält hier**, der Nu
 **Bewusst ungedeckt:** Format-Regeln jenseits von Leerraum (Analyzer-Stil) prüft weiter nur CI (`dotnet format` mit Analyzern
 ~23 s); zwei gleichzeitige Suite-Läufe bleiben möglich, wenn ich selbst eine Suite starte und dann den Zug beende.
 
-## Offene Roadmap (priorisiert)  ·  Konkreter Änderungsstand (für Review)
+## Offene Roadmap (Stand nach Sprint 194)
 
 Siehe `docs/backlog/`. Weiter geht es mit B-734 (Planer-Kern im Schattenmodus), sobald die stellvertretenden Entscheidungen 19, 21,
 24 aus B-644 bestätigt sind; davor liegt nichts Baubares ohne Entscheidung. Änderungsstand: Migration `ReviewEventDay` (beim
@@ -501,6 +501,7 @@ gesetzt. Index: 592 von 642.
 **Der eine Mechanismus:** In [backend/Pugling.Api/CLAUDE.md](../backend/Pugling.Api/CLAUDE.md) steht unter „Schema &
 Migrationen“ jetzt: Der Test einer Rückfüllung liest den Rohwert per SQL, weil EF unbekannte Enum-Texte still als ersten Wert
 liest.
+
 - Prosa statt Tor, weil ein mechanischer Nachweis (jede neue Enum-Pflichtspalte hat ein `UPDATE`) die Migrationen parsen müsste.
 - Für den einen Fall pro Quartal ist das zu teuer; der Satz steht dort, wo eine Migration geschrieben wird.
 
@@ -509,6 +510,7 @@ liest.
 bliebe ungestempelt, der nächste Stopp misst. Das schwächt ein Tor ab, darum entscheidet der Nutzer (Rückfrage im Abschluss).
 
 **Bewusst ungedeckt:**
+
 - Eine Kür-Position kann Planer-Aufgabe werden ([B-1033](backlog/B-1033-kuer-positionen-im-tagesplan.md), Frage).
 - Eine nach dem Plan eingetragene Pause lässt den eingefrorenen Plan stehen (für B-736).
 - Die E2E des Tagesplans überspringt vor 6 Uhr.
