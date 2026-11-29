@@ -127,3 +127,6 @@ Gemessen am 2026-11-20 auf `main`; Pfade relativ zu `backend/Pugling.Api/`.
   wie der Vorschlag aus B-740, oder kaufmännisch → 5?); **(3)** `ClearGrade` dreht die Stufe nicht zurück (Vorschlag) –
   bestätigen. Seit B-744 (Nachtlauf L) gilt außerdem: ein Fachwechsel verwirft den Schnappschuss; die Note einer solchen
   Arbeit wirkt dann nicht (AK 5 „ohne Schnappschuss“).
+- **2026-11-29** — Nachtlauf Spur d ([Protokoll](../pm-sitzung-2026-11-29-d.md)): **wieder angehalten, nicht gebaut.**
+  Die drei Entscheidungen vom 2026-11-24 (Anker, Kommanote → Stufe, `ClearGrade`) sind weiter unbeantwortet; sie gehören
+  dem Vater, ein autonomer Lauf fällt sie nicht stellvertretend. `wartet_auf` bleibt.
