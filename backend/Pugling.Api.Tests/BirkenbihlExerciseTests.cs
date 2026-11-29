@@ -444,4 +444,172 @@ public class BirkenbihlExerciseTests(PuglingWebAppFactory factory) : IClassFixtu
         });
         Assert.Equal(HttpStatusCode.BadRequest, update.StatusCode);
     }
+    // ---- B-648 -------------------------------------------------------------------------------------------------
+
+    private static object TextConfig(string native, int? idWithGloss = null) => new
+    {
+        learningLang = "en",
+        nativeLang = native,
+        sentences = new[]
+        {
+            new
+            {
+                learningSentence = "Dogs bark loudly.",
+                naturalTranslation = "Hunde bellen laut.",
+                decoding = new object[]
+                {
+                    new { learningWord = "Dogs", gloss = "Hunde", vocabularyId = idWithGloss },
+                    new { learningWord = "bark", gloss = "bellen" },
+                    new { learningWord = "loudly", gloss = (string?)null },
+                },
+            },
+        },
+    };
+
+    private static async Task<JsonElement[]> WordsAsync(HttpClient father, string route, int id) =>
+        [.. (await (await father.GetAsync($"{route}/{id}")).Content.ReadFromJsonAsync<JsonElement>())
+            .GetProperty("config").GetProperty("sentences")[0].GetProperty("decoding").EnumerateArray()];
+
+    private static async Task<JsonElement[]> StoreAsync(HttpClient father, string native) =>
+        [.. (await father.GetFromJsonAsync<JsonElement>($"/api/v1/creator/vocabulary?sourceLanguage=en&targetLanguage={Uri.EscapeDataString(native)}&take=500"))
+            .EnumerateArray()];
+
+    // AK 2: red if NormalizeConfigAsync is removed (ids stay null) or GetOrCreate becomes a blind create (second replace
+    // adds a second entry); the word without a gloss stays without id and without entry.
+    [Fact]
+    public async Task Anlegen_Und_Ersetzen_Verankern_Woerter_Mit_Glosse()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var native = TestApi.UniqueName("n");
+        var route = await CreateSeriesUnitAsync(father);
+        var created = await father.PostAsJsonAsync(route, new { title = "Anker", orderIndex = 1, rewardPoints = 10, config = TextConfig(native) });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var id = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
+
+        var words = await WordsAsync(father, route, id);
+        Assert.False(IsNull(words[0], "vocabularyId"));
+        Assert.False(IsNull(words[1], "vocabularyId"));
+        Assert.True(IsNull(words[2], "vocabularyId"));
+        var store = await StoreAsync(father, native);
+        Assert.Equal(["Dogs=Hunde", "bark=bellen"], store.Select(v => $"{v.GetProperty("word").GetString()}={v.GetProperty("translation").GetString()}")
+            .Order(StringComparer.Ordinal));
+
+        // Replace with the form's shape (no ids) twice: the same entries are found again, nothing is added.
+        foreach (var _ in Enumerable.Range(0, 2))
+            (await father.PutAsJsonAsync($"{route}/{id}", new { title = "Anker", orderIndex = 1, rewardPoints = 10, config = TextConfig(native) }))
+                .EnsureSuccessStatusCode();
+        var after = await WordsAsync(father, route, id);
+        Assert.Equal(words[0].GetProperty("vocabularyId").GetInt32(), after[0].GetProperty("vocabularyId").GetInt32());
+        Assert.Equal(2, (await StoreAsync(father, native)).Length);
+    }
+
+    private async Task<(HttpClient Father, string Route, int ExerciseId, int WordId, int BaseId, string Native)> FormSetupAsync()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var native = TestApi.UniqueName("n");
+        var (route, id) = await CreateExerciseAsync(father, "en", native);
+        var (baseId, _) = await TestApi.CreateStoreVocabAsync(father, "(to) be", "sein", src: "en", tgt: native);
+        var added = await (await father.PostAsJsonAsync($"{route}/{id}/sentences", new { learningSentence = "It is late." }))
+            .Content.ReadFromJsonAsync<JsonElement>();
+        var isWord = added.GetProperty("result").EnumerateArray().Single(w => w.GetProperty("learningWord").GetString() == "is");
+        // The decoder suggests the stored base form for the unknown form.
+        Assert.Equal(baseId, isWord.GetProperty("baseFormSuggestion").GetProperty("vocabularyId").GetInt32());
+        return (father, route, id, isWord.GetProperty("wordId").GetInt32(), baseId, native);
+    }
+
+    // AK 3: red if the field is missing in the contract (400 unknown_field), BaseFormId is left out, or the form is
+    // created twice on a second confirmation.
+    [Fact]
+    public async Task Grundform_Bestaetigen_Legt_Die_Form_Einmal_An_Und_Verknuepft()
+    {
+        var (father, route, id, wordId, baseId, native) = await FormSetupAsync();
+        var body = new { baseForm = new { baseFormId = baseId, tense = "present", person = "3", number = "singular" } };
+
+        var res = await father.PutAsJsonAsync($"{route}/{id}/words/{wordId}", body);
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        var word = await res.Content.ReadFromJsonAsync<JsonElement>();
+        var formId = word.GetProperty("vocabularyId").GetInt32();
+        var form = await father.GetFromJsonAsync<JsonElement>($"/api/v1/creator/vocabulary/{formId}");
+        Assert.Equal(baseId, form.GetProperty("baseFormId").GetInt32());
+        Assert.False(form.GetProperty("verb").GetProperty("isBaseForm").GetBoolean());
+        Assert.Equal("present", form.GetProperty("verb").GetProperty("tense").GetString());
+        Assert.Equal("Verb", form.GetProperty("partOfSpeech").GetString());
+
+        var again = await (await father.PutAsJsonAsync($"{route}/{id}/words/{wordId}", body)).Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(formId, again.GetProperty("vocabularyId").GetInt32());
+        Assert.Single(await StoreAsync(father, native), v => v.GetProperty("word").GetString() == "is");
+    }
+
+    // AK 3: red if the language-pair check is left out (a base form from another pair would be linked).
+    [Fact]
+    public async Task Grundform_Aus_Fremdem_Sprachpaar_Ist_Invalid_Reference()
+    {
+        var (father, route, id, wordId, _, _) = await FormSetupAsync();
+        var (foreignId, _) = await TestApi.CreateStoreVocabAsync(father, "(to) be", "sein", src: "en", tgt: TestApi.UniqueName("x"));
+
+        var res = await father.PutAsJsonAsync($"{route}/{id}/words/{wordId}", new { baseForm = new { baseFormId = foreignId } });
+
+        Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+        Assert.Equal("invalid_reference", (await res.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+    }
+    // Review fix (B-648): the endpoint holds the decoder's rule for a base form. Red if the check goes - an inflected
+    // form would become a base (chain), a noun a verb's infinitive.
+    [Theory]
+    [InlineData("inflected")]
+    [InlineData("noun")]
+    public async Task Grundform_Muss_Eine_Grundform_Sein(string kind)
+    {
+        var (father, route, id, wordId, baseId, native) = await FormSetupAsync();
+        int candidate;
+        if (kind == "noun")
+        {
+            (candidate, _) = await TestApi.CreateStoreVocabAsync(father, "beach", "Strand", src: "en", tgt: native);
+            (await father.PatchAsJsonAsync($"/api/v1/creator/vocabulary/{candidate}", new { partOfSpeech = "Noun" })).EnsureSuccessStatusCode();
+        }
+        else
+        {
+            var baseKey = (await father.GetFromJsonAsync<JsonElement>($"/api/v1/creator/vocabulary/{baseId}")).GetProperty("key").GetString();
+            var res0 = await father.PostAsJsonAsync("/api/v1/creator/vocabulary", new
+            {
+                sourceLanguage = "en",
+                targetLanguage = native,
+                word = "was",
+                translation = "war",
+                baseFormKey = baseKey,
+            });
+            candidate = (await res0.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
+        }
+
+        var res = await father.PutAsJsonAsync($"{route}/{id}/words/{wordId}", new { baseForm = new { baseFormId = candidate } });
+
+        Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+        Assert.Equal("validation_error", (await res.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+    }
+
+    // Review fix (B-648): an existing entry with the same word and gloss that already belongs to another base form is
+    // refused, not rewritten. Red if ConfirmFormAsync overwrites its verb details (Infinitive would name the new base
+    // while BaseFormId kept the old one).
+    [Fact]
+    public async Task Fremd_Verknuepfte_Form_Wird_Nicht_Umgeschrieben()
+    {
+        var (father, route, id, wordId, baseId, native) = await FormSetupAsync();
+        var (otherBase, otherKey) = await TestApi.CreateStoreVocabAsync(father, "(to) exist", "existieren", src: "en", tgt: native);
+        var existing = (await (await father.PostAsJsonAsync("/api/v1/creator/vocabulary", new
+        {
+            sourceLanguage = "en",
+            targetLanguage = native,
+            word = "is",
+            translation = "sein",
+            baseFormKey = otherKey,
+            partOfSpeech = "Verb",
+            verb = new { isBaseForm = false, infinitive = "(to) exist" },
+        })).Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
+
+        var res = await father.PutAsJsonAsync($"{route}/{id}/words/{wordId}", new { baseForm = new { baseFormId = baseId } });
+
+        Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+        var stored = await father.GetFromJsonAsync<JsonElement>($"/api/v1/creator/vocabulary/{existing}");
+        Assert.Equal(otherBase, stored.GetProperty("baseFormId").GetInt32());
+        Assert.Equal("(to) exist", stored.GetProperty("verb").GetProperty("infinitive").GetString());
+    }
 }

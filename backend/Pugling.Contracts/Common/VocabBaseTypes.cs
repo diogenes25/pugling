@@ -33,26 +33,36 @@ public enum PartOfSpeech
     Other = 11,
 }
 
-/// <summary>Grammatical gender of a noun in the target language.</summary>
+/// <summary>Grammatical gender of a noun in the learnt language (the language of <c>Word</c>).</summary>
 public enum Genus
 {
-    /// <summary>Masculine ("der").</summary>
+    /// <summary>Masculine ("le", "der").</summary>
     Masculine,
-    /// <summary>Feminine ("die").</summary>
+    /// <summary>Feminine ("la", "die").</summary>
     Feminine,
-    /// <summary>Neuter ("das").</summary>
+    /// <summary>Neuter ("das"; Latin "templum").</summary>
     Neuter,
 }
 
-/// <summary>Noun-specific details.</summary>
+/// <summary>
+/// Noun-specific details of the learnt word, i.e. of <c>Word</c> in its source language - not of the German
+/// translation: "la ville" carries article "la" and gender feminine, Latin "pater" gender masculine and genitive
+/// "patris". A hint's German article is read from the translation ("die Stadt"). Complete means: article, gender and
+/// plural in a language with grammatical gender (fr, de, es, it), the plural in English, genitive and gender in Latin.
+/// </summary>
 public class NounInfo
 {
-    /// <summary>Definite article in the target language (e.g. "der", "die", "das").</summary>
+    /// <summary>
+    /// Definite article of the learnt word ("la", "le", "l'"). A <c>Word</c> that starts with an article of its language
+    /// must carry the same one here; the store refuses a contradiction.
+    /// </summary>
     public string? Article { get; set; }
-    /// <summary>Grammatical gender in the target language.</summary>
+    /// <summary>Grammatical gender of the learnt word.</summary>
     public Genus? Genus { get; set; }
-    /// <summary>Plural form in the target language (e.g. "die Pferde").</summary>
+    /// <summary>Plural form of the learnt word (e.g. "les villes", "houses").</summary>
     public string? Plural { get; set; }
+    /// <summary>Genitive singular of the learnt word, for Latin (e.g. "patris" for "pater").</summary>
+    public string? Genitive { get; set; }
 }
 
 /// <summary>Verb-specific details / conjugation metadata.</summary>

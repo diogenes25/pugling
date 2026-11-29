@@ -575,6 +575,15 @@ export type PracticeCard = S["PracticeCard"];
 /** Ein Wortpaar der Birkenbihl-Dekodierung: Wort der Lernsprache + wörtliche Bedeutung (`gloss`). */
 export type WordPair = S["WordPair"];
 
+/** Ein dekodiertes Wort der Creator-Werkzeuge (B-648): Glosse, Karte, Kandidaten und ggf. ein Grundform-Vorschlag. */
+export type DecodedWord = S["DecodedWord"];
+/** Ein dekodierter Satz: Original, natürliche Übersetzung, die Wörter. */
+export type DecodedSentence = S["DecodedSentence"];
+/** Eine wählbare Vokabelkarte (Kandidat oder Grundform-Vorschlag). */
+export type VocabCandidate = S["VocabCandidate"];
+/** Korrektur eines Wortes: Karte, freie Glosse oder Bestätigung einer Grundform (B-648). */
+export type WordOverride = S["WordOverride"];
+
 /** Antwort zu einer Übungskarte: getippt (`givenAnswer`) oder Selbsteinschätzung (`wasKnown`). */
 export type ReviewInput = S["ReviewDto"];
 

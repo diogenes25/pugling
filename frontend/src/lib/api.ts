@@ -37,6 +37,7 @@ import type {
   TextbookResponse, CreateTextbookDto, UpdateTextbookDto,
   Remark, CreateRemarkDto, UpdateRemarkDto, RemarkCategory, RemarkStatus,
   RemarkComment, CreateRemarkCommentDto, SortDir,
+  DecodedSentence, DecodedWord, WordOverride,
 } from "./types";
 import { recordHttpError, recordNetworkError } from "./remarks";
 
@@ -542,6 +543,16 @@ export const api = {
     http<ExerciseWriteResult>(`${V1}/creator/textbook-series/${seriesId}/units/${seriesUnitId}/${typeRoute}/${id}`, "PUT", payload),
   deleteExercise: (seriesId: number, seriesUnitId: number, typeRoute: string, id: number) =>
     http<void>(`${V1}/creator/textbook-series/${seriesId}/units/${seriesUnitId}/${typeRoute}/${id}`, "DELETE"),
+  // Birkenbihl-Werkzeuge (B-648): Satz dekodiert anfügen, ein Wort korrigieren bzw. seine Grundform bestätigen,
+  // und die zustandslose Vorschau (liefert die Grundform-Vorschläge für schon gespeicherte Sätze).
+  // `typeRoute` aus dem Server-Manifest wie bei updateExercise, nicht hier ausgeschrieben.
+  addBirkenbihlSentence: (seriesId: number, seriesUnitId: number, typeRoute: string, id: number, learningSentence: string, naturalTranslation: string) =>
+    http<DecodedSentence>(`${V1}/creator/textbook-series/${seriesId}/units/${seriesUnitId}/${typeRoute}/${id}/sentences`, "POST",
+      { learningSentence, naturalTranslation }),
+  setBirkenbihlWord: (seriesId: number, seriesUnitId: number, typeRoute: string, id: number, wordId: number, body: WordOverride) =>
+    http<DecodedWord>(`${V1}/creator/textbook-series/${seriesId}/units/${seriesUnitId}/${typeRoute}/${id}/words/${wordId}`, "PUT", body),
+  decodeBirkenbihl: (learningLang: string, nativeLang: string, learningSentence: string) =>
+    http<DecodedSentence>(`${V1}/creator/birkenbihl/decode`, "POST", { learningLang, nativeLang, learningSentence, naturalTranslation: null }),
 
   // RWX-Rechte an einer Übung: mehrere Owner möglich, Write/Execute je Creator. Lesen darf jeder – dafür
   // gibt es kein Grant. Rechte vergeben/entziehen darf nur ein Owner.

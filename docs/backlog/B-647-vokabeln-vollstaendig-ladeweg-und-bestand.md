@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt]
+tags: [typ/story, status/in-arbeit]
 aliases: []
-status: geschaetzt
+status: in-arbeit
 prio: P2
 art: Wunsch
 groesse: L
@@ -11,6 +11,7 @@ vertragsbruch: ja
 quelle: B-646
 grund: ""
 ersetzt_durch: []
+wartet_auf: "frontend-reviewer, Mutanten-Probe und Rollengang nach dem Halt von Nachtlauf C (Fund-Zähler 6)"
 ---
 
 # B-647 · Vokabeln vollständig: Definition, Ladeweg und Bestand
@@ -158,3 +159,8 @@ sind schon abgetrennt.
 
 - **2026-11-17** — aus B-646 geteilt (Entscheidung 8), Stufe `gegrillt` mit den Entscheidungen 1–3, 6, 7 aus B-646.
 - **2026-11-17** — geschätzt: L, beides, keine Migration, Vertragsbruch in der Bedeutung (Entscheidung 9 aus B-646, beim Schätzen mit dem Vater nachgeholt).
+- **2026-11-29** — geteilt (Nachtlauf C): der Datenteil (AK 5, die Wortart-Zählung aus AK 7, AK 8; Angriffsplan 4–6) läuft als [B-1220](B-1220-vokabelbestand-nachfuellen.md) weiter, weil er die Stichprobe des Vaters braucht. Hier bleiben AK 1–4 und 6 sowie die Tipp-Zählung aus AK 7.
+- **2026-11-29** — in Arbeit (Nachtlauf C, Sprint C1): `VocabularyGrammar` (Vollständigkeit + Widerspruch), `NounInfo.Genitive`, Filter in-memory über eine schmale Projektion (Seite und `X-Total-Count` bleiben in SQL), Tipp aus der Übersetzung, Seed, Editor-Feld Genitiv, `laden.py` mit sechs Grammatik-Spalten und Anlage über `POST creator/vocabulary`. Auslegung von Entscheidung 2: Englisch hat keinen lexikalischen Artikel und kein Genus, ein englisches Nomen braucht nur den Plural; eine unbekannte Sprache ebenso.
+- **2026-11-29** — Risiko 2 auf einer Kopie der echten DB gemessen (`tipp_zaehlung.py`, Lauf-C-Scratchpad): 7 Einträge tragen Nomen-Angaben, alle aus dem Seed (`house`, sechs französische); bei allen 7 ändert sich der Tipp (`house`: „das“ → keiner; die französischen: keiner → „die/das/der“). **Keiner davon steckt in einer Position eines aktiven Plans** – der sichtbare Tipp in den laufenden Plänen der Söhne bleibt gleich.
+- **2026-11-29** — `pugling-reviewer` (Nachtlauf C): keine 🔴, fünf 🟡, sechs 🟢. Behoben (Code/Tests, je auf den Zähler): Grundform muss Verb/unbestimmt ohne eigene Grundform sein (R1), eine fremd verknüpfte oder andersartige vorhandene Form wird abgewiesen statt umgeschrieben (R2), die Faltung kennt `l’` (R3), `laden.py --pruefen` prüft den Artikel-Widerspruch offline. Rote Proben `mutant-probe.py`: R1 rot, R2 rot, R3 rot (je erwartet rot, gemessen rot; Grundlinie danach grün). 🟡 Tipp-Änderung (Risiko 2) war schon gemessen: 7 Seed-Einträge, keiner in einem aktiven Plan – nur Doku. 🟢: Summaries von `WordOverride`/`SetWord` nachgezogen, die Absichtserklärung zu „goes“ beschriftet; offen (ohne Zählung): Groß-/Kleinschreibung beim Verankern („Dogs“ statt „dogs“), kein `baseFormId` im PATCH-Vergleich von `laden.py`, `BaseFormKey`-Fehler im Batch nach schon geänderter Entität (vorbestehend).
+- **2026-11-29** — **angehalten, nicht abgenommen** (Nachtlauf C): Mit den vier 🟡-Behebungen stand der Fund-Zähler des Sprints bei 6 (> 5, Freigabe 3, strenge Lesart nach Freigabe 11) – der Lauf endet. Nicht mehr gelaufen: `frontend-reviewer`, die vorbereitete Mutanten-Probe (32 Backend, 5 Frontend, Datei im Lauf-C-Scratchpad), der Rollengang an der DB-Kopie. Bleibt `in-arbeit`.

@@ -56,7 +56,7 @@ public class VocabAgentApiTests(PuglingWebAppFactory factory) : IClassFixture<Pu
             word = "full",
             translation = "voll",
             partOfSpeech = "Noun",
-            noun = new { article = "das" },
+            noun = new { article = "das", plural = "fulls" },
         });
         // translated, but part of speech Other → incomplete, not untranslated
         await CreateAsync(father, new { sourceLanguage = sl, targetLanguage = "fb", word = "half", translation = "halb" });

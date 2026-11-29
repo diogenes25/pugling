@@ -23121,7 +23121,7 @@
         "tags": [
           "Creator \u2013 Birkenbihl"
         ],
-        "summary": "Swaps the meaning of a single word (homonym correction). With \u0060vocabularyId\u0060, the gloss follows\nthe chosen card; with only \u0060gloss\u0060, a free gloss without a card is set.",
+        "summary": "Swaps the meaning of a single word (homonym correction). With \u0060vocabularyId\u0060, the gloss follows\nthe chosen card; with only \u0060gloss\u0060, a free gloss without a card is set. With \u0060baseForm\u0060, the word is\nstored as an inflected form of that base form and linked (B-648).",
         "parameters": [
           {
             "name": "seriesId",
@@ -33064,7 +33064,7 @@
           {
             "name": "incomplete",
             "in": "query",
-            "description": "true = only incomplete entries (no translation / part of speech \u0022Other\u0022 / missing noun/verb details).",
+            "description": "true = only incomplete entries: no translation, part of speech \u0022Other\u0022, a noun without the\ndetails of its (source) language - article, gender and plural in fr/de/es/it, the plural in English, genitive and\ngender in Latin - or a verb without verb details, or an inflected verb form without its base form.",
             "schema": {
               "type": "boolean"
             }
@@ -35244,6 +35244,45 @@
           }
         },
         "description": "Response of the test start. Class-test mode is strictly server-driven: **no** questions are sent\nin bulk, only the metadata. The client fetches the questions one at a time via the \u0060next\u0060 endpoint (no going back)."
+      },
+      "BaseFormConfirmation": {
+        "required": [
+          "baseFormId"
+        ],
+        "type": "object",
+        "properties": {
+          "baseFormId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Store id of the base form (\u0022be\u0022 for \u0022is\u0022).",
+            "format": "int32"
+          },
+          "tense": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Tense of the form (e.g. \u0022present\u0022)."
+          },
+          "person": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Person (e.g. \u00223\u0022)."
+          },
+          "number": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Number (e.g. \u0022singular\u0022)."
+          }
+        },
+        "description": "Confirms a suggested (or chosen) base form for an inflected word of a Birkenbihl text (B-648). The base form must be a\nstore entry of the exercise\u0027s language pair. Tense, person and number describe the form and are optional."
       },
       "BatchItemResult": {
         "required": [
@@ -39155,9 +39194,19 @@
             "items": {
               "$ref": "#/components/schemas/VocabCandidate"
             }
+          },
+          "baseFormSuggestion": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/VocabCandidate"
+              }
+            ]
           }
         },
-        "description": "A decoded word of the output: LearningWord in the learning language \u2192 literal gloss\nGloss. Gloss/VocabularyId/Self\nare \u0060null\u0060 if the word is not (yet) in the vocabulary store. Candidates is only\npopulated for ambiguous words (several matching cards \u2013 the supervisor can pick the right one via the word endpoint)."
+        "description": "A decoded word of the output: LearningWord in the learning language \u2192 literal gloss\nGloss. Gloss/VocabularyId/Self\nare \u0060null\u0060 if the word is not (yet) in the vocabulary store. Candidates is only\npopulated for ambiguous words (several matching cards \u2013 the supervisor can pick the right one via the word endpoint).\nThe lookup also finds an entry stored with its article or \u0022to\u0022 (\u0022ville\u0022 \u2192 \u0022la ville\u0022, \u0022live\u0022 \u2192 \u0022(to) live\u0022); an exact\nspelling comes first. BaseFormSuggestion is set only for a word without any hit: the store entry of\nits guessed base form (\u0022is\u0022 \u2192 \u0022be\u0022), to be confirmed via BaseFormConfirmation? WordOverride.BaseForm (B-648)."
       },
       "DecodePreviewInput": {
         "required": [
@@ -49496,7 +49545,7 @@
               "null",
               "string"
             ],
-            "description": "Definite article in the target language (e.g. \u0022der\u0022, \u0022die\u0022, \u0022das\u0022)."
+            "description": "Definite article of the learnt word (\u0022la\u0022, \u0022le\u0022, \u0022l\u0027\u0022). A \u0060Word\u0060 that starts with an article of its language\nmust carry the same one here; the store refuses a contradiction."
           },
           "genus": {
             "oneOf": [
@@ -49504,7 +49553,7 @@
                 "type": "null"
               },
               {
-                "description": "Grammatical gender in the target language.",
+                "description": "Grammatical gender of the learnt word.",
                 "$ref": "#/components/schemas/Genus"
               }
             ]
@@ -49514,10 +49563,17 @@
               "null",
               "string"
             ],
-            "description": "Plural form in the target language (e.g. \u0022die Pferde\u0022)."
+            "description": "Plural form of the learnt word (e.g. \u0022les villes\u0022, \u0022houses\u0022)."
+          },
+          "genitive": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Genitive singular of the learnt word, for Latin (e.g. \u0022patris\u0022 for \u0022pater\u0022)."
           }
         },
-        "description": "Noun-specific details."
+        "description": "Noun-specific details of the learnt word, i.e. of \u0060Word\u0060 in its source language - not of the German\ntranslation: \u0022la ville\u0022 carries article \u0022la\u0022 and gender feminine, Latin \u0022pater\u0022 gender masculine and genitive\n\u0022patris\u0022. A hint\u0027s German article is read from the translation (\u0022die Stadt\u0022). Complete means: article, gender and\nplural in a language with grammatical gender (fr, de, es, it), the plural in English, genitive and gender in Latin."
       },
       "ObjectiveKind": {
         "enum": [
@@ -58583,9 +58639,19 @@
               "null",
               "string"
             ]
+          },
+          "baseForm": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BaseFormConfirmation"
+              }
+            ]
           }
         },
-        "description": "Correction of a single word. VocabularyId set \u2192 the gloss follows this card\n(correct meaning for homonyms). Only Gloss set \u2192 free gloss without a card. Both\nempty \u2192 remove gloss (word stays undecoded)."
+        "description": "Correction of a single word. VocabularyId set \u2192 the gloss follows this card\n(correct meaning for homonyms). Only Gloss set \u2192 free gloss without a card. Both\nempty \u2192 remove gloss (word stays undecoded). BaseForm set \u2192 the word is an inflected form of that\nstore entry: it is stored as its own entry with a link to the base form and linked to the word (B-648); the gloss is\nGloss if given, else the base form\u0027s translation. Confirming the same form again reuses the entry and\nkeeps its gloss. BaseForm wins over VocabularyId. The base form must be a verb (or\nunclassified) without a base form of its own, and an existing entry of another base form or part of speech is refused."
       },
       "WordPair": {
         "required": [
