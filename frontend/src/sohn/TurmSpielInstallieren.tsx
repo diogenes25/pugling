@@ -35,3 +35,32 @@ export function TurmSpielInstallieren() {
     </div>
   );
 }
+
+/** Where the API serves the tower game's web build (Program.cs); a plain page outside the SPA router. */
+export const TURM_WEB_URL = "/turm/";
+/** The build's data file: probing it (not the folder) tells a real build from the SPA fallback by content type. */
+const TURM_WEB_PROBE_URL = "/turm/index.pck";
+
+/**
+ * Play button for the tower game's web build, on every device. Hidden until the server really has the build: the SPA
+ * fallback answers any unknown path with index.html, so the probe must not come back as a web page.
+ */
+export function TurmSpielImBrowser() {
+  const { t } = useTranslation();
+  const [available, setAvailable] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    fetch(TURM_WEB_PROBE_URL, { method: "HEAD" })
+      .then((r) => { if (alive) setAvailable(r.ok && !(r.headers.get("content-type") ?? "").includes("text/html")); })
+      .catch(() => { /* offline or no server: no button, nothing to report */ });
+    return () => { alive = false; };
+  }, []);
+
+  if (!available) return null;
+  return (
+    <a href={TURM_WEB_URL} className="btn ghost" style={{ display: "block", textDecoration: "none", marginBottom: 10 }}>
+      {t("account.playTower")}
+    </a>
+  );
+}

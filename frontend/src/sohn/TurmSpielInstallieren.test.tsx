@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import "../lib/i18n";
-import { TURM_APK_URL, TurmSpielInstallieren } from "./TurmSpielInstallieren";
+import { TURM_APK_URL, TURM_WEB_URL, TurmSpielImBrowser, TurmSpielInstallieren } from "./TurmSpielInstallieren";
 
 const ANDROID = "Mozilla/5.0 (Linux; Android 14; Xiaomi) Chrome/120 Mobile";
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Safari/604";
@@ -49,6 +49,25 @@ describe("TurmSpielInstallieren", () => {
     vi.stubGlobal("fetch", fetchMock);
     render(<TurmSpielInstallieren />);
     expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+});
+
+describe("TurmSpielImBrowser", () => {
+  it("zeigt den Knopf auf jedem Gerät, wenn der Server den Web-Build ausliefert", async () => {
+    setUserAgent(IPHONE);
+    const fetchMock = reply("application/octet-stream");
+    vi.stubGlobal("fetch", fetchMock);
+    render(<TurmSpielImBrowser />);
+    const link = await screen.findByRole("link");
+    expect(link.getAttribute("href")).toBe(TURM_WEB_URL);
+  });
+
+  it("bleibt weg, wenn der Server eine Webseite liefert (SPA-Fallback ohne Build)", async () => {
+    const fetchMock = reply("text/html");
+    vi.stubGlobal("fetch", fetchMock);
+    render(<TurmSpielImBrowser />);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     expect(screen.queryByRole("link")).toBeNull();
   });
 });

@@ -3,7 +3,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { api } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
 import { ledgerLabelKey, signedAmount } from "../lib/labels";
-import { TurmSpielInstallieren } from "./TurmSpielInstallieren";
+import { TurmSpielImBrowser, TurmSpielInstallieren } from "./TurmSpielInstallieren";
 import type { Paged, WalletBalance, WalletEntry } from "../lib/types";
 
 export function SohnKonto() {
@@ -27,6 +27,7 @@ export function SohnKonto() {
           die trägt die fünf Orte, an denen gespielt und ausgegeben wird – dies ist eine Einstellung. */}
       <Link to="/sohn/ich" className="btn ghost" style={{ display: "block", textDecoration: "none", marginBottom: 10 }}>{t("account.aboutMe")}</Link>
 
+      <TurmSpielImBrowser />
       <TurmSpielInstallieren />
 
       <h3 className="screen-title" style={{ fontSize: 18 }}>{t("account.history")}</h3>
