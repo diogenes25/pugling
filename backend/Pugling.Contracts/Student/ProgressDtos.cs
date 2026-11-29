@@ -37,21 +37,35 @@ public record TodayResponse(int ChildId, DateOnly Day, bool DutyDone, int GoalsT
 public record ProgressResponse(int PlanId, DateOnly StartDate, DateOnly? EndDate, int DaysComplete,
     int TotalDays, int TotalPoints, int CurrentStreak, IReadOnlyList<ProgressDay> Days);
 
-/// <summary>Learning progress of a child on an item (front/back from the store, canonically word → translation).</summary>
+/// <summary>
+/// Learning progress of a child on an item (front/back from the store, canonically word → translation).
+/// <paramref name="KnowledgePercent"/> is the word's knowledge grade (B-1158) next to <paramref name="MasteryPercent"/>: the
+/// mastery is the Leitner box, the knowledge grade weighs how the word was known (typed beats picked beats self-assessed)
+/// and falls after a long pause. It belongs to the store word, so every item of one word carries the same value.
+/// </summary>
 public record ItemProgressResponse(int ItemId, int ExerciseId, int VocabularyId, string Front, string Back,
     int Box, int MaxBox, int MasteryPercent, int SeenCount, int CorrectCount,
     DateOnly? IntroducedAt, DateTime? LastAnswerAt, bool? LastCorrect,
-    [property: System.Text.Json.Serialization.JsonPropertyName("vocabulary")] string Vocabulary);
+    [property: System.Text.Json.Serialization.JsonPropertyName("vocabulary")] string Vocabulary,
+    int KnowledgePercent = 0);
 
 /// <summary>
 /// Aggregated word mastery status across all exercises that use this store word. <c>SourceLanguage</c>/<c>TargetLanguage</c>
 /// are the store entry's language pair (B-584): the father's review groups a page of weak words by it, because one review
-/// takes one pair.
+/// takes one pair. <c>KnowledgePercent</c> (B-1158) is the word's knowledge grade, see <see cref="ItemProgressResponse"/>.
 /// </summary>
 public record WordMasteryResponse(int VocabularyId, string Word, string Translation, int ItemCount,
     int AvgMasteryPercent, int MinBox, int SeenCount, int CorrectCount, int CorrectPercent,
     [property: System.Text.Json.Serialization.JsonPropertyName("vocabulary")] string Vocabulary,
-    string SourceLanguage = "", string TargetLanguage = "");
+    string SourceLanguage = "", string TargetLanguage = "", int KnowledgePercent = 0);
+
+/// <summary>
+/// How one answer moved the knowledge grade of its word (B-1158): <paramref name="From"/> is the grade just before the answer
+/// (after a pause already lowered by the decay), <paramref name="To"/> the grade after it. Equal values mean the answer did not
+/// count for the grade (a repeat within the session, a learn card already counted). Never sent where the answer itself is still
+/// secret - the test shows it on its result screen, not per question.
+/// </summary>
+public record KnowledgeJump(int From, int To);
 
 /// <summary>A logged answer event from the item history.</summary>
 public record HistoryResponse(DateTime At, string Source, int StageValue, string? GivenAnswer,

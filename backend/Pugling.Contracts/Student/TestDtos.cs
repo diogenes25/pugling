@@ -109,9 +109,13 @@ public record SubmitDto(List<AnswerDto>? Answers);
 /// <c>Misspelled</c> marks a wrong typed answer that is the right word with a small spelling slip (B-524). It is
 /// display only - the item stays wrong and counts as wrong in the score.
 /// </para>
+/// <para>
+/// <c>Knowledge</c> (B-1158) is how this answer moved the knowledge grade of its word. It rides on the result and not on the
+/// per-question acknowledgement: the test does not reveal a verdict while it runs.
+/// </para>
 /// </summary>
 public record ItemOutcome(int ItemIndex, string Prompt, string Expected, string? GivenAnswer, bool WasCorrect,
-    int? GapIndex = null, bool Misspelled = false);
+    int? GapIndex = null, bool Misspelled = false, KnowledgeJump? Knowledge = null);
 
 /// <summary>
 /// Overall result of the class test incl. pass threshold.

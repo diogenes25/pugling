@@ -355,7 +355,7 @@ public class TowerGameService(PuglingDbContext db, IDataProtectionProvider prote
 
         var item = new ContentItem(0, tower.Meaning, tower.Foreign, [tower.Foreign], ItemId: tower.ItemId,
             VocabularyId: tower.VocabularyId);
-        await progress.RecordAsync(childId, tower.ExerciseId, item, correct, 0, token.Foreign, ItemReviewSource.Game,
+        var knowledge = await progress.RecordAsync(childId, tower.ExerciseId, item, correct, 0, token.Foreign, ItemReviewSource.Game,
             run.PlanPositionId, today, countsForMastery, accentSlip: false,
             // B-732: a tower is a pick among the words on the board, never typed - no error kind.
             errorKind: null, ct);
@@ -364,7 +364,7 @@ public class TowerGameService(PuglingDbContext db, IDataProtectionProvider prote
         Beat(run);
         await db.SaveChangesAsync(ct);
 
-        return new TowerAssignResult(correct, tower.Foreign);
+        return new TowerAssignResult(correct, tower.Foreign, knowledge);
     }
 
     /// <summary>

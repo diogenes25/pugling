@@ -108,6 +108,7 @@ function ProgressForPlan({ planId }: { planId: number }) {
 
       <BadgesGallery />
 
+      <Link to="/sohn/woerter" className="btn ghost" style={{ textDecoration: "none" }}>{t("progress.myWords")}</Link>
       <Link to="/sohn" className="btn gold" style={{ textDecoration: "none" }}>{t("progress.toMission")}</Link>
     </div>
   );

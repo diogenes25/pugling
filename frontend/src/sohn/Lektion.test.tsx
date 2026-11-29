@@ -186,6 +186,16 @@ describe("Blatt", () => {
     expect(blatt.textContent).toContain("Nächste Fälligkeit: 16.11.2026");
   });
 
+  it("zeigt bei richtig UND falsch den Sprung des Wissensgrads, ohne Sprung keine Zeile (B-1158)", () => {
+    // Rot, wenn der Sprung nur bei richtig stünde (ein Fehler zeigt den Rückgang genauso), wenn er in beiden Fällen fehlte,
+    // oder wenn ohne Sprung eine leere Zeile „Wissen % → %“ dastünde.
+    const richtig = zeige(r({ wissen: { von: 40, nach: 100 } }));
+    expect(richtig.textContent).toContain("Dein Wissen wächst: 40 % → 100 %");
+    const falsch = zeige(r({ richtig: false, loesung: "die Straße", wissen: { von: 100, nach: 50 } }));
+    expect(falsch.textContent).toContain("Das Wort wackelt: 100 % → 50 %");
+    expect(zeige(r({ wissen: null })).querySelector(".wissen-sprung")).toBeNull();
+  });
+
   it("zeigt bei falsch die eigene Antwort lesbar und die Lösung, aber keine Münzen", () => {
     // Rot, wenn die eigene Antwort oder die Lösung fehlte – das ist die Lehre der Karte (B-420).
     // `muenzen: 2` mit Absicht: nur so trägt die Zusicherung „keine Münzen“ etwas – sie fällt, wenn ein falsches Blatt

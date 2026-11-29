@@ -180,6 +180,10 @@ public record CardShownDto(int ItemIndex);
 /// comes back at its next due date) and <see cref="Combo"/> carries on unbroken. Only in practice: the test stays strict.
 /// </para>
 /// <para>
+/// <see cref="Knowledge"/> (B-1158) is how this answer moved the knowledge grade of its word; <c>null</c> where no word was
+/// recorded (no credited atom, content without a store word).
+/// </para>
+/// <para>
 /// <see cref="Explanation"/> (B-529) says why the answer is right or wrong - the rule hint of a rule task or the explanation of a vocabulary item (B-583);
 /// <c>null</c> where no atom was hit; <c>null</c> for content that has no explanation.
 /// </para>
@@ -197,4 +201,4 @@ public record CardShownDto(int ItemIndex);
 public record ReviewOutcome(bool WasCorrect, string? Expected, int Awarded, int Box,
     DateOnly? DueOn, int Combo, int ComboBonus, int SpeedBonus, PracticeCard? Next, bool Done, bool Misspelled = false,
     string? Explanation = null, bool RepeatsAtEnd = false, bool TaskDone = false,
-    int CompletionBonus = 0, bool AccentSlip = false);
+    int CompletionBonus = 0, bool AccentSlip = false, KnowledgeJump? Knowledge = null);

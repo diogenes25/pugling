@@ -294,6 +294,12 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
     /// <summary>Default Leitner intervals in days (index = box; index 0 unused).</summary>
     private static readonly int[] DefaultBoxIntervalDays = [0, 1, 2, 4, 7, 14];
 
+    /// <summary>
+    /// The default interval in days of a box (clamped to the box range). For what has no position to ask, such as a word's
+    /// knowledge grade across plans (B-1158).
+    /// </summary>
+    public static int DefaultIntervalDays(int box) => DefaultBoxIntervalDays[Math.Clamp(box, 1, DefaultBoxIntervalDays.Length - 1)];
+
     /// <summary>Leitner intervals of the position (own, otherwise default).</summary>
     public IReadOnlyList<int> BoxIntervals(PlanPosition pos) =>
         pos.BoxIntervalDays is { Count: > 1 } custom ? custom : DefaultBoxIntervalDays;

@@ -22,6 +22,10 @@ ebenso unmittelbar spürbar sein: „+XP“-Floater, Combo-Zähler, kurzer Ton �
 nicht eine neue Rechnung im Browser. Beachten: `prefersReducedMotion` und Stummschaltung respektieren. Ist-Stand am
 Code steht aus.
 
+**Überschneidung mit [B-1158](B-1158-wissens-prozent-je-vokabel.md)** (Entscheidung 5): Der Sprung des Wissensgrads nach
+jeder gewerteten Antwort („40 % → 100 %") ist die Anzeige dieser Story. Er wird dort mit dem Server-Feld gebaut und hier
+nicht ein zweites Mal; hier bleiben Floater, Combo-Zähler und Ton.
+
 ## Verlauf
 
 - **2026-11-29** — angelegt aus `docs/blox-fruits-motivationsplan.md` (Maßnahme A4).

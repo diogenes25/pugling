@@ -16,10 +16,12 @@ import { SonderzeichenLeiste } from "../components/Sonderzeichen";
 import { choicesClass } from "../lib/choices";
 import { arcadeDatum } from "../lib/datum";
 import { markiereSchreibfehler } from "../lib/schreibfehler";
+import type { WissensSprung as Sprung } from "../lib/wissen";
 import { einsetzen, leistenZeichen } from "../lib/sonderzeichen";
 import type { PracticeCard } from "../lib/types";
 import type { Skin } from "../lib/skins";
 import type { Aufgabenform } from "./aufgabenform";
+import { WissensSprung } from "./WissensSprung";
 
 /*
  * Der Aufbau einer Aufgabe in der Arcade (B-526): derselbe Rahmen für Üben und Test – Kopf, Arbeitsanweisung,
@@ -251,6 +253,11 @@ export interface Rueckmeldung {
    * nächsten Runde wieder; das steht bei richtig UND falsch da, denn „richtig“ mit Hilfe ist noch nicht erledigt.
    */
   naechsteRunde?: boolean;
+  /**
+   * B-1158: wie diese Antwort den Wissensgrad des Wortes bewegt hat. `null`/fehlt, wo der Server keinen Sprung meldet oder
+   * die Antwort den Wert nicht bewegt hat – dann steht keine Zeile da.
+   */
+  wissen?: Sprung | null;
 }
 
 /** Die Lösung; bei einem einfachen Verschreiben sind die Buchstaben hervorgehoben, an denen es lag. */
@@ -312,6 +319,8 @@ export function RueckmeldungsBlatt({ r, weiterRef, onWeiter }: {
       {/* Bei richtig UND falsch (B-529, Entscheidung 5): richtig bestätigt sie, warum. Der Inhalt ist Nutzerdaten und
           reist als Platzhalter. */}
       {r.naechsteRunde && <div className="sub">{t("lektion.nextRound")}</div>}
+      {/* B-1158: bei richtig UND falsch – ein Fehler zeigt den Rückgang genauso wie ein Treffer den Sprung. */}
+      {r.wissen && <WissensSprung sprung={r.wissen} />}
       {r.erklaerung && <div className="sub lektion-erklaerung">{t("lektion.rule", { text: r.erklaerung })}</div>}
       <button type="button" ref={weiterRef} className={`btn ${r.richtig ? "lime" : "red"}`} onClick={onWeiter}>{t("practice.next")}</button>
     </div>

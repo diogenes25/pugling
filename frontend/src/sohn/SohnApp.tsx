@@ -18,6 +18,7 @@ import { SohnInterests } from "./SohnInterests";
 import { SohnBonus, SohnBonusRun } from "./SohnBonus";
 import { SohnMischrunde } from "./SohnMischrunde";
 import { DadShowcase } from "./DadShowcase";
+import { SohnWoerter } from "./SohnWoerter";
 import { Mascot } from "../components/Mascot";
 import { CelebrationLayer, useCelebration } from "../components/Celebration";
 import { RemarkWidget } from "../components/RemarkWidget";
@@ -176,6 +177,7 @@ function SohnShell({ childId }: { childId: number }) {
           <Route path="practice/:positionId" element={<SohnPractice />} />
           <Route path="test/:positionId" element={<SohnTest />} />
           <Route path="progress" element={<SohnProgress />} />
+          <Route path="woerter" element={<SohnWoerter />} />
           <Route path="shop" element={<SohnShop />} />
           <Route path="skins" element={<SohnSkins />} />
           <Route path="konto" element={<SohnKonto />} />

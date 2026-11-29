@@ -21,7 +21,7 @@ namespace Pugling.Api.Controllers.Student;
 [Produces("application/json")]
 [Authorize]
 [ServiceFilter(typeof(ChildOwnershipFilter))]
-public class ChildVocabularyProgressController(PuglingDbContext db) : ControllerBase
+public class ChildVocabularyProgressController(PuglingDbContext db, KnowledgeService knowledge) : ControllerBase
 {
     /// <summary>The mastery (percent) below which an item/word counts as "weak" (filter <c>onlyWeak</c>); a shared threshold.</summary>
     private const int WeakBelowPercent = ItemProgress.WeakBelowPercent;
@@ -56,7 +56,8 @@ public class ChildVocabularyProgressController(PuglingDbContext db) : Controller
                 p.Box, p.MasteryPercent, p.SeenCount, p.CorrectCount, p.IntroducedAt, p.LastAnswerAt, p.LastCorrect);
 
         var page = await projected.ToPagedListAsync(Response, skip, take, ct);
-        return page.Select(MapRow).ToList();
+        var grades = await knowledge.GradesAsync(childId, [.. page.Select(r => r.VocabularyId).Distinct()], ct);
+        return page.Select(r => MapRow(r, grades.GetValueOrDefault(r.VocabularyId))).ToList();
     }
 
     /// <summary>
@@ -98,12 +99,14 @@ public class ChildVocabularyProgressController(PuglingDbContext db) : Controller
         var ids = page.Select(g => g.VocabularyId).ToList();
         var vocabById = await db.Vocabularies.AsNoTracking().Where(v => ids.Contains(v.Id))
             .ToDictionaryAsync(v => v.Id, v => new { v.Word, v.Translation, v.SourceLanguage, v.TargetLanguage }, ct);
+        var grades = await knowledge.GradesAsync(childId, ids, ct);
         return page.Select(g =>
         {
             var v = vocabById.GetValueOrDefault(g.VocabularyId);
             return new WordMasteryResponse(g.VocabularyId, v?.Word ?? "", v?.Translation ?? "", g.ItemCount,
                 g.AvgMastery, g.MinBox, g.Seen, g.Correct, g.Seen == 0 ? 0 : (int)Math.Round(100.0 * g.Correct / g.Seen),
-                VocabLink.Path + g.VocabularyId, v?.SourceLanguage ?? "", v?.TargetLanguage ?? "");
+                VocabLink.Path + g.VocabularyId, v?.SourceLanguage ?? "", v?.TargetLanguage ?? "",
+                grades.GetValueOrDefault(g.VocabularyId));
         }).ToList();
     }
 
@@ -120,7 +123,9 @@ public class ChildVocabularyProgressController(PuglingDbContext db) : Controller
                 v == null ? "" : v.Word, v == null ? "" : v.Translation,
                 p.Box, p.MasteryPercent, p.SeenCount, p.CorrectCount, p.IntroducedAt, p.LastAnswerAt, p.LastCorrect))
             .FirstOrDefaultAsync(ct);
-        return row is null ? NotFound() : MapRow(row);
+        if (row is null) return NotFound();
+        var grades = await knowledge.GradesAsync(childId, [row.VocabularyId], ct);
+        return MapRow(row, grades.GetValueOrDefault(row.VocabularyId));
     }
 
     /// <summary>The answer history of the child for an item, newest first. Total count in the <c>X-Total-Count</c> header.</summary>
@@ -137,7 +142,8 @@ public class ChildVocabularyProgressController(PuglingDbContext db) : Controller
         return events;
     }
 
-    private static ItemProgressResponse MapRow(Row r) =>
+    private static ItemProgressResponse MapRow(Row r, int knowledgePercent) =>
         new(r.ItemId, r.ExerciseId, r.VocabularyId, r.Front, r.Back, r.Box, ItemProgress.MaxBox, r.MasteryPercent,
-            r.SeenCount, r.CorrectCount, r.IntroducedAt, r.LastAnswerAt, r.LastCorrect, VocabLink.Path + r.VocabularyId);
+            r.SeenCount, r.CorrectCount, r.IntroducedAt, r.LastAnswerAt, r.LastCorrect, VocabLink.Path + r.VocabularyId,
+            knowledgePercent);
 }

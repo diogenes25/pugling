@@ -80,8 +80,11 @@ public record TowerToken(string TokenId, string Word);
 /// <summary>Assigns a token to a tower; both ids come from the run <paramref name="RunId"/>.</summary>
 public record AssignTowerTokenDto(int RunId, string TokenId, string TowerId);
 
-/// <summary>The graded assignment. <paramref name="Expected"/> is the word the tower asked for (revealed after the answer).</summary>
-public record TowerAssignResult(bool Correct, string Expected);
+/// <summary>
+/// The graded assignment. <paramref name="Expected"/> is the word the tower asked for (revealed after the answer).
+/// <paramref name="Knowledge"/> (B-1158) is how the answer moved the knowledge grade of the tower's word; the game may ignore it.
+/// </summary>
+public record TowerAssignResult(bool Correct, string Expected, KnowledgeJump? Knowledge = null);
 
 /// <summary>
 /// Play time after a heartbeat. <paramref name="TimeUp"/> is set once the daily limit plus the grace time for the running

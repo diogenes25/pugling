@@ -46744,9 +46744,19 @@
           "misspelled": {
             "type": "boolean",
             "default": false
+          },
+          "knowledge": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/KnowledgeJump"
+              }
+            ]
           }
         },
-        "description": "Evaluation of a single exam question \u2013 here the solution is disclosed. Carries \u0060GapIndex\u0060 for the\nsame reason the question does: without it the review screen lists one identical line per gap, which is\nthe very confusion the exam just resolved.\nMisspelled marks a wrong typed answer that is the right word with a small spelling slip (B-524). It is\ndisplay only - the item stays wrong and counts as wrong in the score."
+        "description": "Evaluation of a single exam question \u2013 here the solution is disclosed. Carries \u0060GapIndex\u0060 for the\nsame reason the question does: without it the review screen lists one identical line per gap, which is\nthe very confusion the exam just resolved.\nMisspelled marks a wrong typed answer that is the right word with a small spelling slip (B-524). It is\ndisplay only - the item stays wrong and counts as wrong in the score.Knowledge (B-1158) is how this answer moved the knowledge grade of its word. It rides on the result and not on the\nper-question acknowledgement: the test does not reveal a verdict while it runs."
       },
       "ItemProgressResponse": {
         "required": [
@@ -46856,9 +46866,18 @@
           },
           "vocabulary": {
             "type": "string"
+          },
+          "knowledgePercent": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 0
           }
         },
-        "description": "Learning progress of a child on an item (front/back from the store, canonically word \u2192 translation)."
+        "description": "Learning progress of a child on an item (front/back from the store, canonically word \u2192 translation).\nKnowledgePercent is the word\u0027s knowledge grade (B-1158) next to MasteryPercent: the\nmastery is the Leitner box, the knowledge grade weighs how the word was known (typed beats picked beats self-assessed)\nand falls after a long pause. It belongs to the store word, so every item of one word carries the same value."
       },
       "ItemReport": {
         "required": [
@@ -47312,6 +47331,32 @@
         ],
         "type": "string",
         "description": "Status of a class test in its lifecycle.\n\nAllowed values: Planned, Written, Cancelled."
+      },
+      "KnowledgeJump": {
+        "required": [
+          "from",
+          "to"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "to": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "How one answer moved the knowledge grade of its word (B-1158): From is the grade just before the answer\n(after a pause already lowered by the decay), To the grade after it. Equal values mean the answer did not\ncount for the grade (a repeat within the session, a learn card already counted). Never sent where the answer itself is still\nsecret - the test shows it on its result screen, not per question."
       },
       "LearningCheck": {
         "required": [
@@ -48362,9 +48407,19 @@
           "accentSlip": {
             "type": "boolean",
             "default": false
+          },
+          "knowledge": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/KnowledgeJump"
+              }
+            ]
           }
         },
-        "description": "One card of a graded round, revealed after the round (Expected is the solution in hindsight).\nBox and DueOn are the card\u0027s place in its own position\u0027s Leitner box afterwards.\nSkipped marks a card that was not graded and moved nothing: no longer due (practised in its position\nmeanwhile), its position now carrying an open duty, no longer using Leitner or playing another exercise, or its\nexercise changed since the start. AccentSlip (B-624): wrong only by its diacritics on a position with\naccent leniency - WasCorrect stays false and nothing is paid, but the box held, as in the position\u0027s\nown practice."
+        "description": "One card of a graded round, revealed after the round (Expected is the solution in hindsight).\nBox and DueOn are the card\u0027s place in its own position\u0027s Leitner box afterwards.\nSkipped marks a card that was not graded and moved nothing: no longer due (practised in its position\nmeanwhile), its position now carrying an open duty, no longer using Leitner or playing another exercise, or its\nexercise changed since the start. AccentSlip (B-624): wrong only by its diacritics on a position with\naccent leniency - WasCorrect stays false and nothing is paid, but the box held, as in the position\u0027s\nown practice.\nKnowledge (B-1158) is how the card\u0027s answer moved the knowledge grade of its word; \u0060null\u0060 for a\nskipped card."
       },
       "MixedReviewOverview": {
         "required": [
@@ -51961,9 +52016,19 @@
           "accentSlip": {
             "type": "boolean",
             "default": false
+          },
+          "knowledge": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/KnowledgeJump"
+              }
+            ]
           }
         },
-        "description": "Result of a Leitner review (graded server-side) incl. bonuses for feedback. PracticeCard? ReviewOutcome.Next\ncarries the next card directly in learn mode (no separate roundtrip needed); bool ReviewOutcome.Done signals\nthe end of the run. For cards that are not graded (not due / already graded today / not Leitner-based),\nthe points fields are 0, but grading and cursor still advance.\n\nstring? ReviewOutcome.Expected is nullable for the set-graded types: an answer that matches no open entry hits no\natom at all, and naming one particular entry as \u0022the\u0022 solution would be arbitrary while a dozen are still\nopen \u2013 it would also give away an entry the child is about to be asked for. int ReviewOutcome.Box is 0 and\nDateOnly? ReviewOutcome.DueOn null in that case for the same reason: nothing was reviewed, so nothing moved.\nbool ReviewOutcome.Misspelled marks a wrong typed answer that is the right word with a small spelling slip (B-422, the\nmeasure of B-524). Display only, as in the test: the review stays wrong - box, points and combo as for any miss -\nso practice prepares for the strict test; the mark only tells the child it knew the word.bool ReviewOutcome.AccentSlip (B-624): the answer was right but for its diacritics on a position with accent leniency, and\nit counted half - bool ReviewOutcome.WasCorrect stays false and nothing is paid, but the box stays where it was (the card\ncomes back at its next due date) and int ReviewOutcome.Combo carries on unbroken. Only in practice: the test stays strict.string? ReviewOutcome.Explanation (B-529) says why the answer is right or wrong - the rule hint of a rule task or the explanation of a vocabulary item (B-583);\nnull where no atom was hit; null for content that has no explanation.bool ReviewOutcome.RepeatsAtEnd (B-598): a learn card given up or recalled wrong comes back once at the end of this round.bool ReviewOutcome.TaskDone (B-635): this answer finished a remediation task - typed freely right, without easing.int ReviewOutcome.CompletionBonus (B-636): coins booked because this answer finished the last task of a remediation\n\u0022daily, until done\u0022; 0 otherwise."
+        "description": "Result of a Leitner review (graded server-side) incl. bonuses for feedback. PracticeCard? ReviewOutcome.Next\ncarries the next card directly in learn mode (no separate roundtrip needed); bool ReviewOutcome.Done signals\nthe end of the run. For cards that are not graded (not due / already graded today / not Leitner-based),\nthe points fields are 0, but grading and cursor still advance.\n\nstring? ReviewOutcome.Expected is nullable for the set-graded types: an answer that matches no open entry hits no\natom at all, and naming one particular entry as \u0022the\u0022 solution would be arbitrary while a dozen are still\nopen \u2013 it would also give away an entry the child is about to be asked for. int ReviewOutcome.Box is 0 and\nDateOnly? ReviewOutcome.DueOn null in that case for the same reason: nothing was reviewed, so nothing moved.\nbool ReviewOutcome.Misspelled marks a wrong typed answer that is the right word with a small spelling slip (B-422, the\nmeasure of B-524). Display only, as in the test: the review stays wrong - box, points and combo as for any miss -\nso practice prepares for the strict test; the mark only tells the child it knew the word.bool ReviewOutcome.AccentSlip (B-624): the answer was right but for its diacritics on a position with accent leniency, and\nit counted half - bool ReviewOutcome.WasCorrect stays false and nothing is paid, but the box stays where it was (the card\ncomes back at its next due date) and int ReviewOutcome.Combo carries on unbroken. Only in practice: the test stays strict.KnowledgeJump? ReviewOutcome.Knowledge (B-1158) is how this answer moved the knowledge grade of its word; null where no word was\nrecorded (no credited atom, content without a store word).string? ReviewOutcome.Explanation (B-529) says why the answer is right or wrong - the rule hint of a rule task or the explanation of a vocabulary item (B-583);\nnull where no atom was hit; null for content that has no explanation.bool ReviewOutcome.RepeatsAtEnd (B-598): a learn card given up or recalled wrong comes back once at the end of this round.bool ReviewOutcome.TaskDone (B-635): this answer finished a remediation task - typed freely right, without easing.int ReviewOutcome.CompletionBonus (B-636): coins booked because this answer finished the last task of a remediation\n\u0022daily, until done\u0022; 0 otherwise."
       },
       "ReworkHomeworkDto": {
         "required": [
@@ -54403,9 +54468,19 @@
           },
           "expected": {
             "type": "string"
+          },
+          "knowledge": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/KnowledgeJump"
+              }
+            ]
           }
         },
-        "description": "The graded assignment. Expected is the word the tower asked for (revealed after the answer)."
+        "description": "The graded assignment. Expected is the word the tower asked for (revealed after the answer).\nKnowledge (B-1158) is how the answer moved the knowledge grade of the tower\u0027s word; the game may ignore it."
       },
       "TowerGameChestOpened": {
         "required": [
@@ -57706,9 +57781,18 @@
           "targetLanguage": {
             "type": "string",
             "default": ""
+          },
+          "knowledgePercent": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 0
           }
         },
-        "description": "Aggregated word mastery status across all exercises that use this store word. \u0060SourceLanguage\u0060/\u0060TargetLanguage\u0060\nare the store entry\u0027s language pair (B-584): the father\u0027s review groups a page of weak words by it, because one review\ntakes one pair."
+        "description": "Aggregated word mastery status across all exercises that use this store word. \u0060SourceLanguage\u0060/\u0060TargetLanguage\u0060\nare the store entry\u0027s language pair (B-584): the father\u0027s review groups a page of weak words by it, because one review\ntakes one pair. \u0060KnowledgePercent\u0060 (B-1158) is the word\u0027s knowledge grade, see ItemProgressResponse."
       },
       "WordOverride": {
         "type": "object",
