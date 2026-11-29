@@ -178,3 +178,33 @@ Absicherung per Trigger überlebte den nächsten Tabellen-Neubau von EF nicht, u
 - **Was die eigenen Tore durchließen:** nichts Neues; der eine eigene Fund war ein falscher JSON-Pfad in einer frischen Zusicherung,
   sofort rot.
 - **Vorschlag:** keiner. Kein Mechanismus hätte etwas gefangen, was nicht schon gefangen wurde.
+
+## Offene Roadmap (priorisiert)
+
+Der Bestand steht in [docs/backlog/](backlog/INDEX.md). Im Revier dieses Laufs blieb liegen, mit Grund:
+
+- **B-703** (P1): angehalten nach Freigabe 8, die Auswahlregel von `build --existing` und der zweite Lauf zur selben Ziel-Übung
+  fehlen in den `## Entscheidungen` (unverändert seit 2026-11-22).
+- **B-580** (P1, L) und **B-681** (AK 4/5): reichen in die Pflicht- und Planer-Strecke von Lauf Q.
+- **B-860** (P3, Defekt): Der Wettlauf ist im Prozess nicht herstellbar; ein Trigger überlebte den nächsten Tabellen-Neubau von EF nicht.
+  Zu entscheiden: Transaktion um Prüfung und Schreiben ohne messbaren Test, oder `verworfen` (unwahrscheinlich in einer Familie).
+- Neu: **B-1150** (Turm-Missionstest fällt seit dem 2026-11-29, Turmspiel-Revier), **B-1151** (Fehlübersetzung aus der C#-Scheibe
+  filtern, Wunsch), **B-1152** (Platzhalter-Art im Französischen/Deutschen, Frage).
+- Retro-Vorschläge **CR-1** (Dubletten-Fall bei Obergrenzen), **CR-2** (Wächter für ladende Migrationstests), **CR-3** (Mutanten-Probe je
+  Theory-Zeile) – nicht gelandet, zur Entscheidung.
+
+## Konkreter Änderungsstand (für Review)
+
+Branch `claude/nachtlauf-2026-11-28-r-ee8f8e` von `main` (`703c33b9`):
+
+| Commit | Sprint | Stories |
+| --- | --- | --- |
+| `00501357` | R1 | B-630 |
+| `f3afd03b` | R2 | B-1029, B-971 (Migration `20261128232515_FeedbackPracticeAnswer`) |
+| `531c0710` | R3 | B-994 |
+| `ed81c1ea`, `527b4d54` | R4 | B-1000 Teil 2 |
+
+Beim Merge mit Lauf Q: Die Migration `FeedbackPracticeAnswer` und `PuglingDbContextModelSnapshot.cs` kollidieren mit jeder Migration von
+Q; die spätere wird auf die frühere neu erzeugt (pm-loop Step 4). `SchemaGuardTests` bekommt eine Zeile
+(`ExerciseFeedback.ItemReviewEventId`), `FeedbackCorrectionService.JudgeAsync` ändert nur seinen Anfang (die Rücknahme des
+Tagesaufgaben-Malus darunter ist unberührt). Markdown-Lint lief lokal nicht (kein `markdownlint-cli2` im Checkout).
