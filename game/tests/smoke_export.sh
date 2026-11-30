@@ -32,4 +32,6 @@ for scene in smoke_screens smoke_writing smoke_level; do
 	grep -q 'fertig, 0 Abweichungen' "$scene.log" || { echo "$scene: no closing line with 0 deviations"; failed=1; }
 	grep -q 'SCRIPT ERROR' "$scene.log" && failed=1
 done
+# The phone shows which version is installed only if the export plugin stamped the package.
+grep -qE 'version [0-9]{4}-[0-9]{2}-[0-9]{2} ' smoke_screens.log || { echo "package without build stamp (addons/build_version)"; failed=1; }
 exit $failed

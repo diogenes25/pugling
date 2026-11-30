@@ -36,6 +36,7 @@ var quit_app: Callable = func() -> void: get_tree().quit()
 func _ready() -> void:
 	if server == null:
 		server = Api
+	add_child(VersionTag.new())
 	Settings.apply_sound()
 	_last_position = Settings.position()
 	if Settings.pin() == "":

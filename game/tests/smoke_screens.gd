@@ -28,6 +28,10 @@ func _ready() -> void:
 	_expect("login", ["Vokabel-Türme", "[Emulator]", "[Heimnetz]", "[Anmelden]", "[⌫]", "[Ton: an]"])
 	_check(UiDriver.find_button(_main, "Abmelden") == null and UiDriver.find_button(_main, "Zurück") == null,
 			"ohne Anmeldung kein Abmelden und kein Zurück")
+	var tag := _main.find_children("*", "VersionTag", false, false)
+	_check(tag.size() == 1 and (tag[0] as VersionTag).text.begins_with("Version "), "die Version steht links unten")
+	# smoke_export.sh reads this line: an exported package must carry its stamp, not "Entwicklung".
+	Log.line("version %s" % VersionTag.stamp())
 	_expect_field("Child", "3")
 	_expect_field("Server", "http://127.0.0.1:5280" if OS.has_feature("x86_64") else "http://192.168.178.55:5200")
 	_check((_main.find_child("Pin", true, false) as LineEdit).virtual_keyboard_enabled == false, "PIN-Feld ohne Bildschirmtastatur")

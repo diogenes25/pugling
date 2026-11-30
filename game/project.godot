@@ -18,6 +18,10 @@ general/text_to_speech=true
 Log="*res://autoload/log.gd"
 Api="*res://autoload/api.gd"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/build_version/plugin.cfg")
+
 [debug]
 
 file_logging/enable_file_logging=true
