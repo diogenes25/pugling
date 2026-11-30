@@ -1,15 +1,15 @@
 ---
-tags: [typ/story, status/idee, bereich/turmspiel, rolle/student]
+tags: [typ/story, status/in-arbeit, bereich/turmspiel, rolle/student]
 aliases: [Turmspiel-Rekord je Kind]
-status: idee
+status: in-arbeit
 prio: P2
 art: Defekt
-groesse: ""
+groesse: "S"
 wo: "game"
-migration: ""
-vertragsbruch: ""
+migration: "nein"
+vertragsbruch: "nein"
 quelle: "Emulator-Runde als Theodor nach Friedrich, 2026-11-28 (Startseite ★ 1125, Ergebnis „Rekord 1125“)"
-unverifiziert: true
+unverifiziert: false
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
@@ -31,3 +31,16 @@ zweite wäre zugleich die Grundlage für eine Bestenliste zwischen den Brüdern 
 ## Verlauf
 
 - **2026-11-28** — Idee aufgenommen aus der Emulator-Runde.
+- **2026-11-30** — Entscheidung des Vaters: **Rekord auf dem Gerät je Kind**, nicht auf dem Server (eine Bestenliste bleibt
+  eine eigene Idee). **Gebaut:** `Records.best/submit` nehmen die Kind-Nummer, jedes Kind hat einen eigenen Abschnitt
+  `best-<Nr>` in `user://records.cfg`. Die alten gemischten Rekorde (Abschnitt `best`) gehören keinem Kind sicher und
+  bleiben liegen; jedes Kind fängt bei 0 an. Startseite und Ergebnis lesen das angemeldete Kind (`Settings.child()`).
+  Zusammen mit [B-1043](B-1043-turmspiel-rekord-ohne-vokabeln.md) gebaut.
+  - Belege: Regeltests 124/124 (neu: `test_records.gd` mit 2 Fällen, `test_run_score` + 1 Fall), `smoke_level` und
+    `smoke_screens` grün. Rote Probe mit 6 Eingriffen (Rekord nicht je Kind, Schwelle 6, Wörter ignoriert, Hinweis
+    weg, Level ohne Regel, Level speichert unter einem anderen Kind): jeder rot an seinem Fall. Der erste Eingriff „nicht je
+    Kind“ traf zuerst gar nicht, der zweite wurde nur über einen Engine-Fehler rot, also am falschen Ort. Erst der dritte
+    (gemeinsamer Abschnitt `best`) machte die Zusicherung selbst rot.
+    Nebenbefund: die Bogen-Prüfung „Steinturm wirft im Bogen“ in `_tower_ranks` wackelte im vollen Level-Smoke einmal
+    (höchster Punkt 4,3 statt 6,0); allein dreimal grün, auf HEAD grün, im zweiten vollen Lauf grün.
+  - **Offen für die Abnahme:** Handy-Runde (Friedrich und Theodor nacheinander auf einem Gerät).

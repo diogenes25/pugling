@@ -216,7 +216,7 @@ Lichtung  ›]", "[Einstellungen]"])
 	await UiDriver.shot(get_tree(), "6-ergebnis-ungespeichert")
 	_press("Ergebnis nochmal senden")
 	await _frames(6)
-	_expect("ergebnis", ["Spiel beendet.", "Welle 0  ·  0 Punkte", "Monster besiegt: 0  →  0 Punkte", "0 von 0 Vokabeln richtig",
+	_expect("ergebnis", ["Spiel beendet.", "Welle 0  ·  0 Punkte  ·  Rekord zählt ab 5 Vokabeln", "Monster besiegt: 0  →  0 Punkte", "0 von 0 Vokabeln richtig",
 		"Münzen gibt es ab 3 richtigen Vokabeln.", "Trophäen gibt es für richtige Vokabeln.  (gesamt 48)", "[Noch einmal]", "[Startseite]"])
 	_check(_fake.reported_wave == 0, "das Ende meldet dem Server die erreichte Welle (%d)" % _fake.reported_wave)
 	_check(UiDriver.find_button(_main, "Ergebnis nochmal senden") == null, "kein Nochmal-senden nach gespeichertem Ergebnis")

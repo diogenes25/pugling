@@ -77,6 +77,11 @@ func spark() -> void:
 	_spark_points += Balance.SPARK_POINTS
 
 
+## Whether the run may stand as a record at all: only with enough correct words, however many points it has.
+func may_set_record() -> bool:
+	return words >= Balance.RECORD_MIN_WORDS and total() > 0
+
+
 ## All points of the run.
 func total() -> int:
 	return _kill_points + _word_points + _level_points + _wave_points + _spark_points

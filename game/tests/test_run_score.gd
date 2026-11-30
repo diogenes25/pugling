@@ -68,3 +68,16 @@ func test_golden_sparks_pay_twenty_each_and_show_as_their_own_line() -> void:
 	equal("Goldfunken", last.label)
 	equal(2, last.count)
 	equal(40, last.points)
+
+
+func test_a_run_needs_five_correct_words_before_it_may_be_a_record() -> void:
+	var score := RunScore.new()
+	for i: int in 30:
+		score.kill(BOSS)
+	score.wave(10)
+	for i: int in 4:
+		score.word(1)
+	check(not score.may_set_record(), "four words and thousands of points are no record")
+	score.word(1)
+	check(score.may_set_record(), "the fifth word makes the run count")
+	equal(5, Balance.RECORD_MIN_WORDS)

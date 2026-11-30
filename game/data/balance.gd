@@ -161,6 +161,10 @@ const WORD_POINTS: int = 50
 const LEVEL_POINTS: int = 100
 const WAVE_POINTS: int = 100
 
+## A run needs this many correct words before its points can stand as a record (B-1043): a run of shooting alone
+## must not be celebrated.
+const RECORD_MIN_WORDS: int = 5
+
 ## A cleared wave repairs this many of the castle's lives.
 const WAVE_REPAIR: int = 1
 

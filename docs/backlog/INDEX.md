@@ -28,8 +28,8 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1154](B-1154-beute-bildschirm-nach-jeder-sitzung.md) | Beute-Bildschirm: jede Sitzung endet mit sichtbarer Belohnung | Wunsch | `idee` | P1 | — | beides | — |
 | [B-1156](B-1156-lern-level-mit-xp-balken.md) | Lern-Level je Kind mit XP-Balken auf jeder Sohn-Seite | Wunsch | `idee` | P1 | — | beides | — |
 | [B-748](B-748-vater-morgenuebersicht-tagesmission-lernstand-klausurchance.md) | Vater-Übersicht: Tagesmission geschafft? Lernstand? Chance auf die nächste Klausur? | Wunsch | `idee` | P1 | — | — | — |
-| [B-1043](B-1043-turmspiel-rekord-ohne-vokabeln.md) | Turmspiel: ein verlorener Lauf ohne eine einzige Vokabel wird als „Neuer Rekord!“ gefeiert | Defekt | `idee` | P2 | — | game | — |
-| [B-1044](B-1044-turmspiel-rekord-je-geraet-statt-je-kind.md) | Turmspiel: der Rekord gilt je Gerät statt je Kind | Defekt | `idee` | P2 | — | game | — |
+| [B-1043](B-1043-turmspiel-rekord-ohne-vokabeln.md) | Turmspiel: ein verlorener Lauf ohne eine einzige Vokabel wird als „Neuer Rekord!“ gefeiert | Defekt | `in-arbeit` | P2 | S | game | — |
+| [B-1044](B-1044-turmspiel-rekord-je-geraet-statt-je-kind.md) | Turmspiel: der Rekord gilt je Gerät statt je Kind | Defekt | `in-arbeit` | P2 | S | game | — |
 | [B-1046](B-1046-turmspiel-held-bleibt-an-hindernissen-haengen.md) | Turmspiel: der Held bleibt frontal an Lager-Kisten und Türmen stehen | Defekt | `idee` | P2 | — | game | — |
 | [B-1047](B-1047-turmspiel-schilder-ueberdecken-sich.md) | Turmspiel: Schilder, HUD und Banner überdecken sich und den Helden | Defekt | `idee` | P2 | — | game | — |
 | [B-1048](B-1048-turmspiel-woerterliste-doppelt-und-ungruppiert.md) | Turmspiel: die Wörterliste zeigt dieselbe Übung doppelt und ohne Ordnung | Defekt | `idee` | P2 | — | beides | — |
@@ -1136,6 +1136,8 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1039](B-1039-umschalten-scharf-umschalttag-und-wochenziel.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung", Feld `groesse`, Feld `migration`, Feld `vertragsbruch` |
 | [B-1040](B-1040-termin-druck-zaehlt-woerter-doppelt.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…" |
 | [B-1041](B-1041-restpunkte-review-b-1037.md) | `abgenommen` | Abschnitt „Schätzung" |
+| [B-1043](B-1043-turmspiel-rekord-ohne-vokabeln.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
+| [B-1044](B-1044-turmspiel-rekord-je-geraet-statt-je-kind.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-1049](B-1049-turmspiel-anmeldung-kind-nummer.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-1100](B-1100-planer-zaehlt-karten-nicht-woerter.md) | `idee` | `unverifiziert: true` |
 | [B-1102](B-1102-aufgabe-ohne-neue-woerter-an-leerer-position.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung", Feld `groesse`, Feld `migration`, Feld `vertragsbruch` |

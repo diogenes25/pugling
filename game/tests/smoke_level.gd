@@ -43,7 +43,7 @@ var _picked_clip: String = ""
 func _ready() -> void:
 	get_tree().create_timer(WATCHDOG_SECONDS, true, false, true).timeout.connect(_give_up)
 	Engine.time_scale = 3.0 if UiDriver.arg("shots") != "" else 5.0
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(Records.FILE))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Records.file))
 	# "-- --only=_crossbow" runs one scenario, for working on it; the full run is what counts.
 	var only := UiDriver.arg("only")
 	if only != "":
@@ -213,15 +213,25 @@ func _play_to_goal(index: int) -> void:
 		lines += line.points
 	_check("%s: Punkte aus Monstern, Wörtern und Turm-Aufstiegen (%d), Zeilen ergeben die Summe" % [def.title, points],
 			points >= 3 * Balance.WORD_POINTS and lines == points and _level.score.words == 3)
+	# B-1043: three correct words are too few for a record. From the second map on the count stands in for two more
+	# words, so the first run on that map is a record (the rule reads the count, not the points).
+	var enough_words := index > 0
+	if enough_words:
+		_level.score.words = Balance.RECORD_MIN_WORDS
 	_level.toggle_pause()
 	await _frames(2)
 	UiDriver.press(_level, "Aufhören")
 	await _until_finished()
 	_check("%s: Aufhören beendet den Lauf (%d Richtige von %d)" % [def.title, _level.tally.correct, _level.tally.total],
 			_end_reason == LevelEnd.Reason.GAVE_UP and _level.tally.correct == 3 and _level.tally.total == 6)
-	_check("%s: erster Lauf auf der Karte ist ein Rekord (%d), Ritter jubelt (Cheer)" % [def.title, Records.best(def.title)],
-			_level.record and Records.best(def.title) == _level.score.total() and _clip() == "Cheer"
-			and _level.summary().best == _level.score.total())
+	var best := Records.best(Settings.child(), def.title)
+	if enough_words:
+		_check("%s: erster Lauf mit genug Vokabeln ist ein Rekord (%d), Ritter jubelt (Cheer)" % [def.title, best],
+				_level.record and best == _level.score.total() and _clip() == "Cheer"
+				and _level.summary().best == _level.score.total())
+	else:
+		_check("%s: drei Vokabeln sind kein Rekord, auch beim ersten Lauf (Rekord %d)" % [def.title, best],
+				not _level.record and best == 0 and _clip() == "Cheer")
 	_check("%s: Pause, Weiter und Pause gemeldet" % def.title, _pauses == ([true, false, true] as Array[bool]))
 	_check("%s: Heartbeat etwa alle 15 s (%d in %.0f s)" % [def.title, _fake.beats(), _level.tally.elapsed],
 			absi(_fake.beats() - int(_level.tally.elapsed / 15.0)) <= 1)

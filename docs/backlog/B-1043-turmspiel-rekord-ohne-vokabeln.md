@@ -1,15 +1,15 @@
 ---
-tags: [typ/story, status/idee, bereich/turmspiel, rolle/student]
+tags: [typ/story, status/in-arbeit, bereich/turmspiel, rolle/student]
 aliases: [Turmspiel-Rekord ohne Lernen]
-status: idee
+status: in-arbeit
 prio: P2
 art: Defekt
-groesse: ""
+groesse: "S"
 wo: "game"
-migration: ""
-vertragsbruch: ""
+migration: "nein"
+vertragsbruch: "nein"
 quelle: "Emulator-Runde als Friedrich, 2026-11-28 (Gerätelog: ende CastleFallen 0/0 richtig, Welle 4, Punkte 1125)"
-unverifiziert: true
+unverifiziert: false
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
@@ -33,3 +33,15 @@ gefallenen Burg überhaupt gefeiert werden?
 ## Verlauf
 
 - **2026-11-28** — Idee aufgenommen aus der Emulator-Runde.
+- **2026-11-30** — Entscheidung des Vaters: **ein Rekord zählt erst ab 5 richtigen Vokabeln** (`Balance.RECORD_MIN_WORDS`);
+  eine gefallene Burg bleibt erlaubt, weil sie im Endlos-Spiel das normale Ende ist. **Gebaut:** `RunScore.may_set_record`,
+  `Level._end` meldet nur solche Läufe an `Records`. Auf dem Ergebnis steht statt „Rekord N“ dann „Rekord zählt ab 5
+  Vokabeln“. Zusammen mit [B-1044](B-1044-turmspiel-rekord-je-geraet-statt-je-kind.md) gebaut.
+  - Belege: Regeltests 124/124 (neu: `test_records.gd` mit 2 Fällen, `test_run_score` + 1 Fall), `smoke_level` und
+    `smoke_screens` grün. Rote Probe mit 6 Eingriffen (Rekord nicht je Kind, Schwelle 6, Wörter ignoriert, Hinweis
+    weg, Level ohne Regel, Level speichert unter einem anderen Kind): jeder rot an seinem Fall. Der erste Eingriff „nicht je
+    Kind“ traf zuerst gar nicht, der zweite wurde nur über einen Engine-Fehler rot, also am falschen Ort. Erst der dritte
+    (gemeinsamer Abschnitt `best`) machte die Zusicherung selbst rot.
+    Nebenbefund: die Bogen-Prüfung „Steinturm wirft im Bogen“ in `_tower_ranks` wackelte im vollen Level-Smoke einmal
+    (höchster Punkt 4,3 statt 6,0); allein dreimal grün, auf HEAD grün, im zweiten vollen Lauf grün.
+  - **Offen für die Abnahme:** Handy-Runde (Friedrich und Theodor nacheinander auf einem Gerät).

@@ -45,8 +45,7 @@ var trophies_before: int = 0
 
 func _ready() -> void:
 	set_title(_headline())
-	add_text("Welle %d  ·  %d Punkte%s" % [wave, score.total(),
-			"  ·  NEUER REKORD!" if record else "  ·  Rekord %d" % best], 34)
+	add_text("Welle %d  ·  %d Punkte  ·  %s" % [wave, score.total(), _record_note()], 34)
 	for line: RunScore.Line in score.lines():
 		add_text("%s: %d  →  %d Punkte" % [line.label, line.count, line.points], 24)
 	add_text("%d von %d Vokabeln richtig  ·  bester Turm Stufe %d" % [correct, total, top_tower_level], 24)
@@ -63,6 +62,15 @@ func _ready() -> void:
 	add_action("Startseite", home.emit)
 	add_status()
 	status.text = end.error
+
+
+func _record_note() -> String:
+	if record:
+		return "NEUER REKORD!"
+	# Says why a run with many points is no record: the points count only with enough words (B-1043).
+	if not score.may_set_record():
+		return "Rekord zählt ab %d Vokabeln" % Balance.RECORD_MIN_WORDS
+	return "Rekord %d" % best
 
 
 func _headline() -> String:

@@ -413,11 +413,11 @@ static func _position_title(entry: Dictionary) -> String:
 	return "%s · %s" % [subject, title] if subject is String else title
 
 
-## The best score over all maps.
+## The logged-in child's best score over all maps.
 static func _best() -> int:
 	var best := 0
 	for level: LevelDef in Catalog.LEVELS:
-		best = maxi(best, Records.best(level.title))
+		best = maxi(best, Records.best(Settings.child(), level.title))
 	return best
 
 

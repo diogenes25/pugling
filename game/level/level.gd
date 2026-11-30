@@ -550,7 +550,7 @@ func summary() -> Summary:
 	for tower: Tower in towers.all:
 		result.top_tower_level = maxi(result.top_tower_level, tower.level.level)
 	result.record = record
-	result.best = Records.best(_def.title)
+	result.best = Records.best(Settings.child(), _def.title)
 	return result
 
 
@@ -566,7 +566,7 @@ func _end(reason: LevelEnd.Reason) -> void:
 	_over = true
 	_paused = false
 	controls.close()
-	record = score.total() > 0 and Records.submit(_def.title, score.total())
+	record = score.may_set_record() and Records.submit(Settings.child(), _def.title, score.total())
 	hero.look.play(HeroLook.Action.DEFEAT if reason == LevelEnd.Reason.CASTLE_FALLEN else HeroLook.Action.VICTORY)
 	Log.line("%s, Welle %d, Punkte %d" % [tally.summary(LevelEnd.LOG_NAMES[reason]), enemies.waves.wave, score.total()])
 	events.level_ended.emit(reason, record)
