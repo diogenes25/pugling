@@ -27,6 +27,7 @@ const SUITES: Array[String] = [
 	"res://tests/test_export_pitfalls.gd",
 	"res://tests/test_key_layout.gd",
 	"res://tests/test_records.gd",
+	"res://tests/test_hero_slide.gd",
 ]
 
 

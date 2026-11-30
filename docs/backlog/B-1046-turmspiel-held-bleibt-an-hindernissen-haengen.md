@@ -1,15 +1,15 @@
 ---
-tags: [typ/story, status/idee, bereich/turmspiel, rolle/student]
+tags: [typ/story, status/in-arbeit, bereich/turmspiel, rolle/student]
 aliases: [Turmspiel-Held gleitet nicht um Hindernisse]
-status: idee
+status: in-arbeit
 prio: P2
 art: Defekt
-groesse: ""
+groesse: "S"
 wo: "game"
-migration: ""
-vertragsbruch: ""
+migration: "nein"
+vertragsbruch: "nein"
 quelle: "Emulator-Runde 2026-11-28, Karte Lichtung; Hindernisliste der Karte per Skript ausgegeben"
-unverifiziert: true
+unverifiziert: false
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
@@ -36,3 +36,17 @@ gut einer Einheit sperren – man sieht nicht, woran man hängt.
 ## Verlauf
 
 - **2026-11-28** — Idee aufgenommen aus der Emulator-Runde.
+- **2026-11-30** — **Gebaut:** `MapInfo.slide` (Hero.move ruft nur noch sie). Trifft ein Schritt einen Kreis (Turm, Burg,
+  Zelt), dreht er sich entlang des Kreisrands zu der Seite, zu der er neigt, und behält seine Länge. Frontal nimmt er
+  eine feste Seite, damit der Held nicht zittert. Am Kartenrand und am Wasser gleitet er wie bisher entlang einer Achse.
+  **Lager-Waren:** sperren schon nicht mehr; seit dem Lager-Umbau sperrt nur das Zelt (`MapBuilder._add_store`,
+  Radius 1,1). Der Teil der Story war also schon erledigt.
+  - Belege: Regeltests 129/129, neu `test_hero_slide.gd` mit 5 Fällen (frontal vorbei, Seite folgt der Neigung in beide
+    Richtungen, Kartenrand, eingekeilt, im Kreis kein Schritt tiefer). Rote Probe mit 6 Eingriffen in `slide`: jeder rot
+    an seinem Fall. Drei brauchten einen zweiten Anlauf: „immer eine Seite“ wurde zuerst nur über eine
+    Engine-Warnung rot und dann grün, weil der Test zufällig zur Standardseite neigte (jetzt beide Neigungen);
+    „durchlaufen“ traf eine Zeile, die nur im Kreis erreichbar ist (eigener Fall ergänzt); der Keil-Fall stand zuerst
+    selbst im Sperrkreis. `smoke_level` grün (zweiter voller Lauf); im ersten wackelten unter Last (paralleler
+    Godot-Editor) Armbrust und Bogen, beide allein und auf HEAD grün.
+  - **Nicht geprüft:** die Verdrahtung in `Hero.move` (kein Test fährt den Helden frontal an einen Turm) und das
+    Gefühl am Daumen. **Offen für die Abnahme:** Handy-Runde: frontal an Turm und Zelt laufen.

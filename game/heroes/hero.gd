@@ -41,13 +41,7 @@ func setup(map: MapInfo, hero_look: HeroLook, start: Vector2) -> void:
 func move(dt: float, direction: Vector2, clock: float) -> void:
 	var moving := direction.length() > 0.05
 	if moving:
-		var step := direction * Balance.HERO_SPEED * dt
-		if _map.walkable(ground + step, Balance.HERO_RADIUS):
-			ground += step
-		elif _map.walkable(ground + Vector2(step.x, 0), Balance.HERO_RADIUS):
-			ground.x += step.x
-		elif _map.walkable(ground + Vector2(0, step.y), Balance.HERO_RADIUS):
-			ground.y += step.y
+		ground = _map.slide(ground, direction * Balance.HERO_SPEED * dt, Balance.HERO_RADIUS)
 	# He turns smoothly towards where a thumb points: the aim first, otherwise the direction of travel.
 	var facing := aiming if aiming != Vector2.ZERO else direction if moving else Vector2.ZERO
 	if facing != Vector2.ZERO:
