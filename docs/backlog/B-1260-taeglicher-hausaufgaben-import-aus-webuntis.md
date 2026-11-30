@@ -14,7 +14,7 @@ grund: ""
 ersetzt_durch: []
 entgangen_bei: []
 nachgeschaut: "2026-11-30"
-wartet_auf: "Vater: echter Lauf im Heimnetz mit Friedrichs Zugang (Mo–Fr ab 14 Uhr oder „Jetzt übernehmen“) und ein „Ja“ in der Sohn-App"
+wartet_auf: "Vater: Heimnetz-Neustart vom main-Stand, Schulzugang in der echten DB einrichten (bisher keiner), dann echter Lauf (Mo–Fr ab 14 Uhr oder „Jetzt übernehmen“) und ein „Ja“ in der Sohn-App"
 ---
 
 # B-1260 · Werktags um 14 Uhr die WebUntis-Hausaufgaben je Fach als Tagesaufgabe übernehmen, das Kind bestätigt mit „Ja“
@@ -73,3 +73,7 @@ Dazu stellvertretend entschieden:
 ## Verlauf
 
 - **2026-11-30**: angelegt und gebaut nach dem Chat mit dem Vater (drei Entscheidungen oben). Branch `b-1260-hausaufgaben-import`.
+- **2026-11-30**: auf `main` gesetzt (24c38062, nur dieser Commit, ohne die Turm-Commits von `turmspiel-gdscript`), Suite
+  2974/2974 grün. Migrationsprobe an einer Kopie der echten DB (`kopie-server.sh`): `HausaufgabenImport` läuft ein,
+  Kinder/Ledger/Lernstand unverändert gezählt. Die echte DB hat noch **keinen** Schulzugang, der Timer findet also erst
+  etwas, wenn der Vater ihn im Reiter „Schule“ einrichtet.
