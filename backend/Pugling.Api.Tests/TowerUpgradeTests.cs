@@ -550,6 +550,37 @@ public class TowerUpgradeTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         Assert.NotNull(written.BoxBefore);
     }
 
+    /// <summary>
+    /// A write error that is no collision must not be answered as one. Red if "a round is open" decided it again: the round
+    /// being answered is still open after the failed save, so the child would be told to try again for ever and the error
+    /// would reach no log.
+    /// </summary>
+    [Fact]
+    public async Task EchterSchreibfehler_IstKeinKonflikt()
+    {
+        var (child, _, run) = await TowerWithWordsAsync(4);
+        var state = await StartedAsync(child, run);
+        void Sql(string sql)
+        {
+            using var scope = factory.Services.CreateScope();
+            scope.ServiceProvider.GetRequiredService<PuglingDbContext>().Database.ExecuteSqlRaw(sql);
+        }
+        Sql("CREATE TRIGGER TowerUpgradeProbe BEFORE INSERT ON ItemReviewEvents BEGIN SELECT RAISE(ABORT, 'probe'); END;");
+        try
+        {
+            var res = await child.PostAsJsonAsync($"{Base()}/runs/{run.RunId}/upgrade/answer",
+                new AnswerTowerUpgradeDto(state.Current!.Order, AnswerOf[state.Current.Prompt]));
+
+            Assert.Equal(HttpStatusCode.InternalServerError, res.StatusCode);
+        }
+        finally
+        {
+            Sql("DROP TRIGGER TowerUpgradeProbe;");
+        }
+        // Nothing of the failed answer stayed: the same word is still asked and can be answered.
+        Assert.Equal(5, (await AnswerRightAsync(child, run, state)).PointsAwarded);
+    }
+
     [Fact]
     public async Task Doppeltipp_TrifftNichtDasNaechsteWort()
     {

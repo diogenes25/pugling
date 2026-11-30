@@ -1,3 +1,4 @@
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Pugling.Api.Errors;
 using Pugling.Api.Models;
@@ -76,7 +77,7 @@ public partial class TowerGameService
                 .Select((id, i) => new TowerUpgradeWord { RunItemId = id, Order = i, Ease = TowerUpgradeEase.Free })],
         };
         db.TowerUpgradeRounds.Add(round);
-        if (!await TrySaveAsync(runId, ct))
+        if (!await TrySaveAsync(ct))
             return Outcome<TowerUpgradeState>.Fail(ApiErrors.ConcurrencyConflict,
                 "Another tower upgrade was started at the same time. Please try again.");
         return await StateAsync(round, ct);
@@ -104,7 +105,7 @@ public partial class TowerGameService
         current.Ease = dto.Ease;
         round.ConcurrencyStamp = Guid.NewGuid();
         PauseClock(run);
-        if (!await TrySaveAsync(runId, ct)) return Collided<TowerUpgradeState>();
+        if (!await TrySaveAsync(ct)) return Collided<TowerUpgradeState>();
         return await StateAsync(round, ct);
     }
 
@@ -145,7 +146,7 @@ public partial class TowerGameService
         }
         round.ConcurrencyStamp = Guid.NewGuid();
         PauseClock(run);
-        if (!await TrySaveAsync(runId, ct)) return Collided<TowerUpgradeAnswerResult>();
+        if (!await TrySaveAsync(ct)) return Collided<TowerUpgradeAnswerResult>();
         return new TowerUpgradeAnswerResult(correct, item.Answer, points, knowledge, await StateAsync(round, ct));
     }
 
@@ -175,7 +176,7 @@ public partial class TowerGameService
         if (round is null || run is null) return Outcome<TowerUpgradeState>.Fail(error!.Value, detail!);
         await LeaveAsync(run, round, time.GetUtcNow().UtcDateTime, ct);
         PauseClock(run);
-        if (!await TrySaveAsync(runId, ct)) return Collided<TowerUpgradeState>();
+        if (!await TrySaveAsync(ct)) return Collided<TowerUpgradeState>();
         return await StateAsync(round, ct);
     }
 
@@ -357,11 +358,16 @@ public partial class TowerGameService
             : (round, run, null, null);
     }
 
+    /// <summary>The extended SQLite result code of a violated unique index (SQLITE_CONSTRAINT_UNIQUE).</summary>
+    private const int SqliteUniqueViolation = 2067;
+
     /// <summary>
-    /// Saves; <c>false</c> when a parallel call won - the stamp of a round, or the one-open-round index (another round of
-    /// the run is open now). Any other write error is a real one and is thrown.
+    /// Saves; <c>false</c> when a parallel call won - the stamp of a round, or a unique index: the one open round per run
+    /// (a second start), or the first learning state of a word two answers wrote at once. Any other write error is a real
+    /// one and is thrown; told apart by the database's code, not by "a round is open" - the round being answered is still
+    /// open after any failed save, so that test would call every error a collision.
     /// </summary>
-    private async Task<bool> TrySaveAsync(int runId, CancellationToken ct)
+    private async Task<bool> TrySaveAsync(CancellationToken ct)
     {
         try
         {
@@ -373,10 +379,9 @@ public partial class TowerGameService
             db.ChangeTracker.Clear();
             return false;
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException e) when (e.InnerException is SqliteException { SqliteExtendedErrorCode: SqliteUniqueViolation })
         {
             db.ChangeTracker.Clear();
-            if (!await db.TowerUpgradeRounds.AnyAsync(r => r.RunId == runId && r.EndedAt == null, ct)) throw;
             return false;
         }
     }

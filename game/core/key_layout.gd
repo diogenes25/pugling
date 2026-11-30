@@ -4,7 +4,10 @@ extends RefCounted
 ## keyboard the child knows (QWERTZ), with every letter of the language - a keyboard without some letters would give
 ## part of the word away and make free writing no harder than the letter help. French adds ç, œ and four accent keys
 ## that work like a typewriter's dead keys: ´ then e gives é. English and Latin need no more than letters, space,
-## apostrophe and hyphen.
+## apostrophe and hyphen. Slash and comma stand on every keyboard: word-list entries carry them where no shorter form
+## is accepted ("turn left/right", "all-star team/player"), and without the keys such a word could not be written from
+## memory at all. Digits and other marks have no key - measured against the stock of 2026-11-30, nine of 1578 words
+## need one.
 
 ## Deletes the last character (or a waiting accent).
 const BACKSPACE := "⌫"
@@ -47,6 +50,7 @@ static func for_language(code: String) -> KeyLayout:
 		PackedStringArray(["z", "u", "i", "o", "p"]),
 		PackedStringArray(["h", "j", "k", "l", BACKSPACE]),
 		PackedStringArray(["n", "m", "ç", "œ", SPACE] if french else ["n", "m", SPACE]),
+		PackedStringArray(["/", ","]),
 	]
 	return layout
 

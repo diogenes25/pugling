@@ -26,6 +26,25 @@ func test_english_and_latin_carry_every_letter_and_no_accent() -> void:
 			check(layout.keys().has(key), "%s to have the key %s" % [code, key])
 
 
+## Red if slash or comma lost its key: "turn left/right" has no accepted form without the slash, so the word could
+## not be written from memory on any keyboard.
+func test_every_keyboard_writes_slash_and_comma_in_free_writing_only() -> void:
+	for code: String in ["en", "fr", "la"]:
+		var layout := KeyLayout.for_language(code)
+		for key: String in ["/", ","]:
+			check(layout.keys().has(key), "%s to have the key %s" % [code, key])
+	var free := WordInput.new()
+	for key: String in ["l", "/", "r", ","]:
+		free.press(key)
+	equal("l/r,", free.text)
+	# In the letter boxes the pattern fixes every mark; a typed one must not fill a box.
+	var boxes := WordInput.new()
+	boxes.box_count = 2
+	for key: String in ["l", "/", "r"]:
+		boxes.press(key)
+	equal("lr", boxes.text)
+
+
 func test_french_adds_c_cedilla_oe_and_four_accent_keys() -> void:
 	var layout := KeyLayout.for_language("fr-FR")
 	equal("fr", layout.language)
