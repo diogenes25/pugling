@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ChildMaterialSection } from "./ChildMaterialSection";
+import { SchulZugangSection } from "./SchulZugangSection";
 import { NotenstufenSection } from "./NotenstufenSection";
 import { LeitplankenSection, PauseSection, SupervisorsSection, TimetableSection } from "./ChildCarePanels";
 import { TagesplanerSection } from "./Tagesplaene";
@@ -101,6 +102,7 @@ export function VaterKind() {
         <ChildMaterialSection childId={childId} childName={me.name} subjects={subjects.data ?? []}
           kindStand={`${me.grade ?? "-"}:${me.schoolType}`} />
         <TimetableSection childId={childId} subjects={subjects.data ?? []} />
+        <SchulZugangSection childId={childId} />
       </SectionPanel>
 
       <SectionPanel section="interessen" active={tab}>

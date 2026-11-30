@@ -262,7 +262,26 @@ export const en = {
       skipped: "{{title}}: skipped – practised or changed meanwhile, doesn't count",
       voluntary: "The mixed round is optional – missing it costs nothing.",
     },
+    // B-1158: the knowledge grade - how valuable knowing a word is (typed beats merely seen).
+    knowledge: {
+      jumpUp: "Your knowledge grows: {{from}} % → {{to}} %",
+      jumpDown: "The word is wobbling: {{from}} % → {{to}} %",
+      level: "Knowledge {{percent}} %",
+    },
+    words: {
+      title: "📚 My words",
+      sub: "This is how well each word sits. Tap a word to see the solution.",
+      loading: "Loading your words…",
+      loadFailed: "Your words could not be loaded:",
+      retry: "Try again",
+      empty: "The words you have already practised show up here.",
+      reveal: "Show solution",
+      hide: "Hide solution",
+      back: "Back to achievements",
+      truncated: "Showing the first {{shown}} of {{total}} words.",
+    },
     progress: {
+      myWords: "📚 My words",
       noPlan: "First choose a mission on the path.",
       choosePlan: "Choose plan",
       toHome: "Back to the path",

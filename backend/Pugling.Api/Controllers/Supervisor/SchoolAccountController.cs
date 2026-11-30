@@ -1,0 +1,66 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Pugling.Api.Auth;
+using Pugling.Api.Errors;
+
+namespace Pugling.Api.Controllers.Supervisor;
+
+/// <summary>
+/// A child's school access (WebUntis) and the homework read through it (B-654). Only a supervisor of the child sets, changes
+/// or removes the access; its password goes in and never comes back out. Homework is fetched live on every call, nothing of
+/// it is stored.
+/// </summary>
+[ApiController]
+[ApiVersion("1.0")]
+[Route(ApiRoutes.Supervisor + "/children/{childId:int}")]
+[Tags("Supervisor – School")]
+[Produces("application/json")]
+[Authorize(Roles = Roles.Supervisor)]
+[ServiceFilter(typeof(ChildOwnershipFilter))]
+public class SchoolAccountController(SchoolHomeworkService school) : ControllerBase
+{
+    /// <summary>The child's school access without its password; <c>configured: false</c> when none is set up.</summary>
+    [HttpGet("school-account")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<SchoolAccountResponse>> Get(int childId, CancellationToken ct) =>
+        await school.GetAsync(childId, ct);
+
+    /// <summary>
+    /// Sets up or changes the school access. The password is required on setting up; on a change an empty password keeps
+    /// the stored one. The server must be a host under the allowed WebUntis domain.
+    /// </summary>
+    [HttpPut("school-account")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<SchoolAccountResponse>> Set(int childId, SetSchoolAccountDto dto, CancellationToken ct)
+    {
+        var outcome = await school.SetAsync(childId, dto, ct);
+        return outcome.Error is { } error ? this.ProblemWithCode(error, outcome.Detail) : outcome.Value!;
+    }
+
+    /// <summary>Removes the school access with its stored password.</summary>
+    [HttpDelete("school-account")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Delete(int childId, CancellationToken ct) =>
+        await school.DeleteAsync(childId, ct) ? NoContent() : this.ProblemWithCode(ApiErrors.NotFound, "No school access set up.");
+
+    /// <summary>
+    /// The child's homework from WebUntis for the period (both days inclusive; default a week back to a month ahead), due day
+    /// first. Only homework recorded for the child's student id; <c>subjectId</c> is the Pugling subject of the same name.
+    /// </summary>
+    [HttpGet("school-homework")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status502BadGateway)]
+    public async Task<ActionResult<IReadOnlyList<SchoolHomeworkResponse>>> Homework(int childId, [FromQuery] DateOnly? from = null,
+        [FromQuery] DateOnly? to = null, CancellationToken ct = default)
+    {
+        var outcome = await school.FetchAsync(childId, from, to, ct);
+        return outcome.Error is { } error ? this.ProblemWithCode(error, outcome.Detail) : Ok(outcome.Value);
+    }
+}

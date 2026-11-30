@@ -51,7 +51,9 @@ public class VocabularyStoreController(PuglingDbContext db, VocabularyStoreServi
     /// <param name="translation">Substring filter on the translation alone (target language).</param>
     /// <param name="partOfSpeech">Exact part of speech.</param>
     /// <param name="untranslated">true = only entries without translation.</param>
-    /// <param name="incomplete">true = only incomplete entries (no translation / part of speech "Other" / missing noun/verb details).</param>
+    /// <param name="incomplete">true = only incomplete entries: no translation, part of speech "Other", a noun without the
+    /// details of its (source) language - article, gender and plural in fr/de/es/it, the plural in English, genitive and
+    /// gender in Latin - or a verb without verb details, or an inflected verb form without its base form.</param>
     /// <param name="linked">true = only linked (base form set), false = only unlinked.</param>
     /// <param name="baseFormsOnly">true = only base forms (no inflected forms); clear alias for authoring, functionally like <c>linked=false</c>.</param>
     /// <param name="sourceLanguage">Filter on the source language.</param>
@@ -113,10 +115,6 @@ public class VocabularyStoreController(PuglingDbContext db, VocabularyStoreServi
         }
         if (untranslated is true)
             query = query.Where(v => v.Translation == "");
-        if (incomplete is true)
-            query = query.Where(v => v.Translation == "" || v.PartOfSpeech == PartOfSpeech.Other
-                || (v.PartOfSpeech == PartOfSpeech.Noun && v.Noun == null)
-                || (v.PartOfSpeech == PartOfSpeech.Verb && v.Verb == null));
         if (linked is bool wantLinked)
             query = wantLinked ? query.Where(v => v.BaseFormId != null) : query.Where(v => v.BaseFormId == null);
         if (baseFormsOnly is true)
@@ -134,6 +132,17 @@ public class VocabularyStoreController(PuglingDbContext db, VocabularyStoreServi
                     query = query.Where(v => v.TagLinks.Any(l => l.VocabTag!.Name == name));
             else
                 query = query.Where(v => v.TagLinks.Any(l => tags.Contains(l.VocabTag!.Name)));
+        }
+        if (incomplete is true)
+        {
+            // B-647: completeness reads noun/verb details behind a JSON converter, which EF cannot translate. A narrow
+            // projection of the already filtered rows is checked in memory and narrows the query to their ids, so
+            // sorting, paging and X-Total-Count stay in SQL.
+            var candidates = await query.Select(v => new { v.Id, v.Translation, v.SourceLanguage, v.PartOfSpeech, v.Noun, v.Verb, v.BaseFormId })
+                .ToListAsync(ct);
+            var ids = candidates.Where(c => VocabularyGrammar.IsIncomplete(c.Translation, c.SourceLanguage, c.PartOfSpeech, c.Noun, c.Verb, c.BaseFormId))
+                .Select(c => c.Id).ToList();
+            query = query.Where(v => ids.Contains(v.Id));
         }
 
         var items = await WithGraph(ApplySort(query, SortingExtensions.ParseSort(sort, dir))).ToPagedListAsync(Response, skip, take, ct);
@@ -241,6 +250,8 @@ public class VocabularyStoreController(PuglingDbContext db, VocabularyStoreServi
         // Silently ignoring the flag would hand back a 409 or a new entry the caller did not ask for.
         if (dto.ReuseExisting == true && explicitKey is not null)
             return new(CreateKind.Error, null, explicitKey, "reuseExisting works only without a key; an explicit key is never reused.");
+        if (VocabularyGrammar.ArticleConflict(dto.Word, dto.SourceLanguage, dto.Noun) is { } conflict)
+            return new(CreateKind.Error, null, explicitKey ?? generated, conflict);
 
         // An explicit key that is taken answers first: a repeated batch stays "existing" even if its base form went away.
         if (explicitKey is not null && await db.Vocabularies.AnyAsync(v => v.Key == explicitKey, ct))
@@ -324,6 +335,15 @@ public class VocabularyStoreController(PuglingDbContext db, VocabularyStoreServi
         var vocab = await db.Vocabularies.Include(v => v.TagLinks).ThenInclude(l => l.VocabTag)
             .FirstOrDefaultAsync(v => v.Id == id, ct);
         if (vocab is null) return (UpdateStatus.NotFound, null, null);
+        // Against the state after this PATCH (changing only the word or only the article can create the contradiction),
+        // but before touching the tracked entity: the batch saves later items through the same context.
+        // Only a contradiction this PATCH creates is refused: a stored entry from before B-647 may carry the German article
+        // ("die" on "la ville"), and the edit form resends word and noun unchanged with every save - an unrelated edit
+        // (translation, tags) must not be blocked by the stored contradiction.
+        if (VocabularyGrammar.ArticleConflict(dto.Word ?? vocab.Word, dto.SourceLanguage ?? vocab.SourceLanguage,
+                dto.Noun ?? vocab.Noun) is { } conflict
+            && conflict != VocabularyGrammar.ArticleConflict(vocab.Word, vocab.SourceLanguage, vocab.Noun))
+            return (UpdateStatus.Error, null, conflict);
 
         if (dto.Version is not null) vocab.Version = dto.Version;
         if (dto.SourceLanguage is not null) vocab.SourceLanguage = dto.SourceLanguage;

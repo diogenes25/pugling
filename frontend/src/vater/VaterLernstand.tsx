@@ -243,6 +243,8 @@ function WordRow({ word, childId, open, onToggle }: {
             Wort-Rollup führt sie nicht mit, die Item-Sicht bekommt denselben Wert je Zeile geliefert.
           */}
           <MasteryPill it={{ introduced: true, box: word.minBox, masteryPercent: word.avgMasteryPercent }} maxBox={ITEM_MAX_BOX} />
+          {/* B-1158: neben der Box der Wissensgrad – getippt zählt mehr als gesehen, eine lange Pause senkt ihn. */}
+          <span className="muted" style={{ marginLeft: 6 }} title="Wissensgrad: wie wertvoll das Wissen ist (getippt zählt mehr als gesehen)">Wissen {word.knowledgePercent ?? 0} %</span>
           {word.itemCount > 1 && <span className="muted" style={{ marginLeft: 6 }}>in {word.itemCount} Übungen</span>}
         </td>
         <td className="num">{word.minBox}</td>
@@ -294,7 +296,10 @@ function WordDetail({ childId, vocabularyId }: { childId: number; vocabularyId: 
             <Fragment key={i.itemId}>
               <tr>
                 <td className="muted">#{i.exerciseId}</td>
-                <td><MasteryPill it={{ introduced: i.introducedAt != null, box: i.box, masteryPercent: i.masteryPercent }} maxBox={i.maxBox} /></td>
+                <td>
+                  <MasteryPill it={{ introduced: i.introducedAt != null, box: i.box, masteryPercent: i.masteryPercent }} maxBox={i.maxBox} />
+                  <span className="muted" style={{ marginLeft: 6 }} title="Wissensgrad des Wortes">Wissen {i.knowledgePercent ?? 0} %</span>
+                </td>
                 <td className="num">{i.seenCount === 0 ? "—" : `${i.correctCount}/${i.seenCount}`}</td>
                 <td className="muted">
                   {i.lastAnswerAt ? formatDate(i.lastAnswerAt) : "—"}
@@ -471,7 +476,10 @@ function ExerciseItems({ childId, subjectId, seriesUnitId, exerciseId }: {
             <tr key={i.itemId}>
               <td>{i.front}</td>
               <td className="muted">{i.back}</td>
-              <td><MasteryPill it={{ introduced: i.introducedAt != null, box: i.box, masteryPercent: i.masteryPercent }} maxBox={i.maxBox} /></td>
+              <td>
+                <MasteryPill it={{ introduced: i.introducedAt != null, box: i.box, masteryPercent: i.masteryPercent }} maxBox={i.maxBox} />
+                <span className="muted" style={{ marginLeft: 6 }} title="Wissensgrad des Wortes">Wissen {i.knowledgePercent ?? 0} %</span>
+              </td>
               <td className="num">{i.seenCount === 0 ? "—" : `${i.correctCount}/${i.seenCount}`}</td>
               <td className="muted">{i.lastAnswerAt ? formatDate(i.lastAnswerAt) : "—"}</td>
             </tr>

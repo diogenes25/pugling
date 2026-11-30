@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -191,8 +192,21 @@ builder.Services.AddScoped<MixedReviewService>();
 builder.Services.Configure<TowerGameOptions>(builder.Configuration.GetSection(TowerGameOptions.SectionName));
 builder.Services.Configure<HomeworkOptions>(builder.Configuration.GetSection(HomeworkOptions.SectionName));
 builder.Services.AddScoped<TowerGameService>();
-// Tower-game ids are encrypted item references (B-851); the key ring persists in the user profile on Windows.
-builder.Services.AddDataProtection();
+// Data Protection encrypts the tower game's item references (B-851) and the children's school passwords (B-654). The key
+// ring lives next to the database (or at DataProtection:KeysPath) so that a backup of the database folder carries it: without
+// it a stored school password is unreadable. Deliberately not the user profile - a service account or a moved instance
+// would silently start a new ring. Accepted for now (B-654, open question B-1210): the key files are not encrypted at rest, so
+// whoever holds the database folder or its backups can decrypt the school passwords; the encryption guards a leaked bare
+// database file, not the whole folder.
+builder.Services.AddDataProtection()
+    .SetApplicationName("Pugling")
+    .PersistKeysToFileSystem(new DirectoryInfo(DataProtectionKeys.ResolvePath(builder.Configuration)));
+// B-654: the school's WebUntis - the first outgoing call of the API. Cookies are carried per fetch by hand, never in a
+// shared container, so two children's sessions cannot mix.
+builder.Services.Configure<WebUntisOptions>(builder.Configuration.GetSection(WebUntisOptions.SectionName));
+builder.Services.AddHttpClient<IWebUntisConnector, WebUntisConnector>()
+    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { UseCookies = false, AllowAutoRedirect = false });
+builder.Services.AddScoped<SchoolHomeworkService>();
 // The position-based learning engine: practice/Leitner per study plan position.
 builder.Services.AddScoped<PositionPlayService>();
 builder.Services.AddScoped<ExerciseFeedbackService>();
@@ -206,6 +220,8 @@ builder.Services.AddScoped<DutyCalendar>();
 // B-733: the supervisor's evaluation per day and subject, stored once per closed day.
 builder.Services.AddScoped<DailyEvaluationService>();
 builder.Services.AddScoped<DailyPlanner>();
+builder.Services.AddScoped<PlannerCutoffService>();
+builder.Services.AddScoped<DailyTaskStrikeService>();
 // B-734: the day planner's timer; off in the test hosts, where it would run in every integration test.
 if (builder.Configuration.GetValue("Planner:BackgroundEnabled", true))
     builder.Services.AddHostedService<DailyPlanTimer>();
@@ -251,6 +267,7 @@ builder.Services.AddScoped<ExerciseItemService>();
 builder.Services.AddScoped<WeakWordReviewService>();
 // Rolls the cross-plan learning state per (child, item) forward and records the answer history.
 builder.Services.AddScoped<ItemProgressService>();
+builder.Services.AddScoped<KnowledgeService>();
 // B-732: why a typed answer was wrong, decided where it is graded (the synonym check reads the vocabulary store).
 builder.Services.AddScoped<AnswerErrorClassifier>();
 // Child-centric drill-down view on vocabulary progress along the catalog hierarchy (subject→series unit→exercise→item).

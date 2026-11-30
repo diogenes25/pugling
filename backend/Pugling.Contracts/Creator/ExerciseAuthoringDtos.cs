@@ -123,9 +123,13 @@ public record VocabCandidate(int VocabularyId, string Word, string Translation, 
 /// <paramref name="Gloss"/>. <paramref name="Gloss"/>/<paramref name="VocabularyId"/>/<paramref name="Self"/>
 /// are <c>null</c> if the word is not (yet) in the vocabulary store. <paramref name="Candidates"/> is only
 /// populated for ambiguous words (several matching cards – the supervisor can pick the right one via the word endpoint).
+/// The lookup also finds an entry stored with its article or "to" ("ville" → "la ville", "live" → "(to) live"); an exact
+/// spelling comes first. <paramref name="BaseFormSuggestion"/> is set only for a word without any hit: the store entry of
+/// its guessed base form ("is" → "be"), to be confirmed via <see cref="WordOverride.BaseForm"/> (B-648).
 /// </summary>
 public record DecodedWord(int WordId, string LearningWord, string? Gloss, int? VocabularyId,
-    [property: JsonPropertyName("_self")] string? Self, IReadOnlyList<VocabCandidate>? Candidates);
+    [property: JsonPropertyName("_self")] string? Self, IReadOnlyList<VocabCandidate>? Candidates,
+    VocabCandidate? BaseFormSuggestion = null);
 
 /// <summary>A decoded sentence: original + natural translation + the word-for-word tuples.</summary>
 public record DecodedSentence(int SentenceId, string LearningSentence, string NaturalTranslation, IReadOnlyList<DecodedWord> Result);
@@ -139,9 +143,23 @@ public record BirkenbihlSentenceInput(string LearningSentence, string? NaturalTr
 /// <summary>
 /// Correction of a single word. <paramref name="VocabularyId"/> set → the gloss follows this card
 /// (correct meaning for homonyms). Only <paramref name="Gloss"/> set → free gloss without a card. Both
-/// empty → remove gloss (word stays undecoded).
+/// empty → remove gloss (word stays undecoded). <paramref name="BaseForm"/> set → the word is an inflected form of that
+/// store entry: it is stored as its own entry with a link to the base form and linked to the word (B-648); the gloss is
+/// <paramref name="Gloss"/> if given, else the base form's translation. Confirming the same form again reuses the entry and
+/// keeps its gloss. <paramref name="BaseForm"/> wins over <paramref name="VocabularyId"/>. The base form must be a verb (or
+/// unclassified) without a base form of its own, and an existing entry of another base form or part of speech is refused.
 /// </summary>
-public record WordOverride(int? VocabularyId, string? Gloss);
+public record WordOverride(int? VocabularyId, string? Gloss, BaseFormConfirmation? BaseForm = null);
+
+/// <summary>
+/// Confirms a suggested (or chosen) base form for an inflected word of a Birkenbihl text (B-648). The base form must be a
+/// store entry of the exercise's language pair. Tense, person and number describe the form and are optional.
+/// </summary>
+/// <param name="BaseFormId">Store id of the base form ("be" for "is").</param>
+/// <param name="Tense">Tense of the form (e.g. "present").</param>
+/// <param name="Person">Person (e.g. "3").</param>
+/// <param name="Number">Number (e.g. "singular").</param>
+public record BaseFormConfirmation(int BaseFormId, string? Tense = null, string? Person = null, string? Number = null);
 
 /// <summary>
 /// Input for the stateless preview: languages + the sentence to decode along with its translation. The translation is

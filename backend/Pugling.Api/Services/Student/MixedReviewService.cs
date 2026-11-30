@@ -212,6 +212,8 @@ public class MixedReviewService(PuglingDbContext db, PositionProgressService pro
         var now = time.GetUtcNow().UtcDateTime;
         var earned = new Dictionary<int, int>();
         var accentSlips = new HashSet<int>();
+        // B-1158: how each card's answer moved the knowledge grade of its word.
+        var knowledge = new Dictionary<int, KnowledgeJump>();
         foreach (var (card, pos, exercise, type, prog) in gradable)
         {
             if (!verdicts.TryGetValue(card.Id, out var verdict)) continue;
@@ -250,9 +252,10 @@ public class MixedReviewService(PuglingDbContext db, PositionProgressService pro
                 ? await classifier.ClassifyAsync(type, exercise.ConfigJson, stagedCards, asked, cardStage, card.GivenAnswer,
                     verdict.WasCorrect, ct)
                 : null;
-            await itemProgress.RecordAsync(childId, card.ExerciseId, asked,
+            if (await itemProgress.RecordAsync(childId, card.ExerciseId, asked,
                 verdict.WasCorrect, cardStage, card.GivenAnswer, ItemReviewSource.Practice, pos.Id, today,
-                countsForMastery: verified, accentSlip: accentSlip, errorKind, ct);
+                countsForMastery: verified, accentSlip: accentSlip, errorKind, ct) is { } jump)
+                knowledge[card.Id] = jump;
 
             // Decision 5: a hit pays only when it leaves the card due in the future - with intervals of 0 days it would
             // be due again at once and could be paid twice the same day - and only on the card's first review of the day.
@@ -306,7 +309,7 @@ public class MixedReviewService(PuglingDbContext db, PositionProgressService pro
             var title = exercises.TryGetValue(card.ExerciseId, out var ex) ? ex.Title : "";
             outcomes.Add(new MixedReviewOutcome(card.Id, card.PlanPositionId, title, verdict?.Prompt, verdict?.Expected ?? "",
                 card.GivenAnswer, card.WasCorrect == true, card.WasCorrect is null, card.CoinsAwarded,
-                prog?.Box, prog?.DueOn, verdict?.GapIndex, accentSlips.Contains(card.Id)));
+                prog?.Box, prog?.DueOn, verdict?.GapIndex, accentSlips.Contains(card.Id), knowledge.GetValueOrDefault(card.Id)));
         }
         var total = run.Cards.Count(c => c.WasCorrect is not null);
         var sumEarned = earned.Values.Sum();

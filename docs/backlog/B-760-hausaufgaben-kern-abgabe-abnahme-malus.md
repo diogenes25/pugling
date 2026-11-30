@@ -12,6 +12,7 @@ quelle: "B-687"
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
+nachgeschaut: "2026-11-29"
 ---
 
 # B-760 · Hausaufgaben-Kern: Ressource am Kind, Abgabe, Abnahme, Münzen und Malus beim Login (Backend)
@@ -218,3 +219,5 @@ Nachgesehen am 2026-11-20:
   Kontostände nach der Migration unverändert (275 / 2138 / 2640). Der Malus selbst lief nicht an der Kopie (braucht einen
   abgelaufenen Tag) – belegt durch die Integrationstests. Kein Browser: es gibt keine Oberfläche.
 - **2026-11-24** — abgenommen, Commit `788921d6` (Branch `nachtlauf/2026-11-24-j`, ungemergt).
+- **2026-11-29** — Nachschau (Nachtlauf b): `SubmitAsync`/`AcceptAsync`/`ReworkAsync` und `SettleAsync` gegen den Stand von
+  `d7568d4e` gelesen – Zustandswechsel, Malus-Fenster samt Pause (B-1023), Eindeutigkeit und Wallet-Stamp halten. Kein Fund.

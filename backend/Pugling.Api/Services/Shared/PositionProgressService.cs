@@ -720,7 +720,7 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
     {
         var ids = positions.Select(p => p.Id).ToList();
         var open = await db.DailyTasks
-            .Where(t => t.DailyPlan!.ChildId == plan.ChildId && t.DailyPlan.Day == day && t.DoneAt == null
+            .Where(t => t.DailyPlan!.ChildId == plan.ChildId && t.DailyPlan.Day == day && t.DoneAt == null && t.StruckAt == null
                 && t.PlanPositionId != null && ids.Contains(t.PlanPositionId.Value))
             .ToListAsync(ct);
         if (open.Count == 0) return;
@@ -1083,7 +1083,7 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
     /// <summary>
     /// Adds - unsaved - a penalty for every task of an enforced plan left open at the end of its day (B-1037): the child's amount per
     /// missed task, once per task (<see cref="DailyTaskPenalty"/>, unique). Only closed days of the look-back, only a day that still
-    /// owes a duty (a pause entered afterwards frees it), only a task the child could play - its position still there and its plan
+    /// owes a duty (a pause entered afterwards frees it), only a task not struck by the supervisor (B-1203), only a task the child could play - its position still there and its plan
     /// switched on that day. A day without a plan has no task to miss (B-644, decision 19). The caller bumps the stamp and saves.
     /// </summary>
     /// <returns>The coins added.</returns>
@@ -1097,7 +1097,7 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
             .Include(t => t.PlanPosition).ThenInclude(p => p!.StudyPlan)
             .Include(t => t.PlanPosition).ThenInclude(p => p!.Exercise).ThenInclude(e => e!.Prerequisites)
             .Where(t => t.DailyPlan!.ChildId == child.Id && t.DailyPlan.Mode == PlannerMode.Enforced
-                && t.DailyPlan.Day >= floor && t.DailyPlan.Day < today && t.DoneAt == null && t.PlanPositionId != null
+                && t.DailyPlan.Day >= floor && t.DailyPlan.Day < today && t.DoneAt == null && t.StruckAt == null && t.PlanPositionId != null
                 && !db.DailyTaskPenalties.Any(p => p.DailyTaskId == t.Id))
             .ToListAsync(ct);
         var coins = 0;

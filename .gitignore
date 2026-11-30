@@ -10,6 +10,10 @@ coverage.cobertura.xml
 *.db-wal
 *.db.bak-*
 *.db.b472-done
+# Data Protection key ring next to the database (B-654) and its rolling backup: secrets, never in the repo.
+pugling-keys/
+pugling_smoke-keys/
+*.db.keys-sicherung/
 logs/
 node_modules/
 dist/

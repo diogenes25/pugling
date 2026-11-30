@@ -753,6 +753,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         // ungated `dto.WasKnown` claim, and the history must not show a "correctly answered" Kennenlernen card
         // when there was no judgment to make.
         // A review without a verdict (B-433) leaves no history entry: the introduction it answers was recorded already.
+        KnowledgeJump? knowledge = null;
         if (creditedIndex is { } recorded && !noVerdict)
         {
             // B-732: why a typed miss was wrong, against the card as asked - a self-assessment has no text to classify.
@@ -760,7 +761,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
                 ? await classifier.ClassifyAsync(type, PositionPlayService.ConfigOf(played), staged, staged[recorded], stage, dto.GivenAnswer,
                     wasCorrect, ct)
                 : null;
-            await itemProgress.RecordAsync(plan.ChildId, PositionPlayService.PlayedExerciseId(pos, session.Day), staged[recorded], wasCorrect && !displayOnly,
+            knowledge = await itemProgress.RecordAsync(plan.ChildId, PositionPlayService.PlayedExerciseId(pos, session.Day), staged[recorded], wasCorrect && !displayOnly,
                 stage, typed ? dto.GivenAnswer : null, ItemReviewSource.Practice, positionId, session.Day, countsForMastery: scored,
                 accentSlip: accentSlip && scored, errorKind, ct: ct);
         }
@@ -870,7 +871,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         return new ReviewOutcome(wasCorrect, creditedIndex is { } shown ? staged[shown].Answer : null,
             awarded, prog?.Box ?? 0, prog?.DueOn, combo, comboBonus, speedBonus, next, done, misspelled,
             creditedIndex is { } explained ? staged[explained].Explanation : null, TaskDone: taskDone,
-            CompletionBonus: completionBonus, AccentSlip: accentSlip);
+            CompletionBonus: completionBonus, AccentSlip: accentSlip, Knowledge: knowledge);
     }
 
     /// <summary>
@@ -942,6 +943,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
                 errorKind: null, ct: ct);
         }
         // The recall's row carries the form it was answered in: an eased recall is no recall from memory.
+        KnowledgeJump? knowledge = null;
         if (verdict)
         {
             // B-732: the recall is written - given up is a word not known; an eased form may be a pick. An older client's bare
@@ -951,7 +953,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
                 ? await classifier.ClassifyAsync(type, PositionPlayService.ConfigOf(played), staged, item, easedStage ?? (int)TestStage.LearnCard,
                     dto.GivenAnswer, recalled, ct)
                 : null;
-            await itemProgress.RecordAsync(plan.ChildId, PositionPlayService.PlayedExerciseId(pos, session.Day), item, recalled, easedStage ?? (int)TestStage.LearnCard,
+            knowledge = await itemProgress.RecordAsync(plan.ChildId, PositionPlayService.PlayedExerciseId(pos, session.Day), item, recalled, easedStage ?? (int)TestStage.LearnCard,
                 string.IsNullOrWhiteSpace(dto.GivenAnswer) ? null : dto.GivenAnswer, ItemReviewSource.Practice, pos.Id,
                 session.Day, countsForMastery: false, accentSlip: false, errorKind, ct: ct);
         }
@@ -973,7 +975,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         var misspelled = !recalled && !string.IsNullOrWhiteSpace(dto.GivenAnswer)
             && grader.IsMisspelled(dto.GivenAnswer, item, staged);
         return new ReviewOutcome(recalled, item.Answer, awarded, prog.Box, prog.DueOn, 0, 0, 0, next, done, misspelled,
-            item.Explanation, repeats);
+            item.Explanation, repeats, Knowledge: knowledge);
     }
 
     /// <summary>

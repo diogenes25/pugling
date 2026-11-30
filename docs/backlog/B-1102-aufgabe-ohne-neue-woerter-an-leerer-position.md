@@ -9,6 +9,7 @@ quelle: B-1038
 unverifiziert: false
 grund: ""
 ersetzt_durch: []
+nachgeschaut: 2026-11-29
 ---
 
 # B-1102 · Was gilt, wenn der Tagesplan einer Position ohne bekannte Wörter „0 neue Wörter“ gibt?
@@ -45,3 +46,4 @@ Option 1, zweite Hälfte: **der Planer wählt eine solche Position dann gar nich
 - **2026-11-28** — angelegt aus dem Review von B-1038 (Lauf Q, Sprint Q2); Frage an den Vater, nicht entschieden. Der Lauf hat das Verhalten
   so gelassen, wie B-1038 AK 1 es verlangt.
 - **2026-11-29** — Vater bestätigt die im Merge-Review gebaute Lösung (keine Aufgabe, Warnung); abgenommen mit `58d70753`.
+- **2026-11-29** — **Nachschau** (Nachtlauf A, Sprint A1): `58d70753` (`DailyPlanRules.Compose`, `Cold`) gegen den Stand nach dem Stichtag gelesen. Nach dem Reset ist jede Position kalt. Sie wird nur dann keine Aufgabe, wenn sie 0 neue Wörter bekäme. `StichtagTests.Nach_dem_Stichtag_plant_der_Planer_scharf_am_Boden` zeigt eine kalte Position mit dem Boden von 2 neuen Wörtern als Aufgabe. Kein Befund.

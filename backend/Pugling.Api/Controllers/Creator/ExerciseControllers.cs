@@ -526,8 +526,32 @@ public class BirkenbihlController(PuglingDbContext db, ExerciseTypeRegistry regi
     private static IReadOnlyList<VocabCandidate>? CandidatesOf(TokenLookup t) =>
         t.Candidates.Count > 1 ? t.Candidates.Select(ToCandidate).ToList() : null;
 
-    private static DecodedWord ToDecodedWord(WordPair w, IReadOnlyList<VocabCandidate>? candidates) =>
-        new(w.WordId, w.LearningWord, w.Gloss, w.VocabularyId, VocabLink.Self(w.VocabularyId), candidates);
+    // The suggestion only means something while the word has no card: once linked, the creator has decided.
+    private static DecodedWord ToDecodedWord(WordPair w, TokenLookup? lookup) =>
+        new(w.WordId, w.LearningWord, w.Gloss, w.VocabularyId, VocabLink.Self(w.VocabularyId),
+            lookup is null ? null : CandidatesOf(lookup),
+            w.VocabularyId is null && lookup?.BaseFormSuggestion is { } b ? ToCandidate(b) : null);
+
+    /// <summary>
+    /// B-648 decision 4: a word with a gloss and without a card is anchored in the store on create and replace of the
+    /// whole exercise, like the translation exercise anchors its pairs - so every glossed word has a vocabulary entry. A
+    /// word without a gloss stays without one; the editor shows it as incomplete and the exercise stays playable.
+    /// </summary>
+    protected override async Task NormalizeConfigAsync(int seriesId, BirkenbihlConfig config, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(config.LearningLang) || string.IsNullOrWhiteSpace(config.NativeLang)) return;
+        var pending = config.Sentences.SelectMany((s, si) => s.Decoding.Select((w, wi) => (si, wi, w)))
+            .Where(x => x.w.VocabularyId is null && !string.IsNullOrWhiteSpace(x.w.Gloss)).ToList();
+        if (pending.Count == 0) return;
+        var vocabs = await store.GetOrCreateManyAsync(config.LearningLang, config.NativeLang,
+            pending.Select(x => (x.w.LearningWord, x.w.Gloss!.Trim())).ToList(), ct: ct);
+        await Db.SaveChangesAsync(ct);
+        for (var n = 0; n < pending.Count; n++)
+        {
+            var (si, wi, w) = pending[n];
+            config.Sentences[si].Decoding[wi] = w with { VocabularyId = vocabs[n].Id };
+        }
+    }
 
     /// <summary>
     /// Decodes a sentence automatically via the vocabulary store and <b>saves</b> it in the exercise.
@@ -559,7 +583,7 @@ public class BirkenbihlController(PuglingDbContext db, ExerciseTypeRegistry regi
         {
             var pair = new WordPair(wordId++, t.Surface, t.Best?.Translation, t.Best?.Id);
             pairs.Add(pair);
-            words.Add(ToDecodedWord(pair, CandidatesOf(t)));
+            words.Add(ToDecodedWord(pair, t));
         }
         config.NextWordId = wordId;
 
@@ -575,7 +599,8 @@ public class BirkenbihlController(PuglingDbContext db, ExerciseTypeRegistry regi
 
     /// <summary>
     /// Swaps the meaning of a single word (homonym correction). With <c>vocabularyId</c>, the gloss follows
-    /// the chosen card; with only <c>gloss</c>, a free gloss without a card is set.
+    /// the chosen card; with only <c>gloss</c>, a free gloss without a card is set. With <c>baseForm</c>, the word is
+    /// stored as an inflected form of that base form and linked (B-648).
     /// </summary>
     [HttpPut("{exerciseId:int}/words/{wordId:int}")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -594,7 +619,24 @@ public class BirkenbihlController(PuglingDbContext db, ExerciseTypeRegistry regi
         var word = sentence.Decoding[index];
 
         WordPair updated;
-        if (body.VocabularyId is { } vocabId)
+        if (body.BaseForm is { } confirmation)
+        {
+            if (confirmation.BaseFormId <= 0) return this.ProblemWithCode(ApiErrors.ValidationError, "baseForm.baseFormId must be > 0.");
+            var baseForm = await Db.Vocabularies.AsNoTracking()
+                .FirstOrDefaultAsync(v => v.Id == confirmation.BaseFormId
+                    && v.SourceLanguage == config.LearningLang && v.TargetLanguage == config.NativeLang, ct);
+            if (baseForm is null) return this.ProblemWithCode(ApiErrors.InvalidReference, "Base form not found or its language pair does not match the exercise.");
+            if (string.Equals(baseForm.Word, word.LearningWord, StringComparison.OrdinalIgnoreCase))
+                return this.ProblemWithCode(ApiErrors.ValidationError, "The word is its base form; link it with vocabularyId instead.");
+            // The same rule the decoder suggests by: a base form is a verb or unclassified entry without a base form of its
+            // own - an inflected form would build a chain, a noun would become a verb's infinitive.
+            if (baseForm.BaseFormId is not null || baseForm.PartOfSpeech is not (PartOfSpeech.Verb or PartOfSpeech.Other))
+                return this.ProblemWithCode(ApiErrors.ValidationError, "The chosen entry is no base form: it must be a verb (or unclassified) without a base form of its own.");
+            var (form, refusal) = await ConfirmFormAsync(config, word.LearningWord, baseForm, confirmation, body.Gloss, ct);
+            if (refusal is not null) return this.ProblemWithCode(ApiErrors.ValidationError, refusal);
+            updated = word with { Gloss = form!.Translation, VocabularyId = form.Id };
+        }
+        else if (body.VocabularyId is { } vocabId)
         {
             // Same answer as create and replace of the exercise (B-394): an id ≤ 0 is malformed input, not a missing row.
             if (vocabId <= 0) return this.ProblemWithCode(ApiErrors.ValidationError, "A decoded word's vocabularyId must be > 0 when set.");
@@ -625,8 +667,44 @@ public class BirkenbihlController(PuglingDbContext db, ExerciseTypeRegistry regi
 
         // Re-determine the candidates for the current spelling (useful for picking another meaning right away).
         var lookups = await decoder.LookupAsync(config.LearningLang, config.NativeLang, updated.LearningWord, ct);
-        return ToDecodedWord(updated, lookups.Count > 0 ? CandidatesOf(lookups[0]) : null);
+        return ToDecodedWord(updated, lookups.Count > 0 ? lookups[0] : null);
     }
+
+    /// <summary>
+    /// B-648 decision 5: the inflected form as its own store entry, linked to its base form - found again on a second
+    /// confirmation (same spelling and base form in the language pair), so nothing is created twice. An entry with the same
+    /// word and gloss but no base form yet is the same word and gets the link. An existing entry that already belongs to
+    /// another base form, is another part of speech, or is the base form itself is refused instead of being rewritten.
+    /// </summary>
+    private async Task<(Vocabulary? Form, string? Refusal)> ConfirmFormAsync(BirkenbihlConfig config, string learningWord, Vocabulary baseForm,
+        BaseFormConfirmation confirmation, string? gloss, CancellationToken ct)
+    {
+        var lowered = learningWord.ToLowerInvariant();
+        var form = await Db.Vocabularies.FirstOrDefaultAsync(v => v.SourceLanguage == config.LearningLang
+            && v.TargetLanguage == config.NativeLang && v.BaseFormId == baseForm.Id && v.Word.ToLower() == lowered, ct);
+        form ??= await store.GetOrCreateAsync(config.LearningLang, learningWord, config.NativeLang,
+            string.IsNullOrWhiteSpace(gloss) ? baseForm.Translation : gloss.Trim(), PartOfSpeech.Verb, ct);
+        if (form.Id == baseForm.Id)
+            return (null, "The word folds to its base form; link it with vocabularyId instead.");
+        if (form.BaseFormId is { } other && other != baseForm.Id)
+            return (null, $"'{form.Word}' ({form.Translation}) is already a form of another base form; correct it in the vocabulary store first.");
+        if (form.PartOfSpeech is not (PartOfSpeech.Verb or PartOfSpeech.Other))
+            return (null, $"'{form.Word}' ({form.Translation}) is stored as {form.PartOfSpeech}; only a verb form can be linked to a base form.");
+        form.BaseFormId ??= baseForm.Id;
+        if (form.PartOfSpeech == PartOfSpeech.Other) form.PartOfSpeech = PartOfSpeech.Verb;
+        form.Verb = new VerbInfo
+        {
+            IsBaseForm = false,
+            Infinitive = baseForm.Word,
+            Tense = Blank(confirmation.Tense) ?? form.Verb?.Tense,
+            Person = Blank(confirmation.Person) ?? form.Verb?.Person,
+            Number = Blank(confirmation.Number) ?? form.Verb?.Number,
+        };
+        await Db.SaveChangesAsync(ct);
+        return (form, null);
+    }
+
+    private static string? Blank(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 
     /// <summary>All matching vocabulary cards for the current spelling of a word (for choosing the meaning).</summary>
     [HttpGet("{exerciseId:int}/words/{wordId:int}/candidates")]
@@ -678,7 +756,8 @@ public class BirkenbihlController(PuglingDbContext db, ExerciseTypeRegistry regi
 
         var lookups = await decoder.LookupAsync(body.LearningLang, body.NativeLang, body.LearningSentence, ct);
         var words = lookups.Select(t =>
-            new DecodedWord(0, t.Surface, t.Best?.Translation, t.Best?.Id, VocabLink.Self(t.Best?.Id), CandidatesOf(t))).ToList();
+            new DecodedWord(0, t.Surface, t.Best?.Translation, t.Best?.Id, VocabLink.Self(t.Best?.Id), CandidatesOf(t),
+                t.BaseFormSuggestion is { } b ? ToCandidate(b) : null)).ToList();
         return new DecodedSentence(0, body.LearningSentence.Trim(), (body.NaturalTranslation ?? "").Trim(), words);
     }
 

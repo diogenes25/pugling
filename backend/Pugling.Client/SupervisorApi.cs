@@ -62,6 +62,14 @@ public sealed class SupervisorApi(HttpClient http)
     public Task<IReadOnlyList<DateOnly>> ListMissingDailyPlansAsync(int childId, CancellationToken ct = default) =>
         Http.GetAsync<IReadOnlyList<DateOnly>>($"{Root}/children/{childId}/daily-plans/missing", ct);
 
+    /// <summary>Sets the cutoff day (B-737): resets the child's learning state and plans and switches its planner to enforced.</summary>
+    public Task<PlannerCutoffResponse> SetPlannerCutoffAsync(int childId, PlannerCutoffDto dto, CancellationToken ct = default) =>
+        Http.PostAsync<PlannerCutoffResponse>($"{Root}/children/{childId}/planner/cutoff", dto, ct);
+
+    /// <summary>Strikes a task of today's plan the child has not started (B-1203).</summary>
+    public Task StrikeDailyTaskAsync(int childId, int taskId, CancellationToken ct = default) =>
+        Http.DeleteAsync($"{Root}/children/{childId}/daily-tasks/{taskId}", ct);
+
     /// <summary>
     /// The child's <b>weighted</b> interests – referenced against the shared taxonomy and thus
     /// machine-evaluable, unlike the free-form <c>ChildResponse.Interests</c> (which remains the language

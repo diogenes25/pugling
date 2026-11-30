@@ -898,3 +898,13 @@ th.sortable[aria-sort="ascending"] .th-sort, th.sortable[aria-sort="descending"]
 .lob-overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(5, 7, 30, .72); }
 .lob-karte { width: min(420px, 100%); border-color: var(--lime); }
 .lob-liste { list-style: none; margin: 8px 0 14px; padding: 0; display: grid; gap: 10px; }
+
+/* B-1158: Wissensgrad – Sprung nach der Antwort und Balken der Wortliste. */
+.wissen-sprung { font-weight: 600; }
+.wissen-sprung.up { color: var(--lime); }
+.wissen-sprung.down { color: var(--gold); }
+.wissen-balken { position: relative; height: 18px; border-radius: 9px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+.wissen-balken > i { position: absolute; inset: 0 auto 0 0; background: var(--lime); opacity: .55; }
+.wissen-balken > span { position: relative; display: block; text-align: center; font-size: 11px; line-height: 18px; }
+.wort-zeile { padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, .06); }
+.wort-zeile:last-child { border-bottom: 0; }

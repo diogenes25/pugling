@@ -104,6 +104,13 @@ $backup = "$Database.bak-auto-$stamp"
 Copy-Item $Database $backup
 if (Test-Path "$Database-wal") { Copy-Item "$Database-wal" "$backup-wal" }
 Write-Host "Sicherung: $backup"
+# Der Schlüsselbund (B-654) liegt neben der Datenbank in pugling-keys; ohne ihn sind die gespeicherten Schul-Passwörter
+# unlesbar. Schlüssel kommen nur hinzu, nie weg - eine fortgeschriebene Kopie genügt, sie verliert nichts.
+$keyRing = Join-Path (Split-Path $Database) 'pugling-keys'
+if (Test-Path $keyRing) {
+    Copy-Item -Recurse -Force (Join-Path $keyRing '*') (New-Item -ItemType Directory -Force "$Database.keys-sicherung")
+    Write-Host "Schlüsselbund gesichert: $Database.keys-sicherung"
+}
 # Nur die automatischen Sicherungen ausdünnen (die letzten 20 bleiben); von Hand angelegte bleiben unberührt.
 Get-ChildItem -Path (Split-Path $Database) -Filter "$(Split-Path $Database -Leaf).bak-auto-*" |
     Where-Object { $_.Name -notlike '*-wal' } | Sort-Object Name -Descending | Select-Object -Skip 20 |

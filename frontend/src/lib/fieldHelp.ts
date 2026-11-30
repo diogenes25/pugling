@@ -558,6 +558,34 @@ export const FIELD_HELP = {
       + "kannst du verschenken.",
   },
 
+  // ---- Schulzugang WebUntis (Kind-Seite, Reiter „Schule“, B-655) ----
+  schoolServer: {
+    title: "WebUntis-Server",
+    text: "Der Server deiner Schule ohne https:// und ohne Pfad, z. B. „nessa.webuntis.com“. Du findest ihn in der "
+      + "Adresszeile, wenn du WebUntis im Browser öffnest. Pugling spricht nur mit Servern unter webuntis.com – "
+      + "dorthin geht das Passwort.",
+  },
+  schoolName: {
+    title: "Schule",
+    text: "Der Schulname, wie WebUntis ihn beim Anmelden kennt (in der Adresszeile hinter „school=“), z. B. "
+      + "„altesgymnasium-flensburg“.",
+  },
+  schoolUser: {
+    title: "Benutzer",
+    text: "Der WebUntis-Benutzer – dein Elternzugang oder der Zugang deines Kindes. Ein Elternzugang, der mehrere Kinder "
+      + "sieht, wird bei jedem Kind eingetragen; die Schüler-ID trennt ihre Aufgaben.",
+  },
+  schoolPassword: {
+    title: "Passwort",
+    text: "Wird verschlüsselt gespeichert und nie wieder angezeigt – auch dir nicht. Beim Ändern leer lassen, dann bleibt "
+      + "das gespeicherte Passwort. Hast du es vergessen, setzt du hier einfach ein neues.",
+  },
+  schoolStudentId: {
+    title: "Schüler-ID",
+    text: "Die Nummer deines Kindes in WebUntis. Nur Hausaufgaben, die für diese Nummer eingetragen sind, erscheinen bei "
+      + "diesem Kind – so mischen sich bei einem Elternzugang die Aufgaben der Geschwister nicht.",
+  },
+
   // ---- Lehrwerk-Reihe (Bearbeiten-Formular) ----
   seriesName: {
     title: "Name der Reihe",

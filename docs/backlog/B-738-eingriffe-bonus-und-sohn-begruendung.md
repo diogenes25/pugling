@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/lehrplan, bereich/training, bereich/auswertung, rolle/supervisor, rolle/student]
+tags: [typ/story, status/verworfen, bereich/lehrplan, bereich/training, bereich/auswertung, rolle/supervisor, rolle/student]
 aliases: [Eingriffe des Vaters, Bonusaufgabe, Begründung in der Sohn-App, Etappe E4b]
-status: geschaetzt
+status: verworfen
 prio: P1
 art: Wunsch
 groesse: L
@@ -9,8 +9,8 @@ wo: beides
 migration: ja
 vertragsbruch: nein
 quelle: B-644
-grund: ""
-ersetzt_durch: []
+grund: geteilt
+ersetzt_durch: [B-1203, B-1204, B-1205, B-1206]
 ---
 
 # B-738 · Eingriffe des Vaters, Bonusaufgaben und die Begründung in der Sohn-App (B-644, Etappe E4b)
@@ -144,3 +144,4 @@ fremde `sohn/*`-Arbeit committet ist.
 - **2026-11-20** — angelegt durch Teilung von B-644 (Etappe E4b) und `gegrillt` → `geschaetzt` im Vorbereitungslauf (Sonnet):
   Eintrittsbedingung `gegrillt` aus B-644 geerbt. Nachgesehen: Bonus-Training und Deckel sind gebaut (`ExtraTrainingService`), ein Eingriffsweg und eine
   Sohn-Kurve fehlen; die Sohn-App trägt fremde, ungecommittete Änderungen. L, beides, Migration, kein Vertragsbruch.
+- **2026-11-29** — **geteilt** (Nachtlauf A, Freigabe 3: faktisch XL). Gemessen: `DailyTask` hat weder Herkunft noch Streichzeit (Annahme 1 falsch), dazu kommen Bonus-Anbindung, Sohn-Kurve, Sohn-App und Vater-Web. Teile: [B-1203](B-1203-vater-streicht-eine-tagesaufgabe.md) Streichen (AK 1, 3–5, 8, 9; `geschaetzt`), [B-1204](B-1204-vater-legt-eine-tagesaufgabe-dazu.md) Hinzufügen (AK 2; `ausformuliert`, weil offen ist, woraus eine Vater-Aufgabe besteht), [B-1205](B-1205-bonusaufgabe-im-scharfen-planer.md) Bonusaufgabe (AK 6), [B-1206](B-1206-sohn-sieht-begruendung-und-eigene-kurve.md) Sohn-Begründung und Kurve (AK 7).

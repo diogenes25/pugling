@@ -161,3 +161,7 @@ Voraussetzung**: beide hängen unabhängig an B-654, und der Agent ruft den Endp
   hängt an B-654, nicht an B-655. Das eine Akzeptanzkriterium aus B-651 in sechs zerlegt, je mit roter Änderung.
   Entscheidungen 10 bis 13 (offen, Zeitraum, Thema, Reihe) stellvertretend, unbestätigt (`wartet_auf`).
 - **2026-11-19** — Entscheidungen 10 bis 13 bestätigt; baubar erst nach B-654. Stellvertretend auf Anweisung des Nutzers („nimm für alle Fragen deine Empfehlung“): die Empfehlung der Sonnet-Entscheidungen wurde übernommen.
+- **2026-11-29** — Nachtlauf Spur d ([Protokoll](../pm-sitzung-2026-11-29-d.md)): **angehalten, nicht gebaut.** Auf `main`
+  (d7568d4e) gibt es weder den Endpunkt `school-homework` noch sein DTO (`grep SchoolHomework` über `backend/` und
+  `frontend/src`: 0 Treffer); B-654 steht auf `geschaetzt` und gehört der parallelen Spur b. Ohne ihn fehlen Vertrag und
+  Fake-Connector für den Testweg. Baubar nach dem Merge von B-654.

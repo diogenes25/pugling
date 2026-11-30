@@ -716,16 +716,15 @@ public static class Seed
         string Json<T>(T config) => JsonSerializer.Serialize(config, options);
 
         // (fr -> de) Core vocabulary "En ville / Le quotidien" - grade 8/9, Découvertes 1, Unité 2.
-        // Article: the German one - NounInfo.Article is the target language's article (B-446), not the French one the
-        // word already carries.
-        (string Word, string De, PartOfSpeech Pos, string? Article)[] woerter =
+        // Noun details describe the French word (B-647): article, gender and plural of "la ville", not of "die Stadt".
+        (string Word, string De, PartOfSpeech Pos, NounInfo? Noun)[] woerter =
         [
-            ("la ville", "die Stadt", PartOfSpeech.Noun, "die"),
-            ("la rue", "die Straße", PartOfSpeech.Noun, "die"),
-            ("la maison", "das Haus", PartOfSpeech.Noun, "das"),
-            ("l'école", "die Schule", PartOfSpeech.Noun, "die"),
-            ("le magasin", "das Geschäft", PartOfSpeech.Noun, "das"),
-            ("l'ami", "der Freund", PartOfSpeech.Noun, "der"),
+            ("la ville", "die Stadt", PartOfSpeech.Noun, new NounInfo { Article = "la", Genus = Genus.Feminine, Plural = "les villes" }),
+            ("la rue", "die Straße", PartOfSpeech.Noun, new NounInfo { Article = "la", Genus = Genus.Feminine, Plural = "les rues" }),
+            ("la maison", "das Haus", PartOfSpeech.Noun, new NounInfo { Article = "la", Genus = Genus.Feminine, Plural = "les maisons" }),
+            ("l'école", "die Schule", PartOfSpeech.Noun, new NounInfo { Article = "l'", Genus = Genus.Feminine, Plural = "les écoles" }),
+            ("le magasin", "das Geschäft", PartOfSpeech.Noun, new NounInfo { Article = "le", Genus = Genus.Masculine, Plural = "les magasins" }),
+            ("l'ami", "der Freund", PartOfSpeech.Noun, new NounInfo { Article = "l'", Genus = Genus.Masculine, Plural = "les amis" }),
             ("acheter", "kaufen", PartOfSpeech.Verb, null),
             ("manger", "essen", PartOfSpeech.Verb, null),
             ("parler", "sprechen", PartOfSpeech.Verb, null),
@@ -746,7 +745,7 @@ public static class Seed
                 Word = w.Word,
                 Translation = w.De,
                 PartOfSpeech = w.Pos,
-                Noun = w.Article is null ? null : new NounInfo { Article = w.Article },
+                Noun = w.Noun,
                 Verb = w.Pos == PartOfSpeech.Verb ? new VerbInfo { IsBaseForm = true, Infinitive = w.Word } : null,
             });
         }
@@ -935,7 +934,8 @@ public static class Seed
                 Word = "house",
                 Translation = "Haus",
                 PartOfSpeech = PartOfSpeech.Noun,
-                Noun = new NounInfo { Article = "das", Genus = Genus.Neuter, Plural = "Häuser" },
+                // English nouns have no lexical article or gender (B-647): the plural is all there is.
+                Noun = new NounInfo { Plural = "houses" },
             },
             new Vocabulary
             {

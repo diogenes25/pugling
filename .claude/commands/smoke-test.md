@@ -19,14 +19,14 @@ Ablauf:
 
 1. Bauen: `dotnet build backend/Pugling.Api -v q -clp:NoSummary`
 2. Alte Instanz/Reste entfernen:
-   `PID=$(netstat -ano | grep ":5280" | grep LISTENING | awk '{print $NF}' | head -1); [ -n "$PID" ] && taskkill //PID $PID //F; rm -f backend/Pugling.Api/pugling_smoke.db*`
+   `PID=$(netstat -ano | grep ":5280" | grep LISTENING | awk '{print $NF}' | head -1); [ -n "$PID" ] && taskkill //PID $PID //F; rm -rf backend/Pugling.Api/pugling_smoke.db* backend/Pugling.Api/pugling_smoke-keys`
 3. Server im **Hintergrund** starten (aus `backend/Pugling.Api`):
-   `ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS="http://localhost:5280" ConnectionStrings__Default="Data Source=pugling_smoke.db" dotnet run --no-launch-profile --no-build`
+   `ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS="http://localhost:5280" ConnectionStrings__Default="Data Source=pugling_smoke.db" DataProtection__KeysPath=pugling_smoke-keys dotnet run --no-launch-profile --no-build`
 4. Auf Bereitschaft warten (Vordergrund, gebremst):
    `for i in $(seq 1 30); do curl -s -m 3 -o /dev/null http://localhost:5280/openapi/v1.json && break; sleep 1; done`
 5. Checks ausführen: `bash .claude/scripts/smoke-checks.sh http://localhost:5280`
 6. **Immer** aufräumen (auch bei Fehler): Server per `taskkill` auf Port 5280 stoppen und
-   `rm -f backend/Pugling.Api/pugling_smoke.db*`.
+   `rm -rf backend/Pugling.Api/pugling_smoke.db* backend/Pugling.Api/pugling_smoke-keys`.
 
 Berichte am Ende knapp: welche Checks grün/rot waren. Bei Rot die relevante Server-Logzeile aus der
 Hintergrund-Task-Ausgabe zitieren. Für schnelle, CI-taugliche Verifikation ist `dotnet test`

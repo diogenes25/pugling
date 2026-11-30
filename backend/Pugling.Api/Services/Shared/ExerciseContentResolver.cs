@@ -147,20 +147,19 @@ public class ExerciseContentResolver(PuglingDbContext db, ExerciseContentProvide
         partOfSpeech is PartOfSpeech.Noun or PartOfSpeech.Other;
 
     /// <summary>
-    /// The derived hint of a store entry: its article, which the contract defines as the target language's article
-    /// (<see cref="NounInfo.Article"/>), i.e. a clue to the answer. B-446: entries whose article is the one the asked
-    /// word already starts with ("la" for "la ville") describe the question side - showing it would repeat the prompt,
-    /// so no hint is derived from them.
+    /// The derived hint of a store entry: the article its translation starts with ("die" for "die Stadt"), a clue to the
+    /// answer on a forward card. <see cref="NounInfo"/> describes the learnt word since B-647, so the German article is
+    /// read from the translation, not from <see cref="NounInfo.Article"/>. Only an entry that carries a noun article
+    /// gets a hint at all: the stock is full of translations starting with an article, and a hint must not appear on
+    /// every one of them because the meaning of the field changed. B-446: an article the asked word already starts with
+    /// would repeat the prompt, so no hint is derived then.
     /// </summary>
     internal static string? ArticleHint(Vocabulary v)
     {
-        var article = v.Noun?.Article?.Trim();
-        if (string.IsNullOrEmpty(article)) return null;
-        var word = v.Word.TrimStart();
-        var repeatsPrompt = word.StartsWith(article, StringComparison.OrdinalIgnoreCase)
-            && (article.EndsWith('\'') || article.EndsWith('\u2019') || word.Length == article.Length
-                || char.IsWhiteSpace(word[article.Length]));
-        return repeatsPrompt ? null : article;
+        if (string.IsNullOrWhiteSpace(v.Noun?.Article)) return null;
+        var article = StageMechanics.LeadingArticle(v.Translation, v.TargetLanguage);
+        if (article is null) return null;
+        return StageMechanics.LeadingArticle(v.Word, v.TargetLanguage) == article ? null : article;
     }
 
     /// <summary>

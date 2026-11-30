@@ -268,7 +268,7 @@ export function Ergebnis({ result, getippt, titleRef, onZurueck, skin }: {
               ? <div key={o.cardId} className="ergebnis-zeile sub">{t("mix.skipped", { title: o.exerciseTitle })}</div>
               : <ErgebnisZeile key={o.cardId} prompt={o.prompt} gapIndex={o.gapIndex} expected={o.expected}
                   givenAnswer={o.givenAnswer} wasCorrect={o.wasCorrect} akzent={o.accentSlip ?? false}
-                  zeigeAntwort={o.givenAnswer != null} />
+                  zeigeAntwort={o.givenAnswer != null} wissen={o.knowledge} />
           ))}
         </div>
         <p className="sub">{t("mix.voluntary")}</p>

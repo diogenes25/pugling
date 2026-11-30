@@ -264,6 +264,20 @@ public static class ApiErrors
     /// be accepted only with a new hand-in (409).
     /// </summary>
     public static readonly ApiError HomeworkNotSubmitted = new("homework_not_submitted", 409, "No new hand-in.");
+    /// <summary>The child has no school access set up (B-654): set one before fetching homework (409).</summary>
+    public static readonly ApiError SchoolAccountMissing = new("school_account_missing", 409, "No school access set up.");
+    /// <summary>The school rejected the stored login (B-654): user name, password or school name are wrong - set them anew (409).</summary>
+    public static readonly ApiError SchoolLoginFailed = new("school_login_failed", 409, "The school rejected the login.");
+    /// <summary>
+    /// The school's WebUntis did not answer, timed out or answered in a form the connector does not read (B-654). Nothing on
+    /// the Pugling side is wrong; try again later (502).
+    /// </summary>
+    public static readonly ApiError SchoolUnreachable = new("school_unreachable", 502, "The school's system is unreachable.");
+    /// <summary>
+    /// The stored school password can no longer be decrypted (B-654): the key ring next to the database was lost or replaced.
+    /// Setting the password again repairs it (409).
+    /// </summary>
+    public static readonly ApiError SchoolSecretLost = new("school_secret_lost", 409, "The stored school password is unreadable.");
     /// <summary>The bonus run has already been submitted (409).</summary>
     public static readonly ApiError ExtraRunCompleted = new("extra_run_completed", 409, "Bonus run already submitted.");
     /// <summary>
@@ -321,6 +335,16 @@ public static class ApiErrors
     public static readonly ApiError NoTagMatches = new("no_tag_matches", 400, "No vocabulary matched these tags.");
     /// <summary>Timetable slot (weekday + subject) is already taken (409).</summary>
     public static readonly ApiError TimetableSlotTaken = new("timetable_slot_taken", 409, "Timetable slot already taken.");
+    /// <summary>The child's day planner is already enforced: the cutoff-day reset ran once and does not run again (B-737) (409).</summary>
+    public static readonly ApiError PlannerAlreadyLive = new("planner_already_live", 409, "The day planner is already enforced.");
+    /// <summary>The daily task is started - the child answered, played or tested at its position today - and stays (B-1203) (409).</summary>
+    public static readonly ApiError TaskStarted = new("task_started", 409, "The task is already started.");
+    /// <summary>The daily task is not of today's plan; only today's tasks can be struck (B-1203) (409).</summary>
+    public static readonly ApiError TaskNotToday = new("task_not_today", 409, "The task is not of today's plan.");
+    /// <summary>The daily task is already struck (B-1203) (409).</summary>
+    public static readonly ApiError TaskStruck = new("task_struck", 409, "The task is already struck.");
+    /// <summary>The daily task belongs to a shadow plan, which owes nothing; only enforced tasks can be struck (B-1203) (409).</summary>
+    public static readonly ApiError TaskNotEnforced = new("task_not_enforced", 409, "The task is not of an enforced plan.");
     /// <summary>The exercise carries a type key the <see cref="Exercises.ExerciseTypeRegistry"/> does not know – a data integrity error, not a user error (500).</summary>
     public static readonly ApiError UnknownExerciseType = new("unknown_exercise_type", 500, "The exercise has an unknown type.");
     /// <summary>Remark does not exist or is not visible to the caller (404).</summary>

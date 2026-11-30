@@ -328,7 +328,11 @@ Response — `HTTP 200`:
   "repeatsAtEnd": true,
   "taskDone": false,
   "completionBonus": 0,
-  "accentSlip": false
+  "accentSlip": false,
+  "knowledge": {
+    "from": 0,
+    "to": 0
+  }
 }
 ```
 
@@ -587,7 +591,11 @@ Response — `HTTP 200`:
       "givenAnswer": "hallo",
       "wasCorrect": true,
       "gapIndex": null,
-      "misspelled": false
+      "misspelled": false,
+      "knowledge": {
+        "from": 0,
+        "to": 40
+      }
     }
   ],
   "attemptsRemaining": 1,

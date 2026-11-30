@@ -282,11 +282,16 @@ export type Weekday = S["DayOfWeek"];
 export type CreateTimetableEntryDto = S["CreateEntryDto"];
 
 export type TimetableEntry = S["EntryResponse"];
+// Schulzugang (B-654/B-655): das Passwort geht nur hinein, die Antwort trägt es nie.
+export type SchoolAccount = S["SchoolAccountResponse"];
+export type SetSchoolAccountDto = S["SetSchoolAccountDto"];
+export type SchoolHomework = S["SchoolHomeworkResponse"];
 /** B-731: eine Pause des Kindes von Datum bis Datum – kein Malus, die Serie steht. */
 export type ChildPause = S["ChildPauseResponse"];
 // Auswertung je Kind, Tag und Fach (B-733): Verlauf, Profil über 7/28 Tage, Problemwörter mit Fehlerart.
 export type DailyEvaluation = S["DailyEvaluationResponse"];
 export type DailyPlan = S["DailyPlanResponse"];
+export type PlannerCutoff = S["PlannerCutoffResponse"];
 export type DailyTask = S["DailyTaskResponse"];
 export type PlannerMode = S["PlannerMode"];
 export type EvaluationProfile = S["EvaluationProfileResponse"];
@@ -319,6 +324,8 @@ export type ItemProgressResponse = S["ItemProgressResponse"];
 
 /** Beherrschung eines Store-Wortes über **alle** Übungen, die es benutzen – die „schlecht gelernten Wörter". */
 export type WordMastery = S["WordMasteryResponse"];
+/** B-1158: wie eine Antwort den Wissensgrad ihres Wortes bewegt hat (von → nach). */
+export type KnowledgeJump = S["KnowledgeJump"];
 
 /** Ein protokolliertes Antwort-Ereignis (Übung oder Test). */
 export type ItemHistoryEntry = S["HistoryResponse"];
@@ -569,6 +576,15 @@ export type PracticeCard = S["PracticeCard"];
 
 /** Ein Wortpaar der Birkenbihl-Dekodierung: Wort der Lernsprache + wörtliche Bedeutung (`gloss`). */
 export type WordPair = S["WordPair"];
+
+/** Ein dekodiertes Wort der Creator-Werkzeuge (B-648): Glosse, Karte, Kandidaten und ggf. ein Grundform-Vorschlag. */
+export type DecodedWord = S["DecodedWord"];
+/** Ein dekodierter Satz: Original, natürliche Übersetzung, die Wörter. */
+export type DecodedSentence = S["DecodedSentence"];
+/** Eine wählbare Vokabelkarte (Kandidat oder Grundform-Vorschlag). */
+export type VocabCandidate = S["VocabCandidate"];
+/** Korrektur eines Wortes: Karte, freie Glosse oder Bestätigung einer Grundform (B-648). */
+export type WordOverride = S["WordOverride"];
 
 /** Antwort zu einer Übungskarte: getippt (`givenAnswer`) oder Selbsteinschätzung (`wasKnown`). */
 export type ReviewInput = S["ReviewDto"];

@@ -18,7 +18,7 @@ namespace Pugling.Api.Services.Student;
 /// vocabulary-scoped. The progress is not recalculated but read from <see cref="ItemProgress"/>
 /// (updated by the <see cref="ItemProgressService"/> at the grading points).
 /// </summary>
-public class ChildLearnProgressService(PuglingDbContext db, ExerciseTypeRegistry registry)
+public class ChildLearnProgressService(PuglingDbContext db, ExerciseTypeRegistry registry, KnowledgeService knowledge)
 {
     /// <summary>The mastery threshold (percent) below which an item counts as "weak" – shared with the flat view.</summary>
     private const int WeakBelowPercent = ItemProgress.WeakBelowPercent;
@@ -355,9 +355,12 @@ public class ChildLearnProgressService(PuglingDbContext db, ExerciseTypeRegistry
             x.P.Box, x.P.MasteryPercent, x.P.SeenCount, x.P.CorrectCount, x.P.IntroducedAt, x.P.LastAnswerAt, x.P.LastCorrect));
 
         var page = await rows.ToPagedListAsync(response, skip, take, ct);
+        // B-1158: the knowledge grade of the page's words, one grouped read for all of them.
+        var grades = await knowledge.GradesAsync(childId, [.. page.Select(r => r.VocabularyId).Distinct()], ct);
         return page.Select(r => new ItemProgressResponse(r.ItemId, r.ExerciseId, r.VocabularyId, r.Front, r.Back,
             r.Box, ItemProgress.MaxBox, r.MasteryPercent, r.SeenCount, r.CorrectCount,
-            r.IntroducedAt, r.LastAnswerAt, r.LastCorrect, VocabLink.Path + r.VocabularyId)).ToList();
+            r.IntroducedAt, r.LastAnswerAt, r.LastCorrect, VocabLink.Path + r.VocabularyId,
+            grades.GetValueOrDefault(r.VocabularyId))).ToList();
     }
 
     /// <summary>

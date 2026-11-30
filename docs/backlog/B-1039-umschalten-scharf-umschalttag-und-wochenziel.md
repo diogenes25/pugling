@@ -9,6 +9,7 @@ quelle: B-1036
 unverifiziert: false
 grund: ""
 ersetzt_durch: []
+nachgeschaut: 2026-11-29
 ---
 
 # B-1039 · Umschalten zwischen Schatten und scharf: was gilt am Umschalttag und für die angebrochene Woche?
@@ -55,3 +56,4 @@ Malus für diese Woche; ab der Folgewoche rechnet die Position wieder normal.
   B-737 lehnt der Endpunkt den Modus noch ab, darum testet `TagesplanerTests.Umschalten_auf_scharf_gilt_sofort` den Dienst direkt).
   Entscheidung 2: `AddGoalRewardIfDueAsync` zahlt kein Wochenziel für eine Woche, die ein nach Aufgaben gerichteter Tag berührt
   (`TagespflichtScharfTests.Angebrochene_Woche_Zahlt_Nach_Dem_Zurueckschalten_Kein_Wochenziel`). Rote Probe je Baustein gemessen.
+- **2026-11-29** — **Nachschau** (Nachtlauf A, Sprint A1): `b2d4046a` gegen B-737 gelesen. `SwitchedToEnforcedAsync` löscht nur den heutigen Plan mit Modus ≠ scharf; ein Schattenplan trägt keine `DailyTaskPenalty`, also geht nichts Gebuchtes verloren. Am Sonntag oder in einer Pause entsteht kein Plan (`ComposeTodayAsync` → `null`). Kein Befund. Seit B-737 ruft ihn der Stichtag auf, nicht mehr der PATCH. Entscheidung 2 (Zurückschalten) ist über die API nicht mehr erreichbar, weil der PATCH das Verlassen von „scharf“ sperrt; Frage dazu: [B-1202](B-1202-planer-nach-dem-stichtag-ausschalten.md).

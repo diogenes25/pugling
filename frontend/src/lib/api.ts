@@ -1,7 +1,7 @@
 import type {
   AchievementDef, UpdateAchievementDto, AchievementStatus, AnswerDto, CategoryResponse, ChildResponse, CreateAchievementDto,
   CreateChildDto, CreateExercisePayload, CreateKlassenarbeitDto, CreateMissionDto, CreatePlanDto, CreateVocabularyDto,
-  UpdateChildDto, SupervisorLink, SupervisorRelation, TimetableEntry, CreateTimetableEntryDto, ChildPause, CreateChildPauseDto, DailyEvaluation, DailyPlan, EvaluationProfile, ProblemWord,
+  UpdateChildDto, SupervisorLink, SupervisorRelation, TimetableEntry, CreateTimetableEntryDto, SchoolAccount, SetSchoolAccountDto, SchoolHomework, ChildPause, CreateChildPauseDto, DailyEvaluation, DailyPlan, PlannerCutoff, EvaluationProfile, ProblemWord,
   ClozeResponse, CreateClozeDto, UpdateClozeDto,
   ExerciseGrant, ExerciseRating, GrantPermission,
   CreateFeedbackDto, ExerciseFeedbackSummary, FeedbackEntry, FeedbackNotice, FeedbackReceipt,
@@ -37,6 +37,7 @@ import type {
   TextbookResponse, CreateTextbookDto, UpdateTextbookDto,
   Remark, CreateRemarkDto, UpdateRemarkDto, RemarkCategory, RemarkStatus,
   RemarkComment, CreateRemarkCommentDto, SortDir,
+  DecodedSentence, DecodedWord, WordOverride,
 } from "./types";
 import { recordHttpError, recordNetworkError } from "./remarks";
 
@@ -97,6 +98,11 @@ const GERMAN_PROBLEM_TEXT: Record<string, string> = {
   // Hausaufgaben (B-760): die Sperre nennt, was gebucht ist bzw. worauf sie wartet.
   homework_accepted: "Diese Hausaufgabe ist schon angenommen, die Münzen sind gebucht.",
   homework_not_submitted: "Zu dieser Hausaufgabe liegt keine neue Abgabe vor – annehmen geht erst, wenn das Kind (wieder) abgegeben hat.",
+  // Schulzugang (B-654): jede Meldung nennt, was der Vater am Zugang selbst richten kann.
+  school_account_missing: "Für dieses Kind ist noch kein Schulzugang eingerichtet.",
+  school_login_failed: "Die Schule hat die Anmeldung abgelehnt – Benutzer, Passwort oder Schule prüfen und den Schulzugang neu speichern. Bis dahin versucht Pugling diese Anmeldung nicht noch einmal.",
+  school_unreachable: "WebUntis der Schule ist gerade nicht erreichbar. Später noch einmal abrufen.",
+  school_secret_lost: "Das gespeicherte Passwort ist nicht mehr lesbar – bitte das Passwort im Schulzugang neu eingeben.",
   // B-584: dieselbe Wortmenge zweimal wäre dieselbe Pflicht doppelt – auch, wenn es die Übung ist, aus der die Wörter stammen.
   review_already_in_plan: "Genau diese Wörter übt dieser Plan schon in einer Position.",
   review_subject_mismatch: "Diese Wörter gehören zu einem anderen Fach als dieser Plan.",
@@ -208,6 +214,13 @@ const GERMAN_PROBLEM_TEXT: Record<string, string> = {
   // fürs Umhängen gibt es keinen (B-673).
   plan_has_data: "Mit diesem Plan wurde schon geübt oder getestet. Der Lernstand gehört dem Kind, das damit gelernt hat, darum lässt sich der Plan nicht löschen (stattdessen „Deaktivieren“) und keinem anderen Kind mehr geben.",
   timetable_slot_taken: "Dieses Fach steht an diesem Wochentag schon im Stundenplan.",
+  // B-737: der Reset läuft einmal; danach gibt es keinen zweiten Stichtag, also keinen Ausweg.
+  planner_already_live: "Der Stichtag ist schon gesetzt – der Tagesplaner ist wirksam, und der Reset läuft nur einmal.",
+  // B-1203: gestrichen wird nur eine heutige, nicht begonnene Aufgabe; keiner der drei Fälle hat einen Ausweg.
+  task_started: "Diese Aufgabe hat das Kind heute schon angefangen – sie bleibt im Plan.",
+  task_not_today: "Nur Aufgaben des heutigen Plans lassen sich streichen.",
+  task_struck: "Diese Aufgabe ist schon gestrichen.",
+  task_not_enforced: "Ein Schattenplan wirkt nicht – gestrichen wird nur im wirksamen Plan.",
   purchase_not_open: "Dieser Kauf ist schon storniert.",
   activation_not_pending: "Diese Anfrage ist schon beantwortet.",
   // B-767: ein zweiter Betreuer urteilt über eine Meldung, die schon als berechtigt gebucht ist – endgültig, kein Ausweg.
@@ -420,6 +433,16 @@ export const api = {
     http<TimetableEntry>(`${V1}/supervisor/children/${childId}/timetable`, "POST", dto),
   removeTimetableEntry: (childId: number, entryId: number) =>
     http<void>(`${V1}/supervisor/children/${childId}/timetable/${entryId}`, "DELETE"),
+  // Schulzugang (B-654): WebUntis je Kind. Das Passwort ist nur schreibbar; leer beim Ändern = das gespeicherte bleibt.
+  childSchoolAccount: (childId: number) =>
+    http<SchoolAccount>(`${V1}/supervisor/children/${childId}/school-account`),
+  setChildSchoolAccount: (childId: number, dto: SetSchoolAccountDto) =>
+    http<SchoolAccount>(`${V1}/supervisor/children/${childId}/school-account`, "PUT", dto),
+  removeChildSchoolAccount: (childId: number) =>
+    http<void>(`${V1}/supervisor/children/${childId}/school-account`, "DELETE"),
+  // Live aus WebUntis, nichts davon wird gespeichert; Fehler als `school_login_failed`/`school_unreachable`.
+  childSchoolHomework: (childId: number, from: string, to: string) =>
+    http<SchoolHomework[]>(`${V1}/supervisor/children/${childId}/school-homework?from=${from}&to=${to}`),
   // Pausen (B-731): Tage, an denen das Kind weder Malus noch einen Serienbruch bekommt – auch rückwirkend für heute.
   childPauses: (childId: number) =>
     http<ChildPause[]>(`${V1}/supervisor/children/${childId}/pauses`),
@@ -439,6 +462,12 @@ export const api = {
   // Tagesplaner (B-734): die eingefrorenen Pläne der letzten 14 Tage und die Lerntage ohne Plan (Server aus).
   childDailyPlans: (childId: number) =>
     http<DailyPlan[]>(`${V1}/supervisor/children/${childId}/daily-plans`),
+  // Stichtag (B-737): setzt Lernstand und Pläne des Kindes zurück und schaltet den Planer scharf – nur mit seinem Namen.
+  plannerCutoff: (childId: number, confirmation: string) =>
+    http<PlannerCutoff>(`${V1}/supervisor/children/${childId}/planner/cutoff`, "POST", { confirmation }),
+  // Eingriff (B-1203): streicht eine heutige, nicht begonnene Aufgabe; sie schuldet danach nichts mehr.
+  strikeDailyTask: (childId: number, taskId: number) =>
+    http<void>(`${V1}/supervisor/children/${childId}/daily-tasks/${taskId}`, "DELETE"),
   childMissingDailyPlans: (childId: number) =>
     http<string[]>(`${V1}/supervisor/children/${childId}/daily-plans/missing`),
   childEvaluationProfile: (childId: number) =>
@@ -514,6 +543,16 @@ export const api = {
     http<ExerciseWriteResult>(`${V1}/creator/textbook-series/${seriesId}/units/${seriesUnitId}/${typeRoute}/${id}`, "PUT", payload),
   deleteExercise: (seriesId: number, seriesUnitId: number, typeRoute: string, id: number) =>
     http<void>(`${V1}/creator/textbook-series/${seriesId}/units/${seriesUnitId}/${typeRoute}/${id}`, "DELETE"),
+  // Birkenbihl-Werkzeuge (B-648): Satz dekodiert anfügen, ein Wort korrigieren bzw. seine Grundform bestätigen,
+  // und die zustandslose Vorschau (liefert die Grundform-Vorschläge für schon gespeicherte Sätze).
+  // `typeRoute` aus dem Server-Manifest wie bei updateExercise, nicht hier ausgeschrieben.
+  addBirkenbihlSentence: (seriesId: number, seriesUnitId: number, typeRoute: string, id: number, learningSentence: string, naturalTranslation: string) =>
+    http<DecodedSentence>(`${V1}/creator/textbook-series/${seriesId}/units/${seriesUnitId}/${typeRoute}/${id}/sentences`, "POST",
+      { learningSentence, naturalTranslation }),
+  setBirkenbihlWord: (seriesId: number, seriesUnitId: number, typeRoute: string, id: number, wordId: number, body: WordOverride) =>
+    http<DecodedWord>(`${V1}/creator/textbook-series/${seriesId}/units/${seriesUnitId}/${typeRoute}/${id}/words/${wordId}`, "PUT", body),
+  decodeBirkenbihl: (learningLang: string, nativeLang: string, learningSentence: string) =>
+    http<DecodedSentence>(`${V1}/creator/birkenbihl/decode`, "POST", { learningLang, nativeLang, learningSentence, naturalTranslation: null }),
 
   // RWX-Rechte an einer Übung: mehrere Owner möglich, Write/Execute je Creator. Lesen darf jeder – dafür
   // gibt es kein Grant. Rechte vergeben/entziehen darf nur ein Owner.

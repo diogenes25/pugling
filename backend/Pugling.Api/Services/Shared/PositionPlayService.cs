@@ -280,12 +280,12 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
 
     /// <summary>
     /// The new words of the enforced day plan's task per position on <paramref name="day"/> (B-1038). A shadow plan sets nothing: it
-    /// only shows what would apply (B-734). A position without a task is absent.
+    /// only shows what would apply (B-734). A position without a task, or whose task the supervisor struck (B-1203), is absent.
     /// </summary>
     public async Task<Dictionary<int, int>> EnforcedTaskNewWordsAsync(IReadOnlyCollection<int> positionIds, DateOnly day,
         CancellationToken ct) =>
         (await db.DailyTasks.AsNoTracking()
-            .Where(t => t.PlanPositionId != null && positionIds.Contains(t.PlanPositionId.Value)
+            .Where(t => t.PlanPositionId != null && positionIds.Contains(t.PlanPositionId.Value) && t.StruckAt == null
                 && t.DailyPlan!.Day == day && t.DailyPlan.Mode == PlannerMode.Enforced)
             .Select(t => new { Position = t.PlanPositionId!.Value, t.NewWords }).ToListAsync(ct))
         // No constraint keeps two tasks of a day on one position; the fewer new words win, never an exception.
@@ -293,6 +293,12 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
 
     /// <summary>Default Leitner intervals in days (index = box; index 0 unused).</summary>
     private static readonly int[] DefaultBoxIntervalDays = [0, 1, 2, 4, 7, 14];
+
+    /// <summary>
+    /// The default interval in days of a box (clamped to the box range). For what has no position to ask, such as a word's
+    /// knowledge grade across plans (B-1158).
+    /// </summary>
+    public static int DefaultIntervalDays(int box) => DefaultBoxIntervalDays[Math.Clamp(box, 1, DefaultBoxIntervalDays.Length - 1)];
 
     /// <summary>Leitner intervals of the position (own, otherwise default).</summary>
     public IReadOnlyList<int> BoxIntervals(PlanPosition pos) =>
