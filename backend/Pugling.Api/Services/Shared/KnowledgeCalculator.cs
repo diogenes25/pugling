@@ -18,8 +18,12 @@ public static class KnowledgeCalculator
     /// second hit of the same word in the tower game on one day did not.</param>
     /// <param name="ErrorKind">Why a typed miss was wrong; <c>null</c> for a hit and for what was not typed.</param>
     /// <param name="AccentSlip">A miss that was right but for its diacritics.</param>
+    /// <param name="At">When the answer was given.</param>
+    /// <param name="BoxBefore">The item's box before the answer, set exactly when the answer moved it; with <paramref name="At"/>
+    /// it is the clock a later miss reads the pause from. <c>null</c> for an answer that moved no box and for rows from before
+    /// the box was recorded - those start no clock.</param>
     public readonly record struct Answer(int StageValue, ItemReviewSource Source, bool WasCorrect, bool CountedForMastery,
-        AnswerErrorKind? ErrorKind, bool AccentSlip);
+        AnswerErrorKind? ErrorKind, bool AccentSlip, DateTime At = default, int? BoxBefore = null);
 
     /// <summary>Weight of a hit that was only seen (shown with its translation).</summary>
     public const int SeenWeight = 10;
@@ -73,18 +77,31 @@ public static class KnowledgeCalculator
     /// The grade (0-100) of the answers in the order they were given, without the decay of a pause. A hit lifts the grade to
     /// the weight of its stage, never lowers it; a miss takes half of it (a diacritics slip a quarter). Only a counted answer
     /// moves it (see <see cref="Moves"/>), so the grade farms no easier than the box does.
+    /// <para>
+    /// A miss cuts what was left of the grade after the pause before it, not the grade of long ago: the answer resets the
+    /// clock, so cutting the undecayed value would let a wrong answer after a long pause keep the shown grade or raise it.
+    /// A hit needs no such step - it brings the grade back by design (<see cref="Decayed"/>).
+    /// </para>
     /// </summary>
     public static int Grade(IReadOnlyList<Answer> answers)
     {
         var value = 0;
         var seen = new List<Answer>(answers.Count);
+        (int Box, DateTime At)? clock = null;
         foreach (var a in answers)
         {
             if (Moves(seen, a))
             {
                 if (a.WasCorrect) value = Math.Max(value, WeightOf(a.StageValue, a.Source));
-                else value = a.AccentSlip || a.ErrorKind == AnswerErrorKind.Accent ? value * 3 / 4 : value / 2;
+                else
+                {
+                    if (clock is { } c) value = Decayed(value, c.Box, c.At, a.At);
+                    value = a.AccentSlip || a.ErrorKind == AnswerErrorKind.Accent ? value * 3 / 4 : value / 2;
+                }
             }
+            // The same step the item's box takes (ItemProgressService): the word stands where its last moved item stands.
+            if (a.BoxBefore is { } before)
+                clock = (a.WasCorrect ? Math.Min(ItemProgress.MaxBox, Math.Max(1, before) + 1) : 1, a.At);
             seen.Add(a);
         }
         return value;
@@ -115,5 +132,5 @@ public static class KnowledgeCalculator
     public static Answer AnswerOf(ItemReviewEvent e, DateTime legacyUntil) =>
         new(e.StageValue, e.Source, e.WasCorrect,
             Services.Supervisor.DailyEvaluationService.Counts(e.At, e.BoxBefore, e.GivenAnswer, e.StageValue, legacyUntil),
-            e.ErrorKind, e.AccentSlip);
+            e.ErrorKind, e.AccentSlip, e.At, e.BoxBefore);
 }

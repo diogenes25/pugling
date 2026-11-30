@@ -64,6 +64,12 @@ func ease_upgrade(run_id: int, order: int, ease: String) -> ApiResult
 func answer_upgrade(run_id: int, order: int, given: String) -> ApiResult
 
 
+## The run's most recent writing round, open or over, as the server holds it: where the round stands when the reply to
+## an answer got lost. The data is the round.
+@abstract
+func upgrade(run_id: int) -> ApiResult
+
+
 ## Leaves the open writing round; the tower keeps its words. The data is the round afterwards.
 @abstract
 func cancel_upgrade(run_id: int) -> ApiResult

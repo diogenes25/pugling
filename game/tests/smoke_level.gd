@@ -7,6 +7,9 @@ extends Node
 
 const LEVEL: PackedScene = preload("res://level/level.tscn")
 const WATCHDOG_SECONDS: float = 600.0
+## The tries of the towers' count at a level's start, and the game time until the last one has answered.
+const PROBE_TRIES: int = Level.PROBE_ATTEMPTS
+const PROBE_WAIT: float = Level.PROBE_ATTEMPTS * Level.PROBE_RETRY_SECONDS + 0.5
 const ALL_SOUNDS: Array[String] = ["arrow", "fire_arrow", "cannon", "crossbow", "hit", "bones", "castle_hit", "pickup",
 	"drop", "correct", "wrong", "victory", "defeat", "wave_start", "wave_clear", "level_up"]
 ## A plain tower arrow of one damage, for hits the run fires itself.
@@ -97,7 +100,14 @@ func _play_to_goal(index: int) -> void:
 	var def := Catalog.LEVELS[index]
 	# The second map plays against an older server without tower upgrades: there words still lift the towers (B-1159
 	# fallback); on every other map a tower rises only by writing.
-	await _start(def, (func(fake: FakeApi) -> void: fake.knows_upgrades = false) if index == 1 else Callable())
+	# On the third map the towers' count stays out of reach: that is no older server, so the towers stay with writing
+	# also after the last try (red if a failed count switched the run to growing by words and kills).
+	var prepare := Callable()
+	if index == 1:
+		prepare = func(fake: FakeApi) -> void: fake.knows_upgrades = false
+	elif index == 2:
+		prepare = func(fake: FakeApi) -> void: fake.towers_failures = 99
+	await _start(def, prepare)
 	await _frames(3)
 	var writing := _level.towers.all.filter(func(t: Tower) -> bool: return t.level.by_writing).size()
 	# Red without the fallback: against an older server no tower could ever rise (it would wait for writing rounds).
@@ -112,6 +122,11 @@ func _play_to_goal(index: int) -> void:
 	_check("%s: jeder Turm startet mit 16 Schuss und einer Bedeutung, die Burg fragt auch" % def.title,
 			spots.all(func(t: Tower) -> bool: return t.ammo.count == Balance.START_AMMO and Balance.START_AMMO == 16 and t.target != null)
 			and towers.castle.target != null)
+	if index == 2:
+		# After the start checks: the wait lets the towers shoot.
+		await _seconds(PROBE_WAIT)
+		_check("%s: die Zählung blieb bei allen %d Versuchen aus, die Türme wachsen weiter durch Schreiben" % [def.title, PROBE_TRIES],
+				_fake.towers_failures == 99 - PROBE_TRIES and spots.all(func(t: Tower) -> bool: return t.level.by_writing))
 	_check("%s: Kamera folgt dem Helden, Abstand (0, 15, 9,5), Sichtwinkel 42" % def.title, _camera_follows())
 	# The field stays open (wish of the father, 2026-11-28 and 2026-11-29): only towers, the castle and the store's
 	# tent block - no mountain, and no sack or barrel the hero could get stuck on.

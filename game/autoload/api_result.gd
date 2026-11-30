@@ -14,6 +14,10 @@ var error: String = ""
 ## The server took no more assignments for this run (ended, or the grace time after the limit is over).
 var run_closed: bool = false
 
+## The server answered "not found" (HTTP 404): the thing asked for is not there - or, for a call an older server does
+## not know, the route itself. A call that never reached the server leaves this false.
+var not_found: bool = false
+
 
 ## A successful call with its JSON object.
 static func success(json: Dictionary) -> ApiResult:

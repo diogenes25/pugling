@@ -242,7 +242,9 @@ public class DailyEvaluationService(PuglingDbContext db, PositionProgressService
 
     /// <summary>
     /// Computes one day's rows per subject without storing them (B-733, estimation assumption 3). A subject gets a row when
-    /// the child practised in it that day or a daily duty of it was owed; a free day without practice gets none.
+    /// the child practised in it that day, a daily duty of it was owed or the day's plan holds a task of it (B-1203, a row of
+    /// zeros beside the task counters - the profile and the planner's tempo count active days only); a free day without
+    /// practice and plan gets none.
     /// </summary>
     internal async Task<List<DailyEvaluation>> ComputeDayAsync(int childId, DateOnly day, CancellationToken ct)
     {

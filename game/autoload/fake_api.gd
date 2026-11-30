@@ -168,6 +168,12 @@ var slot_seen: Dictionary[int, int] = {}
 ## The place the last assignment named (-1: none).
 var last_assign_slot: int = -2
 
+## How many of the next [method towers] calls fail as if the server were out of reach (a test sets it).
+var towers_failures: int = 0
+
+## The reply to the next answer of a writing round gets lost: the answer is graded, the call fails (a test sets it).
+var lose_next_answer: bool = false
+
 ## Answers sent in writing rounds, as "order:given".
 var upgrade_answers: Array[String] = []
 
@@ -177,9 +183,14 @@ var _round: Dictionary = {}
 func towers(_run_id: int) -> ApiResult:
 	await _hop()
 	if not knows_upgrades:
-		return ApiResult.failure("Nicht gefunden – ist der Plan aktiv?")
+		var missing := ApiResult.failure("Nicht gefunden – ist der Plan aktiv?")
+		missing.not_found = true
+		return missing
+	if towers_failures > 0:
+		towers_failures -= 1
+		return ApiResult.failure("Server nicht erreichbar (Zeitüberschreitung).")
 	var items: Array[Dictionary] = []
-	for slot: int in 5:
+	for slot: int in 8:
 		items.append(_tower(slot))
 	return ApiResult.success({"items": items})
 
@@ -239,8 +250,18 @@ func answer_upgrade(_run_id: int, order: int, given: String) -> ApiResult:
 			slot_levels[slot] = slot_levels.get(slot, 0) + 1
 			slot_words[slot] = slot_words.get(slot, 0) - int(_round["used"])
 			slot_seen[slot] = slot_words[slot]
+	if lose_next_answer:
+		lose_next_answer = false
+		return ApiResult.failure("Server nicht erreichbar (Zeitüberschreitung).")
 	return ApiResult.success({"correct": correct, "expected": word, "pointsAwarded": float(points),
 		"knowledge": {"from": 40.0, "to": 100.0 if correct else 20.0}, "state": _round_state()})
+
+
+func upgrade(_run_id: int) -> ApiResult:
+	await _hop()
+	if _round.is_empty():
+		return ApiResult.failure("Die Verbesserung ist schon vorbei.")
+	return ApiResult.success(_round_state())
 
 
 func cancel_upgrade(_run_id: int) -> ApiResult:

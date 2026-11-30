@@ -128,6 +128,20 @@ public class TowerGameController(TowerGameService game) : ControllerBase
     }
 
     /// <summary>
+    /// The run's most recent writing round, open or over: where it stands for a client that lost the reply to an answer.
+    /// <c>409 tower_upgrade_none</c> for a run without any round.
+    /// </summary>
+    [HttpGet("runs/{runId:int}/upgrade")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<TowerUpgradeState>> Upgrade(int childId, int runId, CancellationToken ct)
+    {
+        var outcome = await game.RoundAsync(childId, runId, ct);
+        return outcome.Value is { } state ? state : this.ProblemWithCode(outcome.Error!.Value, outcome.Detail!);
+    }
+
+    /// <summary>
     /// Chooses a help for the word asked now: letter boxes, then the letters - only a stronger one, only before the
     /// answer. <c>400 validation_error</c> otherwise, <c>409 tower_upgrade_none</c> without an open round.
     /// </summary>

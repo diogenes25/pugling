@@ -16361,6 +16361,78 @@
         }
       }
     },
+    "/api/v1/student/children/{childId}/tower-game/runs/{runId}/upgrade": {
+      "get": {
+        "tags": [
+          "Student \u2013 Tower Game"
+        ],
+        "summary": "The run\u0027s most recent writing round, open or over: where it stands for a client that lost the reply to an answer.\n\u0060409 tower_upgrade_none\u0060 for a run without any round.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TowerUpgradeState"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/student/children/{childId}/tower-game/runs/{runId}/upgrade/ease": {
       "post": {
         "tags": [
@@ -35561,7 +35633,7 @@
             "format": "int32"
           }
         },
-        "description": "Assigns a token to a tower; both ids come from the run RunId. Slot (B-1159) is\nthe place of the tower in the game (0 to int TowerRunResponse.TowerSlots-1): a correct word counts for that\ntower\u0027s next upgrade. Without it (the castle, an older app) the word counts for no tower."
+        "description": "Assigns a token to a tower; both ids come from the run RunId. Slot (B-1159) is\nthe place of the tower on the game\u0027s map (0-based, in the order of the map\u0027s tower spots): a correct word counts for that\ntower\u0027s next upgrade. Without it (the castle, an older app) the word counts for no tower."
       },
       "AttemptDetail": {
         "required": [

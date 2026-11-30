@@ -34,8 +34,8 @@ public partial class TowerGameService
     {
         if (!await db.TowerGameRuns.AnyAsync(r => r.Id == runId && r.ChildId == childId, ct))
             return Outcome<IReadOnlyList<TowerSlotState>>.NotFound;
-        var towers = new List<TowerSlotState>(TowerSlots);
-        for (var slot = 0; slot < TowerSlots; slot++) towers.Add(await SlotStateAsync(runId, slot, ct));
+        var towers = new List<TowerSlotState>(MaxTowerPlaces);
+        for (var slot = 0; slot < MaxTowerPlaces; slot++) towers.Add(await SlotStateAsync(runId, slot, ct));
         return towers;
     }
 
@@ -49,8 +49,8 @@ public partial class TowerGameService
     /// </summary>
     public async Task<Outcome<TowerUpgradeState>> StartUpgradeAsync(int childId, int runId, int slot, CancellationToken ct)
     {
-        if (slot is < 0 or >= TowerSlots)
-            return Outcome<TowerUpgradeState>.Fail(ApiErrors.ValidationError, $"The tower place must be between 0 and {TowerSlots - 1}.");
+        if (slot is < 0 or >= MaxTowerPlaces)
+            return Outcome<TowerUpgradeState>.Fail(ApiErrors.ValidationError, $"The tower place must be between 0 and {MaxTowerPlaces - 1}.");
         var (run, error, detail) = await PlayingRunAsync(childId, runId, ct);
         if (run is null) return Outcome<TowerUpgradeState>.Fail(error!.Value, detail!);
 
@@ -147,6 +147,22 @@ public partial class TowerGameService
         PauseClock(run);
         if (!await TrySaveAsync(runId, ct)) return Collided<TowerUpgradeAnswerResult>();
         return new TowerUpgradeAnswerResult(correct, item.Answer, points, knowledge, await StateAsync(round, ct));
+    }
+
+    /// <summary>
+    /// The run's most recent writing round, open or over - a pure read. A client whose answer was saved but whose reply got
+    /// lost finds here where the round stands (the next word, or its result) instead of repeating a word already graded.
+    /// <c>not_found</c> for a run that is not the child's, <c>tower_upgrade_none</c> for a run without any round.
+    /// </summary>
+    public async Task<Outcome<TowerUpgradeState>> RoundAsync(int childId, int runId, CancellationToken ct)
+    {
+        if (!await db.TowerGameRuns.AnyAsync(r => r.Id == runId && r.ChildId == childId, ct))
+            return Outcome<TowerUpgradeState>.NotFound;
+        var round = await db.TowerUpgradeRounds.AsNoTracking().Include(r => r.Words)
+            .Where(r => r.RunId == runId).OrderByDescending(r => r.Id).FirstOrDefaultAsync(ct);
+        return round is null
+            ? Outcome<TowerUpgradeState>.Fail(ApiErrors.TowerUpgradeNone, "This level has no tower upgrade.")
+            : await StateAsync(round, ct);
     }
 
     /// <summary>

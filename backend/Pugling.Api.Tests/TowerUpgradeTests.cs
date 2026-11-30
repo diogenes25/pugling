@@ -164,9 +164,53 @@ public class TowerUpgradeTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         Assert.Equal(0, again.Tower!.Words);
 
         var outside = await child.PostAsJsonAsync($"{Base()}/assign", new AssignTowerTokenDto(run.RunId,
-            run.Tokens.Single(t => t.Word == "cat").TokenId, run.Towers.Single(t => t.Prompt == "Katze").TowerId, 5));
-        // Red if the place were not checked against the field: a sixth tower would collect words.
+            run.Tokens.Single(t => t.Word == "cat").TokenId, run.Towers.Single(t => t.Prompt == "Katze").TowerId,
+            TowerGameService.MaxTowerPlaces));
+        // Red if the place were not checked at all: a client could invent towers without end.
         Assert.Equal(HttpStatusCode.BadRequest, outside.StatusCode);
+    }
+
+    /// <summary>
+    /// A map decides how many tower places it has, and the largest has six. Red if the place were checked against
+    /// <see cref="TowerGameService.TowerSlots"/> (five) again: the sixth tower of that map could never take a word.
+    /// </summary>
+    [Fact]
+    public async Task SechsterTurm_NimmtWoerter_UndLaesstSichVerbessern()
+    {
+        var (child, _, run) = await StartRunAsync();
+
+        var last = await GiveManyAsync(child, run, 0, 4, slot: 5);
+
+        Assert.Equal(4, last.Tower!.Words);
+        Assert.True((await TowerAsync(child, run, 5)).UpgradeReady);
+        Assert.Equal(5, (await StartedAsync(child, run, 5)).Slot);
+    }
+
+    /// <summary>
+    /// The read a client falls back on when the reply to an answer got lost: red if it showed the word already graded
+    /// instead of the next one, or lost the result of a round that ended with the lost reply.
+    /// </summary>
+    [Fact]
+    public async Task Rutsch_LaesstSichNachlesen_OffenUndNachDemEnde()
+    {
+        var (child, _, run) = await TowerWithWordsAsync(4);
+        var none = await child.GetAsync($"{Base()}/runs/{run.RunId}/upgrade");
+        Assert.Equal(HttpStatusCode.Conflict, none.StatusCode);
+        Assert.Contains("tower_upgrade_none", await none.Content.ReadAsStringAsync());
+
+        var state = await StartedAsync(child, run);
+        var first = await AnswerRightAsync(child, run, state);
+        var read = (await child.GetFromJsonAsync<TowerUpgradeState>($"{Base()}/runs/{run.RunId}/upgrade", Json))!;
+        Assert.Equal(first.State.Current!.Order, read.Current!.Order);
+        Assert.Equal(5, read.Points);
+        Assert.Null(read.Succeeded);
+
+        state = first.State;
+        while (state.Current is not null) state = (await AnswerRightAsync(child, run, state)).State;
+        read = (await child.GetFromJsonAsync<TowerUpgradeState>($"{Base()}/runs/{run.RunId}/upgrade", Json))!;
+        Assert.True(read.Succeeded);
+        Assert.Null(read.Current);
+        Assert.Equal(2, read.Tower.Level);
     }
 
     [Fact]
@@ -623,7 +667,7 @@ public class TowerUpgradeTests(PuglingWebAppFactory factory) : IClassFixture<Pug
 
         var towers = (await child.GetFromJsonAsync<List<TowerSlotState>>($"{Base()}/runs/{run.RunId}/towers"))!;
 
-        Assert.Equal(TowerGameService.TowerSlots, towers.Count);
+        Assert.Equal(TowerGameService.MaxTowerPlaces, towers.Count);
         Assert.Equal(3, towers[0].Words);
         Assert.Equal(1, towers[2].Words);
         Assert.All(towers, t => Assert.Equal(1, t.Level));

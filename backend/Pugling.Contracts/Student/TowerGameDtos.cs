@@ -83,7 +83,7 @@ public record TowerToken(string TokenId, string Word, string? SpeechLang = null)
 
 /// <summary>
 /// Assigns a token to a tower; both ids come from the run <paramref name="RunId"/>. <paramref name="Slot"/> (B-1159) is
-/// the place of the tower in the game (0 to <see cref="TowerRunResponse.TowerSlots"/>-1): a correct word counts for that
+/// the place of the tower on the game's map (0-based, in the order of the map's tower spots): a correct word counts for that
 /// tower's next upgrade. Without it (the castle, an older app) the word counts for no tower.
 /// </summary>
 public record AssignTowerTokenDto(int RunId, string TokenId, string TowerId, int? Slot = null);

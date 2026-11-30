@@ -40,6 +40,11 @@ public partial class TowerGameService(PuglingDbContext db, IDataProtectionProvid
     /// <summary>A run needs at least as many words as towers on the field, or there is nothing to tell apart.</summary>
     public const int MinWords = TowerSlots;
     /// <summary>
+    /// Upper bound of the tower places a map may have (B-1159). The game names a tower by its place among the map's
+    /// spots, and a map decides how many it has (the largest has six) - <see cref="TowerSlots"/> is not that number.
+    /// </summary>
+    public const int MaxTowerPlaces = 8;
+    /// <summary>
     /// Upper bound of towers per run. A run is endless (waves), so it carries far more words than the goal; the game asks
     /// for them one after the other, so a long run meets new words for a long time (playtest 2026-11-29: 40 words were
     /// all through after nine waves and then repeated ten times).
@@ -332,8 +337,8 @@ public partial class TowerGameService(PuglingDbContext db, IDataProtectionProvid
     /// </summary>
     public async Task<Outcome<TowerAssignResult>> AssignAsync(int childId, AssignTowerTokenDto dto, CancellationToken ct)
     {
-        if (dto.Slot is < 0 or >= TowerSlots)
-            return Outcome<TowerAssignResult>.Fail(ApiErrors.ValidationError, $"The tower place must be between 0 and {TowerSlots - 1}.");
+        if (dto.Slot is < 0 or >= MaxTowerPlaces)
+            return Outcome<TowerAssignResult>.Fail(ApiErrors.ValidationError, $"The tower place must be between 0 and {MaxTowerPlaces - 1}.");
         if (Open(dto.TowerId, childId, dto.RunId, 'T') is not { } towerItem
             || Open(dto.TokenId, childId, dto.RunId, 'K') is not { } tokenItem)
             return Outcome<TowerAssignResult>.NotFound;

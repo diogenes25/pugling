@@ -61,6 +61,10 @@ func answer_upgrade(run_id: int, order: int, given: String) -> ApiResult:
 			{"order": order, "givenAnswer": given})
 
 
+func upgrade(run_id: int) -> ApiResult:
+	return await _send(HTTPClient.METHOD_GET, "%s/runs/%d/upgrade" % [_game(), run_id])
+
+
 func cancel_upgrade(run_id: int) -> ApiResult:
 	return await _send(HTTPClient.METHOD_POST, "%s/runs/%d/upgrade/cancel" % [_game(), run_id])
 
@@ -139,7 +143,9 @@ static func _problem(status: int, text: String) -> ApiResult:
 		401:
 			return ApiResult.failure("PIN falsch oder Anmeldung abgelaufen.")
 		404:
-			return ApiResult.failure("Nicht gefunden – ist der Plan aktiv?")
+			var missing := ApiResult.failure("Nicht gefunden – ist der Plan aktiv?")
+			missing.not_found = true
+			return missing
 		409:
 			if text.contains("tower_game_time_limit"):
 				return ApiResult.failure("Deine Spielzeit für heute ist um. Morgen geht's weiter!")

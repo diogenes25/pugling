@@ -46,6 +46,7 @@ func _ready() -> void:
 	await _not_ready()
 	await _waits_for_new_word()
 	await _leave()
+	await _lost_replies()
 	await _keyboards()
 
 	_check(_errors.errors == 0, "die Engine meldet keine Fehler (%d)" % _errors.errors)
@@ -217,6 +218,37 @@ func _keyboards() -> void:
 	await UiDriver.shot(get_tree(), "schreiben-6-englisch")
 	_press("Abbrechen")
 	await _settle()
+
+
+## Four words at the sixth tower place, and the reply to the first and to the last answer gets lost on the way: the
+## server graded both. The mask reads the round again and goes on with the word the server asks - and takes the result
+## of a round that ended with the lost reply.
+func _lost_replies() -> void:
+	_fake.slot_words[5] = 4
+	_fake.upgrade_answers.clear()
+	await _open(5, "fr")
+	for key: String in ["´", "e", "c", "o", "l", "e"]:
+		_key(key)
+	_fake.lose_next_answer = true
+	await _submit()
+	# Red without the reload: the mask would stay on "Schule" and every further answer would be refused as stale.
+	_expect("verlorene antwort", ["gehen"])
+	for word: Array in [["t", "o", KeyLayout.SPACE, "g", "o"], ["i", "c", "e", "-", "c", "r", "e", "a", "m"]]:
+		for key: String in word:
+			_key(key)
+		await _submit()
+	for key: String in ["d", "o", "g"]:
+		_key(key)
+	_fake.lose_next_answer = true
+	await _submit()
+	_check(_fake.upgrade_answers == (["0:école", "1:to go", "2:ice-cream", "3:dog"] as Array[String]),
+			"jedes Wort wird einmal gesendet (%s)" % [_fake.upgrade_answers])
+	# Red if the lost last reply left the mask open on "dog", or closed it with the state from before the answer.
+	_expect("verlorene letzte antwort", ["Turm verbessert! Stufe 2"])
+	_press("Weiter")
+	await _frames(2)
+	_check(_closed.back()["succeeded"] == true and int(_closed.back()["tower"].get("level", 0)) == 2,
+			"die Maske meldet den Erfolg der Runde, deren letzte Antwort verloren ging")
 
 
 # --- plumbing ----------------------------------------------------------------------------------------------------

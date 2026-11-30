@@ -140,4 +140,32 @@ public class WissensgradRechnerTests
     public void Ein_hoeherer_Kasten_wartet_laenger() =>
         Assert.True(KnowledgeCalculator.Decayed(100, box: 5, Last, Last.AddDays(8))
             > KnowledgeCalculator.Decayed(100, box: 2, Last, Last.AddDays(8)));
+
+    /// <summary>
+    /// A miss cuts what the pause left of the grade: box 2 moved to box 3 (due after four days), eight days later half is
+    /// gone. Red if the miss cut the grade of long ago instead - 50 for a plain miss, 75 for a slip, neither below the 50
+    /// the list showed before the wrong answer.
+    /// </summary>
+    [Theory]
+    [InlineData(false, 25)]
+    [InlineData(true, 37)]
+    public void Ein_Fehler_nach_langer_Pause_trifft_den_verblassten_Wert(bool accentSlip, int expected)
+    {
+        var hit = new Answer((int)TestStage.FreeText, ItemReviewSource.Practice, true, true, null, false, Last, BoxBefore: 2);
+        var miss = new Answer((int)TestStage.FreeText, ItemReviewSource.Practice, false, true, AnswerErrorKind.WrongWord, accentSlip,
+            Last.AddDays(8), BoxBefore: 3);
+
+        Assert.Equal(expected, KnowledgeCalculator.Grade([hit, miss]));
+    }
+
+    /// <summary>A miss before the word is due again loses nothing to the pause: red if the decay started at once.</summary>
+    [Fact]
+    public void Ein_Fehler_vor_der_Faelligkeit_nimmt_nur_die_Haelfte()
+    {
+        var hit = new Answer((int)TestStage.FreeText, ItemReviewSource.Practice, true, true, null, false, Last, BoxBefore: 2);
+        var miss = new Answer((int)TestStage.FreeText, ItemReviewSource.Practice, false, true, AnswerErrorKind.WrongWord, false,
+            Last.AddDays(3), BoxBefore: 3);
+
+        Assert.Equal(50, KnowledgeCalculator.Grade([hit, miss]));
+    }
 }

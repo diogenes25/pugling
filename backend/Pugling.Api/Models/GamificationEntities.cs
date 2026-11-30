@@ -198,7 +198,7 @@ public class TowerGameRunItem
     /// </summary>
     public int Value { get; set; }
     /// <summary>
-    /// The tower place (0 to <c>TowerGameService.TowerSlots</c>-1) whose tower received the word with its first correct
+    /// The tower place (0 to <c>TowerGameService.MaxTowerPlaces</c>-1) whose tower received the word with its first correct
     /// assignment (B-1159); <c>null</c> while the word is unsolved or went to the castle. The first place wins, so a client
     /// can name a place for a word it solved, but never count the same word for a second tower.
     /// </summary>

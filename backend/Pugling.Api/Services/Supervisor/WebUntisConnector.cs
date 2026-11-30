@@ -82,6 +82,9 @@ public sealed partial class WebUntisConnector(HttpClient http, IOptions<WebUntis
 {
     private const string Client = "pugling";
 
+    /// <summary>The JSON-RPC error codes of WebUntis for a wrong user name or password and for an unknown school name.</summary>
+    private const int BadCredentialsCode = -8504, InvalidSchoolCode = -8500;
+
     /// <inheritdoc />
     public async Task<IReadOnlyList<WebUntisHomework>> FetchHomeworkAsync(WebUntisLogin login, DateOnly from, DateOnly to,
         CancellationToken ct)
@@ -149,9 +152,17 @@ public sealed partial class WebUntisConnector(HttpClient http, IOptions<WebUntis
         try
         {
             using var doc = JsonDocument.Parse(body);
-            // JSON-RPC reports wrong credentials as an "error" member, not as an HTTP status.
-            if (doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("error", out _))
-                throw new SchoolConnectorException(SchoolConnectorFailure.LoginFailed, "WebUntis rejected the login.");
+            // JSON-RPC reports wrong credentials as an "error" member, not as an HTTP status. Only the codes that name the
+            // login itself count as a rejected login: that verdict stops every further fetch until the access is saved anew,
+            // and a passing error of the school (maintenance, too many requests) must not lock a correct password out.
+            if (doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("error", out var rpcError))
+            {
+                var code = rpcError.ValueKind == JsonValueKind.Object && rpcError.TryGetProperty("code", out var c)
+                    && c.ValueKind == JsonValueKind.Number && c.TryGetInt32(out var n) ? n : (int?)null;
+                throw code is BadCredentialsCode or InvalidSchoolCode
+                    ? new SchoolConnectorException(SchoolConnectorFailure.LoginFailed, "WebUntis rejected the login.")
+                    : new SchoolConnectorException(SchoolConnectorFailure.Unreachable, $"WebUntis answered the login with error {code?.ToString(CultureInfo.InvariantCulture) ?? "without a code"}.");
+            }
             // The interface is unofficial: any other shape than an object with a string session counts as unreadable, never as a 500.
             sessionId = doc.RootElement.ValueKind == JsonValueKind.Object
                 && doc.RootElement.TryGetProperty("result", out var result) && result.ValueKind == JsonValueKind.Object

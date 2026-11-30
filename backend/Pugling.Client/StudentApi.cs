@@ -169,6 +169,10 @@ public sealed class StudentApi(HttpClient http)
     public Task<TowerUpgradeState> StartTowerUpgradeAsync(int childId, int runId, int slot, CancellationToken ct = default) =>
         Http.PostAsync<TowerUpgradeState>($"{Root}/children/{childId}/tower-game/runs/{runId}/towers/{slot}/upgrade", null, ct);
 
+    /// <summary>The run's most recent writing round, open or over (where it stands after a lost reply).</summary>
+    public Task<TowerUpgradeState> GetTowerUpgradeAsync(int childId, int runId, CancellationToken ct = default) =>
+        Http.GetAsync<TowerUpgradeState>($"{Root}/children/{childId}/tower-game/runs/{runId}/upgrade", ct);
+
     /// <summary>Chooses a stronger help for the word asked now in the open writing round.</summary>
     public Task<TowerUpgradeState> EaseTowerUpgradeAsync(int childId, int runId, EaseTowerUpgradeDto dto, CancellationToken ct = default) =>
         Http.PostAsync<TowerUpgradeState>($"{Root}/children/{childId}/tower-game/runs/{runId}/upgrade/ease", dto, ct);

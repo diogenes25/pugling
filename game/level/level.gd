@@ -42,6 +42,11 @@ const CAMERA_OFFSET := Vector3(0, 15, 9.5)
 ## The hero's look is the one line to change for another figure (see [HeroLook]).
 const HERO_LOOK: PackedScene = preload("res://heroes/knight_look.tscn")
 
+## How often the towers' count is asked at the start of a level before the level goes on without it, and the wait
+## between two tries.
+const PROBE_ATTEMPTS: int = 3
+const PROBE_RETRY_SECONDS: float = 2.0
+
 ## The level's events for sound and effects.
 var events: GameEvents = GameEvents.new()
 
@@ -182,18 +187,32 @@ func _on_upgrade_closed(succeeded: bool, state: Dictionary, tower: Tower) -> voi
 
 
 ## Towers rise by writing (B-1159) when the server keeps their words; against a server without tower upgrades (an
-## older one) the run grows them by words and kills as before. The castle always grows as before.
+## older one, which answers "not found") the run grows them by words and kills as before. A server that is only out of
+## reach is no older server: switching then would let towers grow by kills past the level the server counts, and a passed
+## writing round would lift nothing. The castle always grows as before.
 func _probe_upgrades() -> void:
 	for tower: Tower in towers.all:
 		tower.level.by_writing = tower != towers.castle
-	@warning_ignore("redundant_await")
-	var counted := await _server.towers(_session.run.run_id)
-	if not is_inside_tree():
-		return
-	if not counted.ok:
+	var counted: ApiResult
+	for attempt: int in PROBE_ATTEMPTS:
+		@warning_ignore("redundant_await")
+		counted = await _server.towers(_session.run.run_id)
+		if not is_inside_tree():
+			return
+		if counted.ok or counted.not_found:
+			break
+		# Out of reach is not "does not know it": the towers stay with writing, and the count is asked again.
+		Log.line("turm-verbessern: Zählung nicht erreichbar (%s), Versuch %d" % [counted.error, attempt + 1])
+		await get_tree().create_timer(PROBE_RETRY_SECONDS).timeout
+		if not is_inside_tree():
+			return
+	if counted.not_found:
 		Log.line("turm-verbessern: Server kennt es nicht (%s), Türme wachsen wie bisher" % counted.error)
 		for tower: Tower in towers.all:
 			tower.level.by_writing = false
+		return
+	if not counted.ok:
+		# Every assignment's answer carries its tower's count, so the towers catch up with their next word.
 		return
 	for item: Variant in counted.data.get("items", []):
 		var place := item as Dictionary

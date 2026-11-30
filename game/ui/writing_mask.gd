@@ -137,6 +137,10 @@ func cancel() -> void:
 	_show_busy()
 	@warning_ignore("redundant_await")
 	var left := await _server.cancel_upgrade(_run_id)
+	# A leave the server refused may be a round that is over already (its last reply got lost): its result counts.
+	if not left.ok:
+		@warning_ignore("redundant_await")
+		left = await _server.upgrade(_run_id)
 	_busy = false
 	_finish_round(left.data if left.ok else _state)
 	_close()
@@ -217,11 +221,10 @@ func _on_ease() -> void:
 	_show_busy()
 	@warning_ignore("redundant_await")
 	var eased := await _server.ease_upgrade(_run_id, int(_current.get("order", 0)), EASE_NEXT[_ease_now()])
-	_busy = false
 	if not eased.ok:
-		_verdict.text = eased.error
-		_show_ready()
+		await _recover(eased.error)
 		return
+	_busy = false
 	_show(eased.data)
 
 
@@ -235,9 +238,7 @@ func _on_submit() -> void:
 	@warning_ignore("redundant_await")
 	var graded := await _server.answer_upgrade(_run_id, int(_current.get("order", 0)), given)
 	if not graded.ok:
-		_busy = false
-		_verdict.text = graded.error
-		_show_ready()
+		await _recover(graded.error)
 		return
 	var correct: bool = graded.data.get("correct", false)
 	var points := int(graded.data.get("pointsAwarded", 0))
@@ -249,6 +250,29 @@ func _on_submit() -> void:
 	_busy = false
 	var state: Variant = graded.data.get("state")
 	_show(state if state is Dictionary else _state)
+
+
+## A call of the round failed. The server may have taken it all the same - the reply got lost on the way - and then asks
+## the next word already, or the round is over: every retry with the old word would be refused. So the round is read
+## again and shown as the server holds it; only when it still stands where the mask does, the failure is shown.
+func _recover(message: String) -> void:
+	@warning_ignore("redundant_await")
+	var held := await _server.upgrade(_run_id)
+	_busy = false
+	if held.ok and _moved_on(held.data):
+		_show(held.data)
+		return
+	_verdict.text = message
+	_show_ready()
+
+
+## Whether the server's round is past what the mask shows: over, another word, or another help for the same word.
+func _moved_on(state: Dictionary) -> bool:
+	var current: Variant = state.get("current")
+	if state.get("succeeded") != null or not current is Dictionary:
+		return true
+	var asked: Dictionary = current
+	return int(asked.get("order", -1)) != int(_current.get("order", -2)) or str(asked.get("ease", "Free")) != _ease_now()
 
 
 func _finish_round(state: Dictionary) -> void:

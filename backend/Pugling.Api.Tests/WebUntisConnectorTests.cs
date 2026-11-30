@@ -133,6 +133,38 @@ public class WebUntisConnectorTests
         Assert.DoesNotContain("pw-123", ex.Message, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// A rejected login stops every further fetch until the access is saved anew, so only the codes that name the login
+    /// may count as one. Red if any "error" member were a rejected login again: a passing error of the school would lock a
+    /// correct password out.
+    /// </summary>
+    [Theory]
+    [InlineData("{\"jsonrpc\":\"2.0\",\"id\":\"pugling\",\"error\":{\"message\":\"too many requests\",\"code\":-8998}}")]
+    [InlineData("{\"jsonrpc\":\"2.0\",\"id\":\"pugling\",\"error\":{\"message\":\"maintenance\"}}")]
+    [InlineData("{\"jsonrpc\":\"2.0\",\"id\":\"pugling\",\"error\":\"down\"}")]
+    public async Task Anderer_Rpc_Fehler_Ist_Unreachable_Nicht_LoginFailed(string body)
+    {
+        var (connector, _) = Connector((_, _) => Json(body));
+
+        var ex = await Assert.ThrowsAsync<SchoolConnectorException>(() =>
+            connector.FetchHomeworkAsync(Login, new DateOnly(2026, 11, 2), new DateOnly(2026, 11, 3), CancellationToken.None));
+
+        Assert.Equal(SchoolConnectorFailure.Unreachable, ex.Failure);
+    }
+
+    /// <summary>An unknown school name is the father's to correct, like a wrong password: red if it counted as unreachable.</summary>
+    [Fact]
+    public async Task Unbekannte_Schule_Ist_LoginFailed()
+    {
+        var (connector, _) = Connector((_, _) =>
+            Json("{\"jsonrpc\":\"2.0\",\"id\":\"pugling\",\"error\":{\"message\":\"invalid schoolname\",\"code\":-8500}}"));
+
+        var ex = await Assert.ThrowsAsync<SchoolConnectorException>(() =>
+            connector.FetchHomeworkAsync(Login, new DateOnly(2026, 11, 2), new DateOnly(2026, 11, 3), CancellationToken.None));
+
+        Assert.Equal(SchoolConnectorFailure.LoginFailed, ex.Failure);
+    }
+
     [Fact]
     public async Task Fehlerstatus_Und_Netzfehler_Sind_Unreachable()
     {
