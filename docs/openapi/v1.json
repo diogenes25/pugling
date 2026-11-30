@@ -7508,6 +7508,84 @@
         }
       }
     },
+    "/api/v1/supervisor/children/{childId}/school-homework/import": {
+      "post": {
+        "tags": [
+          "Supervisor \u2013 School"
+        ],
+        "summary": "Takes the child\u0027s school homework over now (B-1260), as the daily timer does on school days from two o\u0027clock: one\nhomework per subject, due today, from the WebUntis entries not taken over before. A second call finds nothing new.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolHomeworkImportResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/supervisor/shop/articles": {
       "get": {
         "tags": [
@@ -53552,9 +53630,43 @@
               "string"
             ],
             "description": "The error code of the last fetch (\u0060school_login_failed\u0060, \u0060school_unreachable\u0060, \u2026), \u0060null\u0060 after a success."
+          },
+          "lastImportOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The learning day of the last completed daily homework import (B-1260), \u0060null\u0060 before the first.",
+            "format": "date"
           }
         },
         "description": "A child\u0027s WebUntis access as the supervisor sees it - never with the password."
+      },
+      "SchoolHomeworkImportResponse": {
+        "required": [
+          "created",
+          "taken"
+        ],
+        "type": "object",
+        "properties": {
+          "taken": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many WebUntis homework entries were taken over in this run.",
+            "format": "int32"
+          },
+          "created": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HomeworkResponse"
+            },
+            "description": "The homework created from them, one per subject; empty when nothing was new."
+          }
+        },
+        "description": "Result of a homework import (B-1260): the school homework not taken over before, one Pugling homework per subject, due\ntoday - the child confirms it with a hand-in."
       },
       "SchoolHomeworkResponse": {
         "required": [

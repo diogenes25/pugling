@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { AddPanel } from "../components/AddPanel";
 import { FieldLabel } from "../components/InfoHint";
+import { HausaufgabenKontrolle } from "./HausaufgabenKontrolle";
 import { ListenAusfall } from "../components/ListenAusfall";
 import { Pflicht } from "../components/Pflicht";
 import { StatusBanner } from "../components/StatusBanner";
@@ -163,6 +164,8 @@ export function SchulZugangSection({ childId }: { childId: number }) {
         </AddPanel>
       )}
       <StatusBanner message={save.message} />
+
+      {configured && data && <HausaufgabenKontrolle childId={childId} account={data} onImported={account.reload} />}
 
       {configured && (
         <div style={{ marginTop: 16 }}>

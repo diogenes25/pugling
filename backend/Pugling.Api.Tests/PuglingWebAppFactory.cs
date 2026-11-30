@@ -75,6 +75,8 @@ public abstract class PuglingWebAppFactoryBase : WebApplicationFactory<Program>
         // B-734: the day planner's timer would run in every host and make plans while a test arranges its data; a test of the
         // timer calls its pass directly. Set before ConfigureFactory, so a factory can switch it on.
         builder.UseSetting("Planner:BackgroundEnabled", "false");
+        // B-1260: the homework import timer for the same reason - a tick after two o'clock would fetch behind a test's back.
+        builder.UseSetting("WebUntis:DailyImportEnabled", "false");
         // B-731: the same reason for the free Sunday - a case forming "today" from the wall clock would owe a different
         // penalty or streak depending on the weekday the suite runs on. Set here, before ConfigureFactory, so the factory of
         // the Sunday rule's own tests (LerntageWebAppFactory) can switch it back on.

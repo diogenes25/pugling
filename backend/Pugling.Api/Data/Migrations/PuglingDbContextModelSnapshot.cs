@@ -2815,6 +2815,9 @@ namespace Pugling.Api.Data.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
+                    b.Property<DateOnly?>("LastImportOn")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("ProtectedPassword")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -2843,6 +2846,34 @@ namespace Pugling.Api.Data.Migrations
                     b.HasKey("ChildId");
 
                     b.ToTable("SchoolAccounts");
+                });
+
+            modelBuilder.Entity("Pugling.Api.Models.SchoolHomeworkImport", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ChildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("HomeworkId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("ImportedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("WebUntisId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HomeworkId");
+
+                    b.HasIndex("ChildId", "WebUntisId")
+                        .IsUnique();
+
+                    b.ToTable("SchoolHomeworkImports");
                 });
 
             modelBuilder.Entity("Pugling.Api.Models.SeriesUnit", b =>
@@ -4950,6 +4981,24 @@ namespace Pugling.Api.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Child");
+                });
+
+            modelBuilder.Entity("Pugling.Api.Models.SchoolHomeworkImport", b =>
+                {
+                    b.HasOne("Pugling.Api.Models.Child", "Child")
+                        .WithMany()
+                        .HasForeignKey("ChildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Pugling.Api.Models.Homework", "Homework")
+                        .WithMany()
+                        .HasForeignKey("HomeworkId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Child");
+
+                    b.Navigation("Homework");
                 });
 
             modelBuilder.Entity("Pugling.Api.Models.SeriesUnit", b =>

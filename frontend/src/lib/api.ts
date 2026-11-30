@@ -1,7 +1,7 @@
 import type {
   AchievementDef, UpdateAchievementDto, AchievementStatus, AnswerDto, CategoryResponse, ChildResponse, CreateAchievementDto,
   CreateChildDto, CreateExercisePayload, CreateKlassenarbeitDto, CreateMissionDto, CreatePlanDto, CreateVocabularyDto,
-  UpdateChildDto, SupervisorLink, SupervisorRelation, TimetableEntry, CreateTimetableEntryDto, SchoolAccount, SetSchoolAccountDto, SchoolHomework, ChildPause, CreateChildPauseDto, DailyEvaluation, DailyPlan, PlannerCutoff, EvaluationProfile, ProblemWord,
+  UpdateChildDto, SupervisorLink, SupervisorRelation, TimetableEntry, CreateTimetableEntryDto, SchoolAccount, SetSchoolAccountDto, SchoolHomework, SchoolHomeworkImport, Homework, ChildPause, CreateChildPauseDto, DailyEvaluation, DailyPlan, PlannerCutoff, EvaluationProfile, ProblemWord,
   ClozeResponse, CreateClozeDto, UpdateClozeDto,
   ExerciseGrant, ExerciseRating, GrantPermission,
   CreateFeedbackDto, ExerciseFeedbackSummary, FeedbackEntry, FeedbackNotice, FeedbackReceipt,
@@ -443,6 +443,14 @@ export const api = {
   // Live aus WebUntis, nichts davon wird gespeichert; Fehler als `school_login_failed`/`school_unreachable`.
   childSchoolHomework: (childId: number, from: string, to: string) =>
     http<SchoolHomework[]>(`${V1}/supervisor/children/${childId}/school-homework?from=${from}&to=${to}`),
+  // B-1260: übernimmt die neuen WebUntis-Aufgaben jetzt (sonst werktags ab 14 Uhr der Timer) – je Fach eine Hausaufgabe.
+  importChildSchoolHomework: (childId: number) =>
+    http<SchoolHomeworkImport>(`${V1}/supervisor/children/${childId}/school-homework/import`, "POST"),
+  // Hausaufgaben am Kind (B-760): Abgabe des Kindes annehmen bringt die Münzen.
+  childHomework: (childId: number, take: number) =>
+    http<Homework[]>(`${V1}/supervisor/children/${childId}/homework?take=${take}`),
+  acceptChildHomework: (childId: number, homeworkId: number) =>
+    http<Homework>(`${V1}/supervisor/children/${childId}/homework/${homeworkId}/accept`, "POST"),
   // Pausen (B-731): Tage, an denen das Kind weder Malus noch einen Serienbruch bekommt – auch rückwirkend für heute.
   childPauses: (childId: number) =>
     http<ChildPause[]>(`${V1}/supervisor/children/${childId}/pauses`),
@@ -855,6 +863,9 @@ export const api = {
 
   // ---- Sohn: Klassenarbeiten (B-750/B-751) ----
   // Nur geplante ab heute, früheste zuerst; die Note bleibt beim Vater.
+  // Eigene Hausaufgaben (B-760); die Abgabe ist das „Ja, erledigt“ (B-1260).
+  myHomework: (take: number) => http<Homework[]>(`${V1}/student/homework?take=${take}`),
+  submitMyHomework: (homeworkId: number) => http<Homework>(`${V1}/student/homework/${homeworkId}/submissions`, "POST"),
   upcomingClassTests: (childId: number) =>
     http<UpcomingClassTest[]>(`${V1}/student/children/${childId}/class-tests/upcoming`),
   classTestReadiness: (childId: number, classTestId: number) =>

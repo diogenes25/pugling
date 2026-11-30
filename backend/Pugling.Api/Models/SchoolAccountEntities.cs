@@ -35,4 +35,36 @@ public class SchoolAccount
 
     /// <summary>The error code of the last fetch (<c>school_login_failed</c>, …), or <c>null</c> when it succeeded.</summary>
     public string? LastFetchError { get; set; }
+
+    /// <summary>
+    /// The learning day of the last completed daily import (B-1260), or <c>null</c> before the first. The timer imports once
+    /// per school day; a fetch that failed for a passing reason leaves it unset, so the next tick tries again.
+    /// </summary>
+    public DateOnly? LastImportOn { get; set; }
+}
+
+/// <summary>
+/// One WebUntis homework taken over into a Pugling <see cref="Homework"/> by the daily import (B-1260). The unique key on
+/// child and WebUntis id is what makes the import take every school homework once: a second run the same day, a late
+/// entry picked up the day after, or the timer and the supervisor's manual import racing each other never repeat it.
+/// </summary>
+public class SchoolHomeworkImport
+{
+    public int Id { get; set; }
+
+    /// <summary>The child; the record disappears with it.</summary>
+    public int ChildId { get; set; }
+    public Child? Child { get; set; }
+
+    /// <summary>The homework's id in WebUntis.</summary>
+    public long WebUntisId { get; set; }
+
+    /// <summary>
+    /// The Pugling homework it went into, <c>null</c> once the supervisor deleted that homework - the record stays, or the
+    /// next import would bring the deleted homework back.
+    /// </summary>
+    public int? HomeworkId { get; set; }
+    public Homework? Homework { get; set; }
+
+    public DateTime ImportedAt { get; set; }
 }

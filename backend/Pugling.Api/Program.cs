@@ -207,6 +207,10 @@ builder.Services.Configure<WebUntisOptions>(builder.Configuration.GetSection(Web
 builder.Services.AddHttpClient<IWebUntisConnector, WebUntisConnector>()
     .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { UseCookies = false, AllowAutoRedirect = false });
 builder.Services.AddScoped<SchoolHomeworkService>();
+// B-1260: the school homework taken over into the day's homework, by the timer on school days and on the supervisor's call.
+builder.Services.AddScoped<SchoolHomeworkImportService>();
+if (builder.Configuration.GetValue($"{WebUntisOptions.SectionName}:{nameof(WebUntisOptions.DailyImportEnabled)}", true))
+    builder.Services.AddHostedService<SchoolHomeworkImportTimer>();
 // The position-based learning engine: practice/Leitner per study plan position.
 builder.Services.AddScoped<PositionPlayService>();
 builder.Services.AddScoped<ExerciseFeedbackService>();

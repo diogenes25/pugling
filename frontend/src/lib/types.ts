@@ -286,6 +286,10 @@ export type TimetableEntry = S["EntryResponse"];
 export type SchoolAccount = S["SchoolAccountResponse"];
 export type SetSchoolAccountDto = S["SetSchoolAccountDto"];
 export type SchoolHomework = S["SchoolHomeworkResponse"];
+// Hausaufgabe am Kind (B-760) und der tägliche Import aus WebUntis (B-1260): je Fach eine, fällig heute.
+export type Homework = S["HomeworkResponse"];
+export type HomeworkStatus = Homework["status"];
+export type SchoolHomeworkImport = S["SchoolHomeworkImportResponse"];
 /** B-731: eine Pause des Kindes von Datum bis Datum – kein Malus, die Serie steht. */
 export type ChildPause = S["ChildPauseResponse"];
 // Auswertung je Kind, Tag und Fach (B-733): Verlauf, Profil über 7/28 Tage, Problemwörter mit Fehlerart.

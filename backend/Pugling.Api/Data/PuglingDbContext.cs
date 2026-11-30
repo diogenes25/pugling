@@ -144,6 +144,7 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
     public DbSet<HomeworkSubmission> HomeworkSubmissions => Set<HomeworkSubmission>();
     public DbSet<HomeworkPenalty> HomeworkPenalties => Set<HomeworkPenalty>();
     public DbSet<SchoolAccount> SchoolAccounts => Set<SchoolAccount>();
+    public DbSet<SchoolHomeworkImport> SchoolHomeworkImports => Set<SchoolHomeworkImport>();
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
@@ -1265,6 +1266,14 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
         {
             e.HasKey(a => a.ChildId);
             e.HasOne(a => a.Child).WithOne().HasForeignKey<SchoolAccount>(a => a.ChildId).OnDelete(DeleteBehavior.Cascade);
+        });
+        // The daily import's memory of what it took over (B-1260): gone with the child; a deleted homework only loses the
+        // link (SetNull), so the import does not bring it back. The unique key is the once-per-homework guarantee.
+        modelBuilder.Entity<SchoolHomeworkImport>(e =>
+        {
+            e.HasOne(i => i.Child).WithMany().HasForeignKey(i => i.ChildId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(i => i.Homework).WithMany().HasForeignKey(i => i.HomeworkId).OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(i => new { i.ChildId, i.WebUntisId }).IsUnique();
         });
 
         ApplyEnumConvention(modelBuilder);
