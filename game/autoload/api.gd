@@ -149,6 +149,8 @@ static func _problem(status: int, text: String) -> ApiResult:
 				return ApiResult.failure("Diesen Skin hast du schon.")
 			if text.contains("daily_box_none") or text.contains("tower_game_chest_none"):
 				return ApiResult.failure("Hier ist gerade keine Truhe zu öffnen.")
+			if text.contains("tower_upgrade_needs_new_word"):
+				return ApiResult.failure("Dieser Turm hatte schon seinen Versuch – ein neues Wort für ihn schaltet den nächsten frei.")
 			if text.contains("tower_upgrade_not_ready"):
 				return ApiResult.failure("Dieser Turm braucht erst noch mehr Wörter.")
 			if text.contains("tower_upgrade_none"):

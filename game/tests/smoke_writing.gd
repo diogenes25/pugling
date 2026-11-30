@@ -1,8 +1,9 @@
 extends Node
 ## Smoke run of the writing mask (B-1159) on a [FakeApi]: presses the keys a child presses and checks what the mask
-## shows and sends. A round with every help (an accent from the dead keys, letter boxes, the scrambled letters, a miss
-## that puts 25 out of reach), a double tap on "Fertig" that must send once, a passed round, a tower without enough
-## words, leaving a round, and the keyboard per language. Exit code 0 only when every expectation held.
+## shows and sends. A round with every help (an accent from the dead keys, letter boxes, the scrambled letters) and two
+## misses that runs to its last word and fails short of 20 (B-1245), a double tap on "Fertig" that must send once, a passed
+## round that uses up only the words written from memory, a tower without enough words, the wait for a new word after a
+## failed or left round, and the keyboard per language. Exit code 0 only when every expectation held.
 ## Run: godot --headless --path . res://tests/smoke_writing.tscn
 ## With a window and "-- --shots=<folder>" it also saves a picture of the mask in each help.
 
@@ -43,6 +44,7 @@ func _ready() -> void:
 	await _every_help()
 	await _double_tap_and_pass()
 	await _not_ready()
+	await _waits_for_new_word()
 	await _leave()
 	await _keyboards()
 
@@ -54,18 +56,19 @@ func _ready() -> void:
 # --- scenarios ---------------------------------------------------------------------------------------------------
 
 ## Seven words at tower 0: école free with the dead key, "to go" and ice-cream in boxes (ice-cream cannot be
-## scrambled), dog from the tiles, then a miss: 12 points with two words left can no longer reach 25.
+## scrambled), dog from the tiles, then a miss: 12 points with two words left can no longer reach 20, and the round still
+## asks both (B-1245 decision 2). cat right and a last miss end it at 17.
 func _every_help() -> void:
 	_fake.slot_words[0] = 7
 	await _open(0, "fr")
-	_expect("start", ["Turm verbessern", "Punkte 0 / 25", "noch 7 Wörter", "Schule", "[Hilfe: Kästchen (3 Punkte)]", "[Fertig]", "[Abbrechen]"])
+	_expect("start", ["Turm verbessern", "Punkte 0 / 20", "noch 7 Wörter", "Schule", "[Hilfe: Kästchen (3 Punkte)]", "[Fertig]", "[Abbrechen]"])
 	_check(not _mask.written().contains("é"), "die Maske kennt das Wort vor der Antwort nicht")
 	for key: String in ["´", "e", "c", "o", "l", "e"]:
 		_key(key)
 	_check(_mask.written() == "école", "Akzent-Taste vor e gibt é (%s)" % _mask.written())
 	await UiDriver.shot(get_tree(), "schreiben-1-frei")
 	await _submit()
-	_expect("nach école", ["Punkte 5 / 25", "gehen"])
+	_expect("nach école", ["Punkte 5 / 20", "gehen"])
 
 	_press("Hilfe: Kästchen")
 	await _frames(4)
@@ -76,7 +79,7 @@ func _every_help() -> void:
 	_check(_mask.written() == "to go", "Kästchen nehmen nur Buchstaben, so viele wie Kästchen (%s)" % _mask.written())
 	await UiDriver.shot(get_tree(), "schreiben-2-kaestchen")
 	await _submit()
-	_expect("nach to go", ["Punkte 8 / 25", "Eis"])
+	_expect("nach to go", ["Punkte 8 / 20", "Eis"])
 
 	_press("Hilfe: Kästchen")
 	await _frames(4)
@@ -85,7 +88,7 @@ func _every_help() -> void:
 		_key(key)
 	_check(_mask.written() == "ice-cream", "der Bindestrich steht fest im Kästchen-Muster (%s)" % _mask.written())
 	await _submit()
-	_expect("nach ice-cream", ["Punkte 11 / 25", "Hund"])
+	_expect("nach ice-cream", ["Punkte 11 / 20", "Hund"])
 
 	_press("Hilfe: Kästchen")
 	await _frames(4)
@@ -97,21 +100,33 @@ func _every_help() -> void:
 		_mask.press_tile(index)
 	_check(_mask.written() == "dog", "Buchstaben-Kacheln werden je einmal gelegt (%s)" % _mask.written())
 	await _submit()
-	_expect("nach dog", ["Punkte 12 / 25", "Haus"])
+	_expect("nach dog", ["Punkte 12 / 20", "Haus"])
 
 	for key: String in ["h", "o", "s", "e"]:
 		_key(key)
 	await _submit()
-	_expect("nicht geschafft", ["Nicht geschafft – der Turm behält seine Wörter.", "[Weiter]"])
+	# Red if the round still ended once 20 was out of reach (B-1159): two words would go unpractised.
+	_expect("nach dem fehler geht es weiter", ["Punkte 12 / 20", "noch 2 Wörter", "Katze", "[Fertig]"])
+	for key: String in ["c", "a", "t"]:
+		_key(key)
+	await _submit()
+	_expect("nach cat", ["Punkte 17 / 20", "Baum"])
+	for key: String in ["t", "r", "e"]:
+		_key(key)
+	await _submit()
+	_expect("nicht geschafft", ["Nicht geschafft – der Turm behält seine Wörter.",
+			"17 von 20 Punkten – kein Wort verbraucht", "Ein neues Wort schaltet den nächsten Versuch frei.", "[Weiter]"])
 	await UiDriver.shot(get_tree(), "schreiben-4-nicht-geschafft")
-	_check(_fake.upgrade_answers == (["0:école", "1:to go", "2:ice-cream", "3:dog", "4:hose"] as Array[String]),
+	_check(_fake.upgrade_answers == (["0:école", "1:to go", "2:ice-cream", "3:dog", "4:hose", "5:cat", "6:tre"] as Array[String]),
 			"gesendet: %s" % [_fake.upgrade_answers])
+	_check(_fake.slot_words[0] == 7, "ein Fehlschlag verbraucht kein Wort")
 	_press("Weiter")
 	await _frames(2)
 	_check(_closed.size() == 1 and _closed[0]["succeeded"] == false, "Weiter schließt die Maske ohne Erfolg")
 
 
-## Five words at tower 1: a double tap on "Fertig" sends one answer; five free words pass the round.
+## Five words at tower 1: a double tap on "Fertig" sends one answer; four free words and house in boxes make 23 and
+## pass the round, which uses up the four free words and keeps house (B-1245 decision 5).
 func _double_tap_and_pass() -> void:
 	_fake.slot_words[1] = 5
 	_fake.upgrade_answers.clear()
@@ -128,12 +143,19 @@ func _double_tap_and_pass() -> void:
 	await _settle()
 	# Red without the lock taken before the first await: the second tap would grade "école" against the next word.
 	_check(_fake.upgrade_answers.size() == 1, "ein Doppeltipp sendet einmal (%s)" % [_fake.upgrade_answers])
-	for word: Array in [["t", "o", KeyLayout.SPACE, "g", "o"], ["i", "c", "e", "-", "c", "r", "e", "a", "m"], ["d", "o", "g"],
-			["h", "o", "u", "s", "e"]]:
+	for word: Array in [["t", "o", KeyLayout.SPACE, "g", "o"], ["i", "c", "e", "-", "c", "r", "e", "a", "m"], ["d", "o", "g"]]:
 		for key: String in word:
 			_key(key)
 		await _submit()
-	_expect("geschafft", ["Turm verbessert! Stufe 2", "25 Punkte", "[Weiter]"])
+	# Red if the round passed at 20 before the last word: house would go unpractised.
+	_expect("ziel erreicht, ein wort noch", ["Punkte 20 / 20", "Haus", "[Fertig]"])
+	_press("Hilfe: Kästchen")
+	await _frames(4)
+	for key: String in ["h", "o", "u", "s", "e"]:
+		_key(key)
+	await _submit()
+	_expect("geschafft", ["Turm verbessert! Stufe 2", "23 von 20 Punkten – 4 Wörter verbraucht, 1 bleibt", "[Weiter]"])
+	_check(_fake.slot_words[1] == 1, "nur die frei geschriebenen Wörter sind verbraucht (%d bleiben)" % _fake.slot_words[1])
 	await UiDriver.shot(get_tree(), "schreiben-5-geschafft")
 	_press("Weiter")
 	await _frames(2)
@@ -142,12 +164,26 @@ func _double_tap_and_pass() -> void:
 
 
 func _not_ready() -> void:
-	_fake.slot_words[2] = 4
+	_fake.slot_words[2] = 3
 	await _open(2, "en")
 	_expect("zu wenig wörter", ["Dieser Turm braucht erst noch mehr Wörter.", "[Weiter]"])
 	_press("Weiter")
 	await _frames(2)
 	_check(_closed.back()["succeeded"] == false, "ohne Runde kein Erfolg")
+
+
+## Tower 0 failed in the first scenario with its seven words: it waits for a new word, and the eighth opens the round.
+func _waits_for_new_word() -> void:
+	await _open(0, "fr")
+	# Red without the wait: the same words could be retried at once.
+	_expect("wartet auf ein neues wort", ["Dieser Turm hatte schon seinen Versuch – ein neues Wort für ihn schaltet den nächsten frei.", "[Weiter]"])
+	_press("Weiter")
+	await _frames(2)
+	_fake.slot_words[0] = 8
+	await _open(0, "fr")
+	_expect("neues wort, neuer versuch", ["Punkte 0 / 20", "noch 8 Wörter"])
+	_press("Abbrechen")
+	await _settle()
 
 
 func _leave() -> void:
@@ -158,6 +194,11 @@ func _leave() -> void:
 	await _settle()
 	_check(_closed.back()["succeeded"] == false and not is_instance_valid(_mask), "Abbrechen schließt die Maske ohne Erfolg")
 	_check(_fake.slot_words[3] == 5, "der Turm behält seine Wörter")
+	# Leaving counts as the try (B-1245 decision 4).
+	await _open(3, "en")
+	_expect("abbrechen zählt als versuch", ["Dieser Turm hatte schon seinen Versuch – ein neues Wort für ihn schaltet den nächsten frei."])
+	_press("Weiter")
+	await _frames(2)
 
 
 ## English has no accent keys, French has them; the keys are big enough for a thumb on the 1280x720 frame.

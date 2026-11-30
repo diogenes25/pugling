@@ -3,8 +3,9 @@ extends ColorRect
 ## The writing mask that upgrades a tower (B-1159): the whole screen belongs to it while it is open. On top the meaning
 ## to write the learnt word for, the points of the round and what was written; below the split keyboard, one half for
 ## each thumb (decision 9). "Hilfe" swaps free writing for letter boxes and then for the word's letters to put in order
-## - only before the answer, and each help brings fewer points. The server asks, grades and keeps the round; the mask
-## only shows it, so it never knows a word before the answer.
+## - only before the answer, and each help brings fewer points. Every word of the tower is asked to the end (B-1245);
+## the result says the points against the goal and which words were used up. The server asks, grades and keeps the
+## round; the mask only shows it, so it never knows a word before the answer.
 
 ## The mask is done: [param succeeded] says whether the tower rose, [param tower] is the tower by the server's count
 ## afterwards (empty when the server could not be reached).
@@ -124,7 +125,8 @@ func open(server: TowerServer, run_id: int, slot: int, language: String) -> void
 	_show(started.data)
 
 
-## Leaves the round (the "Abbrechen" button, the Android back button): nothing of it is kept, the tower keeps its words.
+## Leaves the round (the "Abbrechen" button, the Android back button): nothing of it is kept, the tower keeps its words,
+## and the try counts - the next one needs a new word for the tower (B-1245 decision 4).
 func cancel() -> void:
 	if _done:
 		_close()
@@ -174,8 +176,8 @@ func written() -> String:
 
 func _show(state: Dictionary) -> void:
 	_state = state
-	_points.text = "Punkte %d / %d" % [int(state.get("points", 0)), int(state.get("pointsNeeded", 25))]
-	_left.text = "noch %d Wörter" % int(state.get("wordsLeft", 0))
+	_points.text = "Punkte %d / %d" % [int(state.get("points", 0)), int(state.get("pointsNeeded", 20))]
+	_left.text = "noch %s" % _words_text(int(state.get("wordsLeft", 0)))
 	if state.get("succeeded") != null:
 		_finish_round(state)
 		return
@@ -254,10 +256,16 @@ func _finish_round(state: Dictionary) -> void:
 	_state = state
 	var succeeded: bool = state.get("succeeded", false) == true
 	var tower: Dictionary = state.get("tower") if state.get("tower") is Dictionary else {}
-	_prompt.text = "Turm verbessert! Stufe %d" % int(tower.get("level", 2)) if succeeded \
-			else "Nicht geschafft – der Turm behält seine Wörter."
+	var points := "%d von %d Punkten" % [int(state.get("points", 0)), int(state.get("pointsNeeded", 20))]
+	if succeeded:
+		_prompt.text = "Turm verbessert! Stufe %d" % int(tower.get("level", 2))
+		var kept := int(tower.get("words", 0))
+		_verdict.text = "%s – %s verbraucht%s" % [points, _words_text(int(state.get("wordsUsed", 0))),
+				", %s" % ("1 bleibt" if kept == 1 else "%d bleiben" % kept) if kept > 0 else ""]
+	else:
+		_prompt.text = "Nicht geschafft – der Turm behält seine Wörter."
+		_verdict.text = "%s – kein Wort verbraucht\nEin neues Wort schaltet den nächsten Versuch frei." % points
 	_answer.text = ""
-	_verdict.text = "%d Punkte" % int(state.get("points", 0))
 	_verdict.add_theme_color_override("font_color", UiKit.GOLD)
 	_end_buttons()
 
@@ -320,6 +328,10 @@ func _refresh_answer() -> void:
 
 func _pending() -> String:
 	return "  (%s)" % _input.pending if _input.pending != "" else ""
+
+
+static func _words_text(words: int) -> String:
+	return "1 Wort" if words == 1 else "%d Wörter" % words
 
 
 static func _points_text(points: int) -> String:

@@ -31,6 +31,7 @@ public class ProblemTextGuardTests
         ["tower_game_run_closed"] = "Only the native tower game (game/) plays runs; it has its own German text in PuglingApi.cs.",
         ["tower_game_chest_none"] = "Only the native tower game (game/) opens its chest; it has its own German text in autoload/api.gd.",
         ["tower_upgrade_not_ready"] = "Only the native tower game (game/) upgrades towers (B-1159); its German text comes with the game's writing mask.",
+        ["tower_upgrade_needs_new_word"] = "Only the native tower game (game/) upgrades towers (B-1245); its German text is in the game's autoload/api.gd.",
         ["tower_upgrade_none"] = "Only the native tower game (game/) answers writing rounds (B-1159); its German text comes with the game's writing mask.",
         ["tag_locked_by_class_test"] = "Only a student token is locked (B-940), and the child has no tag screen; the supervisor web never receives it.",
     };

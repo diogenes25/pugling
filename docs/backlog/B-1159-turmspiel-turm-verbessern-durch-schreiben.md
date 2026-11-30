@@ -363,3 +363,7 @@ nichts zu verbessern.
     6/6 gegen 0/6).
   - **Nicht geprüft:** das wippende Zeichen über dem Turm (nur gezeichnet, kein Test sieht es), das Spielgleichgewicht
     ohne Wachstum durch Abschüsse, die Tastengröße am Gerät. Das gehört in die Handy-Runde.
+- 2026-11-30 · Entscheidungen 2, 3 (Schwelle), 5 (Teil „verwirft") und 6 sind durch
+  [B-1245](B-1245-turmspiel-upgrade-ab-vier-woertern-ohne-abbruch.md) ersetzt: ab 4 Wörtern, 20 Punkte über alle Wörter,
+  kein vorzeitiges Ende, nur frei Geschriebenes wird verbraucht, neuer Versuch erst nach neuem Wort. Die Handy-Prüfliste
+  oben nennt noch „5 Wörter"/„25": bei der Handy-Runde mit den neuen Werten lesen.

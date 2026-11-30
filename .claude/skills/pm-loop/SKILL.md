@@ -122,7 +122,8 @@ are only unique per branch: a branch that created stories after its base meets t
   and per condition of a new query, one mutant that turns only it red. `ungemessen`, `abweichend` and a
   line that is green without the fix are no evidence, nor is a red from an injected delay not shown to hit
   (assert a counter, B-602). Size or contract claims: measured at the file,
-  command in the line. Mutants build in `Debug` (the test gate holds `Release`), never while a reviewer builds.
+  command in the line. Mutants build in `Debug` (the test gate holds `Release`), never while a reviewer builds or a Godot smoke
+  runs (under that load its timing checks go red: 4 false reds, 2026-11-30).
   Parallel runs share one scratchpad: keep the mutant file in a folder named after the run (Lauf N, 2026-11-25).
 - Error messages name the lock and no way out beyond it **that this reader may take** (owner, base stock,
   foreign); a surface they point at must exist and show the lock. Prefer naming only the step that **lifts this

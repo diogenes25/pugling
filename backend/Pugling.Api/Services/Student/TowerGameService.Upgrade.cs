@@ -10,10 +10,10 @@ public partial class TowerGameService
 {
     /// <summary>The stage value of an assignment in the item history; a written answer carries its typing stage instead.</summary>
     public const int AssignStage = 0;
-    /// <summary>Words a tower needs since its last upgrade before a writing round can start (B-1159 decision 2).</summary>
-    public const int UpgradeWordsNeeded = 5;
-    /// <summary>Points a writing round needs in one go to raise the tower (B-1159 decision 3).</summary>
-    public const int UpgradePointsNeeded = 25;
+    /// <summary>Words a tower must hold before a writing round can start (B-1245 decision 1).</summary>
+    public const int UpgradeWordsNeeded = 4;
+    /// <summary>Points a writing round needs over all its words to raise the tower: four words from memory (B-1245 decision 1).</summary>
+    public const int UpgradePointsNeeded = 20;
 
     /// <summary>
     /// What a right written answer is worth by the help chosen before it (B-1159 decision 3): from memory most, letter
@@ -26,13 +26,6 @@ public partial class TowerGameService
         TowerUpgradeEase.LetterScramble => 1,
         _ => 0,
     };
-
-    /// <summary>
-    /// Whether a round can no longer reach the goal: even if every word left were written from memory, the points would
-    /// stay short (B-1159 decision 6). Such a round ends at once and the tower keeps its words.
-    /// </summary>
-    public static bool UpgradeOutOfReach(int points, int wordsLeft) =>
-        points + wordsLeft * UpgradePoints(TowerUpgradeEase.Free) < UpgradePointsNeeded;
 
     private sealed record UpgradeWord(int ExerciseId, ContentItem Item);
 
@@ -47,11 +40,12 @@ public partial class TowerGameService
     }
 
     /// <summary>
-    /// Starts a writing round for the tower at <paramref name="slot"/>: every word the tower received since its last
-    /// upgrade, each once, in a random order. A round still open in the run is left first (leaving discards it, decision 5
-    /// - also the round of an app that died). Fails with <c>validation_error</c> for a place outside the field,
-    /// <c>tower_upgrade_not_ready</c> below <see cref="UpgradeWordsNeeded"/> words and like an assignment for a run that
-    /// is over. The play time up to the start counts; the writing time does not (see <see cref="PauseClock"/>).
+    /// Starts a writing round for the tower at <paramref name="slot"/>: every word the tower holds, each once, in a random
+    /// order. A round still open in the run (of another tower) is left first. Fails with
+    /// <c>validation_error</c> for a place outside the field, <c>tower_upgrade_not_ready</c> below
+    /// <see cref="UpgradeWordsNeeded"/> words, <c>tower_upgrade_needs_new_word</c> until a word came after the last round
+    /// (<see cref="WaitsForNewWordAsync"/>) and like an assignment for a run that is over. The play time up to the start
+    /// counts; the writing time does not (see <see cref="PauseClock"/>).
     /// </summary>
     public async Task<Outcome<TowerUpgradeState>> StartUpgradeAsync(int childId, int runId, int slot, CancellationToken ct)
     {
@@ -66,6 +60,9 @@ public partial class TowerGameService
         if (items.Count < UpgradeWordsNeeded)
             return Outcome<TowerUpgradeState>.Fail(ApiErrors.TowerUpgradeNotReady,
                 $"The tower has {items.Count} of {UpgradeWordsNeeded} words for an upgrade.");
+        if (await WaitsForNewWordAsync(runId, slot, ct))
+            return Outcome<TowerUpgradeState>.Fail(ApiErrors.TowerUpgradeNeedsNewWord,
+                "This tower already had an upgrade round with these words; a new word for this tower allows the next one.");
 
         var now = time.GetUtcNow().UtcDateTime;
         await LeaveOpenRoundsAsync(run, now, ct);
@@ -114,9 +111,11 @@ public partial class TowerGameService
     /// <summary>
     /// Grades the written answer for the word asked now with the rule of the exercises (alternatives, article, word-list
     /// meanings) and books it as a typed answer of the game, its box moving once per word and day. A right answer brings
-    /// the points of its help, a miss none, and the next word follows (decision 4). At <see cref="UpgradePointsNeeded"/>
-    /// points the round passes: the tower rises and its words are used up. Once the goal is out of reach
-    /// (<see cref="UpgradeOutOfReach"/>) it fails and the tower keeps them. The word is revealed only in the result.
+    /// the points of its help, a miss none, and the next word follows. The round runs over every word, also once the goal
+    /// is out of reach or already met, so every word is practised (B-1245 decision 2); after the last word it passes with
+    /// at least <see cref="UpgradePointsNeeded"/> points. A pass raises the tower and uses up only the words written from
+    /// memory; a word that needed a help or was missed stays (decision 5). A fail keeps every word (decision 4). The word
+    /// is revealed only in the result.
     /// <c>concurrency_conflict</c> when <see cref="AnswerTowerUpgradeDto.Order"/> is not the word asked now: a repeated tap
     /// must not grade the first word's answer against the next one.
     /// </summary>
@@ -133,20 +132,16 @@ public partial class TowerGameService
         var points = correct ? UpgradePoints(current.Ease) : 0;
         current.Points = points;
         round.Points += points;
-        var left = round.Words.Count(w => w.AnsweredAt == null);
-        if (round.Points >= UpgradePointsNeeded)
+        if (round.Words.All(w => w.AnsweredAt != null))
         {
             round.EndedAt = now;
-            round.Succeeded = true;
-            // Every word of the tower is used up, the ones the round did not need to ask included (decision 2).
-            foreach (var used in await db.TowerGameRunItems
-                .Where(i => i.RunId == runId && i.Slot == round.Slot && i.ConsumedAt == null).ToListAsync(ct))
-                used.ConsumedAt = now;
-        }
-        else if (UpgradeOutOfReach(round.Points, left))
-        {
-            round.EndedAt = now;
-            round.Succeeded = false;
+            round.Succeeded = round.Points >= UpgradePointsNeeded;
+            if (round.Succeeded)
+            {
+                var full = UsedUp(round).ToList();
+                foreach (var used in await db.TowerGameRunItems.Where(i => full.Contains(i.Id)).ToListAsync(ct))
+                    used.ConsumedAt = now;
+            }
         }
         round.ConcurrencyStamp = Guid.NewGuid();
         PauseClock(run);
@@ -154,7 +149,10 @@ public partial class TowerGameService
         return new TowerUpgradeAnswerResult(correct, item.Answer, points, knowledge, await StateAsync(round, ct));
     }
 
-    /// <summary>Leaves the open writing round: no points are kept, the tower keeps its words (decision 5).</summary>
+    /// <summary>
+    /// Leaves the open writing round: no points are kept, the tower keeps its words, and the round counts as a failed one -
+    /// the next needs a new word first (B-1245 decision 4).
+    /// </summary>
     public async Task<Outcome<TowerUpgradeState>> CancelUpgradeAsync(int childId, int runId, CancellationToken ct)
     {
         var (round, run, error, detail) = await OpenRoundAsync(childId, runId, ct);
@@ -218,13 +216,41 @@ public partial class TowerGameService
     /// </summary>
     private void PauseClock(TowerGameRun run) => run.LastBeatAt = time.GetUtcNow().UtcDateTime;
 
-    /// <summary>The tower at <paramref name="slot"/>: level 1 plus one per passed round, and its words not used up yet.</summary>
+    /// <summary>
+    /// The tower at <paramref name="slot"/>: level 1 plus one per passed round, its words not used up yet, and whether a
+    /// round can start - enough words and no wait for a new one.
+    /// </summary>
     private async Task<TowerSlotState> SlotStateAsync(int runId, int slot, CancellationToken ct)
     {
         var words = await db.TowerGameRunItems.CountAsync(i => i.RunId == runId && i.Slot == slot && i.ConsumedAt == null, ct);
         var level = 1 + await db.TowerUpgradeRounds.CountAsync(r => r.RunId == runId && r.Slot == slot && r.Succeeded, ct);
-        return new TowerSlotState(slot, level, words, UpgradeWordsNeeded, words >= UpgradeWordsNeeded);
+        var waits = await WaitsForNewWordAsync(runId, slot, ct);
+        return new TowerSlotState(slot, level, words, UpgradeWordsNeeded, words >= UpgradeWordsNeeded && !waits, waits);
     }
+
+    /// <summary>
+    /// Whether the tower must receive a new word before its next round (B-1245 decision 4): after any round - passed,
+    /// failed, left, or still open because the app died (a restart would be a free retry) - only a word the tower holds
+    /// that the round did not ask lifts the wait. A round asks every word the
+    /// tower held at its start, so that set is the "words at the last round" without a stored counter; after a pass the
+    /// words that stayed (helped, missed) are in it too and do not lift the wait on their own (decision 5).
+    /// </summary>
+    private async Task<bool> WaitsForNewWordAsync(int runId, int slot, CancellationToken ct)
+    {
+        var last = await db.TowerUpgradeRounds.AsNoTracking()
+            .Where(r => r.RunId == runId && r.Slot == slot)
+            .OrderByDescending(r => r.Id).Select(r => (int?)r.Id).FirstOrDefaultAsync(ct);
+        if (last is null) return false;
+        return !await db.TowerGameRunItems.AnyAsync(i => i.RunId == runId && i.Slot == slot && i.ConsumedAt == null
+            && !db.TowerUpgradeWords.Any(w => w.RoundId == last && w.RunItemId == i.Id), ct);
+    }
+
+    /// <summary>
+    /// The run items a passed round uses up: the words written right from memory (decision 5) - read from the help, not from
+    /// the points, so tuning a help's value cannot use up helped words.
+    /// </summary>
+    private static IEnumerable<int> UsedUp(TowerUpgradeRound round) =>
+        round.Words.Where(w => w.Ease == TowerUpgradeEase.Free && w.Correct).Select(w => w.RunItemId);
 
     private async Task<TowerUpgradeState> StateAsync(TowerUpgradeRound round, CancellationToken ct)
     {
@@ -234,7 +260,7 @@ public partial class TowerGameService
             prompt = Prompt(current, (await UpgradeWordAsync(current.RunItemId, ct)).Item);
         return new TowerUpgradeState(round.Slot, round.Points, UpgradePointsNeeded,
             open ? round.Words.Count(w => w.AnsweredAt == null) : 0, prompt, open ? null : round.Succeeded,
-            await SlotStateAsync(round.RunId, round.Slot, ct));
+            await SlotStateAsync(round.RunId, round.Slot, ct), round.Succeeded ? UsedUp(round).Count() : 0);
     }
 
     private static TowerUpgradeWord? Current(TowerUpgradeRound round) =>

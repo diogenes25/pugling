@@ -1011,17 +1011,17 @@ func _writing_holds_the_level() -> void:
 	await _stop()
 
 
-## The whole way of B-1159: a tower with five words wears the sign and offers "Verbessern" to the hero beside it (the
-## castle and a tower without its words never do); the button opens the mask, five words written freely pass the round,
-## and the tower rises to level 2 with its message and fanfare - its words used up, the sign and the button gone. A
-## second round with five new words lifts it to level 3, and with two words received that is the stone tower,
+## The whole way of B-1159: a tower with four words (B-1245) wears the sign and offers "Verbessern" to the hero beside it
+## (the castle and a tower without its words never do); the button opens the mask, four words written freely pass the
+## round, and the tower rises to level 2 with its message and fanfare - its words used up, the sign and the button gone. A
+## second round with four new words lifts it to level 3, and with two words received that is the stone tower,
 ## announced big - the rank now comes from writing, not from a word.
 func _upgrade_at_tower() -> void:
-	await _start(Catalog.LEVELS[0], func(fake: FakeApi) -> void: fake.slot_words[0] = 5)
+	await _start(Catalog.LEVELS[0], func(fake: FakeApi) -> void: fake.slot_words[0] = 4)
 	await _frames(4)
 	var towers := _level.towers
 	var tower := towers.all[0]
-	_check("Verbessern: der Turm mit fünf Wörtern ist bereit, die anderen nicht",
+	_check("Verbessern: der Turm mit vier Wörtern ist bereit, die anderen nicht",
 			tower.level.upgrade_ready and not towers.all[1].level.upgrade_ready and not towers.castle.level.upgrade_ready)
 	await _stand_at(towers.all[1].pos + Vector2(0, 2.0))
 	await _frames(3)
@@ -1057,8 +1057,8 @@ func _upgrade_at_tower() -> void:
 			_fake.slot_words[0] == 0 and not tower.level.upgrade_ready and UiDriver.find_button(_level, "Verbessern") == null)
 	_check("Verbessern: danach läuft das Level weiter", not _level.get("_paused"))
 
-	# Five new words and two received by the hand: the next round makes level 3 and the stone tower.
-	_fake.slot_words[0] = 5
+	# Four new words and two received by the hand: the next round makes level 3 and the stone tower.
+	_fake.slot_words[0] = 4
 	var counted: ApiResult = await _fake.towers(1)
 	tower.level.count_from((counted.data["items"] as Array)[0])
 	tower.level.add(1)

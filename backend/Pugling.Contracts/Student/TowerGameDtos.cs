@@ -98,9 +98,11 @@ public record TowerAssignResult(bool Correct, string Expected, KnowledgeJump? Kn
 /// <summary>
 /// A tower of a run by the server's count (B-1159). <paramref name="Level"/> starts at 1 and rises only with a passed
 /// writing round; <paramref name="Words"/> are the words it received that no upgrade used up yet, and
-/// <paramref name="UpgradeReady"/> says they are enough to start one (<paramref name="WordsNeeded"/>).
+/// <paramref name="UpgradeReady"/> says a round can start: enough words (<paramref name="WordsNeeded"/>) and no wait.
+/// <paramref name="WaitsForNewWord"/> is set after a round of the tower until it receives a word that round did not ask
+/// (B-1245): a new try needs something new learnt.
 /// </summary>
-public record TowerSlotState(int Slot, int Level, int Words, int WordsNeeded, bool UpgradeReady);
+public record TowerSlotState(int Slot, int Level, int Words, int WordsNeeded, bool UpgradeReady, bool WaitsForNewWord = false);
 
 /// <summary>
 /// The help for a word of a writing round (B-1159), chosen before the answer: <see cref="Free"/> writes from memory,
@@ -129,14 +131,15 @@ public record TowerUpgradePrompt(int Order, string Prompt, TowerUpgradeEase Ease
     bool Scramblable);
 
 /// <summary>
-/// A writing round that upgrades a tower (B-1159). <paramref name="Points"/> of <paramref name="PointsNeeded"/> are
-/// collected; <paramref name="WordsLeft"/> are still to come, <paramref name="Current"/> is the word asked now
-/// (<c>null</c> once the round is over). <paramref name="Succeeded"/> is <c>null</c> while the round runs, <c>true</c>
-/// once it passed (the tower rose one level and its words are used up) and <c>false</c> once the goal was out of reach
-/// or the round was left (the tower keeps its words). <paramref name="Tower"/> is the tower afterwards.
+/// A writing round that upgrades a tower (B-1159, B-1245). <paramref name="Points"/> of <paramref name="PointsNeeded"/>
+/// are collected over all words; <paramref name="WordsLeft"/> are still to come, <paramref name="Current"/> is the word
+/// asked now (<c>null</c> once the round is over). <paramref name="Succeeded"/> is <c>null</c> while the round runs, set
+/// after the last word: <c>true</c> with enough points (the tower rose one level and the <paramref name="WordsUsed"/>
+/// words written from memory are used up; helped and missed ones stay), <c>false</c> without them or once the round was
+/// left (the tower keeps every word). <paramref name="Tower"/> is the tower afterwards.
 /// </summary>
 public record TowerUpgradeState(int Slot, int Points, int PointsNeeded, int WordsLeft, TowerUpgradePrompt? Current,
-    bool? Succeeded, TowerSlotState Tower);
+    bool? Succeeded, TowerSlotState Tower, int WordsUsed = 0);
 
 /// <summary>
 /// Chooses the help for the word at <paramref name="Order"/> (the word asked now); only a stronger help than the current

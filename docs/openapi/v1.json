@@ -16264,7 +16264,7 @@
         "tags": [
           "Student \u2013 Tower Game"
         ],
-        "summary": "Starts a writing round that upgrades the tower at slot (B-1159): its words are asked one after\nthe other by their meaning, the learnt word is written. A round still open in the level is left.\n\u0060400 validation_error\u0060 for a place outside the field, \u0060409 tower_upgrade_not_ready\u0060 below five words,\n\u0060409 tower_game_run_closed\u0060 once the level is over.",
+        "summary": "Starts a writing round that upgrades the tower at slot (B-1159): its words are asked one after\nthe other by their meaning, the learnt word is written. A round still open in the level is left.\n\u0060400 validation_error\u0060 for a place outside the field, \u0060409 tower_upgrade_not_ready\u0060 below four words,\n\u0060409 tower_upgrade_needs_new_word\u0060 until the tower received a word after its last round,\n\u0060409 tower_game_run_closed\u0060 once the level is over.",
         "parameters": [
           {
             "name": "childId",
@@ -52000,6 +52000,7 @@
               "tower_game_chest_none",
               "tower_game_run_closed",
               "tower_game_time_limit",
+              "tower_upgrade_needs_new_word",
               "tower_upgrade_none",
               "tower_upgrade_not_ready",
               "typed_test_unreachable",
@@ -56402,9 +56403,13 @@
           },
           "upgradeReady": {
             "type": "boolean"
+          },
+          "waitsForNewWord": {
+            "type": "boolean",
+            "default": false
           }
         },
-        "description": "A tower of a run by the server\u0027s count (B-1159). Level starts at 1 and rises only with a passed\nwriting round; Words are the words it received that no upgrade used up yet, and\nUpgradeReady says they are enough to start one (WordsNeeded)."
+        "description": "A tower of a run by the server\u0027s count (B-1159). Level starts at 1 and rises only with a passed\nwriting round; Words are the words it received that no upgrade used up yet, and\nUpgradeReady says a round can start: enough words (WordsNeeded) and no wait.\nWaitsForNewWord is set after a round of the tower until it receives a word that round did not ask\n(B-1245): a new try needs something new learnt."
       },
       "TowerTarget": {
         "required": [
@@ -56635,9 +56640,18 @@
           },
           "tower": {
             "$ref": "#/components/schemas/TowerSlotState"
+          },
+          "wordsUsed": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 0
           }
         },
-        "description": "A writing round that upgrades a tower (B-1159). Points of PointsNeeded are\ncollected; WordsLeft are still to come, Current is the word asked now\n(\u0060null\u0060 once the round is over). Succeeded is \u0060null\u0060 while the round runs, \u0060true\u0060\nonce it passed (the tower rose one level and its words are used up) and \u0060false\u0060 once the goal was out of reach\nor the round was left (the tower keeps its words). Tower is the tower afterwards."
+        "description": "A writing round that upgrades a tower (B-1159, B-1245). Points of PointsNeeded\nare collected over all words; WordsLeft are still to come, Current is the word\nasked now (\u0060null\u0060 once the round is over). Succeeded is \u0060null\u0060 while the round runs, set\nafter the last word: \u0060true\u0060 with enough points (the tower rose one level and the WordsUsed\nwords written from memory are used up; helped and missed ones stay), \u0060false\u0060 without them or once the round was\nleft (the tower keeps every word). Tower is the tower afterwards."
       },
       "TranslationConfig": {
         "required": [

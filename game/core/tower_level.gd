@@ -29,22 +29,32 @@ var by_writing: bool = false
 var pending_words: int = 0
 
 ## Words an upgrade needs, by the server's count.
-var words_needed: int = 5
+var words_needed: int = 4
 
 ## The server says a writing round can start for this tower.
 var upgrade_ready: bool = false
 
+## The tower had its writing round with the words it holds; only a new word allows the next one (B-1245).
+var waits_for_new_word: bool = false
 
-## Takes the server's count of the tower ([code]words[/code], [code]wordsNeeded[/code], [code]upgradeReady[/code]).
+
+## Takes the server's count of the tower ([code]words[/code], [code]wordsNeeded[/code], [code]upgradeReady[/code],
+## [code]waitsForNewWord[/code]).
 func count_from(server_tower: Dictionary) -> void:
 	pending_words = int(server_tower.get("words", pending_words))
 	words_needed = maxi(1, int(server_tower.get("wordsNeeded", words_needed)))
 	upgrade_ready = server_tower.get("upgradeReady", false) == true
+	waits_for_new_word = server_tower.get("waitsForNewWord", false) == true
 
 
-## The tower's way to its next writing round for the feedback line: its words so far, or that the round can start.
+## The tower's way to its next writing round for the feedback line: its words so far, that the round can start, or
+## that it waits for a new word after its last round.
 func upgrade_note() -> String:
-	return "Turm kann verbessert werden!" if upgrade_ready else "Wörter %d/%d" % [pending_words, words_needed]
+	if upgrade_ready:
+		return "Turm kann verbessert werden!"
+	if waits_for_new_word and pending_words >= words_needed:
+		return "Neues Wort für den nächsten Versuch"
+	return "Wörter %d/%d" % [pending_words, words_needed]
 
 
 ## A passed writing round lifted the tower to [param to_level] (the server's count); returns whether it rose.
