@@ -178,9 +178,8 @@ Anzeige. Feld `penaltyDormant` additiv, zur Lesezeit; keine Migration. Danach `V
   sperrte die Debug-Ausgabe mitten in der Mutantenprobe (eine ungültige Tabelle, verworfen und neu gemessen).
 - **Der eine Mechanismus:** `kopie-server.sh` baut die API in eine eigene Ausgabe neben der Kopie statt nach `bin/Release`.
   Anlass: unter Git Bash beendet TaskStop nur den `dotnet run`-Wrapper; die verwaiste API hielt zweimal die Release-DLLs, und
-  der Build des Test-Tors scheiterte. Belegt ist der Build-Schritt in eine eigene Ausgabe; der Start der API aus ihr ist
-  **ungeprüft** (ein Probestart hätte eine weitere Waise hinterlassen, und das Beenden fremd laufender Prozesse ist dieser Sitzung
-  nicht erlaubt) – der nächste Rollengang ist die Probe.
+  der Build des Test-Tors scheiterte. Geprüft (nachgereicht, :5202): die API startet aus `<zielordner>/api` (Content-Root dort,
+  Login 200); nach TaskStop bleibt sie zwar verwaist, aber aus ihrer eigenen Ausgabe – `bin/Release` bleibt frei.
 - **Bewusst ungedeckt:** die Waise am Port selbst (räumt weiterhin der Mensch); zwei Sitzungen im selben Checkout (Memory
   „Parallele Sitzungen stören sich").
 
