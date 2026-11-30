@@ -34,9 +34,39 @@ func home() -> ApiResult
 func start_run(plan_position_id: int) -> ApiResult
 
 
-## Lets the server grade a token-to-tower assignment.
+## Lets the server grade a token-to-tower assignment. [param slot] is the tower's place on the field (0 to the run's
+## tower slots - 1), so a correct word counts for that tower's next upgrade (B-1159); -1 for the castle.
 @abstract
-func assign(run_id: int, token_id: String, tower_id: String) -> ApiResult
+func assign(run_id: int, token_id: String, tower_id: String, slot: int = -1) -> ApiResult
+
+
+## The towers of a run by the server's count (B-1159): the data's "items" hold one dictionary per place with "slot",
+## "level", "words", "wordsNeeded" and "upgradeReady".
+@abstract
+func towers(run_id: int) -> ApiResult
+
+
+## Starts the writing round that upgrades the tower at [param slot] (B-1159). The data is the round: "points",
+## "pointsNeeded", "wordsLeft", "current" (the word asked: "order", "prompt", "ease", "pattern", "letters",
+## "scramblable"), "succeeded" (null while it runs) and "tower".
+@abstract
+func start_upgrade(run_id: int, slot: int) -> ApiResult
+
+
+## Chooses a stronger help ("LetterBoxes", "LetterScramble") for the word at [param order]; the data is the round.
+@abstract
+func ease_upgrade(run_id: int, order: int, ease: String) -> ApiResult
+
+
+## Sends the written answer for the word at [param order]. The data holds "correct", "expected", "pointsAwarded" and
+## the round afterwards as "state".
+@abstract
+func answer_upgrade(run_id: int, order: int, given: String) -> ApiResult
+
+
+## Leaves the open writing round; the tower keeps its words. The data is the round afterwards.
+@abstract
+func cancel_upgrade(run_id: int) -> ApiResult
 
 
 ## Reports that the level is still in the foreground; the server counts the play time.

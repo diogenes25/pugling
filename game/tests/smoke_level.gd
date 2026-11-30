@@ -64,6 +64,7 @@ func _ready() -> void:
 	await _castle_tower()
 	await _special_enemies()
 	await _hero_level_and_skin()
+	await _writing_holds_the_level()
 	# Red if a correct word were no longer handed to the voice, or without the language the server named.
 	_check("richtige Wörter werden vorgelesen, in ihrer Sprache (%d×)" % _spoken.size(),
 			not _spoken.is_empty() and _spoken.all(func(said: String) -> bool: return said.begins_with("en:word")))
@@ -963,6 +964,39 @@ func _hero_level_and_skin() -> void:
 
 
 # --- checks ------------------------------------------------------------------------------------------------------
+
+## The writing mask (B-1159) holds the level: while it is open no skeleton moves and no heartbeat goes out, so the
+## server counts no writing time; the castle cannot be upgraded; the back button leaves the round and the level runs on.
+func _writing_holds_the_level() -> void:
+	await _start(Catalog.LEVELS[0], func(fake: FakeApi) -> void: fake.slot_words[0] = 5)
+	await _seconds(2.0)
+	_check("Schreiben: die Burg lässt sich nicht verbessern", _level.open_upgrade(_level.towers.castle) == null)
+	var mask := _level.open_upgrade(_level.towers.all[0])
+	_check("Schreiben: die Maske öffnet für Turm 0", mask != null)
+	await _frames(4)
+	_check("Schreiben: eine zweite Maske öffnet nicht", _level.open_upgrade(_level.towers.all[1]) == null)
+	var beats := _fake.beats()
+	var played := _level.tally.elapsed
+	var walked: Array[float] = []
+	for enemy: Enemy in _level.enemies.all:
+		walked.append(enemy.distance)
+	await _seconds(Balance.BEAT_INTERVAL + 5.0)
+	var still := true
+	for i: int in walked.size():
+		still = still and is_equal_approx(_level.enemies.all[i].distance, walked[i])
+	# Red if the level kept running under the mask: time would be played and beaten while the child writes.
+	_check("Schreiben: kein Heartbeat und keine Spielzeit, solange die Maske offen ist (%d → %d Schläge, %.1f → %.1f s)" % [
+			beats, _fake.beats(), played, _level.tally.elapsed], _fake.beats() == beats and is_equal_approx(_level.tally.elapsed, played))
+	_check("Schreiben: die Skelette stehen still (%d unterwegs)" % walked.size(), still)
+	await UiDriver.shot(get_tree(), "level-schreiben")
+	_level.toggle_pause()
+	await _seconds(1.0)
+	_check("Schreiben: die Zurück-Taste verlässt die Runde, kein Pausemenü", not is_instance_valid(mask)
+			and _fake.slot_words[0] == 5 and UiDriver.find_button(_level, "Weiter") == null)
+	await _seconds(2.0)
+	_check("Schreiben: danach läuft das Level weiter (%.1f → %.1f s)" % [played, _level.tally.elapsed], _level.tally.elapsed > played + 1.0)
+	await _stop()
+
 
 func _camera_follows() -> bool:
 	var camera := _level.get_viewport().get_camera_3d()

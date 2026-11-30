@@ -80,6 +80,12 @@ func shoot(dt: float, enemies: Enemies, projectiles: Projectiles, wave: int = 0)
 	return shots
 
 
+## The place of [param tower] on the field as the server counts it (B-1159): its index among the towers of the map's
+## spots, -1 for the castle and for a tower that is not one of these.
+func slot_of(tower: Tower) -> int:
+	return -1 if tower == null or tower == castle else all.find(tower)
+
+
 ## Moves a tower up to the rank its level and words have reached; returns whether it rose. The model is swapped in
 ## place.
 func promote(tower: Tower) -> bool:

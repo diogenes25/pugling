@@ -31,10 +31,10 @@ func next_target() -> TowerTarget:
 	return target
 
 
-## Lets the server grade a word at a tower.
-func assign(token: TowerToken, target: TowerTarget) -> ApiResult:
+## Lets the server grade a word at a tower; [param slot] is the tower's place (-1 for the castle).
+func assign(token: TowerToken, target: TowerTarget, slot: int = -1) -> ApiResult:
 	@warning_ignore("redundant_await")
-	return await _server.assign(run.run_id, token.token_id, target.tower_id)
+	return await _server.assign(run.run_id, token.token_id, target.tower_id, slot)
 
 
 ## Counts played time and sends a heartbeat every [constant Balance.BEAT_INTERVAL] seconds. Call only while the

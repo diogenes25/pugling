@@ -298,3 +298,25 @@ Naht zwischen Etappe 1 und 2 der Schnitt für eine Teilung (Server `M`, Spiel `L
   frei geschrieben: 25 Punkte, Turm Stufe 2, Wortzähler 0.
   **Offen für die Abnahme der Story:** Etappe 2 (Tastatur und Schreibmaske im Spiel), Etappe 3 (Wachstum umbauen,
   Stufenfolge Punkt 11) und die Handy-Runde. Die Stufe bleibt `in-arbeit`.
+- **2026-11-30** — **Etappe 2 (Spiel: Tastatur und Schreibmaske) gebaut**, gegen `FakeApi`:
+  - Reine Klassen ohne Szene: `KeyLayout` (QWERTZ in zwei Daumenhälften, alle Buchstaben der Sprache; Französisch dazu
+    ç, œ und die Akzent-Tasten ´ ` ^ ¨ als tote Tasten; Englisch/Latein Apostroph, Bindestrich, Leertaste), `WordInput`
+    (Akzent + Buchstabe, Kästchen nehmen nur Buchstaben und nicht mehr als Kästchen), `LetterTiles` (Buchstaben-Hilfe,
+    jede Kachel einmal). Die Belegung kommt aus der Vorlesesprache der Wörter des Laufs.
+  - `WritingMask` (ui/writing_mask.gd): ganzer Bildschirm, oben Bedeutung, Punkte, Geschriebenes und Urteil, darunter die
+    geteilte Tastatur; „Hilfe“ schaltet frei → Kästchen → Buchstaben (die Buchstaben nur, wenn der Server das Wort
+    mischbar nennt). Das Lösungswort sieht die Maske erst im Ergebnis. „Fertig“ sperrt vor dem ersten `await`
+    (Doppeltipp sendet einmal).
+  - API: `assign` trägt optional `slot`, dazu `towers`, `start_upgrade`, `ease_upgrade`, `answer_upgrade`,
+    `cancel_upgrade` in `Api`, `TowerServer` und `FakeApi` (die die Server-Regeln nachspielt), deutsche Texte für
+    `tower_upgrade_not_ready`/`tower_upgrade_none`.
+  - Level: `Level.open_upgrade(tower)` hält das Level an wie die Pause (kein Heartbeat, keine Spielzeit, Skelette stehen),
+    ohne Pausemenü; die Zurück-Taste verlässt die Runde; die Burg lässt sich nicht verbessern
+    (`Towers.slot_of`). Den Knopf „Verbessern“ und das Senden des Platzes beim Zuordnen verdrahtet Etappe 3.
+  - Belege: Regeltests (`test_key_layout.gd`, 9 Fälle), neuer Smoke `smoke_writing.tscn` (jede Hilfe, Akzent, Kästchen
+    ohne Leerzeichen, ice-cream ohne Buchstaben-Hilfe, Doppeltipp, bestanden, zu wenig Wörter, Abbrechen, Tastatur je
+    Sprache und geteilt), Level-Szenario `_writing_holds_the_level`. Rote Probe: 10 Eingriffe, jeder rot. Unterwegs
+    gefunden: der erste Smoke-Lauf meldete trotz Skriptfehler „0 Abweichungen“ (jetzt zählt er Engine-Fehler wie der
+    Testläufer), und `UiDriver.press` drückt auch gesperrte Knöpfe, so dass ausgegraute „Hilfe“/„Fertig“ grün
+    durchgingen (Fehler behoben, der Smoke drückt nur noch freie Knöpfe). Tastengröße bei 1600 × 720 (Seitenverhältnis
+    des Xiaomi) etwa 85 px logisch, rund 128 px am Gerät – die Handy-Runde muss zeigen, ob das trifft.

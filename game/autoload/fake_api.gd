@@ -114,26 +114,169 @@ func start_run(plan_position_id: int) -> ApiResult:
 	_assigns = 0
 	_beats = 0
 	_solved = 0
-	var towers: Array[Dictionary] = []
+	var targets: Array[Dictionary] = []
 	var tokens: Array[Dictionary] = []
 	for i: int in range(1, word_count + 1):
-		towers.append({"towerId": "T%d" % i, "prompt": "Bedeutung %d" % i, "value": float(i % 3 + 1)})
+		targets.append({"towerId": "T%d" % i, "prompt": "Bedeutung %d" % i, "value": float(i % 3 + 1)})
 		tokens.append({"tokenId": "t%d" % i, "word": "word%d" % i, "speechLang": "en"})
 	return ApiResult.success({
 		"runId": 1.0, "planPositionId": float(plan_position_id), "goal": float(goal), "towerSlots": 6.0,
-		"towers": towers, "tokens": tokens, "tokenGroup": 6.0,
+		"towers": targets, "tokens": tokens, "tokenGroup": 6.0,
 	})
 
 
-func assign(_run_id: int, _token_id: String, _tower_id: String) -> ApiResult:
+func assign(_run_id: int, _token_id: String, _tower_id: String, slot: int = -1) -> ApiResult:
 	await _hop()
 	_assigns += 1
+	last_assign_slot = slot
 	if closed_at_assign > 0 and _assigns >= closed_at_assign:
 		return ApiResult.failure("Das Level ist vorbei.", true)
 	var correct := _assigns % 2 == 0
 	if correct:
 		_solved += 1
-	return ApiResult.success({"correct": correct, "expected": "x"})
+		if slot >= 0:
+			slot_words[slot] = slot_words.get(slot, 0) + 1
+	var answer := {"correct": correct, "expected": "x"}
+	if slot >= 0:
+		answer["tower"] = _tower(slot)
+	return ApiResult.success(answer)
+
+
+# --- tower upgrade (B-1159): the server's writing round, from memory ------------------------------------------------
+
+## The words a writing round asks, as (meaning, word): an accent, two words, a hyphen (not scramblable) and plain ones.
+const UPGRADE_WORDS: Array[PackedStringArray] = [
+	["Schule", "école"], ["gehen", "to go"], ["Eis", "ice-cream"], ["Hund", "dog"], ["Haus", "house"],
+	["Katze", "cat"], ["Baum", "tree"],
+]
+
+## Words each tower place received since its last upgrade (correct assignments with a place); tests may set it.
+var slot_words: Dictionary[int, int] = {}
+
+## Passed upgrades per tower place.
+var slot_levels: Dictionary[int, int] = {}
+
+## The place the last assignment named (-1: none).
+var last_assign_slot: int = -2
+
+## Answers sent in writing rounds, as "order:given".
+var upgrade_answers: Array[String] = []
+
+var _round: Dictionary = {}
+
+
+func towers(_run_id: int) -> ApiResult:
+	await _hop()
+	var items: Array[Dictionary] = []
+	for slot: int in 5:
+		items.append(_tower(slot))
+	return ApiResult.success({"items": items})
+
+
+func start_upgrade(_run_id: int, slot: int) -> ApiResult:
+	await _hop()
+	var count: int = slot_words.get(slot, 0)
+	if count < 5:
+		return ApiResult.failure("Dieser Turm braucht erst noch mehr Wörter.")
+	var words: Array[PackedStringArray] = []
+	for i: int in count:
+		words.append(UPGRADE_WORDS[i % UPGRADE_WORDS.size()])
+	_round = {"slot": slot, "words": words, "eases": [], "next": 0, "points": 0, "succeeded": null}
+	for i: int in count:
+		(_round["eases"] as Array).append("Free")
+	return ApiResult.success(_round_state())
+
+
+func ease_upgrade(_run_id: int, order: int, ease: String) -> ApiResult:
+	await _hop()
+	if _round.is_empty() or _round["succeeded"] != null:
+		return ApiResult.failure("Die Verbesserung ist schon vorbei.")
+	if order != _round["next"]:
+		return ApiResult.failure("Gerade kam etwas dazwischen – bitte nochmal.")
+	var word: String = (_round["words"][order] as PackedStringArray)[1]
+	if ease == "LetterScramble" and not _scramblable(word):
+		return ApiResult.failure("Fehler vom Server (HTTP 400).")
+	(_round["eases"] as Array)[order] = ease
+	return ApiResult.success(_round_state())
+
+
+func answer_upgrade(_run_id: int, order: int, given: String) -> ApiResult:
+	await _hop()
+	upgrade_answers.append("%d:%s" % [order, given])
+	if _round.is_empty() or _round["succeeded"] != null:
+		return ApiResult.failure("Die Verbesserung ist schon vorbei.")
+	if order != _round["next"]:
+		return ApiResult.failure("Gerade kam etwas dazwischen – bitte nochmal.")
+	var word: String = (_round["words"][order] as PackedStringArray)[1]
+	var correct := given.strip_edges().to_lower() == word
+	var points := 0
+	if correct:
+		points = {"Free": 5, "LetterBoxes": 3, "LetterScramble": 1}[(_round["eases"] as Array)[order]]
+	_round["points"] = int(_round["points"]) + points
+	_round["next"] = order + 1
+	var left: int = (_round["words"] as Array).size() - int(_round["next"])
+	var slot: int = _round["slot"]
+	if int(_round["points"]) >= 25:
+		_round["succeeded"] = true
+		slot_levels[slot] = slot_levels.get(slot, 0) + 1
+		slot_words[slot] = 0
+	elif int(_round["points"]) + left * 5 < 25:
+		_round["succeeded"] = false
+	return ApiResult.success({"correct": correct, "expected": word, "pointsAwarded": float(points),
+		"knowledge": {"from": 40.0, "to": 100.0 if correct else 20.0}, "state": _round_state()})
+
+
+func cancel_upgrade(_run_id: int) -> ApiResult:
+	await _hop()
+	if _round.is_empty() or _round["succeeded"] != null:
+		return ApiResult.failure("Die Verbesserung ist schon vorbei.")
+	_round["succeeded"] = false
+	return ApiResult.success(_round_state())
+
+
+func _round_state() -> Dictionary:
+	var open: bool = _round["succeeded"] == null
+	var words: Array = _round["words"]
+	var next: int = _round["next"]
+	var current: Variant = null
+	if open and next < words.size():
+		var pair: PackedStringArray = words[next]
+		var ease: String = (_round["eases"] as Array)[next]
+		var pattern: Variant = null
+		var letters: Variant = null
+		if ease == "LetterBoxes":
+			pattern = _mask(pair[1])
+		elif ease == "LetterScramble":
+			pattern = _mask(pair[1]) if pair[1].contains(" ") else null
+			var tiles: Array[String] = []
+			for c: String in pair[1].replace(" ", "").split(""):
+				tiles.push_front(c)
+			letters = tiles
+		current = {"order": float(next), "prompt": pair[0], "ease": ease, "pattern": pattern, "letters": letters,
+			"scramblable": _scramblable(pair[1])}
+	return {"slot": float(_round["slot"]), "points": float(_round["points"]), "pointsNeeded": 25.0,
+		"wordsLeft": float(words.size() - next) if open else 0.0, "current": current, "succeeded": _round["succeeded"],
+		"tower": _tower(_round["slot"])}
+
+
+func _tower(slot: int) -> Dictionary:
+	var words: int = slot_words.get(slot, 0)
+	return {"slot": float(slot), "level": float(1 + slot_levels.get(slot, 0)), "words": float(words), "wordsNeeded": 5.0,
+		"upgradeReady": words >= 5}
+
+
+static func _mask(word: String) -> String:
+	var mask := ""
+	for c: String in word.split(""):
+		mask += "_" if c.to_upper() != c.to_lower() else c
+	return mask
+
+
+static func _scramblable(word: String) -> bool:
+	for part: String in word.split(" "):
+		if part.length() < 2 or part.length() > 12 or part.contains("-") or part.contains("'"):
+			return false
+	return true
 
 
 func heartbeat(_run_id: int) -> ApiResult:

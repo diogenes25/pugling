@@ -70,6 +70,8 @@ var _paused: bool = false
 var _breaches: int = 0
 var _hero_level: int = 1
 var _skin: HeroSkin = Catalog.SKINS[0]
+var _server: TowerServer
+var _writing: WritingMask
 
 @onready var hero: Hero = %Hero
 @onready var enemies: Enemies = %Enemies
@@ -88,6 +90,7 @@ var _skin: HeroSkin = Catalog.SKINS[0]
 ## level (see [HeroLevel]), [param skin] how he looks.
 func setup(server: TowerServer, run: TowerRun, def: LevelDef, hero_level: int = 1, skin: HeroSkin = null) -> void:
 	_session = RunSession.new(server, run)
+	_server = server
 	_def = def
 	_hero_level = hero_level
 	if skin != null:
@@ -120,9 +123,13 @@ func _ready() -> void:
 	sounds.setup(events)
 
 
-## Opens or closes the pause menu (pause button, Android back button).
+## Opens or closes the pause menu (pause button, Android back button). With the writing mask open, the back button
+## leaves the writing round instead.
 func toggle_pause() -> void:
 	if _over:
+		return
+	if _writing != null:
+		_writing.cancel()
 		return
 	_paused = not _paused
 	controls.show_pause(_paused)
@@ -130,6 +137,36 @@ func toggle_pause() -> void:
 	_stick.release()
 	_aim.release()
 	events.pause_changed.emit(_paused)
+
+
+## Opens the writing mask that upgrades [param tower] (B-1159) and returns it, or null when it cannot open now (the
+## castle, the level over or paused, a word with the server, a mask already open). The level holds still like in the
+## pause - no skeleton moves and no heartbeat goes out, so the server counts no writing time - until the mask closes.
+func open_upgrade(tower: Tower) -> WritingMask:
+	var slot := towers.slot_of(tower)
+	if slot < 0 or _over or _paused or _busy or _writing != null:
+		return null
+	_paused = true
+	_stick.release()
+	_aim.release()
+	events.pause_changed.emit(true)
+	_writing = WritingMask.new()
+	_writing.closed.connect(_on_upgrade_closed.bind(tower))
+	controls.get_parent().add_child(_writing)
+	var language := _session.run.tokens[0].speech_lang if not _session.run.tokens.is_empty() else ""
+	Log.line("verbessern Turm %d" % slot)
+	_writing.open(_server, _session.run.run_id, slot, language)
+	return _writing
+
+
+func _on_upgrade_closed(succeeded: bool, state: Dictionary, tower: Tower) -> void:
+	_writing = null
+	Log.line("verbessern Turm %d %s, Stufe %d" % [towers.slot_of(tower), "geschafft" if succeeded else "nicht geschafft",
+		int(state.get("level", 0))])
+	if _over:
+		return
+	_paused = false
+	events.pause_changed.emit(false)
 
 
 func _input(event: InputEvent) -> void:

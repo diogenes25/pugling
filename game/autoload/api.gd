@@ -36,9 +36,33 @@ func start_run(plan_position_id: int) -> ApiResult:
 	return await _send(HTTPClient.METHOD_POST, _game() + "/runs", {"planPositionId": plan_position_id})
 
 
-func assign(run_id: int, token_id: String, tower_id: String) -> ApiResult:
-	return await _send(HTTPClient.METHOD_POST, _game() + "/assign",
-			{"runId": run_id, "tokenId": token_id, "towerId": tower_id})
+func assign(run_id: int, token_id: String, tower_id: String, slot: int = -1) -> ApiResult:
+	var body := {"runId": run_id, "tokenId": token_id, "towerId": tower_id}
+	# The castle has no place: without "slot" the word counts for no tower (and an older server knows no such field).
+	if slot >= 0:
+		body["slot"] = slot
+	return await _send(HTTPClient.METHOD_POST, _game() + "/assign", body)
+
+
+func towers(run_id: int) -> ApiResult:
+	return await _send(HTTPClient.METHOD_GET, "%s/runs/%d/towers" % [_game(), run_id])
+
+
+func start_upgrade(run_id: int, slot: int) -> ApiResult:
+	return await _send(HTTPClient.METHOD_POST, "%s/runs/%d/towers/%d/upgrade" % [_game(), run_id, slot])
+
+
+func ease_upgrade(run_id: int, order: int, ease: String) -> ApiResult:
+	return await _send(HTTPClient.METHOD_POST, "%s/runs/%d/upgrade/ease" % [_game(), run_id], {"order": order, "ease": ease})
+
+
+func answer_upgrade(run_id: int, order: int, given: String) -> ApiResult:
+	return await _send(HTTPClient.METHOD_POST, "%s/runs/%d/upgrade/answer" % [_game(), run_id],
+			{"order": order, "givenAnswer": given})
+
+
+func cancel_upgrade(run_id: int) -> ApiResult:
+	return await _send(HTTPClient.METHOD_POST, "%s/runs/%d/upgrade/cancel" % [_game(), run_id])
 
 
 func heartbeat(run_id: int) -> ApiResult:
@@ -125,6 +149,10 @@ static func _problem(status: int, text: String) -> ApiResult:
 				return ApiResult.failure("Diesen Skin hast du schon.")
 			if text.contains("daily_box_none") or text.contains("tower_game_chest_none"):
 				return ApiResult.failure("Hier ist gerade keine Truhe zu öffnen.")
+			if text.contains("tower_upgrade_not_ready"):
+				return ApiResult.failure("Dieser Turm braucht erst noch mehr Wörter.")
+			if text.contains("tower_upgrade_none"):
+				return ApiResult.failure("Die Verbesserung ist schon vorbei.")
 			return ApiResult.failure("Gerade kam etwas dazwischen – bitte nochmal.")
 		429:
 			return ApiResult.failure("Zu viele Versuche, kurz warten.")
