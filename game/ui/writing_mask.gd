@@ -6,6 +6,8 @@ extends ColorRect
 ## - only before the answer, and each help brings fewer points. Every word of the tower is asked to the end (B-1245);
 ## the result says the points against the goal and which words were used up. The server asks, grades and keeps the
 ## round; the mask only shows it, so it never knows a word before the answer.
+## A miss is copied out once before the round goes on: the word the server named as right has to be written exactly,
+## "OK" checks it in the mask - no points, nothing sent - so a wrong spelling is never the last one the child wrote.
 
 ## The mask is done: [param succeeded] says whether the tower rose, [param tower] is the tower by the server's count
 ## afterwards (empty when the server could not be reached).
@@ -27,6 +29,10 @@ var _current: Dictionary = {}
 var _state: Dictionary = {}
 var _busy: bool = false
 var _done: bool = false
+## The right word of a miss while it is being copied out, else "".
+var _copy: String = ""
+## The round as the server holds it after the miss: shown once the copy is right.
+var _after_copy: Dictionary = {}
 
 var _points: Label
 var _left: Label
@@ -59,8 +65,8 @@ func _ready() -> void:
 	top.add_child(header)
 	var title := UiKit.caption("Turm verbessern")
 	header.add_child(title)
-	_points = UiKit.caption("")
-	_points.add_theme_color_override("font_color", UiKit.GOLD)
+	# Big enough to follow word by word while writing.
+	_points = _big("", 38, UiKit.GOLD)
 	header.add_child(_points)
 	_left = UiKit.caption("")
 	_left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -150,7 +156,9 @@ func cancel() -> void:
 func press_key(key: String) -> void:
 	if _busy or _done or _current.is_empty():
 		return
-	if _ease_now() == "LetterScramble":
+	if _copy != "":
+		_input.press(key)
+	elif _ease_now() == "LetterScramble":
 		if key == KeyLayout.BACKSPACE:
 			_tiles.undo()
 	else:
@@ -160,7 +168,7 @@ func press_key(key: String) -> void:
 
 ## Places tile [param index] of the scramble help.
 func press_tile(index: int) -> void:
-	if _busy or _done or _ease_now() != "LetterScramble":
+	if _busy or _done or _copy != "" or _ease_now() != "LetterScramble":
 		return
 	_tiles.take(index)
 	_refresh_answer()
@@ -168,6 +176,8 @@ func press_tile(index: int) -> void:
 
 ## What would be sent as the answer right now: the written text, in the boxes' frame for a help.
 func written() -> String:
+	if _copy != "":
+		return _input.text
 	match _ease_now():
 		"LetterBoxes":
 			return KeyLayout.fill(_pattern(), _input.text).replace("_", "")
@@ -180,8 +190,7 @@ func written() -> String:
 
 func _show(state: Dictionary) -> void:
 	_state = state
-	_points.text = "Punkte %d / %d" % [int(state.get("points", 0)), int(state.get("pointsNeeded", 20))]
-	_left.text = "noch %s" % _words_text(int(state.get("wordsLeft", 0)))
+	_show_score(state)
 	if state.get("succeeded") != null:
 		_finish_round(state)
 		return
@@ -207,6 +216,7 @@ func _show(state: Dictionary) -> void:
 	_ease.text = EASE_TEXT.get(EASE_NEXT.get(ease, ""), "")
 	_ease.visible = _ease_possible()
 	_submit.visible = true
+	_submit.text = "Fertig"
 	_show_ready()
 	for half: VBoxContainer in _halves:
 		half.visible = ease != "LetterScramble"
@@ -215,7 +225,7 @@ func _show(state: Dictionary) -> void:
 
 
 func _on_ease() -> void:
-	if _busy or _done or not _ease_possible():
+	if _busy or _done or _copy != "" or not _ease_possible():
 		return
 	_busy = true
 	_show_busy()
@@ -232,6 +242,9 @@ func _on_submit() -> void:
 	# The lock is taken before the first await: a second tap while the answer travels must not send it again.
 	if _busy or _done or _current.is_empty():
 		return
+	if _copy != "":
+		_check_copy()
+		return
 	_busy = true
 	_show_busy()
 	var given := written()
@@ -242,14 +255,49 @@ func _on_submit() -> void:
 		return
 	var correct: bool = graded.data.get("correct", false)
 	var points := int(graded.data.get("pointsAwarded", 0))
-	_answer.text = _spaced(str(graded.data.get("expected", "")))
-	_verdict.text = "Richtig! +%d" % points if correct else "Leider falsch – richtig ist: %s" % graded.data.get("expected", "")
+	var expected := str(graded.data.get("expected", ""))
+	var state: Variant = graded.data.get("state")
+	var next: Dictionary = state if state is Dictionary else _state
+	# The score moves with the answer, not only with the next word.
+	_show_score(next)
+	if not correct and expected != "":
+		_start_copy(expected, next)
+		return
+	_answer.text = _spaced(expected)
+	_verdict.text = "Richtig! +%d" % points if correct else "Leider falsch – richtig ist: %s" % expected
 	_verdict.add_theme_color_override("font_color", Color(0.5, 1.0, 0.55) if correct else Color(1.0, 0.55, 0.45))
 	if is_inside_tree():
 		await get_tree().create_timer(VERDICT_SECONDS).timeout
 	_busy = false
-	var state: Variant = graded.data.get("state")
-	_show(state if state is Dictionary else _state)
+	_show(next)
+
+
+## After a miss: the right word stands on top and the keyboard is free writing, whatever help the word had.
+func _start_copy(expected: String, next: Dictionary) -> void:
+	_copy = expected
+	_after_copy = next
+	_input.clear()
+	_input.box_count = -1
+	_prompt.text = "Schreib ab: %s" % expected
+	_verdict.text = "Leider falsch – schreib das Wort einmal richtig ab."
+	_verdict.add_theme_color_override("font_color", Color(1.0, 0.55, 0.45))
+	_ease.visible = false
+	_tray.visible = false
+	for half: VBoxContainer in _halves:
+		half.visible = true
+	_submit.text = "OK"
+	_busy = false
+	_show_ready()
+	_refresh_answer()
+
+
+## "OK" while copying: only the exact word lets the round go on (letter case aside - the keyboard has no capitals).
+func _check_copy() -> void:
+	if _input.text.strip_edges().to_lower() != _copy.to_lower():
+		_verdict.text = "Noch nicht gleich – schau genau: %s" % _copy
+		return
+	_copy = ""
+	_show(_after_copy)
 
 
 ## A call of the round failed. The server may have taken it all the same - the reply got lost on the way - and then asks
@@ -338,7 +386,15 @@ func _ease_possible() -> bool:
 	return next != "" and (next != "LetterScramble" or _current.get("scramblable", false) == true)
 
 
+func _show_score(state: Dictionary) -> void:
+	_points.text = "Punkte %d / %d" % [int(state.get("points", 0)), int(state.get("pointsNeeded", 20))]
+	_left.text = "noch %s" % _words_text(int(state.get("wordsLeft", 0)))
+
+
 func _refresh_answer() -> void:
+	if _copy != "":
+		_answer.text = (_input.text if _input.text != "" else " ") + _pending()
+		return
 	match _ease_now():
 		"LetterBoxes":
 			_answer.text = _spaced(KeyLayout.fill(_pattern(), _input.text)) + _pending()

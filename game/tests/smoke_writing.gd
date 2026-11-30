@@ -106,15 +106,38 @@ func _every_help() -> void:
 	for key: String in ["h", "o", "s", "e"]:
 		_key(key)
 	await _submit()
+	# Red without the copy step: the mask would be on "Katze" already and the misspelling the last thing written.
+	_expect("abschreiben", ["Schreib ab: house", "schreib das Wort einmal richtig ab", "[OK]", "Punkte 12 / 20"])
+	_check(UiDriver.find_button(_mask, "Hilfe") == null, "beim Abschreiben gibt es keine Hilfe")
+	for key: String in ["h", "o", "u", "s"]:
+		_key(key)
+	_press("OK")
+	await _frames(2)
+	# Red if "OK" let a wrong copy through.
+	_expect("falsch abgeschrieben", ["Schreib ab: house", "Noch nicht gleich – schau genau: house"])
+	_key("e")
+	_press("OK")
+	await _frames(2)
+	_check(_fake.upgrade_answers.size() == 5, "Abschreiben sendet nichts (%s)" % [_fake.upgrade_answers])
 	# Red if the round still ended once 20 was out of reach (B-1159): two words would go unpractised.
 	_expect("nach dem fehler geht es weiter", ["Punkte 12 / 20", "noch 2 Wörter", "Katze", "[Fertig]"])
 	for key: String in ["c", "a", "t"]:
 		_key(key)
-	await _submit()
+	_press("Fertig")
+	await _frames(4)
+	# Red if the score waited for the verdict to pass: the child would see the old points under "Richtig! +5".
+	_expect("punkte sofort", ["Richtig! +5", "Punkte 17 / 20"])
+	await _settle()
 	_expect("nach cat", ["Punkte 17 / 20", "Baum"])
 	for key: String in ["t", "r", "e"]:
 		_key(key)
 	await _submit()
+	# The last word missed: it is copied out before the result.
+	_expect("letztes wort abschreiben", ["Schreib ab: tree", "[OK]"])
+	for key: String in ["t", "r", "e", "e"]:
+		_key(key)
+	_press("OK")
+	await _frames(2)
 	_expect("nicht geschafft", ["Nicht geschafft – der Turm behält seine Wörter.",
 			"17 von 20 Punkten – kein Wort verbraucht", "Ein neues Wort schaltet den nächsten Versuch frei.", "[Weiter]"])
 	await UiDriver.shot(get_tree(), "schreiben-4-nicht-geschafft")
