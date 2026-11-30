@@ -77,6 +77,8 @@ func overview() -> ApiResult:
 			{"planPositionId": 1.0, "planTitle": "Testplan", "subjectName": "Englisch", "exerciseTitle": "Unit 1 · Wörter", "wordCount": float(word_count)},
 			{"planPositionId": 2.0, "planTitle": "Testplan", "subjectName": null, "exerciseTitle": "Ohne Fach", "wordCount": float(word_count)},
 			{"planPositionId": 3.0, "planTitle": "Testplan", "subjectName": "Französisch", "exerciseTitle": "Unité 5 · Vocabulaire Volet 2 – Texte A und B", "wordCount": float(word_count)},
+			# The same exercise in a second position (a make-up): the word choice lists it once (B-1048).
+			{"planPositionId": 4.0, "planTitle": "Testplan", "subjectName": "Französisch", "exerciseTitle": "Unité 5 · Vocabulaire Volet 2 – Texte A und B", "wordCount": float(word_count)},
 		],
 		"playedSecondsToday": float(_played_seconds),
 		"limitSeconds": 1800.0,

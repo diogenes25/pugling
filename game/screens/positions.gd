@@ -35,9 +35,8 @@ func _list(overview: Dictionary) -> void:
 	var positions: Array = overview.get("positions", [])
 	if positions.is_empty():
 		status.text = "Kein aktiver Plan mit genug Wörtern."
-	for entry: Dictionary in positions:
-		# The subject is optional in the contract; JSON null must not show up as text.
-		var subject: Variant = entry.get("subjectName")
-		add_action("%s · %s (%d)" % [
-			subject if subject is String else "", entry.get("exerciseTitle", ""), int(entry.get("wordCount", 0))],
-			chosen.emit.bind(int(entry.get("planPositionId", 0))))
+	for group: Dictionary in PositionList.grouped(positions):
+		add_text(str(group["subject"]), 30)
+		for entry: Dictionary in group["entries"]:
+			add_action("%s (%d)" % [entry.get("exerciseTitle", ""), int(entry.get("wordCount", 0))],
+				chosen.emit.bind(int(entry.get("planPositionId", 0))))

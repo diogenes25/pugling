@@ -1,15 +1,15 @@
 ---
-tags: [typ/story, status/idee, bereich/turmspiel, rolle/student]
+tags: [typ/story, status/in-arbeit, bereich/turmspiel, rolle/student]
 aliases: [Turmspiel-Wörterliste]
-status: idee
+status: in-arbeit
 prio: P2
 art: Defekt
-groesse: ""
+groesse: "S"
 wo: "beides"
-migration: ""
-vertragsbruch: ""
+migration: "nein"
+vertragsbruch: "nein"
 quelle: "Emulator-Runde als Friedrich, 2026-11-28; Antwort von student/children/3/tower-game auf der DB-Kopie"
-unverifiziert: true
+unverifiziert: false
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
@@ -36,3 +36,17 @@ adb-Fernsteuerung liegen – am Handy gegenprüfen.
 ## Verlauf
 
 - **2026-11-28** — Idee aufgenommen aus der Emulator-Runde.
+- **2026-11-30** — Entscheidung des Vaters: **gleiche Übungen zusammenfassen.** Gespielt wird die erste Position in der
+  Reihenfolge des Servers (Plan, dann Position). Das Spiel bucht den Lernstand je Vokabel plan-übergreifend, eine Pflicht
+  erfüllt es nicht; welche der beiden Positionen gewählt wird, ändert für das Kind also nichts Sichtbares.
+  **Gebaut (nur Spiel):** reine Klasse `PositionList.grouped` (je Fach und Titel einmal, Gruppen in Server-Reihenfolge,
+  ohne Fach unter „Weitere Wörter“); `PositionsScreen` zeigt je Fach eine Überschrift und darunter die Übungen ohne
+  das wiederholte Fach. **Nicht gebaut:** „Pflicht oben“. Der Vertrag `TowerGamePosition` trägt keine Pflicht-Angabe;
+  das wäre eine Server-Änderung und bei Bedarf eine eigene Story.
+  - Belege: Regeltests 132/132 (neu `test_position_list.gd`, 3 Fälle), `smoke_screens` grün mit einer doppelten
+    Position in `FakeApi` (Liste zeigt die Übung einmal, Fach-Überschriften). Rote Probe mit 7 Eingriffen (Dublette
+    bleibt, letzte statt erste, nur Titel als Schlüssel, null als Text, ein Topf, keine Überschrift, Bildschirm ohne
+    Gruppierung): jeder rot an seiner Zusicherung. Zwei brauchten einen zweiten Anlauf: einer, weil `sed` nichts traf,
+    einer, weil er zuerst nur über einen Engine-Fehler rot wurde.
+  - **Offen für die Abnahme:** Handy-Runde mit Friedrichs echter Liste; dazu der Nebenbefund, dass das Wischen nur
+    bei jedem zweiten Versuch griff.

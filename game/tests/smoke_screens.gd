@@ -141,7 +141,14 @@ Lichtung  ›]", "[Einstellungen]"])
 	_press("Wörter")
 	await _frames(6)
 	_expect("wortwahl", ["Hallo Testkind! Welche Wörter?", "Spielzeit heute noch 28 Min.  ·  Spiel-Münzen heute 0/10",
-		"[Englisch · Unit 1 · Wörter (12)]", "[ · Ohne Fach (12)]", "[Zurück]"])
+		"Englisch | [Unit 1 · Wörter (12)]", "Weitere Wörter | [Ohne Fach (12)]",
+		"Französisch | [Unité 5 · Vocabulaire Volet 2 – Texte A und B (12)] | [Zurück]"])
+	# B-1048: the French exercise hangs in two positions and is listed once.
+	var french := 0
+	for text: String in UiDriver.texts(_main):
+		if text.begins_with("[Unité 5"):
+			french += 1
+	_check(french == 1, "die doppelte Übung steht einmal in der Liste (%d)" % french)
 	await UiDriver.shot(get_tree(), "3-wortwahl")
 	await _back("wortwahl")
 	_expect("zurück von wortwahl", ["[SPIELEN]", "[Wörter\nEnglisch · Unit 1 · Wörter  ›]"])
@@ -154,7 +161,7 @@ Lichtung  ›]", "[Einstellungen]"])
 	# A long title wraps inside the card instead of being cut off (seen on the phone on 2026-11-27).
 	_press("Wörter")
 	await _frames(6)
-	_press("Französisch")
+	_press("Unité 5")
 	await _frames(8)
 	_expect("langer titel", ["[Wörter\nFranzösisch · Unité 5 · Vocabulaire Volet 2 – Texte A und B  ›]"])
 	var card := UiDriver.find_button(_main, "Wörter")
