@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/turmspiel, rolle/student, lerntechnik/vokabeln]
+tags: [typ/story, status/abgenommen, bereich/turmspiel, rolle/student, lerntechnik/vokabeln]
 aliases: [Turm verbessern durch Schreiben, Turm-Upgrade]
-status: in-arbeit
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: L
@@ -10,6 +10,7 @@ migration: ja
 vertragsbruch: nein
 quelle: "Nutzer-Idee im Gespräch, 2026-11-30"
 unverifiziert: false
+nachgeschaut: ""
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
@@ -367,3 +368,9 @@ nichts zu verbessern.
   [B-1245](B-1245-turmspiel-upgrade-ab-vier-woertern-ohne-abbruch.md) ersetzt: ab 4 Wörtern, 20 Punkte über alle Wörter,
   kein vorzeitiges Ende, nur frei Geschriebenes wird verbraucht, neuer Versuch erst nach neuem Wort. Die Handy-Prüfliste
   oben nennt noch „5 Wörter"/„25": bei der Handy-Runde mit den neuen Werten lesen.
+- 2026-11-30 · **Abgenommen.** Handy-Runde (Rollengang) am Xiaomi gegen den Heimnetz-Server (neu gestartet 21:42, mit
+  den Upgrade-Endpunkten), APK frisch gebaut 21:51 aus `e2fbe48e`. Vorher hat `tests/smoke_export.sh` das exportierte
+  Paket gespielt: `smoke_screens`, `smoke_writing`, `smoke_level` mit je 0 Abweichungen. Die Prüfliste wurde mit den
+  Werten aus B-1245 gelesen (ab 4 Wörtern, 20 Punkte), und der Vater meldete: „Alles gut“, ohne Befund. Review lief
+  vorher (`78d7667c`, `7f15f72a`). Commits: `05c252e0`, `8408d677`, `6e6e234a`, `15f2acdd`, dazu die Folge-Commits
+  `7ff1c457`, `21912442`, `4431ae17`.
