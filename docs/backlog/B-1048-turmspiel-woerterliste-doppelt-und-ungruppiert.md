@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/turmspiel, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/turmspiel, rolle/student]
 aliases: [Turmspiel-Wörterliste]
-status: in-arbeit
+status: abgenommen
 prio: P2
 art: Defekt
 groesse: "S"
@@ -50,3 +50,7 @@ adb-Fernsteuerung liegen – am Handy gegenprüfen.
     einer, weil er zuerst nur über einen Engine-Fehler rot wurde.
   - **Offen für die Abnahme:** Handy-Runde mit Friedrichs echter Liste; dazu der Nebenbefund, dass das Wischen nur
     bei jedem zweiten Versuch griff.
+- **2026-11-30** — **Abgenommen.** Handy-Runde (Rollengang) am Xiaomi gegen den Heimnetz-Server mit der APK
+  „2026-11-30 23:56 · fc697bb9“, vorher `tests/smoke_export.sh` grün. Der Vater meldete zur Prüfliste
+  (Fach-Überschriften, keine Dubletten, Wahl gemerkt, Wischen) „Alles gut“, ohne Befund; damit greift auch das
+  Wischen am Gerät. Commit: `fc697bb9`. Kein `pugling-reviewer`, weil es keine Backend-Änderung gab.
