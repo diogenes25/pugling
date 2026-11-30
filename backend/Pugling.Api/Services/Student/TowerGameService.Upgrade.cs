@@ -147,7 +147,8 @@ public partial class TowerGameService
         round.ConcurrencyStamp = Guid.NewGuid();
         PauseClock(run);
         if (!await TrySaveAsync(ct)) return Collided<TowerUpgradeAnswerResult>();
-        return new TowerUpgradeAnswerResult(correct, item.Answer, points, knowledge, await StateAsync(round, ct));
+        return new TowerUpgradeAnswerResult(correct, item.Answer, AnswerVariants.CopyForm(item.Answer), points, knowledge,
+            await StateAsync(round, ct));
     }
 
     /// <summary>

@@ -74,6 +74,21 @@ public static partial class AnswerVariants
         return variants;
     }
 
+    /// <summary>
+    /// What a child copies of an entry after a miss (the tower game's copy step): the first meaning without its
+    /// accessories (<see cref="AccessoryMask"/>), ellipsis and closing punctuation - "the tropics (pl.)" is copied as
+    /// "the tropics", "(to) point sth. out (to sb.)" as "point out". Copying the explanations measures copying, and the
+    /// game's keyboard has no brackets. The form is one of the answers <see cref="Of"/> accepts.
+    /// </summary>
+    public static string CopyForm(string entry)
+    {
+        var first = SplitOutsideBrackets(entry, IsSegmentSeparator)[0];
+        var accessory = AccessoryMask(first);
+        var kept = new string([.. first.Where((_, i) => !accessory[i])]);
+        var core = Collapse(kept.Replace("...", " ").Replace("…", " ")).Replace(" ,", ",").TrimEnd('.', '!', '?', ',', ' ');
+        return core.Length > 0 ? core : entry.Trim();
+    }
+
     private static IEnumerable<string> Meanings(string expected)
     {
         yield return expected;

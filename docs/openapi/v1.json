@@ -56562,6 +56562,7 @@
       },
       "TowerUpgradeAnswerResult": {
         "required": [
+          "copy",
           "correct",
           "expected",
           "pointsAwarded",
@@ -56573,6 +56574,9 @@
             "type": "boolean"
           },
           "expected": {
+            "type": "string"
+          },
+          "copy": {
             "type": "string"
           },
           "pointsAwarded": {
@@ -56597,7 +56601,7 @@
             "$ref": "#/components/schemas/TowerUpgradeState"
           }
         },
-        "description": "The graded answer of a writing round. Expected is the word that was asked (revealed after the\nanswer), PointsAwarded what the answer brought (0 for a miss), Knowledge how it\nmoved the word\u0027s knowledge grade, State the round afterwards."
+        "description": "The graded answer of a writing round. Expected is the word that was asked (revealed after the\nanswer), Copy its core the child copies after a miss - without bracketed explanations (\u0022(pl.)\u0022)\nand slot words, which the game\u0027s keyboard cannot type and the word does not need. PointsAwarded\nis what the answer brought (0 for a miss), Knowledge how it moved the word\u0027s knowledge grade,\nState the round afterwards."
       },
       "TowerUpgradeEase": {
         "enum": [

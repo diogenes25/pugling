@@ -126,3 +126,15 @@ func test_tiles_are_used_once_and_taken_back_last_first() -> void:
 	tiles.take(2)
 	tiles.take(0)
 	equal("dgo", tiles.text())
+
+
+## The copy after a miss (writing mask) compares in the keyboard's terms. Red if case, spacing at a slash or a mark
+## without a key ("Mr. Bell") made a right copy fail - the round would hang on a word the child cannot type otherwise.
+func test_copy_compares_what_the_keyboard_can_type() -> void:
+	equal("the tropics", WordInput.comparable("  The   Tropics "))
+	equal("turn left/right", WordInput.comparable("turn left / right"))
+	equal(WordInput.comparable("Mr. Bell"), WordInput.comparable("mr bell"))
+	equal("l'école", WordInput.comparable("L’école"))
+	# Red if a real letter were dropped: a wrong copy would pass.
+	check(WordInput.comparable("tropic") != WordInput.comparable("tropics"), "a missing letter to stay a difference")
+

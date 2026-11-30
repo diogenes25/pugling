@@ -319,6 +319,8 @@ public class TowerUpgradeTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         Assert.False(miss.Correct);
         Assert.Equal(0, miss.PointsAwarded);
         Assert.Equal(AnswerOf[asked], miss.Expected);
+        // Red if the copy form were not sent: the game could only compare against the whole entry.
+        Assert.Equal(AnswerOf[asked], miss.Copy);
         // Red if a miss still ended the round: the four words left would not be practised.
         Assert.Null(miss.State.Succeeded);
         Assert.Equal(4, miss.State.WordsLeft);

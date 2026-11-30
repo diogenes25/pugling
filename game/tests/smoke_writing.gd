@@ -48,6 +48,7 @@ func _ready() -> void:
 	await _leave()
 	await _lost_replies()
 	await _keyboards()
+	await _copies_the_core()
 
 	_check(_errors.errors == 0, "die Engine meldet keine Fehler (%d)" % _errors.errors)
 	Log.line("schreiben fertig, %d Abweichungen" % _failed)
@@ -272,6 +273,28 @@ func _lost_replies() -> void:
 	await _frames(2)
 	_check(_closed.back()["succeeded"] == true and int(_closed.back()["tower"].get("level", 0)) == 2,
 			"die Maske meldet den Erfolg der Runde, deren letzte Antwort verloren ging")
+
+
+## A missed word-list entry with an explanation: "the tropics (pl.)" is copied as "the tropics" - the keyboard has no
+## brackets, so without the core the round would hang on a word the child cannot copy.
+func _copies_the_core() -> void:
+	_fake.upgrade_words = [["Tropen", "the tropics (pl.)"]]
+	_fake.slot_words[6] = 4
+	await _open(6, "en")
+	_key("x")
+	await _submit()
+	# Red if the mask asked for the whole entry: the prompt would carry "(pl.)".
+	_expect("abschreiben mit erklärung", ["Schreib ab: the tropics", "[OK]"])
+	_check(not " ".join(UiDriver.texts(_mask)).contains("Schreib ab: the tropics (pl.)"), "die Erklärung wird nicht abgeschrieben")
+	for key: String in ["t", "h", "e", KeyLayout.SPACE, "t", "r", "o", "p", "i", "c", "s"]:
+		_key(key)
+	_press("OK")
+	await _frames(2)
+	# Red if the copy were compared with the whole entry: "Noch nicht gleich" instead of the next word.
+	_expect("kern abgeschrieben", ["Tropen", "noch 3 Wörter", "[Fertig]"])
+	_fake.upgrade_words = FakeApi.UPGRADE_WORDS.duplicate()
+	_press("Abbrechen")
+	await _settle()
 
 
 # --- plumbing ----------------------------------------------------------------------------------------------------

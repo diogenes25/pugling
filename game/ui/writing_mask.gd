@@ -261,7 +261,8 @@ func _on_submit() -> void:
 	# The score moves with the answer, not only with the next word.
 	_show_score(next)
 	if not correct and expected != "":
-		_start_copy(expected, next)
+		# The server sends the core to copy ("the tropics" for "the tropics (pl.)"); an older one only the entry.
+		_start_copy(str(graded.data.get("copy", expected)), next)
 		return
 	_answer.text = _spaced(expected)
 	_verdict.text = "Richtig! +%d" % points if correct else "Leider falsch – richtig ist: %s" % expected
@@ -272,13 +273,14 @@ func _on_submit() -> void:
 	_show(next)
 
 
-## After a miss: the right word stands on top and the keyboard is free writing, whatever help the word had.
-func _start_copy(expected: String, next: Dictionary) -> void:
-	_copy = expected
+## After a miss: the word's core stands on top and the keyboard is free writing, whatever help the word had. The
+## word list's explanations ("(pl.)", "sth.") are not copied - the keyboard has no brackets, and they are not the word.
+func _start_copy(core: String, next: Dictionary) -> void:
+	_copy = core
 	_after_copy = next
 	_input.clear()
 	_input.box_count = -1
-	_prompt.text = "Schreib ab: %s" % expected
+	_prompt.text = "Schreib ab: %s" % core
 	_verdict.text = "Leider falsch – schreib das Wort einmal richtig ab."
 	_verdict.add_theme_color_override("font_color", Color(1.0, 0.55, 0.45))
 	_ease.visible = false
@@ -291,9 +293,10 @@ func _start_copy(expected: String, next: Dictionary) -> void:
 	_refresh_answer()
 
 
-## "OK" while copying: only the exact word lets the round go on (letter case aside - the keyboard has no capitals).
+## "OK" while copying: only the right word lets the round go on - compared as [method WordInput.comparable] does, so
+## letter case, spacing and a mark the keyboard has no key for do not stop it.
 func _check_copy() -> void:
-	if _input.text.strip_edges().to_lower() != _copy.to_lower():
+	if WordInput.comparable(_input.text) != WordInput.comparable(_copy):
 		_verdict.text = "Noch nicht gleich – schau genau: %s" % _copy
 		return
 	_copy = ""

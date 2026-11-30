@@ -159,5 +159,34 @@ public class AnswerVariantsTests
     [Fact]
     public void Abkuerzung_Nach_Geschuetztem_Leerzeichen_Trennt_Die_Bedeutungen() =>
         Assert.True(_grader.Matches("Haus", Entry("Haus, Gebäude\u00A0usw.")));
-}
 
+    // The tower game's copy step after a miss: the child copies the word's core, not the word list's explanations. Each
+    // case is red if CopyForm kept the brackets, the slots, the second meaning or the closing mark.
+    [Theory]
+    [InlineData("the tropics (pl.)", "the tropics")]
+    [InlineData("(to) point sth. out (to sb.)", "point out")]
+    [InlineData("marcher sur qc", "marcher sur")]
+    [InlineData("antworten (auf); erwidern, entgegnen", "antworten")]
+    [InlineData("Aha! / Verstehe.", "Aha")]
+    [InlineData("the best thing about …", "the best thing about")]
+    [InlineData("sobald, sowie", "sobald, sowie")]
+    [InlineData("turn left/right", "turn left/right")]
+    [InlineData("dog", "dog")]
+    public void Abschreib_Form_Ist_Der_Kern(string entry, string copy) =>
+        Assert.Equal(copy, AnswerVariants.CopyForm(entry));
+
+    // The copied core must never be graded wrong: the step would teach a form the test rejects.
+    [Theory]
+    [InlineData("the tropics (pl.)")]
+    [InlineData("(to) point sth. out (to sb.)")]
+    [InlineData("antworten (auf); erwidern, entgegnen")]
+    [InlineData("Aha! / Verstehe.")]
+    [InlineData("(Schul-, Aus-)Bildung; Erziehung")]
+    public void Abschreib_Form_Wird_Als_Richtig_Gewertet(string entry) =>
+        Assert.True(_grader.Matches(AnswerVariants.CopyForm(entry), Entry(entry)));
+
+    // An entry that is nothing but accessories keeps itself, or the child would copy an empty word.
+    [Fact]
+    public void Abschreib_Form_Ist_Nie_Leer() =>
+        Assert.Equal("(pl.)", AnswerVariants.CopyForm("(pl.)"));
+}

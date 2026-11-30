@@ -152,10 +152,12 @@ public record AnswerTowerUpgradeDto(int Order, string GivenAnswer);
 
 /// <summary>
 /// The graded answer of a writing round. <paramref name="Expected"/> is the word that was asked (revealed after the
-/// answer), <paramref name="PointsAwarded"/> what the answer brought (0 for a miss), <paramref name="Knowledge"/> how it
-/// moved the word's knowledge grade, <paramref name="State"/> the round afterwards.
+/// answer), <paramref name="Copy"/> its core the child copies after a miss - without bracketed explanations ("(pl.)")
+/// and slot words, which the game's keyboard cannot type and the word does not need. <paramref name="PointsAwarded"/>
+/// is what the answer brought (0 for a miss), <paramref name="Knowledge"/> how it moved the word's knowledge grade,
+/// <paramref name="State"/> the round afterwards.
 /// </summary>
-public record TowerUpgradeAnswerResult(bool Correct, string Expected, int PointsAwarded, KnowledgeJump? Knowledge,
+public record TowerUpgradeAnswerResult(bool Correct, string Expected, string Copy, int PointsAwarded, KnowledgeJump? Knowledge,
     TowerUpgradeState State);
 
 /// <summary>

@@ -40,3 +40,14 @@ func press(key: String) -> void:
 func clear() -> void:
 	text = ""
 	pending = ""
+
+
+## [param written] as a copy is compared: lower case, single-spaced, no space at a slash, and only what a key of
+## [KeyLayout] can type - the keyboard has no capitals, and a dot or digit in a word ("Mr. Bell") has no key at all.
+static func comparable(written: String) -> String:
+	var kept := ""
+	for c: String in written.to_lower().replace("’", "'").split(""):
+		if KeyLayout.is_letter(c) or c in [" ", "'", "-", "/", ","]:
+			kept += c
+	var words := kept.split(" ", false)
+	return " ".join(words).replace(" /", "/").replace("/ ", "/")

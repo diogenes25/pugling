@@ -152,6 +152,9 @@ const UPGRADE_WORDS: Array[Array] = [
 	["Katze", "cat"], ["Baum", "tree"],
 ]
 
+## The words a writing round asks, in turn; a smoke may give its own (a word-list entry with an explanation).
+var upgrade_words: Array[Array] = UPGRADE_WORDS.duplicate()
+
 ## Whether this server knows tower upgrades (B-1159); false plays an older server: no towers call, no tower in the
 ## assignment's answer - the game then grows its towers by words and kills as before.
 var knows_upgrades: bool = true
@@ -205,7 +208,7 @@ func start_upgrade(_run_id: int, slot: int) -> ApiResult:
 	slot_seen[slot] = count
 	var words: Array[Array] = []
 	for i: int in count:
-		words.append(UPGRADE_WORDS[i % UPGRADE_WORDS.size()])
+		words.append(upgrade_words[i % upgrade_words.size()])
 	_round = {"slot": slot, "words": words, "eases": [], "next": 0, "points": 0, "succeeded": null, "used": 0}
 	for i: int in count:
 		(_round["eases"] as Array).append("Free")
@@ -233,7 +236,8 @@ func answer_upgrade(_run_id: int, order: int, given: String) -> ApiResult:
 	if order != _round["next"]:
 		return ApiResult.failure("Gerade kam etwas dazwischen – bitte nochmal.")
 	var word := str((_round["words"][order] as Array)[1])
-	var correct := given.strip_edges().to_lower() == word
+	# Like the server: the entry and its core without the bracketed explanations count.
+	var correct := given.strip_edges().to_lower() in [word.to_lower(), _copy_form(word).to_lower()]
 	var points := 0
 	if correct:
 		points = {"Free": 5, "LetterBoxes": 3, "LetterScramble": 1}[(_round["eases"] as Array)[order]]
@@ -253,7 +257,7 @@ func answer_upgrade(_run_id: int, order: int, given: String) -> ApiResult:
 	if lose_next_answer:
 		lose_next_answer = false
 		return ApiResult.failure("Server nicht erreichbar (Zeitüberschreitung).")
-	return ApiResult.success({"correct": correct, "expected": word, "pointsAwarded": float(points),
+	return ApiResult.success({"correct": correct, "expected": word, "copy": _copy_form(word), "pointsAwarded": float(points),
 		"knowledge": {"from": 40.0, "to": 100.0 if correct else 20.0}, "state": _round_state()})
 
 
@@ -402,3 +406,9 @@ func beats() -> int:
 ## An answer never arrives in the frame that asked for it.
 func _hop() -> void:
 	await Engine.get_main_loop().process_frame
+
+
+# The server's copy form (AnswerVariants.CopyForm) for the fake's words: bracketed parts dropped.
+static func _copy_form(word: String) -> String:
+	var regex := RegEx.create_from_string("\\([^()]*\\)")
+	return " ".join(regex.sub(word, " ", true).split(" ", false))
