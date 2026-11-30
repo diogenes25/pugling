@@ -898,7 +898,7 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
     /// the child could not play it before. A plan on since its start keeps the overlap rule, so its first partial week
     /// stays due as before.
     /// </remarks>
-    private static bool PlanDueForPeriod(StudyPlan plan, DateOnly from, DateOnly to) =>
+    internal static bool PlanDueForPeriod(StudyPlan plan, DateOnly from, DateOnly to) =>
         plan.Active && (plan.ActivatedAt <= plan.StartDate || from >= plan.ActivatedAt)
         && (plan.EndDate is null || from <= plan.EndDate) && to >= plan.StartDate;
 
@@ -1130,7 +1130,7 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
     /// Supervisor previews and catch-up rounds do not count - otherwise the father's check would start the child's
     /// penalty clock. Plans the child never played are absent.
     /// </summary>
-    private async Task<Dictionary<int, DateOnly>> FirstPlayDaysAsync(IReadOnlyCollection<int> planIds, CancellationToken ct)
+    public async Task<Dictionary<int, DateOnly>> FirstPlayDaysAsync(IReadOnlyCollection<int> planIds, CancellationToken ct)
     {
         var introduced = await db.PositionItemProgress.AsNoTracking()
             .Where(p => planIds.Contains(p.PlanPosition!.StudyPlanId) && p.IntroducedAt != null)

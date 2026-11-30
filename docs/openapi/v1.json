@@ -39282,6 +39282,7 @@
           "fellBackWords",
           "live",
           "newWords",
+          "penaltyDormant",
           "practicedSeconds",
           "subjectName",
           "wrongAnswers"
@@ -39414,6 +39415,10 @@
             ],
             "description": "Of those, the tasks the supervisor struck; \u0060null\u0060 = no task in this subject that day (B-1203).",
             "format": "int32"
+          },
+          "penaltyDormant": {
+            "type": "boolean",
+            "description": "The row has missed duties that cost no penalty although the plan carries one: the child had not yet\nplayed any plan of this subject that owed a penalised duty that day, and the penalty starts on the day of the first play\n(B-535, B-1247). Never set on a day judged by the planner\u0027s tasks. Read live, never stored."
           }
         },
         "description": "One day and subject of a child (B-733). A closed day is stored once and never recomputed; Live marks\ntoday\u0027s row, computed on reading and not stored. A day without a row is a gap (no practice, no duty owed), not a zero."

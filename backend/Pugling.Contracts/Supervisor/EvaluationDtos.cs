@@ -24,10 +24,13 @@ namespace Pugling.Contracts.Supervisor;
 /// <param name="TasksPlanned">Tasks of the day's plan in this subject as the planner made them, shadow plans included; <c>null</c>
 /// = no task in this subject that day (B-1203).</param>
 /// <param name="TasksStruck">Of those, the tasks the supervisor struck; <c>null</c> = no task in this subject that day (B-1203).</param>
+/// <param name="PenaltyDormant">The row has missed duties that cost no penalty although the plan carries one: the child had not yet
+/// played any plan of this subject that owed a penalised duty that day, and the penalty starts on the day of the first play
+/// (B-535, B-1247). Never set on a day judged by the planner's tasks. Read live, never stored.</param>
 public record DailyEvaluationResponse(
     DateOnly Day, int? SubjectId, string SubjectName, int NewWords, int ConsolidatedWords, int FellBackWords,
     int CorrectAnswers, int WrongAnswers, int PracticedSeconds, IReadOnlyDictionary<string, int> ErrorKinds,
-    int DutiesMet, int DutiesMissed, bool Live, int? TasksPlanned, int? TasksStruck);
+    int DutiesMet, int DutiesMissed, bool Live, int? TasksPlanned, int? TasksStruck, bool PenaltyDormant);
 
 /// <summary>A child's learning profile per subject (B-733), computed from the stored days, never from raw answers.</summary>
 /// <param name="Until">The last closed day the windows end on (yesterday).</param>

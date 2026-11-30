@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { fehlerartText, tagesplanText, verlaufFenster, verlaufTage } from "./VaterAuswertung";
+import { fehlerartText, pflichtText, tagesplanText, verlaufFenster, verlaufTage } from "./VaterAuswertung";
 import type { DailyEvaluation } from "../lib/types";
 
 const row = (day: string, subjectId: number | null, extra: Partial<DailyEvaluation> = {}): DailyEvaluation => ({
   day, subjectId, subjectName: subjectId ? "Französisch" : "", newWords: 0, consolidatedWords: 0, fellBackWords: 0,
   correctAnswers: 1, wrongAnswers: 0, practicedSeconds: 0, errorKinds: {}, dutiesMet: 0, dutiesMissed: 0, live: false,
-  tasksPlanned: null, tasksStruck: null, ...extra,
+  tasksPlanned: null, tasksStruck: null, penaltyDormant: false, ...extra,
 });
 
 describe("verlaufTage (B-733, AK 7)", () => {
@@ -49,5 +49,17 @@ describe("tagesplanText (B-1203 AK 3)", () => {
     expect(tagesplanText(row("2026-11-30", 1))).toBe("–");
     expect(tagesplanText(row("2026-11-30", 1, { tasksPlanned: 1, tasksStruck: 0 }))).toBe("1 Aufgabe");
     expect(tagesplanText(row("2026-11-30", 1, { tasksPlanned: 3, tasksStruck: 1 }))).toBe("3 Aufgaben, 1 von dir gestrichen");
+  });
+});
+
+describe("pflichtText (B-1247 AK 5)", () => {
+  // Rot, wenn „Malus ruht“ fehlt (Z. 1 und 3), ohne Markierung erschiene (Z. 2), nur an abgeschlossenen Tagen stünde (Z. 3)
+  // oder an einer erfüllten Pflicht (Z. 4). Z. 5 ist Absichtserklärung: der Strich ohne Pflicht galt schon vor B-1247.
+  it("sagt an einer verpassten Pflicht ohne Malus „Malus ruht“, sonst nicht", () => {
+    expect(pflichtText(row("2026-11-27", 2, { dutiesMissed: 1, penaltyDormant: true }))).toBe("❌ verpasst 1 · Malus ruht");
+    expect(pflichtText(row("2026-11-27", 1, { dutiesMissed: 2 }))).toBe("❌ verpasst 2");
+    expect(pflichtText(row("2026-11-30", 2, { dutiesMissed: 1, live: true, penaltyDormant: true }))).toBe("offen 1 · Malus ruht");
+    expect(pflichtText(row("2026-11-27", 2, { dutiesMet: 1, penaltyDormant: true }))).toBe("✅ 1");
+    expect(pflichtText(row("2026-11-29", 2))).toBe("–");
   });
 });

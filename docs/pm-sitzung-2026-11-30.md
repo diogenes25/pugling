@@ -90,3 +90,102 @@ Defekt. Index: 608 von 661 nachgeschaut.
 - Neu: [B-1246](backlog/B-1246-turmspiel-offene-schreibrunde-fortsetzen.md) (entschieden: ein App-Absturz zählt
   wie Abbrechen, verworfen). Handy-Runde für B-1159 und B-1245 zusammen fahren. Sonst `docs/backlog/`.
 - Änderungsstand: Branch `turmspiel-gdscript`, ein Commit „B-1245".
+
+## Runde 3 — Rollengang an der DB-Kopie (ohne vorgegebenes Ziel)
+
+Neuer Durchlauf am selben Tag, `/pm-loop` ohne Ziel. Kein neuer Befund unter `docs/anmerkungen/` (Export vom
+2026-08-14, beide Einträge erledigt). Gegangen per API an der Kopie (`kopie-server.sh`, :5201) und mit SQL an der
+Kopie; die Oberflächen-Texte aus dem Quellcode der Vater-Seiten.
+
+### Feedback Sohn (gegangen: Friedrich, Kind 3; Theodor, Kind 1)
+
+- **Beobachtet:** Friedrichs Heute-Liste hat 57 Positionen aus drei Plänen, davon 8 offene Pflichten. Er lernt
+  Französisch (bis zu 315 Antworten am Tag), lässt Englisch seit dem 22.11. fast täglich aus (je −20 für Pos. 133
+  und 134) und hat den **Mathe-Plan 19 nie geöffnet** – keine Runde, kein Test seit dem Start am 19.11.
+- **Beobachtet:** Am 27.11. spielte er 33 Englisch-Wörter im Turmspiel und zahlte für denselben Tag trotzdem den
+  Englisch-Malus (Quelle `Game` zählt nicht zur Pflicht – das ist B-852, `idee`).
+- Theodor: beide Pläne gespielt, Malus landet wie entworfen. Keine neue Reibung.
+- Top-3 (aus seinem Verhalten, nicht erfunden): Englisch-Pflicht fühlt sich zu groß an (41 fällig) · Turmspiel
+  zählt nicht · zu viele Zeilen in der Heute-Liste.
+
+### Feedback Vater (gegangen: Auswertung und Tagesübersicht für Friedrich)
+
+- **Stört:** In der Auswertung steht für Mathe jeden Tag „❌ verpasst 1" (`VaterAuswertung.tsx:170`). Gebucht wird
+  dafür nichts: der Malus beginnt erst mit dem ersten Spielen im Plan (B-535 Entscheidung 3, Fenster in
+  `PositionProgressService.SettleClosedPeriodsAsync` über `FirstPlayDaysAsync`). Seit B-539 ist ein Plan ein ganzes
+  Fach – nie öffnen heißt also: das **ganze Fach** kostet nichts. Der Vater kann das nirgends sehen; er glaubt, Friedrich
+  zahlt 20 Münzen am Tag.
+- Die Regel selbst ist entschieden (B-535 E3, bestätigt in B-1024 am 26.11.: die Drohung bleibt) und wird hier
+  **nicht** angefasst. Die Kosten-Zeile von E3 sagt „das sieht der Vater nur an der Auswertung" – die Auswertung
+  sagt es aber nicht.
+- Top-1: „Zeig mir, wenn ein Plan nie geöffnet wurde und der Malus darum ruht."
+
+### Feedback Creator
+
+Nicht gegangen in dieser Runde (keine Reibung aus den Daten der Kinder, die auf den Katalog zeigt); Regressionszeuge.
+
+## PM-Synthese & Priorisierung (Runde 3)
+
+| Prio | Punkt | Größe | Wo |
+| --- | --- | --- | --- |
+| P1 | Vater sieht „Plan nie geöffnet – Malus ruht" an Plan und Auswertung | S–M | beides |
+| P2 | Turmspiel zählt nicht zur Pflicht | — | B-852 (`idee`) |
+| P2 | Vater-Morgenübersicht | — | B-748 (`idee`) |
+
+**Roter Faden:** Was der Vater liest, muss stimmen – eine verpasste Pflicht, die nichts kostet, darf nicht wie eine
+aussehen, die kostet.
+
+## Sprint 2 — Ziel & Umfang
+
+**Sprint-Ziel:** Der Vater erkennt in Friedrichs Auswertung an jedem verpassten Mathe-Tag, dass dieser Tag keinen Malus
+gekostet hat, weil der Plan nie geöffnet wurde – und an Englisch-Tagen, dass der Malus lief.
+**Umfang:** [B-1247](backlog/B-1247-auswertung-zeigt-ruhenden-malus.md) (im Dialog entschieden: zeigen statt Regel ändern;
+nur Auswertung).
+**Entwickler-Brief:** Quelle der Wahrheit ist der erste Spieltag aus `PositionProgressService.FirstPlayDaysAsync` – dieselbe
+Abfrage, die die Abrechnung nimmt. `DailyEvaluationService` wählt die Pläne eines Tages an **einer** Stelle für Zählung und
+Anzeige. Feld `penaltyDormant` additiv, zur Lesezeit; keine Migration. Danach `VaterAuswertung.tsx`.
+
+## Iteration 2 — umgesetzt
+
+- **Backend (API-First):** `DailyEvaluationResponse.PenaltyDormant` additiv; gesetzt zur Lesezeit in
+  `DailyEvaluationService.MarkDormantPenaltiesAsync` aus `PositionProgressService.FirstPlayDaysAsync` (jetzt öffentlich,
+  dieselbe Abfrage wie die Abrechnung). Zählung und Markierung teilen `ActivePlansAsync`/`RunsOn`. Keine Migration.
+- **Frontend:** `pflichtText` in `VaterAuswertung.tsx` („❌ verpasst 1 · Malus ruht"), Hinweis-Absatz unter dem Verlauf.
+- **Verifikation:** siehe `## Verlauf` von [B-1247](backlog/B-1247-auswertung-zeigt-ruhenden-malus.md).
+- **Review:** `pugling-reviewer` und `frontend-reviewer` fanden übereinstimmend einen Korrektheitsfund (Planer-Tag: Zeile
+  „ruht", obwohl der Aufgaben-Malus ohne Erstspiel-Schranke bucht) und drei Angleichungen (Planregel mit `ActivatedAt`, nur
+  Pläne mit Malus-Pflicht, Wortlaut „geübt" statt „geöffnet"). Alle eingearbeitet, je mit Test.
+- **Zahlen:** Release-Suite 2991/2991, Vitest 1600/1600, Mutantenprobe 12/12 rot am genannten Test (nach dem letzten Edit).
+
+## Runde 4 — Re-Review / Abnahme
+
+- **Vater — abgenommen.** An der Kopie (Server nach dem letzten Edit gestartet) in der echten Oberfläche: „Bei Friedrich steht
+  bei Mathe jetzt ‚verpasst · Malus ruht' – ich sehe, dass er da nichts zahlt, bei Englisch schon." Gegen das Ledger geprüft
+  (Mathe ohne Malus-Zeile, Englisch zwei je Tag; Theodors Latein ruht genau bis zu seinem ersten Üben am 21.11.). Offen
+  bleibt nur, was er daraus macht – den Plan öffnen lassen ist seine Sache, die Regel bleibt (B-535, B-1024).
+- **Sohn — Regressionszeuge.** Keine Student-Route im Diff; Suite grün. Er sieht nichts Neues.
+- **Creator — Regressionszeuge.** Kein Pfad im Diff; Suite grün.
+
+## Retrospektive
+
+**Nachschau:** B-1245 (voriger Sprint) – die vier Folge-Commits gelesen; ihre Fixes liegen in B-1159-Code, kein Entkommener.
+`nachgeschaut: 2026-11-30` gesetzt. Index: 609 von 663.
+
+- **Was die eigenen Tore durchließen:** Meine ersten Tests deckten die Planer-Tage nicht ab; beide Reviewer fanden den Widerspruch
+  zum Ledger. Die Mutantenprobe fing danach, dass ein Test nach dem Review-Fix seinen Fachfilter nicht mehr trug (M5 grün) –
+  genau ihr Zweck.
+- **Von außen kam:** nichts. Störung im Ablauf: eine zweite Sitzung arbeitete im selben Checkout (Turmspiel), ihr Testlauf
+  sperrte die Debug-Ausgabe mitten in der Mutantenprobe (eine ungültige Tabelle, verworfen und neu gemessen).
+- **Der eine Mechanismus:** `kopie-server.sh` baut die API in eine eigene Ausgabe neben der Kopie statt nach `bin/Release`.
+  Anlass: unter Git Bash beendet TaskStop nur den `dotnet run`-Wrapper; die verwaiste API hielt zweimal die Release-DLLs, und
+  der Build des Test-Tors scheiterte. Belegt ist der Build-Schritt in eine eigene Ausgabe; der Start der API aus ihr ist
+  **ungeprüft** (ein Probestart hätte eine weitere Waise hinterlassen, und das Beenden fremd laufender Prozesse ist dieser Sitzung
+  nicht erlaubt) – der nächste Rollengang ist die Probe.
+- **Bewusst ungedeckt:** die Waise am Port selbst (räumt weiterhin der Mensch); zwei Sitzungen im selben Checkout (Memory
+  „Parallele Sitzungen stören sich").
+
+## Offene Roadmap (priorisiert)  ·  Konkreter Änderungsstand (für Review)
+
+- Kein neuer Übertrag aus Runde 3; beobachtet, aber schon als Story da: Turmspiel zählt nicht zur Pflicht (B-852), Vater-
+  Morgenübersicht (B-748). Sonst `docs/backlog/`.
+- Änderungsstand: Branch `turmspiel-gdscript`, Commit „B-1247".

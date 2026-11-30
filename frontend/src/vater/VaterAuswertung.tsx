@@ -123,6 +123,18 @@ function Profil({ childId }: { childId: number }) {
 }
 
 /**
+ * Die Pflicht-Zelle eines Tages. „Malus ruht“ (B-1247) trennt eine verpasste Pflicht, die nichts gekostet hat, von einer, die
+ * Münzen gekostet hat: das Kind hatte im Plan bis dahin nichts selbst geübt, und der Malus beginnt erst am Tag des ersten
+ * eigenen Übens (B-535). Ob das so ist, sagt der Server – nach denselben Regeln, nach denen er abrechnet.
+ */
+export function pflichtText(r: DailyEvaluation): string {
+  if (r.dutiesMet + r.dutiesMissed === 0) return "–";
+  if (r.dutiesMissed === 0) return `✅ ${r.dutiesMet}`;
+  const ruht = r.penaltyDormant ? " · Malus ruht" : "";
+  return `${r.live ? "offen" : "❌ verpasst"} ${r.dutiesMissed}${ruht}${r.dutiesMet ? ` · ✅ ${r.dutiesMet}` : ""}`;
+}
+
+/**
  * Der Eingriff des Vaters an einem Tag (B-1203): wie viele Aufgaben der Planer im Fach stellte und wie viele davon gestrichen wurden.
  * Ohne Tagesplan „–“; die Zahlen kommen vom Server, damit die Auswertung Planer-Menge und Vater-Eingriff unterscheidet.
  */
@@ -165,15 +177,20 @@ function Verlauf({ childId }: { childId: number }) {
                   <td>{r.fellBackWords}</td>
                   <td>{r.correctAnswers} / {r.wrongAnswers}</td>
                   <td>{minuten(r.practicedSeconds)}</td>
-                  <td>{r.dutiesMet + r.dutiesMissed === 0 ? "–"
-                    : r.dutiesMissed === 0 ? `✅ ${r.dutiesMet}`
-                      : `${r.live ? "offen" : "❌ verpasst"} ${r.dutiesMissed}${r.dutiesMet ? ` · ✅ ${r.dutiesMet}` : ""}`}</td>
+                  <td>{pflichtText(r)}</td>
                   <td>{tagesplanText(r)}</td>
                   <td>{fehlerartText(r.errorKinds) || "–"}</td>
                 </tr>
               )))}
           </tbody>
         </table>
+      )}
+      {rows.data?.some((r) => r.penaltyDormant) && (
+        <p className="muted" data-testid="malus-ruht">
+          „Malus ruht“: Bis zu dem markierten Tag (einschließlich) hatte das Kind im Plan dieses Fachs noch nichts selbst
+          geübt – keine eigene Antwort, kein eigener Test. Der Malus beginnt erst an dem Tag, an dem es zum ersten Mal übt;
+          eine verpasste Pflicht davor kostet keine Münzen.
+        </p>
       )}
     </section>
   );

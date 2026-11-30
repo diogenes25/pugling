@@ -13,7 +13,8 @@
 #   bash .claude/scripts/kopie-server.sh [zielordner] [port]      # im Hintergrund starten; Ende mit Strg+C / TaskStop
 #
 # Anmeldung danach: Kind über auth/child (rechnet ab wie die Sohn-App), Erwachsene über auth/login, PIN aus PUGLING_KOPIE_PIN.
-# Bleibt der Prozess nach dem Stoppen am Port hängen: Pugling.Api.exe auf dem Port beenden.
+# Bleibt der Prozess nach dem Stoppen am Port hängen: Pugling.Api.exe auf dem Port beenden. Er sperrt nur seine eigene
+# Ausgabe unter <zielordner>/api, nie bin/Release – das Test-Tor baut also weiter.
 set -euo pipefail
 
 # Zwei Orte: gebaut wird der Checkout, in dem dieses Skript liegt (aus einem Worktree also dessen Code und Migrationen –
@@ -53,8 +54,15 @@ for k in konten:
 PY
 
 echo "Kopie: $kopie · API: http://127.0.0.1:$port/api/v1"
-cd "$hier/backend/Pugling.Api"
+# Eigene Build-Ausgabe neben der Kopie, nicht bin/Release: unter Git Bash beendet Strg+C/TaskStop nur den Wrapper, die API
+# läuft verwaist weiter. Aus bin/Release hielt sie dann die DLLs fest, und jeder Build des Test-Tors scheiterte an der Sperre
+# (zweimal in der PM-Sitzung 2026-11-30, Runde 3). So sperrt eine Waise nur ihre eigene Kopie und den Port.
+ausgabe="$ziel/api"
+dotnet build "$hier/backend/Pugling.Api" -c Release -o "$ausgabe" --nologo -v q
+cd "$ausgabe"
+api="./Pugling.Api"
+[ -f "$api.exe" ] && api="$api.exe"
 exec env ASPNETCORE_ENVIRONMENT=Production ASPNETCORE_URLS="http://127.0.0.1:$port" \
   "ConnectionStrings__Default=Data Source=$kopie" Jwt__Key="pm-walk-local-only-key-$(date +%s)-0123456789abcdef" \
   Seed__Enabled=false RateLimiting__LoginEnabled=false \
-  dotnet run -c Release --no-launch-profile
+  "$api"

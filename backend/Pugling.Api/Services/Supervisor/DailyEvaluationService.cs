@@ -153,6 +153,7 @@ public class DailyEvaluationService(PuglingDbContext db, PositionProgressService
                 .Where(d => subjectId == null || d.SubjectId == subjectId)
                 .Select(d => Map(d, live: true, d.SubjectId is { } id ? names.GetValueOrDefault(id, "") : "")));
         }
+        rows = await MarkDormantPenaltiesAsync(childId, rows, ct);
         // Sorted in memory: SQLite cannot order by DateOnly in every provider version, and a page is small.
         return rows.OrderByDescending(r => r.Day).ThenBy(r => r.SubjectName, StringComparer.Ordinal)
             .ThenBy(r => r.SubjectId).ToList();
@@ -313,9 +314,7 @@ public class DailyEvaluationService(PuglingDbContext db, PositionProgressService
     {
         var dutyDays = await calendar.ForChildAsync(childId, ct);
         if (!dutyDays.IsDutyDay(day)) return;
-        var plans = await db.StudyPlans.AsNoTracking()
-            .Where(p => p.ChildId == childId && p.Active && p.StartDate <= day && (p.EndDate == null || p.EndDate >= day))
-            .ToListAsync(ct);
+        var plans = (await ActivePlansAsync(childId, ct)).Where(p => RunsOn(p, day));
         foreach (var plan in plans)
         {
             var owed = (await progress.ComputeDayAsync(plan, day, dutyDays, ct)).Positions
@@ -326,6 +325,42 @@ public class DailyEvaluationService(PuglingDbContext db, PositionProgressService
             target.DutiesMissed += owed.Count(s => !s.GoalMet);
         }
     }
+
+    /// <summary>
+    /// Marks the rows whose missed duties cost no penalty although the plan carries one (B-1247): the penalty starts with the
+    /// child's first play (B-535 decision 3), and no plan of the row's subject that the settlement would charge for that day
+    /// had been played before it. Each condition mirrors <see cref="PositionProgressService.SettleClosedPeriodsAsync"/>: the
+    /// same first-play query, the same plan rule (<see cref="PositionProgressService.PlanDueForPeriod"/>), only plans with a
+    /// penalised duty. A day judged by the planner's tasks is never marked - task penalties have no first-play gate (B-1037).
+    /// </summary>
+    private async Task<List<DailyEvaluationResponse>> MarkDormantPenaltiesAsync(int childId, List<DailyEvaluationResponse> rows,
+        CancellationToken ct)
+    {
+        if (!rows.Any(r => r.DutiesMissed > 0)) return rows;
+        var dutyDays = await calendar.ForChildAsync(childId, ct);
+        var planIds = (await ActivePlansAsync(childId, ct)).Select(p => p.Id).ToList();
+        var penalised = await db.StudyPlans.AsNoTracking()
+            .Where(p => planIds.Contains(p.Id)
+                && p.Positions.Any(pos => pos.Cadence != GoalCadence.None && pos.PenaltyCoins > 0))
+            .ToListAsync(ct);
+        var firstPlay = await progress.FirstPlayDaysAsync(planIds, ct);
+        return rows.Select(r => r.DutiesMissed > 0 && Dormant(r) ? r with { PenaltyDormant = true } : r).ToList();
+
+        bool Dormant(DailyEvaluationResponse row)
+        {
+            if (dutyDays.TaskPositionsOn(row.Day) is not null) return false;
+            var charged = penalised.Where(p => p.SubjectId == row.SubjectId
+                && PositionProgressService.PlanDueForPeriod(p, row.Day, row.Day)).ToList();
+            return charged.Count > 0 && charged.All(p => !firstPlay.TryGetValue(p.Id, out var first) || row.Day < first);
+        }
+    }
+
+    // The child's active plans; counting narrows them further per day through the duty rules (OwesDuty).
+    private async Task<List<StudyPlan>> ActivePlansAsync(int childId, CancellationToken ct) =>
+        await db.StudyPlans.AsNoTracking().Where(p => p.ChildId == childId && p.Active).ToListAsync(ct);
+
+    private static bool RunsOn(StudyPlan plan, DateOnly day) =>
+        plan.StartDate <= day && (plan.EndDate == null || plan.EndDate >= day);
 
     /// <summary>
     /// The supervisor's interventions of the day (B-1203): per task subject the tasks of the day's plan and how many of them the
@@ -405,5 +440,5 @@ public class DailyEvaluationService(PuglingDbContext db, PositionProgressService
     private static DailyEvaluationResponse Map(DailyEvaluation d, bool live, string? subjectName = null) =>
         new(d.Day, d.SubjectId, subjectName ?? d.Subject?.Name ?? "", d.NewWords, d.ConsolidatedWords, d.FellBackWords,
             d.CorrectAnswers, d.WrongAnswers, d.PracticedSeconds, d.ErrorKinds, d.DutiesMet, d.DutiesMissed, live, d.TasksPlanned,
-            d.TasksStruck);
+            d.TasksStruck, PenaltyDormant: false);
 }

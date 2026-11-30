@@ -576,6 +576,190 @@ public class TagesauswertungTests : IClassFixture<LerntageWebAppFactory>
         Assert.Equal(1, days[Friday].GetProperty("dutiesMet").GetInt32());
     }
 
+    // ---- B-1247: a missed duty whose penalty slept because the plan was never played ----
+
+    // Gives the daily duty a penalty (the settlement only charges such duties) and takes the first play away from the plan: no
+    // introduced atom, and every test either gone or the supervisor's own.
+    private void Unplay(Setup s, bool keepTestsAsSupervisor = false) => Write(db =>
+    {
+        db.PlanPositions.Single(p => p.Id == s.PositionId).PenaltyCoins = 5;
+        foreach (var p in db.PositionItemProgress.Where(p => p.PlanPosition!.StudyPlanId == s.PlanId)) p.IntroducedAt = null;
+        foreach (var t in db.TestAttempts.Where(t => t.StudyPlanId == s.PlanId))
+        {
+            if (keepTestsAsSupervisor) t.BySupervisor = true;
+            else db.TestAttempts.Remove(t);
+        }
+    });
+
+    private static bool Dormant(JsonElement row) => row.GetProperty("penaltyDormant").GetBoolean();
+
+    /// <summary>
+    /// B-1247 AK 1 and 3: a plan the child never played marks every row with a missed duty (Thursday, Friday, today's live row)
+    /// as dormant, and a row without a missed duty (Sunday) not. A played plan of another subject running beside it changes
+    /// nothing. Red if the mark ignores the first play, if it is set without a missed duty, if the live row skips it, or if
+    /// the plans are not filtered by the row's subject (the played plan would wake the sleeping one).
+    /// </summary>
+    [Fact]
+    public async Task Nie_gespielter_Plan_markiert_verpasste_Pflicht_als_ruhenden_Malus()
+    {
+        var s = await SetupAsync();
+        Unplay(s);
+        var otherExerciseId = await TestApi.CreateVocabExerciseAsync(s.Father);
+        var (otherPlanId, otherPositionId) = TestApi.SeedLeitnerPosition(factory, otherExerciseId, (int)TestStage.FreeText,
+            childId: s.ChildId, cadence: GoalCadence.Daily);
+        Write(db =>
+        {
+            var other = db.StudyPlans.Single(p => p.Id == otherPlanId);
+            other.StartDate = Thursday;
+            other.EndDate = Today.AddDays(30);
+            other.SubjectId = null;
+            db.PlanPositions.Single(p => p.Id == otherPositionId).PenaltyCoins = 5;
+            Test(db, otherPlanId, otherPositionId, Thursday.AddDays(-10), passed: true);
+        });
+
+        var days = ByDay(await OkJsonAsync(await s.Father.GetAsync($"{s.Url}?subjectId={s.SubjectId}")));
+
+        Assert.Equal(1, days[Thursday].GetProperty("dutiesMissed").GetInt32());
+        Assert.True(Dormant(days[Thursday]));
+        Assert.True(Dormant(days[Friday]));
+        Assert.True(Dormant(days[Today]));
+        Assert.Equal(0, days[Sunday].GetProperty("dutiesMissed").GetInt32());
+        Assert.False(Dormant(days[Sunday]));
+    }
+
+    /// <summary>
+    /// B-1247 AK 1: a played plan with a penalised duty is not dormant - Thursday is missed and charged. Red if the mark holds
+    /// for every missed duty.
+    /// </summary>
+    [Fact]
+    public async Task Gespielter_Plan_hat_keinen_ruhenden_Malus()
+    {
+        var s = await SetupAsync();
+        Write(db => db.PlanPositions.Single(p => p.Id == s.PositionId).PenaltyCoins = 5);
+        var days = ByDay(await OkJsonAsync(await s.Father.GetAsync(s.Url)));
+
+        Assert.Equal(1, days[Thursday].GetProperty("dutiesMissed").GetInt32());
+        Assert.False(Dormant(days[Thursday]));
+        Assert.False(Dormant(days[Today]));
+    }
+
+    /// <summary>
+    /// B-1247 AK 2: the first play day itself is charged like the settlement does (window starts at the first play), the day
+    /// before sleeps. The child's first play is a failed test on Friday. Red if the boundary is inclusive.
+    /// </summary>
+    [Fact]
+    public async Task Erster_Spieltag_selbst_kostet_den_Malus()
+    {
+        var s = await SetupAsync();
+        Unplay(s);
+        Write(db => Test(db, s.PlanId, s.PositionId, Friday, passed: false));
+
+        var days = ByDay(await OkJsonAsync(await s.Father.GetAsync(s.Url)));
+
+        Assert.True(Dormant(days[Thursday]));
+        Assert.Equal(1, days[Friday].GetProperty("dutiesMissed").GetInt32());
+        Assert.False(Dormant(days[Friday]));
+    }
+
+    /// <summary>
+    /// B-1247 AK 4: the supervisor's own tests do not start the child's penalty clock, so they do not wake the mark either.
+    /// Red if the first play counts the supervisor's tests.
+    /// </summary>
+    [Fact]
+    public async Task Test_des_Betreuers_weckt_den_ruhenden_Malus_nicht()
+    {
+        var s = await SetupAsync();
+        Unplay(s, keepTestsAsSupervisor: true);
+
+        var days = ByDay(await OkJsonAsync(await s.Father.GetAsync(s.Url)));
+
+        Assert.True(Dormant(days[Thursday]));
+    }
+
+    /// <summary>
+    /// B-1247 review: a never played plan whose duties carry no penalty would never be charged, so nothing sleeps. Red if the
+    /// mark ignores whether the plan has a penalised duty.
+    /// </summary>
+    [Fact]
+    public async Task Plan_ohne_Malus_hat_keinen_ruhenden_Malus()
+    {
+        var s = await SetupAsync();
+        Unplay(s);
+        Write(db => db.PlanPositions.Single(p => p.Id == s.PositionId).PenaltyCoins = 0);
+
+        var days = ByDay(await OkJsonAsync(await s.Father.GetAsync(s.Url)));
+
+        Assert.Equal(1, days[Thursday].GetProperty("dutiesMissed").GetInt32());
+        Assert.False(Dormant(days[Thursday]));
+    }
+
+    /// <summary>
+    /// B-1247 review: on a day judged by the enforced planner the open task is charged per task, without a first-play gate
+    /// (B-1037), so the row is not dormant even for a never played plan. Red if the mark skips the planner check.
+    /// </summary>
+    [Fact]
+    public async Task Planer_Tag_hat_keinen_ruhenden_Malus()
+    {
+        var s = await SetupAsync();
+        Unplay(s);
+        Write(db =>
+        {
+            var child = db.Children.Single(c => c.Id == s.ChildId);
+            child.PlannerMode = PlannerMode.Enforced;
+            child.PlannerSince = Thursday;
+            child.PenaltyCoinsPerMissedTask = 5;
+            (child.DailyTasksMin, child.DailyTasksMax, child.DailyNewWordsMin, child.DailyNewWordsMax) = (1, 4, 1, 4);
+            var exerciseId = db.PlanPositions.Where(p => p.Id == s.PositionId).Select(p => p.ExerciseId).Single();
+            db.DailyPlans.Add(new DailyPlan
+            {
+                ChildId = s.ChildId,
+                Day = Thursday,
+                Mode = PlannerMode.Enforced,
+                NewWordsBudget = 2,
+                CreatedAt = Thursday.ToDateTime(new TimeOnly(6, 0), DateTimeKind.Utc),
+                Tasks = [new DailyTask { PlanPositionId = s.PositionId, ExerciseId = exerciseId, ExerciseTitle = "A",
+                    SubjectId = s.SubjectId, Order = 1, Reason = "Test" }],
+            });
+        });
+
+        var days = ByDay(await OkJsonAsync(await s.Father.GetAsync(s.Url)));
+
+        Assert.Equal(1, days[Thursday].GetProperty("dutiesMissed").GetInt32());
+        Assert.False(Dormant(days[Thursday]));
+    }
+
+    /// <summary>
+    /// B-1247 review: a stored day of a played plan stays charged when the father later switches to a fresh plan of the same
+    /// subject whose start lies before that day - the fresh plan was switched on only today, so it owed nothing then (the
+    /// settlement's plan rule, <c>PlanDueForPeriod</c>). Red if the mark reads plans by their date range alone.
+    /// </summary>
+    [Fact]
+    public async Task Planwechsel_weckt_keinen_Malus_auf_gespeicherten_Tagen()
+    {
+        var s = await SetupAsync();
+        Write(db => db.PlanPositions.Single(p => p.Id == s.PositionId).PenaltyCoins = 5);
+        await OkJsonAsync(await s.Father.GetAsync(s.Url));
+        var freshExerciseId = await TestApi.CreateVocabExerciseAsync(s.Father);
+        var (freshPlanId, freshPositionId) = TestApi.SeedLeitnerPosition(factory, freshExerciseId, (int)TestStage.FreeText,
+            childId: s.ChildId, cadence: GoalCadence.Daily);
+        Write(db =>
+        {
+            db.StudyPlans.Single(p => p.Id == s.PlanId).Active = false;
+            var fresh = db.StudyPlans.Single(p => p.Id == freshPlanId);
+            fresh.SubjectId = s.SubjectId;
+            fresh.StartDate = Thursday.AddDays(-7);
+            fresh.EndDate = Today.AddDays(30);
+            fresh.ActivatedAt = Today;
+            fresh.Active = true;
+            db.PlanPositions.Single(p => p.Id == freshPositionId).PenaltyCoins = 5;
+        });
+
+        var days = ByDay(await OkJsonAsync(await s.Father.GetAsync(s.Url)));
+
+        Assert.Equal(1, days[Thursday].GetProperty("dutiesMissed").GetInt32());
+        Assert.False(Dormant(days[Thursday]));
+    }
+
     // ---- problem words ----
 
     /// <summary>

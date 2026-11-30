@@ -13,7 +13,7 @@ unverifiziert: false
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
-nachgeschaut: ""
+nachgeschaut: "2026-11-30"
 wartet_auf: "Handy-Runde: Auswertungstext und Sperre am Gerät ansehen"
 ---
 
@@ -174,3 +174,6 @@ benennen).
   Lösung; 23/20 → Stufe 2, 4 verbraucht, 1 bleibt; danach 409 `tower_upgrade_not_ready`. Alle 11 Prüfungen ok.
 - **Offen für den Menschen (Handy-Runde):** die Auswertung zweizeilig in der Maske am Gerät lesen, „Neues Wort für den
   nächsten Versuch" in der Rückmeldung sehen, und ob der volle Durchlauf nach verfehltem Ziel sich gut anfühlt.
+- 2026-11-30 · Nachschau (PM-Sitzung Runde 3): die Folge-Commits 78d7667c, 7f15f72a, 7ff1c457, 4431ae17 gelesen. Ihre Fixes
+  (Turmplätze gegen `MaxTowerPlaces`, verlorene Antwort per `GET …/upgrade`, `TrySaveAsync` nur bei Unique-Verletzung,
+  Abschreib-Kern) liegen in Code aus B-1159 (`in-arbeit`), nicht in dem, was B-1245 geändert hat. Kein Entkommener gefunden.
