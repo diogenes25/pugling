@@ -14,7 +14,7 @@ grund: ""
 ersetzt_durch: []
 entgangen_bei: []
 nachgeschaut: "2026-11-30"
-wartet_auf: "Vater: Heimnetz-Neustart vom main-Stand, Schulzugang in der echten DB einrichten (bisher keiner), dann echter Lauf (Mo–Fr ab 14 Uhr oder „Jetzt übernehmen“) und ein „Ja“ in der Sohn-App"
+wartet_auf: "Vater: Heimnetz-Neustart (turmspiel-gdscript trägt B-1260), Schulzugang in der echten DB einrichten (bisher keiner), dann echter Lauf (Mo–Fr ab 14 Uhr oder „Jetzt übernehmen“) und ein „Ja“ in der Sohn-App"
 ---
 
 # B-1260 · Werktags um 14 Uhr die WebUntis-Hausaufgaben je Fach als Tagesaufgabe übernehmen, das Kind bestätigt mit „Ja“
@@ -77,3 +77,5 @@ Dazu stellvertretend entschieden:
   2974/2974 grün. Migrationsprobe an einer Kopie der echten DB (`kopie-server.sh`): `HausaufgabenImport` läuft ein,
   Kinder/Ledger/Lernstand unverändert gezählt. Die echte DB hat noch **keinen** Schulzugang, der Timer findet also erst
   etwas, wenn der Vater ihn im Reiter „Schule“ einrichtet.
+- **2026-12-01**: `main` in `turmspiel-gdscript` gemergt (der Branch, aus dem `heimnetz.ps1` veröffentlicht), ohne Konflikte;
+  Backend 2996/2996, Frontend 1605/1605 grün. Der nächste Heimnetz-Start spielt die Migration ein.
