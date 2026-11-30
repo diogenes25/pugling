@@ -87,6 +87,6 @@ Defekt. Index: 608 von 661 nachgeschaut.
 
 ## Offene Roadmap (priorisiert)  ·  Konkreter Änderungsstand (für Review)
 
-- Neu: [B-1246](backlog/B-1246-turmspiel-offene-schreibrunde-fortsetzen.md) (Frage an den Vater: zählt ein App-Absturz
-  wie Abbrechen?). Handy-Runde für B-1159 und B-1245 zusammen fahren. Sonst `docs/backlog/`.
+- Neu: [B-1246](backlog/B-1246-turmspiel-offene-schreibrunde-fortsetzen.md) (entschieden: ein App-Absturz zählt
+  wie Abbrechen, verworfen). Handy-Runde für B-1159 und B-1245 zusammen fahren. Sonst `docs/backlog/`.
 - Änderungsstand: Branch `turmspiel-gdscript`, ein Commit „B-1245".
