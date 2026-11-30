@@ -1,0 +1,75 @@
+---
+tags: [typ/story, status/in-arbeit, bereich/backend, bereich/frontend, bereich/hausaufgaben, rolle/supervisor, rolle/student]
+aliases: [Hausaufgaben-Import, Hausaufgabenkontrolle, WebUntis-Scheduler]
+status: in-arbeit
+prio: P1
+art: Wunsch
+groesse: "M"
+wo: "beides"
+migration: "ja"
+vertragsbruch: "nein"
+quelle: "Chat mit dem Vater, 2026-11-30"
+unverifiziert: false
+grund: ""
+ersetzt_durch: []
+entgangen_bei: []
+nachgeschaut: "2026-11-30"
+wartet_auf: "Vater: echter Lauf im Heimnetz mit Friedrichs Zugang (Mo–Fr ab 14 Uhr oder „Jetzt übernehmen“) und ein „Ja“ in der Sohn-App"
+---
+
+# B-1260 · Werktags um 14 Uhr die WebUntis-Hausaufgaben je Fach als Tagesaufgabe übernehmen, das Kind bestätigt mit „Ja“
+
+## User Story
+
+Als **Supervisor** möchte ich, dass Pugling jeden Schultag um 14 Uhr die WebUntis-Seite meiner Kinder liest und je Fach eine
+Hausaufgabe anlegt. Das Kind soll sie fürs Erste nur mit „Ja“ bestätigen. So habe ich über Pugling eine einfache
+Hausaufgabenkontrolle.
+
+## Ist-Stand am Code
+
+- Abruf je Kind aus WebUntis: `SchoolHomeworkService.FetchAsync` (B-654), nur live, gespeichert wird nichts.
+- Hausaufgabe am Kind mit Abgabe, Annahme, Münzen und Malus: `HomeworkService` (B-760). Die Abgabe des Kindes
+  (`POST student/homework/{id}/submissions`) ist schon ein „Ja“ ohne weiteren Inhalt.
+- Einziger Hintergrund-Timer bisher: `DailyPlanTimer` (B-734). Er tickt alle 15 Minuten und ist im Test-Host abgeschaltet.
+- Oberfläche für Hausaufgaben: keine. B-762 (Vater-Web) und B-763 (Sohn-App) sind nur geschätzt.
+
+## Entscheidungen (Vater, 2026-11-30)
+
+1. **Malus wie üblich.** Gibt das Kind bis zum Ende des Tages kein „Ja“, kostet das den Hausaufgaben-Malus (Vorgabe 2,
+   je Kind einstellbar). Fällt der Tag in eine Pause, entfällt der Malus (B-1023).
+2. **Neu seit dem letzten Lauf.** Übernommen wird jede WebUntis-Aufgabe genau einmal. Bedingungen: nicht erledigt, bis
+   heute gestellt, Fälligkeit nach heute. Was die Lehrkraft spät einträgt, kommt am nächsten Schultag mit.
+3. **Der Vater nimmt an.** „Ja“ ist die Abgabe; die Münzen bringt die Annahme des Vaters.
+
+Dazu stellvertretend entschieden:
+
+- Je Fach **eine** Hausaufgabe, fällig heute. Ihr Text hat eine Zeile je WebUntis-Aufgabe, jeweils mit Fälligkeit.
+  Fehlt das passende Pugling-Fach, steht der WebUntis-Fachname vorn im Text.
+- Was heute fällig ist, wird nicht übernommen: es ist schon in der Schule abgegeben.
+- Hat der Vater eine übernommene Hausaufgabe gelöscht, kommt sie nicht zurück. Der Import-Eintrag bleibt dafür stehen.
+- Ist die Schule nicht erreichbar, versucht es der nächste Takt erneut. Eine abgelehnte Anmeldung wird nicht wiederholt,
+  damit WebUntis das Eltern-Konto nicht sperrt.
+
+## Akzeptanzkriterien
+
+1. Je Fach entsteht eine Hausaufgabe, fällig heute, nur aus offenen Einträgen dieses Kindes. Ein Fach mit gleichem Namen
+   wird zugeordnet. *Rot, wenn ein erledigter, heute fälliger, künftig gestellter oder fremder Eintrag übernommen wird.*
+2. Jeder WebUntis-Eintrag kommt nur einmal, auch nach dem Löschen der Hausaufgabe. *Rot ohne den Import-Eintrag.*
+3. Das Kind sieht die Aufgabe in `student/homework` und bestätigt sie mit der Abgabe. Die Abgabe gilt als rechtzeitig.
+4. Der Timer läuft Mo–Fr ab 14 Uhr deutscher Zeit, einmal je Tag und Kind. *Rot ohne Wochentags-, Uhrzeit- oder Tagessperre.*
+5. Ist die Schule nicht erreichbar, versucht der Timer es erneut. Eine abgelehnte Anmeldung versucht er nicht erneut.
+6. Sohn-App: eine Karte „Hast du deine Hausaufgaben gemacht?“ mit „Ja, erledigt“ je offener Aufgabe.
+   Vater-Web, Reiter „Schule“: die Kontroll-Liste mit Zustand, „Annehmen“ und „Jetzt übernehmen“.
+
+## Bau
+
+- Backend: `SchoolHomeworkImportService`, `SchoolHomeworkImportTimer` (`WebUntis:DailyImportEnabled`, `WebUntis:DailyImportAt`),
+  `POST supervisor/children/{id}/school-homework/import`, Client `ImportSchoolHomeworkAsync`, `SchoolAccountResponse.LastImportOn`.
+- Migration `HausaufgabenImport`, rein additiv: neue Tabelle `SchoolHomeworkImports` und die nullable Spalte
+  `SchoolAccounts.LastImportOn`.
+- Tests: `SchoolHomeworkImportTests`, mit roter Probe für den Fälligkeits-Filter und die 14-Uhr-Sperre.
+  Frontend: `HausaufgabenKarte.test.tsx`.
+
+## Verlauf
+
+- **2026-11-30**: angelegt und gebaut nach dem Chat mit dem Vater (drei Entscheidungen oben). Branch `b-1260-hausaufgaben-import`.

@@ -87,6 +87,18 @@ export const de = {
       secureWords_other: "{{secure}} von {{count}} Wörtern sicher",
       noMeasure: "Für diese Arbeit gibt es kein Wörter-Maß.",
     },
+    // Die Hausaufgaben aus der Schule (B-1260): das Kind bestätigt je Fach mit „Ja“.
+    homework: {
+      label: "Hausaufgaben",
+      question: "Hast du deine Hausaufgaben gemacht?",
+      yes: "Ja, erledigt",
+      done: "✓ erledigt",
+      accepted: "✓ von Papa angenommen",
+      rework: "Nochmal ran: {{note}}",
+      noSubject: "Hausaufgabe",
+      penalty_one: "Sonst −{{count}} Münze",
+      penalty_other: "Sonst −{{count}} Münzen",
+    },
     // Die Tagestruhe am Ende des Pfads (B-527).
     truhe: {
       title: "Tagestruhe",

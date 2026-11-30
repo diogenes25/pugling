@@ -22,6 +22,18 @@ public sealed class WebUntisOptions
 
     /// <summary>How long one call to WebUntis may take before the fetch counts as unreachable.</summary>
     public int TimeoutSeconds { get; set; } = 20;
+
+    /// <summary>
+    /// Whether the daily import timer runs (B-1260); the test hosts switch it off like <c>Planner:BackgroundEnabled</c>, so
+    /// no tick fetches behind a test's back.
+    /// </summary>
+    public bool DailyImportEnabled { get; set; } = true;
+
+    /// <summary>
+    /// From what time of a school day (German time, Monday to Friday) the timer takes the day's homework over - after school,
+    /// when the teachers have entered it.
+    /// </summary>
+    public TimeOnly DailyImportAt { get; set; } = new(14, 0);
 }
 
 /// <summary>The login the connector uses - decrypted only for the duration of one fetch.</summary>

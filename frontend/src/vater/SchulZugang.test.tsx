@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError, api } from "../lib/api";
 import { AuthProvider } from "../lib/auth";
 import type { SchoolAccount, SchoolHomework } from "../lib/types";
@@ -13,11 +13,11 @@ import { SchulZugangSection, exerciseFromHomeworkHref } from "./SchulZugangSecti
  */
 const ohneZugang: SchoolAccount = {
   configured: false, server: null, school: null, userName: null, studentId: null, updatedAt: null, lastFetchAt: null,
-  lastFetchError: null,
+  lastFetchError: null, lastImportOn: null,
 };
 const mitZugang: SchoolAccount = {
   configured: true, server: "nessa.webuntis.com", school: "test-gym", userName: "eltern.test", studentId: 4711,
-  updatedAt: "2026-11-29T10:00:00Z", lastFetchAt: null, lastFetchError: null,
+  updatedAt: "2026-11-29T10:00:00Z", lastFetchAt: null, lastFetchError: null, lastImportOn: null,
 };
 const aufgabe = (h: Partial<SchoolHomework>): SchoolHomework => ({
   id: 1, subject: "Englisch", subjectId: 3, teacher: "Lehrkraft A", assignedOn: "2026-11-20", dueOn: "2026-11-24",
@@ -31,6 +31,8 @@ function zeige() {
 const feld = (name: string) => screen.getByLabelText(name, { exact: false, selector: "input" }) as HTMLInputElement;
 
 describe("Schulzugang (B-655)", () => {
+  // Die Hausaufgaben-Kontrolle (B-1260) liest mit, sobald ein Zugang steht – hier ohne Belang, also leer.
+  beforeEach(() => { vi.spyOn(api, "childHomework").mockResolvedValue([]); });
   afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
   // AK 1 – rot, wenn „Speichern“ beim ersten Einrichten ohne Passwort möglich ist.

@@ -180,8 +180,8 @@ public class SchoolHomeworkService(PuglingDbContext db, IDataProtectionProvider 
     }
 
     private static SchoolAccountResponse Map(SchoolAccount? a) => a is null
-        ? new(false, null, null, null, null, null, null, null)
-        : new(true, a.Server, a.School, a.UserName, a.StudentId, a.UpdatedAt, a.LastFetchAt, a.LastFetchError);
+        ? new(false, null, null, null, null, null, null, null, null)
+        : new(true, a.Server, a.School, a.UserName, a.StudentId, a.UpdatedAt, a.LastFetchAt, a.LastFetchError, a.LastImportOn);
 
     private static Outcome<SchoolAccountResponse> Invalid(string detail) => new(null, ApiErrors.ValidationError, detail);
 

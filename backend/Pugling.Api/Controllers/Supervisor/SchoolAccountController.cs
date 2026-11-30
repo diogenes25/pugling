@@ -17,7 +17,7 @@ namespace Pugling.Api.Controllers.Supervisor;
 [Produces("application/json")]
 [Authorize(Roles = Roles.Supervisor)]
 [ServiceFilter(typeof(ChildOwnershipFilter))]
-public class SchoolAccountController(SchoolHomeworkService school) : ControllerBase
+public class SchoolAccountController(SchoolHomeworkService school, SchoolHomeworkImportService import) : ControllerBase
 {
     /// <summary>The child's school access without its password; <c>configured: false</c> when none is set up.</summary>
     [HttpGet("school-account")]
@@ -62,5 +62,20 @@ public class SchoolAccountController(SchoolHomeworkService school) : ControllerB
     {
         var outcome = await school.FetchAsync(childId, from, to, ct);
         return outcome.Error is { } error ? this.ProblemWithCode(error, outcome.Detail) : Ok(outcome.Value);
+    }
+
+    /// <summary>
+    /// Takes the child's school homework over now (B-1260), as the daily timer does on school days from two o'clock: one
+    /// homework per subject, due today, from the WebUntis entries not taken over before. A second call finds nothing new.
+    /// </summary>
+    [HttpPost("school-homework/import")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status502BadGateway)]
+    public async Task<ActionResult<SchoolHomeworkImportResponse>> Import(int childId, CancellationToken ct)
+    {
+        var outcome = await import.ImportAsync(childId, ct);
+        return outcome.Error is { } error ? this.ProblemWithCode(error, outcome.Detail) : outcome.Value!;
     }
 }

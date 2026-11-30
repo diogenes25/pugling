@@ -343,6 +343,9 @@ public class SchemaGuardTests
             ["RemarkComment.RemarkId"] = DeleteBehavior.Cascade, // -> Remark
             ["ReviewEvent.PracticeSessionId"] = DeleteBehavior.Cascade, // -> PracticeSession
             ["SchoolAccount.ChildId"] = DeleteBehavior.Cascade, // -> Child (B-654: the school access is the child's, 1:1)
+            ["SchoolHomeworkImport.ChildId"] = DeleteBehavior.Cascade, // -> Child (B-1260: what the import took over for it)
+            // B-1260: a deleted homework keeps its import record, or the next import would bring it back.
+            ["SchoolHomeworkImport.HomeworkId"] = DeleteBehavior.SetNull, // -> Homework
             ["SeriesUnit.SeriesId"] = DeleteBehavior.Cascade, // -> TextbookSeries
             // Cascade stays intentional: an adult with articles must be able to delete themselves.
             ["ShopArticle.AdultId"] = DeleteBehavior.Cascade, // -> Adult

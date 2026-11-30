@@ -79,6 +79,17 @@ export const en = {
       secureWords_other: "{{secure}} of {{count}} words secure",
       noMeasure: "There is no word measure for this test.",
     },
+    homework: {
+      label: "Homework",
+      question: "Have you done your homework?",
+      yes: "Yes, done",
+      done: "✓ done",
+      accepted: "✓ accepted by Dad",
+      rework: "Once more: {{note}}",
+      noSubject: "Homework",
+      penalty_one: "Otherwise −{{count}} coin",
+      penalty_other: "Otherwise −{{count}} coins",
+    },
     truhe: {
       title: "Daily chest",
       closed: "Finish your daily goals and the chest will open.",
