@@ -52,6 +52,7 @@ func setup(events: GameEvents) -> void:
 	events.word_laid_down.connect(_on_word_laid_down)
 	events.word_assigned.connect(_on_word_assigned)
 	events.tower_grew.connect(_on_tower_grew)
+	events.tower_upgraded.connect(_on_tower_upgraded)
 	events.level_ended.connect(_on_level_ended)
 	events.wave_started.connect(_on_wave_started)
 	events.wave_cleared.connect(_on_wave_cleared)
@@ -124,6 +125,11 @@ func _speak(token: TowerToken) -> void:
 	# A word still being read is cut off: the newest correct word is the one that matters.
 	DisplayServer.tts_stop()
 	DisplayServer.tts_speak(text, voice)
+
+
+## A passed writing round is always worth the fanfare: the child earned it by writing.
+func _on_tower_upgraded(_tower: Tower, _ranked_up: bool) -> void:
+	_play_flat(_fanfare, "level_up", 0.0)
 
 
 func _on_tower_grew(_tower: Tower, _leveled: bool, ranked_up: bool) -> void:

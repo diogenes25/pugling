@@ -63,6 +63,7 @@ var _map: MapInfo
 var _stick: TouchStick = TouchStick.new()
 var _aim: AimStick = AimStick.new()
 var _give_tower: Tower
+var _upgrade_tower: Tower
 var _clock: float = 0.0
 var _busy: bool = false
 var _over: bool = false
@@ -114,6 +115,7 @@ func _ready() -> void:
 
 	_overlay.setup(_camera, words, enemies, towers, hero, tally, _stick, score, _aim)
 	controls.give_pressed.connect(_assign)
+	controls.upgrade_pressed.connect(func() -> void: open_upgrade(_upgrade_tower))
 	controls.drop_pressed.connect(_lay_down)
 	controls.pause_pressed.connect(toggle_pause)
 	controls.give_up_pressed.connect(_end.bind(LevelEnd.Reason.GAVE_UP))
@@ -121,6 +123,7 @@ func _ready() -> void:
 	_session.time_up.connect(_on_time_up)
 	_feedback.setup(events, self, controls, towers)
 	sounds.setup(events)
+	_probe_upgrades()
 
 
 ## Opens or closes the pause menu (pause button, Android back button). With the writing mask open, the back button
@@ -159,14 +162,44 @@ func open_upgrade(tower: Tower) -> WritingMask:
 	return _writing
 
 
+## The mask closed: the tower takes the server's count, and a passed round lifts it to the level the server says.
 func _on_upgrade_closed(succeeded: bool, state: Dictionary, tower: Tower) -> void:
 	_writing = null
 	Log.line("verbessern Turm %d %s, Stufe %d" % [towers.slot_of(tower), "geschafft" if succeeded else "nicht geschafft",
 		int(state.get("level", 0))])
+	if not state.is_empty():
+		tower.level.count_from(state)
+	if succeeded and tower.level.upgraded(int(state.get("level", tower.level.level))):
+		score.tower_level(tower.level.level)
+		var ranked := towers.promote(tower)
+		if ranked:
+			Log.line("turm Rang %s" % tower.current().title)
+		events.tower_upgraded.emit(tower, ranked)
 	if _over:
 		return
 	_paused = false
 	events.pause_changed.emit(false)
+
+
+## Towers rise by writing (B-1159) when the server keeps their words; against a server without tower upgrades (an
+## older one) the run grows them by words and kills as before. The castle always grows as before.
+func _probe_upgrades() -> void:
+	for tower: Tower in towers.all:
+		tower.level.by_writing = tower != towers.castle
+	@warning_ignore("redundant_await")
+	var counted := await _server.towers(_session.run.run_id)
+	if not is_inside_tree():
+		return
+	if not counted.ok:
+		Log.line("turm-verbessern: Server kennt es nicht (%s), Türme wachsen wie bisher" % counted.error)
+		for tower: Tower in towers.all:
+			tower.level.by_writing = false
+		return
+	for item: Variant in counted.data.get("items", []):
+		var place := item as Dictionary
+		var slot := int(place.get("slot", -1))
+		if slot >= 0 and slot < towers.all.size() and towers.all[slot] != towers.castle:
+			towers.all[slot].level.count_from(place)
 
 
 func _input(event: InputEvent) -> void:
@@ -387,6 +420,9 @@ func _update_context() -> void:
 	_give_tower = towers.nearest_asking(hero.ground, Balance.TOWER_REACH) if carried != null else null
 	controls.show_carry(carried.word if _give_tower != null else "", carried.word if carried != null else "",
 			words.can_store(hero.ground))
+	# "Verbessern" beside a tower that has its words, whether or not the hero carries one.
+	_upgrade_tower = null if _busy else towers.nearest_ready(hero.ground, Balance.TOWER_REACH)
+	controls.show_upgrade(_upgrade_tower != null)
 
 
 func _pick_up(book: WordBook) -> void:
@@ -434,7 +470,7 @@ func _give_to(tower: Tower) -> void:
 	hero.face(tower.pos - hero.ground)
 	hero.look.play(HeroLook.Action.GIVE)
 	events.word_given.emit(tower, token)
-	var result := await _session.assign(token, target)
+	var result := await _session.assign(token, target, towers.slot_of(tower))
 	_busy = false
 	if not is_inside_tree():
 		return
@@ -458,6 +494,9 @@ func _give_to(tower: Tower) -> void:
 		graded.value = target.value
 		tower.ammo.refill(target.value)
 		graded.leveled = tower.level.add(target.value)
+		var counted: Variant = result.data.get("tower")
+		if counted is Dictionary:
+			tower.level.count_from(counted)
 		score.word(target.value)
 		graded.ranked_up = _grow(tower, graded.leveled)
 		tower.target = _session.next_target()

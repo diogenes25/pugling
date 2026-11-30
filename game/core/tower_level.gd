@@ -20,6 +20,40 @@ var kills: int = 0
 ## castle.
 var factor: int = 1
 
+## The tower rises only through a passed writing round (B-1159 decision 1): words and kills are still counted - the
+## ranks ask for words - but lift no level; the level comes from the server ([method upgraded]). False for the castle,
+## which grows as before, and for every tower against a server without tower upgrades.
+var by_writing: bool = false
+
+## Words the tower received since its last upgrade, by the server's count.
+var pending_words: int = 0
+
+## Words an upgrade needs, by the server's count.
+var words_needed: int = 5
+
+## The server says a writing round can start for this tower.
+var upgrade_ready: bool = false
+
+
+## Takes the server's count of the tower ([code]words[/code], [code]wordsNeeded[/code], [code]upgradeReady[/code]).
+func count_from(server_tower: Dictionary) -> void:
+	pending_words = int(server_tower.get("words", pending_words))
+	words_needed = maxi(1, int(server_tower.get("wordsNeeded", words_needed)))
+	upgrade_ready = server_tower.get("upgradeReady", false) == true
+
+
+## The tower's way to its next writing round for the feedback line: its words so far, or that the round can start.
+func upgrade_note() -> String:
+	return "Turm kann verbessert werden!" if upgrade_ready else "Wörter %d/%d" % [pending_words, words_needed]
+
+
+## A passed writing round lifted the tower to [param to_level] (the server's count); returns whether it rose.
+func upgraded(to_level: int) -> bool:
+	if to_level <= level:
+		return false
+	level = to_level
+	return true
+
 
 ## The summed word value a tower needs to reach the level after [param current]: each level costs one step more
 ## than the one before (4, 12, 24, 40 ...).
@@ -61,6 +95,8 @@ func _threshold(current: int) -> int:
 
 
 func _grow() -> bool:
+	if by_writing:
+		return false
 	var before := level
 	while total() >= _threshold(level):
 		level += 1
@@ -72,7 +108,10 @@ func damage_bonus() -> int:
 	return level - 1
 
 
-## How far the tower is on its way to the next level, 0 to 1.
+## How far the tower is on its way to the next level, 0 to 1. A tower that rises by writing is on its way to its next
+## writing round: its words since the last upgrade.
 func progress() -> float:
+	if by_writing:
+		return clampf(float(pending_words) / float(words_needed), 0.0, 1.0)
 	var from := 0 if level == 1 else _threshold(level - 1)
 	return float(total() - from) / float(_threshold(level) - from)

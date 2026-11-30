@@ -62,6 +62,10 @@ signal tower_fired(shot: Towers.Shot)
 @warning_ignore("unused_signal")
 signal tower_grew(tower: Tower, leveled: bool, ranked_up: bool)
 
+## A passed writing round lifted a tower one level (B-1159); [param ranked_up] when it reached its next rank too.
+@warning_ignore("unused_signal")
+signal tower_upgraded(tower: Tower, ranked_up: bool)
+
 ## A projectile reached its living target, at the given point.
 @warning_ignore("unused_signal")
 signal projectile_hit(projectile: Projectile, at: Vector3)

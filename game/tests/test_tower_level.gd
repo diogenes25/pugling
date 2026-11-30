@@ -138,6 +138,62 @@ func test_a_wrong_word_takes_back_progress_but_never_a_level() -> void:
 	equal(1, young.total())
 
 
+func test_a_tower_that_rises_by_writing_never_rises_by_words_or_kills() -> void:
+	var level := TowerLevel.new()
+	level.by_writing = true
+	# Red if the old growth still ran: twelve value points and a hundred kills would make level 3 or more.
+	check(not level.add(12), "words not to lift a writing tower")
+	for i: int in 100:
+		check(not level.kill(), "kills not to lift a writing tower")
+	equal(1, level.level)
+	equal(1, level.words)
+	equal(12, level.power)
+
+
+func test_a_passed_writing_round_sets_the_servers_level_and_only_upwards() -> void:
+	var level := TowerLevel.new()
+	level.by_writing = true
+	check(level.upgraded(2), "a passed round to lift the tower")
+	equal(2, level.level)
+	equal(1, level.damage_bonus())
+	check(not level.upgraded(2), "the same level not to count twice")
+	check(not level.upgraded(1), "a lower level never to take one away")
+	equal(2, level.level)
+
+
+func test_a_writing_tower_keeps_counting_all_its_words_for_the_ranks() -> void:
+	var level := TowerLevel.new()
+	level.by_writing = true
+	level.add(1)
+	level.add(1)
+	level.upgraded(3)
+	# The words of an upgrade are used up for the next round, not for the rank: two words and level 3 make the stone tower.
+	level.count_from({"words": 0.0, "wordsNeeded": 5.0, "upgradeReady": false})
+	equal(1, Catalog.TOWER.rank_for(level))
+
+
+func test_a_writing_towers_ring_fills_with_its_words_towards_the_next_round() -> void:
+	var level := TowerLevel.new()
+	level.by_writing = true
+	level.count_from({"words": 2.0, "wordsNeeded": 5.0, "upgradeReady": false})
+	near(0.4, level.progress())
+	check(not level.upgrade_ready, "two words not to be ready")
+	level.count_from({"words": 7.0, "wordsNeeded": 5.0, "upgradeReady": true})
+	near(1.0, level.progress())
+	check(level.upgrade_ready, "the server's word to make it ready")
+
+
+func test_the_note_counts_towards_the_round_or_calls_for_it() -> void:
+	# Pure on purpose: a rule test that names LevelFeedback loads the level's scenes into the runner, which then
+	# crashed on exit in about every second run (measured 2026-11-30).
+	var level := TowerLevel.new()
+	level.by_writing = true
+	level.count_from({"words": 3.0, "wordsNeeded": 5.0, "upgradeReady": false})
+	equal("Wörter 3/5", level.upgrade_note())
+	level.count_from({"words": 5.0, "wordsNeeded": 5.0, "upgradeReady": true})
+	equal("Turm kann verbessert werden!", level.upgrade_note())
+
+
 func test_the_castle_shoots_arrows_then_fire_arrows_then_two_at_once() -> void:
 	var ranks := Catalog.CASTLE_TOWER.ranks
 	equal(["bolt", "fire-arrow", "fire-arrow"] as Array[String], ranks.map(func(r: TowerRank) -> String: return r.shot.id) as Array[String])

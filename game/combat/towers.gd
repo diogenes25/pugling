@@ -109,6 +109,18 @@ func nearest_asking(from: Vector2, reach: float) -> Tower:
 	return best
 
 
+## The nearest tower within reach that the server says can be upgraded (B-1159), or null. Never the castle.
+func nearest_ready(from: Vector2, reach: float) -> Tower:
+	var best: Tower = null
+	var best_distance := INF
+	for tower: Tower in all:
+		var distance := tower.pos.distance_to(from)
+		if tower != castle and tower.level.upgrade_ready and distance <= reach and distance < best_distance:
+			best = tower
+			best_distance = distance
+	return best
+
+
 ## Puts the model of the tower's rank on its spot, and the golden ring for the top rank. A rank without a model (the
 ## castle's) keeps what the map shows.
 func _dress(tower: Tower) -> void:

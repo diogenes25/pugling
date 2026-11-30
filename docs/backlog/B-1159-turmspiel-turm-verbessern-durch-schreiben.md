@@ -320,3 +320,25 @@ Naht zwischen Etappe 1 und 2 der Schnitt für eine Teilung (Server `M`, Spiel `L
     Testläufer), und `UiDriver.press` drückt auch gesperrte Knöpfe, so dass ausgegraute „Hilfe“/„Fertig“ grün
     durchgingen (Fehler behoben, der Smoke drückt nur noch freie Knöpfe). Tastengröße bei 1600 × 720 (Seitenverhältnis
     des Xiaomi) etwa 85 px logisch, rund 128 px am Gerät – die Handy-Runde muss zeigen, ob das trifft.
+- **2026-11-30** — Punkt 11 im Gespräch entschieden: **jedes Upgrade gleich** (5 Wörter, 25 Punkte), Variante A von
+  drei (B: +1 Wort je Stufe, C: B mit Deckel bei 8). Grund: 35 Wörter bis zum Meisterturm liegen nah an den heutigen
+  etwa 40, eine Schreibrunde bleibt etwa eine Minute; nachjustiert wird nach der Handy-Runde (Werte in einer Tabelle).
+  Die Ränge zählen weiter alle erhaltenen Wörter, nicht nur die unverbrauchten.
+- **2026-11-30** — **Etappe 3 (Spiel: Wachstum umbauen) gebaut:**
+  - `TowerLevel.by_writing`: Wörter und Abschüsse zählen weiter (die Ränge brauchen Wörter), heben aber keine Stufe; die
+    Stufe kommt aus dem Server-Ergebnis (`upgraded`), nur aufwärts. Der Ring um die Stufe füllt sich mit den Wörtern
+    bis zur nächsten Runde. Die Burg wächst wie bisher (Annahme bestätigt).
+  - Rückfall: Kennt der Server keine Upgrades (`GET …/towers` schlägt fehl, so der heutige Heimnetz-Stand), wachsen die
+    Türme wie bisher. Der Level-Smoke spielt die zweite Karte gegen einen solchen Server.
+  - Zuordnen sendet den Platz (`Towers.slot_of`), die Antwort liefert die Wortzahl des Turms. Über einem bereiten Turm
+    wippt „▲ Verbessern“, am Turm steht der Knopf „Verbessern“ links neben „geben“ (nicht an der Burg). Ein bestandenes
+    Upgrade hebt die Stufe, zählt als Turmstufe, spielt die Fanfare und meldet „Turm steigt auf Stufe N!“ bzw. den neuen
+    Rang groß. Die Rückmeldung zu einem richtigen Wort zeigt „Wörter 3/5“ bzw. „Turm kann verbessert werden!“.
+  - Belege: Regeltests 119 (davon 5 neu zum Schreib-Wachstum), Level-Smoke voll grün, rote Probe 8/8 (drei Eingriffe überlebten zuerst – kein Rückfall, Zählung nicht übernommen, Burg bereit – und bekamen eigene Prüfungen), Level-Szenario `_upgrade_at_tower` (Zeichen, Knopf nur am
+    bereiten Turm, zwei Runden bis Stufe 3 = Steinturm mit Banner), angepasst: `_play_to_goal` (ein Wort hebt keinen
+    Turm, der Platz geht mit), `_tower_ranks`, `_waves`. Fallstricke: ein `const Array[PackedStringArray]` aus
+    Array-Literalen liefert in einer typisierten Schleife `pair[0] == ""`; ein Regeltest, der `LevelFeedback` nennt, lädt
+    die Level-Szenen in den Testläufer, der dann beim Beenden in etwa jedem zweiten Lauf abstürzte (Exit 139, gemessen
+    6/6 gegen 0/6).
+  - **Nicht geprüft:** das wippende Zeichen über dem Turm (nur gezeichnet, kein Test sieht es), das Spielgleichgewicht
+    ohne Wachstum durch Abschüsse, die Tastengröße am Gerät. Das gehört in die Handy-Runde.

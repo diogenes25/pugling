@@ -9,6 +9,9 @@ signal give_pressed
 ## The lay-down button was pressed.
 signal drop_pressed
 
+## The upgrade button at a tower with enough words was pressed (B-1159).
+signal upgrade_pressed
+
 ## The pause button or the menu's "Weiter" was pressed.
 signal pause_pressed
 
@@ -26,6 +29,7 @@ const PAUSE_MENU: PackedScene = preload("res://ui/pause_menu.tscn")
 var _pick_panel: VBoxContainer = VBoxContainer.new()
 var _give: Button = UiKit.button("", UiKit.GO, 34)
 var _drop: Button = UiKit.button("", Color(0.3, 0.4, 0.6), 26)
+var _upgrade: Button = UiKit.button("Verbessern", UiKit.GOLD.darkened(0.3), 32)
 var _pause: Button = UiKit.button("II", UiKit.NIGHT, 30)
 var _feedback: Label = Label.new()
 var _banner: Label = Label.new()
@@ -46,6 +50,11 @@ func _ready() -> void:
 	_give.visible = false
 	_give.pressed.connect(give_pressed.emit)
 	add_child(_give)
+
+	_upgrade.custom_minimum_size = Vector2(260, 110)
+	_upgrade.visible = false
+	_upgrade.pressed.connect(upgrade_pressed.emit)
+	add_child(_upgrade)
 
 	_drop.custom_minimum_size = Vector2(240, 70)
 	_drop.visible = false
@@ -128,6 +137,11 @@ func hide_give() -> void:
 	_give.visible = false
 
 
+## Shows the upgrade button next to the give button while the hero stands at a tower that can be upgraded.
+func show_upgrade(shown: bool) -> void:
+	_upgrade.visible = shown
+
+
 ## Shows or hides the pause menu.
 func show_pause(paused: bool) -> void:
 	_pause_menu.visible = paused
@@ -138,6 +152,7 @@ func close() -> void:
 	_pause_menu.visible = false
 	_pause.visible = false
 	_give.visible = false
+	_upgrade.visible = false
 	_drop.visible = false
 	_clear_picks()
 
@@ -179,7 +194,7 @@ func banner() -> String:
 
 ## Whether a screen point lies on one of the buttons, so the aim stick leaves that touch to the button.
 func covers(point: Vector2) -> bool:
-	for control: Control in [_give, _drop, _pause, _pick_panel] as Array[Control]:
+	for control: Control in [_give, _upgrade, _drop, _pause, _pick_panel] as Array[Control]:
 		if control.visible and control.get_global_rect().grow(8).has_point(point):
 			return true
 	return _pause_menu.visible
@@ -193,6 +208,9 @@ func layout(screen: Vector2) -> void:
 	var right := screen.x - AIM_CORNER
 	_give.position = Vector2(right - _give.size.x, screen.y - _give.size.y - 28)
 	_drop.position = Vector2(right - _drop.size.x, (_give.position.y if _give.visible else screen.y) - _drop.size.y - 18)
+	# "Verbessern" stands left of "geben", on the same line: both belong to the tower the hero stands at.
+	_upgrade.position = Vector2((_give.position.x if _give.visible else right) - _upgrade.size.x - (18 if _give.visible else 0),
+			screen.y - _upgrade.size.y - 28)
 	_pause.position = Vector2(screen.x - _pause.size.x - 20, 14)
 	_feedback.size = Vector2(screen.x, 60)
 	_feedback.position = Vector2(0, screen.y * 0.16)

@@ -65,6 +65,7 @@ func _ready() -> void:
 	await _special_enemies()
 	await _hero_level_and_skin()
 	await _writing_holds_the_level()
+	await _upgrade_at_tower()
 	# Red if a correct word were no longer handed to the voice, or without the language the server named.
 	_check("richtige Wörter werden vorgelesen, in ihrer Sprache (%d×)" % _spoken.size(),
 			not _spoken.is_empty() and _spoken.all(func(said: String) -> bool: return said.begins_with("en:word")))
@@ -94,7 +95,14 @@ func _process(_delta: float) -> void:
 ## down, pick it again, give it (right).
 func _play_to_goal(index: int) -> void:
 	var def := Catalog.LEVELS[index]
-	await _start(def)
+	# The second map plays against an older server without tower upgrades: there words still lift the towers (B-1159
+	# fallback); on every other map a tower rises only by writing.
+	await _start(def, (func(fake: FakeApi) -> void: fake.knows_upgrades = false) if index == 1 else Callable())
+	await _frames(3)
+	var writing := _level.towers.all.filter(func(t: Tower) -> bool: return t.level.by_writing).size()
+	# Red without the fallback: against an older server no tower could ever rise (it would wait for writing rounds).
+	_check("%s: %s (%d Türme wachsen durch Schreiben)" % [def.title, "alter Server – Türme wachsen wie bisher" if index == 1
+			else "Türme wachsen durch Schreiben, die Burg wie bisher", writing], writing == (0 if index == 1 else _level.towers.all.size() - 1))
 	var hero := _level.hero
 	var towers := _level.towers
 	var spots := towers.all.filter(func(t: Tower) -> bool: return t != towers.castle)
@@ -205,7 +213,6 @@ func _play_to_goal(index: int) -> void:
 	_check_enemies(def)
 	if index == 0:
 		_check("Lichtung: der Held schießt nicht von selbst, nur wenn der rechte Daumen zielt", not _shots.has("hero-bolt"))
-		_check("Lichtung: der Steinturm wird groß angekündigt", _banners.has("Steinturm!") and _messages.has("Der Turm wirft jetzt Steine!"))
 	await _stop()
 
 
@@ -736,12 +743,14 @@ func _tower_ranks() -> void:
 	_level.hero.ground = Vector2(2, 24)
 	for i: int in 100:
 		tower.level.kill()
-	_check("Ränge: Abschüsse allein heben die Stufe (%d), aber nicht den Rang" % tower.level.level,
-			tower.level.level >= 3 and not towers.promote(tower) and tower.rank == 0)
+	tower.level.add(1)
+	tower.level.add(1)
+	# Red if kills or words still lifted a tower that rises by writing (B-1159).
+	_check("Ränge: Abschüsse und Wörter heben den Turm nicht mehr (Stufe %d)" % tower.level.level,
+			tower.level.by_writing and tower.level.level == 1 and not towers.promote(tower) and tower.rank == 0)
 	var wood := tower.model
-	tower.level.add(1)
-	tower.level.add(1)
-	_check("Ränge: zwei richtige Wörter machen den Steinturm, das Modell wird getauscht",
+	tower.level.upgraded(3)
+	_check("Ränge: Stufe 3 aus der Schreibrunde und zwei Wörter machen den Steinturm, das Modell wird getauscht",
 			towers.promote(tower) and tower.current().title == "Steinturm" and tower.model != wood and wood.is_queued_for_deletion()
 			and tower.model.get_parent() == towers)
 	# Measured once a stone has landed: its bow peaks halfway. Each wait gives up after 30 game seconds, so a tower
@@ -753,7 +762,7 @@ func _tower_ranks() -> void:
 		await get_tree().process_frame
 	_check("Steinturm: wirft im Bogen (höchster Punkt %.1f über Mündung %.1f)" % [_highest_boulder, tower.current().muzzle_height],
 			_highest_boulder > tower.current().muzzle_height + 1.0 and _shots.has("boulder"))
-	tower.level.power += TowerLevel.needed(4)
+	tower.level.upgraded(5)
 	for i: int in 3:
 		tower.level.add(1)
 	_check("Ränge: Stufe 5 und fünf Wörter machen das Katapult", towers.promote(tower) and tower.current().title == "Katapult")
@@ -765,7 +774,7 @@ func _tower_ranks() -> void:
 		await get_tree().process_frame
 	_check("Katapult: Feuerbälle mit Feuer, Rauch und Rückstoß", _blasts > 0 and _shots.has("fire-boulder") and tower.current().shot.burning)
 	await UiDriver.shot(get_tree(), "level-katapult")
-	tower.level.power += TowerLevel.needed(7)
+	tower.level.upgraded(8)
 	for i: int in 5:
 		tower.level.add(1)
 	_check("Ränge: Stufe 8 und zehn Wörter machen das Meister-Katapult mit Glühring",
@@ -812,7 +821,11 @@ func _waves() -> void:
 	await _start(Catalog.LEVELS[0])
 	for tower: Tower in _level.towers.all:
 		tower.ammo.count = 500
-		tower.level.add(TowerLevel.needed(3))
+		# Level 4 by writing for the towers, by power for the castle (it grows as before).
+		if tower.level.by_writing:
+			tower.level.upgraded(4)
+		else:
+			tower.level.add(TowerLevel.needed(3))
 	_level.tally.lives = 8
 	# Far from the road: the towers do the work, and no word is picked up.
 	_level.hero.ground = Vector2(2, 24)
@@ -998,6 +1011,95 @@ func _writing_holds_the_level() -> void:
 	await _stop()
 
 
+## The whole way of B-1159: a tower with five words wears the sign and offers "Verbessern" to the hero beside it (the
+## castle and a tower without its words never do); the button opens the mask, five words written freely pass the round,
+## and the tower rises to level 2 with its message and fanfare - its words used up, the sign and the button gone. A
+## second round with five new words lifts it to level 3, and with two words received that is the stone tower,
+## announced big - the rank now comes from writing, not from a word.
+func _upgrade_at_tower() -> void:
+	await _start(Catalog.LEVELS[0], func(fake: FakeApi) -> void: fake.slot_words[0] = 5)
+	await _frames(4)
+	var towers := _level.towers
+	var tower := towers.all[0]
+	_check("Verbessern: der Turm mit fünf Wörtern ist bereit, die anderen nicht",
+			tower.level.upgrade_ready and not towers.all[1].level.upgrade_ready and not towers.castle.level.upgrade_ready)
+	await _stand_at(towers.all[1].pos + Vector2(0, 2.0))
+	await _frames(3)
+	_check("Verbessern: kein Knopf an einem Turm ohne seine Wörter", UiDriver.find_button(_level, "Verbessern") == null)
+	# The castle grows as before: even marked ready it offers no writing round.
+	towers.castle.level.upgrade_ready = true
+	await _stand_at(towers.castle.pos + Vector2(0, 3.0))
+	await _frames(3)
+	_check("Verbessern: kein Knopf an der Burg", UiDriver.find_button(_level, "Verbessern") == null)
+	towers.castle.level.upgrade_ready = false
+	await _stand_at(tower.pos + Vector2(0, 2.0))
+	await _frames(3)
+	_check("Verbessern: am bereiten Turm steht der Knopf", UiDriver.find_button(_level, "Verbessern") != null)
+	await UiDriver.shot(get_tree(), "level-verbessern-knopf")
+	var levels := _level.score.tower_levels
+	var fanfares: int = _sounds.get("level_up", 0)
+	UiDriver.press(_level, "Verbessern")
+	await _seconds(1.0)
+	var mask := _open_mask()
+	_check("Verbessern: der Knopf öffnet die Schreibmaske", mask != null)
+	if mask == null:
+		await _stop()
+		return
+	await _write_round(mask)
+	await UiDriver.shot(get_tree(), "level-verbessern-geschafft")
+	UiDriver.press(mask, "Weiter")
+	await _frames(4)
+	_note_feedback()
+	_check("Verbessern: der Turm steigt auf Stufe 2, meldet es und zählt als Turmstufe (Stufe %d)" % tower.level.level,
+			tower.level.level == 2 and tower.level.damage_bonus() == 1 and _level.score.tower_levels == levels + 1
+			and _messages.has("Turm steigt auf Stufe 2!  +1 Schaden") and _sounds.get("level_up", 0) > fanfares)
+	_check("Verbessern: seine Wörter sind verbraucht, Zeichen und Knopf sind weg",
+			_fake.slot_words[0] == 0 and not tower.level.upgrade_ready and UiDriver.find_button(_level, "Verbessern") == null)
+	_check("Verbessern: danach läuft das Level weiter", not _level.get("_paused"))
+
+	# Five new words and two received by the hand: the next round makes level 3 and the stone tower.
+	_fake.slot_words[0] = 5
+	var counted: ApiResult = await _fake.towers(1)
+	tower.level.count_from((counted.data["items"] as Array)[0])
+	tower.level.add(1)
+	tower.level.add(1)
+	await _frames(3)
+	UiDriver.press(_level, "Verbessern")
+	await _seconds(1.0)
+	mask = _open_mask()
+	if mask != null:
+		await _write_round(mask)
+		UiDriver.press(mask, "Weiter")
+	await _frames(4)
+	_note_feedback()
+	_check("Verbessern: die zweite Runde macht Stufe 3 und den Steinturm, groß angekündigt (Stufe %d, %s)" % [tower.level.level,
+			tower.current().title], tower.level.level == 3 and tower.current().title == "Steinturm" and _banners.has("Steinturm!")
+			and _messages.has("Der Turm wirft jetzt Steine!"))
+	await _stop()
+
+
+func _open_mask() -> WritingMask:
+	for node: Node in _level.find_children("*", "WritingMask", true, false):
+		return node as WritingMask
+	return null
+
+
+## Writes every word the mask asks freely (the fake server's words) until the round is over.
+func _write_round(mask: WritingMask) -> void:
+	for i: int in 8:
+		if not is_instance_valid(mask) or UiDriver.find_button(mask, "Fertig") == null:
+			return
+		var prompt := UiDriver.texts(mask)
+		var answer := ""
+		for pair: Array in FakeApi.UPGRADE_WORDS:
+			if prompt.has(str(pair[0])):
+				answer = str(pair[1])
+		for c: String in answer.split(""):
+			mask.press_key(KeyLayout.SPACE if c == " " else c)
+		UiDriver.press(mask, "Fertig")
+		await _seconds(WritingMask.VERDICT_SECONDS + 0.6)
+
+
 func _camera_follows() -> bool:
 	var camera := _level.get_viewport().get_camera_3d()
 	return camera.position.is_equal_approx(_level.hero.position + Vector3(0, 15.8, 9.5)) and is_equal_approx(camera.fov, 42.0)
@@ -1117,7 +1219,17 @@ func _give_and_check(tower: Tower, map: String) -> void:
 				tower.ammo.count == ammo + refill - spent and tower.target != target)
 		_check("%s: der Turm bekommt den Wert des Wortes (%d) als Kraft" % [map, target.value],
 				tower.level.power == power + target.value and target.value >= 1 and target.value <= 3)
-		if tower.rank > rank:
+		_check("%s: das Wort zählt für den Platz des Turms (%d)" % [map, _fake.last_assign_slot],
+				_fake.last_assign_slot == _level.towers.slot_of(tower))
+		if tower.level.by_writing:
+			# Red if a word still lifted a tower that rises by writing (one point short of the next level here).
+			var slot := _level.towers.slot_of(tower)
+			_check("%s: ein Wort hebt den Turm nicht, es zählt für die Schreibrunde (Stufe %d, %d/%d Wörter, Server %d)" % [map,
+					tower.level.level, tower.level.pending_words, tower.level.words_needed, _fake.slot_words.get(slot, 0)],
+					tower.level.level == level and tower.rank == rank and _level.score.tower_levels == levels_before
+					and tower.level.pending_words == _fake.slot_words.get(slot, 0) and tower.level.pending_words > 0
+					and _messages.has(LevelFeedback.word_line(word.word, target.prompt, 8 + 2 * target.value, tower.level)))
+		elif tower.rank > rank:
 			_check("%s: das Wort macht den Turm zum %s: neues Modell, Steine statt Pfeile" % [map, tower.current().title],
 					tower.current().title == "Steinturm" and tower.model != model and model.is_queued_for_deletion()
 					and tower.current().shot.id == "boulder" and _level.score.tower_levels == levels_before + 1)

@@ -22,6 +22,7 @@ func setup(events: GameEvents, scene: Node3D, controls: LevelControls, towers: T
 	events.word_given.connect(_on_word_given)
 	events.tower_fired.connect(_on_tower_fired)
 	events.tower_grew.connect(_on_tower_grew)
+	events.tower_upgraded.connect(_on_tower_upgraded)
 	events.word_appeared.connect(_on_word_appeared)
 	events.sparks_dropped.connect(_on_sparks_dropped)
 	events.castle_hit.connect(_on_castle_hit)
@@ -93,8 +94,25 @@ func _on_word_assigned(graded: GameEvents.Assignment) -> void:
 	elif graded.leveled:
 		Fx.burst(_scene, Geo.to3(graded.tower.pos, 4.4), UiKit.GOLD, 70, 1.4)
 		_controls.say("Turm steigt auf Stufe %d!  +%d Schaden" % [graded.tower.level.level, graded.tower.level.damage_bonus()], UiKit.GOLD)
+	elif graded.tower.level.by_writing:
+		_controls.say(word_line(graded.word.word, graded.target.prompt, TowerAmmo.refill_size(graded.value), graded.tower.level),
+				UiKit.GOLD if graded.tower.level.upgrade_ready else Color.LIGHT_GREEN)
 	else:
 		_controls.say("Richtig! „%s“ = „%s“  +%d Schuss  +%d Kraft" % [graded.word.word, graded.target.prompt, TowerAmmo.refill_size(graded.value), graded.value], Color.LIGHT_GREEN)
+
+
+## The line for a correct word at a tower that rises by writing: the shots it brought and the tower's way to its next
+## writing round - or that the round can start now.
+static func word_line(word: String, prompt: String, shots: int, level: TowerLevel) -> String:
+	return "Richtig! „%s“ = „%s“  +%d Schuss  ·  %s" % [word, prompt, shots, level.upgrade_note()]
+
+
+func _on_tower_upgraded(tower: Tower, ranked_up: bool) -> void:
+	if ranked_up:
+		_rank_up(tower)
+		return
+	Fx.burst(_scene, Geo.to3(tower.pos, 4.4), UiKit.GOLD, 70, 1.4)
+	_controls.say("Turm steigt auf Stufe %d!  +%d Schaden" % [tower.level.level, tower.level.damage_bonus()], UiKit.GOLD)
 
 
 func _on_tower_grew(tower: Tower, leveled: bool, ranked_up: bool) -> void:

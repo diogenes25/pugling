@@ -137,18 +137,24 @@ func assign(_run_id: int, _token_id: String, _tower_id: String, slot: int = -1) 
 		if slot >= 0:
 			slot_words[slot] = slot_words.get(slot, 0) + 1
 	var answer := {"correct": correct, "expected": "x"}
-	if slot >= 0:
+	if slot >= 0 and knows_upgrades:
 		answer["tower"] = _tower(slot)
 	return ApiResult.success(answer)
 
 
 # --- tower upgrade (B-1159): the server's writing round, from memory ------------------------------------------------
 
-## The words a writing round asks, as (meaning, word): an accent, two words, a hyphen (not scramblable) and plain ones.
-const UPGRADE_WORDS: Array[PackedStringArray] = [
+## The words a writing round asks, as [meaning, word]: an accent, two words, a hyphen (not scramblable) and plain ones.
+## Plain arrays on purpose: a const Array[PackedStringArray] built from array literals keeps them as arrays, and a
+## PackedStringArray-typed loop over it reads every element as "".
+const UPGRADE_WORDS: Array[Array] = [
 	["Schule", "école"], ["gehen", "to go"], ["Eis", "ice-cream"], ["Hund", "dog"], ["Haus", "house"],
 	["Katze", "cat"], ["Baum", "tree"],
 ]
+
+## Whether this server knows tower upgrades (B-1159); false plays an older server: no towers call, no tower in the
+## assignment's answer - the game then grows its towers by words and kills as before.
+var knows_upgrades: bool = true
 
 ## Words each tower place received since its last upgrade (correct assignments with a place); tests may set it.
 var slot_words: Dictionary[int, int] = {}
@@ -167,6 +173,8 @@ var _round: Dictionary = {}
 
 func towers(_run_id: int) -> ApiResult:
 	await _hop()
+	if not knows_upgrades:
+		return ApiResult.failure("Nicht gefunden – ist der Plan aktiv?")
 	var items: Array[Dictionary] = []
 	for slot: int in 5:
 		items.append(_tower(slot))
@@ -178,7 +186,7 @@ func start_upgrade(_run_id: int, slot: int) -> ApiResult:
 	var count: int = slot_words.get(slot, 0)
 	if count < 5:
 		return ApiResult.failure("Dieser Turm braucht erst noch mehr Wörter.")
-	var words: Array[PackedStringArray] = []
+	var words: Array[Array] = []
 	for i: int in count:
 		words.append(UPGRADE_WORDS[i % UPGRADE_WORDS.size()])
 	_round = {"slot": slot, "words": words, "eases": [], "next": 0, "points": 0, "succeeded": null}
@@ -193,7 +201,7 @@ func ease_upgrade(_run_id: int, order: int, ease: String) -> ApiResult:
 		return ApiResult.failure("Die Verbesserung ist schon vorbei.")
 	if order != _round["next"]:
 		return ApiResult.failure("Gerade kam etwas dazwischen – bitte nochmal.")
-	var word: String = (_round["words"][order] as PackedStringArray)[1]
+	var word := str((_round["words"][order] as Array)[1])
 	if ease == "LetterScramble" and not _scramblable(word):
 		return ApiResult.failure("Fehler vom Server (HTTP 400).")
 	(_round["eases"] as Array)[order] = ease
@@ -207,7 +215,7 @@ func answer_upgrade(_run_id: int, order: int, given: String) -> ApiResult:
 		return ApiResult.failure("Die Verbesserung ist schon vorbei.")
 	if order != _round["next"]:
 		return ApiResult.failure("Gerade kam etwas dazwischen – bitte nochmal.")
-	var word: String = (_round["words"][order] as PackedStringArray)[1]
+	var word := str((_round["words"][order] as Array)[1])
 	var correct := given.strip_edges().to_lower() == word
 	var points := 0
 	if correct:
@@ -240,7 +248,7 @@ func _round_state() -> Dictionary:
 	var next: int = _round["next"]
 	var current: Variant = null
 	if open and next < words.size():
-		var pair: PackedStringArray = words[next]
+		var pair: Array = words[next]
 		var ease: String = (_round["eases"] as Array)[next]
 		var pattern: Variant = null
 		var letters: Variant = null

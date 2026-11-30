@@ -5,6 +5,8 @@ extends Control
 ## the joystick, and the aim stick with the hero's shots and his aim line. It only reads the game state; the level asks for a redraw every frame.
 
 const FULL_AMMO_BAR: int = 20
+## The sign above a tower that has the words for a writing round (B-1159): "Verbesserung möglich".
+const UPGRADE_SIGN := "▲ Verbessern"
 const RANK_COLORS: Array[Color] = [Color(0.08, 0.1, 0.2, 0.82), Color(0.22, 0.27, 0.36, 0.88),
 	Color(0.45, 0.18, 0.05, 0.88), Color(0.6, 0.1, 0.05, 0.92)]
 const INK := Color(0.2, 0.12, 0.0)
@@ -210,6 +212,11 @@ func _draw_tower(tower: Tower, screen: Vector2) -> void:
 		draw_circle(badge, 21, Color(0.1, 0.1, 0.2, 0.95))
 		draw_arc(badge, 21, -PI / 2, -PI / 2 + TAU * tower.level.progress(), 24, UiKit.GOLD, 5, true)
 		_text(badge, str(tower.level.level), 24, UiKit.GOLD, 4)
+		# B-1159: the tower has its words - it bobs a golden sign above the panel until it is upgraded.
+		if tower.level.upgrade_ready:
+			var bob := 4.0 * sin(clock * 6.0)
+			_pill(Vector2(panel.get_center().x, panel.position.y - 24 + bob), UPGRADE_SIGN, 20, UiKit.GOLD.darkened(0.25),
+					Color.WHITE, Color.WHITE, 2)
 		var bar := Rect2(panel.position.x + 14, panel.end.y - 22, panel.size.x - 64, 12)
 		_box(bar, Color(0, 0, 0, 0.55), Color.TRANSPARENT, 0, 6)
 		# The castle's arrows never run out: a full bar and the sign for "without end".
