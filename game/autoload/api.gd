@@ -16,6 +16,9 @@ func login(server: String, child: int, pin: String) -> ApiResult:
 		_token = str(result.data.get("token", ""))
 		child_id = child
 		child_name = str(result.data.get("name", ""))
+	elif result.error == _problem(401, "").error:
+		# At the login no session can have expired: a 401 means the number or the PIN is wrong.
+		return ApiResult.failure(LOGIN_REFUSED)
 	return result
 
 

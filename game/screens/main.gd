@@ -90,6 +90,8 @@ func _auto_login() -> void:
 	@warning_ignore("redundant_await")
 	var result := await server.login(Settings.server(), Settings.child(), Settings.pin())
 	if result.ok:
+		# A device that logged in before names were kept learns the name here, without a new login.
+		Settings.remember_child(Settings.child(), server.child_name)
 		_show_home()
 	else:
 		_show_settings(result.error)

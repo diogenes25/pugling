@@ -73,7 +73,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-781](B-781-lernzeit-anzeige-mit-aktivitaetsnachweis.md) | Lernzeit-Anzeige: wie viele Minuten das Kind heute aktiv geübt hat – ohne dass sich Zeit absitzen lässt | Wunsch | `idee` | P2 | — | — | — |
 | [B-821](B-821-freies-ueben-info-modus-in-der-sohn-app.md) | Freies Üben ohne Münzen nach einer erledigten Aufgabe | Wunsch | `idee` | P2 | — | frontend | — |
 | [B-882](B-882-stufe-im-positions-bearbeiten.md) | Die Stufe einer bestehenden Position ändern und einen wartenden Aufstieg sehen | Wunsch | `idee` | P2 | — | beides | — |
-| [B-1049](B-1049-turmspiel-anmeldung-kind-nummer.md) | Turmspiel: beim Kindwechsel wird die Nummer angehängt, und das Kind tippt eine „Kind-Nr.“ | Defekt | `idee` | P3 | — | game | — |
+| [B-1049](B-1049-turmspiel-anmeldung-kind-nummer.md) | Turmspiel: beim Kindwechsel wird die Nummer angehängt, und das Kind tippt eine „Kind-Nr.“ | Defekt | `in-arbeit` | P3 | S | game | — |
 | [B-1101](B-1101-positions-malus-preis-gebuchter-tag.md) | Ein abgerechneter Positions-Tag zeigt den heutigen Malus der Position, nicht den gebuchten | Defekt | `idee` | P3 | — | backend | — |
 | [B-1222](B-1222-vokabel-batch-patch-halb-angewendet.md) | `PATCH creator/vocabulary/batch` speichert einen abgewiesenen Eintrag halb mit | Defekt | `idee` | P3 | — | backend | — |
 | [B-860](B-860-aufbau-weg-wettlauf-baut-kette.md) | Zwei gleichzeitige Bearbeitungen bauen am Aufbau-Weg eine Kette oder einen Kreis | Defekt | `idee` | P3 | — | backend | Migration? + Vertrag? |
@@ -1136,6 +1136,7 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1039](B-1039-umschalten-scharf-umschalttag-und-wochenziel.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung", Feld `groesse`, Feld `migration`, Feld `vertragsbruch` |
 | [B-1040](B-1040-termin-druck-zaehlt-woerter-doppelt.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…" |
 | [B-1041](B-1041-restpunkte-review-b-1037.md) | `abgenommen` | Abschnitt „Schätzung" |
+| [B-1049](B-1049-turmspiel-anmeldung-kind-nummer.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-1100](B-1100-planer-zaehlt-karten-nicht-woerter.md) | `idee` | `unverifiziert: true` |
 | [B-1102](B-1102-aufgabe-ohne-neue-woerter-an-leerer-position.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung", Feld `groesse`, Feld `migration`, Feld `vertragsbruch` |
 | [B-1150](B-1150-turm-missionstest-faellt-datumsabhaengig.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung", Feld `groesse`, Feld `migration`, Feld `vertragsbruch` |

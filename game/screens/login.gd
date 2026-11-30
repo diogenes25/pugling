@@ -34,6 +34,9 @@ var notice: String = ""
 
 ## The field the keypad writes into.
 var _target: LineEdit
+## The field was just chosen: the next digit replaces what it holds instead of being appended (B-1049: a tapped "3"
+## plus a typed "1" made child 31).
+var _fresh: bool = false
 var _sound: Button
 
 @onready var _form: VBoxContainer = %Form
@@ -61,6 +64,10 @@ func _ready() -> void:
 		_keypad.add_child(button)
 	_child.focus_entered.connect(_select.bind(_child))
 	_pin.focus_entered.connect(_select.bind(_pin))
+	# Focus fires only on the first tap; a tap on the field that has it already chooses it anew as well.
+	_child.gui_input.connect(_on_field_input.bind(_child))
+	_pin.gui_input.connect(_on_field_input.bind(_pin))
+	_add_known_children()
 	_submit.pressed.connect(_log_in)
 	_form.add_child(status)
 	status.text = notice
@@ -90,8 +97,38 @@ func _use_server(url: String) -> void:
 	_server.text = url
 
 
+## One button per child that logged in on this device: a tap fills in its number and asks for the PIN.
+func _add_known_children() -> void:
+	var known := Settings.known_children()
+	if known.is_empty():
+		return
+	var row := HBoxContainer.new()
+	row.name = "Known"
+	for number: int in known:
+		var button := UiKit.action(known[number])
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(_choose_child.bind(number, known[number]))
+		row.add_child(button)
+	_form.add_child(row)
+	_form.move_child(row, _child.get_index())
+
+
+func _choose_child(number: int, child_name: String) -> void:
+	_child.text = str(number)
+	_pin.text = ""
+	_select(_pin)
+	status.text = "Hallo %s, jetzt deine PIN." % child_name
+
+
+func _on_field_input(event: InputEvent, field: LineEdit) -> void:
+	var tap := event as InputEventMouseButton
+	if tap != null and tap.pressed and tap.button_index == MOUSE_BUTTON_LEFT:
+		_select(field)
+
+
 func _select(field: LineEdit) -> void:
 	_target = field
+	_fresh = true
 	# The field the keypad writes into is the bright one.
 	_child.modulate = Color.WHITE if field == _child else DIMMED
 	_pin.modulate = Color.WHITE if field == _pin else DIMMED
@@ -104,7 +141,8 @@ func _type(key: String) -> void:
 		"C":
 			_target.text = ""
 		_:
-			_target.text += key
+			_target.text = key if _fresh else _target.text + key
+	_fresh = false
 
 
 func _log_in() -> void:
@@ -118,6 +156,7 @@ func _log_in() -> void:
 		return
 	if result.ok:
 		Settings.save_login(_server.text, _child.text.to_int(), _pin.text)
+		Settings.remember_child(_child.text.to_int(), server.child_name)
 		logged_in.emit()
 	else:
 		status.text = result.error

@@ -28,6 +28,7 @@ func _ready() -> void:
 	_expect("login", ["Vokabel-Türme", "[Emulator]", "[Heimnetz]", "[Anmelden]", "[⌫]", "[Ton: an]"])
 	_check(UiDriver.find_button(_main, "Abmelden") == null and UiDriver.find_button(_main, "Zurück") == null,
 			"ohne Anmeldung kein Abmelden und kein Zurück")
+	_check(_main.find_child("Known", true, false) == null, "ein neues Gerät kennt noch keine Namen")
 	var tag := _main.find_children("*", "VersionTag", false, false)
 	_check(tag.size() == 1 and (tag[0] as VersionTag).text.begins_with("Version "), "die Version steht links unten")
 	# smoke_export.sh reads this line: an exported package must carry its stamp, not "Entwicklung".
@@ -47,12 +48,28 @@ func _ready() -> void:
 	_press("⌫")
 	_press("3")
 	_expect_field("Child", "3")
+	# B-1049: a digit typed into a freshly chosen field replaces it - a filled "3" plus a typed "1" is 1, not 31.
+	var child_field := _main.find_child("Child", true, false) as LineEdit
+	(_main.find_child("Pin", true, false) as LineEdit).grab_focus()
+	child_field.grab_focus()
+	_press("1")
+	_expect_field("Child", "1")
+	_press("2")
+	_expect_field("Child", "12")
+	# A second tap on the field that has the focus already chooses it anew.
+	var tap := InputEventMouseButton.new()
+	tap.button_index = MOUSE_BUTTON_LEFT
+	tap.pressed = true
+	child_field.gui_input.emit(tap)
+	_press("3")
+	_expect_field("Child", "3")
 	(_main.find_child("Pin", true, false) as LineEdit).grab_focus()
 	_type("0000")
 	await UiDriver.shot(get_tree(), "1-login")
 	_press("Anmelden")
 	await _frames(4)
-	_expect("login falsche PIN", ["PIN falsch oder Anmeldung abgelaufen."])
+	# The server cannot tell a wrong PIN from a child that does not exist, so the message names both.
+	_expect("login falsche PIN", [TowerServer.LOGIN_REFUSED])
 	_check(Settings.pin() == "", "eine falsche PIN wird nicht gespeichert")
 	_press("C")
 	_type("4711")
@@ -219,10 +236,13 @@ Lichtung  ›]", "[Einstellungen]"])
 	await _frames(8)
 	_expect("startseite nach dem lauf", ["[SPIELEN]", "Tagesaufgaben", "(Trophäen) | 98", "[Ritter  ·  Stufe 3]"])
 
-	# A restart logs in by itself and lands on the start screen with the remembered choices.
+	# A restart logs in by itself and lands on the start screen with the remembered choices. A device that logged in
+	# before names were kept (simulated: the names are gone) learns the name from that automatic login.
 	var logins := _fake.logins
+	Settings._write({"children": {}})
 	await _restart()
 	await _frames(8)
+	_check(Settings.known_children() == {3: "Testkind"}, "die selbsttätige Anmeldung merkt sich den Namen")
 	_expect("neustart", ["Testkind", "[SPIELEN]", "[Wörter\nOhne Fach  ›]"])
 	_check(_fake.logins == logins + 1 and UiDriver.find_button(_main, "Anmelden") == null, "Neustart meldet selbst an, ohne Login-Bildschirm")
 
@@ -240,12 +260,40 @@ Lichtung  ›]", "[Einstellungen]"])
 	Settings.save_login(Settings.server(), 3, "9999")
 	await _restart()
 	await _frames(8)
-	_expect("gespeicherte PIN passt nicht mehr", ["Vokabel-Türme", "[Anmelden]", "PIN falsch oder Anmeldung abgelaufen."])
+	_expect("gespeicherte PIN passt nicht mehr", ["Vokabel-Türme", "[Anmelden]", TowerServer.LOGIN_REFUSED])
 	(_main.find_child("Pin", true, false) as LineEdit).grab_focus()
 	_type("4711")
 	_press("Anmelden")
 	await _frames(8)
 	_expect("wieder angemeldet", ["[SPIELEN]"])
+
+	# Switching the child (B-1049): the brother types his number once, from then on both are buttons by name.
+	_press("Einstellungen")
+	await _frames(4)
+	_check(UiDriver.find_button(_main, "Testkind") != null and UiDriver.find_button(_main, "Testbruder") == null,
+			"die Einstellungen zeigen das Kind dieses Geräts als Knopf")
+	(_main.find_child("Child", true, false) as LineEdit).grab_focus()
+	_press("1")
+	(_main.find_child("Pin", true, false) as LineEdit).grab_focus()
+	_type("4711")
+	_press("Anmelden")
+	await _frames(8)
+	_expect("bruder angemeldet", ["Testbruder", "[SPIELEN]"])
+	_press("Einstellungen")
+	await _frames(4)
+	# A PIN started for the wrong child must not carry over to the one chosen by name.
+	(_main.find_child("Pin", true, false) as LineEdit).grab_focus()
+	_type("99")
+	_press("Testkind")
+	_expect_field("Child", "3")
+	_expect_field("Pin", "")
+	_expect("namensknopf", ["Hallo Testkind, jetzt deine PIN."])
+	_check(UiDriver.find_button(_main, "Testbruder") != null, "beide Kinder stehen als Knopf da")
+	_type("4711")
+	_press("Anmelden")
+	await _frames(8)
+	_expect("per namensknopf angemeldet", ["Testkind", "[SPIELEN]"])
+	_check(Settings.child() == 3, "der Namensknopf meldet das gewählte Kind an")
 
 	# "Abmelden" forgets the PIN; the next start would ask again.
 	_press("Einstellungen")

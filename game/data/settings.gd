@@ -60,6 +60,26 @@ static func set_skin(id: String) -> void:
 	_write({"skin": id})
 
 
+## The children that ever logged in on this device, number to name: the login offers them as buttons, so a child
+## need not know its number (B-1049).
+static func known_children() -> Dictionary[int, String]:
+	var known: Dictionary[int, String] = {}
+	var stored: Variant = _read("children", {})
+	if stored is Dictionary:
+		for number: Variant in stored:
+			known[int(number)] = str(stored[number])
+	return known
+
+
+## Remembers a child's name for the next login on this device; an empty name changes nothing.
+static func remember_child(child_number: int, child_name: String) -> void:
+	if child_name == "":
+		return
+	var known := known_children()
+	known[child_number] = child_name
+	_write({"children": known})
+
+
 ## Remembers a login that just worked.
 static func save_login(address: String, child_number: int, secret: String) -> void:
 	_write({"server": address, "child": child_number, "pin": secret})

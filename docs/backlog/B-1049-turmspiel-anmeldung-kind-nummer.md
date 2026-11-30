@@ -1,15 +1,15 @@
 ---
-tags: [typ/story, status/idee, bereich/turmspiel, rolle/student]
+tags: [typ/story, status/in-arbeit, bereich/turmspiel, rolle/student]
 aliases: [Turmspiel-Anmeldung]
-status: idee
+status: in-arbeit
 prio: P3
 art: Defekt
-groesse: ""
+groesse: "S"
 wo: "game"
-migration: ""
-vertragsbruch: ""
+migration: "nein"
+vertragsbruch: "nein"
 quelle: "Emulator-Runde 2026-11-28, Wechsel von Friedrich zu Theodor in den Einstellungen"
-unverifiziert: true
+unverifiziert: false
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
@@ -34,3 +34,17 @@ Namens-Knöpfe merken; die Meldung so fassen, dass sie auch eine falsche Kind-Nu
 ## Verlauf
 
 - **2026-11-28** — Idee aufgenommen aus der Emulator-Runde.
+- **2026-11-30** — **Gebaut (nur Spiel, kein Server):**
+  - Eine Ziffer in ein frisch gewähltes Feld ersetzt den Inhalt (`LoginScreen._fresh`). Gewählt ist ein Feld beim Fokus
+    und bei jedem weiteren Tippen darauf (`gui_input`). Danach wird wie bisher angehängt.
+  - Jedes Kind, das sich auf dem Gerät angemeldet hat, steht als Namensknopf über der Kind-Nr. (`Settings.known_children`/
+    `remember_child`). Ein Tipp setzt die Nummer, leert die PIN und fragt „Hallo …, jetzt deine PIN.“ Auch die
+    selbsttätige Anmeldung merkt sich den Namen, damit Geräte, die schon angemeldet sind, die Knöpfe ohne neue Anmeldung bekommen.
+  - Bei der Anmeldung heißt ein 401 jetzt „Kind-Nr. oder PIN falsch.“ (`TowerServer.LOGIN_REFUSED`). Für eine
+    abgelaufene Sitzung bleibt die alte Meldung.
+  - Belege: `smoke_screens` grün (neue Fälle: Ziffer ersetzt, zweiter Tipp, Bruder meldet sich an, Namensknopf, Name aus der
+    selbsttätigen Anmeldung), Regeltests 121/121. Rote Probe mit 6 Eingriffen (Anhängen statt Ersetzen, zweiter Tipp,
+    keine Knöpfe, PIN nicht leeren, kein Name bei selbsttätiger bzw. manueller Anmeldung): jeder wird rot an seiner
+    eigenen Stelle. „PIN leeren“ blieb zuerst grün, weil das Feld schon leer war; der Smoke tippt jetzt vorher „99“.
+    `smoke_api` (gegen eine echte API) nicht gefahren, dort ist nur die erwartete Meldung angepasst.
+  - **Offen für die Abnahme:** Handy-Runde: Wechsel Friedrich ↔ Theodor über die Namensknöpfe.

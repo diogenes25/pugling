@@ -3,6 +3,9 @@ extends TowerServer
 ## A server from memory with the real one's answers, for headless smoke runs and tests. It grades every second word
 ## as correct (first wrong, then right), so one run shows both outcomes; the switches below stage the rare endings.
 
+## The children this server knows, by number; the PIN is 4711 for each.
+const FAKE_CHILDREN: Dictionary[int, String] = {3: "Testkind", 1: "Testbruder"}
+
 ## Correct words a run needs.
 var goal: int = 3
 
@@ -56,10 +59,10 @@ var _played_seconds: int = 120
 
 func login(_server: String, child: int, pin: String) -> ApiResult:
 	await _hop()
-	if pin != "4711":
-		return ApiResult.failure("PIN falsch oder Anmeldung abgelaufen.")
+	if pin != "4711" or not FAKE_CHILDREN.has(child):
+		return ApiResult.failure(LOGIN_REFUSED)
 	child_id = child
-	child_name = "Testkind"
+	child_name = FAKE_CHILDREN[child]
 	logins += 1
 	return ApiResult.success({"token": "fake", "role": "Student", "id": child, "name": child_name})
 

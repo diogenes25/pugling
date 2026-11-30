@@ -15,7 +15,7 @@ func _ready() -> void:
 	var nowhere := await Api.login("http://127.0.0.1:9", 3, "0000")
 	_note("kein Server", not nowhere.ok and nowhere.error.begins_with("Server nicht erreichbar ("), nowhere.error)
 	var wrong := await Api.login(server, UiDriver.arg("child", "3").to_int(), "0000")
-	_note("login falsche PIN", not wrong.ok and wrong.error == "PIN falsch oder Anmeldung abgelaufen.", wrong.error)
+	_note("login falsche PIN", not wrong.ok and wrong.error == TowerServer.LOGIN_REFUSED, wrong.error)
 	var login := await Api.login(server, UiDriver.arg("child", "3").to_int(), UiDriver.arg("pin"))
 	_note("login", login.ok and Api.child_name != "", Api.child_name + login.error)
 	var overview := await Api.overview()

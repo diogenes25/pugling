@@ -6,6 +6,9 @@ extends Node
 ## [ApiResult]. The analyzer cannot see that the implementations are coroutines, so callers mark their await with
 ## @warning_ignore("redundant_await").
 
+## Why a login was refused: the server cannot tell a wrong PIN from a child number that does not exist (B-1049).
+const LOGIN_REFUSED: String = "Kind-Nr. oder PIN falsch."
+
 ## The logged-in child's id, set by [method login].
 var child_id: int = 0
 
