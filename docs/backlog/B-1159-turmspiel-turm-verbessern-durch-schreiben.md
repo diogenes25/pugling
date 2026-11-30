@@ -242,6 +242,27 @@ Naht zwischen Etappe 1 und 2 der Schnitt für eine Teilung (Server `M`, Spiel `L
 - **Handy:** APK bauen, Handy-Runde auf dem Xiaomi (Tastengröße, Akzente, Pause beim Schreiben) und `/smoke-test` gegen die
   Wegwerf-DB; der Rollengang als Sohn ist die Handy-Runde selbst (sinnliches Urteil, laut Backlog-Regeln beim Menschen).
 
+## Handy-Runde: Prüfliste
+
+Voraussetzung: ein Server mit den Upgrade-Endpunkten, also entweder nach dem Merge nach main und einem Neustart des
+Heimnetz-Servers (dann läuft die Migration `TowerUpgrade`) oder eine Wegwerf-API auf einer DB-Kopie über
+`tools\handy-installieren.ps1 -ApiPort <port>`. Gegen den alten Heimnetz-Server wachsen die Türme wie bisher, und es gibt
+nichts zu verbessern.
+
+1. Fünf richtige Wörter an einen Turm: Zeigt die Rückmeldung „Wörter 1/5 … 5/5“, und wippt danach „▲ Verbessern“
+   über dem Turm? Füllt sich der Ring um die Stufe?
+2. Am Turm stehen: Erscheint „Verbessern“ links neben „geben“, und ist es mit dem Daumen gut zu treffen? An der Burg
+   darf er nicht erscheinen.
+3. Schreibmaske: Steht das Spiel still (keine Skelette, die Zeit läuft nicht)? Sind die Tasten mit beiden Daumen
+   treffbar (etwa 128 px)? Verdeckt nichts die Bedeutung oder das Geschriebene?
+4. Französisch (Friedrich): Gibt ´ und dann e ein é? Sind ç und œ erreichbar?
+5. Hilfe: Kästchen und Buchstaben verständlich? Ein Leerzeichen in den Kästchen darf nichts verschieben.
+6. Zurück-Taste in der Maske: Verlässt sie die Runde, ohne dass das Pausemenü aufgeht?
+7. Bestanden: Fanfare, „Turm steigt auf Stufe 2!“, das Zeichen verschwindet. Nach dem zweiten Upgrade mit zwei
+   Wörtern: Steinturm mit Banner.
+8. Gleichgewicht: Halten die Türme ab Welle 3, obwohl Abschüsse keine Stufe mehr bringen? Wie oft schreibt das Kind in
+   einem Lauf, und wird es ihm zu viel?
+
 ## Verlauf
 
 - **2026-11-30** — angelegt als `idee` aus dem Gespräch mit dem Vater.

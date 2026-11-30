@@ -23,7 +23,7 @@ fi
 # From its own folder, so nothing can fall back to the project's files.
 cd build/testpaket
 failed=0
-for scene in smoke_screens smoke_level; do
+for scene in smoke_screens smoke_writing smoke_level; do
 	"$GODOT" --headless --main-pack game.pck "res://tests/$scene.tscn" > "$scene.log" 2>&1
 	code=$?
 	echo "$scene: exit $code, $(grep -c '^TURM' "$scene.log") log lines, $(grep -c 'ABWEICHUNG\|SCRIPT ERROR' "$scene.log") deviations or script errors"
