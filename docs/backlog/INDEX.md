@@ -12,7 +12,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 <!-- backlog-index:start -->
 <!-- Erzeugt von .claude/scripts/backlog-index.sh — nicht von Hand pflegen. -->
 
-### Offen (99)
+### Offen (95)
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -28,9 +28,6 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1154](B-1154-beute-bildschirm-nach-jeder-sitzung.md) | Beute-Bildschirm: jede Sitzung endet mit sichtbarer Belohnung | Wunsch | `idee` | P1 | — | beides | — |
 | [B-1156](B-1156-lern-level-mit-xp-balken.md) | Lern-Level je Kind mit XP-Balken auf jeder Sohn-Seite | Wunsch | `idee` | P1 | — | beides | — |
 | [B-748](B-748-vater-morgenuebersicht-tagesmission-lernstand-klausurchance.md) | Vater-Übersicht: Tagesmission geschafft? Lernstand? Chance auf die nächste Klausur? | Wunsch | `idee` | P1 | — | — | — |
-| [B-1043](B-1043-turmspiel-rekord-ohne-vokabeln.md) | Turmspiel: ein verlorener Lauf ohne eine einzige Vokabel wird als „Neuer Rekord!“ gefeiert | Defekt | `in-arbeit` | P2 | S | game | — |
-| [B-1044](B-1044-turmspiel-rekord-je-geraet-statt-je-kind.md) | Turmspiel: der Rekord gilt je Gerät statt je Kind | Defekt | `in-arbeit` | P2 | S | game | — |
-| [B-1046](B-1046-turmspiel-held-bleibt-an-hindernissen-haengen.md) | Turmspiel: der Held bleibt frontal an Lager-Kisten und Türmen stehen | Defekt | `in-arbeit` | P2 | S | game | — |
 | [B-1047](B-1047-turmspiel-schilder-ueberdecken-sich.md) | Turmspiel: Schilder, HUD und Banner überdecken sich und den Helden | Defekt | `idee` | P2 | — | game | — |
 | [B-1048](B-1048-turmspiel-woerterliste-doppelt-und-ungruppiert.md) | Turmspiel: die Wörterliste zeigt dieselbe Übung doppelt und ohne Ordnung | Defekt | `idee` | P2 | — | beides | — |
 | [B-31](B-31-geraete-vorbehalt-klang.md) | Geräte-Vorbehalt: Klang und Haptik am echten Handy gegenhören | Frage | `geschaetzt` | P2 | XS | frontend | — |
@@ -73,7 +70,6 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-781](B-781-lernzeit-anzeige-mit-aktivitaetsnachweis.md) | Lernzeit-Anzeige: wie viele Minuten das Kind heute aktiv geübt hat – ohne dass sich Zeit absitzen lässt | Wunsch | `idee` | P2 | — | — | — |
 | [B-821](B-821-freies-ueben-info-modus-in-der-sohn-app.md) | Freies Üben ohne Münzen nach einer erledigten Aufgabe | Wunsch | `idee` | P2 | — | frontend | — |
 | [B-882](B-882-stufe-im-positions-bearbeiten.md) | Die Stufe einer bestehenden Position ändern und einen wartenden Aufstieg sehen | Wunsch | `idee` | P2 | — | beides | — |
-| [B-1049](B-1049-turmspiel-anmeldung-kind-nummer.md) | Turmspiel: beim Kindwechsel wird die Nummer angehängt, und das Kind tippt eine „Kind-Nr.“ | Defekt | `in-arbeit` | P3 | S | game | — |
 | [B-1101](B-1101-positions-malus-preis-gebuchter-tag.md) | Ein abgerechneter Positions-Tag zeigt den heutigen Malus der Position, nicht den gebuchten | Defekt | `idee` | P3 | — | backend | — |
 | [B-1222](B-1222-vokabel-batch-patch-halb-angewendet.md) | `PATCH creator/vocabulary/batch` speichert einen abgewiesenen Eintrag halb mit | Defekt | `idee` | P3 | — | backend | — |
 | [B-860](B-860-aufbau-weg-wettlauf-baut-kette.md) | Zwei gleichzeitige Bearbeitungen bauen am Aufbau-Weg eine Kette oder einen Kreis | Defekt | `idee` | P3 | — | backend | Migration? + Vertrag? |
@@ -117,7 +113,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1153](B-1153-pflichtkalender-liest-ganze-malus-historie.md) | `DutyCalendar.ForChildAsync` liest die ganze Malus- und Tagesplan-Historie des Kindes | Verbesserung | `idee` | P3 | — | backend | — |
 
 <details>
-<summary>Abgenommen (664)</summary>
+<summary>Abgenommen (668)</summary>
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -147,6 +143,10 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-104](B-104-keyresult-dublette-zahlt-doppelt.md) | Derselbe Meilenstein zweimal: drei Schreibpfade laufen ungeprüft in einen Unique-Index, und dort hängt Geld | Defekt | `abgenommen` | P2 | S | backend | — |
 | [B-1040](B-1040-termin-druck-zaehlt-woerter-doppelt.md) | Zwei Positionen derselben Übung zählen ihre Wörter im Termin-Druck doppelt | Defekt | `abgenommen` | P2 | S | backend | — |
 | [B-1041](B-1041-restpunkte-review-b-1037.md) | Restpunkte aus dem Review von B-1037 (Malus je Tagesaufgabe) | Defekt | `abgenommen` | P2 | S | backend | — |
+| [B-1043](B-1043-turmspiel-rekord-ohne-vokabeln.md) | Turmspiel: ein verlorener Lauf ohne eine einzige Vokabel wird als „Neuer Rekord!“ gefeiert | Defekt | `abgenommen` | P2 | S | game | — |
+| [B-1044](B-1044-turmspiel-rekord-je-geraet-statt-je-kind.md) | Turmspiel: der Rekord gilt je Gerät statt je Kind | Defekt | `abgenommen` | P2 | S | game | — |
+| [B-1046](B-1046-turmspiel-held-bleibt-an-hindernissen-haengen.md) | Turmspiel: der Held bleibt frontal an Lager-Kisten und Türmen stehen | Defekt | `abgenommen` | P2 | S | game | — |
+| [B-1049](B-1049-turmspiel-anmeldung-kind-nummer.md) | Turmspiel: beim Kindwechsel wird die Nummer angehängt, und das Kind tippt eine „Kind-Nr.“ | Defekt | `abgenommen` | P3 | S | game | — |
 | [B-105](B-105-taegliche-belohnungsbox.md) | Tägliche Belohnungsbox: Loot-Box + Streak als positives Gegenstück zum Stick | Wunsch | `abgenommen` | P4 | S | backend | Migration |
 | [B-106](B-106-lehrwerkgetriebener-katalog.md) | Übungen hängen künftig am Lehrwerk, nicht am Kapitel | Wunsch | `abgenommen` | P1 | L | beides | — |
 | [B-107](B-107-dailybox-zufallswert-in-docs-capture.md) | `DailyBoxService` würfelt ohne Seed – der Doku-Capture-Snapshot ist dadurch nicht byte-stabil | Aufräumen | `abgenommen` | P3 | XS | backend | — |
@@ -811,7 +811,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 
 ### Nach der Abnahme entgangen (230)
 
-**Nachgeschaut: 609 von 664 abgenommenen** — und in 201 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 55 sind **unbeobachtet**, nicht sauber.
+**Nachgeschaut: 609 von 668 abgenommenen** — und in 201 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 59 sind **unbeobachtet**, nicht sauber.
 
 | Defekt | Titel | Entgangen bei | Stufe |
 | --- | --- | --- | --- |
@@ -1047,7 +1047,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-993](B-993-leerzeichen-um-den-schraegstrich.md) | Ein Leerzeichen am Schrägstrich kostet die Karte | [B-626] | `abgenommen` |
 
 <details>
-<summary>Nie nachgeschaut (55) — Arbeitsvorrat der Nachschau</summary>
+<summary>Nie nachgeschaut (59) — Arbeitsvorrat der Nachschau</summary>
 
 Abgenommen, aber nach der Abnahme nie wieder angesehen. Wer hier einen Blick tut, setzt
 danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst zählt der Blick nicht.
@@ -1059,6 +1059,10 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-1021](B-1021-einfuehrungstag-am-sonntag-oder-in-der-pause.md) | Der verschonte Einführungstag (B-432) kann auf den freien Sonntag oder in eine Pause fallen – der Montag danach kostet Malus |
 | [B-1022](B-1022-sohn-tag-zeigt-malus-frist-am-sonntag.md) | Die Arcade zeigt am Sonntag und in einer Pause „noch N Std. · −X Münzen“, obwohl der Server nichts abbucht |
 | [B-1038](B-1038-dosis-aus-der-tagesaufgabe.md) | Im scharfen Modus nennt die Tagesaufgabe die Zahl der neuen Wörter |
+| [B-1043](B-1043-turmspiel-rekord-ohne-vokabeln.md) | Turmspiel: ein verlorener Lauf ohne eine einzige Vokabel wird als „Neuer Rekord!“ gefeiert |
+| [B-1044](B-1044-turmspiel-rekord-je-geraet-statt-je-kind.md) | Turmspiel: der Rekord gilt je Gerät statt je Kind |
+| [B-1046](B-1046-turmspiel-held-bleibt-an-hindernissen-haengen.md) | Turmspiel: der Held bleibt frontal an Lager-Kisten und Türmen stehen |
+| [B-1049](B-1049-turmspiel-anmeldung-kind-nummer.md) | Turmspiel: beim Kindwechsel wird die Nummer angehängt, und das Kind tippt eine „Kind-Nr.“ |
 | [B-1150](B-1150-turm-missionstest-faellt-datumsabhaengig.md) | `TowerGameCollectTests.SpielAufgaben_WerdenAmLaufendeUeberDieMissionenAbgerechnet` fällt seit dem 2026-11-29 |
 | [B-1158](B-1158-wissens-prozent-je-vokabel.md) | Wissens-Prozent je Vokabel: wie wertig ist das Wissen? |
 | [B-1159](B-1159-turmspiel-turm-verbessern-durch-schreiben.md) | Turmspiel: ein Turm wird erst besser, wenn seine Vokabeln aufgeschrieben wurden |
@@ -1136,10 +1140,10 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1039](B-1039-umschalten-scharf-umschalttag-und-wochenziel.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung", Feld `groesse`, Feld `migration`, Feld `vertragsbruch` |
 | [B-1040](B-1040-termin-druck-zaehlt-woerter-doppelt.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…" |
 | [B-1041](B-1041-restpunkte-review-b-1037.md) | `abgenommen` | Abschnitt „Schätzung" |
-| [B-1043](B-1043-turmspiel-rekord-ohne-vokabeln.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
-| [B-1044](B-1044-turmspiel-rekord-je-geraet-statt-je-kind.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
-| [B-1046](B-1046-turmspiel-held-bleibt-an-hindernissen-haengen.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
-| [B-1049](B-1049-turmspiel-anmeldung-kind-nummer.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
+| [B-1043](B-1043-turmspiel-rekord-ohne-vokabeln.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
+| [B-1044](B-1044-turmspiel-rekord-je-geraet-statt-je-kind.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
+| [B-1046](B-1046-turmspiel-held-bleibt-an-hindernissen-haengen.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
+| [B-1049](B-1049-turmspiel-anmeldung-kind-nummer.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-1100](B-1100-planer-zaehlt-karten-nicht-woerter.md) | `idee` | `unverifiziert: true` |
 | [B-1102](B-1102-aufgabe-ohne-neue-woerter-an-leerer-position.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung", Feld `groesse`, Feld `migration`, Feld `vertragsbruch` |
 | [B-1150](B-1150-turm-missionstest-faellt-datumsabhaengig.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung", Feld `groesse`, Feld `migration`, Feld `vertragsbruch` |

@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/turmspiel, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/turmspiel, rolle/student]
 aliases: [Turmspiel-Rekord ohne Lernen]
-status: in-arbeit
+status: abgenommen
 prio: P2
 art: Defekt
 groesse: "S"
@@ -45,3 +45,7 @@ gefallenen Burg überhaupt gefeiert werden?
     Nebenbefund: die Bogen-Prüfung „Steinturm wirft im Bogen“ in `_tower_ranks` wackelte im vollen Level-Smoke einmal
     (höchster Punkt 4,3 statt 6,0); allein dreimal grün, auf HEAD grün, im zweiten vollen Lauf grün.
   - **Offen für die Abnahme:** Handy-Runde (Friedrich und Theodor nacheinander auf einem Gerät).
+- **2026-11-30** — **Abgenommen.** Handy-Runde (Rollengang) am Xiaomi gegen den Heimnetz-Server mit der APK
+  „2026-11-30 23:36 · 68118a63“ (B-1049, B-1043, B-1044, B-1046 gemeinsam). Vorher war `tests/smoke_export.sh`
+  grün: screens/writing/level mit je 0 Abweichungen. Der Vater meldete zur Prüfliste „Alles gut“, ohne Befund.
+  Commit: `309dca95`. Ein `pugling-reviewer` lief nicht, weil es keine Backend-Änderung gab.

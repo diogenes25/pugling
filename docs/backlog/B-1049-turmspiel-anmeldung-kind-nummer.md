@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/turmspiel, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/turmspiel, rolle/student]
 aliases: [Turmspiel-Anmeldung]
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Defekt
 groesse: "S"
@@ -48,3 +48,7 @@ Namens-Knöpfe merken; die Meldung so fassen, dass sie auch eine falsche Kind-Nu
     eigenen Stelle. „PIN leeren“ blieb zuerst grün, weil das Feld schon leer war; der Smoke tippt jetzt vorher „99“.
     `smoke_api` (gegen eine echte API) nicht gefahren, dort ist nur die erwartete Meldung angepasst.
   - **Offen für die Abnahme:** Handy-Runde: Wechsel Friedrich ↔ Theodor über die Namensknöpfe.
+- **2026-11-30** — **Abgenommen.** Handy-Runde (Rollengang) am Xiaomi gegen den Heimnetz-Server mit der APK
+  „2026-11-30 23:36 · 68118a63“ (B-1049, B-1043, B-1044, B-1046 gemeinsam). Vorher war `tests/smoke_export.sh`
+  grün: screens/writing/level mit je 0 Abweichungen. Der Vater meldete zur Prüfliste „Alles gut“, ohne Befund.
+  Commit: `9249f359`. Ein `pugling-reviewer` lief nicht, weil es keine Backend-Änderung gab.

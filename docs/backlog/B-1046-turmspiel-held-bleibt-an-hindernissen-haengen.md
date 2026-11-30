@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/turmspiel, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/turmspiel, rolle/student]
 aliases: [Turmspiel-Held gleitet nicht um Hindernisse]
-status: in-arbeit
+status: abgenommen
 prio: P2
 art: Defekt
 groesse: "S"
@@ -50,3 +50,7 @@ gut einer Einheit sperren – man sieht nicht, woran man hängt.
     Godot-Editor) Armbrust und Bogen, beide allein und auf HEAD grün.
   - **Nicht geprüft:** die Verdrahtung in `Hero.move` (kein Test fährt den Helden frontal an einen Turm) und das
     Gefühl am Daumen. **Offen für die Abnahme:** Handy-Runde: frontal an Turm und Zelt laufen.
+- **2026-11-30** — **Abgenommen.** Handy-Runde (Rollengang) am Xiaomi gegen den Heimnetz-Server mit der APK
+  „2026-11-30 23:36 · 68118a63“ (B-1049, B-1043, B-1044, B-1046 gemeinsam). Vorher war `tests/smoke_export.sh`
+  grün: screens/writing/level mit je 0 Abweichungen. Der Vater meldete zur Prüfliste „Alles gut“, ohne Befund.
+  Commit: `68118a63`. Ein `pugling-reviewer` lief nicht, weil es keine Backend-Änderung gab.
