@@ -161,6 +161,27 @@ public sealed class StudentApi(HttpClient http)
     public Task<TowerRunEndResult> EndTowerRunAsync(int childId, int runId, EndTowerRunDto dto, CancellationToken ct = default) =>
         Http.PostAsync<TowerRunEndResult>($"{Root}/children/{childId}/tower-game/runs/{runId}/end", dto, ct);
 
+    /// <summary>The towers of a tower-game run: level and the words each received since its last upgrade.</summary>
+    public Task<IReadOnlyList<TowerSlotState>> GetTowersAsync(int childId, int runId, CancellationToken ct = default) =>
+        Http.GetAsync<IReadOnlyList<TowerSlotState>>($"{Root}/children/{childId}/tower-game/runs/{runId}/towers", ct);
+
+    /// <summary>Starts the writing round that upgrades the tower at <paramref name="slot"/>.</summary>
+    public Task<TowerUpgradeState> StartTowerUpgradeAsync(int childId, int runId, int slot, CancellationToken ct = default) =>
+        Http.PostAsync<TowerUpgradeState>($"{Root}/children/{childId}/tower-game/runs/{runId}/towers/{slot}/upgrade", null, ct);
+
+    /// <summary>Chooses a stronger help for the word asked now in the open writing round.</summary>
+    public Task<TowerUpgradeState> EaseTowerUpgradeAsync(int childId, int runId, EaseTowerUpgradeDto dto, CancellationToken ct = default) =>
+        Http.PostAsync<TowerUpgradeState>($"{Root}/children/{childId}/tower-game/runs/{runId}/upgrade/ease", dto, ct);
+
+    /// <summary>Sends the written answer for the word asked now and returns the server's grading.</summary>
+    public Task<TowerUpgradeAnswerResult> AnswerTowerUpgradeAsync(int childId, int runId, AnswerTowerUpgradeDto dto,
+        CancellationToken ct = default) =>
+        Http.PostAsync<TowerUpgradeAnswerResult>($"{Root}/children/{childId}/tower-game/runs/{runId}/upgrade/answer", dto, ct);
+
+    /// <summary>Leaves the open writing round; the tower keeps its words.</summary>
+    public Task<TowerUpgradeState> CancelTowerUpgradeAsync(int childId, int runId, CancellationToken ct = default) =>
+        Http.PostAsync<TowerUpgradeState>($"{Root}/children/{childId}/tower-game/runs/{runId}/upgrade/cancel", null, ct);
+
     /// <summary>The tower game's hero skins with their prices and what the child owns.</summary>
     public Task<TowerSkinState> GetTowerSkinsAsync(int childId, CancellationToken ct = default) =>
         Http.GetAsync<TowerSkinState>($"{Root}/children/{childId}/tower-game/skins", ct);

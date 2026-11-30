@@ -94,6 +94,87 @@ public class TowerGameController(TowerGameService game) : ControllerBase
         return outcome.Value is { } result ? result : this.ProblemWithCode(outcome.Error!.Value, outcome.Detail!);
     }
 
+    /// <summary>
+    /// The towers of a run by the server's count (B-1159): level, the words each received since its last upgrade, and
+    /// whether that is enough for one.
+    /// </summary>
+    [HttpGet("runs/{runId:int}/towers")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<IReadOnlyList<TowerSlotState>>> Towers(int childId, int runId, CancellationToken ct)
+    {
+        var outcome = await game.TowersAsync(childId, runId, ct);
+        return outcome.Value is { } towers ? Ok(towers) : this.ProblemWithCode(outcome.Error!.Value, outcome.Detail!);
+    }
+
+    /// <summary>
+    /// Starts a writing round that upgrades the tower at <paramref name="slot"/> (B-1159): its words are asked one after
+    /// the other by their meaning, the learnt word is written. A round still open in the level is left.
+    /// <c>400 validation_error</c> for a place outside the field, <c>409 tower_upgrade_not_ready</c> below five words,
+    /// <c>409 tower_game_run_closed</c> once the level is over.
+    /// </summary>
+    [HttpPost("runs/{runId:int}/towers/{slot:int}/upgrade")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<TowerUpgradeState>> StartUpgrade(int childId, int runId, int slot, CancellationToken ct)
+    {
+        if (!User.IsStudent()) return Forbid();
+        var outcome = await game.StartUpgradeAsync(childId, runId, slot, ct);
+        return outcome.Value is { } state ? state : this.ProblemWithCode(outcome.Error!.Value, outcome.Detail!);
+    }
+
+    /// <summary>
+    /// Chooses a help for the word asked now: letter boxes, then the letters - only a stronger one, only before the
+    /// answer. <c>400 validation_error</c> otherwise, <c>409 tower_upgrade_none</c> without an open round.
+    /// </summary>
+    [HttpPost("runs/{runId:int}/upgrade/ease")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<TowerUpgradeState>> EaseUpgrade(int childId, int runId, EaseTowerUpgradeDto dto,
+        CancellationToken ct)
+    {
+        if (!User.IsStudent()) return Forbid();
+        var outcome = await game.EaseUpgradeAsync(childId, runId, dto, ct);
+        return outcome.Value is { } state ? state : this.ProblemWithCode(outcome.Error!.Value, outcome.Detail!);
+    }
+
+    /// <summary>
+    /// Grades the written answer for the word asked now and books it in the child's learning progress (source
+    /// <c>Game</c>, its typing stage). The word is revealed in the result. <c>409 tower_upgrade_none</c> without an open
+    /// round, <c>409 concurrency_conflict</c> for a second answer sent at the same time.
+    /// </summary>
+    [HttpPost("runs/{runId:int}/upgrade/answer")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<TowerUpgradeAnswerResult>> AnswerUpgrade(int childId, int runId, AnswerTowerUpgradeDto dto,
+        CancellationToken ct)
+    {
+        if (!User.IsStudent()) return Forbid();
+        var outcome = await game.AnswerUpgradeAsync(childId, runId, dto, ct);
+        return outcome.Value is { } result ? result : this.ProblemWithCode(outcome.Error!.Value, outcome.Detail!);
+    }
+
+    /// <summary>Leaves the open writing round; nothing of it is kept and the tower keeps its words. <c>409 tower_upgrade_none</c> without one.</summary>
+    [HttpPost("runs/{runId:int}/upgrade/cancel")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<TowerUpgradeState>> CancelUpgrade(int childId, int runId, CancellationToken ct)
+    {
+        if (!User.IsStudent()) return Forbid();
+        var outcome = await game.CancelUpgradeAsync(childId, runId, ct);
+        return outcome.Value is { } state ? state : this.ProblemWithCode(outcome.Error!.Value, outcome.Detail!);
+    }
+
     /// <summary>The hero skins of the game with their prices in gems and what the child owns.</summary>
     [HttpGet("skins")]
     [ProducesResponseType(StatusCodes.Status200OK)]

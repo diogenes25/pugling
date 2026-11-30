@@ -110,6 +110,8 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
     public DbSet<TowerGameRunItem> TowerGameRunItems => Set<TowerGameRunItem>();
     public DbSet<TowerTrophyReward> TowerTrophyRewards => Set<TowerTrophyReward>();
     public DbSet<TowerGameChest> TowerGameChests => Set<TowerGameChest>();
+    public DbSet<TowerUpgradeRound> TowerUpgradeRounds => Set<TowerUpgradeRound>();
+    public DbSet<TowerUpgradeWord> TowerUpgradeWords => Set<TowerUpgradeWord>();
     public DbSet<MixedReviewRun> MixedReviewRuns => Set<MixedReviewRun>();
     public DbSet<MixedReviewCard> MixedReviewCards => Set<MixedReviewCard>();
 
@@ -1017,6 +1019,20 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
             e.HasIndex(i => new { i.RunId, i.ExerciseItemId }).IsUnique();
             e.HasOne(i => i.Run).WithMany(r => r.Items).HasForeignKey(i => i.RunId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(i => i.ExerciseItem).WithMany().HasForeignKey(i => i.ExerciseItemId).OnDelete(DeleteBehavior.Cascade);
+        });
+        // Writing rounds that upgrade a tower (B-1159): one open round per run (filtered unique index, a second start
+        // collides instead of running two), the stamp serializes the answers of a round. Both die with their run.
+        modelBuilder.Entity<TowerUpgradeRound>(e =>
+        {
+            e.HasIndex(r => r.RunId).IsUnique().HasFilter("[EndedAt] IS NULL");
+            e.Property(r => r.ConcurrencyStamp).IsConcurrencyToken();
+            e.HasOne(r => r.Run).WithMany().HasForeignKey(r => r.RunId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<TowerUpgradeWord>(e =>
+        {
+            e.HasIndex(w => new { w.RoundId, w.Order }).IsUnique();
+            e.HasOne(w => w.Round).WithMany(r => r.Words).HasForeignKey(w => w.RoundId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(w => w.RunItem).WithMany().HasForeignKey(w => w.RunItemId).OnDelete(DeleteBehavior.Cascade);
         });
         // What the game paid beyond a run: one row per reached trophy step and per opened chest of a day. The unique
         // indexes are the guards against a double payout; both die with the child, the gems stay in the ledger.

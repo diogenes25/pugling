@@ -197,6 +197,53 @@ public class TowerGameRunItem
     /// trophies of the run follow the learning state at its start and not the boxes the run itself moved.
     /// </summary>
     public int Value { get; set; }
+    /// <summary>
+    /// The tower place (0 to <c>TowerGameService.TowerSlots</c>-1) whose tower received the word with its first correct
+    /// assignment (B-1159); <c>null</c> while the word is unsolved or went to the castle. The first place wins, so a client
+    /// can name a place for a word it solved, but never count the same word for a second tower.
+    /// </summary>
+    public int? Slot { get; set; }
+    /// <summary>When a passed upgrade of <see cref="Slot"/> used the word up; <c>null</c> while it still counts for the next one.</summary>
+    public DateTime? ConsumedAt { get; set; }
+}
+
+/// <summary>
+/// A writing round that upgrades one tower of a run (B-1159): the child writes the words the tower received, one after
+/// the other in a frozen random order, and the round passes once the points reach the goal. It lives on the server, not
+/// in a sealed client state, so an old state cannot be replayed; one open round per run (filtered unique index), and
+/// <see cref="ConcurrencyStamp"/> keeps a double tap from grading the same word twice.
+/// </summary>
+public class TowerUpgradeRound
+{
+    public int Id { get; set; }
+    public int RunId { get; set; }
+    public TowerGameRun? Run { get; set; }
+    /// <summary>The tower place being upgraded.</summary>
+    public int Slot { get; set; }
+    public DateTime StartedAt { get; set; }
+    /// <summary>Set when the round passed, failed or was left; <c>null</c> while it runs.</summary>
+    public DateTime? EndedAt { get; set; }
+    /// <summary>Whether the round reached the goal; a passed round raises the tower one level.</summary>
+    public bool Succeeded { get; set; }
+    public int Points { get; set; }
+    public Guid ConcurrencyStamp { get; set; } = Guid.NewGuid();
+    public List<TowerUpgradeWord> Words { get; set; } = [];
+}
+
+/// <summary>One word of a writing round, in the order it is asked; answered exactly once (a miss ends the word, B-1159 decision 4).</summary>
+public class TowerUpgradeWord
+{
+    public int Id { get; set; }
+    public int RoundId { get; set; }
+    public TowerUpgradeRound? Round { get; set; }
+    public int RunItemId { get; set; }
+    public TowerGameRunItem? RunItem { get; set; }
+    public int Order { get; set; }
+    /// <summary>The help the child chose before answering; it decides what a right answer is worth.</summary>
+    public TowerUpgradeEase Ease { get; set; }
+    public DateTime? AnsweredAt { get; set; }
+    public bool Correct { get; set; }
+    public int Points { get; set; }
 }
 
 /// <summary>

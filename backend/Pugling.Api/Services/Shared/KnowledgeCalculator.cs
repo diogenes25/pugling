@@ -35,9 +35,13 @@ public static class KnowledgeCalculator
     /// <summary>The most a word loses by waiting: half of its grade, so a once-known word never falls back to nothing.</summary>
     public const int MaxDecayPercent = 50;
 
-    /// <summary>The weight a right answer of this stage carries; 0 for a stage that is no evidence (unknown value).</summary>
+    /// <summary>
+    /// The weight a right answer of this stage carries; 0 for a stage that is no evidence (unknown value). A tower assignment
+    /// is a pick; a word written in the game's tower upgrade (B-1159) carries its typing stage and weighs like it does in
+    /// practice, so the game is capped at the pick only where it lets the child pick.
+    /// </summary>
     public static int WeightOf(int stageValue, ItemReviewSource source) =>
-        source == ItemReviewSource.Game
+        source == ItemReviewSource.Game && stageValue == TowerGameService.AssignStage
             ? PickWeight
             : (TestStage)stageValue switch
             {

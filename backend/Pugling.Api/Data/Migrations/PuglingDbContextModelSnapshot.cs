@@ -3599,6 +3599,9 @@ namespace Pugling.Api.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime?>("ConsumedAt")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("ExerciseItemId")
                         .HasColumnType("INTEGER");
 
@@ -3606,6 +3609,9 @@ namespace Pugling.Api.Data.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("RunId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("Slot")
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime?>("SolvedAt")
@@ -3648,6 +3654,81 @@ namespace Pugling.Api.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("TowerTrophyRewards");
+                });
+
+            modelBuilder.Entity("Pugling.Api.Models.TowerUpgradeRound", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("EndedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Points")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("RunId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Slot")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Succeeded")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RunId")
+                        .IsUnique()
+                        .HasFilter("[EndedAt] IS NULL");
+
+                    b.ToTable("TowerUpgradeRounds");
+                });
+
+            modelBuilder.Entity("Pugling.Api.Models.TowerUpgradeWord", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("AnsweredAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Correct")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Ease")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Points")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("RoundId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("RunItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RunItemId");
+
+                    b.HasIndex("RoundId", "Order")
+                        .IsUnique();
+
+                    b.ToTable("TowerUpgradeWords");
                 });
 
             modelBuilder.Entity("Pugling.Api.Models.VocabTag", b =>
@@ -5208,6 +5289,36 @@ namespace Pugling.Api.Data.Migrations
                     b.Navigation("Child");
                 });
 
+            modelBuilder.Entity("Pugling.Api.Models.TowerUpgradeRound", b =>
+                {
+                    b.HasOne("Pugling.Api.Models.TowerGameRun", "Run")
+                        .WithMany()
+                        .HasForeignKey("RunId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Run");
+                });
+
+            modelBuilder.Entity("Pugling.Api.Models.TowerUpgradeWord", b =>
+                {
+                    b.HasOne("Pugling.Api.Models.TowerUpgradeRound", "Round")
+                        .WithMany("Words")
+                        .HasForeignKey("RoundId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Pugling.Api.Models.TowerGameRunItem", "RunItem")
+                        .WithMany()
+                        .HasForeignKey("RunItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Round");
+
+                    b.Navigation("RunItem");
+                });
+
             modelBuilder.Entity("Pugling.Api.Models.VocabTagLink", b =>
                 {
                     b.HasOne("Pugling.Api.Models.VocabTag", "VocabTag")
@@ -5404,6 +5515,11 @@ namespace Pugling.Api.Data.Migrations
             modelBuilder.Entity("Pugling.Api.Models.TowerGameRun", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("Pugling.Api.Models.TowerUpgradeRound", b =>
+                {
+                    b.Navigation("Words");
                 });
 
             modelBuilder.Entity("Pugling.Api.Models.VocabTag", b =>

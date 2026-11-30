@@ -257,6 +257,10 @@ public static class ApiErrors
     public static readonly ApiError TowerGameRunClosed = new("tower_game_run_closed", 409, "Tower game run is closed.");
     /// <summary>The tower game's chest cannot be opened: it is not full yet, or today's chest is already opened (409).</summary>
     public static readonly ApiError TowerGameChestNone = new("tower_game_chest_none", 409, "No game chest to open.");
+    /// <summary>The tower has not received enough words since its last upgrade to start a writing round (B-1159, 409).</summary>
+    public static readonly ApiError TowerUpgradeNotReady = new("tower_upgrade_not_ready", 409, "Tower cannot be upgraded yet.");
+    /// <summary>The run has no open writing round to ease or answer (B-1159, 409).</summary>
+    public static readonly ApiError TowerUpgradeNone = new("tower_upgrade_none", 409, "No open tower upgrade.");
     /// <summary>The homework is accepted and its coins are booked (B-760): it takes no further hand-in or verdict (409).</summary>
     public static readonly ApiError HomeworkAccepted = new("homework_accepted", 409, "Homework already accepted.");
     /// <summary>

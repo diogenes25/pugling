@@ -47,8 +47,9 @@ public class MetricsService(PuglingDbContext db, PositionProgressService progres
                 await calendar.ForChildAsync(childId, ct), today),
 
             ProgressMetric.TowerWordsCorrect => await db.ItemReviewEvents
-                .Where(e => e.ChildId == childId && e.Source == ItemReviewSource.Game && e.WasCorrect
-                    && e.Day >= lo && e.Day <= hi)
+                // Assignments only: a word written in a tower upgrade (B-1159) is no tower word of its own.
+                .Where(e => e.ChildId == childId && e.Source == ItemReviewSource.Game
+                    && e.StageValue == TowerGameService.AssignStage && e.WasCorrect && e.Day >= lo && e.Day <= hi)
                 .CountAsync(ct),
 
             // The wave is on record only once a run ended, cut to what its play time covers.

@@ -24,9 +24,9 @@ namespace Pugling.Api.Services.Student;
 /// away for a day without play - the duty and its penalty live in the learning part.
 /// </para>
 /// </summary>
-public class TowerGameService(PuglingDbContext db, IDataProtectionProvider protection, ItemProgressService progress,
+public partial class TowerGameService(PuglingDbContext db, IDataProtectionProvider protection, ItemProgressService progress,
     LearningDay learningDay, IOptions<TowerGameOptions> options, TimeProvider time, GamificationService gamification,
-    DutyCalendar calendar, WalletService wallet)
+    DutyCalendar calendar, WalletService wallet, AnswerGrader grader)
 {
     /// <summary>The tower value of a new or weak word (<see cref="WordValue"/>) - what "a new word" means in the game.</summary>
     public const int NewWordValue = 3;
@@ -256,7 +256,8 @@ public class TowerGameService(PuglingDbContext db, IDataProtectionProvider prote
     /// <summary>Correct tower-game assignments per learning day within [<paramref name="from"/>, <paramref name="to"/>].</summary>
     private async Task<Dictionary<DateOnly, int>> CorrectPerDayAsync(int childId, DateOnly from, DateOnly to, CancellationToken ct) =>
         await db.ItemReviewEvents.AsNoTracking()
-            .Where(e => e.ChildId == childId && e.Source == ItemReviewSource.Game && e.WasCorrect && e.Day >= from && e.Day <= to)
+            .Where(e => e.ChildId == childId && e.Source == ItemReviewSource.Game && e.StageValue == AssignStage && e.WasCorrect
+                && e.Day >= from && e.Day <= to)
             .GroupBy(e => e.Day)
             .Select(g => new { Day = g.Key, Count = g.Count() })
             .ToDictionaryAsync(g => g.Day, g => g.Count, ct);
@@ -331,6 +332,8 @@ public class TowerGameService(PuglingDbContext db, IDataProtectionProvider prote
     /// </summary>
     public async Task<Outcome<TowerAssignResult>> AssignAsync(int childId, AssignTowerTokenDto dto, CancellationToken ct)
     {
+        if (dto.Slot is < 0 or >= TowerSlots)
+            return Outcome<TowerAssignResult>.Fail(ApiErrors.ValidationError, $"The tower place must be between 0 and {TowerSlots - 1}.");
         if (Open(dto.TowerId, childId, dto.RunId, 'T') is not { } towerItem
             || Open(dto.TokenId, childId, dto.RunId, 'K') is not { } tokenItem)
             return Outcome<TowerAssignResult>.NotFound;
@@ -360,16 +363,22 @@ public class TowerGameService(PuglingDbContext db, IDataProtectionProvider prote
 
         var item = new ContentItem(0, tower.Meaning, tower.Foreign, [tower.Foreign], ItemId: tower.ItemId,
             VocabularyId: tower.VocabularyId);
-        var knowledge = await progress.RecordAsync(childId, tower.ExerciseId, item, correct, 0, token.Foreign, ItemReviewSource.Game,
-            run.PlanPositionId, today, countsForMastery, accentSlip: false,
+        var knowledge = await progress.RecordAsync(childId, tower.ExerciseId, item, correct, AssignStage, token.Foreign,
+            ItemReviewSource.Game, run.PlanPositionId, today, countsForMastery, accentSlip: false,
             // B-732: a tower is a pick among the words on the board, never typed - no error kind.
             errorKind: null, ct);
-        if (correct) runItem.SolvedAt ??= time.GetUtcNow().UtcDateTime;
+        if (correct)
+        {
+            runItem.SolvedAt ??= time.GetUtcNow().UtcDateTime;
+            // B-1159: the word counts for the tower that got it first; a second place for the same word changes nothing.
+            if (runItem.Slot is null && runItem.ConsumedAt is null) runItem.Slot = dto.Slot;
+        }
         // Playing is play time, with or without heartbeats: a client that never beats must not escape the minute limit.
         Beat(run);
         await db.SaveChangesAsync(ct);
 
-        return new TowerAssignResult(correct, tower.Foreign, knowledge);
+        return new TowerAssignResult(correct, tower.Foreign, knowledge,
+            dto.Slot is { } slot ? await SlotStateAsync(run.Id, slot, ct) : null);
     }
 
     /// <summary>
@@ -422,6 +431,8 @@ public class TowerGameService(PuglingDbContext db, IDataProtectionProvider prote
         var now = time.GetUtcNow().UtcDateTime;
         Beat(run);
         run.EndedAt = now;
+        // A writing round still open when the level ends is left (B-1159 decision 5).
+        await LeaveOpenRoundsAsync(run, now, ct);
         run.Won = solved >= goal;
         run.CoinsAwarded = run.Won ? Math.Clamp(opts.DailyCoinCap - coinsBefore, 0, opts.CoinsPerWin) : 0;
         run.Wave = AcceptedWave(reportedWave, run.PlayedSeconds, opts.MinSecondsPerWave);

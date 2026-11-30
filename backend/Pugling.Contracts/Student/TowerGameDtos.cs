@@ -81,14 +81,79 @@ public record TowerTarget(string TowerId, string Prompt, int Value);
 /// </summary>
 public record TowerToken(string TokenId, string Word, string? SpeechLang = null);
 
-/// <summary>Assigns a token to a tower; both ids come from the run <paramref name="RunId"/>.</summary>
-public record AssignTowerTokenDto(int RunId, string TokenId, string TowerId);
+/// <summary>
+/// Assigns a token to a tower; both ids come from the run <paramref name="RunId"/>. <paramref name="Slot"/> (B-1159) is
+/// the place of the tower in the game (0 to <see cref="TowerRunResponse.TowerSlots"/>-1): a correct word counts for that
+/// tower's next upgrade. Without it (the castle, an older app) the word counts for no tower.
+/// </summary>
+public record AssignTowerTokenDto(int RunId, string TokenId, string TowerId, int? Slot = null);
 
 /// <summary>
 /// The graded assignment. <paramref name="Expected"/> is the word the tower asked for (revealed after the answer).
 /// <paramref name="Knowledge"/> (B-1158) is how the answer moved the knowledge grade of the tower's word; the game may ignore it.
+/// <paramref name="Tower"/> (B-1159) is the tower at the given place afterwards; <c>null</c> when the assignment named none.
 /// </summary>
-public record TowerAssignResult(bool Correct, string Expected, KnowledgeJump? Knowledge = null);
+public record TowerAssignResult(bool Correct, string Expected, KnowledgeJump? Knowledge = null, TowerSlotState? Tower = null);
+
+/// <summary>
+/// A tower of a run by the server's count (B-1159). <paramref name="Level"/> starts at 1 and rises only with a passed
+/// writing round; <paramref name="Words"/> are the words it received that no upgrade used up yet, and
+/// <paramref name="UpgradeReady"/> says they are enough to start one (<paramref name="WordsNeeded"/>).
+/// </summary>
+public record TowerSlotState(int Slot, int Level, int Words, int WordsNeeded, bool UpgradeReady);
+
+/// <summary>
+/// The help for a word of a writing round (B-1159), chosen before the answer: <see cref="Free"/> writes from memory,
+/// <see cref="LetterBoxes"/> shows one box per letter, <see cref="LetterScramble"/> gives the letters to put in order.
+/// The easier the help, the fewer points a right answer brings.
+/// </summary>
+public enum TowerUpgradeEase
+{
+    /// <summary>Written from memory alone.</summary>
+    Free,
+    /// <summary>One box per letter to type.</summary>
+    LetterBoxes,
+    /// <summary>The letters of the word, shuffled, to put in order.</summary>
+    LetterScramble,
+}
+
+/// <summary>
+/// The word asked now: its place <paramref name="Order"/> in the round (sent back with the help and the answer, so a
+/// repeated tap cannot land on the next word), the meaning (German) to write the learnt word for, and the help the child
+/// chose. <paramref name="Pattern"/> is the letter-box mask (an underscore per letter to type, every other character
+/// fixed) once a help is chosen, or the word boundaries of a scramble of several words; <paramref name="Letters"/> are the
+/// shuffled letters of the scramble help. <paramref name="Scramblable"/> says whether the scramble help can be chosen
+/// (one or more words of 2 to 12 letters without hyphen or apostrophe).
+/// </summary>
+public record TowerUpgradePrompt(int Order, string Prompt, TowerUpgradeEase Ease, string? Pattern, IReadOnlyList<string>? Letters,
+    bool Scramblable);
+
+/// <summary>
+/// A writing round that upgrades a tower (B-1159). <paramref name="Points"/> of <paramref name="PointsNeeded"/> are
+/// collected; <paramref name="WordsLeft"/> are still to come, <paramref name="Current"/> is the word asked now
+/// (<c>null</c> once the round is over). <paramref name="Succeeded"/> is <c>null</c> while the round runs, <c>true</c>
+/// once it passed (the tower rose one level and its words are used up) and <c>false</c> once the goal was out of reach
+/// or the round was left (the tower keeps its words). <paramref name="Tower"/> is the tower afterwards.
+/// </summary>
+public record TowerUpgradeState(int Slot, int Points, int PointsNeeded, int WordsLeft, TowerUpgradePrompt? Current,
+    bool? Succeeded, TowerSlotState Tower);
+
+/// <summary>
+/// Chooses the help for the word at <paramref name="Order"/> (the word asked now); only a stronger help than the current
+/// one, and only before its answer. Once shown, a help binds: leaving the round then books the word as a miss.
+/// </summary>
+public record EaseTowerUpgradeDto(int Order, TowerUpgradeEase Ease);
+
+/// <summary>The written answer for the word at <paramref name="Order"/> (the word asked now).</summary>
+public record AnswerTowerUpgradeDto(int Order, string GivenAnswer);
+
+/// <summary>
+/// The graded answer of a writing round. <paramref name="Expected"/> is the word that was asked (revealed after the
+/// answer), <paramref name="PointsAwarded"/> what the answer brought (0 for a miss), <paramref name="Knowledge"/> how it
+/// moved the word's knowledge grade, <paramref name="State"/> the round afterwards.
+/// </summary>
+public record TowerUpgradeAnswerResult(bool Correct, string Expected, int PointsAwarded, KnowledgeJump? Knowledge,
+    TowerUpgradeState State);
 
 /// <summary>
 /// Play time after a heartbeat. <paramref name="TimeUp"/> is set once the daily limit plus the grace time for the running

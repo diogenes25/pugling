@@ -16194,6 +16194,469 @@
         }
       }
     },
+    "/api/v1/student/children/{childId}/tower-game/runs/{runId}/towers": {
+      "get": {
+        "tags": [
+          "Student \u2013 Tower Game"
+        ],
+        "summary": "The towers of a run by the server\u0027s count (B-1159): level, the words each received since its last upgrade, and\nwhether that is enough for one.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TowerSlotState"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/student/children/{childId}/tower-game/runs/{runId}/towers/{slot}/upgrade": {
+      "post": {
+        "tags": [
+          "Student \u2013 Tower Game"
+        ],
+        "summary": "Starts a writing round that upgrades the tower at slot (B-1159): its words are asked one after\nthe other by their meaning, the learnt word is written. A round still open in the level is left.\n\u0060400 validation_error\u0060 for a place outside the field, \u0060409 tower_upgrade_not_ready\u0060 below five words,\n\u0060409 tower_game_run_closed\u0060 once the level is over.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "slot",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TowerUpgradeState"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/student/children/{childId}/tower-game/runs/{runId}/upgrade/ease": {
+      "post": {
+        "tags": [
+          "Student \u2013 Tower Game"
+        ],
+        "summary": "Chooses a help for the word asked now: letter boxes, then the letters - only a stronger one, only before the\nanswer. \u0060400 validation_error\u0060 otherwise, \u0060409 tower_upgrade_none\u0060 without an open round.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EaseTowerUpgradeDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EaseTowerUpgradeDto"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/EaseTowerUpgradeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TowerUpgradeState"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/student/children/{childId}/tower-game/runs/{runId}/upgrade/answer": {
+      "post": {
+        "tags": [
+          "Student \u2013 Tower Game"
+        ],
+        "summary": "Grades the written answer for the word asked now and books it in the child\u0027s learning progress (source\n\u0060Game\u0060, its typing stage). The word is revealed in the result. \u0060409 tower_upgrade_none\u0060 without an open\nround, \u0060409 concurrency_conflict\u0060 for a second answer sent at the same time.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerTowerUpgradeDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerTowerUpgradeDto"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerTowerUpgradeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TowerUpgradeAnswerResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/student/children/{childId}/tower-game/runs/{runId}/upgrade/cancel": {
+      "post": {
+        "tags": [
+          "Student \u2013 Tower Game"
+        ],
+        "summary": "Leaves the open writing round; nothing of it is kept and the tower keeps its words. \u0060409 tower_upgrade_none\u0060 without one.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TowerUpgradeState"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/student/children/{childId}/tower-game/skins": {
       "get": {
         "tags": [
@@ -34903,6 +35366,27 @@
         },
         "description": "A submitted exam answer: typed (GivenAnswer) or self-assessed (WasKnown)."
       },
+      "AnswerTowerUpgradeDto": {
+        "required": [
+          "givenAnswer",
+          "order"
+        ],
+        "type": "object",
+        "properties": {
+          "order": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "givenAnswer": {
+            "type": "string"
+          }
+        },
+        "description": "The written answer for the word at Order (the word asked now)."
+      },
       "ArithmeticConfig": {
         "required": [
           "problems"
@@ -35066,9 +35550,18 @@
           },
           "towerId": {
             "type": "string"
+          },
+          "slot": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         },
-        "description": "Assigns a token to a tower; both ids come from the run RunId."
+        "description": "Assigns a token to a tower; both ids come from the run RunId. Slot (B-1159) is\nthe place of the tower in the game (0 to int TowerRunResponse.TowerSlots-1): a correct word counts for that\ntower\u0027s next upgrade. Without it (the castle, an older app) the word counts for no tower."
       },
       "AttemptDetail": {
         "required": [
@@ -39250,6 +39743,27 @@
           }
         },
         "description": "\u0022Make this card easier\u0022 (B-635): ItemIndex names the card the client shows - the server eases only\nthe round\u0027s current card, one rung down its type\u0027s ease ladder, never back up."
+      },
+      "EaseTowerUpgradeDto": {
+        "required": [
+          "ease",
+          "order"
+        ],
+        "type": "object",
+        "properties": {
+          "order": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "ease": {
+            "$ref": "#/components/schemas/TowerUpgradeEase"
+          }
+        },
+        "description": "Chooses the help for the word at Order (the word asked now); only a stronger help than the current\none, and only before its answer. Once shown, a help binds: leaving the round then books the word as a miss."
       },
       "EndTowerRunDto": {
         "required": [
@@ -51486,6 +52000,8 @@
               "tower_game_chest_none",
               "tower_game_run_closed",
               "tower_game_time_limit",
+              "tower_upgrade_none",
+              "tower_upgrade_not_ready",
               "typed_test_unreachable",
               "unauthorized",
               "unit_content_in_use",
@@ -55384,9 +55900,19 @@
                 "$ref": "#/components/schemas/KnowledgeJump"
               }
             ]
+          },
+          "tower": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TowerSlotState"
+              }
+            ]
           }
         },
-        "description": "The graded assignment. Expected is the word the tower asked for (revealed after the answer).\nKnowledge (B-1158) is how the answer moved the knowledge grade of the tower\u0027s word; the game may ignore it."
+        "description": "The graded assignment. Expected is the word the tower asked for (revealed after the answer).\nKnowledge (B-1158) is how the answer moved the knowledge grade of the tower\u0027s word; the game may ignore it.\nTower (B-1159) is the tower at the given place afterwards; \u0060null\u0060 when the assignment named none."
       },
       "TowerGameChestOpened": {
         "required": [
@@ -55832,6 +56358,54 @@
         },
         "description": "The hero skins of the tower game: the child\u0027s gem balance and every skin with its price and whether the child owns\nit. Which skin the hero wears is remembered by the app; the server keeps what was bought."
       },
+      "TowerSlotState": {
+        "required": [
+          "level",
+          "slot",
+          "upgradeReady",
+          "words",
+          "wordsNeeded"
+        ],
+        "type": "object",
+        "properties": {
+          "slot": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "level": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "words": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "wordsNeeded": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "upgradeReady": {
+            "type": "boolean"
+          }
+        },
+        "description": "A tower of a run by the server\u0027s count (B-1159). Level starts at 1 and rises only with a passed\nwriting round; Words are the words it received that no upgrade used up yet, and\nUpgradeReady says they are enough to start one (WordsNeeded)."
+      },
       "TowerTarget": {
         "required": [
           "prompt",
@@ -55908,6 +56482,162 @@
           }
         },
         "description": "One step of the trophy path: reaching Trophies pays Gems once."
+      },
+      "TowerUpgradeAnswerResult": {
+        "required": [
+          "correct",
+          "expected",
+          "pointsAwarded",
+          "state"
+        ],
+        "type": "object",
+        "properties": {
+          "correct": {
+            "type": "boolean"
+          },
+          "expected": {
+            "type": "string"
+          },
+          "pointsAwarded": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "knowledge": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/KnowledgeJump"
+              }
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/TowerUpgradeState"
+          }
+        },
+        "description": "The graded answer of a writing round. Expected is the word that was asked (revealed after the\nanswer), PointsAwarded what the answer brought (0 for a miss), Knowledge how it\nmoved the word\u0027s knowledge grade, State the round afterwards."
+      },
+      "TowerUpgradeEase": {
+        "enum": [
+          "Free",
+          "LetterBoxes",
+          "LetterScramble"
+        ],
+        "type": "string",
+        "description": "The help for a word of a writing round (B-1159), chosen before the answer: TowerUpgradeEase.Free writes from memory,\nTowerUpgradeEase.LetterBoxes shows one box per letter, TowerUpgradeEase.LetterScramble gives the letters to put in order.\nThe easier the help, the fewer points a right answer brings.\n\nAllowed values: Free, LetterBoxes, LetterScramble."
+      },
+      "TowerUpgradePrompt": {
+        "required": [
+          "ease",
+          "order",
+          "prompt",
+          "scramblable"
+        ],
+        "type": "object",
+        "properties": {
+          "order": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "ease": {
+            "$ref": "#/components/schemas/TowerUpgradeEase"
+          },
+          "pattern": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "letters": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "scramblable": {
+            "type": "boolean"
+          }
+        },
+        "description": "The word asked now: its place Order in the round (sent back with the help and the answer, so a\nrepeated tap cannot land on the next word), the meaning (German) to write the learnt word for, and the help the child\nchose. Pattern is the letter-box mask (an underscore per letter to type, every other character\nfixed) once a help is chosen, or the word boundaries of a scramble of several words; Letters are the\nshuffled letters of the scramble help. Scramblable says whether the scramble help can be chosen\n(one or more words of 2 to 12 letters without hyphen or apostrophe)."
+      },
+      "TowerUpgradeState": {
+        "required": [
+          "points",
+          "pointsNeeded",
+          "slot",
+          "tower",
+          "wordsLeft"
+        ],
+        "type": "object",
+        "properties": {
+          "slot": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "points": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "pointsNeeded": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "wordsLeft": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "current": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TowerUpgradePrompt"
+              }
+            ]
+          },
+          "succeeded": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "tower": {
+            "$ref": "#/components/schemas/TowerSlotState"
+          }
+        },
+        "description": "A writing round that upgrades a tower (B-1159). Points of PointsNeeded are\ncollected; WordsLeft are still to come, Current is the word asked now\n(\u0060null\u0060 once the round is over). Succeeded is \u0060null\u0060 while the round runs, \u0060true\u0060\nonce it passed (the tower rose one level and its words are used up) and \u0060false\u0060 once the goal was out of reach\nor the round was left (the tower keeps its words). Tower is the tower afterwards."
       },
       "TranslationConfig": {
         "required": [

@@ -382,6 +382,9 @@ public class SchemaGuardTests
             ["TowerGameRun.PlanPositionId"] = DeleteBehavior.Cascade, // -> PlanPosition (coins stay in the ledger, answers in the item history)
             ["TowerGameRunItem.ExerciseItemId"] = DeleteBehavior.Cascade, // -> ExerciseItem
             ["TowerGameRunItem.RunId"] = DeleteBehavior.Cascade, // -> TowerGameRun
+            ["TowerUpgradeRound.RunId"] = DeleteBehavior.Cascade, // -> TowerGameRun (the answers stay in the item history)
+            ["TowerUpgradeWord.RoundId"] = DeleteBehavior.Cascade, // -> TowerUpgradeRound
+            ["TowerUpgradeWord.RunItemId"] = DeleteBehavior.Cascade, // -> TowerGameRunItem (dies with the run like the round)
             ["TowerTrophyReward.ChildId"] = DeleteBehavior.Cascade, // -> Child (the gems stay in the ledger)
             ["VocabTagLink.VocabTagId"] = DeleteBehavior.Cascade, // -> VocabTag
             ["VocabTagLink.VocabularyId"] = DeleteBehavior.Cascade, // -> Vocabulary
