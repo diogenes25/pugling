@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/katalog, rolle/creator, lerntechnik/vokabeln]
+tags: [typ/story, status/abgenommen, bereich/katalog, rolle/creator, lerntechnik/vokabeln]
 aliases: [Keine Sachfragen, Nur Sprache abfragen, Keine Satzantworten]
-status: geschaetzt
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: M
@@ -235,3 +235,44 @@ Spielpfad.
   Vertragsbruch; AK 4 ist keine Absichtserklärung (`CreatorAgentTests` hat Satz-`target`); AK 5 am Feld „Rechts“.
   `wartet_auf` bleibt.
 - **2026-11-19** — Entscheidungen 1 bis 6 bestätigt. Stellvertretend auf Anweisung des Nutzers („nimm für alle Fragen deine Empfehlung“): die Empfehlung der Sonnet-Entscheidungen wurde übernommen.
+- **2026-12-01** — Nachtlauf Abend ([Protokoll](../pm-sitzung-2026-12-01-nachtlauf-abend.md)), Sprint B: **gebaut** an den vier Stellen der
+  Entscheidung 1. Keine Migration, kein Vertragsbruch.
+  - AK 1 → `test_laden.py`, `Sprachfrage.test_skill_fragt_keine_landeskunde_ab` (alte Zeile fehlt, „**aus der Wortliste** als `matching`“
+    und „Sprachfrage statt Sachfrage“ stehen da); P6 (alte Zeile in `SKILL.md:170` zurück) → rot.
+  - AK 2 → `CreatorAgentTests.Der_Systemprompt_fragt_Sprache_statt_Sachwissen` liest die Systemnachricht eines echten Entwurfsaufrufs
+    (`chat.History[0]`), nicht die Konstante. Regel 10 in `DraftPrompts.System`. D1 (Überschrift weg, `DraftPrompts.cs:60`), D2 („der
+    Wortliste“ weg, `:62`), D3 (Satz-Ausnahme weg, `:63`) → je rot.
+  - AK 3 → `test_laden.py`: Sachfrage ohne Worttreffer gibt genau einen Hinweis (P1 Prüfung aus → rot), Paare aus der Liste schweigen –
+    auch über eine Bedeutung („der Ort“ aus „die Stadt, der Ort“) und eine andere Schreibweise („La ville.“) (P4 ohne `graded` → rot,
+    P5 ohne Bedeutungen → rot), eine fehlende Seite reicht (P3 nur `left` → rot), ohne Wortliste kein Hinweis (P2 → rot). `laden.py`:
+    `wordlist_entries` und der Hinweis in `check()`; Python 15/15.
+  - AK 4 → bestehend `CreatorAgentTests.Eine_Uebersetzung_mit_Null_Alternative_entsteht_ohne_sie` (Satz-`target`, `Assert.Empty(Violations)`),
+    im Lauf grün; kein eigener Mutant (eine Satz-Regel in `TranslationStrategy` ist keine Ein-Zeilen-Änderung) – benannt, nicht gemessen.
+  - AK 5 → `FIELD_HELP.answerIsWord` (`fieldHelp.test.ts`, F3 Satz-Ausnahme weg → rot) und `ZuordnungHilfe.test.tsx`: der Hinweis hängt an
+    „Rechts“ der **ersten** Zeile (F1 `topic` weg → rot) und bei drei Paaren genau einmal (F2 `topic` an jeder Zeile → rot). Vitest 12/12.
+  - AK 6, Absichtserklärung, read-only an der Kopie der echten DB (`:5206`-Kopie, `sqlite` nur lesend): 9 Zuordnungen, 9 Übersetzungen.
+    Die Vokabeln liegen im Store (Referenzen statt `front`/`back` im Config), darum hat das Lese-Skript keine Wortliste je Unit gefunden; die
+    Liste ist von Hand eingeordnet. **Sachfragen (Landeskunde), dem Vater vorzulegen:** #17 „Unit 1 · Tube-Linien und ihre Farben“ (11 Farben),
+    #18 „Unit 1 · Sehenswürdigkeiten in London“ (Satzantworten), #40 „Au début · Orte in Frankreich, Belgien und der Schweiz“, #95 „Unit 1 ·
+    Australien in Zahlen und Fakten“, #104 „Unit 4 · Neuseeland in Fakten“, #162 „Unit 1 · Aboriginal people: Begriffe“ (deutsche
+    Umschreibungen als Antwort). **Kein Fall dieser Story:** #7 „Bundesland → Landeshauptstadt“ (Seed, Entscheidung 1), #121 „Fragen mit -ne,
+    nonne, num“ und #160 „Meinung äußern“ (Grammatik bzw. Wendungen), alle neun Übersetzungen (Sätze sind dort gewollt, Entscheidung 2).
+    Nichts umgeschrieben (Entscheidung 5).
+  - **Review `frontend-reviewer`:** keine Blocker. 🟡 der B-607-Kommentar stand nach dem Einfügen über `answerIsWord` → Eintrag davor
+    verschoben, eigener B-604-Kommentar (ein Kommentar: ohne Zählung, Freigabe 11). 🟢 Wortlaut „darf ganze Sätze verlangen“ statt
+    „verlangt“ (Test nachgezogen, F3b neu gemessen: rot). Bestätigt: der Bearbeiten-Dialog nutzt denselben `ConfigEditor`, Zeile 0 existiert immer.
+  - **Review `pugling-reviewer` (Agent und Lader):** keine Blocker. 🟡 (1) „so wie es dort steht“ widersprach dem Lückentext (Formen wie
+    *went*, Schultest `[patients] (patient)`) und Regel 9 → Regel 10 sagt jetzt: Vokabel/Zuordnung = Wort der Wortliste (falls genannt),
+    eine Lücke fragt ein solches Wort **in der Form, die der Satz verlangt**. (2) Der Skill widersprach sich bei Grammatik-Lücken → „eine Lücke
+    fragt ein Wort der Wortliste oder eine Form zum Grammatik-Schwerpunkt“. Beim Umschreiben fiel mein eigener Test rot (klein geschriebenes
+    „nur“) – als Selbst-Fund mitgezählt. **Fund-Zähler Sprint B: 3.** 🟢 behoben ohne Zählung: Zusicherung „kein Sachwissen aus der
+    Landeskunde“ ergänzt, Testkommentar „der Ort“, bekannte Fehlalarme des Lader-Hinweises (Artikel, Elision, Kernform nach Regel 9) im
+    Kommentar benannt. 🟢 bewusst so gelassen: „nur Übersetzung darf Sätze“ gilt auch für `Grammar` (heute keine Satzantworten dort).
+  - Nachprobe nach den Fixes: D2b `DraftPrompts.cs:62`, D3b `:64`, D4 `:60` („kein Sachwissen“), D5 `:62` (Form der Lücke) – 4 von 4 rot;
+    Python P1–P6 an den verschobenen Zeilen (`laden.py:404`, `:404`, `:409`, `:410`, `:259`, `SKILL.md:170`) – 6 von 6 rot.
+  - **Rollengang Vater/Creator** im echten Vater-Web gegen die Kopie der echten DB (Vite `:5179` mit `PUGLING_API_URL=:5206`, In-App-Browser,
+    Desktop-Breite emuliert): Anmelden als Konto 1, „Neue Übung“, Typ „Zuordnung“ → genau ein „ⓘ“ an „Rechts“, Knopfname
+    „Erklärung zu „Sprachfrage statt Sachfrage"“, das Popover zeigt den Text. „Jetzt weiß ich beim Anlegen, warum die Tube-Farben nicht
+    hineingehören.“ Sohn: Zeuge (kein Pfad im Diff).
+  - Verifikation: volle Suite Release **3051/3051, Exit 0** (zusammen mit B-1310), Vitest 1627/1627, `tsc -b` sauber, Python 15/15,
+    `dotnet format --verify-no-changes` sauber. **Abgenommen.** Offen beim Vater: die Bestandsliste aus AK 6 (sechs Landeskunde-Zuordnungen).

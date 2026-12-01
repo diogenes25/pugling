@@ -1340,6 +1340,29 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         Assert.Contains("nie die Platzhalter der Wortliste (sth., sb., qn, qc", DraftPrompts.System);
 
     /// <summary>
+    /// B-604 AK 2: what the model actually receives asks for language, not facts, and for a word-list entry as the answer -
+    /// with translation as the one type that may want sentences. Read off the system message of a real draft call, not the
+    /// constant, so a profile prompt that replaced the rule block would show too. Red if rule 10 is dropped or loses one of
+    /// its two halves.
+    /// </summary>
+    [Fact]
+    public async Task Der_Systemprompt_fragt_Sprache_statt_Sachwissen()
+    {
+        var (pipeline, creator, chat) = BuildAgent(VocabularyJson);
+        var (subjectId, seriesId, seriesUnitId) = await FreshUnitAsync(creator, "Sprachfrage");
+
+        await pipeline.CreateAsync(Request(subjectId, seriesId, seriesUnitId, "Vocabulary", dryRun: true));
+
+        var system = chat.History[0].Messages[0].Text;
+        Assert.Contains("Sprachfrage statt Sachfrage", system);
+        Assert.Contains("kein Sachwissen aus der Landeskunde", system);
+        // A gap asks for the form the sentence needs (went for go) - "as printed in the list" would contradict the cloze prompt.
+        Assert.Matches(@"eine Lücke fragt ein solches Wort in der Form, die der Satz\s+verlangt", system);
+        Assert.Matches(@"ein Wort oder eine\s+feste Wendung der Wortliste", system);
+        Assert.Matches(@"Nur Übersetzungsaufgaben dürfen ganze Sätze\s+als Antwort verlangen", system);
+    }
+
+    /// <summary>
     /// A model is allowed to omit any field – <c>{"title":"Tiere"}</c> is valid JSON. The draft records
     /// declare their fields non-nullable, so the deserializer plugs in <c>null</c>. The validator must
     /// turn that into a <i>rule violation</i>: previously it crashed with a

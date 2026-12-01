@@ -246,6 +246,20 @@ def load_vocabulary(api, rows, source, target):
     return ids
 
 
+def wordlist_entries(rows):
+    """What counts as an entry of a unit's word list (B-604): word and translation as printed, and each meaning of
+    either, split as the hint check splits a translation - all as the server's comparison sees them (graded)."""
+    entries = set()
+    for _, row in rows:
+        for column in ("wort", "uebersetzung"):
+            value = (row.get(column) or "").strip()
+            if not value:
+                continue
+            entries.add(graded(value))
+            entries.update(graded(m) for m in re.split(r"[,;/()]+", value) if m.strip())
+    return entries
+
+
 def check(book, words, exercises):
     """Returns (errors, warnings). Errors stop the load; warnings are for the father's review."""
     err, warn = [], []
@@ -382,6 +396,21 @@ def check(book, words, exercises):
             for g in gaps:
                 if contains_word(re.sub(r"\([^()]*\)", " ", readable), g["answer"]):
                     warn.append(f"{name}: die Lösung '{g['answer']}' steht schon im Text")
+        # B-604: a language exercise asks for language - a matching side that is no entry of the unit's word list is
+        # likely a question of fact (cities, colours of the Tube). Only a hint: grammar matchings (infinitive ↔ form) and
+        # proper names legitimately stand outside the list, and without a list of the unit nothing can be compared.
+        # Known false alarms of the exact comparison: a side without the list's article ("ville" for "la ville", "Angleterre"
+        # for "l'Angleterre") and the core form rule 9 of the agent asks for ("point out" for "(to) point sth. out").
+        if e["typ"] == "matching" and e["unit"] in words and isinstance(e["config"].get("pairs"), list):
+            entries = wordlist_entries(words[e["unit"]][1])
+            for p in e["config"]["pairs"]:
+                if not isinstance(p, dict):
+                    continue
+                missing = [str(p.get(side) or "") for side in ("left", "right")
+                           if graded(str(p.get(side) or "")) not in entries]
+                if missing:
+                    warn.append(f"{name}: {' und '.join(repr(m) for m in missing)} steht nicht in der Wortliste der "
+                                f"Unit – Sprachfrage statt Sachfrage?")
         # The page goes to the server as bookPages; checked here, a 400 would stop the run halfway (B-589).
         if "seiten" in e and not (isinstance(e["seiten"], str) and 0 < len(e["seiten"].strip()) <= MAX_PAGES):
             err.append(f'{name}: seiten ist die Buchseite wie gedruckt, ein Text mit 1 bis {MAX_PAGES} Zeichen, '

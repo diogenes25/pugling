@@ -747,7 +747,8 @@ export function ConfigEditor({ type, rows, extra, setExtra, patchRow, addRow, re
           </>}
           {type === "Matching" && <>
             <RowField label="Links" value={r.left} onChange={(v) => patchRow(i, { left: v })} />
-            <RowField label="Rechts" value={r.right} onChange={(v) => patchRow(i, { right: v })} />
+            {/* B-604: die Regel hängt einmal an der ersten Zeile, nicht an jeder – ein „ⓘ“ je Paar wäre Lärm. */}
+            <RowField label="Rechts" value={r.right} onChange={(v) => patchRow(i, { right: v })} topic={i === 0 ? "answerIsWord" : undefined} />
           </>}
           {type === "List" && <>
             <RowField label="Eintrag" value={r.value} onChange={(v) => patchRow(i, { value: v })} />

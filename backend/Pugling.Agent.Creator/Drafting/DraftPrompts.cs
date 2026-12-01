@@ -57,6 +57,11 @@ public static class DraftPrompts
         9. Eine Lösung enthält nie die Platzhalter der Wortliste (sth., sb., qn, qc, jdn., jdm., etw.). Gefragt ist
            nur der Kern des Eintrags: aus "(to) point sth. out" wird im Satz "point the mistake out", in der Lücke
            steht nur das Wort selbst.
+        10. Sprachfrage statt Sachfrage: Gefragt wird Sprache, kein Sachwissen aus der Landeskunde (keine Städte, Farben der
+            U-Bahn, Jahreszahlen). Die Antwort einer Vokabel- oder Zuordnungsaufgabe ist ein Wort oder eine
+            feste Wendung der Wortliste (falls eine genannt ist); eine Lücke fragt ein solches Wort in der Form, die der Satz
+            verlangt. Kein ganzer Satz als Antwort. Nur Übersetzungsaufgaben dürfen ganze Sätze
+            als Antwort verlangen.
         """;
 
     /// <summary>Builds the request part: briefing plus type-specific instruction.</summary>

@@ -166,9 +166,13 @@ wird nur geöffnet, wenn eine Seitendatei eine Stelle als unsicher führt.
   - Abschnitte wie im Vokabelteil; ein Einstiegsabschnitt mit nur wenigen Wörtern darf dem nächsten zugeschlagen
     werden.
 - **`uebungen.json`** (optional): je Unit zwei bis vier eigene Übungen zu den Grammatik-Schwerpunkten
-  (Lückentext als `markup`, unregelmäßige Formen als `grammar`, Wendungen als `translation`, Landeskunde als
-  `matching`). Eigene Sätze in der Lebenswelt eines Kindes der Klasse; jede Lücke hat genau eine richtige
-  Lösung (sonst alle Schreibweisen in die Klammer), und die Lösung steht nicht schon im Satz.
+  (Lückentext als `markup`, unregelmäßige Formen als `grammar`, Wendungen als `translation`, feste Wendungen und
+  Eigennamen **aus der Wortliste** als `matching`). Eigene Sätze in der Lebenswelt eines Kindes der Klasse; jede Lücke
+  hat genau eine richtige Lösung (sonst alle Schreibweisen in die Klammer), und die Lösung steht nicht schon im Satz.
+  **Sprachfrage statt Sachfrage** (B-604): die Antwort einer Zuordnung oder Vokabel ist ein Wort oder eine feste
+  Wendung der Wortliste der Unit, eine Lücke fragt ein Wort der Wortliste oder eine Form zum Grammatik-Schwerpunkt –
+  keine Landeskunde-Abfrage (Städte, Farben der U-Bahn) und kein ganzer Satz; nur `translation` verlangt Sätze.
+  Landeskunde bleibt Stoff (`topics`, Lesetext), abgefragt wird sie nicht.
 
 ### 4. Prüfen
 

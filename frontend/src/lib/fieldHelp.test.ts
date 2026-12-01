@@ -60,3 +60,12 @@ describe("Feldhilfe Hinweis einer Vokabelzeile (B-607)", () => {
     expect(text).toMatch(/„Deutsch → Fremdwort“ erscheint er auf keiner Stufe/);
   });
 });
+
+// B-604: die Regel für Sprachübungen. Rot, wenn der Eintrag fehlt oder beim Umschreiben die zwei Kernsätze verliert.
+describe("Feldhilfe Sprachfrage statt Sachfrage", () => {
+  it("nennt die Wortliste als Antwort und die Übersetzung als Ausnahme", () => {
+    expect(FIELD_HELP.answerIsWord.title).toBe("Sprachfrage statt Sachfrage");
+    expect(FIELD_HELP.answerIsWord.text).toContain("aus der Wortliste der Unit");
+    expect(FIELD_HELP.answerIsWord.text).toContain("Nur eine Übersetzungsübung darf ganze Sätze verlangen");
+  });
+});

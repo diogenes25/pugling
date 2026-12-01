@@ -358,6 +358,16 @@ export const FIELD_HELP = {
       + "wird die Frage frei beantwortet.",
   },
 
+  // B-604: ein Hinweis, kein Tor (der Vater darf eine Sachfrage weiter von Hand anlegen). Derselbe Grundsatz steht in
+  // Regel 10 des KI-Creators (`DraftPrompts.cs`) und in der Lade-Anleitung (`lehrwerk-aufbereiten/SKILL.md`).
+  answerIsWord: {
+    title: "Sprachfrage statt Sachfrage",
+    text: "In einer Sprachübung ist die Antwort ein Wort oder eine feste Wendung aus der Wortliste der Unit – so, wie es "
+      + "dort steht. Keine Sachfrage aus der Landeskunde (Städte, die Farbe der U-Bahn) und kein ganzer Satz: wer daran "
+      + "scheitert, scheitert am Sachwissen oder an einem Tippfehler, nicht an der Sprache. Eigennamen, die selbst "
+      + "Vokabel sind, bleiben erlaubt. Nur eine Übersetzungsübung darf ganze Sätze verlangen.",
+  },
+
   // B-607: der Hinweis gehört zur deutschen Antwort der Erkennen-Karte; jede Karte, die das Fremdwort abfragt,
   // verwirft ihn. Der Text sagt das, damit niemand einen Hinweis schreibt, den das Kind nie sieht.
   vocabularyHint: {

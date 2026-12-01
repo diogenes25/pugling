@@ -167,5 +167,54 @@ class Buchseite(unittest.TestCase):
         self.assertTrue(fehler("   "))
 
 
+class Sprachfrage(unittest.TestCase):
+    """B-604: Sprachübungen fragen Sprache ab – die Anleitung verlangt es, der Lader weist auf Sachfragen hin."""
+
+    BOOK = Buchseite.BOOK
+    COLUMNS = ["abschnitt", "wort", "uebersetzung", "hinweis"]
+
+    def words(self, *pairs):
+        rows = [(n + 2, {"abschnitt": "A", "wort": w, "uebersetzung": u, "hinweis": ""}) for n, (w, u) in enumerate(pairs)]
+        return {1: (self.COLUMNS, rows)}
+
+    def hinweise(self, words, pairs):
+        e = {"unit": 1, "typ": "matching", "titel": "Zuordnung",
+             "config": {"instruction": "i", "pairs": [{"left": l, "right": r} for l, r in pairs]}}
+        return [w for w in laden.check(self.BOOK, words, [e])[1] if "Sprachfrage" in w]
+
+    def test_skill_fragt_keine_landeskunde_ab(self):
+        # Rot, wenn die alte Zeile „Landeskunde als `matching`" zurückkehrt oder die Wortlisten-Regel fehlt.
+        with open(os.path.join(HIER, "SKILL.md"), encoding="utf-8") as f:
+            text = " ".join(f.read().split())
+        self.assertNotIn("Landeskunde als `matching`", text)
+        self.assertIn("**aus der Wortliste** als `matching`", text)
+        self.assertIn("Sprachfrage statt Sachfrage", text)
+
+    def test_sachfrage_ohne_worttreffer_gibt_hinweis(self):
+        # Rot ohne den Hinweis in check(): eine Landeskunde-Zuordnung liefe stumm durch.
+        words = self.words(("la ville", "die Stadt"), ("la Manche", "der Ärmelkanal"))
+        found = self.hinweise(words, [("Lyon", "Frankreich"), ("la Manche", "der Ärmelkanal")])
+        self.assertEqual(len(found), 1)
+        self.assertIn("'Lyon' und 'Frankreich'", found[0])
+
+    def test_paare_aus_der_wortliste_schweigen(self):
+        # Rot, wenn Bedeutungen oder die Schreibweise des Servers (graded) nicht zählen: „der Ort" ist eine Bedeutung von
+        # „die Stadt, der Ort", „La ville." nur anders geschrieben.
+        words = self.words(("la ville", "die Stadt, der Ort"), ("le métro", "die U-Bahn"))
+        self.assertEqual(self.hinweise(words, [("La ville.", "der Ort"), ("le métro", "die U-Bahn")]), [])
+
+    def test_eine_fehlende_seite_reicht_fuer_den_hinweis(self):
+        # Rot, wenn nur Paare gemeldet werden, deren BEIDE Seiten fehlen: die Antwort „rouge" auf ein Listenwort ist die Sachfrage.
+        words = self.words(("le métro", "die U-Bahn"))
+        found = self.hinweise(words, [("le métro", "rouge")])
+        self.assertEqual(len(found), 1)
+        self.assertIn("'rouge'", found[0])
+        self.assertNotIn("'le métro'", found[0])
+
+    def test_ohne_wortliste_kein_hinweis(self):
+        # Rot, wenn der Lader auch ohne Liste der Unit vergleicht – dann warnte jede Zuordnung.
+        self.assertEqual(self.hinweise({}, [("Lyon", "Frankreich")]), [])
+
+
 if __name__ == "__main__":
     unittest.main()
