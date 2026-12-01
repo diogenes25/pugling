@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
-import { SentenceWords } from "./BirkenbihlWordEditor";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { BirkenbihlWordEditor, SentenceWords } from "./BirkenbihlWordEditor";
+import { api } from "../lib/api";
+import type { ExerciseDetail } from "../lib/types";
 
 /**
  * B-648 AK 4: ein Wort ohne Glosse trägt im Übungseditor die Marke „unvollständig“, ein Wort mit Glosse nicht; ein
@@ -57,5 +59,36 @@ describe("Birkenbihl: Wort für Wort", () => {
     fireEvent.change(screen.getByLabelText("Zahl: is (Satz 1)"), { target: { value: "singular" } });
     fireEvent.click(screen.getByRole("button", { name: "Als Form von „(to) be\" anlegen" }));
     expect(onConfirm).toHaveBeenCalledWith(2, 42, "present", "3", "singular");
+  });
+});
+
+/**
+ * B-1243: die Grundform-Vorschläge kommen aus EINER Dekodierung über alle Sätze, nicht aus einer je Satz – drei Sätze
+ * waren drei POSTs bei jedem Öffnen des Dialogs. Rot, wenn je Satz dekodiert wird (drei Aufrufe) oder ein Vorschlag aus
+ * einem späteren Satz nicht ankommt.
+ */
+describe("Birkenbihl: Grundform-Vorschläge", () => {
+  it("dekodiert alle Sätze in einer Anfrage und findet den Vorschlag des letzten Satzes", async () => {
+    const decode = vi.spyOn(api, "decodeBirkenbihl").mockResolvedValue({
+      sentenceId: 0, learningSentence: "", naturalTranslation: "",
+      result: [{ wordId: 0, learningWord: "is", gloss: null, vocabularyId: null, _self: null, candidates: null, baseFormSuggestion: vorschlag }],
+    });
+    const satzMit = (sentenceId: number, learningSentence: string, learningWord: string) => ({
+      sentenceId, learningSentence, naturalTranslation: "",
+      decoding: [{ wordId: sentenceId, learningWord, gloss: null, vocabularyId: null }],
+    });
+    const detail = {
+      id: 3, seriesId: 1, seriesUnitId: 2,
+      config: { learningLang: "en", nativeLang: "de", nextSentenceId: 4, nextWordId: 4,
+        sentences: [satzMit(1, "Hi.", "Hi"), satzMit(2, "Go.", "Go"), satzMit(3, "It is.", "is")] },
+    } as unknown as ExerciseDetail;
+
+    render(<BirkenbihlWordEditor detail={detail} route="birkenbihl" onChanged={vi.fn()} />);
+    await act(async () => {});
+
+    expect(decode).toHaveBeenCalledTimes(1);
+    expect(decode).toHaveBeenCalledWith("en", "de", "Hi. Go. It is.");
+    expect(screen.getAllByRole("button", { name: /^Als Form von/ })).toHaveLength(1);
+    decode.mockRestore();
   });
 });

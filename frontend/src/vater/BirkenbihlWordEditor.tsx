@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
-import type { ExerciseDetail, VocabCandidate, WordPair } from "../lib/types";
+import type { BirkenbihlConfig, BirkenbihlSentence, ExerciseDetail, VocabCandidate, WordPair } from "../lib/types";
 import { useAction, type ActionState } from "../lib/useAction";
 import { StatusBanner } from "../components/StatusBanner";
 import { Pflicht } from "../components/Pflicht";
 import { AddPanel } from "../components/AddPanel";
 
-interface Sentence { sentenceId: number; learningSentence: string; naturalTranslation: string; decoding: WordPair[] }
-interface Config { learningLang: string; nativeLang: string; sentences: Sentence[] }
+/** Die Config, wie sie gespeichert vorliegt: eine Alt-Übung ohne Sätze trägt das Feld gar nicht (B-1243: Typ aus dem Vertrag). */
+type StoredConfig = Omit<BirkenbihlConfig, "sentences"> & { sentences?: BirkenbihlSentence[] | null };
 
 /**
  * Wort-für-Wort-Werkzeug einer gespeicherten Birkenbihl-Übung (B-648). Jedes Wort soll eine Vokabel tragen: ein Wort
@@ -24,21 +24,23 @@ export function BirkenbihlWordEditor({ detail, route, onChanged }: {
   route: string;
   onChanged: () => Promise<void>;
 }) {
-  const config = detail.config as unknown as Config;
+  const config = detail.config as unknown as StoredConfig;
   // Eine Alt-Übung ohne Sätze trägt das Feld gar nicht; das Werkzeug zeigt dann nur das Hinzufügen.
   const sentences = config.sentences ?? [];
   const action = useAction();
-  // Grundform-Vorschläge kommen nur aus einer Dekodierung, nicht aus der gespeicherten Config: je Satz einmal die
-  // zustandslose Vorschau, nach Wort (klein) geschlüsselt.
+  // Grundform-Vorschläge kommen nur aus einer Dekodierung, nicht aus der gespeicherten Config: einmal die zustandslose
+  // Vorschau über alle Sätze zusammen (B-1243 – die Dekodierung arbeitet Wort für Wort, ein Satzende trennt nichts, was
+  // sie bräuchte), nach Wort (klein) geschlüsselt.
   const [suggestions, setSuggestions] = useState<Record<string, VocabCandidate>>({});
   const sentencesKey = sentences.map((s) => s.learningSentence).join("\n");
   useEffect(() => {
     let alive = true;
-    Promise.all(sentences.map((s) => api.decodeBirkenbihl(config.learningLang, config.nativeLang, s.learningSentence)))
+    if (sentences.length === 0) { setSuggestions({}); return; }
+    api.decodeBirkenbihl(config.learningLang, config.nativeLang, sentences.map((s) => s.learningSentence).join(" "))
       .then((decoded) => {
         if (!alive) return;
         const next: Record<string, VocabCandidate> = {};
-        for (const w of decoded.flatMap((d) => d.result))
+        for (const w of decoded.result)
           if (w.baseFormSuggestion) next[w.learningWord.toLowerCase()] = w.baseFormSuggestion;
         setSuggestions(next);
       })
@@ -90,7 +92,7 @@ export function BirkenbihlWordEditor({ detail, route, onChanged }: {
 /** Die Wörter eines Satzes – props-getrieben, damit die Marke ohne gefälschtes `fetch` prüfbar ist. */
 export function SentenceWords({ index, sentence, suggestions, busy, onGloss, onConfirm }: {
   index: number;
-  sentence: Sentence;
+  sentence: BirkenbihlSentence;
   suggestions: Record<string, VocabCandidate>;
   busy: ActionState["busy"];
   onGloss: (wordId: number, gloss: string) => void;
