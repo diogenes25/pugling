@@ -91,6 +91,7 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
     public DbSet<ChildPause> ChildPauses => Set<ChildPause>();
     public DbSet<DailyEvaluation> DailyEvaluations => Set<DailyEvaluation>();
     public DbSet<EvaluatedDay> EvaluatedDays => Set<EvaluatedDay>();
+    public DbSet<DailySummary> DailySummaries => Set<DailySummary>();
     public DbSet<DailyPlan> DailyPlans => Set<DailyPlan>();
     public DbSet<DailyTask> DailyTasks => Set<DailyTask>();
     public DbSet<DailyTaskPenalty> DailyTaskPenalties => Set<DailyTaskPenalty>();
@@ -937,6 +938,12 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
             e.HasOne(p => p.RefundedByFeedback).WithMany().HasForeignKey(p => p.RefundedByFeedbackId).OnDelete(DeleteBehavior.SetNull);
         });
         modelBuilder.Entity<EvaluatedDay>(e =>
+        {
+            e.HasIndex(d => new { d.ChildId, d.Day }).IsUnique();
+            e.HasOne(d => d.Child).WithMany().HasForeignKey(d => d.ChildId).OnDelete(DeleteBehavior.Cascade);
+        });
+        // B-739: one summary per child and day; a second write replaces the text instead of adding a row.
+        modelBuilder.Entity<DailySummary>(e =>
         {
             e.HasIndex(d => new { d.ChildId, d.Day }).IsUnique();
             e.HasOne(d => d.Child).WithMany().HasForeignKey(d => d.ChildId).OnDelete(DeleteBehavior.Cascade);

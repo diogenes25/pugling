@@ -283,6 +283,33 @@ dotnet run --project backend/Pugling.Agent.Creator -- assign --child 1 --tag "Kl
   Lehnt der Server eine Position ab (etwa `exercise_not_executable` für eine fremde private Übung), bricht der Lauf
   mit Exit 1 ab; die schon angelegten Positionen bleiben, ein erneuter Lauf überspringt sie.
 
+### Nachts: Förder-Übung und Zusammenfassung (`create --mode weakness`, `summary`, B-739)
+
+Zwei Läufe für die Nacht, beide mit dem Konto des Vaters und beide **ohne** Zugriff auf das, was das Kind schuldet:
+
+```bash
+# Je Kind höchstens eine Förder-Übung am Tag, aus seinen schwach beherrschten Wörtern
+dotnet run --project backend/Pugling.Agent.Creator -- create --mode weakness --child 1
+# Zwei, drei Sätze zur Tagesauswertung von gestern (oder --day JJJJ-MM-TT)
+dotnet run --project backend/Pugling.Agent.Creator -- summary --child 1
+```
+
+- **Förder-Übung:** Die schwachen Wörter (Sprachpaar der Übung, höchstens 15) werden Pflicht-Wortschatz, Typ `Vocabulary`
+  (`--type` übersteuert), je Wort eine Aufgabe. Die Übung landet im **Katalog** und trägt den kind-skopierten Tag
+  „Förderung JJJJ-MM-TT“ – **keine Position, kein Plan**. Pflicht wird sie erst, wenn ein Mensch sie übernimmt:
+  `assign --child 1 --tag "Förderung 2026-12-03"` oder das Positionsformular (B-681 Entscheidung 10). Der Selbsttest
+  verlangt 100 %, sonst wird die Übung zurückgenommen (wie `--strict`). Exit 3, wenn nichts zu tun ist: keine schwachen
+  Wörter, oder heute steht schon eine Übung unter dem Tag. Ein gescheiterter Lauf hinterlässt keinen leeren Tag, der
+  nächste Lauf desselben Tages versucht es neu. `--words`, `--homework` und `--general` gehen nicht zusammen damit.
+- **Zusammenfassung:** Das Modell liest die gespeicherten Zahlen des Tages je Fach und schreibt nur die Sätze; C# prüft:
+  nicht leer, höchstens drei Sätze und 400 Zeichen, **keine Zahl, die nicht in der Auswertung steht** – eine Reparatur-Runde,
+  danach wird nichts gespeichert (Exit 1). Gespeichert wird über `PUT supervisor/children/{id}/evaluations/{tag}/summary`;
+  ein zweiter Lauf ersetzt den Text. Der Vater liest ihn im Vater-Web unter den Zahlen des Tages, das Kind nie. Ein Tag
+  ohne gespeicherte Auswertung (heute, Lücke, älter als 28 Tage): Exit 3 ohne Modellaufruf.
+- **„Nachts“** heißt: der Betreiber legt die beiden Aufrufe je Kind in die Windows-Aufgabenplanung. Einen Zeitgeber im
+  Backend gibt es dafür nicht, und der Tagesplaner hängt nicht an diesem Lauf – fällt Ollama aus, entsteht der Tagesplan
+  trotzdem, nur ohne neue Förder-Übung und ohne Sätze.
+
 ### Die Stoffnotizen einer Unit (`fill`)
 
 ```bash

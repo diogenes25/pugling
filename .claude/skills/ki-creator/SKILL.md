@@ -1,6 +1,6 @@
 ---
 name: ki-creator
-description: Den KI-Creator-Konsolenagenten (backend/Pugling.Agent.Creator) gegen die laufende Pugling-API fahren – Fachlehrer-Treffer prüfen (profiles), Briefing ohne LLM ansehen, Übungen erzeugen (create, auch --dry-run), Übungsklausuren planen (exam) und ganze Lehrpläne erzeugen (plan), vorhandene Übungen in den laufenden Plan eines Kindes übernehmen (assign, ohne LLM), Stoffnotizen einer Unit aus Text oder aus Fotos von Buchseiten befüllen (fill, fill --images), Bilder zu Vokabeln zeichnen lassen (images) und das Typ-Manifest des Servers zeigen (types). Nutze dies, wenn Übungen, eine Klausur oder ein kompletter Lehrplan per LLM erzeugt werden sollen, wenn der Agent selbst eingerichtet oder debuggt wird (Ollama-Modell, Pugling:Pin), oder bei Fragen zu individuell (--child) vs. allgemein (--profile).
+description: Den KI-Creator-Konsolenagenten (backend/Pugling.Agent.Creator) gegen die laufende Pugling-API fahren – Fachlehrer-Treffer prüfen (profiles), Briefing ohne LLM ansehen, Übungen erzeugen (create, auch --dry-run), Übungsklausuren planen (exam) und ganze Lehrpläne erzeugen (plan), vorhandene Übungen in den laufenden Plan eines Kindes übernehmen (assign, ohne LLM), Stoffnotizen einer Unit aus Text oder aus Fotos von Buchseiten befüllen (fill, fill --images), Bilder zu Vokabeln zeichnen lassen (images), nachts Förder-Übungen aus schwachen Wörtern bauen (create --mode weakness) und die Tagesauswertung in Sätzen zusammenfassen (summary) sowie das Typ-Manifest des Servers zeigen (types). Nutze dies, wenn Übungen, eine Klausur oder ein kompletter Lehrplan per LLM erzeugt werden sollen, wenn der Agent selbst eingerichtet oder debuggt wird (Ollama-Modell, Pugling:Pin), oder bei Fragen zu individuell (--child) vs. allgemein (--profile).
 ---
 
 # KI-Creator fahren
@@ -25,6 +25,8 @@ dotnet run --project backend/Pugling.Agent.Creator -- exam --child 1 --types Voc
 dotnet run --project backend/Pugling.Agent.Creator -- create --child 3 --type Cloze --count 12 --schultest   # Schul-Vokabeltest (B-524)
 dotnet run --project backend/Pugling.Agent.Creator -- plan --child 1 --types Vocabulary,Cloze --per-type 2 --intensity Normal
 dotnet run --project backend/Pugling.Agent.Creator -- assign --child 1 --exercise-id 12 --exercise-id 15 --dry-run  # in den laufenden Plan
+dotnet run --project backend/Pugling.Agent.Creator -- create --mode weakness --child 1   # Förder-Übung aus schwachen Wörtern, ohne Position (B-739)
+dotnet run --project backend/Pugling.Agent.Creator -- summary --child 1 --day 2026-12-02  # Sätze zur Tagesauswertung (B-739)
 dotnet run --project backend/Pugling.Agent.Creator -- homework --child 2            # offene WebUntis-Hausaufgaben (B-656)
 dotnet run --project backend/Pugling.Agent.Creator -- create --child 2 --type Cloze --homework 4711 --dry-run  # Übung aus einer Hausaufgabe
 dotnet run --project backend/Pugling.Agent.Creator -- fill --series 3 --unit 12 --source-file inhalt.txt --dry-run  # Stoffnotizen

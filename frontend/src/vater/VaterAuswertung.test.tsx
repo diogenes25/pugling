@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { fehlerartText, pflichtText, tagesplanText, verlaufFenster, verlaufTage } from "./VaterAuswertung";
+import { fehlerartText, pflichtText, tagesZusammenfassung, tagesplanText, verlaufFenster, verlaufTage } from "./VaterAuswertung";
 import type { DailyEvaluation } from "../lib/types";
 
 const row = (day: string, subjectId: number | null, extra: Partial<DailyEvaluation> = {}): DailyEvaluation => ({
   day, subjectId, subjectName: subjectId ? "Französisch" : "", newWords: 0, consolidatedWords: 0, fellBackWords: 0,
   correctAnswers: 1, wrongAnswers: 0, practicedSeconds: 0, errorKinds: {}, dutiesMet: 0, dutiesMissed: 0, live: false,
-  tasksPlanned: null, tasksStruck: null, penaltyDormant: false, ...extra,
+  tasksPlanned: null, tasksStruck: null, penaltyDormant: false, summary: null, ...extra,
 });
 
 describe("verlaufTage (B-733, AK 7)", () => {
@@ -61,5 +61,16 @@ describe("pflichtText (B-1247 AK 5)", () => {
     expect(pflichtText(row("2026-11-30", 2, { dutiesMissed: 1, live: true, penaltyDormant: true }))).toBe("offen 1 · Malus ruht");
     expect(pflichtText(row("2026-11-27", 2, { dutiesMet: 1, penaltyDormant: true }))).toBe("✅ 1");
     expect(pflichtText(row("2026-11-29", 2))).toBe("–");
+  });
+});
+
+describe("tagesZusammenfassung (B-739 AK 4)", () => {
+  // Rot, wenn die Zusammenfassung nicht gelesen wird (Z. 1), nur an der ersten Fachzeile gesucht wird (Z. 2) oder ein
+  // laufender Tag eine zeigt (Z. 3). Z. 4 ist Absichtserklärung: ohne Text keine Zeile.
+  it("nimmt den Text des abgeschlossenen Tages einmal, egal an welcher Fachzeile", () => {
+    expect(tagesZusammenfassung([row("2026-11-27", 1, { summary: "Ein guter Tag." })])).toBe("Ein guter Tag.");
+    expect(tagesZusammenfassung([row("2026-11-27", 1), row("2026-11-27", 2, { summary: "Zwei Fächer." })])).toBe("Zwei Fächer.");
+    expect(tagesZusammenfassung([row("2026-11-30", 1, { live: true, summary: "zu früh" })])).toBeNull();
+    expect(tagesZusammenfassung([row("2026-11-27", 1)])).toBeNull();
   });
 });

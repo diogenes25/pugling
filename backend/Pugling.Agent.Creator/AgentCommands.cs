@@ -12,8 +12,10 @@ namespace Pugling.Agent.Creator;
 /// <see cref="ExamPlanner"/>, <see cref="PlanPlanner"/>, <see cref="UnitNotesFiller"/>, <see cref="ImageRun"/> and the
 /// strategies.
 /// </summary>
+/// <remarks><paramref name="summaries"/> is optional so that callers without a chat client of their own (the tests of the other
+/// verbs) need not build one; the host always registers it.</remarks>
 public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, CreatorPipeline pipeline, ExamPlanner exams,
-    PlanPlanner plans, UnitNotesFiller unitNotes, ImageRun images, PlanAssigner assigner)
+    PlanPlanner plans, UnitNotesFiller unitNotes, ImageRun images, PlanAssigner assigner, DaySummaryWriter? summaries = null)
 {
     // Default values for the request when the command line is silent.
     private const int DefaultItemCount = 10;
@@ -229,6 +231,8 @@ public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, 
                 return await AssignAsync(command, ct);
             case "images":
                 return await ImagesAsync(command, ct);
+            case "summary":
+                return await SummaryAsync(command, ct);
             case "help":
                 PrintUsage();
                 return 0;
@@ -438,6 +442,15 @@ public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, 
     /// <summary>Generates an exercise (or plans it as a dry run) and reports the result.</summary>
     private async Task<int> CreateAsync(CommandLine command, CancellationToken ct)
     {
+        switch (command.Value("mode")?.ToLowerInvariant())
+        {
+            case null:
+                break;
+            case "weakness":
+                return await WeaknessAsync(command, ct);
+            default:
+                throw new AgentUsageException($"--mode kennt nur 'weakness', bekam '{command.Value("mode")}'.");
+        }
         var request = await BuildRequestAsync(command, typeRequired: true, writes: true, ct);
         var (briefing, outcome) = await pipeline.CreateAsync(request, ct);
 
@@ -454,6 +467,78 @@ public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, 
         Console.WriteLine();
 
         return Report(outcome, request.DryRun);
+    }
+
+    /// <summary>
+    /// The nightly support run (B-739, <c>create --mode weakness --child &lt;id&gt;</c>): one exercise from the child's weak words,
+    /// filed in the catalog under the day's child-scoped tag - no position, no plan; a human takes it over with
+    /// <c>assign --tag</c>. Exit 0 when the exercise stands, 1 when the draft failed or was taken back, 3 when nothing was due
+    /// (no weak words, or today's exercise exists already).
+    /// </summary>
+    private async Task<int> WeaknessAsync(CommandLine command, CancellationToken ct)
+    {
+        // Checked before anything is read: the weak words belong to a child and are the material, so a second source would
+        // replace or dilute them.
+        if (!command.Has("child"))
+            throw new AgentUsageException("--mode weakness braucht --child <id>: die schwachen Wörter gehören zu einem Kind.");
+        foreach (var other in new[] { "words", "homework", "general" })
+            if (command.Has(other))
+                throw new AgentUsageException($"--mode weakness nimmt die schwachen Wörter des Kindes – --{other} geht nicht zusammen damit.");
+
+        var request = await BuildRequestAsync(command, typeRequired: false, writes: true, ct);
+        var outcome = await new WeaknessRun(pipeline, creator).RunAsync(request, DateOnly.FromDateTime(DateTime.Now),
+            countGiven: command.Has("count"), ct);
+
+        if (outcome.WeakWords.Count == 0)
+        {
+            Console.WriteLine($"Kind {request.ChildId} hat in diesem Sprachpaar keine schwach beherrschten Wörter – nichts zu fördern.");
+            return 3;
+        }
+        Console.WriteLine($"Schwache Wörter: {string.Join(", ", outcome.WeakWords.Select(w => $"{w.Word} ({w.CorrectPercent} %)"))}");
+        if (outcome.AlreadyToday.Count > 0)
+        {
+            Console.WriteLine($"Heute gibt es schon eine Förder-Übung (Tag „{outcome.TagName}“: "
+                              + $"{string.Join(", ", outcome.AlreadyToday)}) – keine zweite.");
+            return 3;
+        }
+
+        var exit = Report(outcome.Outcome!, request.DryRun);
+        if (exit == 0 && !request.DryRun)
+            Console.WriteLine($"Markiert mit Tag „{outcome.TagName}“. Pflicht wird sie erst, wenn du sie übernimmst: "
+                              + $"pugling-creator assign --child {request.ChildId} --tag \"{outcome.TagName}\"");
+        return exit;
+    }
+
+    /// <summary>
+    /// A few sentences about one evaluated day (B-739, <c>summary --child &lt;id&gt; [--day JJJJ-MM-TT]</c>, default yesterday),
+    /// stored beside the day's figures in the father's evaluation. Exit 0 when written (or a dry run), 1 when no draft passed
+    /// the rules, 3 when the day has no stored figures.
+    /// </summary>
+    private async Task<int> SummaryAsync(CommandLine command, CancellationToken ct)
+    {
+        var writer = summaries ?? throw new InvalidOperationException("No DaySummaryWriter registered.");
+        var childId = command.RequiredInt("child");
+        var day = ParseDate(command, "day") ?? DateOnly.FromDateTime(DateTime.Now).AddDays(-1);
+        var dryRun = command.Flag("dry-run");
+        var outcome = await writer.RunAsync(childId, day, dryRun, ct);
+
+        if (outcome.Rows.Count == 0)
+        {
+            Console.WriteLine($"Für Kind {childId} gibt es am {day:yyyy-MM-dd} keine gespeicherte Auswertung "
+                              + "(heute, ein Tag ohne Üben und Pflicht oder älter als 28 Tage) – nichts zusammenzufassen.");
+            return 3;
+        }
+        if (outcome.Violations.Count > 0)
+        {
+            Console.Error.WriteLine("Die Zusammenfassung hat die Regeln auch nach der Reparatur-Runde nicht bestanden – nichts gespeichert:");
+            foreach (var violation in outcome.Violations) Console.Error.WriteLine($"  - {violation}");
+            return 1;
+        }
+        Console.WriteLine(outcome.Text);
+        Console.WriteLine(outcome.Written
+            ? $"Gespeichert an der Tagesauswertung vom {day:yyyy-MM-dd}."
+            : "Trockenlauf – es wurde nichts gespeichert.");
+        return 0;
     }
 
     /// <summary>
@@ -1019,6 +1104,15 @@ public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, 
           pugling-creator profiles [--child <id>] [--subject <id>]
           pugling-creator briefing (--child <id> | --profile <id>) [Optionen]
           pugling-creator create   --type <Typ> (--child <id> | --profile <id>) [Optionen]
+          pugling-creator create   --mode weakness --child <id> [--type <Typ>] [Optionen]
+                                   (Förder-Übung aus den schwach beherrschten Wörtern des Kindes – für den
+                                   nächtlichen Lauf; je Kind und Tag höchstens eine, markiert mit dem Tag
+                                   „Förderung JJJJ-MM-TT“. Keine Position, kein Plan: Pflicht wird sie erst
+                                   mit assign --tag. Ohne schwache Wörter oder schon vorhanden: Exit 3)
+          pugling-creator summary  --child <id> [--day JJJJ-MM-TT] [--dry-run]
+                                   (zwei, drei Sätze zur Tagesauswertung, Standard gestern; erscheinen im
+                                   Vater-Web neben den Zahlen. Nur Zahlen aus der Auswertung; ein Tag ohne
+                                   gespeicherte Auswertung: Exit 3)
           pugling-creator homework --child <id> [--from JJJJ-MM-TT] [--to JJJJ-MM-TT]
                                    (offene WebUntis-Hausaufgaben des Kindes, verpasste markiert; Standard
                                    14 Tage zurück bis 30 Tage voraus. Die Id in eckigen Klammern nimmt
@@ -1060,7 +1154,8 @@ public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, 
                                 (Standard: aktuelle Unit des Kindes; ein anderes --series-unit: Fehler)
 
         Weitere Optionen:
-          --type <Typ>          Vocabulary | Cloze | Translation | Grammar      (Pflicht bei create)
+          --type <Typ>          Vocabulary | Cloze | Translation | Grammar      (Pflicht bei create;
+                                mit --mode weakness Standard Vocabulary)
           --series <id>         Lehrwerk-Reihe der Übung  (Standard: Reihe des mit --profile genannten
                                 Profils – hat es keine, mit --child die Reihe des Kinder-Buchs im
                                 Fach des Profils; nur mit --child die Reihe des Profils auf seinem Buch,
@@ -1077,7 +1172,7 @@ public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, 
                                 sind das Thema; die Reihe ist das Buch des Kindes im Fach der Aufgabe
                                 (mehrere oder keines: --series). Nicht mit --topic oder --words;
                                 --from/--to wie bei homework, eine ältere Aufgabe braucht --from
-          --count <n>           Anzahl Aufgaben                                 (Standard 10)
+          --count <n>           Anzahl Aufgaben     (Standard 10; --mode weakness: je schwaches Wort eine)
           --types a,b,c         Übungstypen des Bündels    (exam: Vocabulary,Cloze,Grammar;
                                                             plan: Vocabulary,Cloze)
           --per-type <n>        exam: AUFGABEN je Typ (Standard 6) –

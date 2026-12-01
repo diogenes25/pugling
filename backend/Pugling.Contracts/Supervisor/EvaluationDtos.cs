@@ -27,10 +27,23 @@ namespace Pugling.Contracts.Supervisor;
 /// <param name="PenaltyDormant">The row has missed duties that cost no penalty although the plan carries one: the child had not yet
 /// played any plan of this subject that owed a penalised duty that day, and the penalty starts on the day of the first play
 /// (B-535, B-1247). Never set on a day judged by the planner's tasks. Read live, never stored.</param>
+/// <param name="Summary">A few sentences about the whole day (B-739), the same on every subject row of that day; <c>null</c> when
+/// none was written. Prose beside the figures, written by the AI creator - it never replaces them.</param>
 public record DailyEvaluationResponse(
     DateOnly Day, int? SubjectId, string SubjectName, int NewWords, int ConsolidatedWords, int FellBackWords,
     int CorrectAnswers, int WrongAnswers, int PracticedSeconds, IReadOnlyDictionary<string, int> ErrorKinds,
-    int DutiesMet, int DutiesMissed, bool Live, int? TasksPlanned, int? TasksStruck, bool PenaltyDormant);
+    int DutiesMet, int DutiesMissed, bool Live, int? TasksPlanned, int? TasksStruck, bool PenaltyDormant,
+    string? Summary = null);
+
+/// <summary>Writes the summary of one evaluated day (B-739); a second write for the same day replaces the text.</summary>
+/// <param name="Text">A few sentences, trimmed; 1 to 1000 characters.</param>
+public record SetDailySummaryDto(string Text);
+
+/// <summary>The stored summary of one day of a child (B-739).</summary>
+/// <param name="Day">The learning day the text is about.</param>
+/// <param name="Text">The text as stored (trimmed).</param>
+/// <param name="WrittenAt">When it was last written (UTC).</param>
+public record DailySummaryResponse(DateOnly Day, string Text, DateTime WrittenAt);
 
 /// <summary>A child's learning profile per subject (B-733), computed from the stored days, never from raw answers.</summary>
 /// <param name="Until">The last closed day the windows end on (yesterday).</param>

@@ -1,0 +1,75 @@
+---
+tags: [typ/protokoll, bereich/pm, bereich/ki-agent]
+---
+
+# PM-Sitzung: Nachtlauf d 2026-12-03 (KI-Creator: Förder-Übungen und Zusammenfassung)
+
+**Datum:** 2026-12-01 (Uhr des Rechners; Lauf „2026-12-03-d“)  ·  **Moderation:** PM (Nachtlauf, unbeaufsichtigt, Spur d von vier)
+**Teilnehmer:** Creator (KI-Creator) · Vater (Supervisor) · Entwickler
+**Auftrag:** [nachtlauf.md](nachtlauf.md#der-auftragstext), Freigaben 1–12, Spur d: Sprint 1 = B-739, danach Schluss. Worktree
+`.claude/worktrees/nachtlauf-2026-12-03-d-9eb320`, Branch `claude/nachtlauf-2026-12-03-d-9eb320`, Basis per Fast-Forward `main` `46ae88ad`
+(der Branch trug `7f15f72a`, Freigabe 12 und die Bestätigung von B-681 lagen erst auf `main`). Nichts gepusht, nichts nach `main`.
+
+## Runde 1 — Tragfähigkeit von B-739
+
+- B-644 steht auf `verworfen`, aber mit `grund: geteilt` und `ersetzt_durch` inklusive B-739: kein Verwerfen der Sache, sondern die Teilung
+  in E0–E5. B-739 trägt die geerbten Entscheidungen 10, 21, 25 und Kriterium 14 wörtlich.
+- 21 und 25 waren „stellvertretend, unbestätigt“; führend ist B-681 (Entsch. 7 und 10), und dort hat der Vater am 2026-12-01 bestätigt
+  (`00411c0d`). Damit trägt `## Entscheidungen` den Bau – **kein Halt nach Freigabe 8**.
+- Die Schätz-Annahmen 1–4 sind technisch; Annahme 2 (Spalte an `DailyEvaluation`) habe ich durch eine eigene Tabelle ersetzt (Begründung
+  in der Story). Keine Produktfrage offen.
+
+## Sprint 1 — Ziel & Umfang
+
+**Sprint-Ziel:** Der Vater findet morgens im Katalog eine Förder-Übung zu den Wörtern, an denen sein Kind hängt (Pflicht erst, wenn er sie
+übernimmt), und liest unter den Zahlen des Vortags zwei Sätze dazu – das Kind sieht davon nichts.
+**Umfang:** B-739.
+**Entwickler-Brief (nachgetragen, nicht vorher geschrieben):** neue FK `DailySummary.ChildId` → Zeile in `SchemaGuardTests` (gesetzt);
+eine neue Route → Ratsche `FullRunTouchedActions` +1. Die Ratsche stand **nicht** vorher im Brief und zählt darum nach Freigabe 12.
+
+## Verlauf
+
+- Fast-Forward auf `main` `46ae88ad`; Sibling-Notiz von Spur a gelesen (gleicher Basis-Hinweis).
+- Gebaut: API (Tabelle `DailySummaries`, Migration `20261201221254_Tageszusammenfassung`, `DailySummaryService`, `PUT …/evaluations/{day}/summary`,
+  `DailyEvaluationResponse.Summary`), Client, Agent (`WeaknessRun`, `DaySummaryWriter`, `create --mode weakness`, `summary`), Vater-Web
+  (Zeile unter dem Tag), Doku (Skill `ki-creator`, Agent-README, Agent-CLAUDE.md). Einzelheiten in
+  [B-739](backlog/B-739-foerder-uebungen-und-zusammenfassung.md).
+- Erste volle Suite (Release): **3069 grün, 3 rot** + Cleanup-Fehler des `EndpointCoverageGuard` (349 → 350). Alle vier aus meinem Diff,
+  behoben: `ProblemTextGuardTests` (Ausnahme-Zeile für `day_not_evaluated` – nur der Agent schreibt), `Tage_Entstehen_Nur_Im_Lerntag`
+  (`{day:O}` statt `{day:yyyy-MM-dd}`), `OwnershipMatrixTests` (erste `DateOnly`-Route: Datum als Routenwert, `DateOnly` nie Rumpf),
+  Ratsche auf 350.
+- Frontend: Vertrag neu erzeugt, `tsc -b` sauber, Vitest **1628/1628**.
+- `pugling-reviewer` (früh, über den Backend-Diff): bestätigte die drei Tore, dazu 🟡 Fensterprüfung fehlt (→ B-1430), 🟡 Datum im Zahlencheck
+  (→ B-1431), 🟢 veraltete Zusammenfassung nach Nachtrag, `int.Parse`-Überlauf, Rechneruhr im Agenten (→ B-1431/B-1432). Gates, Upsert,
+  Migration, AK 1–3, 5–8 geprüft und für richtig befunden.
+- **Zähler (streng):** 1 ProblemText, 2 Lerntag-Tor, 3 Eigentumsmatrix, 4 Ratsche (nicht vorhergesagt), 5 B-1430, 6 B-1431 → **6 > 5, der Lauf
+  endet** (Freigabe 3). B-1430/B-1431 nicht behoben; kein `frontend-reviewer`, keine Mutanten, kein E2E-Lauf, kein Rollengang, keine
+  Migrationsprobe an einer DB-Kopie.
+
+## Retrospektive
+
+- **Nachschau:** entfällt als Sprint-Schluss – der Sprint ist nicht abgeschlossen; B-739 bleibt `in-arbeit`.
+- **Was den Zähler gesprengt hat:** vier der sechs Funde sind Tore, die ein neues Element *erstmals* trifft (erster 409 nur für den Agenten,
+  erste `DateOnly`-Route, Ratsche, Datumsformat in einer Meldung). Drei davon hätte ein vorher geschriebener Entwickler-Brief vorhersagen
+  können (Ratsche sicher; 409-Ausnahme und Lerntag-Muster als bekannte Pflichtzeilen).
+- **Vorschlag (nicht gelandet, Freigabe 3):** (DB) Vor dem ersten Edit den Entwickler-Brief als Abschnitt ins Protokoll schreiben, mit einer
+  Prüfliste „neuer Fehlercode → `GERMAN_PROBLEM_TEXT` oder `ProblemTextGuardTests.Exceptions`; neue Route → Ratsche; neuer Routen-Parametertyp →
+  `OwnershipMatrixTests.RouteWerte`; Datum in einer Meldung → `{x:O}`“. Ob die Prüfliste in `pm-loop` gehört, entscheidet der Vater.
+
+## Abschlussbericht
+
+- **B-739:** **angehalten** auf `in-arbeit` (Fünfer-Zähler bei 6, Freigabe 3) – gebaut und grün, nicht abgenommen.
+- **Branch:** `claude/nachtlauf-2026-12-03-d-9eb320` (ungepusht, nicht gemergt); letzter Commit: der Commit dieses Protokolls.
+- **Tests am Ende:** .NET (Release, ganze Solution) **3072/3072 grün, Exit 0** (Lauf 27 min, parallel zu drei anderen Spuren);
+  `dotnet build Pugling.sln -c Release` 0 Warnungen; Vitest **1628/1628**; `tsc -b` sauber. **Nicht gelaufen:** E2E (neuer Fall in
+  `auswertung-verlauf.spec.ts`), Mutanten (17 vorbereitet), Rollengang.
+- **Migration:** `20261201221254_Tageszusammenfassung` (neue Tabelle `DailySummaries`), **nicht** an einer Kopie der echten DB geprobt.
+  Spur a legt parallel eine Migration an; beim Merge die Kette ordnen und `ZusammenfassungMigrationTests.Before` prüfen.
+- **Geteilte Ratschen:** `EndpointCoverageGuard.FullRunTouchedActions` 349 → 350 (eine neue Route); `SchemaGuardTests` +1 Zeile
+  (`DailySummary.ChildId` Cascade); `ProblemTextGuardTests.Exceptions` +1 (`day_not_evaluated`); `OwnershipMatrixTests` kennt jetzt
+  `DateOnly`-Routenwerte.
+- **Neue Stories:** B-1430 (Defekt, Fensterprüfung), B-1431 (Defekt, Datum im Zahlencheck + `int.Parse`), B-1432 (Wunsch, veraltete
+  Zusammenfassung nach Nachtrag).
+- **Fragen an den Vater:** (1) B-1432: veraltete Zusammenfassung ausblenden, kennzeichnen oder beim Nachtrag löschen? (2) Retro-Vorschlag (DB)
+  landen? (3) Die Windows-Aufgabenplanung für `create --mode weakness` und `summary` je Kind richtet der Lauf bewusst nicht ein – willst du
+  sie, sobald B-739 abgenommen ist?

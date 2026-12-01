@@ -1029,4 +1029,30 @@ public class TagesplanerTests : IClassFixture<LerntageWebAppFactory>
         Assert.Equal(PlannerMode.Enforced, plan.Mode);
         Assert.True(plan.Tasks > 0);
     }
+
+    /// <summary>
+    /// B-739 AK 5 and 6: the planner takes tasks from the positions of the active plan only. A support exercise the AI creator
+    /// filed in the catalog - under the child-scoped day tag, with the child's words, but in no position - never becomes a task,
+    /// and the planner composes the day without any model: the API does not reference the agent or a chat client at all. Red if
+    /// the planner picks exercises outside the positions (a task for the support exercise), or the API gains a reference to
+    /// Microsoft.Extensions.AI or the agent.
+    /// </summary>
+    [Fact]
+    public async Task Planer_nimmt_keine_Foerder_Uebung_ohne_Position_und_braucht_kein_Modell()
+    {
+        var s = await SetupAsync(switchOn: false);
+        var support = await TestApi.CreateVocabExerciseAsync(s.Father, ("one", "eins"), ("two", "zwei"), ("three", "drei"));
+        var tag = await TestApi.IdAsync(await s.Father.PostAsJsonAsync("/api/v1/creator/tags",
+            new { childId = s.ChildId, name = $"Förderung {Today:yyyy-MM-dd}" }));
+        (await s.Father.PostAsJsonAsync($"/api/v1/creator/tags/{tag}/exercises", new { exerciseIds = new[] { support } }))
+            .EnsureSuccessStatusCode();
+        await SwitchAsync(s, "Shadow");
+
+        var tasks = (await TodayPlanAsync(s)).GetProperty("tasks").EnumerateArray().ToList();
+        Assert.Equal([s.A, s.B, s.C], tasks.Select(t => t.GetProperty("planPositionId").GetInt32()));
+        Assert.DoesNotContain(tasks, t => t.GetProperty("exerciseId").GetInt32() == support);
+
+        var references = typeof(Program).Assembly.GetReferencedAssemblies().Select(a => a.Name).ToList();
+        Assert.DoesNotContain(references, n => n is "Microsoft.Extensions.AI" or "Microsoft.Extensions.AI.Abstractions" or "Pugling.Agent.Creator");
+    }
 }

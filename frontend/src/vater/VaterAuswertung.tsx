@@ -144,6 +144,31 @@ export function tagesplanText(r: DailyEvaluation): string {
   return r.tasksStruck ? `${aufgaben}, ${r.tasksStruck} von dir gestrichen` : aufgaben;
 }
 
+/**
+ * Die Zusammenfassung eines Tages (B-739): ein paar Sätze, die der KI-Creator nachts schreibt. Der Server hängt sie an jede
+ * Fachzeile des Tages; gezeigt wird sie einmal je Tag. Ein laufender Tag hat keine – geschrieben wird nur zu einem
+ * abgeschlossenen.
+ */
+export function tagesZusammenfassung(rows: DailyEvaluation[]): string | null {
+  return rows.find((r) => !r.live && r.summary)?.summary ?? null;
+}
+
+/** Die Zeile unter den Fachzeilen eines Tages: neben den Zahlen, nie statt ihrer – und als Modelltext gekennzeichnet. */
+function zusammenfassungZeile(t: VerlaufTag) {
+  const text = tagesZusammenfassung(t.rows);
+  return text
+    ? [(
+      <tr key={`${t.day}-zusammenfassung`} data-testid="tages-zusammenfassung">
+        <td />
+        <td colSpan={9}>
+          <span className="muted">Zusammenfassung (vom KI-Creator, ohne Gewähr – maßgeblich sind die Zahlen): </span>
+          {text}
+        </td>
+      </tr>
+    )]
+    : [];
+}
+
 function Verlauf({ childId }: { childId: number }) {
   // Fenster einmal je Kind gebildet und an den Server gegeben: Gezeichnetes und Geliefertes kommen aus denselben Werten.
   const [{ from, to: today }] = useState(() => verlaufFenster());
@@ -168,7 +193,7 @@ function Verlauf({ childId }: { childId: number }) {
                   <td colSpan={9}>{t.day === today ? "heute noch nichts" : "Lücke – nicht geübt, keine Tagespflicht"}</td>
                 </tr>
               )]
-              : t.rows.map((r) => (
+              : [...t.rows.map((r) => (
                 <tr key={`${t.day}-${r.subjectId ?? 0}`}>
                   <td>{formatDate(r.day)}{r.live ? " (heute, läuft)" : ""}</td>
                   <td>{r.subjectName || "ohne Fach"}</td>
@@ -181,7 +206,7 @@ function Verlauf({ childId }: { childId: number }) {
                   <td>{tagesplanText(r)}</td>
                   <td>{fehlerartText(r.errorKinds) || "–"}</td>
                 </tr>
-              )))}
+              )), ...zusammenfassungZeile(t)])}
           </tbody>
         </table>
       )}

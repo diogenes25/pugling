@@ -223,6 +223,7 @@ builder.Services.AddScoped<PositionProgressService>();
 builder.Services.AddScoped<DutyCalendar>();
 // B-733: the supervisor's evaluation per day and subject, stored once per closed day.
 builder.Services.AddScoped<DailyEvaluationService>();
+builder.Services.AddScoped<DailySummaryService>();
 builder.Services.AddScoped<DailyPlanner>();
 builder.Services.AddScoped<PlannerCutoffService>();
 builder.Services.AddScoped<DailyTaskStrikeService>();

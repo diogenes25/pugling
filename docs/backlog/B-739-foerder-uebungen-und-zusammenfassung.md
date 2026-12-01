@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/ki-agent, bereich/training, rolle/creator, rolle/supervisor]
+tags: [typ/story, status/in-arbeit, bereich/ki-agent, bereich/training, rolle/creator, rolle/supervisor]
 aliases: [Förder-Übungen, KI-Creator nachts, Zusammenfassung der Tagesauswertung, Etappe E5]
-status: geschaetzt
+status: in-arbeit
 prio: P2
 art: Wunsch
 groesse: M
@@ -132,3 +132,28 @@ Planer); die Förder-Übungen selbst setzen nur den Katalog und das Profil vorau
 - **2026-11-20** — angelegt durch Teilung von B-644 (Etappe E5) und `gegrillt` → `geschaetzt` im Vorbereitungslauf (Sonnet): Eintrittsbedingung `gegrillt`
   aus B-644 geerbt. Nachgesehen: `--use-weak` ist gebaut, ein Modus `weakness` und ein Zeitplan fehlen, eine Ablage für die Zusammenfassung fehlt. M, beides,
   Migration, kein Vertragsbruch.
+- **2026-12-01/03 (Nachtlauf d, Opus)** — `geschaetzt` → `in-arbeit`, **angehalten am Fünfer-Zähler** (Freigabe 3/11/12), nicht abgenommen.
+  - *Tragfähigkeit:* B-644 steht auf `verworfen` nur mit `grund: geteilt`; B-739 erbt die Entscheidungen mit Nummer. Entscheidungen 21 und 25
+    (führend B-681 Entsch. 7 und 10) hat der Vater am 2026-12-01 bestätigt (Commit `00411c0d`) – kein Halt nach Freigabe 8.
+  - *Gebaut:* `create --mode weakness --child <id>` (`WeaknessRun.cs`): eine Katalog-Übung aus den schwachen Wörtern, Tag „Förderung JJJJ-MM-TT“
+    als Marke und Idempotenzschlüssel je Kind und Tag, keine Position, Strict erzwungen; Exit 3 ohne schwache Wörter oder bei schon
+    vorhandener Übung. Verb `summary --child <id> [--day]` (`DaySummaryWriter.cs`): Modell schreibt nur Sätze, C# prüft ≤ 3 Sätze, ≤ 400 Zeichen,
+    nur Zahlen der Auswertung, eine Reparatur-Runde. API: `PUT supervisor/children/{id}/evaluations/{day}/summary` (409 `day_not_evaluated`,
+    400 für leer/> 1000 Zeichen), `DailyEvaluationResponse.Summary` (additiv). Vater-Web: Zeile unter den Fachzeilen des Tages, als
+    KI-Text gekennzeichnet. Skill `ki-creator`, Agent-README und -CLAUDE.md nachgezogen.
+  - *Abweichung von Schätz-Annahme 2 (technisch, eigene Entscheidung):* keine Spalte an `DailyEvaluation`, sondern Tabelle `DailySummary`
+    (Kind + Tag, unique) – ein Tag hat mehrere Fachzeilen, und ein wiedereröffneter Tag (B-1028) löscht und schreibt seine Zeilen neu.
+    Kosten: der Text übersteht einen Nachtrag und kann dann veralten (B-1432). Schätz-Annahme 4 als „eine Förder-Übung je Kind und Tag“
+    umgesetzt (strenger als „zu denselben Wörtern“).
+  - *Migration:* `20261201221254_Tageszusammenfassung` (neue Tabelle `DailySummaries`, nichts an bestehenden Tabellen). **Nicht** an einer
+    Kopie der echten DB geprobt – der Lauf endete vorher. `ZusammenfassungMigrationTests` fährt sie gegen eine Wegwerf-DB (zurück auf
+    `HausaufgabenImport`, wieder vor); Spur a legt parallel eine Migration an, die Reihenfolge ordnet der Merge (`Before`-Konstante prüfen).
+  - *Tests:* `ZusammenfassungTests` (6 Endpunkt- + 4 Agentenfälle), `ZusammenfassungMigrationTests`, `FoerderAgentTests` (9 Fälle),
+    `TagesplanerTests.Planer_nimmt_keine_Foerder_Uebung_ohne_Position_und_braucht_kein_Modell`, Vitest `tagesZusammenfassung`, E2E-Fall in
+    `frontend/e2e/auswertung-verlauf.spec.ts` (**nicht gelaufen**). Rote Proben: 17 Mutanten vorbereitet, **nicht gefahren** (Lauf-Ende).
+  - *Zähler (streng nach Freigabe 11/12):* 1 `ProblemTextGuardTests` (neuer 409-Code ohne Ausnahme-Zeile, behoben), 2 `Tage_Entstehen_Nur_Im_Lerntag`
+    (`{day:yyyy-MM-dd}` in der Meldung, behoben mit `{day:O}`), 3 `OwnershipMatrixTests` (erste `DateOnly`-Route, Matrix setzte „1“ und nahm
+    `DateOnly` als Rumpf; behoben in der Matrix), 4 `EndpointCoverageGuard` 349→350 (nicht im Brief vorhergesagt, darum gezählt), 5 Reviewer 🟡
+    Fensterprüfung → B-1430, 6 Reviewer 🟡 Datum im Zahlencheck → B-1431. **6 > 5: Lauf beendet**, 5 und 6 nicht behoben.
+  - *Offen bis zur Abnahme:* B-1430, B-1431 beheben; Mutanten (`mutants.jsonl` im Lauf-Scratchpad, Liste im Protokoll); E2E; Migrationsprobe an
+    einer Kopie; Rollengang Vater; `frontend-reviewer`.

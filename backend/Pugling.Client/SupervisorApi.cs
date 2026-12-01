@@ -46,6 +46,18 @@ public sealed class SupervisorApi(HttpClient http)
     public Task<IReadOnlyList<DailyEvaluationResponse>> ListEvaluationsAsync(int childId, CancellationToken ct = default) =>
         Http.GetAsync<IReadOnlyList<DailyEvaluationResponse>>($"{Root}/children/{childId}/evaluations", ct);
 
+    /// <summary>The child's evaluated rows of one day per subject (B-733), each carrying the day's summary when one exists (B-739).</summary>
+    public Task<IReadOnlyList<DailyEvaluationResponse>> ListEvaluationsOfDayAsync(int childId, DateOnly day, CancellationToken ct = default) =>
+        Http.GetAsync<IReadOnlyList<DailyEvaluationResponse>>($"{Root}/children/{childId}/evaluations"
+            + PuglingHttp.Query(("from", day.ToString("yyyy-MM-dd")), ("to", day.ToString("yyyy-MM-dd"))), ct);
+
+    /// <summary>
+    /// Writes the summary of one closed day (B-739); a second write replaces it. <c>409 day_not_evaluated</c> for a day without
+    /// stored figures (today, a gap day, outside the 28-day window).
+    /// </summary>
+    public Task<DailySummaryResponse> SetDailySummaryAsync(int childId, DateOnly day, SetDailySummaryDto dto, CancellationToken ct = default) =>
+        Http.PutAsync<DailySummaryResponse>($"{Root}/children/{childId}/evaluations/{day:yyyy-MM-dd}/summary", dto, ct);
+
     /// <summary>The child's learning profile per subject over 7 and 28 closed days (B-733).</summary>
     public Task<EvaluationProfileResponse> GetEvaluationProfileAsync(int childId, CancellationToken ct = default) =>
         Http.GetAsync<EvaluationProfileResponse>($"{Root}/children/{childId}/evaluations/profile", ct);

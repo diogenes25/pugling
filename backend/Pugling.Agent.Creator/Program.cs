@@ -22,7 +22,8 @@ public static class Program
 {
     /// <summary>
     /// Exit codes: 0 = done, 1 = failed on domain grounds, 2 = invoked incorrectly, 3 = nothing to do (<c>assign</c>:
-    /// every exercise already in the plan), 130 = cancelled.
+    /// every exercise already in the plan; <c>create --mode weakness</c>: no weak words or today's exercise exists;
+    /// <c>summary</c>: the day has no stored evaluation), 130 = cancelled.
     /// </summary>
     public static async Task<int> Main(string[] args)
     {
@@ -120,6 +121,7 @@ public static class Program
         builder.Services.AddSingleton<PlanPlanner>();
         builder.Services.AddSingleton<PlanAssigner>();
         builder.Services.AddSingleton<UnitNotesFiller>();
+        builder.Services.AddSingleton<DaySummaryWriter>();
         builder.Services.AddOptions<ImageOptions>()
             .Bind(builder.Configuration.GetSection(ImageOptions.SectionName))
             .ValidateDataAnnotations();
