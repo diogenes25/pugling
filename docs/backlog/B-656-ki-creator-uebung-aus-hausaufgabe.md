@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/agent, rolle/creator]
+tags: [typ/story, status/abgenommen, bereich/agent, rolle/creator]
 aliases: [KI-Creator aus Hausaufgabe, create --homework]
-status: geschaetzt
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: M
@@ -11,7 +11,7 @@ vertragsbruch: nein
 quelle: B-651
 grund: ""
 ersetzt_durch: []
-wartet_auf: "B-654 (Endpunkt `school-homework` und DTO)"
+wartet_auf: "Vater: echter Abruf mit Friedrichs WebUntis-Zugang im Heimnetz (homework --child 2, create --homework … --dry-run)"
 ---
 
 # B-656 · KI-Creator: Übung aus einer WebUntis-Hausaufgabe erzeugen (`homework`, `create --homework`)
@@ -165,3 +165,41 @@ Voraussetzung**: beide hängen unabhängig an B-654, und der Agent ruft den Endp
   (d7568d4e) gibt es weder den Endpunkt `school-homework` noch sein DTO (`grep SchoolHomework` über `backend/` und
   `frontend/src`: 0 Treffer); B-654 steht auf `geschaetzt` und gehört der parallelen Spur b. Ohne ihn fehlen Vertrag und
   Fake-Connector für den Testweg. Baubar nach dem Merge von B-654.
+- **2026-12-01** — Nachtlauf Abend ([Protokoll](../pm-sitzung-2026-12-01-nachtlauf-abend.md)), Sprint A: **gebaut.** B-654 liefert Endpunkt
+  und DTO auf `main` (`SchoolAccountController.cs:54`, `SchoolHomeworkResponse` in `SchoolDtos.cs`, Bemerkung `Remark` ist dabei – Risiko 1
+  entfällt), `wartet_auf` geleert. Client `SupervisorApi.GetSchoolHomeworkAsync`, Verb `homework`, `create/briefing --homework`,
+  `CommandLine.RequiredLong` (WebUntis-Ids sind `long`). Ort und Stoff entscheidet weiter nur `BuildRequestAsync`: die Reihe aus dem Buch
+  des Kindes im Fach der Aufgabe (`SeriesOfHomeworkAsync`, gewertet am Fach der Reihe), das Profil wählt das Briefing
+  (`ResolveProfileAsync` mit `subjectId`). Keine Migration, kein Vertragsbruch.
+  - AK 1, offene + verpasste, erledigte nicht, Vorgabezeitraum → `HomeworkAgentTests.cs:108` (`Homework_Listet_Offene_Mit_Verpasst_Marke_Ohne_Erledigte`);
+    Mutanten M1 (Verb weg), M2 (Filter weg), M3 (Marke an `Completed`), M4 (−7 statt −14 Tage) → rot.
+  - AK 2, Buch im Fach statt erstes Buch, Text + Bemerkung als Thema → `:140`; das fremde Fach steht im Setup **zuerst**. M7 (Lehrkraft ins
+    Thema), M8 (Bemerkung weg), M9 (Fachvergleich weg), M14 (Hausaufgaben-Reihe übergangen), M15 (`Topic` nur aus `--topic`) → rot.
+  - Entscheidung 13, mehrere Bücher im Fach → `:169`; M10 (`>= 1` statt `1`) → rot. Keines im Fach → `Create_Homework_Ohne_Buch_Im_Fach_Ist_Bedienfehler`, R3.
+  - AK 3, Aufgabe ohne Pugling-Fach, kein Modellaufruf → `Create_Homework_Ohne_Fach_Bricht_Vor_Dem_Modell_Ab`; M6 → rot. Der Ausweg der
+    Meldung (Fach gleichen Namens anlegen) wird im selben Test **gegangen**: danach fällt die Fach-Sperre, die nächste ist „kein Lehrbuch“.
+  - AK 4, je Fall (unbekannte Id, `--topic`, `--words`, ohne `--child`) → Theorie `Create_Homework_Bedienfehler`; M5, M12, M13, M11 → je der eigene Fall rot.
+  - AK 5, kein Lehrkraftname im Prompt → `:140` mit eindeutigem Namen; M7 → rot. (Der Kindname kommt wie immer über `ChildFacts` ins
+    Briefing, nicht aus der Hausaufgabe – außerhalb dieser AK, Modell lokal.)
+  - AK 6, `school_login_failed`/`school_unreachable` kommen als `PuglingApiException` mit Code aus dem Verb → Theorie `Homework_Schulfehler_Kommt_Als_Api_Fehler_Mit_Code`.
+  - Mutanten-Probe (`mutant-probe.py`, Debug, Filter `HomeworkAgentTests`), vor den Review-Fixes: **15 von 15 rot** am benannten Test, Grundlinie
+    vorher und nachher grün. Tabelle: M1 `AgentCommands.cs:217`, M2 `:324`, M3 `:334`, M4 `:345`, M5 `:359`, M6 `:363`, M7 `:375`, M8 `:376`,
+    M9 `:397`, M10 `:401`, M11 `:619`, M12 `:623`, M13 `:623`, M14 `:651`, M15 `:694` – alle „red | red“.
+  - **Review `pugling-reviewer`:** keine Blocker, AK 1–6 erfüllt. Vier 🟡 (alle behoben, Fund-Zähler Sprint A: 4): (1) `--homework --profile <P>`
+    überging die Reihe des Profils und ließ das Briefing ein nie getipptes `--series` nennen → `HomeworkSeriesOfProfileAsync`: ein Profil mit Reihe
+    im Fach der Aufgabe entscheidet das Buch, sonst Bedienfehler mit „lass --profile weg“ vor dem Briefing; Test
+    `Create_Homework_Mit_Profil_Nimmt_Dessen_Reihe_Oder_Nennt_Den_Widerspruch`. (2) `plan`/`exam` nahmen `--homework` still an → beide lehnen es
+    ab (`RefuseHomework`), Test `Buendel_Verben_Lehnen_Homework_Ab`; die Story nennt nur `create`, eine Klausur oder ein Plan aus einer
+    Hausaufgabe ist unentschieden. (3) Fach-Sperre ohne gangbaren Ausweg → Meldung nennt „Fach mit genau diesem Namen anlegen“, Test geht ihn.
+    (4) Zweig „kein Buch im Fach“ ungetestet → Test ergänzt. 🟢 ohne Zählung: Meldung nennt auch `--to`; `homeworkChild` ohne `!`; Test für
+    `--from`/`--to` und „from nach to“ (`Homework_Zeitraum_Laesst_Sich_Ueberschreiben`). Zurückgestellt (🟢, ohne Zählung): `--series` mit einem
+    Buch eines anderen Fachs bleibt erlaubt (der Nutzer nennt den Ort selbst); die 403/404-Behandlung in `SeriesOfHomeworkAsync` ist praktisch tot.
+  - Rollengang Creator: Ersatz, benannt. Der Weg läuft im Test durch den echten In-Process-Server mit Fake-WebUntis; dazu der echte Agenten-Prozess
+    gegen die Kopie auf `:5206`: `homework --child 1` → „Die Pugling-API antwortete mit 409 (school_account_missing)“, die Bedienfehler lesbar.
+    Einen echten WebUntis-Abruf hat der Lauf nicht: die echte DB trägt keinen Schulzugang. **Vom Vater noch zu klicken:** `homework --child 2`
+    und `create --child 2 --type Cloze --homework <id> --dry-run` im Heimnetz, sobald Friedrichs Zugang eingetragen ist.
+  - Verifikation: Nachprobe der Review-Fixes R1 (`AgentCommands.cs:683`), R2 (`:434`), R3 (`:404`), R4 (`:347`), R5 (`:345`) – 5 von 5 rot
+    am benannten Test, Grundlinie grün. Volle Suite (Release, gemeinsamer Stand mit den Sprints B/C): **3051/3051 bestanden**, aber
+    `dotnet test` endet mit Exit 1 durch eine `Test Assembly Cleanup Failure` (`Xunit.Sdk.TestPipelineException`) – dieselbe Meldung stand schon
+    in der Grundlinie vor dem ersten Edit, liegt also außerhalb dieses Diffs (eigene Story, siehe Protokoll). `HomeworkAgentTests` 15/15,
+    `dotnet format Pugling.sln --verify-no-changes` sauber. **Abgenommen**; der echte WebUntis-Abruf bleibt beim Vater (`wartet_auf`).

@@ -25,6 +25,8 @@ dotnet run --project backend/Pugling.Agent.Creator -- exam --child 1 --types Voc
 dotnet run --project backend/Pugling.Agent.Creator -- create --child 3 --type Cloze --count 12 --schultest   # Schul-Vokabeltest (B-524)
 dotnet run --project backend/Pugling.Agent.Creator -- plan --child 1 --types Vocabulary,Cloze --per-type 2 --intensity Normal
 dotnet run --project backend/Pugling.Agent.Creator -- assign --child 1 --exercise-id 12 --exercise-id 15 --dry-run  # in den laufenden Plan
+dotnet run --project backend/Pugling.Agent.Creator -- homework --child 2            # offene WebUntis-Hausaufgaben (B-656)
+dotnet run --project backend/Pugling.Agent.Creator -- create --child 2 --type Cloze --homework 4711 --dry-run  # Übung aus einer Hausaufgabe
 dotnet run --project backend/Pugling.Agent.Creator -- fill --series 3 --unit 12 --source-file inhalt.txt --dry-run  # Stoffnotizen
 dotnet run --project backend/Pugling.Agent.Creator -- images --child 1 --dry-run   # Vokabelbilder: Prompts + Kosten, ohne Schlüssel
 dotnet run --project backend/Pugling.Agent.Creator -- images --unit 12 --tag fussball --max 50
@@ -57,6 +59,10 @@ nicht. Die Regel stammt vom Nutzer: Copyright wahren und den aktuellen Unterrich
 Originals. **Vorsicht:** Ein kleines lokales Vision-Modell liest dicht bedruckte Buch- und Doppelseiten unzuverlässig
 (B-375: falsche Grammatik, Themen als Wörter) – nur einzelne, groß fotografierte Seiten, immer mit `--dry-run` und
 Abgleich am Foto; ein ganzes Lehrwerk bereitet der Skill `lehrwerk-aufbereiten` auf (B-459).
+
+`homework` (B-656) listet die offenen WebUntis-Hausaufgaben des Kindes (nicht abgehakt, verpasste markiert, Vorgabe 14 Tage
+zurück bis 30 voraus, `--from`/`--to`); `create --homework <id>` nimmt Text und Bemerkung als Thema und das Buch des Kindes im
+Fach der Aufgabe als Reihe (mehrere oder keines: `--series`). Braucht einen Schulzugang am Kind und ein Konto mit Supervisor-Rolle.
 
 `assign` (B-20) übernimmt vorhandene Übungen (`--exercise-id`, wiederholbar, oder `--tag <name>` des Kindes) als
 Positionen in den **spielbaren** Plan des Kindes – hat es mehrere (ein aktiver Plan je Fach), ist `--plan-id`

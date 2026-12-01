@@ -97,6 +97,14 @@ public sealed class CommandLine
     public int RequiredInt(string name) =>
         Value(name) is null ? throw new AgentUsageException($"--{name} fehlt.") : Int(name, 0);
 
+    /// <summary>Required 64-bit numeric option - ids of outside systems (WebUntis) do not fit an <c>int</c>.</summary>
+    public long RequiredLong(string name) =>
+        Value(name) is not { } raw
+            ? throw new AgentUsageException($"--{name} fehlt.")
+            : long.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value)
+                ? value
+                : throw new AgentUsageException($"--{name} erwartet eine Zahl, bekam '{raw}'.");
+
     /// <summary>Required text option.</summary>
     public string RequiredValue(string name) =>
         Value(name) is { Length: > 0 } value ? value : throw new AgentUsageException($"--{name} fehlt.");

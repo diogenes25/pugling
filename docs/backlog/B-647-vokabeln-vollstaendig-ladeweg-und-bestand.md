@@ -12,6 +12,7 @@ quelle: B-646
 grund: ""
 ersetzt_durch: []
 wartet_auf: ""
+nachgeschaut: "2026-12-01"
 ---
 
 # B-647 · Vokabeln vollständig: Definition, Ladeweg und Bestand
@@ -176,3 +177,4 @@ sind schon abgetrennt.
   la 168); Genitiv anlegen und zurücklesen über die E2E. Die Datenteile (AK 5, AK 8, Wortart-Zählung) sind [B-1220](B-1220-vokabelbestand-nachfuellen.md).
   Dem Vater vorzulegen (AK 7): durch die neue Wortart ändert sich der Tipp bei 7 Seed-Einträgen (`house`, sechs französische), keiner
   davon in einem aktiven Plan.
+- **2026-12-01** — Nachschau (Nachtlauf Abend, Retro Sprint A): AK 3 „Speichern weist einen Artikel-Widerspruch ab“ gegen **alle** Schreiber von `Vocabulary.Noun` gehalten – `VocabularyStoreController.cs:253` (POST) und `:343-345` (PATCH, nur neu entstandene Konflikte), `VocabularyStoreService.cs:37` legt eine Vokabel ohne `Noun` an; kein Pfad schreibt `Noun` am Check vorbei. Kein Fund.

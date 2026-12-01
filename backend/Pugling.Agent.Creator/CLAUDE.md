@@ -44,12 +44,18 @@ darf nicht über Nacht zur Pflicht werden, und ein aktiv angelegter Plan würde 
 Kindes im selben Fach abschalten. Dafür trägt `CreatePlanDto` seit B-19 ein `Active`-Feld (Vorgabe `true`); Fach
 und Unit des Plans sind die der erzeugten Übungen (B-539: Fach Pflicht, ein aktiver Plan je Fach).
 
-`assign` (B-20) ist das einzige Verb **ohne** Sprachmodell: der `PlanAssigner` übernimmt vorhandene Übungen (Ids oder
+`assign` (B-20) ist das einzige schreibende Verb **ohne** Sprachmodell: der `PlanAssigner` übernimmt vorhandene Übungen (Ids oder
 ein kind-skopierter Tag) als Positionen in den **spielbaren** Plan des Kindes (`IsPlayable`, nie bloß `Active`); sind
 es mehrere (ein aktiver Plan je Fach), ist `--plan-id` Pflicht – der Agent rät nie nach Fach (B-610). Erst
 alles lesen, dann schreiben; Dubletten prüft der Agent, weil der Server sie annimmt; der erste abgelehnte Schreibaufruf
 bricht ab (Exit 1), nichts Neues ist Exit 3 (2 bleibt „falsch aufgerufen“), ein Tag über dem Lesefenster bricht vor
 dem Schreiben ab.
+
+`homework`/`create --homework` (B-656) holen die WebUntis-Hausaufgabe **live** über `school-homework` (nichts gespeichert):
+Text und Bemerkung werden das Thema, Lehrkraft und Kindname nie; die Reihe ist das Buch des Kindes im **Fach der Aufgabe**
+(`SeriesOfHomeworkAsync`, gewertet am Fach der Reihe; ein genanntes Profil mit Reihe in diesem Fach entscheidet selbst), das Profil wählt
+sonst wie immer das Briefing. `plan`/`exam` lehnen `--homework` ab. Keine oder mehrere Reihen,
+eine Aufgabe ohne Pugling-Fach und `--homework` neben `--topic`/`--words` sind Bedienfehler vor dem ersten Modellaufruf.
 
 `fill --images` (B-375) liest Fotos von Buchseiten mit dem `PageReader`: eine Seite je Aufruf auf
 `Agent:VisionModel` (per `ChatOptions.ModelId`), Ergebnis ist ein Stoffauszug als Klartext. Daraus werden nur die

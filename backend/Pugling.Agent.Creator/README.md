@@ -160,6 +160,10 @@ dotnet run --project backend/Pugling.Agent.Creator -- plan --child 1 \
 
 # Vorhandene Übungen in den laufenden Plan des Kindes übernehmen – ohne Sprachmodell
 dotnet run --project backend/Pugling.Agent.Creator -- assign --child 1 --exercise-id 12 --exercise-id 15 --dry-run
+
+# Offene WebUntis-Hausaufgaben des Kindes (ohne Sprachmodell) – und aus einer davon eine Übung
+dotnet run --project backend/Pugling.Agent.Creator -- homework --child 2
+dotnet run --project backend/Pugling.Agent.Creator -- create --child 2 --type Cloze --homework 4711 --dry-run
 ```
 
 ### Wer und in wessen Namen
@@ -181,6 +185,8 @@ Eines von `--child`/`--profile` ist Pflicht – sonst fehlt sowohl die Zielgrupp
 | `--series`/`--series-unit` | Reihe und Unit, in der die Übung entsteht (`--series-unit` allein bestimmt die Reihe; ein mit `--profile` genanntes Profil muss zu ihr passen: dieselbe Reihe oder keine, dasselbe Fach (auch als freier Fachname, ohne Groß/Klein) oder keines – geprüft gegen das Fach der Übung, auch in einer Reihe ohne Fach (B-495); das Fach der Übung ist das der Reihe, das des Profils nur, wo die Reihe keines hat – B-488) | Reihe des mit `--profile` genannten Profils – hat es keine, mit `--child` die Reihe seines Buchs im Fach des Profils, sonst eine Fehlbedienung (B-484); nur mit `--child` die Reihe des Profils auf seinem Buch (B-473) – unter mehreren Profilen dieses Buchs zuerst eines, das das Fach der Reihe unterrichtet (B-500) –, ohne ein solches Buch oder bei mehreren eine Fehlbedienung; ein Profil mit freiem Fachnamen nimmt nur Bücher dieses Fachs (B-498); Unit: die mit `--unit` genannte, sonst mit `--child` die aktuelle des Kindes in der Reihe, woher die Reihe auch kommt (B-481), sonst die erste der Reihe |
 | `--subject` | nur `profiles`: Fach, auf das die Treffer gefiltert werden | – |
 | `--topic "…"` | Thema bzw. Lehrbuch-Unit | – |
+| `--homework <id>` | `create`/`briefing` mit `--child`: Text und Bemerkung dieser WebUntis-Hausaufgabe sind das Thema (live geholt, ohne Lehrkraft); die Reihe ist das Buch des Kindes im Fach der Aufgabe – keines oder mehrere: `--series`; ein mit `--profile` genanntes Profil mit Reihe in diesem Fach entscheidet das Buch selbst, eines eines anderen Fachs ist eine Fehlbedienung. Nicht mit `--topic`/`--words`, nicht bei `plan`/`exam`; eine Aufgabe ohne gleichnamiges Pugling-Fach bricht vor dem Modell ab (B-656) | – |
+| `--from`/`--to JJJJ-MM-TT` | `homework` und `--homework`: Zeitraum der WebUntis-Abfrage | 14 Tage zurück bis 30 Tage voraus |
 | `--count <n>` | Anzahl Aufgaben (3–30) | 10 |
 | `--types a,b,c` | Übungstypen des Bündels | `exam`: `Vocabulary,Cloze,Grammar` · `plan`: `Vocabulary,Cloze` |
 | `--per-type <n>` | `exam`: **Aufgaben** je Typ · `plan`: **Übungen** je Typ (je eine Position) | 6 bzw. 2 |

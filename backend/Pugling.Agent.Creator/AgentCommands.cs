@@ -17,6 +17,11 @@ public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, 
 {
     // Default values for the request when the command line is silent.
     private const int DefaultItemCount = 10;
+
+    /// <summary>The homework period: two weeks back, a month ahead (B-656, decision 11).</summary>
+    private const int HomeworkDaysBack = 14;
+
+    private const int HomeworkDaysAhead = 30;
     private const int DefaultExamPerType = 6;
 
     /// <summary>Exercises per type in a generated plan - not tasks, unlike the class test's option of the same name.</summary>
@@ -209,6 +214,9 @@ public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, 
             case "briefing":
                 await ShowBriefingAsync(command, ct);
                 return 0;
+            case "homework":
+                await ShowHomeworkAsync(command, ct);
+                return 0;
             case "create":
                 return await CreateAsync(command, ct);
             case "exam":
@@ -304,6 +312,129 @@ public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, 
         Console.WriteLine(briefing.ToPromptText());
     }
 
+    /// <summary>
+    /// The child's open WebUntis homework (B-656): not ticked off, missed ones included and marked - WebUntis does not
+    /// tick reliably, and a homework the father wants as material stays material. The ids are what <c>create --homework</c>
+    /// takes.
+    /// </summary>
+    private async Task ShowHomeworkAsync(CommandLine command, CancellationToken ct)
+    {
+        var childId = command.RequiredInt("child");
+        var (from, to) = HomeworkPeriod(command);
+        var open = (await supervisor.GetSchoolHomeworkAsync(childId, from, to, ct)).Where(h => !h.Completed).ToList();
+        if (open.Count == 0)
+        {
+            Console.WriteLine($"Keine offene Hausaufgabe für Kind {childId} zwischen {from:yyyy-MM-dd} und {to:yyyy-MM-dd}.");
+            return;
+        }
+
+        Console.WriteLine($"Offene Hausaufgaben für Kind {childId} ({from:yyyy-MM-dd} bis {to:yyyy-MM-dd}):");
+        foreach (var homework in open)
+            Console.WriteLine($"  [{homework.Id,8}] {homework.Subject,-14} fällig {homework.DueOn:yyyy-MM-dd}"
+                              + $"{(homework.Missed ? "  verpasst" : ""),-10} {homework.Text}"
+                              + (homework.SubjectId is null ? "  (kein Pugling-Fach)" : ""));
+    }
+
+    /// <summary>
+    /// The period the homework is read from: two weeks back (a missed homework older than that gives no material any more)
+    /// to a month ahead, each end overridable with <c>--from</c>/<c>--to</c> (B-656, decision 11).
+    /// </summary>
+    private static (DateOnly From, DateOnly To) HomeworkPeriod(CommandLine command)
+    {
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        var from = ParseDate(command, "from") ?? today.AddDays(-HomeworkDaysBack);
+        var to = ParseDate(command, "to") ?? today.AddDays(HomeworkDaysAhead);
+        return from <= to ? (from, to) : throw new AgentUsageException($"--from ({from:yyyy-MM-dd}) liegt nach --to ({to:yyyy-MM-dd}).");
+    }
+
+    /// <summary>
+    /// The homework named with <c>--homework</c>, fetched live (nothing of it is stored). Not in the period is a usage error
+    /// naming the period; so is a homework without a Pugling subject - without one the agent cannot tell which book the
+    /// exercise belongs in.
+    /// </summary>
+    private async Task<SchoolHomeworkResponse> LoadHomeworkAsync(CommandLine command, int childId, CancellationToken ct)
+    {
+        var homeworkId = command.RequiredLong("homework");
+        var (from, to) = HomeworkPeriod(command);
+        var homework = (await supervisor.GetSchoolHomeworkAsync(childId, from, to, ct)).FirstOrDefault(h => h.Id == homeworkId)
+                       ?? throw new AgentUsageException(
+                           $"Hausaufgabe {homeworkId} gibt es für Kind {childId} zwischen {from:yyyy-MM-dd} und {to:yyyy-MM-dd} "
+                           + "nicht – 'pugling-creator homework --child <id>' zeigt die offenen; eine ältere braucht --from, "
+                           + "eine spätere --to.");
+        return homework.SubjectId is null
+            ? throw new AgentUsageException(
+                $"Hausaufgabe {homeworkId} gehört zum WebUntis-Fach '{homework.Subject}', und kein Pugling-Fach heißt so – "
+                + "ohne Fach weiß der Agent nicht, in welches Lehrbuch die Übung gehört. Lege ein Fach mit genau diesem Namen an "
+                + "(Groß-/Kleinschreibung egal) und ordne ihm die Reihe des Lehrbuchs zu.")
+            : homework;
+    }
+
+    /// <summary>
+    /// The homework as the briefing's topic: its text and the teacher's remark - not the teacher's name, and the child's
+    /// name never comes from it. School text is material for the model, the briefing's rules stay in front of it.
+    /// </summary>
+    private static string HomeworkTopic(SchoolHomeworkResponse homework) =>
+        $"Hausaufgabe: {homework.Text.Trim()}"
+        + (string.IsNullOrWhiteSpace(homework.Remark) ? "" : $" (Bemerkung: {homework.Remark.Trim()})");
+
+    /// <summary>
+    /// The series of the child's book in the homework's subject (B-656, decision 13). Judged by the series' subject - the
+    /// one the exercise is filed in. None or several are a usage error: choosing would be guessing the shelf (B-473).
+    /// </summary>
+    private async Task<int> SeriesOfHomeworkAsync(int childId, SchoolHomeworkResponse homework, CancellationToken ct)
+    {
+        IReadOnlyList<TextbookResponse> books;
+        try
+        {
+            books = await supervisor.ListTextbooksAsync(childId, ct);
+        }
+        catch (PuglingApiException ex) when (ex.StatusCode is System.Net.HttpStatusCode.Forbidden
+                                                 or System.Net.HttpStatusCode.NotFound)
+        {
+            throw new AgentUsageException(
+                $"Kind {childId} ist für dieses Konto nicht sichtbar – es existiert nicht, oder das Konto betreut es nicht.");
+        }
+        var series = new List<int>();
+        foreach (var seriesId in books.Where(b => b.SeriesId is not null).Select(b => b.SeriesId!.Value).Distinct())
+            if ((await GetSeriesOrUsageErrorAsync(seriesId, ct)).SubjectId == homework.SubjectId)
+                series.Add(seriesId);
+        return series.Count switch
+        {
+            1 => series[0],
+            0 => throw new AgentUsageException(
+                $"Kind {childId} hat kein Lehrbuch auf einer Reihe im Fach der Hausaufgabe ({homework.Subject}) – gib --series <id> an."),
+            _ => throw new AgentUsageException(
+                $"Kind {childId} hat mehrere Lehrbücher im Fach der Hausaufgabe ({homework.Subject}) – wähle mit --series <id>: "
+                + $"{string.Join(", ", series)}."),
+        };
+    }
+
+    /// <summary>
+    /// A named profile bound to a series decides the homework's book itself - a child's second book in the subject is then
+    /// no choice left open - provided that series teaches the homework's subject. Another subject is a usage error naming the
+    /// profile, before the briefing would blame a <c>--series</c> nobody typed (B-519).
+    /// </summary>
+    private async Task<int> HomeworkSeriesOfProfileAsync(CreatorProfileResponse profile, int seriesId, SchoolHomeworkResponse homework,
+        CancellationToken ct)
+    {
+        var series = await GetSeriesOrUsageErrorAsync(seriesId, ct);
+        return series.SubjectId == homework.SubjectId
+            ? seriesId
+            : throw new AgentUsageException(
+                $"Creator-Profil {profile.Id} ({profile.Name}) gehört zu Reihe {series.Id} ({series.Name}), die Hausaufgabe aber "
+                + $"zum Fach {homework.Subject} – lass --profile weg, dann nimmt der Agent das Lehrbuch des Kindes in diesem Fach.");
+    }
+
+    /// <summary>
+    /// <c>--homework</c> is one exercise's material (B-656); a class test or a whole plan from one homework text is a use
+    /// nobody decided, so the bundle verbs refuse it instead of taking it silently.
+    /// </summary>
+    private static void RefuseHomework(CommandLine command)
+    {
+        if (command.Value("homework") is not null)
+            throw new AgentUsageException($"--homework gibt es nur bei create und briefing, nicht bei {command.Verb}.");
+    }
+
     /// <summary>Generates an exercise (or plans it as a dry run) and reports the result.</summary>
     private async Task<int> CreateAsync(CommandLine command, CancellationToken ct)
     {
@@ -331,6 +462,7 @@ public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, 
     /// </summary>
     private async Task<int> ExamAsync(CommandLine command, CancellationToken ct)
     {
+        RefuseHomework(command);
         var request = await BuildRequestAsync(command, typeRequired: false, writes: true, ct);
         var types = command.List("types") is { Count: > 0 } wanted ? wanted : DefaultExamTypes;
         var exam = new ExamRequest(request, types, command.Int("per-type", DefaultExamPerType),
@@ -364,6 +496,7 @@ public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, 
     /// </summary>
     private async Task<int> PlanAsync(CommandLine command, CancellationToken ct)
     {
+        RefuseHomework(command);
         var request = await BuildRequestAsync(command, typeRequired: false, writes: true, ct);
         var types = command.List("types") is { Count: > 0 } wanted ? wanted : DefaultPlanTypes;
         var plan = new PlanRequest(request, types, command.Int("per-type", DefaultPlanPerType),
@@ -510,6 +643,20 @@ public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, 
             throw new AgentUsageException(
                 "--use-weak braucht --child <id>: die schwach beherrschten Wörter gehören zu einem Kind.");
 
+        // A homework is the material (B-656, decision 12): a second topic or a word list would override or water it down,
+        // and the homework belongs to a child. Checked before anything is read, so nothing is created on a usage error.
+        SchoolHomeworkResponse? homework = null;
+        var homeworkChild = 0;
+        if (command.Value("homework") is not null)
+        {
+            homeworkChild = childId
+                            ?? throw new AgentUsageException("--homework braucht --child <id>: die Hausaufgabe gehört zu einem Kind.");
+            if (command.Value("topic") is not null || command.Value("words") is not null)
+                throw new AgentUsageException(
+                    "--homework bringt sein Thema selbst mit – --topic und --words gehen nicht zusammen damit.");
+            homework = await LoadHomeworkAsync(command, homeworkChild, ct);
+        }
+
         var profile = profileId is int id ? await LoadProfileAsync(id, ct) : null;
         // A named profile bound to a series without a subject can write nowhere: on its own series the server refuses, on
         // any other the briefing refuses the profile. Said once, before --series sends the user through the second lock.
@@ -520,7 +667,9 @@ public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, 
                 $"Creator-Profil {profile.Id} ({profile.Name}) ist an Reihe {boundSeries.Id} gebunden: " + ProfileFit.NoSubject(boundSeries));
         // A child and no place named: the exercise belongs in the child's book, not in the first series of the catalog
         // (B-473). The best profile for the child (no subject filter - the place is what is unknown) gives the series.
-        if (profile is null && childId is int forChild && command.Value("series") is null && command.Value("series-unit") is null)
+        // A homework names its subject, so the place comes from there instead (B-656).
+        if (profile is null && homework is null && childId is int forChild && command.Value("series") is null
+            && command.Value("series-unit") is null)
         {
             profile = await BestProfileForChildAsync(forChild, writes, ct);
             profileId = profile.Id;
@@ -528,7 +677,13 @@ public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, 
         var placeNamed = command.Value("series") is not null || command.Value("series-unit") is not null;
         // A profile for every book (no series of its own) says nothing about the shelf; the first series of the catalog
         // would be the guessed shelf of B-473 through another door (B-484).
-        var profileSeries = profile is { SeriesId: null } && !placeNamed
+        // A homework's place is the child's book in the homework's subject (B-656, decision 13); the briefing then picks
+        // the profile among those that fit that series and subject, as for any series decided here.
+        var profileSeries = homework is not null && !placeNamed
+            ? profile?.SeriesId is int profileBook
+                ? await HomeworkSeriesOfProfileAsync(profile, profileBook, homework, ct)
+                : await SeriesOfHomeworkAsync(homeworkChild, homework, ct)
+            : profile is { SeriesId: null } && !placeNamed
             ? childId is int ofProfileChild
                 ? await SeriesOfChildsBookAsync(ofProfileChild, profile, writes, ct)
                 : throw new AgentUsageException(
@@ -569,7 +724,7 @@ public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, 
             SeriesId: seriesId,
             SeriesUnitId: seriesUnitId,
             TypeKey: typeRequired ? command.RequiredValue("type") : command.Value("type") ?? "Vocabulary",
-            Topic: command.Value("topic"),
+            Topic: homework is not null ? HomeworkTopic(homework) : command.Value("topic"),
             ItemCount: command.Int("count", DefaultItemCount),
             Words: command.List("words"),
             UseWeakWords: command.Flag("use-weak"),
@@ -864,6 +1019,10 @@ public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, 
           pugling-creator profiles [--child <id>] [--subject <id>]
           pugling-creator briefing (--child <id> | --profile <id>) [Optionen]
           pugling-creator create   --type <Typ> (--child <id> | --profile <id>) [Optionen]
+          pugling-creator homework --child <id> [--from JJJJ-MM-TT] [--to JJJJ-MM-TT]
+                                   (offene WebUntis-Hausaufgaben des Kindes, verpasste markiert; Standard
+                                   14 Tage zurück bis 30 Tage voraus. Die Id in eckigen Klammern nimmt
+                                   create --homework <id>)
           pugling-creator exam     (--child <id> | --profile <id>) [--types a,b,c] [--per-type <n>]
                                    [--date JJJJ-MM-TT] [--title "..."] [Optionen]
           pugling-creator plan     --child <id> [--types a,b,c] [--per-type <n>] [--intensity <Stufe>]
@@ -914,6 +1073,10 @@ public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, 
                                 sie in dessen Reihe liegen)
           --subject <id>        nur profiles: Fach, auf das die Treffer gefiltert werden
           --topic "..."         Thema/Lehrbuch-Unit
+          --homework <id>       create/briefing mit --child: Text und Bemerkung dieser WebUntis-Hausaufgabe
+                                sind das Thema; die Reihe ist das Buch des Kindes im Fach der Aufgabe
+                                (mehrere oder keines: --series). Nicht mit --topic oder --words;
+                                --from/--to wie bei homework, eine ältere Aufgabe braucht --from
           --count <n>           Anzahl Aufgaben                                 (Standard 10)
           --types a,b,c         Übungstypen des Bündels    (exam: Vocabulary,Cloze,Grammar;
                                                             plan: Vocabulary,Cloze)

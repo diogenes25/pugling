@@ -333,6 +333,12 @@ public sealed class SupervisorApi(HttpClient http)
 
     // ---------------------------------------------------------------- Homework (B-760)
 
+    /// <summary>The child's homework from WebUntis for the period (both days inclusive), fetched live (B-654).</summary>
+    public Task<IReadOnlyList<SchoolHomeworkResponse>> GetSchoolHomeworkAsync(int childId, DateOnly? from = null, DateOnly? to = null,
+        CancellationToken ct = default) =>
+        Http.GetAsync<IReadOnlyList<SchoolHomeworkResponse>>($"{Root}/children/{childId}/school-homework"
+            + PuglingHttp.Query(("from", from), ("to", to)), ct);
+
     /// <summary>Takes the child's new WebUntis homework over into today's homework, one per subject (B-1260).</summary>
     public Task<SchoolHomeworkImportResponse> ImportSchoolHomeworkAsync(int childId, CancellationToken ct = default) =>
         Http.PostAsync<SchoolHomeworkImportResponse>($"{Root}/children/{childId}/school-homework/import", null, ct);
