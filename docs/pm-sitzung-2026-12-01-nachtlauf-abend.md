@@ -211,4 +211,3 @@ bleibt teilweise offen).
 - **Beobachtungen ohne Story:** Die volle Suite dauert im Worktree 6–9 min (früher gut 1 min); die Domänen-`CLAUDE.md` liegt über Budget
   (16 831 / 13 000 B, davon +225 B aus diesem Lauf). `frontend/node_modules` im Worktree ist eine Junction auf den Haupt-Checkout – vor
   `git worktree remove` erst `cmd /c rmdir frontend\node_modules`.
-
