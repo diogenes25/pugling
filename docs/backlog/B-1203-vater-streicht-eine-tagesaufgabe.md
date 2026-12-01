@@ -11,6 +11,7 @@ vertragsbruch: nein
 quelle: B-738
 grund: ""
 ersetzt_durch: []
+nachgeschaut: "2026-12-01"
 ---
 
 # B-1203 · Der Vater streicht eine nicht begonnene Tagesaufgabe
@@ -157,3 +158,6 @@ Vitest für die Maske.
   `pm-sitzung-2026-12-01-nachtlauf.md`, Runde 2): Knopf je Aufgabe, Rückfrage, Banner, Vermerk statt Knopf, zweites Streichen `409`,
   Auswertung „2 Aufgaben, 1 von dir gestrichen“, beim Sohn danach keine Begründung und 0/1 statt 0/2 Ziele. Den scharfen Plan setzte
   dort SQL, weil der Planer erst ab 6 Uhr und am Stichtag leer komponiert ([B-1301](B-1301-e2e-naht-fuer-scharfen-tagesplan.md)).
+- **2026-12-01** — Nachschau (Retro Sprint 2), kein Fund: `TaskReasonsAsync` hat genau einen Aufrufer (`ChildTodayController.cs:39`),
+  kein Student-Controller oder -Service gibt `DailyTask.Reason` sonst heraus (grep `.Reason` in `Controllers/Student`, `Services/Student`),
+  `ProgressCurvePoint` trägt nur `Day` und `ConsolidatedWords` (`Pugling.Contracts/Student/ProgressDtos.cs:77`).

@@ -11,7 +11,7 @@ vertragsbruch: nein
 quelle: B-646
 grund: ""
 ersetzt_durch: []
-wartet_auf: "frontend-reviewer, Mutanten-Probe und Rollengang nach dem Halt von Nachtlauf C (Fund-Zähler 6)"
+wartet_auf: "Vater: Freigabe für den Datenlauf AK 6 (Übung #3 vollständig verknüpfen)"
 ---
 
 # B-648 · Birkenbihl: jedes Wort eines Textes hat eine Vokabel
@@ -183,3 +183,11 @@ Aussage („jedes Wort hat eine Vokabel“) und werden zusammen abgenommen.
 - **2026-11-29** — `pugling-reviewer` (Nachtlauf C): keine 🔴, fünf 🟡, sechs 🟢. Behoben (Code/Tests, je auf den Zähler): Grundform muss Verb/unbestimmt ohne eigene Grundform sein (R1), eine fremd verknüpfte oder andersartige vorhandene Form wird abgewiesen statt umgeschrieben (R2), die Faltung kennt `l’` (R3), `laden.py --pruefen` prüft den Artikel-Widerspruch offline. Rote Proben `mutant-probe.py`: R1 rot, R2 rot, R3 rot (je erwartet rot, gemessen rot; Grundlinie danach grün). 🟡 Tipp-Änderung (Risiko 2) war schon gemessen: 7 Seed-Einträge, keiner in einem aktiven Plan – nur Doku. 🟢: Summaries von `WordOverride`/`SetWord` nachgezogen, die Absichtserklärung zu „goes“ beschriftet; offen (ohne Zählung): Groß-/Kleinschreibung beim Verankern („Dogs“ statt „dogs“), kein `baseFormId` im PATCH-Vergleich von `laden.py`, `BaseFormKey`-Fehler im Batch nach schon geänderter Entität (vorbestehend).
 - **2026-11-29** — **angehalten, nicht abgenommen** (Nachtlauf C): Mit den vier 🟡-Behebungen stand der Fund-Zähler des Sprints bei 6 (> 5, Freigabe 3, strenge Lesart nach Freigabe 11) – der Lauf endet. Nicht mehr gelaufen: `frontend-reviewer`, die vorbereitete Mutanten-Probe (32 Backend, 5 Frontend, Datei im Lauf-C-Scratchpad), der Rollengang an der DB-Kopie. Bleibt `in-arbeit`.
 - **2026-11-29** — Merge `merge-1129`: `frontend-reviewer` gelaufen; Knopfname „Übernehmen: <Wort>“ behoben in `dd89bda9`, Vertragstypen und N decode-Anfragen als [B-1243](B-1243-birkenbihl-editor-vertragstypen.md). Weiter offen: Mutanten-Probe, Rollengang.
+- **2026-12-01** — Nachtlauf 2026-12-01, Sprint 2: Belege nachgeholt, **bleibt `in-arbeit`** wegen AK 6.
+  Mutanten-Probe (Lauf-C-Datei neu erzeugt, M23 an die geteilte Präfix-Schleife angepasst): Faltung M22–M26, Vorschlag M27b–M29,
+  Verankern M30, Grundform bestätigen M31/M32, Editor F1–F4 (`BirkenbihlWordEditor.test.tsx`): **alle rot**; M27 kompilierte als
+  `if (false)` nicht und wurde als `&& DateTime.MinValue.Year == 2` rot nachgemessen. **Rollengang Creator** an der DB-Kopie: Übung 108
+  zeigt „unvollständig“ an jedem Wort ohne Glosse, „spiders“ → Vorschlag „spider“ bestätigt, Eintrag mit `BaseFormId` angelegt, Marke
+  weg. Offen nur AK 6 (Übung #3 vollständig verknüpfen, Datenlauf an der Kopie und dann an der echten DB) – das ist Datenarbeit mit
+  Freigabe des Vaters. Nebenbefund ohne Zählung: ist die Grundform im Bestand „unbestimmt“, bekommt eine Pluralform Verb-Angaben
+  (`spiders`) – Datenfrage, gehört zu B-1220.

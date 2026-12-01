@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit]
+tags: [typ/story, status/abgenommen]
 aliases: []
-status: in-arbeit
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: L
@@ -11,7 +11,7 @@ vertragsbruch: ja
 quelle: B-646
 grund: ""
 ersetzt_durch: []
-wartet_auf: "frontend-reviewer, Mutanten-Probe und Rollengang nach dem Halt von Nachtlauf C (Fund-Zähler 6)"
+wartet_auf: ""
 ---
 
 # B-647 · Vokabeln vollständig: Definition, Ladeweg und Bestand
@@ -165,3 +165,14 @@ sind schon abgetrennt.
 - **2026-11-29** — `pugling-reviewer` (Nachtlauf C): keine 🔴, fünf 🟡, sechs 🟢. Behoben (Code/Tests, je auf den Zähler): Grundform muss Verb/unbestimmt ohne eigene Grundform sein (R1), eine fremd verknüpfte oder andersartige vorhandene Form wird abgewiesen statt umgeschrieben (R2), die Faltung kennt `l’` (R3), `laden.py --pruefen` prüft den Artikel-Widerspruch offline. Rote Proben `mutant-probe.py`: R1 rot, R2 rot, R3 rot (je erwartet rot, gemessen rot; Grundlinie danach grün). 🟡 Tipp-Änderung (Risiko 2) war schon gemessen: 7 Seed-Einträge, keiner in einem aktiven Plan – nur Doku. 🟢: Summaries von `WordOverride`/`SetWord` nachgezogen, die Absichtserklärung zu „goes“ beschriftet; offen (ohne Zählung): Groß-/Kleinschreibung beim Verankern („Dogs“ statt „dogs“), kein `baseFormId` im PATCH-Vergleich von `laden.py`, `BaseFormKey`-Fehler im Batch nach schon geänderter Entität (vorbestehend).
 - **2026-11-29** — **angehalten, nicht abgenommen** (Nachtlauf C): Mit den vier 🟡-Behebungen stand der Fund-Zähler des Sprints bei 6 (> 5, Freigabe 3, strenge Lesart nach Freigabe 11) – der Lauf endet. Nicht mehr gelaufen: `frontend-reviewer`, die vorbereitete Mutanten-Probe (32 Backend, 5 Frontend, Datei im Lauf-C-Scratchpad), der Rollengang an der DB-Kopie. Bleibt `in-arbeit`.
 - **2026-11-29** — Merge `merge-1129`: Ein PATCH an Altbestand mit deutschem Artikel in `noun.article` lief in 400, auch nur für die Übersetzung oder über das Vater-Formular. Behoben in `c7383dee`/`b06d9f69`: abgewiesen wird nur ein Widerspruch, den der PATCH neu erzeugt (rote Proben: Formular-Payload, Artikel-Wechsel). `frontend-reviewer` über den Merge: keine Funde an B-647. Weiter offen: Mutanten-Probe, Rollengang.
+- **2026-12-01** — **abgenommen** (Nachtlauf 2026-12-01, Sprint 2). Code `a57deef9` + Review-Fixes `c7383dee`/`b06d9f69`; Reviews aus
+  Nachtlauf C und `merge-1129`; Suite (Release) 3006/3006, Vitest 1611/1611 am Stand `6a8fdf8e`.
+  Mutanten-Probe (Nachtlauf 2026-12-01, Sprint 2; Lauf-C-Datei gegen den heutigen Stand neu erzeugt, Filter
+  `VokabelVollstaendig|VokabelTipp|Birkenbihl`, Debug): Vollständigkeit M1b–M11, Filter M12, Widerspruch M13–M17, Merge-Fix „nur neu
+  entstehender Widerspruch“ M33 (`VocabularyStoreController.cs:345`), Tipp M18b–M20, Seed M21, Genitiv-Feld im Editor F5
+  (`vokabel-genitiv.spec.ts`): **alle rot**. M1/M18 kompilierten in der Form `if (false)` nicht (CS0162) und wurden als `== 12345` bzw.
+  `== "§§§"` rot nachgemessen. Grundlinie nach beiden Läufen grün.
+  **Rollengang Creator** an der DB-Kopie (Sitzungslog, Runde 3): `?incomplete=true` antwortet am echten Bestand (en 861, fr 558,
+  la 168); Genitiv anlegen und zurücklesen über die E2E. Die Datenteile (AK 5, AK 8, Wortart-Zählung) sind [B-1220](B-1220-vokabelbestand-nachfuellen.md).
+  Dem Vater vorzulegen (AK 7): durch die neue Wortart ändert sich der Tipp bei 7 Seed-Einträgen (`house`, sechs französische), keiner
+  davon in einem aktiven Plan.

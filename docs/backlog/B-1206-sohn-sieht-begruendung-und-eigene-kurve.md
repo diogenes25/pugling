@@ -11,6 +11,7 @@ vertragsbruch: nein
 quelle: B-738
 grund: ""
 ersetzt_durch: []
+nachgeschaut: "2026-12-01"
 ---
 
 # B-1206 · Der Sohn liest die Begründung an der Aufgabe und seine eigene Kurve
@@ -132,3 +133,6 @@ Fehlerstatistik oder den Bruder zu sehen.
   **Rollengang Sohn** im Browser an der DB-Kopie zweimal, zuletzt nach dem letzten Edit (oben und Sitzungslog Runde 2). Offen beim
   Vater: die Wortwahl der Kindfassung „am letzten Lerntag mehr falsch als richtig“ bestätigen; Kindersprache und Übersetzung →
   [B-1300](B-1300-begruendung-in-kindersprache.md).
+- **2026-12-01** — Nachschau (Retro Sprint 2), kein Fund: `TaskReasonsAsync` hat genau einen Aufrufer (`ChildTodayController.cs:39`),
+  kein Student-Controller oder -Service gibt `DailyTask.Reason` sonst heraus (grep `.Reason` in `Controllers/Student`, `Services/Student`),
+  `ProgressCurvePoint` trägt nur `Day` und `ConsolidatedWords` (`Pugling.Contracts/Student/ProgressDtos.cs:77`).
