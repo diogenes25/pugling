@@ -186,3 +186,4 @@ Nachgesehen am 2026-11-20:
   - **Stand bei Lauf-Ende:** gebaut, getestet, reviewt, **nicht abgenommen** – der Rollengang von Sprint A lief nicht mehr (der Lauf endete
     am sechsten zählenden Fund: die Abdeckungs-Ratsche verlangte 351 statt 349 für die zwei neuen Foto-Routen). Volle Suite nach dem
     Nachziehen: siehe Protokoll.
+- **2026-12-02 (Fortsetzung)** — Rollengang an der Kopie der echten DB (:5207, Migration lief ein), über die API als Vater und Sohn (Testjunge): anlegen 201; Abgabe ohne Foto → 400 `validation_error`; kein Bild → 400 `media_not_an_image`; **sechs Fotos → 400 `homework_photo_limit`**; zwei Fotos → `Submitted`, beide 300×400 neu kodiert. Annehmen/Nacharbeit nur in der E2E (grün), an der Kopie wegen des Halts nicht mehr gefahren. Bleibt `in-arbeit`: Sprint A geht nur als Ganzes, B-762/B-763 warten auf B-1322.

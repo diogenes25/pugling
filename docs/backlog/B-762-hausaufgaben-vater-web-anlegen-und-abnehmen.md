@@ -12,7 +12,7 @@ quelle: "B-687"
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
-wartet_auf: "Nachtlauf-Abbruch: frontend-reviewer, Mutanten und E2E hausaufgabe.spec.ts (Rollengang) stehen aus"
+wartet_auf: "B-1322 (8 🟡 aus dem frontend-reviewer, Lauf hielt bei Zähler 5); Vater-Fragen 3–5 im Protokoll; Handy-Probe Kamera (Mensch)"
 ---
 
 # B-762 · Hausaufgaben im Vater-Web: anlegen, Abgaben mit Foto ansehen, annehmen oder zur Nacharbeit zurückgeben
@@ -91,3 +91,4 @@ Die gesamte Oberfläche; das Backend (B-760, B-761) liefert die Wege.
     Annehmen nur bei Abgabe. Vitest gesamt 1637/1637, `tsc -b` sauber. Mutanten: **nicht gemessen**.
   - **Offen bis zur Abnahme:** `frontend-reviewer`, Mutanten, E2E `frontend/e2e/hausaufgabe.spec.ts` (geschrieben, **nicht
     gelaufen**) als Rollengang Vater.
+- **2026-12-02 (Fortsetzung nach Freigabe 12)** — E2E `hausaufgabe.spec.ts` lief zuerst rot: Klappknopf „Hausaufgabe anlegen“ und Absende-Knopf „Anlegen“ trafen denselben Namen (Fund 5, rote Probe in `VaterHausaufgaben.test.tsx`, Klappknopf heißt jetzt „Neue Hausaufgabe“). Danach **1 passed**. `frontend-reviewer`: 8 🟡 / 5 🟢 → [B-1322](B-1322-hausaufgaben-frontend-review-funde.md); nicht gebaut, weil der erste Fix Fund 6 gewesen wäre. Mutanten (29 vorbereitet) nicht gelaufen. Bleibt `in-arbeit`.

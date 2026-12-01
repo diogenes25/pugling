@@ -58,6 +58,15 @@ describe("Hausaufgaben des Vaters", () => {
     expect(liste).toHaveBeenCalledTimes(2);
   });
 
+  it("AK 1: der Klappknopf heißt nicht wie der Absende-Knopf darin", async () => {
+    // Rot, wenn der Klappknopf „Anlegen“ im Namen trägt: Playwright vergleicht Namen als Teilstring, und ein Name träfe
+    // zwei Knöpfe (frontend/CLAUDE.md, AddPanel; gefunden in der E2E am 2026-12-02).
+    vi.spyOn(api, "childHomework").mockResolvedValue([]);
+    zeige();
+    await act(async () => {});
+    expect(screen.getAllByRole("button", { name: /anlegen/i })).toHaveLength(1);
+  });
+
   it("AK 2: holt das Foto mit dem Token und zeigt die Upload-Zeit; ein gelöschtes sagt warum", async () => {
     // Rot, wenn das Bild über eine Adresse ohne Token geladen wird (kein Aufruf von childHomeworkPhoto) oder die Zeit fehlt.
     vi.spyOn(api, "childHomework").mockResolvedValue([

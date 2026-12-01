@@ -12,7 +12,7 @@ quelle: "B-687"
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
-wartet_auf: "Nachtlauf-Abbruch: Pausen-Feld PenaltyWaived, frontend-reviewer, Mutanten, E2E hausaufgabe.spec.ts; Handy-Probe Kamera (Mensch)"
+wartet_auf: "B-1322 (8 🟡 aus dem frontend-reviewer, Lauf hielt bei Zähler 5); Vater-Fragen 3–5 im Protokoll; Handy-Probe Kamera (Mensch)"
 ---
 
 # B-763 · Hausaufgaben in der Sohn-App: Karte mit Frist, Foto aufnehmen und abgeben, Nacharbeit lesen
@@ -97,3 +97,4 @@ Die gesamte Kind-Oberfläche; das Backend liefert die Wege.
     droht in einer Pause also weiter (wie vor B-763).
   - **Offen bis zur Abnahme:** `frontend-reviewer`, Mutanten, E2E `hausaufgabe.spec.ts` (Rollengang Sohn), Handy-Prüfung „öffnet die
     Kamera“ (Mensch).
+- **2026-12-02 (Fortsetzung nach Freigabe 12)** — E2E `hausaufgabe.spec.ts` lief zuerst rot: Klappknopf „Hausaufgabe anlegen“ und Absende-Knopf „Anlegen“ trafen denselben Namen (Fund 5, rote Probe in `VaterHausaufgaben.test.tsx`, Klappknopf heißt jetzt „Neue Hausaufgabe“). Danach **1 passed**. `frontend-reviewer`: 8 🟡 / 5 🟢 → [B-1322](B-1322-hausaufgaben-frontend-review-funde.md); nicht gebaut, weil der erste Fix Fund 6 gewesen wäre. Mutanten (29 vorbereitet) nicht gelaufen. Bleibt `in-arbeit`.

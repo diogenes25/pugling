@@ -117,6 +117,38 @@ gefangen, wie vorgesehen. Von außen kam nichts.
 
 **Bewusst ungedeckt:** Die Frontend-Hälfte von Sprint A hat keinen Reviewer und keine Mutanten gesehen.
 
+## Fortsetzung — Sprint A fertig prüfen (Freigabe 12)
+
+Der Vater hat Frage 1 mit „nein“ beantwortet (Freigabe 12, `main` `46ae88ad`, per Merge geholt). Damit stand der Zähler von
+Sprint A rückwirkend bei **4**: Fund 1 (FK-Liste) und Fund 6 (Ratsche) laufen als „vorhergesagt, ohne Zählung“.
+
+| # | Fund | Quelle | Behebung | Zählt |
+|---|---|---|---|---|
+| 5 | Klappknopf „Hausaufgabe anlegen“ und Absende-Knopf „Anlegen“ treffen denselben Namen (Regel `AddPanel` in `frontend/CLAUDE.md`) | E2E `hausaufgabe.spec.ts`, erster Lauf rot (strict mode violation) | rote Probe in `VaterHausaufgaben.test.tsx`, Klappknopf heißt „Neue Hausaufgabe“ | ja |
+| 6–13 | 8 🟡 des `frontend-reviewer` über `c462f9fb` | Review | **nicht gebaut** → [B-1322](backlog/B-1322-hausaufgaben-frontend-review-funde.md) | ja |
+
+- **E2E** `hausaufgabe.spec.ts` (eigene Temp-DB, API :5207, Web :5177): nach Fund 5 **1 passed**, an der Ausgabe gelesen.
+- **Rollengang** an der Kopie der echten DB (:5207), über die API, weil das Browser-Fenster ausgeblendet war: Vater legt an, der
+  Sohn scheitert ohne Foto (`validation_error`), mit einer Nicht-Bild-Datei (`media_not_an_image`) und mit **sechs Fotos
+  (`homework_photo_limit`)**, zwei Fotos gehen durch. Annehmen und Nacharbeit trägt nur die E2E, an der Kopie nicht mehr gefahren.
+- **Mutanten Frontend:** 29 vorbereitet (`HausaufgabenKarte`, `VaterHausaufgaben`), **nicht gelaufen**. Der Reviewer meldet V14
+  (`revokeObjectURL`) als ungedeckt.
+- **Halt:** Der Reviewer meldete 8 🟡, der Zähler stand bei 5. Schon der erste Fix wäre Fund 6 gewesen, also endet der Lauf nach
+  Freigabe 3. Nichts davon ist gebaut.
+- **Tests am Stand:** Vitest **1638/1638**, `tsc -b` Exit 0. Backend unverändert seit dem grünen Lauf (3066/3066).
+- **Abgenommen:** keine. B-761, B-762 und B-763 bleiben `in-arbeit`.
+- **Fragen 3–5** sind unentschieden, der gebaute Stand bleibt wie beschrieben: keine Foto-Ausnahme für B-1260, fünf Fotos je
+  Prüfrunde, kein `PenaltyWaived`. Keine Abnahme hing in diesem Zug an ihnen, weil schon B-1322 sie blockiert.
+
+### Retro Sprint A
+
+- **Nachschau:** Die E2E fand, was 1637 Vitest-Fälle nicht fanden. RTL vergleicht Namen exakt, Playwright als Teilstring. Die
+  Regel steht in `frontend/CLAUDE.md`, aber kein Tor hält sie. Vorschlag **(DB)**: ein Vitest-Wächter über alle `AddPanel`-Labels
+  gegen die Absende-Knöpfe darin, oder die E2E einer neuen Fläche vor dem Review laufen lassen.
+- **Vorschlag (DC):** Den `frontend-reviewer` im selben Sprint laufen lassen, in dem die Oberfläche gebaut wird, nicht erst nach
+  einem Halt. Acht 🟡 auf einmal sprengen den Zähler, verteilt auf zwei Iterationen hätten sie es vielleicht nicht getan.
+  Entscheidung beim Vater.
+
 ## Offene Fragen an den Vater
 
 1. **Zählen Pflichtzeilen der Tore (Fund 1 und 6)?** Nach meiner strengen Lesart ja – deshalb endete der Lauf. Wenn nein: Vorschlag (DA). **Antwort 2026-12-02: nein** – (DA) gelandet als Freigabe 12 in `docs/nachtlauf.md` (main `46ae88ad`).
