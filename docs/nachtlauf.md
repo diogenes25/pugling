@@ -104,6 +104,16 @@ Neu seit dem 2026-11-23, Freigabe 10 an genau einer Stelle präzisierend:
     🟢-artig ist (Kommentar, Doku, Kosmetik). Grund: Nachtlauf D vom 2026-11-23 stand
     wörtlich bei 4, mit Selbst-Fund und rotem Wächter bei 6 – die strenge Lesart war gemeint.
 
+Neu seit dem 2026-12-02, Freigabe 11 an genau einer Stelle einschränkend:
+12. Ein roter Wächter, dessen Behebung nur eine Zeile in einer gepinnten Liste oder einen
+    Zählwert nachzieht (etwa die `SchemaGuardTests`-Listen für eine neue Beziehung oder
+    `EndpointCoverageGuard.FullRunTouchedActions` für neue Routen), zählt NICHT auf den
+    Fünfer-Zähler – aber nur, wenn der Entwickler-Brief des Sprints genau diese Pflichtzeile
+    vorher benannt hat („neue FK → Zeile in G…“, „zwei neue Routen → Ratsche +2“). Was der
+    Brief nicht vorhersagt, zählt weiter nach Freigabe 11. Im Protokoll läuft ein solcher
+    Fund als „vorhergesagt, ohne Zählung“. Grund: Der Nachtlauf vom 2026-12-02 endete bei 6,
+    davon zwei Pflichtzeilen ohne Fehler; ohne sie stand er bei 4.
+
 Sonst gilt das Verfahren unverändert: Sprint-Ziel aus Rollensicht, rote Probe vor dem Fix,
 Rollengang als E2E, Nachschau als erste Pflichthandlung der Retro, Commits selbst setzen,
 Push bleibt bei mir.
