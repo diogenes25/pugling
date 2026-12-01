@@ -230,6 +230,10 @@ public sealed class StudentApi(HttpClient http)
     public Task<TodayResponse> GetTodayAsync(int childId, CancellationToken ct = default) =>
         Http.GetAsync<TodayResponse>($"{Root}/children/{childId}/today", ct);
 
+    /// <summary>The child's queue: due today, this week and overdue, ordered by what doing nothing costs (B-220).</summary>
+    public Task<QueueResponse> GetQueueAsync(int childId, CancellationToken ct = default) =>
+        Http.GetAsync<QueueResponse>($"{Root}/children/{childId}/queue", ct);
+
     // ---------------------------------------------------------------- Class tests
 
     /// <summary>The child's upcoming class tests, earliest first, without grade (B-750).</summary>

@@ -3,7 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import "../lib/i18n";
 import { DEFAULT_SKIN } from "../lib/skins";
-import type { PositionStatus, TodayResponse } from "../lib/types";
+import type { PositionStatus, QueueResponse, TodayResponse } from "../lib/types";
 
 const setPlanId = vi.fn();
 vi.mock("./SohnApp", () => ({
@@ -14,6 +14,8 @@ vi.mock("./SohnApp", () => ({
 vi.mock("../lib/auth", () => ({ useAuth: () => ({ signOut: () => {} }) }));
 
 const today = vi.fn<(childId: number) => Promise<TodayResponse>>();
+const queue = vi.fn<(childId: number) => Promise<QueueResponse>>(() => Promise.resolve(LEERE_SCHLANGE));
+const LEERE_SCHLANGE: QueueResponse = { childId: 7, day: "2026-11-17", today: [], thisWeek: [], overdue: [] };
 vi.mock("../lib/api", async (importOriginal) => {
   const original = await importOriginal<typeof import("../lib/api")>();
   return {
@@ -21,6 +23,7 @@ vi.mock("../lib/api", async (importOriginal) => {
     api: {
       ...original.api,
       today: (childId: number) => today(childId),
+      queue: (childId: number) => queue(childId),
       // Der Interessen-Hinweis ist hier kein Thema – stumm, ohne Netz.
       myInterests: () => Promise.resolve({ needsIntro: false }),
       // Die Notenstufe (B-743) ist hier kein Thema – leer, ohne Netz.
@@ -178,5 +181,42 @@ describe("Fach-Reiter", () => {
     zeige([position({ positionId: 1, cadence: "Daily", goalMet: true })], null);
     expect(kopf().textContent).toContain("Pflicht geschafft");
     expect(kopf().textContent).not.toContain("noch");
+  });
+});
+
+/*
+ * B-220 AK 10 – die Startseite trägt den Block „Was steht an?“ aus `api.queue`. Er ist ein zweiter Abruf: scheitert er,
+ * bleibt die Tagessicht stehen und nur der Block meldet sich.
+ */
+describe("Warteschlange auf der Startseite", () => {
+  const sicht = (): TodayResponse => ({
+    childId: 7, day: "2026-11-17", dutyDone: false, goalsTotal: 1, goalsMet: 0, outstanding: [], rewardsUnlocked: false,
+    currentStreak: 0, positions: [position({ positionId: 4, exerciseTitle: "Pfad-Knoten" })],
+    dailyBox: { claimedToday: false, openedToday: false, waiting: 0, coinsAwarded: null, gemsAwarded: null, streakAtClaim: 0 },
+    rewardGoalsTotal: 1, rewardGoalsMet: 0, rewardCadence: "Daily",
+  });
+
+  it("zeigt den Block mit dem Eintrag des Servers", async () => {
+    // Rot, wenn die Startseite die Warteschlange nicht abruft oder nicht rendert.
+    today.mockResolvedValue(sicht());
+    queue.mockResolvedValueOnce({
+      ...LEERE_SCHLANGE,
+      today: [{ kind: "duty", title: "Pflicht aus der Schlange", subjectName: "Englisch", dueBy: "2026-11-17", duty: true,
+        penaltyCoins: 10, count: 0, cadence: "Daily", positionId: 4, planId: 1 } as QueueResponse["today"][number]],
+    });
+    render(<MemoryRouter><SohnHome /></MemoryRouter>);
+    expect(await screen.findByText("Pflicht aus der Schlange")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Was steht an?" })).toBeTruthy();
+    expect(queue).toHaveBeenCalledWith(7);
+  });
+
+  it("lässt die Tagessicht stehen, wenn nur die Warteschlange scheitert", async () => {
+    // Rot, wenn der Fehler der Warteschlange die ganze Startseite aushängt oder ohne Wiederholung stumm bleibt.
+    today.mockResolvedValue(sicht());
+    queue.mockRejectedValueOnce(new Error("kaputt"));
+    render(<MemoryRouter><SohnHome /></MemoryRouter>);
+    expect(await screen.findByText(/Was ansteht, ließ sich nicht laden/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: /^Pfad-Knoten/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Nochmal versuchen" })).toBeTruthy();
   });
 });

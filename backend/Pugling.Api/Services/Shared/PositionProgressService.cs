@@ -46,6 +46,17 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
     };
 
     /// <summary>
+    /// The last day of the period of <paramref name="cadence"/> around <paramref name="day"/> (B-220): the Sunday of the week
+    /// for a weekly goal, the day itself for a daily one. <c>null</c> for "daily, until done", which ends with its last task,
+    /// not on a date, and for a free position, which has no period. The child's queue names this as the deadline.
+    /// </summary>
+    public static DateOnly? PeriodEnd(GoalCadence cadence, DateOnly day) => cadence switch
+    {
+        GoalCadence.UntilDone or GoalCadence.None => null,
+        _ => PeriodRange(cadence, day).To,
+    };
+
+    /// <summary>
     /// First day of the period – together with the cadence it is the identity of the period for the
     /// idempotent booking. Same value as <c>PeriodRange(...).From</c>; the separate method exists so that the
     /// booking path does not have to unpack the unused second part of the range.
@@ -571,6 +582,43 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
             rewardGoals.Count > 0 && rewardOutstanding.Count == 0,
             positions,
             rewardGoals.Count, rewardGoals.Count(s => s.GoalMet), RewardCadence(rewardGoals));
+    }
+
+    /// <summary>
+    /// The overdue cards of the child's day by position (B-220): for each Leitner position with cards due on the day, how
+    /// many of them were due before it. Positions without one are left out. Reads the positions of <paramref name="day"/>, so
+    /// the queue judges the same list the day view shows.
+    /// <para>
+    /// Counted among the cards the learn round plays (<see cref="PositionPlayService.DueItemIndicesAsync"/>), so "overdue"
+    /// never names a card the round leaves out (scope, pool). Only learnt cards count - a card never met has no due date of
+    /// its own and is new, not late, or every fresh position would read "overdue". A remediation (B-635) is left out: its
+    /// round plays the open tasks, not the due cards, so a task solved on Monday and due again on Tuesday is no debt.
+    /// </para>
+    /// </summary>
+    public async Task<IReadOnlyDictionary<int, int>> OverdueCardsAsync(ChildDayRollup day, CancellationToken ct)
+    {
+        var withDue = day.Positions.Where(s => s.UseLeitner && s.DueCount > 0).Select(s => s.PositionId).ToList();
+        if (withDue.Count == 0) return new Dictionary<int, int>();
+        // One query over the whole day first: most days have no late card at all, and the start page must not pay a second
+        // due-card computation per position for nothing.
+        var late = (await db.PositionItemProgress.AsNoTracking()
+                .Where(p => withDue.Contains(p.PlanPositionId) && p.IntroducedAt != null && p.DueOn < day.Day)
+                .Select(p => new { p.PlanPositionId, p.ExerciseId, p.ItemIndex })
+                .ToListAsync(ct))
+            .ToLookup(p => p.PlanPositionId);
+        if (late.Count == 0) return new Dictionary<int, int>();
+
+        var overdue = new Dictionary<int, int>();
+        foreach (var planDay in day.Plans.Where(p => p.Overview.Positions.Any(s => late.Contains(s.PositionId))))
+            foreach (var pos in (await LoadPositionsAsync(planDay.Plan.Id, ct)).Where(p => late.Contains(p.Id) && !p.Remediation))
+            {
+                var played = PositionPlayService.PlayedExerciseId(pos, day.Day);
+                var candidates = late[pos.Id].Where(p => p.ExerciseId == played).Select(p => p.ItemIndex).ToHashSet();
+                if (candidates.Count == 0) continue;
+                var count = (await play.DueItemIndicesAsync(pos, day.Day, ct: ct)).Count(candidates.Contains);
+                if (count > 0) overdue[pos.Id] = count;
+            }
+        return overdue;
     }
 
     /// <summary>

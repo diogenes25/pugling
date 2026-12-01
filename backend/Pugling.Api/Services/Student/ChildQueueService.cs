@@ -1,0 +1,89 @@
+using System.Globalization;
+using Microsoft.EntityFrameworkCore;
+using Pugling.Api.Data;
+
+namespace Pugling.Api.Services.Student;
+
+/// <summary>
+/// The child's queue (B-220): the open duties, the due cards, the open missions and the overdue objectives, grouped by when
+/// they are due and ordered by what doing nothing costs. A pure read model over the existing sources - the duties come from
+/// <see cref="PositionProgressService.ComputeChildDayAsync"/> like the day view, missions from
+/// <see cref="GamificationService"/>, objectives from <see cref="ObjectiveEvaluationService"/>. It invents no rule of its
+/// own about what is a duty, what is met or what a missed period costs.
+/// </summary>
+public class ChildQueueService(PuglingDbContext db, PositionProgressService progress, GamificationService gamification,
+    ObjectiveEvaluationService objectives)
+{
+    /// <summary>The kinds of <see cref="QueueEntry.Kind"/>; an open set in the contract, so clients skip unknown ones.</summary>
+    public static class Kinds
+    {
+        /// <summary>An open goal of a position.</summary>
+        public const string Duty = "duty";
+        /// <summary>A position's cards due today.</summary>
+        public const string Cards = "cards";
+        /// <summary>An open mission.</summary>
+        public const string Mission = "mission";
+        /// <summary>An objective past its due date.</summary>
+        public const string Objective = "objective";
+    }
+
+    private enum Group { Today, ThisWeek, Overdue }
+
+    /// <summary>The queue of <paramref name="childId"/> on the learning day <paramref name="day"/>.</summary>
+    public async Task<QueueResponse> ComputeAsync(int childId, DateOnly day, CancellationToken ct)
+    {
+        var entries = new List<(Group Group, QueueEntry Entry)>();
+
+        var childDay = await progress.ComputeChildDayAsync(childId, day, ct);
+        var overdueCards = await progress.OverdueCardsAsync(childDay, ct);
+        foreach (var s in childDay.Positions)
+        {
+            var duty = s.Cadence != GoalCadence.None;
+            // A met goal has nothing left to do; a closed period never shows here, it is already booked (AK 3, AK 4).
+            if (duty && !s.GoalMet)
+            {
+                var dueBy = PositionProgressService.PeriodEnd(s.Cadence, day);
+                // The price only where the settlement would charge it - the same gate as the deadline on the path (B-1022).
+                entries.Add((dueBy is { } end && end > day ? Group.ThisWeek : Group.Today,
+                    new QueueEntry(Kinds.Duty, s.ExerciseTitle, s.SubjectName, dueBy, true, s.OwesDuty ? s.PenaltyCoins : 0, 0,
+                        s.Cadence, s.PositionId, s.PlanId)));
+            }
+
+            // The price of a duty stands on its duty entry once; its cards are the way to it, not a second charge.
+            if (s.UseLeitner && s.DueCount > 0)
+                entries.Add((overdueCards.ContainsKey(s.PositionId) ? Group.Overdue : Group.Today,
+                    new QueueEntry(Kinds.Cards, s.ExerciseTitle, s.SubjectName, day, duty, 0, s.DueCount, GoalCadence.None,
+                        s.PositionId, s.PlanId)));
+        }
+
+        var (missions, _) = await gamification.MissionStatusesAsync(childId, day, 0, int.MaxValue, ct);
+        foreach (var m in missions.Where(m => !m.Completed))
+        {
+            DateOnly? dueBy = m.DaysLeft is { } left ? day.AddDays(left) : null;
+            entries.Add((dueBy is { } end && end > day ? Group.ThisWeek : Group.Today,
+                new QueueEntry(Kinds.Mission, m.Title, "", dueBy, false, 0, Math.Max(0, m.Target - m.Current), GoalCadence.None,
+                    MissionId: m.Id)));
+        }
+
+        // The evaluation loads the child's learning state; most days no objective is past its date, so ask that first.
+        var anyLate = await db.Objectives.AsNoTracking().AnyAsync(o => o.ChildId == childId && o.Active && o.DueDate < day, ct);
+        foreach (var o in (anyLate ? await objectives.EvaluateAllAsync(childId, day, activeOnly: true, ct) : [])
+                     .Where(o => o.Status == GoalStatus.Overdue))
+            entries.Add((Group.Overdue, new QueueEntry(Kinds.Objective, o.Objective.Title, "", o.Objective.DueDate, false, 0, 0,
+                GoalCadence.None, ObjectiveId: o.Objective.Id)));
+
+        return new QueueResponse(childId, day, Ordered(entries, Group.Today), Ordered(entries, Group.ThisWeek),
+            Ordered(entries, Group.Overdue));
+    }
+
+    // Culture-independent, yet "Ä" sorts with "A" - an ordinal compare would put an umlaut subject after "Z".
+    private static readonly StringComparer SubjectOrder = StringComparer.Create(CultureInfo.InvariantCulture, false);
+
+    // Decision 5: the highest price first, then the subject; entries without a price after every priced one. The sort is
+    // stable, so equal entries keep the order of their source (plan and path order, then missions, then objectives).
+    private static List<QueueEntry> Ordered(List<(Group Group, QueueEntry Entry)> entries, Group group) =>
+        entries.Where(e => e.Group == group).Select(e => e.Entry)
+            .OrderByDescending(e => e.PenaltyCoins)
+            .ThenBy(e => e.SubjectName, SubjectOrder)
+            .ToList();
+}

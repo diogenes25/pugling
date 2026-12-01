@@ -60,6 +60,26 @@ export const de = {
       levelReached: "nächste Stufe geschafft – sie zählt ab morgen",
       levelKeepGoing: "weiter so",
     },
+    // Die Warteschlange auf der Startseite (B-220): was heute, diese Woche und schon überfällig ist.
+    queue: {
+      title: "Was steht an?",
+      groupToday: "Heute",
+      groupWeek: "Diese Woche",
+      groupOverdue: "Überfällig",
+      empty: "Nichts offen – alles erledigt.",
+      loadFailed: "Was ansteht, ließ sich nicht laden: {{error}}",
+      dueToday: "heute",
+      dueSunday: "bis Sonntag",
+      dueDate: "bis {{date}}",
+      untilDone: "bis erledigt",
+      noDeadline: "ohne Frist",
+      wasDue: "war fällig am {{date}}",
+      cards_one: "{{count}} Karte fällig",
+      cards_other: "{{count}} Karten fällig",
+      missionLeft_one: "noch {{count}} bis zum Ziel",
+      missionLeft_other: "noch {{count}} bis zum Ziel",
+      voluntary: "freiwillig",
+    },
     // Der Lernpfad auf der Startseite (B-525).
     pfad: {
       section: "Abschnitt {{number}}",

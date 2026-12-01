@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/frontend, bereich/training, rolle/student]
+tags: [typ/story, status/in-arbeit, bereich/frontend, bereich/training, rolle/student]
 aliases: [Learning Queue, Lern-Warteschlange, Heute-Woche-Überfällig]
-status: geschaetzt
+status: in-arbeit
 prio: P2
 art: Wunsch
 groesse: L
@@ -11,7 +11,7 @@ vertragsbruch: nein
 quelle: docs/khan-academy-vergleich-plan.md#wo-khan-weiter-ist
 grund: ""
 ersetzt_durch: []
-wartet_auf: ""
+wartet_auf: "Nutzer: B-1414 (eine Zeile oder zwei) entscheiden; B-1410–B-1413 beheben, Mutantenprobe und Rollengang nachholen – Nachtlauf Spur b endete am Fünfer-Zähler"
 ---
 
 # B-220 · Eine Learning Queue in der Sohn-Arcade: heute, diese Woche, überfällig
@@ -234,3 +234,67 @@ die Story nicht baubar. Malus-Regeln, Münzwerte und Pflichten bleiben außerhal
   (neue Records neben `TodayResponse`). Fundament B-606 abgenommen; B-218 nicht gebaut, Z1 bleibt zurückgestellt und ist Bau-Sperre.
   Neu am Code: „überfällig“ bei Karten braucht eine neue Abfrage (`DueCount` zählt `<= heute` und nie gelernte Karten).
 - **2026-11-19** — Entscheidungen 1 bis 6 bestätigt; Z1 mit Empfehlung entschieden: die erste Fassung darf vor B-218 gebaut werden. Stellvertretend auf Anweisung des Nutzers („nimm für alle Fragen deine Empfehlung“): die Empfehlung der Sonnet-Entscheidungen wurde übernommen.
+- **2026-12-03** — in-arbeit (Nachtlauf Spur b, Branch `claude/nachtlauf-2026-12-03-b-56b00d`,
+  [Protokoll](../pm-sitzung-2026-12-03-b.md)). Nachgemessen, ob die Story faktisch XL ist: nein – alle vier Quellen haben
+  einen fertigen Lesedienst (`ComputeChildDayAsync`, `GamificationService.MissionStatusesAsync`,
+  `ObjectiveEvaluationService.EvaluateAllAsync`), neu sind nur Helfer, Abfrage, Dienst, Route und Block; nicht geteilt.
+  **Gebaut:** `GET student/children/{childId}/queue` (`ChildQueueController`, `[Authorize]` + `ChildOwnershipFilter`, ruft wie
+  `today` zuerst den Tagesplaner), `ChildQueueService`, `PositionProgressService.PeriodEnd` und `.OverdueCardsAsync`, Vertrag
+  `QueueResponse`/`QueueEntry`, `StudentApi.GetQueueAsync`; Frontend-Block „Was steht an?“ (`sohn/Warteschlange.tsx`,
+  Regeln in `sohn/tagessicht.ts`) unter der Tagespflicht. Keine Migration, kein Vertragsbruch.
+  **Abweichung von Entscheidung 2, ohne Produktwirkung:** der Tag ist `LearningDay.Today` (deutsche Zeit, B-730), nicht UTC –
+  dieselbe Quelle wie `today`.
+  **Auslegung, als Frage notiert:** eine einmalige Mission (`DaysLeft = null`) steht wie jede datumlose Zeile unter „heute“
+  (Regel aus Entscheidung 2, auf Missionen übertragen) und zeigt „ohne Frist“.
+- **2026-12-03** — AK-Fälle → Tests (`backend/Pugling.Api.Tests/KindQueueTests.cs`, Uhr fest auf Mi 2026-11-18 12:00 UTC):
+  AK 1 → `Tagespflicht_Steht_Unter_Heute_Mit_Preis`; AK 2 (Woche bis Sonntag, am Sonntag heute) →
+  `Wochenpflicht_Bis_Sonntag_Am_Sonntag_Heute`; AK 3 + AK 8 → `Erfuellte_Pflicht_Fehlt_Und_Today_Sagt_Dasselbe`; AK 4 →
+  `Karte_Vor_Heute_Faellig_Ist_Ueberfaellig_Pflicht_Nie` (die Zeile „keine Pflicht überfällig“ ist ausdrücklich
+  Absichtserklärung – der Dienst kann keine bauen); Risiko 2 → `Nie_Gelernte_Karten_Sind_Nicht_Ueberfaellig`; AK 5 →
+  `Freie_Position_Nur_Als_Karten_Ohne_Preis` (die Preis-Hälfte bewacht nur, eine Kartenzeile trägt nie einen Preis); AK 6 →
+  `Bis_Erledigt_Ohne_Datum_Und_Danach_Weg`; AK 7 → `Fremdes_Kind_Antwortet_Wie_Today` (frischer zweiter Vater – der geseedete
+  ist Vater jedes Testkinds, die erste Fassung war darum grün wie rot und fiel beim ersten Lauf auf); AK 9 →
+  `Preis_Absteigend_Dann_Fach_Ohne_Preis_Zuletzt` (drei Teile: Preis, Fach-vor-Preis, Fach-Gleichstand); Entscheidung 3 →
+  `Offene_Missionen_Nach_Restzeit`, `Ueberfaellige_Ziele_Stehen_Unter_Ueberfaellig`; Review → `Ohne_Schuld_Kein_Preis`
+  (Pause, `owesDuty` false), `Nacharbeit_Hat_Keine_Ueberfaelligen_Karten`, `Ueberfaellig_Nur_Innerhalb_Des_Pools`,
+  `Ueberfaellig_Nur_Fuer_Die_Gespielte_Uebung`. AK 10 → `frontend/src/sohn/Warteschlange.test.tsx` (drei Gruppen, unbekannte
+  Art still übersprungen) und `tagessichtWeg.test.tsx` („Warteschlange auf der Startseite“: Block da; Fehler hängt die
+  Tagessicht nicht aus).
+- **2026-12-03** — Review. `pugling-reviewer`: drei 🟡 – (1) überfällige Karten einer Nacharbeit (B-635) zählten Karten, die
+  ihre Runde nie spielt → Nacharbeit ausgenommen; (2) Startseiten-Kosten: je Position ein zweiter
+  `DueItemIndicesAsync` + Neuladen der Positionen, Objective-Auswertung auch ohne überfälliges Ziel → eine Vorab-Abfrage auf
+  späte Karten, Auswertung nur bei einem Ziel mit `DueDate < heute`; (3) keine rote Probe für das `OwesDuty`-Preistor →
+  Fall `Ohne_Schuld_Kein_Preis`. Dazu 🟢 behoben (ohne Zählung): Testbeschriftungen, Vertragsdoku (`Today` mit einmaligen
+  Missionen, `DueBy`/`Count` der Kartenzeile), Fach-Sortierung kulturunabhängig mit Umlauten. Eigener Fund beim Prüfen: der
+  Wächter `datum.test.ts` (B-447) fiel rot – `kurzDatum`/`new Date(` in der Arcade → `arcadeDatum`, die Wochenpflicht heißt
+  „bis Sonntag“ über ihre Taktung statt über einen selbst gerechneten Wochentag. **Zähler Sprint 1: 4.**
+  `frontend-reviewer`: vier 🟡, deren Behebung Code oder Tests ändert (B-1410 Fehlerkasten beim Wiederholen, B-1411
+  Fokusrahmen, B-1412 Vorlesename, B-1413 zwei Tests tragen nicht) → **Zähler 8 > 5: Lauf beendet (Freigabe 3)**, die
+  vier als `Defekt` angelegt, nicht behoben. Der fünfte 🟡 (Pflicht und Karten derselben Position als zwei Zeilen, Risiko 1)
+  ist eine Entscheidung, keine Reparatur → [B-1414](B-1414-warteschlange-pflicht-und-karten-eine-zeile.md) (`Frage`).
+  🟢 → [B-1415](B-1415-warteschlange-kleinigkeiten.md).
+- **2026-12-03** — **ungemessen: Mutantenprobe.** Vorbereitet, wegen des Halts nicht gefahren (kein Beleg). Geplante
+  Backend-Mutanten, je eine mit Soll-Test (`KindQueueTests`, Debug):
+
+  | Fall | Mutante | soll fallen |
+  | --- | --- | --- |
+  | AK 1 Preis | `s.OwesDuty ? s.PenaltyCoins : 0` → `0` | `Tagespflicht_Steht_Unter_Heute_Mit_Preis` |
+  | Preistor | → `s.PenaltyCoins` | `Ohne_Schuld_Kein_Preis` |
+  | AK 2 | `PeriodEnd`: `_ => PeriodRange(cadence, day).To` → `_ => day` | `Wochenpflicht_…` |
+  | AK 3/8 | `if (duty && !s.GoalMet)` → `if (duty)` | `Erfuellte_Pflicht_…` |
+  | AK 4 | `p.DueOn < day.Day` → `<=` | `Karte_Vor_Heute_…` |
+  | Risiko 2 | `&& p.IntroducedAt != null` weg | `Nie_Gelernte_…` |
+  | AK 5 | Kartenzeile `duty` → `true` | `Freie_Position_…` |
+  | AK 6 Datum | `UntilDone or None => null` → `None => null` | `Bis_Erledigt_…` |
+  | AK 6 danach | Filter `Cadence != UntilDone \|\| HasDutyOn` weg | `Bis_Erledigt_…` |
+  | AK 7 | `[ServiceFilter(typeof(ChildOwnershipFilter))]` weg | `Fremdes_Kind_…` |
+  | AK 9 ×3 | Preis-Ordnung weg / Fach vor Preis / Fach-Gleichstand weg | `Preis_Absteigend_…` |
+  | Mission | `!m.Completed` weg; `day.AddDays(left)` → `day` | `Offene_Missionen_…` |
+  | Ziel | `== Overdue` → `!= Achieved`; Vorfilter `DueDate < day` → `== null` | `Ueberfaellige_Ziele_…` |
+  | Nacharbeit | `&& !p.Remediation` weg | `Nacharbeit_…` |
+  | Pool | `.Count(candidates.Contains)` → `candidates.Count` | `Ueberfaellig_Nur_Innerhalb_Des_Pools` |
+  | gespielte Übung | Filter `p.ExerciseId == played` weg | `Ueberfaellig_Nur_Fuer_Die_Gespielte_Uebung` |
+
+- **2026-12-03** — **Rollengang nicht gelaufen** (Halt vor Step 6). Belegt ist nur: Suite, Vitest, Typecheck (Zahlen und Ratsche 341 → 348 im
+  Protokoll). Ein Mensch muss noch als Sohn die Startseite öffnen und den Block lesen (Gruppen, Preis, „freiwillig“, Weg in
+  die Position); dazu Tab-Fokus (B-1411) und Vorlesen (B-1412). Stufe bleibt `in-arbeit`.

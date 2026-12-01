@@ -908,3 +908,15 @@ th.sortable[aria-sort="ascending"] .th-sort, th.sortable[aria-sort="descending"]
 .wissen-balken > span { position: relative; display: block; text-align: center; font-size: 11px; line-height: 18px; }
 .wort-zeile { padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, .06); }
 .wort-zeile:last-child { border-bottom: 0; }
+
+/* Die Warteschlange der Startseite (B-220): je Gruppe eine kompakte Liste, Preis rechts. */
+.queue { display: flex; flex-direction: column; gap: 10px; }
+.queue-titel { margin: 0; font: 800 15px/1.2 var(--font-body); }
+.queue-gruppe-titel { margin: 0 0 6px; font: 800 11px/1 var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.queue-gruppe.ueberfaellig .queue-gruppe-titel { color: #ff96aa; }
+.queue-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.queue-eintrag { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 8px; border-radius: 12px; background: rgba(255, 255, 255, .04); color: inherit; text-decoration: none; }
+a.queue-eintrag:hover, a.queue-eintrag:focus-visible { background: rgba(255, 255, 255, .09); }
+.queue-icon { font-size: 20px; flex: none; }
+.queue-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.queue-preis { flex: none; white-space: nowrap; }

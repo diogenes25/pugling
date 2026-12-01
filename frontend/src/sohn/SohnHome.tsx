@@ -21,13 +21,14 @@ import {
   zielAnteil,
   type Frist,
 } from "./pfad";
-import type { DailyBoxOpened, DailyBoxStatus, PositionStatus, SubjectLevel, TodayResponse } from "../lib/types";
+import type { DailyBoxOpened, DailyBoxStatus, PositionStatus, QueueResponse, SubjectLevel, TodayResponse } from "../lib/types";
 import { notenstufeText } from "./notenstufe";
 import type { TruhenZiele } from "./pfad";
 import { MeldungsHinweis } from "./KartenMeldung";
 import { KlassenarbeitKarte } from "./KlassenarbeitKarte";
 import { SparzielStart } from "./Sparziel";
 import { LobOverlay } from "./LobOverlay";
+import { Warteschlange } from "./Warteschlange";
 
 const TYPE_ICON: Record<string, string> = {
   Vocabulary: "🗣️", Cloze: "📝", Matching: "🔗", Arithmetic: "➗", ArithmeticDrill: "➗",
@@ -56,6 +57,9 @@ export function SohnHome() {
   // Die Notenstufe je Fach (B-743) ist Beiwerk: scheitert ihr Abruf, erscheinen die Fachkarten ohne Stufenzeile – die
   // Tagessicht hängt nie an ihr. Darum ein eigener Abruf, dessen Fehler hier niemand meldet.
   const stufen = useAsync<SubjectLevel[]>(() => api.mySubjectLevels(), [childId]);
+  // Die Warteschlange (B-220) ist ein zweiter Abruf neben der Tagessicht: scheitert er, bleibt die Startseite stehen und nur
+  // der Block meldet den Fehler.
+  const warteschlange = useAsync<QueueResponse>(() => api.queue(childId), [childId]);
 
   useEffect(() => {
     if (sicht.data) setStreak(sicht.data.currentStreak);
@@ -138,6 +142,18 @@ export function SohnHome() {
       {/* Scheitert das Neuladen (etwa nach `daily_box_none`), bleibt die alte Übersicht stehen – der Fehler muss
           trotzdem sichtbar sein, sonst wartet das Kind auf einen Stand, der nie kommt. */}
       <NeuLadenFehler fehler={sicht.error} laedt={sicht.loading} onRetry={sicht.reload} />
+
+      {/* B-220: was heute, diese Woche und schon überfällig ist – nach der Tagespflicht, vor den Fach-Pfaden. */}
+      {warteschlange.data
+        ? <Warteschlange queue={warteschlange.data} positions={today.positions} />
+        : warteschlange.error && (
+          <div className="error-box" role="alert">
+            {t("queue.loadFailed", { error: warteschlange.error })}{" "}
+            <button type="button" className="btn ghost small" disabled={warteschlange.loading} onClick={warteschlange.reload}>
+              {t("home.retry")}
+            </button>
+          </div>
+        )}
 
       {/* B-750: wofür das Kind gerade lernt – über dem Pfad, aber nach der Tagespflicht. */}
       <KlassenarbeitKarte childId={childId} />
