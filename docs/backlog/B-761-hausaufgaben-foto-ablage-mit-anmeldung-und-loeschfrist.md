@@ -178,8 +178,8 @@ Nachgesehen am 2026-11-20:
     | M20 R4 Pixelgrenze fehlt | backend/Pugling.Api/Services/Shared/MediaImageProcessor.cs:89 | red | red |  |
     | M21 R3 Drehung fällt weg | backend/Pugling.Api/Services/Shared/MediaImageProcessor.cs:92 | red | red |  |
     | M22 R8 Abruf löscht nicht | backend/Pugling.Api/Services/Shared/HomeworkService.cs:135 | red | red |  |
-    Grundlinie nach dem Zurückspielen: green.
 
+    Grundlinie nach dem Zurückspielen: green.
 
     M19 ist unter Windows gemessen (dort wirft `File.Delete` auf einem Ordner `UnauthorizedAccessException`); auf Linux (CI) kann die
     Ausnahme eine andere sein – der Test bleibt dort grün mit dem Fix, ob M19 auch dort rot würde, ist ungemessen.

@@ -12,6 +12,7 @@ quelle: docs/pm-sitzung-2026-12-01-nachtlauf-abend.md
 grund: ""
 ersetzt_durch: []
 entgangen_bei: [B-604]
+nachgeschaut: "2026-12-02"
 wartet_auf: ""
 ---
 
@@ -66,3 +67,4 @@ einer zusätzlichen Zusicherung, Mutante auf die Ausnahme.
   Zusicherung zur Satz-Ausnahme fiel am neuen Zeilenumbruch und trägt jetzt beide Umbrüche (`\s+`). 🟢 „Grammatik-Schwerpunkt“ heißt im
   Briefing „Grammatik-Themen der Unit“ – so gelassen, gleich lautend mit dem Skill. Agent-Tests 181/181, `dotnet format` sauber, volle Suite
   siehe Protokoll. Rollengang entfällt (Prompt-Text, kein Weg einer Rolle; der echte Agentenlauf braucht Ollama). **Abgenommen.**
+- **2026-12-02** — Nachschau im Nachtlauf 2026-12-02: sauber. Geprüft: `DraftPrompts.cs:62-63` trägt die Ausnahme, `CreatorAgentTests.cs:1361` prüft den Soll-Satz per Regex (fällt, wenn die Ausnahme entfernt wird); kein zweiter Test erwartet den alten Satz.

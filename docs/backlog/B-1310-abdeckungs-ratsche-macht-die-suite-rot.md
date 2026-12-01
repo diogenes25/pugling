@@ -12,6 +12,7 @@ quelle: docs/pm-sitzung-2026-12-01-nachtlauf-abend.md
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
+nachgeschaut: "2026-12-02"
 wartet_auf: ""
 ---
 
@@ -64,3 +65,4 @@ Autonom gegrillt (Freigabe 1, `art: Defekt`):
   und `dotnet test` endete mit **Exit 1** bei 3051/3051 bestandenen Tests (Lauf mit `--logger "console;verbosity=detailed"`, Exit direkt gelesen);
   nachher (Wert 349, `:30`) **3051/3051, Exit 0** – zweimal gemessen, zuletzt mit den Review-Fixes von B-681. AK 1 und 2 erfüllt. Kein Reviewer
   für eine Konstante; Rollengang entfällt (kein Verhalten). **Abgenommen.**
+- **2026-12-02** — Nachschau im Nachtlauf 2026-12-02: sauber. Geprüft: `EndpointCoverageGuard.cs:30` 341→349 in `ff37ee56`, Wirkung über `:64-77` nachvollzogen; nur der Kommentar `:25` nannte noch „341“ (im selben Lauf beim Nachziehen auf 351 mitkorrigiert).

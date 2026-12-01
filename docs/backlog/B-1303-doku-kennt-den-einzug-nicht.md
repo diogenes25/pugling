@@ -13,6 +13,7 @@ unverifiziert: false
 grund: ""
 ersetzt_durch: []
 entgangen_bei: [B-1302]
+nachgeschaut: "2026-12-02"
 ---
 
 # B-1303 · Wiki, Tutorial und Domänen-Doku kennen den Einzug nicht und nennen die alten Regeln
@@ -135,3 +136,4 @@ fehlt (Entscheidung 3), und das ist in der Abnahme zu benennen.
   `markdownlint-cli2` über die drei Dateien: 0 neue Funde (die zwei alten MD024 in `docs/pm-sitzung-2026-11-30.md` gehören nicht dazu);
   `git diff --check` ohne Fund. Kein Tor, keine Mutantenprobe (Entscheidung 3) – das ist hier der benannte Ausfall der Messung.
 - 2026-12-01 · `abgenommen` (Sprint C des Nachtlaufs am Abend): kein Reviewer-Agent laut Schätzung (`wo: doku`), Rollengang entfällt (keine Oberfläche, kein Verhalten); Beleg ist das Lesen gegen den Endpunkt (Zeilen oben), `markdownlint-cli2` und `git diff --check`. Commit: der Commit dieser Zeile („B-1303: …“).
+- **2026-12-02** — Nachschau im Nachtlauf 2026-12-02: **Entgleitung** bei AK 3 – `e68e863c` hat in `backend/Pugling.Api/CLAUDE.md:170` die Grenze −1000…1000 gestrichen, der AK verlangt sie; als B-1320 angelegt. AK 1, 2, 4 gegen Wiki, Tutorial und `ChildrenController.cs:387/390/398/403/408` nachgelesen: stimmen.
