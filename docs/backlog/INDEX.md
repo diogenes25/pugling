@@ -68,7 +68,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-821](B-821-freies-ueben-info-modus-in-der-sohn-app.md) | Freies Üben ohne Münzen nach einer erledigten Aufgabe | Wunsch | `idee` | P2 | — | frontend | — |
 | [B-882](B-882-stufe-im-positions-bearbeiten.md) | Die Stufe einer bestehenden Position ändern und einen wartenden Aufstieg sehen | Wunsch | `idee` | P2 | — | beides | — |
 | [B-1301](B-1301-e2e-naht-fuer-scharfen-tagesplan.md) | Eine E2E-Spec kann keinen scharfen Tagesplan mit Aufgaben herstellen | Aufräumen | `idee` | P2 | — | — | — |
-| [B-1303](B-1303-doku-kennt-den-einzug-nicht.md) | Wiki, Tutorial und Domänen-Doku kennen den Einzug nicht und nennen die alten Regeln | Defekt | `ausformuliert` | P3 | — | doku | — |
+| [B-1303](B-1303-doku-kennt-den-einzug-nicht.md) | Wiki, Tutorial und Domänen-Doku kennen den Einzug nicht und nennen die alten Regeln | Defekt | `gegrillt` | P3 | — | doku | — |
 | [B-1101](B-1101-positions-malus-preis-gebuchter-tag.md) | Ein abgerechneter Positions-Tag zeigt den heutigen Malus der Position, nicht den gebuchten | Defekt | `idee` | P3 | — | backend | — |
 | [B-1222](B-1222-vokabel-batch-patch-halb-angewendet.md) | `PATCH creator/vocabulary/batch` speichert einen abgewiesenen Eintrag halb mit | Defekt | `idee` | P3 | — | backend | — |
 | [B-860](B-860-aufbau-weg-wettlauf-baut-kette.md) | Zwei gleichzeitige Bearbeitungen bauen am Aufbau-Weg eine Kette oder einen Kreis | Defekt | `idee` | P3 | — | backend | Migration? + Vertrag? |
@@ -838,7 +838,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-126](B-126-ableitung-behauptet-falsche-herkunft.md) | „aus dem Lehrwerk übernommen" steht auch unter Werten, die nicht von dort kommen | [B-67] | `abgenommen` |
 | [B-128](B-128-katalogsuche-case-sensitiv.md) | Die Katalogsuche findet „KLETT" nicht, obwohl „Klett" da ist | [B-63] | `abgenommen` |
 | [B-129](B-129-themenfeld-committet-beim-verlassen.md) | Das Themenfeld legt an, was beim Wegklicken gerade dasteht | [B-63] | `abgenommen` |
-| [B-1303](B-1303-doku-kennt-den-einzug-nicht.md) | Wiki, Tutorial und Domänen-Doku kennen den Einzug nicht und nennen die alten Regeln | [B-1302] | `ausformuliert` |
+| [B-1303](B-1303-doku-kennt-den-einzug-nicht.md) | Wiki, Tutorial und Domänen-Doku kennen den Einzug nicht und nennen die alten Regeln | [B-1302] | `gegrillt` |
 | [B-132](B-132-hinweis-live-region-haengt-aus.md) | Der Hinweis „aus dem Lehrwerk übernommen" wird angesagt, indem seine Live-Region entsteht | [B-67] | `abgenommen` |
 | [B-133](B-133-zwei-reihen-ein-anzeigename.md) | Nach einer Umbenennung können zwei Reihen denselben Anzeigenamen tragen | [B-124] | `abgenommen` |
 | [B-139](B-139-e2e-nachtlauf-login-bricht-ab-test-2.md) | Der Aufräum-Sweep der E2E löschte das Journal seiner eigenen Datenbank | [B-55] | `abgenommen` |
