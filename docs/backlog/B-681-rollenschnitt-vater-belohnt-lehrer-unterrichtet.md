@@ -228,3 +228,4 @@ Unabhängig von B-730 bis B-739 und sofort baubar. Die Kriterien 4 und 5 laufen 
     Testweg (nur Gates, keine Oberfläche); Vater und Sohn sind Zeugen (kein Produktcode im Diff). **Abgenommen.** Die Entscheidungen bleiben
     stellvertretend gegrillt – wer sie mit dem Vater bestätigt, liest zuerst Entscheidung 1 (kein `Teacher`, kein `TeacherLink`): das neue Tor
     hält genau sie fest.
+- **2026-12-01 Bestätigung des Vaters:** Die stellvertretend gegrillten Entscheidungen gelten, insbesondere Entscheidung 1 (keine Rolle `Teacher`, kein `TeacherLink`); das Tor bleibt scharf.
