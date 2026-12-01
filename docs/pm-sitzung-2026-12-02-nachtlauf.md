@@ -119,7 +119,7 @@ gefangen, wie vorgesehen. Von außen kam nichts.
 
 ## Offene Fragen an den Vater
 
-1. **Zählen Pflichtzeilen der Tore (Fund 1 und 6)?** Nach meiner strengen Lesart ja – deshalb endete der Lauf. Wenn nein: Vorschlag (DA).
+1. **Zählen Pflichtzeilen der Tore (Fund 1 und 6)?** Nach meiner strengen Lesart ja – deshalb endete der Lauf. Wenn nein: Vorschlag (DA). **Antwort 2026-12-02: nein** – (DA) gelandet als Freigabe 12 in `docs/nachtlauf.md` (main `46ae88ad`).
 2. **Sprint A nur als Ganzes nach `main`.** B-761 allein lässt die Sohn-Karte aus B-1260 („Ja, erledigt“ ohne Foto) in `400` laufen; erst
    mit `c462f9fb` (B-762/B-763) passt die Oberfläche. Vor dem Merge stehen aus: `frontend-reviewer`, E2E `hausaufgabe.spec.ts`,
    Rollengang.
