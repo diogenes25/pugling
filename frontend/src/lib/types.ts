@@ -553,6 +553,8 @@ export type OverviewResponse = S["OverviewResponse"];
 
 /** Kind-Tagessicht über alle aktiven Pläne (B-606): Pflichten, Serie, Truhe. */
 export type TodayResponse = S["TodayResponse"];
+export type ProgressCurveResponse = S["ProgressCurveResponse"];
+export type ProgressCurvePoint = S["ProgressCurvePoint"];
 
 /** Eine anstehende Klassenarbeit aus Sicht des Kindes (B-750): ohne Note und Kommentar. */
 export type UpcomingClassTest = S["UpcomingClassTestResponse"];

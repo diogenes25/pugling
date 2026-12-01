@@ -386,6 +386,7 @@ function Knoten({ pos, naechste, jetzt }: { pos: PositionStatus; naechste: boole
     anteil !== null ? t("home.introduced", { count: pos.imprintedCount ?? 0, total: pos.poolSize }) : null,
     f ? fristText(f) : null,
     f && pos.penaltyCoins > 0 ? t("pfad.penalty", { count: pos.penaltyCoins }) : null,
+    pos.taskReason ? t("pfad.reason", { reason: pos.taskReason }) : null,
   ].filter(Boolean).join(", ");
 
   return (
@@ -408,6 +409,8 @@ function Knoten({ pos, naechste, jetzt }: { pos: PositionStatus; naechste: boole
         {erfuellt && <span className="pfad-haken" aria-hidden="true">✓</span>}
       </Link>
       <span className="pfad-titel" aria-hidden="true">{pos.exerciseTitle}</span>
+      {/* B-1206: warum die Aufgabe heute dran ist – nur an einer Aufgabe des geltenden (scharfen) Tagesplans. */}
+      {pos.taskReason && <span className="pfad-grund" aria-hidden="true">{pos.taskReason}</span>}
       <FristZeile pos={pos} jetzt={jetzt} versteckt />
     </>
   );

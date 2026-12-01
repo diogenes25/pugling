@@ -233,6 +233,7 @@ a { color: var(--cyan); }
   background: var(--lime); color: #04220f; font-weight: 900; border: 3px solid var(--bg-2);
 }
 .pfad-titel { font: 700 12.5px/1.25 var(--font-body); text-align: center; overflow-wrap: anywhere; }
+.pfad-grund { font: 500 11px/1.3 var(--font-body); text-align: center; color: var(--muted); overflow-wrap: anywhere; }
 .pfad-frist { font: 800 11px/1.2 var(--font-body); color: #ff96aa; background: rgba(255, 77, 109, .18); padding: 4px 8px; border-radius: 12px; text-align: center; }
 /* Platz für die START-Blase: sie ragte sonst in Titel oder Frist des Knotens darüber. */
 .pfad-zeile.mit-start { margin-top: 16px; }

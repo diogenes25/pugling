@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace Pugling.Api.Services.Supervisor;
 
@@ -69,7 +70,7 @@ public sealed record PlannerResult(int NewWordsBudget, IReadOnlyList<PlannedTask
 /// child's tempo or, when a class test needs more, the tempo that test needs; both between floor and ceiling. Reviews never
 /// count against the new-word ceiling. The grade level (B-682) is deliberately no input here.
 /// </summary>
-public static class DailyPlanRules
+public static partial class DailyPlanRules
 {
     /// <summary>Composes the day's tasks from the candidates, the limits and the child's tempo.</summary>
     /// <param name="candidates">The positions of the child's active plans.</param>
@@ -205,6 +206,24 @@ public static class DailyPlanRules
             parts.Add("weiter in der Reihenfolge des Plans");
         return string.Join("; ", parts);
     }
+
+    /// <summary>
+    /// The child's version of a stored reason (B-1206): the child app shows no error statistics (B-644 decision 13), so the count of
+    /// wrong answers on the last learning day is told without its figures and the subject's share of wrong answers is left out. It
+    /// reads the parts <see cref="Reason"/> writes, so the stored plans of earlier days read the same way.
+    /// </summary>
+    public static string ChildReason(string reason)
+    {
+        var parts = reason.Split("; ").Where(p => !WeaknessPart().IsMatch(p))
+            .Select(p => WrongCountPart().Replace(p, "am letzten Lerntag mehr falsch als richtig")).ToList();
+        return parts.Count == 0 ? "weiter in der Reihenfolge des Plans" : string.Join("; ", parts);
+    }
+
+    [GeneratedRegex(@"^\d+ % falsche Antworten im Fach$", RegexOptions.CultureInvariant)]
+    private static partial Regex WeaknessPart();
+
+    [GeneratedRegex(@"^am letzten Lerntag \d+ von \d+ falsch", RegexOptions.CultureInvariant)]
+    private static partial Regex WrongCountPart();
 
     private static string BudgetSource(int budget, double? tempo, PlannerLimits limits, int examNeed)
     {

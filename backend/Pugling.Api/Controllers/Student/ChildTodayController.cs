@@ -35,7 +35,11 @@ public class ChildTodayController(PositionProgressService progress, DailyBoxServ
         var day = await progress.ComputeChildDayAsync(childId, today, ct);
         var streak = await progress.ChildStreakAsync(childId, today, int.MaxValue, ct);
         var box = await dailyBox.StatusAsync(childId, today, ct);
+        // B-1206: the reason stands at a task in force only; every other position keeps TaskReason = null.
+        var reasons = await planner.TaskReasonsAsync(childId, today, ct);
+        var positions = day.Positions
+            .Select(p => reasons.TryGetValue(p.PositionId, out var reason) ? p with { TaskReason = reason } : p).ToList();
         return new TodayResponse(childId, today, day.DutyDone, day.GoalsTotal, day.GoalsMet, day.Outstanding,
-            day.RewardsUnlocked, streak, day.Positions, box, day.RewardGoalsTotal, day.RewardGoalsMet, day.RewardCadence);
+            day.RewardsUnlocked, streak, positions, box, day.RewardGoalsTotal, day.RewardGoalsMet, day.RewardCadence);
     }
 }

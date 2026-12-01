@@ -62,6 +62,7 @@ export const de = {
     },
     // Der Lernpfad auf der Startseite (B-525).
     pfad: {
+      reason: "Warum heute: {{reason}}",
       section: "Abschnitt {{number}}",
       start: "START",
       next: "als Nächstes dran",
@@ -317,6 +318,12 @@ export const de = {
       week: "Diese Woche {{thisWeek}} 🪙 · letzte Woche bis jetzt {{lastWeekSoFar}}",
       weekTotal: "(ganze letzte Woche: {{total}})",
       summary: "{{title}} · {{done}}/{{total}} Tage geschafft · Streak {{streak}} 🔥",
+      curveTitle: "📈 Meine gefestigten Wörter",
+      curveTotal_one: "{{count}} in 4 Wochen",
+      curveTotal_other: "{{count}} in 4 Wochen",
+      curveEmpty: "Noch kein Wort ganz gefestigt – sobald eins sitzt, wächst hier ein Balken.",
+      curveLabel_one: "{{count}} gefestigtes Wort an {{days}} ausgewerteten Tagen",
+      curveLabel_other: "{{count}} gefestigte Wörter an {{days}} ausgewerteten Tagen",
       lastDays: "🔥 Letzte Tage",
       days_one: "{{count}} Tag",
       days_other: "{{count}} Tage",

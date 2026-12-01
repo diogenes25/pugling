@@ -7,7 +7,7 @@ import { useChosenPlan } from "./useChosenPlan";
 import { useSohn } from "./SohnApp";
 import { BadgesGallery, MissionsPanel } from "./GamificationPanels";
 import { MyObjectives } from "./MyObjectives";
-import type { OverviewResponse, ProgressResponse, WeekCoins } from "../lib/types";
+import type { OverviewResponse, ProgressCurveResponse, ProgressResponse, WeekCoins } from "../lib/types";
 
 export function SohnProgress() {
   const { t } = useTranslation();
@@ -63,8 +63,51 @@ function WeekComparison() {
   );
 }
 
+/**
+ * B-1206: die eigene Kurve – gefestigte Wörter je ausgewertetem Tag über alle Fächer, ohne Fehlerarten und ohne Zahlen
+ * eines anderen Kindes (die liefert der Endpunkt gar nicht erst). Der Server wertet beim ersten Lesen alle 28 vergangenen Tage
+ * aus, auch ungespielte – „noch nichts“ heißt darum Summe 0, nicht eine leere Liste. Wie der Wochenvergleich Beiwerk: ein
+ * Ladefehler lässt die Karte still weg.
+ */
+export function EigeneKurve({ childId }: { childId: number }) {
+  const { t, i18n } = useTranslation();
+  const kurve = useAsync<ProgressCurveResponse>(() => api.progressCurve(childId), [childId]);
+  const punkte = kurve.data?.points;
+  if (!punkte) return null;
+  const summe = punkte.reduce((s, p) => s + p.consolidatedWords, 0);
+  const hoechst = Math.max(1, ...punkte.map((p) => p.consolidatedWords));
+  const breite = 280;
+  const hoehe = 64;
+  const schritt = punkte.length > 0 ? breite / punkte.length : breite;
+  return (
+    <div className="card eigene-kurve">
+      <div className="row" style={{ marginBottom: 8 }}>
+        <b style={{ fontSize: 13 }}>{t("progress.curveTitle")}</b>
+        <span className="sub" style={{ marginLeft: "auto" }}>{t("progress.curveTotal", { count: summe })}</span>
+      </div>
+      {summe === 0 ? (
+        <p className="sub" style={{ margin: 0 }}>{t("progress.curveEmpty")}</p>
+      ) : (
+        <svg viewBox={`0 0 ${breite} ${hoehe}`} width="100%" height={hoehe} role="img"
+          aria-label={t("progress.curveLabel", { count: summe, days: punkte.length })}>
+          {punkte.map((p, i) => {
+            const h = Math.round((p.consolidatedWords / hoechst) * (hoehe - 4));
+            return (
+              <rect key={p.day} x={i * schritt + 1} y={hoehe - h} width={Math.max(1, schritt - 2)} height={h}
+                rx={2} fill="var(--lime)">
+                <title>{`${arcadeDatum(p.day, i18n.language)}: ${p.consolidatedWords}`}</title>
+              </rect>
+            );
+          })}
+        </svg>
+      )}
+    </div>
+  );
+}
+
 function ProgressForPlan({ planId }: { planId: number }) {
   const { t, i18n } = useTranslation();
+  const { childId } = useSohn();
   const overview = useAsync<OverviewResponse>(() => api.overview(planId), [planId]);
   const prog = useAsync<ProgressResponse>(() => api.overviewProgress(planId), [planId]);
 
@@ -83,6 +126,7 @@ function ProgressForPlan({ planId }: { planId: number }) {
       </div>
       <p className="sub">{t("progress.summary", { title: o.title, done: pr.daysComplete, total: pr.totalDays, streak: pr.currentStreak })}</p>
       <WeekComparison />
+      <EigeneKurve childId={childId} />
 
       {/* Die Positionen stehen nicht mehr hier: sie sind der Pfad auf der Startseite (B-525). Die Missionen sind
           von dort hierher gezogen – der Pfad soll ohne Scrollen bis zum nächsten Knoten reichen. */}
