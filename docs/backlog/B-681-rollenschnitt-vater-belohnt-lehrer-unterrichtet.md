@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/auth, bereich/shop, rolle/supervisor, rolle/creator]
+tags: [typ/story, status/abgenommen, bereich/auth, bereich/shop, rolle/supervisor, rolle/creator]
 aliases: [Rollenschnitt Vater/Lehrer, Vater nur Belohnung]
-status: geschaetzt
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: S
@@ -190,3 +190,41 @@ Unabhängig von B-730 bis B-739 und sofort baubar. Die Kriterien 4 und 5 laufen 
   zwingend. Sieben offene Punkte mit Empfehlung, **nichts entschieden** (Rollenschnitt liegt beim Nutzer).
 - **2026-11-20** — `ausformuliert` → `gegrillt` (Vorbereitungslauf, Sonnet, stellvertretend auf Anweisung des Nutzers, unbestätigt): Alle sieben Punkte entschieden, dazu die Rahmenentscheidungen A bis G für den Cluster. Kern: Der Planer läuft im Server ohne Identität, deshalb keine Rolle `Teacher` und kein `TeacherLink`; der Vater behält Leitplanken und Notbremse, trägt Termin und Note ein, der Agent bleibt Inhalts-Werkzeug.
 - **2026-11-20** — `gegrillt` → `geschaetzt` (Vorbereitungslauf, Sonnet, stellvertretend, unbestätigt): Eintrittsbedingung `gegrillt` erfüllt (sieben Punkte entschieden). S, backend, keine Migration, kein Vertragsbruch: nur Absichtserklärungen und Gate-Tests. Nachgesehen: Die Rollenzählung war zu eng (`AnyAdult` und `Admin` neben den drei Ebenen), die heutigen Tests decken Positions-, Klassenarbeits-Schreib- und Shop-Routen für ein Creator-Konto nicht ab; Kriterium 2 umformuliert, Kriterien 4 und 5 den Teilstories von B-644 zugeordnet.
+- **2026-12-01** — Nachtlauf Abend ([Protokoll](../pm-sitzung-2026-12-01-nachtlauf-abend.md)), Sprint C: **gebaut** (nur Tests, kein
+  Produktcode, keine Migration). Die Story ist `Wunsch` auf `geschaetzt` mit stellvertretend gegrillten, vom Nutzer per Anweisung übernommenen
+  Entscheidungen – baubar nach Freigabe 8.
+  - AK 1, je Routenfamilie mit einem Lehrer-Konto (nur Creator) → `RollenschnittTests.Lehrerkonto_Bekommt_403_Auf_Steuerung_Und_Shop`
+    (Theorie, 8 Zeilen: Plan POST/PATCH, Position POST/PATCH, Klassenarbeit POST/PATCH, Shop-Artikel POST, Einlösen POST).
+    Mutanten: S1 `ShopController.cs:20` → `AnyAdult` rot (Zeile „shop“), S3 `KlassenarbeitenController.cs:125` rot (Zeile „class-test“),
+    S4 `StudyPlansController.cs:85` rot (Zeile „plan“). **S2 `PlanPositionsController.cs:23` → `AnyAdult` bleibt grün**: die Positionsrouten
+    stehen zusätzlich hinter `PlanOwnershipFilter`, der einem Nicht-Eigentümer ebenfalls 403 gibt (`PlanOwnershipFilter.cs:25`). Die Zeile
+    hält damit „ein Lehrer kommt nicht durch“, nicht „das Rollen-Gate steht“; so im Testkommentar benannt (verworfen für genau diese Form).
+  - AK 2, drei Ebenen ohne Lehrer-Zuordnung → `ConventionGuardTests.Rollen_Sind_Die_Drei_Ebenen_Ohne_Lehrer_Zuordnung` (Reflexion über die
+    `const string` in `Roles` gegen `Admin, AnyAdult, Creator, Student, Supervisor`; kein Typ `*TeacherLink*` in der API-Assembly, Selbstschutz
+    über `SupervisorLink`). Mutanten: S5b `AuthAccess.cs:38` (`Teacher` als zweiter Deklarator) rot, S6c `AuthAccess.cs:39`
+    (`internal static class TeacherLink`) rot. Die ersten Fassungen S5/S6 kompilierten nicht (CS1591) und sind kein Beleg.
+  - AK 3, Absichtserklärung: der Vater bedient Shop und Einlösung wie bisher → gehalten von `ShopFlowTests` (Vater-Token); im Klassenkommentar
+    von `RollenschnittTests` benannt. Keine eigene rote Änderung (das Kriterium hält den Ist-Zustand).
+  - AK 4, Leitplanken (Boden, Deckel, Malus) nur mit Supervisor-Claim und Eigentum → `RollenschnittTests.Leitplanken_Nur_Mit_Supervisor_Und_Eigentum`
+    (Lehrer-Konto 403, fremder Vater 404, Wert bleibt leer). S7 `ChildrenController.cs:20` → `AnyAdult` rot, S8 `ChildOwnershipFilter`
+    entfernt (`:21`) rot. Die Pausen hält B-731: `LerntageTests.Pausen_Endpunkte_Pruefen_Rolle_Eigentum_Und_Zeitraum` (403/404).
+  - AK 5, der Planer nimmt keine Menge an und hebt keine Pause auf → von [B-734](B-734-planer-kern-und-schattenmodus.md) AK 9 getragen:
+    `TagesplanerTests.Kein_Planer_Endpunkt_nimmt_eine_Menge_an` (`TagesplanerTests.cs:806`) und
+    `Pause_Sonntag_und_ausgeschalteter_Planer_ergeben_keinen_Plan` (`:685`). B-731 und B-734 sind abgenommen; die Abnahmebedingung der
+    Schätzung („erst, wenn deren Stellen ihre Kriterien tragen“) ist damit erfüllt.
+  - Rollengang: entfällt laut Testweg (keine Oberfläche, nur Gates); ersetzt durch die Integrationstests gegen den echten In-Process-Server.
+  - **Review `pugling-reviewer`:** keine Blocker, 10/10 grün. 🟡 (3) das Reflexions-Tor übersah den wahrscheinlichsten Weg zu einer vierten
+    Ebene – `ProfileRole` im Vertrag (`IdentityBaseTypes.cs:4`, Quelle der Token-Claims) – und einen `TeacherLink` im Vertragsprojekt →
+    ergänzt: `Enum.GetNames<ProfileRole>()` gepinnt, Typ-Scan über API **und** Contracts mit Selbstschutz `SupervisorLinkResponse`.
+    **Fund-Zähler Sprint C: 1.** 🟡 (1) die Zeile „plan PATCH“ hat dieselbe zweite Wand wie die Positionen (`PlanOwnershipFilter`, 403) – im
+    Testkommentar benannt, ohne Zählung. 🟡 (2) die Belege oben waren je Familie, nicht je Zeile: gemessen sind Plan **POST** (S4), Klassenarbeit
+    **POST** (S3) und die Shop-Klasse (S1, beide Shop-Zeilen gemeinsam); Klassenarbeit PATCH wird bei offenem Gate 404 (`FindOwnedAsync`,
+    `KlassenarbeitenController.cs:170`) – aus dem Code gelesen, **nicht gemessen**; Plan PATCH bleibt wie die Positionen 403 (zweite Wand).
+    🟢 billig behoben: die Rollen-Reflexion liest jedes `public static string`, nicht nur `const`; `dailyTasksMax` mitgeprüft, Kommentar zu den
+    „Wert bleibt“-Zusicherungen.
+  - Nachprobe: S9 (`ProfileRole.Teacher`, `IdentityBaseTypes.cs:11`), S10 (`TeacherLinkDto` im Vertrag, `:12`), S11 (`static readonly` Rolle,
+    `AuthAccess.cs:38`) – 3 von 3 rot, Grundlinie grün.
+  - Verifikation: volle Suite Release **3051/3051, Exit 0** (mit B-1310), `dotnet format --verify-no-changes` sauber. Rollengang entfällt laut
+    Testweg (nur Gates, keine Oberfläche); Vater und Sohn sind Zeugen (kein Produktcode im Diff). **Abgenommen.** Die Entscheidungen bleiben
+    stellvertretend gegrillt – wer sie mit dem Vater bestätigt, liest zuerst Entscheidung 1 (kein `Teacher`, kein `TeacherLink`): das neue Tor
+    hält genau sie fest.

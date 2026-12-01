@@ -1077,6 +1077,35 @@ public class ConventionGuardTests
         }
     }
 
+    // ─────────────────────────────────────────────────────── (B-681) three tiers, no teacher link
+
+    /// <summary>
+    /// B-681, AC 2 (statement of intent): the roles are the three tiers plus their adult combination and the break-glass
+    /// claim - no fourth tier such as <c>Teacher</c> - and the model has no teacher-to-child link. The father rewards, the
+    /// server-side planner plans; a teacher role or link would open plans (and with <c>SupervisorLink</c> also the shop and
+    /// wallet) to an identity decision 1 rules out. Red if a role constant or an entity named <c>TeacherLink</c> appears;
+    /// the fix is a decision with the father, not a line in this list.
+    /// </summary>
+    [Fact]
+    public void Rollen_Sind_Die_Drei_Ebenen_Ohne_Lehrer_Zuordnung()
+    {
+        // Every public static string, constant or not: a static readonly role would be a fourth tier just the same.
+        var roles = typeof(Roles).GetFields(BindingFlags.Public | BindingFlags.Static)
+            .Where(f => f.FieldType == typeof(string))
+            .Select(f => f.Name).Order(StringComparer.Ordinal).ToArray();
+        Assert.Equal(["Admin", "AnyAdult", "Creator", "Student", "Supervisor"], roles);
+        Assert.Equal(Roles.Creator + "," + Roles.Supervisor, Roles.AnyAdult);
+        // The token gets its tier claims from the profile roles (TokenService), so a new tier would most likely start here.
+        Assert.Equal(["Creator", "Supervisor", "Student"], Enum.GetNames<ProfileRole>());
+
+        // Model and contract: a teacher link as an entity or as a DTO.
+        var types = typeof(Program).Assembly.GetTypes().Concat(typeof(ProfileRole).Assembly.GetTypes()).ToArray();
+        // Self-protection: the scan must see the model and the contract, or an empty assembly would pass.
+        Assert.Contains(types, t => t.Name == "SupervisorLink");
+        Assert.Contains(types, t => t.Name == "SupervisorLinkResponse");
+        Assert.DoesNotContain(types, t => t.Name.Contains("TeacherLink", StringComparison.OrdinalIgnoreCase));
+    }
+
     /// <summary>Repo root: upward from <see cref="AppContext.BaseDirectory"/> until <c>backend</c>+<c>docs</c> or <c>.git</c>.</summary>
     private static string RepoRoot()
     {
