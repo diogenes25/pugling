@@ -12,6 +12,7 @@ quelle: "Vater im Chat 2026-11-16: Fragen nach der Farbe der U-Bahn in England o
 grund: ""
 ersetzt_durch: []
 wartet_auf: ""
+nachgeschaut: "2026-12-01"
 ---
 
 # B-604 · Sprachübungen fragen nur Sprache ab: keine Sachfragen, keine Sätze als Antwort
@@ -276,3 +277,4 @@ Spielpfad.
     hineingehören.“ Sohn: Zeuge (kein Pfad im Diff).
   - Verifikation: volle Suite Release **3051/3051, Exit 0** (zusammen mit B-1310), Vitest 1627/1627, `tsc -b` sauber, Python 15/15,
     `dotnet format --verify-no-changes` sauber. **Abgenommen.** Offen beim Vater: die Bestandsliste aus AK 6 (sechs Landeskunde-Zuordnungen).
+- **2026-12-01** — Nachschau (Retro Sprint C): Regel 10 gegen `ClozeStrategy.cs:35-44` gelesen – der gewöhnliche Lückentext fragt Formen wie `[went] (go)`, Regel 10 verlangte für jede Lücke ein Wort der Wortliste. **Fund → [B-1311](B-1311-regel-10-sperrt-grammatik-luecken.md)**, im selben Lauf behoben.

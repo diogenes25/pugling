@@ -1356,10 +1356,11 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         var system = chat.History[0].Messages[0].Text;
         Assert.Contains("Sprachfrage statt Sachfrage", system);
         Assert.Contains("kein Sachwissen aus der Landeskunde", system);
-        // A gap asks for the form the sentence needs (went for go) - "as printed in the list" would contradict the cloze prompt.
-        Assert.Matches(@"eine Lücke fragt ein solches Wort in der Form, die der Satz\s+verlangt", system);
+        // A gap asks for the form the sentence needs (went for go) - "as printed in the list" would contradict the cloze prompt,
+        // and a grammar gap may ask a form whose base is no list word (B-1311).
+        Assert.Matches(@"eine Lücke fragt ein solches Wort in der Form, die der\s+Satz verlangt, oder eine Form zum Grammatik-Schwerpunkt", system);
         Assert.Matches(@"ein Wort oder eine\s+feste Wendung der Wortliste", system);
-        Assert.Matches(@"Nur Übersetzungsaufgaben dürfen ganze Sätze\s+als Antwort verlangen", system);
+        Assert.Matches(@"Nur Übersetzungsaufgaben\s+dürfen ganze Sätze\s+als Antwort verlangen", system);
     }
 
     /// <summary>
