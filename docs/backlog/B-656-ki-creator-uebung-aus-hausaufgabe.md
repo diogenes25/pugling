@@ -205,3 +205,4 @@ Voraussetzung**: beide hängen unabhängig an B-654, und der Agent ruft den Endp
     in der Grundlinie vor dem ersten Edit, liegt also außerhalb dieses Diffs (eigene Story, siehe Protokoll). `HomeworkAgentTests` 15/15,
     `dotnet format Pugling.sln --verify-no-changes` sauber. **Abgenommen**; der echte WebUntis-Abruf bleibt beim Vater (`wartet_auf`).
 - **2026-12-01** — Nachschau (Retro Sprint B): kann `HomeworkTopic` an einem `null`-Text scheitern? Der Text entsteht nur in `WebUntisHomeworkParser.cs:52` (`text.Trim()`) und läuft über `SchoolHomeworkService.cs:151` in den nicht nullbaren Vertrag `SchoolDtos.cs:41`. Kein Fund.
+- **2026-12-01** — Vater bestätigt: `--homework` nur bei `create`; `plan` und `exam` lehnen es zu Recht ab. Offen bleibt nur der Probelauf im Heimnetz, sobald Friedrichs WebUntis-Zugang in der echten DB eingetragen ist.

@@ -12,7 +12,7 @@ quelle: "B-687"
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
-wartet_auf: "Ablageweg der Foto-Dateien (Entscheidung mit B-684, steht aus)"
+wartet_auf: ""
 ---
 
 # B-761 · Hausaufgaben-Foto: authentifizierte Ablage, Upload des Kindes und Löschfrist (Backend)
@@ -47,8 +47,16 @@ Ein eigener Ablageweg: geschützte Auslieferung, Student-Upload, Löschfrist und
    dekodieren und neu kodieren wie `images.Process`; Größenlimit mit `400`; eine **Löschfrist**.
 2. **Anti-Cheat ist die Abnahme des Vaters** (B-687 Entscheidung 4): der Server speichert die Zeit des Hochladens (`UploadedAt`, Serverzeit), keine
    EXIF-Auswertung.
-3. **Ausdrücklich zurückgestellt: Ort der Dateien, Form der Auslieferung und Mechanik und Länge der Löschfrist** – gemeinsam mit
-   [B-684](B-684-korrigierte-klausur-einscannen.md) zu entscheiden; B-684 ist `idee`, die Entscheidung steht nirgends. Darum die Marke `wartet_auf`.
+3. **Ort: ein eigener Ordner neben der DB** (wie der Schlüsselbund aus B-654), außerhalb der öffentlichen Medien und nicht im Repo;
+   `scripts/heimnetz.ps1` sichert ihn mit. Vom Vater entschieden am 2026-12-01. Verworfen: Foto als Blob in der DB (DB wächst je Foto um 0,5–2 MB).
+4. **Auslieferung als Blob:** ein geschützter Endpunkt; das Frontend holt das Bild per `fetch` mit Token und zeigt es als Object-URL.
+   Verworfen: kurzlebiger signierter Link (in seiner Laufzeit für jeden mit dem Link lesbar). Vater, 2026-12-01.
+5. **Löschfrist: 30 Tage nach der Annahme durch den Vater**, gelöscht lazy beim nächsten Zugriff bzw. Login, kein Hintergrunddienst.
+   Die Abgabezeile bleibt und zählt weiter. Verworfen: 14 Tage, bis Schuljahresende. Vater, 2026-12-01.
+6. **Eine Abgabe zählt erst mit mindestens einem Foto** (AK 5 bestätigt), und **B-684 nutzt denselben Ablageweg** (Ordner und
+   Auslieferung) für Klausur-Scans. Vater, 2026-12-01.
+7. **Höchstens fünf Fotos je Abgabe**; ein sechstes wird mit `400` abgelehnt (schließt den Review-Fund aus B-760: keine Obergrenze).
+   Verworfen: genau eins mit Ersetzen, bis zu zehn. Vater, 2026-12-01.
 
 ## Akzeptanzkriterien
 
@@ -107,3 +115,4 @@ Nachgesehen am 2026-11-20:
   setzt an `HomeworkService.SettleAsync`/`InTime` an. Aus dem Review von B-760 (🟢, hierher verschoben): die Abgabe-Route kennt
   keine Obergrenze je Hausaufgabe – mit Dateien braucht sie eine (oder „letzte ersetzen“).
 - **2026-11-29** — geprüft im Nachtlauf b, **nicht gebaut**: der Ablageweg der Fotos (B-684 weiter `idee`) und die Frage „Abgabe vorerst ohne Foto?“ sind unverändert offen (Protokoll `pm-sitzung-2026-11-29-b.md`, offene Fragen an den Vater).
+- **2026-12-01** — Ablageweg im Dialog mit dem Vater gegrillt (Entscheidungen 3–7): Ordner neben der DB, Abruf als Blob, 30 Tage nach Annahme lazy, Foto Pflicht, B-684 teilt den Weg, höchstens fünf Fotos je Abgabe. `wartet_auf` aufgehoben; Entscheidungen 1–2 damit ebenfalls bestätigt.

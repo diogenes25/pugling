@@ -278,3 +278,4 @@ Spielpfad.
   - Verifikation: volle Suite Release **3051/3051, Exit 0** (zusammen mit B-1310), Vitest 1627/1627, `tsc -b` sauber, Python 15/15,
     `dotnet format --verify-no-changes` sauber. **Abgenommen.** Offen beim Vater: die Bestandsliste aus AK 6 (sechs Landeskunde-Zuordnungen).
 - **2026-12-01** — Nachschau (Retro Sprint C): Regel 10 gegen `ClozeStrategy.cs:35-44` gelesen – der gewöhnliche Lückentext fragt Formen wie `[went] (go)`, Regel 10 verlangte für jede Lücke ein Wort der Wortliste. **Fund → [B-1311](B-1311-regel-10-sperrt-grammatik-luecken.md)**, im selben Lauf behoben.
+- **2026-12-01** — Vater zum Bestand (Entscheidung 5): die sechs Landeskunde-Zuordnungen (#17, #18, #40, #95, #104, #162) werden **auf Vokabeln umgeschrieben** (dieselben Themen, Paar = Wort ↔ Übersetzung), nicht zurückgezogen; Positionen und Lernstand bleiben. Als eigene Story [B-1312](B-1312-landeskunde-zuordnungen-auf-vokabeln.md).

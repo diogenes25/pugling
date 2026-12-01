@@ -6,12 +6,12 @@ prio: P2
 art: Wunsch
 groesse: M
 wo: backend
-migration: offen
+migration: ja
 vertragsbruch: nein
 quelle: B-683
 grund: ""
 ersetzt_durch: []
-wartet_auf: "Nutzer-Entscheidung: Anker gegen den Tageslauf (Migration?), Kommanote → Stufe, ClearGrade"
+wartet_auf: ""
 ---
 
 # B-745 · Die eingetragene Klausurnote hebt oder senkt die Notenstufe
@@ -56,6 +56,14 @@ Gemessen am 2026-11-20 auf `main`; Pfade relativ zu `backend/Pugling.Api/`.
 4. **Nur Klassenarbeiten mit Fach wirken; die Note trägt der Vater ein, Agent und Foto-Auswertung schlagen nur vor** (B-683
    Entscheidungen 6 und 7).
 5. **Keine Münzen für Stufe oder Note** (B-683 Entscheidung 8, Rahmen F).
+6. **Die Klausur setzt einen Anker an `ChildSubjectLevel` (Migration), bis der Lernstand ihn überholt.** Nach einer Klausur, die
+   die Stufe gesenkt hat, hebt der tägliche Lauf (`SubjectLevelService.Apply`) die Stufe erst wieder, wenn der gemessene Lernstand
+   ein besseres Niveau **sieben Tage** in Folge hält (gleicher Takt wie das Senken); das Senken läuft wie bisher. Verworfen: kein
+   Anker (die Klausur wirkte nur bis zum nächsten Lauf), Anker fest bis zur nächsten Klausur. Vater, 2026-12-01.
+7. **Kommanote → Stufe: abschneiden** wie der Notenschlüssel aus B-740 (4,5 → 4, 2,3 → 2). Verworfen: kaufmännisch runden.
+   Vater, 2026-12-01.
+8. **`ClearGrade` dreht die Stufe nicht zurück**; der Fall steht in der Dienst-Doku. Verworfen: zurück auf den Schnappschuss.
+   Vater, 2026-12-01.
 
 ## Akzeptanzkriterien
 
@@ -76,7 +84,7 @@ Gemessen am 2026-11-20 auf `main`; Pfade relativ zu `backend/Pugling.Api/`.
 **Größe: M**, wie der Batch-Pfad im `MediaSelector` (B-03): eine reine Funktion, ein Aufruf im Controller, sieben Randfälle.
 
 - **`wo: backend`**: der Weg der Note ist vorhanden, die Anzeige folgt mit B-746 und B-743.
-- **`migration: offen`**: Eine **offene Frage** hängt an dieser Story, die keine der sieben Entscheidungen beantwortet. Der
+- **`migration: ja`**: Eine **offene Frage** hängt an dieser Story, die keine der sieben Entscheidungen beantwortet. Der
   tägliche Lauf von B-741 rechnet die Stufe aus dem Lernstand neu; der Anstieg ist dort unbegrenzt. Ein Abstieg durch die Klausur
   (zum Beispiel von 2 auf 3) würde am nächsten Tag zurückgehoben, wenn der Lernstand noch Stufe 2 hergibt, und die Klausur
   wirkte nur bis zum nächsten Zugriff. Soll die Klausur dauern, braucht die Tabelle aus B-741 einen Anker (eine Spalte, also eine
@@ -130,3 +138,4 @@ Gemessen am 2026-11-20 auf `main`; Pfade relativ zu `backend/Pugling.Api/`.
 - **2026-11-29** — Nachtlauf Spur d ([Protokoll](../pm-sitzung-2026-11-29-d.md)): **wieder angehalten, nicht gebaut.**
   Die drei Entscheidungen vom 2026-11-24 (Anker, Kommanote → Stufe, `ClearGrade`) sind weiter unbeantwortet; sie gehören
   dem Vater, ein autonomer Lauf fällt sie nicht stellvertretend. `wartet_auf` bleibt.
+- **2026-12-01** — die drei offenen Fragen im Dialog mit dem Vater gegrillt (Entscheidungen 6–8): Anker mit Migration, gehoben erst nach sieben Tagen besserem Lernstand; Kommanote abschneiden; `ClearGrade` ohne Zurückdrehen. Entscheidungen 1–5 damit bestätigt; `wartet_auf` aufgehoben, `migration: ja`. Die Größe M ist mit dem Anker neu zu prüfen.

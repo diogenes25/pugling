@@ -28,3 +28,4 @@ Plan einfließen.
 ## Verlauf
 
 - **2026-11-19** — angelegt aus dem Leitbild-Gespräch mit dem Vater ([Leitbild](../leitbild-privatlehrer.md)).
+- **2026-12-01** — Ablageweg entschieden in [B-761](B-761-hausaufgaben-foto-ablage-mit-anmeldung-und-loeschfrist.md) (Entscheidung 6): Klausur-Scans liegen im selben Ordner neben der DB und werden wie dort als Blob ausgeliefert.
