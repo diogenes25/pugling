@@ -3279,8 +3279,28 @@
               }
             }
           },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
             "content": {
               "application/json": {
                 "schema": {
@@ -50868,19 +50888,19 @@
               "integer",
               "string"
             ],
-            "description": "Amount; positive = credit/gift, negative = deduct.",
+            "description": "Amount, -1000 to 1000 and not 0; positive = credit/gift, negative = deduct.",
             "format": "int32"
           },
           "reason": {
             "type": "string",
-            "description": "Free-text justification for the ledger."
+            "description": "Free-text justification for the ledger; required (not blank) for a deduction."
           },
           "currency": {
             "description": "Target currency of the entry (default coins).",
             "$ref": "#/components/schemas/Currency"
           }
         },
-        "description": "Manual supervisor ledger entry: positive amount = credit/gift, negative = deduct.\nVia the currency, the supervisor can also **gift gems** alongside coins\n(reward outside the app, debt forgiveness)."
+        "description": "Manual supervisor ledger entry: positive amount = credit/gift, negative = deduct.\nVia the currency, the supervisor can also **gift gems** alongside coins\n(reward outside the app, debt forgiveness). The amount must not be 0 and lies between -1000 and 1000; a deduction\nmay take the balance below 0 (debt) and needs a reason, because the child reads it in its history."
       },
       "PointsEntryResponse": {
         "required": [

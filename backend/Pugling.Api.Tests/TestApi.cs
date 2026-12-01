@@ -225,6 +225,17 @@ internal static class TestApi
         return list!.First(v => v.GetProperty("key").GetString() == key).GetProperty("id").GetInt32();
     }
 
+    /// <summary>
+    /// Gifts a child <paramref name="coins"/> coins as the supervisor, in entries of at most 1000 (B-1302: one manual
+    /// entry is capped, so a fixture that needs more books several, like a father would).
+    /// </summary>
+    public static async Task GiftCoinsAsync(HttpClient father, int childId, int coins, string reason = "Test")
+    {
+        for (var left = coins; left > 0; left -= 1000)
+            (await father.PostAsJsonAsync($"/api/v1/supervisor/children/{childId}/points",
+                new { amount = Math.Min(left, 1000), reason })).EnsureSuccessStatusCode();
+    }
+
     /// <summary>Creates (as the supervisor) a vocabulary exercise that references store entries by id; returns its id.</summary>
     public static Task<int> CreateVocabRefExerciseAsync(HttpClient father, params string[] keys) =>
         CreateVocabRefExerciseAsync(father, 10, keys);

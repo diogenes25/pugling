@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Pflicht } from "../components/Pflicht";
+import { confirmAction } from "../lib/ui";
 import { StatusBanner } from "../components/StatusBanner";
 import { FieldLabel } from "../components/InfoHint";
 import { api } from "../lib/api";
@@ -33,14 +35,17 @@ export function VaterKonto() {
           ) : <div className="banner">Lege zuerst ein Kind an (unter „Kinder").</div>}
       </section>
 
-      {activeChild !== null && <AccountView key={activeChild} childId={activeChild} />}
+      {activeChild !== null && (
+        <AccountView key={activeChild} childId={activeChild}
+          childName={children.data?.find((c) => c.id === activeChild)?.name ?? `#${activeChild}`} />
+      )}
     </>
   );
 }
 
 type AccountData = { coins: number; gems: number; items: WalletEntry[]; total: number };
 
-function AccountView({ childId }: { childId: number }) {
+function AccountView({ childId, childName }: { childId: number; childName: string }) {
   // Buchungsverlauf server-paginiert (Salden sind über alle Zeilen berechnet, bleiben also stabil).
   const [acctSkip, setAcctSkip] = useState(0);
   const account = useAsync<AccountData>(() => api.childPoints(childId, { skip: acctSkip, take: PAGE_SIZE }), [childId, acctSkip]);
@@ -53,12 +58,12 @@ function AccountView({ childId }: { childId: number }) {
           <div className="h-section" style={{ color: (account.data?.coins ?? 0) < 0 ? "var(--danger, #c23a1d)" : "inherit" }}>
             🪙 {account.data?.coins ?? "…"}
           </div>
-          {(account.data?.coins ?? 0) < 0 && <div className="muted" style={{ fontSize: 13 }}>Schulden aus verpasster Pflicht – schenke Münzen zum Ausgleich.</div>}
+          {(account.data?.coins ?? 0) < 0 && <div className="muted" style={{ fontSize: 13 }}>Schulden aus verpasster Pflicht oder einem Einzug – schenke Münzen zum Ausgleich.</div>}
         </div>
         <div className="card"><div className="muted">Gems</div><div className="h-section">💎 {account.data?.gems ?? "…"}</div></div>
       </section>
 
-      <GrantForm childId={childId} onGranted={account.reload} />
+      <GrantForm childId={childId} childName={childName} onGranted={account.reload} />
 
       <section>
         <h3 className="h-section">Buchungsverlauf {account.data ? `(${account.data.total})` : ""}</h3>
@@ -87,22 +92,50 @@ function AccountView({ childId }: { childId: number }) {
   );
 }
 
+/** Obergrenze einer Buchung – spiegelt den Server (B-1302), damit ein Tippfehler gar nicht erst hinausgeht. */
+export const MAX_BUCHUNG = 1000;
+
+export type BuchungsArt = "grant" | "deduct";
+
 /**
- * Verschenkt Münzen oder Gems an das Kind – als Belohnung außerhalb der App oder als Ausgleich für
- * Malus-Schulden. Positiver Betrag; die Währung entscheidet über die Buchungsart (Münzen bzw. Gems).
+ * Macht aus Art, eingegebenem (positivem) Betrag und Grund die Buchung für den Server – oder den Grund, warum nicht.
+ * Das Vorzeichen entsteht **hier und nur hier**: der Vater tippt immer eine positive Zahl, „Einziehen" bucht sie negativ.
+ * Der Grund ist beim Einziehen Pflicht (das Kind liest ihn im Verlauf), beim Verschenken fällt er auf den bisherigen Text zurück.
  */
-function GrantForm({ childId, onGranted }: { childId: number; onGranted: () => void }) {
+export function buchungAus(art: BuchungsArt, betrag: number, grund: string):
+  { problem: string } | { amount: number; reason: string } {
+  if (!Number.isInteger(betrag) || betrag <= 0) return { problem: "Betrag muss eine ganze Zahl größer als 0 sein." };
+  if (betrag > MAX_BUCHUNG) return { problem: `Betrag darf höchstens ${MAX_BUCHUNG} sein.` };
+  const reason = grund.trim();
+  if (art === "deduct") {
+    if (!reason) return { problem: "Beim Einziehen braucht es einen Grund – das Kind liest ihn im Verlauf." };
+    return { amount: -betrag, reason };
+  }
+  return { amount: betrag, reason: reason || "Geschenk vom Papa" };
+}
+
+/**
+ * Bucht Münzen oder Gems außerhalb der App: **Verschenken** (Belohnung, Ausgleich von Malus-Schulden) oder **Einziehen**
+ * (z. B. Gerätezeit ohne Freigabe). Ein Formular mit Umschalter statt zweier Formulare (je Fläche höchstens ein Speichern).
+ */
+export function GrantForm({ childId, childName, onGranted }: { childId: number; childName: string; onGranted: () => void }) {
+  const [art, setArt] = useState<BuchungsArt>("grant");
   const [amount, setAmount] = useState(20);
   const [currency, setCurrency] = useState<Currency>("Coins");
   const [reason, setReason] = useState("");
   const action = useAction();
+  const deduct = art === "deduct";
 
-  async function grant() {
-    if (amount <= 0) { action.fail("Betrag muss größer als 0 sein."); return; }
+  async function book() {
+    const buchung = buchungAus(art, amount, reason);
+    if ("problem" in buchung) { action.fail(buchung.problem); return; }
     const label = currency === "Gems" ? "💎 Gems" : "🪙 Münzen";
+    // Die Rückfrage steht vor `run`, nie darin (sonst meldet ein „Abbrechen" den Erfolgstext).
+    if (deduct && !confirmAction(`${amount} ${label} von ${childName} einziehen? Grund: ${buchung.reason}. `
+      + "Das Konto darf dabei ins Minus gehen.")) return;
     const ok = await action.run(
-      () => api.grantPoints(childId, amount, reason.trim() || "Geschenk vom Papa", currency),
-      `${amount} ${label} verschenkt.`);
+      () => api.grantPoints(childId, buchung.amount, buchung.reason, currency),
+      deduct ? `${amount} ${label} eingezogen.` : `${amount} ${label} verschenkt.`);
     if (!ok) return;
     setReason("");
     onGranted();
@@ -110,12 +143,24 @@ function GrantForm({ childId, onGranted }: { childId: number; onGranted: () => v
 
   return (
     <section>
-      <h3 className="h-section">Verschenken</h3>
-      <p className="muted">Belohne dein Kind unabhängig von der App oder gleiche Malus-Schulden aus.</p>
+      <h3 className="h-section">Verschenken oder einziehen</h3>
+      <p className="muted">Belohne dein Kind unabhängig von der App, gleiche Malus-Schulden aus – oder ziehe Münzen
+        direkt ein, etwa wenn es ohne Freigabe am Gerät war.</p>
+      <fieldset style={{ border: 0, padding: 0, margin: "0 0 8px" }}>
+        <legend className="muted">Art der Buchung</legend>
+        <div className="row" style={{ gap: 16 }}>
+          <label className="checkline">
+            <input type="radio" name="grant-art" checked={!deduct} onChange={() => setArt("grant")} /> Verschenken
+          </label>
+          <label className="checkline">
+            <input type="radio" name="grant-art" checked={deduct} onChange={() => setArt("deduct")} /> Einziehen
+          </label>
+        </div>
+      </fieldset>
       <div className="row" style={{ gap: 12, alignItems: "flex-end", flexWrap: "wrap" }}>
         <div className="field" style={{ maxWidth: 120 }}>
-          <FieldLabel htmlFor="grant-amount" topic="grantAmount">Betrag</FieldLabel>
-          <input id="grant-amount" type="number" min={1} value={amount} onChange={(e) => setAmount(Number(e.target.value))} />
+          <FieldLabel htmlFor="grant-amount" topic={deduct ? "deductAmount" : "grantAmount"}>Betrag</FieldLabel>
+          <input id="grant-amount" type="number" min={1} max={MAX_BUCHUNG} value={amount} onChange={(e) => setAmount(Number(e.target.value))} />
         </div>
         <div className="field" style={{ maxWidth: 150 }}>
           <FieldLabel htmlFor="grant-currency" topic="grantCurrency">Währung</FieldLabel>
@@ -125,11 +170,12 @@ function GrantForm({ childId, onGranted }: { childId: number; onGranted: () => v
           </select>
         </div>
         <div className="field" style={{ flex: 1, minWidth: 200 }}>
-          <label htmlFor="grant-reason">Grund (optional)</label>
-          <input id="grant-reason" type="text" value={reason} placeholder="z. B. Zimmer aufgeräumt" onChange={(e) => setReason(e.target.value)} />
+          <label htmlFor="grant-reason">{deduct ? <>Grund <Pflicht /></> : "Grund (optional)"}</label>
+          <input id="grant-reason" type="text" value={reason}
+            placeholder={deduct ? "z. B. Handy ohne Freigabe" : "z. B. Zimmer aufgeräumt"} onChange={(e) => setReason(e.target.value)} />
         </div>
-        <button className="btn" disabled={action.busy} onClick={grant}>
-          {action.busy ? "Verschenke…" : "Verschenken"}
+        <button className="btn" disabled={action.busy || (deduct && !reason.trim())} onClick={book}>
+          {action.busy ? (deduct ? "Ziehe ein…" : "Verschenke…") : (deduct ? "Einziehen" : "Verschenken")}
         </button>
       </div>
       <StatusBanner message={action.message} />

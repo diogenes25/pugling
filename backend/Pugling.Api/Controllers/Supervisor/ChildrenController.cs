@@ -40,6 +40,10 @@ public class ChildrenController(PuglingDbContext db, WalletService wallet, Accou
 
     private static bool HomeworkCoinsAcceptable(int? coins) => coins is null or (>= 0 and <= MaxHomeworkCoins);
 
+    /// <summary>Upper bound of one manual ledger entry (B-1302), the same size as the penalty ceiling per task.</summary>
+    private const int MaxManualEntry = 1000;
+    private const string ManualAmountMessage = "The amount must not be 0 and must be between -1000 and 1000.";
+
     // B-731: typo guards for the planner limits - a day of 500 tasks is no plan.
     private const int MaxDailyTasks = 50;
     private const int MaxDailyNewWords = 200;
@@ -374,14 +378,37 @@ public class ChildrenController(PuglingDbContext db, WalletService wallet, Accou
     /// </summary>
     [HttpPost("{childId:int}/points")]
     [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<PointsEntryResponse>> AddPoints(int childId, PointsEntryDto dto, CancellationToken ct = default)
     {
+        // B-1302: a typo of an extra zero must neither gift nor take a fortune, and a zero entry is only noise in the history.
+        if (dto.Amount == 0 || Math.Abs(dto.Amount) > MaxManualEntry)
+            return this.ProblemWithCode(ApiErrors.ValidationError, ManualAmountMessage);
+        // A deduction without a reason would read to the child as a gift ("Geschenk vom Papa") in its history.
+        if (dto.Amount < 0 && string.IsNullOrWhiteSpace(dto.Reason))
+            return this.ProblemWithCode(ApiErrors.ValidationError, "A deduction needs a reason: the child reads it in its history.");
+
+        var child = await db.Children.FirstOrDefaultAsync(c => c.Id == childId, ct);
+        // The ownership filter already answered 404 for a foreign or unknown child; this only narrows the nullability.
+        if (child is null) return NotFound();
+
         // Currency → point kind: gems through the manual twin, otherwise the classic manual coin entry.
         var kind = dto.Currency == Currency.Gems ? PointKind.ManualGems : PointKind.Manual;
         var entry = new ChildPointsEntry { ChildId = childId, Kind = kind, Amount = dto.Amount, Reason = dto.Reason ?? "", CreatedAt = time.GetUtcNow().UtcDateTime };
         db.ChildPointsEntries.Add(entry);
-        await db.SaveChangesAsync(ct);
+        // Wallet invariant: a deduction is a debiting path, so it bumps the serialization point of the shared balance - a
+        // purchase running in parallel then fails with a conflict instead of passing its funds check on the old balance.
+        child.ConcurrencyStamp = Guid.NewGuid();
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return this.ProblemWithCode(ApiErrors.ConcurrencyConflict, "The child's coins were changed at the same time. Please try again.");
+        }
 
         var response = new PointsEntryResponse(entry.Id, childId, entry.Amount, entry.Kind, entry.Reason, entry.CreatedAt, PointKindCurrency.Of(entry.Kind));
         return CreatedAtAction(nameof(GetPoints), new { childId }, response);
