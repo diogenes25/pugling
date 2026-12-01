@@ -132,6 +132,20 @@ public class TagesdosisScharfTests : IClassFixture<LerntageWebAppFactory>
     }
 
     /// <summary>
+    /// B-1203: a task the supervisor struck sets no dose any more - the round falls back to the position's stored dose of 2. Red when
+    /// the dose reader keeps reading a struck task (the round then stays at the two due words of the task's 0).
+    /// </summary>
+    [Fact]
+    public async Task Gestrichene_Aufgabe_Setzt_Keine_Dosis()
+    {
+        var s = await SetupAsync();
+        DayPlan(s, PlannerMode.Enforced, 0);
+        Write(db => db.DailyTasks.Single(t => t.PlanPositionId == s.PositionId).StruckAt = DateTime.UtcNow);
+
+        Assert.Equal([0, 1, 2, 3], await RoundAsync(s));
+    }
+
+    /// <summary>
     /// AK 1, the answer check: under a task with 0 new words the round is the dose's wall - a review of the new word 3 outside it
     /// answers 404 and introduces nothing. Red when the check reads "0 = no dose" and lets the word in.
     /// </summary>
