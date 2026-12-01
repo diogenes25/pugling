@@ -514,12 +514,22 @@ POST /api/v1/supervisor/children/1/points
 POST /api/v1/supervisor/children/1/points
 { "amount": 20, "reason": "Belohnung fürs Zimmeraufräumen", "currency": "Gems" }   # Gems verschenken
 → { "id": 4, "childId": 1, "amount": 20, "kind": "ManualGems", … }
+
+POST /api/v1/supervisor/children/1/points
+{ "amount": -30, "reason": "Handy ohne Freigabe" }                         # Münzen einziehen (Grund Pflicht)
+→ { "id": 5, "childId": 1, "amount": -30, "kind": "Manual", "reason": "Handy ohne Freigabe", "currency": "Coins" }
 ```
+
+Zwei Grenzen hält der Server (B-1302): `amount` ist nie `0` und liegt je Buchung zwischen **−1000 und 1000**, und ein
+negativer Betrag ohne `reason` wird abgelehnt – beides `400 validation_error` („The amount must not be 0 and must be
+between -1000 and 1000." bzw. „A deduction needs a reason: the child reads it in its history."). Ein Einzug darf den
+Saldo ins Minus führen; läuft gleichzeitig ein Kauf, endet einer der beiden mit `409 concurrency_conflict`.
 
 **Gems verschenken** ging vorher nicht (Münzen konnte der Vater immer manuell buchen). Zweck: Belohnung
 **außerhalb der App** *und* das **Druckventil gegen Malus-Schulden** — wird der Münzsaldo durch den Malus
 (Schritt 3) zu negativ und erstickt die Motivation, gleicht der Vater ihn mit einem Münz-Geschenk aus. Im
-Frontend sitzt das als „Verschenken"-Dialog unter `/vater/konto`.
+Frontend sitzt das als Formular „Verschenken oder einziehen" unter `/vater/konto` (Umschalter „Verschenken / Einziehen";
+beim Einziehen ist der Grund Pflicht, und es folgt eine Rückfrage).
 
 Nur der **Vater** darf beim Start von Practice/Test einen anderen `day` als heute setzen (fremde Tage
 nachtragen) — der Sohn ist serverseitig auf heute geklemmt. Eine Runde des Vaters in der Position **zählt fürs

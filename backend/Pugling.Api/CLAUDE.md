@@ -166,8 +166,9 @@ fürs Auffüllen). Kauf bucht `PointKind.ShopCoins`/`ShopGems` ab und erhöht da
 genehmigt/lehnt ab (`ShopService`, `children/{}/shop/activations/{}/approve|reject`). Käufe und
 Aktivierungen sind **ausstellergebunden** (`SupervisorId`-Snapshot).
 
-Daneben zwei vater-getriebene Münz-Bewegungen: der **Malus** (`GoalPenalty`, s. o.) zieht ab, das
-**Verschenken** gibt dazu. `POST children/{}/points` nimmt `currency` (Coins → `PointKind.Manual`,
+Daneben drei vater-getriebene Münz-Bewegungen: der **Malus** (`GoalPenalty`, s. o.) zieht ab, das
+**Verschenken** gibt dazu, das **Einziehen** (negativer Betrag, B-1302) nimmt ohne Lernbezug zurück – je Buchung
+−1000…1000 und nie 0, beim Einzug Grund Pflicht, Schuld erlaubt, Stamp-Bump wie jeder abbuchende Pfad. `POST children/{}/points` nimmt `currency` (Coins → `PointKind.Manual`,
 Gems → `PointKind.ManualGems`) – Belohnung außerhalb der App und Druckventil gegen Malus-Schulden.
 `PointKind.Reward` ist nur noch Ledger-Tombstone historischer Buchungen (das alte „Angebots"-System
 `Reward`/`RewardRedemption`/`OfferService` ist entfernt).

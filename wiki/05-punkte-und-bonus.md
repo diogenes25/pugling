@@ -35,7 +35,7 @@ zentral aus [`WalletService`](../backend/Pugling.Api/Services/Shared/WalletServi
 | `Achievement` | 💎 Gems | erreichte Auszeichnung |
 | `SkinPurchase` | 💎 Gems | **Skin freigeschaltet** (negativ) |
 | `ShopGems` | 💎 Gems | **Familien-Shop-Kauf** – Gem-Anteil (negativ) |
-| `ManualGems` | 💎 Gems | manuelle Vater-Buchung in Gems (**Gem-Geschenk**, siehe §7) |
+| `ManualGems` | 💎 Gems | manuelle Vater-Buchung in Gems (Geschenk oder Einzug, siehe §7) |
 | `ObjectiveGems` | 💎 Gems | Stretch-Lernziel oder eines seiner Key Results erreicht |
 | `DailyBoxGems` | 💎 Gems | Gem-Anteil der Tagesbox |
 
@@ -351,24 +351,34 @@ POST   /api/v1/student/me/shop/inventory/{articleId}/activate   { "quantity": 30
 GET    /api/v1/student/me/shop/activations[?status=Pending]
 ```
 
-### Verschenken (Vater → Kind, 🪙 Münzen **oder** 💎 Gems)
+### Verschenken und Einziehen (Vater → Kind, 🪙 Münzen **oder** 💎 Gems)
 
 Die manuelle Vater-Buchung `POST /api/v1/supervisor/children/{childId}/points` nimmt neben `amount`
-(positiv = gutschreiben/verschenken, negativ = abziehen) und `reason` jetzt eine **`currency`**:
+(positiv = verschenken, negativ = einziehen) und `reason` eine **`currency`**:
 
 ```http
 POST /api/v1/supervisor/children/{childId}/points
-{ "amount": 50, "reason": "Zimmer aufgeräumt", "currency": "Coins" }   // → PointKind.Manual
-{ "amount": 20, "reason": "Extra fürs Vorlesen", "currency": "Gems" }  // → PointKind.ManualGems
+{ "amount": 50, "reason": "Zimmer aufgeräumt", "currency": "Coins" }       // → PointKind.Manual
+{ "amount": 20, "reason": "Extra fürs Vorlesen", "currency": "Gems" }      // → PointKind.ManualGems
+{ "amount": -30, "reason": "Handy ohne Freigabe", "currency": "Coins" }   // Einzug → PointKind.Manual, negativ
 ```
+
+Seit B-1302 gelten zwei Grenzen: `amount` darf nicht `0` sein und liegt zwischen **−1000 und 1000** je Buchung
+(ein Tippfehler mit einer Null zu viel soll weder ein Vermögen verschenken noch einziehen), und ein **Einzug braucht
+einen Grund** – das Kind liest ihn in seinem Verlauf, ohne Grund sähe er dort wie ein Geschenk aus. Beides beantwortet
+der Server mit `400 validation_error`. Ein Einzug darf das Konto **ins Minus** führen; er bumpt wie jeder abbuchende
+Pfad den `ConcurrencyStamp` des Kindes, ein gleichzeitiger Kauf endet dann mit `409 concurrency_conflict`.
 
 So kann der Vater auch **Gems verschenken** (ging vorher nicht — Münzen konnte er schon immer manuell buchen).
 Zweck: **Belohnung außerhalb der App** *und* das **Druckventil gegen die Malus-Schulden-Todesspirale** (§2) —
-zu hohe Schulden töten die Motivation, also kann der Vater sie gezielt ausgleichen. Im Frontend sitzt das als
-„Verschenken"-Dialog unter `/vater/konto` (`VaterKonto.tsx`), inkl. Hinweis bei negativem Münzsaldo.
+zu hohe Schulden töten die Motivation, also kann der Vater sie gezielt ausgleichen. Der **Einzug** ist das
+Gegenstück ohne Lernbezug: der Vater nimmt Münzen zurück, etwa für Gerätezeit ohne Freigabe. Im Frontend sitzt beides
+als Formular „Verschenken oder einziehen" unter `/vater/konto` (`VaterKonto.tsx`, Umschalter „Verschenken / Einziehen",
+beim Einziehen Grund Pflicht und eine Rückfrage), inkl. Hinweis bei negativem Münzsaldo.
 
 > **Merke:** Der Familien-Shop bleibt der einzige Weg, auf dem der **Sohn** Münzen *ausgibt*. Daneben gibt es
-> zwei vater-getriebene Münz-Bewegungen: der **Malus** zieht Münzen ab (§2), das **Verschenken** gibt welche dazu.
+> drei vater-getriebene Münz-Bewegungen: der **Malus** zieht Münzen ab (§2), das **Verschenken** gibt welche dazu, das
+> **Einziehen** nimmt welche zurück.
 
 ---
 

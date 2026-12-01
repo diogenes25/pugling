@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/doku, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/doku, rolle/supervisor]
 aliases: [Einzug in der Doku]
-status: geschaetzt
+status: abgenommen
 prio: P3
 art: Defekt
 groesse: XS
@@ -122,3 +122,16 @@ fehlt (Entscheidung 3), und das ist in der Abnahme zu benennen.
 - 2026-12-01 · `ausformuliert`: die vier gemeldeten Stellen noch einmal gelesen; SKILL.md und `Supervisor.http` sind gültig und fallen aus dem Umfang, die Aussage über das Tutorial berichtigt. Drei offene Punkte mit Empfehlung.
 - 2026-12-01 · `gegrillt`: drei Entscheidungen im Dialog mit dem Vater (Tutorial von Hand, Wiki-Überschrift umbenennen, kein Tor); Kosten je Entscheidung festgehalten.
 - 2026-12-01 · `geschaetzt`: XS, `wo: doku`, `migration: nein`, `vertragsbruch: nein`; Anker-Suche ohne Fund; die Tabellenzeile `ManualGems` kam als Umfang dazu; Testweg: Lesen gegen den Endpunkt, `markdownlint`, `grep`.
+- 2026-12-01 · `in-arbeit` (Nachtlauf Abend, [Protokoll](../pm-sitzung-2026-12-01-nachtlauf-abend.md)): drei Stellen nachgezogen.
+  AK 1 → `wiki/05-punkte-und-bonus.md`: Überschrift „Verschenken und Einziehen …“, Einzug-Beispiel `amount: -30` mit Grund, Absatz zu
+  Grenze −1000…1000/nie 0, Pflicht-Grund, `400 validation_error`, Schuld erlaubt, Stamp-Bump und `409`; Merksatz nennt drei Bewegungen;
+  Tabellenzeile `ManualGems` „Geschenk oder Einzug“ (Risiko 2). AK 2 → `docs/tutorial-supervisor.md`: Einzug-Beispiel mit Grund und
+  Antwort (`kind: Manual`, `amount: -30`), beide Meldungen wörtlich aus `ChildrenController.cs:45` und `:391`, Formular „Verschenken oder
+  einziehen“ mit Umschalter „Verschenken / Einziehen“ (gelesen gegen `VaterKonto.tsx:145-157`). AK 3 → `backend/Pugling.Api/CLAUDE.md:169-171`
+  ein Satz zur dritten Bewegung. AK 4 → `grep` über `*.md` (ohne Backlog und Protokolle) nach „Verschenken** gibt dazu“, „### Verschenken
+  (Vater“, „zwei vater-getriebene“, „„Verschenken"-Dialog“, „Gem-Geschenk“: einziger Treffer ist der neue Satz in `CLAUDE.md:170`
+  („gibt dazu, das **Einziehen** …“). Geprüft gegen den Endpunkt: Grenze und 0-Sperre `ChildrenController.cs:387`, Grund-Sperre `:390`,
+  Stamp-Bump `:403`, `409` bei `DbUpdateConcurrencyException` `:408-411`, Kind `Manual`/`ManualGems` nach `currency` `:398`. AK 5 →
+  `markdownlint-cli2` über die drei Dateien: 0 neue Funde (die zwei alten MD024 in `docs/pm-sitzung-2026-11-30.md` gehören nicht dazu);
+  `git diff --check` ohne Fund. Kein Tor, keine Mutantenprobe (Entscheidung 3) – das ist hier der benannte Ausfall der Messung.
+- 2026-12-01 · `abgenommen` (Sprint C des Nachtlaufs am Abend): kein Reviewer-Agent laut Schätzung (`wo: doku`), Rollengang entfällt (keine Oberfläche, kein Verhalten); Beleg ist das Lesen gegen den Endpunkt (Zeilen oben), `markdownlint-cli2` und `git diff --check`. Commit: der Commit dieser Zeile („B-1303: …“).
