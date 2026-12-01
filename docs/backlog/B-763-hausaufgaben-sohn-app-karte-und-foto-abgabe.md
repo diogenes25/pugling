@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/training, bereich/belohnung, rolle/student, rolle/supervisor, bereich/frontend]
+tags: [typ/story, status/in-arbeit, bereich/training, bereich/belohnung, rolle/student, rolle/supervisor, bereich/frontend]
 aliases: [Hausaufgabe Sohn-App]
-status: geschaetzt
+status: in-arbeit
 prio: P2
 art: Wunsch
 groesse: M
@@ -12,6 +12,7 @@ quelle: "B-687"
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
+wartet_auf: "Nachtlauf-Abbruch: Pausen-Feld PenaltyWaived, frontend-reviewer, Mutanten, E2E hausaufgabe.spec.ts; Handy-Probe Kamera (Mensch)"
 ---
 
 # B-763 · Hausaufgaben in der Sohn-App: Karte mit Frist, Foto aufnehmen und abgeben, Nacharbeit lesen
@@ -81,3 +82,18 @@ Die gesamte Kind-Oberfläche; das Backend liefert die Wege.
 - **2026-11-26** — Hinweis aus B-1023: eine Hausaufgabe mit Fälligkeit in einer Pause kostet nichts, `HomeworkResponse.PenaltyCoins`
   trägt aber weiter den Betrag des Kindes (`penaltyCharged: false`). Die Karte darf für sie keine Malus-Drohung zeigen.
 - **2026-11-29** — geprüft im Nachtlauf b, **nicht gebaut**: der Ablageweg der Fotos (B-684 weiter `idee`) und die Frage „Abgabe vorerst ohne Foto?“ sind unverändert offen (Protokoll `pm-sitzung-2026-11-29-b.md`, offene Fragen an den Vater).
+- **2026-12-02** — gebaut im Nachtlauf (Sprint A), **nicht abgenommen**: der Lauf endete vor dem Review (sechster zählender Fund
+  in Sprint A, Protokoll `pm-sitzung-2026-12-02-nachtlauf.md`).
+  - **Bau:** die Karte aus B-1260 (`frontend/src/sohn/HausaufgabenKarte.tsx`) gibt jetzt mit Foto ab: je offener Aufgabe ein
+    Datei-Feld (`accept="image/*" capture="environment" multiple`), „Abgeben“ gesperrt ohne Foto, beim Senden und bei mehr als fünf
+    Fotos (mit Hinweis), Serverfehler bleiben an der Karte (eigene Kind-Texte für `media_not_an_image`, `media_upload_too_large`,
+    `homework_photo_limit`, `homework_accepted`, wortgleich mit dem Vater-Web), Nacharbeits-Notiz wie bisher. „Ja, erledigt“ ist weg –
+    seit B-761 zählt eine Abgabe nur mit Foto. Client `submitMyHomework(id, photos)` als `FormData`.
+  - **AK → Test** (`HausaufgabenKarte.test.tsx`): AK 1 keine Karte ohne Aufgabe, Feld nur bei Offenem; AK 2 schickt die gewählten
+    Fotos der Zeile, zweimal tippen sendet einmal, sechs Fotos gesperrt; AK 3 Ablehnung bleibt an der Karte; AK 4 Notiz. Mutanten:
+    **nicht gemessen**.
+  - **Nicht gebaut:** der Hinweis aus B-1023 (keine Malus-Drohung, wenn die Fälligkeit in einer Pause liegt) braucht ein Feld
+    `PenaltyWaived` am `HomeworkResponse` (Backend, `DutyCalendar.InPause`); angefangen, wegen des Abbruchs zurückgenommen. Die Karte
+    droht in einer Pause also weiter (wie vor B-763).
+  - **Offen bis zur Abnahme:** `frontend-reviewer`, Mutanten, E2E `hausaufgabe.spec.ts` (Rollengang Sohn), Handy-Prüfung „öffnet die
+    Kamera“ (Mensch).

@@ -141,7 +141,7 @@ export function SohnHome() {
           trotzdem sichtbar sein, sonst wartet das Kind auf einen Stand, der nie kommt. */}
       <NeuLadenFehler fehler={sicht.error} laedt={sicht.loading} onRetry={sicht.reload} />
 
-      {/* B-1260: die Hausaufgaben aus der Schule, je Fach mit „Ja, erledigt“ – vor dem Lernstoff, nach der Tagespflicht. */}
+      {/* B-1260/B-763: die Hausaufgaben, je Aufgabe mit Foto-Abgabe – vor dem Lernstoff, nach der Tagespflicht. */}
       <HausaufgabenKarte childId={childId} />
 
       {/* B-750: wofür das Kind gerade lernt – über dem Pfad, aber nach der Tagespflicht. */}

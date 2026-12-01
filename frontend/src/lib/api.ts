@@ -1,7 +1,7 @@
 import type {
   AchievementDef, UpdateAchievementDto, AchievementStatus, AnswerDto, CategoryResponse, ChildResponse, CreateAchievementDto,
   CreateChildDto, CreateExercisePayload, CreateKlassenarbeitDto, CreateMissionDto, CreatePlanDto, CreateVocabularyDto,
-  UpdateChildDto, SupervisorLink, SupervisorRelation, TimetableEntry, CreateTimetableEntryDto, SchoolAccount, SetSchoolAccountDto, SchoolHomework, SchoolHomeworkImport, Homework, ChildPause, CreateChildPauseDto, DailyEvaluation, DailyPlan, PlannerCutoff, EvaluationProfile, ProblemWord,
+  UpdateChildDto, SupervisorLink, SupervisorRelation, TimetableEntry, CreateTimetableEntryDto, SchoolAccount, SetSchoolAccountDto, SchoolHomework, SchoolHomeworkImport, Homework, CreateHomeworkDto, ChildPause, CreateChildPauseDto, DailyEvaluation, DailyPlan, PlannerCutoff, EvaluationProfile, ProblemWord,
   ClozeResponse, CreateClozeDto, UpdateClozeDto,
   ExerciseGrant, ExerciseRating, GrantPermission,
   CreateFeedbackDto, ExerciseFeedbackSummary, FeedbackEntry, FeedbackNotice, FeedbackReceipt,
@@ -98,6 +98,10 @@ const GERMAN_PROBLEM_TEXT: Record<string, string> = {
   // Hausaufgaben (B-760): die Sperre nennt, was gebucht ist bzw. worauf sie wartet.
   homework_accepted: "Diese Hausaufgabe ist schon angenommen, die Münzen sind gebucht.",
   homework_not_submitted: "Zu dieser Hausaufgabe liegt keine neue Abgabe vor – annehmen geht erst, wenn das Kind (wieder) abgegeben hat.",
+  media_not_an_image: "Die Datei ist kein lesbares Bild.",
+  media_upload_too_large: "Die Datei ist zu groß (höchstens 10 MB).",
+  homework_photo_deleted: "Das Foto ist gelöscht – Pugling löscht Abgabe-Fotos 30 Tage nach der Annahme.",
+  homework_photo_limit: "Höchstens fünf Fotos je Abgabe, bis die Abgabe angenommen oder zurückgegeben ist.",
   // Schulzugang (B-654): jede Meldung nennt, was der Vater am Zugang selbst richten kann.
   school_account_missing: "Für dieses Kind ist noch kein Schulzugang eingerichtet.",
   school_login_failed: "Die Schule hat die Anmeldung abgelehnt – Benutzer, Passwort oder Schule prüfen und den Schulzugang neu speichern. Bis dahin versucht Pugling diese Anmeldung nicht noch einmal.",
@@ -349,6 +353,15 @@ async function httpForm<T>(url: string, form: FormData): Promise<T> {
 }
 
 /**
+ * Ein Bild hinter der Anmeldung (Hausaufgaben-Foto, B-761) als Object-URL: ein `<img src>` schickt keinen Token, darum
+ * holt `fetch` das Bild samt Token. Der Aufrufer gibt die URL mit `URL.revokeObjectURL` wieder frei.
+ */
+async function httpObjectUrl(url: string): Promise<string> {
+  const res = await request(url, "GET");
+  return URL.createObjectURL(await res.blob());
+}
+
+/**
  * Wie {@link http}, aber für Server-paginierte Listen: Das Backend paginiert per `skip`/`take` und
  * schreibt die Gesamtzahl in den `X-Total-Count`-Header (nicht in den Body). Liefert die Seite plus
  * `total`; fehlt der Header, fällt `total` auf die Seitenlänge zurück.
@@ -451,6 +464,15 @@ export const api = {
     http<Homework[]>(`${V1}/supervisor/children/${childId}/homework?take=${take}`),
   acceptChildHomework: (childId: number, homeworkId: number) =>
     http<Homework>(`${V1}/supervisor/children/${childId}/homework/${homeworkId}/accept`, "POST"),
+  /** Hausaufgabe von Hand anlegen (B-762): Text und Fälligkeit Pflicht, Fach optional. */
+  createChildHomework: (childId: number, dto: CreateHomeworkDto) =>
+    http<Homework>(`${V1}/supervisor/children/${childId}/homework`, "POST", dto),
+  /** Zur Nacharbeit zurückgeben – mit einer Zeile, was fehlt (B-762). */
+  reworkChildHomework: (childId: number, homeworkId: number, note: string) =>
+    http<Homework>(`${V1}/supervisor/children/${childId}/homework/${homeworkId}/rework`, "POST", { note }),
+  /** Ein Abgabe-Foto als Object-URL (B-761/B-762) – nie über eine öffentliche Adresse. */
+  childHomeworkPhoto: (childId: number, homeworkId: number, photoId: number) =>
+    httpObjectUrl(`${V1}/supervisor/children/${childId}/homework/${homeworkId}/photos/${photoId}`),
   // Pausen (B-731): Tage, an denen das Kind weder Malus noch einen Serienbruch bekommt – auch rückwirkend für heute.
   childPauses: (childId: number) =>
     http<ChildPause[]>(`${V1}/supervisor/children/${childId}/pauses`),
@@ -866,7 +888,12 @@ export const api = {
   // Nur geplante ab heute, früheste zuerst; die Note bleibt beim Vater.
   // Eigene Hausaufgaben (B-760); die Abgabe ist das „Ja, erledigt“ (B-1260).
   myHomework: (take: number) => http<Homework[]>(`${V1}/student/homework?take=${take}`),
-  submitMyHomework: (homeworkId: number) => http<Homework>(`${V1}/student/homework/${homeworkId}/submissions`, "POST"),
+  /** Abgabe mit einem bis fünf Fotos vom Heft (B-761/B-763); ohne Foto zählt keine Abgabe. */
+  submitMyHomework: (homeworkId: number, photos: readonly File[]) => {
+    const form = new FormData();
+    for (const photo of photos) form.append("photos", photo);
+    return httpForm<Homework>(`${V1}/student/homework/${homeworkId}/submissions`, form);
+  },
   upcomingClassTests: (childId: number) =>
     http<UpcomingClassTest[]>(`${V1}/student/children/${childId}/class-tests/upcoming`),
   classTestReadiness: (childId: number, classTestId: number) =>

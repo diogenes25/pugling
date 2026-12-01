@@ -1,16 +1,25 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import "../lib/i18n";
+import { ApiError } from "../lib/api";
 import { AuthProvider } from "../lib/auth";
 import type { Homework } from "../lib/types";
 
-const submit = vi.fn<(id: number) => Promise<Homework>>();
+const submit = vi.fn<(id: number, photos: readonly File[]) => Promise<Homework>>();
+const list = vi.fn<() => Promise<Homework[]>>();
 vi.mock("../lib/api", async (importOriginal) => {
   const original = await importOriginal<typeof import("../lib/api")>();
-  return { ...original, api: { ...original.api, submitMyHomework: (id: number) => submit(id) } };
+  return {
+    ...original,
+    api: {
+      ...original.api,
+      submitMyHomework: (id: number, photos: readonly File[]) => submit(id, photos),
+      myHomework: () => list(),
+    },
+  };
 });
 
-const { HausaufgabenAnzeige, sichtbar } = await import("./HausaufgabenKarte");
+const { HausaufgabenAnzeige, HausaufgabenKarte, sichtbar } = await import("./HausaufgabenKarte");
 
 const hw = (over: Partial<Homework>): Homework => ({
   id: 1, childId: 4, subjectId: 3, subjectName: "Englisch", text: "S. 12 Nr. 3 – fällig 03.12.", dueOn: "2026-12-02",
@@ -18,10 +27,21 @@ const hw = (over: Partial<Homework>): Homework => ({
   penaltyCharged: false, submissions: [], ...over,
 });
 
-afterEach(() => submit.mockReset());
+const bild = (name = "heft.jpg") => new File([new Uint8Array([1, 2, 3])], name, { type: "image/jpeg" });
+
+function zeige(rows: Homework[], onDone = vi.fn()) {
+  render(<AuthProvider><HausaufgabenAnzeige onDone={onDone} rows={rows} /></AuthProvider>);
+  return onDone;
+}
+
+function waehle(...files: File[]) {
+  fireEvent.change(document.querySelector("input[type=file]")!, { target: { files } });
+}
+
+afterEach(() => { submit.mockReset(); list.mockReset(); });
 
 /*
- * B-1260 – die Hausaufgaben-Karte der Startseite: das „Ja“ des Kindes. Je Fall steht, welche Änderung ihn rot macht.
+ * B-1260/B-763 – die Hausaufgaben-Karte der Startseite: abgeben mit Foto. Je Fall steht, welche Änderung ihn rot macht.
  */
 describe("Hausaufgaben-Karte", () => {
   it("zeigt Heutiges und Künftiges, Zurückgegebenes auch danach – früheste zuerst", () => {
@@ -31,25 +51,79 @@ describe("Hausaufgaben-Karte", () => {
     expect(sichtbar(rows, "2026-12-02").map((h) => h.id)).toEqual([3, 4, 1]);
   });
 
-  it("bietet „Ja, erledigt“ nur für Offenes und schickt die Abgabe der Zeile", async () => {
-    // Rot, wenn eine abgegebene oder angenommene Aufgabe noch einen Knopf trägt oder der Knopf eine fremde Id abgibt.
+  it("AK 1: ohne offene Hausaufgabe keine Karte", async () => {
+    // Rot, wenn die Karte als leerer Kasten erscheint.
+    list.mockResolvedValue([]);
+    const { container } = render(<AuthProvider><HausaufgabenKarte childId={4} /></AuthProvider>);
+    await act(async () => {});
+    expect(container.textContent).toBe("");
+  });
+
+  it("AK 1/2: bietet die Foto-Abgabe nur für Offenes und schickt die gewählten Fotos der Zeile", async () => {
+    // Rot, wenn eine abgegebene oder angenommene Aufgabe ein Foto-Feld trägt, ohne Foto abgegeben werden kann oder der
+    // Knopf eine fremde Id oder andere Dateien schickt.
     submit.mockResolvedValue(hw({ id: 7, status: "Submitted" }));
-    const onDone = vi.fn();
-    render(<AuthProvider><HausaufgabenAnzeige onDone={onDone} rows={[
-      hw({ id: 7 }), hw({ id: 8, subjectName: "Latein", status: "Submitted" }), hw({ id: 9, subjectName: null, status: "Accepted" }),
-    ]} /></AuthProvider>);
+    const onDone = zeige([hw({ id: 7 }), hw({ id: 8, subjectName: "Latein", status: "Submitted" }),
+      hw({ id: 9, subjectName: null, status: "Accepted" })]);
 
     const karte = screen.getByRole("region", { name: "Hausaufgaben" });
-    expect(karte.textContent).toContain("Hast du deine Hausaufgaben gemacht?");
-    expect(karte.textContent).toContain("✓ erledigt");
+    expect(karte.textContent).toContain("Englisch");
+    expect(karte.textContent).toContain("S. 12 Nr. 3");
+    expect(karte.textContent).toContain("✓ abgegeben");
     expect(karte.textContent).toContain("✓ von Papa angenommen");
     expect(karte.textContent).toContain("Sonst −2 Münzen");
-    const knoepfe = screen.getAllByRole("button", { name: "Ja, erledigt" });
-    expect(knoepfe).toHaveLength(1);
+    expect(document.querySelectorAll("input[type=file]")).toHaveLength(1);
+    const feld = document.querySelector("input[type=file]")!;
+    expect(feld.getAttribute("accept")).toBe("image/*");
+    expect(feld.getAttribute("capture")).toBe("environment");
 
-    fireEvent.click(knoepfe[0]);
+    const abgeben = screen.getByRole("button", { name: "Abgeben" }) as HTMLButtonElement;
+    expect(abgeben.disabled).toBe(true);
+    const a = bild("a.jpg"), b = bild("b.jpg");
+    waehle(a, b);
+    expect(karte.textContent).toContain("2 Fotos gewählt");
+    fireEvent.click(abgeben);
     await act(async () => {});
-    expect(submit).toHaveBeenCalledWith(7);
+    expect(submit).toHaveBeenCalledWith(7, [a, b]);
     expect(onDone).toHaveBeenCalledOnce();
+  });
+
+  it("AK 2: zweimal tippen sendet einmal", async () => {
+    // Rot, wenn die Sperre gegen den zweiten Tipp fehlt.
+    let fertig: (h: Homework) => void = () => {};
+    submit.mockImplementation(() => new Promise((r) => { fertig = r; }));
+    zeige([hw({ id: 7 })]);
+    waehle(bild());
+    const abgeben = screen.getByRole("button", { name: "Abgeben" });
+    act(() => { fireEvent.click(abgeben); fireEvent.click(abgeben); });
+    expect(submit).toHaveBeenCalledTimes(1);
+    expect((screen.getByRole("button", { name: "Sende…" }) as HTMLButtonElement).disabled).toBe(true);
+    await act(async () => { fertig(hw({ id: 7, status: "Submitted" })); });
+  });
+
+  it("AK 2: mehr als fünf Fotos sperrt die Abgabe und sagt warum", () => {
+    // Rot, wenn sechs Fotos zum Server gehen, der sie doch nur ablehnt.
+    zeige([hw({ id: 7 })]);
+    waehle(bild("1"), bild("2"), bild("3"), bild("4"), bild("5"), bild("6"));
+    expect((screen.getByRole("button", { name: "Abgeben" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole("alert").textContent).toContain("Höchstens 5 Fotos");
+  });
+
+  it("AK 3: eine Ablehnung des Servers steht an der Karte, die Karte bleibt offen", async () => {
+    // Rot, wenn der Fehler verschluckt wird oder die Karte trotzdem neu lädt.
+    submit.mockRejectedValue(new ApiError(400, "The file is not a readable image.", undefined, "media_not_an_image"));
+    const onDone = zeige([hw({ id: 7 })]);
+    waehle(bild());
+    fireEvent.click(screen.getByRole("button", { name: "Abgeben" }));
+    await act(async () => {});
+    expect(onDone).not.toHaveBeenCalled();
+    expect(screen.getByRole("region", { name: "Hausaufgaben" }).textContent).toMatch(/Bild/);
+    expect((screen.getByRole("button", { name: "Abgeben" }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("AK 4: die Nacharbeits-Notiz steht an der Karte", () => {
+    // Rot, wenn die Notiz fehlt.
+    zeige([hw({ id: 7, status: "Rework", reworkNote: "Nr. 3c fehlt" })]);
+    expect(screen.getByText(/Nr. 3c fehlt/)).toBeTruthy();
   });
 });

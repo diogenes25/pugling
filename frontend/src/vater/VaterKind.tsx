@@ -20,6 +20,7 @@ import type {
   InterestTagResponse, SavingsGoal, SchoolType, SubjectResponse, TowerGameOverview, UpdateChildDto,
 } from "../lib/types";
 import { ListenAusfall } from "../components/ListenAusfall";
+import { VaterHausaufgaben } from "./VaterHausaufgaben";
 import { SectionPanel, SectionTabs, useActiveSection, type SectionTab } from "../components/SectionTabs";
 
 /**
@@ -29,6 +30,7 @@ import { SectionPanel, SectionTabs, useActiveSection, type SectionTab } from "..
 export const CHILD_TABS = [
   { key: "profil", label: "👤 Profil" },
   { key: "schule", label: "🎒 Schule" },
+  { key: "hausaufgaben", label: "📚 Hausaufgaben" },
   { key: "interessen", label: "❤️ Interessen" },
   { key: "einstellungen", label: "⚙️ Einstellungen" },
   { key: "lerntage", label: "📅 Lerntage" },
@@ -103,6 +105,11 @@ export function VaterKind() {
           kindStand={`${me.grade ?? "-"}:${me.schoolType}`} />
         <TimetableSection childId={childId} subjects={subjects.data ?? []} />
         <SchulZugangSection childId={childId} />
+      </SectionPanel>
+
+      {/* B-762: anlegen, Abgaben mit Fotos ansehen, annehmen oder zur Nacharbeit zurückgeben – auch ohne Schulzugang. */}
+      <SectionPanel section="hausaufgaben" active={tab}>
+        <VaterHausaufgaben childId={childId} subjects={subjects.data ?? []} />
       </SectionPanel>
 
       <SectionPanel section="interessen" active={tab}>
