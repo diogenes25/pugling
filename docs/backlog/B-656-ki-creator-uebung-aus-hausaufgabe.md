@@ -11,6 +11,7 @@ vertragsbruch: nein
 quelle: B-651
 grund: ""
 ersetzt_durch: []
+nachgeschaut: "2026-12-01"
 wartet_auf: "Vater: echter Abruf mit Friedrichs WebUntis-Zugang im Heimnetz (homework --child 2, create --homework … --dry-run)"
 ---
 
@@ -203,3 +204,4 @@ Voraussetzung**: beide hängen unabhängig an B-654, und der Agent ruft den Endp
     `dotnet test` endet mit Exit 1 durch eine `Test Assembly Cleanup Failure` (`Xunit.Sdk.TestPipelineException`) – dieselbe Meldung stand schon
     in der Grundlinie vor dem ersten Edit, liegt also außerhalb dieses Diffs (eigene Story, siehe Protokoll). `HomeworkAgentTests` 15/15,
     `dotnet format Pugling.sln --verify-no-changes` sauber. **Abgenommen**; der echte WebUntis-Abruf bleibt beim Vater (`wartet_auf`).
+- **2026-12-01** — Nachschau (Retro Sprint B): kann `HomeworkTopic` an einem `null`-Text scheitern? Der Text entsteht nur in `WebUntisHomeworkParser.cs:52` (`text.Trim()`) und läuft über `SchoolHomeworkService.cs:151` in den nicht nullbaren Vertrag `SchoolDtos.cs:41`. Kein Fund.
