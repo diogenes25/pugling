@@ -263,7 +263,24 @@ public sealed class StudentApi(HttpClient http)
     public Task<IReadOnlyList<HomeworkResponse>> ListMyHomeworkAsync(int? take = null, CancellationToken ct = default) =>
         Http.GetAsync<IReadOnlyList<HomeworkResponse>>($"{Root}/homework" + PuglingHttp.Query(("take", take)), ct);
 
-    /// <summary>Hands a homework in - the child's own seat only (B-760).</summary>
-    public Task<HomeworkResponse> SubmitHomeworkAsync(int homeworkId, CancellationToken ct = default) =>
-        Http.PostAsync<HomeworkResponse>($"{Root}/homework/{homeworkId}/submissions", null, ct);
+    /// <summary>
+    /// Hands a homework in with one to five photos of the exercise book - the child's own seat only (B-760, B-761). Each
+    /// photo is a file's content and its name; the server re-encodes it.
+    /// </summary>
+    public async Task<HomeworkResponse> SubmitHomeworkAsync(int homeworkId, IReadOnlyList<(ReadOnlyMemory<byte> Content, string FileName)> photos,
+        CancellationToken ct = default)
+    {
+        using var form = new MultipartFormDataContent();
+        foreach (var (content, fileName) in photos)
+        {
+            var file = new ReadOnlyMemoryContent(content);
+            file.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream");
+            form.Add(file, "photos", fileName);
+        }
+        return await Http.PostContentAsync<HomeworkResponse>($"{Root}/homework/{homeworkId}/submissions", form, ct);
+    }
+
+    /// <summary>One photo of the own homework as WebP bytes (B-761).</summary>
+    public Task<byte[]> GetMyHomeworkPhotoAsync(int homeworkId, int photoId, CancellationToken ct = default) =>
+        Http.GetBytesAsync($"{Root}/homework/{homeworkId}/photos/{photoId}", ct);
 }

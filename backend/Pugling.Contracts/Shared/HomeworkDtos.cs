@@ -26,4 +26,18 @@ public record HomeworkResponse(int Id, int ChildId, int? SubjectId, string? Subj
 /// <param name="Id">The hand-in.</param>
 /// <param name="SubmittedAt">Server time of the hand-in; the supervisor compares it with the homework.</param>
 /// <param name="InTime">Whether it came by the end of the due day, so that it averts the penalty.</param>
-public record HomeworkSubmissionResponse(int Id, DateTime SubmittedAt, bool InTime);
+/// <param name="Photos">The photos of the hand-in in upload order (B-761); empty for a hand-in made before photos existed.</param>
+public record HomeworkSubmissionResponse(int Id, DateTime SubmittedAt, bool InTime, IReadOnlyList<HomeworkPhotoResponse> Photos);
+
+/// <summary>
+/// One photo of a hand-in (B-761). The image itself is never public: it is fetched with the token from
+/// <c>student/homework/{homeworkId}/photos/{id}</c> (the child) or
+/// <c>supervisor/children/{childId}/homework/{homeworkId}/photos/{id}</c> (a supervisor of the child).
+/// </summary>
+/// <param name="Id">The photo.</param>
+/// <param name="UploadedAt">Server time of the upload - the supervisor compares it with the homework.</param>
+/// <param name="Width">Width of the stored image in pixels.</param>
+/// <param name="Height">Height of the stored image in pixels.</param>
+/// <param name="DeletedAt">When the file was deleted after the retention period (30 days after acceptance), or <c>null</c>
+/// while it can be fetched. The hand-in keeps counting either way.</param>
+public record HomeworkPhotoResponse(int Id, DateTime UploadedAt, int Width, int Height, DateTime? DeletedAt);

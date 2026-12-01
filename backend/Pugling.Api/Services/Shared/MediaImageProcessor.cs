@@ -69,6 +69,64 @@ public class MediaImageProcessor
         return new ProcessedImage(variants, DominantColor(original));
     }
 
+    /// <summary>
+    /// Upper bound of a document photo's pixels before decoding (50 MP, more than any phone camera): a small file can
+    /// describe a huge image, and decoding allocates four bytes per pixel - a child's upload must not exhaust the server.
+    /// </summary>
+    public const long MaxDocumentPixels = 50_000_000;
+
+    /// <summary>
+    /// Decodes a photo of a document (a homework page, B-761) and renders ONE WebP whose longest edge is at most
+    /// <paramref name="longestEdge"/> - larger than <see cref="MediaPurpose.Full"/>, because handwriting has to stay readable.
+    /// The EXIF orientation is applied to the pixels first (a phone stores an upright photo sideways plus a tag), then
+    /// re-encoding drops every metadata block of the source (EXIF, location). Throws <see cref="ArgumentException"/> if the
+    /// file is not a decodable image or has more than <see cref="MaxDocumentPixels"/> pixels.
+    /// </summary>
+    public RenderedVariant ProcessDocument(ReadOnlySpan<byte> source, int longestEdge)
+    {
+        using var data = SKData.CreateCopy(source);
+        using var codec = SKCodec.Create(data) ?? throw new ArgumentException("The file could not be decoded as an image.");
+        if ((long)codec.Info.Width * codec.Info.Height > MaxDocumentPixels)
+            throw new ArgumentException($"The image has more than {MaxDocumentPixels / 1_000_000} megapixels.");
+        using var decoded = SKBitmap.Decode(codec) ?? throw new ArgumentException("The file could not be decoded as an image.");
+        using var original = Orient(decoded, codec.EncodedOrigin);
+        var scale = Math.Min(1.0, (double)longestEdge / Math.Max(original.Width, original.Height));
+        var width = Math.Max(1, (int)Math.Round(original.Width * scale));
+        var height = Math.Max(1, (int)Math.Round(original.Height * scale));
+        return new RenderedVariant(MediaPurpose.Full, width, height, Format, Encode(original, width, height));
+    }
+
+    /// <summary>
+    /// The pixels as the EXIF orientation says they are meant to be seen. Always a new bitmap the caller disposes; the
+    /// matrices map a source pixel (x, y) of a <c>w × h</c> image to its place in the upright one.
+    /// </summary>
+    private static SKBitmap Orient(SKBitmap source, SKEncodedOrigin origin)
+    {
+        float w = source.Width, h = source.Height;
+        var matrix = origin switch
+        {
+            SKEncodedOrigin.TopRight => new SKMatrix(-1, 0, w, 0, 1, 0, 0, 0, 1),
+            SKEncodedOrigin.BottomRight => new SKMatrix(-1, 0, w, 0, -1, h, 0, 0, 1),
+            SKEncodedOrigin.BottomLeft => new SKMatrix(1, 0, 0, 0, -1, h, 0, 0, 1),
+            SKEncodedOrigin.LeftTop => new SKMatrix(0, 1, 0, 1, 0, 0, 0, 0, 1),
+            SKEncodedOrigin.RightTop => new SKMatrix(0, -1, h, 1, 0, 0, 0, 0, 1),
+            SKEncodedOrigin.RightBottom => new SKMatrix(0, -1, h, -1, 0, w, 0, 0, 1),
+            SKEncodedOrigin.LeftBottom => new SKMatrix(0, 1, 0, -1, 0, w, 0, 0, 1),
+            _ => SKMatrix.Identity,
+        };
+        // The four origins from LeftTop on turn the image by 90 degrees: width and height trade places.
+        var swap = origin is SKEncodedOrigin.LeftTop or SKEncodedOrigin.RightTop or SKEncodedOrigin.RightBottom
+            or SKEncodedOrigin.LeftBottom;
+        var upright = new SKBitmap(swap ? source.Height : source.Width, swap ? source.Width : source.Height,
+            source.ColorType, source.AlphaType);
+        using var canvas = new SKCanvas(upright);
+        canvas.SetMatrix(in matrix);
+        using var image = SKImage.FromBitmap(source);
+        // A turn by whole quarters maps pixel onto pixel: nearest sampling keeps the handwriting sharp.
+        canvas.DrawImage(image, 0, 0, new SKSamplingOptions(SKFilterMode.Nearest));
+        return upright;
+    }
+
     private static byte[] Encode(SKBitmap original, int width, int height)
     {
         var info = new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Premul);

@@ -26,8 +26,23 @@ public class HomeworkOptions
 /// homework (decision 1).
 /// </summary>
 public class HomeworkService(PuglingDbContext db, TimeProvider time, LearningDay learningDay, DutyCalendar calendar,
-    IOptions<HomeworkOptions> options)
+    IOptions<HomeworkOptions> options, HomeworkPhotoStore photoStore)
 {
+    /// <summary>
+    /// At most this many photos per hand-in (B-761 decision 7). A hand-in is what the supervisor judges: every photo since his
+    /// last review counts, so splitting the photos over several calls does not lift the bound, and a rework opens a fresh one.
+    /// </summary>
+    public const int MaxPhotosPerHandIn = 5;
+
+    /// <summary>Days after the supervisor's acceptance until the photo files are deleted (B-761 decision 5).</summary>
+    public const int PhotoRetentionDays = 30;
+
+    /// <summary>Longest edge of a stored photo in pixels: handwriting stays readable, the file stays small.</summary>
+    public const int PhotoLongestEdge = 2048;
+
+    /// <summary>A photo as it comes back to the reader: the image bytes, or the error.</summary>
+    public record PhotoRead(byte[]? Content, ApiError? Error = null, string? Detail = null);
+
     /// <summary>Upper bound of a homework's text - the length of its column.</summary>
     public const int MaxTextLength = 2000;
 
@@ -42,6 +57,7 @@ public class HomeworkService(PuglingDbContext db, TimeProvider time, LearningDay
     /// <summary>The child's homework, latest due day first; <paramref name="take"/> bounds the list (none = all).</summary>
     public async Task<IReadOnlyList<HomeworkResponse>> ListAsync(int childId, int? take, CancellationToken ct)
     {
+        await PurgeExpiredPhotosAsync(childId, ct);
         var child = await AmountsAsync(childId, ct);
         var query = Query().Where(h => h.ChildId == childId).OrderByDescending(h => h.DueOn).ThenByDescending(h => h.Id);
         var rows = await (take is { } n ? query.Take(n) : query).ToListAsync(ct);
@@ -65,17 +81,97 @@ public class HomeworkService(PuglingDbContext db, TimeProvider time, LearningDay
         return (await OneAsync(childId, homework.Id, ct))!;
     }
 
-    /// <summary>The child hands in. Allowed after the due day too - it then averts nothing - but not after acceptance.</summary>
-    public async Task<Outcome> SubmitAsync(int childId, int homeworkId, CancellationToken ct)
+    /// <summary>
+    /// The child hands in with its photos, already decoded and re-encoded by the caller (at least one: a hand-in counts only
+    /// with a photo, B-761 decision 6). Allowed after the due day too - it then averts nothing - but not after acceptance, and
+    /// not beyond <see cref="MaxPhotosPerHandIn"/> photos since the supervisor's last review.
+    /// </summary>
+    public async Task<Outcome> SubmitAsync(int childId, int homeworkId, IReadOnlyList<RenderedVariant> photos, CancellationToken ct)
     {
-        var homework = await db.Homeworks.FirstOrDefaultAsync(h => h.Id == homeworkId && h.ChildId == childId, ct);
+        if (photos.Count == 0) return new Outcome(null, ApiErrors.ValidationError, "A hand-in needs at least one photo.");
+        var homework = await db.Homeworks.Include(h => h.Submissions).ThenInclude(s => s.Photos)
+            .FirstOrDefaultAsync(h => h.Id == homeworkId && h.ChildId == childId, ct);
         if (homework is null) return NotFound();
         if (homework.Status == HomeworkStatus.Accepted) return AlreadyAccepted();
+        var inRound = homework.Submissions.Where(s => homework.ReviewedAt is not { } reviewed || s.SubmittedAt > reviewed)
+            .Sum(s => s.Photos.Count);
+        if (inRound + photos.Count > MaxPhotosPerHandIn)
+            return new Outcome(null, ApiErrors.HomeworkPhotoLimit,
+                $"At most {MaxPhotosPerHandIn} photos per hand-in; {inRound} are already handed in since the last review.");
 
-        db.HomeworkSubmissions.Add(new HomeworkSubmission { HomeworkId = homework.Id, SubmittedAt = time.GetUtcNow().UtcDateTime });
-        homework.Status = HomeworkStatus.Submitted;
-        await db.SaveChangesAsync(ct);
+        var now = time.GetUtcNow().UtcDateTime;
+        var submission = new HomeworkSubmission { HomeworkId = homework.Id, SubmittedAt = now };
+        // Files first, rows second: a row never points at a file that was not written. Should the save fail, the files
+        // written for it are removed again.
+        try
+        {
+            foreach (var photo in photos)
+                submission.Photos.Add(new HomeworkPhoto
+                {
+                    FileName = await photoStore.SaveAsync(childId, photo.Content, photo.Format, ct),
+                    Width = photo.Width,
+                    Height = photo.Height,
+                    Bytes = photo.Content.Length,
+                    UploadedAt = now,
+                });
+            db.HomeworkSubmissions.Add(submission);
+            homework.Status = HomeworkStatus.Submitted;
+            await db.SaveChangesAsync(ct);
+        }
+        catch
+        {
+            foreach (var written in submission.Photos) photoStore.Delete(childId, written.FileName);
+            throw;
+        }
         return new Outcome(await OneAsync(childId, homeworkId, ct));
+    }
+
+    /// <summary>
+    /// One photo of the child's homework for a reader the caller has checked (the child itself or a supervisor of it).
+    /// Expired photos are deleted first, so a photo past its retention period is never handed out.
+    /// </summary>
+    public async Task<PhotoRead> ReadPhotoAsync(int childId, int homeworkId, int photoId, CancellationToken ct)
+    {
+        await PurgeExpiredPhotosAsync(childId, ct);
+        var photo = await db.HomeworkPhotos.AsNoTracking()
+            .FirstOrDefaultAsync(p => p.Id == photoId && p.Submission!.HomeworkId == homeworkId
+                && p.Submission.Homework!.ChildId == childId, ct);
+        if (photo is null) return new PhotoRead(null, ApiErrors.NotFound, "Photo not found.");
+        if (photo.DeletedAt is not null)
+            return new PhotoRead(null, ApiErrors.HomeworkPhotoDeleted,
+                $"The photo was deleted {PhotoRetentionDays} days after the homework was accepted.");
+        var content = await photoStore.ReadAsync(childId, photo.FileName, ct);
+        return content is null
+            ? new PhotoRead(null, ApiErrors.HomeworkPhotoDeleted, "The photo file is missing.")
+            : new PhotoRead(content);
+    }
+
+    /// <summary>
+    /// Deletes the photo files of the child's homework accepted at least <see cref="PhotoRetentionDays"/> days ago and marks
+    /// the rows (B-761 decision 5). There is no timer: it runs lazily wherever the photos are read and at the child's login.
+    /// The hand-in rows stay, so a deleted photo never turns a hand-in into a missed homework.
+    /// </summary>
+    /// <returns>The number of photos deleted in this run.</returns>
+    public async Task<int> PurgeExpiredPhotosAsync(int childId, CancellationToken ct)
+    {
+        var now = time.GetUtcNow().UtcDateTime;
+        var cutoff = now.AddDays(-PhotoRetentionDays);
+        var expired = await db.HomeworkPhotos
+            .Where(p => p.DeletedAt == null && p.Submission!.Homework!.ChildId == childId
+                && p.Submission.Homework.Status == HomeworkStatus.Accepted && p.Submission.Homework.ReviewedAt <= cutoff)
+            .ToListAsync(ct);
+        if (expired.Count == 0) return 0;
+        // The file goes before the mark, and the mark only where the file is gone: a file held open stays unmarked and the
+        // next run tries again. Should the save fail, the row still says "there" but the file is gone - the read answers
+        // "deleted", and the next run sets the mark. Marking first could leave a child's photo behind for good.
+        var deleted = 0;
+        foreach (var photo in expired.Where(p => photoStore.Delete(childId, p.FileName)))
+        {
+            photo.DeletedAt = now;
+            deleted++;
+        }
+        if (deleted > 0) await db.SaveChangesAsync(ct);
+        return deleted;
     }
 
     /// <summary>
@@ -141,9 +237,17 @@ public class HomeworkService(PuglingDbContext db, TimeProvider time, LearningDay
         return new Outcome(await OneAsync(childId, homeworkId, ct));
     }
 
-    /// <summary>Removes a homework; coins or a penalty already booked stay in the ledger.</summary>
-    public async Task<bool> DeleteAsync(int childId, int homeworkId, CancellationToken ct) =>
-        await db.Homeworks.Where(h => h.Id == homeworkId && h.ChildId == childId).ExecuteDeleteAsync(ct) > 0;
+    /// <summary>Removes a homework with its photo files; coins or a penalty already booked stay in the ledger.</summary>
+    public async Task<bool> DeleteAsync(int childId, int homeworkId, CancellationToken ct)
+    {
+        var files = await db.HomeworkPhotos.AsNoTracking()
+            .Where(p => p.DeletedAt == null && p.Submission!.HomeworkId == homeworkId && p.Submission.Homework!.ChildId == childId)
+            .Select(p => p.FileName).ToListAsync(ct);
+        if (await db.Homeworks.Where(h => h.Id == homeworkId && h.ChildId == childId).ExecuteDeleteAsync(ct) == 0) return false;
+        // After the commit: the rows are gone, nothing may keep the files.
+        foreach (var file in files) photoStore.Delete(childId, file);
+        return true;
+    }
 
     /// <summary>
     /// Books the penalty once for every homework whose due day has passed without a hand-in by its end, as a negative
@@ -219,7 +323,9 @@ public class HomeworkService(PuglingDbContext db, TimeProvider time, LearningDay
         char.IsHighSurrogate(text[max - 1]) ? text[..(max - 1)] : text[..max];
 
     private IQueryable<Homework> Query() =>
-        db.Homeworks.AsNoTracking().Include(h => h.Subject).Include(h => h.Submissions.OrderBy(s => s.SubmittedAt).ThenBy(s => s.Id));
+        db.Homeworks.AsNoTracking().Include(h => h.Subject)
+            .Include(h => h.Submissions.OrderBy(s => s.SubmittedAt).ThenBy(s => s.Id))
+            .ThenInclude(s => s.Photos.OrderBy(p => p.Id));
 
     private async Task<HomeworkResponse?> OneAsync(int childId, int homeworkId, CancellationToken ct)
     {
@@ -248,7 +354,8 @@ public class HomeworkService(PuglingDbContext db, TimeProvider time, LearningDay
             h.AwardedCoins ?? child.Coins ?? Options.Coins,
             isCharged ? booked : child.Penalty ?? Options.PenaltyCoins,
             isCharged,
-            [.. h.Submissions.Select(s => new HomeworkSubmissionResponse(s.Id, s.SubmittedAt, InTime(h, s)))]);
+            [.. h.Submissions.Select(s => new HomeworkSubmissionResponse(s.Id, s.SubmittedAt, InTime(h, s),
+                [.. s.Photos.Select(p => new HomeworkPhotoResponse(p.Id, p.UploadedAt, p.Width, p.Height, p.DeletedAt))]))]);
     }
 
     private static Outcome NotFound() => new(null, ApiErrors.NotFound, "Homework not found.");

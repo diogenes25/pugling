@@ -142,6 +142,7 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
     public DbSet<ExerciseFeedback> ExerciseFeedbacks => Set<ExerciseFeedback>();
     public DbSet<Homework> Homeworks => Set<Homework>();
     public DbSet<HomeworkSubmission> HomeworkSubmissions => Set<HomeworkSubmission>();
+    public DbSet<HomeworkPhoto> HomeworkPhotos => Set<HomeworkPhoto>();
     public DbSet<HomeworkPenalty> HomeworkPenalties => Set<HomeworkPenalty>();
     public DbSet<SchoolAccount> SchoolAccounts => Set<SchoolAccount>();
     public DbSet<SchoolHomeworkImport> SchoolHomeworkImports => Set<SchoolHomeworkImport>();
@@ -1253,6 +1254,12 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
         {
             e.HasOne(s => s.Homework).WithMany(h => h.Submissions).HasForeignKey(s => s.HomeworkId).OnDelete(DeleteBehavior.Cascade);
             e.HasIndex(s => s.HomeworkId);
+        });
+        // A hand-in's photos (B-761): the rows go with the hand-in; the files are removed by the service, never by the cascade.
+        modelBuilder.Entity<HomeworkPhoto>(e =>
+        {
+            e.HasOne(p => p.Submission).WithMany(s => s.Photos).HasForeignKey(p => p.SubmissionId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(p => p.SubmissionId);
         });
         // One penalty per homework at most: the unique index is the guarantee against two parallel logins.
         modelBuilder.Entity<HomeworkPenalty>(e =>

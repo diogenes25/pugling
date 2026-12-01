@@ -18,6 +18,33 @@ internal static class TestApi
     // GUID, so that the names stay reproducible within one run.
     private static int _catalogSeq;
 
+    /// <summary>A real, decodable PNG of one colour - a photo of an exercise book as far as the server can tell (B-761).</summary>
+    public static byte[] PhotoPng(int width = 40, int height = 30)
+    {
+        using var bitmap = new SkiaSharp.SKBitmap(width, height);
+        using (var canvas = new SkiaSharp.SKCanvas(bitmap)) canvas.Clear(SkiaSharp.SKColors.SteelBlue);
+        using var image = SkiaSharp.SKImage.FromBitmap(bitmap);
+        using var data = image.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
+        return data.ToArray();
+    }
+
+    /// <summary>A homework hand-in form with <paramref name="count"/> photos under the field name <c>photos</c> (B-761).</summary>
+    public static MultipartFormDataContent HomeworkPhotos(int count = 1, byte[]? content = null)
+    {
+        var form = new MultipartFormDataContent();
+        for (var i = 0; i < count; i++)
+        {
+            var file = new ByteArrayContent(content ?? PhotoPng());
+            file.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+            form.Add(file, "photos", $"heft{i + 1}.png");
+        }
+        return form;
+    }
+
+    /// <summary>The child hands the homework in with one photo; the response as it came.</summary>
+    public static Task<HttpResponseMessage> SubmitHomeworkAsync(HttpClient child, int homeworkId, int photos = 1) =>
+        child.PostAsync($"/api/v1/student/homework/{homeworkId}/submissions", HomeworkPhotos(photos));
+
     /// <summary>A catalog name unique within the run – shared with tests that build their own exercise.</summary>
     public static string UniqueName(string prefix) =>
         $"{prefix} {Interlocked.Increment(ref _catalogSeq)}";

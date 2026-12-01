@@ -42,8 +42,9 @@ public class Homework
 }
 
 /// <summary>
-/// One hand-in of a homework (B-760). A record with the server time only; the photo file is added by B-761. Server time is
-/// what counts - the supervisor's look at the hand-in is the anti-cheat, not forensics (B-687 decision 4).
+/// One hand-in of a homework (B-760) with its photos (B-761). Server time is what counts - the supervisor's look at the
+/// hand-in is the anti-cheat, not forensics (B-687 decision 4). A hand-in made since B-761 always carries at least one photo;
+/// older ones carry none and keep counting as they were made.
 /// </summary>
 public class HomeworkSubmission
 {
@@ -53,6 +54,36 @@ public class HomeworkSubmission
     public Homework? Homework { get; set; }
 
     public DateTime SubmittedAt { get; set; }
+
+    public List<HomeworkPhoto> Photos { get; set; } = [];
+}
+
+/// <summary>
+/// One photo of a hand-in (B-761). The file lives in the photo folder next to the database
+/// (<see cref="Services.Shared.HomeworkPhotoStore"/>), never in the public media. The row outlives the file: after the
+/// retention period the file is deleted and <see cref="DeletedAt"/> says so, while the hand-in keeps counting.
+/// </summary>
+public class HomeworkPhoto
+{
+    public int Id { get; set; }
+
+    public int SubmissionId { get; set; }
+    public HomeworkSubmission? Submission { get; set; }
+
+    /// <summary>The file name in the child's folder: a fresh GUID, never taken from the upload.</summary>
+    public string FileName { get; set; } = "";
+
+    public int Width { get; set; }
+    public int Height { get; set; }
+
+    /// <summary>Size of the stored (re-encoded) file.</summary>
+    public int Bytes { get; set; }
+
+    /// <summary>Server time of the upload - what the supervisor compares with the homework (decision 2).</summary>
+    public DateTime UploadedAt { get; set; }
+
+    /// <summary>When the file was deleted after the retention period, or <c>null</c> while it is there.</summary>
+    public DateTime? DeletedAt { get; set; }
 }
 
 /// <summary>

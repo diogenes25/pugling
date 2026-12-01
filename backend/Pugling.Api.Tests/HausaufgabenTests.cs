@@ -74,7 +74,7 @@ public class HausaufgabenTests(PuglingWebAppFactory factory) : IClassFixture<Pug
     private async Task<HttpClient> SubmitAsync(int childId, string pin, int homeworkId)
     {
         var child = await TestApi.ChildAsync(factory, childId, pin);
-        await JsonAsync(await child.PostAsync($"/api/v1/student/homework/{homeworkId}/submissions", null));
+        await JsonAsync(await TestApi.SubmitHomeworkAsync(child, homeworkId));
         return child;
     }
 
@@ -95,14 +95,14 @@ public class HausaufgabenTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         var list = await JsonAsync(await child.GetAsync("/api/v1/student/homework"));
         Assert.Equal([own], list.EnumerateArray().Select(h => h.GetProperty("id").GetInt32()));
 
-        var steal = await child.PostAsync($"/api/v1/student/homework/{foreign}/submissions", null);
+        var steal = await TestApi.SubmitHomeworkAsync(child, foreign);
         Assert.Equal(HttpStatusCode.NotFound, steal.StatusCode);
         Assert.Equal(0, WithDb(db => db.HomeworkSubmissions.Count(s => s.HomeworkId == foreign)));
 
         // The supervisor reads under his own route; the child's seat has no list for him.
         Assert.Equal(HttpStatusCode.Forbidden, (await father.GetAsync("/api/v1/student/homework")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden,
-            (await father.PostAsync($"/api/v1/student/homework/{own}/submissions", null)).StatusCode);
+            (await TestApi.SubmitHomeworkAsync(father, own)).StatusCode);
     }
 
     /// <summary>
@@ -232,7 +232,7 @@ public class HausaufgabenTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         var again = await father.PostAsync($"{Url(childId)}/{homeworkId}/accept", null);
         Assert.Equal(HttpStatusCode.Conflict, again.StatusCode);
         Assert.Contains("homework_accepted", await again.Content.ReadAsStringAsync());
-        var resubmit = await child.PostAsync($"/api/v1/student/homework/{homeworkId}/submissions", null);
+        var resubmit = await TestApi.SubmitHomeworkAsync(child, homeworkId);
         Assert.Equal(HttpStatusCode.Conflict, resubmit.StatusCode);
 
         var coins = WithDb(db => db.ChildPointsEntries
@@ -268,7 +268,7 @@ public class HausaufgabenTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         Assert.Equal("12d fehlt", seen.GetProperty("reworkNote").GetString());
         Assert.Equal(due.ToString("yyyy-MM-dd"), seen.GetProperty("dueOn").GetString());
 
-        var again = await JsonAsync(await child.PostAsync($"/api/v1/student/homework/{homeworkId}/submissions", null));
+        var again = await JsonAsync(await TestApi.SubmitHomeworkAsync(child, homeworkId));
         Assert.Equal("Submitted", again.GetProperty("status").GetString());
         Assert.Equal("12d fehlt", again.GetProperty("reworkNote").GetString());
         Assert.Equal(2, again.GetProperty("submissions").GetArrayLength());

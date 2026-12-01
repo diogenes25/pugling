@@ -351,6 +351,10 @@ public sealed class SupervisorApi(HttpClient http)
     public Task<HomeworkResponse> CreateHomeworkAsync(int childId, CreateHomeworkDto dto, CancellationToken ct = default) =>
         Http.PostAsync<HomeworkResponse>($"{Root}/children/{childId}/homework", dto, ct);
 
+    /// <summary>One photo of a hand-in as WebP bytes (B-761) - for a supervisor of the child only.</summary>
+    public Task<byte[]> GetHomeworkPhotoAsync(int childId, int homeworkId, int photoId, CancellationToken ct = default) =>
+        Http.GetBytesAsync($"{Root}/children/{childId}/homework/{homeworkId}/photos/{photoId}", ct);
+
     /// <summary>Accepts the hand-in; the child's homework coins are booked once.</summary>
     public Task<HomeworkResponse> AcceptHomeworkAsync(int childId, int homeworkId, CancellationToken ct = default) =>
         Http.PostAsync<HomeworkResponse>($"{Root}/children/{childId}/homework/{homeworkId}/accept", null, ct);
