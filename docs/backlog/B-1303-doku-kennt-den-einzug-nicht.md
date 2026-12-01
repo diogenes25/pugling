@@ -1,13 +1,13 @@
 ---
-tags: [typ/story, status/gegrillt, bereich/doku, rolle/supervisor]
+tags: [typ/story, status/geschaetzt, bereich/doku, rolle/supervisor]
 aliases: [Einzug in der Doku]
-status: gegrillt
+status: geschaetzt
 prio: P3
 art: Defekt
-groesse: ""
+groesse: XS
 wo: doku
-migration: ""
-vertragsbruch: ""
+migration: nein
+vertragsbruch: nein
 quelle: "Nachschau zu B-1302, 2026-12-01"
 unverifiziert: false
 grund: ""
@@ -85,8 +85,40 @@ Außerhalb des Umfangs bleiben `.claude/skills/supervisor/SKILL.md` und `docs/RE
 4. Die neuen Sätze halten gegen den Endpunkt (Beträge, Meldungen, Statuscodes, Namen im Formular) gelesen; `grep` nach dem alten Wortlaut „Verschenken gibt dazu" und der alten Überschrift findet nichts Veraltetes mehr.
 5. `markdownlint-cli2` bleibt grün für die geänderten Dateien.
 
+## Schätzung
+
+**Größe XS** (Anker: zwei Sätze in `lib/fieldHelp.ts` plus der E2E, der sie prüft, B-02; hier drei Doku-Stellen von einigen Zeilen, ohne Test
+und ohne Code). Nicht kleiner: das Tutorial verlangt, jede Aussage gegen den Endpunkt zu halten.
+
+- **`wo: doku`.** Obsidian-Konventionen aus `docs/obsidian.md`; `markdownlint-cli2` muss für die geänderten Dateien grün sein; kein Reviewer-Agent.
+- **`migration: nein`, `vertragsbruch: nein`.** Es ändert sich kein Code, keine Datei unter `backend/` außer der Markdown-Datei `backend/Pugling.Api/CLAUDE.md`.
+
+### Risiken
+
+1. **Anker:** nachgesehen am 2026-12-01: kein Link auf den Anker der Überschrift „Verschenken" (Suche über `*.md`, `*.ts`, `*.tsx`, `*.cs`); die einzigen
+   Querverweise ins Wiki laufen über Paragraphen („§7", `wiki:38`, `wiki:107`), nicht über den Überschriftentext. Das Umbenennen bricht nichts.
+2. **Die Tabelle der Buchungsarten im Wiki nennt `ManualGems` ein „Gem-Geschenk"** (`wiki/05-punkte-und-bonus.md:38`). Seit B-1302 kann derselbe Eintrag auch ein
+   Abzug sein; die Zeile gehört mit in den Umfang (Entscheidung 2 deckt den Abschnitt, nicht die Tabelle). Die Zeile `Manual` (`:27`, „manuelle Vater-Buchung") ist neutral und bleibt.
+3. **Das Tutorial** darf keine Meldung zitieren, die der Endpunkt nicht ausgibt. Maßgeblich sind die Texte in `ChildrenController.cs` (`ManualAmountMessage`,
+   „A deduction needs a reason: …") und die Statuscodes `400`/`409`; beide englisch, das Tutorial erklärt sie auf Deutsch.
+4. **Zeilenenden:** Dateien mit CRLF nicht mit LF vermischen (`git diff --check`).
+
+### Angriffsplan
+
+1. Wiki: Überschrift umbenennen; Abschnitt um Einzug, Grenze, Pflicht-Grund, Schuld erlaubt ergänzen; Merksatz auf drei Bewegungen; die Tabellenzeile `ManualGems` anpassen.
+2. Tutorial: Abschnitt „Manuelle Punkte & Verschenken" um ein Einzug-Beispiel mit Grund und die Grenze ergänzen; Formular heißt „Verschenken / Einziehen".
+3. `backend/Pugling.Api/CLAUDE.md:169-171`: ein Satz zum Einzug.
+4. `grep` nach „Verschenken gibt dazu" und der alten Überschrift; Funde nachziehen.
+
+### Testweg
+
+Kein Code, kein Integrationstest. Gelesen gegen `ChildrenController.cs:375-413` und `ManuelleBuchungTests.cs`; `markdownlint-cli2` auf die drei Dateien
+(die zwei alten Fehler in `docs/pm-sitzung-2026-11-30.md` gehören nicht dazu); `git diff --check`; `grep` wie in Schritt 4. Eine Mutantenprobe gibt es hier nicht: das Tor
+fehlt (Entscheidung 3), und das ist in der Abnahme zu benennen.
+
 ## Verlauf
 
 - 2026-12-01 · angelegt aus der Nachschau zu B-1302 (Fund 1), Stellen mit Zeile belegt.
 - 2026-12-01 · `ausformuliert`: die vier gemeldeten Stellen noch einmal gelesen; SKILL.md und `Supervisor.http` sind gültig und fallen aus dem Umfang, die Aussage über das Tutorial berichtigt. Drei offene Punkte mit Empfehlung.
 - 2026-12-01 · `gegrillt`: drei Entscheidungen im Dialog mit dem Vater (Tutorial von Hand, Wiki-Überschrift umbenennen, kein Tor); Kosten je Entscheidung festgehalten.
+- 2026-12-01 · `geschaetzt`: XS, `wo: doku`, `migration: nein`, `vertragsbruch: nein`; Anker-Suche ohne Fund; die Tabellenzeile `ManualGems` kam als Umfang dazu; Testweg: Lesen gegen den Endpunkt, `markdownlint`, `grep`.
