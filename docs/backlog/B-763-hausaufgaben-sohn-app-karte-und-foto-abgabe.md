@@ -12,7 +12,7 @@ quelle: "B-687"
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
-wartet_auf: "Vater-Fragen 3 (Foto-Pflicht auch für WebUntis-Aufgaben) und 5 (Pausen-Hinweis) im Protokoll pm-sitzung-2026-12-02-nachtlauf.md; Handy-Probe Kamera (Mensch)"
+wartet_auf: "Handy-Probe Kamera (Mensch)"
 ---
 
 # B-763 · Hausaufgaben in der Sohn-App: Karte mit Frist, Foto aufnehmen und abgeben, Nacharbeit lesen
@@ -42,6 +42,10 @@ Die gesamte Kind-Oberfläche; das Backend liefert die Wege.
 1. **Die Kamera wird angeboten, nicht erzwungen** (B-687 Entscheidung 4): `<input type="file" accept="image/*" capture="environment">`; kein EXIF.
 2. **Die Hausaufgabe ist keine Pflicht des Tages:** sie erscheint als eigene Karte, nicht im Pfad, und ändert Serie und Kiste nicht (B-687 Entscheidung 1).
 3. **Nacharbeit zeigt die Notiz an der Karte**, die Frist verschiebt sich nicht (B-687 Entscheidung 6).
+4. **WebUntis-Hausaufgaben zeigen nur „Ja, erledigt“** (B-761 Entscheidung 9): kein Foto-Knopf; ein Tipp erledigt sie sofort.
+   Vom Vater angelegte Hausaufgaben zeigen nur die Foto-Abgabe. Vater, 2026-12-02.
+5. **In einer Pause droht die Karte keinen Malus** (B-1023): vor der Abnahme gebaut, über ein Feld `PenaltyWaived` am
+   `HomeworkResponse` (Pause am Fälligkeitstag). Verworfen: als eigene Story nach der Abnahme. Vater, 2026-12-02.
 
 ## Akzeptanzkriterien
 
@@ -106,3 +110,5 @@ Die gesamte Kind-Oberfläche; das Backend liefert die Wege.
 
   E2E **1 passed**. **Nicht abgenommen**: Die Karte bietet nur die Foto-Abgabe, und ob das auch für WebUntis-Aufgaben gilt, ist
   Vater-Frage 3. Der Malus-Hinweis in einer Pause ist Frage 5. Beide entscheide ich nicht selbst. Dazu fehlt die Kamera-Probe am Handy.
+- **2026-12-02** — Vater-Fragen gegrillt: Frage 3 → Entscheidung 4 (WebUntis: nur „Ja, erledigt“, sofort erledigt), Frage 5 →
+  Entscheidung 5 (`PenaltyWaived` vor der Abnahme). Beides ist neue Arbeit vor der Abnahme; offen bleibt die Kamera-Probe am Handy.

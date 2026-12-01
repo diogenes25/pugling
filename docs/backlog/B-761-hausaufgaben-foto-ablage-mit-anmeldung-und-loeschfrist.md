@@ -12,7 +12,7 @@ quelle: "B-687"
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
-wartet_auf: "Vater-Frage 4 (höchstens fünf Fotos je Prüfrunde) im Protokoll pm-sitzung-2026-12-02-nachtlauf.md; nur zusammen mit B-762/B-763 nach main"
+wartet_auf: ""
 ---
 
 # B-761 · Hausaufgaben-Foto: authentifizierte Ablage, Upload des Kindes und Löschfrist (Backend)
@@ -57,6 +57,12 @@ Ein eigener Ablageweg: geschützte Auslieferung, Student-Upload, Löschfrist und
    Auslieferung) für Klausur-Scans. Vater, 2026-12-01.
 7. **Höchstens fünf Fotos je Abgabe**; ein sechstes wird mit `400` abgelehnt (schließt den Review-Fund aus B-760: keine Obergrenze).
    Verworfen: genau eins mit Ersetzen, bis zu zehn. Vater, 2026-12-01.
+8. **Die fünf Fotos gelten je Prüfrunde:** nach einer Rückgabe zur Nacharbeit zählt die Grenze wieder ab null; die Fotos der
+   früheren Runde bleiben bis zur Löschfrist. Verworfen: fünf über alle Runden. Vater, 2026-12-02.
+9. **Ausnahme von Entscheidung 6: Hausaufgaben aus WebUntis (B-1260) brauchen kein Foto.** Dort genügt „Ja, erledigt“, und die
+   Hausaufgabe ist damit sofort erledigt, ohne Annahme durch den Vater; ein Foto wird dort nicht angeboten. Die Foto-Pflicht
+   gilt nur für Hausaufgaben, die der Vater selbst anlegt. Verworfen: Foto-Pflicht für alle; Foto freiwillig; „Ja, erledigt“
+   zur Annahme durch den Vater. Vater, 2026-12-02.
 
 ## Akzeptanzkriterien
 
@@ -189,3 +195,6 @@ Nachgesehen am 2026-11-20:
 - **2026-12-02 (Fortsetzung)** — Rollengang an der Kopie der echten DB (:5207, Migration lief ein), über die API als Vater und Sohn (Testjunge): anlegen 201; Abgabe ohne Foto → 400 `validation_error`; kein Bild → 400 `media_not_an_image`; **sechs Fotos → 400 `homework_photo_limit`**; zwei Fotos → `Submitted`, beide 300×400 neu kodiert. Annehmen/Nacharbeit nur in der E2E (grün), an der Kopie wegen des Halts nicht mehr gefahren. Bleibt `in-arbeit`: Sprint A geht nur als Ganzes, B-762/B-763 warten auf B-1322.
 - **2026-12-02** — Rollengang erledigt: E2E `hausaufgabe.spec.ts` **1 passed** nach B-1322, dazu der API-Gang an der Kopie (sechstes
   Foto → `homework_photo_limit`). **Nicht abgenommen**, weil die Lesart der Grenze (je Prüfrunde) Vater-Frage 4 ist.
+- **2026-12-02** — Vater-Fragen gegrillt: Frage 4 → Entscheidung 8 (je Prüfrunde, wie gebaut). Frage 3 → Entscheidung 9:
+  WebUntis-Hausaufgaben ohne Foto, „Ja, erledigt“ erledigt sofort. **Neue Arbeit:** AK 5 gilt nur noch für vom Vater angelegte
+  Hausaufgaben; der Server muss die Abgabe ohne Foto für WebUntis-Aufgaben wieder zulassen (heute `400`). `wartet_auf` aufgehoben.

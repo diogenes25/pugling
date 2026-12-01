@@ -208,3 +208,10 @@ Sohn sieht die Frist und gibt auch mit der Kamera mehrere Fotos ab.
   Ratsche; davor 3066/3066 mit Exit 1 (Ratsche) und im ersten Lauf 3058/3059 (Fremdschlüssel-Liste). `dotnet format Pugling.sln
   --verify-no-changes` Exit 0. Frontend Vitest 1637/1637, `tsc -b` sauber. E2E: nicht gelaufen.
 - **Migration:** `20261201142451_HausaufgabenFotos`, rein additiv, an der Kopie geprobt (Zahlen in Runde A).
+
+### Antworten des Vaters auf die Fragen 3–5 (2026-12-02)
+
+- **3:** nein – WebUntis-Hausaufgaben (B-1260) brauchen kein Foto; „Ja, erledigt“ erledigt sie sofort, ohne Annahme, ohne Foto-Knopf
+  (B-761 Entscheidung 9, B-763 Entscheidung 4).
+- **4:** ja – fünf Fotos je Prüfrunde, wie gebaut (B-761 Entscheidung 8).
+- **5:** ja, vor der Abnahme – `PenaltyWaived` am `HomeworkResponse`, keine Malus-Drohung in der Pause (B-763 Entscheidung 5).
