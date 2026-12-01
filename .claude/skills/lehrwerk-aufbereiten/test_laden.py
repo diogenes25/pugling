@@ -216,5 +216,45 @@ class Sprachfrage(unittest.TestCase):
         self.assertEqual(self.hinweise({}, [("Lyon", "Frankreich")]), [])
 
 
+
+class Grundform(unittest.TestCase):
+    """B-1221: ein schon vorhandener Eintrag einer gebeugten Form bekommt seine Grundform auch dann, wenn Wortart und
+    Verbangaben schon stimmen. Vorher hing der PATCH allein am Vergleich von partOfSpeech/noun/verb."""
+
+    def test_vorhandene_form_ohne_grundform_wird_verknuepft(self):
+        # Rot, wenn load_vocabulary baseFormId nicht vergleicht: dann geht kein PATCH für "is" hinaus.
+        calls = []
+
+        class Store:
+            def call(self, method, path, body=None):
+                calls.append((method, path, body))
+                if method == "POST":
+                    # Der Server findet beide Einträge schon vor; die Form trägt dieselben Angaben, aber keine Grundform.
+                    known = {"be": {"id": 1, "key": "en_be_de_sein"}, "is": {"id": 2, "key": "en_is_de_ist"}}[body["word"]]
+                    return {**known, "partOfSpeech": body.get("partOfSpeech"), "verb": body.get("verb"), "baseFormId": None}
+                return {"id": 2, "key": "en_is_de_ist"}
+
+        rows = [(1, {"wort": "be", "uebersetzung": "sein", "wortart": "verb"}),
+                (2, {"wort": "is", "uebersetzung": "ist", "wortart": "verb", "grundform": "be"})]
+        laden.load_vocabulary(Store(), rows, "en", "de")
+
+        patches = [(path, body) for method, path, body in calls if method == "PATCH"]
+        self.assertEqual(patches, [("/creator/vocabulary/2", {"partOfSpeech": "Verb",
+                                                              "verb": {"isBaseForm": False, "infinitive": "be"},
+                                                              "baseFormKey": "en_be_de_sein"})])
+
+    def test_vorhandene_grundform_ohne_aenderung_bleibt_unberuehrt(self):
+        # Gegenprobe: ein Eintrag, der schon alles trägt, bekommt keinen PATCH (Rot, wenn der Vergleich immer anschlägt).
+        calls = []
+
+        class Store:
+            def call(self, method, path, body=None):
+                calls.append((method, path, body))
+                return {"id": 1, "key": "en_be_de_sein", "partOfSpeech": body.get("partOfSpeech"), "verb": body.get("verb"),
+                        "baseFormId": None}
+
+        laden.load_vocabulary(Store(), [(1, {"wort": "be", "uebersetzung": "sein", "wortart": "verb"})], "en", "de")
+        self.assertEqual([m for m, _, _ in calls], ["POST"])
+
 if __name__ == "__main__":
     unittest.main()

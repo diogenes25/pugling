@@ -543,14 +543,45 @@ public class BirkenbihlController(PuglingDbContext db, ExerciseTypeRegistry regi
         var pending = config.Sentences.SelectMany((s, si) => s.Decoding.Select((w, wi) => (si, wi, w)))
             .Where(x => x.w.VocabularyId is null && !string.IsNullOrWhiteSpace(x.w.Gloss)).ToList();
         if (pending.Count == 0) return;
-        var vocabs = await store.GetOrCreateManyAsync(config.LearningLang, config.NativeLang,
-            pending.Select(x => (x.w.LearningWord, x.w.Gloss!.Trim())).ToList(), ct: ct);
-        await Db.SaveChangesAsync(ct);
+        var ids = await AnchorAsync(config, [.. pending.Select(x => (x.w.LearningWord, x.w.Gloss!.Trim()))], ct);
         for (var n = 0; n < pending.Count; n++)
         {
             var (si, wi, w) = pending[n];
-            config.Sentences[si].Decoding[wi] = w with { VocabularyId = vocabs[n].Id };
+            config.Sentences[si].Decoding[wi] = w with { VocabularyId = ids[n] };
         }
+    }
+
+    /// <summary>
+    /// B-1221: the store entries of glossed words, in input order. A word first takes what the decoder's folded search
+    /// finds with the same meaning - "ville"/"Stadt" is the stored "la ville"/"die Stadt", the article on either side being
+    /// no difference of meaning. Only without such a hit is an entry created, spelled as the text has it: lowering a
+    /// sentence start would also lower a name ("Tom"), and the store's identity ignores case anyway.
+    /// </summary>
+    private async Task<IReadOnlyList<int>> AnchorAsync(BirkenbihlConfig config, IReadOnlyList<(string Word, string Gloss)> words,
+        CancellationToken ct)
+    {
+        var lookups = await decoder.LookupAsync(config.LearningLang, config.NativeLang, string.Join(' ', words.Select(w => w.Word)), ct);
+        var hits = lookups.GroupBy(l => l.Surface.ToLowerInvariant())
+            .ToDictionary(g => g.Key, g => g.First().Candidates, StringComparer.Ordinal);
+        var found = words.Select(w => hits.GetValueOrDefault(w.Word.ToLowerInvariant())?
+            .FirstOrDefault(h => SameMeaning(h.Translation, w.Gloss, config.NativeLang))?.Id).ToList();
+
+        var missing = Enumerable.Range(0, words.Count).Where(n => found[n] is null).ToList();
+        if (missing.Count == 0) return [.. found.Select(id => id!.Value)];
+        var created = await store.GetOrCreateManyAsync(config.LearningLang, config.NativeLang, [.. missing.Select(n => words[n])], ct: ct);
+        await Db.SaveChangesAsync(ct);
+        for (var m = 0; m < missing.Count; m++) found[missing[m]] = created[m].Id;
+        return [.. found.Select(id => id!.Value)];
+    }
+
+    private static bool SameMeaning(string translation, string gloss, string nativeLang)
+    {
+        static string Bare(string text, string language)
+        {
+            var normalized = StageMechanics.Normalize(text);
+            return StageMechanics.WithoutLeadingArticle(normalized, language) ?? normalized;
+        }
+        return Bare(translation, nativeLang) == Bare(gloss, nativeLang);
     }
 
     /// <summary>
@@ -656,9 +687,8 @@ public class BirkenbihlController(PuglingDbContext db, ExerciseTypeRegistry regi
         {
             // Free gloss: anchor it in the store anyway, so every word in use sits there and is linked.
             var gloss = body.Gloss.Trim();
-            var vocab = await store.GetOrCreateAsync(config.LearningLang, word.LearningWord, config.NativeLang, gloss, ct: ct);
-            await Db.SaveChangesAsync(ct);
-            updated = word with { Gloss = gloss, VocabularyId = vocab.Id };
+            var ids = await AnchorAsync(config, [(word.LearningWord, gloss)], ct);
+            updated = word with { Gloss = gloss, VocabularyId = ids[0] };
         }
 
         sentence.Decoding[index] = updated;
@@ -679,9 +709,11 @@ public class BirkenbihlController(PuglingDbContext db, ExerciseTypeRegistry regi
     private async Task<(Vocabulary? Form, string? Refusal)> ConfirmFormAsync(BirkenbihlConfig config, string learningWord, Vocabulary baseForm,
         BaseFormConfirmation confirmation, string? gloss, CancellationToken ct)
     {
-        var lowered = learningWord.ToLowerInvariant();
-        var form = await Db.Vocabularies.FirstOrDefaultAsync(v => v.SourceLanguage == config.LearningLang
-            && v.TargetLanguage == config.NativeLang && v.BaseFormId == baseForm.Id && v.Word.ToLower() == lowered, ct);
+        // Compared here, not in SQL (B-1221): SQLite's lower() folds ASCII only, so a form first stored at a sentence start
+        // ("Était") never met "était". The forms of one base form are few.
+        var form = (await Db.Vocabularies.Where(v => v.SourceLanguage == config.LearningLang
+                && v.TargetLanguage == config.NativeLang && v.BaseFormId == baseForm.Id).ToListAsync(ct))
+            .FirstOrDefault(v => string.Equals(v.Word, learningWord, StringComparison.OrdinalIgnoreCase));
         form ??= await store.GetOrCreateAsync(config.LearningLang, learningWord, config.NativeLang,
             string.IsNullOrWhiteSpace(gloss) ? baseForm.Translation : gloss.Trim(), PartOfSpeech.Verb, ct);
         if (form.Id == baseForm.Id)
