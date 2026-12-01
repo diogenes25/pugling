@@ -36,6 +36,20 @@ const knoten = (titel: string) => screen.getByRole("link", { name: new RegExp(`^
  * auch zeigt. Je Fall steht dabei, welche Änderung ihn rot macht.
  */
 describe("Knoten auf dem Lernpfad", () => {
+  it("zeigt an einer Aufgabe des Tagesplans, warum sie heute dran ist (B-1206)", () => {
+    // Rot, wenn der Knoten die Begründung verschluckt (weder sichtbar noch vorgelesen) oder sie an einer Position ohne
+    // geltende Aufgabe erfindet.
+    const { container } = zeige([
+      position({ positionId: 1, exerciseTitle: "Mit Aufgabe", taskReason: "2 fällige Wiederholungen" }),
+      position({ positionId: 2, exerciseTitle: "Ohne Aufgabe", taskReason: null }),
+    ]);
+    expect(knoten("Mit Aufgabe").getAttribute("aria-label")).toContain("Warum heute: 2 fällige Wiederholungen");
+    expect(knoten("Ohne Aufgabe").getAttribute("aria-label")).not.toContain("Warum heute");
+    const gruende = container.querySelectorAll(".pfad-grund");
+    expect(gruende).toHaveLength(1);
+    expect(gruende[0].textContent).toBe("2 fällige Wiederholungen");
+  });
+
   it("gibt einer freien Position kein Häkchen, einer erfüllten Pflicht schon", () => {
     // B-467. Rot, wenn der Knoten `goalMet` ungeprüft zeigt – oder wenn das Häkchen ganz wegfällt.
     zeige([

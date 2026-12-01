@@ -160,6 +160,26 @@ public class DailyEvaluationService(PuglingDbContext db, PositionProgressService
     }
 
     /// <summary>
+    /// The child's own curve (B-1206): consolidated words per evaluated day of the window, summed over the subjects, oldest first.
+    /// Only stored rows count - today is still running and never part of it - and nothing but day and count leaves this method.
+    /// </summary>
+    public async Task<ProgressCurveResponse> CurveAsync(int childId, CancellationToken ct)
+    {
+        await EnsureClosedDaysAsync(childId, ct);
+        var first = learningDay.Today.AddDays(-WindowDays);
+        var days = await db.EvaluatedDays.AsNoTracking()
+            .Where(d => d.ChildId == childId && d.Day >= first)
+            .Select(d => d.Day).ToListAsync(ct);
+        var sums = (await db.DailyEvaluations.AsNoTracking()
+                .Where(d => d.ChildId == childId && d.Day >= first)
+                .Select(d => new { d.Day, d.ConsolidatedWords }).ToListAsync(ct))
+            .GroupBy(d => d.Day).ToDictionary(g => g.Key, g => g.Sum(d => d.ConsolidatedWords));
+        // Ordered in memory, like the list: SQLite cannot order by DateOnly in every provider version.
+        return new ProgressCurveResponse(days.Distinct().Order()
+            .Select(d => new ProgressCurvePoint(d, sums.GetValueOrDefault(d))).ToList());
+    }
+
+    /// <summary>
     /// The profile per subject over the last 7 and 28 closed days, from the stored rows only (decision 2 of B-733, AK 4).
     /// </summary>
     public async Task<EvaluationProfileResponse> ProfileAsync(int childId, CancellationToken ct)

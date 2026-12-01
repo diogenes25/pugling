@@ -88,6 +88,19 @@ public class DailyPlanner(PuglingDbContext db, LearningDay learningDay, DutyCale
     }
 
     /// <summary>
+    /// The child's reason (<see cref="DailyPlanRules.ChildReason"/>) of each task in force for the child on <paramref name="day"/>, per
+    /// position (B-1206): only an enforced plan's tasks bind the child (a shadow plan does not, B-734), and a struck task owes nothing
+    /// (B-1203). Two tasks of a day on one position are not prevented by a constraint; the first by rank wins, never an exception.
+    /// </summary>
+    public async Task<Dictionary<int, string>> TaskReasonsAsync(int childId, DateOnly day, CancellationToken ct) =>
+        (await db.DailyTasks.AsNoTracking()
+            .Where(t => t.DailyPlan!.ChildId == childId && t.DailyPlan.Day == day && t.DailyPlan.Mode == PlannerMode.Enforced
+                && t.StruckAt == null && t.PlanPositionId != null)
+            .Select(t => new { Position = t.PlanPositionId!.Value, t.Order, t.Reason })
+            .ToListAsync(ct))
+        .GroupBy(t => t.Position).ToDictionary(g => g.Key, g => DailyPlanRules.ChildReason(g.MinBy(t => t.Order)!.Reason));
+
+    /// <summary>
     /// <see cref="EnsureTodayAsync"/> for the request paths (the child's login and day view, the supervisor's list): a failure is
     /// logged and swallowed. A plan that cannot be made must never cost the child the app or hide the supervisor's stored plans;
     /// the timer or the next access tries again.

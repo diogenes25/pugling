@@ -230,6 +230,10 @@ public sealed class StudentApi(HttpClient http)
     public Task<TodayResponse> GetTodayAsync(int childId, CancellationToken ct = default) =>
         Http.GetAsync<TodayResponse>($"{Root}/children/{childId}/today", ct);
 
+    /// <summary>The child's own curve: consolidated words per evaluated day of the last four weeks (B-1206).</summary>
+    public Task<ProgressCurveResponse> GetProgressCurveAsync(int childId, CancellationToken ct = default) =>
+        Http.GetAsync<ProgressCurveResponse>($"{Root}/children/{childId}/progress-curve", ct);
+
     // ---------------------------------------------------------------- Class tests
 
     /// <summary>The child's upcoming class tests, earliest first, without grade (B-750).</summary>

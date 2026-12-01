@@ -11,6 +11,7 @@ vertragsbruch: nein
 quelle: B-644
 grund: ""
 ersetzt_durch: []
+nachgeschaut: "2026-12-01"
 ---
 
 # B-737 · Stichtag: Reset von Lernstand und Plänen und Umschalten auf den scharfen Planer (B-644, Etappe E3b)
@@ -179,3 +180,9 @@ und [B-739](B-739-foerder-uebungen-und-zusammenfassung.md), die den scharfen Pla
   - `PATCH Enforced` vorher: `400` mit Verweis auf den Stichtag. Falscher Name: `400`. Zweiter Aufruf und Ausschalten danach: `409`.
   - Der Reset nimmt die laufenden Klausurpläne mit. Den Zeitpunkt setzt der Vater, die Maske warnt.
 - **2026-11-29** — **abgenommen** (`d89525a6`): Rollengang Vater an der Kopie und per E2E, Sohn und Creator als Regressionszeugen; Suite 2822/2822, Vitest 1553/1553. Protokoll: `docs/pm-sitzung-2026-11-29-a.md`, Runde 2.
+- **2026-12-01** — Nachschau (Nachtlauf 2026-12-01, Retro Sprint 1), kein Fund. Geprüft: (1) `frontend/e2e/stichtag.spec.ts` lief
+  am 2026-12-01 nach 6 Uhr grün (AK 8, mit `tagesplan-schatten.spec.ts` 2 passed); (2) AK 2/5: der Moduswechsel ist der erste
+  Schreibschritt der Transaktion, bedingt auf `PlannerMode != Enforced` (`PlannerCutoffService.cs:58–63`), alle Löschungen bis zum
+  Commit `:76` – ein zweiter Aufruf findet keine Zeile und löscht nichts; (3) AK 7: der Plan des Stichtags selbst ist leer, weil er
+  aus null Positionen nach dem Commit entsteht (`:80–84`) – das ist B-1039 Entscheidung, kein Entgleiten; Pflicht aus Tagesaufgaben
+  beginnt am Folgetag. Folge für Tests: [B-1301](B-1301-e2e-naht-fuer-scharfen-tagesplan.md).

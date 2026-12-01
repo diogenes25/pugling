@@ -12,6 +12,7 @@ quelle: B-537 (Teil c, Entscheidungen 8–10)
 unverifiziert: false
 grund: ""
 ersetzt_durch: []
+wartet_auf: "Vater: gilt B-580 nach dem Leitbild Privatlehrer noch?"
 ---
 
 # B-580 · Plan aus Unit: ein Kapitel wird in einem Schritt zum Vier-Wochen-Plan
@@ -236,3 +237,4 @@ B-539 (keine Migration, kein Bruch).
 - 2026-11-15 · `geschaetzt` im Backlog-Lauf 2026-11-15: L, beides, keine Migration, kein Vertragsbruch; nach B-539
   (Teil A) bauen.
 - **2026-11-15** — umnummeriert von B-540 auf B-580: die Id war auf `origin/main` schon vergeben (main belegt bis B-552, der Backlog-Lauf vom 2026-11-15 bis B-584). Inhalt unverändert.
+- **2026-12-01** — Nachtlauf: **nicht gebaut, angehalten.** Die Story (geschätzt 2026-11-15) baut einen festen Vier-Wochen-Plan, den der Vater je Unit auslöst. Am 2026-11-19 hat der Vater die Richtung geändert (`docs/leitbild-privatlehrer.md`): der Plan entsteht täglich je Fach (B-644, Tagesplaner seit B-734/B-737 gebaut), der Vater soll nicht tiefer in die Plan-Steuerung. Frage an den Vater: B-580 verwerfen, oder als Lieferant des Stoffs für den Tagesplaner (Unit → Positionen ohne feste Taktung) neu zuschneiden?

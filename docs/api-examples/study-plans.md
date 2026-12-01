@@ -679,7 +679,8 @@ Response — `HTTP 200`:
         "planTitle": "Doku-Lehrplan",
         "subjectName": "Doku-Fach",
         "imprintedCount": 0,
-        "build": null
+        "build": null,
+        "taskReason": null
       }
     ],
     "rewardsUnlocked": true

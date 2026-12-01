@@ -70,3 +70,15 @@ public record KnowledgeJump(int From, int To);
 /// <summary>A logged answer event from the item history.</summary>
 public record HistoryResponse(DateTime At, string Source, int StageValue, string? GivenAnswer,
     bool WasCorrect, int? PlanPositionId);
+
+/// <summary>One day of the child's own curve (B-1206).</summary>
+/// <param name="Day">An evaluated learning day.</param>
+/// <param name="ConsolidatedWords">Right answers that moved a word into the top box that day, summed over the subjects.</param>
+public record ProgressCurvePoint(DateOnly Day, int ConsolidatedWords);
+
+/// <summary>
+/// The child's own curve (B-1206): the evaluated days of the last four weeks, oldest first. Deliberately only day and count - no
+/// error kinds, no wrong answers and nothing of another child (B-644 decision 13).
+/// </summary>
+/// <param name="Points">One point per evaluated day.</param>
+public record ProgressCurveResponse(IReadOnlyList<ProgressCurvePoint> Points);

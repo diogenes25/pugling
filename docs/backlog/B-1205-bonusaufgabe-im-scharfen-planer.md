@@ -11,6 +11,7 @@ vertragsbruch: nein
 quelle: B-738
 grund: ""
 ersetzt_durch: []
+wartet_auf: "Vater: Vorschlagsregel der Bonusaufgabe (Fragen im Verlauf)"
 ---
 
 # B-1205 · Der scharfe Planer schlägt eine Bonusaufgabe vor
@@ -46,3 +47,13 @@ bringt.
 ## Verlauf
 
 - **2026-11-29** — angelegt durch Teilung von B-738 (Nachtlauf A), `geschaetzt` mit den geerbten Entscheidungen.
+- **2026-12-01** — Nachtlauf: **angehalten, nicht gebaut** (Freigabe 8, „zu früh geschätzt“). Die Entscheidungen sagen, *was* eine
+  Bonusaufgabe ist, aber nicht, *welche* Übung der Planer vorschlägt. Nachgesehen in `DailyPlanRules.Compose`
+  (`Services/Supervisor/DailyPlanRules.cs`): Positionen über dem Aufgaben-Deckel fallen heute still weg (Warnung „… fielen über den
+  Deckel“). B-644 nennt als **Vorschlag** (Abschnitt „Der Planer ist regelbasiert“, Regel 7) „Was über den Deckel hinausgeht oder Kür
+  ist, wird Bonusaufgabe“, aber das ist keine nummerierte Entscheidung. Fragen an den Vater:
+  1. Woraus wählt der Planer die Bonusaufgabe: die erste Position über dem Deckel, die schwächste Position, oder etwas anderes?
+  2. Wie viele Bonusaufgaben gibt es am Tag, und was passiert an einem Tag, an dem nichts über den Deckel fällt (kein Vorschlag oder
+     eine Ersatzregel)?
+  3. Spielt die Bonusaufgabe die Übung der Position (Fortschritt zählt) oder als freies Bonus-Training ohne Lernstand?
+  Dazu fehlen für `geschaetzt` Angriffsplan und Testweg.

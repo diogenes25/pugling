@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/lehrplan, bereich/training, bereich/auswertung, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/lehrplan, bereich/training, bereich/auswertung, rolle/supervisor]
 aliases: [Tagesaufgabe streichen, Notbremse des Vaters, Eingriff Streichen]
-status: in-arbeit
+status: abgenommen
 prio: P1
 art: Wunsch
 groesse: M
@@ -11,6 +11,7 @@ vertragsbruch: nein
 quelle: B-738
 grund: ""
 ersetzt_durch: []
+nachgeschaut: "2026-12-01"
 ---
 
 # B-1203 · Der Vater streicht eine nicht begonnene Tagesaufgabe
@@ -121,3 +122,42 @@ Vitest für die Maske.
   - Migrationsprobe an einer Kopie der echten DB.
   - Rollengang Vater (Kopie/E2E).
 - **2026-11-29** — Merge `merge-1129`: `frontend-reviewer` bestätigte die vier offenen Funde. Behoben in `7f45504c`: Neu-Lesen auch nach Ablehnung, Knopfname je Zeile, Test trennt Rang und Id (rote Proben je am erwarteten Test). Der Vermerk „von dir gestrichen“ ist eine Entscheidung → [B-1240](B-1240-gestrichen-von-dir-bei-mehreren-betreuern.md). Migration `TagesaufgabeGestrichen` (neu erzeugt als `20261129214700`, hinter `SchulZugang`) an einer Kopie der echten DB geprobt. Weiter offen: Mutanten-Probe, Rollengang.
+- **2026-12-01** — Nachtlauf, Sprint 1. Der bisher ungedeckte Dosis-Filter bekam einen Test:
+  `TagesdosisScharfTests.Gestrichene_Aufgabe_Setzt_Keine_Dosis` (gestrichene Aufgabe mit 0 neuen Wörtern → die Runde fällt auf die
+  gespeicherte Dosis 2 zurück, erwartet Karten `[0,1,2,3]`). Rot unter Mutante M2 (Filter `StruckAt == null` in
+  `EnforcedTaskNewWordsAsync` entfernt); vorher deckte ihn laut Eintrag vom 2026-11-29 kein Test. Mutanten-Probe
+  (`mutant-probe.py`, Debug, Filter `TagesplanEingriffeTests|TagesdosisScharfTests`, Stand `e3e35762` + geändert), 18 Zeilen:
+
+  | Mutante | Stelle | erwartet | gemessen |
+  |---|---|---|---|
+  | M1 | `DutyCalendar.cs:32` Senke ohne `StruckAt`-Filter | rot | rot |
+  | M2 | `PositionPlayService.cs:288` Dosis ohne `StruckAt`-Filter | rot | rot |
+  | M3 | `PositionProgressService.cs:723` `DoneAt`-Stempel ohne `StruckAt`-Filter | rot | **grün** |
+  | M4 | `PositionProgressService.cs:1100` Aufgaben-Malus ohne `StruckAt`-Filter | rot | rot |
+  | M5 | `DailyPlanner.cs:203` „gestern offen“ ohne `StruckAt`-Filter | rot | rot |
+  | M6 / M6b | `DailyTaskStrikeService.cs:46` `task_not_today` (`if (false)` / `Day == MinValue`) | rot | ungemessen (CS0162) / rot |
+  | M7 / M7b | `:47` `task_not_enforced` | rot | ungemessen (CS0162) / rot |
+  | M8 | `:54` Begonnen-Prüfung `> 99` | rot | rot |
+  | M9 | `:68` `StrikableAsync` ohne `StruckAt`-Filter | rot | rot |
+  | M10 / M10b | `:90` Test-Antworten zählen als begonnen | rot | ungemessen (kompiliert nicht) / rot |
+  | M11 | `:97` Vater-Testvorschau zählt als begonnen | rot | rot |
+  | M12 | `:103` erfülltes Ziel (`DoneAt`) zählt nicht als begonnen | rot | rot |
+  | M13 | `DailyEvaluationService.cs:379` Zähler `TasksStruck` = 0 | rot | rot |
+  | M14 / M14b | `:48` Vorab-Prüfung „schon gestrichen“ | rot / grün | ungemessen (CS0162) / grün |
+
+  Grundlinie nach dem Zurückspielen beider Läufe grün. Zwei grüne Zeilen mit Begründung, beide ohne Beleg im Sinne von pm-loop
+  Step 5: **M3** – eine gestrichene Aufgabe bekommt ohne den Filter einen `DoneAt`-Stempel, den kein Leser einer gestrichenen
+  Aufgabe auswertet (nachgerechnet per `grep DoneAt` im Backend: Malus `PositionProgressService.cs:1100`, „gestern offen“ `DailyPlanner.cs:216` und
+  „begonnen“ `DailyTaskStrikeService.cs:83/103` lesen `DoneAt` nur an Aufgaben, die sie vorher selbst auf `StruckAt == null` bzw. auf
+  streichbare Aufgaben eingeengt haben; `ChildDailyPlansController.cs:76` gibt `DoneAt` nicht heraus).
+  Der Filter ist Verteidigung, kein Verhalten. **M14b** – die Vorab-Prüfung ist ein Schnellweg: ohne sie liefert das bedingte
+  `ExecuteUpdate` (`:51–53`) dieselbe `409 task_struck`; als grün erwartet und grün gemessen.
+- **2026-12-01** — **abgenommen** (Nachtlauf 2026-12-01, Sprint 1). Belege: Test `93e4f544`; Suite (Release) **3006/3006**, Vitest
+  **1611/1611**; Mutanten-Probe oben; Reviews aus Nachtlauf A und `merge-1129` (alle Funde behoben, „von dir gestrichen“ ist
+  [B-1240](B-1240-gestrichen-von-dir-bei-mehreren-betreuern.md)); **Rollengang Vater** im Browser an der DB-Kopie (Sitzungslog
+  `pm-sitzung-2026-12-01-nachtlauf.md`, Runde 2): Knopf je Aufgabe, Rückfrage, Banner, Vermerk statt Knopf, zweites Streichen `409`,
+  Auswertung „2 Aufgaben, 1 von dir gestrichen“, beim Sohn danach keine Begründung und 0/1 statt 0/2 Ziele. Den scharfen Plan setzte
+  dort SQL, weil der Planer erst ab 6 Uhr und am Stichtag leer komponiert ([B-1301](B-1301-e2e-naht-fuer-scharfen-tagesplan.md)).
+- **2026-12-01** — Nachschau (Retro Sprint 2), kein Fund: `TaskReasonsAsync` hat genau einen Aufrufer (`ChildTodayController.cs:39`),
+  kein Student-Controller oder -Service gibt `DailyTask.Reason` sonst heraus (grep `.Reason` in `Controllers/Student`, `Services/Student`),
+  `ProgressCurvePoint` trägt nur `Day` und `ConsolidatedWords` (`Pugling.Contracts/Student/ProgressDtos.cs:77`).

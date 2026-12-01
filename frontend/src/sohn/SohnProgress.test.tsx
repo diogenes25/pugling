@@ -13,6 +13,7 @@ const plans = vi.fn();
 const overview = vi.fn();
 const overviewProgress = vi.fn();
 const weekCoins = vi.fn();
+const progressCurve = vi.fn();
 const STALE = 99;
 
 vi.mock("./SohnApp", () => ({ useSohn: () => ({ planId: STALE, setPlanId, childId: 7, celebrate: () => {} }) }));
@@ -28,11 +29,12 @@ vi.mock("../lib/api", async (importOriginal) => {
       overview: (...a: unknown[]) => overview(...a),
       overviewProgress: (...a: unknown[]) => overviewProgress(...a),
       weekCoins: () => weekCoins(),
+      progressCurve: (...a: unknown[]) => progressCurve(...a),
     },
   };
 });
 
-const { SohnProgress } = await import("./SohnProgress");
+const { EigeneKurve, SohnProgress } = await import("./SohnProgress");
 
 const plan = (id: number, isPlayable: boolean): PlanResponse => ({
   id, childId: 7, title: `Plan ${id}`, startDate: "2026-10-01", endDate: "2026-12-01", active: true, positionCount: 1,
@@ -48,6 +50,7 @@ beforeEach(() => {
     : Promise.resolve({ title: `Plan ${id}`, today: { goalsMet: 0, goalsTotal: 0, positions: [] }, currentStreak: 0 }));
   overviewProgress.mockReset().mockResolvedValue({ days: [], totalPoints: 0, daysComplete: 0, totalDays: 7, currentStreak: 0 });
   weekCoins.mockReset().mockResolvedValue({ weekStart: "2026-11-09", thisWeek: 0, lastWeekSoFar: 0, lastWeekTotal: 0 });
+  progressCurve.mockReset().mockResolvedValue({ points: [] });
 });
 
 const renderProgress = () => render(<MemoryRouter><SohnProgress /></MemoryRouter>);
@@ -169,5 +172,68 @@ describe("Erfolge, Wochenvergleich", () => {
     // Die Antwort erst ankommen lassen – sonst prüfte die Zeile den Stand davor und bliebe immer grün.
     await act(async () => {});
     expect(screen.queryByText(/Diese Woche/)).toBeNull();
+  });
+});
+
+/*
+ * B-1206: die eigene Kurve auf der Erfolge-Seite – gefestigte Wörter je ausgewertetem Tag, nur aus dem eigenen Endpunkt.
+ */
+describe("Eigene Kurve", () => {
+  const zeigeKurve = () => render(<MemoryRouter><EigeneKurve childId={7} /></MemoryRouter>);
+
+  // Rot, wenn die Kurve ein anderes Kind lädt oder je Tag nicht einen Balken zeichnet.
+  it("zeichnet je ausgewertetem Tag einen Balken und nennt die Summe", async () => {
+    progressCurve.mockResolvedValue({ points: [
+      { day: "2026-11-28", consolidatedWords: 3 }, { day: "2026-11-30", consolidatedWords: 5 },
+    ] });
+    const { container } = zeigeKurve();
+
+    const bild = await screen.findByRole("img", { name: "8 gefestigte Wörter an 2 ausgewerteten Tagen" });
+    expect(progressCurve).toHaveBeenCalledWith(7);
+    const balken = [...bild.querySelectorAll("rect")].map((r) => Number(r.getAttribute("height")));
+    // Je Tag ein Balken, und die Höhen stehen im Verhältnis der Zahlen: rot, wenn die Skalierung kippt oder fest ist.
+    expect(balken).toHaveLength(2);
+    expect(balken[0] / balken[1]).toBeCloseTo(3 / 5, 1);
+    expect(container.textContent).toContain("8 in 4 Wochen");
+  });
+
+  // So sieht „noch nichts“ am Server aus: 28 ausgewertete Tage, alle 0. Rot, wenn die Karte dann ein leeres Bild zeigt.
+  it("zeigt ohne gefestigtes Wort den Hinweis statt leerer Balken", async () => {
+    progressCurve.mockResolvedValue({ points: Array.from({ length: 28 }, (_, i) => ({
+      day: `2026-11-${String(i + 1).padStart(2, "0")}`, consolidatedWords: 0,
+    })) });
+    zeigeKurve();
+
+    expect(await screen.findByText(/Noch kein Wort ganz gefestigt/)).toBeTruthy();
+    expect(screen.queryByRole("img")).toBeNull();
+  });
+
+  // Ein gefestigtes Wort steht im Singular. Rot, wenn die Plural-Form fehlt („1 gefestigte Wörter“).
+  it("spricht ein einzelnes Wort im Singular an", async () => {
+    progressCurve.mockResolvedValue({ points: [{ day: "2026-11-30", consolidatedWords: 1 }] });
+    zeigeKurve();
+
+    expect(await screen.findByRole("img", { name: "1 gefestigtes Wort an 1 ausgewerteten Tagen" })).toBeTruthy();
+  });
+
+  // Die Erfolge-Seite trägt die Karte mit dem Kind, nicht mit dem gemerkten Plan. Rot, wenn die Karte fehlt oder die Plan-Id
+  // statt der Kind-Id lädt.
+  it("steht auf der Erfolge-Seite und lädt die Kurve des angemeldeten Kindes", async () => {
+    plans.mockResolvedValue([plan(5, true)]);
+    progressCurve.mockResolvedValue({ points: [{ day: "2026-11-30", consolidatedWords: 2 }] });
+    renderProgress();
+
+    expect(await screen.findByText("📈 Meine gefestigten Wörter")).toBeTruthy();
+    expect(progressCurve).toHaveBeenCalledWith(7);
+    expect(progressCurve).not.toHaveBeenCalledWith(5);
+  });
+
+  // Beiwerk wie der Wochenvergleich: rot, wenn ein Ladefehler einen Fehlerkasten auf die Erfolge-Seite bringt.
+  it("bleibt bei einem Ladefehler still weg", async () => {
+    progressCurve.mockRejectedValue(new ApiError(500, "kaputt", "trace-2"));
+    const { container } = zeigeKurve();
+
+    await act(async () => {});
+    expect(container.textContent).toBe("");
   });
 });
