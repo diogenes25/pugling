@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/ausformuliert, bereich/doku, rolle/supervisor]
+tags: [typ/story, status/gegrillt, bereich/doku, rolle/supervisor]
 aliases: [Einzug in der Doku]
-status: ausformuliert
+status: gegrillt
 prio: P3
 art: Defekt
 groesse: ""
@@ -54,14 +54,27 @@ Formular „Verschenken / Einziehen". Schmaler als gemeldet: SKILL.md und `Super
 
 ## Offene Punkte
 
-1. **Tutorial von Hand nachziehen oder neu schreiben lassen?** Das Tutorial entsteht im Skill `supervisor` aus einem echten Lauf gegen die API;
-   ein Neuschreiben ist ein ganzer Rollenlauf für drei Zeilen Änderung. *Empfehlung:* von Hand, nur der Abschnitt „Manuelle Punkte & Verschenken", mit
-   einer Beispielzeile für einen Einzug samt Grund, und die Fassung beim nächsten Skill-Lauf ohnehin gegen den Endpunkt prüfen lassen.
-2. **Wiki-Überschrift umbenennen?** „Verschenken (Vater → Kind …)" trifft den Einzug nicht. Verweise im Wiki laufen über Paragraphen („§7", `wiki:107`),
-   nicht über den Text der Überschrift. *Empfehlung:* umbenennen in „Verschenken und Einziehen", Verweise per `grep` auf den alten Wortlaut prüfen.
-3. **Ein Tor?** Ein Test, der den Satz „zwei vater-getriebene Münz-Bewegungen" gegen den Code hält, wäre Wortklauberei. *Empfehlung:* keins; die Regel
-   „Doku zieht mit, wenn ein Endpunkt sein Verhalten ändert" steht schon in `backend/Pugling.Contracts/CLAUDE.md` für die `/// <summary>`, nicht für Wiki und Tutorial.
-   Entscheidung, ob sie dorthin gehört, liegt beim Retro, nicht bei dieser Story.
+Alle am 2026-12-01 im Dialog mit dem Vater entschieden (Entscheidungen 1-3).
+
+1. ~~Tutorial von Hand nachziehen oder neu schreiben lassen?~~ → Entscheidung 1.
+2. ~~Wiki-Überschrift umbenennen?~~ → Entscheidung 2.
+3. ~~Ein Tor?~~ → Entscheidung 3.
+
+## Entscheidungen
+
+1. **Das Tutorial wird von Hand nachgezogen,** nur der Abschnitt „Manuelle Punkte & Verschenken" (`docs/tutorial-supervisor.md:503-522`):
+   ein Einzug-Beispiel mit Grund, die Grenze −1000…1000, das Formular heißt „Verschenken / Einziehen". Die Zeilen werden gegen
+   `ChildrenController.cs:375-413` und `ManuelleBuchungTests.cs` gelesen. Kosten: Das Tutorial trägt bis zum nächsten Lauf des Skills
+   `supervisor` keinen Live-Beleg für den Einzug; ein Neuschreiben wäre ein ganzer Rollenlauf für drei Absätze.
+2. **Die Wiki-Überschrift wird umbenannt** in „Verschenken und Einziehen (Vater → Kind, 🪙 Münzen **oder** 💎 Gems)"
+   (`wiki/05-punkte-und-bonus.md:354`). Vorher `grep` nach dem alten Wortlaut und nach Anker-Links (`#verschenken`). Kosten: ein Anker von
+   außen könnte brechen; ein Fund wird gemeldet und nicht still mitgeändert.
+3. **Kein Tor und keine neue Regel in dieser Story.** Ob „Doku zieht mit, wenn ein Endpunkt sein Verhalten ändert" in eine verschachtelte
+   `CLAUDE.md` gehört, entscheidet die Retro. Kosten: der nächste Endpunkt mit geändertem Verhalten kann dieselbe Doku-Drift durchlassen;
+   ein Wort-Test (Satz gegen Code) wäre Wortklauberei und brächte keinen messbaren Nutzen (Regel: neue Regel erst messen).
+
+Außerhalb des Umfangs bleiben `.claude/skills/supervisor/SKILL.md` und `docs/REST/Supervisor.http` (gültig, siehe Ist-Stand); in
+`backend/Pugling.Api/CLAUDE.md:169-171` kommt der Einzug als dritte vater-getriebene Bewegung in einem Satz dazu.
 
 ## Akzeptanzkriterien (Entwurf)
 
@@ -76,3 +89,4 @@ Formular „Verschenken / Einziehen". Schmaler als gemeldet: SKILL.md und `Super
 
 - 2026-12-01 · angelegt aus der Nachschau zu B-1302 (Fund 1), Stellen mit Zeile belegt.
 - 2026-12-01 · `ausformuliert`: die vier gemeldeten Stellen noch einmal gelesen; SKILL.md und `Supervisor.http` sind gültig und fallen aus dem Umfang, die Aussage über das Tutorial berichtigt. Drei offene Punkte mit Empfehlung.
+- 2026-12-01 · `gegrillt`: drei Entscheidungen im Dialog mit dem Vater (Tutorial von Hand, Wiki-Überschrift umbenennen, kein Tor); Kosten je Entscheidung festgehalten.
