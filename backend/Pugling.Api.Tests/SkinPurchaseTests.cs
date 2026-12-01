@@ -96,8 +96,7 @@ public class SkinPurchaseTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         var (childId, child) = await FreshChildAsync(father, "7007");
 
         // Coins only (Manual → coins), no gems: the skin purchase must still fail on the funds check.
-        (await father.PostAsJsonAsync($"/api/v1/supervisor/children/{childId}/points",
-            new { amount = 5000, reason = "Nur Münzen" })).EnsureSuccessStatusCode();
+        await TestApi.GiftCoinsAsync(father, childId, 5000, "Nur Münzen");
 
         var res = await child.PostAsJsonAsync("/api/v1/student/me/skins/fox/purchase", new { });
         Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);

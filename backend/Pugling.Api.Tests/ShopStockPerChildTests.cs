@@ -31,8 +31,7 @@ public class ShopStockPerChildTests(PuglingWebAppFactory factory) : IClassFixtur
     {
         var id = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/supervisor/children",
             new { name = TestApi.UniqueName("Kind"), pin }));
-        (await father.PostAsJsonAsync($"/api/v1/supervisor/children/{id}/points", new { amount = 5000, reason = "Test" }))
-            .EnsureSuccessStatusCode();
+        await TestApi.GiftCoinsAsync(father, id, 5000);
         return (id, await TestApi.ChildAsync(factory, id, pin));
     }
 

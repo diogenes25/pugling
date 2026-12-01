@@ -550,12 +550,17 @@ export const FIELD_HELP = {
   grantAmount: {
     title: "Betrag",
     text: "Was du außer der Reihe gutschreibst – für etwas, das die App nicht mitbekommt, oder um "
-      + "Malus-Schulden zu erlassen.",
+      + "Malus-Schulden zu erlassen. Höchstens 1000 je Buchung.",
+  },
+  deductAmount: {
+    title: "Betrag",
+    text: "Wie viele Münzen (oder Gems) du dem Kind abziehst – gib die Zahl ohne Minus ein, höchstens 1000. "
+      + "Das Konto darf dabei ins Minus gehen; ausgleichen kannst du es über „Verschenken“.",
   },
   grantCurrency: {
     title: "Währung",
     text: "🪙 Münzen gibt das Kind im Familien-Shop für echte Belohnungen aus, 💎 Gems für Skins. Beides "
-      + "kannst du verschenken.",
+      + "kannst du verschenken oder einziehen.",
   },
 
   // ---- Schulzugang WebUntis (Kind-Seite, Reiter „Schule“, B-655) ----

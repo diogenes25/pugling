@@ -74,9 +74,10 @@ public record ChildPointsResponse(int ChildId, int Coins, int Gems, IEnumerable<
 /// <summary>
 /// Manual supervisor ledger entry: positive amount = credit/gift, negative = deduct.
 /// Via the currency, the supervisor can also <b>gift gems</b> alongside coins
-/// (reward outside the app, debt forgiveness).
+/// (reward outside the app, debt forgiveness). The amount must not be 0 and lies between -1000 and 1000; a deduction
+/// may take the balance below 0 (debt) and needs a reason, because the child reads it in its history.
 /// </summary>
-/// <param name="Amount">Amount; positive = credit/gift, negative = deduct.</param>
-/// <param name="Reason">Free-text justification for the ledger.</param>
+/// <param name="Amount">Amount, -1000 to 1000 and not 0; positive = credit/gift, negative = deduct.</param>
+/// <param name="Reason">Free-text justification for the ledger; required (not blank) for a deduction.</param>
 /// <param name="Currency">Target currency of the entry (default coins).</param>
 public record PointsEntryDto(int Amount, string Reason, Currency Currency = Currency.Coins);

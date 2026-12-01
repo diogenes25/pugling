@@ -920,8 +920,7 @@ public class ShopFlowTests(PuglingWebAppFactory factory) : IClassFixture<Pugling
     {
         var father = await TestApi.AdultAsync(factory);
         var (childId, child) = await FreshChildAsync(father, "9354");
-        (await father.PostAsJsonAsync($"/api/v1/supervisor/children/{childId}/points",
-            new { amount = 2000, reason = "Coins" })).EnsureSuccessStatusCode();
+        await TestApi.GiftCoinsAsync(father, childId, 2000, "Coins");
 
         var articleId = await CreateArticleAsync(father, new
         {
