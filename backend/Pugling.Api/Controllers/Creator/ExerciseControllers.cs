@@ -357,12 +357,34 @@ public class ClozeController(PuglingDbContext db, ExerciseTypeRegistry registry)
     /// <summary>Ensures on create/change that all store keys referenced in gaps exist.</summary>
     protected override async Task<RequestProblem?> ValidateConfigAsync(int seriesId, ClozeConfig config, CancellationToken ct = default)
     {
+        // B-650: a decoded word's store id gets the same answers as in the Birkenbihl exercise (B-387).
+        if (await VocabularyIdsProblemAsync(config.Gaps.SelectMany(g => g.Decoding ?? []).Select(w => w.VocabularyId),
+                "A decoded word's", ct) is { } idProblem)
+            return idProblem;
         var keys = config.Gaps.Where(g => !string.IsNullOrWhiteSpace(g.VocabKey))
             .Select(g => g.VocabKey!).Distinct().ToList();
         if (keys.Count == 0) return null;
         var existing = await Db.Vocabularies.Where(v => keys.Contains(v.Key)).Select(v => v.Key).ToListAsync(ct);
         var missing = keys.Except(existing).ToList();
         return missing.Count == 0 ? null : RequestProblem.UnknownReference($"Unknown vocabulary keys in gaps: {string.Join(", ", missing)}");
+    }
+
+    /// <summary>
+    /// B-650: a gap's decoding is stored with word ids 1..n in reading order and without the derived <c>_self</c> link - a
+    /// form or the decode preview sends ids 0 and links, and neither is the gap's data. An empty decoding is none.
+    /// </summary>
+    protected override void NormalizeConfig(ClozeConfig config)
+    {
+        for (var i = 0; i < config.Gaps.Count; i++)
+        {
+            var decoding = config.Gaps[i].Decoding;
+            config.Gaps[i] = config.Gaps[i] with
+            {
+                Decoding = decoding is { Count: > 0 }
+                    ? [.. decoding.Select((w, n) => w with { WordId = n + 1, Self = null })]
+                    : null,
+            };
+        }
     }
 }
 

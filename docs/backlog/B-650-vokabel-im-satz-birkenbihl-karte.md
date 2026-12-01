@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/training, rolle/student, lerntechnik/vokabeln, lerntechnik/birkenbihl]
+tags: [typ/story, status/in-arbeit, bereich/training, rolle/student, lerntechnik/vokabeln, lerntechnik/birkenbihl]
 aliases: [Vokabel im Satz, Satzkarte]
-status: geschaetzt
+status: in-arbeit
 prio: P2
 art: Wunsch
 groesse: L
@@ -11,7 +11,7 @@ vertragsbruch: nein
 quelle: "Chat mit dem Vater, 2026-11-17"
 grund: ""
 ersetzt_durch: []
-wartet_auf: ""
+wartet_auf: "AK 6 (KI-Creator wählt das Wort): Schalter in AgentCommands.cs (Revier Spur d) und Entscheidung des Vaters, siehe Verlauf 2026-12-01"
 ---
 
 # B-650 · Vokabel im Satz: Karte mit Birkenbihl-Zeile, nur die Zielvokabel ist offen
@@ -287,3 +287,71 @@ trägt eine Etappe, aber kein XL: alles hängt an einem Feld und einer Maskierun
   `decoding` im selben Commit mitziehen (`LadenFieldListTests`).
 - **2026-11-19** — Entscheidungen 2 und 8 vom Nutzer bestätigt (Lernwort maskieren, Glosse stehen lassen; Satzkarte füttert den Wort-Lernstand nicht). Die übrigen Entscheidungen warten weiter, darum bleibt `wartet_auf`.
 - **2026-11-19** — alle übrigen Entscheidungen bestätigt; baubar erst nach B-648. Stellvertretend auf Anweisung des Nutzers („nimm für alle Fragen deine Empfehlung“): die Empfehlung der Sonnet-Entscheidungen wurde übernommen.
+- **2026-12-01** — in Arbeit (Nachtlauf c, Sprint 1). Trägt technisch ohne B-648-AK 6: der Server-Teil braucht B-648 nicht,
+  der Editor ermittelt über B-648s Dekodierung (`POST creator/birkenbihl/decode`, Faltung auf `main`). Gebaut: `Gap.Decoding`
+  (Vertrag, additiv), Senke `ClozeGaps.WithDecodings` (`backend/Pugling.Api/Exercises/BuiltInExerciseTypes.cs`), aufgerufen
+  aus `ClozeExerciseType.ItemsOf` (fail closed, wenn eine Speicherlücke ohne Satzform die Lösung nicht verrät) und
+  `ExerciseContentResolver.ResolveClozeRefsAsync`; Ausblenden aller anerkannten Antworten **aller** Lücken und ihrer Wörter,
+  samt Speicherverweis des Wortes. `ClozeController`: Id-Prüfung der Dekodierung (wie B-387), Wort-Ids 1..n, `_self` weg.
+  `laden.py` FIELDS `gaps.decoding`. Frontend: `BirkenbihlDecoding` zeigt „___“ mit vorgelesenem „Lücke“; Lückentext-Formular
+  (`exerciseConfig.tsx`) mit `GapDecodingEditor` (Satz, Sprachen, Ermitteln, Bedeutungen, Zeile entfernen), Hin- und Rückweg.
+  Abweichung vom Angriffsplan: `ClozeTexts.tsx` brauchte keine Änderung (es reicht die Lücken per Spread durch).
+- **2026-12-01** — **AK 6 angehalten** (nicht gebaut): Der KI-Creator kann schwache Wörter (`--use-weak`) und
+  Schultest-Sätze (`--schultest`), aber keine Satzkarte. Es fehlen ein Schalter in `Pugling.Agent.Creator/AgentCommands.cs`
+  (Revier von Spur d, die dort gleichzeitig `--mode weakness` für B-739 baut) und das Anhängen der Dekodierung in
+  `Drafting/ClozeStrategy.cs`. Dazu eine Entscheidung, die die `## Entscheidungen` nicht hergeben: **Bekommt jeder
+  `--schultest`-Satz eine Dekodierung, oder gibt es einen eigenen Schalter (etwa `--satzkarte`)?** Und: Zählt als „hat schon
+  eine Satzkarte“ jede Lücke mit Dekodierung zu diesem Wort im Katalog oder nur eine in einem Plan des Kindes?
+  Darum bleibt die Story `in-arbeit` mit `wartet_auf`.
+- **2026-12-01** — AK-Belege (Testdatei `backend/Pugling.Api.Tests/ClozeDecodingTests.cs`): AK 1 → `Karte_blendet_das_Lernwort_…`;
+  AK 2 → `Ohne_Paar_der_eigenen_Loesung_…`; AK 3 → Theorie `Auf_keiner_Stufe_…` je `ClozeStage`-Wert (7 Fälle) plus
+  `Im_Test_steht_die_Loesung_…`, Zwei-Lücken-Fall (Risiko 1), Füllwort/Alternative/Wortgruppe (Risiko 5), Speicherlücke
+  (Resolver-Pfad), Inline-Projektion fail closed; AK 4 + AK 5 → `Satzform_gilt_Grundform_nicht` (Box 1→2 der Position);
+  AK 7 → `Put_speichert_die_Dekodierung_…` und `Unbekannte_Vokabel_…`; AK 8 → `BirkenbihlDecoding.test.tsx` „zeigt ein
+  ausgeblendetes Lernwort als Lücke“; Rundlauf → `exerciseConfig.test.ts` „Wort-für-Wort-Zeile“. Rote Probe der Feldliste
+  vor `laden.py`: `LadenFieldListTests` erwartet grün, gemessen rot („contract ClozeConfig has the levels [, gaps, gaps.decoding]“).
+- **2026-12-01** — `pugling-reviewer`: keine 🔴, drei 🟡, zwei 🟢. Alle drei 🟡 behoben (je auf den Fund-Zähler, Stand 3):
+  (R1) ein Paar mit Elision oder Satzzeichen („l'école“, „home,“) wurde nicht ausgeblendet – die Nachbarkarte verriet die
+  Lösung; jetzt zählt auch jeder Wortteil. (R2) Die Wortkasten-Stufe (B-524) hält die Bedeutung der gefragten Lücke zurück,
+  die Zeile darunter nannte sie; die Stufe bekommt keine Dekodierung (`PositionPlayService.CardFacets`). (R3) Das Löschen
+  einer Vokabel übersah Lückentext-Dekodierungen (B-386/B-387-Muster); `VocabularyStoreController` zählt sie mit. Rote
+  Proben vor dem Fix: R1 `Paar_mit_Elision_…` an `:164` rot (Karte 2 trug „l'école“), R2 Theorie-Fall `CueBoxFreeText` an `:132`
+  erwartet Null, gemessen Array, R3 `Vokabel_in_einer_Dekodierung_ist_nicht_loeschbar` an `:186` erwartet 409, gemessen 204;
+  danach Filter `ClozeDecodingTests|VocabularyStore|Cloze` 71/71 grün. 🟢 ohne Zählung: Kognaten (Glosse = Wort) als Satz im
+  `Gap`-Kommentar festgehalten; `ClozeTextsController` speichert ungeprüfte Ids der Dekodierung (nie gespielt) – zurückgestellt.
+- **2026-12-01** — `frontend-reviewer`: keine 🔴, fünf 🟡, vier 🟢. Alle fünf 🟡 behoben (je auf den Fund-Zähler, Stand **8**):
+  (F1) der Knopf „Zeile entfernen“ hieß wie das × der Lücke → „Wort-für-Wort-Zeile entfernen“; (F2) der Editor hält eigenen
+  Zustand, die Lücken-Zeilen hatten `key={i}` → Schlüssel ist die Lückennummer; (F3) ein getippter Satz blieb an einem
+  geänderten Vorschlag hängen → der Entwurf gilt nur für den Vorschlag, gegen den er getippt wurde; (F4) eine Zeile ohne das
+  gesuchte Wort blieb still stehen (der Server schickt sie dem Kind dann nicht) → Hinweis im Formular; (F5) leerer Satz gab
+  eine lokale Meldung → Knopf gesperrt (B-233). Dazu 🟢 behoben ohne Zählung: Bedeutungsfelder heißen „Bedeutung von „…““.
+  🟢 zurückgestellt als [B-1420](B-1420-satzkarte-editor-feinschliff.md). Die Proben zu F1, F3–F5 liefen als Mutanten nach dem
+  Fix (Tabelle unten), nicht als rote Probe davor; F2 ist ungemessen (kein Komponententest des ganzen Formulars).
+- **2026-12-01** — **Lauf beendet (Freigabe 3):** Mit den fünf Frontend-Funden steht der Fund-Zähler von Sprint 1 bei 8 (> 5).
+  Nicht mehr gelaufen: Re-Review über die Fixes, Sprint 2. Die Story bleibt `in-arbeit` (zusätzlich wegen AK 6).
+- **2026-12-01** — Belege nach dem letzten Edit: volle Suite `dotnet test Pugling.sln -c Release` 3074/3074 grün; Vitest 1638 Tests, nach dem Wächter-Fix (`liveRegions.test.ts`) grün; E2E `satzkarte-birkenbihl.spec.ts` (Rollengang Vater → Sohn) und `birkenbihl-unvollstaendig.spec.ts` 2/2 grün (Ports 5233/5183). M6 war zuerst grün (abweichend): der Ein-Lücken-Test konnte die Inline-Sperre nicht fangen, weil die leere eigene Lösung die Zeile ohnehin verhindert – auf einen Zwei-Lücken-Fall geschärft.
+  Mutanten-Probe (`.claude/scripts/mutant-probe.py`, Debug, nach dem letzten Code-Edit, Arbeitsbaum ungecommittet auf 46ae88ad; M6 und A2 nach Schärfung des Tests bzw. kompilierbarer Mutante neu gemessen; Grundlinie nach dem Zurückspielen grün):
+
+| Mutante | Stelle | erwartet | gemessen | Anmerkung |
+| --- | --- | --- | --- | --- |
+| M1 | backend/Pugling.Api/Exercises/BuiltInExerciseTypes.cs:646 | red | red | |
+| M2 | backend/Pugling.Api/Exercises/BuiltInExerciseTypes.cs:644 | red | red | |
+| M3 | backend/Pugling.Api/Exercises/BuiltInExerciseTypes.cs:636 | red | red | |
+| M3b | backend/Pugling.Api/Exercises/BuiltInExerciseTypes.cs:637 | red | red | |
+| M4 | backend/Pugling.Api/Exercises/BuiltInExerciseTypes.cs:669 | red | red | |
+| M5 | backend/Pugling.Api/Exercises/BuiltInExerciseTypes.cs:656 | red | red | |
+| M6 | backend/Pugling.Api/Exercises/BuiltInExerciseTypes.cs:243 | red | red | |
+| M7 | backend/Pugling.Api/Services/Shared/ExerciseContentResolver.cs:199 | red | red | |
+| M8 | backend/Pugling.Api/Services/Shared/PositionPlayService.cs:822 | red | red | |
+| M9 | backend/Pugling.Api/Controllers/Creator/VocabularyStoreController.cs:477 | red | red | |
+| M10 | backend/Pugling.Api/Controllers/Creator/ExerciseControllers.cs:384 | red | red | |
+| M11 | backend/Pugling.Api/Controllers/Creator/ExerciseControllers.cs:361 | red | red | |
+| F1 | frontend/src/components/BirkenbihlDecoding.tsx:31 | red | red | |
+| F2 | frontend/src/vater/exerciseConfig.tsx:301 | red | red | |
+| F3 | frontend/src/vater/exerciseConfig.tsx:441 | red | red | |
+| F5 | frontend/src/vater/GapDecodingEditor.tsx:17 | red | red | |
+| F6 | frontend/src/vater/GapDecodingEditor.tsx:109 | red | red | |
+| F7 | frontend/src/vater/GapDecodingEditor.tsx:68 | red | red | |
+| F8 | frontend/src/vater/GapDecodingEditor.tsx:103 | red | red | |
+| F9 | frontend/src/vater/GapDecodingEditor.tsx:69 | red | red | |
+| F10 | frontend/src/vater/GapDecodingEditor.tsx:119 | red | red | |

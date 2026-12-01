@@ -166,8 +166,9 @@ public sealed class BirkenbihlExerciseType : ExerciseTypeBase
     /// thing this method does not ask for.
     /// <para>
     /// The decoding hangs on this: <c>CardFacets</c> passes it through unconditionally, which is only safe
-    /// because this type - the only one that fills it - is never typed. Whoever makes a stage of this type typed
-    /// has to decide there whether the decoding may still travel with it.
+    /// because this type is never typed and the only other one that fills it, the cloze, blanks every solution in it
+    /// before (<c>ClozeGaps.WithDecodings</c>, B-650). Whoever makes a stage of this type typed, or lets another type
+    /// fill the decoding, has to decide there whether the decoding may still travel with it.
     /// </para>
     /// </summary>
     public override bool IsTypedStage(int stage) => false;
@@ -231,12 +232,15 @@ public sealed class ClozeExerciseType : ExerciseTypeBase
     public override IReadOnlyList<ContentItem> ItemsOf(string configJson)
     {
         var c = Deserialize<ClozeConfig>(configJson);
-        return [.. c.Gaps.Select((g, i) =>
+        IReadOnlyList<ContentItem> items = [.. c.Gaps.Select((g, i) =>
         {
             var solution = ClozeGaps.SolutionOf(g, g.Answer);
             return ClozeGaps.WithPrompt(g,
                 new ContentItem(i, c.Text, solution, Accepted(solution, g.Alternatives), Hint: null, GapIndex: g.Index));
         })];
+        // A store gap without a sentence form is solved by the store word, which this projection does not know.
+        return ClozeGaps.WithDecodings(c.Gaps, items,
+            solutionsKnown: c.Gaps.All(g => string.IsNullOrWhiteSpace(g.VocabKey) || !string.IsNullOrWhiteSpace(g.Form)));
     }
 
     /// <inheritdoc/>
@@ -599,7 +603,7 @@ public sealed class ListExerciseType : ExerciseTypeBase
 /// word or the inline answer. One place, because the provider, the store resolver and the grader all read gaps, and
 /// a path that skipped the form would grade the base form right again.
 /// </summary>
-internal static class ClozeGaps
+internal static partial class ClozeGaps
 {
     /// <summary>The gap's solution: <see cref="Gap.Form"/> if set, else <paramref name="fallback"/> (store word or inline answer).</summary>
     public static string SolutionOf(Gap gap, string fallback) =>
@@ -612,6 +616,60 @@ internal static class ClozeGaps
     /// </summary>
     public static ContentItem WithPrompt(Gap gap, ContentItem item) =>
         string.IsNullOrWhiteSpace(gap.Prompt) ? item : item with { Hint = gap.Prompt.Trim(), Passage = gap.Prompt.Trim() };
+
+    /// <summary>
+    /// B-650: hangs each gap's word-for-word decoding on its item, with the solutions blanked. The card passes the decoding
+    /// through unconditionally (<c>PositionPlayService.CardFacets</c>), so this is the one place that keeps the answer off
+    /// a typed card. A pair is blanked when its learnt word spells an accepted answer of ANY gap of the text, or one word
+    /// of it - the gaps share one text, and the neighbour's card would otherwise hand over this gap's word. The gloss stays:
+    /// it is the hint ("Tom rennt heim"). The store link goes with the word, because the store entry names it.
+    /// <para>
+    /// <paramref name="solutionsKnown"/> is false when an item's answer is not the real solution (a store gap projected
+    /// without the store): then no card gets a decoding, since nothing could be blanked reliably. A card whose own solution
+    /// has no pair gets none either - the creator left the word out, and a line that blanks nothing could reveal it later.
+    /// </para>
+    /// </summary>
+    public static IReadOnlyList<ContentItem> WithDecodings(IReadOnlyList<Gap> gaps, IReadOnlyList<ContentItem> items,
+        bool solutionsKnown)
+    {
+        if (!solutionsKnown || !gaps.Any(g => g.Decoding is { Count: > 0 })) return items;
+        var blanked = SolutionWords(items.SelectMany(i => i.AcceptedAnswers));
+        return [.. items.Select((item, i) => item with { Decoding = MaskedDecoding(gaps[i], item.Answer, blanked) })];
+    }
+
+    private static IReadOnlyList<WordPair>? MaskedDecoding(Gap gap, string solution, HashSet<string> blanked)
+    {
+        if (gap.Decoding is not { Count: > 0 } pairs) return null;
+        var own = SolutionWords([solution]);
+        if (own.Count == 0 || !pairs.Any(p => Spells(p, own))) return null;
+        return [.. pairs.Select(p => Spells(p, blanked)
+            ? p with { LearningWord = "", VocabularyId = null, Self = null }
+            : p with { Self = null })];
+    }
+
+    // A pair spells a solution when its word does, or one of its parts: the decoder keeps an elision inside a token
+    // ("l'école"), and a pair written by hand may carry a comma ("home,"). Blanking a little too much is the safe side.
+    private static bool Spells(WordPair pair, HashSet<string> words)
+    {
+        var normalized = StageMechanics.Normalize(pair.LearningWord);
+        return words.Contains(normalized)
+            || NonWord().Split(normalized).Any(part => part.Length > 0 && words.Contains(part));
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"[^\p{L}\p{N}]+")]
+    private static partial System.Text.RegularExpressions.Regex NonWord();
+
+    // A solution in its normalized spelling plus each of its words: a pair holds one token, a solution may hold two ("get up").
+    private static HashSet<string> SolutionWords(IEnumerable<string> solutions)
+    {
+        var words = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var solution in solutions.Where(s => !string.IsNullOrWhiteSpace(s)))
+        {
+            words.Add(StageMechanics.Normalize(solution));
+            foreach (var token in BirkenbihlDecodingService.Tokenize(solution)) words.Add(StageMechanics.Normalize(token));
+        }
+        return words;
+    }
 }
 
 /// <summary>

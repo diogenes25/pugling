@@ -468,16 +468,18 @@ public class VocabularyStoreController(PuglingDbContext db, VocabularyStoreServi
             if (referenced)
                 used.Add(new VocabUsage(e.Id, e.Title, e.Type.ToString(), e.SeriesUnitId, e.SeriesUnit?.Series?.SubjectId));
         }
-        // Translations and Birkenbihl decodings: an id reference in the ConfigJson. Without it, deleting the entry would
+        // Translations, Birkenbihl decodings and cloze gap decodings (B-650): an id reference in the ConfigJson. Without it, deleting the entry would
         // leave a dead id that a client sends back unchanged - and the exercise could no longer be saved (B-386, B-387).
         // The text match only pre-filters; the deserialized config decides, so an id inside a sentence does not lock.
         var idText = id.ToString(System.Globalization.CultureInfo.InvariantCulture);
         var idCandidates = await db.Exercises.AsNoTracking().Include(e => e.SeriesUnit!).ThenInclude(u => u.Series!)
-            .Where(e => (e.Type == ExerciseTypeKeys.Translation || e.Type == ExerciseTypeKeys.Birkenbihl) && e.ConfigJson.Contains(idText))
+            .Where(e => (e.Type == ExerciseTypeKeys.Translation || e.Type == ExerciseTypeKeys.Birkenbihl
+                    || e.Type == ExerciseTypeKeys.Cloze) && e.ConfigJson.Contains(idText))
             .ToListAsync(ct);
         foreach (var e in idCandidates)
         {
-            if (LinkedVocabularyIds(e).Contains(id))
+            // A cloze may reference the entry by key and by a decoded word's id; it is one usage.
+            if (LinkedVocabularyIds(e).Contains(id) && used.All(u => u.ExerciseId != e.Id))
                 used.Add(new VocabUsage(e.Id, e.Title, e.Type.ToString(), e.SeriesUnitId, e.SeriesUnit?.Series?.SubjectId));
         }
         return used;
@@ -491,6 +493,10 @@ public class VocabularyStoreController(PuglingDbContext db, VocabularyStoreServi
         ExerciseTypeKeys.Birkenbihl =>
             JsonSerializer.Deserialize<BirkenbihlConfig>(e.ConfigJson, JsonOptions)?.Sentences
                 .SelectMany(s => s.Decoding).Select(w => w.VocabularyId) ?? [],
+        // B-650: a gap's word-for-word decoding links its words by id like the Birkenbihl decoding.
+        ExerciseTypeKeys.Cloze =>
+            JsonSerializer.Deserialize<ClozeConfig>(e.ConfigJson, JsonOptions)?.Gaps
+                .SelectMany(g => g.Decoding ?? []).Select(w => w.VocabularyId) ?? [],
         _ => [],
     };
 

@@ -1,0 +1,71 @@
+import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { GapDecodingEditor, decodingHoldsSolution, gapDecodingSentence, type GapPair } from "./GapDecodingEditor";
+
+/**
+ * B-650: der Vorschlag fürs Ermitteln ist der Satz der Lücke mit eingesetzten Lösungen – nicht der ganze Text, sonst
+ * stünden die Wörter der Nachbarsätze in der Zeile dieser Lücke.
+ */
+describe("gapDecodingSentence", () => {
+  it("nimmt nur den Satz der Lücke und setzt die Lösungen ein", () => {
+    expect(gapDecodingSentence("Tom runs {{1}}. He likes {{2}}.", 2, { 1: "home", 2: "school" })).toBe("He likes school.");
+  });
+
+  it("lässt eine Lücke ohne bekanntes Wort als Platzhalter stehen", () => {
+    expect(gapDecodingSentence("Tom runs {{1}} to {{2}}.", 1, { 1: "home", 2: "  " })).toBe("Tom runs home to {{2}}.");
+  });
+});
+
+const zeile: GapPair[] = [{ learningWord: "Tom", gloss: "Tom", vocabularyId: null }, { learningWord: "home", gloss: "heim", vocabularyId: null }];
+
+function editor(props: Partial<Parameters<typeof GapDecodingEditor>[0]> = {}) {
+  const all = { value: zeile, sentence: "Tom runs home.", solutions: ["home"], vocabKey: null, onChange: vi.fn(), ...props };
+  return { ...render(<GapDecodingEditor {...all} />), props: all };
+}
+
+/** Review-Funde zum Formular (frontend-reviewer, Nachtlauf c). Je Fall die Änderung, die ihn rot macht. */
+describe("GapDecodingEditor", () => {
+  // Rot, wenn der Knopf wieder „Zeile entfernen“ heißt – so heißt das × der Lücke, ein Name träfe zwei Knöpfe.
+  it("nennt das Entfernen der Zeile anders als das Löschen der Lücke", () => {
+    editor();
+    expect(screen.queryByRole("button", { name: "Zeile entfernen" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Wort-für-Wort-Zeile entfernen" })).toBeTruthy();
+  });
+
+  // Rot, wenn der getippte Satz an einem geänderten Vorschlag hängen bleibt (Lösung „home“ → „house“).
+  it("zeigt nach einer geänderten Lösung wieder den neuen Satz, nicht den alten Entwurf", () => {
+    const { rerender, props } = editor();
+    const feld = screen.getByLabelText("Satz mit eingesetztem Wort");
+    fireEvent.change(feld, { target: { value: "Tom runs home!" } });
+    expect((feld as HTMLInputElement).value).toBe("Tom runs home!");
+
+    rerender(<GapDecodingEditor {...props} sentence="Tom runs house." />);
+
+    expect((screen.getByLabelText("Satz mit eingesetztem Wort") as HTMLInputElement).value).toBe("Tom runs house.");
+  });
+
+  // Rot, wenn ein leerer Satz wieder eine Meldung statt eines gesperrten Knopfs ergibt (B-233).
+  it("sperrt Ermitteln ohne Satz", () => {
+    editor({ value: null, sentence: "  " });
+    expect((screen.getByRole("button", { name: "Ermitteln" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  // Rot, wenn das Formular eine Zeile ohne das gesuchte Wort still stehen lässt (der Server schickt sie dem Kind nicht).
+  it("sagt, wenn das gesuchte Wort in der Zeile fehlt", () => {
+    editor({ solutions: ["house"] });
+    expect(screen.getByText(/Das gesuchte Wort fehlt in der Zeile/)).toBeTruthy();
+  });
+
+  it("schweigt, wenn die Zeile das Wort trägt – auch als Teil oder als Alternative", () => {
+    editor({ solutions: ["house", "home"] });
+    expect(screen.queryByText(/Das gesuchte Wort fehlt/)).toBeNull();
+    expect(decodingHoldsSolution([{ learningWord: "l'école", gloss: null, vocabularyId: null }], ["école"])).toBe(true);
+    expect(decodingHoldsSolution(zeile, [""])).toBe(true);
+  });
+
+  // Rot, wenn das Bedeutungsfeld nur das Wort als Namen trägt („Tom“) – der Screenreader hörte nicht, was einzutragen ist.
+  it("benennt jedes Bedeutungsfeld nach seinem Wort", () => {
+    editor();
+    expect(screen.getByLabelText("Bedeutung von „home“")).toBeTruthy();
+  });
+});

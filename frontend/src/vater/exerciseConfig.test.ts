@@ -74,6 +74,25 @@ describe("Rundlauf über die umgestellten Listenfelder", () => {
     expect(rows[1].prompt).toBe("");
   });
 
+  // B-650 AK 7: Die Wort-für-Wort-Zeile je Lücke reist hin und zurück; Ids und Links setzt der Server (wordId 0, kein
+  // `_self`), eine leere Liste heißt „keine“ (null). Rot, wenn einer der beiden Wege `decoding` vergisst – Speichern
+  // schickte sie nicht mit, und der Vollersatz löschte die gepflegten Bedeutungen.
+  it("Lückentext: die Wort-für-Wort-Zeile je Lücke überlebt den Rundlauf", () => {
+    const zeile = [{ learningWord: "Tom", gloss: "Tom", vocabularyId: null }, { learningWord: "home", gloss: "heim", vocabularyId: 7 }];
+    const { config, rows } = rundlauf("Cloze",
+      [{ index: 1, answer: "home", alternatives: [], vocabKey: null, form: "", decoding: zeile },
+       { index: 2, answer: "school", alternatives: [], vocabKey: null, form: "", decoding: [] }],
+      { text: "Tom runs {{1}}. {{2}}" });
+
+    const gaps = (config as { gaps: { decoding: unknown }[] }).gaps;
+    expect(gaps[0].decoding).toEqual([
+      { wordId: 0, learningWord: "Tom", gloss: "Tom", vocabularyId: null },
+      { wordId: 0, learningWord: "home", gloss: "heim", vocabularyId: 7 }]);
+    expect(gaps[1].decoding).toBeNull();
+    expect(rows[0].decoding).toEqual(zeile);
+    expect(rows[1].decoding).toBeNull();
+  });
+
   // B-524: Die Ablenker des Wortkastens reisen hin und zurück; leer heißt „keine“ (fehlt in der Config). Rot, wenn
   // einer der beiden Wege `cueDistractors` vergisst.
   it("Lückentext: Ablenker im Wortkasten überleben den Rundlauf", () => {

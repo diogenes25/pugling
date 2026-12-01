@@ -420,6 +420,7 @@ export const de = {
       speak: "🗣️ Vorlesen",
       audioError: "Audio nicht abspielbar",
       decoding: "Wort-für-Wort-Dekodierung",
+      decodingGap: "Lücke",
       gapAsked: "gesuchte Lücke",
       gap: "Lücke {{n}}",
       newTask: "Neue Aufgabe: {{task}}",

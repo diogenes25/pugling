@@ -66,4 +66,18 @@ describe("BirkenbihlDecoding", () => {
       expect(container.textContent).toBe("");
     }
   });
+
+  /**
+   * B-650 AK 8: auf der Lückentext-Karte kommt das gesuchte Wort leer an (der Server blendet es aus). Sichtbar
+   * steht die Lücke wie im Satz, vorgelesen „Lücke“, und die Bedeutung daneben. Rot, wenn das leere Lernwort als
+   * leere Spalte erscheint.
+   */
+  it("zeigt ein ausgeblendetes Lernwort als Lücke mit seiner Bedeutung", () => {
+    const { container } = render(
+      <BirkenbihlDecoding decoding={[paar(1, "Tom", "Tom"), paar(2, "", "heim")]} />);
+
+    expect(spalten(container)).toEqual([["Tom", "Tom"], ["___Lücke", "heim"]]);
+    expect(container.querySelector(".decoding-word [aria-hidden='true']")?.textContent).toBe("___");
+    expect(screen.getByRole("group").textContent).toBe("Tom – Tom, ___Lücke – heim, ");
+  });
 });
