@@ -12,7 +12,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 <!-- backlog-index:start -->
 <!-- Erzeugt von .claude/scripts/backlog-index.sh — nicht von Hand pflegen. -->
 
-### Offen (95)
+### Offen (94)
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -28,7 +28,6 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1156](B-1156-lern-level-mit-xp-balken.md) | Lern-Level je Kind mit XP-Balken auf jeder Sohn-Seite | Wunsch | `idee` | P1 | — | beides | — |
 | [B-748](B-748-vater-morgenuebersicht-tagesmission-lernstand-klausurchance.md) | Vater-Übersicht: Tagesmission geschafft? Lernstand? Chance auf die nächste Klausur? | Wunsch | `idee` | P1 | — | — | — |
 | [B-1047](B-1047-turmspiel-schilder-ueberdecken-sich.md) | Turmspiel: Schilder, HUD und Banner überdecken sich und den Helden | Defekt | `idee` | P2 | — | game | — |
-| [B-1322](B-1322-hausaufgaben-frontend-review-funde.md) | Hausaufgaben-Frontend: die Review-Funde zu B-762/B-763 beheben | Defekt | `idee` | P2 | M | frontend | — |
 | [B-31](B-31-geraete-vorbehalt-klang.md) | Geräte-Vorbehalt: Klang und Haptik am echten Handy gegenhören | Frage | `geschaetzt` | P2 | XS | frontend | — |
 | [B-1100](B-1100-planer-zaehlt-karten-nicht-woerter.md) | Meinen Deckel, Budget und Meldung des Tagesplaners Wörter oder Karten? | Frage | `idee` | P2 | — | backend | — |
 | [B-1200](B-1200-stichtag-tag-ohne-pflicht.md) | Soll der Stichtag-Tag selbst schon eine Pflicht tragen? | Frage | `idee` | P2 | — | backend | — |
@@ -36,7 +35,6 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1210](B-1210-schluesselbund-im-klartext-neben-der-db.md) | Der Schlüsselbund für die Schul-Passwörter liegt unverschlüsselt neben der Datenbank | Frage | `idee` | P2 | — | backend | — |
 | [B-648](B-648-birkenbihl-jedes-wort-eine-vokabel.md) | Birkenbihl: jedes Wort eines Textes hat eine Vokabel | Wunsch | `in-arbeit` | P2 | L | beides | — |
 | [B-761](B-761-hausaufgaben-foto-ablage-mit-anmeldung-und-loeschfrist.md) | Hausaufgaben-Foto: authentifizierte Ablage, Upload des Kindes und Löschfrist (Backend) | Wunsch | `in-arbeit` | P2 | M | backend | Migration |
-| [B-762](B-762-hausaufgaben-vater-web-anlegen-und-abnehmen.md) | Hausaufgaben im Vater-Web: anlegen, Abgaben mit Foto ansehen, annehmen oder zur Nacharbeit zurückgeben | Wunsch | `in-arbeit` | P2 | M | frontend | — |
 | [B-763](B-763-hausaufgaben-sohn-app-karte-und-foto-abgabe.md) | Hausaufgaben in der Sohn-App: Karte mit Frist, Foto aufnehmen und abgeben, Nacharbeit lesen | Wunsch | `in-arbeit` | P2 | M | frontend | — |
 | [B-1220](B-1220-vokabelbestand-nachfuellen.md) | Vokabelbestand nachfüllen: Wortart und Formen für die echte DB | Wunsch | `geschaetzt` | P2 | M | .claude/skills/lehrwerk-aufbereiten | — |
 | [B-220](B-220-learning-queue-im-sohn-dashboard.md) | Eine Learning Queue in der Sohn-Arcade: heute, diese Woche, überfällig | Wunsch | `geschaetzt` | P2 | L | beides | — |
@@ -108,12 +106,13 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1243](B-1243-birkenbihl-editor-vertragstypen.md) | Birkenbihl-Editor: Satz- und Config-Typen aus dem Vertrag statt von Hand | Aufräumen | `idee` | P3 | — | frontend | — |
 | [B-1244](B-1244-wortliste-loesung-zeigen-knopfname.md) | Sohn-Wortliste: „Lösung zeigen“ nennt das Wort nicht | Aufräumen | `idee` | P3 | — | frontend | — |
 | [B-1321](B-1321-foto-abgabe-anfragegrenze-und-parallele-abgabe.md) | Foto-Abgabe: Anfragegrenze aus der Konfiguration, Fünfer-Grenze auch bei paralleler Abgabe | Aufräumen | `idee` | P3 | S | backend | — |
+| [B-1323](B-1323-hausaufgaben-frontend-feinschliff.md) | Hausaufgaben-Frontend: die 🟢 aus den beiden Reviews | Aufräumen | `idee` | P3 | S | frontend | — |
 | [B-944](B-944-vorbereitungs-pflicht-restpunkte.md) | Vorbereitungs-Pflicht: Restpunkte aus dem Review von B-752 und B-757 | Aufräumen | `idee` | P3 | — | beides | — |
 | [B-955](B-955-muenzen-und-zielbonus-gleiche-worte.md) | Dieselben Worte für verschiedene Zahlen: „Münzen heute“ im Kind-Hub, 🏆 in der Sohn-App | Aufräumen | `idee` | P3 | — | frontend | — |
 | [B-1153](B-1153-pflichtkalender-liest-ganze-malus-historie.md) | `DutyCalendar.ForChildAsync` liest die ganze Malus- und Tagesplan-Historie des Kindes | Verbesserung | `idee` | P3 | — | backend | — |
 
 <details>
-<summary>Abgenommen (679)</summary>
+<summary>Abgenommen (681)</summary>
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -191,6 +190,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1310](B-1310-abdeckungs-ratsche-macht-die-suite-rot.md) | Die Abdeckungs-Ratsche macht `dotnet test` rot, obwohl alle Tests bestehen | Defekt | `abgenommen` | P1 | XS | backend | — |
 | [B-1311](B-1311-regel-10-sperrt-grammatik-luecken.md) | Regel 10 des KI-Creators verlangt für jede Lücke ein Wort der Wortliste – auch im Grammatik-Lückentext | Defekt | `abgenommen` | P2 | XS | backend | — |
 | [B-132](B-132-hinweis-live-region-haengt-aus.md) | Der Hinweis „aus dem Lehrwerk übernommen" wird angesagt, indem seine Live-Region entsteht | Defekt | `abgenommen` | P3 | XS | frontend | — |
+| [B-1322](B-1322-hausaufgaben-frontend-review-funde.md) | Hausaufgaben-Frontend: die Review-Funde zu B-762/B-763 beheben | Defekt | `abgenommen` | P2 | M | frontend | — |
 | [B-133](B-133-zwei-reihen-ein-anzeigename.md) | Nach einer Umbenennung können zwei Reihen denselben Anzeigenamen tragen | Defekt | `abgenommen` | P3 | S | backend | — |
 | [B-134](B-134-bedingte-live-regionen.md) | Dreizehn Live-Regionen entstehen zusammen mit ihrem Text — und schweigen darum | Defekt | `abgenommen` | P3 | M | frontend | — |
 | [B-135](B-135-freitextsuchen-case-sensitiv.md) | Sieben weitere Freitextsuchen sind buchstabengenau | Defekt | `abgenommen` | P3 | M | backend | — |
@@ -724,6 +724,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-758](B-758-vorbereitungs-pflicht-folgt-der-arbeit.md) | Die Vorbereitungs-Pflicht folgt der Klassenarbeit: verschoben, abgesagt, geschrieben | Wunsch | `abgenommen` | P2 | M | backend | — |
 | [B-76](B-76-lueckentext-karte-ohne-luecke.md) | Der Lückentext sagt dem Kind nicht, welche Lücke gemeint ist | Defekt | `abgenommen` | P1 | M | beides | — |
 | [B-760](B-760-hausaufgaben-kern-abgabe-abnahme-malus.md) | Hausaufgaben-Kern: Ressource am Kind, Abgabe, Abnahme, Münzen und Malus beim Login (Backend) | Wunsch | `abgenommen` | P2 | L | backend | Migration |
+| [B-762](B-762-hausaufgaben-vater-web-anlegen-und-abnehmen.md) | Hausaufgaben im Vater-Web: anlegen, Abgaben mit Foto ansehen, annehmen oder zur Nacharbeit zurückgeben | Wunsch | `abgenommen` | P2 | M | frontend | — |
 | [B-764](B-764-mischrunde-auswahl-und-eingefrorener-lauf.md) | Mischrunde: fällige Karten über alle spielbaren Pläne wählen und als eingefrorenen Lauf starten (Backend) | Wunsch | `abgenommen` | P2 | M | backend | Migration |
 | [B-765](B-765-mischrunde-wertung-kasten-muenzen-und-gemeinsamer-deckel.md) | Mischrunde: Wertung in der Stufe der Position, Kasten der Herkunftsposition, Münzen und gemeinsamer Tagesdeckel (Backend) | Wunsch | `abgenommen` | P2 | L | backend | — |
 | [B-766](B-766-mischrunde-in-der-sohn-app.md) | Mischrunde in der Sohn-App: Einstieg im Bonus-Training, Runde spielen, Ergebnis | Wunsch | `abgenommen` | P2 | M | frontend | — |
@@ -799,7 +800,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 
 </details>
 
-### Wartet auf Zutun von außen (15)
+### Wartet auf Zutun von außen (14)
 
 Diese Stories kommen **im Repo nicht weiter** — es fehlt ein Schritt, den nur ein Mensch
 oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird gerade gebaut".
@@ -818,13 +819,12 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-621](B-621-stundenplan-pflicht-backend.md) | Der Stundenplan erzeugt eine Pflicht: Taktung „Stundenplan“ und Obergrenze je Tag (Backend) | `geschaetzt` | B-644 (Tagesplaner) – nicht bauen, bis B-644 gegrillt ist |
 | [B-622](B-622-stundenplan-pflicht-vater-web-und-sohn-app.md) | Die Stundenplan-Pflicht im Vater-Web einstellen und in der Sohn-App begründen | `geschaetzt` | B-644 (Tagesplaner) – nicht bauen, bis B-644 gegrillt ist |
 | [B-648](B-648-birkenbihl-jedes-wort-eine-vokabel.md) | Birkenbihl: jedes Wort eines Textes hat eine Vokabel | `in-arbeit` | "Vater: Freigabe für den Datenlauf AK 6 (Übung |
-| [B-761](B-761-hausaufgaben-foto-ablage-mit-anmeldung-und-loeschfrist.md) | Hausaufgaben-Foto: authentifizierte Ablage, Upload des Kindes und Löschfrist (Backend) | `in-arbeit` | Rollengang Sprint A (E2E hausaufgabe.spec.ts) nach dem Nachtlauf-Abbruch; nur zusammen mit B-762/B-763 nach main |
-| [B-762](B-762-hausaufgaben-vater-web-anlegen-und-abnehmen.md) | Hausaufgaben im Vater-Web: anlegen, Abgaben mit Foto ansehen, annehmen oder zur Nacharbeit zurückgeben | `in-arbeit` | B-1322 (8 🟡 aus dem frontend-reviewer, Lauf hielt bei Zähler 5); Vater-Fragen 3–5 im Protokoll; Handy-Probe Kamera (Mensch) |
-| [B-763](B-763-hausaufgaben-sohn-app-karte-und-foto-abgabe.md) | Hausaufgaben in der Sohn-App: Karte mit Frist, Foto aufnehmen und abgeben, Nacharbeit lesen | `in-arbeit` | B-1322 (8 🟡 aus dem frontend-reviewer, Lauf hielt bei Zähler 5); Vater-Fragen 3–5 im Protokoll; Handy-Probe Kamera (Mensch) |
+| [B-761](B-761-hausaufgaben-foto-ablage-mit-anmeldung-und-loeschfrist.md) | Hausaufgaben-Foto: authentifizierte Ablage, Upload des Kindes und Löschfrist (Backend) | `in-arbeit` | Vater-Frage 4 (höchstens fünf Fotos je Prüfrunde) im Protokoll pm-sitzung-2026-12-02-nachtlauf.md; nur zusammen mit B-762/B-763 nach main |
+| [B-763](B-763-hausaufgaben-sohn-app-karte-und-foto-abgabe.md) | Hausaufgaben in der Sohn-App: Karte mit Frist, Foto aufnehmen und abgeben, Nacharbeit lesen | `in-arbeit` | Vater-Fragen 3 (Foto-Pflicht auch für WebUntis-Aufgaben) und 5 (Pausen-Hinweis) im Protokoll pm-sitzung-2026-12-02-nachtlauf.md; Handy-Probe Kamera (Mensch) |
 
 ### Nach der Abnahme entgangen (233)
 
-**Nachgeschaut: 620 von 679 abgenommenen** — und in 204 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 59 sind **unbeobachtet**, nicht sauber.
+**Nachgeschaut: 620 von 681 abgenommenen** — und in 204 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 61 sind **unbeobachtet**, nicht sauber.
 
 | Defekt | Titel | Entgangen bei | Stufe |
 | --- | --- | --- | --- |
@@ -1063,7 +1063,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-993](B-993-leerzeichen-um-den-schraegstrich.md) | Ein Leerzeichen am Schrägstrich kostet die Karte | [B-626] | `abgenommen` |
 
 <details>
-<summary>Nie nachgeschaut (59) — Arbeitsvorrat der Nachschau</summary>
+<summary>Nie nachgeschaut (61) — Arbeitsvorrat der Nachschau</summary>
 
 Abgenommen, aber nach der Abnahme nie wieder angesehen. Wer hier einen Blick tut, setzt
 danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst zählt der Blick nicht.
@@ -1084,6 +1084,7 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-1158](B-1158-wissens-prozent-je-vokabel.md) | Wissens-Prozent je Vokabel: wie wertig ist das Wissen? |
 | [B-1159](B-1159-turmspiel-turm-verbessern-durch-schreiben.md) | Turmspiel: ein Turm wird erst besser, wenn seine Vokabeln aufgeschrieben wurden |
 | [B-1247](B-1247-auswertung-zeigt-ruhenden-malus.md) | Die Auswertung sagt, wenn eine verpasste Pflicht keinen Malus kostet, weil der Plan nie geöffnet wurde |
+| [B-1322](B-1322-hausaufgaben-frontend-review-funde.md) | Hausaufgaben-Frontend: die Review-Funde zu B-762/B-763 beheben |
 | [B-207](B-207-kind-auswahlliste-ist-unkuratiert.md) | Die Auswahlliste des Kindes zeigt jedes Schlagwort, das je irgendwer getippt hat |
 | [B-375](B-375-heftseite-wird-uebungsentwurf.md) | Fotografierte Buchseiten werden zu Stoffnotizen einer Unit, aus denen eigene Übungen entstehen |
 | [B-430](B-430-nach-test-diese-woerter-ueben.md) | Nach einem nicht bestandenen Test gibt es nur „Nochmal versuchen" – keinen Weg zum Üben |
@@ -1124,6 +1125,7 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-743](B-743-notenstufe-anzeige-kind-und-vater.md) | Die Notenstufe zeigen: dem Kind mit Zielsatz, dem Vater als Zahl |
 | [B-752](B-752-vorbereitungs-pflicht-im-fenster.md) | Im Fenster vor der Klassenarbeit entsteht eine tägliche Pflicht über das Bündel |
 | [B-758](B-758-vorbereitungs-pflicht-folgt-der-arbeit.md) | Die Vorbereitungs-Pflicht folgt der Klassenarbeit: verschoben, abgesagt, geschrieben |
+| [B-762](B-762-hausaufgaben-vater-web-anlegen-und-abnehmen.md) | Hausaufgaben im Vater-Web: anlegen, Abgaben mit Foto ansehen, annehmen oder zur Nacharbeit zurückgeben |
 | [B-766](B-766-mischrunde-in-der-sohn-app.md) | Mischrunde in der Sohn-App: Einstieg im Bonus-Training, Runde spielen, Ergebnis |
 | [B-767](B-767-meldung-zeigt-auf-die-antwort-und-bekommt-einen-ausgang.md) | Eine Meldung zeigt auf die beanstandete Test-Antwort, und der Vater erledigt sie mit „berechtigt“ oder „abgewiesen“ (Backend) |
 | [B-768](B-768-berechtigte-meldung-bucht-pflicht-und-malus-nach.md) | Eine berechtigte Meldung rechnet den Test neu und bucht Pflicht, Belohnung und Malus nach (Backend) |
@@ -1186,7 +1188,8 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1312](B-1312-landeskunde-zuordnungen-auf-vokabeln.md) | `ausformuliert` | Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien" |
 | [B-1320](B-1320-einzug-grenze-fehlt-in-der-api-doku.md) | `idee` | `unverifiziert: true` |
 | [B-1321](B-1321-foto-abgabe-anfragegrenze-und-parallele-abgabe.md) | `idee` | `unverifiziert: true` |
-| [B-1322](B-1322-hausaufgaben-frontend-review-funde.md) | `idee` | `unverifiziert: true` |
+| [B-1322](B-1322-hausaufgaben-frontend-review-funde.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
+| [B-1323](B-1323-hausaufgaben-frontend-feinschliff.md) | `idee` | `unverifiziert: true` |
 | [B-139](B-139-e2e-nachtlauf-login-bricht-ab-test-2.md) | `abgenommen` | Abschnitt „Ist-Stand…", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-146](B-146-anlegeformular-schickt-toten-fachnamen.md) | `abgenommen` | Abschnitt „Entscheidungen" |
 | [B-153](B-153-bilder-spec-flackert-im-vollen-lauf.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |

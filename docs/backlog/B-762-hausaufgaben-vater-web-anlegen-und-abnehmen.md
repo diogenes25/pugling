@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/training, bereich/belohnung, rolle/student, rolle/supervisor, bereich/frontend]
+tags: [typ/story, status/abgenommen, bereich/training, bereich/belohnung, rolle/student, rolle/supervisor, bereich/frontend]
 aliases: [Hausaufgabe Vater-Web]
-status: in-arbeit
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: M
@@ -12,7 +12,7 @@ quelle: "B-687"
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
-wartet_auf: "B-1322 (8 🟡 aus dem frontend-reviewer, Lauf hielt bei Zähler 5); Vater-Fragen 3–5 im Protokoll; Handy-Probe Kamera (Mensch)"
+wartet_auf: ""
 ---
 
 # B-762 · Hausaufgaben im Vater-Web: anlegen, Abgaben mit Foto ansehen, annehmen oder zur Nacharbeit zurückgeben
@@ -92,3 +92,7 @@ Die gesamte Oberfläche; das Backend (B-760, B-761) liefert die Wege.
   - **Offen bis zur Abnahme:** `frontend-reviewer`, Mutanten, E2E `frontend/e2e/hausaufgabe.spec.ts` (geschrieben, **nicht
     gelaufen**) als Rollengang Vater.
 - **2026-12-02 (Fortsetzung nach Freigabe 12)** — E2E `hausaufgabe.spec.ts` lief zuerst rot: Klappknopf „Hausaufgabe anlegen“ und Absende-Knopf „Anlegen“ trafen denselben Namen (Fund 5, rote Probe in `VaterHausaufgaben.test.tsx`, Klappknopf heißt jetzt „Neue Hausaufgabe“). Danach **1 passed**. `frontend-reviewer`: 8 🟡 / 5 🟢 → [B-1322](B-1322-hausaufgaben-frontend-review-funde.md); nicht gebaut, weil der erste Fix Fund 6 gewesen wäre. Mutanten (29 vorbereitet) nicht gelaufen. Bleibt `in-arbeit`.
+- **2026-12-02** — **abgenommen** nach [B-1322](B-1322-hausaufgaben-frontend-review-funde.md). Neu ist ein Knopf „Löschen“ je Zeile mit
+  Rückfrage. Die Liste lädt beim Öffnen des Reiters neu, die Fotos werden nur bei offenem Reiter geholt. E2E `hausaufgabe.spec.ts`
+  **1 passed** (anlegen, Abgabe mit zwei Fotos ansehen, zurückgeben, annehmen), Vitest 1646/1646. Die Vater-Fragen 3–5 betreffen
+  die Sohn-Karte und die Foto-Grenze, nicht diese Seite. Nach `main` nur zusammen mit B-761/B-763 (Frage 2 im Protokoll).

@@ -149,6 +149,40 @@ Sprint A rückwirkend bei **4**: Fund 1 (FK-Liste) und Fund 6 (Ratsche) laufen a
   einem Halt. Acht 🟡 auf einmal sprengen den Zähler, verteilt auf zwei Iterationen hätten sie es vielleicht nicht getan.
   Entscheidung beim Vater.
 
+## Sprint B-1322 — die Review-Funde (eigener Zähler)
+
+Der Nutzer hat auf die Frage „Darf B-1322 den Zähler in einem eigenen Sprint neu beginnen?“ mit **„Ja, eigener Sprint“** geantwortet.
+Sprint-Ziel aus Rollensicht: Der Vater sieht nach einem WebUntis-Import die neuen Aufgaben und kann eine vertippte löschen. Der
+Sohn sieht die Frist und gibt auch mit der Kamera mehrere Fotos ab.
+
+| # | Fund | Quelle | Behebung | Zählt |
+|---|---|---|---|---|
+| 1 | `tsc` TS6133: unbenutzte Variable im neuen ✕-Knopf | eigener Fund beim Bauen | `(_, i)` | ja (Freigabe 11) |
+| 2 | Wächter B-447 rot: `formatDate` in der Arcade statt `arcadeDatum` | `datum.test.ts` | `arcadeDatum(h.dueOn, i18n.language)` | ja |
+| 3 | 🟡 Re-Review: die Meldung „zu groß“ sagt nicht, welches Foto | `frontend-reviewer` | Knopf „Foto n – zu groß ✕“ samt `aria-label`, Test erweitert | ja |
+| – | 🟢 `aria-live` an der Foto-Anzahl | Re-Review | sofort behoben | ohne Zählung |
+| – | 🟢 Fokus nach ✕, keine Meldung nach dem Löschen, Fotos neu geholt beim Reiterwechsel | Re-Review | → [B-1323](backlog/B-1323-hausaufgaben-frontend-feinschliff.md) | ohne Zählung |
+
+- **Gebaut:** die acht Punkte aus [B-1322](backlog/B-1322-hausaufgaben-frontend-review-funde.md), je mit einem Test. **12 rote Proben**,
+  jede rot genau im Test ihres Funds (Fund 4 nach dem Wechsel auf `arcadeDatum` noch einmal geprobt).
+- **E2E** `hausaufgabe.spec.ts` (Temp-DB, :5207/:5177): **1 passed**, an der Ausgabe gelesen.
+- **Tests:** Vitest **1646/1646**, `tsc -b` Exit 0. Kein `.cs` geändert, das Backend bleibt bei 3066/3066.
+- **Abgenommen:** **B-1322** und **B-762**.
+- **Nicht abgenommen:**
+  - **B-761** wartet auf Frage 4.
+  - **B-763** wartet auf die Fragen 3 und 5 sowie die Handy-Probe der Kamera. Beides entscheide ich nicht selbst.
+- **Zähler:** 3, der Sprint endete regulär.
+
+### Retro Sprint B-1322
+
+- **Nachschau:** Der Datums-Wächter (B-447) fing, was ich beim Bauen übersah: In der Arcade nahm ich `formatDate` aus der
+  Vater-Seite. Das Tor tut, wofür es da ist, eine neue Regel braucht es nicht.
+- Das Re-Review fand ein neues 🟡 in einem Fix: Eine Sperre mit Meldung ist erst fertig, wenn sie auch sagt, *woran* es liegt.
+- **Vorschlag (DD):** Den Re-Review-Lauf in den Sprint einplanen, statt ihn als Abschluss zu sehen. Hier hätte ein viertes 🟡 den
+  Lauf nicht beendet, ein sechster Fund schon. Entscheidung beim Vater.
+- **Werkzeug:** Ein `cat > datei` ohne Heredoc wartet ewig auf Eingabe. Ein Python-`print` mit `✕`/`×` scheitert auf Windows ohne
+  `PYTHONIOENCODING=utf-8`. Beides kostete einen Probenlauf, steht in der Memory.
+
 ## Offene Fragen an den Vater
 
 1. **Zählen Pflichtzeilen der Tore (Fund 1 und 6)?** Nach meiner strengen Lesart ja – deshalb endete der Lauf. Wenn nein: Vorschlag (DA). **Antwort 2026-12-02: nein** – (DA) gelandet als Freigabe 12 in `docs/nachtlauf.md` (main `46ae88ad`).

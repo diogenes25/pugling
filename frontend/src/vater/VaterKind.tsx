@@ -109,7 +109,7 @@ export function VaterKind() {
 
       {/* B-762: anlegen, Abgaben mit Fotos ansehen, annehmen oder zur Nacharbeit zurückgeben – auch ohne Schulzugang. */}
       <SectionPanel section="hausaufgaben" active={tab}>
-        <VaterHausaufgaben childId={childId} subjects={subjects.data ?? []} />
+        <VaterHausaufgaben childId={childId} subjects={subjects.data ?? []} aktiv={tab === "hausaufgaben"} />
       </SectionPanel>
 
       <SectionPanel section="interessen" active={tab}>

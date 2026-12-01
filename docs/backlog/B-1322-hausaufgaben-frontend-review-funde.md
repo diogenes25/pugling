@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/training, bereich/frontend, rolle/student, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/training, bereich/frontend, rolle/student, rolle/supervisor]
 aliases: [Hausaufgaben-Frontend Review-Funde]
-status: idee
+status: abgenommen
 prio: P2
 art: Defekt
 groesse: M
@@ -56,3 +56,21 @@ kodiert. Die Payloads sind untypisiert (B-24). Ein Ladefehler bietet keinen Retr
 ## Verlauf
 
 - **2026-12-02** — angelegt aus dem `frontend-reviewer`-Lauf über Sprint A (Nachtlauf, Halt bei Zähler 5).
+- **2026-12-02** — Freigabe des Nutzers (Klick „Ja, eigener Sprint“ in der Sitzung des Nachtlaufs): B-1322 läuft als eigener Sprint mit
+  neuem Fünfer-Zähler. Gebaut, je 🟡 ein Test mit roter Probe:
+  1. `VaterHausaufgaben` bekommt `aktiv` (`VaterKind`: `tab === "hausaufgaben"`) und lädt beim Öffnen des Reiters neu.
+  2. Abgabe-Fotos rendern nur bei offenem Reiter, also auch erst dann der Abruf.
+  3. Die Foto-Auswahl hängt an, das Feld setzt `value = ""` zurück; je Foto ein Knopf „Foto n ✕“.
+  4. Die Karte zeigt „fällig TT.MM.JJJJ“.
+  5. Das Feld steht vor seinem Label, `.foto-feld:focus-visible + label` zeichnet den Fokusrahmen (`index.css`).
+  6. Ein Foto über 10 MB sperrt „Abgeben“ mit Hinweis (`MAX_FOTO_MB`); fünf Fotos zu je 10 MB liegen unter der Grenze des Servers.
+  7. Test für `revokeObjectURL` beim Aushängen; der AK-2-Kommentar sagt, dass der Token erst in der E2E geprüft wird.
+  8. Knopf „Löschen“ je Zeile mit Rückfrage vor `run` (`api.deleteChildHomework`).
+- **2026-12-02** — **abgenommen** (eigener Sprint, Zähler neu: 3 Funde). Die Stufen dazwischen fielen weg, weil die Story aus acht
+  festgestellten Funden mit je einem Szenario-Satz besteht und der Nutzer den Sprint freigegeben hat. Nachweise:
+  - Je Fix eine rote Probe in seinem Test, 11 Proben, alle rot an der richtigen Stelle.
+  - Vitest **1646/1646**, `tsc -b` Exit 0.
+  - E2E `hausaufgabe.spec.ts` **1 passed**, an der Ausgabe gelesen (Rollengang Vater/Sohn).
+  - Re-Review des `frontend-reviewer`: alle acht behoben, ein neues 🟡 (welches Foto zu groß ist) behoben.
+  - Zählende Funde des Sprints: `tsc` TS6133 beim Bauen, Wächter B-447 (`formatDate` statt `arcadeDatum` in der Arcade), das 🟡 aus dem Re-Review.
+  - Die übrigen 🟢 sind zurückgestellt als [B-1323](B-1323-hausaufgaben-frontend-feinschliff.md).

@@ -12,7 +12,7 @@ quelle: "B-687"
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
-wartet_auf: "B-1322 (8 🟡 aus dem frontend-reviewer, Lauf hielt bei Zähler 5); Vater-Fragen 3–5 im Protokoll; Handy-Probe Kamera (Mensch)"
+wartet_auf: "Vater-Fragen 3 (Foto-Pflicht auch für WebUntis-Aufgaben) und 5 (Pausen-Hinweis) im Protokoll pm-sitzung-2026-12-02-nachtlauf.md; Handy-Probe Kamera (Mensch)"
 ---
 
 # B-763 · Hausaufgaben in der Sohn-App: Karte mit Frist, Foto aufnehmen und abgeben, Nacharbeit lesen
@@ -98,3 +98,11 @@ Die gesamte Kind-Oberfläche; das Backend liefert die Wege.
   - **Offen bis zur Abnahme:** `frontend-reviewer`, Mutanten, E2E `hausaufgabe.spec.ts` (Rollengang Sohn), Handy-Prüfung „öffnet die
     Kamera“ (Mensch).
 - **2026-12-02 (Fortsetzung nach Freigabe 12)** — E2E `hausaufgabe.spec.ts` lief zuerst rot: Klappknopf „Hausaufgabe anlegen“ und Absende-Knopf „Anlegen“ trafen denselben Namen (Fund 5, rote Probe in `VaterHausaufgaben.test.tsx`, Klappknopf heißt jetzt „Neue Hausaufgabe“). Danach **1 passed**. `frontend-reviewer`: 8 🟡 / 5 🟢 → [B-1322](B-1322-hausaufgaben-frontend-review-funde.md); nicht gebaut, weil der erste Fix Fund 6 gewesen wäre. Mutanten (29 vorbereitet) nicht gelaufen. Bleibt `in-arbeit`.
+- **2026-12-02** — Die Review-Funde sind behoben ([B-1322](B-1322-hausaufgaben-frontend-review-funde.md)):
+  - die Karte zeigt die Frist;
+  - jede Foto-Auswahl hängt an, ✕ je Foto;
+  - der Foto-Knopf hat einen sichtbaren Tastaturfokus;
+  - ein Foto über 10 MB sperrt die Abgabe und ist markiert.
+
+  E2E **1 passed**. **Nicht abgenommen**: Die Karte bietet nur die Foto-Abgabe, und ob das auch für WebUntis-Aufgaben gilt, ist
+  Vater-Frage 3. Der Malus-Hinweis in einer Pause ist Frage 5. Beide entscheide ich nicht selbst. Dazu fehlt die Kamera-Probe am Handy.

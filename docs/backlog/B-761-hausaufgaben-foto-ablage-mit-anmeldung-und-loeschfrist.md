@@ -12,7 +12,7 @@ quelle: "B-687"
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
-wartet_auf: "Rollengang Sprint A (E2E hausaufgabe.spec.ts) nach dem Nachtlauf-Abbruch; nur zusammen mit B-762/B-763 nach main"
+wartet_auf: "Vater-Frage 4 (höchstens fünf Fotos je Prüfrunde) im Protokoll pm-sitzung-2026-12-02-nachtlauf.md; nur zusammen mit B-762/B-763 nach main"
 ---
 
 # B-761 · Hausaufgaben-Foto: authentifizierte Ablage, Upload des Kindes und Löschfrist (Backend)
@@ -187,3 +187,5 @@ Nachgesehen am 2026-11-20:
     am sechsten zählenden Fund: die Abdeckungs-Ratsche verlangte 351 statt 349 für die zwei neuen Foto-Routen). Volle Suite nach dem
     Nachziehen: siehe Protokoll.
 - **2026-12-02 (Fortsetzung)** — Rollengang an der Kopie der echten DB (:5207, Migration lief ein), über die API als Vater und Sohn (Testjunge): anlegen 201; Abgabe ohne Foto → 400 `validation_error`; kein Bild → 400 `media_not_an_image`; **sechs Fotos → 400 `homework_photo_limit`**; zwei Fotos → `Submitted`, beide 300×400 neu kodiert. Annehmen/Nacharbeit nur in der E2E (grün), an der Kopie wegen des Halts nicht mehr gefahren. Bleibt `in-arbeit`: Sprint A geht nur als Ganzes, B-762/B-763 warten auf B-1322.
+- **2026-12-02** — Rollengang erledigt: E2E `hausaufgabe.spec.ts` **1 passed** nach B-1322, dazu der API-Gang an der Kopie (sechstes
+  Foto → `homework_photo_limit`). **Nicht abgenommen**, weil die Lesart der Grenze (je Prüfrunde) Vater-Frage 4 ist.

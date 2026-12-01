@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AddPanel } from "../components/AddPanel";
 import { ListenAusfall } from "../components/ListenAusfall";
 import { Pflicht } from "../components/Pflicht";
@@ -6,6 +6,7 @@ import { StatusBanner } from "../components/StatusBanner";
 import { api } from "../lib/api";
 import { formatDate, formatDateTime, heuteImLerntag } from "../lib/datum";
 import type { Homework, HomeworkPhoto, SubjectResponse } from "../lib/types";
+import { confirmAction } from "../lib/ui";
 import { useAction } from "../lib/useAction";
 import { useAsync } from "../lib/useAsync";
 
@@ -27,9 +28,20 @@ export function zustandText(h: Homework): string {
  * (bucht die Münzen einmal) oder mit einer Zeile Begründung zur Nacharbeit zurückgeben. Das Foto zeigt die Upload-Zeit
  * des Servers daneben – der Blick des Vaters ist der Schutz gegen ein altes Foto (B-687 Entscheidung 4). WebUntis-Aufgaben
  * (B-1260) landen in derselben Liste.
+ *
+ * `aktiv` sagt, ob der Reiter offen ist (B-1322): Der Kind-Hub hängt seine Reiter nur aus der Sicht, nicht aus. Beim
+ * Öffnen lädt die Liste neu, damit ein Import aus dem Reiter „Schule“ ankommt; die Fotos holt sie nur, solange sie offen ist.
  */
-export function VaterHausaufgaben({ childId, subjects }: { childId: number; subjects: readonly SubjectResponse[] }) {
+export function VaterHausaufgaben({ childId, subjects, aktiv = true }: {
+  childId: number; subjects: readonly SubjectResponse[]; aktiv?: boolean;
+}) {
   const liste = useAsync<Homework[]>(() => api.childHomework(childId, TAKE), [childId]);
+  const warAktiv = useRef(aktiv);
+  const { reload } = liste;
+  useEffect(() => {
+    if (aktiv && !warAktiv.current) reload();
+    warAktiv.current = aktiv;
+  }, [aktiv, reload]);
   // Die Zeilen tragen ihr Kind: im Ladefenster nach einem Kindwechsel gehörten sie sonst zum vorigen (B-170).
   const rows = (liste.data ?? []).filter((h) => h.childId === childId);
 
@@ -52,7 +64,7 @@ export function VaterHausaufgaben({ childId, subjects }: { childId: number; subj
       {liste.data !== null && rows.length === 0 && <p className="muted">Noch keine Hausaufgaben.</p>}
       {rows.length > 0 && (
         <ul className="list" aria-label="Hausaufgaben">
-          {rows.map((h) => <HausaufgabeZeile key={h.id} h={h} childId={childId} onChanged={liste.reload} />)}
+          {rows.map((h) => <HausaufgabeZeile key={h.id} h={h} childId={childId} fotos={aktiv} onChanged={liste.reload} />)}
         </ul>
       )}
     </section>
@@ -103,12 +115,15 @@ function AnlegeFormular({ childId, subjects, onCreated }: {
   );
 }
 
-function HausaufgabeZeile({ h, childId, onChanged }: { h: Homework; childId: number; onChanged: () => void }) {
+function HausaufgabeZeile({ h, childId, fotos, onChanged }: {
+  h: Homework; childId: number; fotos: boolean; onChanged: () => void;
+}) {
   const accept = useAction();
   const rework = useAction();
+  const remove = useAction();
   const [note, setNote] = useState("");
   const [nacharbeit, setNacharbeit] = useState(false);
-  const busy = accept.busy || rework.busy;
+  const busy = accept.busy || rework.busy || remove.busy;
   const name = `${h.subjectName ?? "Hausaufgabe"} vom ${formatDate(h.dueOn)}`;
 
   async function annehmen() {
@@ -123,6 +138,12 @@ function HausaufgabeZeile({ h, childId, onChanged }: { h: Homework; childId: num
       setNacharbeit(false);
       onChanged();
     }
+  }
+
+  // Eine vertippte Aufgabe kostete das Kind sonst den Malus; Gebuchtes bleibt im Ledger (Server, DELETE).
+  async function loeschen() {
+    if (!confirmAction(`${name} löschen? Die Fotos gehen mit; schon gebuchte Münzen oder ein Malus bleiben.`)) return;
+    if (await remove.run(() => api.deleteChildHomework(childId, h.id))) onChanged();
   }
 
   return (
@@ -141,7 +162,7 @@ function HausaufgabeZeile({ h, childId, onChanged }: { h: Homework; childId: num
             Abgabe am {formatDateTime(s.submittedAt)}{s.inTime ? "" : " (nach der Frist)"}
             {s.photos.length === 0 && " – ohne Foto (vor der Foto-Pflicht)"}
           </p>
-          {s.photos.length > 0 && (
+          {fotos && s.photos.length > 0 && (
             <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
               {s.photos.map((p, i) => <AbgabeFoto key={p.id} childId={childId} homeworkId={h.id} photo={p}
                 alt={`Foto ${i + 1} der Abgabe ${name}`} />)}
@@ -149,20 +170,26 @@ function HausaufgabeZeile({ h, childId, onChanged }: { h: Homework; childId: num
           )}
         </div>
       ))}
-      {h.status === "Submitted" && (
-        <div className="row" style={{ gap: 8, marginTop: 6, flexWrap: "wrap" }}>
-          <button type="button" className="btn inline-btn" style={{ width: "auto" }} disabled={busy}
-            onClick={annehmen} aria-label={`${name} annehmen`}>
-            Annehmen
-          </button>
-          {!nacharbeit && (
-            <button type="button" className="btn ghost inline-btn" style={{ width: "auto" }} disabled={busy}
-              onClick={() => setNacharbeit(true)} aria-label={`${name} zur Nacharbeit zurückgeben`}>
-              Nacharbeit…
+      <div className="row" style={{ gap: 8, marginTop: 6, flexWrap: "wrap" }}>
+        {h.status === "Submitted" && (
+          <>
+            <button type="button" className="btn inline-btn" style={{ width: "auto" }} disabled={busy}
+              onClick={annehmen} aria-label={`${name} annehmen`}>
+              Annehmen
             </button>
-          )}
-        </div>
-      )}
+            {!nacharbeit && (
+              <button type="button" className="btn ghost inline-btn" style={{ width: "auto" }} disabled={busy}
+                onClick={() => setNacharbeit(true)} aria-label={`${name} zur Nacharbeit zurückgeben`}>
+                Nacharbeit…
+              </button>
+            )}
+          </>
+        )}
+        <button type="button" className="btn ghost inline-btn" style={{ width: "auto" }} disabled={busy}
+          onClick={loeschen} aria-label={`${name} löschen`}>
+          Löschen
+        </button>
+      </div>
       {h.status === "Submitted" && nacharbeit && (
         <form onSubmit={zurueckgeben} className="row" style={{ gap: 8, alignItems: "flex-end", flexWrap: "wrap", marginTop: 6 }}>
           <div className="field" style={{ flex: "1 1 240px" }}>
@@ -178,7 +205,7 @@ function HausaufgabeZeile({ h, childId, onChanged }: { h: Homework; childId: num
           </button>
         </form>
       )}
-      <StatusBanner message={accept.message ?? rework.message} />
+      <StatusBanner message={accept.message ?? rework.message ?? remove.message} />
     </li>
   );
 }

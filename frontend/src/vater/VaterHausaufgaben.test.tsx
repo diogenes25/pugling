@@ -19,8 +19,11 @@ const abgegeben = (over: Partial<Homework> = {}) => hw({
   ...over,
 });
 
-function zeige() {
-  return render(<AuthProvider><VaterHausaufgaben childId={4} subjects={[{ id: 3, name: "Englisch" } as never]} /></AuthProvider>);
+const baum = (aktiv = true) =>
+  <AuthProvider><VaterHausaufgaben childId={4} subjects={[{ id: 3, name: "Englisch" } as never]} aktiv={aktiv} /></AuthProvider>;
+
+function zeige(aktiv = true) {
+  return render(baum(aktiv));
 }
 
 /*
@@ -31,7 +34,7 @@ describe("Hausaufgaben des Vaters", () => {
     vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:foto");
     vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
   });
-  afterEach(() => { vi.restoreAllMocks(); });
+  afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
   it("unterscheidet offen, abgegeben, zurückgegeben, angenommen und gebuchten Malus", () => {
     // Rot, wenn zwei dieser Zustände denselben Text bekommen.
@@ -68,7 +71,8 @@ describe("Hausaufgaben des Vaters", () => {
   });
 
   it("AK 2: holt das Foto mit dem Token und zeigt die Upload-Zeit; ein gelöschtes sagt warum", async () => {
-    // Rot, wenn das Bild über eine Adresse ohne Token geladen wird (kein Aufruf von childHomeworkPhoto) oder die Zeit fehlt.
+    // Rot, wenn das Bild nicht über childHomeworkPhoto kommt oder die Zeit fehlt. Dass dabei der Token mitreist, prüft
+    // erst die E2E (hausaufgabe.spec.ts) – hier ist der Abruf gefälscht.
     vi.spyOn(api, "childHomework").mockResolvedValue([
       abgegeben(),
       hw({ id: 2, status: "Accepted", submissions: [{ id: 10, submittedAt: "2026-11-01T15:00:00Z", inTime: true,
@@ -126,5 +130,61 @@ describe("Hausaufgaben des Vaters", () => {
     await act(async () => {});
     expect(screen.queryByText("Vom Bruder")).toBeNull();
     expect(screen.getAllByRole("button", { name: /annehmen$/ })).toHaveLength(1);
+  });
+
+  it("B-1322 Fund 7: gibt die Object-URL beim Aushängen frei", async () => {
+    // Rot, wenn das Aufräumen von AbgabeFoto `URL.revokeObjectURL` nicht ruft – jedes Foto bliebe bis zum Neuladen im Speicher.
+    vi.spyOn(api, "childHomework").mockResolvedValue([abgegeben()]);
+    vi.spyOn(api, "childHomeworkPhoto").mockResolvedValue("blob:foto");
+    const { unmount } = zeige();
+    await act(async () => {});
+    expect(URL.revokeObjectURL).not.toHaveBeenCalled();
+    unmount();
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:foto");
+  });
+
+  it("B-1322 Fund 1: lädt die Liste neu, wenn der Reiter aufgeht", async () => {
+    // Rot, wenn das Öffnen des Reiters nicht neu lädt: ein Import aus „Schule“ bliebe bis zum Neuladen der Seite unsichtbar.
+    const liste = vi.spyOn(api, "childHomework").mockResolvedValue([]);
+    const { rerender } = zeige(false);
+    await act(async () => {});
+    expect(liste).toHaveBeenCalledTimes(1);
+    rerender(baum(true));
+    await act(async () => {});
+    expect(liste).toHaveBeenCalledTimes(2);
+    rerender(baum(true));
+    await act(async () => {});
+    expect(liste).toHaveBeenCalledTimes(2);
+  });
+
+  it("B-1322 Fund 2: holt die Fotos erst, wenn der Reiter offen ist", async () => {
+    // Rot, wenn die Fotos auch im verborgenen Reiter geladen werden – bei jedem Öffnen des Kind-Hubs alle Abgaben.
+    vi.spyOn(api, "childHomework").mockResolvedValue([abgegeben()]);
+    const holen = vi.spyOn(api, "childHomeworkPhoto").mockResolvedValue("blob:foto");
+    const { rerender } = zeige(false);
+    await act(async () => {});
+    expect(holen).not.toHaveBeenCalled();
+    rerender(baum(true));
+    await act(async () => {});
+    expect(holen).toHaveBeenCalledTimes(1);
+  });
+
+  it("B-1322 Fund 8: löscht nach Rückfrage und lädt neu; Abbrechen löscht nichts", async () => {
+    // Rot, wenn es keinen Löschen-Knopf gibt, die Rückfrage fehlt oder die Liste danach nicht neu lädt.
+    const liste = vi.spyOn(api, "childHomework").mockResolvedValue([hw({})]);
+    const loeschen = vi.spyOn(api, "deleteChildHomework").mockResolvedValue(undefined);
+    const frage = vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true);
+    vi.stubGlobal("confirm", frage);
+    zeige();
+    await act(async () => {});
+    const knopf = screen.getByRole("button", { name: /löschen$/ });
+    fireEvent.click(knopf);
+    await act(async () => {});
+    expect(frage).toHaveBeenCalledTimes(1);
+    expect(loeschen).not.toHaveBeenCalled();
+    fireEvent.click(knopf);
+    await act(async () => {});
+    expect(loeschen).toHaveBeenCalledWith(4, 1);
+    expect(liste).toHaveBeenCalledTimes(2);
   });
 });

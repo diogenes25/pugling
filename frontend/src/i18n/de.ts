@@ -92,6 +92,13 @@ export const de = {
     homework: {
       label: "Hausaufgaben",
       question: "Hast du deine Hausaufgaben gemacht?",
+      due: "fällig {{date}}",
+      morePhotos: "Noch ein Foto",
+      photoN: "Foto {{n}}",
+      photoNTooLarge: "Foto {{n}} – zu groß",
+      removePhotoTooLarge: "Foto {{n}} entfernen, es ist zu groß",
+      removePhoto: "Foto {{n}} entfernen",
+      tooLarge: "Ein Foto ist größer als {{mb}} MB – nimm es mit ✕ heraus und fotografiere noch einmal.",
       takePhoto: "Foto vom Heft",
       photos_one: "{{count}} Foto gewählt",
       photos_other: "{{count}} Fotos gewählt",

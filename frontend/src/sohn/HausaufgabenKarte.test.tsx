@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import "../lib/i18n";
 import { ApiError } from "../lib/api";
@@ -125,5 +126,52 @@ describe("Hausaufgaben-Karte", () => {
     // Rot, wenn die Notiz fehlt.
     zeige([hw({ id: 7, status: "Rework", reworkNote: "Nr. 3c fehlt" })]);
     expect(screen.getByText(/Nr. 3c fehlt/)).toBeTruthy();
+  });
+
+  it("B-1322 Fund 3: jede Auswahl hängt an, ✕ nimmt ein Foto heraus", async () => {
+    // Rot, wenn eine zweite Auswahl die erste ersetzt – mit `capture` kommt je Aufnahme nur ein Bild, also nie mehr als eins.
+    submit.mockResolvedValue(hw({ id: 7, status: "Submitted" }));
+    zeige([hw({ id: 7 })]);
+    const a = bild("a.jpg"), b = bild("b.jpg"), c = bild("c.jpg");
+    waehle(a);
+    waehle(b);
+    waehle(c);
+    expect(screen.getByRole("region", { name: "Hausaufgaben" }).textContent).toContain("3 Fotos gewählt");
+    fireEvent.click(screen.getByRole("button", { name: "Foto 1 entfernen" }));
+    fireEvent.click(screen.getByRole("button", { name: "Abgeben" }));
+    await act(async () => {});
+    expect(submit).toHaveBeenCalledWith(7, [b, c]);
+  });
+
+  it("B-1322 Fund 4: die Karte zeigt die Frist", () => {
+    // Rot, wenn das Fälligkeitsdatum fehlt – bei einer von Hand angelegten Aufgabe steht es sonst nirgends.
+    zeige([hw({ id: 7, text: "S. 12", dueOn: "2026-12-04" })]);
+    expect(screen.getByRole("region", { name: "Hausaufgaben" }).textContent).toMatch(/fällig 4\.12\.2026/);
+  });
+
+  it("B-1322 Fund 5: der Foto-Knopf zeigt den Tastaturfokus des versteckten Felds", () => {
+    // Rot, wenn das Label vor dem Feld steht (der Geschwister-Selektor träfe nicht) oder die Regel in index.css fehlt.
+    zeige([hw({ id: 7 })]);
+    const feld = document.querySelector("input[type=file]")!;
+    expect(feld.classList.contains("foto-feld")).toBe(true);
+    const label = feld.nextElementSibling as HTMLLabelElement;
+    expect(label.tagName).toBe("LABEL");
+    expect(label.htmlFor).toBe(feld.id);
+    expect(readFileSync("src/index.css", "utf-8")).toMatch(/\.foto-feld:focus-visible \+ label\s*\{[^}]*outline:\s*2px/);
+  });
+
+  it("B-1322 Fund 6: ein Foto über 10 MB sperrt die Abgabe und sagt warum", () => {
+    // Rot, wenn das zu große Foto erst nach dem Upload auffällt (der Server antwortete mit einem rohen 413) oder nicht
+    // erkennbar ist, welches es ist.
+    zeige([hw({ id: 7 })]);
+    const gross = bild("gross.jpg");
+    Object.defineProperty(gross, "size", { value: 10 * 1024 * 1024 + 1 });
+    waehle(bild("klein.jpg"), gross);
+    expect((screen.getByRole("button", { name: "Abgeben" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole("alert").textContent).toContain("größer als 10 MB");
+    expect(screen.getByRole("button", { name: "Foto 1 entfernen" }).textContent).not.toContain("zu groß");
+    expect(screen.getByRole("button", { name: "Foto 2 entfernen, es ist zu groß" }).textContent).toContain("Foto 2 – zu groß");
+    fireEvent.click(screen.getByRole("button", { name: "Foto 2 entfernen, es ist zu groß" }));
+    expect((screen.getByRole("button", { name: "Abgeben" }) as HTMLButtonElement).disabled).toBe(false);
   });
 });

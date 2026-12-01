@@ -470,6 +470,9 @@ export const api = {
   /** Zur Nacharbeit zurückgeben – mit einer Zeile, was fehlt (B-762). */
   reworkChildHomework: (childId: number, homeworkId: number, note: string) =>
     http<Homework>(`${V1}/supervisor/children/${childId}/homework/${homeworkId}/rework`, "POST", { note }),
+  /** Löscht eine Hausaufgabe samt Fotos (B-1322); Gebuchtes bleibt im Ledger. */
+  deleteChildHomework: (childId: number, homeworkId: number) =>
+    http<void>(`${V1}/supervisor/children/${childId}/homework/${homeworkId}`, "DELETE"),
   /** Ein Abgabe-Foto als Object-URL (B-761/B-762) – nie über eine öffentliche Adresse. */
   childHomeworkPhoto: (childId: number, homeworkId: number, photoId: number) =>
     httpObjectUrl(`${V1}/supervisor/children/${childId}/homework/${homeworkId}/photos/${photoId}`),

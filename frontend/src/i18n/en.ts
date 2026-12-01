@@ -83,6 +83,13 @@ export const en = {
     homework: {
       label: "Homework",
       question: "Have you done your homework?",
+      due: "due {{date}}",
+      morePhotos: "One more photo",
+      photoN: "Photo {{n}}",
+      photoNTooLarge: "Photo {{n}} – too large",
+      removePhotoTooLarge: "Remove photo {{n}}, it is too large",
+      removePhoto: "Remove photo {{n}}",
+      tooLarge: "A photo is larger than {{mb}} MB – remove it with ✕ and take it again.",
       takePhoto: "Photo of your exercise book",
       photos_one: "{{count}} photo chosen",
       photos_other: "{{count}} photos chosen",
