@@ -11,7 +11,7 @@ vertragsbruch: nein
 quelle: "Vater, 2026-12-01 (pm-loop-Aufruf): Kinder spielten das Wochenende über am Handy/Computer ohne Freigabe; er will Münzen direkt einziehen statt Schulden hinterherzulaufen"
 unverifiziert: false
 wartet_auf: "Vater: einmal auf der echten Instanz einziehen (nach dem Heimnetz-Neustart) und prüfen, ob es sich richtig anfühlt"
-nachgeschaut: ""
+nachgeschaut: "2026-12-01"
 grund: ""
 ersetzt_durch: []
 ---
@@ -215,3 +215,4 @@ Fälle, die je eine eigene Mutante tragen müssen (AK 1-6), dazu drei bestehende
 - Review: `pugling-reviewer` und `frontend-reviewer` ohne Korrektheitsfund. Übernommen: „Höchstens 1000" im Hilfetext fürs Verschenken, Kommentar am `child is null`-Zweig. Nicht übernommen: gleiche Namen von Radio-Label und Knopf („Verschenken"/„Einziehen") – alle Tests greifen per Rolle; `CancellationToken ct = default` an `AddPoints` ist Altbestand.
 - Rollengang per Maschine (Playwright gegen echtes UI und Server, Kopie-Server `:5201` nicht gestartet): Vater zieht ein, Konto steht bei −30, Sohn liest den Grund. Regressionszeugen: Creator – kein Pfad im Diff; Sohn – nur lesend, `konto-waehrung-und-datum` grün; Vater-Shop – `shop-verlauf`/Suite grün. **Ein Mensch muss noch klicken:** auf der echten Instanz nach dem Heimnetz-Neustart einmal einziehen (bucht echte Münzen) und prüfen, dass es sich richtig anfühlt.
 - 2026-12-01 · `abgenommen`: committet auf `main`; offen bleibt nur die Prüfung durch den Vater an der echten Instanz (`wartet_auf`), die Nachschau steht aus.
+- 2026-12-01 · Nachschau: Commit `5fa76262` gegen Endpunkt, Formular, Leser des Saldos (`WalletService`, `SavingsGoalService`, Sohn-Konto `SohnKonto.tsx`) und Doku gelesen. Befund: der Saldo-Pfad stimmt (ein negativer `Manual`-Eintrag zählt nirgends als verdient, das Sohn-Konto zeigt Art, Betrag und Grund). Entgangen ist nur die Doku: [B-1303](B-1303-doku-kennt-den-einzug-nicht.md). Der Konfliktzweig ohne Test ist kein neuer Fund, er steht seit der Abnahme im Verlauf.
