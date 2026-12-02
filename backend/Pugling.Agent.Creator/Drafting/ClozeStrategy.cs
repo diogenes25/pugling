@@ -196,12 +196,15 @@ public sealed class ClozeStrategy(IChatClient chat, CreatorApi creator,
     /// The school test's config (B-524): each gap links its store entry (meaning for the cue box, learning progress)
     /// and carries the sentence form only where it differs from the stored word; the round brackets leave the text,
     /// the child never sees them. No English word bank - the cue box shows the meanings plus the German distractors.
+    /// Every gap carries the word-for-word line of its sentence (B-1421), so each school test is a sentence card too.
     /// Validation has made sure every gap names a word of the list.
     /// </summary>
     private async Task<ClozeConfig> SchoolTestConfigAsync(ClozeMarkupResult parsed, ClozeDraft draft,
         CreatorBriefing briefing, CancellationToken ct)
     {
         var hints = ClozeMarkup.FormHints(parsed.Text).ToDictionary(h => h.Gap, h => h.Hint);
+        var text = ClozeMarkup.WithoutFormHints(parsed.Text);
+        var answers = parsed.Gaps.Select(g => g.Answer.Trim()).ToList();
         var gaps = new List<Gap>(parsed.Gaps.Count);
         foreach (var (g, i) in parsed.Gaps.Select((g, i) => (g, i)))
         {
@@ -209,14 +212,28 @@ public sealed class ClozeStrategy(IChatClient chat, CreatorApi creator,
             // The server addresses a store entry by key; the briefing carries its id.
             var key = (await Creator.GetVocabularyAsync(pair.VocabularyId, ct)).Key;
             var form = string.Equals(g.Answer.Trim(), pair.Word.Trim(), StringComparison.OrdinalIgnoreCase) ? null : g.Answer.Trim();
-            gaps.Add(new Gap(i + 1, "", g.Alternatives.Count > 0 ? [.. g.Alternatives] : null, key, form));
+            var decoding = await DecodingAsync(ClozeMarkup.SentenceOf(text, i + 1, answers), answers[i], pair, briefing, ct);
+            gaps.Add(new Gap(i + 1, "", g.Alternatives.Count > 0 ? [.. g.Alternatives] : null, key, form, Decoding: decoding));
         }
         return new ClozeConfig
         {
-            Text = ClozeMarkup.WithoutFormHints(parsed.Text).Trim(),
+            Text = text.Trim(),
             Gaps = gaps,
             CueDistractors = Clean(draft.Distractors),
         };
+    }
+
+    /// <summary>
+    /// The gap's word-for-word line (B-1421, B-650 decision 5): the store decodes the solved sentence, not the model - a
+    /// gloss the model invents would teach a wrong meaning under the child's eyes. Without the gap's word in the decoding
+    /// the gap stays without a line; the server would not show one anyway.
+    /// </summary>
+    private async Task<List<WordPair>?> DecodingAsync(string sentence, string answer, VocabPair pair,
+        CreatorBriefing briefing, CancellationToken ct)
+    {
+        var decoded = await Creator.DecodeSentenceAsync(
+            new DecodePreviewInput(briefing.SourceLang, briefing.TargetLang, sentence, null), ct);
+        return SentenceCardLine.From(decoded.Result, answer, pair);
     }
 
     /// <summary>Strips empty entries and duplicates - a model in JSON mode is not held to the item type.</summary>

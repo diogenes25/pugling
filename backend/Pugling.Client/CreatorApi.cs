@@ -195,6 +195,13 @@ public sealed class CreatorApi(HttpClient http)
         Http.GetAsync<VocabularyResponse>($"{Root}/vocabulary/{vocabularyId}", ct);
 
     /// <summary>
+    /// The exercises that reference a store entry: vocabulary items, cloze gaps by key, and decoded words by id (also the
+    /// word-for-word line of a cloze gap).
+    /// </summary>
+    public Task<IReadOnlyList<VocabUsage>> GetVocabularyUsageAsync(int vocabularyId, CancellationToken ct = default) =>
+        Http.GetAsync<IReadOnlyList<VocabUsage>>($"{Root}/vocabulary/{vocabularyId}/usage", ct);
+
+    /// <summary>
     /// Checks in a single call which words already exist in the store. Call before creating –
     /// this avoids duplicates.
     /// </summary>
@@ -281,6 +288,12 @@ public sealed class CreatorApi(HttpClient http)
         WordOverride input, CancellationToken ct = default) =>
         Http.PutAsync<DecodedWord>(
             $"{ExercisePath(seriesId, seriesUnitId, "birkenbihl")}/{exerciseId}/words/{wordId}", input, ct);
+
+    /// <summary>
+    /// Decodes a sentence word for word against the vocabulary store without saving anything (stateless preview, ids 0).
+    /// </summary>
+    public Task<DecodedSentence> DecodeSentenceAsync(DecodePreviewInput input, CancellationToken ct = default) =>
+        Http.PostAsync<DecodedSentence>($"{Root}/birkenbihl/decode", input, ct);
 
     // ---------------------------------------------------------------- Catalog, preview, rights
 

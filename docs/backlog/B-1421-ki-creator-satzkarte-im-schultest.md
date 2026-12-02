@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/gegrillt, bereich/ki-agent, rolle/creator, lerntechnik/birkenbihl]
+tags: [typ/story, status/in-arbeit, bereich/ki-agent, rolle/creator, lerntechnik/birkenbihl]
 aliases: [Satzkarte im KI-Creator]
-status: gegrillt
+status: in-arbeit
 prio: P2
 art: Wunsch
 groesse: ""
@@ -11,7 +11,7 @@ vertragsbruch: nein
 quelle: "B-650 AK 6, abgeteilt im Nachtlauf c 2026-12-02"
 grund: ""
 ersetzt_durch: []
-wartet_auf: "Merge von Spur d (AgentCommands.cs); Bau durch die Orchestrierungs-Sitzung"
+wartet_auf: ""
 ---
 
 # B-1421 · KI-Creator: jeder Schultest-Satz bekommt die Wort-für-Wort-Zeile
@@ -46,3 +46,22 @@ deinen eigenen Empfehlungen“.*
 
 - **2026-12-02** — abgeteilt aus B-650 (Nachtlauf c, Sprint 1b). Die Entscheidungen hat die Orchestrierung stellvertretend
   auf Anweisung des Nutzers getroffen; gebaut wird nach dem Merge von Spur d durch die Orchestrierungs-Sitzung.
+- **2026-12-02** — in Arbeit, gebaut auf `merge-1203` (nach dem Merge von Spur d). AK 2: `ClozeStrategy.SchoolTestConfigAsync`
+  dekodiert je Lücke den gelösten Satz über den vorhandenen Endpunkt `POST creator/birkenbihl/decode`
+  (`ClozeMarkup.SentenceOf`, Client `CreatorApi.DecodeSentenceAsync`) und setzt `Gap.Decoding`; `SentenceCardLine.From`
+  macht das Wort der Lücke zu einem Paar mit ihrem Store-Eintrag und der Buch-Bedeutung (Wortgruppe zusammengefasst, Elision
+  über den Wortteil; ohne Treffer keine Zeile). AK 1: `BriefingBuilder.WithoutSentenceCardAsync` streicht im `--schultest`
+  aus `child.WeakWords` (Server-Schwelle `onlyWeak`) jedes Wort, das im Katalog eine Lücke mit Zeile hat – Kandidaten über den
+  vorhandenen Endpunkt `GET creator/vocabulary/{id}/usage` (Client `GetVocabularyUsageAsync`), entschieden an der Lücke
+  (per `VocabKey` oder Paar der Zeile, das die Lösung buchstabiert; ein Füllwort in fremder Zeile zählt nicht). Kein neuer
+  Server-Endpunkt. Tests (`CreatorAgentTests`): AK 2 → `Schultest_traegt_je_Luecke_die_Wort_fuer_Wort_Zeile_…` und
+  `Satzkarten_Zeile_fasst_Wortgruppe_und_Elision_…`; AK 1 → `Satzkarten_Auswahl_nimmt_schwache_Woerter_ohne_Satzkarte_…`.
+  Rote Proben (je Rückbau, danach zurückgespielt): AK 2 – `Decoding` nicht gesetzt: Lücken mit Zeile erwartet 3, gemessen 0;
+  Satz mit ungefülltem Platzhalter dekodiert: erwartet 3, gemessen 0; Paar der Lücke ohne Store-Eintrag: Glosse erwartet
+  „das Pferd“, gemessen abweichend; Elisionszweig aus: Zeile erwartet, gemessen keine. AK 1 – Filter nicht angewandt: Auswahl
+  erwartet 2 Wörter, gemessen 3 (Wort mit Satzkarte bleibt); Filter liefert nichts: erwartet 2, gemessen 0; jede Lücke des Worts
+  zählt (auch ohne Zeile): erwartet 2, gemessen 1; jedes Paar des Worts in einer Zeile zählt (Füllwort): erwartet 2, gemessen 1.
+  Prüfung: `dotnet build Pugling.sln -c Release` 0 Warnungen/0 Fehler, `dotnet format Pugling.sln --verify-no-changes` Exit 0,
+  `dotnet test Pugling.sln -c Release` 3133 grün, 0 rot (Exit 0).
+  Offen für die Abnahme: Mit `--use-weak` füllt die Scheibe der Unit wie bisher (B-524) über die schwachen Wörter hinaus auf
+  `--count` auf; die Auswahl selbst enthält nur schwache Wörter ohne Satzkarte. Die Probe gegen Ollama und die echte DB steht aus.

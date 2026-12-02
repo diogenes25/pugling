@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Pugling.Client;
 
 namespace Pugling.Agent.Creator.Briefing;
@@ -74,6 +75,10 @@ public sealed class BriefingBuilder(CreatorApi creator, SupervisorApi supervisor
                 WeakWords = await student.ListWordMasteryAsync(child.ChildId, onlyWeak: true, take: MaxWeakWords,
                     sourceLang: sourceLang, targetLang: targetLang, ct: ct),
             };
+        // A school test is a sentence card per gap (B-1421): a weak word that already has one in the catalog needs no
+        // second, and the card does not lift the word out of the weak list (B-650 decision 8), so it would come back daily.
+        if (child is not null && request.SchoolTest && child.WeakWords.Count > 0)
+            child = child with { WeakWords = await WithoutSentenceCardAsync(child.WeakWords, ct) };
 
         // Existing titles go into the prompt as "do not repeat" - that prevents near-duplicates.
         var existing = await creator.SearchExercisesAsync(subjectId: request.SubjectId,
@@ -131,6 +136,78 @@ public sealed class BriefingBuilder(CreatorApi creator, SupervisorApi supervisor
             // word list, and the plan generates instead.
             UnitWordLists: pool.Count >= Drafting.DraftRules.MinItems ? wordLists : [],
             Feedback: await LoadFeedbackAsync(existing, child, dressedChild, ct));
+    }
+
+    /// <summary>
+    /// The weak words without those that have a sentence card anywhere in the catalog (B-1421 decision 2): a cloze gap of
+    /// that word with a word-for-word line, whoever wrote it and whichever plan uses it. The store's usage view names the
+    /// candidates; the gap itself decides, because the view also lists a cloze whose line merely glosses the word as a
+    /// filler of another gap's sentence.
+    /// </summary>
+    private async Task<IReadOnlyList<WordMasteryResponse>> WithoutSentenceCardAsync(
+        IReadOnlyList<WordMasteryResponse> weak, CancellationToken ct)
+    {
+        var configs = new Dictionary<int, ClozeConfig?>();
+        var kept = new List<WordMasteryResponse>();
+        foreach (var word in weak)
+        {
+            IReadOnlyList<VocabUsage> usage;
+            try
+            {
+                usage = await creator.GetVocabularyUsageAsync(word.VocabularyId, ct);
+            }
+            catch (PuglingApiException ex) when (ex.StatusCode is System.Net.HttpStatusCode.NotFound)
+            {
+                usage = [];
+            }
+
+            var clozes = usage.Where(u => string.Equals(u.Type, "Cloze", StringComparison.OrdinalIgnoreCase))
+                .Select(u => u.ExerciseId).Distinct().ToList();
+            if (clozes.Count == 0)
+            {
+                kept.Add(word);
+                continue;
+            }
+
+            var key = (await creator.GetVocabularyAsync(word.VocabularyId, ct)).Key;
+            var carded = false;
+            foreach (var exerciseId in clozes)
+            {
+                if (!configs.TryGetValue(exerciseId, out var config))
+                    configs[exerciseId] = config = await ClozeConfigAsync(exerciseId, ct);
+                if (config?.Gaps.Any(g => IsSentenceCardOf(g, key, word.VocabularyId)) != true) continue;
+                carded = true;
+                break;
+            }
+            if (!carded) kept.Add(word);
+        }
+        return kept;
+    }
+
+    // A gap is the word's sentence card when it carries a line and asks the word: by its store key, or - for a gap
+    // written by hand without key - by the line's pair of the word spelling the gap's solution.
+    private static bool IsSentenceCardOf(Gap gap, string key, int vocabularyId)
+    {
+        if (gap.Decoding is not { Count: > 0 } line) return false;
+        if (string.Equals(gap.VocabKey, key, StringComparison.Ordinal)) return true;
+        var solution = (gap.Form ?? gap.Answer).Trim();
+        return solution.Length > 0 && line.Any(p => p.VocabularyId == vocabularyId
+                                                    && string.Equals(p.LearningWord.Trim(), solution, StringComparison.OrdinalIgnoreCase));
+    }
+
+    // Read access to the catalog is global; an exercise deleted since the usage view was read simply has no card any more.
+    private async Task<ClozeConfig?> ClozeConfigAsync(int exerciseId, CancellationToken ct)
+    {
+        try
+        {
+            var detail = await creator.GetExerciseDetailAsync(exerciseId, ct);
+            return detail.Config.Deserialize<ClozeConfig>(PuglingJson.Options);
+        }
+        catch (PuglingApiException ex) when (ex.StatusCode is System.Net.HttpStatusCode.NotFound
+                                                 or System.Net.HttpStatusCode.Forbidden)
+        {
+            return null;
+        }
     }
 
     /// <summary>

@@ -1545,6 +1545,142 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
     }
 
     /// <summary>
+    /// B-1421, AC 2: every school-test gap carries the word-for-word line of its sentence, decoded by the store, and in it
+    /// the gap's word as one pair with the gap's store entry and the book's meaning. On a card the server blanks the word
+    /// and keeps the meaning as the hint. Red if the strategy leaves the decoding off the gap (no line), or if the sentence
+    /// is decoded with the placeholder unfilled (the line then has no pair of the gap's word and is dropped).
+    /// </summary>
+    [Fact]
+    public async Task Schultest_traegt_je_Luecke_die_Wort_fuer_Wort_Zeile_mit_dem_Wort_der_Luecke()
+    {
+        const string draft = """
+            {"title":"Vokabeltest Bauernhof","text":"1. Ann rides her [horse] (the horse) every day.\n2. Two [sheep] (the sheep) stand in the field.\n3. The [goats] (the goat) eat everything.",
+             "distractors":["Pferdestall","Schäfer"]}
+            """;
+        var (pipeline, creator, _) = BuildAgent(draft);
+        var (subjectId, seriesId, seriesUnitId) = await FreshUnitAsync(creator, "Satzkarte");
+        await BookVocabularyAsync(creator, seriesId, seriesUnitId,
+            ("the horse", "das Pferd", null), ("the sheep", "das Schaf", null), ("the goat", "die Ziege", null));
+
+        var (_, outcome) = await pipeline.CreateAsync(
+            Request(subjectId, seriesId, seriesUnitId, "Cloze") with { SchoolTest = true });
+
+        Assert.True(outcome.Published, string.Join(" | ", outcome.Violations));
+        var created = await creator.GetExerciseAsync<ClozeConfig>(seriesId, seriesUnitId, "cloze", outcome.ExerciseId!.Value);
+        var items = await creator.ListItemsAsync(seriesId, seriesUnitId,
+            (await creator.SearchExercisesAsync(seriesUnitId: seriesUnitId, type: "Vocabulary")).Single().Id);
+        var expected = new[] { ("horse", "das Pferd", "the horse"), ("sheep", "das Schaf", "the sheep"), ("goats", "die Ziege", "the goat") };
+        Assert.Equal(3, created.Config.Gaps.Count);
+        foreach (var (gap, (word, meaning, entry)) in created.Config.Gaps.Zip(expected))
+        {
+            Assert.NotNull(gap.Decoding);
+            var own = Assert.Single(gap.Decoding!, p => p.LearningWord == word);
+            Assert.Equal(meaning, own.Gloss);
+            Assert.Equal(items.Single(i => i.Front == entry).VocabularyId, own.VocabularyId);
+        }
+        Assert.Equal(["Ann", "rides", "her", "horse", "every", "day"], created.Config.Gaps[0].Decoding!.Select(p => p.LearningWord));
+
+        // The card the child gets: the word blanked, its meaning kept as the hint.
+        var preview = await Authenticated().GetFromJsonAsync<JsonElement>(
+            $"/api/v1/creator/exercises/{outcome.ExerciseId}/preview?stage={(int)Pugling.Api.Models.ClozeStage.FreeText}");
+        var line = preview.GetProperty("items")[0].GetProperty("decoding").EnumerateArray()
+            .Select(p => (p.GetProperty("learningWord").GetString(), p.GetProperty("gloss").GetString())).ToList();
+        Assert.Contains(("", "das Pferd"), line);
+        Assert.DoesNotContain(line, p => p.Item1 == "horse");
+    }
+
+    /// <summary>
+    /// B-1421: the gap's word becomes one pair of the line also where the decoder splits it - a phrase is several tokens,
+    /// an elision keeps the article inside the token. Red if the phrase is not merged (no pair spells "get up") or if the
+    /// elided token is not matched by its part (the line is dropped).
+    /// </summary>
+    [Fact]
+    public void Satzkarten_Zeile_fasst_Wortgruppe_und_Elision_zum_Wort_der_Luecke()
+    {
+        static DecodedWord Word(string w, string? gloss = null) => new(0, w, gloss, null, null, null);
+        var getUp = new VocabPair("to get up", "aufstehen", 7);
+        var phrase = SentenceCardLine.From([Word("I"), Word("get"), Word("up"), Word("early")], "get up", getUp);
+        Assert.Equal(["I", "get up", "early"], phrase!.Select(p => p.LearningWord));
+        Assert.Equal(("aufstehen", (int?)7), (phrase![1].Gloss, phrase[1].VocabularyId));
+
+        var school = new VocabPair("l'école", "die Schule", 9);
+        var elided = SentenceCardLine.From([Word("Je"), Word("vais"), Word("à"), Word("l'école")], "école", school);
+        Assert.Equal(("l'école", "die Schule", (int?)9), (elided![3].LearningWord, elided[3].Gloss, elided[3].VocabularyId));
+
+        Assert.Null(SentenceCardLine.From([Word("I"), Word("run")], "home", new VocabPair("home", "heim", 3)));
+    }
+
+    /// <summary>
+    /// B-1421, AC 1: for the sentence-card draft (<c>--schultest --use-weak</c>) the agent takes the child's weak words and
+    /// leaves out a word that already has a sentence card anywhere in the catalog - a cloze gap of that word with a line.
+    /// A cloze that has the word in a gap without line, or only as a filler in another gap's line, is no card of it.
+    /// Red if the selection keeps every weak word (filter not applied: the carded word stays), if it keeps none, if any
+    /// cloze gap of the word counts (the word without line drops out), or if any pair of the word in a line counts (the
+    /// filler drops out).
+    /// </summary>
+    [Fact]
+    public async Task Satzkarten_Auswahl_nimmt_schwache_Woerter_ohne_Satzkarte_im_Katalog()
+    {
+        var (pipeline, creator, _) = BuildAgent();
+        var child = await WeakChildAsync();
+        var mastery = await new StudentApi(Authenticated()).ListWordMasteryAsync(child.Id, onlyWeak: true,
+            sourceLang: "en", targetLang: "de");
+        Assert.Equal(3, mastery.Count);
+        var ids = child.Words.Select(w => mastery.Single(m => m.Word == w).VocabularyId).ToArray();
+        var keys = new List<string>();
+        foreach (var id in ids) keys.Add((await creator.GetVocabularyAsync(id)).Key);
+
+        // Elsewhere in the catalog: a card of word 0 whose line glosses word 2 as a filler, and a gap of word 1 without line.
+        var (subjectId, seriesId, seriesUnitId) = await FreshUnitAsync(creator, "Satzkarten-Auswahl");
+        var (_, otherSeries, otherUnit) = await FreshUnitAsync(creator, "Satzkarten-Katalog");
+        await creator.CreateExerciseAsync(otherSeries, otherUnit, "cloze",
+            new ExercisePayload<ClozeConfig>("Vorhandene Satzkarten", 1, 10, new ClozeConfig
+            {
+                Text = "1. The {{1}} sees a heron.\n2. A {{2}} digs.",
+                Gaps =
+                [
+                    new Gap(1, "", VocabKey: keys[0], Decoding:
+                    [
+                        new WordPair(0, "The", "Der", null), new WordPair(0, "otter", "Otter", ids[0]),
+                        new WordPair(0, "sees", "sieht", null), new WordPair(0, "heron", "Reiher", ids[2]),
+                    ]),
+                    new Gap(2, "", VocabKey: keys[1]),
+                ],
+                WordBank = ["otter", "badger"],
+            }));
+
+        var request = Request(subjectId, seriesId, seriesUnitId, "Cloze", childId: child.Id) with { UseWeakWords = true };
+        var briefing = await pipeline.BriefAsync(request with { SchoolTest = true });
+
+        Assert.Equal([child.Words[1], child.Words[2]], briefing.WeakWords.Select(w => w.Word).Order());
+        // Only the sentence-card draft leaves carded words out; another exercise keeps every weak word.
+        var plain = await pipeline.BriefAsync(request);
+        Assert.Equal(3, plain.WeakWords.Count);
+    }
+
+    private sealed record WeakChild(int Id, string[] Words);
+
+    /// <summary>A fresh child of the father who answered three unique words wrong once each, so all three are weak.</summary>
+    private async Task<WeakChild> WeakChildAsync()
+    {
+        const string pin = "2468";
+        var father = await TestApi.AdultAsync(factory);
+        var child = await new SupervisorApi(Authenticated()).CreateChildAsync(
+            new CreateChildDto(TestApi.UniqueName("Satzkartenkind"), null, 6, null, pin));
+        var tag = Guid.NewGuid().ToString("N")[..8];
+        string[] words = [$"the otter {tag}", $"the badger {tag}", $"the heron {tag}"];
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, "en", "de",
+            (words[0], "der Otter"), (words[1], "der Dachs"), (words[2], "der Reiher"));
+        var (planId, positionId) = TestApi.SeedLeitnerPosition(factory, exerciseId, (int)Pugling.Api.Models.TestStage.FreeText,
+            childId: child.Id);
+        var childClient = await TestApi.ChildAsync(factory, child.Id, pin);
+        var sessionId = await TestApi.StartPositionSessionAsync(childClient, planId, positionId);
+        for (var i = 0; i < words.Length; i++)
+            await TestApi.PositionReviewAsync(childClient, planId, positionId, sessionId, i, givenAnswer: "falsch");
+        return new WeakChild(child.Id, words);
+    }
+
+    /// <summary>
     /// A title the unit already has gets a number instead of costing a repair round. Red if <c>UniqueTitle</c> goes:
     /// the second draft then breaks the title rule in every round and is refused.
     /// </summary>

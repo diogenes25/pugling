@@ -32,7 +32,9 @@ Fehlbedienung des ganzen Aufrufs – vor dem ersten Modellaufruf, Exit 2 (B-313;
 der Wortliste der Unit (das Briefing bekommt dafür wie `Vocabulary` die Scheibe), jede Lücke mit `VocabKey` und – wo
 sie abweicht – `Form`, deutsche Ablenker als `CueDistractors` statt englischer Wortbank. Gespielt wird er auf der
 Cloze-Stufe „Wortkasten + Freitext“. Ein Wort außerhalb der Liste oder ein Ablenker, der Bedeutung einer Lücke ist,
-geht als Verstoß zurück ans Modell.
+geht als Verstoß zurück ans Modell. Jede Lücke trägt zudem die Wort-für-Wort-Zeile ihres Satzes (`Gap.Decoding`, B-1421):
+dekodiert vom Wortspeicher (`birkenbihl/decode`), das Wort der Lücke als ein Paar mit ihrem Store-Eintrag. Mit `--use-weak`
+fallen schwache Wörter weg, die im Katalog schon eine Lücke mit Zeile haben (über `vocabulary/{id}/usage`).
 
 Der `PlanPlanner` ist sein Zwilling für **Lehrpläne**: gleicher Ablauf, anderer Behälter – ein
 `StudyPlan` mit je einer `PlanPosition` pro erzeugter Übung, Ziel/Punkte/Malus aus `--intensity`

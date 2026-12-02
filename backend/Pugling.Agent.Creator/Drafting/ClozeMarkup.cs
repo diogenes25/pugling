@@ -111,6 +111,20 @@ public static partial class ClozeMarkup
     public static string ReadableText(string placeholderText) =>
         PlaceholderToken().Replace(WithoutFormHints(placeholderText), " ");
 
+    /// <summary>
+    /// The sentence gap <paramref name="gap"/> stands in, as the child reads it once solved: its line of the placeholder
+    /// text, without the school test's numbering and with every placeholder filled by its answer (<paramref name="answers"/>,
+    /// gap n at index n-1). Base-form hints must already be gone (<see cref="WithoutFormHints"/>).
+    /// </summary>
+    public static string SentenceOf(string placeholderText, int gap, IReadOnlyList<string> answers)
+    {
+        var token = $"{{{{{gap}}}}}";
+        var line = placeholderText.Split('\n').FirstOrDefault(l => l.Contains(token, StringComparison.Ordinal)) ?? placeholderText;
+        var filled = PlaceholderToken().Replace(line, m =>
+            int.TryParse(m.Groups[1].Value, out var n) && n >= 1 && n <= answers.Count ? answers[n - 1] : m.Value);
+        return Numbering().Replace(filled, "").Trim();
+    }
+
     /// <summary>The base-form hints right after a gap, as (gap number, hint text).</summary>
     public static IEnumerable<(int Gap, string Hint)> FormHints(string placeholderText) =>
         FormHint().Matches(placeholderText)
@@ -124,6 +138,10 @@ public static partial class ClozeMarkup
 
     [GeneratedRegex(@"\{\{(\d+)\}\}")]
     private static partial Regex PlaceholderToken();
+
+    // The school test numbers its sentences ("1. ", "2) "); the number is layout, not a word to decode.
+    [GeneratedRegex(@"^\s*\d+[.)]\s*")]
+    private static partial Regex Numbering();
 
     // A bracket plus the base-form hint that may follow it, so that Limit removes both together.
     [GeneratedRegex(@"\[([^\[\]]*)\](?:\s*\([^()]*\))?")]
