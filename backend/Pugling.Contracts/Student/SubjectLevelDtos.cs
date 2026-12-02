@@ -13,4 +13,9 @@ namespace Pugling.Contracts.Student;
 /// Further mastered words of the material that lift the share to the next better level, counted live; 0 = reached, the
 /// level follows with the next day's evaluation; <c>null</c> on the best level.
 /// </param>
-public record SubjectLevelResponse(int SubjectId, string SubjectName, int Level, int BestLevel, int? WordsToNextLevel);
+/// <param name="RiseCountsFrom">
+/// The first day the reached next level can count (B-745 review): tomorrow as a rule, but while a class test anchors the
+/// level only after seven days of a better learning state - so a client never promises "from tomorrow" what the anchor
+/// holds back. <c>null</c> while the next level is not reached (<paramref name="WordsToNextLevel"/> other than 0).
+/// </param>
+public record SubjectLevelResponse(int SubjectId, string SubjectName, int Level, int BestLevel, int? WordsToNextLevel, DateOnly? RiseCountsFrom);

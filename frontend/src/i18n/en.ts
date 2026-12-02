@@ -53,6 +53,7 @@ export const en = {
       levelGoal_one: "{{count}} more word to master for the next level",
       levelGoal_other: "{{count}} more words to master for the next level",
       levelReached: "next level reached – it counts from tomorrow",
+      levelReachedOn: "next level reached – it counts from {{date}}",
       levelKeepGoing: "keep going",
     },
     queue: {

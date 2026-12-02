@@ -55417,6 +55417,14 @@
             ],
             "description": "Further mastered words of the material that lift the share to the next better level, counted live; 0 = reached, the\nlevel follows with the next day\u0027s evaluation; \u0060null\u0060 on the best level.",
             "format": "int32"
+          },
+          "riseCountsFrom": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The first day the reached next level can count (B-745 review): tomorrow as a rule, but while a class test anchors the\nlevel only after seven days of a better learning state - so a client never promises \u0022from tomorrow\u0022 what the anchor\nholds back. \u0060null\u0060 while the next level is not reached (WordsToNextLevel other than 0).",
+            "format": "date"
           }
         },
         "description": "The grade level of a child in one vocabulary subject (B-742): Level 1 (best) to 6 and the best\nlevel ever reached. The server sends the number for every level; the wording is the client\u0027s business - the child\napp names only levels 1 to 3 and otherwise shows the next goal (B-743). Never sent for several children at once."

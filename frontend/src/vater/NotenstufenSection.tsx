@@ -2,6 +2,12 @@ import { api } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
 import type { SubjectLevel } from "../lib/types";
 import { ListenAusfall } from "../components/ListenAusfall";
+import { formatDate, heuteImLerntag, tagDanach } from "../lib/datum";
+
+/** „morgen“ oder – solange eine Klausur die Hebung zurückhält (B-745) – der Tag, den der Server nennt. */
+function zaehltAb(riseCountsFrom: string | null | undefined): string {
+  return riseCountsFrom && riseCountsFrom !== tagDanach(heuteImLerntag()) ? formatDate(riseCountsFrom) : "morgen";
+}
 
 /**
  * Die Notenstufe des Kindes je Vokabel-Fach im Kind-Hub (B-743): der Vater sieht die **Zahl** und den Bestwert – anders
@@ -17,7 +23,8 @@ export function NotenstufenSection({ childId, childName }: { childId: number; ch
       <p className="sub">
         Auf welchem Notenstand {childName} in einem Vokabel-Fach steht: der Anteil sicher beherrschter Wörter am Stoff
         des aktiven Plans, umgerechnet mit dem Notenschlüssel. Einmal am Tag neu bewertet; sie sinkt höchstens eine Stufe
-        pro Woche. {childName} sieht unter Stufe 3 keine Zahl, nur das nächste Ziel.
+        pro Woche. Eine eingetragene Klausurnote setzt die Stufe; hat sie die Stufe gesenkt, zählt eine Hebung danach erst
+        nach sieben Tagen besserem Lernstand. {childName} sieht unter Stufe 3 keine Zahl, nur das nächste Ziel.
       </p>
       <ListenAusfall was="Die Notenstufen" fehler={stufen.error} laedt={stufen.loading} onRetry={stufen.reload} schluessel={childId} />
       {stufen.loading && stufen.data === null && <div className="loading">Lade…</div>}
@@ -35,7 +42,7 @@ export function NotenstufenSection({ childId, childName }: { childId: number; ch
                 <td>{s.bestLevel}</td>
                 <td className="muted">
                   {s.wordsToNextLevel == null ? "beste Stufe"
-                    : s.wordsToNextLevel === 0 ? "erreicht – zählt ab morgen"
+                    : s.wordsToNextLevel === 0 ? `erreicht – zählt ab ${zaehltAb(s.riseCountsFrom)}`
                       : `noch ${s.wordsToNextLevel} ${s.wordsToNextLevel === 1 ? "Wort" : "Wörter"}`}
                 </td>
               </tr>
