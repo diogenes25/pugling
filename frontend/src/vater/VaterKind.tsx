@@ -16,7 +16,7 @@ import { GENDERS, INTEREST_FACETS, SCHOOL_TYPES, interestFacetLabel } from "../l
 import { confirmAction } from "../lib/ui";
 import { useAsync } from "../lib/useAsync";
 import type {
-  ChildInterestResponse, ChildResponse, ContentRating, ExtraTrainingOverview, Gender, InterestFacet,
+  ChildInterestResponse, ChildrenDashboard, ChildResponse, ContentRating, ExtraTrainingOverview, Gender, InterestFacet,
   InterestTagResponse, SavingsGoal, SchoolType, SubjectResponse, TowerGameOverview, UpdateChildDto,
 } from "../lib/types";
 import { ListenAusfall } from "../components/ListenAusfall";
@@ -53,6 +53,7 @@ export function VaterKind() {
   const tags = useAsync<InterestTagResponse[]>(() => api.interestTags(), []);
   // Für Unterrichtsmaterial und Stundenplan: die Fächer des Katalogs.
   const subjects = useAsync<SubjectResponse[]>(() => api.subjects(), []);
+  const muenzenHeute = useMuenzenHeute(childId);
 
   const me = child.data;
   const tab = useActiveSection(CHILD_TABS);
@@ -69,15 +70,17 @@ export function VaterKind() {
 
   return (
     <>
-      <div className="row" style={{ marginBottom: 8 }}>
+      <div className="row" style={{ marginBottom: 8, flexWrap: "wrap" }}>
         <h2 className="h-section">{me.name}</h2>
         <span className="pill">🪙 {me.coins}</span>
         <span className="pill">💎 {me.gems}</span>
+        {muenzenHeute.pill}
         {/* `width: auto` ist Pflicht, nicht Kosmetik: `.btn` ist vollbreit: ohne die Angabe füllte der
             Zurück-Knopf die halbe Zeile und quetschte die Münz-/Gem-Anzeigen in den Umbruch. */}
         <Link to="/vater/kinder" className="btn ghost small"
           style={{ width: "auto", marginLeft: "auto", textDecoration: "none", textAlign: "center" }}>← Alle Kinder</Link>
       </div>
+      {muenzenHeute.ausfall}
 
       <SparzielZeile childId={childId} />
 
@@ -365,7 +368,7 @@ function RatingSection({ child, onSaved }: { child: ChildResponse; onSaved: () =
  * verdienen darf. Leer = Vorgabe des Servers. Daneben der heutige Stand aus derselben Sicht, die das Kind hat –
  * so sieht der Vater die Wirkung, ohne zu rechnen.
  */
-function BonusSection({ child, onSaved }: { child: ChildResponse; onSaved: () => void }) {
+export function BonusSection({ child, onSaved }: { child: ChildResponse; onSaved: () => void }) {
   const own = child.bonusDailyCoinCap ?? null;
   const [value, setValue] = useState(own?.toString() ?? "");
   // Ein halb getipptes `1e` meldet das Zahlenfeld als leer – und leer heißt hier „Vorgabe“. Ohne diese Marke würde ein
@@ -396,7 +399,7 @@ function BonusSection({ child, onSaved }: { child: ChildResponse; onSaved: () =>
       <ListenAusfall was="Der heutige Bonus-Stand" fehler={today.error} laedt={today.loading} onRetry={today.reload} schluessel={child.id} />
       {today.data && (
         <p className="sub">
-          Heute verdient: <strong>{today.data.coinsToday}</strong>
+          Bonus-Münzen heute: <strong>{today.data.coinsToday}</strong>
           {today.data.dailyCoinCap != null ? <> von {today.data.dailyCoinCap} 🪙</> : <> 🪙 (ohne Deckel)</>}
           {own === null && " – Vorgabe des Servers"}
         </p>
@@ -426,7 +429,7 @@ function BonusSection({ child, onSaved }: { child: ChildResponse; onSaved: () =>
  * Das Spielzeit-Limit des Handyspiels Vokabel-Türme (B-851): Minuten je Tag, leer = Vorgabe des Servers, 0 = aus.
  * Daneben der heutige Stand aus der Spiel-Sicht des Kindes, damit der Vater die Wirkung sieht.
  */
-function TowerGameSection({ child, onSaved }: { child: ChildResponse; onSaved: () => void }) {
+export function TowerGameSection({ child, onSaved }: { child: ChildResponse; onSaved: () => void }) {
   const own = child.towerGameMinutesPerDay ?? null;
   const [value, setValue] = useState(own?.toString() ?? "");
   // Wie beim Bonus-Deckel: ein halb getipptes Zahlenfeld meldet sich als leer, und leer hieße „Vorgabe“.
@@ -456,7 +459,7 @@ function TowerGameSection({ child, onSaved }: { child: ChildResponse; onSaved: (
         <p className="sub">
           Heute gespielt: <strong>{Math.floor(today.data.playedSecondsToday / 60)}</strong> von{" "}
           {today.data.limitSeconds === 0 ? "0 Minuten (Spiel aus)" : <>{today.data.limitSeconds / 60} Minuten</>}
-          {own === null && " – Vorgabe des Servers"} · Münzen heute: {today.data.coinsToday} von {today.data.dailyCoinCap} 🪙
+          {own === null && " – Vorgabe des Servers"} · Spiel-Münzen heute: {today.data.coinsToday} von {today.data.dailyCoinCap} 🪙
         </p>
       )}
       <form className="row" style={{ alignItems: "flex-end", gap: 8, flexWrap: "wrap" }}
@@ -635,6 +638,24 @@ function InterestList({ title, empty, rows, setRows, all }: {
       )}
     </div>
   );
+}
+
+/**
+ * Die Münzen des Tages als Kopfzahl (B-955): dieselbe Zahl mit demselben Wort wie auf der Startseite – die Summe aller verdienten
+ * Münzen (`ChildDay.coinsToday`), darum aus demselben Tagesüberblick statt einer eigenen Rechnung. Die Abschnitte darunter
+ * zählen nur ihren Teil und heißen darum „Bonus-Münzen heute“ und „Spiel-Münzen heute“.
+ *
+ * Ein Hook mit zwei Teilen, weil sie an zwei Orten stehen: die Zahl als Pille in der Kopfzeile, ein gescheiterter Abruf als
+ * Kasten darunter – in der Zeile risse er die Pillen vom Zurück-Link.
+ */
+export function useMuenzenHeute(childId: number): { pill: React.ReactNode; ausfall: React.ReactNode } {
+  const daily = useAsync<ChildrenDashboard>(() => api.childrenDaily(), [childId]);
+  const tag = daily.data?.children.find((c) => c.childId === childId);
+  return {
+    pill: tag ? <span className="pill">Münzen heute: {tag.coinsToday}</span> : null,
+    ausfall: <ListenAusfall was="Die Münzen von heute" fehler={daily.error} laedt={daily.loading} onRetry={daily.reload}
+      schluessel={childId} style={{ marginBottom: 8 }} />,
+  };
 }
 
 /**

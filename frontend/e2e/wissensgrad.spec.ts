@@ -78,6 +78,8 @@ test("Sohn liest nach jeder Antwort den Sprung des Wissensgrads und sieht die W�
 
   // „Meine Wörter“: Vorgabe und Wissensgrad, schwächstes Wort zuerst, die Lösung erst auf Antippen.
   await page.goto("/sohn/progress");
+  // B-955: die 🏆-Zahl trägt ihr Wort – Punkte im Plan, keine Münzen.
+  await expect(page.locator(".chip", { hasText: "Punkte im Plan" })).toBeVisible();
   await page.getByRole("link", { name: /Meine Wörter/ }).click();
   await expect(page).toHaveURL(/\/sohn\/woerter$/);
   const zeilen = page.locator(".wort-zeile");

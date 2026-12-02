@@ -326,6 +326,7 @@ export const en = {
       toHome: "Back to the path",
       loading: "Loading progress…",
       title: "Trophies",
+      planPoints: "Points in plan",
       week: "This week {{thisWeek}} 🪙 · last week so far {{lastWeekSoFar}}",
       weekTotal: "(all of last week: {{total}})",
       summary: "{{title}} · {{done}}/{{total}} days done · streak {{streak}} 🔥",

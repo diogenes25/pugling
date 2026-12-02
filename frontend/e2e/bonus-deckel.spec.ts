@@ -3,7 +3,7 @@ import { createChild, vaterLogin } from "./helpers";
 
 /*
  * B-533: Der Vater setzt den Tagesdeckel des Bonus-Trainings je Kind auf der Kind-Seite und sieht die Wirkung in
- * derselben Zeile, die aus der Sicht des Kindes gelesen wird („Heute verdient: … von …“). Die Wirkung auf die Buchung
+ * derselben Zeile (seit B-955 „Bonus-Münzen heute: … von …“; das Kind liest dieselbe Zahl als „Heute verdient“). Die Wirkung auf die Buchung
  * selbst prüft `ExtraTrainingTests.Der_Vater_Setzt_Den_Tagesdeckel_Je_Kind`; hier liegt der Weg durch das Vater-Web.
  *
  * Eigene Datei (eine Fläche je Spec, B-109).
@@ -19,7 +19,7 @@ test("Der Vater setzt den Bonus-Tagesdeckel je Kind und stellt ihn auf die Vorga
 
   const bereich = page.locator("section", { has: page.getByRole("heading", { name: "Bonus-Training" }) });
   // Ohne eigenen Wert gilt die Vorgabe des Servers (appsettings: 90, B-538).
-  await expect(bereich.getByText("Heute verdient: 0 von 90 🪙 – Vorgabe des Servers")).toBeVisible();
+  await expect(bereich.getByText("Bonus-Münzen heute: 0 von 90 🪙 – Vorgabe des Servers")).toBeVisible();
   const feld = bereich.getByLabel("Tagesdeckel (Münzen)", { exact: true });
   const speichern = bereich.getByRole("button", { name: "Speichern" });
   await expect(speichern).toBeDisabled();
@@ -32,7 +32,7 @@ test("Der Vater setzt den Bonus-Tagesdeckel je Kind und stellt ihn auf die Vorga
   await feld.fill("5");
   await speichern.click();
   await expect(bereich.getByText("Tagesdeckel gespeichert.")).toBeVisible();
-  await expect(bereich.getByText("Heute verdient: 0 von 5 🪙", { exact: true })).toBeVisible();
+  await expect(bereich.getByText("Bonus-Münzen heute: 0 von 5 🪙", { exact: true })).toBeVisible();
 
   // Nach einem Neuladen steht der eigene Wert im Feld – er kommt vom Server, nicht aus dem Formularzustand.
   await page.reload();
@@ -40,6 +40,6 @@ test("Der Vater setzt den Bonus-Tagesdeckel je Kind und stellt ihn auf die Vorga
 
   await bereich.getByRole("button", { name: "Auf Vorgabe zurück" }).click();
   await expect(bereich.getByText("Vorgabe gilt wieder.")).toBeVisible();
-  await expect(bereich.getByText("Heute verdient: 0 von 90 🪙 – Vorgabe des Servers")).toBeVisible();
+  await expect(bereich.getByText("Bonus-Münzen heute: 0 von 90 🪙 – Vorgabe des Servers")).toBeVisible();
   await expect(feld).toHaveValue("");
 });

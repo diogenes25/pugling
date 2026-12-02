@@ -344,6 +344,7 @@ export const de = {
       toHome: "Zum Pfad",
       loading: "Lade Fortschritt…",
       title: "Erfolge",
+      planPoints: "Punkte im Plan",
       week: "Diese Woche {{thisWeek}} 🪙 · letzte Woche bis jetzt {{lastWeekSoFar}}",
       weekTotal: "(ganze letzte Woche: {{total}})",
       summary: "{{title}} · {{done}}/{{total}} Tage geschafft · Streak {{streak}} 🔥",
