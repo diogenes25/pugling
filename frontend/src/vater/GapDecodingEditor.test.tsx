@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { StrictMode } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { api } from "../lib/api";
@@ -24,6 +24,8 @@ function editor(props: Partial<Parameters<typeof GapDecodingEditor>[0]> = {}) {
   const all = { value: zeile, sentence: "Tom runs home.", solutions: ["home"], vocabKey: null, onChange: vi.fn(), ...props };
   return { ...render(<GapDecodingEditor {...all} />), props: all };
 }
+
+afterEach(() => { vi.restoreAllMocks(); });
 
 /** Review-Funde zum Formular (frontend-reviewer, Nachtlauf c). Je Fall die Änderung, die ihn rot macht. */
 describe("GapDecodingEditor", () => {
@@ -94,6 +96,44 @@ describe("GapDecodingEditor", () => {
     await act(async () => {});
 
     expect(onChange).toHaveBeenCalledWith([{ learningWord: "home", gloss: "heim", vocabularyId: 3 }]);
-    decode.mockRestore();
+    expect(decode).toHaveBeenCalledTimes(1);
+  });
+
+  // Ein Ergebnis, das erst nach dem Neurendern ankommt, geht an den Rückruf DIESES Renders: wurde eine Lücke darüber
+  // gelöscht, zeigt der alte auf den falschen Zeilenplatz (Review). Rot, wenn der beim Klick gefangene Rückruf gewinnt.
+  it("liefert ein spätes Ergebnis an den aktuellen Rückruf", async () => {
+    let fertig: (v: Awaited<ReturnType<typeof api.decodeBirkenbihl>>) => void = () => {};
+    vi.spyOn(api, "decodeBirkenbihl").mockReturnValue(new Promise((resolve) => { fertig = resolve; }));
+    const alt = vi.fn();
+    const neu = vi.fn();
+    const props = { value: null, sentence: "Tom runs home.", solutions: ["home"], vocabKey: null };
+    const { rerender } = render(<GapDecodingEditor {...props} onChange={alt} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Ermitteln" }));
+    rerender(<GapDecodingEditor {...props} onChange={neu} />);
+    await act(async () => {
+      fertig({ sentenceId: 0, learningSentence: "", naturalTranslation: "",
+        result: [{ wordId: 0, learningWord: "home", gloss: "heim", vocabularyId: null, _self: null, candidates: null, baseFormSuggestion: null }] });
+    });
+
+    expect(alt).not.toHaveBeenCalled();
+    expect(neu).toHaveBeenCalledTimes(1);
+  });
+
+  // Rot, wenn die Sperre fehlt: das Ergebnis einer gelöschten Lücke landete sonst auf dem alten Zeilenplatz.
+  it("verwirft ein Ergebnis, das nach dem Abbau ankommt", async () => {
+    let fertig: (v: Awaited<ReturnType<typeof api.decodeBirkenbihl>>) => void = () => {};
+    vi.spyOn(api, "decodeBirkenbihl").mockReturnValue(new Promise((resolve) => { fertig = resolve; }));
+    const onChange = vi.fn();
+    const { unmount } = render(<GapDecodingEditor value={null} sentence="Tom runs home." solutions={["home"]} vocabKey={null} onChange={onChange} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Ermitteln" }));
+    unmount();
+    await act(async () => {
+      fertig({ sentenceId: 0, learningSentence: "", naturalTranslation: "",
+        result: [{ wordId: 0, learningWord: "home", gloss: "heim", vocabularyId: null, _self: null, candidates: null, baseFormSuggestion: null }] });
+    });
+
+    expect(onChange).not.toHaveBeenCalled();
   });
 });

@@ -82,11 +82,15 @@ export function GapDecodingEditor({ value, sentence, solutions, vocabKey, onChan
     mounted.current = true;
     return () => { mounted.current = false; };
   }, []);
+  // Und es geht an den Rückruf des jüngsten Renders: der beim Klick gefangene zeigt nach dem Löschen einer Lücke darüber
+  // auf den falschen Zeilenplatz.
+  const onChangeRef = useRef(onChange);
+  useEffect(() => { onChangeRef.current = onChange; });
 
   async function decode() {
     if (!toDecode.trim()) return;
     const decoded = await action.runFor(() => api.decodeBirkenbihl(learningLang, nativeLang, toDecode));
-    if (decoded && mounted.current) onChange(decoded.result.map((w) => ({ learningWord: w.learningWord, gloss: w.gloss ?? null, vocabularyId: w.vocabularyId ?? null })));
+    if (decoded && mounted.current) onChangeRef.current(decoded.result.map((w) => ({ learningWord: w.learningWord, gloss: w.gloss ?? null, vocabularyId: w.vocabularyId ?? null })));
   }
 
   function setGloss(i: number, gloss: string) {
