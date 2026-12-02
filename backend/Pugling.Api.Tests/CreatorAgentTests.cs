@@ -1722,6 +1722,52 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         Assert.Equal(0, shortChat.Calls);
     }
 
+    /// <summary>
+    /// Merge re-review: the sentence-card test from weak words ignores the part, so <c>exam</c> and <c>plan</c> refuse it as
+    /// a usage error before the first model call. Red if the guard goes: the run briefs and drafts parts instead.
+    /// </summary>
+    [Theory]
+    [InlineData("exam")]
+    [InlineData("plan")]
+    public async Task Satzkarten_Schultest_gilt_nur_fuer_create(string verb)
+    {
+        var (pipeline, creator, chat) = BuildAgent("{}");
+        var (_, seriesId, seriesUnitId) = await FreshUnitAsync(creator, $"Satzkarten-{verb}");
+
+        var error = await Assert.ThrowsAsync<AgentUsageException>(() => Commands(creator, pipeline, chat).RunAsync(CommandLine.Parse(
+        [
+            verb, "--child", "1", "--types", "Cloze", "--per-type", "3", "--schultest", "--use-weak",
+            "--series", $"{seriesId}", "--series-unit", $"{seriesUnitId}", "--title", TestApi.UniqueName("Satzkarten"),
+        ]), CancellationToken.None));
+
+        Assert.Contains("gilt nur für create", error.Message);
+        Assert.Equal(0, chat.Calls);
+    }
+
+    /// <summary>
+    /// Merge re-review: a <c>--count</c> below the rules' minimum cuts the slice, not the weak words - it is the caller's
+    /// mistake (exit 2), not "nothing to do" (exit 3). Red if the count case falls back to <c>AgentNothingToDoException</c>.
+    /// </summary>
+    [Fact]
+    public async Task Satzkarten_Schultest_mit_zu_kleinem_Count_ist_eine_Fehlbedienung()
+    {
+        var (pipeline, creator, chat) = BuildAgent("{}");
+        var child = await WeakChildAsync();
+        var (subjectId, seriesId, seriesUnitId) = await FreshUnitAsync(creator, "Satzkarten-Count");
+        await BookVocabularyAsync(creator, seriesId, seriesUnitId,
+            (child.Words[0], "der Otter", null), (child.Words[1], "der Dachs", null), (child.Words[2], "der Reiher", null));
+
+        var error = await Assert.ThrowsAsync<AgentUsageException>(() => pipeline.CreateAsync(
+            Request(subjectId, seriesId, seriesUnitId, "Cloze", count: 2, dryRun: true, childId: child.Id) with
+            {
+                UseWeakWords = true,
+                SchoolTest = true,
+            }));
+
+        Assert.Contains("--count 2", error.Message);
+        Assert.Equal(0, chat.Calls);
+    }
+
     private sealed record WeakChild(int Id, string[] Words);
 
     /// <summary>A fresh child of the father who answered three unique words wrong once each, so all three are weak.</summary>

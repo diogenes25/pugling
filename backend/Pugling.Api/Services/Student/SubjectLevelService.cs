@@ -307,7 +307,8 @@ public class SubjectLevelService(PuglingDbContext db, ChildLearnProgressService 
     public async Task ReleaseExamAnchorAsync(int childId, int subjectId, DateOnly today, CancellationToken ct)
     {
         var row = await db.ChildSubjectLevels.FirstOrDefaultAsync(l => l.ChildId == childId && l.SubjectId == subjectId, ct);
-        if (row is null) return;
+        // A row whose anchor already fell keeps its day open, so today's evaluation of the old subject still runs.
+        if (row is null || !row.ExamAnchored) return;
         row.ExamAnchored = false;
         row.BetterSince = null;
         if (row.EvaluatedOn < today) row.EvaluatedOn = today;

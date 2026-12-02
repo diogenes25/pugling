@@ -53,6 +53,10 @@ public sealed class ExamPlanner(CreatorPipeline pipeline, CreatorApi creator, Su
     {
         if (request.Types.Count == 0)
             throw new AgentUsageException("Eine Klausur braucht mindestens einen Übungstyp (--types).");
+        // A sentence-card test drafts one sentence per weak word without a card (B-1421); that selection ignores the part,
+        // so every part of a multi-part run would get the same sentences, or all would fail alike. Only `create` builds it.
+        if (request.Base.SchoolTest && request.Base.UseWeakWords)
+            throw new AgentUsageException("--schultest mit --use-weak entwirft Satzkarten aus den schwachen Wörtern und gilt nur für create.");
         // A typo in --types is a usage error of the whole request, before the first model call (B-313).
         pipeline.EnsureSupported(request.Types);
 
@@ -78,7 +82,7 @@ public sealed class ExamPlanner(CreatorPipeline pipeline, CreatorApi creator, Su
                 var (_, outcome) = await pipeline.CreateAsync(part, ct);
                 parts.Add(new GeneratedPart(typeKey, outcome, null));
             }
-            catch (Exception ex) when (ex is AgentException or AgentUsageException or AgentNothingToDoException or PuglingApiException)
+            catch (Exception ex) when (ex is AgentException or AgentUsageException or PuglingApiException)
             {
                 // A failed type costs the exam one part, not all of them: the others keep running.
                 parts.Add(new GeneratedPart(typeKey, null, ex.Message));

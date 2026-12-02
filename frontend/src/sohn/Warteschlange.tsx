@@ -69,9 +69,9 @@ type Offen = Record<QueueGruppe, boolean>;
 type Gemerkt = Partial<Offen> & { ueberfaelligStand?: string };
 
 /**
- * What is overdue right now, as one string (empty = nothing overdue). Day and count are part of it (B-1419): the most common
- * overdue row – Leitner cards of one position – keeps coming back under the same key, so without them a "closed" tapped
- * once would cover more cards tomorrow or the same position overdue again next week.
+ * Was gerade überfällig ist, als eine Zeichenkette (leer = nichts überfällig). Tag und Anzahl gehören dazu (B-1419): die
+ * häufigste überfällige Zeile – Leitner-Karten einer Position – kommt immer wieder unter demselben Schlüssel, ohne sie würde
+ * ein einmal getipptes „zu“ morgen mehr Karten oder dieselbe Position nächste Woche wieder verdecken.
  */
 export function ueberfaelligStand(day: string, eintraege: readonly QueueEntry[]): string {
   if (eintraege.length === 0) return "";
@@ -95,9 +95,9 @@ export function leseGemerkt(roh: unknown): Gemerkt {
  * gilt der Standard – zugeklappt, „Überfällig“ aber offen, sobald es etwas Überfälliges gibt. `localStorage` kann im
  * privaten Modus werfen: dann gilt nur der Standard.
  *
- * A "closed" on "Überfällig" holds only for the exact state (day, entries, counts) it was tapped at. Any other state – a new
- * day, more cards, but also fewer – opens the group again: reopening is the safe direction, a stale "closed" would hide
- * overdue work.
+ * Ein „zu“ auf „Überfällig“ gilt nur für genau den Stand (Tag, Einträge, Anzahlen), bei dem es getippt wurde. Jeder andere
+ * Stand – ein neuer Tag, mehr Karten, aber auch weniger – öffnet die Gruppe wieder: Aufklappen ist die sichere Richtung, ein
+ * veraltetes „zu“ würde Überfälliges verstecken.
  */
 function useOffeneGruppen(childId: number, stand: string): [Offen, (g: QueueGruppe) => void] {
   const [gemerkt, setGemerkt] = useState<Gemerkt>(() => {

@@ -146,6 +146,10 @@ public sealed class PlanPlanner(CreatorPipeline pipeline, SupervisorApi supervis
 
         // Briefed once before the parts, title given or not: a wrong series, unit, child, profile or interest is a
         // usage error of the whole request (exit 2), not a failed part (B-308).
+        // A sentence-card test drafts one sentence per weak word without a card (B-1421); that selection ignores the part,
+        // so every part of a multi-part run would get the same sentences, or all would fail alike. Only `create` builds it.
+        if (request.Base.SchoolTest && request.Base.UseWeakWords)
+            throw new AgentUsageException("--schultest mit --use-weak entwirft Satzkarten aus den schwachen Wörtern und gilt nur für create.");
         var briefing = await pipeline.BriefAsync(request.Base, ct);
         var derived = DeriveTitle(request, briefing);
         var title = request.Title?.Trim() is { Length: > 0 } given ? given : derived;
@@ -189,7 +193,7 @@ public sealed class PlanPlanner(CreatorPipeline pipeline, SupervisorApi supervis
                     parts.Add(new GeneratedPart(typeKey, outcome, null));
                     if (outcome is { RolledBack: false, ExerciseId: int created }) assigned.Add((created, null));
                 }
-                catch (Exception ex) when (ex is AgentException or AgentUsageException or AgentNothingToDoException or PuglingApiException)
+                catch (Exception ex) when (ex is AgentException or AgentUsageException or PuglingApiException)
                 {
                     // A failed exercise costs the plan one position, not all of them: the others keep running.
                     parts.Add(new GeneratedPart(typeKey, null, ex.Message));

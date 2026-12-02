@@ -43,18 +43,24 @@ public sealed class CreatorPipeline(BriefingBuilder briefings, IEnumerable<IExer
 
         var briefing = await briefings.BuildAsync(request, ct);
         if (request.SchoolTest && request.UseWeakWords)
-            request = request with { ItemCount = SentenceCardCount(briefing) };
+            request = request with { ItemCount = SentenceCardCount(briefing, request.ItemCount) };
         var outcome = await strategy.RunAsync(briefing, request, ct);
         return (briefing, outcome);
     }
 
     // A sentence-card test has one sentence per weak word without a card (B-1421): its slice holds exactly those, and a
     // test shorter than the rules allow is nothing to do rather than a draft the model cannot get right.
-    private static int SentenceCardCount(CreatorBriefing briefing) =>
-        briefing.WordPairs.Count >= DraftRules.MinItems
-            ? briefing.WordPairs.Count
-            : throw new AgentNothingToDoException(
-                $"Für einen Schultest aus schwachen Wörtern bleiben in der Wortliste von {briefing.SeriesUnitLabel} nur "
-                + $"{briefing.WordPairs.Count} schwach beherrschte Wörter ohne Satzkarte (mindestens {DraftRules.MinItems}) – "
-                + "nichts zu entwerfen.");
+    private static int SentenceCardCount(CreatorBriefing briefing, int requested)
+    {
+        if (briefing.WordPairs.Count >= DraftRules.MinItems) return briefing.WordPairs.Count;
+        // Name the actual limit: a --count below the minimum is the caller's choice, not a lack of weak words.
+        if (requested < DraftRules.MinItems && briefing.WordPairs.Count == requested
+            && briefing.WeakWords.Count >= DraftRules.MinItems)
+            throw new AgentUsageException(
+                $"--count {requested} liegt unter dem Minimum von {DraftRules.MinItems} Sätzen für einen Schultest.");
+        throw new AgentNothingToDoException(
+            $"Für einen Schultest aus schwachen Wörtern bleiben in der Wortliste von {briefing.SeriesUnitLabel} nur "
+            + $"{briefing.WordPairs.Count} schwach beherrschte Wörter ohne Satzkarte (mindestens {DraftRules.MinItems}) – "
+            + "nichts zu entwerfen.");
+    }
 }

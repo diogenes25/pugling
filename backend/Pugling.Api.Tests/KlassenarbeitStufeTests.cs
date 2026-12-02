@@ -721,6 +721,42 @@ public class KlassenarbeitStufeTests(PuglingWebAppFactory factory) : IClassFixtu
         Assert.Equal(new Stored(5, 3, true, null), Read(english));
     }
 
+    // Merge re-review: releasing an anchor that already fell changes nothing, so it does not close the day either - the
+    // daily evaluation of the old subject still runs that day. Red if the guard on ExamAnchored goes (EvaluatedOn moves).
+    [Fact]
+    public async Task Ein_schon_gefallener_Anker_laesst_den_Tag_offen()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var subjectId = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/creator/subjects",
+            new { name = TestApi.UniqueName("StufeAnkerFrei") }));
+        var day = Day0.AddDays(180);
+        using (var seed = factory.Services.CreateScope())
+        {
+            var db = seed.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            db.ChildSubjectLevels.Add(new ChildSubjectLevel
+            {
+                ChildId = 1,
+                SubjectId = subjectId,
+                Level = 4,
+                BestLevel = 3,
+                ExamAnchored = false,
+                EvaluatedOn = day,
+            });
+            db.SaveChanges();
+        }
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<SubjectLevelService>()
+                .ReleaseExamAnchorAsync(1, subjectId, day.AddDays(1), CancellationToken.None);
+            await scope.ServiceProvider.GetRequiredService<PuglingDbContext>().SaveChangesAsync();
+        }
+
+        using var read = factory.Services.CreateScope();
+        Assert.Equal(day, read.ServiceProvider.GetRequiredService<PuglingDbContext>().ChildSubjectLevels.AsNoTracking()
+            .Where(l => l.ChildId == 1 && l.SubjectId == subjectId).Select(l => l.EvaluatedOn).Single());
+    }
+
     // Decision 6 inside the daily rule: a measure that is not better breaks the run (it starts again), and lowering ignores
     // the anchor. Red if the break kept the start (lift on day 8), or the anchor also held back the lowering (still 4).
     [Fact]

@@ -44,9 +44,9 @@ export function gapSolutions(row: { form?: string | null; answer?: string | null
 }
 
 /**
- * The languages of the decoding step, held once per exercise by `ConfigEditor` – not in the gap editor: that one is keyed by
- * the gap number and rebuilt whenever the Vater edits it, which silently reset a chosen language to English. `learning`
- * stays `null` until the Vater picks one; until then each gap falls back to the language of its store key.
+ * Die Sprachen des Ermittelns, einmal je Übung im `ConfigEditor` gehalten – nicht im Lücken-Editor: der hängt am Schlüssel
+ * der Lückennummer und wird bei jeder Änderung des Vaters neu gebaut, was eine gewählte Sprache still auf Englisch zurücksetzte.
+ * `learning` bleibt `null`, bis der Vater eine wählt; bis dahin nimmt jede Lücke die Sprache ihres Speicherschlüssels.
  */
 export interface GapLangs { learning: string | null; native: string }
 
