@@ -108,7 +108,7 @@ die Formen in beliebiger Reihenfolge, und drei von vier zählen im Üben halb, i
 
 - **B-625 – angehalten, `in-arbeit`** (gebaut, grün, sieben offene Review-Funde, Halt am Fünfer-Zähler 9 > 5).
 - **B-638 – nicht begonnen** (Lauf endet mit dem Halt).
-- **Branch:** `claude/nachtlauf-2026-12-03-f-f63c80` (ungepusht, ungemergt); letzter Commit siehe `git log`.
+- **Branch:** `claude/nachtlauf-2026-12-03-f-f63c80` (ungepusht, ungemergt); letzter Bau-Commit `dcb6bca5`.
 - **Tests:** Suite 3200/3200 grün (Release); Vitest 1684/1684 (150 Dateien); `dotnet format --verify-no-changes` ohne Abweichung; E2E `mehrere-formen.spec.ts` 1 passed.
 - **Migration:** keine. **Neue Abhängigkeiten:** keine (B-638 nicht begonnen, `package.json`/Lockfile unverändert).
 - **Neue Story:** B-1460 (Frage, Akzent-Toleranz je Feld).
