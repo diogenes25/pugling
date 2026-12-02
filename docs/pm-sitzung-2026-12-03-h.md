@@ -98,3 +98,90 @@ meiden).
   (Datei/Methode des Funds), und schließt sie im selben Commit (`verworfen` mit `grund: behoben durch <commit>`). Ort wäre der Merge-Abschnitt in
   `pm-loop` Step 4. Ob das gilt, entscheidet der Vater.
 - Zu (b) kein Mechanismus: der `grep` lag vor, die Lücke war Lesen, nicht Suchen.
+
+## Sprint 2 — Ziel & Umfang
+
+**Sprint-Ziel:** Der Sohn hört in „Meine Wörter“ mit dem Screenreader, zu welchem Wort ein „Lösung zeigen“-Knopf gehört – ohne dass der Knopf die
+Lösung verrät.
+**Umfang:** B-1244. B-955 bleibt draußen (Halt vor dem Grillen, Begriffe sind Produktentscheidung, Fragen in der Story).
+**Entwickler-Brief (vor dem ersten Edit):**
+
+- Quelle der Wahrheit: `WordMastery.translation` (Vorgabe, sichtbar) und `word.word` (Lösung, versteckt) in `frontend/src/sohn/WortZeile.tsx`.
+- Senke: das `aria-label` des Knopfs in `WortZeile.tsx`; Texte als `words.revealFor`/`words.hideFor` mit Platzhalter `{{prompt}}` in `de.ts`/`en.ts`.
+- Drei Nachbarn: anderer **Schreiber** des Knopfnamens – keiner (nur `WortZeile`); **zurückhaltende Regel** an derselben Ausgabe – B-1158
+  Entscheidung 7 (Lösung erst auf Antippen) → der Name darf `word.word` nicht tragen; **lazy** – keine.
+- Tor-Prüfliste: kein Backend, keine Route, kein Fehlercode; `i18n.test.ts` (Parität de/en) muss die zwei neuen Schlüssel in beiden Sprachen sehen.
+- **Vorhergesagte Bestandstests (Freigabe 13):** gewollter neuer Name kippt `src/sohn/Wissensgrad.test.tsx:57` und `:66`,
+  `src/sohn/SohnWoerter.test.tsx:55`, `e2e/wissensgrad.spec.ts:93` (suchen „Lösung zeigen“/„Lösung verbergen“ als genauen Namen).
+- Testweg: Vitest `Wissensgrad.test.tsx` (neuer Fall), `tsc -b`, volle Vitest-Suite, E2E `wissensgrad.spec.ts` als Rollengang (Ports 5224/5194),
+  Mutanten.
+
+### Verlauf Sprint 2
+
+- **B-1244 gebaut:** `aria-label` in `WortZeile.tsx:30`, Schlüssel `words.revealFor`/`words.hideFor` (de/en). Bestandstests `Wissensgrad.test.tsx:57,65`,
+  `SohnWoerter.test.tsx:55,57` auf den vollen Namen – **vorhergesagt, ohne Zählung** (Freigabe 13). `e2e/wissensgrad.spec.ts:93` fiel nicht (Playwright
+  vergleicht Teilstrings), wurde aber auf `exact: true` mit vollem Namen geschärft, damit der Rollengang den neuen Namen beweist.
+- `tsc -b` sauber; Vitest voll **1678/1678** (149 Dateien, exit 0); `old-phrases.py` leer; E2E `wissensgrad.spec.ts` **1 passed, 1 gelaufen**
+  (Ports 5224/5194, Server vom Spec-Lauf frisch gestartet).
+- `frontend-reviewer`: kein 🔴/🟡. 🟢 Sonderzeichen-Fall (`escapeValue`) → Test ergänzt, **ohne Zählung** (Freigabe 10); 🟢 gleiches Muster im
+  Vater-Lernstand → **B-1480** (`idee`).
+- Mutanten (`mutant-probe.py`, Vitest; V1–V4 23:28, V1–V3 + V5 nach der letzten Änderung):
+
+| Mutante | Stelle | erwartet | gemessen |
+|---|---|---|---|
+| V1 Name trägt `word.word` | `frontend/src/sohn/WortZeile.tsx:30` | rot | rot |
+| V2 kein `aria-label` | `frontend/src/sohn/WortZeile.tsx:30` | rot | rot |
+| V3 offen und zu gleich benannt | `frontend/src/sohn/WortZeile.tsx:30` | rot | rot |
+| V4 Text ohne Platzhalter | `frontend/src/i18n/de.ts:335` | rot | rot |
+| V5 Platzhalter maskiert | `frontend/src/lib/i18n.ts:44` | rot | rot |
+
+- Commit `841d38c9` (B-1244 abgenommen, B-1480 angelegt). **Zähler Sprint 2: 0.**
+
+## Runde 3 — Re-Review / Abnahme Sprint 2
+
+- **Sohn:** abgenommen (Maschinen-Gang) – die E2E öffnet als Sohn „Meine Wörter“, findet „Lösung zeigen: die Straße“ mit genauem Namen und deckt nur
+  diese Zeile auf; die Lösung steht vorher nirgends. **Offen für einen Menschen:** wie TalkBack auf dem Handy den Namen tatsächlich vorliest (kein
+  Blocker; Label-in-Name ist gemessen, das Vorlesen nicht).
+- **Vater, Creator:** Regressionszeugen – Vitest voll grün, kein Pfad von ihnen im Diff.
+- **Sprint-Ziel erreicht.**
+
+## Retrospektive Sprint 2
+
+**Nachschau:** Sprint 1 (B-1241, `c3f5d8c4`): `grep -rl "school-account" backend --include=*.cs` – außer Controller, Service-Meldung und Client nur
+`SchoolHomeworkTests.cs` (prüft den Endpunkt selbst, gewollt roh). Kein Defekt entgangen; `nachgeschaut: 2026-12-02` an B-1241 gesetzt. B-1434 ist
+`verworfen`, nichts nachzusehen. Index vor dem Sprint: 620 von 702 (unverändert bis zur Neuerzeugung durch die Orchestrierung).
+
+- **Was die eigenen Tore durchließen:** nichts gemessen. Ein Punkt fiel beim Bauen auf: der Entwickler-Brief sagte vier Bestandstests voraus, nur drei
+  fielen – Playwright `getByRole({ name })` vergleicht als Teilstring, Testing Library genau. Die Vorhersage war damit zu weit, nicht zu eng; hätte ich
+  den E2E nicht geschärft, hätte er den neuen Namen gar nicht bewiesen und trotzdem grün gestanden.
+- **Vorschlag (H2, nicht gelandet, Freigabe 3):** In `frontend/CLAUDE.md` neben der `getByLabel`-Regel einen Satz: „Ein E2E, der einen Knopf über
+  einen *geänderten* Namen findet, nimmt `exact: true` – sonst bleibt er grün, auch wenn der neue Name fehlt.“ Ob das gilt, entscheidet der Vater.
+
+## Abschlussbericht
+
+**Branch** `claude/nachtlauf-2026-12-03-h-a5e0d2`, **letzter Code-Commit** `841d38c9` (dieses Protokoll im Commit danach). Nichts gepusht, nichts
+nach `main`. **Keine Migration.**
+
+| Story | Ergebnis | Commit |
+|---|---|---|
+| B-1241 Client-Methoden Schulzugang | **abgenommen** (XS; Get/Set/DeleteSchoolAccountAsync, Test-Helfer auf den Client) | `c3f5d8c4` |
+| B-1434 veraltete Tage über eine Seite | **verworfen** – gegenstandslos, seit `b5c79e18` auf `main` behoben; Mutante belegt den Test | `c3f5d8c4` |
+| B-1244 Wortliste „Lösung zeigen“ | **abgenommen** (XS; `aria-label` mit der Vorgabe, nie der Lösung) | `841d38c9` |
+| B-955 Münzen-Begriffe | **angehalten** auf `ausformuliert` (Fundorte korrigiert, drei Fragen an den Vater) | `3aca03a6` |
+| B-1480 Vater-Lernstand „Einzelheiten“ | **neu** (`idee`, aus Review) | `841d38c9` |
+
+**Testzahlen (echt):** Backend-Suite `dotnet test Pugling.sln -c Release` **3165/3165**, exit 0 (nach dem letzten Backend-Edit; Sprint 2 änderte kein
+`.cs`). Vitest **1678/1678** (149 Dateien), exit 0. E2E `wissensgrad.spec.ts` **1/1** (1 gelaufen); die volle E2E-Suite lief nicht (Sprint 2 fügt keinen
+Block hinzu, nur einen Knopfnamen; die alte Wendung findet `grep` in keiner Spec mehr). Mutanten: 4 Backend + 5 Frontend, alle rot.
+**Zähler:** Sprint 1 = 1 (🟡 roher Test-PUT), Sprint 2 = 0.
+
+**Offene Fragen an den Vater:**
+
+1. **B-955 (1):** Kind-Hub – heißen die Abschnitts-Zahlen „Bonus-Münzen heute“ und „Spiel-Münzen heute“, und bleibt „Münzen heute“ der Startseite für
+   alle Münzen? Oder zeigt der Kind-Hub auch die Gesamtzahl?
+2. **B-955 (2):** Wie heißt die 🏆-Zahl der Sohn-App (Punkte der Positionen über die Planlaufzeit) – „Zielpunkte“, „Punkte im Plan“, oder entfällt der Chip?
+3. **B-955 (3):** Nachtrag in der Zeitleiste – Hinweis „Bonus am Nachtragstag gebucht“ genügt, oder soll der Bonus dem nachgetragenen Tag zugeordnet
+   werden (B-954 Entscheidung 6 neu)?
+4. **Retro-Vorschläge (nur vorgeschlagen):** H1 Merge-Orchestrierung schließt eine vorhandene Story im selben Fix-Commit; H2 `exact: true` für E2E,
+   die einen geänderten Namen prüfen.
+5. **Menschlicher Check B-1244:** einmal mit TalkBack „Meine Wörter“ durchwischen – hört man „Lösung zeigen: <Wort>“?

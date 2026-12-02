@@ -12,6 +12,7 @@ quelle: "pugling-reviewer, Merge-Review merge-1129 (2026-11-29)"
 grund: ""
 ersetzt_durch: []
 wartet_auf: ""
+nachgeschaut: 2026-12-02
 ---
 
 # B-1241 · Pugling.Client: Methoden für Schulzugang und Schul-Hausaufgaben
@@ -87,3 +88,6 @@ Drei einzeilige Client-Methoden und ein Test, der sie gegen den echten Server f�
 - **2026-12-02** — **Rollengang:** die Fläche hat keine Oberfläche; die Rolle ist ein Agent. Ersatz: der Client-Test fährt den echten
   In-Process-Server über `Pugling.Client` mit dem Vater-Konto (Konto 1) – genau der Weg eines Agenten. Kein Browser-Gang nötig, keiner gemacht.
   Vater/Sohn als Regressionszeugen: Suite grün, kein Pfad von ihnen im Diff. → **abgenommen**.
+- **2026-12-02** — Nachschau (Retro Sprint 2): `grep -rl "school-account" backend --include=*.cs` nach `c3f5d8c4` – außer Controller, Service-Text und Client
+  nur noch `SchoolHomeworkTests.cs`, das den Endpunkt selbst prüft (in der Story als gewollt roh benannt). Kein Agentencode schreibt den Zugang.
+  Kein Defekt entgangen.
