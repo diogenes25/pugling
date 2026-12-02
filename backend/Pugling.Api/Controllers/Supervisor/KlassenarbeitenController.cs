@@ -20,7 +20,7 @@ namespace Pugling.Api.Controllers.Supervisor;
 [Produces("application/json")]
 [Authorize]
 public class KlassenarbeitenController(PuglingDbContext db, AuthAccess access, ExercisePermissionService perms, LearningDay learningDay,
-    ClassTestPrepService prep) : ControllerBase
+    ClassTestPrepService prep, SubjectLevelService levels) : ControllerBase
 {
     /// <summary>Threshold from which a grade counts as "bad" (German scale, higher = worse).</summary>
     private const decimal DefaultBadGrade = 4.0m;
@@ -152,7 +152,18 @@ public class KlassenarbeitenController(PuglingDbContext db, AuthAccess access, E
         if (await BuildTagLinksAsync(dto.ChildId, dto.TagIds, k.Tags, ct) is { } tagErr) return this.ProblemWithCode(ApiErrors.InvalidReference, tagErr);
 
         db.Klassenarbeiten.Add(k);
-        await SaveAndReconcileAsync(k.ChildId, ct);
+        await using (var tx = await db.Database.BeginTransactionAsync(ct))
+        {
+            await db.SaveChangesAsync(ct);
+            await prep.ReconcileAsync(k.ChildId, learningDay.Today, ct);
+            // B-745: a test recorded with its grade on the test day takes its snapshot and applies the grade at once.
+            if (k.Grade is not null)
+            {
+                await levels.ApplyExamAsync(k, learningDay.Today, ct);
+                await db.SaveChangesAsync(ct);
+            }
+            await tx.CommitAsync(ct);
+        }
 
         var created = (await FindOwnedAsync(k.Id, ct))!;
         var exIds = created.Exercises.Select(x => x.ExerciseId).ToList();
@@ -171,6 +182,9 @@ public class KlassenarbeitenController(PuglingDbContext db, AuthAccess access, E
         if (k is null) return NotFound();
         // B-758: what the preparation duty follows - compared after the change, so a mere re-save moves nothing.
         var prepBefore = (k.ScheduledDate, k.Status, k.PrepWindowDays, k.SubjectId);
+        // B-745: only a changed grade - or a graded test that just became written - moves the level, so sending the same
+        // grade twice applies it once.
+        var (gradeBefore, statusBefore) = (k.Grade, k.Status);
 
         if (dto.Title is not null)
         {
@@ -214,6 +228,13 @@ public class KlassenarbeitenController(PuglingDbContext db, AuthAccess access, E
             await db.SaveChangesAsync(ct);
             if (prepBefore != (k.ScheduledDate, k.Status, k.PrepWindowDays, k.SubjectId))
                 await prep.ReconcileAsync(k.ChildId, learningDay.Today, ct);
+            // A cleared grade is no change the level follows (B-745 decision 8).
+            if (k.Grade is not null
+                && (k.Grade != gradeBefore || (statusBefore != KlassenarbeitStatus.Written && k.Status == KlassenarbeitStatus.Written)))
+            {
+                await levels.ApplyExamAsync(k, learningDay.Today, ct);
+                await db.SaveChangesAsync(ct);
+            }
             await tx.CommitAsync(ct);
         }
         return await MapAsync(k, ct);

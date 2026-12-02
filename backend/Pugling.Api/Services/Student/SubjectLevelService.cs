@@ -81,6 +81,13 @@ public class SubjectLevelService(PuglingDbContext db, ChildLearnProgressService 
                 foreach (var entry in db.ChangeTracker.Entries<ChildSubjectLevel>().ToList())
                     entry.State = EntityState.Detached;
             }
+            catch (DbUpdateConcurrencyException)
+            {
+                // B-1401: a class test's grade set the row after we read it (EvaluatedOn is the token). Its level and anchor
+                // win; the test already marked the day evaluated, so this access drops its evaluation instead of failing.
+                foreach (var entry in db.ChangeTracker.Entries<ChildSubjectLevel>().ToList())
+                    entry.State = EntityState.Detached;
+            }
         }
         await SnapshotTestDayAsync(childId, day, measures.Keys.ToList(), ct);
         return measures;
@@ -147,18 +154,118 @@ public class SubjectLevelService(PuglingDbContext db, ChildLearnProgressService 
     /// <summary>
     /// Moves a stored level towards the measured grade for <paramref name="day"/>: a better measure lifts it at once, a
     /// worse one lowers it by one step if the last lowering is at least <see cref="LoweringIntervalDays"/> days back.
+    /// While a class test anchors the level (<see cref="ChildSubjectLevel.ExamAnchored"/>, B-745 decision 6), a better
+    /// measure lifts it only once it held for <see cref="LoweringIntervalDays"/> days - the same pace as the lowering,
+    /// counted from the first better evaluation; any evaluation that measures no better starts the count anew, days without
+    /// an evaluation do not (the run is lazy). Then the anchor falls and the level takes the measure. Lowering ignores the
+    /// anchor.
     /// </summary>
     internal static void Apply(ChildSubjectLevel row, int measured, DateOnly day)
     {
         if (measured < row.Level)
-            row.Level = measured;
-        else if (measured > row.Level
-                 && (row.LastLoweredOn is not { } last || day.DayNumber - last.DayNumber >= LoweringIntervalDays))
         {
-            row.Level += 1;
-            row.LastLoweredOn = day;
+            if (!row.ExamAnchored)
+                row.Level = measured;
+            else
+            {
+                row.BetterSince ??= day;
+                if (day.DayNumber - row.BetterSince.Value.DayNumber >= LoweringIntervalDays)
+                {
+                    row.Level = measured;
+                    row.ExamAnchored = false;
+                    row.BetterSince = null;
+                }
+            }
+        }
+        else
+        {
+            // A measure that is not better breaks the run the anchor waits for.
+            row.BetterSince = null;
+            if (measured > row.Level
+                && (row.LastLoweredOn is not { } last || day.DayNumber - last.DayNumber >= LoweringIntervalDays))
+            {
+                row.Level += 1;
+                row.LastLoweredOn = day;
+            }
         }
         row.BestLevel = Math.Min(row.BestLevel, row.Level);
         row.EvaluatedOn = day;
+    }
+
+    /// <summary>
+    /// B-745: the level a class test sets from its snapshot and its grade. The grade is cut to a whole number (4.5 counts
+    /// as 4, decision 7, like the grading key of B-740); a better one sets the level in full, a worse one at most one step
+    /// below the snapshot (decision 1), so one test never topples the level by several steps.
+    /// </summary>
+    public static int LevelAfterExam(int predicted, decimal grade)
+    {
+        var graded = (int)decimal.Truncate(grade);
+        return graded <= predicted ? graded : Math.Min(predicted + 1, GradeKey.WorstGrade);
+    }
+
+    /// <summary>
+    /// B-745: sets the child's level in the test's subject to <see cref="LevelAfterExam"/> after the supervisor corrected
+    /// or entered the grade. The caller invokes it only when a graded test is recorded, its grade changed, or it just became
+    /// written (sending the same grade twice moves nothing; toggling the status away and back applies it again), and after
+    /// saving the test, because "latest" is read from the database. As a pure function of snapshot and grade, a corrected
+    /// grade replaces the effect of the old one instead of adding to it. A grade entered before the test day takes no
+    /// effect until it changes again.
+    /// <para>
+    /// Without effect: a test without subject or grade, one whose day passed without a snapshot, one not marked written,
+    /// and every test that is not the latest written one of its subject (by <see cref="Klassenarbeit.ScheduledDate"/>, then
+    /// id) - a late correction of an old result must not override what came after it. A newer test marked written counts
+    /// as latest even before its grade is entered. A cleared grade (<c>ClearGrade</c>) is never handed in, so the level
+    /// does not go back (decision 8): the state before the test is not stored.
+    /// </para>
+    /// <para>
+    /// A level below the snapshot anchors it (<see cref="Apply"/>); a level at or above the snapshot lifts the anchor. The
+    /// best level never gets worse. The day counts as evaluated, so the same day's run does not move the result again. The
+    /// test also starts the pace of the lowering (B-1400 decision 1): whether it lifted, lowered or kept the level, the
+    /// learning state lowers it by one step no earlier than <see cref="LoweringIntervalDays"/> days after the test day -
+    /// counted from <see cref="Klassenarbeit.ScheduledDate"/>, not from the day the grade was entered, so a late entry does
+    /// not stretch the hold; a date moved past today counts as today. A lowering by the learning state after the test day,
+    /// or an earlier test's later day, stays the start (B-1402); a correction never moves the pace back, so a late entry
+    /// never shortens it. Nothing is booked to the ledger (decision 5).
+    /// On the test day it may write the day's evaluation and snapshot itself, so call it inside the caller's transaction;
+    /// the level change it makes is saved by the caller.
+    /// </para>
+    /// </summary>
+    public async Task ApplyExamAsync(Klassenarbeit test, DateOnly today, CancellationToken ct)
+    {
+        // A grade entered on the test day before anybody opened the app would find no snapshot yet, and none would follow
+        // later, because only a grade change applies it. So the day's run takes the snapshot first; it writes the column
+        // past the change tracker, hence the re-read into the tracked test.
+        if (test.PredictedLevel is null && test.SubjectId is not null && test.ScheduledDate == today)
+        {
+            await EvaluateAsync(test.ChildId, today, ct);
+            var snapshot = await db.Klassenarbeiten.AsNoTracking().Where(k => k.Id == test.Id)
+                .Select(k => k.PredictedLevel).FirstOrDefaultAsync(ct);
+            var entry = db.Entry(test).Property(k => k.PredictedLevel);
+            entry.OriginalValue = snapshot;
+            entry.CurrentValue = snapshot;
+        }
+        if (test.SubjectId is not { } subjectId || test.PredictedLevel is not { } predicted || test.Grade is not { } grade) return;
+        if (test.Status != KlassenarbeitStatus.Written) return;
+
+        var latestId = await db.Klassenarbeiten.AsNoTracking()
+            .Where(k => k.ChildId == test.ChildId && k.SubjectId == subjectId && k.Status == KlassenarbeitStatus.Written)
+            .OrderByDescending(k => k.ScheduledDate).ThenByDescending(k => k.Id)
+            .Select(k => k.Id)
+            .FirstOrDefaultAsync(ct);
+        if (latestId != test.Id) return;
+
+        var row = await db.ChildSubjectLevels.FirstOrDefaultAsync(l => l.ChildId == test.ChildId && l.SubjectId == subjectId, ct);
+        if (row is null) return;
+
+        var level = LevelAfterExam(predicted, grade);
+        row.Level = level;
+        row.BestLevel = Math.Min(row.BestLevel, level);
+        row.ExamAnchored = level > predicted;
+        // Capped at today: a test date moved into the future after the snapshot must not freeze the lowering until then.
+        // The later day wins (B-1402): a lowering between test day and entry stays the start, so the pace never shortens.
+        var testDay = test.ScheduledDate <= today ? test.ScheduledDate : today;
+        if (row.LastLoweredOn is not { } last || last < testDay) row.LastLoweredOn = testDay;
+        row.BetterSince = null;
+        if (row.EvaluatedOn < today) row.EvaluatedOn = today;
     }
 }

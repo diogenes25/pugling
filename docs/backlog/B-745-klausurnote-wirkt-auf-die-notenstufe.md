@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/klassenarbeit, bereich/gamification, rolle/supervisor, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/klassenarbeit, bereich/gamification, rolle/supervisor, rolle/student]
 aliases: [Klausurnote wirkt, Auf- und Abstieg durch Klausur]
-status: geschaetzt
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: M
@@ -12,6 +12,7 @@ quelle: B-683
 grund: ""
 ersetzt_durch: []
 wartet_auf: ""
+nachgeschaut: "2026-12-02"
 ---
 
 # B-745 · Die eingetragene Klausurnote hebt oder senkt die Notenstufe
@@ -79,6 +80,15 @@ Gemessen am 2026-11-20 auf `main`; Pfade relativ zu `backend/Pugling.Api/`.
 8. *Absichtserklärung.* `ClassTestGrade` liefert für dieselben Daten dasselbe wie vorher. *Rot, wenn* die Umsetzung
    `BestGradeTimesTen` ändert.
 
+9. Nach einer Klausur, die die Stufe unter den Schnappschuss gesetzt hat, hebt der tägliche Lauf sie erst, wenn ein besseres
+   Maß sieben Tage ohne Unterbrechung gemessen wird; ein nicht besseres Maß beginnt die Zählung neu; das Senken läuft wie
+   bisher. *Rot, wenn* die Stufe am ersten besseren Tag springt oder der Anker das Senken aufhält (Entscheidung 6).
+10. Eine Kommanote wird abgeschnitten (2,7 gegen Schnappschuss 3 → 2). *Rot, wenn* gerundet wird (Entscheidung 7).
+11. Das Löschen der Note (`ClearGrade`) dreht die Stufe nicht zurück. *Rot, wenn* die Stufe auf den Schnappschuss
+    zurückfällt (Entscheidung 8).
+
+*AK 9–11 sind beim Bau 2026-12-01 wörtlich aus den Entscheidungen 6–8 abgeleitet (Nachtlauf Spur a), keine neue Festlegung.*
+
 ## Schätzung
 
 **Größe: M**, wie der Batch-Pfad im `MediaSelector` (B-03): eine reine Funktion, ein Aufruf im Controller, sieben Randfälle.
@@ -139,3 +149,42 @@ Gemessen am 2026-11-20 auf `main`; Pfade relativ zu `backend/Pugling.Api/`.
   Die drei Entscheidungen vom 2026-11-24 (Anker, Kommanote → Stufe, `ClearGrade`) sind weiter unbeantwortet; sie gehören
   dem Vater, ein autonomer Lauf fällt sie nicht stellvertretend. `wartet_auf` bleibt.
 - **2026-12-01** — die drei offenen Fragen im Dialog mit dem Vater gegrillt (Entscheidungen 6–8): Anker mit Migration, gehoben erst nach sieben Tagen besserem Lernstand; Kommanote abschneiden; `ClearGrade` ohne Zurückdrehen. Entscheidungen 1–5 damit bestätigt; `wartet_auf` aufgehoben, `migration: ja`. Die Größe M ist mit dem Anker neu zu prüfen.
+- **2026-12-01** — Nachtlauf Spur a ([Protokoll](../pm-sitzung-2026-12-03-a.md)): `in-arbeit`, gebaut. Senke
+  `SubjectLevelService` (einziger Schreiber von `Level`, per `grep`): reine Funktion `LevelAfterExam`, `ApplyExamAsync`
+  (aufgerufen aus `KlassenarbeitenController.Create` und `Update`, nur bei geänderter Note oder „gerade geschrieben“, in der
+  Transaktion des Speicherns), Anker in `Apply`. Migration **`20261201221258_Anker`** (`ExamAnchored`, `BetterSince` an
+  `ChildSubjectLevels`, Bestand `false`/`NULL`), an einer Kopie der echten DB geprobt: eingespielt, sechs Bestandszeilen
+  unverändert. Trockenlauf an den echten Klassenarbeiten: keine trägt einen Schnappschuss, die Regel ändert heute keine Stufe.
+  „Geschrieben“ heißt `Status == Written`; eine neuere als geschrieben markierte Arbeit ohne Note zählt schon als jüngste.
+  Fälle (alle in `backend/Pugling.Api.Tests/KlassenarbeitStufeTests.cs`, Mutanten-Tabelle im Protokoll):
+  - AK 1 hebt voll → `Bessere_Note_hebt_voll` (:133), M3 → rot · senkt höchstens eins → `Schlechtere_Note_…` (:146), M2 → rot.
+  - AK 2 dieselbe Note zweimal → `Dieselbe_Note_zweimal_wirkt_einmal` (:159), M4 → rot.
+  - AK 3 Korrektur ersetzt → `Korrigierte_Note_ersetzt_…` (:176), M9 → rot · AK 6 Bestwert → derselbe Test, M10 → rot.
+  - AK 4 ältere Arbeit → `Korrektur_einer_aelteren_Arbeit_…` (:193), M5 und M6 (nach Id statt Datum) → rot; „geschrieben“
+    → `Geplante_neuere_Arbeit_…` (:213), M7 → rot.
+  - AK 5 ohne Schnappschuss → `Arbeit_ohne_Schnappschuss_wirkt_nicht` (:243), M8 → rot · ohne Fach (:228) und AK 7 (:260):
+    **Absichtserklärung**, doppelt gehalten bzw. keine Zeile bucht.
+  - AK 8 → `ObjectiveTests` unverändert grün (Absichtserklärung wie formuliert).
+  - AK 9 / Entscheidung 6 → `Anker_haelt_…` (:310), M12/M14/M15/M16 → rot; Serie bricht, Senken ignoriert den Anker →
+    `Unterbrochene_Serie_…` (:425), M17/M18 → rot; gute Note setzt keinen Anker → `Gute_Note_setzt_keinen_Anker_…` (:331), M11 → rot.
+  - AK 10 / Entscheidung 7 → `Kommanote_wird_abgeschnitten` (:279), M1 → rot.
+  - AK 11 / Entscheidung 8 → `Geloeschte_Note_…` (:293), **Absichtserklärung** (eine gelöschte Note erreicht den Dienst nie).
+  - Eintragetag zählt als bewertet → `Tag_der_Eintragung_…` (:349), M13 → rot.
+  - Review-Funde: Note am Klausurtag vor jedem Zugriff → (:366), M19 → rot; nachgetragene Arbeit → (:383), M19/M20 → rot;
+    „gerade geschrieben“ → (:410), M21 → rot (erste Zusicherung dort Absichtserklärung, M22 und M7b gemessen grün).
+  - Migration → `AnkerMigrationTests.Bestehende_Stufe_bleibt_ohne_Anker` (Rohwerte per SQL).
+  Review `pugling-reviewer`: 2 🟡 (eines behoben, eines als Frage B-1400), 3 🟢 (Status-Auslöser behoben, Doku behoben,
+  Rennen als B-1401); Re-Review ohne 🔴/🟡. Rollengang per API an der Kopie (Protokoll).
+- **2026-12-02** — **abgenommen** (Nachtlauf Spur a). Suite `dotnet test Pugling.sln -c Release`: 3070 von 3070 grün,
+  exit 0. Rollengang als API-Gang an einer Kopie der echten DB (Port 5211), kein Browser-Gang: die Eingabe der Note im
+  Vater-UI ist derselbe unveränderte `PATCH`, eine Anzeige der Wirkung bringt erst B-746/B-743. Vater (Testjunge, Englisch,
+  Schnappschuss 6): Note 2,0 → Stufe 2; dieselbe Note erneut → 2; Korrektur 4,7 → 4, Bestwert 2; Note gelöscht → bleibt 4;
+  kein Ledger-Eintrag. Sohn liest unter `me/subject-levels` dieselben Werte. Creator: Regressionszeuge (kein Pfad im Diff).
+  Offen beim Vater: [B-1400](B-1400-gute-klausurnote-sinkt-am-naechsten-tag.md) (gute Note sinkt am nächsten Tag).
+- **2026-12-02** — Rückfrage zum Anker-Takt beantwortet, **stellvertretend auf Anweisung des Nutzers (Orchestrierung,
+  2026-12-02)**: so gemeint – gehoben wird, wenn zwischen erstem und aktuellem besseren Tag sieben Tage liegen (Tag 1 →
+  Tag 8, Takt des Senkens); Tage ohne Zugriff unterbrechen die Serie nicht. Der Retro-Vorschlag des Sprints wird von der
+  Orchestrierung nach dem Merge gelandet. Die gute Note gegen das Senken: [B-1400](B-1400-gute-klausurnote-sinkt-am-naechsten-tag.md).
+- **2026-12-02** — nachgeschaut (Retro Sprint 2, Nachtlauf Spur a): `ApplyExamAsync` und der Auslöser im Controller beim
+  Bau von B-1400/B-1401 erneut gelesen und zweimal reviewt – kein neuer Defekt an B-745 selbst; das Lost Update (B-1401)
+  ist behoben, der Senk-Takt nach der Klausur (B-1400) entschieden und gebaut.

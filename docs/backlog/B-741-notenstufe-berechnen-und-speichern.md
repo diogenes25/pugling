@@ -11,6 +11,7 @@ vertragsbruch: nein
 quelle: B-682
 grund: ""
 ersetzt_durch: []
+nachgeschaut: "2026-12-02"
 ---
 
 # B-741 · Die Notenstufe je Kind und Fach berechnen und speichern
@@ -217,3 +218,5 @@ Rollup-Filter und zwei Einhängestellen.
   Rollengang: maschinell über `frontend/e2e/notenstufe.spec.ts` (Ports 5211/5184, Wegwerf-DB): ein frisches Kind mit
   Vokabel- und Mathe-Plan meldet sich an (Bewertung an der Anmeldung), die Startseite liest die Stufe, der Vater liest sie
   im Kind-Hub. `abgenommen`; Commits `1835a938`, `4aae8d36`.
+
+- **2026-12-02** — Nachschau (Nachtlauf Spur a, beim Bau von B-745 an derselben Senke): `SubjectLevelService.Apply` Zeile für Zeile gegen AK und Doku gelesen (Hebung sofort, Senkung um eins frühestens sieben Tage nach `LastLoweredOn`, `BestLevel` per `Math.Min`, `EvaluatedOn`-Sperre je Tag) und den Unique-Race-Fang in `EvaluateAndMeasureAsync` gegen den Unique-Index (`PuglingDbContext`, `ChildSubjectLevel`) gehalten: kein Defekt. Gefunden nur eine Zerbrechlichkeit im Test: `NotenstufeMigrationTests` legte nach dem Zurückfahren auf den Zielstand Zeilen über das heutige Modell an und fiel mit der ersten neuen Spalte (B-745); in diesem Sprint auf rohes SQL umgestellt.
