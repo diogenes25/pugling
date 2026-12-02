@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/ki-agent, bereich/training, rolle/creator, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/ki-agent, bereich/training, rolle/creator, rolle/supervisor]
 aliases: [Förder-Übungen, KI-Creator nachts, Zusammenfassung der Tagesauswertung, Etappe E5]
-status: in-arbeit
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: M
@@ -157,3 +157,45 @@ Planer); die Förder-Übungen selbst setzen nur den Katalog und das Profil vorau
     Fensterprüfung → B-1430, 6 Reviewer 🟡 Datum im Zahlencheck → B-1431. **6 > 5: Lauf beendet**, 5 und 6 nicht behoben.
   - *Offen bis zur Abnahme:* B-1430, B-1431 beheben; Mutanten (`mutants.jsonl` im Lauf-Scratchpad, Liste im Protokoll); E2E; Migrationsprobe an
     einer Kopie; Rollengang Vater; `frontend-reviewer`.
+- **2026-12-02 (Nachtlauf d, Sprint 2, Opus)** — `in-arbeit` → `abgenommen`.
+  - *Nachgeholt:* B-1430/B-1431 behoben, B-1432 gebaut (eigene Stories). Migration `20261201221254_Tageszusammenfassung` an einer **Kopie der
+    echten DB** eingespielt (`kopie-server.sh`, :5214): Kette `… → HausaufgabenImport → Tageszusammenfassung`, `DailySummaries` leer, Bestand
+    unberührt.
+  - *Rollengang (Kopie :5214, Browser-Pane, Frontend des Worktrees auf :5198):* echter Agentenlauf `summary --child 4 --day 2026-11-30` mit
+    `gemma4:e2b` (nur per Umgebung überschrieben) → Exit 0, Text gespeichert, nur Zahlen der Auswertung („61 … richtig, 27 falsch“). Als Vater
+    (Konto 1) im Kind-Hub → Auswertung: Satz steht unter den Fachzeilen des 30.11., als KI-Text gekennzeichnet. Sohn (Kind 4): Kurve und
+    Heute-Ansicht ohne den Text; `GET`/`PUT` auf die Vater-Routen `403`.
+  - *Förder-Übung im echten Lauf **nicht** belegt:* `create --mode weakness --child 4 --profile 1` gegen die Kopie mit `gemma4:e2b` (leeres JSON),
+    `qwen3.5:latest` (kein verwertbarer JSON-Entwurf) und `glm-4.7-flash` (Ollama `500`) – jeweils Exit 1, kein Tag, keine Übung (geprüft in
+    der Kopie). Das konfigurierte `qwen2.5:14b-instruct` ist nicht installiert → Frage an den Vater. Beleg bleibt `FoerderAgentTests`
+    (Fake-Modell). Ohne `--profile` endet der Lauf für Kind 4 vorbestehend mit „kein Profil auf der Reihe eines Lehrbuchs“ (in B-1433 vermerkt).
+  - *Rote Proben (`mutant-probe.py`, Debug, Filter `ZusammenfassungTests|FoerderAgentTests`):*
+
+    | Mutante | Stelle | erwartet | gemessen |
+    |---|---|---|---|
+    | M1 Tag nicht setzen | `WeaknessRun.cs` (TagExercises) | rot | rot |
+    | M2 Idempotenz aus (`> 12345`) | `WeaknessRun.cs` | rot | rot |
+    | M3 ohne schwache Wörter weiter (`== 12345`) | `WeaknessRun.cs` | rot | rot |
+    | M4 Tag vor dem Entwurf | `WeaknessRun.cs` | rot | rot |
+    | M5 `--words` nicht abgelehnt | `AgentCommands.cs` | rot | erst **grün** (Test nahm jede Bedienfehler-Meldung), nach Testfix rot |
+    | M6 nie anhängen (`>= 0`) | `DailySummaryService.AttachAsync` | rot | rot |
+    | M7 Live-Schutz weg | `DailySummaryService.AttachAsync` | grün (Absichtserklärung: heute trägt nie einen Text) | grün |
+    | M8 Heute-Prüfung weg | `DailySummaryService.SetAsync` | grün (Absichtserklärung: heute hat keine gespeicherte Zeile) | grün |
+    | M9 Zeilen-Prüfung weg | `DailySummaryService.SetAsync` | rot | rot |
+    | M10 Upsert fügt immer ein | `DailySummaryService` | rot | rot |
+    | M11 Längengrenze 5000 | `ChildEvaluationsController` | rot | rot |
+    | M12 Liste ohne Anhängen | `ChildEvaluationsController` | rot | rot |
+    | M17 `[Authorize]` ohne Rolle | `ChildEvaluationsController` | rot | rot |
+    | M13 Zahlencheck aus | `DaySummaryWriter.Validate` | rot | rot |
+    | M14 Satzgrenze aus (`> 12345`) | `DaySummaryWriter.Validate` | rot | rot |
+    | M15 Lückentag fragt das Modell | `DaySummaryWriter.RunAsync` | rot | rot |
+    | M16 Trockenlauf schreibt | `DaySummaryWriter.RunAsync` | rot | rot |
+    | F1 Live-Filter weg | `VaterAuswertung.tsx` (Vitest) | rot | rot |
+    | E1 Zeile nicht rendern | `VaterAuswertung.tsx` (Playwright) | rot | rot |
+
+    Erste Runde (`37792839`): neun Mutanten mit `if (false)` kompilierten nicht (CS0162) → mit unmöglichen Bedingungen nachgemessen
+    (`d99539c8`), alle wie erwartet. Grundlinie nach jedem Zurückspielen grün.
+  - *E2E:* `frontend/e2e/auswertung-verlauf.spec.ts` (Ports 5215/5176, eigene Temp-DB) **2 passed**; erster Lauf rot, weil der Aufbau „gestern“
+    nur mit einer Lernkarte (ohne Urteil) anlegte → nachgetragener Test (gewertete Antwort).
+  - *Reviews:* `pugling-reviewer` (Sprint 1, Re-Review über die Fixes, Schluss-Review), `frontend-reviewer`; Funde in der Sitzung gezählt.
+  - *Suite:* .NET Release ganze Solution **3076/3076, Exit 0**, Vitest 1628/1628, `tsc -b` sauber.

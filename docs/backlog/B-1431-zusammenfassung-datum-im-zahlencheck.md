@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/ki-agent, rolle/creator, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/ki-agent, rolle/creator, rolle/supervisor]
 aliases: [Zahlencheck der Zusammenfassung verwirft das Datum]
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Defekt
 groesse: XS
@@ -54,3 +54,6 @@ Autonom gegrillt (Freigabe 1, `art: Defekt`):
 
 - **2026-12-02** — angelegt im Nachtlauf d (Reviewer-Fund zu B-739); `idee` → `in-arbeit` in Sprint 2 von Nachtlauf d (autonom gegrillt
   und geschätzt nach Freigabe 1, XS, keine Migration).
+- **2026-12-02** — `in-arbeit` → `abgenommen` (Nachtlauf d, Sprint 2). Rote Probe vor dem Fix: `Zahlencheck_laesst_das_Datum_zu_und_wirft_nie`
+  fiel an Zeile 407 (erwartet keine Verstöße für „27.11.2026“, gemessen Verstöße für 11 und 2026). Fix: Monat und Jahr erlaubt, `int.TryParse`.
+  Mutanten M22 (Monat/Jahr weg) und M23 (zurück auf `int.Parse` → `OverflowException`) rot.

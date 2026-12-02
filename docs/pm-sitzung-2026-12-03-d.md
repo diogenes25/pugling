@@ -95,3 +95,43 @@ geschrieben wurden; der nächtliche Lauf scheitert nicht am Datum. Dazu B-739 bi
 - B-1431: `DaySummaryWriter.AllowedNumbers`/`Validate`; keine Torzeile.
 - Vorhergesagte Pflichtzeilen dieses Sprints: **keine**. Jede rote Wächter-Meldung zählt darum nach Freigabe 11.
 
+
+## Verlauf Sprint 2
+
+- B-1432 gebaut (Flag `summaryStale` vom Server, Hinweis im Vater-Web, Agent-„heute“ in `Agent:TimeZone`), B-1430 und B-1431 behoben – je mit
+  roter Probe vor dem Fix (Zahlen in den Stories). Brief-Vorhersage hielt: keine neue Route, keine Migration, keine Torzeile.
+- Mutanten: 26 + 10 Nachmessungen + M24 + E1, alle wie erwartet (Tabelle in B-739); M7/M8 bewusst grün (defensive Zeilen, als
+  Absichtserklärung beschriftet).
+- Migration `Tageszusammenfassung` an einer Kopie der echten DB eingespielt (:5214), Rollengang Vater im Browser und Sohn per API (B-739).
+- Echter Modelllauf: `summary` mit `gemma4:e2b` gelungen; `create --mode weakness` mit allen drei installierten Modellen gescheitert
+  (Exit 1, nichts geschrieben) – Beleg beim Fake-Modell.
+- **Zähler Sprint 2 (Freigabe 3/11): 4** – (1) `frontend-reviewer` 🟡 Hinweistext behauptete „Zahlen geändert“, (2) Mutante M5 zeigte einen
+  zu weiten Bedienfehler-Test, (3) Re-Review 🟡 Nachtlauf schrieb nur gestern, (4) E2E-Aufbau ohne gewertete Antwort. Ohne Zählung: 🔴 des
+  Re-Reviews = nicht neu erzeugtes `docs/openapi/v1.json` (generiertes Artefakt, kein Code/Test), 🟢 sr-only-Datum, 🟢 „ohne Gewähr“ in der
+  E2E, 🟢 E2E-Kommentar, 🟢 Zeitzonen-Meldung, 🟢 doppelte Meldung in `WeaknessRun`, 🟢 Seitenlimit → B-1434. Zwei Fehlschläge der dritten
+  Suite (`ContractDocumentTests`, HttpClient-Timeout unter der Last des 30B-Modells) gezielt nachgemessen: 3/3 grün, keine Codeänderung.
+
+## Retrospektive Sprint 2
+
+- **Nachschau (erste Pflichthandlung):** B-739 nach der Abnahme gegen AK 1–8 gehalten: AK 1–3 (`FoerderAgentTests`, M1–M4), AK 4
+  (`Sohn_sieht_die_Zusammenfassung_nicht`, Rollengang, F1/E1), AK 5/6 (`Planer_nimmt_keine_Foerder_Uebung…`, `Modell_aus…`), AK 7
+  (`Schreiben_prueft_Rolle_und_Eigentum`, M17), AK 8 (`ZusammenfassungMigrationTests` + Kopie-Probe). Nicht belegt: AK 1 mit einem echten
+  Modell (siehe oben).
+- **Was geholfen hat:** der Entwickler-Brief vor dem ersten Edit – null Torzeilen-Überraschungen in Sprint 2 gegenüber vier in Sprint 1.
+- **Was gekostet hat:** `if (false)`-Mutanten kompilieren unter `TreatWarningsAsErrors` nicht (CS0162); neun Probe-Zeilen mussten neu.
+- **Vorschlag (nicht gelandet, Freigabe 3):** (DC) `make_mutants`-Muster „Bedingung unmöglich machen“ (`== 12345`, `DateOnly.MinValue`) als
+  Beispielzeile in den Kopf von `.claude/scripts/mutant-probe.py` statt `false` – das Skript nennt es erst in der Fehlermeldung.
+
+## Abschlussbericht Sprint 2
+
+- **Abgenommen:** B-739, B-1430, B-1431, B-1432.
+- **Angelegt:** B-1433 (`idee`, Aufgabenplanung nach Merge), B-1434 (`idee`, Seitenlimit veralteter Tage, 🟢).
+- **Branch:** `claude/nachtlauf-2026-12-03-d-9eb320`, ungepusht, nicht gemergt; letzter Commit = der Commit dieses Protokolls.
+- **Tests:** .NET Release ganze Solution **3076/3076, Exit 0** (24 min); Vitest **1628/1628**; `tsc -b` sauber; E2E `auswertung-verlauf.spec.ts`
+  **2 passed** (Ports 5215/5176).
+- **Migration:** `20261201221254_Tageszusammenfassung`, an einer Kopie der echten DB geprobt. Beim Merge mit Spur a die Kette ordnen und
+  `ZusammenfassungMigrationTests.Before` prüfen.
+- **Geteilte Ratschen:** unverändert seit Sprint 1 (`FullRunTouchedActions` 350, `SchemaGuardTests` +`DailySummary.ChildId`,
+  `ProblemTextGuardTests.Exceptions` +`day_not_evaluated`, `OwnershipMatrixTests` kennt `DateOnly`-Routen).
+- **Fragen an den Vater:** (1) Das konfigurierte Modell `qwen2.5:14b-instruct` ist nicht installiert, keines der installierten liefert für die
+  Förder-Übung brauchbares JSON – Modell nachziehen oder `Agent:Model` umstellen? (2) Retro-Vorschlag (DC) landen?

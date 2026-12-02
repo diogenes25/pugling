@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/auswertung, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/auswertung, rolle/supervisor]
 aliases: [Veraltete Zusammenfassung nach Nachtrag]
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Wunsch
 groesse: S
@@ -54,3 +54,10 @@ Empfehlungen“):
 
 - **2026-12-02** — angelegt im Nachtlauf d (Review-Hinweis zu B-739); Entscheidungen stellvertretend auf Anweisung des Nutzers (Orchestrierung,
   2026-12-02) → direkt `in-arbeit` im Sprint 2 von Nachtlauf d (S, keine Migration, additiver Vertrag).
+- **2026-12-02** — `in-arbeit` → `abgenommen` (Nachtlauf d, Sprint 2). Rote Probe vor dem Fix: `Nachtrag_kennzeichnet_die_Zusammenfassung_als_veraltet`
+  fiel an Zeile 161 (erwartet `summaryStale: true`, gemessen `false`, der Tag war schon neu ausgewertet: `correctAnswers` 2). Mutanten M18
+  (Flag immer `false`) und M19 (Vergleich umgedreht) rot; Vitest F2 (Flag verloren) rot. Re-Review-Fund 🟡: der Nachtlauf schrieb nur
+  gestern, ein älterer veralteter Tag behielte sein Flag → `summary` ohne `--day` schreibt jetzt gestern **und** jeden veralteten Tag im
+  Fenster; rote Probe `Nachtlauf_schreibt_veraltete_Tage_im_Fenster_neu` an Zeile 426 (Exit erwartet 0, gemessen 3), Mutante M24 rot.
+  Hinweistext nach dem `frontend-reviewer` abgeschwächt („die Zahlen *können* sich geändert haben“ – ein Nachtrag ohne neue Antwort öffnet den
+  Tag auch). E2E: der zweite Nachtrag zeigt den Hinweis im Browser. 🟢 Seitenlimit der Liste → B-1434.

@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/auswertung, bereich/ki-agent, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/auswertung, bereich/ki-agent, rolle/supervisor]
 aliases: [Zusammenfassung außerhalb des 28-Tage-Fensters]
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Defekt
 groesse: XS
@@ -55,3 +55,6 @@ Autonom gegrillt (Freigabe 1, `art: Defekt`):
 
 - **2026-12-02** — angelegt im Nachtlauf d (Reviewer-Fund zu B-739); `idee` → `in-arbeit` in Sprint 2 von Nachtlauf d (autonom gegrillt
   und geschätzt nach Freigabe 1, XS, keine Migration).
+- **2026-12-02** — `in-arbeit` → `abgenommen` (Nachtlauf d, Sprint 2). Rote Probe vor dem Fix: `Fenster_gilt_auch_fuer_einen_alten_Tag_mit_Zeilen`
+  fiel an Zeile 227 (erwartet `409`, gemessen `200` für heute − 35 mit gespeicherter Zeile). Fix: Fensterprüfung in `SetAsync`. Mutanten M20
+  (Prüfung weg) und M21 (`<=` statt `<`, eine Tag zu eng) rot.
