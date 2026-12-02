@@ -35,3 +35,6 @@ Sprint behoben, weil das Sprint-Ziel ohne sie hält.
 ## Verlauf
 
 - **2026-12-01** — angelegt aus den Reviews zu B-650 (Nachtlauf c, Sprint 1), ohne Zählung zurückgestellt.
+- **2026-12-02** — ergänzt aus dem Re-Review (Sprint 1b): Jeder Tastendruck in „Lücke-Nr.“ baut den Wort-für-Wort-Editor
+  neu auf (Schlüssel = Lückennummer) und setzt eine von Hand gewählte Lern- bzw. Bedeutungssprache zurück. Weg: die Sprachen
+  eine Ebene höher halten (Zeile oder Dialog).

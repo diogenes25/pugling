@@ -4,7 +4,7 @@ import { RepeatedTextFields, nonEmpty } from "../components/RepeatedTextFields";
 import { RepeatedPairFields, nonEmptyPairs, type Pair } from "../components/RepeatedPairFields";
 import type { HelpTopic } from "../lib/fieldHelp";
 import { LANGUAGES } from "../lib/languages";
-import { GapDecodingEditor, gapDecodingSentence, type GapPair } from "./GapDecodingEditor";
+import { GapDecodingEditor, gapDecodingSentence, gapSolutions, type GapPair } from "./GapDecodingEditor";
 import { normalizeAnswer } from "../lib/answerNormalize";
 import type { ArithmeticOperation, ExerciseTypeKey } from "../lib/types";
 
@@ -760,7 +760,7 @@ export function ConfigEditor({ type, rows, extra, setExtra, patchRow, addRow, re
             {/* Schlüssel = Lückennummer, nicht Zeilenplatz: der Editor hält eigenen Zustand (Satz, Sprachen), und nach dem
                 Löschen einer Lücke erbte sonst die nächste den Entwurf der gelöschten. */}
             <GapDecodingEditor key={`gap-${r.index}`} value={r.decoding ?? null} vocabKey={r.vocabKey ?? null}
-              solutions={[r.form?.trim() || r.answer || "", ...(r.alternatives ?? [])]}
+              solutions={gapSolutions(r)}
               sentence={gapDecodingSentence(extra.text ?? "", Number(r.index),
                 Object.fromEntries(rows.map((g) => [Number(g.index), g.form?.trim() || g.answer || ""])))}
               onChange={(decoding) => patchRow(i, { decoding })} />

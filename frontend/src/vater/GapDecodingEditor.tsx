@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { api } from "../lib/api";
 import { clozeSentence } from "../lib/cloze";
 import { LANGUAGES } from "../lib/languages";
@@ -35,6 +35,14 @@ export function decodingHoldsSolution(pairs: readonly GapPair[], solutions: read
   });
 }
 
+/**
+ * Die Lösung, an der der Server die Zeile misst: die Satzform, sonst die Antwort – **ohne** „auch richtig“. Eine
+ * Alternative blendet er nur mit aus; steht allein sie in der Zeile, bekommt das Kind keine (`ClozeGaps.MaskedDecoding`).
+ */
+export function gapSolutions(row: { form?: string | null; answer?: string | null }): string[] {
+  return [row.form?.trim() || row.answer || ""];
+}
+
 /** Die Lernsprache aus einem Speicherschlüssel („en_home_de_heim" → „en"), sonst Englisch. */
 function learningLangOf(vocabKey: string | null): string {
   const prefix = vocabKey?.split("_")[0] ?? "";
@@ -52,7 +60,7 @@ function learningLangOf(vocabKey: string | null): string {
 export function GapDecodingEditor({ value, sentence, solutions, vocabKey, onChange }: {
   value: GapPair[] | null;
   sentence: string;
-  /** Lösung und „auch richtig“ der Lücke – für den Hinweis, wenn die Zeile das Wort nicht mehr enthält. */
+  /** Die Lösung der Lücke (`gapSolutions`) – für den Hinweis, wenn die Zeile das Wort nicht mehr enthält. */
   solutions: readonly string[];
   vocabKey: string | null;
   onChange: (pairs: GapPair[] | null) => void;
@@ -67,11 +75,14 @@ export function GapDecodingEditor({ value, sentence, solutions, vocabKey, onChan
   const pairs = value ?? [];
   const toDecode = draft && draft.basis === sentence ? draft.text : sentence;
   const stale = pairs.length > 0 && !decodingHoldsSolution(pairs, solutions);
+  // Ein Ergebnis, das nach dem Löschen dieser Lücke ankommt, gehört nirgends hin: der Rückruf kennt nur den Zeilenplatz.
+  const mounted = useRef(true);
+  useEffect(() => () => { mounted.current = false; }, []);
 
   async function decode() {
     if (!toDecode.trim()) return;
     const decoded = await action.runFor(() => api.decodeBirkenbihl(learningLang, nativeLang, toDecode));
-    if (decoded) onChange(decoded.result.map((w) => ({ learningWord: w.learningWord, gloss: w.gloss ?? null, vocabularyId: w.vocabularyId ?? null })));
+    if (decoded && mounted.current) onChange(decoded.result.map((w) => ({ learningWord: w.learningWord, gloss: w.gloss ?? null, vocabularyId: w.vocabularyId ?? null })));
   }
 
   function setGloss(i: number, gloss: string) {

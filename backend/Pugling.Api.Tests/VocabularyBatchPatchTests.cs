@@ -38,4 +38,19 @@ public class VocabularyBatchPatchTests(PuglingWebAppFactory factory) : IClassFix
         Assert.Equal("alt", stored.GetProperty("translation").GetString());
         Assert.Equal("geändert", (await GetAsync(father, b)).GetProperty("translation").GetString());
     }
+
+    // Review hint (🟢): the single PATCH refuses the entry as its own base form and leaves it unchanged. Red if the check
+    // moves behind the assignments again or goes (200, the entry its own base form).
+    [Fact]
+    public async Task Einzelner_Patch_mit_eigener_Grundform_ist_validation_error_und_aendert_nichts()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var (a, aKey) = await TestApi.CreateStoreVocabAsync(father, TestApi.UniqueName("selbst"), "selbst");
+
+        var res = await father.PatchAsJsonAsync($"/api/v1/creator/vocabulary/{a}", new { translation = "neu", baseFormKey = aKey });
+
+        Assert.Equal(System.Net.HttpStatusCode.BadRequest, res.StatusCode);
+        Assert.Equal("validation_error", (await res.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+        Assert.Equal("selbst", (await GetAsync(father, a)).GetProperty("translation").GetString());
+    }
 }

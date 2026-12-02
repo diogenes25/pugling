@@ -368,3 +368,9 @@ trägt eine Etappe, aber kein XL: alles hängt an einem Feld und einer Maskierun
   `Paar_mit_Apostroph_und_Komma_wird_ausgeblendet` an `:192`: erwartet „“, gemessen „isn't,“. Nach dem Fix ist der Filter grün.
   Bestätigt hat der Reviewer CardFacets/B-524, die Senke, die Löschsperre und die Eigenpaar-Prüfung (sie leckt nicht).
   🟢 `ClozeText` nimmt `decoding` ungeprüft an: steht schon in B-1420.
+- **2026-12-02** — Re-Review `frontend-reviewer` (Sprint 1b): Fixes 1–5 und der 🟢 halten. Ein neues 🟡 ist behoben (Zähler
+  Sprint 1b: 2): Der Hinweis „Wort fehlt“ zählte „auch richtig“ mit, der Server misst nur die Satzform bzw. Antwort. Eine Zeile,
+  die allein die Alternative trägt, blieb still und erreichte das Kind nie. Jetzt gibt es eine Regel in `gapSolutions`, Test
+  „misst die Zeile an der Satzform bzw. Antwort“. 🟢 behoben ohne Zählung: Ein Ermitteln-Ergebnis, das nach dem Löschen der
+  Lücke ankommt, wird verworfen (`mounted`-Ref). 🟢 zurückgestellt nach B-1420: Tippen in „Lücke-Nr.“ setzt die gewählten
+  Sprachen zurück.

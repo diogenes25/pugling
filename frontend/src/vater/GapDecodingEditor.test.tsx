@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { GapDecodingEditor, decodingHoldsSolution, gapDecodingSentence, type GapPair } from "./GapDecodingEditor";
+import { GapDecodingEditor, decodingHoldsSolution, gapDecodingSentence, gapSolutions, type GapPair } from "./GapDecodingEditor";
 
 /**
  * B-650: der Vorschlag fürs Ermitteln ist der Satz der Lücke mit eingesetzten Lösungen – nicht der ganze Text, sonst
@@ -56,8 +56,17 @@ describe("GapDecodingEditor", () => {
     expect(screen.getByText(/Das gesuchte Wort fehlt in der Zeile/)).toBeTruthy();
   });
 
-  it("schweigt, wenn die Zeile das Wort trägt – auch als Teil oder als Alternative", () => {
-    editor({ solutions: ["house", "home"] });
+  // Re-Review: der Server misst die Zeile nur an der Hauptlösung. Rot, wenn „auch richtig“ wieder in den Vergleich kommt –
+  // dann schwiege der Hinweis zu einer Zeile, die das Kind nie sieht („house“ als Alternative, die Zeile sagt „house“).
+  it("misst die Zeile an der Satzform bzw. Antwort, nicht an den Alternativen", () => {
+    expect(gapSolutions({ form: " runs ", answer: "run" })).toEqual(["runs"]);
+    expect(gapSolutions({ form: "", answer: "home" })).toEqual(["home"]);
+    const nurAlternative: GapPair[] = [{ learningWord: "house", gloss: "Haus", vocabularyId: null }];
+    expect(decodingHoldsSolution(nurAlternative, gapSolutions({ answer: "home" }))).toBe(false);
+  });
+
+  it("schweigt, wenn die Zeile das Wort trägt – auch als Teil", () => {
+    editor({ solutions: ["home"] });
     expect(screen.queryByText(/Das gesuchte Wort fehlt/)).toBeNull();
     expect(decodingHoldsSolution([{ learningWord: "l'école", gloss: null, vocabularyId: null }], ["école"])).toBe(true);
     expect(decodingHoldsSolution(zeile, [""])).toBe(true);
