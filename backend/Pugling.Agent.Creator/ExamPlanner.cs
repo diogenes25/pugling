@@ -78,7 +78,7 @@ public sealed class ExamPlanner(CreatorPipeline pipeline, CreatorApi creator, Su
                 var (_, outcome) = await pipeline.CreateAsync(part, ct);
                 parts.Add(new GeneratedPart(typeKey, outcome, null));
             }
-            catch (Exception ex) when (ex is AgentException or AgentUsageException or PuglingApiException)
+            catch (Exception ex) when (ex is AgentException or AgentUsageException or AgentNothingToDoException or PuglingApiException)
             {
                 // A failed type costs the exam one part, not all of them: the others keep running.
                 parts.Add(new GeneratedPart(typeKey, null, ex.Message));

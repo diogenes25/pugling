@@ -9,6 +9,12 @@ namespace Pugling.Agent.Creator;
 public sealed class AgentUsageException(string message) : Exception(message);
 
 /// <summary>
+/// The request was understood, but there is nothing to generate from it. <c>AgentCommands</c> prints the reason and ends with
+/// exit 3 - the same answer as a support run without weak words, so a nightly caller can tell it from a failure (exit 1).
+/// </summary>
+public sealed class AgentNothingToDoException(string message) : Exception(message);
+
+/// <summary>
 /// Minimal parser for <c>verb --option value --flag</c>. Deliberately hand-written instead of a
 /// command-line library: the agent has three verbs, and this keeps the project low on dependencies.
 /// </summary>

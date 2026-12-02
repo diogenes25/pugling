@@ -1658,6 +1658,70 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         Assert.Equal(3, plain.WeakWords.Count);
     }
 
+    /// <summary>
+    /// B-1421 AK 1 (merge review, finding 1): the school test from weak words drafts only the weak words without a card - its
+    /// word pairs are not filled up from the unit to <c>--count</c>, the test is shortened to them, and fewer than the rules'
+    /// minimum end the call with exit 3 before the model. Red if the slice fills up again (<c>Slice</c> instead of
+    /// <c>WeakOnly</c>): the carded word and the sure words stand in the pairs again; red if the pipeline keeps
+    /// <c>--count</c>: the prompt asks for ten sentences, and the short case reaches the model instead of exit 3.
+    /// </summary>
+    [Fact]
+    public async Task Satzkarten_Schultest_entwirft_nur_die_schwachen_Woerter_ohne_Satzkarte()
+    {
+        var (pipeline, creator, _) = BuildAgent();
+        var child = await WeakChildAsync();
+        var mastery = await new StudentApi(Authenticated()).ListWordMasteryAsync(child.Id, onlyWeak: true,
+            sourceLang: "en", targetLang: "de");
+        var card = mastery.Single(m => m.Word == child.Words[0]).VocabularyId;
+        string[] sure = [$"the fox {child.Id}", $"the owl {child.Id}", $"the deer {child.Id}"];
+        var (subjectId, seriesId, seriesUnitId) = await FreshUnitAsync(creator, "Satzkarten-Scheibe");
+        await BookVocabularyAsync(creator, seriesId, seriesUnitId,
+            (sure[0], "der Fuchs", null), (child.Words[0], "der Otter", null), (sure[1], "die Eule", null),
+            (child.Words[1], "der Dachs", null), (sure[2], "der Hirsch", null), (child.Words[2], "der Reiher", null));
+
+        // Without a card all three weak words are drafted, and the test asks for three sentences, not ten.
+        var chat = new FakeChatClient("{}", "{}");
+        var open = new CreatorPipeline(new BriefingBuilder(creator, new SupervisorApi(Authenticated()), new StudentApi(Authenticated())),
+            [new ClozeStrategy(chat, creator, Options.Create(new AgentOptions { RepairAttempts = 1 }), NullLogger<ClozeStrategy>.Instance)]);
+        var all = Request(subjectId, seriesId, seriesUnitId, "Cloze", count: 10, dryRun: true, childId: child.Id) with
+        {
+            UseWeakWords = true,
+            SchoolTest = true,
+        };
+        Assert.Equal(child.Words.Order(), (await open.BriefAsync(all)).WordPairs.Select(p => p.Word).Order());
+        await Record.ExceptionAsync(() => open.CreateAsync(all));
+        Assert.Contains("wie in der Schule: 3 einzelne", chat.History[0].Messages[1].Text);
+
+        // A card of word 0 elsewhere in the catalog: the slice keeps the two others, and no sure word fills it up.
+        var (_, otherSeries, otherUnit) = await FreshUnitAsync(creator, "Satzkarten-Scheibe-Katalog");
+        await creator.CreateExerciseAsync(otherSeries, otherUnit, "cloze",
+            new ExercisePayload<ClozeConfig>("Vorhandene Satzkarte", 1, 10, new ClozeConfig
+            {
+                Text = "1. The {{1}} swims.",
+                Gaps =
+                [
+                    new Gap(1, "", VocabKey: (await creator.GetVocabularyAsync(card)).Key, Decoding:
+                    [
+                        new WordPair(0, "The", "Der", null), new WordPair(0, "otter", "Otter", card),
+                        new WordPair(0, "swims", "schwimmt", null),
+                    ]),
+                ],
+                WordBank = ["otter", "badger"],
+            }));
+        var briefing = await pipeline.BriefAsync(all);
+        Assert.Equal([child.Words[1], child.Words[2]], briefing.WordPairs.Select(p => p.Word).Order());
+
+        // Two words are below the rules' minimum: nothing to draft, exit 3, the model is never asked.
+        var (shortPipeline, _, shortChat) = BuildAgent("{}");
+        var exit = await Commands(creator, shortPipeline, shortChat).RunAsync(CommandLine.Parse(
+        [
+            "create", "--child", $"{child.Id}", "--type", "Cloze", "--schultest", "--use-weak", "--count", "10",
+            "--series", $"{seriesId}", "--series-unit", $"{seriesUnitId}", "--source-lang", "en", "--target-lang", "de",
+        ]), CancellationToken.None);
+        Assert.Equal(3, exit);
+        Assert.Equal(0, shortChat.Calls);
+    }
+
     private sealed record WeakChild(int Id, string[] Words);
 
     /// <summary>A fresh child of the father who answered three unique words wrong once each, so all three are weak.</summary>

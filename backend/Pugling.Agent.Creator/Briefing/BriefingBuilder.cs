@@ -77,8 +77,13 @@ public sealed class BriefingBuilder(CreatorApi creator, SupervisorApi supervisor
             };
         // A school test is a sentence card per gap (B-1421): a weak word that already has one in the catalog needs no
         // second, and the card does not lift the word out of the weak list (B-650 decision 8), so it would come back daily.
+        var carded = 0;
         if (child is not null && request.SchoolTest && child.WeakWords.Count > 0)
-            child = child with { WeakWords = await WithoutSentenceCardAsync(child.WeakWords, ct) };
+        {
+            var uncarded = await WithoutSentenceCardAsync(child.WeakWords, ct);
+            carded = child.WeakWords.Count - uncarded.Count;
+            child = child with { WeakWords = uncarded };
+        }
 
         // Existing titles go into the prompt as "do not repeat" - that prevents near-duplicates.
         var existing = await creator.SearchExercisesAsync(subjectId: request.SubjectId,
@@ -94,8 +99,13 @@ public sealed class BriefingBuilder(CreatorApi creator, SupervisorApi supervisor
         // Only the word-practicing types get a slice: a cloze or grammar part has a grammar focus, and ten word
         // pairs beside it would only pull the text towards vocabulary.
         // The school test (B-524) is a word test in cloze form: its gaps are the unit's words, so it takes a slice too.
-        var wordPairs = WordTypes.Contains(request.TypeKey) || request.SchoolTest
-            ? UnitVocabulary.Slice(pool, [.. (child?.WeakWords ?? []).Select(w => w.Word)], request.ItemCount, request.Part)
+        // From weak words it is a sentence card per word (B-1421): filling up from the unit would return the very words the
+        // selection left out, so the slice is the weak words alone and the pipeline shortens the test to them.
+        IReadOnlyList<string> weakWords = [.. (child?.WeakWords ?? []).Select(w => w.Word)];
+        var wordPairs = request.SchoolTest && request.UseWeakWords
+            ? UnitVocabulary.WeakOnly(pool, weakWords, request.ItemCount)
+            : WordTypes.Contains(request.TypeKey) || request.SchoolTest
+            ? UnitVocabulary.Slice(pool, weakWords, request.ItemCount, request.Part)
             : [];
         // The unit's new grammar first: a plan rotates its grammar parts over this list from the top (B-471).
         var grammarLabels = targetUnit.GrammarTopicIds.Count == 0
@@ -135,7 +145,8 @@ public sealed class BriefingBuilder(CreatorApi creator, SupervisorApi supervisor
             // The same threshold the vocabulary strategy applies to a slice: a list too short for one exercise is no
             // word list, and the plan generates instead.
             UnitWordLists: pool.Count >= Drafting.DraftRules.MinItems ? wordLists : [],
-            Feedback: await LoadFeedbackAsync(existing, child, dressedChild, ct));
+            Feedback: await LoadFeedbackAsync(existing, child, dressedChild, ct),
+            CardedWeakWords: carded);
     }
 
     /// <summary>

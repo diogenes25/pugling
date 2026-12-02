@@ -42,7 +42,19 @@ public sealed class CreatorPipeline(BriefingBuilder briefings, IEnumerable<IExer
                        ?? throw UnsupportedType(request.TypeKey);
 
         var briefing = await briefings.BuildAsync(request, ct);
+        if (request.SchoolTest && request.UseWeakWords)
+            request = request with { ItemCount = SentenceCardCount(briefing) };
         var outcome = await strategy.RunAsync(briefing, request, ct);
         return (briefing, outcome);
     }
+
+    // A sentence-card test has one sentence per weak word without a card (B-1421): its slice holds exactly those, and a
+    // test shorter than the rules allow is nothing to do rather than a draft the model cannot get right.
+    private static int SentenceCardCount(CreatorBriefing briefing) =>
+        briefing.WordPairs.Count >= DraftRules.MinItems
+            ? briefing.WordPairs.Count
+            : throw new AgentNothingToDoException(
+                $"Für einen Schultest aus schwachen Wörtern bleiben in der Wortliste von {briefing.SeriesUnitLabel} nur "
+                + $"{briefing.WordPairs.Count} schwach beherrschte Wörter ohne Satzkarte (mindestens {DraftRules.MinItems}) – "
+                + "nichts zu entwerfen.");
 }

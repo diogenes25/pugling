@@ -42,9 +42,21 @@ public sealed class SupervisorApi(HttpClient http)
     public Task DeletePauseAsync(int childId, int pauseId, CancellationToken ct = default) =>
         Http.SendAsync(HttpMethod.Delete, $"{Root}/children/{childId}/pauses/{pauseId}", null, ct);
 
-    /// <summary>The child's evaluated days per subject over the last 28 days, newest first (B-733); today's rows are live.</summary>
+    /// <summary>
+    /// The child's evaluated days per subject over the last 28 days, newest first (B-733); today's rows are live. Only the server's
+    /// default window (the first 100 rows) - to read the whole range use <see cref="ListEvaluationsPageAsync"/>.
+    /// </summary>
     public Task<IReadOnlyList<DailyEvaluationResponse>> ListEvaluationsAsync(int childId, CancellationToken ct = default) =>
         Http.GetAsync<IReadOnlyList<DailyEvaluationResponse>>($"{Root}/children/{childId}/evaluations", ct);
+
+    /// <summary>
+    /// One window of the child's evaluated rows of the last 28 days (<paramref name="take"/> is clamped to 0..500 by the server);
+    /// the page's total tells whether more rows follow.
+    /// </summary>
+    public Task<PuglingPage<DailyEvaluationResponse>> ListEvaluationsPageAsync(int childId, int skip = 0, int take = 100,
+        CancellationToken ct = default) =>
+        Http.GetPageAsync<DailyEvaluationResponse>($"{Root}/children/{childId}/evaluations"
+            + PuglingHttp.Query(("skip", skip), ("take", take)), ct);
 
     /// <summary>The child's evaluated rows of one day per subject (B-733), each carrying the day's summary when one exists (B-739).</summary>
     public Task<IReadOnlyList<DailyEvaluationResponse>> ListEvaluationsOfDayAsync(int childId, DateOnly day, CancellationToken ct = default) =>

@@ -189,7 +189,7 @@ public sealed class PlanPlanner(CreatorPipeline pipeline, SupervisorApi supervis
                     parts.Add(new GeneratedPart(typeKey, outcome, null));
                     if (outcome is { RolledBack: false, ExerciseId: int created }) assigned.Add((created, null));
                 }
-                catch (Exception ex) when (ex is AgentException or AgentUsageException or PuglingApiException)
+                catch (Exception ex) when (ex is AgentException or AgentUsageException or AgentNothingToDoException or PuglingApiException)
                 {
                     // A failed exercise costs the plan one position, not all of them: the others keep running.
                     parts.Add(new GeneratedPart(typeKey, null, ex.Message));
