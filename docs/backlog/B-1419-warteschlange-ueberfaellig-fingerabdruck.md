@@ -42,3 +42,11 @@ Stand öffnet die Gruppe wieder (die sichere Richtung); Kommentar und Testname a
 ## Verlauf
 
 - **2026-12-02** — angelegt (Review-Fund zu B-1418, Nachtlauf Spur b; Lauf am Fünfer-Zähler beendet (Sprint 3, Zähler 6 > 5)).
+- **2026-12-02** — behoben auf Branch `fix-1203-frontend` (Merge-Review, Entscheidung der Orchestrierung: Tag und Menge in
+  den Fingerabdruck). `ueberfaelligStand(day, eintraege)` nimmt `queue.day` und je Eintrag `count` auf; ein „zu“ gilt nur
+  für genau diesen Stand, jeder andere (neuer Tag, mehr **oder weniger** Karten) öffnet die Gruppe wieder – Doku-Kommentar am
+  Hook und Testname („…sobald sich der überfällige Stand ändert“) angeglichen. Test `Warteschlange.test.tsx` „öffnet
+  ‚Überfällig‘ wieder bei anderer Menge oder an einem anderen Tag (B-1419)“ (Menge 9, Menge 1, anderer Tag → offen; derselbe
+  Stand → zu). **Rote Proben:** `count` aus dem Fingerabdruck genommen → erwartet rot, gemessen rot (1 failed, `Expected
+  "true"`, Fall Menge 9); `day` herausgenommen → erwartet rot, gemessen rot (1 failed, Fall anderer Tag); zurückgespielt grün
+  (22/22). Abnahme durch die Orchestrierung nach dem Re-Review.
