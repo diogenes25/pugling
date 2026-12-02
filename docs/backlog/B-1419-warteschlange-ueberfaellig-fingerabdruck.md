@@ -12,7 +12,7 @@ quelle: docs/pm-sitzung-2026-12-03-b.md
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
-wartet_auf: ""
+wartet_auf: "Abnahme durch die Orchestrierung nach dem Re-Review (Merge-Review fix-1203-frontend)"
 ---
 
 # B-1419 · Ein zugeklapptes „Überfällig“ bleibt zu, wenn dieselbe Position mehr überfällige Karten bekommt
@@ -50,3 +50,6 @@ Stand öffnet die Gruppe wieder (die sichere Richtung); Kommentar und Testname a
   Stand → zu). **Rote Proben:** `count` aus dem Fingerabdruck genommen → erwartet rot, gemessen rot (1 failed, `Expected
   "true"`, Fall Menge 9); `day` herausgenommen → erwartet rot, gemessen rot (1 failed, Fall anderer Tag); zurückgespielt grün
   (22/22). Abnahme durch die Orchestrierung nach dem Re-Review.
+- **2026-12-02** — Mutantenprobe (Merge-Review, mit B-1418 gemessen an `99c0ba7d`): M14 `count` aus dem Fingerabdruck
+  (`sohn/Warteschlange.tsx:78`) erwartet rot, gemessen rot; M15 `day` heraus (`:79`) erwartet rot, gemessen rot – beide am Fall
+  „…bei anderer Menge oder an einem anderen Tag (B-1419)“. **Nicht** selbst abgenommen.

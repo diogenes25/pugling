@@ -12,7 +12,7 @@ quelle: docs/pm-sitzung-2026-12-03-b.md
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
-wartet_auf: "B-1419 (Fingerabdruck) beheben, dann Mutantenprobe und Abnahme – Lauf am Fünfer-Zähler beendet (Sprint 3, Zähler 6 > 5)"
+wartet_auf: "Abnahme durch die Orchestrierung nach dem Re-Review (Merge-Review fix-1203-frontend)"
 ---
 
 # B-1418 · Die Warteschlange schiebt auf echten Daten den Pfad drei Bildschirme nach unten
@@ -73,3 +73,21 @@ beantworten.*
 - **2026-12-02** — gebaut, **angehalten auf `in-arbeit`** (Lauf am Fünfer-Zähler beendet (Sprint 3, Zähler 6 > 5)). `Warteschlange.tsx`: je Gruppe eine Kopfzeile (Knopf in `h3`, `aria-expanded`, Anzahl sichtbar als Zahl, vorgelesen „N Einträge“), zugeklappt ohne gerenderte Liste; gemerkt werden nur Umschaltungen des Kindes (`pugling.queue.offen.<childId>`, `try`/`catch`, nur echte Wahrheitswerte); „Überfällig“ startet offen, sobald es etwas gibt, ein „zu“ gilt nur für den Stand, bei dem es getippt wurde; Preis bzw. „freiwillig“ unter dem Titel. Tests: `Warteschlange.test.tsx` „Zuklappen der Warteschlange (B-1418)“ (AK 1–5 und Review-Fälle), `tagessichtWeg.test.tsx`, `e2e/warteschlange.spec.ts`, `e2e/pfad.spec.ts` (klappen „Heute“ auf).
 - **2026-12-02** — **AK 6, gemessen am Kopie-Server** (`kopie-server.sh`, :5212, derselbe Datenstand vorher und nachher; Vite :5178 mit HMR; Browser-Pane 375 px; als Theodor, Speicher geleert): **vorher** Block 2200 px (19 Zeilen), erste Fachkarte bei 2520 px, erster Pfad-Knoten bei 2758 px; **nachher** (Standard: „Heute 14“ und „Diese Woche 3“ zu, „Überfällig 2“ offen) Block 416 px, erste Fachkarte bei 736 px, erster Pfad-Knoten bei 974 px. Kein horizontales Scrollen. Zeilenhöhe aufgeklappt Ø 99 px (max. 116) gegenüber rechnerisch ~109 px vorher – den Großteil löst das Zuklappen, der Preis unter dem Titel wenig. Die 416 px gelten nur ohne gemerkten Zustand: wer „Heute“ einmal aufklappt, sieht ihn auf diesem Gerät wieder lang (Entscheidung 1, „je Gerät gemerkt“).
 - **2026-12-02** — Review (`frontend-reviewer`): 🟡 „einmal zugeklapptes ‚Überfällig‘ bleibt für immer zu“ → behoben (Fingerabdruck), drei 🟢 behoben (Speicher nur als Wahrheitswerte gelesen, Testkommentar, vorgelesene Anzahl). Re-Review: 🟡 der Fingerabdruck übersieht mehr Karten derselben Position und einen neuen Tag → nicht behoben, [B-1419](B-1419-warteschlange-ueberfaellig-fingerabdruck.md). Mutantenprobe und Abnahme stehen aus.
+- **2026-12-02** — **Mutantenprobe nachgeholt** (Merge-Review, Branch `fix-1203-frontend`; B-1419 dort behoben). Erster Lauf an `99c0ba7d`:
+
+  | Mutante | Stelle | erwartet | gemessen |
+  |---|---|---|---|
+  | M7 AK 1 „Heute“ startet offen (`?? true`) | `sohn/Warteschlange.tsx:111` | rot | rot |
+  | M8 AK 1 sichtbare Zahl fehlt (leere `.queue-anzahl`) | `sohn/Warteschlange.tsx:43` | rot | **grün** |
+  | M9 AK 2 „Überfällig“ startet zu (`: false`) | `sohn/Warteschlange.tsx:113` | rot | rot |
+  | M10 AK 3 nicht gemerkt (`setItem` entfernt) | `sohn/Warteschlange.tsx:119` | rot | rot |
+  | M11 AK 4 Lesen wirft durch (`catch` → `throw`) | `sohn/Warteschlange.tsx:107` | rot | **grün** |
+  | M12 AK 4 Schreiben wirft durch (`catch` → `throw`) | `sohn/Warteschlange.tsx:121` | rot | **grün** |
+  | M13 AK 5 Preis außerhalb der Textspalte | `sohn/Warteschlange.tsx:146` | rot | rot |
+
+  Zwei hohle Tests gefunden und repariert (`Warteschlange.test.tsx`): **AK 4** spionierte `Storage.prototype.getItem/setItem` –
+  happy-dom geht daran vorbei, der Fall warf nie (gemessen: ein Spion auf dem Prototyp lässt `localStorage.getItem` nicht
+  werfen); jetzt `vi.stubGlobal("localStorage", …)` mit werfenden Methoden. **AK 1** prüfte die Zahl über `textContent`, das
+  der Vorlesetext „2 Einträge“ allein erfüllte; jetzt `.queue-anzahl` = „2“/„1“. Nachmessung an `99c0ba7d + Arbeitsbaum`:
+  M8 rot, M11 rot, M12 rot; Grundlinie nach dem Zurückspielen grün. AK 6 ist eine Messung (oben, 2026-12-02), keine Mutante.
+  Alle AK tragen; **nicht** selbst abgenommen – die Orchestrierung nimmt nach dem Re-Review ab.
