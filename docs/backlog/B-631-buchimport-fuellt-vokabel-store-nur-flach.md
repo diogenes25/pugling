@@ -11,6 +11,7 @@ vertragsbruch: nein
 quelle: "Chat mit dem Vater, 2026-11-17 (Frage: ist der Store mehr als eine 1:1-Übersetzung?)"
 grund: ""
 ersetzt_durch: []
+wartet_auf: "Vater: als gegenstandslos durch B-647 verwerfen oder die Abweichungen (Pflicht, Werte, Überschreiben) nachbauen?"
 ---
 
 # B-631 · Der Buchimport füllt vom Vokabel-Store nur Wort und Übersetzung
@@ -239,3 +240,16 @@ Geschätzt am 2026-11-17 gegen `cc0ec770`.
   verengt (keine Migration, kein Vertragsbruch), Genus des Lernworts als spätere eigene Story.
 - **2026-11-17** — geschätzt: M, doku, keine Migration, kein Vertragsbruch. Beispiel in AK 4 von „a few“ auf
   „une fois“ getauscht (gleicher Fall, steht im geladenen Bestand; „a few“ in keinem Ordner).
+- **2026-12-02** — Nachprüfung im Nachtlauf c (Sprint 2) gegen den Code (Stand 84e2cfcb), **angehalten, nicht gebaut**. Den
+  Kern der Story hat das abgenommene [B-647](B-647-vokabeln-vollstaendig-ladeweg-und-bestand.md) schon geliefert: `laden.py`
+  kennt die Spalte `wortart` (`TSV_COLUMNS`, `GRAMMAR_COLUMNS` `:29-30`). `--pruefen` meldet einen unbekannten Wert
+  (`grammar_problems` `:193-195`). `load_vocabulary` legt jedes Wort mit Wortart über `POST creator/vocabulary` an und zieht
+  Grammatik per PATCH nach (`:233-249`). `FORMAT.md:87` beschreibt die Spalte. Drei Entscheidungen dieser Story widersprechen
+  aber dem, was B-647 gebaut hat:
+  (2) `wortart` ist dort **keine Pflichtspalte** (`FORMAT.md`: „nein“). (7) Die Werte sind **deutsch** (`nomen`, `verb`, …,
+  `wendung`) statt der englischen Enum-Namen, und `Other` lässt sich nicht ausdrücklich wählen. (5) Die TSV **überschreibt**
+  eine vorhandene Wortart („the TSV is the source of its grammar“, `laden.py:246`), statt sie zu behalten und zu warnen.
+  Ob die Story damit gegenstandslos ist (`verworfen`) oder ob diese drei Abweichungen nachgebaut werden sollen, entscheidet
+  der Vater. Beide Wege widersprechen sonst einer abgenommenen Entscheidung. AK 2 und AK 4 sind Datenläufe gegen die echte
+  DB und gehören nicht in einen Nachtlauf.
+
