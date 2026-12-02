@@ -1,13 +1,13 @@
 ---
-tags: [typ/story, status/gegrillt, bereich/hausaufgaben, rolle/supervisor]
+tags: [typ/story, status/geschaetzt, bereich/hausaufgaben, rolle/supervisor]
 aliases: [WebUntis-Fachkürzel]
-status: gegrillt
+status: geschaetzt
 prio: P3
 art: Wunsch
-groesse: ""
-wo: ""
-migration: ""
-vertragsbruch: ""
+groesse: M
+wo: backend
+migration: nein
+vertragsbruch: nein
 quelle: "Sitzung 2026-12-02, erster echter Hausaufgaben-Import (B-1260)"
 grund: ""
 ersetzt_durch: []
@@ -109,6 +109,64 @@ Gegrillt mit dem Vater am 2026-12-02.
    `subject` den Langnamen.
 6. Ein Kürzel, dessen Langnamen verschiedene Pugling-Fächer treffen, bekommt kein Fach.
 
+## Schätzung
+
+**Größe M** (Anker: vokabel-basierter Batch-Pfad im `MediaSelector`, B-03 – ein neuer Datenweg durch eine
+bestehende Naht samt Tests). Mehr als S, weil drei Stellen zusammen wandern: ein weiterer RPC im Connector mit
+eigenem Fehlerpfad, die Abgleichregel mit Mehrdeutigkeit im Service und der Präfix im Import, je mit Tests.
+Kein L: keine Migration, kein Vertrag, kein Frontend.
+
+- **`wo: backend`.** Skill `csharp-senior-dev`, `backend/Pugling.Api/CLAUDE.md`; vor der Abnahme
+  `pugling-reviewer`. Das Frontend zeigt `subject` nur als Text (`SchulZugangSection.tsx`,
+  `HausaufgabenKontrolle.tsx`) und zieht ohne Änderung mit.
+- **`migration: nein`.** Nachgesehen: kein Feld an `SchoolAccount`, `Homework` oder `Subject` kommt dazu
+  (Entscheidung 5: kein Zwischenspeicher). Die Umbenennung „Mathe“ → „Mathematik“ ist ein Datenschritt über
+  die API, keine Migration.
+- **`vertragsbruch: nein`.** Nachgesehen: `IWebUntisConnector`, `WebUntisHomework` und `WebUntisLogin` liegen
+  in `Pugling.Api` (`WebUntisConnector.cs:40`, `:56`, `:80`), nicht in `Pugling.Contracts`.
+  `SchoolHomeworkResponse` behält seine Felder; `subject` ändert nur den Inhalt (Entscheidung 6).
+
+### Risiken
+
+1. **Fremde Antwortform von `getSubjects`**: gesichtet nur in zwei Abrufen vom 2026-11-29
+   (`id`, `name`, `longName`, `alternateName`, `active`). Weicht eine Schule ab, muss der Abruf trotzdem laufen
+   (AK 4) – der Parser liest defensiv und wirft nicht.
+2. **Der Fake-Handler in `WebUntisConnectorTests`** antwortet nur auf `authenticate`/`logout`
+   (`WebUntisConnectorTests.cs:98-105`). Ein unbeantworteter `getSubjects` darf die bestehenden Fälle nicht rot
+   machen – genau das ist AK 4 und gehört als eigener Fall dazu.
+3. **Langname am Kürzel statt an der Lesson**: Die Lessons tragen nur den Kurznamen; die Abbildung läuft über
+   `name` → `longName`. Bei Friedrichs Schule steht im Lesson-`subject` schon der Langname („Deutsch“), dessen
+   `getSubjects`-Eintrag (`Deutsch → Deutsch`) ist trivial – der Kürzel-Treffer (Regel „erst Kürzel“) greift
+   dort ohnehin.
+4. **Umbenennen in der echten DB** (Entscheidung 2) ist ein Eingriff in den Bestand der Söhne: nur mit
+   ausdrücklicher Freigabe, Sicherung vorher, über `PATCH creator/subjects/2`, nicht per SQL.
+
+### Angriffsplan
+
+1. **Connector**: `WebUntisHomework` bekommt die Langnamen ihres Kürzels (Liste, leer ohne `getSubjects`).
+   `FetchHomeworkAsync` ruft nach `authenticate` und vor `logout` zusätzlich `getSubjects`; scheitert dieser
+   Aufruf oder ist die Antwort unlesbar, bleibt die Liste leer und der Abruf läuft weiter (AK 4).
+2. **Abgleich** in `SchoolHomeworkService` (`:143-150`): erst Rohname gegen Fach, sonst die Langnamen; treffen
+   diese verschiedene Fächer, kein Fach (AK 6). `Subject` der Antwort = einziger Langname, sonst Rohname (AK 5).
+3. **Import**: `SchoolHomeworkImportService` gruppiert und präfixiert mit dem angezeigten Namen (AK 1, AK 2).
+4. **Fake** `FakeWebUntisConnector` (`SchoolHomeworkTests.cs:373`) um Langnamen erweitern.
+5. **Datenschritt** nach Freigabe: Sicherung, `PATCH creator/subjects/2` auf „Mathematik“ an der laufenden
+   echten Instanz (AK 3).
+
+### Testweg
+
+- **`WebUntisConnectorTests`**: `getSubjects` liefert Langnamen → an der Aufgabe; `getSubjects` mit RPC-Fehler
+  bzw. unlesbarer Antwort → Aufgaben ohne Langnamen, kein Wurf (AK 4).
+- **`SchoolHomeworkTests`** (Live-Liste): Kürzel „L“ mit Langname „Latein“ → `subjectId` Latein,
+  `subject` „Latein“ (AK 5); mehrdeutiges Kürzel → `subjectId` null (AK 6).
+- **`SchoolHomeworkImportTests`**: „L“ → Hausaufgabe am Fach Latein ohne Präfix (AK 1); „Ku“/„Kunst“ ohne
+  Pugling-Fach → Präfix „Kunst:“ (AK 2).
+- **Rote Probe je Fall benennen**: AK 1 fällt, wenn der Langnamen-Zweig im Abgleich fehlt; AK 6, wenn
+  Mehrdeutigkeit das erste Fach nimmt; AK 4, wenn der `getSubjects`-Fehler durchgereicht wird.
+- **Am echten Bestand** (statt `/smoke-test`, der kein WebUntis hat): nach dem Heimnetz-Neustart den Import
+  von Hand je Kind auslösen und in der echten DB lesend prüfen, dass Theodors „L“ am Fach 5 hängt (AK 1) und
+  nach der Umbenennung Friedrichs Mathematik am Fach 2 (AK 3).
+
 ## Verlauf
 
 - **2026-12-02** — angelegt nach dem ersten echten Import (Theodor: „D:“, „L:“ ohne Fach; Friedrich:
@@ -117,3 +175,5 @@ Gegrillt mit dem Vater am 2026-12-02.
   gerufen) liefert an der AVS die Langnamen; zusätzlich trifft „Mathematik“ das Fach „Mathe“ nicht.
 - **2026-12-02** — gegrillt: Zuordnung automatisch über `getSubjects`, Fach 2 wird „Mathematik“, ohne Treffer
   Langname als Präfix, kein Nachziehen, robust und streng, Langname im Feld `subject` (Entscheidungen 1–6).
+- **2026-12-02** — geschaetzt: M, backend, keine Migration, kein Vertragsbruch; Naht `IWebUntisConnector`,
+  Testweg über `WebUntisConnectorTests`, `SchoolHomeworkTests`, `SchoolHomeworkImportTests` und den echten Import.
