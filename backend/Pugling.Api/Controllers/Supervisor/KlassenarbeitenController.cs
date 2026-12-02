@@ -184,7 +184,8 @@ public class KlassenarbeitenController(PuglingDbContext db, AuthAccess access, E
         var prepBefore = (k.ScheduledDate, k.Status, k.PrepWindowDays, k.SubjectId);
         // B-745: only a changed grade - or a graded test that just became written - moves the level, so sending the same
         // grade twice applies it once.
-        var (gradeBefore, statusBefore) = (k.Grade, k.Status);
+        // A corrected subject moves the grade's effect with it (merge review, finding B).
+        var (gradeBefore, statusBefore, subjectBefore) = (k.Grade, k.Status, k.SubjectId);
 
         if (dto.Title is not null)
         {
@@ -225,16 +226,24 @@ public class KlassenarbeitenController(PuglingDbContext db, AuthAccess access, E
         // One transaction: a failed reconcile must not leave the test changed and its duty behind.
         await using (var tx = await db.Database.BeginTransactionAsync(ct))
         {
+            var subjectChanged = subjectBefore != k.SubjectId;
+            // Asked before saving, while the stored test still belongs to its old subject.
+            var releasesAnchor = subjectBefore is { } oldSubject && subjectChanged
+                && await levels.GradeSetsLevelAsync(k.Id, oldSubject, ct);
             await db.SaveChangesAsync(ct);
             if (prepBefore != (k.ScheduledDate, k.Status, k.PrepWindowDays, k.SubjectId))
                 await prep.ReconcileAsync(k.ChildId, learningDay.Today, ct);
-            // A cleared grade is no change the level follows (B-745 decision 8).
-            if (k.Grade is not null
-                && (k.Grade != gradeBefore || (statusBefore != KlassenarbeitStatus.Written && k.Status == KlassenarbeitStatus.Written)))
-            {
+            // A cleared grade is no change the level follows (B-745 decision 8); a moved one counts like a newly entered one.
+            var appliesGrade = k.Grade is not null
+                && (k.Grade != gradeBefore || subjectChanged
+                    || (statusBefore != KlassenarbeitStatus.Written && k.Status == KlassenarbeitStatus.Written));
+            if (appliesGrade)
                 await levels.ApplyExamAsync(k, learningDay.Today, ct);
+            // After the apply: its day evaluation detaches every level row when it loses a race (B-1401).
+            if (releasesAnchor)
+                await levels.ReleaseExamAnchorAsync(k.ChildId, subjectBefore!.Value, learningDay.Today, ct);
+            if (releasesAnchor || appliesGrade)
                 await db.SaveChangesAsync(ct);
-            }
             await tx.CommitAsync(ct);
         }
         return await MapAsync(k, ct);

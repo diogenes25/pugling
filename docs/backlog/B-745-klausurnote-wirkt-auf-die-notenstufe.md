@@ -195,3 +195,11 @@ Gemessen am 2026-11-20 auf `main`; Pfade relativ zu `backend/Pugling.Api/`.
   einem Satz. Belege: `KlassenarbeitStufeTests.Verankerte_Stufe_nennt_den_Tag_an_dem_die_Hebung_zaehlt` (Anker
   ignoriert → rot; Serie ab heute statt morgen → rot), `Ohne_Anker_zaehlt_die_erreichte_Stufe_ab_morgen` (Datum ohne
   erreichte Stufe → rot), `notenstufe.test.ts` (Datum übergangen → rot; Datum auch bei morgen → rot).
+- **2026-12-02** — Merge-Review Fund B (🟡) behoben: korrigierte der Vater bei einer benoteten Arbeit nur das Fach, blieb
+  das alte Fach gesenkt und verankert, das neue bekam nichts. Jetzt fällt am alten Fach der Anker (`ExamAnchored`,
+  `BetterSince`), wenn die Arbeit dort die maßgebliche war (benotet, mit Schnappschuss, jüngste geschriebene); Stufe und
+  `LastLoweredOn` bleiben (Entscheidung 8 sinngemäß). Die Note wirkt auf das neue Fach wie neu eingetragen (Schnappschuss
+  nach den bestehenden Regeln, also nur am Klausurtag). Das Lösen des Ankers setzt `EvaluatedOn` mindestens auf heute,
+  damit ein Tageslauf, der die verankerte Zeile vorher gelesen hat, am Token verliert (B-1401). Belege:
+  `KlassenarbeitStufeTests.Fachwechsel_nimmt_den_Anker_mit` (ohne Lösen → rot; ohne Anwenden aufs neue Fach → rot),
+  `Fachwechsel_einer_aelteren_Arbeit_laesst_den_Anker_der_neueren` (ohne Prüfung „jüngste“ → rot). Keine Migration.

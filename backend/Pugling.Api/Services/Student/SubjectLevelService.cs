@@ -222,8 +222,9 @@ public class SubjectLevelService(PuglingDbContext db, ChildLearnProgressService 
 
     /// <summary>
     /// B-745: sets the child's level in the test's subject to <see cref="LevelAfterExam"/> after the supervisor corrected
-    /// or entered the grade. The caller invokes it only when a graded test is recorded, its grade changed, or it just became
-    /// written (sending the same grade twice moves nothing; toggling the status away and back applies it again), and after
+    /// or entered the grade. The caller invokes it only when a graded test is recorded, its grade changed, it just became
+    /// written, or it moved to another subject (sending the same grade twice moves nothing; toggling the status away and
+    /// back applies it again; the old subject's anchor falls through <see cref="ReleaseExamAnchorAsync"/>), and after
     /// saving the test, because "latest" is read from the database. As a pure function of snapshot and grade, a corrected
     /// grade replaces the effect of the old one instead of adding to it. A grade entered before the test day takes no
     /// effect until it changes again.
@@ -264,12 +265,7 @@ public class SubjectLevelService(PuglingDbContext db, ChildLearnProgressService 
         if (test.SubjectId is not { } subjectId || test.PredictedLevel is not { } predicted || test.Grade is not { } grade) return;
         if (test.Status != KlassenarbeitStatus.Written) return;
 
-        var latestId = await db.Klassenarbeiten.AsNoTracking()
-            .Where(k => k.ChildId == test.ChildId && k.SubjectId == subjectId && k.Status == KlassenarbeitStatus.Written)
-            .OrderByDescending(k => k.ScheduledDate).ThenByDescending(k => k.Id)
-            .Select(k => k.Id)
-            .FirstOrDefaultAsync(ct);
-        if (latestId != test.Id) return;
+        if (await LatestWrittenIdAsync(test.ChildId, subjectId, ct) != test.Id) return;
 
         var row = await db.ChildSubjectLevels.FirstOrDefaultAsync(l => l.ChildId == test.ChildId && l.SubjectId == subjectId, ct);
         if (row is null) return;
@@ -285,4 +281,42 @@ public class SubjectLevelService(PuglingDbContext db, ChildLearnProgressService 
         row.BetterSince = null;
         if (row.EvaluatedOn < today) row.EvaluatedOn = today;
     }
+
+    /// <summary>
+    /// Merge review, finding B: whether the stored test is the one whose grade the level of <paramref name="subjectId"/>
+    /// follows - graded, snapshotted, written and the latest written test of that subject. Read before the caller saves a
+    /// changed subject, because afterwards the test no longer belongs to it.
+    /// </summary>
+    public async Task<bool> GradeSetsLevelAsync(int testId, int subjectId, CancellationToken ct)
+    {
+        var stored = await db.Klassenarbeiten.AsNoTracking().Where(k => k.Id == testId)
+            .Select(k => new { k.ChildId, k.SubjectId, k.Grade, k.PredictedLevel, k.Status }).FirstOrDefaultAsync(ct);
+        if (stored is null || stored.SubjectId != subjectId || stored.Grade is null || stored.PredictedLevel is null
+            || stored.Status != KlassenarbeitStatus.Written) return false;
+        return await LatestWrittenIdAsync(stored.ChildId, subjectId, ct) == testId;
+    }
+
+    /// <summary>
+    /// Merge review, finding B: a graded test moved to another subject no longer speaks for its old one, so the anchor it
+    /// set there falls. The level itself stays where the test put it - like a cleared grade (decision 8), the state before
+    /// the test is not stored - and so does the pace of the lowering (<see cref="ChildSubjectLevel.LastLoweredOn"/>): the
+    /// test did happen, only its subject was wrong. Marks the day evaluated like <see cref="ApplyExamAsync"/>, so a daily run
+    /// that read the anchored row before loses on <see cref="ChildSubjectLevel.EvaluatedOn"/> (B-1401) instead of writing
+    /// its stale run start back. The caller saves.
+    /// </summary>
+    public async Task ReleaseExamAnchorAsync(int childId, int subjectId, DateOnly today, CancellationToken ct)
+    {
+        var row = await db.ChildSubjectLevels.FirstOrDefaultAsync(l => l.ChildId == childId && l.SubjectId == subjectId, ct);
+        if (row is null) return;
+        row.ExamAnchored = false;
+        row.BetterSince = null;
+        if (row.EvaluatedOn < today) row.EvaluatedOn = today;
+    }
+
+    private Task<int> LatestWrittenIdAsync(int childId, int subjectId, CancellationToken ct) =>
+        db.Klassenarbeiten.AsNoTracking()
+            .Where(k => k.ChildId == childId && k.SubjectId == subjectId && k.Status == KlassenarbeitStatus.Written)
+            .OrderByDescending(k => k.ScheduledDate).ThenByDescending(k => k.Id)
+            .Select(k => k.Id)
+            .FirstOrDefaultAsync(ct);
 }

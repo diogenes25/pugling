@@ -680,6 +680,47 @@ public class KlassenarbeitStufeTests(PuglingWebAppFactory factory) : IClassFixtu
         Assert.Equal(day.AddDays(1).ToString("yyyy-MM-dd"), reached.GetProperty("riseCountsFrom").GetString());
     }
 
+    // Merge review, finding B: correcting only the subject of a graded test moves its effect - the old subject keeps the
+    // lowered level (decision 8 by analogy) but loses the anchor, the new one takes the grade like a newly entered one
+    // (snapshot 3 on the test day, grade 6 → 4, anchored). Red if the anchor stayed behind (old subject still anchored) or
+    // the grade did not follow the subject (new subject still 3, unanchored).
+    [Fact]
+    public async Task Fachwechsel_nimmt_den_Anker_mit()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var day = Day0.AddDays(160);
+        var (english, _, testId) = await SnapshottedAsync(father, "StufeFachAlt", day);
+        var (latin, _) = await SubjectOnLevel3Async(father, "StufeFachNeu");
+        await GradeAsync(father, testId, 6.0m);
+        Assert.Equal(new Stored(4, 3, true, null), Read(english));
+
+        await PatchAsync(father, testId, new { subjectId = latin });
+
+        Assert.Equal(new Stored(4, 3, false, null), Read(english));
+        Assert.Equal(new Stored(4, 3, true, null), Read(latin));
+    }
+
+    // Finding B, the guard: only the test whose grade the old subject's level follows takes the anchor away. Moving an
+    // older test leaves the anchor of the newer one standing. Red if every subject change released the anchor.
+    [Fact]
+    public async Task Fachwechsel_einer_aelteren_Arbeit_laesst_den_Anker_der_neueren()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var day = Day0.AddDays(170);
+        var (english, _, olderId) = await SnapshottedAsync(father, "StufeFachAeltere", day);
+        var (latin, _) = await SubjectOnLevel3Async(father, "StufeFachZiel");
+        await GradeAsync(father, olderId, 6.0m);
+        var newerId = await PlanTestAsync(father, english, day.AddDays(1));
+        await EvaluateAsync(day.AddDays(1));
+        Today(day.AddDays(1));
+        await GradeAsync(father, newerId, 5.0m);
+        Assert.Equal(new Stored(5, 3, true, null), Read(english));
+
+        await PatchAsync(father, olderId, new { subjectId = latin });
+
+        Assert.Equal(new Stored(5, 3, true, null), Read(english));
+    }
+
     // Decision 6 inside the daily rule: a measure that is not better breaks the run (it starts again), and lowering ignores
     // the anchor. Red if the break kept the start (lift on day 8), or the anchor also held back the lowering (still 4).
     [Fact]
