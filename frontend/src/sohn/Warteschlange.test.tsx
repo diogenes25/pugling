@@ -142,7 +142,7 @@ describe("Warteschlange auf der Startseite", () => {
  * rot macht.
  */
 describe("Zuklappen der Warteschlange (B-1418)", () => {
-  beforeEach(() => { localStorage.clear(); vi.restoreAllMocks(); });
+  beforeEach(() => { vi.unstubAllGlobals(); localStorage.clear(); vi.restoreAllMocks(); });
 
   const drei = () => queue({
     today: [eintrag({ title: "A", penaltyCoins: 5 }), eintrag({ title: "B" })],
@@ -153,9 +153,10 @@ describe("Zuklappen der Warteschlange (B-1418)", () => {
     // AK 1. Rot, wenn eine Gruppe offen startet (dann stünden ihre Zeilen da) oder die Zahl fehlt.
     zeige(drei());
     expect(kopf("Heute").getAttribute("aria-expanded")).toBe("false");
-    expect(kopf("Heute").textContent).toContain("2");
+    // The visible number, not the screen-reader text: "2 Einträge" alone kept this green without the visible count.
+    expect(kopf("Heute").querySelector(".queue-anzahl")?.textContent).toBe("2");
     expect(kopf("Diese Woche").getAttribute("aria-expanded")).toBe("false");
-    expect(kopf("Diese Woche").textContent).toContain("1");
+    expect(kopf("Diese Woche").querySelector(".queue-anzahl")?.textContent).toBe("1");
     expect(screen.queryAllByRole("listitem")).toHaveLength(0);
   });
 
@@ -189,8 +190,8 @@ describe("Zuklappen der Warteschlange (B-1418)", () => {
     expect(JSON.parse(localStorage.getItem(OFFEN_KEY(7))!)).toEqual({ heute: false });
   });
 
-  it("öffnet „Überfällig“ wieder, sobald etwas Neues überfällig ist", () => {
-    // Review B-1418. Rot, wenn ein einmal getipptes „zu“ jede spätere überfällige Karte zudeckt.
+  it("öffnet „Überfällig“ wieder, sobald sich der überfällige Stand ändert", () => {
+    // Review B-1418. Red if a "closed" tapped once covers every later overdue card.
     const alt = eintrag({ kind: "cards", title: "Alt", positionId: 1, count: 2, duty: false, cadence: "None" });
     const neu = eintrag({ kind: "cards", title: "Neu", positionId: 2, count: 1, duty: false, cadence: "None" });
     const erst = zeige(queue({ ...drei(), overdue: [alt] }));
@@ -204,6 +205,27 @@ describe("Zuklappen der Warteschlange (B-1418)", () => {
     // Etwas Neues ist überfällig: wieder offen.
     zeige(queue({ ...drei(), overdue: [alt, neu] }));
     expect(kopf("Überfällig").getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("öffnet „Überfällig“ wieder bei anderer Menge oder an einem anderen Tag (B-1419)", () => {
+    // Red if the fingerprint drops the count (same position, more or fewer cards) or the day (overdue again next week).
+    const karten = (count: number) => eintrag({ kind: "cards", title: "Alt", positionId: 4, count, duty: false, cadence: "None" });
+    const erst = zeige(queue({ ...drei(), overdue: [karten(2)] }));
+    fireEvent.click(kopf("Überfällig"));
+    expect(kopf("Überfällig").getAttribute("aria-expanded")).toBe("false");
+    erst.unmount();
+    for (const q of [
+      queue({ ...drei(), overdue: [karten(9)] }),
+      queue({ ...drei(), overdue: [karten(1)] }),
+      queue({ ...drei(), day: "2026-11-25", overdue: [karten(2)] }),
+    ]) {
+      const r = zeige(q);
+      expect(kopf("Überfällig").getAttribute("aria-expanded")).toBe("true");
+      r.unmount();
+    }
+    // Control: the same day and count keep the "closed".
+    zeige(queue({ ...drei(), overdue: [karten(2)] }));
+    expect(kopf("Überfällig").getAttribute("aria-expanded")).toBe("false");
   });
 
   it("liest einen kaputten Speicher wie keinen", () => {
@@ -222,12 +244,15 @@ describe("Zuklappen der Warteschlange (B-1418)", () => {
 
   it("rendert ohne Speicher mit dem Standard und klappt trotzdem auf", () => {
     // AK 4. Rot, wenn ein werfendes localStorage (privater Modus) den Block bricht.
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new Error("privat"); });
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("privat"); });
+    // A stubbed global, not a spy on Storage.prototype: happy-dom's localStorage does not go through the prototype, so that
+    // spy never threw and the case stayed green without the try/catch (mutant probe B-1418).
+    const wirft = () => { throw new Error("privat"); };
+    vi.stubGlobal("localStorage", { getItem: wirft, setItem: wirft, removeItem: wirft, clear: wirft, key: wirft, length: 0 });
     zeige(drei());
     expect(kopf("Heute").getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(kopf("Heute"));
     expect(kopf("Heute").getAttribute("aria-expanded")).toBe("true");
+    vi.unstubAllGlobals();
   });
 
   it("stellt den Preis unter den Titel", () => {

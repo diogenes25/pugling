@@ -815,7 +815,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 
 </details>
 
-### Wartet auf Zutun von außen (15)
+### Wartet auf Zutun von außen (16)
 
 Diese Stories kommen **im Repo nicht weiter** — es fehlt ein Schritt, den nur ein Mensch
 oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird gerade gebaut".
@@ -826,8 +826,9 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-1210](B-1210-schluesselbund-im-klartext-neben-der-db.md) | Der Schlüsselbund für die Schul-Passwörter liegt unverschlüsselt neben der Datenbank | `idee` | Entscheidung des Vaters: Schlüsselbund portabel (wie jetzt) oder an Rechner und Benutzer gebunden (DPAPI) |
 | [B-1220](B-1220-vokabelbestand-nachfuellen.md) | Vokabelbestand nachfüllen: Wortart und Formen für die echte DB | `geschaetzt` | Stichprobe des Vaters je Buch und seine Freigabe für den Lauf gegen die echte DB |
 | [B-1260](B-1260-taeglicher-hausaufgaben-import-aus-webuntis.md) | Werktags um 14 Uhr die WebUntis-Hausaufgaben je Fach als Tagesaufgabe übernehmen, das Kind bestätigt mit „Ja“ | `in-arbeit` | Vater: Heimnetz-Neustart (turmspiel-gdscript trägt B-1260), Schulzugang in der echten DB einrichten (bisher keiner), dann echter Lauf (Mo–Fr ab 14 Uhr oder „Jetzt übernehmen“) und ein „Ja“ in der Sohn-App |
-| [B-1417](B-1417-arcade-datum-ohne-jahr.md) | Ein kurzes Datum ohne Jahr in der Arcade | `in-arbeit` | Mutantenprobe und Abnahme – Lauf am Fünfer-Zähler beendet (Sprint 3, Zähler 6 > 5) |
-| [B-1418](B-1418-warteschlange-laenge-und-platz.md) | Die Warteschlange schiebt auf echten Daten den Pfad drei Bildschirme nach unten | `in-arbeit` | B-1419 (Fingerabdruck) beheben, dann Mutantenprobe und Abnahme – Lauf am Fünfer-Zähler beendet (Sprint 3, Zähler 6 > 5) |
+| [B-1417](B-1417-arcade-datum-ohne-jahr.md) | Ein kurzes Datum ohne Jahr in der Arcade | `in-arbeit` | Abnahme durch die Orchestrierung nach dem Re-Review (Merge-Review fix-1203-frontend) |
+| [B-1418](B-1418-warteschlange-laenge-und-platz.md) | Die Warteschlange schiebt auf echten Daten den Pfad drei Bildschirme nach unten | `in-arbeit` | Abnahme durch die Orchestrierung nach dem Re-Review (Merge-Review fix-1203-frontend) |
+| [B-1419](B-1419-warteschlange-ueberfaellig-fingerabdruck.md) | Ein zugeklapptes „Überfällig“ bleibt zu, wenn dieselbe Position mehr überfällige Karten bekommt | `idee` | Abnahme durch die Orchestrierung nach dem Re-Review (Merge-Review fix-1203-frontend) |
 | [B-1433](B-1433-naechtliche-aufgabenplanung-ki-creator.md) | Die Windows-Aufgabenplanung startet nachts Förder-Übung und Zusammenfassung je Kind | `idee` | Abnahme von B-739 und Merge nach main |
 | [B-31](B-31-geraete-vorbehalt-klang.md) | Geräte-Vorbehalt: Klang und Haptik am echten Handy gegenhören | `geschaetzt` | ein echtes Handy — Klang und Haptik sind nicht maschinell zu beurteilen |
 | [B-580](B-580-plan-aus-unit.md) | Plan aus Unit: ein Kapitel wird in einem Schritt zum Vier-Wochen-Plan | `geschaetzt` | Vater: gilt B-580 nach dem Leitbild Privatlehrer noch? |

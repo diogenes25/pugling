@@ -23,7 +23,7 @@ export function Warteschlange({ queue, positions }: { queue: QueueResponse; posi
     { key: "ueberfaellig", titel: t("queue.groupOverdue"), eintraege: bekannteEintraege(queue.overdue) },
   ];
   const leer = gruppen.every((g) => g.eintraege.length === 0);
-  const [offen, umschalten] = useOffeneGruppen(queue.childId, ueberfaelligStand(bekannteEintraege(queue.overdue)));
+  const [offen, umschalten] = useOffeneGruppen(queue.childId, ueberfaelligStand(queue.day, bekannteEintraege(queue.overdue)));
 
   // B-1418: zugeklappt nennt jede Gruppe nur ihre Anzahl – auf echten Daten war die Liste drei Bildschirme lang und schob
   // den Pfad aus dem Blick. Zugeklappt rendert die Liste nicht (wie ein Fach-Reiter): keine Tab-Stopps, kein Vorlesetext.
@@ -68,9 +68,15 @@ type Offen = Record<QueueGruppe, boolean>;
 /** Was im Speicher steht: die umgeschalteten Gruppen, dazu der Stand von „Überfällig“, für den das Kind sie umschaltete. */
 type Gemerkt = Partial<Offen> & { ueberfaelligStand?: string };
 
-/** Welche Einträge gerade überfällig sind, als ein Text (leer = nichts überfällig). */
-export function ueberfaelligStand(eintraege: readonly QueueEntry[]): string {
-  return eintraege.map((e) => `${e.kind}:${e.positionId ?? e.missionId ?? e.objectiveId ?? e.title}`).sort().join("|");
+/**
+ * What is overdue right now, as one string (empty = nothing overdue). Day and count are part of it (B-1419): the most common
+ * overdue row – Leitner cards of one position – keeps coming back under the same key, so without them a "closed" tapped
+ * once would cover more cards tomorrow or the same position overdue again next week.
+ */
+export function ueberfaelligStand(day: string, eintraege: readonly QueueEntry[]): string {
+  if (eintraege.length === 0) return "";
+  const zeilen = eintraege.map((e) => `${e.kind}:${e.positionId ?? e.missionId ?? e.objectiveId ?? e.title}:${e.count}`);
+  return `${day}|${zeilen.sort().join("|")}`;
 }
 
 /** Der Speicher, auf die bekannten Schlüssel und echte Wahrheitswerte gelesen – alles andere gilt als „nicht gemerkt“. */
@@ -86,10 +92,12 @@ export function leseGemerkt(roh: unknown): Gemerkt {
 
 /**
  * Welche Gruppen aufgeklappt sind (B-1418, Entscheidung 1): gemerkt wird nur, was das Kind selbst umgeschaltet hat; sonst
- * gilt der Standard – zugeklappt, „Überfällig“ aber offen, sobald es etwas Überfälliges gibt. Ein „zu“ für „Überfällig“ gilt
- * nur für den Stand, bei dem das Kind es zuklappte: wird etwas Neues überfällig, ist die Gruppe wieder offen – sonst deckte ein
- * einmal getipptes „zu“ jede spätere überfällige Karte zu. `localStorage` kann im privaten Modus werfen: dann gilt nur der
- * Standard.
+ * gilt der Standard – zugeklappt, „Überfällig“ aber offen, sobald es etwas Überfälliges gibt. `localStorage` kann im
+ * privaten Modus werfen: dann gilt nur der Standard.
+ *
+ * A "closed" on "Überfällig" holds only for the exact state (day, entries, counts) it was tapped at. Any other state – a new
+ * day, more cards, but also fewer – opens the group again: reopening is the safe direction, a stale "closed" would hide
+ * overdue work.
  */
 function useOffeneGruppen(childId: number, stand: string): [Offen, (g: QueueGruppe) => void] {
   const [gemerkt, setGemerkt] = useState<Gemerkt>(() => {

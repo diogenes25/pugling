@@ -43,6 +43,15 @@ export function gapSolutions(row: { form?: string | null; answer?: string | null
   return [row.form?.trim() || row.answer || ""];
 }
 
+/**
+ * The languages of the decoding step, held once per exercise by `ConfigEditor` – not in the gap editor: that one is keyed by
+ * the gap number and rebuilt whenever the Vater edits it, which silently reset a chosen language to English. `learning`
+ * stays `null` until the Vater picks one; until then each gap falls back to the language of its store key.
+ */
+export interface GapLangs { learning: string | null; native: string }
+
+export const DEFAULT_GAP_LANGS: GapLangs = { learning: null, native: "de" };
+
 /** Die Lernsprache aus einem Speicherschlüssel („en_home_de_heim" → „en"), sonst Englisch. */
 function learningLangOf(vocabKey: string | null): string {
   const prefix = vocabKey?.split("_")[0] ?? "";
@@ -57,12 +66,14 @@ function learningLangOf(vocabKey: string | null): string {
  * Ermittelt wird über die zustandslose Dekodierung des Vokabelspeichers (dieselbe wie im Birkenbihl-Editor); die Sprachen
  * gehören nur zu diesem Schritt und werden nicht gespeichert – ein Lückentext trägt keine.
  */
-export function GapDecodingEditor({ value, sentence, solutions, vocabKey, onChange }: {
+export function GapDecodingEditor({ value, sentence, solutions, vocabKey, langs, onLangsChange, onChange }: {
   value: GapPair[] | null;
   sentence: string;
   /** Die Lösung der Lücke (`gapSolutions`) – für den Hinweis, wenn die Zeile das Wort nicht mehr enthält. */
   solutions: readonly string[];
   vocabKey: string | null;
+  langs: GapLangs;
+  onLangsChange: (langs: GapLangs) => void;
   onChange: (pairs: GapPair[] | null) => void;
 }) {
   const id = useId();
@@ -70,8 +81,8 @@ export function GapDecodingEditor({ value, sentence, solutions, vocabKey, onChan
   // Der getippte Satz gilt nur für den Vorschlag, gegen den er getippt wurde: ändern sich Text, Lösung oder Satzform,
   // steht wieder der neue Vorschlag da – sonst ermittelte „Neu ermitteln“ das alte Wort.
   const [draft, setDraft] = useState<{ basis: string; text: string } | null>(null);
-  const [learningLang, setLearningLang] = useState(() => learningLangOf(vocabKey));
-  const [nativeLang, setNativeLang] = useState("de");
+  const learningLang = langs.learning ?? learningLangOf(vocabKey);
+  const nativeLang = langs.native;
   const pairs = value ?? [];
   const toDecode = draft && draft.basis === sentence ? draft.text : sentence;
   const stale = pairs.length > 0 && !decodingHoldsSolution(pairs, solutions);
@@ -109,13 +120,13 @@ export function GapDecodingEditor({ value, sentence, solutions, vocabKey, onChan
         </div>
         <div className="field" style={{ flex: "none" }}>
           <label htmlFor={`${id}-lern`}>Lernsprache</label>
-          <select id={`${id}-lern`} value={learningLang} onChange={(e) => setLearningLang(e.target.value)}>
+          <select id={`${id}-lern`} value={learningLang} onChange={(e) => onLangsChange({ ...langs, learning: e.target.value })}>
             {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.flag} {l.label}</option>)}
           </select>
         </div>
         <div className="field" style={{ flex: "none" }}>
           <label htmlFor={`${id}-mutter`}>Bedeutung in</label>
-          <select id={`${id}-mutter`} value={nativeLang} onChange={(e) => setNativeLang(e.target.value)}>
+          <select id={`${id}-mutter`} value={nativeLang} onChange={(e) => onLangsChange({ ...langs, native: e.target.value })}>
             {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.flag} {l.label}</option>)}
           </select>
         </div>
