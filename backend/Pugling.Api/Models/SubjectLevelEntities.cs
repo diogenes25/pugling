@@ -22,8 +22,9 @@ public class ChildSubjectLevel
     public int BestLevel { get; set; }
 
     /// <summary>
-    /// The learning day the pace of the lowering counts from: the last lowering through the learning state, or the day of
-    /// the class test that last set the level, at most the day its grade was entered (B-1400); <c>null</c> = neither happened yet.
+    /// The learning day the pace of the lowering counts from: the latest of the lowerings through the learning state and the
+    /// days of the class tests that set the level, each at most the day its grade was entered (B-1400, B-1402); it never moves
+    /// back. <c>null</c> = neither happened yet.
     /// </summary>
     public DateOnly? LastLoweredOn { get; set; }
 

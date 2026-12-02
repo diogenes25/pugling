@@ -528,6 +528,56 @@ public class KlassenarbeitStufeTests(PuglingWebAppFactory factory) : IClassFixtu
         Assert.Equal(day, LastLowered(subjectId));
     }
 
+    // B-1402 AK 1: test on Monday, the learning state lowers on Wednesday, the grade comes on Thursday and keeps the level.
+    // The pace counts from Wednesday: no lowering on the next Monday, one on the Wednesday after. Red if the entry set the
+    // pace back to the test day (LastLoweredOn Monday, then 4 on Monday).
+    [Fact]
+    public async Task Spaete_Eintragung_verkuerzt_den_Takt_nicht()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var monday = Day0.AddDays(119);
+        Assert.Equal(DayOfWeek.Monday, monday.DayOfWeek);
+        var (subjectId, exerciseId, testId) = await SnapshottedAsync(father, "StufeTaktSpaet", monday);
+        Unmaster(exerciseId);
+        await EvaluateAsync(monday.AddDays(2));
+        Assert.Equal(4, Read(subjectId).Level);
+        Today(monday.AddDays(3));
+
+        await GradeAsync(father, testId, 3.0m);
+        Assert.Equal(3, Read(subjectId).Level);
+        Assert.Equal(monday.AddDays(2), LastLowered(subjectId));
+
+        await EvaluateAsync(monday.AddDays(7));
+        Assert.Equal(3, Read(subjectId).Level);
+        await EvaluateAsync(monday.AddDays(9));
+        Assert.Equal(4, Read(subjectId).Level);
+    }
+
+    // B-1402 AK 2: a lowering before the test day does not hold back the test - the later day is the test day. Lowered on
+    // day-3, the test keeps the level on day: no lowering on day+4, one on day+7. Red if an existing date were never
+    // replaced (`if (row.LastLoweredOn is null)`): the pace would stay at day-3 and lower on day+4.
+    [Fact]
+    public async Task Senkung_vor_der_Klausur_verdraengt_den_Klausurtag_nicht()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var day = Day0.AddDays(130);
+        var (subjectId, exerciseId) = await SubjectOnLevel3Async(father, "StufeTaktVorher");
+        var testId = await PlanTestAsync(father, subjectId, day);
+        await EvaluateAsync(day.AddDays(-4));
+        Unmaster(exerciseId);
+        await EvaluateAsync(day.AddDays(-3));
+        await EvaluateAsync(day);
+        Today(day);
+
+        await GradeAsync(father, testId, 4.0m);
+        Assert.Equal((4, day), (Read(subjectId).Level, LastLowered(subjectId)));
+
+        await EvaluateAsync(day.AddDays(4));
+        Assert.Equal(4, Read(subjectId).Level);
+        await EvaluateAsync(day.AddDays(7));
+        Assert.Equal(5, Read(subjectId).Level);
+    }
+
     // B-1401: the daily run read the row before a class test's grade committed and saves after it. A winner is played by an
     // interceptor: right before the run saves, another connection writes what the test leaves (level 4, anchored, the day
     // evaluated). The run measured 1 (all words mastered) and would lift. AK 1: the test's level and anchor stay - red without

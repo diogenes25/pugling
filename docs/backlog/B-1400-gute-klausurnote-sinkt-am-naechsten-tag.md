@@ -12,6 +12,7 @@ quelle: B-745
 grund: ""
 ersetzt_durch: []
 wartet_auf: ""
+nachgeschaut: "2026-12-02"
 ---
 
 # B-1400 · Eine gute Klausurnote hält die Stufe nur bis zum nächsten Lauf
@@ -73,3 +74,5 @@ Soll die Klausur auch das Senken bremsen? Möglichkeiten:
   → `Verschobenes_Klausurdatum_friert_das_Senken_nicht_ein` (N2). Rollengang an der Kopie: Note am Klausurtag →
   `LastLoweredOn` = Klausurtag. Die Gegenrichtung (späte Eintragung verkürzt den Takt) ist Frage
   [B-1402](B-1402-spaete-noteneintragung-verkuerzt-den-senk-takt.md).
+- **2026-12-02** — nachgeschaut (Retro Sprint 3, Nachtlauf Spur a): kein Defekt an B-1400. B-1402 ändert die Zuweisung
+  von `LastLoweredOn` auf „nur vorwärts“; die B-1400-Tests bleiben grün.

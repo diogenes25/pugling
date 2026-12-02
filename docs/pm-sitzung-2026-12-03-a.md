@@ -338,3 +338,91 @@ scheduledDate` als zweiten Schreiber genannt, und der Kappungs-Test wäre vor de
      zwischendurch schon gesenkt hat, oder gewinnt der spätere Tag?
   2. Retro-Vorschlag Sprint 2: eine Zeile „wer schreibt es noch?“ je neu gelesenem Feld im Entwickler-Brief. Landen oder
      verwerfen?
+
+## Runde 4 — Antwort auf B-1402, Sprint 3
+
+Die Orchestrierung hat B-1402 **stellvertretend auf Anweisung des Nutzers** beantwortet: **Möglichkeit 2, der spätere
+Tag gewinnt** (`LastLoweredOn = max(bisher, Klausurtag)`). Das Datum-Verschieben ohne Notenänderung bleibt wie heute.
+Beauftragt: bauen mit roter Probe am Montag/Mittwoch/Donnerstag-Beispiel, Review, Suite, Abnahme, Commit. Danach ist die
+Spur fertig.
+
+**Sprint-Ziel:** *Eine spät eingetragene Note verkürzt dem Sohn nie die Woche, die eine Senkung ihm lässt.*
+**Umfang:** B-1402 (S). Fünfer-Zähler neu: 0. **Vorhergesagte Pflichtzeilen (Freigabe 12):** keine, und keine eingetreten.
+
+### Umgesetzt
+
+- `SubjectLevelService.ApplyExamAsync`: `testDay = min(ScheduledDate, heute)`; `LastLoweredOn` wird nur gesetzt, wenn es
+  leer oder früher ist. Die Doku an Methode und Spalte sagt jetzt: „never moves back“.
+- Tests: `Spaete_Eintragung_verkuerzt_den_Takt_nicht` (AK 1) und `Senkung_vor_der_Klausur_verdraengt_den_Klausurtag_nicht`
+  (AK 2). `KlassenarbeitStufeTests` hat jetzt 26 Tests.
+
+### Review und Zähler (Sprint 3)
+
+| Fund | Einstufung | Behandlung | Zählt |
+|---|---|---|---|
+| AK 2 ohne haltende Mutante (`if (LastLoweredOn is null)` blieb grün), obwohl die Story „gedeckt“ sagte | 🟡 Reviewer | Test ergänzt, Mutante P6 rot | **1** |
+| Spätere Korrektur setzt den Takt nicht zurück; zurückverschobenes Datum verlängert ihn | 🟢 Reviewer | so entschieden (wörtlich „max“), in Doku und Story-Verlauf benannt | nein |
+| Doku der Spalte und der Methode ungenau | 🟢 Reviewer | umformuliert | nein |
+
+**Review-Zähler Sprint 3: 1** (Grenze 5). Das Re-Review fand nichts Neues.
+
+### Mutanten Sprint 3 (`Debug`, nach der letzten Code-Änderung)
+
+| Mutante | Stelle | erwartet | gemessen | Fall |
+|---|---|---|---|---|
+| P1 | SubjectLevelService.cs:267 immer zuweisen (Stand B-1400) | red | red | AK 1 |
+| P2 | :267 Takt gar nicht setzen | red | red | B-1400 AK 1–3 |
+| P3 | :266 ohne Kappung auf heute | red | red | B-1400 Review-Fund |
+| P4 | :266 Takt ab Eintragung | red | red | B-1400 AK 3 |
+| P5 | :267 früherer Tag gewinnt (`>`) | red | red | AK 1, AK 2 |
+| P6 | :267 vorhandenes Datum nie ersetzen | red | red | AK 2 |
+
+### Rollengang / Abnahme
+
+Es gab keinen neuen API-Gang. Der Pfad des Vaters (`PATCH class-tests/{id}`) ist unverändert, und die Wirkung zeigt sich
+erst über mehrere Tage, die sich an der Kopie nicht abspielen lassen. Der gespeicherte Zustand nach einer Note ist im
+Gang von Sprint 2 belegt. Die Mehrtagesfälle belegen die Tests mit eingefrorener Uhr.
+
+- **Vater: abgenommen.** „Die Woche nach einer Senkung gehört dem Jungen, auch wenn ich die Note erst später eintrage.“
+- **Sohn: abgenommen als Leser**, ohne sichtbare Änderung außer dem späteren Senken.
+- **Creator: Regressionszeuge.**
+
+**B-1402: abgenommen.**
+
+### Retrospektive Sprint 3
+
+**Nachschau:** B-1400 (Sprint 2) erneut gelesen und reviewt. Der Fund dieses Sprints betrifft eine Lücke in B-1402s
+eigener Behauptung „AK 2 gedeckt von den Tests aus B-1400“, keinen Defekt an B-1400. Gesetzt: `nachgeschaut: 2026-12-02`.
+
+**Was die eigenen Tore durchgelassen haben:** Ich hatte AK 2 „gedeckt“ genannt, ohne eine Mutante zu nennen, die ihn hält.
+Alle B-1400-Tests begannen mit leerem `LastLoweredOn`, darum konnte ein Vergleich mit einem vorhandenen Wert nie fallen.
+Das ist die CLAUDE.md-Regel „je Fall benennen, welche Änderung ihn rot macht“, angewandt auf ein Kriterium, das auf fremde
+Tests verweist.
+
+**Vorschlag (nur Vorschlag, `pm-loop` unberührt):** Ein AK, das sich auf „bestehende Tests“ beruft, braucht wie jedes
+andere eine benannte Mutante. Prüfweg: Mit dieser Regel hätte P6 vor dem Review in der Mutantenliste gestanden.
+
+### Verlauf Sprint 3
+
+- Gezielte Läufe: 25 grün nach dem Bau, 26 nach dem Review-Fix.
+- `dotnet format Pugling.sln --verify-no-changes` sauber. Volle Suite (Release, `--blame-hang-timeout 8m`): **3078 von 3078
+  grün, exit 0**, 18 min 4 s. Die von `DocsCaptureTests` neu geschriebenen Dateien hatten nur andere Zeilenenden und sind
+  zurückgesetzt.
+
+## Abschlussbericht der Spur a (alle drei Sprints)
+
+- **B-745: abgenommen** (Sprint 1, 23c5d0cf).
+- **B-1400: abgenommen** (Sprint 2, d3b8586a).
+- **B-1401: abgenommen** (Sprint 2, 3df2e11a).
+- **B-1402: abgenommen** (Sprint 3, Commit nach diesem Protokoll).
+- **Branch:** `claude/nachtlauf-2026-12-03-a-dc7180`, nicht gepusht, nicht gemergt.
+- **Tests:** Endstand 3078 von 3078 grün. Mutanten: Sprint 2 sieben, Sprint 3 sechs, alle rot am gemeinten Test.
+- **Migrationen der Spur:** `20261201221258_Anker` und `20261202072728_NotenstufeNebenlaeufigkeit` (leer). Beide sind an
+  Kopien der echten DB geprobt. Beim Merge mit anderen Spuren hinter deren Migrationen neu erzeugen, die Kette nur
+  verlängern.
+- **Review-Zähler:** Sprint 1 2/5, Sprint 2 2/5, Sprint 3 1/5.
+- **Offene Fragen an den Vater:** keine Story wartet mehr. Offen sind nur die Retro-Vorschläge, die die Orchestrierung
+  nach dem Merge landet oder verwirft:
+  - Sprint 1: beide Reihenfolgen einer lazy entstehenden Vorbedingung testen.
+  - Sprint 2: „wer schreibt es noch?“ im Entwickler-Brief.
+  - Sprint 3: Ein AK, das auf bestehende Tests verweist, braucht eine benannte Mutante.

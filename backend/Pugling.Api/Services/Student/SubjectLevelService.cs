@@ -223,7 +223,9 @@ public class SubjectLevelService(PuglingDbContext db, ChildLearnProgressService 
     /// test also starts the pace of the lowering (B-1400 decision 1): whether it lifted, lowered or kept the level, the
     /// learning state lowers it by one step no earlier than <see cref="LoweringIntervalDays"/> days after the test day -
     /// counted from <see cref="Klassenarbeit.ScheduledDate"/>, not from the day the grade was entered, so a late entry does
-    /// not stretch the hold; a date moved past today counts as today. Nothing is booked to the ledger (decision 5).
+    /// not stretch the hold; a date moved past today counts as today. A lowering by the learning state after the test day,
+    /// or an earlier test's later day, stays the start (B-1402); a correction never moves the pace back, so a late entry
+    /// never shortens it. Nothing is booked to the ledger (decision 5).
     /// On the test day it may write the day's evaluation and snapshot itself, so call it inside the caller's transaction;
     /// the level change it makes is saved by the caller.
     /// </para>
@@ -260,7 +262,9 @@ public class SubjectLevelService(PuglingDbContext db, ChildLearnProgressService 
         row.BestLevel = Math.Min(row.BestLevel, level);
         row.ExamAnchored = level > predicted;
         // Capped at today: a test date moved into the future after the snapshot must not freeze the lowering until then.
-        row.LastLoweredOn = test.ScheduledDate <= today ? test.ScheduledDate : today;
+        // The later day wins (B-1402): a lowering between test day and entry stays the start, so the pace never shortens.
+        var testDay = test.ScheduledDate <= today ? test.ScheduledDate : today;
+        if (row.LastLoweredOn is not { } last || last < testDay) row.LastLoweredOn = testDay;
         row.BetterSince = null;
         if (row.EvaluatedOn < today) row.EvaluatedOn = today;
     }
