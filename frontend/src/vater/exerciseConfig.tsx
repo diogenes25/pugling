@@ -1,10 +1,10 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import { InfoHint } from "../components/InfoHint";
 import { RepeatedTextFields, nonEmpty } from "../components/RepeatedTextFields";
 import { RepeatedPairFields, nonEmptyPairs, type Pair } from "../components/RepeatedPairFields";
 import type { HelpTopic } from "../lib/fieldHelp";
 import { LANGUAGES } from "../lib/languages";
-import { GapDecodingEditor, gapDecodingSentence, gapSolutions, type GapPair } from "./GapDecodingEditor";
+import { DEFAULT_GAP_LANGS, GapDecodingEditor, gapDecodingSentence, gapSolutions, type GapLangs, type GapPair } from "./GapDecodingEditor";
 import { normalizeAnswer } from "../lib/answerNormalize";
 import type { ArithmeticOperation, ExerciseTypeKey } from "../lib/types";
 
@@ -548,6 +548,8 @@ export function ConfigEditor({ type, rows, extra, setExtra, patchRow, addRow, re
   const ex = (patch: Row) => setExtra((e) => ({ ...e, ...patch }));
   // Name der Kästchen-Gruppe „Rechenarten" (B-236).
   const operationsId = useId();
+  // Once per exercise: a gap editor is rebuilt on every change of its gap number and must not take the choice with it.
+  const [gapLangs, setGapLangs] = useState<GapLangs>(DEFAULT_GAP_LANGS);
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
       {/* Extra-Felder je Typ */}
@@ -757,10 +759,10 @@ export function ConfigEditor({ type, rows, extra, setExtra, patchRow, addRow, re
               placeholder="doesn't he" optional topic={i === 0 ? "gapDistractors" : undefined}
               onChange={(v) => patchRow(i, { distractors: v })} />
             {/* B-650: die Birkenbihl-Zeile unter dem Satz; das gesuchte Wort blendet der Server beim Kind aus. */}
-            {/* Schlüssel = Lückennummer, nicht Zeilenplatz: der Editor hält eigenen Zustand (Satz, Sprachen), und nach dem
+            {/* Schlüssel = Lückennummer, nicht Zeilenplatz: der Editor hält eigenen Zustand (den getippten Satz), und nach dem
                 Löschen einer Lücke erbte sonst die nächste den Entwurf der gelöschten. */}
             <GapDecodingEditor key={`gap-${r.index}`} value={r.decoding ?? null} vocabKey={r.vocabKey ?? null}
-              solutions={gapSolutions(r)}
+              solutions={gapSolutions(r)} langs={gapLangs} onLangsChange={setGapLangs}
               sentence={gapDecodingSentence(extra.text ?? "", Number(r.index),
                 Object.fromEntries(rows.map((g) => [Number(g.index), g.form?.trim() || g.answer || ""])))}
               onChange={(decoding) => patchRow(i, { decoding })} />

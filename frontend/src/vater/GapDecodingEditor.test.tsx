@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { StrictMode } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { api } from "../lib/api";
-import { GapDecodingEditor, decodingHoldsSolution, gapDecodingSentence, gapSolutions, type GapPair } from "./GapDecodingEditor";
+import { DEFAULT_GAP_LANGS, GapDecodingEditor, decodingHoldsSolution, gapDecodingSentence, gapSolutions, type GapPair } from "./GapDecodingEditor";
 
 /**
  * B-650: der Vorschlag fürs Ermitteln ist der Satz der Lücke mit eingesetzten Lösungen – nicht der ganze Text, sonst
@@ -21,7 +21,7 @@ describe("gapDecodingSentence", () => {
 const zeile: GapPair[] = [{ learningWord: "Tom", gloss: "Tom", vocabularyId: null }, { learningWord: "home", gloss: "heim", vocabularyId: null }];
 
 function editor(props: Partial<Parameters<typeof GapDecodingEditor>[0]> = {}) {
-  const all = { value: zeile, sentence: "Tom runs home.", solutions: ["home"], vocabKey: null, onChange: vi.fn(), ...props };
+  const all = { value: zeile, sentence: "Tom runs home.", solutions: ["home"], vocabKey: null, langs: DEFAULT_GAP_LANGS, onLangsChange: vi.fn(), onChange: vi.fn(), ...props };
   return { ...render(<GapDecodingEditor {...all} />), props: all };
 }
 
@@ -90,7 +90,7 @@ describe("GapDecodingEditor", () => {
       result: [{ wordId: 0, learningWord: "home", gloss: "heim", vocabularyId: 3, _self: null, candidates: null, baseFormSuggestion: null }],
     });
     const onChange = vi.fn();
-    render(<StrictMode><GapDecodingEditor value={null} sentence="Tom runs home." solutions={["home"]} vocabKey={null} onChange={onChange} /></StrictMode>);
+    render(<StrictMode><GapDecodingEditor value={null} sentence="Tom runs home." solutions={["home"]} vocabKey={null} langs={DEFAULT_GAP_LANGS} onLangsChange={() => {}} onChange={onChange} /></StrictMode>);
 
     fireEvent.click(screen.getByRole("button", { name: "Ermitteln" }));
     await act(async () => {});
@@ -106,7 +106,7 @@ describe("GapDecodingEditor", () => {
     vi.spyOn(api, "decodeBirkenbihl").mockReturnValue(new Promise((resolve) => { fertig = resolve; }));
     const alt = vi.fn();
     const neu = vi.fn();
-    const props = { value: null, sentence: "Tom runs home.", solutions: ["home"], vocabKey: null };
+    const props = { value: null, sentence: "Tom runs home.", solutions: ["home"], vocabKey: null, langs: DEFAULT_GAP_LANGS, onLangsChange: () => {} };
     const { rerender } = render(<GapDecodingEditor {...props} onChange={alt} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Ermitteln" }));
@@ -125,7 +125,7 @@ describe("GapDecodingEditor", () => {
     let fertig: (v: Awaited<ReturnType<typeof api.decodeBirkenbihl>>) => void = () => {};
     vi.spyOn(api, "decodeBirkenbihl").mockReturnValue(new Promise((resolve) => { fertig = resolve; }));
     const onChange = vi.fn();
-    const { unmount } = render(<GapDecodingEditor value={null} sentence="Tom runs home." solutions={["home"]} vocabKey={null} onChange={onChange} />);
+    const { unmount } = render(<GapDecodingEditor value={null} sentence="Tom runs home." solutions={["home"]} vocabKey={null} langs={DEFAULT_GAP_LANGS} onLangsChange={() => {}} onChange={onChange} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Ermitteln" }));
     unmount();
