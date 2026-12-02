@@ -28,3 +28,9 @@ zeigt. Erst messen, wenn ein Kind einige Monate verbindlich geplant wurde.
 
 - **2026-11-29**: angelegt aus dem Merge-Review von Nachtlauf Q und R. Bewusst nicht im Merge behoben, weil es keinen Defekt
   gibt und der Eingriff alle Aufrufer berührt.
+- **2026-12-02** — Nachtlauf g ([Protokoll](../pm-sitzung-2026-12-03-g.md)): Behauptung am Code bestätigt
+  (`DutyCalendar.cs:27-39`, beide Abfragen ohne Untergrenze). **Angehalten, nicht gegrillt:** `art: Verbesserung` steht nicht
+  in der geschlossenen Liste des README, für die das autonome Grillen geregelt ist; die Art selbst umzuschreiben wäre eine
+  Selbstfreigabe. Fragen an den Vater: (1) `Aufräumen`? (2) jetzt oder erst nach Messung an echten Monaten mit scharfem
+  Planer? (3) Fenster je Aufrufer – Abrechnung 14 Tage, Serie 45 Tage bzw. unbegrenzt in der Planübersicht, Zeitachse bis
+  92 Tage, Verlauf über die ganze Planlaufzeit.
