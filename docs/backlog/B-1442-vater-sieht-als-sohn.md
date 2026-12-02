@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/ausformuliert, bereich/training, rolle/supervisor, rolle/student]
+tags: [typ/story, status/gegrillt, bereich/training, rolle/supervisor, rolle/student]
 aliases: [Als Sohn ansehen, Sohn-Vorschau, Probelauf aus Sohn-Sicht]
-status: ausformuliert
+status: gegrillt
 prio: P2
 art: Wunsch
 groesse: ""
@@ -111,61 +111,104 @@ eine Katalog-Übung ohne Plan, Position, Stufe des Tages oder Leitner-Stand. Das
 
 ## Offene Punkte
 
-1. **Wie erkennt der Server die Vorschau?**
-   - a) **Vorschau-Token:** Der Supervisor tauscht sein Token gegen ein kurzlebiges Token für das Kind, mit Rolle
-     `Student`, `cid` des Kindes und einem Claim wie `pvw` mit seiner `aid`. Die Sohn-Oberfläche läuft dann unverändert,
-     und alle Anti-Cheat-Regeln des Kindes gelten auch für den Vater (Plan aktiv, Stufe des Tages, Versuchsgrenze).
-   - b) **Flag am Spielstart** (`preview: true` im Start-DTO, nur für den Supervisor). Dann bräuchte jeder `me/*`-Endpunkt
-     eine Kind-Variante, und das Frontend eine zweite Datenquelle.
+Alle sieben in der Grill-Runde vom 2026-12-02 entschieden, siehe Entscheidung 1–7.
 
-   *Empfehlung:* a). Vorgabe 2 verlangt „genau wie der Sohn“, und das liefert nur die Rolle `Student` samt ihren Regeln.
-   Der Preis ist Punkt 2.
-2. **Wie wird verhindert, dass unter einem Vorschau-Token etwas gebucht wird?** *Empfehlung:* zwei Schichten.
-   - Ein zentraler Filter lehnt unter `pvw` jeden schreibenden Aufruf ab, außer einer kurzen, benannten Liste von
-     Spiel-Endpunkten (Übung starten, Karten, Review, Ende, Test starten, Antwort, Abgabe, Heartbeat).
-   - Diese Endpunkte markieren den Lauf als Vorschau und buchen dann nichts.
-   - Ein `ConventionGuardTests`-Tor prüft, dass jede schreibende Action unter `student/` entweder auf der Liste steht oder
-     abgewiesen wird.
-3. **Wie wird eine Vorschau-Runde gespeichert?** Die Spielzustände (Cursor, Reihenfolge) brauchen eine Zeile.
-   *Empfehlung:* ein Flag `Preview` an `PracticeSession` und `TestAttempt` (Migration). Beim Test ist es neben
-   `BySupervisor` nötig, weil `BySupervisor` heute für den Nachtrag-Test steht und dort `ItemProgress` schreiben soll. Alle
-   Leser, die heute schon `!BySupervisor` filtern, filtern auch `!Preview`. Die Leser von `PracticeSession` sind dabei zu
-   inventarisieren (Planer, Streichung, Tagesauswertung, Dashboard), denn dort gibt es noch kein solches Filter.
-4. **Was sieht der Vater bei einer Antwort, die Münzen brächte?** *Empfehlung:* dieselbe Rückmeldung wie das Kind
-   („+10 🪙“), aber mit dem Zusatz „zählt nicht“. Er will sehen, was sein Sohn sieht. Dafür rechnet der Server die Punkte
-   wie gewohnt und lässt nur das Buchen weg.
-5. **Was gilt für den Bonusbereich** (Mischrunde, Extra-Training, Turmspiel, Tagesbox)? *Empfehlung:* sichtbar, aber nicht
-   spielbar, mit dem Hinweis „in der Vorschau nicht verfügbar“. Diese Wege haben je eigene Buchungen; sie folgenlos zu
-   machen, wäre eine eigene Story.
-6. **Wie lange gilt das Vorschau-Token, und wie kommt der Vater zurück?** *Empfehlung:* eine Stunde Laufzeit, ohne
-   Refresh. Das Token liegt in einem eigenen Speicherplatz neben der Vater-Sitzung, die dabei erhalten bleibt. Ein Knopf
-   „Vorschau beenden“ im Banner führt zurück nach `/vater`.
-7. **Soll der Vorschau-Start protokolliert werden?** Er wäre etwa im Log mit `aid` des Supervisors und `cid` des Kindes
-   sichtbar. *Empfehlung:* ja, nur ein Log-Eintrag, keine Tabelle. Bei mehreren Supervisoren je Kind lässt sich so
-   nachvollziehen, wer hineingeschaut hat.
+1. ~~Wie erkennt der Server die Vorschau? Vorschau-Token oder Flag am Spielstart.~~ → Entscheidung 1
+2. ~~Wie wird verhindert, dass unter einem Vorschau-Token etwas gebucht wird?~~ → Entscheidung 2
+3. ~~Wie wird eine Vorschau-Runde gespeichert?~~ → Entscheidung 3
+4. ~~Was sieht der Vater bei einer Antwort, die Münzen brächte?~~ → Entscheidung 4
+5. ~~Was gilt für den Bonusbereich?~~ → Entscheidung 5
+6. ~~Wie lange gilt das Vorschau-Token, und wie kommt der Vater zurück?~~ → Entscheidung 6
+7. ~~Soll der Vorschau-Start protokolliert werden?~~ → Entscheidung 7
 
-## Akzeptanzkriterien (Entwurf)
+## Entscheidungen
 
-1. In der Vater-Oberfläche steht je betreutem Kind ein Knopf „Als ‹Name› ansehen“. Er öffnet `/sohn` mit dem Banner
-   „Vorschau – zählt nicht“ und braucht keine PIN des Kindes.
-2. Ein Supervisor ohne `SupervisorLink` zum Kind und ein Konto, das nur Creator ist, bekommen kein Vorschau-Token (`403`).
-3. Startseite, Positionen, Stufen und fällige Karten in der Vorschau entsprechen dem, was das Kind am selben Tag sähe.
-   Ein Integrationstest vergleicht `today` und die ausgelieferten Karten von Kind und Vorschau.
-4. Eine Vorschau-Übungsrunde und ein Vorschau-Test bis zum Ende, mit richtigen und falschen Antworten, ändern nichts beim
-   Kind. Der Integrationstest prüft dafür vorher und nachher: `ChildPointsEntries`, Wallet, `PositionItemProgress` (Kasten,
-   `DueOn`, `IntroducedAt`, `NewBonusPaidAt`), `ItemProgress`, Zielstatus der Position, Serie, Testversuche des Kindes,
-   Missionen, Auszeichnungen und Tagesbox.
-5. Die Rückmeldung in der Vorschau zeigt die Punkte, die das Kind bekommen hätte, mit dem Zusatz „zählt nicht“.
-6. Unter einem Vorschau-Token werden Kauf, Skin-Kauf, Skin-Wahl, Sparziel, Interessen, Lob „gesehen“ und Bonusbereich mit
-   `403` abgelehnt. Die Oberfläche zeigt sie gesperrt statt mit einem Fehler.
-7. Ein Tor in `ConventionGuardTests` wird rot, wenn eine neue schreibende Action unter `student/` weder auf der
-   Vorschau-Liste steht noch abgewiesen wird.
-8. Der bestehende Supervisor-Nachtrag (Übung und Test mit dem eigenen Token) bucht unverändert. Die vorhandenen Tests dazu
-   bleiben grün.
-9. „Vorschau beenden“ führt zurück nach `/vater`, und die Vater-Sitzung ist noch angemeldet.
+Begriff: Der Modus heißt **„Ansicht als Kind“**, im Vertrag und im Code `impersonation`. „Vorschau“/`preview` ist
+schon doppelt belegt: durch den Creator-Probelauf (`ExercisePreview`) und durch die Kommentare am Supervisor-Nachtrag
+(„preview/catch-up“). Ein dritter Sinn hätte das Wort unbrauchbar gemacht.
+
+1. **Ein Ansicht-als-Kind-Token statt eines Flags am Spielstart.** Ein Supervisor tauscht sein Token gegen ein
+   kurzlebiges JWT mit der Rolle `Student`, dem `cid` des Kindes und einem Claim `imp` mit seiner `aid`. Ausgestellt
+   wird es nur bei `SupervisorLink` zum Kind, nicht an ein Konto, das nur Creator ist. Begründung: Nur so laufen die
+   Sohn-Oberfläche und alle Anti-Cheat-Regeln des Kindes unverändert (aktiver Plan, Stufe des Tages, kein fremder Tag,
+   keine freie Stufenwahl, Versuchsgrenze), und der Vater sieht „heute aus seiner Sicht“ (Vorgabe 2). Kosten: Jede
+   Prüfung auf `IsStudent()` hält den Vater für das Kind. Darum ist Entscheidung 2 Pflicht und kein Zusatz. Dazu kommt
+   ein neuer Endpunkt zum Ausstellen und ein neuer Claim im Token.
+2. **Zentraler Filter mit Freigabeliste, folgenlose Spielwege, ein Tor.** Unter `imp` lehnt ein zentraler Filter jeden
+   schreibenden Aufruf der **ganzen** API mit `403` ab. Ausgenommen ist eine benannte Liste der Spiel-Endpunkte von Übung
+   und Test: Start, Karten, leichter, Review, Heartbeat, gezeigt, Ende, Test-Start, Antwort, Abgabe. Diese Endpunkte
+   buchen unter `imp` nichts. Ein Tor in `ConventionGuardTests` wird rot, wenn ein Eintrag der Liste den Fall nicht
+   nachweislich behandelt oder einen Endpunkt nennt, den es nicht mehr gibt. Begründung: Mit der Rolle `Student` kommt
+   das Token auch an `remarks/…` und an jeden Endpunkt, der nur `[Authorize]` trägt. Mit einer Freigabeliste ist ein
+   neuer Endpunkt zu, bis ihn jemand bewusst öffnet. Kosten: Jeder neue Spielweg ist in der Ansicht als Kind gesperrt,
+   bis er auf der Liste steht. Ein Zurückrollen per Transaktion scheidet aus, weil Cursor und Reihenfolge einer Runde
+   mehrere Aufrufe überdauern müssen.
+3. **Spalte `Impersonated` mit globalem EF-Abfragefilter.** `PracticeSession` und `TestAttempt` bekommen die Spalte
+   (Migration, Bestandszeilen `false`). `PuglingDbContext` blendet die Zeilen per `HasQueryFilter` für alle Leser aus.
+   Nur die beiden Spiel-Controller laden ihren eigenen Lauf mit `IgnoreQueryFilters`. Begründung: Gelesen werden die
+   Tabellen an 7 bzw. 17 Stellen (Pflicht und Ziel, Metriken, Tagesauswertung, Streichung, Planer-Stichtag, Dashboards).
+   Ein Filter je Stelle wäre an jeder künftigen Stelle ein Leck. Kosten: eine Migration und ein unsichtbarer Filter, der
+   einen Kommentar mit Grund im DbContext braucht. `BySupervisor` bleibt daneben bestehen, denn es steht für den
+   Nachtrag-Test, der `ItemProgress` schreiben soll. **Zurückgestellt:** alte Ansicht-als-Kind-Läufe aufräumen. Sie sind
+   unsichtbar und klein, ein Aufräumen ist eine eigene kleine Story, wenn es je drückt.
+4. **Dieselbe Rückmeldung wie beim Kind, markiert „zählt nicht“.** Der Server bewertet und rechnet die Punkte wie gewohnt
+   (Basis, Combo, Speed, Neue-Wort-Bonus) und gibt sie zurück. Er schreibt aber keinen `ChildPointsEntry`, bewegt keinen
+   Kasten, setzt weder `IntroducedAt`, `ImprintedAt` noch `NewBonusPaidAt`, schreibt kein `ItemProgress` und stößt am
+   Ende keine Auswertung an (Ziel, Missionen, Tagesbox). Begründung: Der Vater will sehen, wie lohnend eine Übung für sein
+   Kind ist. Kosten: ein sauberer Schnitt im Review zwischen „bewerten und rechnen“ und „speichern“. Die Punkte werden
+   gegen einen Kasten-Stand gerechnet, der nicht gespeichert wird. Combo und Serie *innerhalb* der Runde laufen mit, denn
+   sie hängen an der Runde, nicht am Kind.
+5. **Bonusbereich sichtbar, aber gesperrt.** Mischrunde, Extra-Training, Turmspiel und Tagesbox zeigen ihre Lesesicht.
+   Ihre Startknöpfe sind gesperrt mit „In der Ansicht als Kind nicht verfügbar“; serverseitig erledigt das schon
+   Entscheidung 2. Gesperrt sind ebenso Kauf, Skin-Kauf, Skin-Wahl, Sparziel, Interessen und Lob „gesehen“ (Vorgabe 4).
+   Begründung: Jeder dieser vier Wege hat eigene Buchungen; das Turmspiel allein hat zehn schreibende Endpunkte. Kosten:
+   „Durchspielen wie der Sohn“ gilt im ersten Wurf nur für Pflichtübungen und Tests. Das folgenlose Spielen des
+   Bonusbereichs ist die Folge-Story [B-1443](B-1443-ansicht-als-kind-bonusbereich.md).
+6. **Eine Stunde, eigener Token-Platz je Tab, „Beenden“ führt zurück.** Das Token gilt eine Stunde ohne Verlängerung und
+   liegt im `sessionStorage` des Tabs. Die Vater-Sitzung im bisherigen Speicher bleibt unberührt, und `/sohn` nimmt
+   zuerst das Ansicht-als-Kind-Token. Das Banner „Ansicht als ‹Name› – zählt nicht“ hat einen Knopf „Beenden“; er löscht
+   das Token und führt zur Kind-Seite in `/vater`. Nach Ablauf landet der Vater mit dem Hinweis „Ansicht als Kind
+   beendet“ ebenfalls dort, nicht auf dem Login des Kindes. Begründung: Ein vergessener Tab bleibt nicht tagelang „das
+   Kind“, und der Vater muss sich nicht neu anmelden. Kosten: zwei Token-Plätze im Frontend; das zentrale `request` in
+   `lib/api.ts` muss wählen.
+7. **Ein Log-Eintrag beim Ausstellen, keine Tabelle.** Der Server protokolliert `aid` des Supervisors, `cid` des Kindes
+   und die Uhrzeit. Jeder spätere Aufruf ist über den `imp`-Claim ohnehin zuordenbar. Begründung: Bei mehreren
+   Supervisoren je Kind bleibt nachvollziehbar, wer hineingeschaut hat. Kosten: praktisch keine. Eine sichtbare Anzeige
+   („zuletzt angesehen von …“) bräuchte Tabelle und Vertrag und wird erst gebaut, wenn jemand sie will.
+8. **Der Supervisor-Nachtrag bleibt unverändert** (Vorgabe 6). Mit dem eigenen Supervisor-Token gespielt, bucht eine
+   Übungsrunde weiter echt. Begründung: Der Nachtrag ist gewollt (B-542). Kosten: Zwei Wege führen in dieselben
+   Spiel-Endpunkte. Unterschieden werden sie allein am Token, und die Tests müssen beide Wege festhalten.
+
+## Akzeptanzkriterien
+
+1. Auf der Kind-Seite der Vater-Oberfläche steht je betreutem Kind ein Knopf „Als ‹Name› ansehen“. Er öffnet `/sohn` mit
+   dem Banner „Ansicht als ‹Name› – zählt nicht“ und braucht keine PIN des Kindes.
+2. Das Ausstellen des Tokens liefert `403` für einen Supervisor ohne `SupervisorLink` zum Kind, für ein Konto, das nur
+   Creator ist, und für ein Kind. Bei Erfolg steht ein Log-Eintrag mit `aid`, `cid` und Uhrzeit.
+3. Startseite, Positionen, Stufen und ausgelieferte Karten in der Ansicht als Kind entsprechen dem, was das Kind am selben
+   Tag sähe. Ein Integrationstest vergleicht `today` und die Karten einer Übungsrunde beider Tokens. Unter `imp` gelten
+   die Anti-Cheat-Regeln des Kindes: kein fremder Tag, keine Stufenwahl, kein inaktiver Plan.
+4. Eine Übungsrunde und ein Test bis zum Ende, mit richtigen und falschen Antworten, ändern unter `imp` nichts beim Kind.
+   Der Integrationstest vergleicht vorher und nachher: `ChildPointsEntries`, Wallet, `PositionItemProgress` (Kasten,
+   `DueOn`, `IntroducedAt`, `ImprintedAt`, `NewBonusPaidAt`), `ItemProgress`, Zielstatus der Position, Serie, verbleibende
+   Testversuche des Kindes, Missionen, Auszeichnungen und Tagesbox. Die Läufe tragen `Impersonated = true` und erscheinen
+   in keiner Auswertung des Kindes (Tagesauswertung, Dashboard, Streichung).
+5. Die Antwort auf ein Review unter `imp` enthält dieselben Punktangaben, die das Kind bekommen hätte. Die Oberfläche zeigt
+   sie mit „zählt nicht“.
+6. Unter `imp` lehnt der Server jeden schreibenden Aufruf außerhalb der Freigabeliste mit `403` ab. Dazu gehören Kauf,
+   Skin-Kauf und -Wahl, Sparziel, Interessen, Lob „gesehen“, Mischrunde, Extra-Training, Turmspiel, Tagesbox, `remarks/…`
+   und `auth/…`. Die Oberfläche zeigt diese Knöpfe gesperrt mit Hinweis statt mit einer Fehlermeldung.
+7. Ein Tor in `ConventionGuardTests` wird rot, wenn die Freigabeliste einen Endpunkt nennt, den es nicht gibt, oder wenn
+   ein Eintrag den `imp`-Fall nicht behandelt. Rote Probe: ein zusätzlicher Eintrag, der bucht, macht es rot.
+8. Der Supervisor-Nachtrag mit dem eigenen Token bucht unverändert; die vorhandenen Tests dazu bleiben grün.
+9. „Beenden“ und der Ablauf nach einer Stunde führen zur Kind-Seite in `/vater`, und die Vater-Sitzung ist weiter
+   angemeldet. Ein abgelaufenes Token wird vom Server mit `401` abgelehnt.
+10. Eine E2E fährt den Weg „Vater → Als Kind ansehen → Übung spielen → Beenden“ und prüft danach das Wallet des Kindes
+    unverändert. Sie gilt als Rollengang.
 
 ## Verlauf
 
 - **2026-12-02** — angelegt (Quelle: Wunsch des Vaters im Gespräch; sechs Vorgaben vom Vater übernommen). Id
   B-1442 statt der nächsten freien auf diesem Branch (B-1304), weil andere Branches bis B-1441 vergeben haben.
 - **2026-12-02** — ausformuliert: Supervisor-Übungsrunde bucht heute Münzen/Leitner/Ziele (Nachtrag), Test ist bis auf `ItemProgress` schon abgeschirmt, `me/*` und Bonusbereich sind für den Supervisor gesperrt; sieben offene Punkte mit Empfehlung.
+- **2026-12-02** — gegrillt: sieben Entscheidungen (Ansicht-als-Kind-Token, Freigabeliste + Tor, `Impersonated` + Abfragefilter, Rechnen ohne Buchen, Bonusbereich gesperrt, eine Stunde im Tab-Speicher, Log-Eintrag) plus Nachtrag unverändert; Folge-Story B-1443 angelegt.
