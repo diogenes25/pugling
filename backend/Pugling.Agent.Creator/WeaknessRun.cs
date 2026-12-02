@@ -8,11 +8,16 @@ namespace Pugling.Agent.Creator;
 /// <param name="WeakWords">The child's weak words the run worked from; empty means there was nothing to support.</param>
 /// <param name="Outcome">The generation, when the model was asked; <c>null</c> when nothing was due.</param>
 /// <param name="AlreadyToday">The exercises already under today's tag - non-empty means the run stopped before the model.</param>
+/// <param name="CardedWeakWords">
+/// Weak words a school test left out because each has a sentence card already; with <paramref name="WeakWords"/> empty it tells
+/// "every weak word is carded" from "no weak words".
+/// </param>
 public sealed record WeaknessOutcome(
     string TagName,
     IReadOnlyList<WordMasteryResponse> WeakWords,
     GenerationOutcome? Outcome,
-    IReadOnlyList<int> AlreadyToday);
+    IReadOnlyList<int> AlreadyToday,
+    int CardedWeakWords = 0);
 
 /// <summary>
 /// The nightly support run (B-739): one exercise from the words a child is weak in, filed in the catalog and marked with a
@@ -43,7 +48,7 @@ public sealed class WeaknessRun(CreatorPipeline pipeline, CreatorApi creator)
 
         // The briefing reads the weak words of the exercise's language pair - the same list the draft must then cover.
         var briefing = await pipeline.BriefAsync(weak, ct);
-        if (briefing.WeakWords.Count == 0) return new WeaknessOutcome(tagName, [], null, []);
+        if (briefing.WeakWords.Count == 0) return new WeaknessOutcome(tagName, [], null, [], briefing.CardedWeakWords);
 
         var tag = (await creator.ListTagsAsync(childId, ct))
             .FirstOrDefault(t => string.Equals(t.Name, tagName, StringComparison.OrdinalIgnoreCase));

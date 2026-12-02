@@ -77,8 +77,13 @@ public sealed class BriefingBuilder(CreatorApi creator, SupervisorApi supervisor
             };
         // A school test is a sentence card per gap (B-1421): a weak word that already has one in the catalog needs no
         // second, and the card does not lift the word out of the weak list (B-650 decision 8), so it would come back daily.
+        var carded = 0;
         if (child is not null && request.SchoolTest && child.WeakWords.Count > 0)
-            child = child with { WeakWords = await WithoutSentenceCardAsync(child.WeakWords, ct) };
+        {
+            var uncarded = await WithoutSentenceCardAsync(child.WeakWords, ct);
+            carded = child.WeakWords.Count - uncarded.Count;
+            child = child with { WeakWords = uncarded };
+        }
 
         // Existing titles go into the prompt as "do not repeat" - that prevents near-duplicates.
         var existing = await creator.SearchExercisesAsync(subjectId: request.SubjectId,
@@ -140,7 +145,8 @@ public sealed class BriefingBuilder(CreatorApi creator, SupervisorApi supervisor
             // The same threshold the vocabulary strategy applies to a slice: a list too short for one exercise is no
             // word list, and the plan generates instead.
             UnitWordLists: pool.Count >= Drafting.DraftRules.MinItems ? wordLists : [],
-            Feedback: await LoadFeedbackAsync(existing, child, dressedChild, ct));
+            Feedback: await LoadFeedbackAsync(existing, child, dressedChild, ct),
+            CardedWeakWords: carded);
     }
 
     /// <summary>

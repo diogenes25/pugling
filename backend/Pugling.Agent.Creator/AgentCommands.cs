@@ -509,7 +509,10 @@ public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, 
 
         if (outcome.WeakWords.Count == 0)
         {
-            Console.WriteLine($"Kind {request.ChildId} hat in diesem Sprachpaar keine schwach beherrschten Wörter – nichts zu fördern.");
+            Console.WriteLine(outcome.CardedWeakWords > 0
+                ? $"Alle {outcome.CardedWeakWords} schwach beherrschten Wörter von Kind {request.ChildId} haben im Katalog schon eine "
+                  + "Satzkarte – nichts zu fördern."
+                : $"Kind {request.ChildId} hat in diesem Sprachpaar keine schwach beherrschten Wörter – nichts zu fördern.");
             return 3;
         }
         Console.WriteLine($"Schwache Wörter: {string.Join(", ", outcome.WeakWords.Select(w => $"{w.Word} ({w.CorrectPercent} %)"))}");

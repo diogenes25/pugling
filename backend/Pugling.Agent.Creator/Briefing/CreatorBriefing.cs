@@ -33,8 +33,12 @@ public sealed record CreatorBriefing(
     IReadOnlyList<string> GrammarTopicLabels,
     IReadOnlyList<VocabPair> WordPairs,
     IReadOnlyList<UnitWordList> UnitWordLists,
-    FeedbackFacts Feedback)
+    FeedbackFacts Feedback,
+    int CardedWeakWords = 0)
 {
+    // CardedWeakWords counts the weak words a school test left out because they have a sentence card already (B-1421): with
+    // none left, "no weak words" would be the wrong reason to give.
+
     // Feedback is what children reported about this unit's exercises, already cut to the reach of this request (B-630):
     // a reason that lies with a child only when creating for that child.
 

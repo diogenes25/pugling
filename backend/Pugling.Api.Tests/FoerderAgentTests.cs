@@ -232,4 +232,67 @@ public class FoerderAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         Assert.Contains(expected, error.Message, StringComparison.Ordinal);
         Assert.Equal(0, chat.Calls);
     }
+
+    private static async Task<string> ConsoleOfAsync(Func<Task> run)
+    {
+        // Console is process-wide; other tests may write into the capture, so the assertions use the child's id.
+        var previous = Console.Out;
+        var capture = new StringWriter();
+        Console.SetOut(capture);
+        try
+        {
+            await run();
+        }
+        finally
+        {
+            Console.SetOut(previous);
+        }
+        return capture.ToString();
+    }
+
+    /// <summary>
+    /// Merge review, finding 2: with <c>--schultest</c> a child whose weak words all have a sentence card is told so, not that it
+    /// has no weak words - and a child without weak words still hears the latter. Both end with exit 3 and no model call. Red if
+    /// the outcome loses the count of carded words (the carded child gets the "no weak words" line).
+    /// </summary>
+    [Fact]
+    public async Task Schultest_Foerderlauf_unterscheidet_keine_schwachen_von_schon_versorgten_Woertern()
+    {
+        var chat = new FakeChatClient("{}");
+        var (commands, creator) = Agent(chat);
+        var shelf = await ShelfAsync(creator);
+
+        var none = await ChildAsync(weak: false);
+        var noneExit = 0;
+        var noneText = await ConsoleOfAsync(async () =>
+            noneExit = await commands.RunAsync(Weakness(none.Id, shelf, "--schultest", "--type", "Cloze"), CancellationToken.None));
+        Assert.Equal(3, noneExit);
+        Assert.Contains($"Kind {none.Id} hat in diesem Sprachpaar keine schwach beherrschten Wörter", noneText);
+
+        var carded = await ChildAsync();
+        var mastery = await new StudentApi(Authenticated()).ListWordMasteryAsync(carded.Id, onlyWeak: true,
+            sourceLang: "en", targetLang: "de");
+        var gaps = new List<Gap>();
+        foreach (var (word, index) in carded.Words.Select((w, i) => (w, i)))
+        {
+            var id = mastery.Single(m => m.Word == word).VocabularyId;
+            gaps.Add(new Gap(index + 1, "", VocabKey: (await creator.GetVocabularyAsync(id)).Key,
+                Decoding: [new WordPair(0, "The", "Der", null), new WordPair(0, word, "Tier", id)]));
+        }
+        var cardShelf = await ShelfAsync(creator);
+        await creator.CreateExerciseAsync(cardShelf.SeriesId, cardShelf.UnitId, "cloze",
+            new ExercisePayload<ClozeConfig>("Vorhandene Satzkarten", 1, 10, new ClozeConfig
+            {
+                Text = "1. The {{1}} swims.\n2. The {{2}} digs.\n3. The {{3}} flies.",
+                Gaps = gaps,
+                WordBank = ["otter", "badger", "heron"],
+            }));
+        var cardedExit = 0;
+        var cardedText = await ConsoleOfAsync(async () =>
+            cardedExit = await commands.RunAsync(Weakness(carded.Id, shelf, "--schultest", "--type", "Cloze"), CancellationToken.None));
+        Assert.Equal(3, cardedExit);
+        Assert.Contains($"Alle 3 schwach beherrschten Wörter von Kind {carded.Id} haben im Katalog schon eine Satzkarte", cardedText);
+        Assert.DoesNotContain($"Kind {carded.Id} hat in diesem Sprachpaar keine", cardedText);
+        Assert.Equal(0, chat.Calls);
+    }
 }
