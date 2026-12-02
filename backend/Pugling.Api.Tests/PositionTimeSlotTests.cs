@@ -258,7 +258,7 @@ public sealed class TimeSlotsOnFactory : PuglingWebAppFactoryBase
     /// <inheritdoc />
     protected override string EnvironmentName => "Development";
 
-    /// <summary>Number of global windows that get neutralized – generously above the three in appsettings.json.</summary>
+    /// <summary>Number of global windows that get neutralized – generously above the four in appsettings.json.</summary>
     private const int NeutralizedSlots = 10;
 
     /// <inheritdoc />
@@ -268,7 +268,7 @@ public sealed class TimeSlotsOnFactory : PuglingWebAppFactoryBase
         builder.UseSetting("RateLimiting:LoginEnabled", "false");
         builder.UseSetting("Scoring:TimeSlotsEnabled", "true");
         /*
-         * appsettings.json ships three global windows (morning ×1.5 … evening ×0.8). With the slots on, a run
+         * appsettings.json ships four global windows (morning ×1.5 … evening ×0.8). With the slots on, a run
          * at 09:00 would weight differently than one at 19:00 - the very flake the kill switch exists for.
          * They are therefore NEUTRALIZED rather than removed: configuration can override a list entry but not
          * delete it, and a window with start == end never applies (start <= t < end is false for every t).
