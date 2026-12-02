@@ -12,7 +12,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 <!-- backlog-index:start -->
 <!-- Erzeugt von .claude/scripts/backlog-index.sh — nicht von Hand pflegen. -->
 
-### Offen (98)
+### Offen (97)
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -33,7 +33,6 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1200](B-1200-stichtag-tag-ohne-pflicht.md) | Soll der Stichtag-Tag selbst schon eine Pflicht tragen? | Frage | `idee` | P2 | — | backend | — |
 | [B-1201](B-1201-turm-trophaeen-nach-dem-stichtag.md) | Sollen die Turm-Trophäen den Stichtag überleben? | Frage | `idee` | P2 | — | backend | — |
 | [B-1210](B-1210-schluesselbund-im-klartext-neben-der-db.md) | Der Schlüsselbund für die Schul-Passwörter liegt unverschlüsselt neben der Datenbank | Frage | `idee` | P2 | — | backend | — |
-| [B-1442](B-1442-vater-sieht-als-sohn.md) | Der Vater sieht die Übungen seines Sohnes aus dessen Sicht und spielt sie folgenlos durch | Wunsch | `in-arbeit` | P2 | L | beides | Migration |
 | [B-648](B-648-birkenbihl-jedes-wort-eine-vokabel.md) | Birkenbihl: jedes Wort eines Textes hat eine Vokabel | Wunsch | `in-arbeit` | P2 | L | beides | — |
 | [B-1220](B-1220-vokabelbestand-nachfuellen.md) | Vokabelbestand nachfüllen: Wortart und Formen für die echte DB | Wunsch | `geschaetzt` | P2 | M | .claude/skills/lehrwerk-aufbereiten | — |
 | [B-220](B-220-learning-queue-im-sohn-dashboard.md) | Eine Learning Queue in der Sohn-Arcade: heute, diese Woche, überfällig | Wunsch | `geschaetzt` | P2 | L | beides | — |
@@ -77,8 +76,8 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1240](B-1240-gestrichen-von-dir-bei-mehreren-betreuern.md) | „von dir gestrichen“ stimmt bei mehreren Betreuern nicht | Frage | `idee` | P3 | — | beides | — |
 | [B-784](B-784-tippfehler-im-ueben-bei-theodor.md) | Theodor meldet „zu streng“ bei Tippfehlern, die er nicht aus Unwissen macht | Frage | `idee` | P3 | — | — | — |
 | [B-970](B-970-urteil-an-richtig-gewerteter-antwort.md) | „Berechtigt“ an einer im Test richtig gewerteten Antwort: was soll es heißen? | Frage | `idee` | P3 | — | — | — |
+| [B-1444](B-1444-webuntis-fachkuerzel-auf-faecher.md) | WebUntis-Fachkürzel werden auf Pugling-Fächer abgebildet | Wunsch | `geschaetzt` | P3 | M | backend | — |
 | [B-223](B-223-gestufte-hinweise-vor-der-antwort.md) | Gestufte Hinweise vor der Antwort, die Punkte kosten | Wunsch | `geschaetzt` | P3 | M | beides | Migration + Vertrag |
-| [B-1444](B-1444-webuntis-fachkuerzel-auf-faecher.md) | WebUntis-Fachkürzel werden auf Pugling-Fächer abgebildet | Wunsch | `gegrillt` | P3 | — | — | — |
 | [B-822](B-822-vokabel-tuerme-natives-spiel.md) | Vokabel-Türme: ein natives Tower-Defense-Spiel als eigener Übungsbereich | Wunsch | `gegrillt` | P3 | — | — | — |
 | [B-09](B-09-lehrer-hausaufgaben.md) | Lehrer erteilt Hausaufgaben: zuweisen mit Frist, ohne Betreuungsauftrag | Wunsch | `ausformuliert` | P3 | L | backend | Migration |
 | [B-952](B-952-vokabel-tuerme-buchstaben-modus.md) | Vokabel-Türme: Buchstaben-Modus – Monster lassen Buchstaben fallen, der Turm wird buchstabiert | Wunsch | `ausformuliert` | P3 | — | — | — |
@@ -116,7 +115,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1153](B-1153-pflichtkalender-liest-ganze-malus-historie.md) | `DutyCalendar.ForChildAsync` liest die ganze Malus- und Tagesplan-Historie des Kindes | Verbesserung | `idee` | P3 | — | backend | — |
 
 <details>
-<summary>Abgenommen (673)</summary>
+<summary>Abgenommen (674)</summary>
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -202,6 +201,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-142](B-142-fachname-driftet-gegen-fach-id.md) | Ein Fachwechsel hinterlässt den alten Fachnamen | Defekt | `abgenommen` | P3 | M | beides | — |
 | [B-143](B-143-formular-kennt-zustaende-des-modells-nicht.md) | Das Reihen-Formular kennt zwei Zustände nicht, die das Modell erlaubt | Defekt | `abgenommen` | P3 | S | frontend | — |
 | [B-144](B-144-fach-loeschen-trifft-reihen-lautlos.md) | Ein Fach zu löschen löscht Meilensteine und Stundenpläne des Kindes | Defekt | `abgenommen` | P3 | M | beides | Migration |
+| [B-1442](B-1442-vater-sieht-als-sohn.md) | Der Vater sieht die Übungen seines Sohnes aus dessen Sicht und spielt sie folgenlos durch | Wunsch | `abgenommen` | P2 | L | beides | Migration |
 | [B-145](B-145-fach-umbenennen-laesst-namen-stehen.md) | Ein umbenanntes Fach lässt seinen Namen in drei Tabellen stehen | Defekt | `abgenommen` | P3 | S | backend | — |
 | [B-146](B-146-anlegeformular-schickt-toten-fachnamen.md) | Das Anlege-Formular schickt einen Fachnamen, den der Server ignoriert | Aufräumen | `abgenommen` | P3 | XS | frontend | — |
 | [B-147](B-147-para-summaries-tragen-einrueckung-ins-dokument.md) | Ein `<para>` im `<summary>` trägt seine Quelltext-Einrückung ins OpenAPI-Dokument | Defekt | `abgenommen` | P3 | S | backend | — |
@@ -822,7 +822,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 
 ### Nach der Abnahme entgangen (231)
 
-**Nachgeschaut: 613 von 673 abgenommenen** — und in 202 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 60 sind **unbeobachtet**, nicht sauber.
+**Nachgeschaut: 613 von 674 abgenommenen** — und in 202 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 61 sind **unbeobachtet**, nicht sauber.
 
 | Defekt | Titel | Entgangen bei | Stufe |
 | --- | --- | --- | --- |
@@ -1059,7 +1059,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-993](B-993-leerzeichen-um-den-schraegstrich.md) | Ein Leerzeichen am Schrägstrich kostet die Karte | [B-626] | `abgenommen` |
 
 <details>
-<summary>Nie nachgeschaut (60) — Arbeitsvorrat der Nachschau</summary>
+<summary>Nie nachgeschaut (61) — Arbeitsvorrat der Nachschau</summary>
 
 Abgenommen, aber nach der Abnahme nie wieder angesehen. Wer hier einen Blick tut, setzt
 danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst zählt der Blick nicht.
@@ -1080,6 +1080,7 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-1158](B-1158-wissens-prozent-je-vokabel.md) | Wissens-Prozent je Vokabel: wie wertig ist das Wissen? |
 | [B-1159](B-1159-turmspiel-turm-verbessern-durch-schreiben.md) | Turmspiel: ein Turm wird erst besser, wenn seine Vokabeln aufgeschrieben wurden |
 | [B-1247](B-1247-auswertung-zeigt-ruhenden-malus.md) | Die Auswertung sagt, wenn eine verpasste Pflicht keinen Malus kostet, weil der Plan nie geöffnet wurde |
+| [B-1442](B-1442-vater-sieht-als-sohn.md) | Der Vater sieht die Übungen seines Sohnes aus dessen Sicht und spielt sie folgenlos durch |
 | [B-207](B-207-kind-auswahlliste-ist-unkuratiert.md) | Die Auswahlliste des Kindes zeigt jedes Schlagwort, das je irgendwer getippt hat |
 | [B-375](B-375-heftseite-wird-uebungsentwurf.md) | Fotografierte Buchseiten werden zu Stoffnotizen einer Unit, aus denen eigene Übungen entstehen |
 | [B-430](B-430-nach-test-diese-woerter-ueben.md) | Nach einem nicht bestandenen Test gibt es nur „Nochmal versuchen" – keinen Weg zum Üben |

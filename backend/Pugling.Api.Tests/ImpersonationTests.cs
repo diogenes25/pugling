@@ -269,6 +269,41 @@ public class ImpersonationTests(PuglingWebAppFactory factory) : IClassFixture<Pu
     }
 
     /// <summary>
+    /// Playing like the child on new words: the view meets them on learn cards, and once it recalled them its next round
+    /// asks them - as the child's would. The view saves no introduction, so the server reads it from the view's own rounds
+    /// of the day; the child's own state stays untouched, and the child still meets the words on learn cards. Red when the
+    /// view's introductions are not laid over the progress (the second round is learn cards again) or when they leak into
+    /// the child's reads.
+    /// </summary>
+    [Fact]
+    public async Task Ansicht_Kommt_Nach_Ihren_Lernkarten_Zur_Abfrage()
+    {
+        var s = await SetupAsync(introduced: false);
+        var before = Snapshot(s);
+
+        var first = await TestApi.StartPositionSessionAsync(s.View, s.PlanId, s.PositionId);
+        var learn = await CardsAsync(s.View, s, first);
+        Assert.NotEmpty(learn);
+        Assert.All(learn, card => Assert.True(IsLearnCard(card), card.ToString()));
+        foreach (var card in learn)
+        {
+            var index = card.GetProperty("itemIndex").GetInt32();
+            var recall = await ReviewAsync(s.View, s, first, index, Words[index].Item1);
+            Assert.True(recall.GetProperty("wasCorrect").GetBoolean(), recall.ToString());
+        }
+        var end = await s.View.PostAsJsonAsync($"{TestApi.PracticeBase(s.PlanId, s.PositionId)}/{first}/end", new { });
+        Assert.True(end.IsSuccessStatusCode, await end.Content.ReadAsStringAsync());
+
+        var quiz = await CardsAsync(s.View, s, await TestApi.StartPositionSessionAsync(s.View, s.PlanId, s.PositionId));
+
+        Assert.NotEmpty(quiz);
+        Assert.All(quiz, card => Assert.False(IsLearnCard(card), card.ToString()));
+        Assert.Equal(before, Snapshot(s));
+        var own = await CardsAsync(s.Child, s, await TestApi.StartPositionSessionAsync(s.Child, s.PlanId, s.PositionId));
+        Assert.All(own, card => Assert.True(IsLearnCard(card), card.ToString()));
+    }
+
+    /// <summary>
     /// AK 9: an expired view token is refused. A statement of intent: the token is built by hand, so the case turns red
     /// only when lifetime validation is switched off for every token - the one-hour lifetime of an issued view token is
     /// asserted in <see cref="Supervisor_Bekommt_Ein_Token_Mit_Der_Sicht_Des_Kindes"/>.
@@ -302,14 +337,14 @@ public class ImpersonationTests(PuglingWebAppFactory factory) : IClassFixture<Pu
         Assert.Equal(HttpStatusCode.Unauthorized, res.StatusCode);
     }
 
-    private async Task<Setup> SetupAsync()
+    private async Task<Setup> SetupAsync(bool introduced = true)
     {
         // Noon UTC of the real day, so no day boundary sits inside a case.
         var start = new DateTimeOffset(DateTime.UtcNow.Date.AddHours(12), TimeSpan.Zero);
         factory.Clock.FreezeAt(start);
         var father = await TestApi.AdultAsync(factory);
         var exerciseId = await TestApi.CreateVocabExerciseAsync(father, Words);
-        var (planId, positionId) = TestApi.SeedLeitnerPosition(factory, exerciseId, (int)TestStage.FreeText);
+        var (planId, positionId) = TestApi.SeedLeitnerPosition(factory, exerciseId, (int)TestStage.FreeText, introduced: introduced);
         var today = DateOnly.FromDateTime(start.UtcDateTime);
         using (var scope = factory.Services.CreateScope())
         {
@@ -319,7 +354,7 @@ public class ImpersonationTests(PuglingWebAppFactory factory) : IClassFixture<Pu
             plan.EndDate = today.AddDays(30);
             // Introduced a month ago (asked typed whatever the box, B-476), all due today. Word 0 has not paid its
             // new-word bonus yet, so a right answer would pay the child - the coins the view must report and not book.
-            foreach (var prog in db.PositionItemProgress.Where(p => p.PlanPositionId == positionId))
+            foreach (var prog in introduced ? db.PositionItemProgress.Where(p => p.PlanPositionId == positionId).ToList() : [])
             {
                 prog.Box = 3;
                 prog.DueOn = today;
@@ -333,6 +368,12 @@ public class ImpersonationTests(PuglingWebAppFactory factory) : IClassFixture<Pu
         var view = WithToken((await issued.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString()!);
         return new Setup(father, await TestApi.ChildAsync(factory), view, planId, positionId);
     }
+
+    private static async Task<List<JsonElement>> CardsAsync(HttpClient client, Setup s, int sessionId) =>
+        (await client.GetFromJsonAsync<List<JsonElement>>($"{TestApi.PracticeBase(s.PlanId, s.PositionId)}/{sessionId}/cards"))!;
+
+    private static bool IsLearnCard(JsonElement card) =>
+        card.TryGetProperty("learnCard", out var flag) && flag.ValueKind == JsonValueKind.True;
 
     private static string TestsBase(Setup s) => $"/api/v1/student/study-plans/{s.PlanId}/positions/{s.PositionId}/tests";
 

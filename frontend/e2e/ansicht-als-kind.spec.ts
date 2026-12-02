@@ -1,5 +1,5 @@
 import { test, expect, type APIRequestContext } from "@playwright/test";
-import { introduceAndQuiz, pfadStart, sohnLogin, vaterLogin } from "./helpers";
+import { introduceAndQuiz, pfadStart, vaterLogin } from "./helpers";
 
 /*
  * B-1442, AK 10 – der Rollengang zur „Ansicht als Kind": der Vater öffnet auf der Kind-Seite die Arcade mit dem Stand
@@ -8,8 +8,8 @@ import { introduceAndQuiz, pfadStart, sohnLogin, vaterLogin } from "./helpers";
  * Truhe unberührt bleiben, hält der Server (`ImpersonationTests`); hier zählt der Weg durch die Oberfläche.
  *
  * Eigenes Kind: je Kind und Fach ist genau ein aktiver Plan spielbar. Selbsteinschätzung mit Leitner, damit jede
- * gewusste Karte Münzen brächte, die die Ansicht mit „zählt nicht" zeigt. Das Kind lernt die Wörter vorher selbst kennen:
- * die Ansicht speichert keine Einführung, eine nie gesehene Karte bliebe darin also eine Lernkarte.
+ * gewusste Karte Münzen brächte, die die Ansicht mit „zählt nicht" zeigt. Die Wörter sind neu: der Vater lernt sie wie
+ * das Kind erst auf Lernkarten kennen und kommt danach zur Abfrage – obwohl die Ansicht keine Einführung speichert.
  */
 
 const RUN = Date.now().toString(36).slice(-5);
@@ -22,7 +22,7 @@ async function postId(request: APIRequestContext, url: string, headers: Record<s
   return (await res.json()).id as number;
 }
 
-test("Vater sieht als Kind, spielt eine Runde und beendet – beim Kind zählt nichts", async ({ browser, page, request }) => {
+test("Vater sieht als Kind, spielt eine Runde und beendet – beim Kind zählt nichts", async ({ page, request }) => {
   const login = await request.post("/api/v1/auth/adult", { data: { adultId: 1, pin: "0000" } });
   expect(login.ok(), await login.text()).toBeTruthy();
   const vater = { Authorization: `Bearer ${(await login.json()).token}` };
@@ -50,13 +50,6 @@ test("Vater sieht als Kind, spielt eine Runde und beendet – beim Kind zählt n
     const c = await res.json() as { coins: number; gems: number };
     return { coins: c.coins, gems: c.gems };
   };
-
-  // Das Kind lernt die Wörter heute kennen und hört vor der Abfrage auf.
-  const kind = await (await browser.newContext()).newPage();
-  await sohnLogin(kind, { id: String(childId), pin });
-  await pfadStart(kind, "practice");
-  await introduceAndQuiz(kind, WORDS.length);
-  await kind.context().close();
   const vorher = await wallet();
 
   // AK 1: der Knopf auf der Kind-Seite öffnet die Arcade mit dem Band – ohne PIN des Kindes.
@@ -71,11 +64,12 @@ test("Vater sieht als Kind, spielt eine Runde und beendet – beim Kind zählt n
   await expect(page.getByText("In der Ansicht als Kind nicht verfügbar.")).toBeVisible();
   await page.getByRole("link", { name: /Pfad/ }).click();
 
-  // Eine Abfrage-Runde wie das Kind, mit „Gewusst!" je Karte.
+  // Eine Runde wie das Kind: neue Wörter auf Lernkarten kennenlernen, dann die Abfrage mit „Gewusst!" je Karte.
   await pfadStart(page, "practice");
   const counter = page.locator(".pill.cyan", { hasText: /Karte \d+ \/ \d+/ });
   await expect(counter).toBeVisible();
   const total = Number((await counter.textContent())!.match(/\/ (\d+)/)![1]);
+  await introduceAndQuiz(page, total);
   for (let i = 0; i < total; i++) {
     await expect(counter).toHaveText(new RegExp(`Karte ${i + 1} / `));
     await page.getByRole("button", { name: "Aufdecken 🔄" }).click();
