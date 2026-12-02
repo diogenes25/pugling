@@ -124,3 +124,8 @@ Der Lader prüft die Grundform nicht.
 | A3 | backend/Pugling.Api/Controllers/Creator/ExerciseControllers.cs:712 | red | red | |
 | A4 | backend/Pugling.Api/Controllers/Creator/ExerciseControllers.cs:738 | red | red | |
 | P1 | .claude/skills/lehrwerk-aufbereiten/laden.py:243 | red | red | |
+- **2026-12-02** — `pugling-reviewer` (Sprint 1b): zu B-1221 keine 🔴/🟡. Bestätigt: Die gemeinsame Suche über verbundene
+  Wörter kann kein Wort falsch zuordnen. Ein vom Tokenizer zerlegtes Wort fällt aufs Anlegen zurück, wie vorher. Homonyme
+  mit anderer Bedeutung werden übersprungen. Die Formen werden im Speicher verglichen. 🟢 behoben ohne Zählung: Gegentest
+  `test_schon_verknuepfte_form_bekommt_keinen_patch`; ohne ihn blieb die Mutante `unlinked = "baseFormKey" in body` grün.
+  🟢 hingenommen: Verglichen wird nur die Übersetzung, nicht die Alternativen eines Eintrags (innerhalb Entscheidung 1).
