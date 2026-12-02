@@ -74,6 +74,14 @@ public sealed partial class DaySummaryWriter(IChatClient chat, SupervisorApi sup
         return new DaySummaryOutcome(day, rows, text, [], !dryRun);
     }
 
+    /// <summary>
+    /// The closed days of the evaluated window whose summary a catch-up made stale (B-1432): the nightly run writes them again,
+    /// so "the next run replaces it" holds for a catch-up of any day, not only of yesterday.
+    /// </summary>
+    public async Task<IReadOnlyList<DateOnly>> StaleDaysAsync(int childId, CancellationToken ct) =>
+        [.. (await supervisor.ListEvaluationsAsync(childId, ct)).Where(r => !r.Live && r.SummaryStale)
+            .Select(r => r.Day).Distinct().Order()];
+
     /// <summary>The rules a summary must pass; empty means accepted.</summary>
     public static IReadOnlyList<string> Validate(string? text, IReadOnlySet<int> allowed)
     {

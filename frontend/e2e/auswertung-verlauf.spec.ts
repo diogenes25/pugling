@@ -123,7 +123,8 @@ test("Der Vater liest die Zusammenfassung des Vortags neben den Zahlen", async (
   const positionId = await postId(request, `/api/v1/supervisor/study-plans/${planId}/positions`, vater,
     { exerciseId, stage: 4, cadence: "Daily", useLeitner: true });
 
-  // Der Nachtrag: der Vater spielt für gestern eine Übungsrunde des Kindes – das gibt gestern eine Zeile mit Zahlen.
+  // Der Nachtrag: der Vater spielt für gestern eine Übungsrunde (Kennenlernen – eine Lernkarte trägt kein Urteil) und einen
+  // Test des Kindes nach; erst die gewertete Testantwort gibt gestern eine Zeile mit Zahlen.
   const prac = `/api/v1/student/study-plans/${planId}/positions/${positionId}/practice-sessions`;
   const sessionId = await postId(request, prac, vater, { day: gestern });
   for (let i = 0; i < 5; i++) {
@@ -132,6 +133,11 @@ test("Der Vater liest die Zusammenfassung des Vortags neben den Zahlen", async (
     const res = await request.post(`${prac}/${sessionId}/review`, { headers: vater, data: { itemIndex: next.card.itemIndex, givenAnswer: `owl${run}` } });
     expect(res.ok(), await res.text()).toBeTruthy();
   }
+
+  const tests = `/api/v1/student/study-plans/${planId}/positions/${positionId}/tests`;
+  const attemptId = await postId(request, tests, vater, { day: gestern }, "attemptId");
+  const submit = await request.post(`${tests}/${attemptId}/submit`, { headers: vater, data: { answers: [{ itemIndex: 0, givenAnswer: "Eule" }] } });
+  expect(submit.ok(), await submit.text()).toBeTruthy();
 
   const text = `Gestern hat das Kind ein neues Wort kennengelernt. Ruhiger Tag ${run}.`;
   const put = await request.put(`/api/v1/supervisor/children/${childId}/evaluations/${gestern}/summary`, { headers: vater, data: { text } });

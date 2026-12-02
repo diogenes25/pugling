@@ -390,6 +390,47 @@ public class ZusammenfassungTests : IClassFixture<LerntageWebAppFactory>
     }
 
     /// <summary>
+    /// B-1432 decision 1 ("the next summary run replaces it"): the nightly run without <c>--day</c> writes yesterday and also every
+    /// day of the window whose summary a catch-up made stale - otherwise a catch-up for an older day kept its flag until someone
+    /// passed <c>--day</c> by hand. Here "yesterday" of the agent's real clock has no rows on the frozen server, so only the
+    /// stale Friday is written. Red if the run writes only yesterday (Friday keeps the old text and the flag).
+    /// </summary>
+    [Fact]
+    public async Task Nachtlauf_schreibt_veraltete_Tage_im_Fenster_neu()
+    {
+        var s = await SetupAsync();
+        await OkJsonAsync(await s.Father.PutAsJsonAsync(s.SummaryUrl(Friday), new { text = "vor dem Nachtrag" }));
+        Write(db =>
+        {
+            var first = db.ItemReviewEvents.First(e => e.ChildId == s.ChildId && e.Day == Friday);
+            db.ItemReviewEvents.Add(new ItemReviewEvent
+            {
+                ChildId = first.ChildId,
+                ItemId = first.ItemId,
+                ExerciseId = first.ExerciseId,
+                VocabularyId = first.VocabularyId,
+                PlanPositionId = first.PlanPositionId,
+                Source = ItemReviewSource.Practice,
+                StageValue = first.StageValue,
+                GivenAnswer = "hallo",
+                WasCorrect = true,
+                BoxBefore = 1,
+                Day = Friday,
+                At = new DateTime(2026, 11, 30, 12, 1, 0, DateTimeKind.Utc),
+            });
+        });
+        factory.Clock.FreezeAt(new DateTimeOffset(2026, 11, 30, 12, 5, 0, TimeSpan.Zero));
+        Assert.All(await FridayRowsAsync(s), r => Assert.True(r.GetProperty("summaryStale").GetBoolean()));
+        var chat = new FakeChatClient("""{"text":"Am Freitag hat er 2 Wörter richtig beantwortet."}""");
+
+        Assert.Equal(0, await SummaryAgent(chat).RunAsync(CommandLine.Parse(["summary", "--child", $"{s.ChildId}"]),
+            CancellationToken.None));
+
+        Assert.Equal("Am Freitag hat er 2 Wörter richtig beantwortet.", StoredText(s.ChildId, Friday));
+        Assert.All(await FridayRowsAsync(s), r => Assert.False(r.GetProperty("summaryStale").GetBoolean()));
+    }
+
+    /// <summary>
     /// B-1431: the date the agent shows the model may stand in the text - day, month and year of the summarised day - and a digit
     /// run too long for an <c>int</c> is a rule breach, not a crash. Red if month or year are missing from the allowed numbers (two
     /// breaches for "27.11.2026"), or if the parse goes back to <c>int.Parse</c> (an <c>OverflowException</c>).

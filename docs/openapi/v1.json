@@ -39690,7 +39690,7 @@
           },
           "summaryStale": {
             "type": "boolean",
-            "description": "The summary was written before the day was last evaluated - a catch-up (B-1028) changed the figures after\nit (B-1432). The text stays readable; the next summary run replaces it.",
+            "description": "The summary was written before the day was last evaluated - a catch-up (B-1028) reopened the day after it,\nso its figures may have changed (B-1432). The text stays readable; the next summary run replaces it.",
             "default": false
           }
         },

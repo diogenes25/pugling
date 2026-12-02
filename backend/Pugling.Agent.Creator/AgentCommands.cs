@@ -515,18 +515,30 @@ public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, 
     }
 
     /// <summary>
-    /// A few sentences about one evaluated day (B-739, <c>summary --child &lt;id&gt; [--day JJJJ-MM-TT]</c>, default yesterday),
-    /// stored beside the day's figures in the father's evaluation. Exit 0 when written (or a dry run), 1 when no draft passed
-    /// the rules, 3 when the day has no stored figures.
+    /// A few sentences about evaluated days (B-739, <c>summary --child &lt;id&gt; [--day JJJJ-MM-TT]</c>), stored beside the day's
+    /// figures in the father's evaluation: the named day, or yesterday plus every stale day of the window (B-1432). Exit 1 when a
+    /// day's draft failed the rules, else 0 when one was written (or a dry run), 3 when no day had stored figures.
     /// </summary>
     private async Task<int> SummaryAsync(CommandLine command, CancellationToken ct)
     {
         var writer = summaries ?? throw new InvalidOperationException("No DaySummaryWriter registered.");
         var childId = command.RequiredInt("child");
-        var day = ParseDate(command, "day") ?? Today.AddDays(-1);
         var dryRun = command.Flag("dry-run");
-        var outcome = await writer.RunAsync(childId, day, dryRun, ct);
+        // A named day is that day alone. The nightly run (no --day) writes yesterday and every day of the window whose summary a
+        // catch-up made stale (B-1432), so the flag in the father's evaluation does not stay until someone runs a day by hand.
+        IReadOnlyList<DateOnly> days = ParseDate(command, "day") is { } named
+            ? [named]
+            : [.. new[] { Today.AddDays(-1) }.Union(await writer.StaleDaysAsync(childId, ct)).Order()];
 
+        var exits = new List<int>();
+        foreach (var day in days) exits.Add(await SummaryOfDayAsync(writer, childId, day, dryRun, ct));
+        // Failed beats done beats nothing to do: one failed day makes the run fail, as one written day makes it done.
+        return exits.Contains(1) ? 1 : exits.Contains(0) ? 0 : 3;
+    }
+
+    private static async Task<int> SummaryOfDayAsync(DaySummaryWriter writer, int childId, DateOnly day, bool dryRun, CancellationToken ct)
+    {
+        var outcome = await writer.RunAsync(childId, day, dryRun, ct);
         if (outcome.Rows.Count == 0)
         {
             Console.WriteLine($"Für Kind {childId} gibt es am {day:yyyy-MM-dd} keine gespeicherte Auswertung "
@@ -535,11 +547,12 @@ public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, 
         }
         if (outcome.Violations.Count > 0)
         {
-            Console.Error.WriteLine("Die Zusammenfassung hat die Regeln auch nach der Reparatur-Runde nicht bestanden – nichts gespeichert:");
+            Console.Error.WriteLine($"Die Zusammenfassung vom {day:yyyy-MM-dd} hat die Regeln auch nach der Reparatur-Runde nicht bestanden – "
+                                    + "nichts gespeichert:");
             foreach (var violation in outcome.Violations) Console.Error.WriteLine($"  - {violation}");
             return 1;
         }
-        Console.WriteLine(outcome.Text);
+        Console.WriteLine($"{day:yyyy-MM-dd}: {outcome.Text}");
         Console.WriteLine(outcome.Written
             ? $"Gespeichert an der Tagesauswertung vom {day:yyyy-MM-dd}."
             : "Trockenlauf – es wurde nichts gespeichert.");
@@ -1115,7 +1128,8 @@ public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, 
                                    „Förderung JJJJ-MM-TT“. Keine Position, kein Plan: Pflicht wird sie erst
                                    mit assign --tag. Ohne schwache Wörter oder schon vorhanden: Exit 3)
           pugling-creator summary  --child <id> [--day JJJJ-MM-TT] [--dry-run]
-                                   (zwei, drei Sätze zur Tagesauswertung, Standard gestern; erscheinen im
+                                   (zwei, drei Sätze zur Tagesauswertung, Standard gestern und jeder durch
+                                   einen Nachtrag veraltete Tag der letzten 28 Tage; erscheinen im
                                    Vater-Web neben den Zahlen. Nur Zahlen aus der Auswertung; ein Tag ohne
                                    gespeicherte Auswertung: Exit 3)
           pugling-creator homework --child <id> [--from JJJJ-MM-TT] [--to JJJJ-MM-TT]

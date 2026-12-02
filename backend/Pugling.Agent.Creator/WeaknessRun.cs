@@ -36,7 +36,7 @@ public sealed class WeaknessRun(CreatorPipeline pipeline, CreatorApi creator)
     public async Task<WeaknessOutcome> RunAsync(GenerationRequest request, DateOnly today, bool countGiven, CancellationToken ct)
     {
         var childId = request.ChildId
-                      ?? throw new AgentUsageException("--mode weakness braucht --child <id>: die schwachen Wörter gehören zu einem Kind.");
+                      ?? throw new AgentUsageException("Ein Förderlauf braucht ein Kind (ChildId fehlt in der Anfrage).");
         // An unattended run must not leave an exercise behind that contradicts its own solutions: below 100 % it is taken back.
         var weak = request with { UseWeakWords = true, Strict = true };
         var tagName = TagName(today);

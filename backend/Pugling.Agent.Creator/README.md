@@ -305,7 +305,9 @@ dotnet run --project backend/Pugling.Agent.Creator -- summary --child 1
   nicht leer, höchstens drei Sätze und 400 Zeichen, **keine Zahl, die nicht in der Auswertung steht** – eine Reparatur-Runde,
   danach wird nichts gespeichert (Exit 1). Gespeichert wird über `PUT supervisor/children/{id}/evaluations/{tag}/summary`;
   ein zweiter Lauf ersetzt den Text. Der Vater liest ihn im Vater-Web unter den Zahlen des Tages, das Kind nie. Ein Tag
-  ohne gespeicherte Auswertung (heute, Lücke, älter als 28 Tage): Exit 3 ohne Modellaufruf.
+  ohne gespeicherte Auswertung (heute, Lücke, älter als 28 Tage): Exit 3 ohne Modellaufruf. Ohne `--day` schreibt der Lauf
+  gestern **und** jeden Tag der letzten 28, dessen Sätze ein Nachtrag veraltet hat (B-1432: das Vater-Web zeigt solche Sätze mit
+  „geschrieben vor dem Nachtrag“). „Heute“ liest der Agent in der Zone `Agent:TimeZone` (Vorgabe `Europe/Berlin`, wie der Server).
 - **„Nachts“** heißt: der Betreiber legt die beiden Aufrufe je Kind in die Windows-Aufgabenplanung. Einen Zeitgeber im
   Backend gibt es dafür nicht, und der Tagesplaner hängt nicht an diesem Lauf – fällt Ollama aus, entsteht der Tagesplan
   trotzdem, nur ohne neue Förder-Übung und ohne Sätze.

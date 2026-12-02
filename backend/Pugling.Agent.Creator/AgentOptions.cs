@@ -65,5 +65,18 @@ public sealed class AgentOptions
 
     /// <summary>Today in <see cref="TimeZone"/>.</summary>
     public DateOnly Today(TimeProvider time) =>
-        DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(time.GetUtcNow().UtcDateTime, TimeZoneInfo.FindSystemTimeZoneById(TimeZone)));
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(time.GetUtcNow().UtcDateTime, Zone()));
+
+    // An unknown zone is a configuration error naming the setting, not a bare TimeZoneNotFoundException mid-run.
+    private TimeZoneInfo Zone()
+    {
+        try
+        {
+            return TimeZoneInfo.FindSystemTimeZoneById(TimeZone);
+        }
+        catch (Exception ex) when (ex is TimeZoneNotFoundException or InvalidTimeZoneException)
+        {
+            throw new AgentUsageException($"Agent:TimeZone '{TimeZone}' ist keine bekannte Zeitzone (Vorgabe: Europe/Berlin, wie LearningDay:TimeZone).");
+        }
+    }
 }
