@@ -362,4 +362,9 @@ trägt eine Etappe, aber kein XL: alles hängt an einem Feld und einer Maskierun
   (2) Wortkasten-Stufe ohne Zeile bestätigt. (3) Retro-Vorschlag landet die Orchestrierung nach dem Merge.
 - **2026-12-02** — Neuer Sprint (1b) auf Auftrag des Nutzers über die Orchestrierung, Fünfer-Zähler neu: zuerst das fehlende
   Re-Review über die Fixes von Sprint 1.
-
+- **2026-12-02** — Re-Review `pugling-reviewer` (Sprint 1b, ganzer Diff `46ae88ad..`): keine 🔴, ein 🟡, drei 🟢. 🟡 behoben
+  (Zähler Sprint 1b: 1): Ein Paar mit Komma zu einer Lösung mit Apostroph („isn't,“) wurde nicht ausgeblendet. Der einfache
+  Schnitt zerlegte es in „isn“ und „t“. Jetzt wird auch mit den Tokens der Dekodierung verglichen. Rote Probe
+  `Paar_mit_Apostroph_und_Komma_wird_ausgeblendet` an `:192`: erwartet „“, gemessen „isn't,“. Nach dem Fix ist der Filter grün.
+  Bestätigt hat der Reviewer CardFacets/B-524, die Senke, die Löschsperre und die Eigenpaar-Prüfung (sie leckt nicht).
+  🟢 `ClozeText` nimmt `decoding` ungeprüft an: steht schon in B-1420.

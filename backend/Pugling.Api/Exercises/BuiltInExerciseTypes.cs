@@ -652,7 +652,9 @@ internal static partial class ClozeGaps
     private static bool Spells(WordPair pair, HashSet<string> words)
     {
         var normalized = StageMechanics.Normalize(pair.LearningWord);
+        // Both cuts: the decoder's tokens keep an apostrophe ("isn't," -> "isn't"), the plain split does not ("l'école" -> "école").
         return words.Contains(normalized)
+            || BirkenbihlDecodingService.Tokenize(normalized).Any(words.Contains)
             || NonWord().Split(normalized).Any(part => part.Length > 0 && words.Contains(part));
     }
 

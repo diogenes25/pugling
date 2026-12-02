@@ -172,6 +172,27 @@ public class ClozeDecodingTests(PuglingWebAppFactory factory) : IClassFixture<Pu
     }
 
     /// <summary>
+    /// Re-review fix: a solution with an apostrophe ("isn't") is one token, and its hand-written pair with a comma ("isn't,")
+    /// split at every non-letter gave "isn" and "t" - neither a solution word. The neighbour gap's card then showed it.
+    /// </summary>
+    [Fact]
+    public async Task Paar_mit_Apostroph_und_Komma_wird_ausgeblendet()
+    {
+        var father = await TestApi.AdultAsync(_factory);
+        object[] pairs = [Pair("He", "er"), Pair("isn't,", "ist nicht"), Pair("Tom", "Tom")];
+        var exerciseId = await CreateAsync(father, new
+        {
+            text = "He {{1}} {{2}}.",
+            gaps = new[] { new { index = 1, answer = "isn't", decoding = pairs }, new { index = 2, answer = "Tom", decoding = pairs } },
+        });
+
+        var cards = (await CardsAsync(exerciseId, ClozeStage.TranslationFreeText)).EnumerateArray()
+            .OrderBy(c => c.GetProperty("gapIndex").GetInt32()).ToList();
+
+        Assert.All(cards, card => Assert.Equal([("He", "er", null), ("", "ist nicht", null), ("", "Tom", null)], Decoding(card)));
+    }
+
+    /// <summary>
     /// Review fix (the B-386/B-387 pattern): a store entry a gap's decoding links cannot be deleted - the next unchanged PUT
     /// of the exercise would answer invalid_reference, and the editor sends the id back as it is.
     /// </summary>
