@@ -26,4 +26,18 @@ public class ChildSubjectLevel
 
     /// <summary>The learning day of the last evaluation; a second evaluation on the same day changes nothing.</summary>
     public DateOnly EvaluatedOn { get; set; }
+
+    /// <summary>
+    /// B-745: the latest class test of the subject put the level below its prediction. While set, a better measure does not
+    /// lift the level at once but only after it held for <see cref="Services.Student.SubjectLevelService.LoweringIntervalDays"/>
+    /// days (<see cref="BetterSince"/>); then the anchor falls. Lowering is not affected.
+    /// </summary>
+    public bool ExamAnchored { get; set; }
+
+    /// <summary>
+    /// B-745: the first learning day of the current run of evaluations that measured better than <see cref="Level"/> while
+    /// <see cref="ExamAnchored"/>; <c>null</c> = no such run. An evaluation that is not better ends the run; a day without
+    /// an evaluation does not.
+    /// </summary>
+    public DateOnly? BetterSince { get; set; }
 }

@@ -540,11 +540,17 @@ namespace Pugling.Api.Data.Migrations
                     b.Property<int>("BestLevel")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateOnly?>("BetterSince")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("ChildId")
                         .HasColumnType("INTEGER");
 
                     b.Property<DateOnly>("EvaluatedOn")
                         .HasColumnType("TEXT");
+
+                    b.Property<bool>("ExamAnchored")
+                        .HasColumnType("INTEGER");
 
                     b.Property<DateOnly?>("LastLoweredOn")
                         .HasColumnType("TEXT");

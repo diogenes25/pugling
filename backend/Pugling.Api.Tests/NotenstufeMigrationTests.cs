@@ -47,11 +47,12 @@ public sealed class NotenstufeMigrationTests
                 Assert.True(await db.Subjects.AnyAsync(s => s.Id == subjectId));
                 Assert.False(await db.ChildSubjectLevels.AnyAsync());
 
-                var day = new DateOnly(2026, 11, 23);
-                db.ChildSubjectLevels.Add(new ChildSubjectLevel { ChildId = childId, SubjectId = subjectId, Level = 3, BestLevel = 3, EvaluatedOn = day });
-                await db.SaveChangesAsync();
-                db.ChildSubjectLevels.Add(new ChildSubjectLevel { ChildId = childId, SubjectId = subjectId, Level = 2, BestLevel = 2, EvaluatedOn = day });
-                await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
+                // Raw SQL, not the model: the schema stands at the target migration, and the current model carries columns
+                // later migrations added (B-745), which the INSERT of an entity would name.
+                const string insert =
+                    "INSERT INTO ChildSubjectLevels (ChildId, SubjectId, Level, BestLevel, EvaluatedOn) VALUES ({0}, {1}, {2}, {2}, '2026-11-23')";
+                await db.Database.ExecuteSqlRawAsync(insert, childId, subjectId, 3);
+                await Assert.ThrowsAsync<SqliteException>(() => db.Database.ExecuteSqlRawAsync(insert, childId, subjectId, 2));
             }
         }
         finally

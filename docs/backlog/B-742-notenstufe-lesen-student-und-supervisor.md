@@ -11,6 +11,7 @@ vertragsbruch: nein
 quelle: B-682
 grund: ""
 ersetzt_durch: []
+nachgeschaut: "2026-12-02"
 ---
 
 # B-742 · Die Notenstufe lesen: ein Endpunkt fürs Kind, einer für den Vater
@@ -134,3 +135,4 @@ Dienst, ein DTO.
   Supervisor), AK-5-Endpunkttest schwach (Tagesprüfung trägt `ChildSubjectLevelTests`).
 - **2026-11-24** — `/smoke-test` ersetzt durch die E2E `frontend/e2e/notenstufe.spec.ts` gegen eine Wegwerf-DB auf :5211
   (beide Endpunkte über die echte Oberfläche). `abgenommen`; Commit `4aae8d36`.
+- **2026-12-02** — Nachschau (Nachtlauf Spur a): AK 2 am Code geprüft (`ChildSubjectLevelsController` trägt `[Authorize(Roles = Supervisor)]` + `ChildOwnershipFilter`, `MySubjectLevelsController` liest nur `User.ChildId()`); im Rollengang zu B-745 an der Kopie lasen Vater (`children/4/subject-levels`) und Sohn (`me/subject-levels`) nach jeder Notenänderung dieselben Werte: kein Defekt.
