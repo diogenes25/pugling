@@ -355,7 +355,19 @@ public sealed class SupervisorApi(HttpClient http)
     public Task<FeedbackResponse> UpdateFeedbackAsync(int feedbackId, UpdateFeedbackDto dto, CancellationToken ct = default) =>
         Http.PatchAsync<FeedbackResponse>($"{Root}/feedback/{feedbackId}", dto, ct);
 
-    // ---------------------------------------------------------------- Homework (B-760)
+    // ---------------------------------------------------------------- School access & homework (B-654, B-760)
+
+    /// <summary>The child's WebUntis access without its password; <c>Configured</c> is false when none is set up (B-654).</summary>
+    public Task<SchoolAccountResponse> GetSchoolAccountAsync(int childId, CancellationToken ct = default) =>
+        Http.GetAsync<SchoolAccountResponse>($"{Root}/children/{childId}/school-account", ct);
+
+    /// <summary>Sets up or changes the child's WebUntis access; on a change an empty password keeps the stored one (B-654).</summary>
+    public Task<SchoolAccountResponse> SetSchoolAccountAsync(int childId, SetSchoolAccountDto dto, CancellationToken ct = default) =>
+        Http.PutAsync<SchoolAccountResponse>($"{Root}/children/{childId}/school-account", dto, ct);
+
+    /// <summary>Removes the child's WebUntis access with its stored password; <c>not_found</c> when none is set up (B-654).</summary>
+    public Task DeleteSchoolAccountAsync(int childId, CancellationToken ct = default) =>
+        Http.SendAsync(HttpMethod.Delete, $"{Root}/children/{childId}/school-account", null, ct);
 
     /// <summary>The child's homework from WebUntis for the period (both days inclusive), fetched live (B-654).</summary>
     public Task<IReadOnlyList<SchoolHomeworkResponse>> GetSchoolHomeworkAsync(int childId, DateOnly? from = null, DateOnly? to = null,

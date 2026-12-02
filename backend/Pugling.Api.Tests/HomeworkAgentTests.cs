@@ -1,4 +1,4 @@
-using System.Net.Http.Json;
+using System.Net;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Pugling.Agent.Creator;
@@ -70,11 +70,12 @@ public class HomeworkAgentTests(SchoolWebAppFactory host) : IClassFixture<School
         foreach (var (subjectId, seriesId, unitId) in books)
             await supervisor.CreateTextbookAsync(child.Id,
                 new CreateTextbookDto("Buch", null, subjectId, null, null, null, null, SeriesId: seriesId, CurrentUnitId: unitId));
-        var res = await Authenticated().PutAsJsonAsync($"/api/v1/supervisor/children/{child.Id}/school-account",
-            new { server = "nessa.webuntis.com", school = "test-gymnasium", userName = "eltern.test", password = "Pw-1234", studentId = StudentId });
-        res.EnsureSuccessStatusCode();
+        await supervisor.SetSchoolAccountAsync(child.Id, Access("Pw-1234"));
         return child.Id;
     }
+
+    private static SetSchoolAccountDto Access(string? password, int studentId = StudentId) =>
+        new("nessa.webuntis.com", "test-gymnasium", "eltern.test", password, studentId);
 
     private static WebUntisHomework Hw(long id, string subject, string text, DateOnly due, bool completed = false,
         string teacher = "Frau Muster", string? remark = null) =>
@@ -98,6 +99,40 @@ public class HomeworkAgentTests(SchoolWebAppFactory host) : IClassFixture<School
             Console.SetOut(previous);
         }
         return capture.ToString();
+    }
+
+    /// <summary>
+    /// B-1241: the school access round trip through <c>Pugling.Client</c> alone - read, set, change without a password, delete. Red
+    /// if a method hits a wrong route or verb: the second read would still see the old access, the change would not keep the
+    /// password, or the second delete would not answer <c>not_found</c>.
+    /// </summary>
+    [Fact]
+    public async Task Client_Liest_Setzt_Aendert_Und_Loescht_Den_Schulzugang()
+    {
+        var supervisor = new SupervisorApi(Authenticated());
+        var child = await supervisor.CreateChildAsync(new CreateChildDto(TestApi.UniqueName("Zugangskind"), null, 6, null, "1357"));
+
+        Assert.False((await supervisor.GetSchoolAccountAsync(child.Id)).Configured);
+
+        var set = await supervisor.SetSchoolAccountAsync(child.Id, Access("Client-Pw-31"));
+        Assert.True(set.Configured);
+        Assert.Equal("eltern.test", set.UserName);
+        Assert.Equal(StudentId, set.StudentId);
+
+        // A change without a password keeps the stored one: the next fetch still logs in with it.
+        Assert.Equal(815, (await supervisor.SetSchoolAccountAsync(child.Id, Access(null, studentId: 815))).StudentId);
+        var read = await supervisor.GetSchoolAccountAsync(child.Id);
+        Assert.True(read.Configured);
+        Assert.Equal(815, read.StudentId);
+        _fake.Next = (_, _, _) => [];
+        await supervisor.GetSchoolHomeworkAsync(child.Id);
+        Assert.Equal("Client-Pw-31", _fake.LastLogin!.Password);
+
+        await supervisor.DeleteSchoolAccountAsync(child.Id);
+        Assert.False((await supervisor.GetSchoolAccountAsync(child.Id)).Configured);
+        var again = await Assert.ThrowsAsync<PuglingApiException>(() => supervisor.DeleteSchoolAccountAsync(child.Id));
+        Assert.Equal(HttpStatusCode.NotFound, again.StatusCode);
+        Assert.Equal("not_found", again.Code);
     }
 
     /// <summary>
