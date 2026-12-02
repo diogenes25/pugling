@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/katalog, rolle/creator, rolle/student, lerntechnik/vokabeln]
+tags: [typ/story, status/verworfen, bereich/katalog, rolle/creator, rolle/student, lerntechnik/vokabeln]
 aliases: [Vokabel-Store nur Wort und Übersetzung, Wortart beim Buchimport, Genus und Stammformen aus dem Lehrwerk]
-status: geschaetzt
+status: verworfen
 prio: P2
 art: Wunsch
 groesse: M
@@ -9,9 +9,9 @@ wo: doku
 migration: nein
 vertragsbruch: nein
 quelle: "Chat mit dem Vater, 2026-11-17 (Frage: ist der Store mehr als eine 1:1-Übersetzung?)"
-grund: ""
-ersetzt_durch: []
-wartet_auf: "Vater: als gegenstandslos durch B-647 verwerfen oder die Abweichungen (Pflicht, Werte, Überschreiben) nachbauen?"
+grund: "gegenstandslos durch B-647 (abgenommen): Spalte wortart, Laden mit Wortart und Grammatik; dessen Entscheidungen gelten (optionale Spalte, deutsche Werte, die TSV ist die Quelle der Grammatik). Datenläufe AK 2/AK 4 → B-1220"
+ersetzt_durch: [B-647]
+wartet_auf: ""
 ---
 
 # B-631 · Der Buchimport füllt vom Vokabel-Store nur Wort und Übersetzung
@@ -252,4 +252,8 @@ Geschätzt am 2026-11-17 gegen `cc0ec770`.
   Ob die Story damit gegenstandslos ist (`verworfen`) oder ob diese drei Abweichungen nachgebaut werden sollen, entscheidet
   der Vater. Beide Wege widersprechen sonst einer abgenommenen Entscheidung. AK 2 und AK 4 sind Datenläufe gegen die echte
   DB und gehören nicht in einen Nachtlauf.
+- **2026-12-02** — **verworfen**, gegenstandslos durch B-647. Stellvertretend auf Anweisung des Nutzers (Orchestrierung,
+  2026-12-02: „Beantworte die offenen Fragen der 4 Läufe nach deinen eigenen Empfehlungen“): Es gelten die abgenommenen
+  Entscheidungen von B-647 (optionale Spalte, deutsche Werte, die TSV ist die Quelle der Grammatik). Die drei Abweichungen
+  werden nicht nachgebaut. Die Datenläufe AK 2/AK 4 gehören zu B-1220.
 

@@ -261,3 +261,10 @@ E2E 2/2 (Stand 25c2188e); `test_laden.py` 18/18; Mutanten Sprint 1 27/27 rot, Sp
 1. **B-631:** als gegenstandslos durch B-647 verwerfen, oder die drei Abweichungen nachbauen (`wortart` als Pflichtspalte,
    englische Werte samt `Other`, vorhandene Wortart behalten und warnen statt überschreiben)?
 2. **Retro-Vorschlag Sprint 1b:** Komponententests mit Effekten unter `<StrictMode>` rendern.
+
+## Nachtrag — Antworten der Orchestrierung (2026-12-02)
+
+Stellvertretend auf Anweisung des Nutzers: (1) **B-631 verworfen**, gegenstandslos durch B-647 (`ersetzt_durch: [B-647]`,
+die Datenläufe gehören zu B-1220). (2) Den Retro-Vorschlag „StrictMode in Komponententests mit Effekten“ landet die
+Orchestrierung nach dem Merge in `frontend/CLAUDE.md`. Damit ist Spur c fertig.
+
