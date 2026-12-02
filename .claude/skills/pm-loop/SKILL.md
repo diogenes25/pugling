@@ -96,6 +96,10 @@ one: an exception keyed on the old boundary moves with it, a self-reported claim
 "is it empty?" guard has to read the filtered source. A loosening that only some callers want is a
 parameter without a default.
 
+**A story that adds a block to a start page measures it on the copy's real rows before the review** – the
+block's height and where the first path node lands at 375 px – and runs the full E2E suite, not a pick
+(B-220: 19 rows pushed the son's path three screens down; the tests' children had a handful of positions).
+
 **A new rule over data the supervisor enters (exams, timetable, pauses) gets a dry run on the copy's real
 rows before its tests** – real rows hold shapes the tests don't, such as an exam without exercises.
 

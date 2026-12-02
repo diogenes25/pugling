@@ -114,6 +114,14 @@ Neu seit dem 2026-12-02, Freigabe 11 an genau einer Stelle einschränkend:
     Fund als „vorhergesagt, ohne Zählung“. Grund: Der Nachtlauf vom 2026-12-02 endete bei 6,
     davon zwei Pflichtzeilen ohne Fehler; ohne sie stand er bei 4.
 
+Neu seit dem 2026-12-03, Freigabe 12 an genau einer Stelle erweiternd:
+13. Ebenso zählt die Anpassung eines Bestandstests NICHT, wenn eine gewollte Verhaltensänderung
+    der Story ihn kippt und der Entwickler-Brief diesen Test vorher mit Datei und Zeile benannt
+    hat („B-1417 lässt das Jahr weg → `Lektion.test.tsx:186` erwartet es“). Was der Brief nicht
+    vorhersagt, zählt weiter nach Freigabe 11. Grund: Nachtlauf b vom 2026-12-03 endete bei 6;
+    vier davon waren Tests, die ein Jahr als Literal prüften und durch die gewollte
+    Formatänderung fielen.
+
 Sonst gilt das Verfahren unverändert: Sprint-Ziel aus Rollensicht, rote Probe vor dem Fix,
 Rollengang als E2E, Nachschau als erste Pflichthandlung der Retro, Commits selbst setzen,
 Push bleibt bei mir.
