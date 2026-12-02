@@ -39,6 +39,9 @@ GENDERED = {"fr", "de", "es", "it"}
 # offline check has to know the same table - otherwise a run stops halfway with words already in the store.
 ARTICLES = {"de": (["der", "die", "das", "ein", "eine"], []), "en": (["the", "a", "an"], []),
             "fr": (["le", "la", "les", "un", "une", "des"], ["l'"])}
+# Mirrors VocabularyLimits in Pugling.Contracts (B-596): the server refuses a vocabulary exercise above MAX_WORDS and
+# assigns one below MIN_WORDS only on an explicit allowShortList. A drift here is loud (400), not silent.
+MIN_WORDS, MAX_WORDS = 5, 10
 
 
 def leading_article(text, language):
@@ -331,8 +334,9 @@ def check(book, words, exercises):
             meanings = [m.strip() for m in re.split(r"[,;/()]+", translation)]
             if hint and any(len(m) > 3 and contains_word(hint, m) for m in meanings):
                 warn.append(f"{name}:{line}: der Hinweis verrät die Übersetzung ({hint})")
-        if len(rows) < 3:
-            warn.append(f"{name}: nur {len(rows)} Wörter – der KI-Creator nutzt eine Wortliste erst ab 3")
+        if len(rows) < MIN_WORDS:
+            warn.append(f"{name}: nur {len(rows)} Wörter – eine Übung unter {MIN_WORDS} Wörtern weist der Vater nur "
+                        f"nach Rückfrage zu, und der KI-Creator nutzt die Liste nicht")
 
     titles = set()
     for n, e in enumerate(exercises, 1):
@@ -477,6 +481,39 @@ def vocab_notes(unit, rows):
     return head + (" Stolpersteine: " + "; ".join(pieces) + "." if pieces else "")
 
 
+def sized_sections(sections):
+    """Cuts the word-list sections of one unit to exercises of MIN_WORDS to MAX_WORDS words (B-596).
+
+    `sections` is a list of (label, items) in book order. A section below MIN_WORDS (often a page break while
+    photographing) joins its neighbour - the previous one, the next one for the first - as long as the unit has more
+    than one; then every section above MAX_WORDS is cut evenly into ceil(n / MAX_WORDS) parts titled "(Teil i/k)",
+    which keeps every part at MIN_WORDS or more for any n above MAX_WORDS (11 = 6 + 5). A whole unit below MIN_WORDS
+    stays one short list; the father assigns it on an explicit allowShortList.
+    """
+    merged = [(label, list(items)) for label, items in sections]
+    while len(merged) > 1:
+        short = next((i for i, (_, items) in enumerate(merged) if len(items) < MIN_WORDS), None)
+        if short is None:
+            break
+        into = short - 1 if short > 0 else 1
+        first, second = sorted((short, into))
+        merged[first] = (f"{merged[first][0]} + {merged[second][0]}", merged[first][1] + merged[second][1])
+        del merged[second]
+    out = []
+    for label, items in merged:
+        parts = -(-len(items) // MAX_WORDS)
+        if parts <= 1:
+            out.append((label, items))
+            continue
+        base, extra = divmod(len(items), parts)
+        start = 0
+        for i in range(parts):
+            size = base + (1 if i < extra else 0)
+            out.append((f"{label} (Teil {i + 1}/{parts})", items[start:start + size]))
+            start += size
+    return out
+
+
 def build_config(e):
     """Turns the cloze shortcuts into contract fields; everything else goes to the server as the author wrote it."""
     config = dict(e["config"])
@@ -578,10 +615,11 @@ def load(folder, book, words, exercises, args):
         vocab_ids = load_vocabulary(api, rows, r["source"], r["target"]) if rows else {}
         sections = list(dict.fromkeys(w["abschnitt"].strip() for _, w in rows))
         short = u.get("kurz") or f"Unit {u['nr']}"
-        for i, section in enumerate(sections, 1):
-            items = [{"vocabularyId": vocab_ids[cell(w, "wort")], "hint": cell(w, "hinweis") or None}
-                     for _, w in rows if w["abschnitt"].strip() == section]
-            label = u.get("abschnitte", {}).get(section, section)
+        sized = sized_sections([(u.get("abschnitte", {}).get(section, section),
+                                 [{"vocabularyId": vocab_ids[cell(w, "wort")], "hint": cell(w, "hinweis") or None}
+                                  for _, w in rows if w["abschnitt"].strip() == section])
+                                for section in sections])
+        for i, (label, items) in enumerate(sized, 1):
             plan.append({"unit": u["nr"], "typ": "vocabulary", "titel": f"{short} · Wörter {label}",
                          "reihenfolge": i, "grammatik": [],
                          "beschreibung": f"Wortliste {label}, {short} ({len(items)} Einträge).",

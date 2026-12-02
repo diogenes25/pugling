@@ -641,6 +641,14 @@ function PositionFields({ value, onChange, stages, nacharbeit = false, staged = 
 }
 
 /** Katalog-Übung über eine Filterleiste finden und als Position hinzufügen (übrige Werte erbt die Position). */
+/** Spiegelt `VocabularyLimits.MinWords` (B-596): darunter weist der Server eine Vokabelliste nur mit `allowShortList` zu. */
+export const MIN_WOERTER_JE_LISTE = 5;
+
+/** Eine Vokabelübung mit Wörtern, aber weniger als {@link MIN_WOERTER_JE_LISTE} – nur für sie gibt es die Rückfrage. */
+export function istKurzeVokabelliste(ex: { type: string; itemCount?: number | null } | undefined): boolean {
+  return !!ex && ex.type === "Vocabulary" && ex.itemCount != null && ex.itemCount > 0 && ex.itemCount < MIN_WOERTER_JE_LISTE;
+}
+
 function AddPosition({ planId, onAdded }: { planId: number; onAdded: () => void }) {
   /*
    * Eine eigene Aktion samt Banner am Absende-Knopf: die Rückmeldung landet dort, wo gehandelt wurde. Mit der
@@ -756,16 +764,37 @@ function AddPosition({ planId, onAdded }: { planId: number; onAdded: () => void 
     setVerdraengt(r.verdraengt);
   }
 
+  /*
+   * B-596: die Übung, für die der Server eine kurze Vokabelliste abgewiesen hat. Erst dann fragt das Panel zurück
+   * („Trotzdem zuweisen“) und schickt `allowShortList` – die Regel selbst bleibt beim Server. An die Übung gebunden:
+   * wählt der Vater eine andere, gilt die Rückfrage nicht mehr.
+   */
+  const [kurzeListeFuer, setKurzeListeFuer] = useState<number | null>(null);
+
   async function add(e: React.FormEvent) {
     e.preventDefault();
+    await zuweisen(false);
+  }
+
+  async function zuweisen(allowShortList: boolean) {
     if (exerciseId === "") { action.fail("Bitte eine Übung aus der Liste wählen."); return; }
     const settingsProblem = positionSettingsProblem(settings);
     if (settingsProblem) { action.fail(settingsProblem); return; }
     const dto: CreatePositionDto = {
       exerciseId: Number(exerciseId), ...settingsToDto(settings),
       ...(startLevel === "" ? {} : { currentBuildLevel: startLevel }),
+      ...(allowShortList ? { allowShortList: true } : {}),
     };
-    if (!await action.run(() => api.addPosition(planId, dto), "Übung als Position hinzugefügt.")) return;
+    // Nur eine echte Ablehnung öffnet die Rückfrage, nicht ein zweiter Klick, den die Sperre in `useAction` schluckt.
+    let abgewiesen = false;
+    const ok = await action.run(async () => {
+      try { return await api.addPosition(planId, dto); } catch (err) { abgewiesen = true; throw err; }
+    }, "Übung als Position hinzugefügt.");
+    if (!ok) {
+      if (abgewiesen && !allowShortList && istKurzeVokabelliste(gewaehlt)) setKurzeListeFuer(Number(exerciseId));
+      return;
+    }
+    setKurzeListeFuer(null);
     setExerciseId("");
     setStartLevel("");
     setVerdraengt(null);
@@ -953,6 +982,17 @@ function AddPosition({ planId, onAdded }: { planId: number; onAdded: () => void 
         </button>
       </div>
       <StatusBanner message={action.message} style={{ marginTop: 0 }} />
+      {kurzeListeFuer !== null && kurzeListeFuer === exerciseId && gewaehlt && (
+        <div className="row" style={{ alignItems: "center", gap: 8 }}>
+          <span className="muted" style={{ fontSize: 13 }}>
+            „{gewaehlt.title}“ hat nur {gewaehlt.itemCount} Wörter. Ist das die ganze Unit, kannst du sie trotzdem zuweisen.
+          </span>
+          <button type="button" className="btn secondary inline-btn" style={{ width: "auto" }}
+            disabled={action.busy || zeilenVeraltet} onClick={() => void zuweisen(true)}>
+            Trotzdem zuweisen (kurze Liste)
+          </button>
+        </div>
+      )}
       <p className="muted" style={{ margin: 0, fontSize: 12 }}>
         Leere Felder bedeuten den Standard: Bestehen ab 80 %, alle Inhalte – und bei den Bonus-Werten den
         <b> Vorschlag der Übung</b>. Beim Auswählen einer Übung übernimmt das Formular deren Lern-Standards.

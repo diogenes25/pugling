@@ -41,6 +41,15 @@ public sealed class CreatorPipeline(BriefingBuilder briefings, IEnumerable<IExer
                            string.Equals(s.TypeKey, request.TypeKey, StringComparison.OrdinalIgnoreCase))
                        ?? throw UnsupportedType(request.TypeKey);
 
+        // Before the briefing and the model: the server refuses a vocabulary exercise above ten words (B-596), so a larger
+        // --count could only end in a 400 after a model run, and fewer than five in a repair round that cannot succeed.
+        var (min, max) = DraftRules.CountBounds(request.TypeKey);
+        if (request.ItemCount > max)
+            throw new AgentUsageException(
+                $"--count {request.ItemCount} liegt über dem Maximum von {max} Aufgaben für {request.TypeKey}.");
+        if (request.TypeKey.Equals(DraftRules.VocabularyTypeKey, StringComparison.OrdinalIgnoreCase) && request.ItemCount < min)
+            throw new AgentUsageException(
+                $"--count {request.ItemCount} liegt unter dem Minimum von {min} Wörtern für eine Vokabelübung.");
         var briefing = await briefings.BuildAsync(request, ct);
         if (request.SchoolTest && request.UseWeakWords)
             request = request with { ItemCount = SentenceCardCount(briefing, request.ItemCount) };

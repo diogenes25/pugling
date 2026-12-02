@@ -36,7 +36,7 @@ public sealed class WeaknessRun(CreatorPipeline pipeline, CreatorApi creator)
     /// <summary>
     /// Builds the day's support exercise from <paramref name="request"/> (which names the child and the place). Without weak
     /// words, or with an exercise already under today's tag, it stops before the model and writes nothing. Without
-    /// <paramref name="countGiven"/> the exercise has one task per weak word (at least <see cref="DraftRules.MinItems"/>).
+    /// <paramref name="countGiven"/> the exercise has one task per weak word, within the type's bounds (<see cref="DraftRules.CountBounds"/>).
     /// </summary>
     public async Task<WeaknessOutcome> RunAsync(GenerationRequest request, DateOnly today, bool countGiven, CancellationToken ct)
     {
@@ -59,7 +59,11 @@ public sealed class WeaknessRun(CreatorPipeline pipeline, CreatorApi creator)
                 return new WeaknessOutcome(tagName, briefing.WeakWords, null, [.. existing.Items.Select(e => e.Id)]);
         }
 
-        if (!countGiven) weak = weak with { ItemCount = Math.Clamp(briefing.WeakWords.Count, DraftRules.MinItems, MaxWords) };
+        if (!countGiven) weak = weak with
+        {
+            ItemCount = Math.Clamp(briefing.WeakWords.Count, DraftRules.CountBounds(weak.TypeKey).Min,
+            Math.Min(MaxWords, DraftRules.CountBounds(weak.TypeKey).Max))
+        };
         var (_, outcome) = await pipeline.CreateAsync(weak, ct);
 
         // Tagged only after the exercise stands: a failed or rolled-back draft leaves no empty marker behind, so the next run

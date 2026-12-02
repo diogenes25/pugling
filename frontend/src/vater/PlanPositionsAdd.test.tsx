@@ -155,3 +155,48 @@ describe("PlanPositions – nicht zuweisbare Übung (B-140)", () => {
     expect((screen.getByRole("button", { name: "„Zurückgezogen 1\" ausprobieren" }) as HTMLButtonElement).disabled).toBe(false);
   });
 });
+
+/*
+ * B-596: eine Vokabelliste unter fünf Wörtern weist der Server nur mit `allowShortList` zu. Die Rückfrage kommt nach
+ * seiner Ablehnung und nur für die abgewiesene kurze Vokabelliste.
+ */
+describe("PlanPositions – kurze Vokabelliste", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const VOKABELN = (itemCount: number) =>
+    ({ ...EX, id: 7, type: "Vocabulary", title: "Wörter S. 175", itemCount }) as unknown as ExerciseSummary;
+
+  async function abweisen(ex: ExerciseSummary) {
+    vi.spyOn(api, "positions").mockResolvedValue([]);
+    vi.spyOn(api, "subjects").mockResolvedValue([]);
+    vi.spyOn(api, "exerciseTypes").mockResolvedValue([]);
+    vi.spyOn(api, "textbookSeries").mockResolvedValue([]);
+    vi.spyOn(api, "searchExercises").mockResolvedValue({ items: [ex], total: 1 } as unknown as Paged<ExerciseSummary>);
+    const add = vi.spyOn(api, "addPosition")
+      .mockRejectedValueOnce(new Error("This vocabulary exercise has only 4 words."))
+      .mockResolvedValue({} as never);
+    render(<AuthProvider><PlanPositions planId={1} /></AuthProvider>);
+    fireEvent.click(await screen.findByRole("radio", { name: new RegExp(ex.title) }));
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "+ Position hinzufügen" })); });
+    return add;
+  }
+
+  // Rot, wenn die Rückfrage fehlt oder `allowShortList` nicht mitschickt; rot auch, wenn schon der erste Versuch es setzt.
+  it("bietet nach der Ablehnung „Trotzdem zuweisen“ an und schickt dann allowShortList", async () => {
+    const add = await abweisen(VOKABELN(4));
+    expect(add.mock.calls[0][1]).not.toHaveProperty("allowShortList");
+    await act(async () => { fireEvent.click(await screen.findByRole("button", { name: "Trotzdem zuweisen (kurze Liste)" })); });
+    expect(add).toHaveBeenCalledTimes(2);
+    expect(add.mock.calls[1][1]).toMatchObject({ exerciseId: 7, allowShortList: true });
+    expect(await screen.findByText("Übung als Position hinzugefügt.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Trotzdem zuweisen (kurze Liste)" })).toBeNull();
+  });
+
+  // Rot, wenn jede Ablehnung die Rückfrage öffnet: eine Liste ab fünf Wörtern scheitert aus einem anderen Grund.
+  it.each([["fünf Wörter", VOKABELN(5)], ["kein Vokabeltyp", { ...VOKABELN(3), type: "Cloze" } as ExerciseSummary]])(
+    "fragt bei %s nicht zurück", async (_fall, ex) => {
+      await abweisen(ex);
+      expect(await screen.findByText("This vocabulary exercise has only 4 words.")).toBeTruthy();
+      expect(screen.queryByRole("button", { name: "Trotzdem zuweisen (kurze Liste)" })).toBeNull();
+    });
+});

@@ -42,6 +42,29 @@ public static partial class DraftRules
     /// <inheritdoc cref="MinItems"/>
     public const int MaxItems = 30;
 
+    /// <summary>
+    /// The task-count bounds of one exercise type: a vocabulary exercise holds 5 to 10 words (B-596,
+    /// <see cref="VocabularyLimits"/>) - the server refuses a longer one - every other type <see cref="MinItems"/> to
+    /// <see cref="MaxItems"/>.
+    /// </summary>
+    public static (int Min, int Max) CountBounds(string typeKey) =>
+        string.Equals(typeKey, VocabularyTypeKey, StringComparison.OrdinalIgnoreCase)
+            ? (VocabularyLimits.MinWords, VocabularyLimits.MaxWords)
+            : (MinItems, MaxItems);
+
+    /// <summary>
+    /// A count shared by several types (exam, plan) held to one type's <see cref="CountBounds"/> - a single type asked
+    /// outside its bounds is a usage error instead (<c>CreatorPipeline.CreateAsync</c>).
+    /// </summary>
+    public static int ClampCount(string typeKey, int count)
+    {
+        var (min, max) = CountBounds(typeKey);
+        return Math.Clamp(count, min, max);
+    }
+
+    /// <summary>The type key of the vocabulary exercise (the server's <c>ExerciseTypeKeys.Vocabulary</c>).</summary>
+    public const string VocabularyTypeKey = "Vocabulary";
+
     /// <summary>Title set, plausibly long, and not already used in the series unit.</summary>
     public static void Title(Violations violations, string? title, CreatorBriefing briefing)
     {
@@ -54,10 +77,20 @@ public static partial class DraftRules
     /// <summary>The task count is within bounds and matches the requested value.</summary>
     public static void Count(Violations violations, int actual, GenerationRequest request)
     {
-        violations.Require(actual >= MinItems, $"Zu wenige Aufgaben: {actual} (mindestens {MinItems}).");
-        violations.Require(actual <= MaxItems, $"Zu viele Aufgaben: {actual} (höchstens {MaxItems}).");
+        Bounds(violations, actual, request, enforceMin: true);
         violations.Require(actual == request.ItemCount,
             $"Es wurden {actual} Aufgaben geliefert, gefordert waren {request.ItemCount}.");
+    }
+
+    /// <summary>
+    /// The task count is within the bounds of the requested type (<see cref="CountBounds"/>). Without
+    /// <paramref name="enforceMin"/> only the upper bound holds - for a fixed word list that is the unit's whole list.
+    /// </summary>
+    public static void Bounds(Violations violations, int actual, GenerationRequest request, bool enforceMin)
+    {
+        var (min, max) = CountBounds(request.TypeKey);
+        violations.Require(!enforceMin || actual >= min, $"Zu wenige Aufgaben: {actual} (mindestens {min}).");
+        violations.Require(actual <= max, $"Zu viele Aufgaben: {actual} (höchstens {max}).");
     }
 
     /// <summary>No empty required fields.</summary>

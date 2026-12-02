@@ -106,6 +106,9 @@ public sealed class VocabularyStrategy(IChatClient chat, CreatorApi creator,
         // A word list shorter than the count yields fewer cards than asked for; that is the book's limit, not a
         // fault of the draft.
         if (fixedPairs.Count == 0) DraftRules.Count(violations, items.Count, request);
+        // A fixed list never grows above ten words (B-596: the server would refuse it). It may stay below five: the slice
+        // takes the requested count, so it is shorter only when the unit's whole list is - and that stays one short list.
+        else DraftRules.Bounds(violations, items.Count, request, enforceMin: false);
         // Folded like the server folds a word: it refuses a second item of the same word, and that 400 would end the
         // run instead of a repair round (B-336).
         DraftRules.NoDuplicates(violations, items.Select(i => i?.Front), "Vokabeln", VocabKey.Part);

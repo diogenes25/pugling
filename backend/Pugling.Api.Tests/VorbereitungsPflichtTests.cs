@@ -45,7 +45,7 @@ public class VorbereitungsPflichtTests : IClassFixture<PuglingWebAppFactory>
     /// <summary>A vocabulary exercise with <paramref name="words"/> words whose author suggests the Leitner box.</summary>
     private async Task<int> VokabelnAsync(HttpClient father, int words = 2, bool leitner = true)
     {
-        var id = await TestApi.CreateVocabExerciseAsync(father,
+        var id = await TestApi.CreateLongVocabExerciseAsync(factory, father, "en", "de",
             [.. Enumerable.Range(1, words).Select(i => ($"word{i}-{Guid.NewGuid():N}"[..14], $"Wort{i}"))]);
         if (leitner) Db(db => db.Exercises.Single(e => e.Id == id).DefaultUseLeitner = true);
         return id;

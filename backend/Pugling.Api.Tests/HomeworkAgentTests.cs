@@ -33,7 +33,9 @@ public class HomeworkAgentTests(SchoolWebAppFactory host) : IClassFixture<School
         {"title":"Hausaufgabe","items":[
           {"front":"the horse","back":"das Pferd","hint":null},
           {"front":"the sheep","back":"das Schaf","hint":null},
-          {"front":"the goat","back":"die Ziege","hint":null}]}
+          {"front":"the goat","back":"die Ziege","hint":null},
+          {"front":"the cow","back":"die Kuh","hint":null},
+          {"front":"the pig","back":"das Schwein","hint":null}]}
         """;
 
     private (AgentCommands Commands, FakeChatClient Chat, CreatorApi Creator, SupervisorApi Supervisor) Agent()
@@ -150,7 +152,7 @@ public class HomeworkAgentTests(SchoolWebAppFactory host) : IClassFixture<School
             [Hw(9201, shelf.Subject.Name, "Vokabeln Unit 2 lernen: animals", Today.AddDays(1), teacher: teacher, remark: "auch die Aussprache")];
 
         var exit = await commands.RunAsync(CommandLine.Parse(
-            ["create", "--type", "Vocabulary", "--child", childId.ToString(), "--homework", "9201", "--count", "3", "--dry-run"]), CancellationToken.None);
+            ["create", "--type", "Vocabulary", "--child", childId.ToString(), "--homework", "9201", "--count", "5", "--dry-run"]), CancellationToken.None);
 
         Assert.Equal(0, exit);
         var prompt = Prompt(chat);
@@ -258,7 +260,7 @@ public class HomeworkAgentTests(SchoolWebAppFactory host) : IClassFixture<School
         var onOther = await creator.CreateProfileAsync(new CreateCreatorProfileDto(TestApi.UniqueName("Profil Latein"), null,
             other.Subject.Id, null, null, null, other.SeriesId, null, null, null, null, null, true));
         _fake.Next = (_, _, _) => [Hw(9701, shelf.Subject.Name, "Text", Today.AddDays(1))];
-        var create = new[] { "create", "--type", "Vocabulary", "--child", childId.ToString(), "--homework", "9701", "--count", "3", "--dry-run" };
+        var create = new[] { "create", "--type", "Vocabulary", "--child", childId.ToString(), "--homework", "9701", "--count", "5", "--dry-run" };
 
         var exit = await commands.RunAsync(CommandLine.Parse([.. create, "--profile", onSecond.Id.ToString()]), CancellationToken.None);
         Assert.Equal(0, exit);

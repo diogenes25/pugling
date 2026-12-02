@@ -180,6 +180,8 @@ public sealed class PlanPlanner(CreatorPipeline pipeline, SupervisorApi supervis
                 var part = request.Base with
                 {
                     TypeKey = typeKey,
+                    // One --count for every type, held to each type's bounds (B-596: a vocabulary part takes 5 to 10 words).
+                    ItemCount = Drafting.DraftRules.ClampCount(typeKey, request.Base.ItemCount),
                     Topic = PartTopic(request.Base.Topic ?? title, typeKey, n, request.PerType, briefing.GrammarTopicLabels,
                         GrammarTypes.Contains(typeKey) ? grammarPart++ : -1),
                     // Each exercise of a type takes the next slice of the unit's word list, so two vocabulary

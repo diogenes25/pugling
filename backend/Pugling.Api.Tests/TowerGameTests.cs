@@ -56,7 +56,7 @@ public class TowerGameTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
         // Thirteen words: two full groups of six and a last one of one, so a group boundary is crossed twice.
         (string Front, string Back)[] many = [.. Enumerable.Range(1, 13).Select(i => ($"word{i:00}", $"Wort{i:00}"))];
         var father = await TestApi.AdultAsync(factory);
-        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, many);
+        var exerciseId = await TestApi.CreateLongVocabExerciseAsync(factory, father, "en", "de", many);
         var (_, positionId) = TestApi.SeedLeitnerPosition(factory, exerciseId, stage: 1);
         var child = await TestApi.ChildAsync(factory);
         var run = (await (await child.PostAsJsonAsync($"{Base()}/runs", new StartTowerRunDto(positionId)))

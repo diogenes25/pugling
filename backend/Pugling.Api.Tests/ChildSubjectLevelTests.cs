@@ -22,7 +22,7 @@ public class ChildSubjectLevelTests(PuglingWebAppFactory factory) : IClassFixtur
     private static readonly DateOnly Day0 = new(2030, 3, 4);
 
     // Subject → series → unit → one vocabulary exercise with `count` unique words.
-    private static async Task<(int SubjectId, int ExerciseId)> VocabSubjectAsync(HttpClient father, string prefix, int count)
+    private async Task<(int SubjectId, int ExerciseId)> VocabSubjectAsync(HttpClient father, string prefix, int count)
     {
         var subjectId = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/creator/subjects", new { name = TestApi.UniqueName(prefix) }));
         var (seriesId, unitId) = await TestApi.CreateSeriesAndUnitAsync(father, subjectId, "Unit 1");
@@ -30,10 +30,11 @@ public class ChildSubjectLevelTests(PuglingWebAppFactory factory) : IClassFixtur
         return (subjectId, exerciseId);
     }
 
-    private static async Task<int> VocabInAsync(HttpClient father, int seriesId, int unitId, string prefix, int count)
+    // Above ten words the rest is appended past the creator routes (B-596): the pools here are 200 words.
+    private async Task<int> VocabInAsync(HttpClient father, int seriesId, int unitId, string prefix, int count)
     {
         var tag = Guid.NewGuid().ToString("N")[..8];
-        return await TestApi.IdAsync(await father.PostAsJsonAsync(
+        var id = await TestApi.IdAsync(await father.PostAsJsonAsync(
             $"/api/v1/creator/textbook-series/{seriesId}/units/{unitId}/vocabulary", new
             {
                 title = prefix,
@@ -44,9 +45,13 @@ public class ChildSubjectLevelTests(PuglingWebAppFactory factory) : IClassFixtur
                     direction = "front-to-back",
                     sourceLang = "en",
                     targetLang = "de",
-                    items = Enumerable.Range(0, count).Select(i => new { front = $"{prefix}{tag}w{i}", back = $"{prefix}{tag}b{i}" }),
+                    items = Enumerable.Range(0, Math.Min(count, VocabularyLimits.MaxWords))
+                        .Select(i => new { front = $"{prefix}{tag}w{i}", back = $"{prefix}{tag}b{i}" }),
                 },
             }));
+        await TestApi.AppendVocabItemsAsync(factory, id, "en", "de",
+            [.. Enumerable.Range(VocabularyLimits.MaxWords, Math.Max(0, count - VocabularyLimits.MaxWords)).Select(i => ($"{prefix}{tag}w{i}", $"{prefix}{tag}b{i}"))]);
+        return id;
     }
 
     private int SeedPlan(bool active, params int[] exerciseIds) => SeedPlanIn(null, active, exerciseIds);

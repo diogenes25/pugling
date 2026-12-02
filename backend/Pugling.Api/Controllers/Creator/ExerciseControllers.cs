@@ -121,6 +121,32 @@ public class VocabularyController(PuglingDbContext db, ExerciseTypeRegistry regi
 
     private static bool HasPayloadItems(VocabularyConfig config) => config.Items.Count > 0 || config.Refs is { Count: > 0 };
 
+    // Refs win over inline items (DesiredFromConfigAsync), and duplicates are refused up front - so this is the word count.
+    private static int PayloadWordCount(VocabularyConfig config) => config.Refs is { Count: > 0 } refs ? refs.Count : config.Items.Count;
+
+    private Task<int> StoredWordCountAsync(int exerciseId, CancellationToken ct) =>
+        Db.ExerciseItems.CountAsync(i => i.ExerciseId == exerciseId, ct);
+
+    /// <summary>
+    /// The one rule of every creator write path (B-596): a vocabulary exercise must not GROW above
+    /// <see cref="VocabularyLimits.MaxWords"/> words. Growth, not size: a longer existing exercise stays storable at its length
+    /// (a played one cannot shrink because of the shift lock), and an unplayed one may shrink to any length.
+    /// </summary>
+    private static RequestProblem? GrowthProblem(int before, int after) =>
+        after > VocabularyLimits.MaxWords && after > before
+            ? RequestProblem.Invalid(before > VocabularyLimits.MaxWords
+                ? $"A vocabulary exercise holds at most {VocabularyLimits.MaxWords} words; this one already has {before} and may keep them, but not grow to {after}."
+                : $"A vocabulary exercise holds at most {VocabularyLimits.MaxWords} words; this change would give it {after}. Split the words into several exercises.")
+            : null;
+
+    /// <summary>POST counts from zero; a PUT only when it carries items - a settings-only PUT leaves the items as they are.</summary>
+    protected override async Task<RequestProblem?> SizeProblemAsync(Exercise? existing, VocabularyConfig config, CancellationToken ct)
+    {
+        if (existing is not null && !HasPayloadItems(config)) return null;
+        var before = existing is null ? 0 : await StoredWordCountAsync(existing.Id, ct);
+        return GrowthProblem(before, PayloadWordCount(config));
+    }
+
     /// <summary>
     /// Sets the items of the exercise as a snapshot to the current vocabulary of the named tags (optionally only
     /// base forms, optionally all tags via AND). The adult thereby materializes "all words from unit 3" – the
@@ -154,6 +180,9 @@ public class VocabularyController(PuglingDbContext db, ExerciseTypeRegistry regi
             return this.ProblemWithCode(ApiErrors.NoTagMatches,
                 "No vocabulary matched these tags; the exercise was left unchanged.");
 
+        // Nothing is cut or saved: the detail names the hit count, so the adult narrows the tags instead (B-596).
+        if (GrowthProblem(await StoredWordCountAsync(exercise.Id, ct), hitIds.Count) is { } tooMany)
+            return this.ProblemWithCode(tooMany.Error, $"The tags match {hitIds.Count} words; the exercise was left unchanged. {tooMany.Detail}");
         if (await ExerciseInPlanAsync(exercise.Id, ct) && await items.WouldShiftAsync(exercise.Id, hitIds.ConvertAll(id => (int?)id), ct))
             return ShiftBlockedProblem();
         await items.ReconcileAsync(exercise.Id, hitIds.Select(id => new DesiredItem(id, null)).ToList(), ct);
@@ -210,6 +239,9 @@ public class VocabularyController(PuglingDbContext db, ExerciseTypeRegistry regi
         var exercise = await FindAsync(seriesId, seriesUnitId, exerciseId, ct);
         if (exercise is null) return NotFound();
         if (EnsureCanWrite(exercise) is { } forbidden) return forbidden;
+        // Before resolving: resolving may already stage a new store entry for an inline word.
+        var stored = await StoredWordCountAsync(exerciseId, ct);
+        if (GrowthProblem(stored, stored + 1) is { } tooMany) return this.ProblemWithCode(tooMany.Error, tooMany.Detail);
 
         var config = ConfigOf(exercise);
         var vocab = await ResolveVocabularyAsync(body, config, ct);
