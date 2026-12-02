@@ -1,13 +1,13 @@
 ---
-tags: [typ/story, status/gegrillt, bereich/training, rolle/supervisor, rolle/student]
-aliases: [Als Sohn ansehen, Sohn-Vorschau, Probelauf aus Sohn-Sicht]
-status: gegrillt
+tags: [typ/story, status/geschaetzt, bereich/training, rolle/supervisor, rolle/student]
+aliases: [Als Sohn ansehen, Sohn-Vorschau, Probelauf aus Sohn-Sicht, Ansicht als Kind]
+status: geschaetzt
 prio: P2
 art: Wunsch
-groesse: ""
-wo: ""
-migration: ""
-vertragsbruch: ""
+groesse: L
+wo: beides
+migration: ja
+vertragsbruch: nein
 quelle: "Wunsch des Vaters im Gespräch, 2026-12-02"
 grund: ""
 ersetzt_durch: []
@@ -206,9 +206,93 @@ schon doppelt belegt: durch den Creator-Probelauf (`ExercisePreview`) und durch 
 10. Eine E2E fährt den Weg „Vater → Als Kind ansehen → Übung spielen → Beenden“ und prüft danach das Wallet des Kindes
     unverändert. Sie gilt als Rollengang.
 
+## Schätzung
+
+**Größe: L.** Der Anker für L ist eine DB-Umbau-Etappe wie E6, und diese Story ist vergleichbar breit. Sie hat eine
+Migration und einen globalen Abfragefilter. Dazu kommen ein neuer Token-Weg mit zentralem Schreibfilter samt Tor und ein
+Eingriff in die beiden größten Spiel-Controller (Review, Ende, Abgabe). Im Frontend kommen ein zweiter Token-Platz, das
+Banner, gesperrte Knöpfe an rund zehn Stellen und eine E2E dazu. Kleiner als L ist es nicht, weil jeder der drei
+Backend-Teile allein etwa M ist. XL ist es nicht, weil kein Teil ohne die anderen etwas liefert. Statt zu teilen gibt es
+**zwei Sprints in derselben Story** (siehe Angriffsplan).
+
+**`migration: ja`** wegen der Spalte `Impersonated` an `PracticeSession` und `TestAttempt`
+(`Models/StudyPlanEntities.cs:123`, `:218`). Die Migration hängt sich an die Kette an, Bestandszeilen bekommen `false`,
+und die Söhne verlieren nichts.
+
+**`vertragsbruch: nein`**, geprüft:
+
+- Neu ist nur ein Endpunkt zum Ausstellen. Er liefert das vorhandene `LoginResponse`
+  (`Pugling.Contracts/Auth/AuthDtos.cs:17`), höchstens ergänzt um ein Feld. Das wäre additiv.
+- Die Punktangaben, die Entscheidung 4 zurückgibt, stehen schon in `ReviewOutcome`
+  (`Pugling.Contracts/Student/PracticeDtos.cs:201`, `Awarded` und weitere).
+- Ein Hinweis „zählt nicht“ an der Antwort wäre ebenfalls additiv; das Frontend kann ihn aber auch aus dem Token-Claim
+  ableiten.
+
+**Risiken:**
+
+1. **Das Review hat viele Buchungsstellen** (Münzen `PositionPracticeController.cs:799`, `:827`, `:925`, Kasten `:790`,
+   `:818`, Lernstand `:764`, `:941`, `:956`). Jede einzeln per `if` abzuschalten, ist fehleranfällig. *Gegenmittel:* Die
+   Review-Logik läuft unverändert, und unter `imp` verwirft der Controller vor dem Speichern alle Änderungen im
+   ChangeTracker außer an der eigenen Runde. Das trägt, weil `ItemProgressService` nicht selbst speichert
+   (`Services/Shared/ItemProgressService.cs:12`, `:26`). Die Punkte stehen dann schon in der Antwort, und kein `if` kann
+   fehlen. Ob ein Abschnitt im Review vorzeitig speichert, ist beim Bauen zu prüfen: Der Controller ruft
+   `SaveChangesAsync` achtmal auf.
+2. **Die Auswertungen am Ende speichern selbst.** `PositionProgressService` ruft `SaveChangesAsync` intern auf (`:699`,
+   `:733`). Unter `imp` werden `EvaluateAndAwardAsync`, Gamification und Tagesbox darum gar nicht aufgerufen
+   (`PositionPracticeController.cs:1006-1010`, `PositionTestsController.cs:510-515`), statt sie hinterher zu verwerfen.
+3. **Der globale Abfragefilter trifft auch Supervisor-Sichten.** Das ist gewollt, denn der Vater soll seine Ansicht nicht
+   als Aktivität des Kindes sehen. Ein Test muss aber zeigen, dass der Nachtrag (ohne `Impersonated`) weiter in
+   Tagesauswertung und Dashboard erscheint.
+4. **Eine Rolle `Student` ohne echtes Kind-Konto.** Das Token trägt `cid`, aber keine Konto-Id des Kindes. Wo der Server
+   `aid` als Kind-Konto liest (etwa Konto-Endpunkte), muss es bei der Ablehnung durch den Schreibfilter bleiben, oder der
+   Lesepfad wird geprüft. *Gegenmittel:* Die `aid` im Token ist die des Supervisors. Ein Integrationstest ruft alle
+   lesenden Sohn-Endpunkte der Shell unter `imp` auf und erwartet `200`.
+5. **Rate-Limiting und Token-Lebenszeit.** Der Ausstell-Endpunkt ist kein PIN-Login, also gilt die Policy `login` nicht.
+   Er braucht aber eine eigene, kurze Lebenszeit; `TokenService` ist dafür zu erweitern, nicht zu kopieren.
+
+**Angriffsplan (Backend zuerst):**
+
+- **Sprint 1, Backend:**
+  1. Spalte und Migration, Abfragefilter im `PuglingDbContext` mit Kommentar. `SchemaGuardTests` grün.
+  2. `TokenService`: Ansicht-als-Kind-Token mit `imp`-Claim und einer Stunde Laufzeit. Endpunkt zum Ausstellen unter
+     `supervisor/children/{childId}/impersonation` mit `SupervisorOwnsChildAsync` und Log-Eintrag.
+  3. Zentraler Schreibfilter (MVC-Filter in `AddControllers`, `Program.cs:33`) mit der Freigabeliste als Konstante. Das
+     Tor in `ConventionGuardTests` gleicht die Liste gegen die Actions ab.
+  4. Spielwege: `Impersonated` beim Start setzen. Im Review die ChangeTracker-Verwerfung. Am Ende und bei der Abgabe die
+     Auswertungen überspringen.
+  5. Integrationstests für AK 2–4, 6–9. Reviewer `pugling-reviewer`.
+- **Sprint 2, Frontend:**
+  1. Zweiter Token-Platz im `sessionStorage` neben `pugling.token` (`frontend/src/lib/api.ts:44-51`). `request` wählt das
+     Ansicht-als-Kind-Token, wenn eines da ist. `SohnApp` akzeptiert es (`SohnApp.tsx:76`).
+  2. Knopf auf der Kind-Seite, Banner mit „Beenden“, Ablauf mit Hinweis zurück nach `/vater`.
+  3. Gesperrte Knöpfe mit Hinweis in Shop, Skins, Sparziel, Interessen und Bonusbereich. Die Rückmeldung zeigt „zählt
+     nicht“.
+  4. E2E und Komponententests. Reviewer `frontend-reviewer`.
+
+**Testweg:**
+
+- **Integrationstests** in `Pugling.Api.Tests`, eine neue Klasse `ImpersonationTests`:
+  - Ausstellen (`403`-Fälle, Erfolg) für AK 2.
+  - Gleiche Sicht wie das Kind (`today` und Karten beider Tokens verglichen) für AK 3.
+  - Folgenlosigkeit für AK 4: Übungsrunde und Test bis zum Ende, Vorher-Nachher-Schnappschuss aller in AK 4 genannten
+    Tabellen.
+  - Punktangaben in `ReviewOutcome` für AK 5.
+  - Schreibfilter je gesperrtem Endpunkt (`403`) für AK 6.
+  - Nachtrag bucht weiter für AK 8.
+  - Abgelaufenes Token liefert `401` für AK 9.
+- **Tor** in `ConventionGuardTests` (AK 7), mit roter Probe: ein bewusst falscher Eintrag auf der Freigabeliste.
+- **Rote Probe für AK 4:** Die ChangeTracker-Verwerfung auskommentieren. Dann muss der Schnappschuss-Test fallen, und zwar
+  an `ChildPointsEntries`, nicht schon beim Start.
+- **Vitest** für den Token-Platz in `lib/api.ts` und für das Banner.
+- **E2E** `frontend/e2e/ansicht-als-kind.spec.ts` (AK 10): Vater → Als Kind ansehen → Übung spielen → Beenden, danach
+  Wallet des Kindes unverändert. Sie gilt als Rollengang.
+- **`/smoke-test`** einmal nach Sprint 1 gegen die Wegwerf-DB.
+- **Migration** an einer Kopie der echten `pugling.db` proben, bevor das Heimnetz neu startet.
+
 ## Verlauf
 
 - **2026-12-02** — angelegt (Quelle: Wunsch des Vaters im Gespräch; sechs Vorgaben vom Vater übernommen). Id
   B-1442 statt der nächsten freien auf diesem Branch (B-1304), weil andere Branches bis B-1441 vergeben haben.
 - **2026-12-02** — ausformuliert: Supervisor-Übungsrunde bucht heute Münzen/Leitner/Ziele (Nachtrag), Test ist bis auf `ItemProgress` schon abgeschirmt, `me/*` und Bonusbereich sind für den Supervisor gesperrt; sieben offene Punkte mit Empfehlung.
 - **2026-12-02** — gegrillt: sieben Entscheidungen (Ansicht-als-Kind-Token, Freigabeliste + Tor, `Impersonated` + Abfragefilter, Rechnen ohne Buchen, Bonusbereich gesperrt, eine Stunde im Tab-Speicher, Log-Eintrag) plus Nachtrag unverändert; Folge-Story B-1443 angelegt.
+- **2026-12-02** — geschaetzt: L, beides, Migration ja (Spalte `Impersonated`), Vertragsbruch nein (`LoginResponse`/`ReviewOutcome` tragen schon alles); zwei Sprints (Backend, Frontend), Kern-Risiko Review-Buchungen per ChangeTracker-Verwerfung.
