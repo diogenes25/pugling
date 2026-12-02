@@ -23,6 +23,9 @@ Eingabe: JSONL, ein Objekt je Mutante (Zeilen mit # sind Kommentare):
                                        # Fehlschlag druckt (Playwright/Vitest `expect(…, "…")`, xUnit
                                        # `Assert.True(x, warum)`); nie ein Text aus Logzeilen (B-494)
 Ein Objekt nur mit "build"/"test" (ohne "f") setzt die Vorgaben für alle folgenden Zeilen.
+Eine Bedingung schaltet man unmöglich statt mit `false` ab (sonst warnt der Compiler, und
+TreatWarningsAsErrors macht die Mutante `ungemessen`): `x == 12345`, `day == DateOnly.MinValue`
+(Retro-Vorschlag (DC), Nachtlauf d 2026-12-03).
 
 Ablauf:
   1. Grundlinie: bauen + testen ohne Mutante. Rot -> Abbruch (dann misst keine Probe etwas).

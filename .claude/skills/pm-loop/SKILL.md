@@ -99,6 +99,16 @@ parameter without a default.
 **A new rule over data the supervisor enters (exams, timetable, pauses) gets a dry run on the copy's real
 rows before its tests** – real rows hold shapes the tests don't, such as an exam without exercises.
 
+**The brief names three neighbours per new sink or newly read field** (retro 2026-12-03, runs a/c): every other
+**writer** of the field and when it writes (`PATCH scheduledDate` was the missed second writer, B-1402); every rule
+that already **withholds** something at the same output (Wortkasten B-524 and Löschsperre B-387 at the word-by-word
+line, B-650); and for an effect keyed on an event whose precondition is built **lazily** (snapshot at the day's
+first access), one test per order – precondition before the event, event before the precondition (B-745).
+Write the brief into the session log before the first edit, with the guard checklist (retro 2026-12-03, run d):
+new error code → `GERMAN_PROBLEM_TEXT` or `ProblemTextGuardTests.Exceptions`; new route → `EndpointCoverageGuard`
+ratchet; new route-parameter type → `OwnershipMatrixTests.RouteWerte`; a date in a message → `{x:O}`. Lines the
+brief predicts don't count on the five-finding counter (`docs/nachtlauf.md`, Freigabe 12).
+
 Sequential is the default. Fan out to subagents only when stories touch disjoint files, and then at
 every fan-in: merge, run the full suite plus guard tests, confirm the sprint goal still holds. Two
 traps: hooks measure `$CLAUDE_PROJECT_DIR`, so a worktree's build/test hits the main worktree; and
@@ -121,7 +131,8 @@ are only unique per branch: a branch that created stories after its base meets t
 - Measure with `.claude/scripts/mutant-probe.py` **after the last edit** and paste its table: per case
   and per condition of a new query, one mutant that turns only it red. `ungemessen`, `abweichend` and a
   line that is green without the fix are no evidence, nor is a red from an injected delay not shown to hit
-  (assert a counter, B-602). Size or contract claims: measured at the file,
+  (assert a counter, B-602). An AK that rests on "existing tests" still gets its own named mutant (B-1402).
+  Size or contract claims: measured at the file,
   command in the line. Mutants build in `Debug` (the test gate holds `Release`), never while a reviewer builds or a Godot smoke
   runs (under that load its timing checks go red: 4 false reds, 2026-11-30).
   Parallel runs share one scratchpad: keep the mutant file in a folder named after the run (Lauf N, 2026-11-25).

@@ -40,6 +40,12 @@ RTL das **nicht** selbst (Begründung in `src/test-setup.ts`, bewacht von
 Regeln hier, Wege durch die App bei Playwright. Klicks per `fireEvent`, nie `node.click()`. Einen Zwischenstand nach
 einem `async`-Handler erst nach `await act(async () => {})` zusichern, sonst prüft die Zeile davor (B-284); ein
 Doppelklick gegen die Ref-Sperre feuert beide Klicks in **einem** `act`, sonst fängt `disabled` den zweiten (B-325).
+Ein Test, der einen Effekt prüft, rendert unter `<StrictMode>` wie `main.tsx` – erst der doppelte Effektlauf zeigt
+den Rückruf, der an einen alten Zeilenplatz schreibt (B-650).
+
+**Neuer Block neben einem Nachbarn derselben Seite: vor dem Review gegen ihn abgleichen** – trägt der Link ein
+`aria-label` wie dort, nutzt der Fehlerkasten `useGemerkterFehler` wie `NeuLadenFehler`, hat die Zeile ein
+`:focus-visible`-Outline wie `.pfad-knoten`? (B-220: acht Funde, fast alle Abweichungen vom Nachbarn.)
 
 **Arcade-Felder per `tippen()` statt `fill()`** (`e2e/helpers.ts`): Die Kopier-/Einfügesperre der Arcade
 ([src/sohn/kopierSperre.ts](src/sohn/kopierSperre.ts), Anti-Cheat) verwirft ein `insertText` mit mehr als einem Zeichen –
