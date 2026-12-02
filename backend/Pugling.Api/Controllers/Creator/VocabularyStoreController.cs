@@ -345,6 +345,17 @@ public class VocabularyStoreController(PuglingDbContext db, VocabularyStoreServi
             && conflict != VocabularyGrammar.ArticleConflict(vocab.Word, vocab.SourceLanguage, vocab.Noun))
             return (UpdateStatus.Error, null, conflict);
 
+        // The base form is resolved before the first change as well (B-1222): a refusal after the assignments left the
+        // tracked entity half-changed, and the next entry of a batch saved it through the shared context.
+        int? baseFormId = null;
+        if (!string.IsNullOrWhiteSpace(dto.BaseFormKey))
+        {
+            if (dto.BaseFormKey == vocab.Key) return (UpdateStatus.Error, null, "A vocabulary item cannot be its own base form.");
+            baseFormId = await db.Vocabularies.Where(v => v.Key == dto.BaseFormKey)
+                .Select(v => (int?)v.Id).FirstOrDefaultAsync(ct);
+            if (baseFormId is null) return (UpdateStatus.UnknownReference, null, $"BaseFormKey '{dto.BaseFormKey}' not found.");
+        }
+
         if (dto.Version is not null) vocab.Version = dto.Version;
         if (dto.SourceLanguage is not null) vocab.SourceLanguage = dto.SourceLanguage;
         if (dto.TargetLanguage is not null) vocab.TargetLanguage = dto.TargetLanguage;
@@ -374,10 +385,6 @@ public class VocabularyStoreController(PuglingDbContext db, VocabularyStoreServi
             }
             else
             {
-                if (dto.BaseFormKey == vocab.Key) return (UpdateStatus.Error, null, "A vocabulary item cannot be its own base form.");
-                var baseFormId = await db.Vocabularies.Where(v => v.Key == dto.BaseFormKey)
-                    .Select(v => (int?)v.Id).FirstOrDefaultAsync(ct);
-                if (baseFormId is null) return (UpdateStatus.UnknownReference, null, $"BaseFormKey '{dto.BaseFormKey}' not found.");
                 vocab.BaseFormId = baseFormId;
             }
         }
