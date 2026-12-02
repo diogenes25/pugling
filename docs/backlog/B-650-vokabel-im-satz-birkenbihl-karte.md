@@ -11,7 +11,7 @@ vertragsbruch: nein
 quelle: "Chat mit dem Vater, 2026-11-17"
 grund: ""
 ersetzt_durch: []
-wartet_auf: "AK 6 (KI-Creator wählt das Wort): Schalter in AgentCommands.cs (Revier Spur d) und Entscheidung des Vaters, siehe Verlauf 2026-12-01"
+wartet_auf: ""
 ---
 
 # B-650 · Vokabel im Satz: Karte mit Birkenbihl-Zeile, nur die Zielvokabel ist offen
@@ -355,3 +355,11 @@ trägt eine Etappe, aber kein XL: alles hängt an einem Feld und einer Maskierun
 | F8 | frontend/src/vater/GapDecodingEditor.tsx:103 | red | red | |
 | F9 | frontend/src/vater/GapDecodingEditor.tsx:69 | red | red | |
 | F10 | frontend/src/vater/GapDecodingEditor.tsx:119 | red | red | |
+- **2026-12-02** — Antworten stellvertretend auf Anweisung des Nutzers (Orchestrierung, 2026-12-02: „Beantworte die offenen
+  Fragen der 4 Läufe nach deinen eigenen Empfehlungen“): (1) AK 6 – kein eigener Schalter, jeder `--schultest`-Satz bekommt
+  die Zeile; „hat schon eine Satzkarte“ zählt im Katalog. Gebaut wird das nach dem Merge von Spur d durch die Orchestrierung,
+  darum **AK 6 abgeteilt als [B-1421](B-1421-ki-creator-satzkarte-im-schultest.md)**; B-650 wird ohne ihn abgenommen.
+  (2) Wortkasten-Stufe ohne Zeile bestätigt. (3) Retro-Vorschlag landet die Orchestrierung nach dem Merge.
+- **2026-12-02** — Neuer Sprint (1b) auf Auftrag des Nutzers über die Orchestrierung, Fünfer-Zähler neu: zuerst das fehlende
+  Re-Review über die Fixes von Sprint 1.
+

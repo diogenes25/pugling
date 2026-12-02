@@ -168,3 +168,26 @@ Commits je Story, siehe `git log 46ae88ad..`.
 2. **B-650, Wortkasten-Stufe:** Der Server schickt auf der Stufe „Wortkasten“ (B-524) bewusst keine Zeile, weil die Bedeutung
    dort das Gefragte ist. Passt das, oder soll die Zeile dort ohne die Bedeutung der Lücke erscheinen?
 3. **Retro-Vorschlag** oben: landen oder verwerfen.
+
+## Runde 3 — Antworten der Orchestrierung und Sprint 1b
+
+Am 2026-12-02 beantwortete die Orchestrierungs-Sitzung die offenen Fragen stellvertretend auf Anweisung des Nutzers
+(„Beantworte die offenen Fragen der 4 Läufe nach deinen eigenen Empfehlungen“):
+
+1. B-650 AK 6: Kein eigener Schalter, jeder `--schultest`-Satz bekommt die Zeile. „Hat schon eine Satzkarte“ zählt im Katalog.
+   Gebaut wird das nach dem Merge von Spur d durch die Orchestrierung → abgeteilt als B-1421.
+2. Wortkasten-Stufe ohne Zeile: bestätigt.
+3. Retro-Vorschlag: landet die Orchestrierung nach dem Merge in `pm-loop` (dieser Lauf fasst `pm-loop` nicht an).
+
+Danach ein neuer Sprint auf Auftrag des Nutzers, mit neuem Fünfer-Zähler.
+
+## Sprint 1b — Ziel & Umfang
+
+**Sprint-Ziel:** Die Satzkarte, das Verankern und der Birkenbihl-Editor aus Sprint 1 bestehen ein vollständiges Re-Review
+und werden abgenommen. Der Sohn sieht die Zeile ohne die Lösung, der Vater pflegt sie ohne Datenverlust.
+**Umfang:** B-650 (ohne AK 6), B-1221, B-1243.
+**Entwickler-Brief:** Re-Review über den ganzen Diff `46ae88ad..HEAD`: `pugling-reviewer` (B-650-Fixes und B-1221) und
+`frontend-reviewer` (B-650-Fixes und B-1243), nacheinander. Funde beheben, dann volle Suite, Vitest, E2E. Pflichtzeilen
+werden nicht erwartet: keine neue Route, keine Migration, kein neues Vertragsfeld.
+
+**Fund-Zähler Sprint 1b:** 0
