@@ -76,15 +76,20 @@ public record ExtraRunResponse(int RunId, int ExerciseId, string Title, string T
 /// without "î" never blocks a word. It names a character set, not an answer; <c>null</c> = no bar.
 ///
 /// <c>SetAnswer</c> (B-712): the answer is a solution set, entered in separate fields - as on the practice card.
+///
+/// <c>AnswerFields</c>/<c>AnswerPatterns</c> (B-625): the answer of a word-list entry with several forms or meanings
+/// ("quel / quelle / quels / quelles") is typed one part per field, in any order - <c>AnswerFields</c> is how many
+/// fields, <c>AnswerPatterns</c> one letter-box mask per field on the letter-box stage. Both <c>null</c> for an answer of
+/// one part (one field, <c>AnswerPattern</c> as before). A field count and masks, never the parts' text.
 /// </summary>
 public record ExtraCard(int ItemIndex, string? Prompt, int? GapIndex, string? Hint, int? AnswerLength, string? Reveal,
     IReadOnlyList<string>? RevealAlternatives, IReadOnlyList<string>? Choices, string? AudioUrl, string? Passage,
     bool AnyOrder, IReadOnlyList<WordPair>? Decoding, string? AnswerPattern, IReadOnlyList<string>? LetterTiles,
     IReadOnlyList<string>? CueBox, int CoinsPerHit, string? DictationSpokenAnswer = null, string? DictationLang = null,
-    string? KeyboardLang = null, bool SetAnswer = false);
+    string? KeyboardLang = null, bool SetAnswer = false, int? AnswerFields = null, IReadOnlyList<string>? AnswerPatterns = null);
 
 /// <summary>One answer of a bonus run: typed or chosen (<paramref name="GivenAnswer"/>) or self-assessed (<paramref name="WasKnown"/>).</summary>
-public record ExtraAnswer(int ItemIndex, string? GivenAnswer, bool? WasKnown);
+public record ExtraAnswer(int ItemIndex, string? GivenAnswer, bool? WasKnown, IReadOnlyList<string>? GivenParts = null);
 
 /// <summary>Body of the bonus-run submit: all answers at once. A card without an answer counts as wrong.</summary>
 public record SubmitExtraRunDto(List<ExtraAnswer> Answers);
@@ -106,6 +111,7 @@ public record ExtraRunResult(int RunId, ExtraForm Form, int Total, int Correct, 
 /// <summary>
 /// One graded card, revealed after the run (<paramref name="Expected"/> is the solution shown in hindsight).
 /// <paramref name="GapIndex"/> names the asked placeholder of a cloze <paramref name="Prompt"/>, as on the card.
+/// <paramref name="FieldResults"/> (B-625): per field of a card with several fields, whether it hit a part.
 /// </summary>
 public record ExtraItemOutcome(int ItemIndex, string? Prompt, string Expected, string? GivenAnswer, bool WasCorrect,
-    int? GapIndex);
+    int? GapIndex, IReadOnlyList<bool>? FieldResults = null);

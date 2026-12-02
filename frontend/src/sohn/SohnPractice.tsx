@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ApiError, api } from "../lib/api";
+import { antwortNutzlast, hatEingabe } from "../lib/antwortfelder";
 import { useErrorMessage } from "../lib/chromeText";
 import { useOncePerKey } from "../lib/useOncePerKey";
 import { useAction } from "../lib/useAction";
@@ -47,7 +48,8 @@ type ReviewAntwort = Omit<ReviewInput, "itemIndex">;
 export function reviewFeedback(outcome: ReviewOutcome | null | undefined, displayOnly: boolean):
   | { kind: "none" }
   | { kind: "correct"; awarded: number; combo: number; comboBonus: number; speedBonus: number; box: number }
-  | { kind: "wrong"; expected: string | null; misspelled: boolean; accentSlip: boolean } {
+  | { kind: "wrong"; expected: string | null; misspelled: boolean; accentSlip: boolean; partlyRight: boolean;
+      fieldResults: boolean[] | null } {
   if (!outcome || displayOnly) return { kind: "none" };
   if (outcome.wasCorrect) {
     return {
@@ -60,6 +62,8 @@ export function reviewFeedback(outcome: ReviewOutcome | null | undefined, displa
   return {
     kind: "wrong", expected: outcome.expected ?? null, misspelled: outcome.misspelled ?? false,
     accentSlip: outcome.accentSlip ?? false,
+    // B-625: je Feld getroffen oder nicht, und ob mindestens die Hälfte der Formen saß (halb wie B-624).
+    partlyRight: outcome.partlyRight ?? false, fieldResults: outcome.fieldResults ?? null,
   };
 }
 
@@ -320,11 +324,15 @@ export function SohnPractice() {
           setBlatt({
             richtig: false, gegeben: payload.givenAnswer ?? "", loesung: feedback.expected, muenzen: 0, comboBonus: 0,
             tempoBonus: 0, lob: 0, faelligAm: null, falschGeschrieben: feedback.misspelled, akzent: feedback.accentSlip,
+            teilweise: feedback.partlyRight,
+            felder: feedback.fieldResults && payload.givenParts
+              ? payload.givenParts.map((text, i) => ({ text, richtig: feedback.fieldResults![i] ?? false })) : null,
             erklaerung: outcome?.explanation ?? null, nochmal: outcome?.repeatsAtEnd ?? false, naechsteRunde,
             wissen: wissensSprung(outcome?.knowledge),
           });
           const absage = feedback.expected ? t("practice.solution", { expected: feedback.expected }) : t("practice.wrong");
           setToast(feedback.accentSlip && feedback.expected ? `${t("lektion.accentSlip")} ${feedback.expected}`
+            : feedback.partlyRight && feedback.expected ? `${t("lektion.partlyRight")} ${feedback.expected}`
             : feedback.misspelled ? `${t("test.misspelled")}. ${absage}` : absage);
           setPhase("blatt");
         }
@@ -495,7 +503,8 @@ export function SohnPractice() {
   // Die Lernkarte (B-598) schreibt zwar, bringt ihre Lösung aber mit – sie hat ihre eigene Fläche, keine getippte.
   const typed = form.antwort !== "selbst" && form.antwort !== "kennenlernen" && form.antwort !== "lernkarte";
   // Steht die Meldung (B-532), schickt Enter im Feld nichts: was noch einmal geht, entscheiden die beiden Knöpfe darunter.
-  const submitTyped = () => { if (typedAnswer.trim() && !failed) judge(card, { givenAnswer: typedAnswer }); };
+  // B-625: bei mehreren Feldern gehen die Teile einzeln und verbunden zum Server.
+  const submitTyped = () => { if (hatEingabe(typedAnswer) && !failed) judge(card, antwortNutzlast(typedAnswer, card)); };
 
   /**
    * „Anderes Bild": das abgelehnte kommt nie wieder. Die neue Wahl wird lokal in die Karte gespiegelt,

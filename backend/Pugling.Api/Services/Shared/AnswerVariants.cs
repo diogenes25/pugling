@@ -89,14 +89,98 @@ public static partial class AnswerVariants
         return core.Length > 0 ? core : entry.Trim();
     }
 
+    /// <summary>
+    /// The whole entry in every form <see cref="Of"/> accepts for it - brackets kept or dropped, slots left out - but none
+    /// of its single meanings. What counts when a child types the entire entry in one line (B-625): "turn sth. up / down"
+    /// for "(to) turn sth. up/down" is every part at once, while "turn sth. up" alone is one part of two.
+    /// </summary>
+    public static IReadOnlyList<string> WholeForms(string entry)
+    {
+        var forms = new List<string> { entry };
+        foreach (var form in OptionalParts(entry))
+        {
+            var bare = Collapse(form.Replace("...", " ").Replace("…", " ")).TrimEnd('.', '!', '?', ',', ' ');
+            if (bare.Length > 0 && !forms.Contains(bare)) forms.Add(bare);
+            var core = WordListPlaceholders.Core(bare);
+            if (core.Length > 0 && !forms.Contains(core)) forms.Add(core);
+        }
+        return forms;
+    }
+
+    /// <summary>
+    /// The parts of an entry the child types one field each (B-625): the meanings <see cref="Meanings"/> separates, and
+    /// each form of a slash between two words ("(to) turn left/right" → "(to) turn left", "(to) turn right", decision 8).
+    /// Equal parts are one ("sévère / sévère", decision 5); a part that is only slots stays with the part before it
+    /// ("connaître qn / qc" is one part, decision 6). A slash inside brackets is a choice and one between two slots is an
+    /// accessory - neither splits. An entry without separators is its own single part. The card's masks and the grading
+    /// both read this one function, so a card never shows three fields where four are expected.
+    /// </summary>
+    public static IReadOnlyList<string> Parts(string entry)
+    {
+        var pieces = new List<string>();
+        foreach (var segment in SplitOutsideBrackets(entry, IsSegmentSeparator))
+        {
+            var meanings = IsOnePhrase(segment) ? [segment] : SplitOutsideBrackets(segment, (s, i) => s[i] == ',');
+            foreach (var meaning in meanings)
+            {
+                var trimmed = meaning.Trim();
+                if (trimmed.Length == 0) continue;
+                // Decision 6: a slot-only part ("qc") is the accessory of its neighbour, not a form of its own.
+                if (pieces.Count > 0 && WordListPlaceholders.Core(trimmed).Length == 0)
+                {
+                    pieces[^1] = $"{pieces[^1]} / {trimmed}";
+                    continue;
+                }
+                pieces.AddRange(SlashForms(trimmed));
+            }
+        }
+        var parts = new List<string>();
+        foreach (var piece in pieces)
+        {
+            if (!parts.Any(p => StageMechanics.Normalize(p) == StageMechanics.Normalize(piece))) parts.Add(piece);
+        }
+        return parts.Count > 0 ? parts : [entry];
+    }
+
+    // B-625/8: a slash without spaces joins one word on each side - "left/right" in "turn left/right" gives two forms.
+    // Outside brackets only, and not between slots ("qn/qc"); every form of the first such word, then of the next.
+    private static IEnumerable<string> SlashForms(string meaning)
+    {
+        var depth = 0;
+        for (var i = 0; i < meaning.Length; i++)
+        {
+            if (meaning[i] == '(') depth++;
+            else if (meaning[i] == ')' && depth > 0) depth--;
+            else if (depth == 0 && meaning[i] == '/' && i > 0 && i < meaning.Length - 1
+                && !char.IsWhiteSpace(meaning[i - 1]) && !char.IsWhiteSpace(meaning[i + 1]))
+            {
+                var start = meaning.LastIndexOfAny([' ', '\t', '('], i) + 1;
+                var end = meaning.IndexOfAny([' ', '\t', ')'], i);
+                if (end < 0) end = meaning.Length;
+                var word = meaning[start..end];
+                if (WordListPlaceholders.IsPlaceholder(word)) continue;
+                var head = meaning[..start];
+                var tail = meaning[end..];
+                return word.Split('/', StringSplitOptions.RemoveEmptyEntries)
+                    .SelectMany(choice => SlashForms(head + choice + tail));
+            }
+        }
+        return [meaning];
+    }
+
     private static IEnumerable<string> Meanings(string expected)
     {
         yield return expected;
         foreach (var segment in SplitOutsideBrackets(expected, IsSegmentSeparator))
         {
+            // B-625/6, risk 4: a meaning that is only slots ("qc" of "connaître qn / qc") is no meaning of its own.
+            if (WordListPlaceholders.Core(segment).Length == 0) continue;
             yield return segment;
             if (IsOnePhrase(segment)) continue;
-            foreach (var meaning in SplitOutsideBrackets(segment, (s, i) => s[i] == ',')) yield return meaning;
+            foreach (var meaning in SplitOutsideBrackets(segment, (s, i) => s[i] == ','))
+            {
+                if (WordListPlaceholders.Core(meaning).Length > 0) yield return meaning;
+            }
         }
     }
 

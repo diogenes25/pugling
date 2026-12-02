@@ -90,11 +90,13 @@ public class ExercisePreviewService(ExerciseContentResolver content, AnswerGrade
             var item = type.CardForStage(raw, cardStage);
             var typed = type.IsTypedStage(cardStage);
             byIndex.TryGetValue(item.Index, out var answer);
-            var correct = typed
-                ? grader.Matches(answer?.GivenAnswer, item)
-                : answer?.WasKnown ?? false;
-            var misspelled = typed && !correct && grader.IsMisspelled(answer?.GivenAnswer, item, staged);
-            return new PreviewItemOutcome(item.Index, item.Prompt, item.Answer, answer?.GivenAnswer, correct, misspelled, item.GapIndex);
+            // B-625: the fields of a card with several parts are graded as one joined text, per field.
+            var given = AnswerGrader.Joined(answer?.GivenAnswer, answer?.GivenParts);
+            var grade = typed ? grader.GradeTyped(given, item) : null;
+            var correct = grade?.Correct ?? answer?.WasKnown ?? false;
+            var misspelled = typed && !correct && grade?.Fields is null && grader.IsMisspelled(given, item, staged);
+            return new PreviewItemOutcome(item.Index, item.Prompt, item.Answer, given, correct, misspelled, item.GapIndex,
+                grade?.Fields);
         }).ToList();
     }
 
@@ -134,6 +136,6 @@ public class ExercisePreviewService(ExerciseContentResolver content, AnswerGrade
         // things out child-neutrally. An arbitrary image would mislead - it would not show what their child sees.
         return new PreviewItem(item.Index, f.Prompt, f.GapIndex, f.Hint, f.AnswerLength, f.Reveal,
             f.Choices, f.AudioUrl, f.Passage, f.AnyOrder, f.RevealAlternatives, f.Decoding, f.AnswerPattern, f.LetterTiles,
-            f.CueBox, f.DictationSpokenAnswer, f.DictationLang, f.SetAnswer);
+            f.CueBox, f.DictationSpokenAnswer, f.DictationLang, f.SetAnswer, f.AnswerFields, f.AnswerPatterns);
     }
 }

@@ -12,6 +12,8 @@ import { BirkenbihlDecoding } from "../components/BirkenbihlDecoding";
 import { Modal } from "../components/Modal";
 import { CueBox } from "../components/CueBox";
 import { Mengeneingabe } from "../sohn/Mengeneingabe";
+import { Antwortfelder } from "../sohn/Antwortfelder";
+import { antwortNutzlast, feldAnzahl } from "../lib/antwortfelder";
 import type { ExercisePreviewAnswer, ExercisePreviewData, ExercisePreviewResult } from "../lib/types";
 
 /**
@@ -66,9 +68,12 @@ export function ExercisePreviewModal({ exerciseId, title, onClose }: {
     if (!data) return;
     setBusy(true); setError(null);
     try {
-      const payload: ExercisePreviewAnswer[] = data.items.map(
-        (it) => answers[it.itemIndex] ?? { itemIndex: it.itemIndex, givenAnswer: data.typed ? "" : null, wasKnown: data.typed ? null : false },
-      );
+      const payload: ExercisePreviewAnswer[] = data.items.map((it) => {
+        const a = answers[it.itemIndex];
+        if (!a) return { itemIndex: it.itemIndex, givenAnswer: data.typed ? "" : null, wasKnown: data.typed ? null : false };
+        // B-625: mehrere Felder gehen wie beim Kind als Teile einzeln und verbunden zum Server.
+        return data.typed && feldAnzahl(it) > 1 ? { ...a, ...antwortNutzlast(a.givenAnswer ?? "", it) } : a;
+      });
       // Dieselbe Stufe wie beim Laden mitschicken, damit „getippt" server- und clientseitig übereinstimmt.
       setResult(await api.checkPreviewExercise(exerciseId, payload, data.stage));
     } catch (e) {
@@ -252,6 +257,14 @@ export function ExercisePreviewModal({ exerciseId, title, onClose }: {
                       <Mengeneingabe kartenId={it.itemIndex} onWert={(v) => setText(it.itemIndex, v)}
                         onAbschicken={() => { void submit(); }} gesperrt={false} />
                     </div>
+                  ) : data.typed && feldAnzahl(it) > 1 ? (
+                    // B-625: je Form ein Feld – dieselbe Fläche wie beim Kind, damit der Vater sieht, was es zu tippen hat.
+                    <div style={{ marginTop: 8 }}>
+                      <Antwortfelder anzahl={feldAnzahl(it)}
+                        masken={it.answerPatterns?.length === feldAnzahl(it) ? it.answerPatterns : null}
+                        wert={a?.givenAnswer ?? ""} onWert={(v) => setText(it.itemIndex, v)} onAbschicken={() => { void submit(); }}
+                        gesperrt={false} feldName="Antwort" zeichen={[]} />
+                    </div>
                   ) : data.typed && it.letterTiles ? (
                     // Buchstaben ordnen (B-05): dieselbe Komponente wie in der Sohn-App.
                     <div style={{ marginTop: 8 }}>
@@ -338,6 +351,10 @@ export function ExercisePreviewModal({ exerciseId, title, onClose }: {
                   {!isSet && <span>{isOrderedList ? `Eintrag ${o.itemIndex + 1}` : o.prompt}</span>}
                   <span className="muted" style={{ marginLeft: "auto" }}>
                     {o.misspelled && !isSet && "falsch geschrieben · "}{o.givenAnswer ? `„${o.givenAnswer}" → ` : ""}<b>{o.expected}</b>
+                    {/* B-625: je Feld, ob es eine Form traf. */}
+                    {o.fieldResults && !o.wasCorrect && (
+                      <> · {o.fieldResults.filter(Boolean).length} von {o.fieldResults.length} Formen richtig</>
+                    )}
                   </span>
                 </div>
               ))}

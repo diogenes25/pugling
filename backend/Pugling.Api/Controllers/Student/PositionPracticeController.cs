@@ -324,7 +324,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             // An eased recall asks for the word: reading it aloud there would be the answer.
             learnCard, learnCard && !eased ? item.DictationLang : null, learnCard && !eased ? item.DictationAudioUrl : null,
             canEase, session.EasedStages?.ContainsKey(position) == true, PositionPlayService.KeyboardLangOf(exercise),
-            SolvedGapsOf(pos, type, session, introduced, items, index, f.GapIndex), f.SetAnswer);
+            SolvedGapsOf(pos, type, session, introduced, items, index, f.GapIndex), f.SetAnswer, f.AnswerFields, f.AnswerPatterns);
     }
 
     // The other gaps of the text a remediation already ticked off, filled with their words - a round resumes at the first
@@ -573,6 +573,8 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ReviewOutcome>> Review(int planId, int positionId, int sessionId, ReviewDto dto, CancellationToken ct = default)
     {
+        // B-625: the fields of a card with several parts are graded and stored as one joined text.
+        dto = dto with { GivenAnswer = AnswerGrader.Joined(dto.GivenAnswer, dto.GivenParts) };
         var session = await GetSession(planId, positionId, sessionId, ct);
         if (session is null) return NotFound();
         var plan = (await GetPlan(planId, ct))!;
@@ -658,16 +660,20 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
                 session.Order.Where(i => !named.Contains(i)), dto.GivenAnswer, grader);
         }
 
+        var grade = typed && !setMode ? grader.GradeTyped(dto.GivenAnswer, item) : null;
         var wasCorrect = setMode ? creditedIndex is not null
-            : typed ? grader.Matches(dto.GivenAnswer, item)
-            : dto.WasKnown ?? false;
+            : grade?.Correct ?? dto.WasKnown ?? false;
         // B-422: a wrong typed answer that is the right word misspelled is named, not forgiven - the review stays wrong,
         // as in the test (B-524). Set mode has no asked atom to measure against; the siblings keep a neighbouring word
         // from passing as a slip. Only on a miss: the distance runs over every atom of the exercise.
-        var misspelled = typed && !setMode && !wasCorrect && grader.IsMisspelled(dto.GivenAnswer, item, staged);
+        // B-625: a card of several fields shows its verdict per field; a spelling label would name no field.
+        var misspelled = typed && !setMode && !wasCorrect && grade?.Fields is null && grader.IsMisspelled(dto.GivenAnswer, item, staged);
         // B-624: right but for its diacritics counts half in practice on a lenient position - the box holds, nothing is
         // paid, the combo carries on. A grade, not a claim: only a typed answer the server checked can be a slip.
         var accentSlip = typed && !setMode && !wasCorrect && pos.AccentLenient && grader.IsAccentSlip(dto.GivenAnswer, item);
+        // B-625 decision 3: at least half of the parts hit counts half the same way - box holds, nothing paid, combo carries on.
+        var partlyRight = grade?.AtLeastHalf == true;
+        var half = accentSlip || partlyRight;
 
         // Outside set mode the credited atom is always the card's own, so `prog` is never null there.
         var prog = creditedIndex is { } credited ? await play.ProgressForAsync(pos, session.Day, credited, ct) : null;
@@ -739,7 +745,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             WasCorrect = wasCorrect && scored,
             // Only a graded slip is half; an unscored one (not due, already reviewed today) is a plain miss for the streak,
             // as an unscored hit is no hit.
-            AccentSlip = accentSlip && scored,
+            AccentSlip = half && scored,
             At = now,
         });
 
@@ -770,7 +776,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         int awarded = 0, comboBonus = 0, speedBonus = 0, combo = 0;
         // B-657: every exercise pays - with or without a duty (reverses B-538's decision 4), with or without a card box.
         // `scored` already implies a credited atom; the null check is the compiler's proof, not a second rule.
-        if (scored && prog is not null && accentSlip)
+        if (scored && prog is not null && half)
         {
             // B-624 decision 3: half - the box holds and the card comes back at its next due date, no coins (not even the
             // new-content points, which wait for the first right answer), the combo stays where it was.
@@ -871,7 +877,8 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         return new ReviewOutcome(wasCorrect, creditedIndex is { } shown ? staged[shown].Answer : null,
             awarded, prog?.Box ?? 0, prog?.DueOn, combo, comboBonus, speedBonus, next, done, misspelled,
             creditedIndex is { } explained ? staged[explained].Explanation : null, TaskDone: taskDone,
-            CompletionBonus: completionBonus, AccentSlip: accentSlip, Knowledge: knowledge);
+            CompletionBonus: completionBonus, AccentSlip: accentSlip, Knowledge: knowledge, FieldResults: grade?.Fields,
+            PartlyRight: partlyRight);
     }
 
     /// <summary>

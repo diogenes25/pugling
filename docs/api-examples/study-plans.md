@@ -253,7 +253,9 @@ Response — `HTTP 200`:
     "eased": false,
     "keyboardLang": null,
     "solvedGaps": null,
-    "setAnswer": false
+    "setAnswer": false,
+    "answerFields": null,
+    "answerPatterns": null
   },
   "done": false,
   "cursor": 0,
@@ -320,7 +322,9 @@ Response — `HTTP 200`:
     "eased": false,
     "keyboardLang": null,
     "solvedGaps": null,
-    "setAnswer": false
+    "setAnswer": false,
+    "answerFields": null,
+    "answerPatterns": null
   },
   "done": false,
   "misspelled": true,
@@ -332,7 +336,9 @@ Response — `HTTP 200`:
   "knowledge": {
     "from": 0,
     "to": 0
-  }
+  },
+  "fieldResults": null,
+  "partlyRight": false
 }
 ```
 
@@ -413,7 +419,9 @@ Response — `HTTP 200`:
     "eased": false,
     "keyboardLang": null,
     "solvedGaps": null,
-    "setAnswer": false
+    "setAnswer": false,
+    "answerFields": null,
+    "answerPatterns": null
   },
   {
     "itemIndex": 1,
@@ -443,9 +451,7 @@ Response — `HTTP 200`:
     "learnCard": false,
     "revealSpeechLang": null,
     "revealAudioUrl": null,
-    "canEase": false,
-    "eased": false,
-    "keyboardLang": nul
+    "canEas
 … (gekürzt)
 ```
 
@@ -528,7 +534,9 @@ Response — `HTTP 200`:
     "dictationSpokenAnswer": null,
     "dictationLang": null,
     "keyboardLang": null,
-    "setAnswer": false
+    "setAnswer": false,
+    "answerFields": null,
+    "answerPatterns": null
   },
   "done": false,
   "cursor": 0,
@@ -595,7 +603,8 @@ Response — `HTTP 200`:
       "knowledge": {
         "from": 0,
         "to": 40
-      }
+      },
+      "fieldResults": null
     }
   ],
   "attemptsRemaining": 1,

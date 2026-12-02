@@ -172,7 +172,8 @@ public class MixedReviewService(PuglingDbContext db, PositionProgressService pro
             .Select(r => (r.PlanPositionId!.Value, r.ItemIndex!.Value)).ToHashSet();
 
         var byCard = new Dictionary<int, MixedReviewAnswer>();
-        foreach (var a in answers) byCard[a.CardId] = a;
+        // B-625: the fields of a card with several parts are graded and stored as one joined text.
+        foreach (var a in answers) byCard[a.CardId] = a with { GivenAnswer = AnswerGrader.Joined(a.GivenAnswer, a.GivenParts), GivenParts = null };
 
         // The cards that are still what they were at the start; everything else is skipped below.
         var gradable = new List<(MixedReviewCard Card, PlanPosition Pos, Exercise Exercise, IExerciseType Type, PositionItemProgress Prog)>();
@@ -309,7 +310,8 @@ public class MixedReviewService(PuglingDbContext db, PositionProgressService pro
             var title = exercises.TryGetValue(card.ExerciseId, out var ex) ? ex.Title : "";
             outcomes.Add(new MixedReviewOutcome(card.Id, card.PlanPositionId, title, verdict?.Prompt, verdict?.Expected ?? "",
                 card.GivenAnswer, card.WasCorrect == true, card.WasCorrect is null, card.CoinsAwarded,
-                prog?.Box, prog?.DueOn, verdict?.GapIndex, accentSlips.Contains(card.Id), knowledge.GetValueOrDefault(card.Id)));
+                prog?.Box, prog?.DueOn, verdict?.GapIndex, accentSlips.Contains(card.Id), knowledge.GetValueOrDefault(card.Id),
+                verdict?.FieldResults));
         }
         var total = run.Cards.Count(c => c.WasCorrect is not null);
         var sumEarned = earned.Values.Sum();
@@ -432,6 +434,6 @@ public class MixedReviewService(PuglingDbContext db, PositionProgressService pro
         var rate = typed ? extras.CardRate(exercise, type, items, raw, card.Stage) : 0;
         return new ExtraCard(item.Index, f.Prompt, f.GapIndex, f.Hint, f.AnswerLength, f.Reveal, f.RevealAlternatives,
             choices, f.AudioUrl, f.Passage, f.AnyOrder, f.Decoding, f.AnswerPattern, f.LetterTiles, f.CueBox, rate,
-            f.DictationSpokenAnswer, f.DictationLang, PositionPlayService.KeyboardLangOf(exercise), f.SetAnswer);
+            f.DictationSpokenAnswer, f.DictationLang, PositionPlayService.KeyboardLangOf(exercise), f.SetAnswer, f.AnswerFields, f.AnswerPatterns);
     }
 }

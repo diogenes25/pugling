@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { api, ApiError } from "../lib/api";
+import { antwortNutzlast } from "../lib/antwortfelder";
 import { useAsync } from "../lib/useAsync";
 import { useErrorMessage } from "../lib/chromeText";
 import { useAction } from "../lib/useAction";
@@ -317,7 +318,8 @@ export function SohnBonusRun() {
           <div className="card" style={{ width: "100%", textAlign: "left" }}>
             {result.items.map((o) => (
               <ErgebnisZeile key={o.itemIndex} prompt={o.prompt} gapIndex={o.gapIndex} expected={o.expected}
-                givenAnswer={o.givenAnswer} wasCorrect={o.wasCorrect} zeigeAntwort={result.form !== "SelfAssess"} />
+                givenAnswer={o.givenAnswer} wasCorrect={o.wasCorrect} zeigeAntwort={result.form !== "SelfAssess"}
+                feldErgebnisse={o.fieldResults} />
             ))}
             {zahlt && (
               // Die Rechnung in einer Zeile, vom Satz bis zur Buchung. Kein Betrag an den Aufgaben: „+3“ je Zeile las sich
@@ -377,7 +379,7 @@ export function SohnBonusRun() {
             <Antwortflaeche
               kartenId={card.itemIndex} karte={card} wert={wert} onWert={setWert} gesperrt={action.busy}
               knopf={t("practice.next")} feldName={t("test.solution")} platzhalter={t("test.solutionPlaceholder")}
-              onAbschicken={() => answer({ itemIndex: card.itemIndex, givenAnswer: wert })}
+              onAbschicken={() => answer({ itemIndex: card.itemIndex, ...antwortNutzlast(wert, card) })}
             />
           ) : (
             <div className="lektion-fuss">

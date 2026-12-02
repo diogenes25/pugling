@@ -757,7 +757,8 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
         string? AudioUrl, string? ImageUrl, string? ImageAlt, int? GapIndex, string? Prompt, string? Passage,
         bool AnyOrder, IReadOnlyList<string>? RevealAlternatives, IReadOnlyList<WordPair>? Decoding,
         string? AnswerPattern, IReadOnlyList<string>? LetterTiles, IReadOnlyList<string>? CueBox,
-        string? DictationSpokenAnswer, string? DictationLang, bool SetAnswer)
+        string? DictationSpokenAnswer, string? DictationLang, bool SetAnswer, int? AnswerFields,
+        IReadOnlyList<string>? AnswerPatterns)
         CardFacets(string configJson, IReadOnlyList<ContentItem> items, ContentItem item, IExerciseType type,
             int stage, bool typed, int seed)
     {
@@ -774,6 +775,11 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
         // B-597, decision 9: without a recording the device reads the dictation aloud, and for that it needs the word -
         // which is the answer. A deliberate exception to "no solution before the answer", accepted by the father for a
         // household app: the child does not see it, only the network tab would. A recording replaces it.
+        // B-625: a word-list entry of several parts is typed one part per field - where the child writes (no options, no
+        // tiles, no set) and the round is not graded as a set. The parts are the grader's (ContentItem.TypedParts); only
+        // their count and masks leave the server, as the one mask did before.
+        var parts = typed && choices is null && tileSource is null && !type.GradesAsSet(configJson) ? item.TypedParts() : null;
+        var fields = parts is { Count: > 1 } ? parts : null;
         var dictation = type.AudioReplacesPrompt(stage) && string.IsNullOrWhiteSpace(audioUrl)
             && !string.IsNullOrWhiteSpace(item.DictationLang) && !string.IsNullOrWhiteSpace(item.Answer);
         return (
@@ -831,7 +837,9 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
             dictation ? item.DictationLang : null,
             // B-712: the answer is a solution set, typed into separate fields with a "no solution" switch. A form, not a
             // secret - only where the child types (a choice stage answers with a button).
-            typed && choices is null && item.NumericSet is not null);
+            typed && choices is null && item.NumericSet is not null,
+            fields is null ? null : fields.Count,
+            fields is null || answerPattern is null ? null : [.. fields.Select(StageMechanics.EntryLetterBoxPattern)]);
     }
 
     // The options in an order of their own per card and session: an author's list (reading questions) usually starts with

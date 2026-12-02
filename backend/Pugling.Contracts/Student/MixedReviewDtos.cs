@@ -31,7 +31,7 @@ public record MixedReviewCardView(int CardId, int PositionId, string PlanTitle, 
     int Stage, bool Typed, ExtraCard Card);
 
 /// <summary>One answer of a mixed review round, by card: typed or chosen (<paramref name="GivenAnswer"/>) or self-assessed (<paramref name="WasKnown"/>).</summary>
-public record MixedReviewAnswer(int CardId, string? GivenAnswer, bool? WasKnown);
+public record MixedReviewAnswer(int CardId, string? GivenAnswer, bool? WasKnown, IReadOnlyList<string>? GivenParts = null);
 
 /// <summary>Body of the mixed review submit: all answers at once. A card without an answer counts as wrong.</summary>
 public record SubmitMixedReviewDto(List<MixedReviewAnswer> Answers);
@@ -59,7 +59,8 @@ public record MixedReviewResult(int RunId, int Total, int Correct, int CoinsAwar
 /// own practice.
 /// <paramref name="Knowledge"/> (B-1158) is how the card's answer moved the knowledge grade of its word; <c>null</c> for a
 /// skipped card.
+/// <paramref name="FieldResults"/> (B-625): per field of a card with several fields, whether it hit a part.
 /// </summary>
 public record MixedReviewOutcome(int CardId, int PositionId, string ExerciseTitle, string? Prompt, string Expected,
     string? GivenAnswer, bool WasCorrect, bool Skipped, int CoinsAwarded, int? Box, DateOnly? DueOn, int? GapIndex,
-    bool AccentSlip = false, KnowledgeJump? Knowledge = null);
+    bool AccentSlip = false, KnowledgeJump? Knowledge = null, IReadOnlyList<bool>? FieldResults = null);

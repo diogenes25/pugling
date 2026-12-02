@@ -187,7 +187,7 @@ public class ExtraTrainingService(PuglingDbContext db, PositionProgressService p
             return Outcome<ExtraRunResult>.Fail(ApiErrors.ExtraCapReached, CapReachedDetail);
 
         var graded = await preview.CheckAsync(run.Exercise,
-            [.. answers.Select(a => new PreviewAnswer(a.ItemIndex, a.GivenAnswer, a.WasKnown))], run.Stage, ct);
+            [.. answers.Select(a => new PreviewAnswer(a.ItemIndex, a.GivenAnswer, a.WasKnown, a.GivenParts))], run.Stage, ct);
         if (graded is null)
             return Outcome<ExtraRunResult>.Fail(ApiErrors.NotFound, "The exercise has no content to grade any more.");
 
@@ -233,7 +233,8 @@ public class ExtraTrainingService(PuglingDbContext db, PositionProgressService p
 
         return new Outcome<ExtraRunResult>(new ExtraRunResult(run.Id, run.Form, graded.Total, graded.Correct, coins,
             coins < earned, coinsBefore + coins, dailyCap,
-            [.. graded.Items.Select(i => new ExtraItemOutcome(i.ItemIndex, i.Prompt, i.Expected, i.GivenAnswer, i.WasCorrect, i.GapIndex))],
+            [.. graded.Items.Select(i => new ExtraItemOutcome(i.ItemIndex, i.Prompt, i.Expected, i.GivenAnswer, i.WasCorrect, i.GapIndex,
+                i.FieldResults))],
             perHit, percent, earned, hitCoins));
     }
 
@@ -457,7 +458,7 @@ public class ExtraTrainingService(PuglingDbContext db, PositionProgressService p
             var choices = f.Choices is { } c ? c.OrderBy(_ => rng.Next()).ToList() : null;
             return new ExtraCard(item.Index, f.Prompt, f.GapIndex, f.Hint, f.AnswerLength, f.Reveal, f.RevealAlternatives,
                 choices, f.AudioUrl, f.Passage, f.AnyOrder, f.Decoding, f.AnswerPattern, f.LetterTiles, f.CueBox,
-                rates[raw.Index], f.DictationSpokenAnswer, f.DictationLang, PositionPlayService.KeyboardLangOf(exercise), f.SetAnswer);
+                rates[raw.Index], f.DictationSpokenAnswer, f.DictationLang, PositionPlayService.KeyboardLangOf(exercise), f.SetAnswer, f.AnswerFields, f.AnswerPatterns);
         }).ToList();
         return new ExtraRunResponse(run.Id, exercise.Id, exercise.Title, exercise.Type, run.Form, run.Stage, typed,
             CoinsPerHit(run.Form), cards, runPercent);

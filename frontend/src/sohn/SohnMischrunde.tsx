@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type Ref } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { api, ApiError } from "../lib/api";
+import { antwortNutzlast } from "../lib/antwortfelder";
 import { useAsync } from "../lib/useAsync";
 import { useErrorMessage } from "../lib/chromeText";
 import { useAction } from "../lib/useAction";
@@ -211,7 +212,7 @@ export function SohnMischrunde() {
             <Antwortflaeche
               kartenId={view.cardId} karte={card} wert={wert} onWert={setWert} gesperrt={action.busy}
               knopf={t("practice.next")} feldName={t("test.solution")} platzhalter={t("test.solutionPlaceholder")}
-              onAbschicken={() => answer({ cardId: view.cardId, givenAnswer: wert, wasKnown: null })}
+              onAbschicken={() => answer({ cardId: view.cardId, ...antwortNutzlast(wert, card), wasKnown: null })}
             />
           ) : (
             <div className="lektion-fuss">
@@ -268,7 +269,7 @@ export function Ergebnis({ result, getippt, titleRef, onZurueck, skin }: {
               ? <div key={o.cardId} className="ergebnis-zeile sub">{t("mix.skipped", { title: o.exerciseTitle })}</div>
               : <ErgebnisZeile key={o.cardId} prompt={o.prompt} gapIndex={o.gapIndex} expected={o.expected}
                   givenAnswer={o.givenAnswer} wasCorrect={o.wasCorrect} akzent={o.accentSlip ?? false}
-                  zeigeAntwort={o.givenAnswer != null} wissen={o.knowledge} />
+                  zeigeAntwort={o.givenAnswer != null} wissen={o.knowledge} feldErgebnisse={o.fieldResults} />
           ))}
         </div>
         <p className="sub">{t("mix.voluntary")}</p>

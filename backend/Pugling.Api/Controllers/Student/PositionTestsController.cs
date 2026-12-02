@@ -59,7 +59,7 @@ public class PositionTestsController(PuglingDbContext db, PositionPlayService pl
         var f = PositionPlayService.CardFacets(PositionPlayService.ConfigOf(exercise), items, item, type, stage, typed, attemptId);
         return new TestItem(item.Index, f.Prompt, stage, f.Reveal, f.AnswerLength, f.Choices, f.AudioUrl,
             f.GapIndex, f.Passage, f.AnyOrder, type.Key, f.RevealAlternatives, f.AnswerPattern, f.Decoding, f.LetterTiles,
-            f.CueBox, f.DictationSpokenAnswer, f.DictationLang, PositionPlayService.KeyboardLangOf(exercise), f.SetAnswer);
+            f.CueBox, f.DictationSpokenAnswer, f.DictationLang, PositionPlayService.KeyboardLangOf(exercise), f.SetAnswer, f.AnswerFields, f.AnswerPatterns);
     }
 
     // The stage a question was frozen at on start (B-476); the attempt's stage for a row that carries none of its own.
@@ -281,6 +281,8 @@ public class PositionTestsController(PuglingDbContext db, PositionPlayService pl
         var pos = await GetPosition(planId, positionId, ct);
         if (pos is null || PositionPlayService.PlayedExercise(pos, attempt.Day) is not { } played) return NotFound();
         if (IsStale(pos, attempt)) return StaleAttempt();
+        // B-625: the fields of a card with several parts are graded and stored as one joined text.
+        dto = dto with { GivenAnswer = AnswerGrader.Joined(dto.GivenAnswer, dto.GivenParts) };
 
         var items = await play.ItemsOfAsync(pos, attempt.Day, ct: ct);
         if (play.TypeOf(played) is not { } type)
@@ -305,7 +307,7 @@ public class PositionTestsController(PuglingDbContext db, PositionPlayService pl
             {
                 var result = attempt.Results.FirstOrDefault(r => r.ItemIndex == index);
                 var correct = itemTyped
-                    ? grader.Matches(dto.GivenAnswer, item)
+                    ? grader.GradeTyped(dto.GivenAnswer, item).Correct
                     : dto.WasKnown ?? false;
                 if (result is not null)
                 {
@@ -427,7 +429,7 @@ public class PositionTestsController(PuglingDbContext db, PositionPlayService pl
                 // worth a 400 at most, and ToDictionary answered it with an unhandled 500. The last mention
                 // wins, as everywhere else answers are folded by index.
                 var answers = new Dictionary<int, AnswerDto>();
-                foreach (var a in bulk) answers[a.ItemIndex] = a;
+                foreach (var a in bulk) answers[a.ItemIndex] = a with { GivenAnswer = AnswerGrader.Joined(a.GivenAnswer, a.GivenParts) };
                 foreach (var result in attempt.Results)
                 {
                     // The item may have been removed/reordered since the test started (item CRUD); skip indexes that
@@ -440,7 +442,7 @@ public class PositionTestsController(PuglingDbContext db, PositionPlayService pl
                     var item = type.CardForStage(items[index], result.StageValue);
                     result.GivenAnswer = answer.GivenAnswer;
                     result.WasCorrect = type.IsTypedStage(result.StageValue)
-                        ? grader.Matches(answer.GivenAnswer, item)
+                        ? grader.GradeTyped(answer.GivenAnswer, item).Correct
                         : answer.WasKnown ?? false;
                     result.ErrorKind = type.IsTypedStage(result.StageValue)
                         ? await classifier.ClassifyAsync(type, PositionPlayService.ConfigOf(played),
@@ -475,11 +477,16 @@ public class PositionTestsController(PuglingDbContext db, PositionPlayService pl
             // B-597: the result shows the question as it was asked, and its neighbours in the same language.
             var staged = PositionPlayService.AtStage(type, items, r.StageValue);
             var item = staged[index];
-            var misspelled = !r.WasCorrect && type.IsTypedStage(r.StageValue) && grader.IsMisspelled(r.GivenAnswer, item, staged);
+            // B-625: a card of several fields shows its verdict per field; a spelling label would name no field.
+            var misspelled = !r.WasCorrect && type.IsTypedStage(r.StageValue) && item.TypedParts().Count <= 1
+                && grader.IsMisspelled(r.GivenAnswer, item, staged);
             var knowledge = await itemProgress.RecordAsync(plan.ChildId, PositionPlayService.PlayedExerciseId(pos, attempt.Day), item, r.WasCorrect, r.StageValue,
                 type.IsTypedStage(r.StageValue) ? r.GivenAnswer : null, ItemReviewSource.Test, positionId, attempt.Day, countsForMastery: true,
                 accentSlip: false, r.ErrorKind, ct: ct);
-            outcomes.Add(new ItemOutcome(index, item.Prompt, item.Answer, r.GivenAnswer, r.WasCorrect, item.GapIndex, misspelled, knowledge));
+            // B-625: per field, recomputed from the stored joined text - the same grade the answer got.
+            var fields = type.IsTypedStage(r.StageValue) ? grader.GradeTyped(r.GivenAnswer, item).Fields : null;
+            outcomes.Add(new ItemOutcome(index, item.Prompt, item.Answer, r.GivenAnswer, r.WasCorrect, item.GapIndex, misspelled, knowledge,
+                fields));
         }
 
         var passPercent = PositionProgressService.TestPassPercent(pos);

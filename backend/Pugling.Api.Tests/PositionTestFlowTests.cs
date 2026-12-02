@@ -254,7 +254,9 @@ public class PositionTestFlowTests(PuglingWebAppFactory factory) : IClassFixture
     /// the rule only applies where the resolver marks the atom.
     /// </summary>
     [Theory]
-    [InlineData("dès que, aussitôt que", "sobald", "front-to-back", "aussitôt que")]
+    // B-625/1: an entry the store splits into parts asks every part, so "aussitôt que" alone is no longer right; the case
+    // keeps the reversed-form path with the parts typed in one line, in the other order.
+    [InlineData("dès que, aussitôt que", "sobald", "front-to-back", "aussitôt que, dès que")]
     [InlineData("(to) reply (to)", "antworten (auf); erwidern, entgegnen", "front-to-back", "reply")]
     [InlineData("(to) reply (to)", "antworten (auf); erwidern, entgegnen", "back-to-front", "reply")]
     public async Task Test_EineBedeutungDesEintrags_WirdAlsRichtigGewertet(
@@ -314,7 +316,9 @@ public class PositionTestFlowTests(PuglingWebAppFactory factory) : IClassFixture
                 new { answers = new[] { new { itemIndex = 0, givenAnswer = given, wasKnown = (bool?)null } }, stage }))
                 .Content.ReadFromJsonAsync<JsonElement>()).GetProperty("correct").GetInt32();
 
-        Assert.Equal(1, await CorrectAsync(vocabId, meaning, (int)TestStage.FreeText));
+        // B-625/1: on a writing stage a split entry asks every part - one meaning alone is wrong, both are right.
+        Assert.Equal(0, await CorrectAsync(vocabId, meaning, (int)TestStage.FreeText));
+        Assert.Equal(1, await CorrectAsync(vocabId, $"{meaning}, dès que", (int)TestStage.FreeText));
         Assert.Equal(0, await CorrectAsync(translationId, "Excuse me", null));
         // Self-protection against a vacuous red: the translation exercise does grade - the whole sentence counts.
         Assert.Equal(1, await CorrectAsync(translationId, "Excuse me, how can I get to the station", null));

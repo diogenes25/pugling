@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type Ref } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ApiError, api } from "../lib/api";
+import { antwortNutzlast, hatEingabe } from "../lib/antwortfelder";
 import { useErrorMessage } from "../lib/chromeText";
 import { useAction } from "../lib/useAction";
 import { useSohn } from "./SohnApp";
@@ -235,7 +236,8 @@ export function SohnTest() {
   // Getippte Stufe: Server liefert keine aufgedeckte Lösung (reveal === null) → Eingabefeld.
   const form = aufgabenform(item, diktatStimme !== null);
   const typed = form.antwort !== "selbst" && form.antwort !== "kennenlernen";
-  const submitTyped = () => { if (typedAnswer.trim()) answerAndAdvance({ itemIndex: item.itemIndex, givenAnswer: typedAnswer }); };
+  // B-625: bei mehreren Feldern gehen die Teile einzeln und verbunden zum Server.
+  const submitTyped = () => { if (hatEingabe(typedAnswer)) answerAndAdvance({ itemIndex: item.itemIndex, ...antwortNutzlast(typedAnswer, item) }); };
 
   return (
     <LektionsRahmen
@@ -401,7 +403,7 @@ export function TestResult({ result, stageName, titleRef, onHome, onRetry, onPra
             <div key={o.itemIndex}>
               <ErgebnisZeile prompt={o.prompt} gapIndex={o.gapIndex} expected={o.expected}
                 givenAnswer={o.givenAnswer} wasCorrect={o.wasCorrect} misspelled={o.misspelled}
-                zeigeAntwort={o.givenAnswer != null} wissen={o.knowledge} />
+                zeigeAntwort={o.givenAnswer != null} wissen={o.knowledge} feldErgebnisse={o.fieldResults} />
               {rueckmeldung && <KartenMeldung {...rueckmeldung} itemIndex={o.itemIndex} />}
             </div>
           ))}

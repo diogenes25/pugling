@@ -853,6 +853,13 @@ th.sortable[aria-sort="ascending"] .th-sort, th.sortable[aria-sort="descending"]
 .lektion-fuss { margin-top: auto; padding-top: 6px; }
 .lektion-option.gewaehlt { color: #04122a; background: linear-gradient(180deg, var(--cyan), var(--cyan-2)); box-shadow: 0 6px 0 0 #1550b8; }
 .lektion-feld { width: 100%; background: #0c0e2c; border: 1.5px solid var(--stroke); border-radius: 12px; color: var(--ink); padding: 12px; font-size: 16px; }
+/* B-625: je Form ein Feld – untereinander, mit Luft dazwischen, damit die Reihen nicht wie eine lange Reihe wirken. */
+.antwortfelder { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.antwortfeld-reihe + .antwortfeld-reihe { border-top: 1px dashed var(--stroke); padding-top: 10px; }
+/* Ergebnis je Feld: ✔/✘ und der getippte Text; die Farbe doppelt nur, was das Zeichen sagt. */
+.feld-ergebnisse { list-style: none; margin: 4px 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.feld-ergebnisse .richtig { color: var(--lime, #84cc16); }
+.feld-ergebnisse .falsch { color: var(--red, #ef4444); }
 /* B-661: Sonderzeichen an der Geräte-Tastatur vorbei. Große Ziele (44px), damit ein Finger sie trifft. */
 .sonderzeichen { display: flex; flex-direction: column; gap: 4px; }
 .sonderzeichen-leiste { display: flex; flex-wrap: wrap; gap: 6px; }

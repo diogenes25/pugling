@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/training, rolle/student, lerntechnik/vokabeln]
+tags: [typ/story, status/in-arbeit, bereich/training, rolle/student, lerntechnik/vokabeln]
 aliases: [Eingabefeld je Bedeutung, mehrere Übersetzungen getrennt eingeben]
-status: geschaetzt
+status: in-arbeit
 prio: P2
 art: Wunsch
 groesse: L
@@ -196,3 +196,32 @@ derselben Zerlegung.
   hängt an B-624.
 - **2026-11-17** — Nachtrag aus B-626/3: Schrägstrich ohne Leerzeichen trennt Teile (Entscheidung 8, AK8);
   hängt jetzt an B-624 und B-626. Größe unverändert L.
+- **2026-12-02** — Nachtlauf f, Sprint 1: gebaut auf Branch `claude/nachtlauf-2026-12-03-f-f63c80`. Backend: eine
+  Zerlegung `AnswerVariants.Parts` (+ `WholeForms`), Senke `AnswerGrader.GradeTyped` (maximale Zuordnung Feld→Teil),
+  Karte `answerFields`/`answerPatterns`, Antwort `givenParts`, Ergebnis `fieldResults`/`partlyRight`; Frontend:
+  `Antwortfelder` in Lektion, Test, Bonus, Mischrunde, Vater-Vorschau, ✔/✘ je Feld. Suite 3200/3200, Vitest
+  1684/1684 (nach Anpassung), E2E `mehrere-formen.spec.ts` 1 passed. **Bleibt `in-arbeit`:** der Lauf hielt am
+  Fünfer-Zähler (9 > 5). Offene Funde, alle noch zu beheben (Fix-Richtung je Zeile):
+  1. 🔴 Erleichterte Lernkarte (`frontend/src/sohn/Lernkarte.tsx:153`) schickt den rohen Wert mit dem internen
+     Trenner `\u001f`, ohne `givenParts` → richtige Felder gelten als falsch. Fix: `antwortNutzlast(erinnert, karte)`;
+     besser die Nutzlast in `Antwortflaeche` selbst bauen, damit kein Aufrufer sie vergessen kann.
+  2. 🟡 Dieselbe Karte wertet serverseitig mit `Matches` statt `GradeTyped`
+     (`PositionPracticeController.LearnCardReviewAsync`) – auch korrekt verbundene Felder in anderer Reihenfolge
+     fallen. Fix: `GradeTyped`, Pfad-Test „erleichterte Lernkarte, beide Felder“.
+  3. 🟡 Keine Obergrenze der Felder (`AnswerGrader.GradeTyped`/`Fields`): zehn Synonym-Versuche treffen alle Teile.
+     Fix: mehr nicht-leere Felder als Teile ⇒ weder richtig noch halb (Gesamtform bleibt).
+  4. 🟡 Auswahl-Stufe und „ / “ im Teil: `GradeTyped` liefert `fieldResults` auch für Karten ohne Felder (Auswahl),
+     und ein Teil wie „connaître qn / qc“ wird beim Trennen der verbundenen Antwort erneut geteilt (3 Ergebnisse für
+     2 Felder). Fix: Feld-Bedingung aus `CardFacets` an die Wertung geben; beim Trennen Platzhalter-Stücke wieder
+     anhängen wie in `Parts`.
+  5. 🟡 Kästchen-Modus (`frontend/src/sohn/Antwortfelder.tsx:41`): Enter in jeder Reihe schickt ab, keine Reihe springt
+     in die nächste – im Test verliert das Kind die übrigen Formen. Fix: Enter in Reihe i < n−1 fokussiert Reihe i+1.
+  6. 🟡 Die Vitest-Fälle bauen die Nutzlast selbst und bewachen die Aufrufer nicht (Fund 1 rutschte so durch). Fix mit
+     Fund 1 (Nutzlast aus der Fläche) oder ein Fall je Aufrufer.
+  7. 🟡 Üben ordnet ✔/✘ ohne Längenprüfung zu (`SohnPractice.tsx:327`). Fix: wie `ErgebnisZeile` nur bei gleicher Länge.
+  🟢 ohne Zählung, offen: veralteter `zuletzt`-Index bei weniger Feldern (`Antwortfelder.tsx:67`); Textmodus ohne
+  `role="group"`/`placeholder`/`enterKeyHint`; Vater-Vorschau mit gleichem Feldnamen je Item, Arcade-i18n im Vater-Web
+  und ohne ✔/✘ je Form; Kommentar am Feldzweig in `ErgebnisZeile`; Asymmetrie `ReviewEvent.AccentSlip` (= halb) vs.
+  `ItemReviewEvent.AccentSlip` (= nur Akzent) kommentieren; die nicht erleichterte Lernkarte hat weiter ein Feld.
+  Akzent-Toleranz je Feld ist eine offene Produktfrage → [B-1460](B-1460-akzent-toleranz-je-feld.md).
+  Mutantenproben je AK stehen noch aus (nach den Fixes).

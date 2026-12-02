@@ -75,7 +75,8 @@ public class SchraegstrichPfadTests(PuglingWebAppFactory factory) : IClassFixtur
     /// </summary>
     [Theory]
     [InlineData("towards the station/towards Mr Bell", 1)]
-    [InlineData("towards Mr Bell", 1)]
+    // B-625/1: one part of a split entry no longer counts on a writing stage - both are asked, one field each.
+    [InlineData("towards Mr Bell", 0)]
     [InlineData("towards the station towards Mr Bell", 0)]
     public async Task Vorschau_Ueberhoert_Leerzeichen_Am_Schraegstrich(string given, int correct)
     {
