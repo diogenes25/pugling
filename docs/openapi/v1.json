@@ -1552,7 +1552,7 @@
         "tags": [
           "Supervisor \u2013 Evaluations"
         ],
-        "summary": "The days of the child per subject, newest first, from from to to (default: the\nlast 28 days up to today). Closed days come from the stored evaluation and never change; today\u0027s rows are computed live\n(\u0060live: true\u0060). A day without a row is a gap - no practice and no duty owed (Sunday, pause), not a zero day.\nClosed days further back than 28 days are not evaluated and stay gaps.",
+        "summary": "The days of the child per subject, newest first, from from to to (default: the\nlast 28 days up to today). Closed days come from the stored evaluation and never change; today\u0027s rows are computed live\n(\u0060live: true\u0060). A day without a row is a gap - no practice and no duty owed (Sunday, pause), not a zero day.\nClosed days further back than 28 days are not evaluated and stay gaps. A closed day\u0027s rows carry its summary\n(\u0060summary\u0060, B-739) when one was written.",
         "parameters": [
           {
             "name": "childId",
@@ -1856,6 +1856,117 @@
                   "items": {
                     "$ref": "#/components/schemas/ProblemWordResponse"
                   }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supervisor/children/{childId}/evaluations/{day}/summary": {
+      "put": {
+        "tags": [
+          "Supervisor \u2013 Evaluations"
+        ],
+        "summary": "Writes a few sentences about one closed day (B-739) - the AI creator does this on the supervisor\u0027s account; a second\nwrite replaces the text. Only a day with stored figures takes a summary, because it is read beside them:\ntoday, a future day, a day outside the 28-day window and a gap day are \u0060409 day_not_evaluated\u0060. The child never\nreads it.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetDailySummaryDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetDailySummaryDto"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/SetDailySummaryDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailySummaryResponse"
                 }
               }
             }
@@ -39569,6 +39680,18 @@
           "penaltyDormant": {
             "type": "boolean",
             "description": "The row has missed duties that cost no penalty although the plan carries one: the child had not yet\nplayed any plan of this subject that owed a penalised duty that day, and the penalty starts on the day of the first play\n(B-535, B-1247). Never set on a day judged by the planner\u0027s tasks. Read live, never stored."
+          },
+          "summary": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A few sentences about the whole day (B-739), the same on every subject row of that day; \u0060null\u0060 when\nnone was written. Prose beside the figures, written by the AI creator - it never replaces them."
+          },
+          "summaryStale": {
+            "type": "boolean",
+            "description": "The summary was written before the day was last evaluated - a catch-up (B-1028) reopened the day after it,\nso its figures may have changed (B-1432). The text stays readable; the next summary run replaces it.",
+            "default": false
           }
         },
         "description": "One day and subject of a child (B-733). A closed day is stored once and never recomputed; Live marks\ntoday\u0027s row, computed on reading and not stored. A day without a row is a gap (no practice, no duty owed), not a zero."
@@ -39623,6 +39746,31 @@
           }
         },
         "description": "One daily plan of a child (B-734): composed once at the first access from 6 a.m. on its learning day and frozen since - a\nlater read returns the same tasks, however the child\u0027s progress changed."
+      },
+      "DailySummaryResponse": {
+        "required": [
+          "day",
+          "text",
+          "writtenAt"
+        ],
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "description": "The learning day the text is about.",
+            "format": "date"
+          },
+          "text": {
+            "type": "string",
+            "description": "The text as stored (trimmed)."
+          },
+          "writtenAt": {
+            "type": "string",
+            "description": "When it was last written (UTC).",
+            "format": "date-time"
+          }
+        },
+        "description": "The stored summary of one day of a child (B-739)."
       },
       "DailyTaskResponse": {
         "required": [
@@ -52152,6 +52300,7 @@
               "concurrency_conflict",
               "conflict",
               "daily_box_none",
+              "day_not_evaluated",
               "duplicate_achievement",
               "duplicate_category_name",
               "duplicate_email",
@@ -54239,6 +54388,19 @@
           }
         },
         "description": "Sets/changes the weight of a single tag (upsert)."
+      },
+      "SetDailySummaryDto": {
+        "required": [
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "A few sentences, trimmed; 1 to 1000 characters."
+          }
+        },
+        "description": "Writes the summary of one evaluated day (B-739); a second write for the same day replaces the text."
       },
       "SetExerciseSharingDto": {
         "required": [

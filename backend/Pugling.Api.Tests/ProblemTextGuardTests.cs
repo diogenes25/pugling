@@ -33,6 +33,7 @@ public class ProblemTextGuardTests
         ["tower_upgrade_not_ready"] = "Only the native tower game (game/) upgrades towers (B-1159); its German text comes with the game's writing mask.",
         ["tower_upgrade_needs_new_word"] = "Only the native tower game (game/) upgrades towers (B-1245); its German text is in the game's autoload/api.gd.",
         ["tower_upgrade_none"] = "Only the native tower game (game/) answers writing rounds (B-1159); its German text comes with the game's writing mask.",
+        ["day_not_evaluated"] = "Only the AI creator writes a day summary (B-739); the supervisor web reads summaries and has no write path.",
         ["tag_locked_by_class_test"] = "Only a student token is locked (B-940), and the child has no tag screen; the supervisor web never receives it.",
     };
 

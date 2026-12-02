@@ -129,15 +129,20 @@ public class OwnershipMatrixTests(PuglingWebAppFactory factory) : IClassFixture<
                 "positionId" => victim.PositionId.ToString(),
                 // String placeholders (keys, slugs) need something non-numeric, otherwise the route constraint
                 // already fails and the call would come through as a 404 without checking anything.
+                // A day placeholder (B-739) needs a date, or model binding answers 400 before the ownership check runs.
+                _ when ParameterTyp(action, name) == typeof(DateOnly) => "2026-01-05",
                 _ => IstZeichenkette(action, name) ? "x" : "1",
             };
         return werte;
     }
 
     private static bool IstZeichenkette(MethodInfo action, string routeParameter) =>
+        ParameterTyp(action, routeParameter) == typeof(string);
+
+    private static Type? ParameterTyp(MethodInfo action, string routeParameter) =>
         action.GetParameters()
             .FirstOrDefault(p => string.Equals(p.Name, routeParameter, StringComparison.OrdinalIgnoreCase))
-            ?.ParameterType == typeof(string);
+            ?.ParameterType;
 
     private static bool BrauchtRumpf(string method) =>
         method is "POST" or "PUT" or "PATCH";
@@ -148,6 +153,7 @@ public class OwnershipMatrixTests(PuglingWebAppFactory factory) : IClassFixture<
             p.ParameterType != typeof(CancellationToken)
             && !p.ParameterType.IsPrimitive
             && p.ParameterType != typeof(string)
+            && p.ParameterType != typeof(DateOnly)
             && !p.ParameterType.IsEnum
             && Nullable.GetUnderlyingType(p.ParameterType) is null
             && !p.GetCustomAttributes().Any(a => a.GetType().Name is "FromRouteAttribute" or "FromQueryAttribute"

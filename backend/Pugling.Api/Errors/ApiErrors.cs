@@ -77,6 +77,11 @@ public static class ApiErrors
     /// a report from practice only, about the whole exercise, or from before the answer was recorded.
     /// </summary>
     public static readonly ApiError FeedbackWithoutTestAnswer = new("feedback_without_test_answer", 409, "Feedback refers to no test answer.");
+    /// <summary>
+    /// A summary for a day without stored figures (409, B-739): today (still running), a future day, a day outside the evaluated
+    /// window or a gap day. The text belongs beside the day's figures, so where there are none it has no place.
+    /// </summary>
+    public static readonly ApiError DayNotEvaluated = new("day_not_evaluated", 409, "The day has no stored evaluation.");
     /// <summary>Key already exists (e.g. vocabulary/cloze/media key) (409).</summary>
     public static readonly ApiError DuplicateKey = new("duplicate_key", 409, "Key already exists.");
     /// <summary>A textbook series without a subject may not host any exercise (B-106 T-01) (400).</summary>

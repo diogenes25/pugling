@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/ki-agent, bereich/training, rolle/creator, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/ki-agent, bereich/training, rolle/creator, rolle/supervisor]
 aliases: [Förder-Übungen, KI-Creator nachts, Zusammenfassung der Tagesauswertung, Etappe E5]
-status: geschaetzt
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: M
@@ -132,3 +132,70 @@ Planer); die Förder-Übungen selbst setzen nur den Katalog und das Profil vorau
 - **2026-11-20** — angelegt durch Teilung von B-644 (Etappe E5) und `gegrillt` → `geschaetzt` im Vorbereitungslauf (Sonnet): Eintrittsbedingung `gegrillt`
   aus B-644 geerbt. Nachgesehen: `--use-weak` ist gebaut, ein Modus `weakness` und ein Zeitplan fehlen, eine Ablage für die Zusammenfassung fehlt. M, beides,
   Migration, kein Vertragsbruch.
+- **2026-12-01/03 (Nachtlauf d, Opus)** — `geschaetzt` → `in-arbeit`, **angehalten am Fünfer-Zähler** (Freigabe 3/11/12), nicht abgenommen.
+  - *Tragfähigkeit:* B-644 steht auf `verworfen` nur mit `grund: geteilt`; B-739 erbt die Entscheidungen mit Nummer. Entscheidungen 21 und 25
+    (führend B-681 Entsch. 7 und 10) hat der Vater am 2026-12-01 bestätigt (Commit `00411c0d`) – kein Halt nach Freigabe 8.
+  - *Gebaut:* `create --mode weakness --child <id>` (`WeaknessRun.cs`): eine Katalog-Übung aus den schwachen Wörtern, Tag „Förderung JJJJ-MM-TT“
+    als Marke und Idempotenzschlüssel je Kind und Tag, keine Position, Strict erzwungen; Exit 3 ohne schwache Wörter oder bei schon
+    vorhandener Übung. Verb `summary --child <id> [--day]` (`DaySummaryWriter.cs`): Modell schreibt nur Sätze, C# prüft ≤ 3 Sätze, ≤ 400 Zeichen,
+    nur Zahlen der Auswertung, eine Reparatur-Runde. API: `PUT supervisor/children/{id}/evaluations/{day}/summary` (409 `day_not_evaluated`,
+    400 für leer/> 1000 Zeichen), `DailyEvaluationResponse.Summary` (additiv). Vater-Web: Zeile unter den Fachzeilen des Tages, als
+    KI-Text gekennzeichnet. Skill `ki-creator`, Agent-README und -CLAUDE.md nachgezogen.
+  - *Abweichung von Schätz-Annahme 2 (technisch, eigene Entscheidung):* keine Spalte an `DailyEvaluation`, sondern Tabelle `DailySummary`
+    (Kind + Tag, unique) – ein Tag hat mehrere Fachzeilen, und ein wiedereröffneter Tag (B-1028) löscht und schreibt seine Zeilen neu.
+    Kosten: der Text übersteht einen Nachtrag und kann dann veralten (B-1432). Schätz-Annahme 4 als „eine Förder-Übung je Kind und Tag“
+    umgesetzt (strenger als „zu denselben Wörtern“).
+  - *Migration:* `20261201221254_Tageszusammenfassung` (neue Tabelle `DailySummaries`, nichts an bestehenden Tabellen). **Nicht** an einer
+    Kopie der echten DB geprobt – der Lauf endete vorher. `ZusammenfassungMigrationTests` fährt sie gegen eine Wegwerf-DB (zurück auf
+    `HausaufgabenImport`, wieder vor); Spur a legt parallel eine Migration an, die Reihenfolge ordnet der Merge (`Before`-Konstante prüfen).
+  - *Tests:* `ZusammenfassungTests` (6 Endpunkt- + 4 Agentenfälle), `ZusammenfassungMigrationTests`, `FoerderAgentTests` (9 Fälle),
+    `TagesplanerTests.Planer_nimmt_keine_Foerder_Uebung_ohne_Position_und_braucht_kein_Modell`, Vitest `tagesZusammenfassung`, E2E-Fall in
+    `frontend/e2e/auswertung-verlauf.spec.ts` (**nicht gelaufen**). Rote Proben: 17 Mutanten vorbereitet, **nicht gefahren** (Lauf-Ende).
+  - *Zähler (streng nach Freigabe 11/12):* 1 `ProblemTextGuardTests` (neuer 409-Code ohne Ausnahme-Zeile, behoben), 2 `Tage_Entstehen_Nur_Im_Lerntag`
+    (`{day:yyyy-MM-dd}` in der Meldung, behoben mit `{day:O}`), 3 `OwnershipMatrixTests` (erste `DateOnly`-Route, Matrix setzte „1“ und nahm
+    `DateOnly` als Rumpf; behoben in der Matrix), 4 `EndpointCoverageGuard` 349→350 (nicht im Brief vorhergesagt, darum gezählt), 5 Reviewer 🟡
+    Fensterprüfung → B-1430, 6 Reviewer 🟡 Datum im Zahlencheck → B-1431. **6 > 5: Lauf beendet**, 5 und 6 nicht behoben.
+  - *Offen bis zur Abnahme:* B-1430, B-1431 beheben; Mutanten (`mutants.jsonl` im Lauf-Scratchpad, Liste im Protokoll); E2E; Migrationsprobe an
+    einer Kopie; Rollengang Vater; `frontend-reviewer`.
+- **2026-12-02 (Nachtlauf d, Sprint 2, Opus)** — `in-arbeit` → `abgenommen`.
+  - *Nachgeholt:* B-1430/B-1431 behoben, B-1432 gebaut (eigene Stories). Migration `20261201221254_Tageszusammenfassung` an einer **Kopie der
+    echten DB** eingespielt (`kopie-server.sh`, :5214): Kette `… → HausaufgabenImport → Tageszusammenfassung`, `DailySummaries` leer, Bestand
+    unberührt.
+  - *Rollengang (Kopie :5214, Browser-Pane, Frontend des Worktrees auf :5198):* echter Agentenlauf `summary --child 4 --day 2026-11-30` mit
+    `gemma4:e2b` (nur per Umgebung überschrieben) → Exit 0, Text gespeichert, nur Zahlen der Auswertung („61 … richtig, 27 falsch“). Als Vater
+    (Konto 1) im Kind-Hub → Auswertung: Satz steht unter den Fachzeilen des 30.11., als KI-Text gekennzeichnet. Sohn (Kind 4): Kurve und
+    Heute-Ansicht ohne den Text; `GET`/`PUT` auf die Vater-Routen `403`.
+  - *Förder-Übung im echten Lauf **nicht** belegt:* `create --mode weakness --child 4 --profile 1` gegen die Kopie mit `gemma4:e2b` (leeres JSON),
+    `qwen3.5:latest` (kein verwertbarer JSON-Entwurf) und `glm-4.7-flash` (Ollama `500`) – jeweils Exit 1, kein Tag, keine Übung (geprüft in
+    der Kopie). Das konfigurierte `qwen2.5:14b-instruct` ist nicht installiert → Frage an den Vater. Beleg bleibt `FoerderAgentTests`
+    (Fake-Modell). Ohne `--profile` endet der Lauf für Kind 4 vorbestehend mit „kein Profil auf der Reihe eines Lehrbuchs“ (in B-1433 vermerkt).
+  - *Rote Proben (`mutant-probe.py`, Debug, Filter `ZusammenfassungTests|FoerderAgentTests`):*
+
+    | Mutante | Stelle | erwartet | gemessen |
+    |---|---|---|---|
+    | M1 Tag nicht setzen | `WeaknessRun.cs` (TagExercises) | rot | rot |
+    | M2 Idempotenz aus (`> 12345`) | `WeaknessRun.cs` | rot | rot |
+    | M3 ohne schwache Wörter weiter (`== 12345`) | `WeaknessRun.cs` | rot | rot |
+    | M4 Tag vor dem Entwurf | `WeaknessRun.cs` | rot | rot |
+    | M5 `--words` nicht abgelehnt | `AgentCommands.cs` | rot | erst **grün** (Test nahm jede Bedienfehler-Meldung), nach Testfix rot |
+    | M6 nie anhängen (`>= 0`) | `DailySummaryService.AttachAsync` | rot | rot |
+    | M7 Live-Schutz weg | `DailySummaryService.AttachAsync` | grün (Absichtserklärung: heute trägt nie einen Text) | grün |
+    | M8 Heute-Prüfung weg | `DailySummaryService.SetAsync` | grün (Absichtserklärung: heute hat keine gespeicherte Zeile) | grün |
+    | M9 Zeilen-Prüfung weg | `DailySummaryService.SetAsync` | rot | rot |
+    | M10 Upsert fügt immer ein | `DailySummaryService` | rot | rot |
+    | M11 Längengrenze 5000 | `ChildEvaluationsController` | rot | rot |
+    | M12 Liste ohne Anhängen | `ChildEvaluationsController` | rot | rot |
+    | M17 `[Authorize]` ohne Rolle | `ChildEvaluationsController` | rot | rot |
+    | M13 Zahlencheck aus | `DaySummaryWriter.Validate` | rot | rot |
+    | M14 Satzgrenze aus (`> 12345`) | `DaySummaryWriter.Validate` | rot | rot |
+    | M15 Lückentag fragt das Modell | `DaySummaryWriter.RunAsync` | rot | rot |
+    | M16 Trockenlauf schreibt | `DaySummaryWriter.RunAsync` | rot | rot |
+    | F1 Live-Filter weg | `VaterAuswertung.tsx` (Vitest) | rot | rot |
+    | E1 Zeile nicht rendern | `VaterAuswertung.tsx` (Playwright) | rot | rot |
+
+    Erste Runde (`37792839`): neun Mutanten mit `if (false)` kompilierten nicht (CS0162) → mit unmöglichen Bedingungen nachgemessen
+    (`d99539c8`), alle wie erwartet. Grundlinie nach jedem Zurückspielen grün.
+  - *E2E:* `frontend/e2e/auswertung-verlauf.spec.ts` (Ports 5215/5176, eigene Temp-DB) **2 passed**; erster Lauf rot, weil der Aufbau „gestern“
+    nur mit einer Lernkarte (ohne Urteil) anlegte → nachgetragener Test (gewertete Antwort).
+  - *Reviews:* `pugling-reviewer` (Sprint 1, Re-Review über die Fixes, Schluss-Review), `frontend-reviewer`; Funde in der Sitzung gezählt.
+  - *Suite:* .NET Release ganze Solution **3076/3076, Exit 0**, Vitest 1628/1628, `tsc -b` sauber.

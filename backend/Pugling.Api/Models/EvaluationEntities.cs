@@ -56,3 +56,20 @@ public class EvaluatedDay
     public DateOnly Day { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
+
+/// <summary>
+/// A few sentences about one evaluated day of a child (B-739), written by the AI creator on the supervisor's account and shown
+/// beside the day's figures, never instead of them. Its own row per child and day rather than a column of the per-subject
+/// <see cref="DailyEvaluation"/>: a day has several subject rows, and a reopened day (B-1028) deletes and rewrites those rows,
+/// which would take the text along. The child never reads it.
+/// </summary>
+public class DailySummary
+{
+    public int Id { get; set; }
+    public int ChildId { get; set; }
+    public Child? Child { get; set; }
+    public DateOnly Day { get; set; }
+    public string Text { get; set; } = "";
+    /// <summary>When the text was last written; a second run for the same day replaces it.</summary>
+    public DateTime WrittenAt { get; set; } = DateTime.UtcNow;
+}

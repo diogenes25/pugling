@@ -51,6 +51,11 @@ alles lesen, dann schreiben; Dubletten prüft der Agent, weil der Server sie ann
 bricht ab (Exit 1), nichts Neues ist Exit 3 (2 bleibt „falsch aufgerufen“), ein Tag über dem Lesefenster bricht vor
 dem Schreiben ab.
 
+`create --mode weakness` und `summary` (B-739) sind die Nachtläufe: der `WeaknessRun` legt aus den schwachen Wörtern **eine**
+Katalog-Übung je Kind und Tag an, markiert mit dem kind-skopierten Tag „Förderung JJJJ-MM-TT“ (zugleich Idempotenz-Schlüssel) –
+nie eine Position, Pflicht wird sie erst durch `assign --tag` (B-681 Entsch. 10). Der `DaySummaryWriter` lässt das Modell nur
+Sätze zu den gespeicherten Zahlen eines Tages schreiben; C# lässt keine Zahl durch, die nicht in der Auswertung steht.
+
 `homework`/`create --homework` (B-656) holen die WebUntis-Hausaufgabe **live** über `school-homework` (nichts gespeichert):
 Text und Bemerkung werden das Thema, Lehrkraft und Kindname nie; die Reihe ist das Buch des Kindes im **Fach der Aufgabe**
 (`SeriesOfHomeworkAsync`, gewertet am Fach der Reihe; ein genanntes Profil mit Reihe in diesem Fach entscheidet selbst), das Profil wählt

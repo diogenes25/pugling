@@ -835,6 +835,34 @@ namespace Pugling.Api.Data.Migrations
                     b.ToTable("DailyPlans");
                 });
 
+            modelBuilder.Entity("Pugling.Api.Models.DailySummary", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ChildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("WrittenAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChildId", "Day")
+                        .IsUnique();
+
+                    b.ToTable("DailySummaries");
+                });
+
             modelBuilder.Entity("Pugling.Api.Models.DailyTask", b =>
                 {
                     b.Property<int>("Id")
@@ -4159,6 +4187,17 @@ namespace Pugling.Api.Data.Migrations
                 });
 
             modelBuilder.Entity("Pugling.Api.Models.DailyPlan", b =>
+                {
+                    b.HasOne("Pugling.Api.Models.Child", "Child")
+                        .WithMany()
+                        .HasForeignKey("ChildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Child");
+                });
+
+            modelBuilder.Entity("Pugling.Api.Models.DailySummary", b =>
                 {
                     b.HasOne("Pugling.Api.Models.Child", "Child")
                         .WithMany()
