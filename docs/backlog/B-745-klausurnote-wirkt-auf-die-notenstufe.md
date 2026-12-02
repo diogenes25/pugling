@@ -12,6 +12,7 @@ quelle: B-683
 grund: ""
 ersetzt_durch: []
 wartet_auf: ""
+nachgeschaut: "2026-12-02"
 ---
 
 # B-745 · Die eingetragene Klausurnote hebt oder senkt die Notenstufe
@@ -180,3 +181,10 @@ Gemessen am 2026-11-20 auf `main`; Pfade relativ zu `backend/Pugling.Api/`.
   Schnappschuss 6): Note 2,0 → Stufe 2; dieselbe Note erneut → 2; Korrektur 4,7 → 4, Bestwert 2; Note gelöscht → bleibt 4;
   kein Ledger-Eintrag. Sohn liest unter `me/subject-levels` dieselben Werte. Creator: Regressionszeuge (kein Pfad im Diff).
   Offen beim Vater: [B-1400](B-1400-gute-klausurnote-sinkt-am-naechsten-tag.md) (gute Note sinkt am nächsten Tag).
+- **2026-12-02** — Rückfrage zum Anker-Takt beantwortet, **stellvertretend auf Anweisung des Nutzers (Orchestrierung,
+  2026-12-02)**: so gemeint – gehoben wird, wenn zwischen erstem und aktuellem besseren Tag sieben Tage liegen (Tag 1 →
+  Tag 8, Takt des Senkens); Tage ohne Zugriff unterbrechen die Serie nicht. Der Retro-Vorschlag des Sprints wird von der
+  Orchestrierung nach dem Merge gelandet. Die gute Note gegen das Senken: [B-1400](B-1400-gute-klausurnote-sinkt-am-naechsten-tag.md).
+- **2026-12-02** — nachgeschaut (Retro Sprint 2, Nachtlauf Spur a): `ApplyExamAsync` und der Auslöser im Controller beim
+  Bau von B-1400/B-1401 erneut gelesen und zweimal reviewt – kein neuer Defekt an B-745 selbst; das Lost Update (B-1401)
+  ist behoben, der Senk-Takt nach der Klausur (B-1400) entschieden und gebaut.

@@ -21,7 +21,10 @@ public class ChildSubjectLevel
     /// <summary>The best level ever reached; never gets worse, even when <see cref="Level"/> sinks.</summary>
     public int BestLevel { get; set; }
 
-    /// <summary>The learning day of the last lowering through the learning state; <c>null</c> = never lowered.</summary>
+    /// <summary>
+    /// The learning day the pace of the lowering counts from: the last lowering through the learning state, or the day of
+    /// the class test that last set the level, at most the day its grade was entered (B-1400); <c>null</c> = neither happened yet.
+    /// </summary>
     public DateOnly? LastLoweredOn { get; set; }
 
     /// <summary>The learning day of the last evaluation; a second evaluation on the same day changes nothing.</summary>

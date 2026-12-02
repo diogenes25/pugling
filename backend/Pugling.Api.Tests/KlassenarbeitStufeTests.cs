@@ -89,6 +89,22 @@ public class KlassenarbeitStufeTests(PuglingWebAppFactory factory) : IClassFixtu
             .Select(l => new Stored(l.Level, l.BestLevel, l.ExamAnchored, l.BetterSince)).Single();
     }
 
+    private DateOnly? LastLowered(int subjectId)
+    {
+        using var scope = factory.Services.CreateScope();
+        return scope.ServiceProvider.GetRequiredService<PuglingDbContext>().ChildSubjectLevels.AsNoTracking()
+            .Where(l => l.ChildId == 1 && l.SubjectId == subjectId).Select(l => l.LastLoweredOn).Single();
+    }
+
+    // Forgets every word of the exercise, so the measure falls to the worst grade (6).
+    private void Unmaster(int exerciseId)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+        db.ItemProgress.RemoveRange(db.ItemProgress.Where(p => p.ChildId == 1 && p.ExerciseId == exerciseId));
+        db.SaveChanges();
+    }
+
     // Moves the stored level without the daily rules, as the run of a later day would have done.
     private void SetStoredLevel(int subjectId, int level)
     {
@@ -417,6 +433,97 @@ public class KlassenarbeitStufeTests(PuglingWebAppFactory factory) : IClassFixtu
 
         await PatchAsync(father, testId, new { status = "Written" });
         Assert.Equal(1, Read(subjectId).Level);
+    }
+
+    // B-1400 AK 1: a test that lifted the level starts the pace of the lowering. The measure stays 3, so the run lowers the
+    // lifted 1 - but not on the next day nor the sixth, only on the seventh after the test day, and by one step. Red if the
+    // test left LastLoweredOn alone (2 on the next day, the row was never lowered before).
+    [Fact]
+    public async Task Gehobene_Stufe_sinkt_erst_sieben_Tage_nach_der_Klausur()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var day = Day0.AddDays(70);
+        var (subjectId, _, testId) = await SnapshottedAsync(father, "StufeTaktHoch", day);
+        await GradeAsync(father, testId, 1.0m);
+
+        await EvaluateAsync(day.AddDays(1));
+        Assert.Equal(1, Read(subjectId).Level);
+        await EvaluateAsync(day.AddDays(6));
+        Assert.Equal(1, Read(subjectId).Level);
+        await EvaluateAsync(day.AddDays(7));
+        Assert.Equal(2, Read(subjectId).Level);
+    }
+
+    // B-1400 AK 2: the pace starts as well when the test lowered the level or kept it. The words are forgotten after the
+    // grade, so the measure (6) is worse than both levels. Red if only a rise started the pace (5 and 4 on the next day).
+    [Fact]
+    public async Task Gesenkte_und_gehaltene_Stufe_starten_den_Takt_ebenso()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var day = Day0.AddDays(80);
+        var (lowered, loweredExercise, loweredTest) = await SnapshottedAsync(father, "StufeTaktRunter", day);
+        var (kept, keptExercise, keptTest) = await SnapshottedAsync(father, "StufeTaktGleich", day);
+        await GradeAsync(father, loweredTest, 6.0m);
+        await GradeAsync(father, keptTest, 3.0m);
+        Unmaster(loweredExercise);
+        Unmaster(keptExercise);
+
+        await EvaluateAsync(day.AddDays(1));
+        Assert.Equal((4, 3), (Read(lowered).Level, Read(kept).Level));
+        await EvaluateAsync(day.AddDays(7));
+        Assert.Equal((5, 4), (Read(lowered).Level, Read(kept).Level));
+    }
+
+    // B-1400 AK 3: the pace counts from the test day, not from the day the grade was entered (three days later). Red if it
+    // counted from the entry (still 1 on the seventh day after the test, LastLoweredOn three days later).
+    [Fact]
+    public async Task Takt_zaehlt_vom_Klausurtag_nicht_von_der_Eintragung()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var day = Day0.AddDays(90);
+        var (subjectId, _, testId) = await SnapshottedAsync(father, "StufeTaktTag", day);
+        Today(day.AddDays(3));
+
+        await GradeAsync(father, testId, 1.0m);
+        Assert.Equal(day, LastLowered(subjectId));
+
+        await EvaluateAsync(day.AddDays(7));
+        Assert.Equal(2, Read(subjectId).Level);
+    }
+
+    // B-1400 AK 4: an older test that no longer takes effect does not touch the pace either. Red if the pace were set before
+    // the "latest" check (LastLoweredOn would move back to the older test's day).
+    [Fact]
+    public async Task Aeltere_Arbeit_setzt_den_Takt_nicht()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var (subjectId, _) = await SubjectOnLevel3Async(father, "StufeTaktAelter");
+        var newer = await PlanTestAsync(father, subjectId, Day0.AddDays(101));
+        var older = await PlanTestAsync(father, subjectId, Day0.AddDays(100));
+        await EvaluateAsync(Day0.AddDays(100));
+        await EvaluateAsync(Day0.AddDays(101));
+        Today(Day0.AddDays(101));
+        await GradeAsync(father, newer, 2.0m);
+        Assert.Equal(Day0.AddDays(101), LastLowered(subjectId));
+
+        await GradeAsync(father, older, 6.0m);
+
+        Assert.Equal(Day0.AddDays(101), LastLowered(subjectId));
+    }
+
+    // B-1400 review finding: a test date moved into the future after the snapshot, together with the grade, starts the pace
+    // today, not on the moved date. Red if the moved date were taken as it is (LastLoweredOn 30 days ahead).
+    [Fact]
+    public async Task Verschobenes_Klausurdatum_friert_das_Senken_nicht_ein()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var day = Day0.AddDays(105);
+        var (subjectId, _, testId) = await SnapshottedAsync(father, "StufeTaktVerschoben", day);
+
+        await PatchAsync(father, testId, new { grade = 1.0m, scheduledDate = day.AddDays(30).ToString("yyyy-MM-dd") });
+
+        Assert.Equal(1, Read(subjectId).Level);
+        Assert.Equal(day, LastLowered(subjectId));
     }
 
     // Decision 6 inside the daily rule: a measure that is not better breaks the run (it starts again), and lowering ignores
