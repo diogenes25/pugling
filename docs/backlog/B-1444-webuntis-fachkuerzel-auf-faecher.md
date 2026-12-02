@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/ausformuliert, bereich/hausaufgaben, rolle/supervisor]
+tags: [typ/story, status/gegrillt, bereich/hausaufgaben, rolle/supervisor]
 aliases: [WebUntis-Fachkürzel]
-status: ausformuliert
+status: gegrillt
 prio: P3
 art: Wunsch
 groesse: ""
@@ -62,25 +62,52 @@ auch ausgeschrieben nicht passen („Mathematik“ ↔ „Mathe“).
 
 ## Offene Punkte
 
-1. **Langname automatisch oder Zuordnung von Hand?** Empfehlung: zuerst automatisch – der Connector holt
-   `getSubjects` in derselben Sitzung und gleicht Kürzel *und* Langname ab. Löst die AVS ohne jede Pflege.
-2. **Was ist mit „Mathematik“ ↔ „Mathe“?** Empfehlung: das Pugling-Fach umbenennen („Mathematik“) statt einer
-   Alias-Tabelle – ein Fach, eine Schreibweise. Alternative: Aliasliste je Fach, kostet Migration und UI.
-3. **Wo lebte eine Zuordnung von Hand, falls doch nötig?** Am Schulzugang (je Kind/Schule, Kürzel → Fach-Id)
-   oder global am Fach? Empfehlung: zurückstellen, bis Punkt 1+2 gebaut sind und noch etwas übrig bleibt.
-4. **Bestandsdaten nachziehen?** Die zwei AVS-Aufgaben vom 2026-12-02 („D:“, „L:“) haben kein Fach.
-   Empfehlung: nicht nachziehen – sie sind morgen erledigt, eine Datenmigration dafür lohnt nicht.
-5. **Kosten eines zusätzlichen RPC-Aufrufs je Import**: `getSubjects` liefert am Alten Gymnasium 841
-   Einträge. Empfehlung: in Kauf nehmen (ein Aufruf je Kind und Tag), nicht zwischenspeichern.
+1. ~~**Langname automatisch oder Zuordnung von Hand?**~~ → Entscheidung 1.
+2. ~~**Was ist mit „Mathematik“ ↔ „Mathe“?**~~ → Entscheidung 2.
+3. ~~**Wo lebte eine Zuordnung von Hand, falls doch nötig?**~~ → Entscheidung 3 (keine; Langname als Präfix).
+4. ~~**Bestandsdaten nachziehen?**~~ → Entscheidung 4.
+5. ~~**Kosten eines zusätzlichen RPC-Aufrufs je Import**~~ → Entscheidung 5.
 
-## Akzeptanzkriterien (Entwurf)
+## Entscheidungen
+
+Gegrillt mit dem Vater am 2026-12-02.
+
+1. **Zuordnung automatisch über `getSubjects`.** Der Connector ruft in derselben WebUntis-Sitzung zusätzlich
+   `getSubjects`; ein WebUntis-Fach trifft ein Pugling-Fach zuerst über das Kürzel (`name`), sonst über den
+   Langnamen (`longName`), jeweils wie heute ohne Groß/klein. Begründung: löst die Kürzel der AVS ohne jede
+   Pflege, und ein neu angelegtes Pugling-Fach trifft ab dann von selbst. Kosten: ein weiterer RPC-Aufruf je
+   Abruf; Connector (`IWebUntisConnector`) und Parser bekommen die Fächerliste dazu.
+2. **„Mathe“ wird in „Mathematik“ umbenannt** – in der echten DB über `PATCH creator/subjects/2`, kein Code.
+   Begründung: beide Schulen schreiben „Mathematik“; ein Fach, eine Schreibweise, statt einer Ersatznamen-Liste.
+   Kosten: die Namenskopien `SubjectName` an 2 Reihen und 1 Plan zeigen bis zum nächsten Speichern weiter
+   „Mathe“; der Schritt ist ein Eingriff in die echte DB und läuft erst nach ausdrücklicher Freigabe beim Bauen.
+3. **Ohne Treffer: kein Fach, Langname als Präfix** („Deutsch:“ statt „D:“). Kein automatisches Anlegen von
+   Fächern, keine Zuordnungstabelle von Hand. Begründung: der Katalog bleibt frei von Schulfächern ohne
+   Lernstoff (Sport, Bereitschaft …); wer ein Fach will, legt es als Creator an. Kosten: Deutsch, Kunst usw.
+   bleiben ohne Fach, bis es sie in Pugling gibt.
+4. **Bestand wird nicht nachgezogen.** Die Regel gilt für künftige Importe. Begründung: die zwei AVS-Aufgaben
+   vom 2026-12-02 sind am Folgetag erledigt, ein Skript oder eine Migration dafür lohnt nicht. Kosten: diese
+   zwei bleiben ohne Fach.
+5. **Robust und streng.** Die Fächerliste wird bei jedem Abruf neu geholt, nicht zwischengespeichert. Fällt
+   `getSubjects` aus, läuft der Abruf mit dem Rohnamen weiter wie heute. Treffen die Langnamen eines Kürzels
+   verschiedene Pugling-Fächer, gibt es kein Fach (Präfix statt Raten). Begründung: der Import darf an einer
+   Zusatzinformation nie scheitern, und eine falsche Zuordnung ist schlechter als keine. Kosten: am Alten
+   Gymnasium haben 12 Kürzel mehrere Langnamen (etwa `d8`) und bleiben gegebenenfalls ohne Fach.
+6. **Anzeige: `SchoolHomeworkResponse.Subject` trägt den Langnamen**, wo es einen gibt, sonst den Rohnamen –
+   kein neues Feld. Begründung: kein Vertragsbruch, nur anderer Inhalt. Kosten: das Kürzel selbst ist in der
+   Live-Liste nicht mehr zu sehen.
+
+## Akzeptanzkriterien
 
 1. Eine AVS-Aufgabe mit Lesson-Fach „L“ hängt nach dem Import am Pugling-Fach Latein, ohne Präfix im Text.
 2. Eine Aufgabe, deren Fach weder als Kürzel noch als Langname ein Pugling-Fach trifft (Kunst), bleibt ohne
-   Fach und trägt den Langnamen (nicht das Kürzel) als Präfix.
-3. Friedrichs „Mathematik“ trifft das Mathe-Fach (Weg nach Entscheidung zu Punkt 2).
-4. Schlägt `getSubjects` fehl, läuft der Import wie heute weiter (Rohname, ggf. Präfix) – kein Abbruch.
-5. Die Live-Liste `GET …/school-homework` zeigt dieselbe Zuordnung wie der Import (`SubjectId`).
+   Fach und trägt den Langnamen („Kunst:“, nicht „Ku:“) als Präfix.
+3. Nach der Umbenennung trifft Friedrichs „Mathematik“ das Fach 2.
+4. Schlägt `getSubjects` fehl, läuft der Abruf wie heute weiter (Rohname, ggf. Präfix) – kein Abbruch, kein
+   Fehlercode am Schulzugang.
+5. Die Live-Liste `GET …/school-homework` zeigt dieselbe Zuordnung wie der Import (`SubjectId`) und im Feld
+   `subject` den Langnamen.
+6. Ein Kürzel, dessen Langnamen verschiedene Pugling-Fächer treffen, bekommt kein Fach.
 
 ## Verlauf
 
@@ -88,3 +115,5 @@ auch ausgeschrieben nicht passen („Mathematik“ ↔ „Mathe“).
   Englisch/Französisch zugeordnet, „Kunst:“ ohne Fach).
 - **2026-12-02** — ausformuliert: Abgleich ist exakter Namensvergleich, `getSubjects` (vom Connector nicht
   gerufen) liefert an der AVS die Langnamen; zusätzlich trifft „Mathematik“ das Fach „Mathe“ nicht.
+- **2026-12-02** — gegrillt: Zuordnung automatisch über `getSubjects`, Fach 2 wird „Mathematik“, ohne Treffer
+  Langname als Präfix, kein Nachziehen, robust und streng, Langname im Feld `subject` (Entscheidungen 1–6).
