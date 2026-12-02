@@ -221,7 +221,8 @@ describe("MyObjectives – Termin", () => {
     const view = render(<MyObjectives />);
     await waitFor(() => expect(view.container.textContent).toContain("Ziel 9"));
 
-    expect(view.container.textContent).toContain("20.11.2026");
+    // Jahresunabhängig (B-1417): „20.11.“ im laufenden Lernjahr, sonst „20.11.2026“.
+    expect(view.container.textContent).toContain("20.11.");
     expect(view.container.textContent).not.toContain("2026-11-20");
     view.unmount();
   });

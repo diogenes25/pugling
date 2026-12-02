@@ -66,7 +66,14 @@ test("Der Block „Was steht an?“ nennt Pflicht mit Preis, Kür und Mission un
   const block = page.getByRole("region", { name: "Was steht an?" });
   await expect(block).toBeVisible();
   const heute = block.locator(".queue-gruppe.heute");
-  await expect(heute.getByRole("heading", { level: 3, name: "Heute" })).toBeVisible();
+  await expect(heute.getByRole("heading", { level: 3, name: /^Heute/ })).toBeVisible();
+  // B-1418: zugeklappt nennt die Gruppe nur ihre Anzahl; der Tipp auf die Kopfzeile klappt sie auf.
+  const kopf = heute.getByRole("button", { name: /^Heute/ });
+  await expect(kopf).toHaveAttribute("aria-expanded", "false");
+  await expect(kopf).toContainText("3");
+  await expect(heute.getByRole("listitem")).toHaveCount(0);
+  await kopf.click();
+  await expect(kopf).toHaveAttribute("aria-expanded", "true");
 
   // Erst die Pflicht mit ihrem Preis, dann – ohne Preis – Kür und Mission: die Reihenfolge des Servers.
   const eintraege = heute.getByRole("listitem");

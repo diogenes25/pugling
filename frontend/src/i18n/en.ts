@@ -76,6 +76,8 @@ export const en = {
       missionLeft_one: "{{count}} to go",
       missionLeft_other: "{{count}} to go",
       voluntary: "optional",
+      groupCount_one: "{{count}} entry",
+      groupCount_other: "{{count}} entries",
     },
     pfad: {
       section: "Section {{number}}",

@@ -1,13 +1,13 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import "../lib/i18n";
 import type { PositionStatus, QueueEntry, QueueResponse } from "../lib/types";
 
 const setPlanId = vi.fn();
 vi.mock("./SohnApp", () => ({ useSohn: () => ({ setPlanId }) }));
 
-const { Warteschlange } = await import("./Warteschlange");
+const { OFFEN_KEY, Warteschlange } = await import("./Warteschlange");
 const { bekannteEintraege, queueFrist } = await import("./tagessicht");
 
 const TAG = "2026-11-18"; // ein Mittwoch
@@ -30,12 +30,19 @@ const position = (positionId: number): PositionStatus => ({
 const zeige = (q: QueueResponse, positions: PositionStatus[] = []) =>
   render(<MemoryRouter><Warteschlange queue={q} positions={positions} /></MemoryRouter>);
 
-const gruppe = (titel: string) => screen.getByRole("heading", { name: titel }).parentElement!;
+// Die Überschrift einer Gruppe trägt seit B-1418 ihre Anzahl („Heute 3“) – darum der Anfang des Namens.
+const gruppe = (titel: string) => screen.getByRole("heading", { name: new RegExp(`^${titel}`) }).parentElement!;
+const kopf = (titel: string) => screen.getByRole("button", { name: new RegExp(`^${titel}`) });
+
+// Alle Gruppen offen, wie das Kind sie aufgeklappt hätte: die Fälle über den Inhalt einer Zeile handeln nicht vom Zuklappen.
+const allesAuf = () => localStorage.setItem(OFFEN_KEY(7), JSON.stringify({ heute: true, woche: true, ueberfaellig: true }));
 
 /*
  * B-220 AK 10 – der Block „Was steht an?“ auf der Startseite. Je Fall steht, welche Änderung ihn rot macht.
  */
 describe("Warteschlange auf der Startseite", () => {
+  beforeEach(() => { localStorage.clear(); allesAuf(); });
+
   it("zeigt die drei Gruppen mit ihren Einträgen", () => {
     // Rot, wenn der Block fehlt oder eine Gruppe nicht rendert.
     zeige(queue({
@@ -126,7 +133,109 @@ describe("Warteschlange auf der Startseite", () => {
     // Rot, wenn der leere Block stumm bleibt oder Gruppen ohne Einträge zeigt.
     zeige(queue({ today: [eintrag({ kind: "unbekannt" })] }));
     expect(screen.getByText("Nichts offen – alles erledigt.")).toBeTruthy();
-    expect(screen.queryByRole("heading", { name: "Heute" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: /^Heute/ })).toBeNull();
+  });
+});
+
+/*
+ * B-1418 – der Block startet zugeklappt; jede Gruppe ist eine Kopfzeile mit ihrer Anzahl. Je Fall steht, welche Änderung ihn
+ * rot macht.
+ */
+describe("Zuklappen der Warteschlange (B-1418)", () => {
+  beforeEach(() => { localStorage.clear(); vi.restoreAllMocks(); });
+
+  const drei = () => queue({
+    today: [eintrag({ title: "A", penaltyCoins: 5 }), eintrag({ title: "B" })],
+    thisWeek: [eintrag({ title: "W", dueBy: "2026-11-22", cadence: "Weekly" })],
+  });
+
+  it("startet zugeklappt und nennt je Gruppe die Anzahl", () => {
+    // AK 1. Rot, wenn eine Gruppe offen startet (dann stünden ihre Zeilen da) oder die Zahl fehlt.
+    zeige(drei());
+    expect(kopf("Heute").getAttribute("aria-expanded")).toBe("false");
+    expect(kopf("Heute").textContent).toContain("2");
+    expect(kopf("Diese Woche").getAttribute("aria-expanded")).toBe("false");
+    expect(kopf("Diese Woche").textContent).toContain("1");
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+  });
+
+  it("öffnet „Überfällig“, wenn es Überfälliges gibt", () => {
+    // AK 2. Rot, wenn auch „Überfällig“ zugeklappt startet.
+    zeige(queue({ ...drei(), overdue: [eintrag({ kind: "cards", title: "Alt", count: 2, duty: false, cadence: "None" })] }));
+    expect(kopf("Überfällig").getAttribute("aria-expanded")).toBe("true");
+    expect(within(gruppe("Überfällig")).getByText("Alt")).toBeTruthy();
+    expect(kopf("Heute").getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("liest eine nicht gemerkte Gruppe mit ihrem Standard", () => {
+    // Rot, wenn ein fehlender Schlüssel als „zu“ gelesen wird: dann hielte ein gemerktes „Heute auf“ „Überfällig“ zu. (Dass
+    // nur Umgeschaltetes gespeichert wird, hält die letzte Zusicherung von „klappt per Tipp auf …“.)
+    localStorage.setItem(OFFEN_KEY(7), JSON.stringify({ heute: true }));
+    zeige(queue({ ...drei(), overdue: [eintrag({ kind: "cards", title: "Alt", count: 2, duty: false, cadence: "None" })] }));
+    expect(kopf("Heute").getAttribute("aria-expanded")).toBe("true");
+    expect(kopf("Überfällig").getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("klappt per Tipp auf und weiß es nach dem Neuladen noch", () => {
+    // AK 3. Rot, wenn der Tipp nichts tut oder der Zustand nicht gemerkt wird.
+    const erst = zeige(drei());
+    fireEvent.click(kopf("Heute"));
+    expect(kopf("Heute").getAttribute("aria-expanded")).toBe("true");
+    expect(within(gruppe("Heute")).getAllByRole("listitem")).toHaveLength(2);
+    erst.unmount();
+    zeige(drei());
+    expect(kopf("Heute").getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(kopf("Heute"));
+    expect(JSON.parse(localStorage.getItem(OFFEN_KEY(7))!)).toEqual({ heute: false });
+  });
+
+  it("öffnet „Überfällig“ wieder, sobald etwas Neues überfällig ist", () => {
+    // Review B-1418. Rot, wenn ein einmal getipptes „zu“ jede spätere überfällige Karte zudeckt.
+    const alt = eintrag({ kind: "cards", title: "Alt", positionId: 1, count: 2, duty: false, cadence: "None" });
+    const neu = eintrag({ kind: "cards", title: "Neu", positionId: 2, count: 1, duty: false, cadence: "None" });
+    const erst = zeige(queue({ ...drei(), overdue: [alt] }));
+    fireEvent.click(kopf("Überfällig"));
+    expect(kopf("Überfällig").getAttribute("aria-expanded")).toBe("false");
+    erst.unmount();
+    // Derselbe Stand: das „zu“ gilt weiter.
+    const zweit = zeige(queue({ ...drei(), overdue: [alt] }));
+    expect(kopf("Überfällig").getAttribute("aria-expanded")).toBe("false");
+    zweit.unmount();
+    // Etwas Neues ist überfällig: wieder offen.
+    zeige(queue({ ...drei(), overdue: [alt, neu] }));
+    expect(kopf("Überfällig").getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("liest einen kaputten Speicher wie keinen", () => {
+    // Review B-1418 (🟢). Rot, wenn ein Nicht-Wahrheitswert durchkommt: „yes“ öffnete die Gruppe mit ungültigem aria-expanded.
+    localStorage.setItem(OFFEN_KEY(7), JSON.stringify({ heute: "yes", woche: 0 }));
+    zeige(drei());
+    expect(kopf("Heute").getAttribute("aria-expanded")).toBe("false");
+    expect(kopf("Diese Woche").getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("liest die Anzahl einer Gruppe als Einträge vor", () => {
+    // Review B-1418 (🟢). Rot, wenn der Name der Kopfzeile wieder nur „Heute 2“ lautet.
+    zeige(drei());
+    expect(screen.getByRole("button", { name: "Heute 2 Einträge" })).toBeTruthy();
+  });
+
+  it("rendert ohne Speicher mit dem Standard und klappt trotzdem auf", () => {
+    // AK 4. Rot, wenn ein werfendes localStorage (privater Modus) den Block bricht.
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new Error("privat"); });
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("privat"); });
+    zeige(drei());
+    expect(kopf("Heute").getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(kopf("Heute"));
+    expect(kopf("Heute").getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("stellt den Preis unter den Titel", () => {
+    // AK 5. Rot, wenn die Preis-Pille wieder neben der Textspalte steht (dann brechen Titel mehrfach um).
+    allesAuf();
+    zeige(queue({ today: [eintrag({ title: "Mit Preis", penaltyCoins: 20 })] }));
+    const pille = within(gruppe("Heute")).getByText("sonst −20 Münzen");
+    expect(pille.closest(".queue-text")).not.toBeNull();
   });
 });
 

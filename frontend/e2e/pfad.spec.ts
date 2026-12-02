@@ -79,6 +79,8 @@ test("Der Pfad gliedert nach Unit, nennt Frist und Malus, und ein bestandener Te
   // genau dort und nirgends sonst. Erst wenn nichts mehr lädt: eine Tafel, die nur noch nicht da ist, sähe sonst aus wie
   // eine, die fehlt.
   await page.waitForLoadState("networkidle");
+  // B-1418: die Gruppe „Heute“ startet zugeklappt – aufklappen, dann steht die Mission dort und nur dort.
+  await page.locator(".queue").getByRole("button", { name: /^Heute/ }).click();
   await expect(page.getByText(MISSION)).toHaveCount(1);
   await expect(page.locator(".queue").getByText(MISSION)).toHaveCount(1);
   // Frist nach Server-Uhr und der Malus als Betrag; ohne Malus kein Betrag; frei ohne Frist.

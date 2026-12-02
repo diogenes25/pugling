@@ -259,3 +259,76 @@ Positionen, Missionen) die Lage des ersten Pfad-Knotens misst – erst messen, o
 - **Migration:** keine. **Vertrag:** additiv (`QueueEntry.CardsOverdue`).
 - **Offene Fragen an den Vater:** B-1418 – wo steht die Warteschlange, und wie lang darf sie sein (Empfehlung: zugeklappt
   mit Gruppenzahlen unter der Tagespflicht)? B-1417 – Datum ohne Jahr in der Arcade?
+
+## Sprint 3 — Ziel & Umfang
+
+**Anlass:** Die Orchestrierung hat B-1418 und B-1417 stellvertretend auf Anweisung des Nutzers entschieden (2026-12-02;
+eingetragen in beiden Stories) und einen dritten Sprint beauftragt. Der Fünfer-Zähler beginnt neu.
+
+**Sprint-Ziel:** Theodor sieht auf der Startseite den ersten Pfad-Knoten wieder ohne drei Bildschirme Scrollen, Überfälliges
+fällt trotzdem ins Auge, und Fristen in der Arcade stehen im laufenden Jahr ohne Jahreszahl.
+**Umfang:** B-1418, B-1417.
+
+**Entwickler-Brief:** reines Frontend (`sohn/Warteschlange.tsx`, `lib/datum.ts`), keine Migration, kein Vertrag. Messung
+vorher/nachher am Kopie-Server :5212 auf demselben Datenstand. `arcadeDatum` trifft sieben Arcade-Stellen, darunter
+`Lektion.tsx` (Revier Spur c) – die eine Testzeile dort erst nach Freigabe der Orchestrierung (erteilt). Ratschen: keine.
+
+## Iteration 3 — umgesetzt
+
+- **B-1418:** je Gruppe eine Kopfzeile mit Anzahl, zugeklappt ohne Liste; gemerkt nur, was das Kind umschaltet;
+  „Überfällig“ offen, sobald es etwas gibt; Preis unter dem Titel. **Messung (Theodor, 375 px):** Block 2200 → 416 px,
+  erste Fachkarte 2520 → 736 px, erster Pfad-Knoten 2758 → 974 px.
+- **B-1417:** `arcadeDatum` ohne Jahr im laufenden Lernjahr (Lerntag, deutsche Zeit); Wächter B-447 um „genau zwei
+  Argumente“ erweitert.
+- **Verifikation:** Vitest **1629/1629** (143 Dateien), `tsc -b` sauber; E2E 8 Startseiten-Specs **8/8 ok**
+  (`warteschlange`, `pfad`, `sprint-83-rollengang`, `startseite-plan-fach`, `truhe`, `schwache-woerter-zuweisen`,
+  `vater-von-null`, `belohnung-ueber-faecher`). Backend unverändert seit dem Endstand von Sprint 2 (2989/2989, exit=0).
+  **Nicht gelaufen:** Mutantenprobe, volle E2E-Suite.
+
+## Runde 4 — Re-Review / Halt
+
+| # | Quelle | Fund | Stufe | Behebung | zählt |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `frontend-reviewer` (B-1418) | einmal zugeklapptes „Überfällig“ bleibt für immer zu | 🟡 | Code + Test | ja |
+| 2 | roter Bestandstest | `KlassenarbeitKarte.test.tsx` erwartet „28.11.2026“ | 🟡 (Freigabe 11) | Test | ja |
+| 3 | roter Bestandstest | `MyObjectives.test.tsx` erwartet „20.11.2026“ | 🟡 (Freigabe 11) | Test | ja |
+| 4 | roter Bestandstest | `Lektion.test.tsx` erwartet „16.11.2026“ | 🟡 (Freigabe 11) | Test | ja |
+| 5 | roter Bestandstest | `HistoryTab.test.tsx` erwartet „1.8.2026“ / „8/1/2026“ | 🟡 (Freigabe 11) | Test | ja |
+| 6 | `frontend-reviewer` (Re-Review) | Fingerabdruck übersieht mehr Karten derselben Position und einen neuen Tag | 🟡 | – | **6 > 5** |
+| – | beide | 🟢 (Speicher-Typen, Testkommentar, vorgelesene Anzahl behoben; Wächter-Parser, Stand-schrumpft-Kommentar zurückgestellt) | 🟢 | teils | nein |
+
+Die Zeilen 2–4 hatte ich vor dem Lauf in der Frage an die Orchestrierung vorhergesagt, aber nicht im Brief, und es sind
+Komponententests, keine Tore – Freigabe 12 nimmt sie darum nicht aus. **Zähler 6 > 5: der Lauf endet hier (Freigabe 3).**
+Fund 6 ist [B-1419](backlog/B-1419-warteschlange-ueberfaellig-fingerabdruck.md) (`Defekt`), nicht behoben.
+
+**Abnahme je Rolle:** Sohn – **noch nicht** für B-1417 und B-1418 (Mutantenprobe fehlt; B-1419 offen). Die Messung am
+Kopie-Server ist gelaufen und trägt das Sprint-Ziel; ein Rollengang mit Abnahme folgt nach B-1419. Vater und Creator:
+Regressionszeugen (Vitest grün, keine Route ihrer Ebene im Diff, Backend unverändert).
+
+## Retrospektive (Sprint 3)
+
+**Nachschau:** Sprint 2 hat B-220, B-1414, B-1410–B-1413 und B-1415 abgenommen; nachgeschaut im selben Sinn wie die
+Re-Reviews dieses Sprints, die über `Warteschlange.tsx` liefen: kein Entgleiten an den abgenommenen Stellen gefunden
+(Prüfpunkte: Vorlesename mit Trennern, Fehlerkasten, Fokusrahmen, eine Zeile je Position – je vom Re-Review gelesen). Kein
+`nachgeschaut` gesetzt: eine Nachschau durch den Reviewer des Folgesprints ist kein eigener Prüfgang.
+
+**Was die eigenen Tore durchgelassen haben:** Der Zähler lief an **vorhersagbaren** Testanpassungen über – vier Komponententests,
+die ein Jahr als Literal prüften, fielen durch eine gewollte Formatänderung. Sie zeigen keinen Fehler der Arbeit, sondern
+Tests, die an der Uhr hingen (sie wären am 1.1.2027 ohnehin gekippt).
+
+**Vorschlag (nur vorgeschlagen, Freigabe 3):** Freigabe 12 auf „vom Brief vorhergesagte Anpassungen von Bestandstests durch
+eine gewollte Verhaltensänderung“ ausdehnen – mit derselben Bedingung (im Brief vor dem Bau genannt, Datei und Zeile). Und ein
+Wächter gegen Jahreszahlen als Literal in Arcade-Komponententests (`src/sohn/*.test.tsx`), weil solche Tests am Jahreswechsel
+kippen – erst messen.
+
+## Abschlussbericht (Sprint 3)
+
+- **Angehalten auf `in-arbeit`:** B-1418 (gebaut, gemessen: Block 2200 → 416 px, Pfad-Knoten 2758 → 974 px), B-1417 (gebaut,
+  Review ohne 🟡). Beide warten auf Mutantenprobe und Abnahme, B-1418 zusätzlich auf B-1419.
+- **Neu angelegt:** B-1419 (`Defekt`, Fingerabdruck von „Überfällig“).
+- **Branch:** `claude/nachtlauf-2026-12-03-b-56b00d`, Commits 6cd589c6, f0202743 und der Commit, der dieses Protokoll trägt.
+  Nicht gepusht, nicht gemergt.
+- **Tests:** Vitest 1629/1629; E2E 8/8 (Startseiten-Specs); Backend unverändert (2989/2989, exit=0 aus Sprint 2).
+- **Migration:** keine.
+- **Offene Fragen an den Vater:** keine neue Produktfrage. Zu entscheiden ist nur der Retro-Vorschlag (Freigabe 12 auf
+  vorhergesagte Testanpassungen ausdehnen).

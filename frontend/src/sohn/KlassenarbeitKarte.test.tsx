@@ -40,7 +40,8 @@ describe("Klassenarbeit-Karte", () => {
     expect(karte.textContent).toContain("Vokabeltest Unit 2");
     expect(karte.textContent).toContain("Englisch");
     expect(karte.textContent).toContain("in 5 Tagen");
-    expect(karte.textContent).toContain("28.11.2026");
+    // Jahresunabhängig: im laufenden Lernjahr steht „28.11.“, sonst „28.11.2026“ (B-1417) – beide enthalten „28.11.“.
+    expect(karte.textContent).toContain("28.11.");
   });
 
   it("sagt am Termintag „heute“ und am Tag davor „morgen“", () => {

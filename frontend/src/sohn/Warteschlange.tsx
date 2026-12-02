@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { PositionStatus, QueueEntry, QueueResponse } from "../lib/types";
@@ -23,26 +23,97 @@ export function Warteschlange({ queue, positions }: { queue: QueueResponse; posi
     { key: "ueberfaellig", titel: t("queue.groupOverdue"), eintraege: bekannteEintraege(queue.overdue) },
   ];
   const leer = gruppen.every((g) => g.eintraege.length === 0);
+  const [offen, umschalten] = useOffeneGruppen(queue.childId, ueberfaelligStand(bekannteEintraege(queue.overdue)));
 
+  // B-1418: zugeklappt nennt jede Gruppe nur ihre Anzahl – auf echten Daten war die Liste drei Bildschirme lang und schob
+  // den Pfad aus dem Blick. Zugeklappt rendert die Liste nicht (wie ein Fach-Reiter): keine Tab-Stopps, kein Vorlesetext.
   return (
     <section className="card queue" aria-labelledby={titelId}>
       <h2 id={titelId} className="queue-titel">{t("queue.title")}</h2>
       {leer && <p className="sub">{t("queue.empty")}</p>}
-      {gruppen.filter((g) => g.eintraege.length > 0).map((g) => (
-        <div key={g.key} className={`queue-gruppe ${g.key}`}>
-          <h3 className="queue-gruppe-titel">{g.titel}</h3>
-          <ul className="queue-liste">
-            {g.eintraege.map((e, i) => (
-              <li key={`${e.kind}-${e.positionId ?? e.missionId ?? e.objectiveId ?? i}`}>
-                <Eintrag eintrag={e} gruppe={g.key} day={queue.day}
-                  pos={e.positionId != null ? positions.find((p) => p.positionId === e.positionId) : undefined} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+      {gruppen.filter((g) => g.eintraege.length > 0).map((g) => {
+        const listeId = `${titelId}-${g.key}`;
+        return (
+          <div key={g.key} className={`queue-gruppe ${g.key}${offen[g.key] ? " offen" : ""}`}>
+            <h3 className="queue-gruppe-titel">
+              <button type="button" className="queue-gruppe-kopf" aria-expanded={offen[g.key]} aria-controls={listeId}
+                onClick={() => umschalten(g.key)}>
+                <span>{g.titel}</span>
+                {/* Sichtbar die nackte Zahl; vorgelesen „14 Einträge“ – „Heute 14“ allein sagt nicht, wovon. */}
+                <span className="queue-anzahl" aria-hidden="true">{g.eintraege.length}</span>
+                <span className="sr-only">{t("queue.groupCount", { count: g.eintraege.length })}</span>
+                <span className="fach-pfeil" aria-hidden="true">▾</span>
+              </button>
+            </h3>
+            <ul id={listeId} className="queue-liste" hidden={!offen[g.key]}>
+              {offen[g.key] && g.eintraege.map((e, i) => (
+                <li key={`${e.kind}-${e.positionId ?? e.missionId ?? e.objectiveId ?? i}`}>
+                  <Eintrag eintrag={e} gruppe={g.key} day={queue.day}
+                    pos={e.positionId != null ? positions.find((p) => p.positionId === e.positionId) : undefined} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
     </section>
   );
+}
+
+/** Wo der Klapp-Zustand liegt – je Gerät und Kind (zwei Kinder auf einem Tablet klappen nicht gegenseitig). */
+export const OFFEN_KEY = (childId: number) => `pugling.queue.offen.${childId}`;
+
+type Offen = Record<QueueGruppe, boolean>;
+
+/** Was im Speicher steht: die umgeschalteten Gruppen, dazu der Stand von „Überfällig“, für den das Kind sie umschaltete. */
+type Gemerkt = Partial<Offen> & { ueberfaelligStand?: string };
+
+/** Welche Einträge gerade überfällig sind, als ein Text (leer = nichts überfällig). */
+export function ueberfaelligStand(eintraege: readonly QueueEntry[]): string {
+  return eintraege.map((e) => `${e.kind}:${e.positionId ?? e.missionId ?? e.objectiveId ?? e.title}`).sort().join("|");
+}
+
+/** Der Speicher, auf die bekannten Schlüssel und echte Wahrheitswerte gelesen – alles andere gilt als „nicht gemerkt“. */
+export function leseGemerkt(roh: unknown): Gemerkt {
+  if (!roh || typeof roh !== "object" || Array.isArray(roh)) return {};
+  const r = roh as Record<string, unknown>;
+  const bool = (v: unknown) => (typeof v === "boolean" ? v : undefined);
+  return {
+    heute: bool(r.heute), woche: bool(r.woche), ueberfaellig: bool(r.ueberfaellig),
+    ueberfaelligStand: typeof r.ueberfaelligStand === "string" ? r.ueberfaelligStand : undefined,
+  };
+}
+
+/**
+ * Welche Gruppen aufgeklappt sind (B-1418, Entscheidung 1): gemerkt wird nur, was das Kind selbst umgeschaltet hat; sonst
+ * gilt der Standard – zugeklappt, „Überfällig“ aber offen, sobald es etwas Überfälliges gibt. Ein „zu“ für „Überfällig“ gilt
+ * nur für den Stand, bei dem das Kind es zuklappte: wird etwas Neues überfällig, ist die Gruppe wieder offen – sonst deckte ein
+ * einmal getipptes „zu“ jede spätere überfällige Karte zu. `localStorage` kann im privaten Modus werfen: dann gilt nur der
+ * Standard.
+ */
+function useOffeneGruppen(childId: number, stand: string): [Offen, (g: QueueGruppe) => void] {
+  const [gemerkt, setGemerkt] = useState<Gemerkt>(() => {
+    try {
+      return leseGemerkt(JSON.parse(localStorage.getItem(OFFEN_KEY(childId)) ?? "{}"));
+    } catch {
+      return {};
+    }
+  });
+  const offen: Offen = {
+    heute: gemerkt.heute ?? false,
+    woche: gemerkt.woche ?? false,
+    ueberfaellig: gemerkt.ueberfaellig !== undefined && gemerkt.ueberfaelligStand === stand ? gemerkt.ueberfaellig : stand !== "",
+  };
+  function umschalten(g: QueueGruppe) {
+    const neu: Gemerkt = { ...gemerkt, [g]: !offen[g], ...(g === "ueberfaellig" ? { ueberfaelligStand: stand } : {}) };
+    setGemerkt(neu);
+    try {
+      localStorage.setItem(OFFEN_KEY(childId), JSON.stringify(neu));
+    } catch {
+      // Privater Modus: der Zustand gilt dann nur bis zum Neuladen.
+    }
+  }
+  return [offen, umschalten];
 }
 
 function Eintrag({ eintrag: e, gruppe, day, pos }: {
@@ -63,13 +134,14 @@ function Eintrag({ eintrag: e, gruppe, day, pos }: {
   const inhalt = (
     <>
       <span className="queue-icon" aria-hidden="true">{ICON[e.kind as QueueArt]}</span>
+      {/* B-1418: der Preis unter dem Titel statt daneben – daneben brach ein Titel bei 375 px drei- bis vierfach um. */}
       <span className="queue-text">
         <b>{e.title}</b>
         {details && <span className="sub">{details}</span>}
+        {preis
+          ? <span className="pill red queue-preis">{preis}</span>
+          : freiwillig && <span className="pill cyan queue-preis">{freiwillig}</span>}
       </span>
-      {preis
-        ? <span className="pill red queue-preis">{preis}</span>
-        : freiwillig && <span className="pill cyan queue-preis">{freiwillig}</span>}
     </>
   );
 

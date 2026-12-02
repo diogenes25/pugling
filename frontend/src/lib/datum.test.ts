@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   alsUtcText, arcadeDatum, augenblick, beginnDesLerntags, formatDate, formatDateIn, formatDateRange, formatDateTime, heuteImLerntag,
   istServerSonntag, LERNTAG_ZONE, stundenBisServerTagesende,
@@ -104,23 +104,55 @@ describe("Kein Datum ohne Locale (B-427)", () => {
  * derselben Lese-Hälfte wie das Vater-Web.
  */
 describe("arcadeDatum", () => {
+  // Die Fälle über Zonen zeigen die volle Jahreszahl: ihr Lernjahr liegt woanders (B-1417 kürzt nur das laufende Jahr).
+  const ANDERES_JAHR = "2030-06-01";
+
   // Rot, wenn ein DateOnly über die Ortszeit läuft (westlich von Greenwich stünde der Vortag) oder roh bleibt.
   it("zeigt einen DateOnly als genau diesen Tag in der Sprache der Arcade", () => {
-    expect(arcadeDatum("2026-11-08", "de")).toBe("8.11.2026");
-    expect(arcadeDatum("2026-11-08", "en-US")).toBe("11/8/2026");
+    expect(arcadeDatum("2026-11-08", "de", undefined, ANDERES_JAHR)).toBe("8.11.2026");
+    expect(arcadeDatum("2026-11-08", "en-US", undefined, ANDERES_JAHR)).toBe("11/8/2026");
     // B-517 (Review): auch östlich von UTC+11 derselbe Tag – rot, wenn ein DateOnly in der übergebenen Zone formatiert wird.
-    expect(arcadeDatum("2026-11-08", "de", "Pacific/Kiritimati")).toBe("8.11.2026");
+    expect(arcadeDatum("2026-11-08", "de", "Pacific/Kiritimati", ANDERES_JAHR)).toBe("8.11.2026");
     // … und auf einem Gerät dort (Zone zur Laufzeit gesetzt): rot, wenn ein DateOnly in der Gerätezone formatiert wird.
     // (`formatDate` gehört nicht hierher: sein Formatierer ist beim Import gebaut und hält dessen Zone – B-520; die Regel
     // für das Vater-Web hält `formatDateIn(…, "Pacific/Kiritimati")` oben.)
-    inZone("Pacific/Kiritimati", () => expect(arcadeDatum("2026-11-08", "de")).toBe("8.11.2026"));
+    inZone("Pacific/Kiritimati", () => expect(arcadeDatum("2026-11-08", "de", undefined, ANDERES_JAHR)).toBe("8.11.2026"));
   });
 
   // Die Lese-Hälfte teilt sich die Arcade mit dem Vater-Web (`lies` → `augenblick`): ob ein Zeitstempel ohne Offset als
   // UTC gelesen wird, prüft zonenunabhängig der `augenblick`-Test oben. Hier nur, dass die Zone ankommt.
   it("zeigt einen Zeitstempel in der Zone, die man ihm gibt", () => {
-    expect(arcadeDatum("2026-11-08T23:30:00Z", "de", "Europe/Berlin")).toBe("9.11.2026");
-    expect(arcadeDatum("2026-11-08T23:30:00Z", "de", "UTC")).toBe("8.11.2026");
+    expect(arcadeDatum("2026-11-08T23:30:00Z", "de", "Europe/Berlin", ANDERES_JAHR)).toBe("9.11.2026");
+    expect(arcadeDatum("2026-11-08T23:30:00Z", "de", "UTC", ANDERES_JAHR)).toBe("8.11.2026");
+  });
+
+  // B-1417 AK 1. Rot, wenn das Jahr immer steht (keine Kürzung) oder nie (dann läse „5.1.“ sich wie dieses Jahr).
+  it("lässt das Jahr im laufenden Lernjahr weg und zeigt es sonst", () => {
+    expect(arcadeDatum("2026-11-20", "de", undefined, "2026-03-01")).toBe("20.11.");
+    expect(arcadeDatum("2026-11-20", "en-US", undefined, "2026-03-01")).toBe("11/20");
+    expect(arcadeDatum("2027-01-05", "de", undefined, "2026-12-02")).toBe("5.1.2027");
+    expect(arcadeDatum("2025-12-31", "de", undefined, "2026-01-02")).toBe("31.12.2025");
+  });
+
+  // B-1417 AK 2. Silvester 23:30 UTC ist in Berlin schon der 1.1. – das Lernjahr ist das neue. Rot, wenn das laufende Jahr aus
+  // der UTC-Uhr kommt (dann „5.1.2027“) oder aus der Gerätezone (in Los Angeles ist noch der 31.12.).
+  it("nimmt das laufende Jahr aus dem Lerntag, nicht aus der UTC-Uhr oder der Gerätezone", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date("2026-12-31T23:30:00Z"));
+      expect(arcadeDatum("2027-01-05", "de")).toBe("5.1.");
+      inZone("America/Los_Angeles", () => expect(arcadeDatum("2027-01-05", "de")).toBe("5.1."));
+      expect(arcadeDatum("2026-12-30", "de")).toBe("30.12.2026");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  // B-1417 AK 3. Ein Zeitstempel folgt derselben Regel, und sein Jahr ist das der Anzeige: 31.12. 23:30 UTC ist in Berlin der
+  // 1.1. – im Lernjahr 2027 ohne Jahr, in UTC angezeigt der 31.12.2026 mit. Rot, wenn das Jahr aus einer anderen Zone kommt.
+  it("kürzt auch einen Zeitstempel, nach dem Jahr, das er anzeigt", () => {
+    expect(arcadeDatum("2026-12-31T23:30:00Z", "de", "Europe/Berlin", "2027-01-01")).toBe("1.1.");
+    expect(arcadeDatum("2026-12-31T23:30:00Z", "de", "UTC", "2027-01-01")).toBe("31.12.2026");
   });
 
   it("lässt Unlesbares stehen", () => { expect(arcadeDatum("kein Datum", "de")).toBe("kein Datum"); });
@@ -149,6 +181,32 @@ describe("Die Arcade formatiert Daten nur über arcadeDatum (B-447)", () => {
     expect("title={d.day}".match(ROH)).not.toBeNull();
     expect("{ date: arcadeDatum(o.dueDate, l) }".match(ROH)).toBeNull();
     expect("date: (iso: string) =>".match(ROH)).toBeNull();
+  });
+
+  // B-1417: Zone und `heute` sind Testhebel. Eine Arcade-Quelle, die sie setzt, entschiede selbst über Tag oder Lernjahr –
+  // genau das, was die eine Stelle in lib/datum.ts hält. Rot, wenn ein Aufruf mehr als Wert und Sprache übergibt.
+  it("keine Arcade-Quelle gibt arcadeDatum eine eigene Zone oder ein eigenes Heute", () => {
+    const zuViele = (text: string) => {
+      const funde: number[] = [];
+      for (let i = text.indexOf("arcadeDatum("); i >= 0; i = text.indexOf("arcadeDatum(", i + 1)) {
+        let tiefe = 0;
+        let kommas = 0;
+        for (let j = i + "arcadeDatum".length; j < text.length; j++) {
+          const c = text[j];
+          if (c === "(" || c === "[" || c === "{") tiefe++;
+          else if (c === ")" || c === "]" || c === "}") { if (--tiefe === 0) break; }
+          else if (c === "," && tiefe === 1) kommas++;
+        }
+        if (kommas > 1) funde.push(i);
+      }
+      return funde;
+    };
+    // Selbsttest: drei Argumente sind ein Fund, ein Komma in einem verschachtelten Ausdruck nicht.
+    expect(zuViele("arcadeDatum(x, l, z)")).toHaveLength(1);
+    expect(zuViele("arcadeDatum(f(a, b), i18n.language)")).toHaveLength(0);
+    const funde = ARCADE.flatMap(([datei, text]) => zuViele(text)
+      .map((i) => `${datei}:${text.slice(0, i).split("\n").length}: arcadeDatum mit mehr als zwei Argumenten`));
+    expect(funde).toEqual([]);
   });
 
   it("keine Arcade-Quelle baut oder formatiert ein Datum selbst", () => {

@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/frontend, rolle/student]
+tags: [typ/story, status/in-arbeit, bereich/frontend, rolle/student]
 aliases: [Warteschlange zu lang, Platz der Warteschlange auf der Startseite]
-status: idee
+status: in-arbeit
 prio: P2
 art: Frage
 groesse: S
@@ -12,7 +12,7 @@ quelle: docs/pm-sitzung-2026-12-03-b.md
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
-wartet_auf: ""
+wartet_auf: "B-1419 (Fingerabdruck) beheben, dann Mutantenprobe und Abnahme – Lauf am Fünfer-Zähler beendet (Sprint 3, Zähler 6 > 5)"
 ---
 
 # B-1418 · Die Warteschlange schiebt auf echten Daten den Pfad drei Bildschirme nach unten
@@ -43,7 +43,33 @@ nicht wo und wie lang. Der Angriffsplan sagt „unter der Tagessicht“.
    Liste aber. Eine Kappung („+ 7 weitere ohne Preis“) wäre eine Regel im Server (Entscheidung 5 ordnet dort).
 3. **Zeilenhöhe:** Preis unter den Titel statt daneben, damit der Titel nicht dreifach umbricht – reine Gestaltung.
 
+## Entscheidungen
+
+*Getroffen stellvertretend auf Anweisung des Nutzers (Orchestrierung, 2026-12-02) – der Nutzer ließ die offenen Fragen der vier Läufe nach der Empfehlung der Orchestrierung
+beantworten.*
+
+1. **Platz:** der Block bleibt unter der Tagespflicht, aber **zugeklappt** mit einer Kopfzeile je Gruppe
+   („Heute 14 · Woche 3 · Überfällig 2“); aufgeklappt zeigt eine Gruppe ihre Liste. Der Zustand wird je Gerät gemerkt
+   (`localStorage`, in `try`/`catch`). Standard: zugeklappt – außer es gibt Überfälliges, dann ist „Überfällig“ aufgeklappt.
+2. **Keine Kappung im Server:** der zugeklappte Block löst die Länge; die Reihenfolge nach Entscheidung 5 von B-220 bleibt.
+3. **Zeilenhöhe:** der Preis steht unter dem Titel statt daneben.
+
+## Akzeptanzkriterien
+
+1. Ohne Gedächtnis sind „Heute“ und „Diese Woche“ zugeklappt; ihre Kopfzeilen nennen die Anzahl. Rot, wenn eine Gruppe
+   aufgeklappt startet oder die Zahl fehlt.
+2. Gibt es Überfälliges, startet „Überfällig“ aufgeklappt. Rot, wenn auch sie zugeklappt startet.
+3. Ein Tipp auf eine Kopfzeile klappt die Gruppe auf bzw. zu (`aria-expanded`), und nach dem Neuladen steht sie wieder so.
+   Rot, wenn der Zustand nicht gemerkt wird.
+4. Wirft `localStorage` (privater Modus), rendert der Block mit dem Standard. Rot, wenn er bricht.
+5. Der Preis steht in der Textspalte unter dem Titel. Rot, wenn er wieder daneben steht.
+6. Messung am Kopie-Server als Theodor bei 375 px: Höhe des Blocks und Lage des ersten Pfad-Knotens vorher/nachher.
+
 ## Verlauf
 
 - **2026-12-02** — angelegt (Rollengang B-220 an der Kopie der echten DB, Nachtlauf Spur b): Entscheidung des Nutzers
   nötig, darum nicht selbst umgebaut.
+- **2026-12-02** — entschieden stellvertretend auf Anweisung des Nutzers (Orchestrierung, 2026-12-02) (Entscheidungen 1–3), ausformuliert, geschätzt (S, frontend, keine Migration) und in-arbeit (Nachtlauf Spur b, Sprint 3).
+- **2026-12-02** — gebaut, **angehalten auf `in-arbeit`** (Lauf am Fünfer-Zähler beendet (Sprint 3, Zähler 6 > 5)). `Warteschlange.tsx`: je Gruppe eine Kopfzeile (Knopf in `h3`, `aria-expanded`, Anzahl sichtbar als Zahl, vorgelesen „N Einträge“), zugeklappt ohne gerenderte Liste; gemerkt werden nur Umschaltungen des Kindes (`pugling.queue.offen.<childId>`, `try`/`catch`, nur echte Wahrheitswerte); „Überfällig“ startet offen, sobald es etwas gibt, ein „zu“ gilt nur für den Stand, bei dem es getippt wurde; Preis bzw. „freiwillig“ unter dem Titel. Tests: `Warteschlange.test.tsx` „Zuklappen der Warteschlange (B-1418)“ (AK 1–5 und Review-Fälle), `tagessichtWeg.test.tsx`, `e2e/warteschlange.spec.ts`, `e2e/pfad.spec.ts` (klappen „Heute“ auf).
+- **2026-12-02** — **AK 6, gemessen am Kopie-Server** (`kopie-server.sh`, :5212, derselbe Datenstand vorher und nachher; Vite :5178 mit HMR; Browser-Pane 375 px; als Theodor, Speicher geleert): **vorher** Block 2200 px (19 Zeilen), erste Fachkarte bei 2520 px, erster Pfad-Knoten bei 2758 px; **nachher** (Standard: „Heute 14“ und „Diese Woche 3“ zu, „Überfällig 2“ offen) Block 416 px, erste Fachkarte bei 736 px, erster Pfad-Knoten bei 974 px. Kein horizontales Scrollen. Zeilenhöhe aufgeklappt Ø 99 px (max. 116) gegenüber rechnerisch ~109 px vorher – den Großteil löst das Zuklappen, der Preis unter dem Titel wenig. Die 416 px gelten nur ohne gemerkten Zustand: wer „Heute“ einmal aufklappt, sieht ihn auf diesem Gerät wieder lang (Entscheidung 1, „je Gerät gemerkt“).
+- **2026-12-02** — Review (`frontend-reviewer`): 🟡 „einmal zugeklapptes ‚Überfällig‘ bleibt für immer zu“ → behoben (Fingerabdruck), drei 🟢 behoben (Speicher nur als Wahrheitswerte gelesen, Testkommentar, vorgelesene Anzahl). Re-Review: 🟡 der Fingerabdruck übersieht mehr Karten derselben Position und einen neuen Tag → nicht behoben, [B-1419](B-1419-warteschlange-ueberfaellig-fingerabdruck.md). Mutantenprobe und Abnahme stehen aus.

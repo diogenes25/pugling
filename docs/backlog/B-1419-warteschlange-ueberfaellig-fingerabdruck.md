@@ -1,0 +1,44 @@
+---
+tags: [typ/story, status/idee, bereich/frontend, rolle/student]
+aliases: [Überfällig-Fingerabdruck, Überfällig bleibt zu]
+status: idee
+prio: P2
+art: Defekt
+groesse: XS
+wo: frontend
+migration: nein
+vertragsbruch: nein
+quelle: docs/pm-sitzung-2026-12-03-b.md
+grund: ""
+ersetzt_durch: []
+entgangen_bei: []
+wartet_auf: ""
+---
+
+# B-1419 · Ein zugeklapptes „Überfällig“ bleibt zu, wenn dieselbe Position mehr überfällige Karten bekommt
+
+Gefunden vom `frontend-reviewer` im Re-Review zu B-1418 (Nachtlauf Spur b, Sprint 3, 🟡); wegen des Fünfer-Zählers nicht mehr
+behoben.
+
+## Ist-Stand am Code
+
+`frontend/src/sohn/Warteschlange.tsx`, `ueberfaelligStand`: der Fingerabdruck, für den ein „zu“ der Gruppe „Überfällig“ gilt,
+besteht je Eintrag nur aus `kind:positionId` (bzw. Mission/Ziel/Titel).
+
+- Heute hat Position 4 zwei überfällige Karten, das Kind klappt „Überfällig“ zu. Morgen sind es neun – der Fingerabdruck ist
+  weiter `cards:4`, die Gruppe bleibt zu.
+- Sind die Karten gelernt, ist der Stand leer und die Gruppe verschwindet; das gemerkte `ueberfaelligStand` bleibt im Speicher.
+  Wird dieselbe Position eine Woche später wieder überfällig, passt der alte Fingerabdruck, und die Gruppe startet zu.
+
+Gerade die häufigste überfällige Zeile – Leitner-Karten einer Position – kommt also immer wieder unter demselben Schlüssel.
+
+## Was zu tun ist
+
+Den Tag (`queue.day`) und die Menge (`e.count`) in den Fingerabdruck nehmen: ein „zu“ gilt dann für diesen Tag und diese
+Menge. Rot-Probe: dieselbe Position mit anderem `count` bzw. an einem anderen `day` → `aria-expanded="true"`.
+Dazu der 🟢 aus demselben Review: der Kommentar „nur wenn etwas Neues überfällig ist“ stimmt nicht ganz – auch ein kleinerer
+Stand öffnet die Gruppe wieder (die sichere Richtung); Kommentar und Testname angleichen.
+
+## Verlauf
+
+- **2026-12-02** — angelegt (Review-Fund zu B-1418, Nachtlauf Spur b; Lauf am Fünfer-Zähler beendet (Sprint 3, Zähler 6 > 5)).

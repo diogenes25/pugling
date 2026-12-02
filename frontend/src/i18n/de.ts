@@ -82,6 +82,8 @@ export const de = {
       missionLeft_one: "noch {{count}} bis zum Ziel",
       missionLeft_other: "noch {{count}} bis zum Ziel",
       voluntary: "freiwillig",
+      groupCount_one: "{{count}} Eintrag",
+      groupCount_other: "{{count}} Einträge",
     },
     // Der Lernpfad auf der Startseite (B-525).
     pfad: {

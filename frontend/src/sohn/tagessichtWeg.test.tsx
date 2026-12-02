@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import "../lib/i18n";
 import { DEFAULT_SKIN } from "../lib/skins";
 import type { PositionStatus, QueueResponse, TodayResponse } from "../lib/types";
@@ -189,6 +189,9 @@ describe("Fach-Reiter", () => {
  * bleibt die Tagessicht stehen und nur der Block meldet sich.
  */
 describe("Warteschlange auf der Startseite", () => {
+  // Der Klapp-Zustand (B-1418) liegt im localStorage und überlebt sonst den Fall davor.
+  beforeEach(() => { localStorage.clear(); });
+
   const sicht = (): TodayResponse => ({
     childId: 7, day: "2026-11-17", dutyDone: false, goalsTotal: 1, goalsMet: 0, outstanding: [], rewardsUnlocked: false,
     currentStreak: 0, positions: [position({ positionId: 4, exerciseTitle: "Pfad-Knoten" })],
@@ -205,6 +208,8 @@ describe("Warteschlange auf der Startseite", () => {
         penaltyCoins: 10, count: 0, cadence: "Daily", positionId: 4, planId: 1 } as QueueResponse["today"][number]],
     });
     render(<MemoryRouter><SohnHome /></MemoryRouter>);
+    // B-1418: die Gruppe startet zugeklappt – aufklappen, wie das Kind es täte.
+    fireEvent.click(await screen.findByRole("button", { name: /^Heute/ }));
     expect(await screen.findByText("Pflicht aus der Schlange")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Was steht an?" })).toBeTruthy();
     expect(queue).toHaveBeenCalledWith(7);
@@ -229,6 +234,8 @@ describe("Warteschlange auf der Startseite", () => {
         penaltyCoins: 0, count: 5, cadence: "None", missionId: 9 } as QueueResponse["today"][number]],
     });
     render(<MemoryRouter><SohnHome /></MemoryRouter>);
+    // B-1418: die Gruppe startet zugeklappt – aufklappen, wie das Kind es täte.
+    fireEvent.click(await screen.findByRole("button", { name: /^Heute/ }));
     expect(await screen.findByText("Fünf richtig heute")).toBeTruthy();
     expect(screen.getByText("Noch keine Mission")).toBeTruthy();
   });
