@@ -631,6 +631,55 @@ public class KlassenarbeitStufeTests(PuglingWebAppFactory factory) : IClassFixtu
         }
     }
 
+    private static async Task<JsonElement> ReadLevelAsync(HttpClient father, int subjectId)
+    {
+        var levels = await father.GetFromJsonAsync<JsonElement>("/api/v1/supervisor/children/1/subject-levels");
+        return levels.EnumerateArray().Single(l => l.GetProperty("subjectId").GetInt32() == subjectId);
+    }
+
+    // Merge review, finding A: an anchored level whose next grade is reached does not count from tomorrow but once the
+    // better learning state held seven days - on the grading day (no better evaluation yet: the run starts tomorrow) and
+    // on the next day (BetterSince set) alike, day + 8, the day the run lifts it. Red if the anchor were ignored
+    // (day + 1 / day + 2) or the run counted from the wrong start.
+    [Fact]
+    public async Task Verankerte_Stufe_nennt_den_Tag_an_dem_die_Hebung_zaehlt()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var day = Day0.AddDays(140);
+        var (subjectId, _, testId) = await SnapshottedAsync(father, "StufeZaehltAb", day);
+        await GradeAsync(father, testId, 6.0m);
+
+        var onTestDay = await ReadLevelAsync(father, subjectId);
+        Assert.Equal(0, onTestDay.GetProperty("wordsToNextLevel").GetInt32());
+        Assert.Equal(day.AddDays(8).ToString("yyyy-MM-dd"), onTestDay.GetProperty("riseCountsFrom").GetString());
+
+        Today(day.AddDays(1));
+        var nextDay = await ReadLevelAsync(father, subjectId);
+        Assert.Equal(new Stored(4, 3, true, day.AddDays(1)), Read(subjectId));
+        Assert.Equal(day.AddDays(8).ToString("yyyy-MM-dd"), nextDay.GetProperty("riseCountsFrom").GetString());
+    }
+
+    // Merge review, finding A, the other side: without an anchor a reached level counts from tomorrow, and a level not yet
+    // reached names no day. Red if the date were sent unconditionally (not null before) or not tomorrow without an anchor.
+    [Fact]
+    public async Task Ohne_Anker_zaehlt_die_erreichte_Stufe_ab_morgen()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var day = Day0.AddDays(150);
+        var (subjectId, exerciseId) = await SubjectOnLevel3Async(father, "StufeMorgen");
+        await EvaluateAsync(day);
+        Today(day);
+
+        var before = await ReadLevelAsync(father, subjectId);
+        Assert.NotEqual(0, before.GetProperty("wordsToNextLevel").GetInt32());
+        Assert.Equal(JsonValueKind.Null, before.GetProperty("riseCountsFrom").ValueKind);
+
+        Master(exerciseId, 10);
+        var reached = await ReadLevelAsync(father, subjectId);
+        Assert.Equal(0, reached.GetProperty("wordsToNextLevel").GetInt32());
+        Assert.Equal(day.AddDays(1).ToString("yyyy-MM-dd"), reached.GetProperty("riseCountsFrom").GetString());
+    }
+
     // Decision 6 inside the daily rule: a measure that is not better breaks the run (it starts again), and lowering ignores
     // the anchor. Red if the break kept the start (lift on day 8), or the anchor also held back the lowering (still 4).
     [Fact]

@@ -148,6 +148,16 @@ export function heuteImLerntag(jetzt: Date = new Date(), zone: string = LERNTAG_
   return `${t.jahr}-${String(t.monat).padStart(2, "0")}-${String(t.tag).padStart(2, "0")}`;
 }
 
+/**
+ * Der Kalendertag nach `tag` („2026-11-08" → „2026-11-09") als reine Textrechnung über UTC – ein `DateOnly` hat keine
+ * Zone, darum kann keine Sommerzeit-Umstellung den Tag verschieben.
+ */
+export function tagDanach(tag: string): string {
+  const m = NUR_TAG.exec(tag);
+  if (!m) return tag;
+  return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + 1)).toISOString().slice(0, 10);
+}
+
 /** Mitternacht eines Wanduhr-Tags (`Date.UTC(…)` der Wanduhr) in `zone` als Augenblick (ms) – zweimal mit dem Versatz,
  * weil er um Mitternacht an einem Umstellungstag ein anderer sein kann als einen Tag davor. */
 function mitternacht(wand: number, zone: string): number {

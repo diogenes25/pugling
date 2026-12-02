@@ -58,6 +58,8 @@ export const de = {
       levelGoal_one: "noch {{count}} Wort sicher bis zur nächsten Stufe",
       levelGoal_other: "noch {{count}} Wörter sicher bis zur nächsten Stufe",
       levelReached: "nächste Stufe geschafft – sie zählt ab morgen",
+      // Nach einer Klausur, die die Stufe gesenkt hat, hält ihr Anker die Hebung bis zu sieben Tage zurück (B-745).
+      levelReachedOn: "nächste Stufe geschafft – sie zählt ab {{date}}",
       levelKeepGoing: "weiter so",
     },
     // Die Warteschlange auf der Startseite (B-220): was heute, diese Woche und schon überfällig ist.

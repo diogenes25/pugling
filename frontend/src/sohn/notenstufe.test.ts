@@ -1,6 +1,7 @@
 import i18next from "i18next";
 import { describe, expect, it } from "vitest";
 import "../lib/i18n";
+import { arcadeDatum } from "../lib/datum";
 import { notenstufeText } from "./notenstufe";
 
 // Deutsch ist die Sprache des Kindes und der Ort, an dem die Regel gemessen wird (die Wörter „Vierer“ & Co.).
@@ -33,6 +34,18 @@ describe("notenstufeText", () => {
   it("sagt bei 0 fehlenden Wörtern, dass die Stufe ab morgen zählt, und kennt den Singular", () => {
     expect(notenstufeText(t, 5, 0)).toBe("nächste Stufe geschafft – sie zählt ab morgen");
     expect(notenstufeText(t, 4, 1)).toBe("noch 1 Wort sicher bis zur nächsten Stufe");
+  });
+
+  // Merge-Review Fund A: hält eine Klausur die Hebung zurück, nennt der Server einen späteren Tag – dann steht der Tag da,
+  // nie „ab morgen“. Rot, wenn die Funktion `riseCountsFrom` überginge (dann stünde wieder „ab morgen“) oder auch bei
+  // morgen ein Datum zeigte.
+  it("nennt bei verankerter Stufe den Tag statt „ab morgen“", () => {
+    const heute = "2026-12-02";
+    const verankert = notenstufeText(t, 4, 0, "2026-12-09", "de", heute);
+    // Die Jahreszahl hängt am echten Lernjahr (B-1417), darum gegen denselben Formatierer.
+    expect(verankert).toBe(`nächste Stufe geschafft – sie zählt ab ${arcadeDatum("2026-12-09", "de")}`);
+    expect(verankert).not.toMatch(/morgen/);
+    expect(notenstufeText(t, 4, 0, "2026-12-03", "de", heute)).toBe("nächste Stufe geschafft – sie zählt ab morgen");
   });
 
   // AK 2, Absichtserklärung: die Funktion kennt die vorige Stufe nicht und kann einen Abstieg darum gar nicht

@@ -203,7 +203,7 @@ export function FachKarte({ id, farbe, titel, positions, naechsteId, einzig = fa
   /** Die Notenstufe dieses Fachs (B-743); fehlt sie (kein Vokabel-Fach, Abruf gescheitert), gibt es keine Stufenzeile. */
   stufe?: SubjectLevel;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const stand = fachStand(positions);
   const mitStart = naechsteId !== null && positions.some((p) => p.positionId === naechsteId);
   const [offen, setOffen] = useState(mitStart || einzig);
@@ -224,7 +224,7 @@ export function FachKarte({ id, farbe, titel, positions, naechsteId, einzig = fa
           <FachHintergrund motiv={motiv} />
           <span id={`${id}-name`} className="fach-name">{titel}</span>
           {stufe && (
-            <span className="fach-stufe" data-testid="fach-stufe">{notenstufeText(t, stufe.level, stufe.wordsToNextLevel)}</span>
+            <span className="fach-stufe" data-testid="fach-stufe">{notenstufeText(t, stufe.level, stufe.wordsToNextLevel, stufe.riseCountsFrom, i18n.language)}</span>
           )}
           <span className="fach-stand">
             {stand.heute.total > 0 && (

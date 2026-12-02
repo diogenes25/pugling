@@ -145,10 +145,27 @@ public class SubjectLevelService(PuglingDbContext db, ChildLearnProgressService 
                 int? toNext = r.Level == GradeKey.BestGrade
                     ? null
                     : Math.Max(0, GradeKey.MinPartForGrade(r.Level - 1, total, thresholds) - mastered);
-                return new SubjectLevelResponse(r.SubjectId, names.GetValueOrDefault(r.SubjectId, ""), r.Level, r.BestLevel, toNext);
+                DateOnly? countsFrom = toNext == 0 ? RiseCountsFrom(r, day) : null;
+                return new SubjectLevelResponse(r.SubjectId, names.GetValueOrDefault(r.SubjectId, ""), r.Level, r.BestLevel, toNext, countsFrom);
             })
             .OrderBy(r => r.SubjectName, StringComparer.CurrentCulture).ThenBy(r => r.SubjectId)
             .ToList();
+    }
+
+    /// <summary>
+    /// The first day on which <see cref="Apply"/> can lift a level whose next better grade is reached today. Without an
+    /// anchor that is the next evaluation, tomorrow. With one the lift waits until the run of better evaluations is
+    /// <see cref="LoweringIntervalDays"/> days old: counted from <see cref="ChildSubjectLevel.BetterSince"/>, or - if today's
+    /// evaluation did not measure better yet, because the words were mastered after it - from tomorrow's, the next one.
+    /// Assumes the measure stays better; a worse evaluation in between starts the run anew.
+    /// </summary>
+    private static DateOnly RiseCountsFrom(ChildSubjectLevel row, DateOnly day)
+    {
+        var tomorrow = day.AddDays(1);
+        if (!row.ExamAnchored) return tomorrow;
+        var runStart = row.BetterSince ?? tomorrow;
+        var lift = runStart.AddDays(LoweringIntervalDays);
+        return lift > tomorrow ? lift : tomorrow;
     }
 
     /// <summary>
