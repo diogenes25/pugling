@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { StrictMode } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { BirkenbihlWordEditor, SentenceWords } from "./BirkenbihlWordEditor";
 import { api } from "../lib/api";
@@ -83,11 +84,13 @@ describe("Birkenbihl: Grundform-Vorschläge", () => {
         sentences: [satzMit(1, "Hi.", "Hi"), satzMit(2, "Go.", "Go"), satzMit(3, "It is.", "is")] },
     } as unknown as ExerciseDetail;
 
-    render(<BirkenbihlWordEditor detail={detail} route="birkenbihl" onChanged={vi.fn()} />);
+    // Under StrictMode like main.tsx: the dev browser runs the effect twice, so the call count is not the claim – every
+    // call carries the whole text, and the suggestion appears exactly once.
+    render(<StrictMode><BirkenbihlWordEditor detail={detail} route="birkenbihl" onChanged={vi.fn()} /></StrictMode>);
     await act(async () => {});
 
-    expect(decode).toHaveBeenCalledTimes(1);
-    expect(decode).toHaveBeenCalledWith("en", "de", "Hi. Go. It is.");
+    expect(decode).toHaveBeenLastCalledWith("en", "de", "Hi. Go. It is.");
+    expect(decode.mock.calls.map((c) => c[2])).toEqual(decode.mock.calls.map(() => "Hi. Go. It is."));
     expect(screen.getAllByRole("button", { name: /^Als Form von/ })).toHaveLength(1);
     decode.mockRestore();
   });
