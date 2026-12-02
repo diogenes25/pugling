@@ -185,3 +185,101 @@ Block hinzu, nur einen Knopfnamen; die alte Wendung findet `grep` in keiner Spec
 4. **Retro-Vorschläge (nur vorgeschlagen):** H1 Merge-Orchestrierung schließt eine vorhandene Story im selben Fix-Commit; H2 `exact: true` für E2E,
    die einen geänderten Namen prüfen.
 5. **Menschlicher Check B-1244:** einmal mit TalkBack „Meine Wörter“ durchwischen – hört man „Lösung zeigen: <Wort>“?
+
+## Runde 4 — B-955 nach den Antworten
+
+Die Orchestrierungs-Sitzung („4 Nachtläufe starten“) hat am 2026-12-03 die drei B-955-Fragen stellvertretend beantwortet – auf Anweisung des Nutzers
+(„Ja, wie zuvor“ = nach Empfehlung der Orchestrierung) – und Sprint 3 beauftragt, Zähler neu ab 0. Die Retro-Vorschläge H1/H2 nimmt sie beim Merge mit
+(nicht landen); der TalkBack-Check zu B-1244 bleibt beim Vater. Eingetragen in B-955 `## Entscheidungen`, gegrillt (Begründung/Kosten), geschätzt **S**.
+Beim Grillen gefunden: die Vater-Plan-Seite nennt dieselbe Zahl „Zielbonus gesamt“ → **B-1481** (`idee`, `art: Frage`), nicht entschieden.
+
+## Sprint 3 — Ziel & Umfang
+
+**Sprint-Ziel:** Der Vater liest auf Startseite und Kind-Hub „Münzen heute“ nur noch für die Summe aller Münzen des Tages, und der Sohn liest an der
+🏆-Zahl, dass sie „Punkte im Plan“ sind, nicht Münzen.
+**Umfang:** B-955.
+**Entwickler-Brief (vor dem ersten Edit):**
+
+- Quelle der Wahrheit: `ChildDay.CoinsToday` (`GET supervisor/children/daily-overview`, `api.childrenDaily`) für die Kopfzahl – dieselbe Quelle wie
+  `VaterDashboard.tsx:151`, kein neuer Endpunkt. `ExtraTrainingOverview.coinsToday` (Bonus) und `TowerGameOverview.coinsToday` (Spiel) bleiben die
+  Zahlen der Abschnitte. `ProgressView.totalPoints` für den Chip.
+- Senken: die Kopfzeile des Kind-Hubs (`VaterKind.tsx`, neben 🪙/💎), die Zeilen in `BonusSection` (`:399`) und `TowerGameSection` (`:459`), der Chip
+  in `SohnProgress.tsx:125` über `t("progress.planPoints")`, eine Erklärzeile in `ChildrenTimeline.tsx`.
+- Drei Nachbarn: andere **Schreiber** derselben Worte – `VaterDashboard.tsx:151` („Münzen heute“, bleibt), Sohn-Texte `bonus.coinsToday`
+  („Heute verdient: N / Deckel“, bleibt; B-533-Spiegel bricht im Wortlaut, Kosten in Entscheidung 1), `VaterPlanDetail.tsx:93` („Zielbonus gesamt“, →
+  B-1481); **zurückhaltende Regel** – keine (keine Lösung im Spiel); **lazy** – der Tagesüberblick rechnet „heute“ im Lerntag, der Kind-Hub fragt
+  ihn ohne Datum, also denselben Tag wie die Startseite.
+- Tor-Prüfliste: kein Backend, keine Route, kein Fehlercode. `i18n.test.ts` sieht den neuen Schlüssel in de/en. `lesefehler.test.ts`: der neue Abruf
+  meldet sein Scheitern über `ListenAusfall`.
+- **Vorhergesagte Bestandstests (Freigabe 13):** `e2e/bonus-deckel.spec.ts:22,35,43` (suchen „Heute verdient: … von …“ im Kind-Hub). Sohn-Specs
+  `bonus.spec.ts:87`, `bonus-deckel-voll.spec.ts:94`, `mischrunde.spec.ts:106`, `SohnMischrunde.test.tsx:130,138` lesen die Sohn-Zeile und bleiben.
+- Testweg: Vitest (Kind-Hub-Bausteine, Chip, Zeitleiste), volle Vitest-Suite, E2E `bonus-deckel.spec.ts` + `wissensgrad.spec.ts` (Erfolge-Seite) als
+  Rollengang (Ports 5224/5194), Mutanten; `frontend-reviewer`, `web-design-guidelines` erlaubt.
+
+### Verlauf Sprint 3
+
+- **B-955 gebaut:** Kopfzahl „Münzen heute“ im Kind-Hub (Hook `useMuenzenHeute`, Quelle `daily-overview`), „Bonus-Münzen heute“/„Spiel-Münzen heute“
+  in den Abschnitten, Chip „🏆 Punkte im Plan“ in der Sohn-App, Nachtrags-Hinweis über der Zeitleiste. Kein Backend.
+- Bestandstests: `e2e/bonus-deckel.spec.ts:22,35,43` – **vorhergesagt, ohne Zählung**. Neue Spec `e2e/muenzen-heute.spec.ts`; `wissensgrad.spec.ts` und
+  `vater-zeitachse.spec.ts` um je eine Zusicherung ergänzt.
+- `frontend-reviewer`: kein 🔴; 🟡1 Fehlerkasten riss die Kopfzeile → behoben (**Zähler 1**); 🟡2/🟡3 verwaiste Kommentare (ohne Zählung); 🟡4 Wortkollision
+  „Bonus“ → Frage **B-1482** (entschiedener Wortlaut bleibt); 🟢5 Stale-Wache entfernt (ohne Zählung). Re-Review über die Fixes: kein 🔴/🟡.
+- Nach den Fixes: `tsc -b` sauber, Vitest voll **1685/1685** (exit 0), E2E **4/4** (4 gelaufen: `muenzen-heute`, `bonus-deckel`, `wissensgrad`,
+  `vater-zeitachse`), Mutanten (Vitest):
+
+| Mutante | Stelle | erwartet | gemessen |
+|---|---|---|---|
+| W1 Kopfzahl des ersten Kindes | `frontend/src/vater/VaterKind.tsx:653` | rot | rot |
+| W2 Lesefehler verschluckt | `frontend/src/vater/VaterKind.tsx:656` | rot | rot |
+| W3 Bonus wieder „Heute verdient“ | `frontend/src/vater/VaterKind.tsx:402` | rot | rot |
+| W4 Spiel wieder „Münzen heute“ | `frontend/src/vater/VaterKind.tsx:462` | rot | rot |
+| W5 Emoji vorgelesen | `frontend/src/sohn/SohnProgress.tsx:127` | rot | rot |
+| W6 Chip ohne Wort | `frontend/src/sohn/SohnProgress.tsx:127` | rot | rot |
+| W7 kein Nachtrags-Hinweis | `frontend/src/vater/ChildrenTimeline.tsx:70` | rot | rot |
+
+- **Zähler Sprint 3: 1.**
+
+## Runde 5 — Re-Review / Abnahme Sprint 3
+
+- **Vater:** abgenommen (Maschinen-Gang) – „Auf der Startseite steht bei meinem Kind ‚Münzen heute‘, im Kind-Hub oben dieselbe Zahl mit demselben Wort;
+  Bonus und Spiel sagen, was sie zählen. Über der Zeitleiste steht, warum ein Nachtrag am Nachtragstag bucht.“ (E2E `muenzen-heute`, `bonus-deckel`,
+  `vater-zeitachse`). Offen: B-1481 (Zielbonus gesamt ↔ Punkte im Plan), B-1482 (Wort „Bonus“ im Hinweis).
+- **Sohn:** abgenommen (Maschinen-Gang) – der Chip auf „Erfolge“ heißt „Punkte im Plan“ (E2E `wissensgrad`). Wie die breitere Zeile auf dem Handy wirkt,
+  sieht ein Mensch.
+- **Creator:** Regressionszeuge – kein Pfad im Diff, Vitest grün.
+- **Sprint-Ziel erreicht.**
+
+## Retrospektive Sprint 3
+
+**Nachschau:** Sprint 2 (B-1244, `841d38c9`): `grep` auf „Lösung zeigen“/„Lösung verbergen“ außerhalb `src/i18n/` – nur die nachgezogenen Tests, die E2E
+mit `exact: true`; der Knopfname in `WortZeile.tsx:30` liest weiter `word.translation`. Kein Defekt entgangen; `nachgeschaut: 2026-12-03` an B-1244.
+
+- **Was die eigenen Tore durchließen:** der Platz des Fehlerkastens. Mein Test prüfte, *dass* der Kasten erscheint, nicht *wo*; die Komponente gab Pille und
+  Kasten als ein Stück zurück, also konnte er nur in der Zeile landen. Gefunden hat es der Reviewer beim Lesen, nicht ein Test.
+- **Vorschlag (H3, nicht gelandet, Freigabe 3):** In `frontend/CLAUDE.md` zur Regel „Gescheitertes Lesen → `ListenAusfall`“ ein Halbsatz: „…und nie in
+  einer Flex-Zeile neben Pillen oder Knöpfen – dort reißt er die Zeile; Kasten unter die Zeile.“ Ob das gilt, entscheidet der Vater.
+- Commit `5d19707e` (B-955 abgenommen, B-1481/B-1482 angelegt).
+
+## Abschlussbericht nach Sprint 3
+
+**Branch** `claude/nachtlauf-2026-12-03-h-a5e0d2`, **letzter Code-Commit** `5d19707e` (dieses Protokoll im Commit danach). Nichts gepusht, nichts nach
+`main`. **Keine Migration**, kein Vertragsbruch, keine neue Route.
+
+| Story | Ergebnis | Commit |
+|---|---|---|
+| B-1241 Client-Methoden Schulzugang | **abgenommen** (Sprint 1) | `c3f5d8c4` |
+| B-1434 veraltete Tage über eine Seite | **verworfen** – gegenstandslos seit `b5c79e18` | `c3f5d8c4` |
+| B-1244 Wortliste „Lösung zeigen“ | **abgenommen** (Sprint 2), `nachgeschaut` 2026-12-03 | `841d38c9` |
+| B-955 Münzen-Begriffe | **abgenommen** (Sprint 3, nach stellvertretenden Entscheidungen der Orchestrierung) | `5d19707e` |
+| B-1480 Vater-Lernstand „Einzelheiten“ | neu, `idee` (Aufräumen) | `841d38c9` |
+| B-1481 „Zielbonus gesamt“ ↔ „Punkte im Plan“ | neu, `idee` (Frage) | `5d19707e` |
+| B-1482 Wort „Bonus“ im Nachtrags-Hinweis | neu, `idee` (Frage) | `5d19707e` |
+
+**Testzahlen (echt):** Backend-Suite (Release) **3165/3165**, exit 0 – nach dem letzten `.cs`-Edit (Sprint 1; Sprint 2 und 3 änderten kein `.cs`).
+Vitest **1685/1685** (149 Dateien), exit 0, nach dem letzten Frontend-Edit. E2E (Ports 5224/5194): `muenzen-heute`, `bonus-deckel`, `wissensgrad`,
+`vater-zeitachse` **4/4** (4 gelaufen) nach dem letzten Edit; die volle E2E-Suite lief nicht. Mutanten: 4 Backend, 5 + 7 Frontend, alle rot.
+**Zähler:** Sprint 1 = 1, Sprint 2 = 0, Sprint 3 = 1.
+
+**Offene Fragen an den Vater:** B-1481 (welches Wort für `totalPoints` auf beiden Seiten?), B-1482 („Bonus am Nachtragstag gebucht“ behalten oder
+„Münzen am Nachtragstag gebucht“?). Retro-Vorschläge H1/H2 nimmt die Orchestrierung beim Merge mit; neu **H3** (`ListenAusfall` nie in einer
+Flex-Zeile). Menschliche Checks: TalkBack in „Meine Wörter“ (B-1244), breitere Chip-Zeile auf dem Handy (B-955).

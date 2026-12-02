@@ -12,6 +12,7 @@ quelle: "frontend-reviewer, Merge-Review merge-1129 (2026-11-29)"
 grund: ""
 ersetzt_durch: []
 wartet_auf: ""
+nachgeschaut: 2026-12-03
 ---
 
 # B-1244 · Sohn-Wortliste: „Lösung zeigen“ nennt das Wort nicht
@@ -84,3 +85,5 @@ Der zugängliche Name des Knopfs nennt die Vorgabe der Zeile.
   findet den Knopf über den vollen Namen „Lösung zeigen: die Straße“ (`exact: true`) und deckt genau diese Zeile auf: **1 passed, 1 gelaufen**.
   Was eine Maschine nicht urteilt: wie ein echter Screenreader (TalkBack auf dem Handy) den Namen vorliest – offen für einen Menschen, kein Blocker.
   → **abgenommen**.
+- **2026-12-03** — Nachschau (Retro Sprint 3): `grep` auf „Lösung zeigen“/„Lösung verbergen“ außerhalb `src/i18n/` findet nur die nachgezogenen Tests und
+  die E2E mit `exact: true`; `WortZeile.tsx:30` liest weiter `word.translation`. Kein Defekt entgangen.
