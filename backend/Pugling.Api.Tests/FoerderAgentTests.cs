@@ -215,18 +215,21 @@ public class FoerderAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
     /// <c>--homework</c>, <c>--general</c>) and an unknown mode. Red if a check goes (the run would build from another source).
     /// </summary>
     [Theory]
-    [InlineData("--mode", "weakness")]
-    [InlineData("--mode", "weakness", "--child", "1", "--words", "the cat")]
-    [InlineData("--mode", "weakness", "--child", "1", "--homework", "5")]
-    [InlineData("--mode", "weakness", "--child", "1", "--general")]
-    [InlineData("--mode", "kaputt", "--child", "1")]
-    public async Task Foerdermodus_Bedienfehler(params string[] args)
+    [InlineData("--mode weakness braucht --child", "--mode", "weakness")]
+    [InlineData("--words geht nicht", "--mode", "weakness", "--child", "1", "--words", "the cat")]
+    [InlineData("--homework geht nicht", "--mode", "weakness", "--child", "1", "--homework", "5")]
+    [InlineData("--general geht nicht", "--mode", "weakness", "--child", "1", "--general")]
+    [InlineData("--mode kennt nur", "--mode", "kaputt", "--child", "1")]
+    public async Task Foerdermodus_Bedienfehler(string expected, params string[] args)
     {
         var chat = new FakeChatClient("{}");
         var (commands, _) = Agent(chat);
 
-        await Assert.ThrowsAsync<AgentUsageException>(() => commands.RunAsync(CommandLine.Parse(["create", .. args]),
+        // The message names the mode's own check: any other usage error further down (a child not visible, no book) would make
+        // the case green without the check (measured: mutant M5, 2026-12-02).
+        var error = await Assert.ThrowsAsync<AgentUsageException>(() => commands.RunAsync(CommandLine.Parse(["create", .. args]),
             CancellationToken.None));
+        Assert.Contains(expected, error.Message, StringComparison.Ordinal);
         Assert.Equal(0, chat.Calls);
     }
 }

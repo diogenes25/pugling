@@ -150,13 +150,15 @@ test("Der Vater liest die Zusammenfassung des Vortags neben den Zahlen", async (
   await expect(zusammenfassung).toHaveCount(1);
   await expect(zusammenfassung).toContainText(text);
   await expect(zusammenfassung).toContainText("KI-Creator");
+  await expect(zusammenfassung).toContainText("ohne Gewähr");
   // Direkt unter den Zahlen des Tages, nicht an einem anderen: die nächste Zeile nach der Fachzeile von gestern.
   const alle = await zeilen.allTextContents();
   const idx = alle.findIndex((z) => z.includes(formatDate(gestern)) && z.includes(`Zusammenfassungsfach ${run}`));
   expect(alle[idx + 1]).toContain(text);
   await expect(verlauf.getByTestId("zusammenfassung-veraltet")).toHaveCount(0);
 
-  // B-1432: ein zweiter Nachtrag für gestern ändert die Zahlen nach dem Schreiben – die Sätze bleiben, mit Hinweis.
+  // B-1432: ein zweiter Nachtrag für gestern wertet den Tag nach dem Schreiben neu aus (schon die gestartete Runde öffnet ihn,
+  // ob sich Zahlen ändern, hängt am Kasten) – die Sätze bleiben, mit Hinweis.
   const nachtrag = await postId(request, prac, vater, { day: gestern });
   const karte = await (await request.get(`${prac}/${nachtrag}/next`, { headers: vater })).json();
   if (!karte.done) {
