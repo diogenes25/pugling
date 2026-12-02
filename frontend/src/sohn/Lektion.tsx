@@ -6,7 +6,7 @@ import { LetterBoxes } from "../components/LetterBoxes";
 import { LetterTiles } from "../components/LetterTiles";
 import { Mengeneingabe } from "./Mengeneingabe";
 import { Antwortfelder } from "./Antwortfelder";
-import { feldAnzahl, hatEingabe } from "../lib/antwortfelder";
+import { feldAnzahl, hatEingabe, antwortNutzlast, type GetippteAntwort } from "../lib/antwortfelder";
 import { AudioButton } from "../components/AudioButton";
 import { SpeakButton } from "../components/SpeakButton";
 import { ClozePrompt } from "../components/ClozePrompt";
@@ -169,7 +169,8 @@ export function Antwortflaeche({ karte, kartenId, wert, onWert, gesperrt, knopf,
   knopf: string;
   feldName: string;
   platzhalter: string;
-  onAbschicken: () => void;
+  /** Die fertige Nutzlast (B-625): bei mehreren Feldern die Teile einzeln und verbunden – nie den rohen Wert. */
+  onAbschicken: (antwort: GetippteAntwort) => void;
 }) {
   const { t } = useTranslation();
   const [markiert, setMarkiert] = useState<number | null>(null);
@@ -178,7 +179,7 @@ export function Antwortflaeche({ karte, kartenId, wert, onWert, gesperrt, knopf,
   const [gesehen, setGesehen] = useState(kartenId);
   if (gesehen !== kartenId) { setGesehen(kartenId); setMarkiert(null); }
   // B-625: bei mehreren Feldern trägt der Wert ein Trennzeichen – eingegeben ist, was in irgendeinem Feld steht.
-  const abschicken = () => { if (hatEingabe(wert)) onAbschicken(); };
+  const abschicken = () => { if (hatEingabe(wert)) onAbschicken(antwortNutzlast(wert, karte)); };
   const felder = feldAnzahl(karte);
   const feld = useRef<HTMLInputElement | null>(null);
   const zeichen = leistenZeichen(karte.keyboardLang);

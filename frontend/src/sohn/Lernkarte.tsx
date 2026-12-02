@@ -7,14 +7,15 @@ import { normalizeAnswer } from "../lib/answerNormalize";
 import { einsetzen, leistenZeichen, ohneDiakritika } from "../lib/sonderzeichen";
 import type { PracticeCard } from "../lib/types";
 import { Antwortflaeche } from "./Lektion";
+import type { GetippteAntwort } from "../lib/antwortfelder";
 
 /**
  * Was die Lernkarte am Ende an den Server schickt: das Erinnern (B-598, Entscheidung 6). Die Frage „Kanntest du das
  * Wort schon?“ ist gestrichen (B-686) – sie wurde aus Reflex mit „ja“ beantwortet und von nichts gelesen.
  */
 export type LernkartenErgebnis =
-  /** Die Eingabe aus dem Gedächtnis. */
-  | { givenAnswer: string }
+  /** Die Eingabe aus dem Gedächtnis – in der erleichterten Form bei mehreren Formen je Feld ein Teil (B-625). */
+  | GetippteAntwort
   /**
    * Aufgegeben (Entscheidung 8): keine Antwort, aber ausdrücklich gesagt – ohne `wasKnown` wäre eine leere Antwort für
    * den Server sonst „kein Urteil“ (B-433), und das Wort käme nicht wieder.
@@ -150,7 +151,7 @@ export function Lernkarte({ karte, gesperrt, zuFrueh = () => false, onFertig, on
           <p className="sub" style={{ margin: 0 }}>{t("lernkarte.recall")}</p>
           <Antwortflaeche kartenId={`lernkarte-${karte.itemIndex}-${karte.stage}`} karte={karte} wert={erinnert}
             onWert={setErinnert} gesperrt={gesperrt} knopf={t("lernkarte.ok")} feldName={t("lernkarte.recall")}
-            platzhalter="" onAbschicken={() => onFertig({ givenAnswer: erinnert })} />
+            platzhalter="" onAbschicken={onFertig} />
           <div className="lektion-fuss">
             {karte.canEase && onLeichter && (
               <button type="button" className="btn ghost" disabled={gesperrt} onClick={() => { setErinnert(""); onLeichter(); }}>

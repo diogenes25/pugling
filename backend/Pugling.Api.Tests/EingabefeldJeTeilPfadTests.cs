@@ -213,10 +213,81 @@ public class EingabefeldJeTeilPfadTests(PuglingWebAppFactory factory) : IClassFi
         Assert.Equal(4, Fields(body.GetProperty("items").EnumerateArray().Single()).Length);
     }
 
+    /// <summary>
+    /// B-1460, practice: on a lenient position "le velo" in one of two fields counts toward the half - half, box holds;
+    /// off the lenient position it is a miss, box 1. Red when the grading ignores the position's leniency per field.
+    /// </summary>
+    [Theory]
+    [InlineData(true, true, 3)]
+    [InlineData(false, false, 1)]
+    public async Task Ueben_Akzent_Im_Feld_Zaehlt_Auf_Nachsichtiger_Position_Halb(bool lenient, bool partly, int box)
+    {
+        var s = await SetupAsync(startBox: 3, TestStage.FreeText, accentLenient: lenient);
+        var outcome = await ReviewAsync(s, await SessionAsync(s), 2, ["le velo", ""]);
+
+        Assert.False(outcome.GetProperty("wasCorrect").GetBoolean());
+        Assert.Equal(partly, outcome.GetProperty("partlyRight").GetBoolean());
+        Assert.Equal(box, Progress(s.PositionId, 2).Box);
+    }
+
+    /// <summary>
+    /// Review finding B4: on the choice stage the card shows no fields, so the result has no verdict per field either - the
+    /// choice asks the German side, here "rennen, laufen" of two parts. Red when the grading splits the chosen option into
+    /// parts (two verdicts for a card with buttons).
+    /// </summary>
+    [Fact]
+    public async Task Auswahl_Stufe_Hat_Kein_Ergebnis_Je_Feld()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, "fr", "de",
+            ("courir", "rennen, laufen"), ("manger", "essen"), ("boire", "trinken"));
+        var res = await father.PostAsJsonAsync($"/api/v1/creator/exercises/{exerciseId}/preview/check", new
+        {
+            answers = new[] { new { itemIndex = 0, givenAnswer = "rennen, laufen", wasKnown = (bool?)null } },
+            stage = (int)TestStage.MultipleChoice,
+        });
+
+        Assert.True(res.IsSuccessStatusCode, await res.Content.ReadAsStringAsync());
+        var body = await res.Content.ReadFromJsonAsync<JsonElement>();
+        var item = body.GetProperty("items").EnumerateArray().Single(i => i.GetProperty("itemIndex").GetInt32() == 0);
+        Assert.True(item.GetProperty("wasCorrect").GetBoolean(), body.ToString());
+        Assert.Equal(JsonValueKind.Null, item.GetProperty("fieldResults").ValueKind);
+    }
+
+    /// <summary>
+    /// Review finding B1: a learn card eased to the letter boxes asks one row per form and grades the rows in any order.
+    /// Red when the learn card's review still checks the joined text as one meaning (all four forms counted wrong).
+    /// </summary>
+    [Fact]
+    public async Task Erleichterte_Lernkarte_Wertet_Je_Feld()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var pin = "7" + Random.Shared.Next(100, 999);
+        var childId = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/supervisor/children",
+            new { name = TestApi.UniqueName("Lernkarten-Felder"), pin }));
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, "fr", "de", Words);
+        var (planId, positionId) = TestApi.SeedLeitnerPosition(factory, exerciseId, (int)TestStage.FreeText, childId: childId,
+            introduced: false);
+        var child = await TestApi.ChildAsync(factory, childId, pin);
+        var practice = TestApi.PracticeBase(planId, positionId);
+        var sessionId = await TestApi.IdAsync(await child.PostAsJsonAsync(practice, new { mode = "Lern" }));
+
+        var easeRes = await child.PostAsJsonAsync($"{practice}/{sessionId}/easier", new { itemIndex = 0 });
+        Assert.True(easeRes.IsSuccessStatusCode, await easeRes.Content.ReadAsStringAsync());
+        var eased = await easeRes.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal((int)TestStage.LetterBoxes, eased.GetProperty("stage").GetInt32());
+        Assert.Equal(4, eased.GetProperty("answerFields").GetInt32());
+
+        var res = await child.PostAsJsonAsync($"{practice}/{sessionId}/review",
+            new { itemIndex = 0, givenAnswer = (string?)null, wasKnown = (bool?)null, givenParts = All });
+        Assert.True(res.IsSuccessStatusCode, await res.Content.ReadAsStringAsync());
+        Assert.True((await res.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("wasCorrect").GetBoolean());
+    }
+
     private static bool[] Fields(JsonElement outcome) =>
         [.. outcome.GetProperty("fieldResults").EnumerateArray().Select(f => f.GetBoolean())];
 
-    private async Task<Setup> SetupAsync(int startBox, TestStage stage)
+    private async Task<Setup> SetupAsync(int startBox, TestStage stage, bool accentLenient = false)
     {
         // Noon UTC of the real day, so no day boundary sits inside a case.
         var start = new DateTimeOffset(DateTime.UtcNow.Date.AddHours(12), TimeSpan.Zero);
@@ -231,8 +302,8 @@ public class EingabefeldJeTeilPfadTests(PuglingWebAppFactory factory) : IClassFi
             var plan = db.StudyPlans.Single(p => p.Id == planId);
             plan.StartDate = today.AddDays(-30);
             plan.EndDate = today.AddDays(30);
-            // The half here must come from the parts, not from B-624's accent leniency.
-            db.PlanPositions.Single(p => p.Id == positionId).AccentLenient = false;
+            // The half here must come from the parts, not from B-624's accent leniency - unless a case asks for it.
+            db.PlanPositions.Single(p => p.Id == positionId).AccentLenient = accentLenient;
             // Introduced a month ago: past the ladder deadline, so every card is asked typed whatever its box (B-476).
             foreach (var prog in db.PositionItemProgress.Where(p => p.PlanPositionId == positionId))
             {

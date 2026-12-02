@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type Ref } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ApiError, api } from "../lib/api";
-import { antwortNutzlast, hatEingabe } from "../lib/antwortfelder";
+import type { GetippteAntwort } from "../lib/antwortfelder";
 import { useErrorMessage } from "../lib/chromeText";
 import { useAction } from "../lib/useAction";
 import { useSohn } from "./SohnApp";
@@ -237,7 +237,7 @@ export function SohnTest() {
   const form = aufgabenform(item, diktatStimme !== null);
   const typed = form.antwort !== "selbst" && form.antwort !== "kennenlernen";
   // B-625: bei mehreren Feldern gehen die Teile einzeln und verbunden zum Server.
-  const submitTyped = () => { if (hatEingabe(typedAnswer)) answerAndAdvance({ itemIndex: item.itemIndex, ...antwortNutzlast(typedAnswer, item) }); };
+  const submitTyped = (antwort: GetippteAntwort) => answerAndAdvance({ itemIndex: item.itemIndex, ...antwort });
 
   return (
     <LektionsRahmen

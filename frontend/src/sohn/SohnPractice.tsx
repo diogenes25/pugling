@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ApiError, api } from "../lib/api";
-import { antwortNutzlast, hatEingabe } from "../lib/antwortfelder";
+import { feldZeilen, type GetippteAntwort } from "../lib/antwortfelder";
 import { useErrorMessage } from "../lib/chromeText";
 import { useOncePerKey } from "../lib/useOncePerKey";
 import { useAction } from "../lib/useAction";
@@ -325,8 +325,7 @@ export function SohnPractice() {
             richtig: false, gegeben: payload.givenAnswer ?? "", loesung: feedback.expected, muenzen: 0, comboBonus: 0,
             tempoBonus: 0, lob: 0, faelligAm: null, falschGeschrieben: feedback.misspelled, akzent: feedback.accentSlip,
             teilweise: feedback.partlyRight,
-            felder: feedback.fieldResults && payload.givenParts
-              ? payload.givenParts.map((text, i) => ({ text, richtig: feedback.fieldResults![i] ?? false })) : null,
+            felder: feldZeilen(payload.givenParts, feedback.fieldResults),
             erklaerung: outcome?.explanation ?? null, nochmal: outcome?.repeatsAtEnd ?? false, naechsteRunde,
             wissen: wissensSprung(outcome?.knowledge),
           });
@@ -504,7 +503,7 @@ export function SohnPractice() {
   const typed = form.antwort !== "selbst" && form.antwort !== "kennenlernen" && form.antwort !== "lernkarte";
   // Steht die Meldung (B-532), schickt Enter im Feld nichts: was noch einmal geht, entscheiden die beiden Knöpfe darunter.
   // B-625: bei mehreren Feldern gehen die Teile einzeln und verbunden zum Server.
-  const submitTyped = () => { if (hatEingabe(typedAnswer) && !failed) judge(card, antwortNutzlast(typedAnswer, card)); };
+  const submitTyped = (antwort: GetippteAntwort) => { if (!failed) judge(card, antwort); };
 
   /**
    * „Anderes Bild": das abgelehnte kommt nie wieder. Die neue Wahl wird lokal in die Karte gespiegelt,

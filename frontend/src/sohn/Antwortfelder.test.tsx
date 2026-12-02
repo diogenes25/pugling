@@ -2,9 +2,11 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import "../lib/i18n";
-import { antwortNutzlast, hatEingabe, wertAus } from "../lib/antwortfelder";
+import { feldZeilen, hatEingabe, wertAus, type GetippteAntwort } from "../lib/antwortfelder";
+import type { PracticeCard } from "../lib/types";
 import { Antwortflaeche, RueckmeldungsBlatt, type LektionsKarte, type Rueckmeldung } from "./Lektion";
 import { ErgebnisZeile } from "./ErgebnisZeile";
+import { Lernkarte } from "./Lernkarte";
 
 /*
  * B-625 – ein Eintrag mit mehreren Formen, je Form ein Feld. Je Fall steht dabei, welche Änderung ihn rot macht.
@@ -15,17 +17,18 @@ const karte = (over: Partial<LektionsKarte>): LektionsKarte => ({
   anyOrder: false, cueBox: null, choices: null, letterTiles: null, answerLength: null, answerPattern: null, ...over,
 });
 
-function Flaeche({ k, onAbschicken }: { k: LektionsKarte; onAbschicken: (wert: string) => void }) {
+function Flaeche({ k, onAbschicken }: { k: LektionsKarte; onAbschicken: (antwort: GetippteAntwort) => void }) {
   const [wert, setWert] = useState("");
   return (
     <Antwortflaeche karte={k} kartenId={0} wert={wert} onWert={setWert} gesperrt={false} knopf="Prüfen"
-      feldName="Deine Antwort" platzhalter="Antwort…" onAbschicken={() => onAbschicken(wert)} />
+      feldName="Deine Antwort" platzhalter="Antwort…" onAbschicken={onAbschicken} />
   );
 }
 
 describe("Antwortfläche mit mehreren Feldern", () => {
   it("zeigt im Freitext ein Textfeld je Form und schickt die Teile einzeln (AK 1, AK 2)", () => {
-    // Rot, wenn die Fläche `answerFields` übergeht (ein Feld wie bisher) oder die Teile nicht einzeln ankommen.
+    // Rot, wenn die Fläche `answerFields` übergeht (ein Feld wie bisher) oder statt der Nutzlast den rohen Wert mit
+    // Trennzeichen nach oben gibt – die Fläche baut sie selbst, damit kein Aufrufer sie vergessen kann (Review F1/F3).
     const abschicken = vi.fn();
     render(<Flaeche k={karte({ answerFields: 4 })} onAbschicken={abschicken} />);
     const felder = screen.getAllByRole("textbox");
@@ -34,8 +37,7 @@ describe("Antwortfläche mit mehreren Feldern", () => {
     ["quel", "quelle", "quels", "quelles"].forEach((f, i) => fireEvent.change(felder[i], { target: { value: f } }));
     fireEvent.click(screen.getByRole("button", { name: "Prüfen" }));
 
-    const wert = abschicken.mock.calls[0][0] as string;
-    expect(antwortNutzlast(wert, { answerFields: 4 })).toEqual({
+    expect(abschicken).toHaveBeenCalledWith({
       givenAnswer: "quel / quelle / quels / quelles", givenParts: ["quel", "quelle", "quels", "quelles"],
     });
   });
@@ -74,9 +76,44 @@ describe("Antwortfläche mit mehreren Feldern", () => {
 
   it("verhält sich bei einem Feld wie bisher (AK 5)", () => {
     // Rot, wenn eine Karte ohne `answerFields` mehrere Felder bekäme oder die Nutzlast Teile trüge.
-    render(<Flaeche k={karte({})} onAbschicken={() => {}} />);
+    const abschicken = vi.fn();
+    render(<Flaeche k={karte({})} onAbschicken={abschicken} />);
     expect(screen.getAllByRole("textbox")).toHaveLength(1);
-    expect(antwortNutzlast("quel", {})).toEqual({ givenAnswer: "quel" });
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "quel" } });
+    fireEvent.click(screen.getByRole("button", { name: "Prüfen" }));
+    expect(abschicken).toHaveBeenCalledWith({ givenAnswer: "quel" });
+  });
+
+  it("springt auf der Kästchenstufe mit Enter in die nächste Reihe und schickt erst in der letzten ab (Review F2)", () => {
+    // Rot, wenn Enter in der ersten Reihe schon abschickt – im Test gingen die übrigen Formen leer ab.
+    const abschicken = vi.fn();
+    render(<Flaeche k={karte({ answerFields: 2, answerPatterns: ["__", "___"] })} onAbschicken={abschicken} />);
+    const reihe1 = screen.getByRole("group", { name: "Deine Antwort, Feld 1 von 2" }).querySelectorAll("input");
+    const reihe2 = screen.getByRole("group", { name: "Deine Antwort, Feld 2 von 2" }).querySelectorAll("input");
+    fireEvent.keyDown(reihe1[1], { key: "Enter" });
+    expect(abschicken).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(reihe2[0]);
+    fireEvent.change(reihe2[0], { target: { value: "x" } });
+    fireEvent.keyDown(reihe2[2], { key: "Enter" });
+    expect(abschicken).toHaveBeenCalledTimes(1);
+  });
+
+  it("schickt aus der erleichterten Lernkarte die Teile einzeln (Review F1)", () => {
+    // Rot, wenn die Lernkarte den rohen Wert schickt: der Server sähe „quel␟quelle“ und werte richtige Felder falsch.
+    const fertig = vi.fn();
+    const basis = { itemIndex: 0, stage: 8, type: "Vocabulary", prompt: "welcher", reveal: "quel / quelle", learnCard: true,
+      introduction: true, revealSpeechLang: null, revealAudioUrl: null, canEase: true } as unknown as PracticeCard;
+    const { rerender } = render(<Lernkarte karte={basis} gesperrt={false} onFertig={fertig} onLeichter={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Aufdecken" }));
+    fireEvent.change(screen.getByLabelText("Schreib es ab"), { target: { value: "quel / quelle" } });
+    fireEvent.click(screen.getByRole("button", { name: "OK" }));
+    rerender(<Lernkarte karte={{ ...basis, stage: 4, reveal: null, eased: true, answerFields: 2 } as PracticeCard}
+      gesperrt={false} onFertig={fertig} onLeichter={vi.fn()} />);
+    const [a, b] = screen.getAllByRole("textbox");
+    fireEvent.change(a, { target: { value: "quelle" } });
+    fireEvent.change(b, { target: { value: "quel" } });
+    fireEvent.keyDown(b, { key: "Enter" });
+    expect(fertig).toHaveBeenCalledWith({ givenAnswer: "quelle / quel", givenParts: ["quelle", "quel"] });
   });
 });
 
@@ -99,6 +136,12 @@ describe("Ergebnis je Feld (AK 7)", () => {
     expect(zeilen).toHaveLength(4);
     expect(zeilen[3].className).toBe("falsch");
     expect(zeilen[3].textContent).toContain("quell");
+  });
+
+  it("hängt ✔/✘ nur an Felder, wenn die Zahl der Urteile passt (Review F4)", () => {
+    // Rot, wenn die Zuordnung ohne Längenprüfung zippt: ein Feld „turn left / turn right“ ergäbe drei Urteile für zwei Felder.
+    expect(feldZeilen(["turn left / turn right", ""], [true, true, false])).toBeNull();
+    expect(feldZeilen(["quel", "x"], [true, false])).toEqual([{ text: "quel", richtig: true }, { text: "x", richtig: false }]);
   });
 
   it("zeigt in der Auswertung die Felder aus der verbundenen Antwort", () => {

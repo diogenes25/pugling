@@ -225,3 +225,10 @@ derselben Zerlegung.
   `ItemReviewEvent.AccentSlip` (= nur Akzent) kommentieren; die nicht erleichterte Lernkarte hat weiter ein Feld.
   Akzent-Toleranz je Feld ist eine offene Produktfrage → [B-1460](B-1460-akzent-toleranz-je-feld.md).
   Mutantenproben je AK stehen noch aus (nach den Fixes).
+- **2026-12-03** — Antworten der Orchestrierung, stellvertretend für den Vater („Ja, wie zuvor“): (a) Akzent je Feld →
+  [B-1460](B-1460-akzent-toleranz-je-feld.md), im selben Sprint gebaut. (b) Die Teilwertung „halb“ ab der Hälfte der
+  Felder gilt **unabhängig** von `AccentLenient` – Entscheidung 3 bindet sie nicht an den Schalter. (c) Mischrunde
+  und Bonus werten Teilantworten **bewusst binär**: Belohnungsrunden ohne Kasten. (d) Die nicht erleichterte
+  Lernkarte behält **ein** Feld (der Server zerlegt die Zeile); Entscheidung 2 zählt die Lernkarte nicht auf, sie ist
+  Einführung, keine Tipp-Stufe. (e) Die Retro-Regel (Aufrufer-/Wertungsstellen-Liste im Brief) landet die
+  Orchestrierung nach dem Merge im `pm-loop`.

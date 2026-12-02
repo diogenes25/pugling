@@ -775,11 +775,8 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
         // B-597, decision 9: without a recording the device reads the dictation aloud, and for that it needs the word -
         // which is the answer. A deliberate exception to "no solution before the answer", accepted by the father for a
         // household app: the child does not see it, only the network tab would. A recording replaces it.
-        // B-625: a word-list entry of several parts is typed one part per field - where the child writes (no options, no
-        // tiles, no set) and the round is not graded as a set. The parts are the grader's (ContentItem.TypedParts); only
-        // their count and masks leave the server, as the one mask did before.
-        var parts = typed && choices is null && tileSource is null && !type.GradesAsSet(configJson) ? item.TypedParts() : null;
-        var fields = parts is { Count: > 1 } ? parts : null;
+        // B-625: only the count and masks of the parts leave the server, as the one mask did before.
+        var fields = typed ? FieldParts(configJson, items, item, type, stage) : null;
         var dictation = type.AudioReplacesPrompt(stage) && string.IsNullOrWhiteSpace(audioUrl)
             && !string.IsNullOrWhiteSpace(item.DictationLang) && !string.IsNullOrWhiteSpace(item.Answer);
         return (
@@ -840,6 +837,21 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
             typed && choices is null && item.NumericSet is not null,
             fields is null ? null : fields.Count,
             fields is null || answerPattern is null ? null : [.. fields.Select(StageMechanics.EntryLetterBoxPattern)]);
+    }
+
+    /// <summary>
+    /// B-625: the parts a card asks one field each - a word-list entry of several parts on a stage where the child writes
+    /// (no options, no tiles) and the round is not graded as a set. <c>null</c> for a card of one field. One rule for the
+    /// card (its <c>AnswerFields</c>) and every grading of its answer, so a card without fields never gets a verdict per
+    /// field.
+    /// </summary>
+    public static IReadOnlyList<string>? FieldParts(string configJson, IReadOnlyList<ContentItem> items, ContentItem item,
+        IExerciseType type, int stage)
+    {
+        if (!type.IsTypedStage(stage) || type.LetterTileSource(item, stage) is not null
+            || type.Choices(configJson, items, item, stage) is not null || type.GradesAsSet(configJson)) return null;
+        var parts = item.TypedParts();
+        return parts.Count > 1 ? parts : null;
     }
 
     // The options in an order of their own per card and session: an author's list (reading questions) usually starts with

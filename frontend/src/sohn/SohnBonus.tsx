@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { api, ApiError } from "../lib/api";
-import { antwortNutzlast } from "../lib/antwortfelder";
 import { useAsync } from "../lib/useAsync";
 import { useErrorMessage } from "../lib/chromeText";
 import { useAction } from "../lib/useAction";
@@ -379,7 +378,7 @@ export function SohnBonusRun() {
             <Antwortflaeche
               kartenId={card.itemIndex} karte={card} wert={wert} onWert={setWert} gesperrt={action.busy}
               knopf={t("practice.next")} feldName={t("test.solution")} platzhalter={t("test.solutionPlaceholder")}
-              onAbschicken={() => answer({ itemIndex: card.itemIndex, ...antwortNutzlast(wert, card) })}
+              onAbschicken={(antwort) => answer({ itemIndex: card.itemIndex, ...antwort })}
             />
           ) : (
             <div className="lektion-fuss">

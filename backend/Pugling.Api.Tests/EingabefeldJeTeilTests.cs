@@ -12,6 +12,10 @@ public class EingabefeldJeTeilTests
     private static ContentItem Entry(string answer, bool separable = true) =>
         new(0, "q", answer, [answer], MeaningsSeparable: separable);
 
+    // A card that shows one field per part, as PositionPlayService.FieldParts decides for a writing stage.
+    private TypedGrade Grade(string given, ContentItem item, bool accentLenient = false) =>
+        _grader.GradeTyped(given, item, item.TypedParts(), accentLenient);
+
     // AK 1/4/8, decisions 5, 6, 8: how many fields an entry gets, and which.
     [Theory]
     [InlineData("quel / quelle / quels / quelles", new[] { "quel", "quelle", "quels", "quelles" })]
@@ -50,7 +54,7 @@ public class EingabefeldJeTeilTests
     [InlineData("quel /  /  / ", false, false, 1)]
     public void Zuordnung_In_Beliebiger_Reihenfolge(string given, bool correct, bool half, int hits)
     {
-        var grade = _grader.GradeTyped(given, Entry("quel / quelle / quels / quelles"));
+        var grade = Grade(given, Entry("quel / quelle / quels / quelles"));
         Assert.Equal(correct, grade.Correct);
         Assert.Equal(half, grade.AtLeastHalf);
         Assert.Equal(hits, grade.Hits);
@@ -63,7 +67,7 @@ public class EingabefeldJeTeilTests
     [Fact]
     public void Zuordnung_Ist_Maximal_Nicht_Gierig()
     {
-        var grade = _grader.GradeTyped("a / a b", Entry("a (b) / a"));
+        var grade = Grade("a / a b", Entry("a (b) / a"));
         Assert.True(grade.Correct);
         Assert.Equal([true, true], grade.Fields);
     }
@@ -73,8 +77,8 @@ public class EingabefeldJeTeilTests
     public void Schraegstrich_Ohne_Leerzeichen_Verlangt_Beide()
     {
         var item = Entry("(to) turn left/right");
-        Assert.True(_grader.GradeTyped("turn left / turn right", item).Correct);
-        var one = _grader.GradeTyped("turn left / ", item);
+        Assert.True(Grade("turn left / turn right", item).Correct);
+        var one = Grade("turn left / ", item);
         Assert.False(one.Correct);
         Assert.True(one.AtLeastHalf);
     }
@@ -83,7 +87,7 @@ public class EingabefeldJeTeilTests
     [Fact]
     public void Ein_Teil_Wertet_Wie_Bisher()
     {
-        var grade = _grader.GradeTyped("be home to", Entry("(to) be home to sth."));
+        var grade = Grade("be home to", Entry("(to) be home to sth."));
         Assert.True(grade.Correct);
         Assert.Null(grade.Fields);
     }
@@ -91,12 +95,12 @@ public class EingabefeldJeTeilTests
     // The whole entry typed into one line still counts - split like the entry.
     [Fact]
     public void Ganzer_Eintrag_In_Einer_Zeile_Zaehlt() =>
-        Assert.True(_grader.GradeTyped("quel, quelle, quels, quelles", Entry("quel / quelle / quels / quelles")).Correct);
+        Assert.True(Grade("quel, quelle, quels, quelles", Entry("quel / quelle / quels / quelles")).Correct);
 
     // Decision 1: one meaning of a split entry is no longer enough on a writing stage.
     [Fact]
     public void Eine_Bedeutung_Genuegt_Nicht_Mehr() =>
-        Assert.False(_grader.GradeTyped("quel", Entry("quel / quelle / quels / quelles")).Correct);
+        Assert.False(Grade("quel", Entry("quel / quelle / quels / quelles")).Correct);
 
     [Fact]
     public void Felder_Werden_Mit_Schraegstrich_Verbunden()
@@ -104,5 +108,52 @@ public class EingabefeldJeTeilTests
         Assert.Equal("quel / quelle", AnswerGrader.Joined("ignored", ["quel ", " quelle"]));
         Assert.Equal("", AnswerGrader.Joined("ignored", ["", " "]));
         Assert.Equal("quel", AnswerGrader.Joined("quel", null));
+    }
+
+    // Review finding B2: more filled fields than the entry has parts are guesses - right only as the whole entry, never
+    // half. Red when GradeTyped lets surplus fields hit (five fields → right) or count toward the half.
+    [Theory]
+    [InlineData("quel / quelle / quels / quelles / quoi")]
+    [InlineData("quel, quelle, quels, quelles, quoi")]
+    [InlineData("quel / quelle / x / y / z")]
+    public void Mehr_Felder_Als_Teile_Zaehlen_Nicht(string given)
+    {
+        var grade = Grade(given, Entry("quel / quelle / quels / quelles"));
+        Assert.False(grade.Correct);
+        Assert.False(grade.AtLeastHalf);
+    }
+
+    // Review finding B4: a part carrying a slot pair ("connaître qn / qc") stays one field when the joined answer is split
+    // again - two fields, two verdicts. Red when the split cuts "qc" off as a third field.
+    [Fact]
+    public void Platzhalter_Stueck_Bleibt_Im_Feld()
+    {
+        var grade = Grade("connaître qn / qc / imaginer qn/qc", Entry("connaître qn / qc, imaginer qn/qc"));
+        Assert.True(grade.Correct);
+        Assert.Equal([true, true], grade.Fields);
+    }
+
+    // Review finding B4: a card without fields (a choice) gets no verdict per field. Red when GradeTyped splits anyway.
+    [Fact]
+    public void Ohne_Felder_Kein_Ergebnis_Je_Feld()
+    {
+        var grade = _grader.GradeTyped("quel / quelle / quels / quelles", Entry("quel / quelle / quels / quelles"), null, false);
+        Assert.True(grade.Correct);
+        Assert.Null(grade.Fields);
+    }
+
+    // B-1460: on a lenient position a field wrong only in its accents counts toward the half, never toward right; off the
+    // lenient position it is wrong. Red when the accent fit is missing (lenient 0 of 2 → not half) or counts as a hit.
+    [Theory]
+    [InlineData("des que / aussitot que", true, false, true)]
+    [InlineData("dès que / aussitot que", true, false, true)]
+    [InlineData("des que / aussitot que", false, false, false)]
+    [InlineData("dès que / aussitôt que", true, true, false)]
+    [InlineData("des que / ", true, false, true)]
+    public void Akzent_Je_Feld_Zaehlt_Nur_Zur_Haelfte(string given, bool lenient, bool correct, bool half)
+    {
+        var grade = Grade(given, Entry("dès que, aussitôt que"), lenient);
+        Assert.Equal(correct, grade.Correct);
+        Assert.Equal(half, grade.AtLeastHalf);
     }
 }

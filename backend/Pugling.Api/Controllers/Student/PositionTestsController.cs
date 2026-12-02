@@ -50,6 +50,12 @@ public class PositionTestsController(PuglingDbContext db, PositionPlayService pl
         db.TestAttempts.Include(t => t.Results)
             .FirstOrDefaultAsync(t => t.Id == attemptId && t.StudyPlanId == planId && t.PlanPositionId == positionId, ct);
 
+    // B-625: the fields the card showed, from the form it was asked in - the same rule as the card itself.
+    private static IReadOnlyList<string>? FieldPartsOf(Exercise played, IExerciseType type, IReadOnlyList<ContentItem> items,
+        ContentItem item, int stage) =>
+        PositionPlayService.FieldParts(PositionPlayService.ConfigOf(played), PositionPlayService.AtStage(type, items, stage), item,
+            type, stage);
+
     private static TestItem ToItem(Exercise exercise, IReadOnlyList<ContentItem> items, ContentItem item,
         IExerciseType type, int stage, bool typed, int attemptId)
     {
@@ -307,7 +313,8 @@ public class PositionTestsController(PuglingDbContext db, PositionPlayService pl
             {
                 var result = attempt.Results.FirstOrDefault(r => r.ItemIndex == index);
                 var correct = itemTyped
-                    ? grader.GradeTyped(dto.GivenAnswer, item).Correct
+                    ? grader.GradeTyped(dto.GivenAnswer, item, FieldPartsOf(played, type, items, item, StageAt(attempt, index)),
+                        accentLenient: false).Correct
                     : dto.WasKnown ?? false;
                 if (result is not null)
                 {
@@ -442,7 +449,8 @@ public class PositionTestsController(PuglingDbContext db, PositionPlayService pl
                     var item = type.CardForStage(items[index], result.StageValue);
                     result.GivenAnswer = answer.GivenAnswer;
                     result.WasCorrect = type.IsTypedStage(result.StageValue)
-                        ? grader.GradeTyped(answer.GivenAnswer, item).Correct
+                        ? grader.GradeTyped(answer.GivenAnswer, item,
+                            FieldPartsOf(played, type, items, item, result.StageValue), accentLenient: false).Correct
                         : answer.WasKnown ?? false;
                     result.ErrorKind = type.IsTypedStage(result.StageValue)
                         ? await classifier.ClassifyAsync(type, PositionPlayService.ConfigOf(played),
@@ -478,13 +486,14 @@ public class PositionTestsController(PuglingDbContext db, PositionPlayService pl
             var staged = PositionPlayService.AtStage(type, items, r.StageValue);
             var item = staged[index];
             // B-625: a card of several fields shows its verdict per field; a spelling label would name no field.
-            var misspelled = !r.WasCorrect && type.IsTypedStage(r.StageValue) && item.TypedParts().Count <= 1
+            var fieldParts = PositionPlayService.FieldParts(PositionPlayService.ConfigOf(played), staged, item, type, r.StageValue);
+            var misspelled = !r.WasCorrect && type.IsTypedStage(r.StageValue) && fieldParts is null
                 && grader.IsMisspelled(r.GivenAnswer, item, staged);
             var knowledge = await itemProgress.RecordAsync(plan.ChildId, PositionPlayService.PlayedExerciseId(pos, attempt.Day), item, r.WasCorrect, r.StageValue,
                 type.IsTypedStage(r.StageValue) ? r.GivenAnswer : null, ItemReviewSource.Test, positionId, attempt.Day, countsForMastery: true,
                 accentSlip: false, r.ErrorKind, ct: ct);
             // B-625: per field, recomputed from the stored joined text - the same grade the answer got.
-            var fields = type.IsTypedStage(r.StageValue) ? grader.GradeTyped(r.GivenAnswer, item).Fields : null;
+            var fields = grader.GradeTyped(r.GivenAnswer, item, fieldParts, accentLenient: false).Fields;
             outcomes.Add(new ItemOutcome(index, item.Prompt, item.Answer, r.GivenAnswer, r.WasCorrect, item.GapIndex, misspelled, knowledge,
                 fields));
         }

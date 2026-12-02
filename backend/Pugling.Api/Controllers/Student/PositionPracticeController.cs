@@ -660,7 +660,10 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
                 session.Order.Where(i => !named.Contains(i)), dto.GivenAnswer, grader);
         }
 
-        var grade = typed && !setMode ? grader.GradeTyped(dto.GivenAnswer, item) : null;
+        var grade = typed && !setMode
+            ? grader.GradeTyped(dto.GivenAnswer, item,
+                PositionPlayService.FieldParts(PositionPlayService.ConfigOf(played), staged, item, type, stage), pos.AccentLenient)
+            : null;
         var wasCorrect = setMode ? creditedIndex is not null
             : grade?.Correct ?? dto.WasKnown ?? false;
         // B-422: a wrong typed answer that is the right word misspelled is named, not forgiven - the review stays wrong,
@@ -903,7 +906,13 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
     {
         var index = dto.ItemIndex;
         var atCursor = position == session.Cursor;
-        var recalled = !string.IsNullOrWhiteSpace(dto.GivenAnswer) && grader.Matches(dto.GivenAnswer, item);
+        // B-625: an eased recall is graded in the form it was shown in - one field per part where the eased stage asks so,
+        // from the same staged list the card was built from (the learn card's own form).
+        var fieldParts = easedStage is { } eased && PositionPlayService.PlayedExercise(pos, session.Day) is { } shown
+            ? PositionPlayService.FieldParts(PositionPlayService.ConfigOf(shown), staged, item, type, eased)
+            : null;
+        var recalled = !string.IsNullOrWhiteSpace(dto.GivenAnswer)
+            && grader.GradeTyped(dto.GivenAnswer, item, fieldParts, accentLenient: false).Correct;
         // B-643, risk 4: a recall counts only for the card the round stands on. An answer for a place the round has passed
         // is a late copy (sent twice, second tab). And the repeat right after the word's own eased answer counts only once
         // the client reported it visible (B-530): before that the same eased answer sent twice would land on it and imprint

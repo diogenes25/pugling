@@ -118,3 +118,75 @@ die Formen in beliebiger Reihenfolge, und drei von vier zählen im Üben halb, i
   (4) Soll die nicht erleichterte Lernkarte (Abschreiben/Erinnern) ebenfalls ein Feld je Form bekommen (B-625/2
   „überall, wo getippt wird“)? Gebaut ist: nein, sie behält ein Feld; der Server zerlegt die Zeile.
   (5) Die Retro-Regel oben (Aufrufer- und Wertungsstellen-Liste im Brief) – annehmen?
+
+## Sprint 1b — Fortsetzung (2026-12-03)
+
+Auftrag der Orchestrierung (stellvertretend für den Vater, „Ja, wie zuvor“): die sieben offenen Review-Funde beheben,
+B-1460 bauen, Re-Review, Mutanten, E2E, Rollengang, B-625 abnehmen; Fünfer-Zähler neu ab 0. Antworten auf die fünf
+Fragen stehen im Verlauf von B-625 und B-1460.
+
+**Entwickler-Brief 1b.** Eine Bedingung für Karte und Wertung: `PositionPlayService.FieldParts` (schreibende Stufe,
+keine Auswahl, kein Salat, keine Menge, mehr als ein Teil) speist `CardFacets` **und** jede Wertung –
+`AnswerGrader.GradeTyped(given, item, fieldParts, accentLenient)`; ohne Feldteile wertet `Matches` wie vor B-625.
+Wertungsstellen, alle betroffen (Retro-Regel schon angewandt): Üben `Review` (`PositionPracticeController`),
+erleichterte Lernkarte `LearnCardReviewAsync` (bisher `Matches`), Test `Answer`/Bulk/Auswertung
+(`PositionTestsController`), Vorschau `GradeByIndex` (trägt Bonus und Mischrunde). Nicht betroffen: Turmspiel
+(`TowerGameService`, zeigt keine Felder), nicht erleichterte Lernkarte (Antwort d). Aufrufer der `Antwortflaeche`:
+Üben, Test, Bonus, Mischrunde, Lernkarte (erleichtert) – die Fläche baut die Nutzlast selbst
+(`onAbschicken(antwort)`), kein Aufrufer mehr. Vater-Vorschau nutzt `Antwortfelder` direkt mit eigenem
+`antwortNutzlast`. Vorhergesagte Bestandstest-Änderungen (Freigabe 13): `EingabefeldJeTeilTests` alle `GradeTyped`-
+Aufrufe (neue Signatur, Helfer `Grade`); `Antwortfelder.test.tsx` Fall 1 und „ein Feld wie bisher“ (Nutzlast kommt
+jetzt aus der Fläche); `EingabefeldJeTeilPfadTests.SetupAsync` bekommt `accentLenient`. Keine Migration, keine
+neue Route, kein neuer Fehlercode; OpenAPI unverändert.
+
+### Verlauf 1b
+
+- Backend: `FieldParts`, neues `GradeTyped` (Feldteile vom Aufrufer; mehr gefüllte Felder als Teile ⇒ weder richtig
+  noch halb; Platzhalter-Stück hängt sich beim Trennen wieder an; Akzent-Feld zählt auf nachsichtiger Position zur
+  Hälfte), alle vier Wertungsstellen umgestellt.
+- **Rote Proben** (Quellcode auf HEAD `cd2650b4`, neue Fälle): `Ueben_Akzent_Im_Feld…(lenient: True)` erwartet
+  `partlyRight` True, gemessen False; `Erleichterte_Lernkarte_Wertet_Je_Feld` erwartet `wasCorrect` True, gemessen
+  False; `Auswahl_Stufe_Hat_Kein_Ergebnis_Je_Feld` erwartet `fieldResults` Null, gemessen Array. Zwei Proben fielen
+  im ersten Anlauf am falschen Ort (Lernkarte: Position schon eingeführt → 409 `cannot_ease`; Auswahl: die Auswahl
+  fragt die deutsche Seite, „quel …“ war dort einteilig) – an den richtigen Ort gebracht, bevor sie je grün liefen;
+  Arbeitsschritt der Probe, kein Fund im Increment, darum ohne Zählung. Die neuen Unit-Fälle (Obergrenze,
+  Platzhalter-Stück, ohne Felder, Akzent je Feld) kompilieren gegen HEAD nicht (Signatur) – ihre Probe läuft als
+  Mutante.
+- Nach dem Zurückspielen: 148/148 in den betroffenen Klassen grün.
+- Frontend: `Antwortflaeche` liefert die Nutzlast (`GetippteAntwort`), Lernkarte reicht sie durch (F1), Enter springt
+  zwischen Kästchenreihen (F2), Tests prüfen die Nutzlast der Fläche und die Lernkarte (F3), `feldZeilen` mit
+  Längenprüfung für Üben und Ergebniszeile (F4); 🟢 mitgenommen: `zuletzt` begrenzt, Textmodus mit `role="group"`
+  und `enterKeyHint`, Kommentar am Feldzweig der Ergebniszeile. Offen gelassen (🟢, ohne Zählung): Vater-Vorschau
+  (gleicher Feldname je Item, Arcade-i18n, ✔/✘ je Form), Kommentar zur Asymmetrie `ReviewEvent.AccentSlip`.
+- `tsc -b` grün, Vitest 1687/1687.
+- **Zähler 1b: 0.**
+
+| Mutante | Stelle | erwartet | gemessen | Anmerkung |
+|---|---|---|---|---|
+| B1-Lernkarte | backend/Pugling.Api/Controllers/Student/PositionPracticeController.cs:915 | red | red |  |
+| B2-Obergrenze | backend/Pugling.Api/Services/Shared/AnswerGrader.cs:52 | red | red |  |
+| B2-nie-halb | backend/Pugling.Api/Services/Shared/AnswerGrader.cs:264 | red | red |  |
+| B4-Platzhalter | backend/Pugling.Api/Services/Shared/AnswerGrader.cs:79 | red | red |  |
+| B4-ohne-Felder | backend/Pugling.Api/Services/Shared/AnswerGrader.cs:40 | red | red |  |
+| B4-Auswahl | backend/Pugling.Api/Services/Shared/PositionPlayService.cs:855 | red | red |  |
+| B1460-nachsichtig | backend/Pugling.Api/Services/Shared/AnswerGrader.cs:48 | red | red |  |
+| B1460-hoechstens-halb | backend/Pugling.Api/Services/Shared/AnswerGrader.cs:56 | red | red |  |
+| B1460-Position | backend/Pugling.Api/Controllers/Student/PositionPracticeController.cs:665 | red | red |  |
+| F1-Lernkarte | frontend/src/sohn/Lernkarte.tsx:154 | red | red |  |
+| F2-Enter | frontend/src/sohn/Antwortfelder.tsx:43 | red | red |  |
+| F3-Nutzlast | frontend/src/sohn/Lektion.tsx:182 | red | red |  |
+| F4-Laenge | frontend/src/lib/antwortfelder.ts:59 | red | red |  |
+
+  Gemessen an `cd2650b4 + Arbeitsbaum geändert`, Grundlinie nach dem Zurückspielen je grün (Skript `mutant-probe.py`).
+- E2E (Ports 5222/5192): `mehrere-formen`, `lektion`, `sonderzeichen`, `mischrunde`, `bonus` – **5 passed** (Zeile
+  gelesen, nicht der Exit-Code).
+- Re-Review `frontend-reviewer`: alle vier Funde behoben, kein 🔴/🟡; 🟢 offen: `Lektion.test.tsx`-Hülle wirft die
+  Nutzlast weg (Einfeld-Nutzlast nur in `Antwortfelder.test.tsx` bewacht), Enter springt ins erste statt ins erste
+  leere Kästchen der nächsten Reihe – beide ohne Zählung zurückgestellt.
+- Re-Review `pugling-reviewer`: alle vier Funde behoben; 🟢 mitgenommen ohne Zählung (Kommentar von `ShuffledChoices`
+  an seinen Platz, erleichterte Lernkarte wertet gegen dieselbe Liste wie ihre Karte, Testauswertung nutzt `staged`),
+  danach 100/100 in den betroffenen Klassen. **🟡 offen – Prämisse der Antwort (c) trägt nicht:** die Mischrunde
+  schreibt den Leitner-Kasten der Position (`MixedReviewService.cs:235`–`:245`, `ApplyReview`/`ApplyAccentSlip`); eine
+  Teilantwort (3 von 4, oder B-1460-Akzentfelder) hält im Üben den Kasten, in der Mischrunde fällt sie auf Kasten 1.
+  „Belohnungsrunde ohne Kasten“ stimmt nur für den Bonus. Nicht selbst entschieden – Frage an die Orchestrierung.
+- Zähler 1b: 0 (der 🟡-Fund zählt erst, wenn seine Behebung Code ändert).
