@@ -107,10 +107,13 @@ public sealed class MeldungBuchtNachMigrationTests
                     .Select(f => new { f.Status, f.Text, f.TestItemResultId, f.Outcome }).SingleAsync();
                 Assert.Equal((FeedbackStatus.Done, "nur ein l", (int?)null, (FeedbackOutcome?)null),
                     (feedback.Status, feedback.Text, feedback.TestItemResultId, feedback.Outcome));
-                var attempt = await db.TestAttempts.AsNoTracking().SingleAsync(t => t.Id == attemptId);
+                // Projected and unfiltered: B-1442's Impersonated column does not exist at the target yet.
+                var attempt = await db.TestAttempts.IgnoreQueryFilters().AsNoTracking().Where(t => t.Id == attemptId)
+                    .Select(t => new { t.CorrectItems, t.ScorePercent, t.Passed, t.CorrectedItems, t.PassedAfterCorrection })
+                    .SingleAsync();
                 // Counted, not loaded: the schema stands at the target, and a result column added by a later migration
                 // (B-732's ErrorKind) does not exist here yet.
-                var results = await db.Set<TestItemResult>().CountAsync(r => r.TestAttemptId == attemptId);
+                var results = await db.Set<TestItemResult>().IgnoreQueryFilters().CountAsync(r => r.TestAttemptId == attemptId);
                 Assert.Equal((1, 50, false, (int?)null, (bool?)null, 1),
                     (attempt.CorrectItems, attempt.ScorePercent, attempt.Passed, attempt.CorrectedItems,
                      attempt.PassedAfterCorrection, results));

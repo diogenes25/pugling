@@ -2561,6 +2561,9 @@ namespace Pugling.Api.Data.Migrations
                     b.Property<DateTime?>("EndedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("Impersonated")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Mode")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -3323,6 +3326,9 @@ namespace Pugling.Api.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("Graded")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Impersonated")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Order")

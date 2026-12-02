@@ -98,7 +98,8 @@ public sealed class VorbereitungsPflichtMigrationTests
                 var daily = positionIds[0];
                 Assert.Equal(1, await db.PositionGoalPenalties.CountAsync(p => p.PlanPositionId == daily));
                 Assert.Equal(3, await db.PositionItemProgress.Where(p => p.PlanPositionId == daily).Select(p => p.Box).SingleAsync());
-                Assert.Equal(1, await db.TestAttempts.CountAsync(t => t.PlanPositionId == daily));
+                // No query filter: the schema stands at the target, where B-1442's Impersonated column does not exist yet.
+                Assert.Equal(1, await db.TestAttempts.IgnoreQueryFilters().CountAsync(t => t.PlanPositionId == daily));
             }
         }
         finally

@@ -30,6 +30,11 @@ public static class ApiErrors
     public static readonly ApiError InvalidCredentials = new("invalid_credentials", 401, "Invalid credentials.");
     /// <summary>Access denied (wrong role / resource not owned) (403).</summary>
     public static readonly ApiError Forbidden = new("forbidden", 403, "Access denied.");
+    /// <summary>
+    /// A write under a "view as child" token (B-1442) outside the play paths that leave no trace by construction (403). A
+    /// code of its own, so the child's surface can show "not available in the view as child" instead of an error.
+    /// </summary>
+    public static readonly ApiError ImpersonationReadOnly = new("impersonation_read_only", 403, "Not available in the view as child.");
     /// <summary>No write permission on the exercise – neither owner nor write grant (403).</summary>
     public static readonly ApiError NotAuthor = new("not_author", 403, "Access denied.");
     /// <summary>No owner permission – delete, permission management, and visibility toggling are owner-only (403).</summary>

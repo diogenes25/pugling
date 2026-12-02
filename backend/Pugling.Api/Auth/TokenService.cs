@@ -48,9 +48,36 @@ public class TokenService(IConfiguration config)
         return Issue(claims);
     }
 
-    private (string, DateTime) Issue(List<Claim> claims)
+    /// <summary>
+    /// A "view as child" token (B-1442): the student role and the child's <c>cid</c>, so that the child's surface and every
+    /// anti-cheat rule of the child apply unchanged - plus <see cref="ClaimsPrincipalExtensions.ImpersonatorClaim"/>,
+    /// which makes the whole request read-only for the child's world. <c>aid</c> stays the supervisor's account: the
+    /// subject check then ends the view when that account is deleted, and nothing written under it can pass as the child.
+    /// Short-lived and without renewal, so a forgotten tab does not stay "the child" for days.
+    /// </summary>
+    /// <param name="supervisorAccount">The account of the supervisor who looks.</param>
+    /// <param name="childId">The child whose view is taken.</param>
+    /// <param name="childName">The child's display name (shown by the child's surface).</param>
+    public (string token, DateTime expiresAt) IssueImpersonation(Account supervisorAccount, int childId, string childName)
     {
-        var expires = DateTime.UtcNow.AddHours(LifetimeHours);
+        var claims = new List<Claim>
+        {
+            new(ClaimTypes.NameIdentifier, supervisorAccount.Id.ToString()),
+            new("aid", supervisorAccount.Id.ToString()),
+            new(ClaimTypes.Name, childName),
+            new(ClaimTypes.Role, Roles.Student),
+            new("cid", childId.ToString()),
+            new(ClaimsPrincipalExtensions.ImpersonatorClaim, supervisorAccount.Id.ToString()),
+        };
+        return Issue(claims, ImpersonationLifetime);
+    }
+
+    /// <summary>Lifetime of a "view as child" token (B-1442, decision 6).</summary>
+    public static readonly TimeSpan ImpersonationLifetime = TimeSpan.FromHours(1);
+
+    private (string, DateTime) Issue(List<Claim> claims, TimeSpan? lifetime = null)
+    {
+        var expires = DateTime.UtcNow.Add(lifetime ?? TimeSpan.FromHours(LifetimeHours));
         var descriptor = new SecurityTokenDescriptor
         {
             Subject = new ClaimsIdentity(claims),

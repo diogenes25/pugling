@@ -167,6 +167,13 @@ public class PracticeSession
     /// </summary>
     public DateTime? CardShownAt { get; set; }
 
+    /// <summary>
+    /// Played by a supervisor in the "view as child" mode (B-1442) instead of the child. Such a round must leave no
+    /// trace in the child's world, so a global query filter hides it from every reader; only the play controllers load it
+    /// on purpose (see <c>PuglingDbContext</c>).
+    /// </summary>
+    public bool Impersonated { get; set; }
+
     public List<ReviewEvent> Reviews { get; set; } = new();
 }
 
@@ -216,6 +223,13 @@ public class TestAttempt
     /// the child's daily attempt cap (two father previews would otherwise burn the child's whole day).
     /// </summary>
     public bool BySupervisor { get; set; }
+
+    /// <summary>
+    /// Taken by a supervisor in the "view as child" mode (B-1442). Unlike <see cref="BySupervisor"/> (the catch-up,
+    /// which still records the child's learning state) it leaves no trace at all, so a global query filter hides it from
+    /// every reader; only the test controller loads it on purpose (see <c>PuglingDbContext</c>).
+    /// </summary>
+    public bool Impersonated { get; set; }
     public DateTime StartedAt { get; set; } = DateTime.UtcNow;
     public DateTime? CompletedAt { get; set; }
     public int TotalItems { get; set; }

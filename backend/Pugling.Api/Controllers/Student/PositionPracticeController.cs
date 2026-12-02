@@ -81,14 +81,22 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
     private ActionResult OvertakenRound() =>
         this.ProblemWithCode(ApiErrors.NotFound, "This round belongs to a level the position no longer plays.");
 
+    // B-1442: the rounds this caller may drive. Under a "view as child" token only the supervisor's own impersonated
+    // rounds - never the child's, which it would otherwise resume and move; every other caller sees the child's rounds
+    // (the model's query filter hides the impersonated ones).
+    private IQueryable<PracticeSession> Rounds => User.IsImpersonating()
+        ? db.PracticeSessions.IgnoreQueryFilters().Where(s => s.Impersonated)
+        : db.PracticeSessions;
+
     private Task<PracticeSession?> GetSession(int planId, int positionId, int sessionId, CancellationToken ct) =>
-        db.PracticeSessions.Include(s => s.Reviews)
+        Rounds.Include(s => s.Reviews)
             .Include(s => s.PlanPosition!).ThenInclude(p => p.Exercise).ThenInclude(e => e!.Prerequisites)
             .Include(s => s.PlanPosition!).ThenInclude(p => p.StudyPlan)
             .FirstOrDefaultAsync(s => s.Id == sessionId && s.StudyPlanId == planId && s.PlanPositionId == positionId, ct);
 
     /// <summary>Starts a practice session for the position. Day only for backdating (father); otherwise today.</summary>
     [HttpPost]
+    [AdmitsImpersonation]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -120,6 +128,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             Mode = dto.Mode,
             PlanPosition = pos,
             StartedAt = time.GetUtcNow().UtcDateTime,
+            Impersonated = User.IsImpersonating(),
         };
         // Freeze the order ONCE (per the position's strategy) so that it does not shift during the run and
         // cursor (learn) and batch (info/offline) use the same stable sequence.
@@ -131,7 +140,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             session.Order = [.. await play.RemediationRoundAsync(pos, day, ct)];
             // B-636: nothing open any more although no answer finished it (the pool shrank) - the end is stamped here, or a
             // duty "until done" would cost its penalty every day with nothing left to play.
-            if (session.Order.Count == 0) await progress.StampFinishedRemediationAsync(pos, day, ct);
+            if (session.Order.Count == 0 && !session.Impersonated) await progress.StampFinishedRemediationAsync(pos, day, ct);
         }
         else
         {
@@ -147,7 +156,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
     // B-881: a round the father's level change has overtaken is not continued - a fresh round on the new level starts.
     private async Task<PracticeSession?> OpenRemediationRoundAsync(PlanPosition pos, DateOnly day, CancellationToken ct)
     {
-        var candidate = await db.PracticeSessions.AsNoTracking()
+        var candidate = await Rounds.AsNoTracking()
             .Where(s => s.PlanPositionId == pos.Id && s.StudyPlanId == pos.StudyPlanId && s.Mode == PlayMode.Lern && s.Day == day)
             .OrderByDescending(s => s.Id).FirstOrDefaultAsync(ct);
         return candidate is not null && candidate.Cursor < candidate.Order.Count
@@ -253,6 +262,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
     /// nothing (still 204 - the child has nothing to fix).
     /// </summary>
     [HttpPost("{sessionId:int}/shown")]
+    [AdmitsImpersonation]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Shown(int planId, int positionId, int sessionId, CardShownDto dto, CancellationToken ct = default)
@@ -276,6 +286,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
     /// <c>TestAttemptsLeft</c> null: the heartbeat fires every few seconds and skips that count.
     /// </summary>
     [HttpPost("{sessionId:int}/heartbeat")]
+    [AdmitsImpersonation]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<SessionResponse>> Heartbeat(int planId, int positionId, int sessionId, HeartbeatDto dto, CancellationToken ct = default)
     {
@@ -519,6 +530,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
     /// form already, or the position is no remediation.
     /// </remarks>
     [HttpPost("{sessionId:int}/easier")]
+    [AdmitsImpersonation]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<PracticeCard>> Easier(int planId, int positionId, int sessionId, EaseCardDto dto,
@@ -568,6 +580,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
     /// and returns the next one right away. In <see cref="PlayMode.Info"/> no feedback flows (204).
     /// </summary>
     [HttpPost("{sessionId:int}/review")]
+    [AdmitsImpersonation]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -856,7 +869,8 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         // B-636: the task just done may be the last one - only then does the remediation finish and pay its bonus.
         var completionBonus = taskDone ? await progress.CompleteRemediationIfDoneAsync(pos, plan, session.Day, ct) : 0;
 
-        if (scored)
+        // Missions read the child's stored state, which a round in the view as child does not change (B-1442).
+        if (scored && !session.Impersonated)
             await gamification.EvaluateAndAwardAsync(plan.ChildId, session.Day, ct);
 
         // The atom just reviewed is introduced now; the set was read before, and the next card may be that atom when a
@@ -983,6 +997,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
     /// or was switched off can still be closed; only the goal points are withheld then.
     /// </summary>
     [HttpPost("{sessionId:int}/end")]
+    [AdmitsImpersonation]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<SessionResponse>> End(int planId, int positionId, int sessionId, CancellationToken ct = default)
     {
@@ -995,7 +1010,9 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         // session open forever (the frontend closes it from an effect cleanup and swallows the error), and an
         // open session is worth no less to the child than a closed one - the goal rule reads cursor and order,
         // not EndedAt.
-        var payable = !User.IsStudent() || PositionPlayService.PlanPlayableForChild(plan, learningDay.Today);
+        // A round in the view as child (B-1442) books nothing either: the evaluations below save on their own.
+        var payable = !session.Impersonated
+            && (!User.IsStudent() || PositionPlayService.PlanPlayableForChild(plan, learningDay.Today));
 
         session.EndedAt = time.GetUtcNow().UtcDateTime;
         await db.SaveChangesAsync(ct);

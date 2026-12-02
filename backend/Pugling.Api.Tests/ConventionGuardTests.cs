@@ -572,6 +572,46 @@ public class ConventionGuardTests
             + "by ChildId, so a row exists only for a word the child has already answered.",
     };
 
+    // ─────────────────────────────────────────────────────── (f) the view as child writes only where it is contained
+
+    /// <summary>
+    /// B-1442: a "view as child" token may write only on actions marked <see cref="AdmitsImpersonationAttribute"/>, and
+    /// only the practice and test paths are contained: their run is stamped <c>Impersonated</c> and loaded through the
+    /// impersonation-aware query, and <c>ImpersonationTests</c> proves they leave no trace. Marking another action would
+    /// open a booking path under the child's name without anything noticing, so the set is pinned here. Extending it
+    /// means containing the new path first (see B-1443 for the bonus area), then naming it below.
+    /// </summary>
+    [Fact]
+    public void Nur_Die_Eingehegten_Spielwege_Lassen_Die_Ansicht_Als_Kind_Schreiben()
+    {
+        var pinned = new[]
+        {
+            "PositionPracticeController.Start", "PositionPracticeController.Shown", "PositionPracticeController.Heartbeat",
+            "PositionPracticeController.Easier", "PositionPracticeController.Review", "PositionPracticeController.End",
+            "PositionTestsController.Start", "PositionTestsController.Answer", "PositionTestsController.Submit",
+        };
+
+        var admitted = new List<string>();
+        var reads = new List<string>();
+        foreach (var controller in Controllers())
+            foreach (var action in Actions(controller).Where(a => a.IsDefined(typeof(AdmitsImpersonationAttribute), false)))
+            {
+                var name = $"{controller.Name}.{action.Name}";
+                admitted.Add(name);
+                // A read is allowed anyway; marking one only pretends the list says more than it does.
+                if (action.GetCustomAttributes<Microsoft.AspNetCore.Mvc.Routing.HttpMethodAttribute>().All(m => m.HttpMethods.All(v => v is "GET" or "HEAD")))
+                    reads.Add(name);
+            }
+
+        Assert.True(reads.Count == 0, "Only a write needs to be admitted for the view as child:\n" + string.Join("\n", reads));
+        var extra = admitted.Except(pinned).Order().ToList();
+        var missing = pinned.Except(admitted).Order().ToList();
+        Assert.True(extra.Count == 0 && missing.Count == 0,
+            "The actions a 'view as child' token may write on differ from the contained play paths (B-1442).\n" +
+            $"Admitted but not contained: {string.Join(", ", extra)}\n" +
+            $"Pinned but not admitted (renamed or removed?): {string.Join(", ", missing)}");
+    }
+
     /// <summary>
     /// B-680, acceptance 10 (a declaration of intent, not a measurement of behaviour): the day planner takes no grade-level
     /// service before B-682 is built and confirmed - the plan is computed from test date, material and mastery only. Red if a

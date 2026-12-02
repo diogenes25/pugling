@@ -60,6 +60,15 @@ public static class ClaimsPrincipalExtensions
     /// </summary>
     public static int? AccountId(this ClaimsPrincipal u) => int.TryParse(u.FindFirstValue("aid"), out var v) ? v : null;
 
+    /// <summary>
+    /// Claim of a "view as child" token (B-1442): the account of the supervisor looking through the child's eyes. Its mere
+    /// presence makes the request read-only for the child's world (<c>ImpersonationWriteFilter</c>, <c>ImpersonationWall</c>).
+    /// </summary>
+    public const string ImpersonatorClaim = "imp";
+
+    /// <summary>Is this a "view as child" token (B-1442)? Such a token carries the student role but belongs to a supervisor.</summary>
+    public static bool IsImpersonating(this ClaimsPrincipal u) => u.FindFirstValue(ImpersonatorClaim) is not null;
+
     // Tier roles and their target ids.
     /// <summary>Does the principal carry the tier role <see cref="Roles.Creator"/>?</summary>
     public static bool IsCreator(this ClaimsPrincipal u) => u.IsInRole(Roles.Creator);

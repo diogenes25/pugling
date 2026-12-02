@@ -67,7 +67,8 @@ public sealed class AufbauStufeAufstiegMigrationTests
 
             await using (var db = new PuglingDbContext(options))
             {
-                var attempts = await db.TestAttempts.AsNoTracking().OrderBy(t => t.Id)
+                // No query filter: the schema stands at the target, where B-1442's Impersonated column does not exist yet.
+                var attempts = await db.TestAttempts.IgnoreQueryFilters().AsNoTracking().OrderBy(t => t.Id)
                     .Select(t => new { t.PlanPositionId, t.BuildLevel, t.ScorePercent, t.Passed }).ToListAsync();
                 Assert.Equal(3, attempts.Count);
                 Assert.Equal((staged, 2), (attempts[0].PlanPositionId!.Value, attempts[0].BuildLevel!.Value));
@@ -139,7 +140,8 @@ public sealed class AufbauStufeAufstiegMigrationTests
 
             await using (var db = new PuglingDbContext(options))
             {
-                var rounds = await db.PracticeSessions.AsNoTracking().OrderBy(s => s.Id)
+                // No query filter: the schema stands at the target, where B-1442's Impersonated column does not exist yet.
+                var rounds = await db.PracticeSessions.IgnoreQueryFilters().AsNoTracking().OrderBy(s => s.Id)
                     .Select(s => new { s.PlanPositionId, s.BuildLevel, s.Cursor, s.ActiveSeconds }).ToListAsync();
                 Assert.Equal(2, rounds.Count);
                 Assert.Equal((staged, 2), (rounds[0].PlanPositionId!.Value, rounds[0].BuildLevel!.Value));

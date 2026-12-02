@@ -46,8 +46,15 @@ public class PositionTestsController(PuglingDbContext db, PositionPlayService pl
     private ActionResult StaleAttempt() =>
         this.ProblemWithCode(ApiErrors.NotFound, "This test belongs to a level the position no longer plays.");
 
+    // B-1442: the attempts this caller may drive. Under a "view as child" token only the supervisor's own impersonated
+    // attempts - never the child's open one, which the resume below would otherwise hand over; every other caller sees
+    // the child's attempts (the model's query filter hides the impersonated ones).
+    private IQueryable<TestAttempt> Attempts => User.IsImpersonating()
+        ? db.TestAttempts.IgnoreQueryFilters().Where(t => t.Impersonated)
+        : db.TestAttempts;
+
     private Task<TestAttempt?> LoadAttempt(int planId, int positionId, int attemptId, CancellationToken ct) =>
-        db.TestAttempts.Include(t => t.Results)
+        Attempts.Include(t => t.Results)
             .FirstOrDefaultAsync(t => t.Id == attemptId && t.StudyPlanId == planId && t.PlanPositionId == positionId, ct);
 
     private static TestItem ToItem(Exercise exercise, IReadOnlyList<ContentItem> items, ContentItem item,
@@ -112,6 +119,7 @@ public class PositionTestsController(PuglingDbContext db, PositionPlayService pl
     /// <see cref="Submit"/>).
     /// </summary>
     [HttpPost]
+    [AdmitsImpersonation]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -145,7 +153,7 @@ public class PositionTestsController(PuglingDbContext db, PositionPlayService pl
             // reload would burn one of the scarce attempts - the cap would then punish bad luck instead of farming.
             // An attempt a level change has overtaken is not resumed: its questions can no longer be answered (IsStale),
             // so handing it back would lock the child out of the test for the day. The level check runs in memory.
-            if ((await db.TestAttempts.AsNoTracking()
+            if ((await Attempts.AsNoTracking()
                     .Where(t => t.PlanPositionId == positionId && t.Day == day && t.CompletedAt == null && !t.BySupervisor)
                     .OrderBy(t => t.Id)
                     .ToListAsync(ct))
@@ -198,6 +206,7 @@ public class PositionTestsController(PuglingDbContext db, PositionPlayService pl
             BuildLevel = PositionPlayService.ExaminedBuildLevel(pos, day),
             // Stamp the actor: everything below the child's rules (resume, attempt cap) keys off it.
             BySupervisor = !User.IsStudent(),
+            Impersonated = User.IsImpersonating(),
             TotalItems = pool.Count,
             Order = [.. order],
             // The exercise sits on the attempt (through the position), not on every result row: ContentId was
@@ -268,6 +277,7 @@ public class PositionTestsController(PuglingDbContext db, PositionPlayService pl
     /// bypass the order. The cursor then advances one question.
     /// </summary>
     [HttpPost("{attemptId:int}/answer")]
+    [AdmitsImpersonation]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<AnswerAck>> Answer(int planId, int positionId, int attemptId, AnswerDto dto, CancellationToken ct = default)
@@ -382,6 +392,7 @@ public class PositionTestsController(PuglingDbContext db, PositionPlayService pl
     /// <paramref name="dto"/> with answers is passed (bulk submission), these are still graded server-side.
     /// </summary>
     [HttpPost("{attemptId:int}/submit")]
+    [AdmitsImpersonation]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<SubmitResponse>> Submit(int planId, int positionId, int attemptId, SubmitDto dto, CancellationToken ct = default)
@@ -499,20 +510,24 @@ public class PositionTestsController(PuglingDbContext db, PositionPlayService pl
         // the transaction holds it together with the rest of the completion.
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         var completedAt = attempt.CompletedAt;
-        if (await db.TestAttempts.Where(t => t.Id == attempt.Id && t.CompletedAt == null)
+        if (await Attempts.Where(t => t.Id == attempt.Id && t.CompletedAt == null)
                 .ExecuteUpdateAsync(u => u.SetProperty(t => t.CompletedAt, completedAt), ct) == 0)
             return this.ProblemWithCode(ApiErrors.TestAlreadySubmitted, "The test has already been submitted.");
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
 
-        // Book the position's goal points (idempotent) BEFORE the gamification, so that coin-based missions
-        // already see the fresh credit.
-        await progress.EvaluateAndAwardAsync(plan, attempt.Day, ct);
-        // Also evaluate metric-based missions/awards (e.g. "tests passed") on test completion.
-        await gamification.EvaluateAndAwardAsync(plan.ChildId, attempt.Day, ct);
-        // The daily reward box: same occasion as the goal reward above, once the daily goals of all the child's active
-        // plans are met (B-535, B-606) - not just those of the plan played here.
-        await dailyBox.EvaluateAndAwardAsync(plan.ChildId, attempt.Day, ct);
+        // A test in the view as child (B-1442) books nothing: these evaluations save on their own.
+        if (!attempt.Impersonated)
+        {
+            // Book the position's goal points (idempotent) BEFORE the gamification, so that coin-based missions
+            // already see the fresh credit.
+            await progress.EvaluateAndAwardAsync(plan, attempt.Day, ct);
+            // Also evaluate metric-based missions/awards (e.g. "tests passed") on test completion.
+            await gamification.EvaluateAndAwardAsync(plan.ChildId, attempt.Day, ct);
+            // The daily reward box: same occasion as the goal reward above, once the daily goals of all the child's active
+            // plans are met (B-535, B-606) - not just those of the plan played here.
+            await dailyBox.EvaluateAndAwardAsync(plan.ChildId, attempt.Day, ct);
+        }
 
         // The same count Start uses for the cap (B-522) - this attempt's own row was inserted at Start and is
         // completed by now, so it counts as used (1st of 2 -> remaining 1, 2nd -> 0). A supervisor attempt is

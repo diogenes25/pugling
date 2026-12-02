@@ -36,6 +36,8 @@ builder.Services.AddControllers(o =>
         o.Conventions.Add(new SuccessResponseConvention());
         // A null element of a non-nullable list is malformed input, not a 500 (B-397).
         o.Filters.Add(new Pugling.Api.Errors.NullElementGuardFilter());
+        // B-1442: a "view as child" token reads everything but writes only on the admitted play paths.
+        o.Filters.Add(new ImpersonationWriteFilter());
     })
     .AddJsonOptions(o =>
     {
@@ -157,9 +159,15 @@ builder.Services.AddSingleton<Microsoft.AspNetCore.Mvc.Infrastructure.ProblemDet
 // Single query stated explicitly: it is EF's default anyway, and stating it silences the
 // MultipleCollectionIncludeWarning logged once per compiled query (media graph, class tests). A family's row
 // counts keep the cartesian product small; split queries would trade that for non-atomic reads.
-builder.Services.AddDbContext<PuglingDbContext>(o =>
+// B-1442: the walls keep every write under a "view as child" token to the supervisor's own run - tracked saves
+// (ImpersonationWall) and bulk statements (ImpersonationCommandWall).
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ImpersonationWall>();
+builder.Services.AddScoped<ImpersonationCommandWall>();
+builder.Services.AddDbContext<PuglingDbContext>((sp, o) =>
     o.UseSqlite(builder.Configuration.GetConnectionString("Default") ?? "Data Source=pugling.db",
-        sqlite => sqlite.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery)));
+        sqlite => sqlite.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery))
+        .AddInterceptors(sp.GetRequiredService<ImpersonationWall>(), sp.GetRequiredService<ImpersonationCommandWall>()));
 // The clock as a dependency: every rule in controllers and services reads it, so a test can freeze it for the
 // second range (the anti-farming lower bound of the fast-answer bonus) and advance it by days (a child
 // practising for four weeks). Token lifetime stays on the wall clock on purpose - a simulated month must not

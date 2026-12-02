@@ -1883,6 +1883,68 @@
         }
       }
     },
+    "/api/v1/supervisor/children/{childId}/impersonation": {
+      "post": {
+        "tags": [
+          "Supervisor \u2013 View as child"
+        ],
+        "summary": "Issues a one-hour \u0022view as child\u0022 token for the child. The response has the shape of a login: \u0060role\u0060 is\n\u0060Student\u0060 and \u0060id\u0060 the child, so the child\u0027s surface runs unchanged; the token is not renewed.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/supervisor/children/{childId}/interests": {
       "get": {
         "tags": [
@@ -52172,6 +52234,7 @@
               "homework_accepted",
               "homework_not_submitted",
               "http_error",
+              "impersonation_read_only",
               "insufficient_coins",
               "insufficient_gems",
               "insufficient_inventory",
@@ -60008,6 +60071,9 @@
     },
     {
       "name": "Supervisor \u2013 Timetable"
+    },
+    {
+      "name": "Supervisor \u2013 View as child"
     },
     {
       "name": "Student \u2013 Achievements"

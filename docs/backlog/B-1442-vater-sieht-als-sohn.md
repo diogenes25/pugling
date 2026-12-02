@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/training, rolle/supervisor, rolle/student]
+tags: [typ/story, status/in-arbeit, bereich/training, rolle/supervisor, rolle/student]
 aliases: [Als Sohn ansehen, Sohn-Vorschau, Probelauf aus Sohn-Sicht, Ansicht als Kind]
-status: geschaetzt
+status: in-arbeit
 prio: P2
 art: Wunsch
 groesse: L
@@ -183,8 +183,8 @@ schon doppelt belegt: durch den Creator-Probelauf (`ExercisePreview`) und durch 
 
 1. Auf der Kind-Seite der Vater-Oberfläche steht je betreutem Kind ein Knopf „Als ‹Name› ansehen“. Er öffnet `/sohn` mit
    dem Banner „Ansicht als ‹Name› – zählt nicht“ und braucht keine PIN des Kindes.
-2. Das Ausstellen des Tokens liefert `403` für einen Supervisor ohne `SupervisorLink` zum Kind, für ein Konto, das nur
-   Creator ist, und für ein Kind. Bei Erfolg steht ein Log-Eintrag mit `aid`, `cid` und Uhrzeit.
+2. Das Ausstellen des Tokens liefert `404` für einen Supervisor ohne `SupervisorLink` zum Kind (wie jeder kindbezogene
+   Endpunkt über den `ChildOwnershipFilter`) und `403` für ein Konto, das nur Creator ist, und für ein Kind. Bei Erfolg steht ein Log-Eintrag mit `aid`, `cid` und Uhrzeit.
 3. Startseite, Positionen, Stufen und ausgelieferte Karten in der Ansicht als Kind entsprechen dem, was das Kind am selben
    Tag sähe. Ein Integrationstest vergleicht `today` und die Karten einer Übungsrunde beider Tokens. Unter `imp` gelten
    die Anti-Cheat-Regeln des Kindes: kein fremder Tag, keine Stufenwahl, kein inaktiver Plan.
@@ -296,3 +296,4 @@ und die Söhne verlieren nichts.
 - **2026-12-02** — ausformuliert: Supervisor-Übungsrunde bucht heute Münzen/Leitner/Ziele (Nachtrag), Test ist bis auf `ItemProgress` schon abgeschirmt, `me/*` und Bonusbereich sind für den Supervisor gesperrt; sieben offene Punkte mit Empfehlung.
 - **2026-12-02** — gegrillt: sieben Entscheidungen (Ansicht-als-Kind-Token, Freigabeliste + Tor, `Impersonated` + Abfragefilter, Rechnen ohne Buchen, Bonusbereich gesperrt, eine Stunde im Tab-Speicher, Log-Eintrag) plus Nachtrag unverändert; Folge-Story B-1443 angelegt.
 - **2026-12-02** — geschaetzt: L, beides, Migration ja (Spalte `Impersonated`), Vertragsbruch nein (`LoginResponse`/`ReviewOutcome` tragen schon alles); zwei Sprints (Backend, Frontend), Kern-Risiko Review-Buchungen per ChangeTracker-Verwerfung.
+- **2026-12-02** — in-arbeit, Sprint 1 (Backend) gebaut: `POST supervisor/children/{id}/impersonation` (1 h, Claim `imp`), Schreibfilter mit Freigabeliste (9 Spielwege, Tor in `ConventionGuardTests`), zwei Wände (ChangeTracker-Verwerfung + `ImpersonationCommandWall` für Massenanweisungen), Spalte `Impersonated` + globaler Abfragefilter, Migration `AnsichtAlsKind` (Bestand liest 0, `AnsichtAlsKindMigrationTests`). `ImpersonationTests` 11 Fälle; rote Proben je Wand, Filter, Tor und Migration am erwarteten Fall. Manueller curl-Smoke gegen :5280 grün (`smoke-checks.sh` ist veraltet, `subjectId` fehlt seit B-539). pugling-reviewer: keine Blocker; 🟡 Massenanweisungen auf Lesewegen (Tagesauswertung, Fachstand friert Klassenarbeits-Note ein) → zentral durch die Befehlswand geschlossen, 🟡 Lesegang-Test ergänzt, 403 im Vertrag ergänzt; bewusst offen: abgehängter Supervisor behält die Ansicht bis zu 1 h, Ansicht-Runden nicht nach Aussteller getrennt, Anzeige-Schiefe bei Förderrunden-Zähler und Anmerkungen. AK 2 präzisiert: fremdes Kind 404, Creator-only und Kind 403. Offen: Sprint 2 (Frontend), E2E, Rollengang; Migration vor dem Heimnetz-Neustart an einer DB-Kopie proben.
