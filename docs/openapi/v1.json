@@ -11254,6 +11254,58 @@
         }
       }
     },
+    "/api/v1/student/children/{childId}/queue": {
+      "get": {
+        "tags": [
+          "Student \u2013 Today"
+        ],
+        "summary": "The child\u0027s queue in three groups - today, this week, overdue - each ordered by the coin penalty of doing nothing,\nhighest first, then by subject. Open duties of all active plans, due cards per position, open missions and overdue\nobjectives; a met goal and a closed period are not in it. The entry kinds are an open set: skip an unknown one.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueueResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/student/children/{childId}/today": {
       "get": {
         "tags": [
@@ -52955,6 +53007,160 @@
           }
         },
         "description": "Question with optional answer choices (empty = free text)."
+      },
+      "QueueEntry": {
+        "required": [
+          "cadence",
+          "count",
+          "duty",
+          "kind",
+          "penaltyCoins",
+          "subjectName",
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "What the entry is - an open set, a client skips a kind it does not know: \u0060duty\u0060 (an open goal of a\nposition, with its due cards), \u0060cards\u0060 (the due cards of a position without an open goal - a free one or one whose\ngoal is met), \u0060mission\u0060 (an open mission), \u0060objective\u0060 (an overdue objective). A position is one entry at most\n(B-1414)."
+          },
+          "title": {
+            "type": "string",
+            "description": "The exercise, mission or objective title as the child knows it."
+          },
+          "subjectName": {
+            "type": "string",
+            "description": "The subject of the position\u0027s plan (\u0022\u0022 for missions, objectives and a plan without subject)."
+          },
+          "dueBy": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The last day of the entry: today for a daily goal, the Sunday of the week for a weekly goal, the period\u0027s\nend for a mission, the due date for an objective, today for cards (overdue ones included: they are due now).\n\u0060null\u0060 = no date: a duty \u0022until done\u0022, a one-off mission.",
+            "format": "date"
+          },
+          "duty": {
+            "type": "boolean",
+            "description": "The position carries a duty that day (the rule of TodayResponse); false for a free\nposition\u0027s cards, a mission and an objective - none of them is charged."
+          },
+          "penaltyCoins": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Coins the duty costs if its period passes unmet; only a \u0060duty\u0060 entry whose period owes its duty\ncarries one (see \u0060PositionStatus.OwesDuty\u0060), every other entry 0.",
+            "format": "int32"
+          },
+          "count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How much is left: the cards the learn round brings today for \u0060duty\u0060 and \u0060cards\u0060 (in\n\u0022overdue\u0022 too - the late ones are among them), the steps still missing for \u0060mission\u0060, otherwise 0.",
+            "format": "int32"
+          },
+          "cadence": {
+            "description": "The cadence of a \u0060duty\u0060 entry\u0027s goal; \u0060None\u0060 for every other kind.",
+            "$ref": "#/components/schemas/GoalCadence"
+          },
+          "positionId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The position of a \u0060duty\u0060 or \u0060cards\u0060 entry, which leads into its plan\u0027s path.",
+            "format": "int32"
+          },
+          "planId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The plan of that position.",
+            "format": "int32"
+          },
+          "missionId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The mission of a \u0060mission\u0060 entry.",
+            "format": "int32"
+          },
+          "objectiveId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The objective of an \u0060objective\u0060 entry.",
+            "format": "int32"
+          },
+          "cardsOverdue": {
+            "type": "boolean",
+            "description": "A \u0060duty\u0060 entry whose position has cards due before today (B-1414): the duty keeps its group -\nthe goal comes first - and the child is told the cards are late. A \u0060cards\u0060 entry says the same by standing under\n\u0022overdue\u0022; false for every other entry.",
+            "default": false
+          }
+        },
+        "description": "One entry of the child\u0027s queue (B-220). Within a group the entries are ordered by PenaltyCoins, highest\nfirst, then by subject; entries without a price come last."
+      },
+      "QueueResponse": {
+        "required": [
+          "childId",
+          "day",
+          "overdue",
+          "thisWeek",
+          "today"
+        ],
+        "type": "object",
+        "properties": {
+          "childId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The child the queue belongs to.",
+            "format": "int32"
+          },
+          "day": {
+            "type": "string",
+            "description": "The learning day the queue is computed for (German time, B-730) - the same as DateOnly TodayResponse.Day.",
+            "format": "date"
+          },
+          "today": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QueueEntry"
+            },
+            "description": "Due today: daily duties, duties \u0022until done\u0022, cards due today, missions ending today and one-off\nmissions, which have no end."
+          },
+          "thisWeek": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QueueEntry"
+            },
+            "description": "Due later this week: weekly duties until Sunday (one with late cards stays here, marked\n\u0060CardsOverdue\u0060) and missions ending after today."
+          },
+          "overdue": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QueueEntry"
+            },
+            "description": "Cards due before today of a position without an open goal, and objectives past their due date."
+          }
+        },
+        "description": "The child\u0027s learning queue (B-220): what is due today, later this week and already overdue, each group ordered by what\ndoing nothing costs. It only reads - the duties come from the same computation as TodayResponse, so both\nname the same goals as met. A duty whose period has closed is not in it: it is booked and cannot be made up, so only\ncards and objectives are ever overdue."
       },
       "RateExerciseDto": {
         "required": [
