@@ -909,3 +909,23 @@ th.sortable[aria-sort="ascending"] .th-sort, th.sortable[aria-sort="descending"]
 .wissen-balken > span { position: relative; display: block; text-align: center; font-size: 11px; line-height: 18px; }
 .wort-zeile { padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, .06); }
 .wort-zeile:last-child { border-bottom: 0; }
+
+/* Die Warteschlange der Startseite (B-220): je Gruppe eine kompakte Liste, Preis rechts. */
+.queue { display: flex; flex-direction: column; gap: 10px; }
+.queue-titel { margin: 0; font: 800 15px/1.2 var(--font-body); }
+.queue-gruppe-titel { margin: 0; font: 800 11px/1 var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+/* B-1418: jede Gruppe ist eine Kopfzeile zum Aufklappen; das UA-Stylesheet setzt text-transform am Knopf zurück. */
+.queue-gruppe-kopf { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0 4px; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; text-align: left; }
+.queue-gruppe-kopf:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 8px; }
+.queue-anzahl { margin-left: auto; min-width: 24px; padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, .08); text-align: center; letter-spacing: 0; }
+.queue-gruppe:not(.offen) .fach-pfeil { transform: rotate(-90deg); }
+.queue-gruppe.offen .queue-liste { margin-top: 6px; }
+.queue-gruppe.ueberfaellig .queue-gruppe-titel { color: #ff96aa; }
+.queue-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.queue-eintrag { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 8px; border-radius: 12px; background: rgba(255, 255, 255, .04); color: inherit; text-decoration: none; }
+a.queue-eintrag:hover, a.queue-eintrag:focus-visible { background: rgba(255, 255, 255, .09); }
+/* B-1411: derselbe Fokusrahmen wie am Pfad-Knoten – der Hintergrund allein ist kein sichtbarer Fokus (WCAG 2.4.7). */
+a.queue-eintrag:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.queue-icon { font-size: 20px; flex: none; }
+.queue-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.queue-preis { align-self: flex-start; margin-top: 2px; white-space: nowrap; }

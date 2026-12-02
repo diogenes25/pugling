@@ -170,13 +170,15 @@ describe("HistoryTab, Datum", () => {
   // Rot, wenn das Datum fest englisch formatiert wird – oder ohne Sprache in einer nicht deutschen Umgebung.
   it("steht auf Deutsch deutsch", () => {
     render(<HistoryTab purchases={bought} total={1} loading={false} error={null} onLoadMore={vi.fn()} />);
-    expect(screen.getByText(/1\.8\.2026/)).toBeTruthy();
+    // Jahresunabhängig (B-1417): im laufenden Lernjahr „1.8.“, sonst „1.8.2026“ – die Sprache zeigt die Reihenfolge Tag.Monat.
+    expect(screen.getByText(/(^|\D)1\.8\./)).toBeTruthy();
   });
 
   // Rot, wenn das Datum fest deutsch formatiert wird – oder ohne Sprache in einer deutschen Umgebung (lokal gemessen).
   it("steht auf Englisch englisch", async () => {
     await setLanguage("en");
     render(<HistoryTab purchases={bought} total={1} loading={false} error={null} onLoadMore={vi.fn()} />);
-    expect(screen.getByText(/8\/1\/2026/)).toBeTruthy();
+    // Jahresunabhängig (B-1417): „8/1“ im laufenden Lernjahr, sonst „8/1/2026“ – Monat/Tag ist die englische Reihenfolge.
+    expect(screen.getByText(/(^|\D)8\/1(\D|$)/)).toBeTruthy();
   });
 });

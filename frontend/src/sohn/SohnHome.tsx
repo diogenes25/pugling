@@ -6,7 +6,7 @@ import { useAsync } from "../lib/useAsync";
 import { useAuth } from "../lib/auth";
 import { Mascot } from "../components/Mascot";
 import { useSohn } from "./SohnApp";
-import { fachStand, nachFach } from "./tagessicht";
+import { bekannteEintraege, fachStand, nachFach } from "./tagessicht";
 import { fachMotiv, STERNE, svgUrl, type FachMotiv } from "./fachMotiv";
 import { useSkinText } from "../lib/skinText";
 import { jetztGerade } from "../lib/datum";
@@ -21,7 +21,7 @@ import {
   zielAnteil,
   type Frist,
 } from "./pfad";
-import type { DailyBoxOpened, DailyBoxStatus, PositionStatus, SubjectLevel, TodayResponse } from "../lib/types";
+import type { DailyBoxOpened, DailyBoxStatus, PositionStatus, QueueResponse, SubjectLevel, TodayResponse } from "../lib/types";
 import { notenstufeText } from "./notenstufe";
 import type { TruhenZiele } from "./pfad";
 import { MeldungsHinweis } from "./KartenMeldung";
@@ -29,6 +29,7 @@ import { KlassenarbeitKarte } from "./KlassenarbeitKarte";
 import { HausaufgabenKarte } from "./HausaufgabenKarte";
 import { SparzielStart } from "./Sparziel";
 import { LobOverlay } from "./LobOverlay";
+import { Warteschlange } from "./Warteschlange";
 
 const TYPE_ICON: Record<string, string> = {
   Vocabulary: "🗣️", Cloze: "📝", Matching: "🔗", Arithmetic: "➗", ArithmeticDrill: "➗",
@@ -57,6 +58,9 @@ export function SohnHome() {
   // Die Notenstufe je Fach (B-743) ist Beiwerk: scheitert ihr Abruf, erscheinen die Fachkarten ohne Stufenzeile – die
   // Tagessicht hängt nie an ihr. Darum ein eigener Abruf, dessen Fehler hier niemand meldet.
   const stufen = useAsync<SubjectLevel[]>(() => api.mySubjectLevels(), [childId]);
+  // Die Warteschlange (B-220) ist ein zweiter Abruf neben der Tagessicht: scheitert er, bleibt die Startseite stehen und nur
+  // der Block meldet den Fehler.
+  const warteschlange = useAsync<QueueResponse>(() => api.queue(childId), [childId]);
 
   useEffect(() => {
     if (sicht.data) setStreak(sicht.data.currentStreak);
@@ -79,6 +83,12 @@ export function SohnHome() {
           <div className="screen-title">{t("home.noMissionTitle")}</div>
           <p className="sub">{t("home.noMissionText")}</p>
         </div>
+        {/* B-1415: Missionen und Ziele hängen am Kind, nicht am Plan – ohne Plan steht die Warteschlange nur, wenn sie etwas
+            trägt; ein „Nichts offen“ unter „Noch keine Mission“ wäre doppelt. */}
+        {warteschlange.data && [warteschlange.data.today, warteschlange.data.thisWeek, warteschlange.data.overdue]
+          .some((g) => bekannteEintraege(g).length > 0) && <Warteschlange queue={warteschlange.data} positions={[]} />}
+        <NeuLadenFehler fehler={warteschlange.error} laedt={warteschlange.loading} onRetry={warteschlange.reload}
+          text="queue.loadFailed" />
         <HausaufgabenKarte childId={childId} />
         <KlassenarbeitKarte childId={childId} />
         <button type="button" className="btn ghost" onClick={signOut}>{t("home.signOut")}</button>
@@ -141,6 +151,11 @@ export function SohnHome() {
           trotzdem sichtbar sein, sonst wartet das Kind auf einen Stand, der nie kommt. */}
       <NeuLadenFehler fehler={sicht.error} laedt={sicht.loading} onRetry={sicht.reload} />
 
+      {/* B-220: was heute, diese Woche und schon überfällig ist – nach der Tagespflicht, vor den Fach-Pfaden. */}
+      {warteschlange.data && <Warteschlange queue={warteschlange.data} positions={today.positions} />}
+      {/* B-1410: derselbe Kasten wie beim Neuladen der Tagessicht – er überlebt das Tippen auf „Nochmal versuchen“. */}
+      <NeuLadenFehler fehler={warteschlange.error} laedt={warteschlange.loading} onRetry={warteschlange.reload}
+        text="queue.loadFailed" />
       {/* B-1260: die Hausaufgaben aus der Schule, je Fach mit „Ja, erledigt“ – vor dem Lernstoff, nach der Tagespflicht. */}
       <HausaufgabenKarte childId={childId} />
 
@@ -435,14 +450,18 @@ export type { TruhenZiele } from "./pfad";
  * Ein gescheitertes Neuladen der Übersicht (Review B-527). Der Fehler überlebt den Start der Wiederholung
  * (`useGemerkterFehler`, B-216) – sonst hinge der Kasten samt Knopf im Moment des Tippens aus.
  */
-export function NeuLadenFehler({ fehler, laedt, onRetry }: { fehler: string | null; laedt: boolean; onRetry: () => void }) {
+export function NeuLadenFehler({ fehler, laedt, onRetry, text = "home.reloadFailed" }: {
+  fehler: string | null; laedt: boolean; onRetry: () => void;
+  /** Der Satz zum Fehler (B-1410): die Tagessicht sagt „Neu laden“, die Warteschlange „Was ansteht“. */
+  text?: "home.reloadFailed" | "queue.loadFailed";
+}) {
   const { t } = useTranslation();
   const gescheitert = useGemerkterFehler(fehler, laedt);
   return (
     <div role="alert">
       {gescheitert && (
         <div className="error-box">
-          {t("home.reloadFailed", { error: gescheitert })}{" "}
+          {t(text, { error: gescheitert })}{" "}
           <button type="button" className="btn ghost small" disabled={laedt} onClick={onRetry}>{t("home.retry")}</button>
         </div>
       )}

@@ -67,12 +67,20 @@ export function formatDateIn(value: string, timeZone?: string): string {
 
 /**
  * Ein Datum in der Sprache der Arcade (B-447): ein `DateOnly` als genau dieser Kalendertag (nie über die Ortszeit), ein
- * Zeitstempel als Kalendertag des Geräts. `timeZone` nur für Tests, wie bei `formatDateIn`.
+ * Zeitstempel als Kalendertag des Geräts. Im laufenden Jahr ohne Jahreszahl („20.11.“), sonst mit („5.1.2027“, B-1417) – für
+ * ein Kind sind Fristen fast immer dieses Jahr, und die Zeilen der Arcade sind schmal. Das laufende Jahr ist das des
+ * **Lerntags** (deutsche Zeit, wie der Server zählt), nicht das der UTC-Uhr oder der Gerätezone: in der Silvesternacht nach
+ * 23 Uhr UTC ist in Berlin schon das neue Jahr. `timeZone` und `heute` nur für Tests, wie bei `formatDateIn`.
  */
-export function arcadeDatum(value: string, language: string, timeZone?: string): string {
+export function arcadeDatum(value: string, language: string, timeZone?: string, heute: string = heuteImLerntag(jetztGerade())): string {
   const d = lies(value);
   if (Number.isNaN(d.getTime())) return value;
-  return d.toLocaleDateString(language, NUR_TAG.test(value) ? { timeZone: "UTC" } : timeZone ? { timeZone } : undefined);
+  const zone: Intl.DateTimeFormatOptions = NUR_TAG.test(value) ? { timeZone: "UTC" } : timeZone ? { timeZone } : {};
+  // Das Jahr, das die Anzeige zeigen würde – in derselben Zone wie die Anzeige, sonst kippte ein Zeitstempel kurz vor
+  // Mitternacht ins falsche Jahr.
+  const jahr = Number(new Intl.DateTimeFormat("en-US", { ...zone, year: "numeric" }).format(d));
+  const imLernjahr = jahr === Number(heute.slice(0, 4));
+  return d.toLocaleDateString(language, imLernjahr ? { ...zone, day: "numeric", month: "numeric" } : zone);
 }
 
 /**

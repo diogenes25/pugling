@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/frontend, bereich/training, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/frontend, bereich/training, rolle/student]
 aliases: [Learning Queue, Lern-Warteschlange, Heute-Woche-Überfällig]
-status: geschaetzt
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: L
@@ -234,3 +234,107 @@ die Story nicht baubar. Malus-Regeln, Münzwerte und Pflichten bleiben außerhal
   (neue Records neben `TodayResponse`). Fundament B-606 abgenommen; B-218 nicht gebaut, Z1 bleibt zurückgestellt und ist Bau-Sperre.
   Neu am Code: „überfällig“ bei Karten braucht eine neue Abfrage (`DueCount` zählt `<= heute` und nie gelernte Karten).
 - **2026-11-19** — Entscheidungen 1 bis 6 bestätigt; Z1 mit Empfehlung entschieden: die erste Fassung darf vor B-218 gebaut werden. Stellvertretend auf Anweisung des Nutzers („nimm für alle Fragen deine Empfehlung“): die Empfehlung der Sonnet-Entscheidungen wurde übernommen.
+- **2026-12-03** — in-arbeit (Nachtlauf Spur b, Branch `claude/nachtlauf-2026-12-03-b-56b00d`,
+  [Protokoll](../pm-sitzung-2026-12-03-b.md)). Nachgemessen, ob die Story faktisch XL ist: nein – alle vier Quellen haben
+  einen fertigen Lesedienst (`ComputeChildDayAsync`, `GamificationService.MissionStatusesAsync`,
+  `ObjectiveEvaluationService.EvaluateAllAsync`), neu sind nur Helfer, Abfrage, Dienst, Route und Block; nicht geteilt.
+  **Gebaut:** `GET student/children/{childId}/queue` (`ChildQueueController`, `[Authorize]` + `ChildOwnershipFilter`, ruft wie
+  `today` zuerst den Tagesplaner), `ChildQueueService`, `PositionProgressService.PeriodEnd` und `.OverdueCardsAsync`, Vertrag
+  `QueueResponse`/`QueueEntry`, `StudentApi.GetQueueAsync`; Frontend-Block „Was steht an?“ (`sohn/Warteschlange.tsx`,
+  Regeln in `sohn/tagessicht.ts`) unter der Tagespflicht. Keine Migration, kein Vertragsbruch.
+  **Abweichung von Entscheidung 2, ohne Produktwirkung:** der Tag ist `LearningDay.Today` (deutsche Zeit, B-730), nicht UTC –
+  dieselbe Quelle wie `today`.
+  **Auslegung, als Frage notiert:** eine einmalige Mission (`DaysLeft = null`) steht wie jede datumlose Zeile unter „heute“
+  (Regel aus Entscheidung 2, auf Missionen übertragen) und zeigt „ohne Frist“.
+- **2026-12-03** — AK-Fälle → Tests (`backend/Pugling.Api.Tests/KindQueueTests.cs`, Uhr fest auf Mi 2026-11-18 12:00 UTC):
+  AK 1 → `Tagespflicht_Steht_Unter_Heute_Mit_Preis`; AK 2 (Woche bis Sonntag, am Sonntag heute) →
+  `Wochenpflicht_Bis_Sonntag_Am_Sonntag_Heute`; AK 3 + AK 8 → `Erfuellte_Pflicht_Fehlt_Und_Today_Sagt_Dasselbe`; AK 4 →
+  `Karte_Vor_Heute_Faellig_Ist_Ueberfaellig_Pflicht_Nie` (die Zeile „keine Pflicht überfällig“ ist ausdrücklich
+  Absichtserklärung – der Dienst kann keine bauen); Risiko 2 → `Nie_Gelernte_Karten_Sind_Nicht_Ueberfaellig`; AK 5 →
+  `Freie_Position_Nur_Als_Karten_Ohne_Preis` (die Preis-Hälfte bewacht nur, eine Kartenzeile trägt nie einen Preis); AK 6 →
+  `Bis_Erledigt_Ohne_Datum_Und_Danach_Weg`; AK 7 → `Fremdes_Kind_Antwortet_Wie_Today` (frischer zweiter Vater – der geseedete
+  ist Vater jedes Testkinds, die erste Fassung war darum grün wie rot und fiel beim ersten Lauf auf); AK 9 →
+  `Preis_Absteigend_Dann_Fach_Ohne_Preis_Zuletzt` (drei Teile: Preis, Fach-vor-Preis, Fach-Gleichstand); Entscheidung 3 →
+  `Offene_Missionen_Nach_Restzeit`, `Ueberfaellige_Ziele_Stehen_Unter_Ueberfaellig`; Review → `Ohne_Schuld_Kein_Preis`
+  (Pause, `owesDuty` false), `Nacharbeit_Hat_Keine_Ueberfaelligen_Karten`, `Ueberfaellig_Nur_Innerhalb_Des_Pools`,
+  `Ueberfaellig_Nur_Fuer_Die_Gespielte_Uebung`. AK 10 → `frontend/src/sohn/Warteschlange.test.tsx` (drei Gruppen, unbekannte
+  Art still übersprungen) und `tagessichtWeg.test.tsx` („Warteschlange auf der Startseite“: Block da; Fehler hängt die
+  Tagessicht nicht aus).
+- **2026-12-03** — Review. `pugling-reviewer`: drei 🟡 – (1) überfällige Karten einer Nacharbeit (B-635) zählten Karten, die
+  ihre Runde nie spielt → Nacharbeit ausgenommen; (2) Startseiten-Kosten: je Position ein zweiter
+  `DueItemIndicesAsync` + Neuladen der Positionen, Objective-Auswertung auch ohne überfälliges Ziel → eine Vorab-Abfrage auf
+  späte Karten, Auswertung nur bei einem Ziel mit `DueDate < heute`; (3) keine rote Probe für das `OwesDuty`-Preistor →
+  Fall `Ohne_Schuld_Kein_Preis`. Dazu 🟢 behoben (ohne Zählung): Testbeschriftungen, Vertragsdoku (`Today` mit einmaligen
+  Missionen, `DueBy`/`Count` der Kartenzeile), Fach-Sortierung kulturunabhängig mit Umlauten. Eigener Fund beim Prüfen: der
+  Wächter `datum.test.ts` (B-447) fiel rot – `kurzDatum`/`new Date(` in der Arcade → `arcadeDatum`, die Wochenpflicht heißt
+  „bis Sonntag“ über ihre Taktung statt über einen selbst gerechneten Wochentag. **Zähler Sprint 1: 4.**
+  `frontend-reviewer`: vier 🟡, deren Behebung Code oder Tests ändert (B-1410 Fehlerkasten beim Wiederholen, B-1411
+  Fokusrahmen, B-1412 Vorlesename, B-1413 zwei Tests tragen nicht) → **Zähler 8 > 5: Lauf beendet (Freigabe 3)**, die
+  vier als `Defekt` angelegt, nicht behoben. Der fünfte 🟡 (Pflicht und Karten derselben Position als zwei Zeilen, Risiko 1)
+  ist eine Entscheidung, keine Reparatur → [B-1414](B-1414-warteschlange-pflicht-und-karten-eine-zeile.md) (`Frage`).
+  🟢 → [B-1415](B-1415-warteschlange-kleinigkeiten.md).
+- **2026-12-03** — **ungemessen: Mutantenprobe.** Vorbereitet, wegen des Halts nicht gefahren (kein Beleg). Geplante
+  Backend-Mutanten, je eine mit Soll-Test (`KindQueueTests`, Debug):
+
+  | Fall | Mutante | soll fallen |
+  | --- | --- | --- |
+  | AK 1 Preis | `s.OwesDuty ? s.PenaltyCoins : 0` → `0` | `Tagespflicht_Steht_Unter_Heute_Mit_Preis` |
+  | Preistor | → `s.PenaltyCoins` | `Ohne_Schuld_Kein_Preis` |
+  | AK 2 | `PeriodEnd`: `_ => PeriodRange(cadence, day).To` → `_ => day` | `Wochenpflicht_…` |
+  | AK 3/8 | `if (duty && !s.GoalMet)` → `if (duty)` | `Erfuellte_Pflicht_…` |
+  | AK 4 | `p.DueOn < day.Day` → `<=` | `Karte_Vor_Heute_…` |
+  | Risiko 2 | `&& p.IntroducedAt != null` weg | `Nie_Gelernte_…` |
+  | AK 5 | Kartenzeile `duty` → `true` | `Freie_Position_…` |
+  | AK 6 Datum | `UntilDone or None => null` → `None => null` | `Bis_Erledigt_…` |
+  | AK 6 danach | Filter `Cadence != UntilDone \|\| HasDutyOn` weg | `Bis_Erledigt_…` |
+  | AK 7 | `[ServiceFilter(typeof(ChildOwnershipFilter))]` weg | `Fremdes_Kind_…` |
+  | AK 9 ×3 | Preis-Ordnung weg / Fach vor Preis / Fach-Gleichstand weg | `Preis_Absteigend_…` |
+  | Mission | `!m.Completed` weg; `day.AddDays(left)` → `day` | `Offene_Missionen_…` |
+  | Ziel | `== Overdue` → `!= Achieved`; Vorfilter `DueDate < day` → `== null` | `Ueberfaellige_Ziele_…` |
+  | Nacharbeit | `&& !p.Remediation` weg | `Nacharbeit_…` |
+  | Pool | `.Count(candidates.Contains)` → `candidates.Count` | `Ueberfaellig_Nur_Innerhalb_Des_Pools` |
+  | gespielte Übung | Filter `p.ExerciseId == played` weg | `Ueberfaellig_Nur_Fuer_Die_Gespielte_Uebung` |
+
+- **2026-12-03** — **Rollengang nicht gelaufen** (Halt vor Step 6). Belegt ist nur: Suite, Vitest, Typecheck (Zahlen und Ratsche 341 → 348 im
+  Protokoll). Ein Mensch muss noch als Sohn die Startseite öffnen und den Block lesen (Gruppen, Preis, „freiwillig“, Weg in
+  die Position); dazu Tab-Fokus (B-1411) und Vorlesen (B-1412). Stufe bleibt `in-arbeit`.
+- **2026-12-02** — offene Fragen beantwortet stellvertretend auf Anweisung des Nutzers (Orchestrierung, 2026-12-02): (1) B-1414 → eine Zeile je Position, auf dem Server zusammengeführt; (2) eine einmalige Mission bleibt unter „heute“ mit „ohne Frist“ – Münzen und Missionen sind Friedrichs Hebel und sollen sichtbar bleiben; (3) Retro-Vorschlag: die Nachbar-Checkliste landet die Orchestrierung nach dem Merge in `frontend/CLAUDE.md`, der Vitest-Wächter wird als Idee abgelegt ([B-1416](B-1416-arcade-a11y-waechter-links-und-fokus.md)). Sprint 2 baut B-1414 und B-1410–B-1413.
+- **2026-12-02** — **Mutantenprobe (Sprint 2, nach dem letzten Code-Edit, `mutant-probe.py`, Debug, `KindQueueTests`):** 25 von 26
+  Backend-Fällen rot am gemeinten Test, Grundlinie vorher und nachher grün.
+
+  | Fall | Mutante | gemessen |
+  | --- | --- | --- |
+  | AK 1 Preis | `s.OwesDuty ? s.PenaltyCoins : 0` → `0` | rot |
+  | Preistor (B-1022) | → `s.PenaltyCoins` | rot |
+  | AK 2 Woche | `PeriodEnd`: `PeriodRange(cadence, day).To` → `day` | rot |
+  | AK 3/8 erfüllt | `if (duty && !s.GoalMet)` → `if (duty)` | rot |
+  | AK 4 vor heute | `p.DueOn < day.Day` → `<=` | rot |
+  | Risiko 2 nie gelernt | `&& p.IntroducedAt != null` weg | rot |
+  | AK 5 frei | Kartenzeile `duty` → `true` | rot |
+  | AK 6 ohne Datum | `UntilDone or None => null` → `None => null` | rot |
+  | AK 6 danach weg | Listenfilter in `ComputeDayAsync` weg; zweite Probe `HasDutyOn`-Ende weg | **grün (abweichend)** |
+  | AK 7 Filter | `[ServiceFilter(typeof(ChildOwnershipFilter))]` → `[ApiExplorerSettings(GroupName = …)]` | rot (erste Fassung „auskommentiert“ kompilierte nicht: IDE0005) |
+  | AK 9 ×3 | Preis-Ordnung weg / Fach vor Preis / Fach-Gleichstand weg | rot ×3 |
+  | Missionen | `!m.Completed` weg; `day.AddDays(left)` → `day` | rot ×2 |
+  | Ziele | `== Overdue` → `!= Achieved`; Vorfilter `DueDate < day` → `== null` | rot ×2 |
+  | Nacharbeit (Review 1, 2) | `&& !p.Remediation` weg; `cards` ohne Nacharbeit-Ausnahme | rot ×2 |
+  | Pool, gespielte Übung | Schnitt mit der Runde weg; `ExerciseId == played` weg | rot ×2 |
+  | B-1414 (5 Fälle) | siehe Verlauf B-1414 | rot ×5 |
+
+  **AK 6 „danach weg“ ist kein Beleg dieser Story:** nach `CompletedOn` halten drei bestehende Regeln die Pflicht unabhängig
+  voneinander aus der Liste (Listenfilter, `HasDutyOn` in `CadenceOn`, Erfüllt-Regel) – eine einzelne Mutante macht den Fall
+  nicht rot. Die Queue fügt keine eigene Regel hinzu (sie liest `Cadence`/`GoalMet`); die Regel selbst halten die Tests von
+  B-636. Frontend (Vitest, `Warteschlange.test.tsx` + `tagessichtWeg.test.tsx`): 13 von 13 rot, darunter AK 10 „Block auf der
+  Startseite“ (`{null}` → rot) und „unbekannte Art still überspringen“ (Filter weg → rot).
+- **2026-12-02** — **Rollengang Sohn an der Kopie der echten DB** (`kopie-server.sh`, Port 5212, Vite 5178, Browser-Pane,
+  375 px): als Theodor angemeldet; Block „Was steht an?“ mit „Heute“ (14), „Diese Woche“ (3), „Überfällig“ (2); Pflichtzeilen mit
+  „sonst −20 Münzen“ und „+ 16 Karten fällig · davon welche schon überfällig“; der Tipp auf eine Pflicht führt nach
+  `/sohn/practice/100`; Tab-Fokus mit Rahmen (B-1411). Kein horizontales Scrollen. **Fund:** der Block ist auf echten Daten
+  2128 px hoch und schiebt den ersten Fach-Pfad auf 2447 px – Produktfrage, als [B-1418](B-1418-warteschlange-laenge-und-platz.md)
+  (`Frage`) angelegt, nicht selbst umgebaut. Maschinenweg: `e2e/warteschlange.spec.ts` (neu) und die Startseiten-Specs.
+  **Bestandstest angepasst:** `e2e/pfad.spec.ts` sicherte „keine Mission auf der Startseite“ (B-525, 2026-11-13); Entscheidung 3
+  dieser Story (2026-11-19, jünger) nimmt offene Missionen in die Warteschlange auf. Die Spec prüft jetzt, dass die Mission auf
+  der Startseite genau einmal steht, und zwar in der Warteschlange – die Tafel bleibt unter „Erfolge“.
+- **2026-12-02** — **abgenommen** (Nachtlauf Spur b, Sprint 2). Suite 2989/2989 `exit=0`, Abdeckung 348/348; Vitest 1616/1616;
+  E2E voll: 214/214 bestanden (exit=0, 15,4 min; erster voller Lauf 211/214 – zwei Specs wegen des doppelten Titels angepasst, `full-flow` war Last und allein grün), darunter `e2e/warteschlange.spec.ts`.. Sohn: abgenommen für AK 1–10, offen bleibt allein die Frage nach Platz und Länge (B-1418). Vater und
+  Creator: Regressionszeugen (Suite grün, keine Route ihrer Ebene im Diff).

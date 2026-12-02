@@ -183,7 +183,9 @@ describe("Blatt", () => {
     expect(blatt.className).toContain("richtig");
     expect(blatt.textContent).toContain("+2 🪙");
     expect(blatt.textContent).toContain("Combo +1 🪙 · Tempo +3 🪙");
-    expect(blatt.textContent).toContain("Nächste Fälligkeit: 16.11.2026");
+    // Jahresunabhängig (B-1417): „16.11.“ im laufenden Lernjahr, sonst „16.11.2026“ – beide beginnen so; das Jahr-Verhalten
+    // selbst prüft datum.test.ts.
+    expect(blatt.textContent).toContain("Nächste Fälligkeit: 16.11.");
   });
 
   it("zeigt bei richtig UND falsch den Sprung des Wissensgrads, ohne Sprung keine Zeile (B-1158)", () => {

@@ -1,0 +1,55 @@
+---
+tags: [typ/story, status/in-arbeit, bereich/frontend, rolle/student]
+aliases: [Arcade-Datum ohne Jahr]
+status: in-arbeit
+prio: P3
+art: Wunsch
+groesse: S
+wo: frontend
+migration: nein
+vertragsbruch: nein
+quelle: docs/backlog/B-1415-warteschlange-kleinigkeiten.md
+grund: ""
+ersetzt_durch: []
+entgangen_bei: []
+wartet_auf: "Mutantenprobe und Abnahme – Lauf am Fünfer-Zähler beendet (Sprint 3, Zähler 6 > 5)"
+---
+
+# B-1417 · Ein kurzes Datum ohne Jahr in der Arcade
+
+Ausgelagert aus B-1415, Punkt 3 (🟢-Hinweis des `frontend-reviewer` zu B-220).
+
+## Ist-Stand am Code
+
+`frontend/src/lib/datum.ts` `arcadeDatum` formatiert ein Datum mit Jahr („bis 20.11.2026“). In der Warteschlange
+(`sohn/Warteschlange.tsx`) und an anderen Arcade-Stellen (`KlassenarbeitKarte`, `MyObjectives`, `Lektion`) steht es in
+schmalen Zeilen; ein Kind braucht das Jahr bei Fristen der laufenden Woche nicht.
+
+## Offene Punkte
+
+1. Soll `arcadeDatum` eine Kurzform ohne Jahr anbieten (etwa für Tage im laufenden Jahr), und wo gilt sie? Das berührt den
+   Wächter `src/lib/datum.test.ts` (B-447) und jede Arcade-Stelle – eine Produktfrage (Lesbarkeit für das Kind), keine
+   Reparatur.
+
+## Entscheidungen
+
+*Getroffen stellvertretend auf Anweisung des Nutzers (Orchestrierung, 2026-12-02).*
+
+1. **`arcadeDatum` lässt das Jahr weg, wenn das Datum im laufenden Jahr liegt** („bis 20.11.“), und zeigt es sonst
+   („bis 5.1.2027“) – an allen Arcade-Stellen, die `arcadeDatum` nutzen. Das laufende Jahr kommt aus dem **Lerntag**
+   (deutsche Zeit, `heuteImLerntag`), nicht aus der UTC-Uhr oder der Zone des Geräts.
+2. Der Wächter `src/lib/datum.test.ts` (B-447) wird **erweitert**, nicht abgeschwächt.
+
+## Akzeptanzkriterien
+
+1. Ein Tag im laufenden Lernjahr erscheint ohne Jahr, einer im nächsten oder vorigen Jahr mit Jahr. Rot, wenn das Jahr
+   immer oder nie steht.
+2. An der Jahresgrenze zählt der Lerntag: am 31.12. um 23:30 UTC (in Berlin schon der 1.1.) gilt das neue Jahr. Rot, wenn das
+   Jahr aus der UTC-Uhr oder der Gerätezone kommt.
+3. Ein Zeitstempel (nicht nur ein Tag) folgt derselben Regel. Rot, wenn nur reine Tage gekürzt werden.
+
+## Verlauf
+
+- **2026-12-02** — angelegt (aus B-1415, Nachtlauf Spur b).
+- **2026-12-02** — entschieden stellvertretend auf Anweisung des Nutzers (Orchestrierung, 2026-12-02) (Entscheidungen 1–2), ausformuliert, geschätzt (S, frontend, keine Migration) und in-arbeit (Nachtlauf Spur b, Sprint 3).
+- **2026-12-02** — gebaut, **angehalten auf `in-arbeit`** (Lauf am Fünfer-Zähler beendet (Sprint 3, Zähler 6 > 5)). `lib/datum.ts` `arcadeDatum`: Jahr weg, wenn das angezeigte Jahr (in der Zone der Anzeige) dem Jahr des Lerntags (`heuteImLerntag`) entspricht; viertes Argument `heute` nur für Tests. Tests in `datum.test.ts`: AK 1 „lässt das Jahr im laufenden Lernjahr weg und zeigt es sonst“, AK 2 „nimmt das laufende Jahr aus dem Lerntag …“ (Uhr fest auf 2026-12-31T23:30Z, Gerätezone Los Angeles), AK 3 „kürzt auch einen Zeitstempel …“; die Zonen-Fälle von B-447/B-517 halten ihre volle Jahreszahl über ein festes `heute` in einem anderen Jahr. **Wächter B-447 erweitert:** Arcade-Quellen rufen `arcadeDatum` mit genau zwei Argumenten (Zone und `heute` sind Testhebel), mit Selbsttest. Jahresunabhängig gemacht (rote Bestandstests, gezählt): `KlassenarbeitKarte.test.tsx`, `MyObjectives.test.tsx`, `Lektion.test.tsx` (Revier Spur c – Freigabe der Orchestrierung, Spur c gemergt), `HistoryTab.test.tsx`; ihre Literale („28.11.“, „16.11.“ …) prüfen weiter das gezeigte Format, das Jahr-Verhalten steht in `datum.test.ts`. Review (`frontend-reviewer`): nichts ab 🟡; 🟢 Parser des Wächters kennt keine Strings/Kommentare (heute ohne Treffer) – zurückgestellt.

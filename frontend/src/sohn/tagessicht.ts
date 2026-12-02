@@ -1,4 +1,4 @@
-import type { PositionStatus } from "../lib/types";
+import type { PositionStatus, QueueEntry } from "../lib/types";
 import { hatPflicht, istTagespflicht } from "./pfad";
 
 /*
@@ -60,4 +60,41 @@ export function fachStand(positions: readonly PositionStatus[]): FachStand {
     pflicht,
     zusatz: positions.filter((p) => !hatPflicht(p)),
   };
+}
+
+/*
+ * Die Warteschlange (B-220): was heute, diese Woche und schon überfällig ist, aus `student/children/{id}/queue`. Gruppe,
+ * Reihenfolge und Preis stehen fest, wenn sie ankommen – hier wird nur gefiltert und beschriftet, nicht sortiert.
+ */
+
+/** Die Eintragsarten, die die Startseite kennt. Der Vertrag hält `kind` offen: eine neue Art kommt ohne Vertragsbruch. */
+export const QUEUE_ARTEN = ["duty", "cards", "mission", "objective"] as const;
+export type QueueArt = (typeof QUEUE_ARTEN)[number];
+
+const istBekannt = (kind: string): kind is QueueArt => (QUEUE_ARTEN as readonly string[]).includes(kind);
+
+/** Nur die Einträge bekannter Art, in der Reihenfolge des Servers – eine unbekannte Art wird still übersprungen. */
+export function bekannteEintraege(entries: readonly QueueEntry[]): QueueEntry[] {
+  return entries.filter((e) => istBekannt(e.kind));
+}
+
+export type QueueGruppe = "heute" | "woche" | "ueberfaellig";
+
+/** Was die Zeile über die Frist sagt; `null`, wenn die Gruppe schon alles sagt (überfällige Karten). */
+export type QueueFrist =
+  | { art: "heute" } | { art: "sonntag" } | { art: "datum"; datum: string }
+  | { art: "erledigt" } | { art: "ohne" } | { art: "warFaellig"; datum: string };
+
+/**
+ * Die Frist eines Eintrags aus seinem `dueBy` und dem Tag des Servers (`day`): heute; eine Wochenpflicht „bis Sonntag“ (ihr
+ * `dueBy` ist der Sonntag der Woche, Entscheidung 2); sonst bis zu einem Datum. Ohne Datum heißt eine Pflicht „bis erledigt“
+ * (Nacharbeit), alles andere „ohne Frist“. Den Wochentag rechnet der Client nicht selbst aus – das Datum formatiert
+ * `arcadeDatum` (B-447). Unter „überfällig“ nennt ein Ziel den Tag,
+ * an dem es fällig war; überfällige Karten brauchen keine Frist mehr.
+ */
+export function queueFrist(e: QueueEntry, day: string, gruppe: QueueGruppe): QueueFrist | null {
+  if (gruppe === "ueberfaellig") return e.kind === "objective" && e.dueBy ? { art: "warFaellig", datum: e.dueBy } : null;
+  if (!e.dueBy) return e.kind === "duty" ? { art: "erledigt" } : { art: "ohne" };
+  if (e.dueBy === day) return { art: "heute" };
+  return e.kind === "duty" && e.cadence === "Weekly" ? { art: "sonntag" } : { art: "datum", datum: e.dueBy };
 }

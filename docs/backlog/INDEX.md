@@ -12,7 +12,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 <!-- backlog-index:start -->
 <!-- Erzeugt von .claude/scripts/backlog-index.sh — nicht von Hand pflegen. -->
 
-### Offen (89)
+### Offen (92)
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -28,6 +28,8 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1156](B-1156-lern-level-mit-xp-balken.md) | Lern-Level je Kind mit XP-Balken auf jeder Sohn-Seite | Wunsch | `idee` | P1 | — | beides | — |
 | [B-748](B-748-vater-morgenuebersicht-tagesmission-lernstand-klausurchance.md) | Vater-Übersicht: Tagesmission geschafft? Lernstand? Chance auf die nächste Klausur? | Wunsch | `idee` | P1 | — | — | — |
 | [B-1047](B-1047-turmspiel-schilder-ueberdecken-sich.md) | Turmspiel: Schilder, HUD und Banner überdecken sich und den Helden | Defekt | `idee` | P2 | — | game | — |
+| [B-1419](B-1419-warteschlange-ueberfaellig-fingerabdruck.md) | Ein zugeklapptes „Überfällig“ bleibt zu, wenn dieselbe Position mehr überfällige Karten bekommt | Defekt | `idee` | P2 | XS | frontend | — |
+| [B-1418](B-1418-warteschlange-laenge-und-platz.md) | Die Warteschlange schiebt auf echten Daten den Pfad drei Bildschirme nach unten | Frage | `in-arbeit` | P2 | S | frontend | — |
 | [B-31](B-31-geraete-vorbehalt-klang.md) | Geräte-Vorbehalt: Klang und Haptik am echten Handy gegenhören | Frage | `geschaetzt` | P2 | XS | frontend | — |
 | [B-1100](B-1100-planer-zaehlt-karten-nicht-woerter.md) | Meinen Deckel, Budget und Meldung des Tagesplaners Wörter oder Karten? | Frage | `idee` | P2 | — | backend | — |
 | [B-1200](B-1200-stichtag-tag-ohne-pflicht.md) | Soll der Stichtag-Tag selbst schon eine Pflicht tragen? | Frage | `idee` | P2 | — | backend | — |
@@ -36,7 +38,6 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1421](B-1421-ki-creator-satzkarte-im-schultest.md) | KI-Creator: jeder Schultest-Satz bekommt die Wort-für-Wort-Zeile | Wunsch | `in-arbeit` | P2 | — | backend | — |
 | [B-648](B-648-birkenbihl-jedes-wort-eine-vokabel.md) | Birkenbihl: jedes Wort eines Textes hat eine Vokabel | Wunsch | `in-arbeit` | P2 | L | beides | — |
 | [B-1220](B-1220-vokabelbestand-nachfuellen.md) | Vokabelbestand nachfüllen: Wortart und Formen für die echte DB | Wunsch | `geschaetzt` | P2 | M | .claude/skills/lehrwerk-aufbereiten | — |
-| [B-220](B-220-learning-queue-im-sohn-dashboard.md) | Eine Learning Queue in der Sohn-Arcade: heute, diese Woche, überfällig | Wunsch | `geschaetzt` | P2 | L | beides | — |
 | [B-586](B-586-kind-fragt-den-betreuer-zur-aufgabe.md) | Das Kind stellt zur aktuellen Aufgabe eine Frage an seine Betreuer und bekommt die Antwort in der App | Wunsch | `geschaetzt` | P2 | M | beides | Migration |
 | [B-596](B-596-vokabeluebung-hoechstens-zehn-vokabeln.md) | Eine Vokabelübung hat 5 bis 10 Vokabeln | Wunsch | `geschaetzt` | P2 | L | beides | — |
 | [B-618](B-618-faecher-verteilung-backend.md) | Die Fächer eines Kindes teilen ein Tagesbudget neuer Wörter in Prozent (Backend) | Wunsch | `geschaetzt` | P2 | L | backend | Migration |
@@ -70,6 +71,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1240](B-1240-gestrichen-von-dir-bei-mehreren-betreuern.md) | „von dir gestrichen“ stimmt bei mehreren Betreuern nicht | Frage | `idee` | P3 | — | beides | — |
 | [B-784](B-784-tippfehler-im-ueben-bei-theodor.md) | Theodor meldet „zu streng“ bei Tippfehlern, die er nicht aus Unwissen macht | Frage | `idee` | P3 | — | — | — |
 | [B-970](B-970-urteil-an-richtig-gewerteter-antwort.md) | „Berechtigt“ an einer im Test richtig gewerteten Antwort: was soll es heißen? | Frage | `idee` | P3 | — | — | — |
+| [B-1417](B-1417-arcade-datum-ohne-jahr.md) | Ein kurzes Datum ohne Jahr in der Arcade | Wunsch | `in-arbeit` | P3 | S | frontend | — |
 | [B-223](B-223-gestufte-hinweise-vor-der-antwort.md) | Gestufte Hinweise vor der Antwort, die Punkte kosten | Wunsch | `geschaetzt` | P3 | M | beides | Migration + Vertrag |
 | [B-822](B-822-vokabel-tuerme-natives-spiel.md) | Vokabel-Türme: ein natives Tower-Defense-Spiel als eigener Übungsbereich | Wunsch | `gegrillt` | P3 | — | — | — |
 | [B-09](B-09-lehrer-hausaufgaben.md) | Lehrer erteilt Hausaufgaben: zuweisen mit Frist, ohne Betreuungsauftrag | Wunsch | `ausformuliert` | P3 | L | backend | Migration |
@@ -101,13 +103,14 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1241](B-1241-client-methoden-schulzugang.md) | Pugling.Client: Methoden für Schulzugang und Schul-Hausaufgaben | Aufräumen | `idee` | P3 | — | backend | — |
 | [B-1242](B-1242-tagesaufgabe-notfound-mit-code.md) | Streichen einer unbekannten Tagesaufgabe: 404 mit Code statt nacktem NotFound | Aufräumen | `idee` | P3 | — | backend | — |
 | [B-1244](B-1244-wortliste-loesung-zeigen-knopfname.md) | Sohn-Wortliste: „Lösung zeigen“ nennt das Wort nicht | Aufräumen | `idee` | P3 | — | frontend | — |
+| [B-1416](B-1416-arcade-a11y-waechter-links-und-fokus.md) | Ein Vitest-Wächter für Arcade-Links ohne Vorlesenamen und Fokus ohne Rahmen | Aufräumen | `idee` | P3 | S | frontend | — |
 | [B-1420](B-1420-satzkarte-editor-feinschliff.md) | Satzkarte: Feinschliff am Editor der Wort-für-Wort-Zeile | Aufräumen | `idee` | P3 | — | beides | — |
 | [B-944](B-944-vorbereitungs-pflicht-restpunkte.md) | Vorbereitungs-Pflicht: Restpunkte aus dem Review von B-752 und B-757 | Aufräumen | `idee` | P3 | — | beides | — |
 | [B-955](B-955-muenzen-und-zielbonus-gleiche-worte.md) | Dieselben Worte für verschiedene Zahlen: „Münzen heute“ im Kind-Hub, 🏆 in der Sohn-App | Aufräumen | `idee` | P3 | — | frontend | — |
 | [B-1153](B-1153-pflichtkalender-liest-ganze-malus-historie.md) | `DutyCalendar.ForChildAsync` liest die ganze Malus- und Tagesplan-Historie des Kindes | Verbesserung | `idee` | P3 | — | backend | — |
 
 <details>
-<summary>Abgenommen (691)</summary>
+<summary>Abgenommen (698)</summary>
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -199,6 +202,12 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1401](B-1401-notenstufe-lost-update-beim-tageslauf.md) | Tageslauf und Klausurnote können sich bei der Notenstufe überschreiben | Defekt | `abgenommen` | P3 | S | backend | Migration |
 | [B-1402](B-1402-spaete-noteneintragung-verkuerzt-den-senk-takt.md) | Eine spät eingetragene Note kann den Senk-Takt verkürzen | Frage | `abgenommen` | P3 | S | backend | — |
 | [B-141](B-141-interest-tag-label-dublette.md) | Zwei Interessen-Tags dürfen dasselbe Label tragen | Defekt | `abgenommen` | P3 | S | beides | — |
+| [B-1410](B-1410-warteschlange-fehlerkasten-beim-wiederholen.md) | Der Fehlerkasten der Warteschlange verschwindet beim Tippen auf „Nochmal versuchen“ | Defekt | `abgenommen` | P3 | XS | frontend | — |
+| [B-1411](B-1411-warteschlange-fokusrahmen.md) | Die Zeilen der Warteschlange zeigen keinen sichtbaren Tastaturfokus | Defekt | `abgenommen` | P3 | XS | frontend | — |
+| [B-1412](B-1412-warteschlange-vorlesename.md) | Der Vorlesename einer Warteschlangen-Zeile klebt Wörter zusammen | Defekt | `abgenommen` | P3 | XS | frontend | — |
+| [B-1413](B-1413-warteschlange-tests-tragen-nicht.md) | Zwei Komponententests der Warteschlange fallen nicht für die Änderung, die sie nennen | Defekt | `abgenommen` | P3 | XS | frontend | — |
+| [B-1414](B-1414-warteschlange-pflicht-und-karten-eine-zeile.md) | Pflicht und fällige Karten derselben Position: eine Zeile oder zwei? | Frage | `abgenommen` | P2 | S | beides | — |
+| [B-1415](B-1415-warteschlange-kleinigkeiten.md) | Warteschlange: drei kleine Hinweise aus dem Review (ohne Zählung) | Aufräumen | `abgenommen` | P3 | S | frontend | — |
 | [B-142](B-142-fachname-driftet-gegen-fach-id.md) | Ein Fachwechsel hinterlässt den alten Fachnamen | Defekt | `abgenommen` | P3 | M | beides | — |
 | [B-143](B-143-formular-kennt-zustaende-des-modells-nicht.md) | Das Reihen-Formular kennt zwei Zustände nicht, die das Modell erlaubt | Defekt | `abgenommen` | P3 | S | frontend | — |
 | [B-1430](B-1430-zusammenfassung-ausserhalb-des-fensters.md) | `PUT …/evaluations/{day}/summary` nimmt einen Tag außerhalb des 28-Tage-Fensters an, wenn er noch Zeilen hat | Defekt | `abgenommen` | P3 | XS | backend | — |
@@ -284,6 +293,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-216](B-216-wiederholknopf-haengt-sich-aus.md) | Zwei Wiederhol-Knöpfe verschwinden im Moment des Klicks unter dem Finger | Defekt | `abgenommen` | P3 | S | frontend | — |
 | [B-219](B-219-verzeihende-abstufung-je-position.md) | Verzeihende Abstufung als Positions-Option | Wunsch | `abgenommen` | P3 | M | beides | Migration |
 | [B-22](B-22-unit-stoffnotizen-llm.md) | Unit-Stoffnotizen LLM-gestützt befüllen | Wunsch | `abgenommen` | P3 | M | backend | Migration |
+| [B-220](B-220-learning-queue-im-sohn-dashboard.md) | Eine Learning Queue in der Sohn-Arcade: heute, diese Woche, überfällig | Wunsch | `abgenommen` | P2 | L | beides | — |
 | [B-224](B-224-verlagsbaustein-traegt-zweiten-meldungsplatz.md) | Der Verlags-Baustein trägt auf der Lehrwerke-Seite einen zweiten Meldungsplatz | Defekt | `abgenommen` | P3 | S | frontend | — |
 | [B-225](B-225-reihe-anlegen-schweigt-bei-leerem-namen.md) | „Reihe anlegen“ ist bei leerem Namen klickbar und schweigt | Defekt | `abgenommen` | P3 | XS | frontend | — |
 | [B-227](B-227-fehlergedaechtnis-ueberlebt-den-filterwechsel.md) | Das Fehler-Gedächtnis überlebt auch den Start einer *anderen* Abfrage | Defekt | `abgenommen` | P3 | S | frontend | — |
@@ -805,7 +815,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 
 </details>
 
-### Wartet auf Zutun von außen (13)
+### Wartet auf Zutun von außen (15)
 
 Diese Stories kommen **im Repo nicht weiter** — es fehlt ein Schritt, den nur ein Mensch
 oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird gerade gebaut".
@@ -816,6 +826,8 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-1210](B-1210-schluesselbund-im-klartext-neben-der-db.md) | Der Schlüsselbund für die Schul-Passwörter liegt unverschlüsselt neben der Datenbank | `idee` | Entscheidung des Vaters: Schlüsselbund portabel (wie jetzt) oder an Rechner und Benutzer gebunden (DPAPI) |
 | [B-1220](B-1220-vokabelbestand-nachfuellen.md) | Vokabelbestand nachfüllen: Wortart und Formen für die echte DB | `geschaetzt` | Stichprobe des Vaters je Buch und seine Freigabe für den Lauf gegen die echte DB |
 | [B-1260](B-1260-taeglicher-hausaufgaben-import-aus-webuntis.md) | Werktags um 14 Uhr die WebUntis-Hausaufgaben je Fach als Tagesaufgabe übernehmen, das Kind bestätigt mit „Ja“ | `in-arbeit` | Vater: Heimnetz-Neustart (turmspiel-gdscript trägt B-1260), Schulzugang in der echten DB einrichten (bisher keiner), dann echter Lauf (Mo–Fr ab 14 Uhr oder „Jetzt übernehmen“) und ein „Ja“ in der Sohn-App |
+| [B-1417](B-1417-arcade-datum-ohne-jahr.md) | Ein kurzes Datum ohne Jahr in der Arcade | `in-arbeit` | Mutantenprobe und Abnahme – Lauf am Fünfer-Zähler beendet (Sprint 3, Zähler 6 > 5) |
+| [B-1418](B-1418-warteschlange-laenge-und-platz.md) | Die Warteschlange schiebt auf echten Daten den Pfad drei Bildschirme nach unten | `in-arbeit` | B-1419 (Fingerabdruck) beheben, dann Mutantenprobe und Abnahme – Lauf am Fünfer-Zähler beendet (Sprint 3, Zähler 6 > 5) |
 | [B-1433](B-1433-naechtliche-aufgabenplanung-ki-creator.md) | Die Windows-Aufgabenplanung startet nachts Förder-Übung und Zusammenfassung je Kind | `idee` | Abnahme von B-739 und Merge nach main |
 | [B-31](B-31-geraete-vorbehalt-klang.md) | Geräte-Vorbehalt: Klang und Haptik am echten Handy gegenhören | `geschaetzt` | ein echtes Handy — Klang und Haptik sind nicht maschinell zu beurteilen |
 | [B-580](B-580-plan-aus-unit.md) | Plan aus Unit: ein Kapitel wird in einem Schritt zum Vier-Wochen-Plan | `geschaetzt` | Vater: gilt B-580 nach dem Leitbild Privatlehrer noch? |
@@ -828,7 +840,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 
 ### Nach der Abnahme entgangen (232)
 
-**Nachgeschaut: 620 von 691 abgenommenen** — und in 203 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 71 sind **unbeobachtet**, nicht sauber.
+**Nachgeschaut: 620 von 698 abgenommenen** — und in 203 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 78 sind **unbeobachtet**, nicht sauber.
 
 | Defekt | Titel | Entgangen bei | Stufe |
 | --- | --- | --- | --- |
@@ -1066,7 +1078,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-993](B-993-leerzeichen-um-den-schraegstrich.md) | Ein Leerzeichen am Schrägstrich kostet die Karte | [B-626] | `abgenommen` |
 
 <details>
-<summary>Nie nachgeschaut (71) — Arbeitsvorrat der Nachschau</summary>
+<summary>Nie nachgeschaut (78) — Arbeitsvorrat der Nachschau</summary>
 
 Abgenommen, aber nach der Abnahme nie wieder angesehen. Wer hier einen Blick tut, setzt
 danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst zählt der Blick nicht.
@@ -1095,10 +1107,17 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-1311](B-1311-regel-10-sperrt-grammatik-luecken.md) | Regel 10 des KI-Creators verlangt für jede Lücke ein Wort der Wortliste – auch im Grammatik-Lückentext |
 | [B-1401](B-1401-notenstufe-lost-update-beim-tageslauf.md) | Tageslauf und Klausurnote können sich bei der Notenstufe überschreiben |
 | [B-1402](B-1402-spaete-noteneintragung-verkuerzt-den-senk-takt.md) | Eine spät eingetragene Note kann den Senk-Takt verkürzen |
+| [B-1410](B-1410-warteschlange-fehlerkasten-beim-wiederholen.md) | Der Fehlerkasten der Warteschlange verschwindet beim Tippen auf „Nochmal versuchen“ |
+| [B-1411](B-1411-warteschlange-fokusrahmen.md) | Die Zeilen der Warteschlange zeigen keinen sichtbaren Tastaturfokus |
+| [B-1412](B-1412-warteschlange-vorlesename.md) | Der Vorlesename einer Warteschlangen-Zeile klebt Wörter zusammen |
+| [B-1413](B-1413-warteschlange-tests-tragen-nicht.md) | Zwei Komponententests der Warteschlange fallen nicht für die Änderung, die sie nennen |
+| [B-1414](B-1414-warteschlange-pflicht-und-karten-eine-zeile.md) | Pflicht und fällige Karten derselben Position: eine Zeile oder zwei? |
+| [B-1415](B-1415-warteschlange-kleinigkeiten.md) | Warteschlange: drei kleine Hinweise aus dem Review (ohne Zählung) |
 | [B-1430](B-1430-zusammenfassung-ausserhalb-des-fensters.md) | `PUT …/evaluations/{day}/summary` nimmt einen Tag außerhalb des 28-Tage-Fensters an, wenn er noch Zeilen hat |
 | [B-1431](B-1431-zusammenfassung-datum-im-zahlencheck.md) | Der Zahlencheck der Tageszusammenfassung verwirft das Datum, das er dem Modell selbst zeigt |
 | [B-1432](B-1432-zusammenfassung-nach-nachtrag-veraltet.md) | Eine Tageszusammenfassung bleibt stehen, wenn der Tag durch einen Nachtrag neu berechnet wird |
 | [B-207](B-207-kind-auswahlliste-ist-unkuratiert.md) | Die Auswahlliste des Kindes zeigt jedes Schlagwort, das je irgendwer getippt hat |
+| [B-220](B-220-learning-queue-im-sohn-dashboard.md) | Eine Learning Queue in der Sohn-Arcade: heute, diese Woche, überfällig |
 | [B-375](B-375-heftseite-wird-uebungsentwurf.md) | Fotografierte Buchseiten werden zu Stoffnotizen einer Unit, aus denen eigene Übungen entstehen |
 | [B-430](B-430-nach-test-diese-woerter-ueben.md) | Nach einem nicht bestandenen Test gibt es nur „Nochmal versuchen" – keinen Weg zum Üben |
 | [B-442](B-442-capture-wochenmission-haengt-am-wochentag.md) | Die Doku-Capture der Wochenmission hängt am Wochentag |
@@ -1200,6 +1219,16 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1400](B-1400-gute-klausurnote-sinkt-am-naechsten-tag.md) | `abgenommen` | Abschnitt „User Story" |
 | [B-1401](B-1401-notenstufe-lost-update-beim-tageslauf.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…" |
 | [B-1402](B-1402-spaete-noteneintragung-verkuerzt-den-senk-takt.md) | `abgenommen` | Abschnitt „User Story" |
+| [B-1410](B-1410-warteschlange-fehlerkasten-beim-wiederholen.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
+| [B-1411](B-1411-warteschlange-fokusrahmen.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
+| [B-1412](B-1412-warteschlange-vorlesename.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
+| [B-1413](B-1413-warteschlange-tests-tragen-nicht.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
+| [B-1414](B-1414-warteschlange-pflicht-und-karten-eine-zeile.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Schätzung" |
+| [B-1415](B-1415-warteschlange-kleinigkeiten.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
+| [B-1416](B-1416-arcade-a11y-waechter-links-und-fokus.md) | `idee` | `unverifiziert: true` |
+| [B-1417](B-1417-arcade-datum-ohne-jahr.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Schätzung" |
+| [B-1418](B-1418-warteschlange-laenge-und-platz.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Schätzung" |
+| [B-1419](B-1419-warteschlange-ueberfaellig-fingerabdruck.md) | `idee` | `unverifiziert: true` |
 | [B-1421](B-1421-ki-creator-satzkarte-im-schultest.md) | `in-arbeit` | Abschnitt „Ist-Stand…", Abschnitt „Schätzung", Feld `groesse` |
 | [B-1430](B-1430-zusammenfassung-ausserhalb-des-fensters.md) | `abgenommen` | Abschnitt „Schätzung" |
 | [B-1431](B-1431-zusammenfassung-datum-im-zahlencheck.md) | `abgenommen` | Abschnitt „Schätzung" |

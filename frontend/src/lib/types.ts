@@ -555,6 +555,8 @@ export type OverviewResponse = S["OverviewResponse"];
 export type TodayResponse = S["TodayResponse"];
 export type ProgressCurveResponse = S["ProgressCurveResponse"];
 export type ProgressCurvePoint = S["ProgressCurvePoint"];
+export type QueueResponse = S["QueueResponse"];
+export type QueueEntry = S["QueueEntry"];
 
 /** Eine anstehende Klassenarbeit aus Sicht des Kindes (B-750): ohne Note und Kommentar. */
 export type UpcomingClassTest = S["UpcomingClassTestResponse"];

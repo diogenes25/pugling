@@ -22,6 +22,8 @@ vi.mock("../lib/api", async (importOriginal) => {
       ...original.api,
       today: () => today(),
       mySubjectLevels: () => levels(),
+      // Die Warteschlange (B-220) ist hier kein Thema – leer, ohne Netz.
+      queue: () => Promise.resolve({ childId: 7, day: "2026-11-17", today: [], thisWeek: [], overdue: [] }),
       myInterests: () => Promise.resolve({ needsIntro: false }),
       // Sparziel (B-593) und Lob (B-377) sind hier kein Thema – leer, ohne Netz.
       mySavingsGoal: () => Promise.resolve(undefined),

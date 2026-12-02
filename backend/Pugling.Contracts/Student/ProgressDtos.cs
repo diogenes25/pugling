@@ -33,6 +33,53 @@ public record TodayResponse(int ChildId, DateOnly Day, bool DutyDone, int GoalsT
     IReadOnlyList<string> Outstanding, bool RewardsUnlocked, int CurrentStreak, IReadOnlyList<PositionStatus> Positions,
     DailyBoxStatus DailyBox, int RewardGoalsTotal, int RewardGoalsMet, GoalCadence RewardCadence);
 
+/// <summary>
+/// The child's learning queue (B-220): what is due today, later this week and already overdue, each group ordered by what
+/// doing nothing costs. It only reads - the duties come from the same computation as <see cref="TodayResponse"/>, so both
+/// name the same goals as met. A duty whose period has closed is not in it: it is booked and cannot be made up, so only
+/// cards and objectives are ever overdue.
+/// </summary>
+/// <param name="ChildId">The child the queue belongs to.</param>
+/// <param name="Day">The learning day the queue is computed for (German time, B-730) - the same as <see cref="TodayResponse.Day"/>.</param>
+/// <param name="Today">Due today: daily duties, duties "until done", cards due today, missions ending today and one-off
+/// missions, which have no end.</param>
+/// <param name="ThisWeek">Due later this week: weekly duties until Sunday (one with late cards stays here, marked
+/// <c>CardsOverdue</c>) and missions ending after today.</param>
+/// <param name="Overdue">Cards due before today of a position without an open goal, and objectives past their due date.</param>
+public record QueueResponse(int ChildId, DateOnly Day, IReadOnlyList<QueueEntry> Today, IReadOnlyList<QueueEntry> ThisWeek,
+    IReadOnlyList<QueueEntry> Overdue);
+
+/// <summary>
+/// One entry of the child's queue (B-220). Within a group the entries are ordered by <paramref name="PenaltyCoins"/>, highest
+/// first, then by subject; entries without a price come last.
+/// </summary>
+/// <param name="Kind">What the entry is - an open set, a client skips a kind it does not know: <c>duty</c> (an open goal of a
+/// position, with its due cards), <c>cards</c> (the due cards of a position without an open goal - a free one or one whose
+/// goal is met), <c>mission</c> (an open mission), <c>objective</c> (an overdue objective). A position is one entry at most
+/// (B-1414).</param>
+/// <param name="Title">The exercise, mission or objective title as the child knows it.</param>
+/// <param name="SubjectName">The subject of the position's plan ("" for missions, objectives and a plan without subject).</param>
+/// <param name="DueBy">The last day of the entry: today for a daily goal, the Sunday of the week for a weekly goal, the period's
+/// end for a mission, the due date for an objective, today for cards (overdue ones included: they are due now).
+/// <c>null</c> = no date: a duty "until done", a one-off mission.</param>
+/// <param name="Duty">The position carries a duty that day (the rule of <see cref="TodayResponse"/>); false for a free
+/// position's cards, a mission and an objective - none of them is charged.</param>
+/// <param name="PenaltyCoins">Coins the duty costs if its period passes unmet; only a <c>duty</c> entry whose period owes its duty
+/// carries one (see <c>PositionStatus.OwesDuty</c>), every other entry 0.</param>
+/// <param name="Count">How much is left: the cards the learn round brings today for <c>duty</c> and <c>cards</c> (in
+/// "overdue" too - the late ones are among them), the steps still missing for <c>mission</c>, otherwise 0.</param>
+/// <param name="Cadence">The cadence of a <c>duty</c> entry's goal; <c>None</c> for every other kind.</param>
+/// <param name="PositionId">The position of a <c>duty</c> or <c>cards</c> entry, which leads into its plan's path.</param>
+/// <param name="PlanId">The plan of that position.</param>
+/// <param name="MissionId">The mission of a <c>mission</c> entry.</param>
+/// <param name="ObjectiveId">The objective of an <c>objective</c> entry.</param>
+/// <param name="CardsOverdue">A <c>duty</c> entry whose position has cards due before today (B-1414): the duty keeps its group -
+/// the goal comes first - and the child is told the cards are late. A <c>cards</c> entry says the same by standing under
+/// "overdue"; false for every other entry.</param>
+public record QueueEntry(string Kind, string Title, string SubjectName, DateOnly? DueBy, bool Duty, int PenaltyCoins, int Count,
+    GoalCadence Cadence, int? PositionId = null, int? PlanId = null, int? MissionId = null, int? ObjectiveId = null,
+    bool CardsOverdue = false);
+
 /// <summary>Day-by-day progress over the entire run (completed days, goals reached, points). An open plan (no end date, B-735) is read up to today, so <c>TotalDays</c> counts the days run so far and grows each day.</summary>
 public record ProgressResponse(int PlanId, DateOnly StartDate, DateOnly? EndDate, int DaysComplete,
     int TotalDays, int TotalPoints, int CurrentStreak, IReadOnlyList<ProgressDay> Days);

@@ -1,9 +1,9 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import "../lib/i18n";
 import { DEFAULT_SKIN } from "../lib/skins";
-import type { PositionStatus, TodayResponse } from "../lib/types";
+import type { PositionStatus, QueueResponse, TodayResponse } from "../lib/types";
 
 const setPlanId = vi.fn();
 vi.mock("./SohnApp", () => ({
@@ -14,6 +14,8 @@ vi.mock("./SohnApp", () => ({
 vi.mock("../lib/auth", () => ({ useAuth: () => ({ signOut: () => {} }) }));
 
 const today = vi.fn<(childId: number) => Promise<TodayResponse>>();
+const queue = vi.fn<(childId: number) => Promise<QueueResponse>>(() => Promise.resolve(LEERE_SCHLANGE));
+const LEERE_SCHLANGE: QueueResponse = { childId: 7, day: "2026-11-17", today: [], thisWeek: [], overdue: [] };
 vi.mock("../lib/api", async (importOriginal) => {
   const original = await importOriginal<typeof import("../lib/api")>();
   return {
@@ -21,6 +23,7 @@ vi.mock("../lib/api", async (importOriginal) => {
     api: {
       ...original.api,
       today: (childId: number) => today(childId),
+      queue: (childId: number) => queue(childId),
       // Der Interessen-Hinweis ist hier kein Thema – stumm, ohne Netz.
       myInterests: () => Promise.resolve({ needsIntro: false }),
       // Die Notenstufe (B-743) ist hier kein Thema – leer, ohne Netz.
@@ -178,5 +181,86 @@ describe("Fach-Reiter", () => {
     zeige([position({ positionId: 1, cadence: "Daily", goalMet: true })], null);
     expect(kopf().textContent).toContain("Pflicht geschafft");
     expect(kopf().textContent).not.toContain("noch");
+  });
+});
+
+/*
+ * B-220 AK 10 – die Startseite trägt den Block „Was steht an?“ aus `api.queue`. Er ist ein zweiter Abruf: scheitert er,
+ * bleibt die Tagessicht stehen und nur der Block meldet sich.
+ */
+describe("Warteschlange auf der Startseite", () => {
+  // Der Klapp-Zustand (B-1418) liegt im localStorage und überlebt sonst den Fall davor.
+  beforeEach(() => { localStorage.clear(); });
+
+  const sicht = (): TodayResponse => ({
+    childId: 7, day: "2026-11-17", dutyDone: false, goalsTotal: 1, goalsMet: 0, outstanding: [], rewardsUnlocked: false,
+    currentStreak: 0, positions: [position({ positionId: 4, exerciseTitle: "Pfad-Knoten" })],
+    dailyBox: { claimedToday: false, openedToday: false, waiting: 0, coinsAwarded: null, gemsAwarded: null, streakAtClaim: 0 },
+    rewardGoalsTotal: 1, rewardGoalsMet: 0, rewardCadence: "Daily",
+  });
+
+  it("zeigt den Block mit dem Eintrag des Servers", async () => {
+    // Rot, wenn die Startseite die Warteschlange nicht abruft oder nicht rendert.
+    today.mockResolvedValue(sicht());
+    queue.mockResolvedValueOnce({
+      ...LEERE_SCHLANGE,
+      today: [{ kind: "duty", title: "Pflicht aus der Schlange", subjectName: "Englisch", dueBy: "2026-11-17", duty: true,
+        penaltyCoins: 10, count: 0, cadence: "Daily", positionId: 4, planId: 1 } as QueueResponse["today"][number]],
+    });
+    render(<MemoryRouter><SohnHome /></MemoryRouter>);
+    // B-1418: die Gruppe startet zugeklappt – aufklappen, wie das Kind es täte.
+    fireEvent.click(await screen.findByRole("button", { name: /^Heute/ }));
+    expect(await screen.findByText("Pflicht aus der Schlange")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Was steht an?" })).toBeTruthy();
+    expect(queue).toHaveBeenCalledWith(7);
+  });
+
+  it("lässt die Tagessicht stehen, wenn nur die Warteschlange scheitert", async () => {
+    // Rot, wenn der Fehler der Warteschlange die ganze Startseite aushängt oder ohne Wiederholung stumm bleibt.
+    today.mockResolvedValue(sicht());
+    queue.mockRejectedValueOnce(new Error("kaputt"));
+    render(<MemoryRouter><SohnHome /></MemoryRouter>);
+    expect(await screen.findByText(/Was ansteht, ließ sich nicht laden/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: /^Pfad-Knoten/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Nochmal versuchen" })).toBeTruthy();
+  });
+
+  it("zeigt eine offene Mission auch ohne Plan (B-1415)", async () => {
+    // Rot, wenn der Zweig „Noch keine Mission“ die Warteschlange wieder weglässt – die Mission hängt am Kind, nicht am Plan.
+    today.mockResolvedValue({ ...sicht(), positions: [], goalsTotal: 0, rewardGoalsTotal: 0 });
+    queue.mockResolvedValueOnce({
+      ...LEERE_SCHLANGE,
+      today: [{ kind: "mission", title: "Fünf richtig heute", subjectName: "", dueBy: "2026-11-17", duty: false,
+        penaltyCoins: 0, count: 5, cadence: "None", missionId: 9 } as QueueResponse["today"][number]],
+    });
+    render(<MemoryRouter><SohnHome /></MemoryRouter>);
+    // B-1418: die Gruppe startet zugeklappt – aufklappen, wie das Kind es täte.
+    fireEvent.click(await screen.findByRole("button", { name: /^Heute/ }));
+    expect(await screen.findByText("Fünf richtig heute")).toBeTruthy();
+    expect(screen.getByText("Noch keine Mission")).toBeTruthy();
+  });
+
+  it("zeigt ohne Plan und ohne offenen Eintrag keinen Block", async () => {
+    // Rot, wenn die Prüfung „trägt die Warteschlange etwas?“ im Zweig ohne Plan fehlt – dann stünde „Nichts offen“ unter
+    // „Noch keine Mission“.
+    today.mockResolvedValue({ ...sicht(), positions: [], goalsTotal: 0, rewardGoalsTotal: 0 });
+    queue.mockResolvedValueOnce(LEERE_SCHLANGE);
+    render(<MemoryRouter><SohnHome /></MemoryRouter>);
+    await screen.findByText("Noch keine Mission");
+    await act(async () => {});
+    expect(screen.queryByRole("region", { name: "Was steht an?" })).toBeNull();
+  });
+
+  it("behält den Fehlerkasten, während die Wiederholung lädt (B-1410)", async () => {
+    // Rot, wenn der Kasten beim Tippen auf „Nochmal versuchen“ aushängt (Fehler gelöscht, noch keine Daten) – dann wäre
+    // auch der gesperrte Knopf weg, und das Kind sähe nicht, dass etwas passiert.
+    today.mockResolvedValue(sicht());
+    queue.mockRejectedValueOnce(new Error("kaputt")).mockReturnValueOnce(new Promise<QueueResponse>(() => {}));
+    render(<MemoryRouter><SohnHome /></MemoryRouter>);
+    await screen.findByText(/Was ansteht, ließ sich nicht laden/);
+    fireEvent.click(screen.getByRole("button", { name: "Nochmal versuchen" }));
+    await act(async () => {});
+    expect(screen.getByText(/Was ansteht, ließ sich nicht laden/)).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Nochmal versuchen" }) as HTMLButtonElement).disabled).toBe(true);
   });
 });

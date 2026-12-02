@@ -12,7 +12,7 @@ import type {
   ExerciseSearchParams, ExerciseSharing, ExerciseSummary, MeResponse, TeacherAccount, CreateTeacherDto, UpdateMyAccountDto, ExerciseUsage, KlassenarbeitDetail, KlassenarbeitPractice, KlassenarbeitRepeat,
   KlassenarbeitResponse, KlassenarbeitStatus, LoginResponse, MissionDef, UpdateMissionDto, MissionStatus, PlanResponse,
   ChildrenDashboard, ChildrenOverview, OverviewGranularity, CreatePositionDto, CreateReviewFromWordsDto, PositionResponse, PositionReport, UpdatePositionDto, OverviewResponse, PositionSession, PracticeCard,
-  ProgressResponse, ReviewInput, ReviewOutcome, TodayResponse, ProgressCurveResponse, UpcomingClassTest, ClassTestReadiness,
+  ProgressResponse, ReviewInput, ReviewOutcome, TodayResponse, ProgressCurveResponse, QueueResponse, UpcomingClassTest, ClassTestReadiness,
   SkinState, SubjectResponse,
   TestAttemptResponse, TestNextResponse, TestAnswerAck, TestSubmitResponse,
   ExtraTrainingOverview, TowerGameOverview, ExtraRunResponse, ExtraAnswer, ExtraRunResult, MixedReviewOverview, MixedReviewRunResponse, MixedReviewAnswer, MixedReviewResult, DailyBoxOpened, UpdateKlassenarbeitDto, UpdatePlanDto, UpdateVocabularyDto,
@@ -861,6 +861,8 @@ export const api = {
   // Die Pflichten aller aktiven Pläne an einer Stelle, mit Serie und Truhe – die Startseite der Arcade.
   today: (childId: number) => http<TodayResponse>(`${V1}/student/children/${childId}/today`),
   progressCurve: (childId: number) => http<ProgressCurveResponse>(`${V1}/student/children/${childId}/progress-curve`),
+  // B-220: was heute, diese Woche und schon überfällig ist – je Gruppe nach dem Preis des Nichtstuns geordnet.
+  queue: (childId: number) => http<QueueResponse>(`${V1}/student/children/${childId}/queue`),
 
   // ---- Sohn: Klassenarbeiten (B-750/B-751) ----
   // Nur geplante ab heute, früheste zuerst; die Note bleibt beim Vater.

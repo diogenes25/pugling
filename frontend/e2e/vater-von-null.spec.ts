@@ -450,7 +450,8 @@ test("Vater legt sich selbst an und richtet ein Englisch-Szenario von Null ein",
   }
   await sohn.getByRole("button", { name: "▶ LOS" }).click();
   await expect(sohn.getByText("Tagesmission")).toBeVisible();
-  await expect(sohn.getByText(new RegExp(EXERCISE))).toBeVisible();
+  // Im Pfad – die Warteschlange (B-220) nennt die Übung ein zweites Mal.
+  await expect(sohn.locator(".pfad-titel", { hasText: new RegExp(EXERCISE) })).toBeVisible();
 
   // Und unter „Erfolge" steht das große Ziel des Vaters – vorher war es nur über die API sichtbar.
   await sohn.locator("nav.sohn-nav").getByRole("link", { name: "Erfolge", exact: true }).click();
