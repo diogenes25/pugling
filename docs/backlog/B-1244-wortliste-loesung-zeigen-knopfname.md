@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/training, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/training, rolle/student]
 aliases: []
-status: geschaetzt
+status: abgenommen
 prio: P3
 art: Aufräumen
 groesse: XS
@@ -67,3 +67,20 @@ Der zugängliche Name des Knopfs nennt die Vorgabe der Zeile.
 - **2026-11-29** — angelegt aus dem Merge-Review `merge-1129` (Nachtläufe a–d + B-1158).
 - **2026-12-02** — Nachtlauf h: gegen den Code geprüft (Fund bestätigt, Zeile liegt in `WortZeile.tsx`, nicht in `Lektion.tsx`), ausformuliert,
   autonom gegrillt (Freigabe 1), geschätzt XS. Protokoll [pm-sitzung-2026-12-03-h](../pm-sitzung-2026-12-03-h.md).
+- **2026-12-02** — gebaut: `aria-label` in `frontend/src/sohn/WortZeile.tsx:30` über `words.revealFor`/`words.hideFor` (`de.ts:335-336`, `en.ts:317-318`).
+  - AK 1 (Name „Lösung zeigen/verbergen: <Vorgabe>“, je Zustand) → `Wissensgrad.test.tsx` „nennt die Vorgabe der Zeile…“ (zwei Zeilen, eine offen);
+    Mutanten V2 (kein `aria-label`), V3 (offen = zu), V4 (Text ohne Platzhalter) → **rot**.
+  - AK 2 (nie die Lösung) → „verrät im Namen nie die Lösung…“; Mutante V1 (`word.word` statt `word.translation`) → **rot**.
+  - AK 3 (sichtbarer Text bleibt) → `words.reveal`/`words.hide` unverändert in `WortZeile.tsx:31`; Bestandstests `Wissensgrad.test.tsx:57,65` und
+    `SohnWoerter.test.tsx:55,57` finden den Knopf über den neuen vollen Namen (vorhergesagt, Freigabe 13, ohne Zählung).
+  - AK 4 (Platzhalter, de/en parallel) → `src/lib/i18n.test.ts` (Parität) grün; Sonderzeichen „Tom & Jerry <3“ unmaskiert → neuer Fall
+    „liest Sonderzeichen…“, Mutante V5 (`escapeValue: true` in `src/lib/i18n.ts:44`) → **rot** (🟢-Hinweis des Reviewers, ohne Zählung).
+  - Mutanten (`mutant-probe.py`): V1–V4 23:28, V1–V3 und V5 nach der letzten Änderung erneut; alle erwartet rot, gemessen rot, Grundlinie grün.
+- **2026-12-02** — `tsc -b` sauber; Vitest voll **1678/1678** (149 Dateien, exit 0; vor dem nachgereichten Sonderzeichen-Fall, der nur Test ist –
+  danach die drei betroffenen Dateien grün). `old-phrases.py`: keine verschwundenen Wendungen.
+- **2026-12-02** — `frontend-reviewer`: kein 🔴/🟡. 🟢 Sonderzeichen-Test → ergänzt (ohne Zählung); 🟢 gleiches Muster in `VaterLernstand.tsx:254`
+  → eigene Story [B-1480](B-1480-vater-lernstand-einzelheiten-knopfname.md) (andere Rolle, Sprint-Ziel ohne sie erreicht).
+- **2026-12-02** — **Rollengang (E2E):** `e2e/wissensgrad.spec.ts` gegen frisch gestarteten Server (Ports 5224/5194) – der Sohn öffnet „Meine Wörter“,
+  findet den Knopf über den vollen Namen „Lösung zeigen: die Straße“ (`exact: true`) und deckt genau diese Zeile auf: **1 passed, 1 gelaufen**.
+  Was eine Maschine nicht urteilt: wie ein echter Screenreader (TalkBack auf dem Handy) den Namen vorliest – offen für einen Menschen, kein Blocker.
+  → **abgenommen**.

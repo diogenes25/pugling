@@ -54,7 +54,7 @@ describe("WortZeile (Entscheidung 7: Lösung erst auf Antippen)", () => {
     render(<WortZeile word={wort({})} offen={false} onToggle={() => {}} />);
     expect(screen.getByText("der Bahnhof")).toBeTruthy();
     expect(screen.queryByText("la gare")).toBeNull();
-    expect(screen.getByRole("button", { name: "Lösung zeigen" }).getAttribute("aria-expanded")).toBe("false");
+    expect(screen.getByRole("button", { name: "Lösung zeigen: der Bahnhof" }).getAttribute("aria-expanded")).toBe("false");
   });
 
   it("zeigt die Lösung, wenn die Zeile offen ist, und meldet den Antipp-Wunsch", () => {
@@ -62,8 +62,32 @@ describe("WortZeile (Entscheidung 7: Lösung erst auf Antippen)", () => {
     let getippt = 0;
     render(<WortZeile word={wort({})} offen onToggle={() => { getippt++; }} />);
     expect(screen.getByText("la gare")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Lösung verbergen" }));
+    fireEvent.click(screen.getByRole("button", { name: "Lösung verbergen: der Bahnhof" }));
     expect(getippt).toBe(1);
+  });
+});
+
+describe("WortZeile – Knopfname je Zeile (B-1244)", () => {
+  it("nennt die Vorgabe der Zeile, damit zwei Knöpfe auseinander zu hören sind", () => {
+    // Rot, wenn der Name ohne Vorgabe bliebe (alle Zeilen hießen „Lösung zeigen“) oder offen und zu denselben Namen trügen.
+    render(<>
+      <WortZeile word={wort({ vocabularyId: 1 })} offen={false} onToggle={() => {}} />
+      <WortZeile word={wort({ vocabularyId: 2, word: "la ville", translation: "die Stadt" })} offen onToggle={() => {}} />
+    </>);
+    expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label")))
+      .toEqual(["Lösung zeigen: der Bahnhof", "Lösung verbergen: die Stadt"]);
+  });
+
+  it("verrät im Namen nie die Lösung, auch nicht bei geschlossener Zeile", () => {
+    // Rot, wenn der Name das Wort statt der Vorgabe trüge (`word.word`): ein Screenreader läse die Lösung vor dem Antippen vor.
+    render(<WortZeile word={wort({})} offen={false} onToggle={() => {}} />);
+    expect(screen.getByRole("button").getAttribute("aria-label")).not.toContain("la gare");
+  });
+
+  it("liest Sonderzeichen der Vorgabe so vor, wie sie dasteht", () => {
+    // Rot, wenn i18next den Platzhalter HTML-maskierte (`escapeValue`): der Screenreader läse „Tom &amp; Jerry“.
+    render(<WortZeile word={wort({ translation: "Tom & Jerry <3" })} offen={false} onToggle={() => {}} />);
+    expect(screen.getByRole("button").getAttribute("aria-label")).toBe("Lösung zeigen: Tom & Jerry <3");
   });
 });
 

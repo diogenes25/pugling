@@ -332,6 +332,8 @@ export const de = {
       empty: "Hier erscheinen die Wörter, die du schon geübt hast.",
       reveal: "Lösung zeigen",
       hide: "Lösung verbergen",
+      revealFor: "Lösung zeigen: {{prompt}}",
+      hideFor: "Lösung verbergen: {{prompt}}",
       back: "Zurück zu den Erfolgen",
       truncated: "Es werden die ersten {{shown}} von {{total}} Wörtern gezeigt.",
     },

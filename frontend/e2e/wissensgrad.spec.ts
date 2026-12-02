@@ -90,7 +90,7 @@ test("Sohn liest nach jeder Antwort den Sprung des Wissensgrads und sieht die W�
   await expect(stadt.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "100");
   // Keine Lösung, bevor das Kind tippt – auch nicht als Text irgendwo in der Zeile.
   await expect(page.getByText(WORDS[1][0], { exact: true })).toHaveCount(0);
-  await strasse.getByRole("button", { name: "Lösung zeigen" }).click();
+  await strasse.getByRole("button", { name: "Lösung zeigen: die Straße", exact: true }).click();
   await expect(strasse.getByText(WORDS[1][0], { exact: true })).toBeVisible();
   await expect(stadt.getByText(WORDS[0][0], { exact: true })).toHaveCount(0);
 });

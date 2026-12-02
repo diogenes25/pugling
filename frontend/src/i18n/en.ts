@@ -314,6 +314,8 @@ export const en = {
       empty: "The words you have already practised show up here.",
       reveal: "Show solution",
       hide: "Hide solution",
+      revealFor: "Show solution: {{prompt}}",
+      hideFor: "Hide solution: {{prompt}}",
       back: "Back to achievements",
       truncated: "Showing the first {{shown}} of {{total}} words.",
     },

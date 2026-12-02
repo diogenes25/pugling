@@ -52,9 +52,9 @@ describe("SohnWoerter", () => {
 
     await screen.findByText("Wort 1");
     expect(screen.queryByText("mot 1")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Lösung zeigen" }));
+    fireEvent.click(screen.getByRole("button", { name: "Lösung zeigen: Wort 1" }));
     expect(screen.getByText("mot 1")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Lösung verbergen" }));
+    fireEvent.click(screen.getByRole("button", { name: "Lösung verbergen: Wort 1" }));
     expect(screen.queryByText("mot 1")).toBeNull();
   });
 
