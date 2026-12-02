@@ -22,6 +22,8 @@ public class DailySummaryService(PuglingDbContext db, DailyEvaluationService eva
     public async Task<DailySummary?> SetAsync(int childId, DateOnly day, string text, CancellationToken ct)
     {
         if (day >= learningDay.Today) return null;
+        // Stored rows outlive the window, but the evaluation shows only the window: a text behind it would stand nowhere (B-1430).
+        if (day < learningDay.Today.AddDays(-DailyEvaluationService.WindowDays)) return null;
         // The closed days are evaluated lazily; without this a day nobody has read yet would count as a gap.
         await evaluations.EnsureClosedDaysAsync(childId, ct);
         if (!await db.DailyEvaluations.AnyAsync(d => d.ChildId == childId && d.Day == day, ct)) return null;
@@ -63,11 +65,21 @@ public class DailySummaryService(PuglingDbContext db, DailyEvaluationService eva
         if (rows.Count == 0) return rows;
         var from = rows.Min(r => r.Day);
         var to = rows.Max(r => r.Day);
-        var texts = await db.DailySummaries.AsNoTracking()
+        var summaries = await db.DailySummaries.AsNoTracking()
             .Where(s => s.ChildId == childId && s.Day >= from && s.Day <= to)
-            .ToDictionaryAsync(s => s.Day, s => s.Text, ct);
-        return texts.Count == 0
-            ? rows
-            : [.. rows.Select(r => r.Live ? r : r with { Summary = texts.GetValueOrDefault(r.Day) })];
+            .ToDictionaryAsync(s => s.Day, ct);
+        if (summaries.Count == 0) return rows;
+        // A catch-up reevaluates its day and stamps the mark anew (B-1028); a summary older than the mark speaks of the old
+        // figures (B-1432). It stays readable and is flagged, the next summary run replaces it.
+        var evaluatedAt = await db.EvaluatedDays.AsNoTracking()
+            .Where(d => d.ChildId == childId && d.Day >= from && d.Day <= to)
+            .ToDictionaryAsync(d => d.Day, d => d.CreatedAt, ct);
+        return [.. rows.Select(r => r.Live || !summaries.TryGetValue(r.Day, out var summary)
+            ? r
+            : r with
+            {
+                Summary = summary.Text,
+                SummaryStale = evaluatedAt.TryGetValue(r.Day, out var at) && summary.WrittenAt < at,
+            })];
     }
 }

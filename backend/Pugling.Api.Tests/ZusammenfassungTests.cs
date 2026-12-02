@@ -123,6 +123,57 @@ public class ZusammenfassungTests : IClassFixture<LerntageWebAppFactory>
     }
 
     /// <summary>
+    /// B-1432 AK 1 and 2: a catch-up for the day (an answer of Friday written after the day was evaluated) reevaluates it on the
+    /// next read, and the summary written before stays readable but carries <c>summaryStale: true</c> on every row of the day; a
+    /// new write clears the flag. Red if the comparison is missing or reversed (no flag after the catch-up, or a flag before it),
+    /// or if the flag sticks after the rewrite.
+    /// </summary>
+    [Fact]
+    public async Task Nachtrag_kennzeichnet_die_Zusammenfassung_als_veraltet()
+    {
+        var s = await SetupAsync();
+        await OkJsonAsync(await s.Father.PutAsJsonAsync(s.SummaryUrl(Friday), new { text = "vor dem Nachtrag" }));
+        Assert.All(await FridayRowsAsync(s), r => Assert.False(r.GetProperty("summaryStale").GetBoolean()));
+
+        // The catch-up: one more answer of Friday, written today after the day was stored.
+        Write(db =>
+        {
+            var first = db.ItemReviewEvents.First(e => e.ChildId == s.ChildId && e.Day == Friday);
+            db.ItemReviewEvents.Add(new ItemReviewEvent
+            {
+                ChildId = first.ChildId,
+                ItemId = first.ItemId,
+                ExerciseId = first.ExerciseId,
+                VocabularyId = first.VocabularyId,
+                PlanPositionId = first.PlanPositionId,
+                Source = ItemReviewSource.Practice,
+                StageValue = first.StageValue,
+                GivenAnswer = "hallo",
+                WasCorrect = true,
+                BoxBefore = 1,
+                Day = Friday,
+                At = new DateTime(2026, 11, 30, 12, 1, 0, DateTimeKind.Utc),
+            });
+        });
+        factory.Clock.FreezeAt(new DateTimeOffset(2026, 11, 30, 12, 5, 0, TimeSpan.Zero));
+
+        var stale = await FridayRowsAsync(s);
+        Assert.All(stale, r => Assert.True(r.GetProperty("summaryStale").GetBoolean()));
+        Assert.All(stale, r => Assert.Equal("vor dem Nachtrag", r.GetProperty("summary").GetString()));
+
+        await OkJsonAsync(await s.Father.PutAsJsonAsync(s.SummaryUrl(Friday), new { text = "nach dem Nachtrag" }));
+        Assert.All(await FridayRowsAsync(s), r => Assert.False(r.GetProperty("summaryStale").GetBoolean()));
+    }
+
+    private static async Task<List<JsonElement>> FridayRowsAsync(Setup s)
+    {
+        var rows = (await OkJsonAsync(await s.Father.GetAsync(s.Url))).EnumerateArray()
+            .Where(r => r.GetProperty("day").GetString() == "2026-11-27").ToList();
+        Assert.NotEmpty(rows);
+        return rows;
+    }
+
+    /// <summary>
     /// A second write for the same day replaces the text instead of adding a row (the agent may run twice a night). Red if the
     /// upsert inserts unconditionally (the unique index fails the second write) or keeps the first text.
     /// </summary>
@@ -151,6 +202,33 @@ public class ZusammenfassungTests : IClassFixture<LerntageWebAppFactory>
                 HttpStatusCode.Conflict, "day_not_evaluated");
 
         Assert.Equal(0, Read(db => db.DailySummaries.Count(d => d.ChildId == s.ChildId)));
+    }
+
+    /// <summary>
+    /// B-1430: the 28-day window holds even for a day that still has stored rows. A day 35 days back with a row takes no summary
+    /// (<c>409 day_not_evaluated</c>, nothing stored); the oldest day in the window (today - 28) takes one. Red if the window check
+    /// goes (the old day is stored) or is one day too narrow (the oldest day is refused).
+    /// </summary>
+    [Fact]
+    public async Task Fenster_gilt_auch_fuer_einen_alten_Tag_mit_Zeilen()
+    {
+        var s = await SetupAsync();
+        var outside = Today.AddDays(-35);
+        var oldest = Today.AddDays(-DailyEvaluationService.WindowDays);
+        Write(db =>
+        {
+            foreach (var day in new[] { outside, oldest })
+            {
+                db.DailyEvaluations.Add(new DailyEvaluation { ChildId = s.ChildId, Day = day, CorrectAnswers = 3 });
+                db.EvaluatedDays.Add(new EvaluatedDay { ChildId = s.ChildId, Day = day, CreatedAt = new DateTime(2026, 11, 1, 0, 0, 0, DateTimeKind.Utc) });
+            }
+        });
+
+        await AssertCodeAsync(await s.Father.PutAsJsonAsync(s.SummaryUrl(outside), new { text = "zu alt" }),
+            HttpStatusCode.Conflict, "day_not_evaluated");
+        await OkJsonAsync(await s.Father.PutAsJsonAsync(s.SummaryUrl(oldest), new { text = "gerade noch" }));
+
+        Assert.Equal([oldest], Read(db => db.DailySummaries.Where(d => d.ChildId == s.ChildId).Select(d => d.Day).ToList()));
     }
 
     /// <summary>
@@ -309,5 +387,25 @@ public class ZusammenfassungTests : IClassFixture<LerntageWebAppFactory>
         Assert.Equal(0, await agent.RunAsync(Summary(s.ChildId, Friday, "--dry-run"), CancellationToken.None));
         Assert.Equal(1, chat.Calls);
         Assert.Null(StoredText(s.ChildId, Friday));
+    }
+
+    /// <summary>
+    /// B-1431: the date the agent shows the model may stand in the text - day, month and year of the summarised day - and a digit
+    /// run too long for an <c>int</c> is a rule breach, not a crash. Red if month or year are missing from the allowed numbers (two
+    /// breaches for "27.11.2026"), or if the parse goes back to <c>int.Parse</c> (an <c>OverflowException</c>).
+    /// </summary>
+    [Fact]
+    public void Zahlencheck_laesst_das_Datum_zu_und_wirft_nie()
+    {
+        var day = new DateOnly(2026, 11, 27);
+        DailyEvaluationResponse[] rows =
+        [
+            new(day, 1, "Englisch", 1, 0, 0, 4, 1, 300, new Dictionary<string, int>(), 1, 0, false, null, null, false),
+        ];
+        var allowed = DaySummaryWriter.AllowedNumbers(day, rows);
+
+        Assert.Empty(DaySummaryWriter.Validate("Am 27.11.2026 hat er 4 Wörter richtig beantwortet.", allowed));
+        var huge = DaySummaryWriter.Validate("Er hat 123456789012 Wörter geübt.", allowed);
+        Assert.Contains(huge, v => v.Contains("123456789012", StringComparison.Ordinal));
     }
 }

@@ -29,11 +29,13 @@ namespace Pugling.Contracts.Supervisor;
 /// (B-535, B-1247). Never set on a day judged by the planner's tasks. Read live, never stored.</param>
 /// <param name="Summary">A few sentences about the whole day (B-739), the same on every subject row of that day; <c>null</c> when
 /// none was written. Prose beside the figures, written by the AI creator - it never replaces them.</param>
+/// <param name="SummaryStale">The summary was written before the day was last evaluated - a catch-up (B-1028) changed the figures after
+/// it (B-1432). The text stays readable; the next summary run replaces it.</param>
 public record DailyEvaluationResponse(
     DateOnly Day, int? SubjectId, string SubjectName, int NewWords, int ConsolidatedWords, int FellBackWords,
     int CorrectAnswers, int WrongAnswers, int PracticedSeconds, IReadOnlyDictionary<string, int> ErrorKinds,
     int DutiesMet, int DutiesMissed, bool Live, int? TasksPlanned, int? TasksStruck, bool PenaltyDormant,
-    string? Summary = null);
+    string? Summary = null, bool SummaryStale = false);
 
 /// <summary>Writes the summary of one evaluated day (B-739); a second write for the same day replaces the text.</summary>
 /// <param name="Text">A few sentences, trimmed; 1 to 1000 characters.</param>

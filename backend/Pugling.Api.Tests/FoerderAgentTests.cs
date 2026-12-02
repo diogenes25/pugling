@@ -18,7 +18,8 @@ namespace Pugling.Api.Tests;
 public class FoerderAgentTests(PuglingWebAppFactory factory) : IClassFixture<PuglingWebAppFactory>
 {
     private const string ChildPin = "2468";
-    private static readonly DateOnly Today = DateOnly.FromDateTime(DateTime.Now);
+    // The agent reads today in the learning day's zone (B-1432); the test names the tag the same way.
+    private static DateOnly Today => new AgentOptions().Today(TimeProvider.System);
 
     // Account 1 = the seeded father: creator and supervisor in one, as the agent runs at home.
     private HttpClient Authenticated() =>

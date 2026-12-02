@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.Extensions.Options;
 using Pugling.Agent.Creator.Briefing;
 using Pugling.Agent.Creator.Drafting;
 using Pugling.Agent.Creator.Images;
@@ -12,11 +13,15 @@ namespace Pugling.Agent.Creator;
 /// <see cref="ExamPlanner"/>, <see cref="PlanPlanner"/>, <see cref="UnitNotesFiller"/>, <see cref="ImageRun"/> and the
 /// strategies.
 /// </summary>
-/// <remarks><paramref name="summaries"/> is optional so that callers without a chat client of their own (the tests of the other
-/// verbs) need not build one; the host always registers it.</remarks>
+/// <remarks><paramref name="summaries"/> and <paramref name="agentOptions"/> are optional so that callers without a chat client of their
+/// own (the tests of the other verbs) need not build one; the host always registers both.</remarks>
 public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, CreatorPipeline pipeline, ExamPlanner exams,
-    PlanPlanner plans, UnitNotesFiller unitNotes, ImageRun images, PlanAssigner assigner, DaySummaryWriter? summaries = null)
+    PlanPlanner plans, UnitNotesFiller unitNotes, ImageRun images, PlanAssigner assigner, DaySummaryWriter? summaries = null,
+    IOptions<AgentOptions>? agentOptions = null)
 {
+    /// <summary>Today in the zone of the family's learning day, as the server reads it (B-1432).</summary>
+    private DateOnly Today => (agentOptions?.Value ?? new AgentOptions()).Today(TimeProvider.System);
+
     // Default values for the request when the command line is silent.
     private const int DefaultItemCount = 10;
 
@@ -486,7 +491,7 @@ public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, 
                 throw new AgentUsageException($"--mode weakness nimmt die schwachen Wörter des Kindes – --{other} geht nicht zusammen damit.");
 
         var request = await BuildRequestAsync(command, typeRequired: false, writes: true, ct);
-        var outcome = await new WeaknessRun(pipeline, creator).RunAsync(request, DateOnly.FromDateTime(DateTime.Now),
+        var outcome = await new WeaknessRun(pipeline, creator).RunAsync(request, Today,
             countGiven: command.Has("count"), ct);
 
         if (outcome.WeakWords.Count == 0)
@@ -518,7 +523,7 @@ public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, 
     {
         var writer = summaries ?? throw new InvalidOperationException("No DaySummaryWriter registered.");
         var childId = command.RequiredInt("child");
-        var day = ParseDate(command, "day") ?? DateOnly.FromDateTime(DateTime.Now).AddDays(-1);
+        var day = ParseDate(command, "day") ?? Today.AddDays(-1);
         var dryRun = command.Flag("dry-run");
         var outcome = await writer.RunAsync(childId, day, dryRun, ct);
 

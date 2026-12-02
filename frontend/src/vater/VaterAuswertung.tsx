@@ -147,22 +147,24 @@ export function tagesplanText(r: DailyEvaluation): string {
 /**
  * Die Zusammenfassung eines Tages (B-739): ein paar Sätze, die der KI-Creator nachts schreibt. Der Server hängt sie an jede
  * Fachzeile des Tages; gezeigt wird sie einmal je Tag. Ein laufender Tag hat keine – geschrieben wird nur zu einem
- * abgeschlossenen.
+ * abgeschlossenen. `veraltet`: ein Nachtrag hat die Zahlen nach dem Schreiben geändert (B-1432) – der Text bleibt lesbar.
  */
-export function tagesZusammenfassung(rows: DailyEvaluation[]): string | null {
-  return rows.find((r) => !r.live && r.summary)?.summary ?? null;
+export function tagesZusammenfassung(rows: DailyEvaluation[]): { text: string; veraltet: boolean } | null {
+  const row = rows.find((r) => !r.live && r.summary);
+  return row?.summary ? { text: row.summary, veraltet: row.summaryStale ?? false } : null;
 }
 
 /** Die Zeile unter den Fachzeilen eines Tages: neben den Zahlen, nie statt ihrer – und als Modelltext gekennzeichnet. */
 function zusammenfassungZeile(t: VerlaufTag) {
-  const text = tagesZusammenfassung(t.rows);
-  return text
+  const z = tagesZusammenfassung(t.rows);
+  return z
     ? [(
       <tr key={`${t.day}-zusammenfassung`} data-testid="tages-zusammenfassung">
         <td />
         <td colSpan={9}>
           <span className="muted">Zusammenfassung (vom KI-Creator, ohne Gewähr – maßgeblich sind die Zahlen): </span>
-          {text}
+          {z.text}
+          {z.veraltet && <span className="muted" data-testid="zusammenfassung-veraltet"> (geschrieben vor dem Nachtrag – die Zahlen haben sich seitdem geändert)</span>}
         </td>
       </tr>
     )]

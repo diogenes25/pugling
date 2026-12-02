@@ -54,4 +54,16 @@ public sealed class AgentOptions
     /// </summary>
     [Range(0, 3)]
     public int RepairAttempts { get; set; } = 1;
+
+    /// <summary>
+    /// The zone the family's learning day runs in - the same as the server's <c>LearningDay:TimeZone</c>. The nightly runs read
+    /// "today" and "yesterday" in it (B-1432), not from the machine's clock, so a day tag or a summary never lands on a neighbour
+    /// day of the server's evaluation.
+    /// </summary>
+    [Required]
+    public string TimeZone { get; set; } = "Europe/Berlin";
+
+    /// <summary>Today in <see cref="TimeZone"/>.</summary>
+    public DateOnly Today(TimeProvider time) =>
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(time.GetUtcNow().UtcDateTime, TimeZoneInfo.FindSystemTimeZoneById(TimeZone)));
 }

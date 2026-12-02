@@ -73,3 +73,25 @@ eine neue Route → Ratsche `FullRunTouchedActions` +1. Die Ratsche stand **nich
 - **Fragen an den Vater:** (1) B-1432: veraltete Zusammenfassung ausblenden, kennzeichnen oder beim Nachtrag löschen? (2) Retro-Vorschlag (DB)
   landen? (3) Die Windows-Aufgabenplanung für `create --mode weakness` und `summary` je Kind richtet der Lauf bewusst nicht ein – willst du
   sie, sobald B-739 abgenommen ist?
+
+## Antworten der Orchestrierung (2026-12-02)
+
+Stellvertretend auf Anweisung des Nutzers (Orchestrierung, 2026-12-02): (1) B-1432 **kennzeichnen** („geschrieben vor dem Nachtrag“, Flag vom
+Server; Agent-„heute“ in der Zone des Lerntags), (2) Retro-Vorschlag (DB) landet die Orchestrierung nach dem Merge in `pm-loop` – hier
+nicht angefasst, (3) Aufgabenplanung gewünscht nach Abnahme und Merge → [B-1433](backlog/B-1433-naechtliche-aufgabenplanung-ki-creator.md)
+(`idee`, Befehle je Kind). Auftrag: neuer Sprint, Fünfer-Zähler neu.
+
+## Sprint 2 — Ziel & Umfang
+
+**Sprint-Ziel:** Der Vater liest unter den Zahlen eines Tages nur Sätze, die zu diesen Zahlen passen – oder sieht, dass sie vor einem Nachtrag
+geschrieben wurden; der nächtliche Lauf scheitert nicht am Datum. Dazu B-739 bis zur Abnahme nachweisen.
+**Umfang:** B-1432, B-1430, B-1431; Nachweise für B-739 (Migrationsprobe an einer DB-Kopie, 17 Mutanten, E2E, Rollengang :5214, Re-Review).
+
+**Entwickler-Brief (vor dem ersten Edit, Freigabe 12):**
+- B-1432: `DailyEvaluationResponse` + `SummaryStale` (letzter optionaler Parameter, additiv) → `docs/openapi/v1.json` und `contract.ts`
+  neu erzeugen; **keine** neue Route (Ratsche `FullRunTouchedActions` bleibt 350), **keine** Migration (`EvaluatedDay.CreatedAt` und
+  `DailySummary.WrittenAt` stehen), kein neuer Fehlercode, keine `SchemaGuardTests`-Zeile. `AgentOptions` + `TimeZone`.
+- B-1430: Fensterprüfung in `DailySummaryService.SetAsync`; keine Torzeile.
+- B-1431: `DaySummaryWriter.AllowedNumbers`/`Validate`; keine Torzeile.
+- Vorhergesagte Pflichtzeilen dieses Sprints: **keine**. Jede rote Wächter-Meldung zählt darum nach Freigabe 11.
+

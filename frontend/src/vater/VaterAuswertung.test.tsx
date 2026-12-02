@@ -5,7 +5,7 @@ import type { DailyEvaluation } from "../lib/types";
 const row = (day: string, subjectId: number | null, extra: Partial<DailyEvaluation> = {}): DailyEvaluation => ({
   day, subjectId, subjectName: subjectId ? "Französisch" : "", newWords: 0, consolidatedWords: 0, fellBackWords: 0,
   correctAnswers: 1, wrongAnswers: 0, practicedSeconds: 0, errorKinds: {}, dutiesMet: 0, dutiesMissed: 0, live: false,
-  tasksPlanned: null, tasksStruck: null, penaltyDormant: false, summary: null, ...extra,
+  tasksPlanned: null, tasksStruck: null, penaltyDormant: false, summary: null, summaryStale: false, ...extra,
 });
 
 describe("verlaufTage (B-733, AK 7)", () => {
@@ -64,13 +64,14 @@ describe("pflichtText (B-1247 AK 5)", () => {
   });
 });
 
-describe("tagesZusammenfassung (B-739 AK 4)", () => {
-  // Rot, wenn die Zusammenfassung nicht gelesen wird (Z. 1), nur an der ersten Fachzeile gesucht wird (Z. 2) oder ein
-  // laufender Tag eine zeigt (Z. 3). Z. 4 ist Absichtserklärung: ohne Text keine Zeile.
-  it("nimmt den Text des abgeschlossenen Tages einmal, egal an welcher Fachzeile", () => {
-    expect(tagesZusammenfassung([row("2026-11-27", 1, { summary: "Ein guter Tag." })])).toBe("Ein guter Tag.");
-    expect(tagesZusammenfassung([row("2026-11-27", 1), row("2026-11-27", 2, { summary: "Zwei Fächer." })])).toBe("Zwei Fächer.");
+describe("tagesZusammenfassung (B-739 AK 4, B-1432 AK 3)", () => {
+  // Rot, wenn die Zusammenfassung nicht gelesen wird (Z. 1), nur an der ersten Fachzeile gesucht wird (Z. 2), ein laufender Tag
+  // eine zeigt (Z. 3) oder das Flag „veraltet“ verloren geht (Z. 5). Z. 4 ist Absichtserklärung: ohne Text keine Zeile.
+  it("nimmt den Text des abgeschlossenen Tages einmal, egal an welcher Fachzeile, samt Veraltet-Flag", () => {
+    expect(tagesZusammenfassung([row("2026-11-27", 1, { summary: "Ein guter Tag." })])).toEqual({ text: "Ein guter Tag.", veraltet: false });
+    expect(tagesZusammenfassung([row("2026-11-27", 1), row("2026-11-27", 2, { summary: "Zwei Fächer." })])?.text).toBe("Zwei Fächer.");
     expect(tagesZusammenfassung([row("2026-11-30", 1, { live: true, summary: "zu früh" })])).toBeNull();
     expect(tagesZusammenfassung([row("2026-11-27", 1)])).toBeNull();
+    expect(tagesZusammenfassung([row("2026-11-27", 1, { summary: "Alt.", summaryStale: true })])).toEqual({ text: "Alt.", veraltet: true });
   });
 });

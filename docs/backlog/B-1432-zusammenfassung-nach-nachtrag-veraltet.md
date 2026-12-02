@@ -1,10 +1,10 @@
 ---
-tags: [typ/story, status/idee, bereich/auswertung, rolle/supervisor]
+tags: [typ/story, status/in-arbeit, bereich/auswertung, rolle/supervisor]
 aliases: [Veraltete Zusammenfassung nach Nachtrag]
-status: idee
+status: in-arbeit
 prio: P3
 art: Wunsch
-groesse: ""
+groesse: S
 wo: beides
 migration: nein
 vertragsbruch: nein
@@ -30,6 +30,27 @@ Hinweis des `pugling-reviewer` im Nachtlauf d vom 2026-12-03 (B-739, 🟢). B-73
 Daneben (🟢): Der Agent bildet „heute“/„gestern“ aus der Uhr des Rechners (`DateTime.Now`), der Server aus `LearningDay`; zu Hause gleich,
 `FoerderAgentTests` kann um Mitternacht flattern.
 
-## Offene Frage an den Vater
+## Entscheidungen
 
-Ausblenden, kennzeichnen („geschrieben vor dem Nachtrag“) oder beim Nachtrag löschen? Produktentscheidung – nicht autonom.
+Stellvertretend auf Anweisung des Nutzers (Orchestrierung, 2026-12-02: „Beantworte die offenen Fragen der 4 Läufe nach deinen eigenen
+Empfehlungen“):
+
+1. **Kennzeichnen, nicht ausblenden, nicht löschen.** Ist `DailySummary.WrittenAt` älter als die jüngste Auswertung des Tages
+   (`EvaluatedDay.CreatedAt`), zeigt das Vater-Web die Sätze mit dem Hinweis „geschrieben vor dem Nachtrag“. Der Text bleibt lesbar, der
+   nächste `summary`-Lauf überschreibt ihn.
+2. **Der Server liefert das Flag**, der Client stellt nur dar (additives Feld an `DailyEvaluationResponse`).
+3. **Der 🟢-Nebenbefund wird mitbehoben:** Der Agent bildet „heute“ nicht mehr aus der Rechneruhr, sondern in der Zone des Lerntags
+   (`Agent:TimeZone`, Vorgabe `Europe/Berlin` wie `LearningDay:TimeZone`).
+
+## Akzeptanzkriterien
+
+1. Nach einem Nachtrag zum Tag (neue Antwort mit diesem Tag, Tag wird neu ausgewertet) trägt jede Zeile des Tages `summaryStale: true`; ohne
+   Nachtrag `false`. *Rot, wenn* der Vergleich fehlt oder umgekehrt ist.
+2. Ein neuer `summary`-Lauf nach dem Nachtrag macht das Flag wieder `false`. *Rot, wenn* das Flag hängen bleibt.
+3. Das Vater-Web zeigt bei `summaryStale` den Hinweis „geschrieben vor dem Nachtrag“ neben dem Text. *Rot, wenn* der Hinweis fehlt.
+4. Der Agent nimmt „heute“ aus der Zone `Agent:TimeZone`. *Absichtserklärung* (die Uhr lässt sich im Agenten-Test nicht verstellen).
+
+## Verlauf
+
+- **2026-12-02** — angelegt im Nachtlauf d (Review-Hinweis zu B-739); Entscheidungen stellvertretend auf Anweisung des Nutzers (Orchestrierung,
+  2026-12-02) → direkt `in-arbeit` im Sprint 2 von Nachtlauf d (S, keine Migration, additiver Vertrag).

@@ -1,10 +1,10 @@
 ---
-tags: [typ/story, status/idee, bereich/auswertung, bereich/ki-agent, rolle/supervisor]
+tags: [typ/story, status/in-arbeit, bereich/auswertung, bereich/ki-agent, rolle/supervisor]
 aliases: [Zusammenfassung außerhalb des 28-Tage-Fensters]
-status: idee
+status: in-arbeit
 prio: P3
 art: Defekt
-groesse: ""
+groesse: XS
 wo: backend
 migration: nein
 vertragsbruch: nein
@@ -36,3 +36,22 @@ Gefunden vom `pugling-reviewer` im Nachtlauf d vom 2026-12-03 (B-739, 🟡), **n
 
 Entweder die Fensterprüfung einziehen (`day < Today - WindowDays` → `null`) und im Test eine alte gespeicherte Zeile säen, oder das Versprechen
 aus Doku, Meldung und Agententext streichen. Welche Richtung: beim Grillen (`art: Defekt`, autonom grillbar).
+
+## Entscheidungen
+
+Autonom gegrillt (Freigabe 1, `art: Defekt`):
+
+1. **Das Versprechen gilt, der Code zieht nach:** `SetAsync` lehnt einen Tag vor dem 28-Tage-Fenster ab (`409 day_not_evaluated`), auch
+   wenn er noch gespeicherte Zeilen hat. Begründung: Doku, Meldung und Agententext sagen es schon; die Auswertung zeigt nur das Fenster, ein
+   Text dahinter stünde nirgends sichtbar. Verworfen: das Versprechen streichen (vier Stellen Text statt einer Zeile Code).
+
+## Akzeptanzkriterien
+
+1. Ein Tag 35 Tage zurück mit gespeicherter Zeile nimmt keine Zusammenfassung (`409 day_not_evaluated`, nichts gespeichert). *Rot, wenn* die
+   Fensterprüfung fehlt.
+2. Der älteste Tag im Fenster (heute − 28) nimmt eine an. *Rot, wenn* die Grenze um einen Tag zu eng ist.
+
+## Verlauf
+
+- **2026-12-02** — angelegt im Nachtlauf d (Reviewer-Fund zu B-739); `idee` → `in-arbeit` in Sprint 2 von Nachtlauf d (autonom gegrillt
+  und geschätzt nach Freigabe 1, XS, keine Migration).

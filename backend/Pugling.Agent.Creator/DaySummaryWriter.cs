@@ -85,19 +85,20 @@ public sealed partial class DaySummaryWriter(IChatClient chat, SupervisorApi sup
         if (sentences > MaxSentences)
             violations.Add($"Der Text hat {sentences} Sätze, höchstens {MaxSentences} sind erlaubt.");
         // A number the day does not hold is a made-up figure next to the real ones.
-        foreach (var number in Number().Matches(text).Select(m => int.Parse(m.Value, CultureInfo.InvariantCulture)).Distinct())
-            if (!allowed.Contains(number))
-                violations.Add($"Die Zahl {number} steht nicht in der Auswertung – nenne nur Zahlen aus der Auswertung.");
+        // A digit run too long for an int is no figure of the day either - a breach, never a crash (B-1431).
+        foreach (var digits in Number().Matches(text).Select(m => m.Value).Distinct())
+            if (!int.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out var number) || !allowed.Contains(number))
+                violations.Add($"Die Zahl {digits} steht nicht in der Auswertung – nenne nur Zahlen aus der Auswertung.");
         return violations;
     }
 
     /// <summary>
     /// The figures a sentence may name: every count of the day's rows, the practice time in whole minutes (rounded either
-    /// way), the number of subjects and the day of the month.
+    /// way), the number of subjects and the date the facts open with - day, month and year (B-1431).
     /// </summary>
     public static IReadOnlySet<int> AllowedNumbers(DateOnly day, IReadOnlyList<DailyEvaluationResponse> rows)
     {
-        var numbers = new HashSet<int> { day.Day, rows.Count };
+        var numbers = new HashSet<int> { day.Day, day.Month, day.Year, rows.Count };
         foreach (var r in rows)
         {
             numbers.UnionWith([r.NewWords, r.ConsolidatedWords, r.FellBackWords, r.CorrectAnswers, r.WrongAnswers,

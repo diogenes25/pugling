@@ -154,4 +154,16 @@ test("Der Vater liest die Zusammenfassung des Vortags neben den Zahlen", async (
   const alle = await zeilen.allTextContents();
   const idx = alle.findIndex((z) => z.includes(formatDate(gestern)) && z.includes(`Zusammenfassungsfach ${run}`));
   expect(alle[idx + 1]).toContain(text);
+  await expect(verlauf.getByTestId("zusammenfassung-veraltet")).toHaveCount(0);
+
+  // B-1432: ein zweiter Nachtrag für gestern ändert die Zahlen nach dem Schreiben – die Sätze bleiben, mit Hinweis.
+  const nachtrag = await postId(request, prac, vater, { day: gestern });
+  const karte = await (await request.get(`${prac}/${nachtrag}/next`, { headers: vater })).json();
+  if (!karte.done) {
+    const res = await request.post(`${prac}/${nachtrag}/review`, { headers: vater, data: { itemIndex: karte.card.itemIndex, givenAnswer: `owl${run}` } });
+    expect(res.ok(), await res.text()).toBeTruthy();
+  }
+  await page.reload();
+  await expect(verlauf.getByTestId("tages-zusammenfassung")).toContainText(text);
+  await expect(verlauf.getByTestId("zusammenfassung-veraltet")).toContainText("geschrieben vor dem Nachtrag");
 });

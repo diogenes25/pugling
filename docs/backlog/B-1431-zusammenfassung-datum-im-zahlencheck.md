@@ -1,10 +1,10 @@
 ---
-tags: [typ/story, status/idee, bereich/ki-agent, rolle/creator, rolle/supervisor]
+tags: [typ/story, status/in-arbeit, bereich/ki-agent, rolle/creator, rolle/supervisor]
 aliases: [Zahlencheck der Zusammenfassung verwirft das Datum]
-status: idee
+status: in-arbeit
 prio: P3
 art: Defekt
-groesse: ""
+groesse: XS
 wo: backend
 migration: nein
 vertragsbruch: nein
@@ -35,3 +35,22 @@ Gefunden vom `pugling-reviewer` im Nachtlauf d vom 2026-12-03 (B-739, 🟡), **n
 
 `day.Month`/`day.Year` erlauben oder das Datum ohne Ziffern zeigen; `int.TryParse` und eine nicht lesbare Zahl als Verstoß. Ein Fall in den
 Agenten-Tests (`ZusammenfassungTests`) mit Datum im Entwurf.
+
+## Entscheidungen
+
+Autonom gegrillt (Freigabe 1, `art: Defekt`):
+
+1. **Monat und Jahr des Tages sind erlaubte Zahlen**, wie schon der Tag selbst: der Agent zeigt dem Modell das Datum, also darf es stehen.
+   Verworfen: das Datum ohne Ziffern zeigen (das Modell schriebe es trotzdem).
+2. **Eine Ziffernfolge, die kein `int` ist, ist ein Regelverstoß**, keine Ausnahme (`int.TryParse`).
+
+## Akzeptanzkriterien
+
+1. „Am 27.11.2026 …“ besteht den Zahlencheck für den 27.11.2026. *Rot, wenn* Monat oder Jahr fehlen.
+2. Eine Zahl mit 12 Stellen ergibt einen Verstoß statt einer Ausnahme. *Rot, wenn* `int.Parse` zurückkehrt.
+3. Eine erfundene Zahl bleibt ein Verstoß (Bestand, B-739). *Absichtserklärung* – hält schon `Erfundene_Zahl_geht_in_die_Reparatur_Runde`.
+
+## Verlauf
+
+- **2026-12-02** — angelegt im Nachtlauf d (Reviewer-Fund zu B-739); `idee` → `in-arbeit` in Sprint 2 von Nachtlauf d (autonom gegrillt
+  und geschätzt nach Freigabe 1, XS, keine Migration).

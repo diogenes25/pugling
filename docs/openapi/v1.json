@@ -39687,6 +39687,11 @@
               "string"
             ],
             "description": "A few sentences about the whole day (B-739), the same on every subject row of that day; \u0060null\u0060 when\nnone was written. Prose beside the figures, written by the AI creator - it never replaces them."
+          },
+          "summaryStale": {
+            "type": "boolean",
+            "description": "The summary was written before the day was last evaluated - a catch-up (B-1028) changed the figures after\nit (B-1432). The text stays readable; the next summary run replaces it.",
+            "default": false
           }
         },
         "description": "One day and subject of a child (B-733). A closed day is stored once and never recomputed; Live marks\ntoday\u0027s row, computed on reading and not stored. A day without a row is a gap (no practice, no duty owed), not a zero."
