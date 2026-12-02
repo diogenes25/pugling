@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/frontend, bereich/training, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/frontend, bereich/training, rolle/student]
 aliases: [Learning Queue, Lern-Warteschlange, Heute-Woche-Überfällig]
-status: in-arbeit
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: L
@@ -11,7 +11,7 @@ vertragsbruch: nein
 quelle: docs/khan-academy-vergleich-plan.md#wo-khan-weiter-ist
 grund: ""
 ersetzt_durch: []
-wartet_auf: "Nutzer: B-1414 (eine Zeile oder zwei) entscheiden; B-1410–B-1413 beheben, Mutantenprobe und Rollengang nachholen – Nachtlauf Spur b endete am Fünfer-Zähler"
+wartet_auf: ""
 ---
 
 # B-220 · Eine Learning Queue in der Sohn-Arcade: heute, diese Woche, überfällig
@@ -298,3 +298,43 @@ die Story nicht baubar. Malus-Regeln, Münzwerte und Pflichten bleiben außerhal
 - **2026-12-03** — **Rollengang nicht gelaufen** (Halt vor Step 6). Belegt ist nur: Suite, Vitest, Typecheck (Zahlen und Ratsche 341 → 348 im
   Protokoll). Ein Mensch muss noch als Sohn die Startseite öffnen und den Block lesen (Gruppen, Preis, „freiwillig“, Weg in
   die Position); dazu Tab-Fokus (B-1411) und Vorlesen (B-1412). Stufe bleibt `in-arbeit`.
+- **2026-12-02** — offene Fragen beantwortet stellvertretend auf Anweisung des Nutzers (Orchestrierung, 2026-12-02): (1) B-1414 → eine Zeile je Position, auf dem Server zusammengeführt; (2) eine einmalige Mission bleibt unter „heute“ mit „ohne Frist“ – Münzen und Missionen sind Friedrichs Hebel und sollen sichtbar bleiben; (3) Retro-Vorschlag: die Nachbar-Checkliste landet die Orchestrierung nach dem Merge in `frontend/CLAUDE.md`, der Vitest-Wächter wird als Idee abgelegt ([B-1416](B-1416-arcade-a11y-waechter-links-und-fokus.md)). Sprint 2 baut B-1414 und B-1410–B-1413.
+- **2026-12-02** — **Mutantenprobe (Sprint 2, nach dem letzten Code-Edit, `mutant-probe.py`, Debug, `KindQueueTests`):** 25 von 26
+  Backend-Fällen rot am gemeinten Test, Grundlinie vorher und nachher grün.
+
+  | Fall | Mutante | gemessen |
+  | --- | --- | --- |
+  | AK 1 Preis | `s.OwesDuty ? s.PenaltyCoins : 0` → `0` | rot |
+  | Preistor (B-1022) | → `s.PenaltyCoins` | rot |
+  | AK 2 Woche | `PeriodEnd`: `PeriodRange(cadence, day).To` → `day` | rot |
+  | AK 3/8 erfüllt | `if (duty && !s.GoalMet)` → `if (duty)` | rot |
+  | AK 4 vor heute | `p.DueOn < day.Day` → `<=` | rot |
+  | Risiko 2 nie gelernt | `&& p.IntroducedAt != null` weg | rot |
+  | AK 5 frei | Kartenzeile `duty` → `true` | rot |
+  | AK 6 ohne Datum | `UntilDone or None => null` → `None => null` | rot |
+  | AK 6 danach weg | Listenfilter in `ComputeDayAsync` weg; zweite Probe `HasDutyOn`-Ende weg | **grün (abweichend)** |
+  | AK 7 Filter | `[ServiceFilter(typeof(ChildOwnershipFilter))]` → `[ApiExplorerSettings(GroupName = …)]` | rot (erste Fassung „auskommentiert“ kompilierte nicht: IDE0005) |
+  | AK 9 ×3 | Preis-Ordnung weg / Fach vor Preis / Fach-Gleichstand weg | rot ×3 |
+  | Missionen | `!m.Completed` weg; `day.AddDays(left)` → `day` | rot ×2 |
+  | Ziele | `== Overdue` → `!= Achieved`; Vorfilter `DueDate < day` → `== null` | rot ×2 |
+  | Nacharbeit (Review 1, 2) | `&& !p.Remediation` weg; `cards` ohne Nacharbeit-Ausnahme | rot ×2 |
+  | Pool, gespielte Übung | Schnitt mit der Runde weg; `ExerciseId == played` weg | rot ×2 |
+  | B-1414 (5 Fälle) | siehe Verlauf B-1414 | rot ×5 |
+
+  **AK 6 „danach weg“ ist kein Beleg dieser Story:** nach `CompletedOn` halten drei bestehende Regeln die Pflicht unabhängig
+  voneinander aus der Liste (Listenfilter, `HasDutyOn` in `CadenceOn`, Erfüllt-Regel) – eine einzelne Mutante macht den Fall
+  nicht rot. Die Queue fügt keine eigene Regel hinzu (sie liest `Cadence`/`GoalMet`); die Regel selbst halten die Tests von
+  B-636. Frontend (Vitest, `Warteschlange.test.tsx` + `tagessichtWeg.test.tsx`): 13 von 13 rot, darunter AK 10 „Block auf der
+  Startseite“ (`{null}` → rot) und „unbekannte Art still überspringen“ (Filter weg → rot).
+- **2026-12-02** — **Rollengang Sohn an der Kopie der echten DB** (`kopie-server.sh`, Port 5212, Vite 5178, Browser-Pane,
+  375 px): als Theodor angemeldet; Block „Was steht an?“ mit „Heute“ (14), „Diese Woche“ (3), „Überfällig“ (2); Pflichtzeilen mit
+  „sonst −20 Münzen“ und „+ 16 Karten fällig · davon welche schon überfällig“; der Tipp auf eine Pflicht führt nach
+  `/sohn/practice/100`; Tab-Fokus mit Rahmen (B-1411). Kein horizontales Scrollen. **Fund:** der Block ist auf echten Daten
+  2128 px hoch und schiebt den ersten Fach-Pfad auf 2447 px – Produktfrage, als [B-1418](B-1418-warteschlange-laenge-und-platz.md)
+  (`Frage`) angelegt, nicht selbst umgebaut. Maschinenweg: `e2e/warteschlange.spec.ts` (neu) und die Startseiten-Specs.
+  **Bestandstest angepasst:** `e2e/pfad.spec.ts` sicherte „keine Mission auf der Startseite“ (B-525, 2026-11-13); Entscheidung 3
+  dieser Story (2026-11-19, jünger) nimmt offene Missionen in die Warteschlange auf. Die Spec prüft jetzt, dass die Mission auf
+  der Startseite genau einmal steht, und zwar in der Warteschlange – die Tafel bleibt unter „Erfolge“.
+- **2026-12-02** — **abgenommen** (Nachtlauf Spur b, Sprint 2). Suite 2989/2989 `exit=0`, Abdeckung 348/348; Vitest 1616/1616;
+  E2E voll: 214/214 bestanden (exit=0, 15,4 min; erster voller Lauf 211/214 – zwei Specs wegen des doppelten Titels angepasst, `full-flow` war Last und allein grün), darunter `e2e/warteschlange.spec.ts`.. Sohn: abgenommen für AK 1–10, offen bleibt allein die Frage nach Platz und Länge (B-1418). Vater und
+  Creator: Regressionszeugen (Suite grün, keine Route ihrer Ebene im Diff).

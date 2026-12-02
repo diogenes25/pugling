@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import "../lib/i18n";
@@ -218,5 +218,42 @@ describe("Warteschlange auf der Startseite", () => {
     expect(await screen.findByText(/Was ansteht, ließ sich nicht laden/)).toBeTruthy();
     expect(screen.getByRole("link", { name: /^Pfad-Knoten/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Nochmal versuchen" })).toBeTruthy();
+  });
+
+  it("zeigt eine offene Mission auch ohne Plan (B-1415)", async () => {
+    // Rot, wenn der Zweig „Noch keine Mission“ die Warteschlange wieder weglässt – die Mission hängt am Kind, nicht am Plan.
+    today.mockResolvedValue({ ...sicht(), positions: [], goalsTotal: 0, rewardGoalsTotal: 0 });
+    queue.mockResolvedValueOnce({
+      ...LEERE_SCHLANGE,
+      today: [{ kind: "mission", title: "Fünf richtig heute", subjectName: "", dueBy: "2026-11-17", duty: false,
+        penaltyCoins: 0, count: 5, cadence: "None", missionId: 9 } as QueueResponse["today"][number]],
+    });
+    render(<MemoryRouter><SohnHome /></MemoryRouter>);
+    expect(await screen.findByText("Fünf richtig heute")).toBeTruthy();
+    expect(screen.getByText("Noch keine Mission")).toBeTruthy();
+  });
+
+  it("zeigt ohne Plan und ohne offenen Eintrag keinen Block", async () => {
+    // Rot, wenn die Prüfung „trägt die Warteschlange etwas?“ im Zweig ohne Plan fehlt – dann stünde „Nichts offen“ unter
+    // „Noch keine Mission“.
+    today.mockResolvedValue({ ...sicht(), positions: [], goalsTotal: 0, rewardGoalsTotal: 0 });
+    queue.mockResolvedValueOnce(LEERE_SCHLANGE);
+    render(<MemoryRouter><SohnHome /></MemoryRouter>);
+    await screen.findByText("Noch keine Mission");
+    await act(async () => {});
+    expect(screen.queryByRole("region", { name: "Was steht an?" })).toBeNull();
+  });
+
+  it("behält den Fehlerkasten, während die Wiederholung lädt (B-1410)", async () => {
+    // Rot, wenn der Kasten beim Tippen auf „Nochmal versuchen“ aushängt (Fehler gelöscht, noch keine Daten) – dann wäre
+    // auch der gesperrte Knopf weg, und das Kind sähe nicht, dass etwas passiert.
+    today.mockResolvedValue(sicht());
+    queue.mockRejectedValueOnce(new Error("kaputt")).mockReturnValueOnce(new Promise<QueueResponse>(() => {}));
+    render(<MemoryRouter><SohnHome /></MemoryRouter>);
+    await screen.findByText(/Was ansteht, ließ sich nicht laden/);
+    fireEvent.click(screen.getByRole("button", { name: "Nochmal versuchen" }));
+    await act(async () => {});
+    expect(screen.getByText(/Was ansteht, ließ sich nicht laden/)).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Nochmal versuchen" }) as HTMLButtonElement).disabled).toBe(true);
   });
 });

@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/qualitaet, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/qualitaet, rolle/student]
 aliases: [Warteschlange Komponententests schärfen]
-status: idee
+status: abgenommen
 prio: P3
 art: Defekt
 groesse: XS
@@ -38,3 +38,5 @@ Frontend: Reihenfolge, unbekannte Art, Link je Art, „freiwillig“, Frist je F
 ## Verlauf
 
 - **2026-12-03** — angelegt (Review-Fund zu B-220, Nachtlauf Spur b; Lauf nach Zähler > 5 beendet).
+- **2026-12-02** — ausformuliert, gegrillt (Defekt, autonom nach Freigabe 1: der Abschnitt „Was zu tun ist“ trägt die eine Reparatur), geschätzt (XS, frontend, keine Migration) und in-arbeit (Nachtlauf Spur b, Sprint 2).
+- **2026-12-02** — abgenommen (Nachtlauf Spur b, Sprint 2): Neue Fälle „zeigt die Reihenfolge des Servers, ohne neu zu sortieren“ (Mutante Sortierung nach Preis → rot), „führt Pflicht und Karten in den Weg ihrer Position und merkt deren Plan“ (Mutanten Link nur für `duty` → rot, `setPlanId` weg → rot); der alte Reihenfolge-Fall ist als Absichtserklärung beschriftet. Frontend-Re-Review ohne Fund ab 🟡.

@@ -36,23 +36,31 @@ public class ChildQueueService(PuglingDbContext db, PositionProgressService prog
 
         var childDay = await progress.ComputeChildDayAsync(childId, day, ct);
         var overdueCards = await progress.OverdueCardsAsync(childDay, ct);
+        // A remediation (B-635) plays its open tasks, not the Leitner due list: its due count is no work of its round, so it
+        // shows no cards - the duty line itself is the remediation.
+        var ids = childDay.Positions.Select(s => s.PositionId).ToList();
+        var remediations = (await db.PlanPositions.AsNoTracking().Where(p => ids.Contains(p.Id) && p.Remediation)
+            .Select(p => p.Id).ToListAsync(ct)).ToHashSet();
         foreach (var s in childDay.Positions)
         {
             var duty = s.Cadence != GoalCadence.None;
+            var cards = s.UseLeitner && !remediations.Contains(s.PositionId) ? s.DueCount : 0;
+            var late = overdueCards.ContainsKey(s.PositionId);
             // A met goal has nothing left to do; a closed period never shows here, it is already booked (AK 3, AK 4).
             if (duty && !s.GoalMet)
             {
                 var dueBy = PositionProgressService.PeriodEnd(s.Cadence, day);
-                // The price only where the settlement would charge it - the same gate as the deadline on the path (B-1022).
+                // One line per position (B-1414): the open goal carries its cards, and late cards do not move it out of its
+                // group - the goal comes first. The price only where the settlement would charge it, the same gate as the
+                // deadline on the path (B-1022).
                 entries.Add((dueBy is { } end && end > day ? Group.ThisWeek : Group.Today,
-                    new QueueEntry(Kinds.Duty, s.ExerciseTitle, s.SubjectName, dueBy, true, s.OwesDuty ? s.PenaltyCoins : 0, 0,
-                        s.Cadence, s.PositionId, s.PlanId)));
+                    new QueueEntry(Kinds.Duty, s.ExerciseTitle, s.SubjectName, dueBy, true, s.OwesDuty ? s.PenaltyCoins : 0, cards,
+                        s.Cadence, s.PositionId, s.PlanId, CardsOverdue: late)));
             }
-
-            // The price of a duty stands on its duty entry once; its cards are the way to it, not a second charge.
-            if (s.UseLeitner && s.DueCount > 0)
-                entries.Add((overdueCards.ContainsKey(s.PositionId) ? Group.Overdue : Group.Today,
-                    new QueueEntry(Kinds.Cards, s.ExerciseTitle, s.SubjectName, day, duty, 0, s.DueCount, GoalCadence.None,
+            // Without an open goal the cards stand alone: a free position, or one whose goal is met - never charged.
+            else if (cards > 0)
+                entries.Add((late ? Group.Overdue : Group.Today,
+                    new QueueEntry(Kinds.Cards, s.ExerciseTitle, s.SubjectName, day, duty, 0, cards, GoalCadence.None,
                         s.PositionId, s.PlanId)));
         }
 

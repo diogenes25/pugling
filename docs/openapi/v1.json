@@ -52663,7 +52663,7 @@
         "properties": {
           "kind": {
             "type": "string",
-            "description": "What the entry is - an open set, a client skips a kind it does not know: \u0060duty\u0060 (an open goal of a\nposition), \u0060cards\u0060 (a position\u0027s due cards), \u0060mission\u0060 (an open mission), \u0060objective\u0060 (an overdue objective)."
+            "description": "What the entry is - an open set, a client skips a kind it does not know: \u0060duty\u0060 (an open goal of a\nposition, with its due cards), \u0060cards\u0060 (the due cards of a position without an open goal - a free one or one whose\ngoal is met), \u0060mission\u0060 (an open mission), \u0060objective\u0060 (an overdue objective). A position is one entry at most\n(B-1414)."
           },
           "title": {
             "type": "string",
@@ -52700,7 +52700,7 @@
               "integer",
               "string"
             ],
-            "description": "How much is left: the cards the learn round brings today for \u0060cards\u0060 (in \u0022overdue\u0022 too - the\nlate ones are among them), the steps still missing for \u0060mission\u0060, otherwise 0.",
+            "description": "How much is left: the cards the learn round brings today for \u0060duty\u0060 and \u0060cards\u0060 (in\n\u0022overdue\u0022 too - the late ones are among them), the steps still missing for \u0060mission\u0060, otherwise 0.",
             "format": "int32"
           },
           "cadence": {
@@ -52746,6 +52746,11 @@
             ],
             "description": "The objective of an \u0060objective\u0060 entry.",
             "format": "int32"
+          },
+          "cardsOverdue": {
+            "type": "boolean",
+            "description": "A \u0060duty\u0060 entry whose position has cards due before today (B-1414): the duty keeps its group -\nthe goal comes first - and the child is told the cards are late. A \u0060cards\u0060 entry says the same by standing under\n\u0022overdue\u0022; false for every other entry.",
+            "default": false
           }
         },
         "description": "One entry of the child\u0027s queue (B-220). Within a group the entries are ordered by PenaltyCoins, highest\nfirst, then by subject; entries without a price come last."
@@ -52786,14 +52791,14 @@
             "items": {
               "$ref": "#/components/schemas/QueueEntry"
             },
-            "description": "Due later this week: weekly duties until Sunday and missions ending after today."
+            "description": "Due later this week: weekly duties until Sunday (one with late cards stays here, marked\n\u0060CardsOverdue\u0060) and missions ending after today."
           },
           "overdue": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/QueueEntry"
             },
-            "description": "Cards due before today and objectives past their due date."
+            "description": "Cards due before today of a position without an open goal, and objectives past their due date."
           }
         },
         "description": "The child\u0027s learning queue (B-220): what is due today, later this week and already overdue, each group ordered by what\ndoing nothing costs. It only reads - the duties come from the same computation as TodayResponse, so both\nname the same goals as met. A duty whose period has closed is not in it: it is booked and cannot be made up, so only\ncards and objectives are ever overdue."

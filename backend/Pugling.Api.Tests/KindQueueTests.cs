@@ -62,6 +62,12 @@ public class KindQueueTests : IClassFixture<PuglingWebAppFactory>
         db.SaveChanges();
     }
 
+    private int PlanOf(int positionId)
+    {
+        using var scope = factory.Services.CreateScope();
+        return scope.ServiceProvider.GetRequiredService<PuglingDbContext>().PlanPositions.Single(p => p.Id == positionId).StudyPlanId;
+    }
+
     private void SetDueOn(int positionId, DateOnly dueOn) =>
         Write(db => { foreach (var p in db.PositionItemProgress.Where(p => p.PlanPositionId == positionId)) p.DueOn = dueOn; });
 
@@ -153,17 +159,19 @@ public class KindQueueTests : IClassFixture<PuglingWebAppFactory>
     }
 
     /// <summary>
-    /// AK 4: a card due before today makes the position's cards overdue; yesterday's missed daily duty is no entry at all -
-    /// its period is booked. Red when the overdue query compares with "today or earlier", or when a duty is called overdue.
+    /// AK 4: a card due before today makes a free position's cards overdue, one due today does not; yesterday's missed daily
+    /// duty is no entry at all - its period is booked. Red when the overdue query compares with "today or earlier", or when a
+    /// duty is called overdue.
     /// </summary>
     [Fact]
     public async Task Karte_Vor_Heute_Faellig_Ist_Ueberfaellig_Pflicht_Nie()
     {
         var c = await ChildAsync();
-        var (_, late) = Position(c, GoalCadence.Daily, penalty: 10);
+        var (_, late) = Position(c, GoalCadence.None, penalty: 0);
         SetDueOn(late, Today.AddDays(-1));
         var (_, onTime) = Position(c, GoalCadence.None, penalty: 0);
         SetDueOn(onTime, Today);
+        var (_, missed) = Position(c, GoalCadence.Daily, penalty: 10);
 
         var queue = await QueueAsync(c);
 
@@ -175,8 +183,69 @@ public class KindQueueTests : IClassFixture<PuglingWebAppFactory>
         // should a later kind of entry bring one.
         Assert.DoesNotContain(Group(queue, "overdue"), e => e.GetProperty("kind").GetString() == "duty");
         // The missed duty of yesterday is no second entry: the one duty entry is today's period.
-        var duty = Assert.Single(All(queue), e => Is(e, "duty", late));
+        var duty = Assert.Single(All(queue), e => Is(e, "duty", missed));
         Assert.Equal("2026-11-18", DueBy(duty));
+    }
+
+    /// <summary>
+    /// B-1414 AK 1: an open duty with due cards is one line - the duty with its price and the cards as its count, no cards line
+    /// of the same position. Red when the cards line comes back or the duty drops the count.
+    /// </summary>
+    [Fact]
+    public async Task Pflicht_Mit_Karten_Ist_Eine_Zeile()
+    {
+        var c = await ChildAsync();
+        var (_, pos) = Position(c, GoalCadence.Daily, penalty: 20);
+
+        var queue = await QueueAsync(c);
+
+        var line = Assert.Single(All(queue), e => e.GetProperty("positionId").ValueKind == JsonValueKind.Number
+            && e.GetProperty("positionId").GetInt32() == pos);
+        Assert.Equal("duty", line.GetProperty("kind").GetString());
+        Assert.Equal(20, line.GetProperty("penaltyCoins").GetInt32());
+        Assert.Equal(2, line.GetProperty("count").GetInt32());
+        JsonAssert.False(line, "cardsOverdue");
+    }
+
+    /// <summary>
+    /// B-1414 AK 2: late cards of a duty position leave the duty in its group - "today" - and only mark it; "overdue" carries no
+    /// line of that position. Red when the duty moves to "overdue" or the mark is missing.
+    /// </summary>
+    [Fact]
+    public async Task Ueberfaellige_Karten_Einer_Pflicht_Bleiben_Bei_Heute()
+    {
+        var c = await ChildAsync();
+        var (_, pos) = Position(c, GoalCadence.Daily, penalty: 10);
+        SetDueOn(pos, Today.AddDays(-1));
+
+        var queue = await QueueAsync(c);
+
+        var duty = Assert.Single(Group(queue, "today"), e => Is(e, "duty", pos));
+        JsonAssert.True(duty, "cardsOverdue");
+        Assert.Equal(2, duty.GetProperty("count").GetInt32());
+        Assert.DoesNotContain(Group(queue, "overdue"), e => e.GetProperty("positionId").ValueKind == JsonValueKind.Number
+            && e.GetProperty("positionId").GetInt32() == pos);
+    }
+
+    /// <summary>
+    /// B-1414 AK 3: once the duty is met its due cards stand alone again, without a price. Red when the cards vanish with the
+    /// duty (a merge that only ever builds the duty line).
+    /// </summary>
+    [Fact]
+    public async Task Erfuellte_Pflicht_Behaelt_Ihre_Karten()
+    {
+        var c = await ChildAsync();
+        var (plan, pos) = Position(c, GoalCadence.Daily, penalty: 10);
+        await PassTestAsync(c, plan, pos);
+        SetDueOn(pos, Today);
+
+        var queue = await QueueAsync(c);
+
+        var cards = Assert.Single(All(queue), e => e.GetProperty("positionId").ValueKind == JsonValueKind.Number
+            && e.GetProperty("positionId").GetInt32() == pos);
+        Assert.Equal("cards", cards.GetProperty("kind").GetString());
+        Assert.Equal(0, cards.GetProperty("penaltyCoins").GetInt32());
+        JsonAssert.True(cards, "duty");
     }
 
     /// <summary>
@@ -302,8 +371,47 @@ public class KindQueueTests : IClassFixture<PuglingWebAppFactory>
 
         var queue = await QueueAsync(c);
 
-        Assert.DoesNotContain(Group(queue, "overdue"), e => Is(e, "cards", pos));
-        Assert.Contains(Group(queue, "today"), e => Is(e, "duty", pos));
+        var duty = Assert.Single(Group(queue, "today"), e => Is(e, "duty", pos));
+        JsonAssert.False(duty, "cardsOverdue");
+        // Re-review B-220: nor does it count the Leitner due list, which its round never plays.
+        Assert.Equal(0, duty.GetProperty("count").GetInt32());
+    }
+
+    /// <summary>
+    /// Re-review B-220: once a remediation's goal is met for the day, no stand-alone cards line appears - its round has no due
+    /// cards to play. Red when the queue counts a remediation's Leitner due list.
+    /// </summary>
+    [Fact]
+    public async Task Erfuellte_Nacharbeit_Zeigt_Keine_Kartenzeile()
+    {
+        var c = await ChildAsync();
+        var (_, pos) = Position(c, GoalCadence.Daily, penalty: 5);
+        Write(db => db.PlanPositions.Single(p => p.Id == pos).Remediation = true);
+        SetDueOn(pos, Today);
+        // The day's goal is met: a passed test is the duty's done rule for this vocabulary position.
+        await PassTestAsync(c, PlanOf(pos), pos);
+        SetDueOn(pos, Today);
+
+        Assert.DoesNotContain(All(await QueueAsync(c)), e => e.GetProperty("positionId").ValueKind == JsonValueKind.Number
+            && e.GetProperty("positionId").GetInt32() == pos);
+    }
+
+    /// <summary>
+    /// B-1414 decision 2 for a weekly goal: late cards leave the duty under "this week" with the mark. Red when the group
+    /// follows the late cards instead of the goal (a daily duty cannot show it: its group is "today" either way).
+    /// </summary>
+    [Fact]
+    public async Task Wochenpflicht_Mit_Spaeten_Karten_Bleibt_Diese_Woche()
+    {
+        var c = await ChildAsync();
+        var (_, pos) = Position(c, GoalCadence.Weekly, penalty: 10);
+        SetDueOn(pos, Today.AddDays(-1));
+
+        var queue = await QueueAsync(c);
+
+        var duty = Assert.Single(Group(queue, "thisWeek"), e => Is(e, "duty", pos));
+        JsonAssert.True(duty, "cardsOverdue");
+        Assert.Empty(Group(queue, "overdue"));
     }
 
     /// <summary>
@@ -358,6 +466,7 @@ public class KindQueueTests : IClassFixture<PuglingWebAppFactory>
         var (_, fr20) = Position(c, GoalCadence.Daily, penalty: 20, subject: "Französisch", startOffset: -3);
         var (_, fr5) = Position(c, GoalCadence.Daily, penalty: 5, subject: "Französisch", startOffset: -3);
         var (_, en5) = Position(c, GoalCadence.Daily, penalty: 5, subject: "Englisch");
+        var (_, free) = Position(c, GoalCadence.None, penalty: 0, subject: "Englisch", startOffset: -4);
         Write(db =>
         {
             // One plan per subject, as the father files them: the second Französisch position joins the first one's plan.
@@ -370,7 +479,8 @@ public class KindQueueTests : IClassFixture<PuglingWebAppFactory>
         var priced = today.TakeWhile(e => e.GetProperty("penaltyCoins").GetInt32() > 0).ToList();
         Assert.Equal([fr20, en5, fr5], priced.Select(e => e.GetProperty("positionId").GetInt32()));
         Assert.All(today.Skip(priced.Count), e => Assert.Equal(0, e.GetProperty("penaltyCoins").GetInt32()));
-        Assert.True(today.Count > priced.Count, "the cards of the duties stand after them, without a price");
+        // The free position's plan starts first, so its line leads the source order - only the price puts it last.
+        Assert.Contains(today.Skip(priced.Count), e => Is(e, "cards", free));
     }
 
     /// <summary>

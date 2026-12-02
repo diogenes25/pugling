@@ -51,11 +51,15 @@ function Eintrag({ eintrag: e, gruppe, day, pos }: {
   const { t } = useTranslation();
   const { setPlanId } = useSohn();
   const frist = useFristText()(queueFrist(e, day, gruppe));
+  // B-1414: eine Pflicht trägt ihre fälligen Karten mit („+ 3 Karten fällig“), eine Kartenzeile steht nur ohne offene Pflicht.
   const menge = e.kind === "cards" ? t("queue.cards", { count: e.count })
+    : e.kind === "duty" && e.count > 0 ? t("queue.dutyCards", { count: e.count })
     : e.kind === "mission" && e.count > 0 ? t("queue.missionLeft", { count: e.count }) : null;
-  const details = [e.subjectName || null, menge, frist].filter(Boolean).join(" · ");
-  // Kür sieht nicht aus wie Pflicht (Entscheidung 6): ohne Preis und ohne Pflicht steht „freiwillig“ daneben.
+  const details = [e.subjectName || null, menge, e.cardsOverdue ? t("queue.cardsLate") : null, frist].filter(Boolean).join(" · ");
+  // Kür sieht nicht aus wie Pflicht (Entscheidung 6): ohne Preis steht „freiwillig“ daneben – an allem ohne Pflicht und an
+  // jeder Kartenzeile, denn die gibt es nur, wo keine Pflicht mehr offen ist (B-1414).
   const preis = e.penaltyCoins > 0 ? t("pfad.penalty", { count: e.penaltyCoins }) : null;
+  const freiwillig = !preis && (!e.duty || e.kind === "cards") ? t("queue.voluntary") : null;
   const inhalt = (
     <>
       <span className="queue-icon" aria-hidden="true">{ICON[e.kind as QueueArt]}</span>
@@ -65,14 +69,17 @@ function Eintrag({ eintrag: e, gruppe, day, pos }: {
       </span>
       {preis
         ? <span className="pill red queue-preis">{preis}</span>
-        : !e.duty && <span className="pill cyan queue-preis">{t("queue.voluntary")}</span>}
+        : freiwillig && <span className="pill cyan queue-preis">{freiwillig}</span>}
     </>
   );
 
   // Wie ein Knoten auf dem Pfad (B-606): erst den Plan der Position merken, dann in ihren Weg.
   if (pos) {
     return (
+      // B-1412: der Vorlesename wie am Pfad-Knoten, mit „, “ verbunden und der sichtbaren Beschriftung vorn – aus den
+      // Kindern zusammengesetzt klebten Titel und Fach aneinander.
       <Link to={spielPfad(hauptweg(pos), pos.positionId)} className="queue-eintrag"
+        aria-label={[e.title, details, preis ?? freiwillig].filter(Boolean).join(", ")}
         onClick={() => { if (pos.planId) setPlanId(pos.planId); }}>
         {inhalt}
       </Link>

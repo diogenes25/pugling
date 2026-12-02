@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/frontend, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/frontend, rolle/student]
 aliases: [Warteschlange Kleinigkeiten]
-status: idee
+status: abgenommen
 prio: P3
 art: Aufräumen
 groesse: S
@@ -32,3 +32,5 @@ wartet_auf: ""
 ## Verlauf
 
 - **2026-12-03** — angelegt (Review-Hinweise zu B-220, Nachtlauf Spur b).
+- **2026-12-02** — in-arbeit (Nachtlauf Spur b, Sprint 2, ohne Zählung nach Freigabe 10): **Punkt 1 gebaut** – ohne Plan zeigt die Startseite die Warteschlange, sobald sie einen Eintrag trägt (`SohnHome.tsx`, Zweig „Noch keine Mission“; Test „zeigt eine offene Mission auch ohne Plan“ in `tagessichtWeg.test.tsx`). **Punkt 2 bewusst nicht:** die Tagessicht lädt nur nach `daily_box_none` neu (Truhe), und die Truhe ändert keine Pflicht, Karte, Mission oder Ziel – ein Neuladen der Warteschlange dort brächte nichts. **Punkt 3** ist eine Änderung an `lib/datum.ts` und darum eigene Idee [B-1417](B-1417-arcade-datum-ohne-jahr.md).
+- **2026-12-02** — abgenommen (Punkt 1; Punkt 2 bewusst nicht, Punkt 3 → B-1417): Fälle „zeigt eine offene Mission auch ohne Plan“ (Mutante `.some(() => false)`: rot) und „zeigt ohne Plan und ohne offenen Eintrag keinen Block“ (`.some(() => true)`: rot).

@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/frontend, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/frontend, rolle/student]
 aliases: [Warteschlange Fehler verschwindet beim Wiederholen]
-status: idee
+status: abgenommen
 prio: P3
 art: Defekt
 groesse: XS
@@ -35,3 +35,5 @@ verallgemeinern. Rot-Probe: Komponententest, der nach dem Tippen auf „Nochmal 
 ## Verlauf
 
 - **2026-12-03** — angelegt (Review-Fund zu B-220, Nachtlauf Spur b; Lauf nach Zähler > 5 beendet).
+- **2026-12-02** — ausformuliert, gegrillt (Defekt, autonom nach Freigabe 1: der Abschnitt „Was zu tun ist“ trägt die eine Reparatur), geschätzt (XS, frontend, keine Migration) und in-arbeit (Nachtlauf Spur b, Sprint 2).
+- **2026-12-02** — abgenommen (Nachtlauf Spur b, Sprint 2): `tagessichtWeg.test.tsx` „behält den Fehlerkasten, während die Wiederholung lädt“; Mutante `useGemerkterFehler(fehler, laedt)` → `fehler` (SohnHome.tsx:452) → rot. Gebaut: `NeuLadenFehler` mit `text`-Prop, der Kasten der Warteschlange nutzt ihn – auch im Zweig ohne Plan. Frontend-Re-Review ohne Fund ab 🟡.

@@ -158,3 +158,104 @@ Später als weitere `kind`: die Mischwiederholung (B-764 gebaut, B-218 verworfen
   2. Eine einmalige Mission ohne Frist steht unter „heute“ mit „ohne Frist“ – so lassen, oder einmalige Missionen gar nicht
      zeigen?
   3. Retro-Vorschlag: Nachbar-Checkliste bzw. A11y-Wächter für Arcade-Links – landen oder verwerfen?
+
+## Sprint 2 — Ziel & Umfang
+
+**Anlass:** Die Orchestrierung hat die drei offenen Fragen stellvertretend auf Anweisung des Nutzers beantwortet
+(2026-12-02; eingetragen im Verlauf von B-220 und B-1414) und einen zweiten Sprint beauftragt. Der Fünfer-Zähler beginnt
+neu.
+
+**Sprint-Ziel:** Der Sohn liest im Block „Was steht an?“ je Position genau eine Zeile – mit Preis, fälligen Karten und
+ggf. „Karten überfällig“ –, kann jede Zeile per Tastatur und Vorleser bedienen, und ein gescheiterter Abruf bleibt mit
+seinem Wiederholen-Knopf stehen.
+**Umfang:** B-1414, B-1410, B-1411, B-1412, B-1413; B-1415, wenn billig. Danach Mutantenprobe, E2E und Rollengang für B-220.
+
+**Entwickler-Brief:**
+
+- **Quelle der Wahrheit:** weiter `ChildQueueService` über `ComputeChildDayAsync`; die Zusammenführung (B-1414) geschieht
+  dort, der Client rechnet nichts. Neues Vertragsfeld `QueueEntry.CardsOverdue` (additiv, Vorgabewert `false`).
+- **Frontend:** Fehlerkasten über `useGemerkterFehler` wie `NeuLadenFehler` (B-1410), `:focus-visible`-Rahmen wie
+  `.pfad-knoten` (B-1411), `aria-label` wie `Knoten` (B-1412), Tests nach B-1413.
+- **Guards/Ratschen (Vorhersage):** keine neue Action → `FullRunTouchedActions` bleibt 348; OpenAPI-Dokument ändert sich
+  um ein Feld; i18n-Parität (zwei neue Schlüssel).
+- **Migration:** keine. **Ids:** B-1416–B-1419 (B-1416 vergeben: Idee A11y-Wächter, Retro-Vorschlag 3).
+- **Testweg:** `KindQueueTests` (AK 1–4 von B-1414, bestehende Fälle angepasst), `Warteschlange.test.tsx`,
+  `tagessichtWeg.test.tsx`; danach Mutanten (Backend Debug, Frontend Vitest), volle Suite mit `exit=0`, E2E-Spec und
+  Rollengang am Kopie-Server `:5212`.
+
+## Iteration 2 — umgesetzt
+
+**Backend:** B-1414 – `ChildQueueService` legt je Position höchstens eine Zeile an: eine offene Pflicht trägt `Count` (die
+fälligen Karten) und `CardsOverdue` (neues Vertragsfeld, additiv), eine `cards`-Zeile gibt es nur ohne offene Pflicht.
+Re-Review-Fix: eine Nacharbeit zeigt keine Leitner-Kartenzahl (ihre Runde spielt offene Aufgaben).
+
+**Frontend:** B-1410 (`NeuLadenFehler` mit `text`-Prop, der Kasten überlebt das Wiederholen – auch ohne Plan), B-1411
+(`:focus-visible`-Rahmen), B-1412 (`aria-label` mit „, “), B-1413 (Tests, die tragen), B-1414 („+ n Karten fällig“, „davon welche
+schon überfällig“, „freiwillig“ an jeder Kartenzeile), B-1415 Punkt 1 (Warteschlange ohne Plan, wenn sie etwas trägt).
+Neue E2E-Spec `e2e/warteschlange.spec.ts`.
+
+**Verifikation (echte Zahlen):**
+
+- `KindQueueTests`: 20/20. Vitest voll: **1616 bestanden, 143 Dateien**; `tsc -b` sauber; `dotnet format --verify-no-changes`: 0 Funde.
+- Suite: erster voller Lauf 2988/2989, Exit 1 – `OpenApiExampleTests` brach nach 3 min 55 s mit „The client aborted the
+  request“ ab (Last; allein 2/2 in 48 s). Zweiter voller Lauf: **2989/2989, exit=0** (16 min 51 s), Abdeckung 348/348.
+- Mutantenprobe: Backend 25 von 26 rot am gemeinten Test (AK 6 „danach weg“ abweichend, begründet im Verlauf von B-220),
+  Frontend 13 von 13 rot; Grundlinie vor und nach jeder Probe grün, Originalzeilen per `grep` geprüft.
+- E2E: voll: 214/214 bestanden (exit=0, 15,4 min; erster voller Lauf 211/214 – zwei Specs wegen des doppelten Titels angepasst, `full-flow` war Last und allein grün), darunter `e2e/warteschlange.spec.ts`.
+
+## Runde 3 — Re-Review / Abnahme
+
+**Review-Zähler Sprint 2 (neu ab 0, Auftrag der Orchestrierung):**
+
+| # | Quelle | Fund | Stufe | Behebung | zählt |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `pugling-reviewer` (Re-Review) | Nacharbeit zeigt Leitner-Kartenzahl ihrer Runde | 🟡 | Code + 2 Tests | ja |
+| 2 | roter Bestandstest | `e2e/pfad.spec.ts`: „keine Mission auf der Startseite“ (B-525) gegen Entscheidung 3 (B-220, jünger) | 🟡 (Freigabe 11) | Test | ja |
+| 3 | roter Bestandstest | `e2e/schwache-woerter-zuweisen.spec.ts`: Titel zweimal (Pfad + Warteschlange) | 🟡 (Freigabe 11) | Test | ja |
+| 4 | roter Bestandstest | `e2e/vater-von-null.spec.ts`: dito | 🟡 (Freigabe 11) | Test | ja |
+| – | `pugling-reviewer` | Vertragsdoku `ThisWeek`/`Overdue`, Fall Wochenpflicht mit späten Karten | 🟢 | Doku + Test | nein |
+| – | `frontend-reviewer` (Re-Review) | kein Fund ab 🟡; drei 🟢 (Leerfall-Test, Fehlerkasten ohne Plan, Wortlaut) | 🟢 | behoben | nein |
+| – | Rollengang | Block auf echten Daten 2128 px hoch | Frage | B-1418 | nein |
+| – | E2E voll | `full-flow.spec.ts` 58,5 s am 60-s-Limit, allein grün | Last | keine | nein |
+
+**Zähler: 4 ≤ 5.**
+
+**Abnahme je Rolle:**
+
+- **Sohn – abgenommen** (AK 1–10 von B-220, AK 1–4 von B-1414, B-1410–B-1413, B-1415 Punkt 1). Rollengang an der Kopie der echten DB
+  als Theodor: Gruppen, Preise, „+ 16 Karten fällig · davon welche schon überfällig“, Tipp in die Position, Tab-Fokus mit Rahmen,
+  kein horizontales Scrollen. Offen und bewusst nicht entschieden: Platz und Länge des Blocks (B-1418, `Frage`).
+- **Vater – Regressionszeuge:** Suite grün, volle E2E-Suite (Vater-Wege eingeschlossen) siehe oben; keine Supervisor-Route im Diff.
+- **Creator – Regressionszeuge:** Suite grün, kein Creator-Pfad im Diff.
+
+## Retrospektive (Sprint 2)
+
+**Nachschau:** Sprint 1 hat nichts abgenommen. Der zuletzt abgenommene Stand auf diesem Branch ist B-1245 (Turm-Sitzung,
+GDScript) – nicht nachgeschaut: eine flüchtige Nachschau fremden Codes wäre schlimmer als keine (`docs/nachtlauf.md`), sie gehört
+der Turm-Spur. Index: Nachgeschaut 608 von 662 (Stand Sprint 1, nicht neu gezählt).
+
+**Was die eigenen Tore durchgelassen haben:**
+
+1. Die Komponententests und die eigene E2E-Spec liefen mit Testkindern von ein, zwei Positionen. Dass der Block auf echten Daten
+   drei Bildschirme lang ist, zeigte erst der Rollengang an der Kopie.
+2. Drei Bestands-Specs fielen erst im **vollen** E2E-Lauf – die Auswahl „Specs der Startseite“ (8 Dateien) fand nur einen. Ein
+   neuer Block, der Titel wiederholt, trifft jede Spec, die auf der Startseite per Text sucht.
+
+**Vorschlag (nur vorgeschlagen, Freigabe 3):** Für eine Story, die der Startseite einen Block hinzufügt, gehört in den
+Entwickler-Brief ein Pflicht-Prüfpunkt „volle E2E-Suite vor dem Review“ statt einer Auswahl, und eine Messung am Kopie-Server
+(Höhe des Blocks, Lage des ersten Pfad-Knotens). Als Tor denkbar: eine E2E-Spec, die als Theodor-ähnliches Kind (viele
+Positionen, Missionen) die Lage des ersten Pfad-Knotens misst – erst messen, ob sie stabil genug ist.
+
+**Bewusst ungedeckt:** AK 6 „danach weg“ trägt keine eigene rote Probe (dreifach abgesichert durch bestehende Regeln).
+
+## Abschlussbericht (Sprint 2)
+
+- **Abgenommen:** B-220, B-1414, B-1410, B-1411, B-1412, B-1413, B-1415.
+- **Neu angelegt:** B-1416 (`idee`, A11y-Wächter, Retro-Vorschlag 3 aus Sprint 1), B-1417 (`idee`, Datum ohne Jahr),
+  B-1418 (`Frage`, Platz und Länge der Warteschlange).
+- **Branch:** `claude/nachtlauf-2026-12-03-b-56b00d`, Commits 6cd589c6 (Sprint 1) und der Commit, der dieses Protokoll trägt.
+  Nicht gepusht, nicht gemergt.
+- **Tests:** Suite 2989/2989 exit=0 (Abdeckung 348/348); Vitest 1616/1616; E2E voll: 214/214 bestanden (exit=0, 15,4 min; erster voller Lauf 211/214 – zwei Specs wegen des doppelten Titels angepasst, `full-flow` war Last und allein grün), darunter `e2e/warteschlange.spec.ts`.
+- **Migration:** keine. **Vertrag:** additiv (`QueueEntry.CardsOverdue`).
+- **Offene Fragen an den Vater:** B-1418 – wo steht die Warteschlange, und wie lang darf sie sein (Empfehlung: zugeklappt
+  mit Gruppenzahlen unter der Tagespflicht)? B-1417 – Datum ohne Jahr in der Arcade?

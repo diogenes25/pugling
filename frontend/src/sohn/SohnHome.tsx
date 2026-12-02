@@ -6,7 +6,7 @@ import { useAsync } from "../lib/useAsync";
 import { useAuth } from "../lib/auth";
 import { Mascot } from "../components/Mascot";
 import { useSohn } from "./SohnApp";
-import { fachStand, nachFach } from "./tagessicht";
+import { bekannteEintraege, fachStand, nachFach } from "./tagessicht";
 import { fachMotiv, STERNE, svgUrl, type FachMotiv } from "./fachMotiv";
 import { useSkinText } from "../lib/skinText";
 import { jetztGerade } from "../lib/datum";
@@ -82,6 +82,12 @@ export function SohnHome() {
           <div className="screen-title">{t("home.noMissionTitle")}</div>
           <p className="sub">{t("home.noMissionText")}</p>
         </div>
+        {/* B-1415: Missionen und Ziele hängen am Kind, nicht am Plan – ohne Plan steht die Warteschlange nur, wenn sie etwas
+            trägt; ein „Nichts offen“ unter „Noch keine Mission“ wäre doppelt. */}
+        {warteschlange.data && [warteschlange.data.today, warteschlange.data.thisWeek, warteschlange.data.overdue]
+          .some((g) => bekannteEintraege(g).length > 0) && <Warteschlange queue={warteschlange.data} positions={[]} />}
+        <NeuLadenFehler fehler={warteschlange.error} laedt={warteschlange.loading} onRetry={warteschlange.reload}
+          text="queue.loadFailed" />
         <KlassenarbeitKarte childId={childId} />
         <button type="button" className="btn ghost" onClick={signOut}>{t("home.signOut")}</button>
       </div>
@@ -144,16 +150,10 @@ export function SohnHome() {
       <NeuLadenFehler fehler={sicht.error} laedt={sicht.loading} onRetry={sicht.reload} />
 
       {/* B-220: was heute, diese Woche und schon überfällig ist – nach der Tagespflicht, vor den Fach-Pfaden. */}
-      {warteschlange.data
-        ? <Warteschlange queue={warteschlange.data} positions={today.positions} />
-        : warteschlange.error && (
-          <div className="error-box" role="alert">
-            {t("queue.loadFailed", { error: warteschlange.error })}{" "}
-            <button type="button" className="btn ghost small" disabled={warteschlange.loading} onClick={warteschlange.reload}>
-              {t("home.retry")}
-            </button>
-          </div>
-        )}
+      {warteschlange.data && <Warteschlange queue={warteschlange.data} positions={today.positions} />}
+      {/* B-1410: derselbe Kasten wie beim Neuladen der Tagessicht – er überlebt das Tippen auf „Nochmal versuchen“. */}
+      <NeuLadenFehler fehler={warteschlange.error} laedt={warteschlange.loading} onRetry={warteschlange.reload}
+        text="queue.loadFailed" />
 
       {/* B-750: wofür das Kind gerade lernt – über dem Pfad, aber nach der Tagespflicht. */}
       <KlassenarbeitKarte childId={childId} />
@@ -443,14 +443,18 @@ export type { TruhenZiele } from "./pfad";
  * Ein gescheitertes Neuladen der Übersicht (Review B-527). Der Fehler überlebt den Start der Wiederholung
  * (`useGemerkterFehler`, B-216) – sonst hinge der Kasten samt Knopf im Moment des Tippens aus.
  */
-export function NeuLadenFehler({ fehler, laedt, onRetry }: { fehler: string | null; laedt: boolean; onRetry: () => void }) {
+export function NeuLadenFehler({ fehler, laedt, onRetry, text = "home.reloadFailed" }: {
+  fehler: string | null; laedt: boolean; onRetry: () => void;
+  /** Der Satz zum Fehler (B-1410): die Tagessicht sagt „Neu laden“, die Warteschlange „Was ansteht“. */
+  text?: "home.reloadFailed" | "queue.loadFailed";
+}) {
   const { t } = useTranslation();
   const gescheitert = useGemerkterFehler(fehler, laedt);
   return (
     <div role="alert">
       {gescheitert && (
         <div className="error-box">
-          {t("home.reloadFailed", { error: gescheitert })}{" "}
+          {t(text, { error: gescheitert })}{" "}
           <button type="button" className="btn ghost small" disabled={laedt} onClick={onRetry}>{t("home.retry")}</button>
         </div>
       )}
