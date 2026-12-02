@@ -200,3 +200,9 @@ Planer); die Förder-Übungen selbst setzen nur den Katalog und das Profil vorau
   - *Reviews:* `pugling-reviewer` (Sprint 1, Re-Review über die Fixes, Schluss-Review), `frontend-reviewer`; Funde in der Sitzung gezählt.
   - *Suite:* .NET Release ganze Solution **3076/3076, Exit 0**, Vitest 1628/1628, `tsc -b` sauber.
 - **2026-12-02** — Merge (Orchestrierung, `merge-1203`): Migration hinter Spur a (`Anker`, `NotenstufeNebenlaeufigkeit`) neu erzeugt als `20261202094305_Tageszusammenfassung`; `Up`/`Down` unverändert, `ZusammenfassungMigrationTests` auf die neue Vorgängerin umgestellt.
+- **2026-12-02** — Merge-Review Fund 3 behoben: `DaySummaryWriter.StaleDaysAsync` las `…/evaluations` ohne `take` und bekam nur
+  die ersten 100 Zeilen (`PagingExtensions.DefaultTake`); bei vier und mehr Fächern fiel ein veralteter Tag hinter die Grenze und
+  wurde nie neu geschrieben. Jetzt blättert er über `skip`/`take` bis `X-Total-Count` (Client `SupervisorApi.ListEvaluationsPageAsync`,
+  vorhandener Endpunkt, kein Serverumbau). Test `ZusammenfassungTests.Veraltete_Tage_werden_auch_hinter_der_ersten_Seite_gefunden`
+  (fünf Fächer × 27 Tage = 135 Zeilen, veralteter Tag ganz hinten). Rote Proben: alter Aufruf ohne `take`: erwartet rot, gemessen
+  rot (erwartet `[03.11.2026]`, gemessen `[]`); Schleife nach der ersten Seite abgebrochen: erwartet rot, gemessen rot (dito).

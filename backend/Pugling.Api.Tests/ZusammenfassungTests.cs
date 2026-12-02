@@ -431,6 +431,53 @@ public class ZusammenfassungTests : IClassFixture<LerntageWebAppFactory>
     }
 
     /// <summary>
+    /// Merge review, finding 3: the nightly run finds a stale day behind the server's first page. Five subjects over the 27 closed
+    /// days of the list's window are 135 rows, newest first, so the oldest day lies past row 100. Red if the writer reads only
+    /// the default window (one call without <c>take</c>): the stale day is not found.
+    /// </summary>
+    [Fact]
+    public async Task Veraltete_Tage_werden_auch_hinter_der_ersten_Seite_gefunden()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var childId = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/supervisor/children",
+            new { name = TestApi.UniqueName("Seitenkind"), pin = ChildPin }));
+        // The oldest day the list reads (its window is today and the 27 days before).
+        var first = Today.AddDays(-27);
+        var evaluatedAt = new DateTime(2026, 11, 29, 20, 0, 0, DateTimeKind.Utc);
+        Write(db =>
+        {
+            var subjects = Enumerable.Range(1, 5).Select(i => new Subject { Name = TestApi.UniqueName($"Seitenfach {i}") }).ToList();
+            db.Subjects.AddRange(subjects);
+            db.SaveChanges();
+            for (var day = first; day < Today; day = day.AddDays(1))
+            {
+                db.EvaluatedDays.Add(new EvaluatedDay { ChildId = childId, Day = day, CreatedAt = evaluatedAt });
+                foreach (var subject in subjects)
+                    db.DailyEvaluations.Add(new DailyEvaluation { ChildId = childId, Day = day, SubjectId = subject.Id, CorrectAnswers = 1 });
+            }
+            db.DailySummaries.Add(new DailySummary
+            {
+                ChildId = childId,
+                Day = first,
+                Text = "vor dem Nachtrag",
+                WrittenAt = evaluatedAt.AddDays(-20),
+            });
+        });
+        var supervisor = new SupervisorApi(factory.CreateDefaultClient(AuthHandler.Standalone(new PuglingClientOptions
+        {
+            BaseUrl = "http://localhost",
+            AccountId = 1,
+            Pin = "0000",
+        })));
+        var window = await supervisor.ListEvaluationsPageAsync(childId);
+        Assert.True(window.TotalCount > 100, $"{window.TotalCount}");
+        var writer = new DaySummaryWriter(new FakeChatClient("{}"), supervisor, Options.Create(new AgentOptions()),
+            NullLogger<DaySummaryWriter>.Instance);
+
+        Assert.Equal([first], await writer.StaleDaysAsync(childId, CancellationToken.None));
+    }
+
+    /// <summary>
     /// B-1431: the date the agent shows the model may stand in the text - day, month and year of the summarised day - and a digit
     /// run too long for an <c>int</c> is a rule breach, not a crash. Red if month or year are missing from the allowed numbers (two
     /// breaches for "27.11.2026"), or if the parse goes back to <c>int.Parse</c> (an <c>OverflowException</c>).

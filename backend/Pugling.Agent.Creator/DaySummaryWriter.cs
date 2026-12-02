@@ -41,6 +41,9 @@ public sealed partial class DaySummaryWriter(IChatClient chat, SupervisorApi sup
     /// <summary>Characters a summary may have; the server takes up to 1000, the reader wants far fewer.</summary>
     public const int MaxLength = 400;
 
+    // The server's default page; the loop in StaleDaysAsync does not rely on it, it advances by what each page returned.
+    private const int EvaluationPageSize = 100;
+
     /// <summary>Summarises <paramref name="day"/> of the child and, unless <paramref name="dryRun"/>, stores the text.</summary>
     public async Task<DaySummaryOutcome> RunAsync(int childId, DateOnly day, bool dryRun, CancellationToken ct)
     {
@@ -78,9 +81,19 @@ public sealed partial class DaySummaryWriter(IChatClient chat, SupervisorApi sup
     /// The closed days of the evaluated window whose summary a catch-up made stale (B-1432): the nightly run writes them again,
     /// so "the next run replaces it" holds for a catch-up of any day, not only of yesterday.
     /// </summary>
-    public async Task<IReadOnlyList<DateOnly>> StaleDaysAsync(int childId, CancellationToken ct) =>
-        [.. (await supervisor.ListEvaluationsAsync(childId, ct)).Where(r => !r.Live && r.SummaryStale)
-            .Select(r => r.Day).Distinct().Order()];
+    public async Task<IReadOnlyList<DateOnly>> StaleDaysAsync(int childId, CancellationToken ct)
+    {
+        // The server cuts the list at a page (100 rows unless asked otherwise); four subjects over the window pass that, and a
+        // stale day behind the cut would never be written again. So the whole window is read page by page.
+        var rows = new List<DailyEvaluationResponse>();
+        while (true)
+        {
+            var page = await supervisor.ListEvaluationsPageAsync(childId, skip: rows.Count, take: EvaluationPageSize, ct: ct);
+            rows.AddRange(page.Items);
+            if (page.Items.Count == 0 || page.TotalCount is not { } total || rows.Count >= total) break;
+        }
+        return [.. rows.Where(r => !r.Live && r.SummaryStale).Select(r => r.Day).Distinct().Order()];
+    }
 
     /// <summary>The rules a summary must pass; empty means accepted.</summary>
     public static IReadOnlyList<string> Validate(string? text, IReadOnlySet<int> allowed)
