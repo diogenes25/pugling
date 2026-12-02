@@ -12,7 +12,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 <!-- backlog-index:start -->
 <!-- Erzeugt von .claude/scripts/backlog-index.sh — nicht von Hand pflegen. -->
 
-### Offen (93)
+### Offen (92)
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -33,7 +33,6 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1200](B-1200-stichtag-tag-ohne-pflicht.md) | Soll der Stichtag-Tag selbst schon eine Pflicht tragen? | Frage | `idee` | P2 | — | backend | — |
 | [B-1201](B-1201-turm-trophaeen-nach-dem-stichtag.md) | Sollen die Turm-Trophäen den Stichtag überleben? | Frage | `idee` | P2 | — | backend | — |
 | [B-1210](B-1210-schluesselbund-im-klartext-neben-der-db.md) | Der Schlüsselbund für die Schul-Passwörter liegt unverschlüsselt neben der Datenbank | Frage | `idee` | P2 | — | backend | — |
-| [B-1400](B-1400-gute-klausurnote-sinkt-am-naechsten-tag.md) | Eine gute Klausurnote hält die Stufe nur bis zum nächsten Lauf | Frage | `idee` | P2 | — | backend | — |
 | [B-648](B-648-birkenbihl-jedes-wort-eine-vokabel.md) | Birkenbihl: jedes Wort eines Textes hat eine Vokabel | Wunsch | `in-arbeit` | P2 | L | beides | — |
 | [B-1220](B-1220-vokabelbestand-nachfuellen.md) | Vokabelbestand nachfüllen: Wortart und Formen für die echte DB | Wunsch | `geschaetzt` | P2 | M | .claude/skills/lehrwerk-aufbereiten | — |
 | [B-220](B-220-learning-queue-im-sohn-dashboard.md) | Eine Learning Queue in der Sohn-Arcade: heute, diese Woche, überfällig | Wunsch | `geschaetzt` | P2 | L | beides | — |
@@ -68,10 +67,10 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1301](B-1301-e2e-naht-fuer-scharfen-tagesplan.md) | Eine E2E-Spec kann keinen scharfen Tagesplan mit Aufgaben herstellen | Aufräumen | `idee` | P2 | — | — | — |
 | [B-1101](B-1101-positions-malus-preis-gebuchter-tag.md) | Ein abgerechneter Positions-Tag zeigt den heutigen Malus der Position, nicht den gebuchten | Defekt | `idee` | P3 | — | backend | — |
 | [B-1222](B-1222-vokabel-batch-patch-halb-angewendet.md) | `PATCH creator/vocabulary/batch` speichert einen abgewiesenen Eintrag halb mit | Defekt | `idee` | P3 | — | backend | — |
-| [B-1401](B-1401-notenstufe-lost-update-beim-tageslauf.md) | Tageslauf und Klausurnote können sich bei der Notenstufe überschreiben | Defekt | `idee` | P3 | — | backend | Migration? |
 | [B-860](B-860-aufbau-weg-wettlauf-baut-kette.md) | Zwei gleichzeitige Bearbeitungen bauen am Aufbau-Weg eine Kette oder einen Kreis | Defekt | `idee` | P3 | — | backend | Migration? + Vertrag? |
 | [B-1152](B-1152-platzhalter-art-franzoesisch-deutsch.md) | Gilt die falsche Platzhalter-Art auch im Französischen und Deutschen nicht als Schreibfehler? | Frage | `idee` | P3 | — | backend | — |
 | [B-1240](B-1240-gestrichen-von-dir-bei-mehreren-betreuern.md) | „von dir gestrichen“ stimmt bei mehreren Betreuern nicht | Frage | `idee` | P3 | — | beides | — |
+| [B-1402](B-1402-spaete-noteneintragung-verkuerzt-den-senk-takt.md) | Eine spät eingetragene Note kann den Senk-Takt verkürzen | Frage | `idee` | P3 | — | backend | — |
 | [B-784](B-784-tippfehler-im-ueben-bei-theodor.md) | Theodor meldet „zu streng“ bei Tippfehlern, die er nicht aus Unwissen macht | Frage | `idee` | P3 | — | — | — |
 | [B-970](B-970-urteil-an-richtig-gewerteter-antwort.md) | „Berechtigt“ an einer im Test richtig gewerteten Antwort: was soll es heißen? | Frage | `idee` | P3 | — | — | — |
 | [B-223](B-223-gestufte-hinweise-vor-der-antwort.md) | Gestufte Hinweise vor der Antwort, die Punkte kosten | Wunsch | `geschaetzt` | P3 | M | beides | Migration + Vertrag |
@@ -111,7 +110,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1153](B-1153-pflichtkalender-liest-ganze-malus-historie.md) | `DutyCalendar.ForChildAsync` liest die ganze Malus- und Tagesplan-Historie des Kindes | Verbesserung | `idee` | P3 | — | backend | — |
 
 <details>
-<summary>Abgenommen (680)</summary>
+<summary>Abgenommen (682)</summary>
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -196,6 +195,8 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-138](B-138-markup-sickert-in-openapi.md) | Rohe HTML-Tags stehen in 70 Beschreibungen des Vertragsdokuments | Aufräumen | `abgenommen` | P3 | S | backend | — |
 | [B-139](B-139-e2e-nachtlauf-login-bricht-ab-test-2.md) | Der Aufräum-Sweep der E2E löschte das Journal seiner eigenen Datenbank | Defekt | `abgenommen` | P1 | XS | frontend | — |
 | [B-140](B-140-freigabe-kennzeichen-in-der-uebungsauswahl.md) | Die Übungsauswahl verschweigt, dass eine Übung zurückgezogen ist | Wunsch | `abgenommen` | P3 | M | beides | — |
+| [B-1400](B-1400-gute-klausurnote-sinkt-am-naechsten-tag.md) | Eine gute Klausurnote hält die Stufe nur bis zum nächsten Lauf | Frage | `abgenommen` | P2 | S | backend | — |
+| [B-1401](B-1401-notenstufe-lost-update-beim-tageslauf.md) | Tageslauf und Klausurnote können sich bei der Notenstufe überschreiben | Defekt | `abgenommen` | P3 | S | backend | Migration |
 | [B-141](B-141-interest-tag-label-dublette.md) | Zwei Interessen-Tags dürfen dasselbe Label tragen | Defekt | `abgenommen` | P3 | S | beides | — |
 | [B-142](B-142-fachname-driftet-gegen-fach-id.md) | Ein Fachwechsel hinterlässt den alten Fachnamen | Defekt | `abgenommen` | P3 | M | beides | — |
 | [B-143](B-143-formular-kennt-zustaende-des-modells-nicht.md) | Das Reihen-Formular kennt zwei Zustände nicht, die das Modell erlaubt | Defekt | `abgenommen` | P3 | S | frontend | — |
@@ -809,7 +810,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-1210](B-1210-schluesselbund-im-klartext-neben-der-db.md) | Der Schlüsselbund für die Schul-Passwörter liegt unverschlüsselt neben der Datenbank | `idee` | Entscheidung des Vaters: Schlüsselbund portabel (wie jetzt) oder an Rechner und Benutzer gebunden (DPAPI) |
 | [B-1220](B-1220-vokabelbestand-nachfuellen.md) | Vokabelbestand nachfüllen: Wortart und Formen für die echte DB | `geschaetzt` | Stichprobe des Vaters je Buch und seine Freigabe für den Lauf gegen die echte DB |
 | [B-1260](B-1260-taeglicher-hausaufgaben-import-aus-webuntis.md) | Werktags um 14 Uhr die WebUntis-Hausaufgaben je Fach als Tagesaufgabe übernehmen, das Kind bestätigt mit „Ja“ | `in-arbeit` | Vater: Heimnetz-Neustart (turmspiel-gdscript trägt B-1260), Schulzugang in der echten DB einrichten (bisher keiner), dann echter Lauf (Mo–Fr ab 14 Uhr oder „Jetzt übernehmen“) und ein „Ja“ in der Sohn-App |
-| [B-1400](B-1400-gute-klausurnote-sinkt-am-naechsten-tag.md) | Eine gute Klausurnote hält die Stufe nur bis zum nächsten Lauf | `idee` | Vater: soll eine gute Klausurnote die Stufe gegen das Senken schützen? |
+| [B-1402](B-1402-spaete-noteneintragung-verkuerzt-den-senk-takt.md) | Eine spät eingetragene Note kann den Senk-Takt verkürzen | `idee` | Vater |
 | [B-31](B-31-geraete-vorbehalt-klang.md) | Geräte-Vorbehalt: Klang und Haptik am echten Handy gegenhören | `geschaetzt` | ein echtes Handy — Klang und Haptik sind nicht maschinell zu beurteilen |
 | [B-580](B-580-plan-aus-unit.md) | Plan aus Unit: ein Kapitel wird in einem Schritt zum Vier-Wochen-Plan | `geschaetzt` | Vater: gilt B-580 nach dem Leitbild Privatlehrer noch? |
 | [B-586](B-586-kind-fragt-den-betreuer-zur-aufgabe.md) | Das Kind stellt zur aktuellen Aufgabe eine Frage an seine Betreuer und bekommt die Antwort in der App | `geschaetzt` | Z3 (Absender Lehrer-Agent, Rollenschnitt) offen; Z1 und Z2 mit Empfehlung entschieden |
@@ -821,7 +822,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 
 ### Nach der Abnahme entgangen (232)
 
-**Nachgeschaut: 618 von 680 abgenommenen** — und in 203 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 62 sind **unbeobachtet**, nicht sauber.
+**Nachgeschaut: 619 von 682 abgenommenen** — und in 203 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 63 sind **unbeobachtet**, nicht sauber.
 
 | Defekt | Titel | Entgangen bei | Stufe |
 | --- | --- | --- | --- |
@@ -1059,7 +1060,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-993](B-993-leerzeichen-um-den-schraegstrich.md) | Ein Leerzeichen am Schrägstrich kostet die Karte | [B-626] | `abgenommen` |
 
 <details>
-<summary>Nie nachgeschaut (62) — Arbeitsvorrat der Nachschau</summary>
+<summary>Nie nachgeschaut (63) — Arbeitsvorrat der Nachschau</summary>
 
 Abgenommen, aber nach der Abnahme nie wieder angesehen. Wer hier einen Blick tut, setzt
 danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst zählt der Blick nicht.
@@ -1083,6 +1084,8 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-1303](B-1303-doku-kennt-den-einzug-nicht.md) | Wiki, Tutorial und Domänen-Doku kennen den Einzug nicht und nennen die alten Regeln |
 | [B-1310](B-1310-abdeckungs-ratsche-macht-die-suite-rot.md) | Die Abdeckungs-Ratsche macht `dotnet test` rot, obwohl alle Tests bestehen |
 | [B-1311](B-1311-regel-10-sperrt-grammatik-luecken.md) | Regel 10 des KI-Creators verlangt für jede Lücke ein Wort der Wortliste – auch im Grammatik-Lückentext |
+| [B-1400](B-1400-gute-klausurnote-sinkt-am-naechsten-tag.md) | Eine gute Klausurnote hält die Stufe nur bis zum nächsten Lauf |
+| [B-1401](B-1401-notenstufe-lost-update-beim-tageslauf.md) | Tageslauf und Klausurnote können sich bei der Notenstufe überschreiben |
 | [B-207](B-207-kind-auswahlliste-ist-unkuratiert.md) | Die Auswahlliste des Kindes zeigt jedes Schlagwort, das je irgendwer getippt hat |
 | [B-375](B-375-heftseite-wird-uebungsentwurf.md) | Fotografierte Buchseiten werden zu Stoffnotizen einer Unit, aus denen eigene Übungen entstehen |
 | [B-430](B-430-nach-test-diese-woerter-ueben.md) | Nach einem nicht bestandenen Test gibt es nur „Nochmal versuchen" – keinen Weg zum Üben |
@@ -1120,7 +1123,6 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-731](B-731-lerntage-pause-und-leitplanken-je-kind.md) | Lerntage Montag bis Samstag, Pause je Kind und die Leitplanken des Vaters (B-644, Etappe E0b) |
 | [B-740](B-740-notenschluessel-percenttograde.md) | Ein Notenschlüssel für die ganze App: `PercentToGrade` |
 | [B-743](B-743-notenstufe-anzeige-kind-und-vater.md) | Die Notenstufe zeigen: dem Kind mit Zielsatz, dem Vater als Zahl |
-| [B-745](B-745-klausurnote-wirkt-auf-die-notenstufe.md) | Die eingetragene Klausurnote hebt oder senkt die Notenstufe |
 | [B-752](B-752-vorbereitungs-pflicht-im-fenster.md) | Im Fenster vor der Klassenarbeit entsteht eine tägliche Pflicht über das Bündel |
 | [B-758](B-758-vorbereitungs-pflicht-folgt-der-arbeit.md) | Die Vorbereitungs-Pflicht folgt der Klassenarbeit: verschoben, abgesagt, geschrieben |
 | [B-766](B-766-mischrunde-in-der-sohn-app.md) | Mischrunde in der Sohn-App: Einstieg im Bonus-Training, Runde spielen, Ergebnis |
@@ -1184,8 +1186,9 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1301](B-1301-e2e-naht-fuer-scharfen-tagesplan.md) | `idee` | Abschnitt „Verlauf" |
 | [B-1312](B-1312-landeskunde-zuordnungen-auf-vokabeln.md) | `ausformuliert` | Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien" |
 | [B-139](B-139-e2e-nachtlauf-login-bricht-ab-test-2.md) | `abgenommen` | Abschnitt „Ist-Stand…", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
-| [B-1400](B-1400-gute-klausurnote-sinkt-am-naechsten-tag.md) | `idee` | `unverifiziert: true` |
-| [B-1401](B-1401-notenstufe-lost-update-beim-tageslauf.md) | `idee` | `unverifiziert: true` |
+| [B-1400](B-1400-gute-klausurnote-sinkt-am-naechsten-tag.md) | `abgenommen` | Abschnitt „User Story" |
+| [B-1401](B-1401-notenstufe-lost-update-beim-tageslauf.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…" |
+| [B-1402](B-1402-spaete-noteneintragung-verkuerzt-den-senk-takt.md) | `idee` | `unverifiziert: true`, Abschnitt „Verlauf" |
 | [B-146](B-146-anlegeformular-schickt-toten-fachnamen.md) | `abgenommen` | Abschnitt „Entscheidungen" |
 | [B-153](B-153-bilder-spec-flackert-im-vollen-lauf.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-160](B-160-gesperrter-knopf-nennt-den-grund-nie.md) | `abgenommen` | Abschnitt „Schätzung" |

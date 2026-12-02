@@ -992,6 +992,9 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
             e.HasIndex(l => new { l.ChildId, l.SubjectId }).IsUnique();
             e.HasOne(l => l.Child).WithMany().HasForeignKey(l => l.ChildId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(l => l.Subject).WithMany().HasForeignKey(l => l.SubjectId).OnDelete(DeleteBehavior.Cascade);
+            // B-1401: every writer of the row sets the day, so a daily run that read an older day than the one stored now
+            // lost the race against a class test's grade and must not overwrite its level and anchor.
+            e.Property(l => l.EvaluatedOn).IsConcurrencyToken();
         });
 
         // Bonus training runs: at most one OPEN run per (child, exercise) - a started run is resumed, never replaced,

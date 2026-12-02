@@ -1,6 +1,8 @@
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Pugling.Api.Data;
 using Pugling.Api.Models;
@@ -524,6 +526,59 @@ public class KlassenarbeitStufeTests(PuglingWebAppFactory factory) : IClassFixtu
 
         Assert.Equal(1, Read(subjectId).Level);
         Assert.Equal(day, LastLowered(subjectId));
+    }
+
+    // B-1401: the daily run read the row before a class test's grade committed and saves after it. A winner is played by an
+    // interceptor: right before the run saves, another connection writes what the test leaves (level 4, anchored, the day
+    // evaluated). The run measured 1 (all words mastered) and would lift. AK 1: the test's level and anchor stay - red without
+    // the concurrency token (level 1, still anchored). AK 2: the run ends without an exception - red without the catch.
+    [Fact]
+    public async Task Tageslauf_ueberschreibt_die_Klausur_nicht()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var day = Day0.AddDays(110);
+        var (subjectId, exerciseId) = await SubjectOnLevel3Async(father, "StufeRennen");
+        await EvaluateAsync(day.AddDays(-1));
+        Master(exerciseId, 10);
+        string connectionString;
+        using (var scope = factory.Services.CreateScope())
+            connectionString = scope.ServiceProvider.GetRequiredService<PuglingDbContext>().Database.GetConnectionString()!;
+        var winner = new ExamWinner(connectionString, subjectId, day);
+        using var host = factory.WithWebHostBuilder(b =>
+            b.ConfigureServices(s => s.ConfigureDbContext<PuglingDbContext>(o => o.AddInterceptors(winner))));
+
+        using (var scope = host.Services.CreateScope())
+            await scope.ServiceProvider.GetRequiredService<SubjectLevelService>().EvaluateAsync(1, day, CancellationToken.None);
+
+        Assert.True(winner.Fired, "the winner must have written inside the run's save");
+        Assert.Equal(new Stored(4, 3, true, null), Read(subjectId));
+    }
+
+    // Writes on its own connection what a class test's committed grade leaves, right before the first save of a level row
+    // (the host's start-up saves pass by untouched).
+    private sealed class ExamWinner(string connectionString, int subjectId, DateOnly day) : SaveChangesInterceptor
+    {
+        public bool Fired { get; private set; }
+
+        public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(
+            DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
+        {
+            if (!Fired && eventData.Context!.ChangeTracker.Entries<ChildSubjectLevel>().Any(e => e.State == EntityState.Modified))
+            {
+                Fired = true;
+                await using var connection = new SqliteConnection(connectionString);
+                await connection.OpenAsync(cancellationToken);
+                await using var command = connection.CreateCommand();
+                command.CommandText = """
+                    UPDATE ChildSubjectLevels SET Level = 4, ExamAnchored = 1, EvaluatedOn = $day
+                    WHERE ChildId = 1 AND SubjectId = $subject
+                    """;
+                command.Parameters.AddWithValue("$day", day.ToString("yyyy-MM-dd"));
+                command.Parameters.AddWithValue("$subject", subjectId);
+                await command.ExecuteNonQueryAsync(cancellationToken);
+            }
+            return await base.SavingChangesAsync(eventData, result, cancellationToken);
+        }
     }
 
     // Decision 6 inside the daily rule: a measure that is not better breaks the run (it starts again), and lowering ignores

@@ -197,3 +197,144 @@ Suite tut das bereits, nur spät).
   Takt des Senkens, also wenn zwischen erstem und aktuellem besseren Tag 7 Tage liegen (Tag 1 → Tag 8); Tage ohne Zugriff
   unterbrechen die Serie nicht. So gemeint? (3) Retro-Vorschlag oben landen oder verwerfen.
 - **Danach Schluss** (Auftrag: nur diese Spur).
+
+## Runde 3 — Antworten der Orchestrierung, Sprint 2
+
+Die Orchestrierungs-Sitzung hat die drei offenen Fragen **stellvertretend auf Anweisung des Nutzers** beantwortet
+(„Beantworte die offenen Fragen der 4 Läufe nach deinen eigenen Empfehlungen“) und einen zweiten Sprint beauftragt:
+
+1. B-1400 → Möglichkeit 2: die Klausur startet den Sieben-Tage-Takt (`LastLoweredOn` = Klausurtag), bauen.
+2. Anker-Takt Tag 1 → Tag 8, Tage ohne Zugriff unterbrechen nicht: bestätigt (in B-745 vermerkt).
+3. Retro-Vorschlag: landet die Orchestrierung nach dem Merge; `pm-loop` bleibt hier unberührt.
+
+## Sprint 2 — Ziel & Umfang
+
+**Sprint-Ziel:** *Der Sohn behält die Stufe, die ihm eine Klausur gegeben hat, mindestens eine Woche lang, und kein
+gleichzeitiger Zugriff kann die vom Vater eingetragene Wirkung still überschreiben.*
+
+**Umfang:** B-1400 (S), B-1401 (S). Fünfer-Zähler neu: 0.
+
+**Entwickler-Brief:**
+
+- **Quelle der Wahrheit:** weiter `SubjectLevelService` (einziger Schreiber von `ChildSubjectLevel`).
+- **B-1400:** `ApplyExamAsync` setzt `LastLoweredOn = test.ScheduledDate` bei jeder Wirkung (heben, senken, gleich); nur
+  wenn die Arbeit wirkt (jüngste geschriebene), sonst nichts. Doku an `LastLoweredOn` erweitern („oder die Klausur, die die
+  Stufe zuletzt gesetzt hat“).
+- **B-1401:** `EvaluatedOn` als Concurrency-Token (`PuglingDbContext`); `EvaluateAndMeasureAsync` fängt
+  `DbUpdateConcurrencyException` wie den Unique-Fang und hängt die Zeilen ab. Der Klausurpfad liest die Zeile unter dem
+  Schreib-Lock seiner Transaktion und kann den Konflikt nicht selbst bekommen.
+- **Migration:** eine leere Migration `NotenstufeNebenlaeufigkeit` (nur Modell-Annotation, kein DDL) nach `Anker`.
+- **Vorhergesagte Pflichtzeilen (Freigabe 12):** keine Route, kein FK, kein Default – keine. Bei B-1401 möglich: ältere Tests,
+  die eine Level-Zeile in einem Kontext lesen und nach einer Änderung aus einem anderen Kontext speichern
+  (`SetStoredLevel`-Helfer schreiben nur `Level`, ohne `EvaluatedOn` zu ändern – erwartet grün).
+- **Testweg:** B-1400 vier Fälle in `KlassenarbeitStufeTests`; B-1401 ein Test mit `SaveChangesInterceptor`, der zwischen
+  Lesen und Speichern des Tageslaufs die Klausur aus einem zweiten Kontext anwendet.
+
+**Review-Zähler Sprint 2:** 0
+
+## Sprint 2 — Iteration 1, umgesetzt
+
+**Backend (kein Vertragsbruch, kein Frontend-Anteil):**
+
+- **B-1400:** `SubjectLevelService.ApplyExamAsync` setzt bei jeder Wirkung `LastLoweredOn` auf den Klausurtag, höchstens
+  auf heute. Doku an der Methode und an `ChildSubjectLevel.LastLoweredOn` angepasst; der Satz „open question B-1400“
+  ist ersetzt.
+- **B-1401:** `ChildSubjectLevel.EvaluatedOn` ist Concurrency-Token (`PuglingDbContext`). `EvaluateAndMeasureAsync` fängt
+  `DbUpdateConcurrencyException` und hängt die Zeilen ab, genau wie beim Unique-Fang. Leere Migration
+  **`20261202072728_NotenstufeNebenlaeufigkeit`**; der Snapshot-Diff ist genau `.IsConcurrencyToken()`.
+- **Tests:** `KlassenarbeitStufeTests` +6, jetzt 24. Darunter ist ein Renn-Test mit `SaveChangesInterceptor`: ein
+  zweiter Host, und der Gewinner schreibt per eigener Verbindung vor dem Speichern des Tageslaufs.
+
+**Migrationsprobe an einer frischen Kopie der echten DB** (`kopie-server.sh`, Port 5211, Release): `NotenstufeNebenlaeufigkeit`
+ist als letztes Glied nach `Anker` eingespielt. Die sechs Bestandszeilen von `ChildSubjectLevels` sind unverändert.
+
+### Review und Zähler (Sprint 2)
+
+| Fund | Einstufung | Behandlung | Zählt |
+|---|---|---|---|
+| Ein nach dem Schnappschuss in die Zukunft verschobenes Klausurdatum friert das Senken bis dahin ein | 🟡 Reviewer | behoben: höchstens heute; Test `Verschobenes_Klausurdatum_friert_das_Senken_nicht_ein` | **1** |
+| Eine späte Eintragung setzt den Takt hinter eine zwischenzeitliche Senkung zurück (verkürzt ihn) | 🟡 Reviewer | **nicht** behoben, weil es sichtbares Verhalten ist und Entscheidung 1 es wörtlich so will → Frage [B-1402](backlog/B-1402-spaete-noteneintragung-verkuerzt-den-senk-takt.md) | **2** |
+| Renn-Test startet einen zweiten Host (Laufzeit?) | 🟢 Reviewer | gemessen: die Klasse läuft in 24 s, kein Handlungsbedarf | nein |
+| Doku `LastLoweredOn` um die Kappung ergänzen | 🟢 Reviewer | ergänzt | nein |
+
+**Review-Zähler Sprint 2: 2** (Grenze 5). Das Re-Review über den Fix fand nichts Neues. Es bestätigt außerdem, dass der
+Klausurpfad (`Create`/`Update` in der Transaktion, SQLite `BEGIN IMMEDIATE`) den Token-Konflikt nicht selbst bekommen
+kann. Vorhergesagte Pflichtzeilen (Freigabe 12): keine vorhergesagt, keine eingetreten.
+
+### Mutanten Sprint 2 (nach der letzten Code-Änderung, `Debug`, `.claude/scripts/mutant-probe.py`)
+
+Test: `KlassenarbeitStufeTests`. Die Grundlinie war davor und danach grün. Die Probe prüft den gemeinten Testnamen.
+
+| Mutante | Stelle | erwartet | gemessen | Fall |
+|---|---|---|---|---|
+| N1 | SubjectLevelService.cs:263 Takt nicht gesetzt | red | red | B-1400 AK 1–3 |
+| N2 | :263 ohne Kappung auf heute | red | red | Review-Fund 1 |
+| N3 | :263 Takt ab Eintragung (`today`) | red | red | AK 3 |
+| N4 | :263 Takt nur beim Senken durch die Klausur | red | red | AK 2 |
+| N5 | :253 ältere Arbeit setzt den Takt vor dem Rücksprung | red | red | AK 4 |
+| N6 | PuglingDbContext.cs:997 Concurrency-Token weg | red | red | B-1401 AK 1 |
+| N7 | SubjectLevelService.cs:84 Konflikt-Fang greift nie | red | red | B-1401 AK 2 |
+
+## Sprint 2 — Rollengang / Abnahme
+
+Der Gang lief als **API-Gang an der Kopie** (Skript `rollengang.py`, Port 5211, nach der letzten Code-Änderung gebaut). Der
+Sieben-Tage-Takt selbst ist über die API nicht in Echtzeit abzulaufen. Er ist durch die Tests mit eingefrorener Uhr belegt;
+an der Kopie wurde der gespeicherte Zustand geprüft.
+
+- **Vater: abgenommen.** Er hat für den Testjungen eine Englisch-Arbeit am Klausurtag mit Note 2,0 nachgetragen: Stufe 2
+  und `LastLoweredOn` = 2026-12-02, also der Klausurtag. Die Korrektur auf 4,7 ergibt 4, der Bestwert bleibt 2; das
+  Löschen der Note dreht nichts zurück. In seinen Worten: „Die gute Arbeit gilt jetzt eine Woche, nicht einen Tag.“
+- **Sohn: abgenommen als Leser.** Nach jedem Schritt zeigt `me/subject-levels` dieselben Werte wie die Vater-Sicht. Ein
+  gleichzeitiger Login kann die Note nicht mehr überschreiben (Renn-Test).
+- **Creator: Regressionszeuge.** Kein Pfad im Diff.
+
+**B-1400: abgenommen. B-1401: abgenommen.**
+
+## Sprint 2 — Retrospektive
+
+**Nachschau:** B-745 (Sprint 1) beim Bau erneut gelesen und zweimal reviewt. An B-745 selbst kein neuer Defekt;
+`nachgeschaut: 2026-12-02`.
+
+**Was die eigenen Tore durchgelassen haben:** Der Fund mit dem verschobenen Datum kam vom Reviewer. Ich hatte
+`ScheduledDate` als „den Klausurtag“ gelesen. Dass das Datum nach dem Schnappschuss noch verschoben werden kann, hatte ich
+schon in Sprint 1 (B-744: nur ein Fachwechsel verwirft den Schnappschuss) gesehen, aber nicht auf den neuen Gebrauch
+übertragen. Die Lehre gilt allgemein: Wer ein veränderliches Feld als Stichtag liest, muss prüfen, ob es sich nach dem
+Ereignis noch ändern darf.
+
+**Vorgeschlagener Mechanismus (nur Vorschlag, `pm-loop` bleibt unberührt):** Im Entwickler-Brief steht je neu gelesenem
+Feld eine Zeile „wer schreibt es noch, und wann?“. Prüfweg: Mit dieser Zeile hätte der Brief von Sprint 2 `PATCH
+scheduledDate` als zweiten Schreiber genannt, und der Kappungs-Test wäre vor dem Review entstanden.
+
+**Von außen gekommen:** die drei Antworten der Orchestrierung (stellvertretend für den Nutzer), kein Fund.
+
+## Sprint 2 — Verlauf
+
+- B-1400 und B-1401 gingen von `geschaetzt` auf `in-arbeit`. B-1400 trägt die Entscheidung der Orchestrierung, B-1401 ist
+  autonom gegrillt (Freigabe 1, `art: Defekt`).
+- Gezielte Läufe: nach B-1400 22 grün, nach B-1401 inklusive Schema- und Migrationstests 55 grün, nach dem Review-Fix 24
+  grün in der Klasse.
+- `dotnet format Pugling.sln --verify-no-changes` sauber. Volle Suite (Release, `--blame-hang-timeout 8m`): **3076 von 3076
+  grün, exit 0**, 16 min 42 s unter der Last der Nachbarspuren.
+- Die Dateien, die `DocsCaptureTests` neu geschrieben hat, unterschieden sich nur in den Zeilenenden und sind
+  zurückgesetzt. Der Vertrag ist unverändert, wie vorhergesagt.
+- Markdownlint auf die eigenen Dateien ist sauber. Zwei MD024-Meldungen in `pm-sitzung-2026-11-30.md` stammen von `main`.
+
+## Sprint 2 — Abschlussbericht
+
+- **B-1400: abgenommen.** Eine Klausur startet den Sieben-Tage-Takt am Klausurtag, höchstens am heutigen Tag. Eine gute
+  Note hält jetzt eine Woche statt einen Tag.
+- **B-1401: abgenommen.** `EvaluatedOn` ist Concurrency-Token. Ein Tageslauf, der das Rennen gegen eine Klausurnote
+  verliert, verwirft seine Bewertung, statt Stufe und Anker zu überschreiben, und endet ohne Fehler.
+- **Branch:** `claude/nachtlauf-2026-12-03-a-dc7180`, nicht gepusht, nicht gemergt. Je Story ein Commit (siehe `git log`).
+- **Tests:** volle Suite 3076 von 3076 grün. Sieben Mutanten, alle rot am gemeinten Test.
+- **Migration:** `20261202072728_NotenstufeNebenlaeufigkeit` ist leer (nur Modell-Annotation) und an einer frischen Kopie
+  der echten DB geprobt. Beim Merge gilt wie für `Anker`: hinter Migrationen anderer Spuren neu erzeugen, die Kette nur
+  verlängern.
+- **Review-Zähler Sprint 2:** 2 von 5.
+- **Neue Story:** [B-1402](backlog/B-1402-spaete-noteneintragung-verkuerzt-den-senk-takt.md) (`Frage`, wartet auf den
+  Vater).
+- **Offene Fragen an den Vater:**
+  1. B-1402: Soll eine spät eingetragene Note den Takt auf den Klausurtag zurücksetzen, auch wenn der Lernstand
+     zwischendurch schon gesenkt hat, oder gewinnt der spätere Tag?
+  2. Retro-Vorschlag Sprint 2: eine Zeile „wer schreibt es noch?“ je neu gelesenem Feld im Entwickler-Brief. Landen oder
+     verwerfen?

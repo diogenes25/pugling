@@ -81,6 +81,13 @@ public class SubjectLevelService(PuglingDbContext db, ChildLearnProgressService 
                 foreach (var entry in db.ChangeTracker.Entries<ChildSubjectLevel>().ToList())
                     entry.State = EntityState.Detached;
             }
+            catch (DbUpdateConcurrencyException)
+            {
+                // B-1401: a class test's grade set the row after we read it (EvaluatedOn is the token). Its level and anchor
+                // win; the test already marked the day evaluated, so this access drops its evaluation instead of failing.
+                foreach (var entry in db.ChangeTracker.Entries<ChildSubjectLevel>().ToList())
+                    entry.State = EntityState.Detached;
+            }
         }
         await SnapshotTestDayAsync(childId, day, measures.Keys.ToList(), ct);
         return measures;
