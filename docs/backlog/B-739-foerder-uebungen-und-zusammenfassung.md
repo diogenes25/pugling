@@ -199,3 +199,4 @@ Planer); die Förder-Übungen selbst setzen nur den Katalog und das Profil vorau
     nur mit einer Lernkarte (ohne Urteil) anlegte → nachgetragener Test (gewertete Antwort).
   - *Reviews:* `pugling-reviewer` (Sprint 1, Re-Review über die Fixes, Schluss-Review), `frontend-reviewer`; Funde in der Sitzung gezählt.
   - *Suite:* .NET Release ganze Solution **3076/3076, Exit 0**, Vitest 1628/1628, `tsc -b` sauber.
+- **2026-12-02** — Merge (Orchestrierung, `merge-1203`): Migration hinter Spur a (`Anker`, `NotenstufeNebenlaeufigkeit`) neu erzeugt als `20261202094305_Tageszusammenfassung`; `Up`/`Down` unverändert, `ZusammenfassungMigrationTests` auf die neue Vorgängerin umgestellt.

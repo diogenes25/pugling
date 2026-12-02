@@ -11,7 +11,7 @@ using Pugling.Api.Data;
 namespace Pugling.Api.Data.Migrations
 {
     [DbContext(typeof(PuglingDbContext))]
-    [Migration("20261201221254_Tageszusammenfassung")]
+    [Migration("20261202094305_Tageszusammenfassung")]
     partial class Tageszusammenfassung
     {
         /// <inheritdoc />
@@ -543,11 +543,18 @@ namespace Pugling.Api.Data.Migrations
                     b.Property<int>("BestLevel")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateOnly?>("BetterSince")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("ChildId")
                         .HasColumnType("INTEGER");
 
                     b.Property<DateOnly>("EvaluatedOn")
+                        .IsConcurrencyToken()
                         .HasColumnType("TEXT");
+
+                    b.Property<bool>("ExamAnchored")
+                        .HasColumnType("INTEGER");
 
                     b.Property<DateOnly?>("LastLoweredOn")
                         .HasColumnType("TEXT");

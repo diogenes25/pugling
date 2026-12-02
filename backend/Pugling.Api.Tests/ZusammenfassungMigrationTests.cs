@@ -14,8 +14,8 @@ namespace Pugling.Api.Tests;
 /// </summary>
 public sealed class ZusammenfassungMigrationTests
 {
-    private const string Before = "20261130213159_HausaufgabenImport";
-    private const string Target = "20261201221254_Tageszusammenfassung";
+    private const string Before = "20261202072728_NotenstufeNebenlaeufigkeit";
+    private const string Target = "20261202094305_Tageszusammenfassung";
 
     /// <summary>
     /// Red when the migration is missing (the summary table does not exist and the count throws), or when its <c>Up</c> touches
