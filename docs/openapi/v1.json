@@ -1474,7 +1474,7 @@
         "tags": [
           "Supervisor \u2013 Daily plans"
         ],
-        "summary": "Strikes a task of today\u0027s plan the child has not started: no answer, session, test or tower run at its position today and its\ngoal not met. From then on the task owes nothing - no duty, no penalty, no dose - and it stays in the plan marked as struck, so\nthe evaluation tells the planner\u0027s set from the supervisor\u0027s change. Booked coins and penalties are untouched. A started task\nanswers \u0060409 task_started\u0060, a task of another day \u0060409 task_not_today\u0060, a task of a shadow plan\n\u0060409 task_not_enforced\u0060, a struck one \u0060409 task_struck\u0060.",
+        "summary": "Strikes a task of today\u0027s plan the child has not started: no answer, session, test or tower run at its position today and its\ngoal not met. From then on the task owes nothing - no duty, no penalty, no dose - and it stays in the plan marked as struck, so\nthe evaluation tells the planner\u0027s set from the supervisor\u0027s change. Booked coins and penalties are untouched. A started task\nanswers \u0060409 task_started\u0060, a task of another day \u0060409 task_not_today\u0060, a task of a shadow plan\n\u0060409 task_not_enforced\u0060, a struck one \u0060409 task_struck\u0060, a task this child does not have \u0060404 not_found\u0060.",
         "parameters": [
           {
             "name": "childId",

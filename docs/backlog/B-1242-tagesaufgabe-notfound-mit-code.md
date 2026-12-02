@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/lehrplan, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/lehrplan, rolle/supervisor]
 aliases: []
-status: geschaetzt
+status: abgenommen
 prio: P3
 art: Aufräumen
 groesse: XS
@@ -70,3 +70,9 @@ Eine Ablehnung des Streichens trägt einen Satz – nur „gibt es nicht“ nich
 - **2026-11-29** — angelegt aus dem Merge-Review `merge-1129` (Nachtläufe a–d + B-1158).
 - **2026-12-02** — Nachtlauf g ([Protokoll](../pm-sitzung-2026-12-03-g.md)): am Code reproduziert, ausformuliert, autonom
   gegrillt (`Aufräumen`, Freigabe 1) und geschätzt.
+- **2026-12-03** — Nachtlauf g, Sprint 1: gebaut und **abgenommen**. AK 1 (Aufgabe des Geschwisterkinds) und AK 2
+  (`int.MaxValue`) → `TagesplanEingriffeTests.cs:382` (`Streichen_einer_unbekannten_Aufgabe_nennt_den_Grund`, prüft Status,
+  `code` und `detail`); Mutante M1 (Zweig zurück auf `NotFound()`) rot genau dort (Debug, 2026-12-02 23:34). AK 3 → volle
+  Suite 3168/3168 grün (Release). `pugling-reviewer`: keine 🔴/🟡 für diesen Teil; der 404 steht jetzt auch im `<summary>`.
+  Rollengang: Fehlerpfad ohne Oberfläche – der Vater sieht ihn nur, wenn ein Kind-Hub mit veralteter Liste streicht; der
+  Weg durch die Oberfläche ist in `tagesplan-eingriff.spec.ts` (B-1301) gegangen.
