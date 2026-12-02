@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/training, rolle/student, lerntechnik/vokabeln, lerntechnik/birkenbihl]
+tags: [typ/story, status/abgenommen, bereich/training, rolle/student, lerntechnik/vokabeln, lerntechnik/birkenbihl]
 aliases: [Vokabel im Satz, Satzkarte]
-status: in-arbeit
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: L
@@ -380,4 +380,15 @@ trägt eine Etappe, aber kein XL: alles hängt an einem Feld und einer Maskierun
   „Ermitteln“), Vitest sah es nicht, weil die Tests ohne StrictMode rendern. Rote Probe
   `GapDecodingEditor.test.tsx` „übernimmt das Ermittelte auch unter StrictMode“: erwartet 1 Aufruf, gemessen 0. Fix: der Ref wird
   im Effekt gesetzt. Danach E2E 2/2 grün.
-
+- **2026-12-02** — Review des letzten Fixes (`frontend-reviewer`): Das Ref-Muster ist jetzt richtig. Ein 🟡 ist behoben (Zähler
+  Sprint 1b: 4): Ein spätes Ergebnis ging an den beim Klick gefangenen Rückruf, also nach dem Löschen einer Lücke darüber an
+  den falschen Zeilenplatz. Jetzt geht es an den Rückruf des jüngsten Renders. Rote Probe „liefert ein spätes Ergebnis an den
+  aktuellen Rückruf“: erwartet 0 Aufrufe des alten Rückrufs, gemessen 1. 🟢 mitgenommen: ein Test für das Verwerfen nach dem
+  Abbau, `afterEach`-Restore. Mutanten G1–G3 rot (`onChangeRef` → `onChange`, Sperre weg, Setzen im Effekt weg). Der Fix
+  folgt dem Vorschlag des Reviewers; ein weiteres Review lief nicht.
+- **2026-12-02** — **abgenommen** (Nachtlauf c, Sprint 1b; AK 6 als B-1421 abgeteilt). Belege: volle Suite `dotnet test Pugling.sln -c Release` 3078/3078 (Stand 62073a81; danach nur Frontend geändert), Vitest 1642/1642 und E2E 2/2 auf 25c2188e, `test_laden.py` 18/18. Rollengang:
+  E2E `satzkarte-birkenbihl.spec.ts` gegen einen frisch gestarteten Server. Der Vater ermittelt und speichert die Zeile,
+  der Sohn sieht im Tagestest „___“ über der Bedeutung und das Wort nirgends. Reviewer: `pugling-reviewer` zweimal,
+  `frontend-reviewer` dreimal, alle Funde behoben. Commits: 85534a37, 91c55e90, f0dd4620, 62073a81, ef5b5fdc, 25c2188e.
+  Vitest-Ausreißer: ein voller Lauf auf ef5b5fdc hatte 4 rote Fälle in fremden Dateien (Zeitüberschreitung ~5–6 s unter
+  Last); die Wiederholung ohne Änderung war 1640/1640 grün.

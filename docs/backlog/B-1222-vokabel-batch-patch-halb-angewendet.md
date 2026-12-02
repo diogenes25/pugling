@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/katalog, rolle/creator, lerntechnik/vokabeln]
+tags: [typ/story, status/abgenommen, bereich/katalog, rolle/creator, lerntechnik/vokabeln]
 aliases: []
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Defekt
 groesse: S
@@ -61,3 +61,10 @@ schon vor jeder Änderung. Rote Probe (`VocabularyBatchPatchTests`, beide Fälle
 - **2026-12-02** — ausformuliert, autonom gegrillt (Defekt, Freigabe 1), geschätzt und gebaut im Nachtlauf c (Sprint 1b):
   `UpdateCoreAsync` löst die Grundform vor der ersten Änderung auf. Rote Probe `VocabularyBatchPatchTests`, beide Fälle an
   `:37`: erwartet „nicht neu“, gemessen „neu“. Nach dem Fix grün; der Filter `VocabularyStore|VocabularyBatchPatch` ist grün.
+- **2026-12-02** — `pugling-reviewer`: keine 🔴/🟡. Bestätigt: alle Abweisungen stehen vor der ersten Änderung, der Einzel-PATCH
+  verhält sich gleich, eine leere Grundform löst die Verknüpfung weiter, und der Batch-Anlegeweg hat den Fehler nicht. 🟢
+  behoben ohne Zählung: Test für den Einzel-PATCH mit eigener Grundform. 🟢 vorbestehend, nicht im Diff: Der Batch ist nicht
+  transaktional, ein `DbUpdateException` mitten im Batch gibt 500 (bekannter offener Mangel).
+- **2026-12-02** — **abgenommen** (Nachtlauf c, Sprint 1b/2). Belege: volle Suite `dotnet test Pugling.sln -c Release` 3078/3078 (Stand 62073a81; danach nur Frontend geändert), Vitest 1642/1642 und E2E 2/2 auf 25c2188e, `test_laden.py` 18/18; Mutanten N2, N3 rot. Rollengang ersatzweise:
+  `VocabularyBatchPatchTests` fährt den echten Endpunkt `PATCH creator/vocabulary/batch` bzw. `PATCH creator/vocabulary/{id}`.
+  Eine Oberfläche nutzt den Sammel-PATCH nicht; er ist ein Werkzeug des Laders. Commits: 84e2cfcb, 62073a81.

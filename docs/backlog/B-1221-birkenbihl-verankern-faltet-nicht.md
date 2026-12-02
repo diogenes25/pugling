@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/katalog, rolle/creator, lerntechnik/birkenbihl]
+tags: [typ/story, status/abgenommen, bereich/katalog, rolle/creator, lerntechnik/birkenbihl]
 aliases: []
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Aufräumen
 groesse: S
@@ -11,7 +11,7 @@ vertragsbruch: nein
 quelle: "pugling-reviewer zu B-648, Nachtlauf C 2026-11-29 (🟢, ohne Zählung zurückgestellt)"
 grund: ""
 ersetzt_durch: []
-wartet_auf: "pugling-reviewer über B-1221 und Abnahme (Nachtlauf c endete am Fund-Zähler, Freigabe 3)"
+wartet_auf: ""
 ---
 
 # B-1221 · Birkenbihl-Verankern legt Dubletten an (Großschreibung, Artikel)
@@ -129,3 +129,7 @@ Der Lader prüft die Grundform nicht.
   mit anderer Bedeutung werden übersprungen. Die Formen werden im Speicher verglichen. 🟢 behoben ohne Zählung: Gegentest
   `test_schon_verknuepfte_form_bekommt_keinen_patch`; ohne ihn blieb die Mutante `unlinked = "baseFormKey" in body` grün.
   🟢 hingenommen: Verglichen wird nur die Übersetzung, nicht die Alternativen eines Eintrags (innerhalb Entscheidung 1).
+- **2026-12-02** — **abgenommen** (Nachtlauf c, Sprint 1b). Belege: volle Suite `dotnet test Pugling.sln -c Release` 3078/3078 (Stand 62073a81; danach nur Frontend geändert), Vitest 1642/1642 und E2E 2/2 auf 25c2188e, `test_laden.py` 18/18; Mutanten A1–A4, P1, N4 rot. Reviewer: `pugling-reviewer`
+  (Sprint 1b) ohne 🟡/🔴. Rollengang ersatzweise: `BirkenbihlAnchorTests` fährt die echten Creator-Endpunkte (Anlegen,
+  Ersetzen, Wort-Endpunkt, Bestätigen). Die E2E `birkenbihl-unvollstaendig.spec.ts` (Glosse setzen, Grundform bestätigen im
+  Vater-Web) ist grün. Einen Browser-Gang mit Artikel-Vokabel gab es nicht. Commits: c325f9ef, f6a33298.

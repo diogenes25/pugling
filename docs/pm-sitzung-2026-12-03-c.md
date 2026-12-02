@@ -191,3 +191,73 @@ und werden abgenommen. Der Sohn sieht die Zeile ohne die Lösung, der Vater pfle
 werden nicht erwartet: keine neue Route, keine Migration, kein neues Vertragsfeld.
 
 **Fund-Zähler Sprint 1b:** 0
+
+## Iteration 1b — umgesetzt
+
+| # | Quelle | Fund | Stufe | Zähler 1b |
+| --- | --- | --- | --- | --- |
+| 1 | pugling-reviewer (Re-Review) | Paar „isn't,“ zu einer Lösung mit Apostroph nicht ausgeblendet | 🟡 | 1 |
+| 2 | frontend-reviewer (Re-Review) | Hinweis „Wort fehlt“ zählt Alternativen, der Server nicht | 🟡 | 2 |
+| 3 | eigene E2E | `mounted`-Ref unter StrictMode: jedes Ermitteln-Ergebnis verworfen | rot | 3 |
+| 4 | frontend-reviewer (letzter Fix) | spätes Ergebnis an den alten Zeilenplatz | 🟡 | 4 |
+| – | Reviewer 🟢 | Gegentest `laden.py`, Einzel-PATCH-Test, Verwerfen-nach-Abbau-Test, `afterEach` | 🟢 | ohne Zählung, behoben |
+| – | Reviewer 🟢 | Sprachen-Reset beim Tippen der Lückennummer | 🟢 | ohne Zählung → B-1420 |
+| – | Reviewer 🟢 | Batch nicht transaktional (vorbestehend, nicht im Diff) | 🟢 | bekannter offener Mangel |
+
+**Fund-Zähler Sprint 1b: 4.** Kein Halt.
+
+**Sprint 2 (B-1222, B-631):** B-1222 gebaut, reviewt und abgenommen (rote Probe vor dem Fix, beide Fälle `:37`). B-631 ist
+**angehalten**: Den Kern hat B-647 geliefert. Drei Entscheidungen der Story widersprechen der abgenommenen B-647 (Pflichtspalte,
+englische Werte, Überschreiben) – das entscheidet der Vater (Frage 1 unten).
+
+## Runde 4 — Rollengang und Abnahme (Sprint 1b)
+
+Der Server wurde nach dem letzten Edit (25c2188e) von Playwright frisch gestartet (Release, Wegwerf-DB, Ports 5233/5183):
+
+- **Vater:** ermittelt im Bearbeiten-Dialog die Wort-für-Wort-Zeile, trägt Bedeutungen nach, speichert –
+  `satzkarte-birkenbihl.spec.ts` grün.
+- **Sohn:** sieht im Tagestest „Tom/Tom · runs/rennt · ___/heim…“, das gesuchte Wort nirgends – dieselbe Spec, grün.
+- **Creator (Birkenbihl):** `birkenbihl-unvollstaendig.spec.ts` grün (Marke, Glosse, Grundform-Vorschlag über eine Anfrage).
+- B-1221 und B-1222 haben keinen eigenen Browser-Gang. Den Weg fahren Integrationstests gegen die echten Endpunkte; das ist
+  in den Stories benannt.
+
+**Abgenommen:** B-650 (ohne AK 6 → B-1421), B-1221, B-1243, B-1222.
+
+## Retrospektive (Sprint 1b)
+
+**Nachschau:** Aus Sprint 1 dieses Laufs war nichts abgenommen, also gab es nichts nachzusehen. Index nach `backlog-index.sh`:
+Nachgeschaut 616 von 683 abgenommenen (die Datei `INDEX.md` ist nicht committet, um Merge-Konflikte zwischen den Spuren zu
+vermeiden).
+
+- **Was die Tore durchließen:** Ein 🟢-Fix (Sperre gegen späte Ergebnisse) brach die Funktion ganz. Vitest rendert ohne
+  StrictMode, die App mit. Gefangen hat es nur die E2E. Ein zweiter Review über den 🟢-Fix fand danach noch einen 🟡 am
+  selben Rückruf.
+- **Vorschlag (nicht gelandet, Freigabe 3):** Komponententests, die Effekte prüfen, rendern unter `<StrictMode>`, wie
+  `main.tsx`. Etwa ein `render`-Helfer in `src/test-setup.ts`, der standardmäßig einwickelt. Entscheidung beim Vater bzw.
+  der Orchestrierung.
+
+## Abschlussbericht (Stand nach Sprint 1b)
+
+**Branch:** `claude/nachtlauf-2026-12-03-c-af11ce`, letzter Commit siehe `git log`. Nicht gepusht, nicht gemergt.
+
+| Story | Stand | Commits |
+| --- | --- | --- |
+| B-650 Satzkarte | **abgenommen** (AK 6 → B-1421) | 85534a37, 91c55e90, f0dd4620, 62073a81, ef5b5fdc, 25c2188e |
+| B-1221 Verankern | **abgenommen** | c325f9ef, f6a33298 |
+| B-1243 Editor-Typen | **abgenommen** | 0fb218be |
+| B-1222 Batch-PATCH | **abgenommen** | 84e2cfcb, 62073a81 |
+| B-631 Buchimport | angehalten, `wartet_auf` Vater | 9decc905 (Nachprüfung) |
+| B-1421 (neu) | `gegrillt`, Bau durch die Orchestrierung nach Merge von Spur d | 91c55e90 |
+| B-1420 (neu) | `idee`, 🟢-Rest | – |
+
+**Testzahlen:** `dotnet test Pugling.sln -c Release` 3078/3078 (Stand 62073a81, danach nur Frontend); Vitest 1642/1642,
+E2E 2/2 (Stand 25c2188e); `test_laden.py` 18/18; Mutanten Sprint 1 27/27 rot, Sprint 1b 8/8 rot (N1–N5, G1–G3).
+
+**Keine Migration.** Nach dem Merge neu erzeugen: `docs/openapi/v1.json`, `openapi-examples.generated.json`,
+`docs/api-examples/catalog.md` (neues Feld `decoding`).
+
+**Offene Fragen an den Vater:**
+
+1. **B-631:** als gegenstandslos durch B-647 verwerfen, oder die drei Abweichungen nachbauen (`wortart` als Pflichtspalte,
+   englische Werte samt `Other`, vorhandene Wortart behalten und warnen statt überschreiben)?
+2. **Retro-Vorschlag Sprint 1b:** Komponententests mit Effekten unter `<StrictMode>` rendern.
