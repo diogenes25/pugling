@@ -7,6 +7,12 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
+      workbox: {
+        // The service worker answers every in-scope navigation with the SPA shell. /turm/ is a separate static app
+        // (the Godot web build) and /api, /media, /download are server routes - without the denylist the browser
+        // never reaches them and lands on /sohn instead.
+        navigateFallbackDenylist: [/^\/turm(\/|$)/, /^\/api\//, /^\/media\//, /^\/download\//]
+      },
       manifest: {
         name: "Pugling – Lernen & Punkte",
         short_name: "Pugling",
