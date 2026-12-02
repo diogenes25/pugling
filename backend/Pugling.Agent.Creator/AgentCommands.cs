@@ -210,6 +210,19 @@ public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, 
     /// <summary>Executes the chosen verb and returns the exit code.</summary>
     public async Task<int> RunAsync(CommandLine command, CancellationToken ct)
     {
+        try
+        {
+            return await DispatchAsync(command, ct);
+        }
+        catch (AgentNothingToDoException ex)
+        {
+            Console.WriteLine(ex.Message);
+            return 3;
+        }
+    }
+
+    private async Task<int> DispatchAsync(CommandLine command, CancellationToken ct)
+    {
         switch (command.Verb.ToLowerInvariant())
         {
             case "types":

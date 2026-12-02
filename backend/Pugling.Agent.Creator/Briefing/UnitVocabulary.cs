@@ -43,4 +43,17 @@ public static class UnitVocabulary
             .DistinctBy(p => VocabKey.Part(p.Word), StringComparer.OrdinalIgnoreCase)
             .Take(Math.Min(count, pool.Count))];
     }
+
+    /// <summary>
+    /// Only the unit's pairs among <paramref name="weakWords"/>, at most <paramref name="count"/> - nothing filled up from
+    /// the rest of the list. A sentence-card school test from weak words (B-1421) must not bring back the sure words or
+    /// the words with a card that the selection left out.
+    /// </summary>
+    public static IReadOnlyList<VocabPair> WeakOnly(IReadOnlyList<VocabPair> pool, IReadOnlyCollection<string> weakWords,
+        int count) =>
+        count <= 0
+            ? []
+            : [.. pool.Where(p => weakWords.Contains(p.Word, StringComparer.OrdinalIgnoreCase))
+                .DistinctBy(p => VocabKey.Part(p.Word), StringComparer.OrdinalIgnoreCase)
+                .Take(count)];
 }

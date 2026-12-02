@@ -94,8 +94,13 @@ public sealed class BriefingBuilder(CreatorApi creator, SupervisorApi supervisor
         // Only the word-practicing types get a slice: a cloze or grammar part has a grammar focus, and ten word
         // pairs beside it would only pull the text towards vocabulary.
         // The school test (B-524) is a word test in cloze form: its gaps are the unit's words, so it takes a slice too.
-        var wordPairs = WordTypes.Contains(request.TypeKey) || request.SchoolTest
-            ? UnitVocabulary.Slice(pool, [.. (child?.WeakWords ?? []).Select(w => w.Word)], request.ItemCount, request.Part)
+        // From weak words it is a sentence card per word (B-1421): filling up from the unit would return the very words the
+        // selection left out, so the slice is the weak words alone and the pipeline shortens the test to them.
+        IReadOnlyList<string> weakWords = [.. (child?.WeakWords ?? []).Select(w => w.Word)];
+        var wordPairs = request.SchoolTest && request.UseWeakWords
+            ? UnitVocabulary.WeakOnly(pool, weakWords, request.ItemCount)
+            : WordTypes.Contains(request.TypeKey) || request.SchoolTest
+            ? UnitVocabulary.Slice(pool, weakWords, request.ItemCount, request.Part)
             : [];
         // The unit's new grammar first: a plan rotates its grammar parts over this list from the top (B-471).
         var grammarLabels = targetUnit.GrammarTopicIds.Count == 0

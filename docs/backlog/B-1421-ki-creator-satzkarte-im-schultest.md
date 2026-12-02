@@ -65,3 +65,11 @@ deinen eigenen Empfehlungen“.*
   `dotnet test Pugling.sln -c Release` 3133 grün, 0 rot (Exit 0).
   Offen für die Abnahme: Mit `--use-weak` füllt die Scheibe der Unit wie bisher (B-524) über die schwachen Wörter hinaus auf
   `--count` auf; die Auswahl selbst enthält nur schwache Wörter ohne Satzkarte. Die Probe gegen Ollama und die echte DB steht aus.
+- **2026-12-02** — Merge-Review Fund 1 behoben (Entscheidung der Orchestrierung: Variante (i)): Mit `--schultest --use-weak`
+  besteht die Scheibe nur noch aus den schwachen Wörtern ohne Satzkarte (`UnitVocabulary.WeakOnly`, kein Auffüllen aus der Unit),
+  `CreatorPipeline` setzt `ItemCount` auf deren Zahl (also `min(--count, Zahl)`); unter `DraftRules.MinItems` endet der Aufruf vor
+  dem Modell mit Exit 3 und deutscher Meldung (`AgentNothingToDoException`, in `plan`/`exam` ein gescheiterter Teil). Test
+  `Satzkarten_Schultest_entwirft_nur_die_schwachen_Woerter_ohne_Satzkarte` prüft `briefing.WordPairs`, die Satzzahl im Prompt und
+  Exit 3 ohne Modellaufruf. Rote Proben: `WeakOnly` → `Slice` zurückgebaut: erwartet die drei schwachen Wörter, gemessen ein
+  sicheres Wort („the deer …“) in `WordPairs`; `ItemCount` nicht gekürzt: erwartet „3 einzelne“ im Prompt, gemessen nicht gefunden
+  (10). Damit ist der offene Abnahme-Punkt „füllt auf `--count` auf“ erledigt.
