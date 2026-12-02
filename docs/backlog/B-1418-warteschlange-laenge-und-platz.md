@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/frontend, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/frontend, rolle/student]
 aliases: [Warteschlange zu lang, Platz der Warteschlange auf der Startseite]
-status: in-arbeit
+status: abgenommen
 prio: P2
 art: Frage
 groesse: S
@@ -12,7 +12,7 @@ quelle: docs/pm-sitzung-2026-12-03-b.md
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
-wartet_auf: "Abnahme durch die Orchestrierung nach dem Re-Review (Merge-Review fix-1203-frontend)"
+wartet_auf: ""
 ---
 
 # B-1418 · Die Warteschlange schiebt auf echten Daten den Pfad drei Bildschirme nach unten
@@ -91,3 +91,4 @@ beantworten.*
   der Vorlesetext „2 Einträge“ allein erfüllte; jetzt `.queue-anzahl` = „2“/„1“. Nachmessung an `99c0ba7d + Arbeitsbaum`:
   M8 rot, M11 rot, M12 rot; Grundlinie nach dem Zurückspielen grün. AK 6 ist eine Messung (oben, 2026-12-02), keine Mutante.
   Alle AK tragen; **nicht** selbst abgenommen – die Orchestrierung nimmt nach dem Re-Review ab.
+- **2026-12-02** — abgenommen (Orchestrierung, Merge der Nachtläufe 2026-12-03). Hohle Tests repariert, Mutantenprobe M7–M13 rot (f5fd29aa); JSDoc einsprachig (92eedda0). Belege auf `merge-1203` (92eedda0): .NET-Suite 3164/3164 grün (Release, Exit 0), Vitest 1676/1676, `tsc -b` sauber, `dotnet format --verify-no-changes` sauber; `frontend-reviewer`/`pugling-reviewer` im Merge-Review und Re-Review. Rollengang: E2E `warteschlange` grün (Teil von 10/10).

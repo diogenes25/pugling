@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/frontend, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/frontend, rolle/student]
 aliases: [Überfällig-Fingerabdruck, Überfällig bleibt zu]
-status: idee
+status: abgenommen
 prio: P2
 art: Defekt
 groesse: XS
@@ -12,7 +12,7 @@ quelle: docs/pm-sitzung-2026-12-03-b.md
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
-wartet_auf: "Abnahme durch die Orchestrierung nach dem Re-Review (Merge-Review fix-1203-frontend)"
+wartet_auf: ""
 ---
 
 # B-1419 · Ein zugeklapptes „Überfällig“ bleibt zu, wenn dieselbe Position mehr überfällige Karten bekommt
@@ -53,3 +53,4 @@ Stand öffnet die Gruppe wieder (die sichere Richtung); Kommentar und Testname a
 - **2026-12-02** — Mutantenprobe (Merge-Review, mit B-1418 gemessen an `99c0ba7d`): M14 `count` aus dem Fingerabdruck
   (`sohn/Warteschlange.tsx:78`) erwartet rot, gemessen rot; M15 `day` heraus (`:79`) erwartet rot, gemessen rot – beide am Fall
   „…bei anderer Menge oder an einem anderen Tag (B-1419)“. **Nicht** selbst abgenommen.
+- **2026-12-02** — abgenommen (Orchestrierung, Merge der Nachtläufe 2026-12-03). Gebaut in a2bf0bad, M14/M15 rot. Belege auf `merge-1203` (92eedda0): .NET-Suite 3164/3164 grün (Release, Exit 0), Vitest 1676/1676, `tsc -b` sauber, `dotnet format --verify-no-changes` sauber; `frontend-reviewer`/`pugling-reviewer` im Merge-Review und Re-Review. Rollengang: E2E `warteschlange` grün (Teil von 10/10).

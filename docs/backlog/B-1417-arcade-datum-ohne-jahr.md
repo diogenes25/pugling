@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/frontend, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/frontend, rolle/student]
 aliases: [Arcade-Datum ohne Jahr]
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Wunsch
 groesse: S
@@ -12,7 +12,7 @@ quelle: docs/backlog/B-1415-warteschlange-kleinigkeiten.md
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
-wartet_auf: "Abnahme durch die Orchestrierung nach dem Re-Review (Merge-Review fix-1203-frontend)"
+wartet_auf: ""
 ---
 
 # B-1417 · Ein kurzes Datum ohne Jahr in der Arcade
@@ -65,3 +65,4 @@ schmalen Zeilen; ein Kind braucht das Jahr bei Fristen der laufenden Woche nicht
   | M6 AK 3 Jahr der Anzeige aus der Gerätezone | `lib/datum.ts:81` | rot | rot |
 
   Grundlinie nach dem Zurückspielen grün. Alle AK tragen; **nicht** selbst abgenommen – die Orchestrierung nimmt nach dem Re-Review ab.
+- **2026-12-02** — abgenommen (Orchestrierung, Merge der Nachtläufe 2026-12-03). Mutantenprobe M1–M6 rot (f5fd29aa). Belege auf `merge-1203` (92eedda0): .NET-Suite 3164/3164 grün (Release, Exit 0), Vitest 1676/1676, `tsc -b` sauber, `dotnet format --verify-no-changes` sauber; `frontend-reviewer`/`pugling-reviewer` im Merge-Review und Re-Review. Rollengang: E2E `warteschlange`, `konto-waehrung-und-datum` grün (Teil von 10/10, Ports 5211/5181).

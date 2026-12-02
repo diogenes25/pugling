@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/ki-agent, rolle/creator, lerntechnik/birkenbihl]
+tags: [typ/story, status/abgenommen, bereich/ki-agent, rolle/creator, lerntechnik/birkenbihl]
 aliases: [Satzkarte im KI-Creator]
-status: in-arbeit
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: ""
@@ -79,3 +79,4 @@ deinen eigenen Empfehlungen“.*
   beherrschten Wörter … haben im Katalog schon eine Satzkarte“); beide Fälle Exit 3 ohne Modellaufruf. Test
   `FoerderAgentTests.Schultest_Foerderlauf_unterscheidet_keine_schwachen_von_schon_versorgten_Woertern`. Rote Probe: Zahl im
   Outcome auf 0 gesetzt: erwartet rot, gemessen rot („Alle 3 schwach beherrschten Wörter von Kind 4 …“ nicht gefunden).
+- **2026-12-02** — abgenommen (Orchestrierung, Merge der Nachtläufe 2026-12-03). Gebaut 1c9324f1, Review-Fund 1 in 87564bf7, Re-Review in 92eedda0: `exam`/`plan` lehnen `--schultest --use-weak` ab (Exit 2, kein Modellaufruf), `--count` unter dem Minimum ist eine Fehlbedienung statt Exit 3 – je Test mit roter Probe. Belege auf `merge-1203` (92eedda0): .NET-Suite 3164/3164 grün (Release, Exit 0), Vitest 1676/1676, `tsc -b` sauber, `dotnet format --verify-no-changes` sauber; `frontend-reviewer`/`pugling-reviewer` im Merge-Review und Re-Review. Rollengang: E2E `satzkarte-birkenbihl` grün (Teil von 10/10); ein echter Modelllauf entfiel – `qwen2.5:14b-instruct` ist lokal nicht installiert (Frage an den Vater).
