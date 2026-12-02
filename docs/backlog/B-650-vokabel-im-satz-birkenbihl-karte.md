@@ -374,3 +374,10 @@ trägt eine Etappe, aber kein XL: alles hängt an einem Feld und einer Maskierun
   „misst die Zeile an der Satzform bzw. Antwort“. 🟢 behoben ohne Zählung: Ein Ermitteln-Ergebnis, das nach dem Löschen der
   Lücke ankommt, wird verworfen (`mounted`-Ref). 🟢 zurückgestellt nach B-1420: Tippen in „Lücke-Nr.“ setzt die gewählten
   Sprachen zurück.
+- **2026-12-02** — Eigener Fund in der Schlussprobe (Freigabe 11, Zähler Sprint 1b: 3): Der `mounted`-Ref aus dem 🟢-Fix stand
+  unter React StrictMode (`main.tsx`) nach dem Abbau und Wiederaufbau des Effekts auf `false`. Damit wurde **jedes**
+  Ermitteln-Ergebnis verworfen. Die E2E `satzkarte-birkenbihl.spec.ts` fiel an `:53` (keine Bedeutungsfelder nach
+  „Ermitteln“), Vitest sah es nicht, weil die Tests ohne StrictMode rendern. Rote Probe
+  `GapDecodingEditor.test.tsx` „übernimmt das Ermittelte auch unter StrictMode“: erwartet 1 Aufruf, gemessen 0. Fix: der Ref wird
+  im Effekt gesetzt. Danach E2E 2/2 grün.
+

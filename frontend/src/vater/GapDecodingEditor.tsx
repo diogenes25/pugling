@@ -76,8 +76,12 @@ export function GapDecodingEditor({ value, sentence, solutions, vocabKey, onChan
   const toDecode = draft && draft.basis === sentence ? draft.text : sentence;
   const stale = pairs.length > 0 && !decodingHoldsSolution(pairs, solutions);
   // Ein Ergebnis, das nach dem Löschen dieser Lücke ankommt, gehört nirgends hin: der Rückruf kennt nur den Zeilenplatz.
-  const mounted = useRef(true);
-  useEffect(() => () => { mounted.current = false; }, []);
+  // Im Effekt gesetzt, nicht nur beim Anlegen: StrictMode baut den Effekt einmal ab und wieder auf.
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
   async function decode() {
     if (!toDecode.trim()) return;

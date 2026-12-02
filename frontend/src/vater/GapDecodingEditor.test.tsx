@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { StrictMode } from "react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { api } from "../lib/api";
 import { GapDecodingEditor, decodingHoldsSolution, gapDecodingSentence, gapSolutions, type GapPair } from "./GapDecodingEditor";
 
 /**
@@ -76,5 +78,22 @@ describe("GapDecodingEditor", () => {
   it("benennt jedes Bedeutungsfeld nach seinem Wort", () => {
     editor();
     expect(screen.getByLabelText("Bedeutung von „home“")).toBeTruthy();
+  });
+
+  // Die App rendert unter StrictMode (main.tsx): React baut den Effekt einmal ab und wieder auf. Rot, wenn die Sperre gegen
+  // späte Ergebnisse dabei auf „abgebaut“ stehen bleibt – dann landet kein Ermitteln-Ergebnis je im Formular (E2E fand es).
+  it("übernimmt das Ermittelte auch unter StrictMode", async () => {
+    const decode = vi.spyOn(api, "decodeBirkenbihl").mockResolvedValue({
+      sentenceId: 0, learningSentence: "", naturalTranslation: "",
+      result: [{ wordId: 0, learningWord: "home", gloss: "heim", vocabularyId: 3, _self: null, candidates: null, baseFormSuggestion: null }],
+    });
+    const onChange = vi.fn();
+    render(<StrictMode><GapDecodingEditor value={null} sentence="Tom runs home." solutions={["home"]} vocabKey={null} onChange={onChange} /></StrictMode>);
+
+    fireEvent.click(screen.getByRole("button", { name: "Ermitteln" }));
+    await act(async () => {});
+
+    expect(onChange).toHaveBeenCalledWith([{ learningWord: "home", gloss: "heim", vocabularyId: 3 }]);
+    decode.mockRestore();
   });
 });
