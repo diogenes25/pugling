@@ -63,7 +63,9 @@ MAX_PAGES = 20
 FIELDS = {
     "vocabulary": {"": ["direction", "sourceLang", "targetLang", "articleRequired", "refs", "items"],
                    "items": ["front", "back", "hint", "vocabularyId", "explanation"], "refs": ["vocabularyId", "key"]},
-    "cloze": {"": ["text", "gaps", "wordBank", "cueDistractors"], "gaps": ["index", "answer", "alternatives", "vocabKey", "form", "distractors", "prompt"]},
+    "cloze": {"": ["text", "gaps", "wordBank", "cueDistractors"],
+              "gaps": ["index", "answer", "alternatives", "vocabKey", "form", "distractors", "prompt", "decoding"],
+              "gaps.decoding": ["wordId", "learningWord", "gloss", "vocabularyId"]},
     "grammar": {"": ["instruction", "tasks"], "tasks": ["prompt", "answer", "ruleHint"]},
     "matching": {"": ["instruction", "pairs"], "pairs": ["left", "right"]},
     "translation": {"": ["sourceLang", "targetLang", "items"],
@@ -237,7 +239,9 @@ def load_vocabulary(api, rows, source, target):
         if base and base != body["word"]:
             body["baseFormKey"] = keys[base]
         entry = api.call("POST", "/creator/vocabulary", body)
-        if any(entry.get(k) != body[k] for k in ("partOfSpeech", "noun", "verb") if k in body):
+        # A form found again without its base form gets the link too (B-1221) - its grammar may already be right.
+        unlinked = "baseFormKey" in body and entry.get("baseFormId") != ids[base]
+        if unlinked or any(entry.get(k) != body[k] for k in ("partOfSpeech", "noun", "verb") if k in body):
             # reuseExisting merges only alternatives and tags into an entry that is already there; the TSV is the
             # source of its grammar, so the details follow by PATCH.
             patch = {k: body[k] for k in ("partOfSpeech", "noun", "verb", "baseFormKey") if k in body}

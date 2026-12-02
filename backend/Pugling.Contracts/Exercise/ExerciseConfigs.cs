@@ -105,9 +105,17 @@ public class ClozeConfig
 /// translation, and the card shows it openly above the text: it is the task, not help. A gap without a sentence (text
 /// just <c>{{1}}</c>) plus a prompt is a single-word task. A translation, not a solution: the child is meant to see it.
 /// </para>
+/// <para>
+/// <paramref name="Decoding"/> (B-650) is the word-for-word decoding (Birkenbihl) of the sentence the gap stands in, with
+/// the gap filled: the learnt word over its literal gloss. The card carries it as a reading aid below the sentence; the
+/// server blanks the learnt word of every pair that spells a solution of any gap of the text and keeps the gloss as the
+/// hint ("Tom rennt heim"). A card whose own solution has no pair in it gets no decoding at all, and the cue-box stage
+/// gets none either (it withholds the meaning). A gloss that spells like its word (a cognate, "radio" - "Radio") stays a
+/// hint that names the answer - accepted, as the store's translation was a hint before.
+/// </para>
 /// </summary>
 public record Gap(int Index, string Answer, List<string>? Alternatives = null, string? VocabKey = null,
-    string? Form = null, List<string>? Distractors = null, string? Prompt = null);
+    string? Form = null, List<string>? Distractors = null, string? Prompt = null, List<WordPair>? Decoding = null);
 
 /// <summary>Essay: writing prompt + constraints.</summary>
 public class EssayConfig

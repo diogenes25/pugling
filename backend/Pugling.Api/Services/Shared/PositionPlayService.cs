@@ -816,8 +816,10 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
             // Index 0 is the primary answer by contract of the `Accepted(...)` helper that builds the list.
             typed || item.AcceptedAnswers.Count <= 1 ? null : item.AcceptedAnswers.Skip(1).ToList(),
             // The word-for-word decoding, unconditional like the passage: it is the method the exercise is named
-            // after, not the solution to withhold. Without it a Birkenbihl card is an ordinary translation card.
-            item.Decoding,
+            // after, not the solution to withhold. Without it a Birkenbihl card is an ordinary translation card. A cloze
+            // card's decoding arrives with its solutions already blanked by the type (B-650, ClozeGaps.WithDecodings). Not
+            // beside the cue box (B-524): it withholds the asked gap's meaning, and the gloss under the blank would name it.
+            cueBox is null ? item.Decoding : null,
             // The letter-box mask (B-66) - null outside that stage, same condition as `letterBoxLength`. On the scramble
             // stage it carries the word boundaries of an answer with several words (B-634); one word stays without.
             answerPattern ?? (tileSource is null ? null : StageMechanics.ScrambleWordPattern(tileSource)),

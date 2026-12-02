@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/katalog, rolle/creator, rolle/student, lerntechnik/vokabeln]
+tags: [typ/story, status/verworfen, bereich/katalog, rolle/creator, rolle/student, lerntechnik/vokabeln]
 aliases: [Vokabel-Store nur Wort und Übersetzung, Wortart beim Buchimport, Genus und Stammformen aus dem Lehrwerk]
-status: geschaetzt
+status: verworfen
 prio: P2
 art: Wunsch
 groesse: M
@@ -9,8 +9,9 @@ wo: doku
 migration: nein
 vertragsbruch: nein
 quelle: "Chat mit dem Vater, 2026-11-17 (Frage: ist der Store mehr als eine 1:1-Übersetzung?)"
-grund: ""
-ersetzt_durch: []
+grund: "gegenstandslos durch B-647 (abgenommen): Spalte wortart, Laden mit Wortart und Grammatik; dessen Entscheidungen gelten (optionale Spalte, deutsche Werte, die TSV ist die Quelle der Grammatik). Datenläufe AK 2/AK 4 → B-1220"
+ersetzt_durch: [B-647]
+wartet_auf: ""
 ---
 
 # B-631 · Der Buchimport füllt vom Vokabel-Store nur Wort und Übersetzung
@@ -239,3 +240,19 @@ Geschätzt am 2026-11-17 gegen `cc0ec770`.
   verengt (keine Migration, kein Vertragsbruch), Genus des Lernworts als spätere eigene Story.
 - **2026-11-17** — geschätzt: M, doku, keine Migration, kein Vertragsbruch. Beispiel in AK 4 von „a few“ auf
   „une fois“ getauscht (gleicher Fall, steht im geladenen Bestand; „a few“ in keinem Ordner).
+- **2026-12-02** — Nachprüfung im Nachtlauf c (Sprint 2) gegen den Code (Stand 84e2cfcb), **angehalten, nicht gebaut**. Den
+  Kern der Story hat das abgenommene [B-647](B-647-vokabeln-vollstaendig-ladeweg-und-bestand.md) schon geliefert: `laden.py`
+  kennt die Spalte `wortart` (`TSV_COLUMNS`, `GRAMMAR_COLUMNS` `:29-30`). `--pruefen` meldet einen unbekannten Wert
+  (`grammar_problems` `:193-195`). `load_vocabulary` legt jedes Wort mit Wortart über `POST creator/vocabulary` an und zieht
+  Grammatik per PATCH nach (`:233-249`). `FORMAT.md:87` beschreibt die Spalte. Drei Entscheidungen dieser Story widersprechen
+  aber dem, was B-647 gebaut hat:
+  (2) `wortart` ist dort **keine Pflichtspalte** (`FORMAT.md`: „nein“). (7) Die Werte sind **deutsch** (`nomen`, `verb`, …,
+  `wendung`) statt der englischen Enum-Namen, und `Other` lässt sich nicht ausdrücklich wählen. (5) Die TSV **überschreibt**
+  eine vorhandene Wortart („the TSV is the source of its grammar“, `laden.py:246`), statt sie zu behalten und zu warnen.
+  Ob die Story damit gegenstandslos ist (`verworfen`) oder ob diese drei Abweichungen nachgebaut werden sollen, entscheidet
+  der Vater. Beide Wege widersprechen sonst einer abgenommenen Entscheidung. AK 2 und AK 4 sind Datenläufe gegen die echte
+  DB und gehören nicht in einen Nachtlauf.
+- **2026-12-02** — **verworfen**, gegenstandslos durch B-647. Stellvertretend auf Anweisung des Nutzers (Orchestrierung,
+  2026-12-02: „Beantworte die offenen Fragen der 4 Läufe nach deinen eigenen Empfehlungen“): Es gelten die abgenommenen
+  Entscheidungen von B-647 (optionale Spalte, deutsche Werte, die TSV ist die Quelle der Grammatik). Die drei Abweichungen
+  werden nicht nachgebaut. Die Datenläufe AK 2/AK 4 gehören zu B-1220.

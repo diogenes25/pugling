@@ -25,7 +25,12 @@ export function BirkenbihlDecoding({ decoding }: { decoding?: readonly WordPair[
       {decoding.map((w) => (
         // Schlüssel ist die übungsweit eindeutige `wordId` – dasselbe Wort darf im Satz zweimal vorkommen.
         <span className="decoding-pair" key={w.wordId}>
-          <span className="decoding-word">{w.learningWord}</span>
+          {/* B-650: auf einer Lückentext-Karte blendet der Server das gesuchte Wort aus (leeres Lernwort) und lässt
+              die Bedeutung als Hinweis stehen. Ein leeres Feld sähe wie ein Darstellungsfehler aus – darum die
+              Lücke, wie sie im Satz steht, und vorgelesen „Lücke“ statt drei Unterstrichen. */}
+          {w.learningWord
+            ? <span className="decoding-word">{w.learningWord}</span>
+            : <span className="decoding-word"><span aria-hidden="true">___</span><span className="sr-only">{t("play.decodingGap")}</span></span>}
           {/* Ohne Gloss bleibt die Spalte stehen, aber leer: das Wort steht nicht im Vokabelspeicher, und ein
               Platzhalter würde eine Bedeutung behaupten, die niemand hinterlegt hat. Dann entfällt auch der
               vorgelesene Trenner – „How –" verspräche eine Bedeutung, die nicht kommt. */}

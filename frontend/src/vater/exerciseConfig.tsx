@@ -4,6 +4,7 @@ import { RepeatedTextFields, nonEmpty } from "../components/RepeatedTextFields";
 import { RepeatedPairFields, nonEmptyPairs, type Pair } from "../components/RepeatedPairFields";
 import type { HelpTopic } from "../lib/fieldHelp";
 import { LANGUAGES } from "../lib/languages";
+import { GapDecodingEditor, gapDecodingSentence, gapSolutions, type GapPair } from "./GapDecodingEditor";
 import { normalizeAnswer } from "../lib/answerNormalize";
 import type { ArithmeticOperation, ExerciseTypeKey } from "../lib/types";
 
@@ -48,7 +49,11 @@ interface ArithmeticDrillExtra {
   allowNegativeResults: boolean; divisionMustBeWhole: boolean; seed: string;
 }
 
-interface ClozeRow { index: number; answer: string; alternatives: string[]; vocabKey: string | null; form: string; distractors: string[]; prompt: string }
+/** `decoding` (B-650): die Wort-für-Wort-Zeile des Satzes der Lücke; `null` heißt „keine“. */
+interface ClozeRow {
+  index: number; answer: string; alternatives: string[]; vocabKey: string | null; form: string; distractors: string[]; prompt: string;
+  decoding: GapPair[] | null;
+}
 interface ClozeExtra { text: string; wordBank: string[]; cueDistractors: string[] }
 
 interface MatchingRow { left: string; right: string }
@@ -195,7 +200,7 @@ export function emptyRow(type: ExerciseTypeKey): Row {
     case "Arithmetic": return { prompt: "", answer: "", tolerance: "0" } satisfies ArithmeticRow;
     case "ArithmeticDrill": return {};
     case "QuadraticEquation": return { a: "1", b: "", c: "", tolerance: "0.01" } satisfies QuadraticEquationRow;
-    case "Cloze": return { index: 1, answer: "", alternatives: [], vocabKey: null, form: "", distractors: [], prompt: "" } satisfies ClozeRow;
+    case "Cloze": return { index: 1, answer: "", alternatives: [], vocabKey: null, form: "", distractors: [], prompt: "", decoding: null } satisfies ClozeRow;
     case "Matching": return { left: "", right: "" } satisfies MatchingRow;
     case "List": return { value: "", alternatives: [] } satisfies ListRow;
     case "Birkenbihl": return { text: "", decoding: [], naturalTranslation: "" } satisfies BirkenbihlRow;
@@ -291,7 +296,11 @@ export function buildTypeConfig(
           // B-599: eigene falsche Vorschläge der Lücke für die Auswahl je Lücke; leer heißt „die anderen Lücken“.
           distractors: nonEmpty(strList(r.distractors)),
           // B-633: die deutsche Vorgabe der Lücke (der Satz oder das Wort aus dem Test); leer heißt „keine“.
-          prompt: r.prompt?.trim() ? r.prompt.trim() : null })) };
+          prompt: r.prompt?.trim() ? r.prompt.trim() : null,
+          // B-650: die Wort-für-Wort-Zeile; Ids und Links setzt der Server, eine leere Liste ist „keine“.
+          decoding: r.decoding?.length
+            ? r.decoding.map((p) => ({ wordId: 0, learningWord: p.learningWord, gloss: p.gloss ?? null, vocabularyId: p.vocabularyId ?? null }))
+            : null })) };
     }
     case "Matching": {
       const items = rows as MatchingRow[];
@@ -428,7 +437,10 @@ export function configToEditorState(type: ExerciseTypeKey, config: unknown): { r
         // `vocabKey` wird nicht bearbeitet, aber mitgeführt (siehe buildTypeConfig).
         list(c.gaps).map((g): ClozeRow => ({ index: g.index ?? 1, answer: g.answer ?? "",
           alternatives: strList(g.alternatives), vocabKey: g.vocabKey ?? null, form: g.form ?? "",
-          distractors: strList(g.distractors), prompt: g.prompt ?? "" })),
+          distractors: strList(g.distractors), prompt: g.prompt ?? "",
+          decoding: Array.isArray(g.decoding) && g.decoding.length
+            ? g.decoding.map((p: Row): GapPair => ({ learningWord: str(p.learningWord), gloss: p.gloss ?? null, vocabularyId: p.vocabularyId ?? null }))
+            : null })),
         { text: str(c.text), wordBank: strList(c.wordBank), cueDistractors: strList(c.cueDistractors) } satisfies ClozeExtra);
     case "Matching":
       return fallback(
@@ -744,6 +756,14 @@ export function ConfigEditor({ type, rows, extra, setExtra, patchRow, addRow, re
             <RowRepeatedField label="Falsche Vorschläge" values={r.distractors ?? []} scope={`Zeile ${i + 1}`}
               placeholder="doesn't he" optional topic={i === 0 ? "gapDistractors" : undefined}
               onChange={(v) => patchRow(i, { distractors: v })} />
+            {/* B-650: die Birkenbihl-Zeile unter dem Satz; das gesuchte Wort blendet der Server beim Kind aus. */}
+            {/* Schlüssel = Lückennummer, nicht Zeilenplatz: der Editor hält eigenen Zustand (Satz, Sprachen), und nach dem
+                Löschen einer Lücke erbte sonst die nächste den Entwurf der gelöschten. */}
+            <GapDecodingEditor key={`gap-${r.index}`} value={r.decoding ?? null} vocabKey={r.vocabKey ?? null}
+              solutions={gapSolutions(r)}
+              sentence={gapDecodingSentence(extra.text ?? "", Number(r.index),
+                Object.fromEntries(rows.map((g) => [Number(g.index), g.form?.trim() || g.answer || ""])))}
+              onChange={(decoding) => patchRow(i, { decoding })} />
           </>}
           {type === "Matching" && <>
             <RowField label="Links" value={r.left} onChange={(v) => patchRow(i, { left: v })} />

@@ -492,7 +492,8 @@ Response — `HTTP 201`:
         "vocabKey": null,
         "form": null,
         "distractors": null,
-        "prompt": null
+        "prompt": null,
+        "decoding": null
       },
       {
         "index": 2,
@@ -501,7 +502,8 @@ Response — `HTTP 201`:
         "vocabKey": null,
         "form": null,
         "distractors": null,
-        "prompt": null
+        "prompt": null,
+        "decoding": null
       }
     ],
     "wordBank": [

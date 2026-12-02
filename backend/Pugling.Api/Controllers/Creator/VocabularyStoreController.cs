@@ -345,6 +345,17 @@ public class VocabularyStoreController(PuglingDbContext db, VocabularyStoreServi
             && conflict != VocabularyGrammar.ArticleConflict(vocab.Word, vocab.SourceLanguage, vocab.Noun))
             return (UpdateStatus.Error, null, conflict);
 
+        // The base form is resolved before the first change as well (B-1222): a refusal after the assignments left the
+        // tracked entity half-changed, and the next entry of a batch saved it through the shared context.
+        int? baseFormId = null;
+        if (!string.IsNullOrWhiteSpace(dto.BaseFormKey))
+        {
+            if (dto.BaseFormKey == vocab.Key) return (UpdateStatus.Error, null, "A vocabulary item cannot be its own base form.");
+            baseFormId = await db.Vocabularies.Where(v => v.Key == dto.BaseFormKey)
+                .Select(v => (int?)v.Id).FirstOrDefaultAsync(ct);
+            if (baseFormId is null) return (UpdateStatus.UnknownReference, null, $"BaseFormKey '{dto.BaseFormKey}' not found.");
+        }
+
         if (dto.Version is not null) vocab.Version = dto.Version;
         if (dto.SourceLanguage is not null) vocab.SourceLanguage = dto.SourceLanguage;
         if (dto.TargetLanguage is not null) vocab.TargetLanguage = dto.TargetLanguage;
@@ -374,10 +385,6 @@ public class VocabularyStoreController(PuglingDbContext db, VocabularyStoreServi
             }
             else
             {
-                if (dto.BaseFormKey == vocab.Key) return (UpdateStatus.Error, null, "A vocabulary item cannot be its own base form.");
-                var baseFormId = await db.Vocabularies.Where(v => v.Key == dto.BaseFormKey)
-                    .Select(v => (int?)v.Id).FirstOrDefaultAsync(ct);
-                if (baseFormId is null) return (UpdateStatus.UnknownReference, null, $"BaseFormKey '{dto.BaseFormKey}' not found.");
                 vocab.BaseFormId = baseFormId;
             }
         }
@@ -468,16 +475,18 @@ public class VocabularyStoreController(PuglingDbContext db, VocabularyStoreServi
             if (referenced)
                 used.Add(new VocabUsage(e.Id, e.Title, e.Type.ToString(), e.SeriesUnitId, e.SeriesUnit?.Series?.SubjectId));
         }
-        // Translations and Birkenbihl decodings: an id reference in the ConfigJson. Without it, deleting the entry would
+        // Translations, Birkenbihl decodings and cloze gap decodings (B-650): an id reference in the ConfigJson. Without it, deleting the entry would
         // leave a dead id that a client sends back unchanged - and the exercise could no longer be saved (B-386, B-387).
         // The text match only pre-filters; the deserialized config decides, so an id inside a sentence does not lock.
         var idText = id.ToString(System.Globalization.CultureInfo.InvariantCulture);
         var idCandidates = await db.Exercises.AsNoTracking().Include(e => e.SeriesUnit!).ThenInclude(u => u.Series!)
-            .Where(e => (e.Type == ExerciseTypeKeys.Translation || e.Type == ExerciseTypeKeys.Birkenbihl) && e.ConfigJson.Contains(idText))
+            .Where(e => (e.Type == ExerciseTypeKeys.Translation || e.Type == ExerciseTypeKeys.Birkenbihl
+                    || e.Type == ExerciseTypeKeys.Cloze) && e.ConfigJson.Contains(idText))
             .ToListAsync(ct);
         foreach (var e in idCandidates)
         {
-            if (LinkedVocabularyIds(e).Contains(id))
+            // A cloze may reference the entry by key and by a decoded word's id; it is one usage.
+            if (LinkedVocabularyIds(e).Contains(id) && used.All(u => u.ExerciseId != e.Id))
                 used.Add(new VocabUsage(e.Id, e.Title, e.Type.ToString(), e.SeriesUnitId, e.SeriesUnit?.Series?.SubjectId));
         }
         return used;
@@ -491,6 +500,10 @@ public class VocabularyStoreController(PuglingDbContext db, VocabularyStoreServi
         ExerciseTypeKeys.Birkenbihl =>
             JsonSerializer.Deserialize<BirkenbihlConfig>(e.ConfigJson, JsonOptions)?.Sentences
                 .SelectMany(s => s.Decoding).Select(w => w.VocabularyId) ?? [],
+        // B-650: a gap's word-for-word decoding links its words by id like the Birkenbihl decoding.
+        ExerciseTypeKeys.Cloze =>
+            JsonSerializer.Deserialize<ClozeConfig>(e.ConfigJson, JsonOptions)?.Gaps
+                .SelectMany(g => g.Decoding ?? []).Select(w => w.VocabularyId) ?? [],
         _ => [],
     };
 

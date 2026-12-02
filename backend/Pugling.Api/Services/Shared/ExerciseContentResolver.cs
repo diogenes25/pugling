@@ -176,7 +176,7 @@ public class ExerciseContentResolver(PuglingDbContext db, ExerciseContentProvide
             .Where(v => keys.Contains(v.Key))
             .ToDictionaryAsync(v => v.Key, ct);
 
-        return config.Gaps.Select((g, i) =>
+        IReadOnlyList<ContentItem> items = [.. config.Gaps.Select((g, i) =>
         {
             if (string.IsNullOrWhiteSpace(g.VocabKey))
             {
@@ -194,7 +194,9 @@ public class ExerciseContentResolver(PuglingDbContext db, ExerciseContentProvide
             }
             // Missing store key: a placeholder at the same index (no solution) so that nothing shifts.
             return new ContentItem(i, config.Text, "", [""], $"(Vokabel '{g.VocabKey}' fehlt)", g.Index);
-        }).ToList();
+        })];
+        // B-650: every solution is known here (store words included), so the decodings can be blanked on all of them.
+        return ClozeGaps.WithDecodings(config.Gaps, items, solutionsKnown: true);
     }
 
     // Solution + alternatives, raw (normalizing is the AnswerGrader's job) - as in the provider.
