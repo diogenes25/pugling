@@ -12,7 +12,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 <!-- backlog-index:start -->
 <!-- Erzeugt von .claude/scripts/backlog-index.sh — nicht von Hand pflegen. -->
 
-### Offen (95)
+### Offen (96)
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -62,6 +62,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1050](B-1050-turmspiel-level-optik-und-einfuehrung.md) | Turmspiel: das Level sieht aus wie ein Prototyp, und der erste Lauf erklärt nichts | Wunsch | `idee` | P2 | — | game | — |
 | [B-1155](B-1155-lautes-feedback-bei-richtigen-antworten.md) | Lautes Sofort-Feedback bei richtigen Antworten | Wunsch | `idee` | P2 | — | frontend | — |
 | [B-1157](B-1157-sammelkarten-aus-gemeisterten-vokabeln.md) | Sammelkarten: jede gemeisterte Vokabel wird eine Karte | Wunsch | `idee` | P2 | — | beides | — |
+| [B-1442](B-1442-vater-sieht-als-sohn.md) | Der Vater sieht die Übungen seines Sohnes aus dessen Sicht und spielt sie folgenlos durch | Wunsch | `idee` | P2 | — | — | — |
 | [B-773](B-773-dad-sequenz-vortag-verfehlt.md) | Learning Dad reagiert auf verfehlte Tagesziele vom Vortag (wütend → Monster → Kampfansage) | Wunsch | `idee` | P2 | — | — | — |
 | [B-779](B-779-mehr-zufall-und-arcade-mechaniken.md) | Mehr Arcade: Zufallsboxen und Bindungs-Mechaniken über die eine Tagestruhe hinaus | Wunsch | `idee` | P2 | — | — | — |
 | [B-781](B-781-lernzeit-anzeige-mit-aktivitaetsnachweis.md) | Lernzeit-Anzeige: wie viele Minuten das Kind heute aktiv geübt hat – ohne dass sich Zeit absitzen lässt | Wunsch | `idee` | P2 | — | — | — |
