@@ -4,6 +4,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { api } from "../lib/api";
 import { useErrorMessage } from "../lib/chromeText";
 import { useAction } from "../lib/useAction";
+import { AnsichtGesperrt, useAnsichtAlsKind } from "./AnsichtAlsKind";
 import { StatusBanner } from "../components/StatusBanner";
 import { useSohn } from "./SohnApp";
 import type { InterestTagOption, MyInterestProfile } from "../lib/types";
@@ -73,6 +74,8 @@ export function SohnInterests() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const errorMessage = useErrorMessage();
   const action = useAction(errorMessage);
+  // Durchblättern geht in der Ansicht als Kind (B-1442), speichern nicht – es schreibt das Profil des Kindes.
+  const ansicht = useAnsichtAlsKind();
 
   useEffect(() => {
     Promise.all([api.interestOptions(), api.myInterests()])
@@ -190,7 +193,7 @@ export function SohnInterests() {
           {step === 0 ? t("interests.cancel") : t("interests.back")}
         </button>
         {isLast ? (
-          <button type="button" className="btn lime" style={{ flex: 1 }} onClick={save} disabled={action.busy}>
+          <button type="button" className="btn lime" style={{ flex: 1 }} onClick={save} disabled={action.busy || ansicht}>
             {t("interests.done")}
           </button>
         ) : (
@@ -199,6 +202,7 @@ export function SohnInterests() {
           </button>
         )}
       </div>
+      {isLast && <AnsichtGesperrt />}
 
       <StatusBanner message={action.message} />
     </div>

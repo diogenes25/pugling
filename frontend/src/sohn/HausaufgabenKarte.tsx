@@ -6,6 +6,7 @@ import { heuteImLerntag } from "../lib/datum";
 import type { Homework } from "../lib/types";
 import { useAction } from "../lib/useAction";
 import { useAsync } from "../lib/useAsync";
+import { AnsichtGesperrt, useAnsichtAlsKind } from "./AnsichtAlsKind";
 
 /** So viele Hausaufgaben holt die Karte – genug für eine Schulwoche mit allen Fächern. */
 const TAKE = 30;
@@ -36,6 +37,8 @@ export function sichtbar(rows: readonly Homework[], heute: string): Homework[] {
 export function HausaufgabenAnzeige({ rows, onDone }: { rows: readonly Homework[]; onDone: () => void }) {
   const { t } = useTranslation();
   const action = useAction(useErrorMessage());
+  // „Ja" meldet die Hausaufgabe beim Vater als erledigt – in der Ansicht als Kind gesperrt (B-1442).
+  const ansicht = useAnsichtAlsKind();
   const offen = rows.some((h) => h.status === "Open" || h.status === "Rework");
 
   async function ja(h: Homework) {
@@ -57,10 +60,11 @@ export function HausaufgabenAnzeige({ rows, onDone }: { rows: readonly Homework[
               <span style={{ whiteSpace: "pre-line", flex: "1 1 200px" }}>{h.text}</span>
             </div>
             {h.status === "Rework" && h.reworkNote && <p className="sub">{t("homework.rework", { note: h.reworkNote })}</p>}
-            <Zustand h={h} busy={action.busy} onYes={() => ja(h)} />
+            <Zustand h={h} busy={action.busy || ansicht} onYes={() => ja(h)} />
           </li>
         ))}
       </ul>
+      {offen && <AnsichtGesperrt />}
       <StatusBanner message={action.message} />
     </section>
   );

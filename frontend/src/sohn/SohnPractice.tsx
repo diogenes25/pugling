@@ -19,6 +19,7 @@ import type { PracticeCard, PositionSession, ReviewInput, ReviewOutcome } from "
 import { wissensSprung } from "../lib/wissen";
 import { KartenMeldung } from "./KartenMeldung";
 import { NochEinmal } from "./NochEinmal";
+import { useAnsichtAlsKind } from "./AnsichtAlsKind";
 
 /** So lange nimmt die nächste Karte nach „Weiter" auf dem Blatt keinen Knopfdruck an (Doppeltipp, gehaltenes Enter). */
 export const NACH_BLATT_MS = 350;
@@ -119,6 +120,9 @@ export function SohnPractice() {
   // Geteilte Instanz für `judge` UND `reshuffleImage` (B-49, Entscheidung 3): eine laufende Bewertung
   // sperrt harmlos auch den Bildwechsel und umgekehrt - beides ändert dieselbe Karte.
   const action = useAction(errorMessage);
+  // Ansicht als Kind (B-1442): der Server rechnet die Münzen wie beim Kind, bucht sie aber nicht – die Anzeige sagt das dazu.
+  const ansicht = useAnsichtAlsKind();
+  const zaehltNicht = ansicht ? ` (${t("ansicht.notCounted")})` : "";
   const session = useRef<PositionSession | null>(null);
   const startedIso = useRef<number>(Date.now());
 
@@ -306,9 +310,9 @@ export function SohnPractice() {
             });
             // Die Ansage für die Region, die schon dasteht – das Blatt selbst ist keine (B-134).
             setToast(abschluss > 0
-              ? `${t("lektion.right")} ${t("practice.allTasksDone")} ${t("practice.completionBonus", { bonus: abschluss })}`
+              ? `${t("lektion.right")} ${t("practice.allTasksDone")} ${t("practice.completionBonus", { bonus: abschluss })}${zaehltNicht}`
               : outcome?.taskDone ? `${t("lektion.right")} ${t("practice.taskDone")}`
-              : feedback.awarded > 0 ? `${t("lektion.right")} +${feedback.awarded} 🪙` : t("lektion.right"));
+              : feedback.awarded > 0 ? `${t("lektion.right")} +${feedback.awarded} 🪙${zaehltNicht}` : t("lektion.right"));
             setPhase("blatt");
           }
         } else if (feedback.kind === "wrong" && getippt) {
@@ -471,7 +475,7 @@ export function SohnPractice() {
         {/* Lernkarten (B-598) zahlen nichts und sind keine Abfrage – auch ihre Wiederholung am Rundenende nicht. */}
         {cards.some((c) => !c.introduction && !c.learnCard) && (
           <div className="reward">
-            <div className="card">🪙<span style={{ color: "var(--gold)" }}>+{earned}</span></div>
+            <div className="card">🪙<span style={{ color: "var(--gold)" }}>+{earned}</span>{zaehltNicht && <span className="sub">{zaehltNicht}</span>}</div>
             {/* Genauigkeit nur aus Antworten, die der Server geprüft hat; gab es keine, fehlt die Kachel. Keine Zeit:
                 eine Stoppuhr am Ende lädt zum Hetzen ein (Entscheidung 9). */}
             {geprueft.gesamt > 0 && (
@@ -561,7 +565,7 @@ export function SohnPractice() {
             alt={card.imageAlt ?? ""}
             // Solange das Blatt steht, liefe die Meldung eines 409 in die stumme Region (sr-only) – dort kein Wechsel.
             busy={action.busy || phase === "blatt"}
-            onReshuffle={reshuffleImage}
+            onReshuffle={ansicht ? undefined : reshuffleImage}
           />
         )}
         /* Der Tipp gehört VOR die Antwort (Entscheidung 8): unter dem Blatt gibt es den Knopf nicht mehr – ein schon
@@ -663,7 +667,8 @@ export function SohnPractice() {
  * der Merkeffekt, das Wechseln ist die Ausnahme. Genau deshalb ist es aber wichtig, dass es sie gibt –
  * ein Motiv, das ein Kind nicht mag, arbeitet gegen das Lernen.
  */
-function CardImage({ url, alt, busy, onReshuffle }: { url: string; alt: string; busy: boolean; onReshuffle: () => void }) {
+/** Ohne `onReshuffle` fehlt der Knopf – in der Ansicht als Kind (B-1442) merkte sich der Server sonst ein Bild fürs Kind. */
+function CardImage({ url, alt, busy, onReshuffle }: { url: string; alt: string; busy: boolean; onReshuffle?: () => void }) {
   const { t } = useTranslation();
   return (
     <figure style={{ margin: "0 0 10px", textAlign: "center" }}>
@@ -672,7 +677,7 @@ function CardImage({ url, alt, busy, onReshuffle }: { url: string; alt: string; 
         alt={alt}
         style={{ maxWidth: "100%", maxHeight: 180, objectFit: "contain", borderRadius: 12 }}
       />
-      <figcaption>
+      {onReshuffle && <figcaption>
         <button
           type="button"
           className="btn ghost small"
@@ -682,7 +687,7 @@ function CardImage({ url, alt, busy, onReshuffle }: { url: string; alt: string; 
         >
           {t("practice.otherImage")}
         </button>
-      </figcaption>
+      </figcaption>}
     </figure>
   );
 }

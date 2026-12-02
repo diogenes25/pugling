@@ -11,6 +11,7 @@ import { confirmAction } from "../lib/ui";
 import { useSohn } from "./SohnApp";
 import { CountChip } from "../components/CountChip";
 import { useSkinText } from "../lib/skinText";
+import { AnsichtGesperrt, useAnsichtAlsKind } from "./AnsichtAlsKind";
 
 export function SohnSkins() {
   const { t } = useTranslation();
@@ -25,6 +26,8 @@ export function SohnSkins() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const errorMessage = useErrorMessage();
   const action = useAction(errorMessage);
+  // Ansicht als Kind (B-1442): kaufen und ausrüsten schreiben – gesperrt; „Abmelden" träfe die Sitzung des Vaters.
+  const ansicht = useAnsichtAlsKind();
 
   // Besitz & Auswahl sind server-autoritativ – beim Öffnen frisch laden. Bis der Zustand da ist,
   // bleibt `ready` false: Sonst gälten alle Skins kurz als "nicht besessen" und ein früher Tipp auf
@@ -61,6 +64,7 @@ export function SohnSkins() {
       <p className="sub">{t("skins.intro")}</p>
 
       <Mascot skin={skin} mood="hyped" size={100} />
+      <AnsichtGesperrt />
 
       {loadError ? <div className="banner err">{loadError}</div>
       : !ready ? <div className="loading">{t("skins.loading")}</div> : (
@@ -74,7 +78,7 @@ export function SohnSkins() {
               key={s.id}
               className={`skin${isSelected ? " on" : ""}${isOwned ? "" : " locked"}`}
               onClick={() => choose(s.id)}
-              disabled={action.busy}
+              disabled={action.busy || ansicht}
             >
               <div className="face" style={{ background: s.gradient }}>{s.emoji}</div>
               <div className="nm">{skinText.name(s)}</div>
@@ -89,7 +93,7 @@ export function SohnSkins() {
       )}
 
       <StatusBanner message={action.message} />
-      <button type="button" className="btn ghost" onClick={signOut} style={{ marginTop: 6 }}>{t("home.signOut")}</button>
+      {!ansicht && <button type="button" className="btn ghost" onClick={signOut} style={{ marginTop: 6 }}>{t("home.signOut")}</button>}
     </div>
   );
 }

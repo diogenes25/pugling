@@ -12,6 +12,7 @@ import type { MyInventoryItem, MyActivation, MyShopPurchase, SavingsGoal, ShopAv
 import { useSohn } from "./SohnApp";
 import { CountChip } from "../components/CountChip";
 import { SparzielStreifen } from "./Sparziel";
+import { AnsichtGesperrt, useAnsichtAlsKind } from "./AnsichtAlsKind";
 
 type Tab = "buy" | "stuff" | "requests" | "history";
 
@@ -61,6 +62,7 @@ export function SohnShop() {
   // bleibt außen vor - eine reine Paginierung, keine Mutation, mit eigener Sperre (`loadingHistory`).
   const errorMessage = useErrorMessage();
   const action = useAction(errorMessage);
+  const ansicht = useAnsichtAlsKind();
   const [msg, setMsg] = useState<string | null>(null);
   const [history, setHistory] = useState<MyShopPurchase[]>([]);
   const [historyTotal, setHistoryTotal] = useState(0);
@@ -189,6 +191,8 @@ export function SohnShop() {
     }, t("shop.requestSent"));
   }
 
+  const gesperrt = action.busy || ansicht;
+
   return (
     <div className="sohn-body">
       <div className="row">
@@ -197,7 +201,9 @@ export function SohnShop() {
         <CountChip icon="💎" value={gems} ready={walletReady} />
       </div>
       <p className="sub"><Trans i18nKey="shop.intro" components={{ b: <b /> }} /></p>
-      <SparzielStreifen goal={goal} imShop busy={action.busy} onRemove={removeGoal} />
+      {/* Ansicht als Kind (B-1442): kaufen, einlösen und das Sparziel heften schreiben – gesperrt, mit Hinweis. */}
+      <AnsichtGesperrt />
+      <SparzielStreifen goal={goal} imShop busy={gesperrt} onRemove={removeGoal} />
 
       <div className="row" role="group" aria-label={t("shop.areas")} style={{ gap: 6 }}>
         <TabButton active={tab === "buy"} onClick={() => setTab("buy")}>{t("shop.tabBuy")}</TabButton>
@@ -213,9 +219,9 @@ export function SohnShop() {
       {loading ? <div className="loading">{t("shop.loading")}</div>
         : error ? <div className="banner err">{error}</div>
         : !view ? null
-        : tab === "buy" ? <BuyTab listings={view.available} busy={action.busy} onBuy={buy}
+        : tab === "buy" ? <BuyTab listings={view.available} busy={gesperrt} onBuy={buy}
             goalListingId={goal?.listingId ?? null} onToggleGoal={toggleGoal} />
-        : tab === "stuff" ? <StuffTab inventory={view.inventory} busy={action.busy} onActivate={requestActivation} />
+        : tab === "stuff" ? <StuffTab inventory={view.inventory} busy={gesperrt} onActivate={requestActivation} />
         : tab === "requests" ? <RequestsTab activations={activations} />
         : <HistoryTab purchases={history} total={historyTotal} loading={historyLoading}
             error={historyError} onLoadMore={loadMoreHistory} />}

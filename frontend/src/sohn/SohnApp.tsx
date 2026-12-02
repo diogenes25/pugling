@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { NavLink, Navigate, Route, Routes } from "react-router-dom";
+import { NavLink, Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { isLanguage, setLanguage } from "../lib/i18n";
 import { ArcadeScope } from "../lib/chromeText";
@@ -27,6 +27,7 @@ import { StatusBanner } from "../components/StatusBanner";
 import { CountChip } from "../components/CountChip";
 import { isMuted, setMuted } from "../lib/feedback";
 import { useKopierSperre } from "./kopierSperre";
+import { AnsichtAlsKindProvider, AnsichtBanner } from "./AnsichtAlsKind";
 
 interface SohnContextValue {
   childId: number;
@@ -57,7 +58,7 @@ export function useSohn(): SohnContextValue {
 const PLAN_KEY = (childId: number) => `pugling.plan.${childId}`;
 
 export function SohnApp() {
-  const { session } = useAuth();
+  const { session, impersonation, impersonationExpired, consumeImpersonationExpired } = useAuth();
   const { i18n } = useTranslation();
   const lang = isLanguage(i18n.language) ? i18n.language : "de";
 
@@ -69,16 +70,36 @@ export function SohnApp() {
     return () => { document.documentElement.lang = "de"; };
   }, [lang]);
 
+  // Einmal zurückgeführt ist genug: ohne das Räumen landete jeder spätere Besuch der Arcade in diesem Tab – auch das
+  // Login eines echten Kindes am Familiengerät – wieder auf der Kind-Seite des Vaters.
+  // Das Ziel steht im Ref, weil der Sprung als Transition läuft: das Räumen rendert sonst einen Moment das Kind-Login.
+  const zurueckZu = useRef<number | null>(null);
+  if (!impersonation && impersonationExpired !== null) zurueckZu.current = impersonationExpired;
+  if (impersonation) zurueckZu.current = null;
+  const zurueck = zurueckZu.current;
+  useEffect(() => { if (zurueck !== null) consumeImpersonationExpired(); }, [zurueck, consumeImpersonationExpired]);
+
+  // Eine abgelaufene Ansicht als Kind führt zur Kind-Seite zurück, nicht auf das Login des Kindes (B-1442,
+  // Entscheidung 6): der Vater ist weiter angemeldet und soll nicht vor einer fremden PIN-Abfrage stehen.
+  if (zurueck !== null)
+    return <Navigate to={`/vater/kind/${zurueck}`} replace state={{ saved: "Ansicht als Kind beendet." }} />;
+
   // Der Scope lässt die geteilten Spiel-Bausteine der Arcade-Sprache folgen (B-305); die Vater-Vorschau liegt
-  // außerhalb und bleibt deutsch.
+  // außerhalb und bleibt deutsch. Eine Ansicht als Kind geht der eigenen Sitzung des Tabs vor.
   return (
     <ArcadeScope>
-      {!session || session.role !== "Student" ? <SohnLogin /> : <SohnShell childId={session.id} />}
+      {impersonation
+        ? <SohnShell key={`ansicht-${impersonation.childId}`} childId={impersonation.childId} ansichtName={impersonation.name} />
+        : !session || session.role !== "Student" ? <SohnLogin /> : <SohnShell childId={session.id} />}
     </ArcadeScope>
   );
 }
 
-function SohnShell({ childId }: { childId: number }) {
+/** `ansichtName` ist gesetzt, wenn ein Supervisor die Arcade in der Ansicht als Kind sieht (B-1442). */
+function SohnShell({ childId, ansichtName }: { childId: number; ansichtName?: string }) {
+  const { endImpersonation } = useAuth();
+  const navigate = useNavigate();
+  const ansicht = ansichtName !== undefined;
   const [coins, setCoins] = useState(0);
   const [gems, setGems] = useState(0);
   const [skin, setSkin] = useState<Skin>(DEFAULT_SKIN);
@@ -138,76 +159,85 @@ function SohnShell({ childId }: { childId: number }) {
 
   return (
     <SohnContext.Provider value={value}>
-      <div className="app-sohn" ref={wurzel}>
-        <div className="sohn-hud">
-          <div className="avatar-mini" style={{ background: skin.gradient, overflow: "hidden" }} aria-hidden="true">
-            {skin.id === "pug"
-              ? <img src="/character/dad/dad_head_happy.png" alt="" width={32} height={32} style={{ objectFit: "cover" }} />
-              : skin.emoji}
+      <AnsichtAlsKindProvider value={ansicht}>
+        <div className="app-sohn" ref={wurzel}>
+          {ansicht && (
+            <AnsichtBanner name={ansichtName} onEnd={() => {
+              // Erst springen, dann beenden: beides landet in einem Render, die Arcade zeigt also nie das Kind-Login.
+              navigate(`/vater/kind/${childId}`);
+              endImpersonation();
+            }} />
+          )}
+          <div className="sohn-hud">
+            <div className="avatar-mini" style={{ background: skin.gradient, overflow: "hidden" }} aria-hidden="true">
+              {skin.id === "pug"
+                ? <img src="/character/dad/dad_head_happy.png" alt="" width={32} height={32} style={{ objectFit: "cover" }} />
+                : skin.emoji}
+            </div>
+            <CountChip icon="🪙" value={coins} ready={walletReady} label={t("hud.coins", { count: coins })} />
+            <CountChip icon="💎" value={gems} ready={walletReady} label={t("hud.gems", { count: gems })} />
+            <CountChip icon="🔥" value={streak} ready={streakReady} label={t("hud.streak", { count: streak })} className="flame" />
+            <button
+              type="button"
+              className="chip mute-toggle"
+              onClick={toggleMute}
+              aria-pressed={muted ? "true" : "false"}
+              aria-label={muted ? t("hud.soundOn") : t("hud.soundOff")}
+              title={muted ? t("hud.soundOn") : t("hud.soundOff")}
+            >
+              {muted ? "🔇" : "🔊"}
+            </button>
+            {/* Der Sprachumschalter (B-294): rein client-seitig, die Wahl überlebt im `localStorage`. Der sichtbare
+                Text nennt das ZIEL („EN“ auf Deutsch) und steht am Anfang des Vorlesenamens (WCAG 2.5.3, „Label in
+                Name“ – Sprachsteuerung „Klick EN“ trifft ihn). Kein `aria-pressed`: eine Aktion, kein Zustand. */}
+            <button
+              type="button"
+              className="chip mute-toggle"
+              onClick={() => { void setLanguage(lang === "de" ? "en" : "de"); }}
+              aria-label={t("hud.language")}
+              title={t("hud.language")}
+            >
+              <span aria-hidden="true">🌐 </span>{t("hud.languageShort")}
+            </button>
           </div>
-          <CountChip icon="🪙" value={coins} ready={walletReady} label={t("hud.coins", { count: coins })} />
-          <CountChip icon="💎" value={gems} ready={walletReady} label={t("hud.gems", { count: gems })} />
-          <CountChip icon="🔥" value={streak} ready={streakReady} label={t("hud.streak", { count: streak })} className="flame" />
-          <button
-            type="button"
-            className="chip mute-toggle"
-            onClick={toggleMute}
-            aria-pressed={muted ? "true" : "false"}
-            aria-label={muted ? t("hud.soundOn") : t("hud.soundOff")}
-            title={muted ? t("hud.soundOn") : t("hud.soundOff")}
-          >
-            {muted ? "🔇" : "🔊"}
-          </button>
-          {/* Der Sprachumschalter (B-294): rein client-seitig, die Wahl überlebt im `localStorage`. Der sichtbare
-              Text nennt das ZIEL („EN“ auf Deutsch) und steht am Anfang des Vorlesenamens (WCAG 2.5.3, „Label in
-              Name“ – Sprachsteuerung „Klick EN“ trifft ihn). Kein `aria-pressed`: eine Aktion, kein Zustand. */}
-          <button
-            type="button"
-            className="chip mute-toggle"
-            onClick={() => { void setLanguage(lang === "de" ? "en" : "de"); }}
-            aria-label={t("hud.language")}
-            title={t("hud.language")}
-          >
-            <span aria-hidden="true">🌐 </span>{t("hud.languageShort")}
-          </button>
+
+          <CelebrationLayer celebration={celebration} />
+          {/* Die Bestätigung einer Aktion, die ihren Bildschirm verlässt. Sie liegt hier und nicht in
+              der Feier: die ist `aria-hidden` und fällt bei „Bewegung reduzieren" ganz weg (B-151). */}
+          <SavedNotice />
+          <StatusBanner message={tippHinweis ? { ok: false, text: t("hud.typeLetters") } : null}
+            style={{ position: "fixed", left: 12, right: 12, bottom: 96, zIndex: 20 }} />
+
+          <Routes>
+            <Route index element={<SohnHome />} />
+            <Route path="practice/:positionId" element={<SohnPractice />} />
+            <Route path="test/:positionId" element={<SohnTest />} />
+            <Route path="progress" element={<SohnProgress />} />
+            <Route path="woerter" element={<SohnWoerter />} />
+            <Route path="shop" element={<SohnShop />} />
+            <Route path="skins" element={<SohnSkins />} />
+            <Route path="konto" element={<SohnKonto />} />
+            <Route path="ich" element={<SohnInterests />} />
+            <Route path="dad" element={<DadShowcase />} />
+            <Route path="bonus" element={<SohnBonus />} />
+            <Route path="bonus/misch" element={<SohnMischrunde />} />
+            <Route path="bonus/:exerciseId" element={<SohnBonusRun />} />
+            <Route path="*" element={<Navigate to="/sohn" replace />} />
+          </Routes>
+
+          <nav className="sohn-nav">
+            <NavLink to="/sohn" end><span className="ic" aria-hidden="true">🗺️</span>{t("nav.home")}</NavLink>
+            <NavLink to="/sohn/progress"><span className="ic" aria-hidden="true">🏆</span>{t("nav.trophies")}</NavLink>
+            <NavLink to="/sohn/konto"><span className="ic" aria-hidden="true">💰</span>{t("nav.account")}</NavLink>
+            <NavLink to="/sohn/shop"><span className="ic" aria-hidden="true">🛒</span>{t("nav.shop")}</NavLink>
+            <NavLink to="/sohn/skins"><span className="ic" aria-hidden="true">🎭</span>{t("nav.skins")}</NavLink>
+          </nav>
+
+          {/* Anmerkungen beim Testen – nur im Dev-Modus, im Prod-Bundle wegoptimiert. Der Abstand hält
+              die Arcade-Navigation frei: Bei 12px läge das Widget darüber und finge deren Klicks ab. */}
+          {import.meta.env.DEV && !ansicht && <RemarkWidget bottomOffset={96} />}
         </div>
-
-        <CelebrationLayer celebration={celebration} />
-        {/* Die Bestätigung einer Aktion, die ihren Bildschirm verlässt. Sie liegt hier und nicht in
-            der Feier: die ist `aria-hidden` und fällt bei „Bewegung reduzieren" ganz weg (B-151). */}
-        <SavedNotice />
-        <StatusBanner message={tippHinweis ? { ok: false, text: t("hud.typeLetters") } : null}
-          style={{ position: "fixed", left: 12, right: 12, bottom: 96, zIndex: 20 }} />
-
-        <Routes>
-          <Route index element={<SohnHome />} />
-          <Route path="practice/:positionId" element={<SohnPractice />} />
-          <Route path="test/:positionId" element={<SohnTest />} />
-          <Route path="progress" element={<SohnProgress />} />
-          <Route path="woerter" element={<SohnWoerter />} />
-          <Route path="shop" element={<SohnShop />} />
-          <Route path="skins" element={<SohnSkins />} />
-          <Route path="konto" element={<SohnKonto />} />
-          <Route path="ich" element={<SohnInterests />} />
-          <Route path="dad" element={<DadShowcase />} />
-          <Route path="bonus" element={<SohnBonus />} />
-          <Route path="bonus/misch" element={<SohnMischrunde />} />
-          <Route path="bonus/:exerciseId" element={<SohnBonusRun />} />
-          <Route path="*" element={<Navigate to="/sohn" replace />} />
-        </Routes>
-
-        <nav className="sohn-nav">
-          <NavLink to="/sohn" end><span className="ic" aria-hidden="true">🗺️</span>{t("nav.home")}</NavLink>
-          <NavLink to="/sohn/progress"><span className="ic" aria-hidden="true">🏆</span>{t("nav.trophies")}</NavLink>
-          <NavLink to="/sohn/konto"><span className="ic" aria-hidden="true">💰</span>{t("nav.account")}</NavLink>
-          <NavLink to="/sohn/shop"><span className="ic" aria-hidden="true">🛒</span>{t("nav.shop")}</NavLink>
-          <NavLink to="/sohn/skins"><span className="ic" aria-hidden="true">🎭</span>{t("nav.skins")}</NavLink>
-        </nav>
-
-        {/* Anmerkungen beim Testen – nur im Dev-Modus, im Prod-Bundle wegoptimiert. Der Abstand hält
-            die Arcade-Navigation frei: Bei 12px läge das Widget darüber und finge deren Klicks ab. */}
-        {import.meta.env.DEV && <RemarkWidget bottomOffset={96} />}
-      </div>
+      </AnsichtAlsKindProvider>
     </SohnContext.Provider>
   );
 }

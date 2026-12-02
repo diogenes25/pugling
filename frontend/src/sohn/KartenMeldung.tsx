@@ -5,6 +5,7 @@ import { api } from "../lib/api";
 import { useErrorMessage } from "../lib/chromeText";
 import type { FeedbackNotice, FeedbackReason } from "../lib/types";
 import { useAction } from "../lib/useAction";
+import { useAnsichtAlsKind } from "./AnsichtAlsKind";
 
 /**
  * Die Reihenfolge der Gründe, in der das Kind sie sieht (B-623, Entscheidung 4). Ein Abbild über **alle** Gründe des
@@ -42,6 +43,7 @@ export function KartenMeldung({ planId, positionId, itemIndex }: {
 }) {
   const { t } = useTranslation();
   const action = useAction(useErrorMessage());
+  const ansicht = useAnsichtAlsKind();
   const uid = useId();
   const [offen, setOffen] = useState(false);
   const [gewaehlt, setGewaehlt] = useState<FeedbackReason[]>([]);
@@ -113,7 +115,8 @@ export function KartenMeldung({ planId, positionId, itemIndex }: {
       <div className="sub rueckmeldung-dank" role="status" aria-live="polite" ref={dankRef} tabIndex={-1}>
         {gesendet && t("feedback.thanks")}
       </div>
-      {!gesendet && (
+      {/* Eine Meldung landet beim Autor als Rückmeldung des Kindes – in der Ansicht als Kind (B-1442) gibt es sie nicht. */}
+      {!gesendet && !ansicht && (
         <div className="lektion-fuss">
           <button type="button" className="btn ghost small" ref={knopfRef} aria-expanded={offen} aria-controls={formularId}
             onClick={() => oeffnen(!offen)}>
@@ -121,7 +124,7 @@ export function KartenMeldung({ planId, positionId, itemIndex }: {
           </button>
         </div>
       )}
-      {!gesendet && offen && formular}
+      {!gesendet && !ansicht && offen && formular}
     </>
   );
 }
@@ -134,6 +137,8 @@ export function KartenMeldung({ planId, positionId, itemIndex }: {
 export function MeldungsHinweis({ childId }: { childId: number }) {
   const { t } = useTranslation();
   const action = useAction(useErrorMessage());
+  // In der Ansicht als Kind (B-1442) blendet „OK" den Hinweis nur aus: gelesen hat ihn das Kind nicht.
+  const ansicht = useAnsichtAlsKind();
   const [hinweise, setHinweise] = useState<FeedbackNotice[]>([]);
 
   useEffect(() => {
@@ -145,7 +150,7 @@ export function MeldungsHinweis({ childId }: { childId: number }) {
   const erster = hinweise[0];
   async function gesehen() {
     if (!erster) return;
-    if (await action.run(() => api.ackFeedbackNotice(childId, erster.id)))
+    if (ansicht || await action.run(() => api.ackFeedbackNotice(childId, erster.id)))
       setHinweise((cur) => cur.filter((h) => h.id !== erster.id));
   }
   // Die Region steht immer da (B-134): ein Hinweis, der erst mit seiner Region entsteht, wird nicht angesagt.

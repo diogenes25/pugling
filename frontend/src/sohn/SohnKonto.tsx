@@ -6,9 +6,12 @@ import { ledgerLabelKey, signedAmount } from "../lib/labels";
 import { TurmSpielImBrowser, TurmSpielInstallieren } from "./TurmSpielInstallieren";
 import type { Paged, WalletBalance, WalletEntry } from "../lib/types";
 import { CountChip } from "../components/CountChip";
+import { AnsichtGesperrt, useAnsichtAlsKind } from "./AnsichtAlsKind";
 
 export function SohnKonto() {
   const { t } = useTranslation();
+  // Das Turmspiel ist eine eigene App mit eigenem Login und eigenen Buchungen – in der Ansicht als Kind (B-1442) zu.
+  const ansicht = useAnsichtAlsKind();
   const wallet = useAsync<WalletBalance>(() => api.wallet(), []);
   const history = useAsync<Paged<WalletEntry>>(() => api.walletEntries(), []);
 
@@ -28,8 +31,10 @@ export function SohnKonto() {
           die trägt die fünf Orte, an denen gespielt und ausgegeben wird – dies ist eine Einstellung. */}
       <Link to="/sohn/ich" className="btn ghost" style={{ display: "block", textDecoration: "none", marginBottom: 10 }}>{t("account.aboutMe")}</Link>
 
-      <TurmSpielImBrowser />
-      <TurmSpielInstallieren />
+      {ansicht ? <AnsichtGesperrt /> : <>
+        <TurmSpielImBrowser />
+        <TurmSpielInstallieren />
+      </>}
 
       <h3 className="screen-title" style={{ fontSize: 18 }}>{t("account.history")}</h3>
       {history.loading ? <div className="loading">{t("home.loading")}</div> : history.error ? <div className="banner err">{history.error}</div> : (

@@ -16,6 +16,7 @@ import { useVoiceFor } from "../components/SpeakButton";
 import { Antwortflaeche, Aufgabe, LektionsRahmen } from "./Lektion";
 import { SelfAssessAnswer } from "./SohnTest";
 import { MischrundeEinstieg } from "./SohnMischrunde";
+import { AnsichtGesperrt, useAnsichtAlsKind } from "./AnsichtAlsKind";
 import type { ExtraAnswer, ExtraExercise, ExtraForm, ExtraRunResponse, ExtraRunResult, ExtraTrainingOverview } from "../lib/types";
 
 /*
@@ -136,6 +137,9 @@ export function SohnBonus() {
       ) : (
         <>
           {capReached && <div className="card" style={{ borderColor: "var(--gold)" }}><p className="sub" style={{ margin: 0 }}>{t(capZero ? "bonus.capZero" : "bonus.capReached")}</p></div>}
+          {/* Ansicht als Kind (B-1442): der Bonusbereich ist zu sehen, aber nicht zu spielen – er bucht eigene Münzen
+              (folgenlos spielbar wird er erst mit B-1443). */}
+          <AnsichtGesperrt />
           {/* B-766: die Mischrunde steht neben den Bonus-Übungen – nur im offenen Zweig, gesperrt zeigt die Seite den Grund. */}
           <MischrundeEinstieg />
           {o.exercises.length === 0 && <div className="card"><p className="sub" style={{ margin: 0 }}>{t("bonus.empty")}</p></div>}
@@ -155,6 +159,7 @@ function BonusZeile({ e, capReached, capZero }: { e: ExtraExercise; capReached: 
   const { t } = useTranslation();
   const formText = useFormText();
   const wartetAufMorgen = capReached && !e.repeatable && !e.done;
+  const ansicht = useAnsichtAlsKind();
   return (
     <div className={`card bonus-zeile${e.done ? " erledigt" : ""}`}>
       <div className="row">
@@ -173,7 +178,7 @@ function BonusZeile({ e, capReached, capZero }: { e: ExtraExercise; capReached: 
         {e.repeatable && e.completedRuns > 0 && <> · {t("bonus.played", { count: e.completedRuns })}</>}
       </div>
       {wartetAufMorgen && <div className="sub"><b>{t(capZero ? "bonus.oneShotNoCoins" : "bonus.oneShotTomorrow")}</b></div>}
-      {!(e.done && !e.repeatable) && !wartetAufMorgen && (
+      {!(e.done && !e.repeatable) && !wartetAufMorgen && !ansicht && (
         <Link to={`/sohn/bonus/${e.exerciseId}`} className="btn lime small" style={{ textDecoration: "none", textAlign: "center" }}
           aria-label={`${e.openRunId != null ? t("bonus.resume") : t("bonus.play")}: ${e.title}`}>
           {e.openRunId != null ? t("bonus.resume") : t("bonus.play")}

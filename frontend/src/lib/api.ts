@@ -52,6 +52,87 @@ export function setToken(token: string | null) {
 }
 
 /**
+ * Die „Ansicht als Kind" (B-1442): ein Supervisor sieht und spielt die Arcade mit einem kurzlebigen Student-Token des
+ * Kindes. Das Token liegt im `sessionStorage` **dieses Tabs**, getrennt von der Vater-Sitzung im `localStorage`: ein
+ * vergessener Tab bleibt nicht tagelang „das Kind", und der Vater muss sich hinterher nicht neu anmelden.
+ */
+export interface Impersonation {
+  token: string;
+  childId: number;
+  name: string;
+  expiresAt: string;
+}
+
+const IMPERSONATION_KEY = "pugling.impersonation";
+
+/**
+ * Die Ansicht im Speicher – die Quelle der Token-Wahl, nicht der `sessionStorage`. Der ist nur das Gedächtnis über ein
+ * Neuladen hinweg; scheitert sein Schreiben (privates Fenster, Kontingent), liefe die Ansicht sonst mit dem Vater-Token,
+ * und unter dem bucht eine Übungsrunde als Nachtrag echt.
+ */
+let view: Impersonation | null = null;
+/**
+ * Die zuletzt beendete Ansicht und wann sie endete. Ihre Runde räumt nach „Beenden" noch auf (Heartbeat, Rundenende im
+ * Unmount von `SohnPractice`), dann steht der Pfad schon auf `/vater` – mit dem Vater-Token fände der Server die Runde
+ * nicht (sein Abfragefilter blendet sie aus), sie bliebe offen.
+ */
+let ended: { imp: Impersonation; at: number } | null = null;
+const CLEANUP_GRACE_MS = 30_000;
+
+/** Die laufende Ansicht als Kind dieses Tabs; eine abgelaufene gilt als keine. */
+export function readImpersonation(): Impersonation | null {
+  try {
+    const raw = sessionStorage.getItem(IMPERSONATION_KEY);
+    if (!raw) return null;
+    const imp = JSON.parse(raw) as Impersonation;
+    if (!imp.token || new Date(imp.expiresAt).getTime() <= Date.now()) return null;
+    return imp;
+  } catch {
+    return null;
+  }
+}
+export function writeImpersonation(imp: Impersonation | null) {
+  if (!imp && view) ended = { imp: view, at: Date.now() };
+  if (imp) ended = null;
+  view = imp;
+  try {
+    if (imp) sessionStorage.setItem(IMPERSONATION_KEY, JSON.stringify(imp));
+    else sessionStorage.removeItem(IMPERSONATION_KEY);
+  } catch {
+    /* Ohne Tab-Speicher gibt es keine Ansicht als Kind – die Vater-Sitzung bleibt davon unberührt. */
+  }
+}
+
+/** Die Ansicht nach einem Neuladen des Tabs aus seinem Gedächtnis übernehmen. */
+export function restoreImpersonation(): Impersonation | null {
+  view = readImpersonation();
+  return view;
+}
+
+/** Eine neue Anmeldung in diesem Tab: was von einer beendeten Ansicht noch aufräumen dürfte, gehört nicht zu ihr. */
+export function forgetEndedImpersonation() {
+  ended = null;
+}
+
+// Die Spiel-Endpunkte von Übung und Test; das Vater-Web ruft sie nie, nur die Arcade.
+const PLAY_PATH = "/api/v1/student/study-plans/";
+
+/**
+ * Welches Token eine Anfrage trägt.
+ *
+ * - In der Arcade (`/sohn`) mit laufender Ansicht **immer** das Ansicht-Token, auch ein abgelaufenes: dann antwortet der
+ *   Server 401 und die Ansicht endet. Ein Rückfall auf das Vater-Token wäre der Nachtrag – die Runde buchte echt.
+ * - Im Vater-Web (`/vater`) das Vater-Token: ein Student-Token bekäme dort überall 403.
+ * - Ausnahme: das Aufräumen der Runde kurz nach „Beenden" läuft schon unter `/vater` und trägt das Token ihrer Ansicht.
+ */
+function activeToken(url: string): { token: string | null; impersonating: boolean } {
+  if (view && window.location.pathname.startsWith("/sohn")) return { token: view.token, impersonating: true };
+  const imp = view ?? (ended && Date.now() - ended.at < CLEANUP_GRACE_MS ? ended.imp : null);
+  if (imp && url.includes(PLAY_PATH)) return { token: imp.token, impersonating: true };
+  return { token: getToken(), impersonating: false };
+}
+
+/**
  * Wer benachrichtigt wird, wenn der Server eine Anfrage mit 401 abweist.
  *
  * Ein abgelaufenes Token merkt man sonst erst daran, dass **jedes** Panel „Unauthorized" anzeigt – der
@@ -61,6 +142,15 @@ export function setToken(token: string | null) {
 let onUnauthorized: (() => void) | null = null;
 export function setUnauthorizedHandler(handler: (() => void) | null) {
   onUnauthorized = handler;
+}
+
+/**
+ * Wer benachrichtigt wird, wenn der Server das **Ansicht-Token** mit 401 abweist (abgelaufen). Getrennt vom
+ * Handler oben, denn das beendet nur die Ansicht – die Vater-Sitzung ist weiter gültig und bleibt angemeldet.
+ */
+let onImpersonationExpired: (() => void) | null = null;
+export function setImpersonationExpiredHandler(handler: (() => void) | null) {
+  onImpersonationExpired = handler;
 }
 
 /**
@@ -91,6 +181,8 @@ const GERMAN_PROBLEM_TEXT: Record<string, string> = {
   exercise_empty:
     "Diese Übung hat noch keine Inhalte.",
   no_checkable_content: "Diese Übung hat keine einzeln prüfbaren Aufgaben.",
+  // B-1442: das Netz unter den gesperrten Knöpfen – ein übersehener Schreibweg zeigt diesen Satz statt der Rohzeile.
+  impersonation_read_only: "In der Ansicht als Kind nicht verfügbar.",
   // Bonus-Training: die Sperre nennt, was zuerst kommt – sonst wäre sie ein Schloss ohne Weg hinaus.
   // Ohne Zielart in der Antwort neutral: bei reinen Wochenzielen hängt die Sperre an ihnen (B-612).
   extra_training_locked: "Das Bonus-Training öffnet, sobald deine Ziele erfüllt sind.",
@@ -259,7 +351,7 @@ export function errorMessage(e: unknown): string {
 // damit sowohl der Body-Parser (`http`) als auch der paginierte Helfer (`httpPaged`, liest zusätzlich
 // den `X-Total-Count`-Header) dieselbe Logik teilen.
 async function request(url: string, method: string, body?: unknown): Promise<Response> {
-  const token = getToken();
+  const { token, impersonating } = activeToken(url);
   const headers: Record<string, string> = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (token) headers["Authorization"] = `Bearer ${token}`;
@@ -278,7 +370,7 @@ async function request(url: string, method: string, body?: unknown): Promise<Res
     throw e;
   }
 
-  return throwIfFailed(res, method, url);
+  return throwIfFailed(res, method, url, token !== null, impersonating);
 }
 
 /**
@@ -287,7 +379,7 @@ async function request(url: string, method: string, body?: unknown): Promise<Res
  * Server den Body nicht parsen. Fehlerbehandlung ist dieselbe.
  */
 async function requestForm(url: string, form: FormData): Promise<Response> {
-  const token = getToken();
+  const { token, impersonating } = activeToken(url);
   const headers: Record<string, string> = {};
   if (token) headers["Authorization"] = `Bearer ${token}`;
   let res: Response;
@@ -297,7 +389,7 @@ async function requestForm(url: string, form: FormData): Promise<Response> {
     recordNetworkError("POST", url, e instanceof Error ? e.message : String(e));
     throw e;
   }
-  return throwIfFailed(res, "POST", url);
+  return throwIfFailed(res, "POST", url, token !== null, impersonating);
 }
 
 /**
@@ -306,7 +398,9 @@ async function requestForm(url: string, form: FormData): Promise<Response> {
  * `url` wird durchgereicht statt aus `res.url` gelesen: Das ist bei opaken und synthetischen Responses
  * leer, der Fehler-Ringpuffer protokollierte dann nur „/" statt des Endpunkts.
  */
-async function throwIfFailed(res: Response, method: string, url: string): Promise<Response> {
+async function throwIfFailed(
+  res: Response, method: string, url: string, withToken: boolean, impersonating: boolean,
+): Promise<Response> {
   if (!res.ok) {
     const raw = await res.text().catch(() => "");
     // Die API antwortet einheitlich als application/problem+json (RFC 7807): detail/title als
@@ -326,7 +420,7 @@ async function throwIfFailed(res: Response, method: string, url: string): Promis
     }
     // Nur wenn überhaupt ein Token im Spiel war: ein 401 auf dem Login-Endpunkt bedeutet „PIN falsch",
     // nicht „Sitzung abgelaufen" – dort soll die Meldung im Formular stehen bleiben.
-    if (res.status === 401 && getToken()) onUnauthorized?.();
+    if (res.status === 401 && withToken) (impersonating ? onImpersonationExpired : onUnauthorized)?.();
     // Für eine spätere Bug-Anmerkung festhalten – ausschließlich Metadaten (Methode, Pfad ohne Query,
     // Status, Code). Weder `raw` noch `message` gehen in den Puffer: Sie stammen aus dem Antwort-Body.
     recordHttpError(method, url, res.status, code);
@@ -419,6 +513,9 @@ export const api = {
 
   // Ko-Betreuer: ein Kind hat mehrere Supervisor (Vater/Mutter/Oma) mit gleichen Rechten und
   // gemeinsamem Wallet. Der letzte lässt sich nicht entfernen – das Kind wäre verwaist (400).
+  /** Ansicht als Kind (B-1442): ein einstündiges Student-Token des Kindes für die Arcade, ohne PIN. */
+  impersonateChild: (childId: number) =>
+    http<LoginResponse>(`${V1}/supervisor/children/${childId}/impersonation`, "POST"),
   childSupervisors: (childId: number) =>
     http<SupervisorLink[]>(`${V1}/supervisor/children/${childId}/supervisors`),
   addChildSupervisor: (childId: number, supervisorId: number, relation: SupervisorRelation) =>

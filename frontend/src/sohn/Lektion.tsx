@@ -22,6 +22,7 @@ import type { PracticeCard } from "../lib/types";
 import type { Skin } from "../lib/skins";
 import type { Aufgabenform } from "./aufgabenform";
 import { WissensSprung } from "./WissensSprung";
+import { useAnsichtAlsKind } from "./AnsichtAlsKind";
 
 /*
  * Der Aufbau einer Aufgabe in der Arcade (B-526): derselbe Rahmen für Üben und Test – Kopf, Arbeitsanweisung,
@@ -286,6 +287,7 @@ export function RueckmeldungsBlatt({ r, weiterRef, onWeiter }: {
   onWeiter: () => void;
 }) {
   const { t, i18n } = useTranslation();
+  const ansicht = useAnsichtAlsKind();
   const boni = [
     r.comboBonus > 0 ? t("lektion.comboPlus", { count: r.comboBonus }) : null,
     r.tempoBonus > 0 ? t("lektion.speedPlus", { count: r.tempoBonus }) : null,
@@ -298,12 +300,14 @@ export function RueckmeldungsBlatt({ r, weiterRef, onWeiter }: {
         </div>
         <b className="lektion-blatt-titel">{r.richtig ? t(LOB[Math.abs(r.lob) % LOB.length]) : r.akzent ? t("lektion.accentSlip")
           : r.falschGeschrieben ? t("test.misspelled") : t("lektion.almost")}</b>
-        {r.richtig && r.muenzen > 0 && <span className="pill gold" style={{ marginLeft: "auto" }}>+{r.muenzen} 🪙</span>}
+        {/* Ansicht als Kind (B-1442): dieselben Münzen wie beim Kind, aber nicht gebucht – und kein Termin, der nicht gilt. */}
+        {r.richtig && r.muenzen > 0 && <span className="pill gold" style={{ marginLeft: "auto" }}>
+          +{r.muenzen} 🪙{ansicht && <> ({t("ansicht.notCounted")})</>}</span>}
       </div>
       {r.richtig ? (
         <>
           {boni && <div className="sub">{boni}</div>}
-          {r.faelligAm && <div className="sub">{t("practice.nextDue", { date: arcadeDatum(r.faelligAm, i18n.language) })}</div>}
+          {r.faelligAm && !ansicht && <div className="sub">{t("practice.nextDue", { date: arcadeDatum(r.faelligAm, i18n.language) })}</div>}
           {/* B-643: mit Hilfe richtig ist noch nicht eingeprägt – das Wort kommt als ganze Lernkarte wieder. */}
           {r.nochmal && <div className="sub">{t("lektion.learnAgain")}</div>}
         </>

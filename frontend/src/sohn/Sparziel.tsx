@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { api } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
 import { useAction } from "../lib/useAction";
+import { AnsichtGesperrt, useAnsichtAlsKind } from "./AnsichtAlsKind";
 import { useErrorMessage } from "../lib/chromeText";
 import { StatusBanner } from "../components/StatusBanner";
 import { arcadeDatum } from "../lib/datum";
@@ -78,12 +79,15 @@ export function SparzielStreifen({ goal, onRemove, busy = false, imShop = false 
 export function SparzielStart({ childId }: { childId: number }) {
   const goal = useAsync<SavingsGoal | undefined>(() => api.mySavingsGoal(), [childId]);
   const action = useAction(useErrorMessage());
+  // Das Sparziel lösen schreibt – in der Ansicht als Kind gesperrt (B-1442), mit Hinweis, wo ein Ziel steht.
+  const ansicht = useAnsichtAlsKind();
   async function entfernen() {
     await action.run(async () => { await api.clearMySavingsGoal(); goal.reload(); });
   }
   return (
     <>
-      <SparzielStreifen goal={goal.data} busy={action.busy} onRemove={entfernen} />
+      <SparzielStreifen goal={goal.data} busy={action.busy || ansicht} onRemove={entfernen} />
+      {goal.data && <AnsichtGesperrt />}
       <StatusBanner message={action.message} />
     </>
   );

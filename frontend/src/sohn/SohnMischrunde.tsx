@@ -16,6 +16,7 @@ import { aufgabenform, istDiktat } from "./aufgabenform";
 import { Antwortflaeche, Aufgabe, LektionsRahmen } from "./Lektion";
 import { SelfAssessAnswer } from "./SohnTest";
 import type { MixedReviewAnswer, MixedReviewOverview, MixedReviewResult, MixedReviewRunResponse } from "../lib/types";
+import { useAnsichtAlsKind } from "./AnsichtAlsKind";
 
 /*
  * Die Mischrunde (B-766): fällige Karten aus allen Plänen in einer freiwilligen Runde. Was dazugehört, in welcher Stufe
@@ -39,6 +40,8 @@ export function MischrundeEinstieg() {
   const action = useAction(errorMessage);
   const overview = useAsync<MixedReviewOverview>(() => api.mixedReview(childId), [childId]);
   const o = overview.data;
+  // Der Start schreibt eine Runde und bucht am Ende – in der Ansicht als Kind gesperrt; den Hinweis trägt die Bonus-Seite.
+  const ansicht = useAnsichtAlsKind();
   // Beiwerk des Bonus-Trainings: ohne Antwort (Ladefehler) bleibt der Einstieg einfach weg.
   const zeigen = o != null && o.unlocked && (o.dueCards > 0 || o.openRunId != null);
 
@@ -56,7 +59,7 @@ export function MischrundeEinstieg() {
             {/* Eine offene Runde, deren Karten inzwischen im Plan geübt wurden, zählt keine fälligen mehr. */}
             {o.dueCards > 0 ? t("mix.teaser", { count: Math.min(o.dueCards, o.roundSize) }) : t("mix.teaserOpen")}
           </div>
-          <button type="button" className="btn lime small" onClick={() => void starten()} disabled={action.busy}>
+          <button type="button" className="btn lime small" onClick={() => void starten()} disabled={action.busy || ansicht}>
             {o.openRunId != null ? t("mix.resume") : t("mix.start")}
           </button>
         </div>

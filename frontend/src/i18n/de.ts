@@ -6,6 +6,13 @@
 export const de = {
   sohn: {
     nav: { home: "Pfad", trophies: "Erfolge", account: "Konto", shop: "Shop", skins: "Skins" },
+    // Ansicht als Kind (B-1442): ein Erwachsener sieht die Arcade mit dem Stand des Kindes, nichts davon zählt.
+    ansicht: {
+      banner: "Ansicht als {{name}} – zählt nicht",
+      end: "Beenden",
+      locked: "In der Ansicht als Kind nicht verfügbar.",
+      notCounted: "zählt nicht",
+    },
     hud: {
       // Die Kopiersperre hat ein ganzes Wort auf einmal verworfen (iPhone-Wischtippen, Diktat, eingefügter Vorschlag).
       typeLetters: "Bitte Buchstabe für Buchstabe tippen.",
@@ -633,6 +640,7 @@ export const de = {
     // Fachliche Fehler, die ein Kind in der Arcade erreichen (`useErrorMessage`). Deutsch wortgleich mit
     // `errorMessage` – das hält `arcadeSpielweg.test.tsx`.
     problem: {
+      impersonation_read_only: "In der Ansicht als Kind nicht verfügbar.",
       test_attempts_exhausted: "Für heute sind deine Versuche aufgebraucht. Morgen kannst du es noch mal probieren.",
       exercise_empty: "Diese Übung hat noch keine Inhalte.",
       no_checkable_content: "Diese Übung hat keine einzeln prüfbaren Aufgaben.",
