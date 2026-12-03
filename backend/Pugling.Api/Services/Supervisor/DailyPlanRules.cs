@@ -135,17 +135,15 @@ public static partial class DailyPlanRules
         }
         if (chosen.Count < limits.TasksMin)
             warnings.Add($"Nur {chosen.Count} Positionen in den aktiven Plänen – weniger als der Boden von {limits.TasksMin} Aufgaben.");
+        List<PlannerCandidate> cut = [];
         if (chosen.Count > limits.TasksMax)
         {
-            // The bundle is never cut (B-1449, decision 1): the other tasks share what is left of the ceiling.
+            // The bundle is never cut (B-1449, decision 1): the other tasks share what is left of the ceiling. The bundle ranks
+            // first, so this differs from a plain cut only when the bundle alone is larger than the ceiling.
             var bundle = chosen.Count(c => c.PrepBundle);
             var kept = ranked.Where(c => chosen.Contains(c) && c.PrepBundle)
                 .Concat(ranked.Where(c => chosen.Contains(c) && !c.PrepBundle).Take(Math.Max(0, limits.TasksMax - bundle))).ToList();
-            if (bundle > limits.TasksMax)
-                warnings.Add($"Die Vorbereitung auf die Klassenarbeit braucht allein {bundle} Aufgaben – mehr als der Deckel von "
-                    + $"{limits.TasksMax}; sie steht trotzdem vollständig im Plan.");
-            if (chosen.Count > kept.Count)
-                warnings.Add($"{chosen.Count - kept.Count} weitere Aufgaben fielen über den Deckel von {limits.TasksMax}.");
+            cut = [.. ranked.Where(c => chosen.Contains(c) && !kept.Contains(c))];
             chosen = kept;
         }
         chosen = [.. ranked.Where(chosen.Contains)];
@@ -178,6 +176,27 @@ public static partial class DailyPlanRules
             tasks.Add(new PlannedTask(c, tasks.Count + 1, newWords, stage,
                 Reason(c, newWords, stage, budget, tempo, limits, examNeed, filled.Contains(c.PositionId))));
         }
+        // A position left out for want of words gave its place under the ceiling back: what the ceiling cut takes it, in rank
+        // order - a fresh bundle position (B-1449) must not cost the daily work a task for nothing.
+        var refilled = 0;
+        foreach (var c in cut)
+        {
+            if (tasks.Count >= limits.TasksMax) break;
+            var newWords = Math.Min(remaining, c.NewAvailable);
+            if (newWords == 0 && c.Cold) continue;
+            remaining -= newWords;
+            refilled++;
+            var stage = c.Failed ? c.EasierStage : null;
+            tasks.Add(new PlannedTask(c, tasks.Count + 1, newWords, stage,
+                Reason(c, newWords, stage, budget, tempo, limits, examNeed, filled.Contains(c.PositionId))));
+        }
+        // The warnings tell what the plan holds, after the drop of unplayable positions and the refill.
+        var bundleTasks = tasks.Count(t => t.Candidate.PrepBundle);
+        if (bundleTasks > limits.TasksMax)
+            warnings.Add($"Die Vorbereitung auf die Klassenarbeit braucht allein {bundleTasks} Aufgaben – mehr als der Deckel von "
+                + $"{limits.TasksMax}; sie steht trotzdem vollständig im Plan.");
+        if (cut.Count > refilled)
+            warnings.Add($"{cut.Count - refilled} weitere Aufgaben fielen über den Deckel von {limits.TasksMax}.");
         if (unplayable > 0)
             warnings.Add(unplayable == 1
                 ? "1 Position ohne bekannte Wörter bekam heute keine neuen – ohne Aufgabe, sie hätte nichts zu spielen."

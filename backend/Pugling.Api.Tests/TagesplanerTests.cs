@@ -341,7 +341,7 @@ public class TagesplanerTests : IClassFixture<LerntageWebAppFactory>
     [Theory]
     [InlineData(3, true)]   // window of 3 days before a test in 2 days: today is in it
     [InlineData(1, false)]  // window of 1 day: it begins tomorrow
-    [InlineData(0, false)]  // no window
+    [InlineData(0, false)]  // window switched off: red if 0 is read as "not set" and the default window of 7 applies
     public async Task Buendel_im_Vorbereitungsfenster_geht_vor_die_Tagesuebung(int window, bool precedes)
     {
         var s = await SetupAsync(switchOn: false);

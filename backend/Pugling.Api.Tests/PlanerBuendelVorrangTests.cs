@@ -97,4 +97,21 @@ public class PlanerBuendelVorrangTests
         Assert.Equal(3, r.NewWordsBudget);
         Assert.Equal(3, r.Tasks.Sum(t => t.NewWords));
     }
+
+    /// <summary>
+    /// Review of B-1449: three fresh bundle positions need 2 words a day each, the word ceiling is 4 - the third gets none and
+    /// drops out as unplayable. Its place under the ceiling of 3 goes back to the daily position with due reviews, and no
+    /// warning claims a cut that did not happen. Red if the drop leaves the place empty (two tasks, "1 weitere Aufgaben fielen").
+    /// </summary>
+    [Fact]
+    public void Kalte_Buendel_Position_gibt_ihren_Platz_an_die_Tagesuebung_zurueck()
+    {
+        var r = DailyPlanRules.Compose([C(1, 1, due: 3), C(2, 2, newAvailable: 10, bundle: true, introduced: 0),
+                C(3, 3, newAvailable: 10, bundle: true, introduced: 0), C(4, 4, newAvailable: 10, bundle: true, introduced: 0)],
+            new PlannerLimits(1, 3, 0, 4), tempo: null);
+
+        Assert.Equal([2, 3, 1], Ids(r));
+        Assert.DoesNotContain(r.Warnings, w => w.Contains("über den Deckel", StringComparison.Ordinal));
+        Assert.Contains(r.Warnings, w => w.StartsWith("1 Position ohne bekannte Wörter", StringComparison.Ordinal));
+    }
 }
