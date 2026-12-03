@@ -16,7 +16,7 @@ namespace Pugling.Contracts.Supervisor;
 /// <param name="FellBackWords">Wrong answers that dropped a word from above box 1.</param>
 /// <param name="CorrectAnswers">Right answers of the day.</param>
 /// <param name="WrongAnswers">Wrong answers of the day.</param>
-/// <param name="PracticedSeconds">Active practice seconds.</param>
+/// <param name="PracticedSeconds">Learning seconds: active practice plus the child's finished tests (capped per question).</param>
 /// <param name="ErrorKinds">Wrong typed answers per error kind (<c>Accent</c>, <c>Typo</c>, <c>Synonym</c>, <c>WrongWord</c>).</param>
 /// <param name="DutiesMet">Daily duties owed this day and met.</param>
 /// <param name="DutiesMissed">Daily duties owed this day and left open (still open for a live day).</param>

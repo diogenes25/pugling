@@ -286,10 +286,28 @@ public class DailyEvaluationService(PuglingDbContext db, PositionProgressService
             .Where(s => s.StudyPlan!.ChildId == childId && s.Day == day && s.ActiveSeconds > 0)
             .Select(s => new { ExerciseId = (int?)s.PlanPosition!.ExerciseId, s.PlanPositionId, s.StudyPlan!.SubjectId, s.ActiveSeconds })
             .ToListAsync(ct);
+        // A test is learning time too: without it a day of three tests read as four minutes instead of ten. Only the child's
+        // own finished attempts count - a supervisor's catch-up is not the child's time, an abandoned attempt has no end.
+        var tests = (await db.TestAttempts.AsNoTracking()
+                .Where(t => t.StudyPlan!.ChildId == childId && t.Day == day && !t.BySupervisor && t.CompletedAt != null)
+                .Select(t => new
+                {
+                    ExerciseId = (int?)t.PlanPosition!.ExerciseId,
+                    t.PlanPositionId,
+                    t.StudyPlan!.SubjectId,
+                    t.StartedAt,
+                    CompletedAt = t.CompletedAt!.Value,
+                    t.TotalItems
+                })
+                .ToListAsync(ct))
+            .Select(t => new { t.ExerciseId, t.PlanPositionId, t.SubjectId, Seconds = TestSeconds(t.StartedAt, t.CompletedAt, t.TotalItems) })
+            .Where(t => t.Seconds > 0)
+            .ToList();
         var subjectOf = await SubjectResolverAsync(answers.Select(a => a.ExerciseId).Concat(introduced.Select(i => i.ExerciseId))
-            .Concat(sessions.Where(s => s.ExerciseId != null).Select(s => s.ExerciseId!.Value)),
+            .Concat(sessions.Where(s => s.ExerciseId != null).Select(s => s.ExerciseId!.Value))
+            .Concat(tests.Where(t => t.ExerciseId != null).Select(t => t.ExerciseId!.Value)),
             answers.Select(a => a.PlanPositionId).Concat(introduced.Select(i => (int?)i.PlanPositionId))
-                .Concat(sessions.Select(s => s.PlanPositionId)), ct);
+                .Concat(sessions.Select(s => s.PlanPositionId)).Concat(tests.Select(t => t.PlanPositionId)), ct);
 
         // Keyed by subject id, 0 standing for "no subject" (ids start at 1).
         var rows = new Dictionary<int, DailyEvaluation>();
@@ -318,6 +336,8 @@ public class DailyEvaluationService(PuglingDbContext db, PositionProgressService
         foreach (var i in introduced) Row(subjectOf(i.ExerciseId, i.PlanPositionId)).NewWords++;
         foreach (var s in sessions)
             Row(s.ExerciseId is { } id ? subjectOf(id, s.PlanPositionId) : s.SubjectId).PracticedSeconds += s.ActiveSeconds;
+        foreach (var t in tests)
+            Row(t.ExerciseId is { } id ? subjectOf(id, t.PlanPositionId) : t.SubjectId).PracticedSeconds += t.Seconds;
 
         await AddDutiesAsync(childId, day, Row, ct);
         await AddTasksAsync(childId, day, Row, ct);
@@ -399,6 +419,16 @@ public class DailyEvaluationService(PuglingDbContext db, PositionProgressService
             target.TasksStruck = subject.Count(t => t.Struck);
         }
     }
+
+    /// <summary>
+    /// The longest a single test question may count. A test has no heartbeat, so its span is the only measure; one left open
+    /// over dinner would otherwise book hours of practice. A minute per question is generous for typing a word.
+    /// </summary>
+    internal const int MaxTestSecondsPerItem = 60;
+
+    /// <summary>The learning time of a finished test: its span, capped by <see cref="MaxTestSecondsPerItem"/> per question.</summary>
+    internal static int TestSeconds(DateTime startedAt, DateTime completedAt, int totalItems) =>
+        (int)Math.Clamp((completedAt - startedAt).TotalSeconds, 0, (double)Math.Max(totalItems, 0) * MaxTestSecondsPerItem);
 
     /// <summary>
     /// Does an answer row count as a right or wrong answer of the child? Since B-732 exactly the rows that moved the word's

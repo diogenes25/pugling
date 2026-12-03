@@ -505,6 +505,47 @@ public class TagesauswertungTests : IClassFixture<LerntageWebAppFactory>
     }
 
     /// <summary>
+    /// The day's practice time holds the child's finished tests next to the practice rounds: on Sunday a 90-second test counts
+    /// in full, a two-question test left open for ten minutes counts its cap of a minute per question, a supervisor's catch-up
+    /// and an unfinished attempt count nothing. Red (each its own figure) if tests stay out (0), the cap goes (690), the
+    /// catch-up counts (300) or an unfinished attempt is measured to now.
+    /// </summary>
+    [Fact]
+    public async Task Uebungszeit_zaehlt_die_eigenen_Tests_mit_Deckel_je_Frage()
+    {
+        var s = await SetupAsync();
+        Write(db =>
+        {
+            void Attempt(int minuteUtc, int? seconds, bool bySupervisor)
+            {
+                var start = Sunday.ToDateTime(new TimeOnly(15, minuteUtc), DateTimeKind.Utc);
+                db.TestAttempts.Add(new TestAttempt
+                {
+                    StudyPlanId = s.PlanId,
+                    PlanPositionId = s.PositionId,
+                    Day = Sunday,
+                    StageValue = (int)TestStage.FreeText,
+                    Graded = true,
+                    BySupervisor = bySupervisor,
+                    StartedAt = start,
+                    CompletedAt = seconds is { } secs ? start.AddSeconds(secs) : null,
+                    TotalItems = 2,
+                });
+            }
+
+            Attempt(0, 90, bySupervisor: false);
+            Attempt(10, 600, bySupervisor: false);
+            Attempt(30, 90, bySupervisor: true);
+            Attempt(40, null, bySupervisor: false);
+        });
+
+        var days = ByDay(await OkJsonAsync(await s.Father.GetAsync(s.Url)));
+
+        Assert.Equal(90 + 2 * DailyEvaluationService.MaxTestSecondsPerItem, days[Sunday].GetProperty("practicedSeconds").GetInt32());
+        Assert.Equal(300, days[Friday].GetProperty("practicedSeconds").GetInt32());
+    }
+
+    /// <summary>
     /// Subject rule: an answer counts for the subject of its exercise's series, a duty for the subject of its plan. With
     /// the plan moved to another subject, Sunday's answers stay with the series subject and Thursday's missed duty moves.
     /// Red if the plan's subject wins over the series for an answer, or a duty is filed under the exercise.
