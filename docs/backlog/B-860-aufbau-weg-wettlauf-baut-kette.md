@@ -1,7 +1,8 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/katalog, rolle/creator]
+tags: [typ/story, status/abgenommen, bereich/katalog, rolle/creator]
 aliases: [Aufbau-Weg Wettlauf]
-status: in-arbeit
+status: abgenommen
+nachgeschaut: ""
 prio: P3
 art: Defekt
 groesse: S
@@ -123,3 +124,7 @@ keine sieht die andere, weil beide vor dem Speichern prüfen.
   own …“ bzw. „The target exercise is itself a prerequisite …“, gespeichert **0/10** Ketten; 10 Runden Kreis: je ein
   `200` + ein `400`, gespeichert **0/10** Kreise. Skript im Lauf-Ordner (`rollengang860.py`). Vater und Sohn: kein Pfad
   ihrer Ebene im Diff; Zeugen sind die volle Suite und die E2E-Suite.
+- **2026-12-03** — **abgenommen.** Volle Suite `dotnet test Pugling.sln -c Release`: 3329/3329, `exit=0` (vorher
+  `exit=1` allein durch die Ratsche `EndpointCoverageGuard` 360 statt 357 – Stand von HEAD, eigener Commit `c162cb96`).
+  `dotnet format --verify-no-changes` auf den drei Dateien sauber. Commit `161a3304`. Review und Rollengang siehe oben;
+  Fund-Zähler Sprint 1: **1** (M5, fehlender Rücklesetest).
