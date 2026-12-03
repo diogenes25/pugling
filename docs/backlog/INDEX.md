@@ -12,7 +12,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 <!-- backlog-index:start -->
 <!-- Erzeugt von .claude/scripts/backlog-index.sh — nicht von Hand pflegen. -->
 
-### Offen (85)
+### Offen (92)
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -64,6 +64,10 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1240](B-1240-gestrichen-von-dir-bei-mehreren-betreuern.md) | „von dir gestrichen“ stimmt bei mehreren Betreuern nicht | Frage | `idee` | P3 | — | beides | — |
 | [B-1481](B-1481-zielbonus-gesamt-und-punkte-im-plan.md) | Dieselbe Zahl, zwei Worte: „Zielbonus gesamt“ beim Vater, „Punkte im Plan“ beim Sohn | Frage | `idee` | P3 | — | frontend | — |
 | [B-1482](B-1482-bonus-wort-im-nachtrags-hinweis.md) | „Bonus“ im Nachtrags-Hinweis der Zeitleiste meint etwas anderes als „Bonus-Münzen heute“ | Frage | `idee` | P3 | — | frontend | — |
+| [B-1490](B-1490-lernkarte-freies-erinnern-nimmt-eine-bedeutung.md) | Freies Erinnern auf der Lernkarte nimmt eine einzelne Bedeutung an | Frage | `idee` | P3 | — | backend | — |
+| [B-1491](B-1491-turmspiel-eine-bedeutung-genuegt.md) | Das Turmspiel wertet eine einzelne Bedeutung als richtig | Frage | `idee` | P3 | — | backend | — |
+| [B-1492](B-1492-mindestwortzahl-nach-dem-zuweisen.md) | Eine zugewiesene, noch nicht gespielte Vokabelübung lässt sich unter fünf Wörter kürzen | Frage | `idee` | P3 | — | backend | — |
+| [B-1493](B-1493-teilweise-richtig-im-wissensgrad.md) | „Teilweise richtig“ zählt im Wissensgrad als ganzer Fehler | Frage | `idee` | P3 | — | backend | — |
 | [B-784](B-784-tippfehler-im-ueben-bei-theodor.md) | Theodor meldet „zu streng“ bei Tippfehlern, die er nicht aus Unwissen macht | Frage | `idee` | P3 | — | — | — |
 | [B-970](B-970-urteil-an-richtig-gewerteter-antwort.md) | „Berechtigt“ an einer im Test richtig gewerteten Antwort: was soll es heißen? | Frage | `idee` | P3 | — | — | — |
 | [B-223](B-223-gestufte-hinweise-vor-der-antwort.md) | Gestufte Hinweise vor der Antwort, die Punkte kosten | Wunsch | `geschaetzt` | P3 | M | beides | Migration + Vertrag |
@@ -99,6 +103,9 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1420](B-1420-satzkarte-editor-feinschliff.md) | Satzkarte: Feinschliff am Editor der Wort-für-Wort-Zeile | Aufräumen | `idee` | P3 | — | beides | — |
 | [B-1441](B-1441-waechter-jahreszahl-in-arcade-tests.md) | Ein Wächter gegen Jahreszahlen als Literal in Arcade-Komponententests | Aufräumen | `idee` | P3 | — | frontend | — |
 | [B-1480](B-1480-vater-lernstand-einzelheiten-knopfname.md) | Vater-Lernstand: „Einzelheiten“ nennt das Wort nicht | Aufräumen | `idee` | P3 | — | frontend | — |
+| [B-1494](B-1494-wortgrenze-tests-ohne-rollenfall.md) | Die Tests der Wortgrenze prüfen keinen Rollen- oder Eigentumsfall | Aufräumen | `idee` | P3 | — | backend | — |
+| [B-1495](B-1495-meine-woerter-ohne-formel.md) | „Meine Wörter“ zeigt und liest Formeln als LaTeX | Aufräumen | `idee` | P3 | — | frontend | — |
+| [B-1496](B-1496-katex-cli-verlangt-node-22.md) | Die KaTeX-Abhängigkeit verlangt Node ≥ 22.12, CI fährt Node 20 | Aufräumen | `idee` | P3 | — | frontend | — |
 | [B-944](B-944-vorbereitungs-pflicht-restpunkte.md) | Vorbereitungs-Pflicht: Restpunkte aus dem Review von B-752 und B-757 | Aufräumen | `idee` | P3 | — | beides | — |
 | [B-1153](B-1153-pflichtkalender-liest-ganze-malus-historie.md) | `DutyCalendar.ForChildAsync` liest die ganze Malus- und Tagesplan-Historie des Kindes | Verbesserung | `idee` | P3 | — | backend | — |
 
