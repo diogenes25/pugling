@@ -1,4 +1,4 @@
-import { errorMessage } from "../lib/api";
+import { ApiError, errorMessage } from "../lib/api";
 import type {
   CreateChildDto, CreateKlassenarbeitDto, CreatePlanDto, CreatePositionDto, StageStep,
 } from "../lib/types";
@@ -102,23 +102,31 @@ export interface WizardFinishInput {
    * `allowShortList` an den Server. Weggelassen: keine.
    */
   kurzeListenErlaubt?: number[];
+  /**
+   * Das Netz unter der Rückfrage (B-1453): lehnt der Server eine Liste trotzdem als zu kurz ab (`vocabulary_list_too_short`,
+   * etwa weil das Manifest noch nicht geladen war oder die Liste inzwischen geschrumpft ist), fragt der Abschluss hier nach –
+   * `true` weist sie mit `allowShortList` zu. Ohne Rückruf oder bei `false` bleibt es beim Fehler wie bisher.
+   */
+  kurzeListeBestaetigen?: (exerciseId: number) => boolean;
 }
 
-/** Spiegelt `VocabularyLimits.MinWords` (B-596): darunter nimmt der Server eine Vokabelliste nur mit `allowShortList`. */
-export const MIN_WOERTER_JE_LISTE = 5;
-
 /**
- * Die gewählten Vokabellisten unter {@link MIN_WOERTER_JE_LISTE} Wörtern (B-1453) – der Assistent fragt vor dem Abschluss
- * **einmal** nach, statt mitten im Anlegen an der ersten zu scheitern. Eine leere Liste zählt nicht: sie scheitert am Server
- * als „noch nicht gefüllt“, und eine Rückfrage „trotzdem zuweisen?“ wäre dort falsch.
+ * Die gewählten Listen unter der Untergrenze des Servers (B-596, B-1453) – der Assistent fragt vor dem Abschluss **einmal**
+ * nach, statt mitten im Anlegen an der ersten zu scheitern. Gezählt werden **Wörter** (`wordCount`), nicht Karten
+ * (`itemCount`): eine Liste „in beide Richtungen" hat zwei Karten je Wort, die Grenze zählt Wörter. Die Grenze selbst kommt
+ * aus dem Manifest (`minWordsToAssign`); ein Typ ohne Grenze und eine Zeile ohne Wortzahl zählen nie. Eine leere Liste zählt
+ * nicht: sie scheitert am Server als „noch nicht gefüllt", und eine Rückfrage „trotzdem zuweisen?" wäre dort falsch.
  */
 export function kurzeVokabellisten(
   exerciseIds: number[],
-  info: (exerciseId: number) => { type: string; itemCount?: number | null } | undefined,
+  info: (exerciseId: number) => { type: string; wordCount?: number | null } | undefined,
+  untergrenze: (type: string) => number | null | undefined,
 ): number[] {
   return exerciseIds.filter((id) => {
     const ex = info(id);
-    return ex?.type === "Vocabulary" && ex.itemCount != null && ex.itemCount > 0 && ex.itemCount < MIN_WOERTER_JE_LISTE;
+    if (ex?.wordCount == null || ex.wordCount <= 0) return false;
+    const min = untergrenze(ex.type);
+    return min != null && ex.wordCount < min;
   });
 }
 
@@ -211,7 +219,15 @@ export async function runWizardFinish(
          */
         if (type === "List") dto.newItemsPerDay = 0;
         if (input.kurzeListenErlaubt?.includes(exerciseId)) dto.allowShortList = true;
-        await writer.addPosition(planId, dto);
+        try {
+          await writer.addPosition(planId, dto);
+        } catch (err) {
+          // Das Netz unter der Rückfrage (B-1453): einmal nachfragen und mit `allowShortList` wiederholen, statt einen
+          // halben Plan zu hinterlassen. Erkannt am Code wie im Hinzufügen-Panel (B-1452), nicht an einer Wortzahl.
+          const zuKurz = err instanceof ApiError && err.code === "vocabulary_list_too_short";
+          if (!zuKurz || dto.allowShortList || !input.kurzeListeBestaetigen?.(exerciseId)) throw err;
+          await writer.addPosition(planId, { ...dto, allowShortList: true });
+        }
       } catch (err) {
         /*
          * Den Titel mitgeben: der Plan ist an dieser Stelle **schon angelegt**, und die Server-Meldung
