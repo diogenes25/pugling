@@ -89,36 +89,7 @@ public class ChildrenDashboardService(PuglingDbContext db, PositionProgressServi
         var rows = new List<ChildTimeline>(children.Count);
         foreach (var child in children)
         {
-            // Every plan running in the range, also one switched off since (B-558): a chapter change must not erase the
-            // weeks before it. A plan off on a day (off now, or switched on only later - B-613) counts in the child's favour.
-            // The subject rides along: the day rollup would otherwise look it up once per day (B-614).
-            var plans = await db.StudyPlans.AsNoTracking().Include(p => p.Subject)
-                .Where(p => p.ChildId == child.Id && p.StartDate <= to && (p.EndDate == null || p.EndDate >= from))
-                .ToListAsync(ct);
-            // Earned coins come from the ledger and belong to the child's day, whatever became of its plans (B-954).
-            var coinsByDay = await wallet.EarnedCoinsByDayAsync(child.Id, from, to, ct);
-            var dutyDays = await calendar.ForChildAsync(child.Id, ct);
-            var days = new List<(DateOnly Day, int GoalsTotal, int GoalsMet, int Coins, bool? DutyDone)>();
-            for (var day = from; day <= to; day = day.AddDays(1))
-            {
-                int goalsTotal = 0, goalsMet = 0;
-                var duties = new List<PositionProgressService.PlanDutyState>();
-                foreach (var plan in plans.Where(p => p.StartDate <= day && (p.EndDate == null || p.EndDate >= day)))
-                {
-                    var d = await progress.ComputeDayAsync(plan, day, dutyDays, ct);
-                    goalsMet += d.GoalsMet;
-                    var active = PositionProgressService.ActiveOn(plan, day);
-                    // An inactive plan's goals only enter the total on a day it was used (a goal met or its goal bonus
-                    // booked), or a draft would read "0 of n".
-                    if (active || d.GoalsMet > 0 || d.PointsAwarded > 0) goalsTotal += d.GoalsTotal;
-                    duties.Add(new(active, d.GoalsTotal > 0, d.DutyDone));
-                }
-                // null = no duty that day: such a day neither fulfils nor breaks a period's duty - also a Sunday or a
-                // paused day (B-731), whatever its plans asked.
-                days.Add((day, goalsTotal, goalsMet, coinsByDay.GetValueOrDefault(day),
-                    dutyDays.IsDutyDay(day) ? PositionProgressService.TimelineDutyDone(duties) : null));
-            }
-
+            var days = await ChildDaysAsync(child.Id, from, to, ct);
             var periods = days
                 .GroupBy(d => PeriodKey(granularity, d.Day))
                 .Select(g => new ChildPeriod(g.First().Day, g.Last().Day, g.Sum(d => d.GoalsTotal), g.Sum(d => d.GoalsMet),
@@ -127,6 +98,46 @@ public class ChildrenDashboardService(PuglingDbContext db, PositionProgressServi
             rows.Add(new ChildTimeline(child.Id, child.Name, periods));
         }
         return (rows, total);
+    }
+
+    /// <summary>One learning day of a child as the timeline counts it; <c>DutyDone</c> is null on a day without duty.</summary>
+    public readonly record struct DayState(DateOnly Day, int GoalsTotal, int GoalsMet, int Coins, bool? DutyDone);
+
+    /// <summary>
+    /// The child's days from <paramref name="from"/> to <paramref name="to"/>, counted with the timeline's fairness rule
+    /// (B-558/B-606): every plan running in the range, also one switched off since, where a plan off on a day counts in the
+    /// child's favour. The timeline and the at-a-glance view read the same days, so they cannot disagree about a missed duty.
+    /// </summary>
+    public async Task<List<DayState>> ChildDaysAsync(int childId, DateOnly from, DateOnly to, CancellationToken ct)
+    {
+        // The subject rides along: the day rollup would otherwise look it up once per day (B-614).
+        var plans = await db.StudyPlans.AsNoTracking().Include(p => p.Subject)
+            .Where(p => p.ChildId == childId && p.StartDate <= to && (p.EndDate == null || p.EndDate >= from))
+            .ToListAsync(ct);
+        // Earned coins come from the ledger and belong to the child's day, whatever became of its plans (B-954).
+        var coinsByDay = await wallet.EarnedCoinsByDayAsync(childId, from, to, ct);
+        var dutyDays = await calendar.ForChildAsync(childId, ct);
+        var days = new List<DayState>();
+        for (var day = from; day <= to; day = day.AddDays(1))
+        {
+            int goalsTotal = 0, goalsMet = 0;
+            var duties = new List<PositionProgressService.PlanDutyState>();
+            foreach (var plan in plans.Where(p => p.StartDate <= day && (p.EndDate == null || p.EndDate >= day)))
+            {
+                var d = await progress.ComputeDayAsync(plan, day, dutyDays, ct);
+                goalsMet += d.GoalsMet;
+                var active = PositionProgressService.ActiveOn(plan, day);
+                // An inactive plan's goals only enter the total on a day it was used (a goal met or its goal bonus
+                // booked), or a draft would read "0 of n".
+                if (active || d.GoalsMet > 0 || d.PointsAwarded > 0) goalsTotal += d.GoalsTotal;
+                duties.Add(new(active, d.GoalsTotal > 0, d.DutyDone));
+            }
+            // null = no duty that day: such a day neither fulfils nor breaks a period's duty - also a Sunday or a
+            // paused day (B-731), whatever its plans asked.
+            days.Add(new DayState(day, goalsTotal, goalsMet, coinsByDay.GetValueOrDefault(day),
+                dutyDays.IsDutyDay(day) ? PositionProgressService.TimelineDutyDone(duties) : null));
+        }
+        return days;
     }
 
     // The first day of the period a day belongs to - on the learning-day calendar like all day logic (B-730), the week from Monday like the weekly goals.

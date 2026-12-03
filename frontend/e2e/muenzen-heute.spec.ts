@@ -52,7 +52,8 @@ test("Der Vater liest „Münzen heute“ auf Startseite und Kind-Hub als diesel
   await vaterLogin(page, FATHER);
   await page.goto("/vater");
   const karte = page.locator("li.card", { has: page.getByRole("link", { name, exact: true }) });
-  const startseite = (await karte.locator("div", { has: page.locator("dt", { hasText: "Münzen heute" }) }).locator("dd").textContent())?.trim();
+  const zeile = (await karte.locator(".vater-heute-zahlen").textContent()) ?? "";
+  const startseite = /Münzen heute: (\d+)/.exec(zeile)?.[1];
   expect(Number(startseite), `Startseite zeigt „${startseite}“`).toBeGreaterThan(0);
 
   await page.goto(`/vater/kind/${childId}?bereich=einstellungen`);

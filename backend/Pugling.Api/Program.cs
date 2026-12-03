@@ -300,6 +300,9 @@ builder.Services.AddScoped<ObjectiveService>();
 builder.Services.AddScoped<ObjectiveRewardService>();
 // The supervisor's cross-child daily dashboard ("who managed what today?").
 builder.Services.AddScoped<ChildrenDashboardService>();
+// The supervisor's one look per child: on track, homework, next class test.
+builder.Services.AddScoped<ChildrenGlanceService>();
+builder.Services.AddScoped<ClassTestReadinessService>();
 builder.Services.AddScoped<AuthAccess>();
 builder.Services.AddScoped<ExercisePermissionService>();
 builder.Services.AddScoped<AccountService>();

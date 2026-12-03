@@ -11,27 +11,30 @@ import { ChildrenTimeline } from "./ChildrenTimeline";
 import { LobPanel } from "./LobPanel";
 import { bestaetigeFreigabe, entscheideEinloesung } from "./einloesungen";
 import { useAuth } from "../lib/auth";
-import type { ActivationRequest, ChildDay, ChildrenDashboard, FeedbackEntry, Paged } from "../lib/types";
+import type { ActivationRequest, ChildDay, ChildGlance, ChildrenDashboard, ChildrenGlance, FeedbackEntry, Paged } from "../lib/types";
+import { AMPEL, hausaufgabenText, hausaufgabenWarnung, klassenarbeitText, kursText } from "./blick";
 
 /*
  * Layout inline statt in index.css: kein Stilblock, den andere Seiten mitlesen, und eine Liste aus Karten statt einer
  * Tabelle bricht am Handy (390 px) um, statt seitlich zu scrollen (B-749, AK 5).
  */
 const LISTE: React.CSSProperties = { listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 10 };
-const ZAHLEN: React.CSSProperties = {
-  display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(110px, 1fr))", gap: 8, margin: "8px 0 0",
-};
 
 /**
- * Die Betreuen-Startseite (B-749): je Kind, ob und wie viel es heute gelernt hat und ob das Tagesziel steht, darunter alles,
- * was einzulösen ist – über alle Kinder, ohne ein Kind zu wählen. Gebaut für den Blick am Handy; die Verwaltung (Kinder
- * anlegen, Stammdaten, der Weg zu den Plänen) liegt unter „Kinder".
+ * Die Betreuen-Startseite (B-749), gebaut für den Blick am Handy. Zuerst je Kind die drei Fragen des Vaters: ist es auf
+ * Kurs, macht es seine Hausaufgaben, wann ist die nächste Klassenarbeit – dazu, was es heute getan hat. Darunter nur, wenn
+ * etwas ansteht, was der Vater selbst tun muss (Rückmeldungen, Einlösen), und eingeklappt der Verlauf. Die Verwaltung
+ * (Kinder anlegen, Stammdaten, der Weg zu den Plänen) liegt unter „Kinder".
  */
 export function VaterDashboard() {
   const { session } = useAuth();
   const adultId = session!.id;
 
   const today = useAsync<ChildrenDashboard>(() => api.childrenDaily(), [adultId]);
+  // Die drei Zeilen je Kind kommen aus einem eigenen Abruf: fällt er aus, bleibt der Tagesstand trotzdem stehen.
+  const blick = useAsync<ChildrenGlance>(() => api.childrenGlance(), [adultId]);
+  // Einmal aufgeklappt, bleibt der Verlauf geladen: Zuklappen soll weder neu laden noch die gewählte Stufe vergessen.
+  const [verlauf, setVerlauf] = useState(false);
   const offen = useAsync<Paged<ActivationRequest>>(
     () => api.allActivations({ status: "Pending", take: 100 }), [adultId]);
   // B-950: eine Kartenmeldung des Kindes gehört dorthin, wo der Vater täglich hinsieht – nur die offenen.
@@ -60,9 +63,12 @@ export function VaterDashboard() {
           today.data.children.length === 0
             ? <p className="muted">Noch keine Kinder. <Link to="/vater/kinder">Kind anlegen →</Link></p>
             : <ul className="vater-heute" aria-label="Kinder heute" style={LISTE}>
-              {today.data.children.map((c) => <HeuteKind key={c.childId} c={c} />)}
+              {today.data.children.map((c) => (
+                <HeuteKind key={c.childId} c={c} blick={blick.data?.children.find((g) => g.childId === c.childId)} />
+              ))}
             </ul>
         )}
+        <ListenAusfall was="Kurs, Hausaufgaben und Klassenarbeiten" fehler={blick.error} laedt={blick.loading} onRetry={blick.reload} />
       </section>
 
       {/* Sichtbar bei offenen Meldungen und nach einem Fehler – auch während „Erneut laden“ (B-216): nach einem abgeschlossenen
@@ -85,13 +91,16 @@ export function VaterDashboard() {
         </section>
       )}
 
+      {/* Nur sichtbar, wenn etwas einzulösen ist, eine Entscheidung gerade gemeldet wird oder der Abruf scheiterte: ein leerer
+          Abschnitt schiebt am Handy nur die Kinder-Karten nach oben weg. */}
+      {((offen.data === null && !offen.showPlaceholder) || (offen.data?.items.length ?? 0) > 0 || action.message !== null) && (
       <section>
         <h2 className="h-section">Einlösen</h2>
         <StatusBanner message={action.message} style={{ marginBottom: 8 }} />
         <ListenAusfall was="Die offenen Einlöse-Wünsche" fehler={offen.error} laedt={offen.loading} onRetry={offen.reload} />
-        {offen.showPlaceholder ? <div className="loading">Lade…</div> : offen.data && (
+        {offen.data && (
           offen.data.items.length === 0
-            ? <p className="muted">Nichts einzulösen.</p>
+            ? <p className="muted">Nichts mehr einzulösen.</p>
             : <ul className="vater-einloesen" aria-label="Offene Einlöse-Wünsche" style={LISTE}>
               {offen.data.items.map((r) => (
                 <li key={r.id} className="card" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -117,22 +126,29 @@ export function VaterDashboard() {
             </ul>
         )}
       </section>
+      )}
 
-      <ChildrenTimeline />
+      {/* Der Verlauf ist Rückschau, nicht der tägliche Blick: eingeklappt, und erst beim Aufklappen geladen. */}
+      <details className="card vater-verlauf" onToggle={(e) => { if (e.currentTarget.open) setVerlauf(true); }}>
+        <summary style={{ cursor: "pointer", fontWeight: 700 }}>📈 Verlauf nach Tag, Woche, Monat</summary>
+        {verlauf && <ChildrenTimeline />}
+      </details>
     </>
   );
 }
 
 /**
- * Ein Kind am heutigen Tag: Status, Antwortzahl (B-770: wie viel, unabhängig von Münzen), Tagesziel als „n von m"
- * und die an dem Tag verdienten Münzen (B-954: aus dem Konto, nicht der Zielbonus). Das Tagesziel liest
- * `goalsMet`/`goalsTotal` (B-749 Entscheidung 3).
+ * Ein Kind auf einen Blick. Kopf: Name, Tagesstatus und „Loben". Darunter die drei Fragen des Vaters – auf Kurs?
+ * Hausaufgaben? Nächste Klassenarbeit? – je als Zeile mit Weg zur Seite dahinter, dann der heutige Tag in einer Zeile:
+ * Antworten (B-770), Tagesziel als „n von m" (B-749 Entscheidung 3) und die verdienten Münzen (B-954). Fehlt der Blick
+ * (lädt noch oder scheiterte), steht der Tag allein.
  */
-function HeuteKind({ c }: { c: ChildDay }) {
+function HeuteKind({ c, blick }: { c: ChildDay; blick?: ChildGlance }) {
   const [loben, setLoben] = useState(false);
   // B-377 Entscheidung 8: der Erfolg des Tages hebt die Zeile hervor und macht „Loben“ zum Hauptknopf; loben darf man
   // auch fürs Dranbleiben, dort steht der Knopf zurückhaltend. Die Hervorhebung hängt an `dutyDone`, nicht an `practiced`.
   const erfolg = c.dutyDone;
+  const arbeit = blick ? klassenarbeitText(blick.nextClassTest) : null;
   return (
     <li className={`card${erfolg ? " heute-erfolg" : ""}`} data-erfolg={erfolg ? "true" : undefined}>
       <div className="row" style={{ alignItems: "center", gap: 8, flexWrap: "wrap" }}>
@@ -145,11 +161,32 @@ function HeuteKind({ c }: { c: ChildDay }) {
           aria-expanded={loben} aria-controls={`lob-panel-${c.childId}`} aria-label={`${c.name} loben`}
           onClick={() => setLoben((o) => !o)}>👏 Loben</button>
       </div>
-      <dl className="vater-heute-zahlen" style={ZAHLEN}>
-        <div><dt className="muted" style={{ fontSize: 13 }}>Geübt heute</dt><dd style={{ margin: 0, fontWeight: 600 }}>{c.answersToday} {c.answersToday === 1 ? "Antwort" : "Antworten"}</dd></div>
-        <div><dt className="muted" style={{ fontSize: 13 }}>Tagesziel</dt><dd style={{ margin: 0, fontWeight: 600 }}>{c.goalsTotal === 0 ? "–" : `${c.goalsMet} von ${c.goalsTotal}`}</dd></div>
-        <div><dt className="muted" style={{ fontSize: 13 }}>Münzen heute</dt><dd style={{ margin: 0, fontWeight: 600 }}>{c.coinsToday}</dd></div>
-      </dl>
+      {blick && (
+        // Absätze statt einer Liste: die Karten-Liste „Kinder heute" soll flach bleiben – je Kind genau ein Listeneintrag.
+        <div className="blick-zeilen" role="group" aria-label={`${c.name} auf einen Blick`}>
+          <p data-ton={AMPEL[blick.duty.track].ton}>
+            <span aria-hidden="true">{AMPEL[blick.duty.track].symbol}</span>{" "}
+            <Link to={`/vater/kind/${c.childId}/auswertung`}>{kursText(blick.duty)}</Link>
+          </p>
+          <p data-ton={hausaufgabenWarnung(blick.homework) ? "rot" : undefined}>
+            <span aria-hidden="true">📒</span>{" "}
+            <Link to={`/vater/kind/${c.childId}?bereich=hausaufgaben`}>Hausaufgaben: {hausaufgabenText(blick.homework)}</Link>
+          </p>
+          <p>
+            <span aria-hidden="true">📝</span>{" "}
+            <Link to={`/vater/class-tests?childId=${c.childId}`}>{arbeit ?? "Keine Klassenarbeit geplant"}</Link>
+            {blick.ungradedClassTests > 0 && (
+              <span className="muted"> · {blick.ungradedClassTests} {blick.ungradedClassTests === 1 ? "Note fehlt" : "Noten fehlen"}</span>
+            )}
+          </p>
+        </div>
+      )}
+      <p className="muted vater-heute-zahlen" style={{ margin: "8px 0 0", fontSize: 14 }}>
+        {/* „Münzen heute" heißt die Zahl auch im Kind-Hub (B-954): dasselbe Wort für dieselbe Zahl. */}
+        Heute {c.answersToday} {c.answersToday === 1 ? "Antwort" : "Antworten"}
+        {" · "}Tagesziel {c.goalsTotal === 0 ? "–" : `${c.goalsMet} von ${c.goalsTotal}`}
+        {" · "}Münzen heute: {c.coinsToday}
+      </p>
       {loben && <LobPanel id={`lob-panel-${c.childId}`} childId={c.childId} name={c.name} />}
     </li>
   );

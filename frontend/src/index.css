@@ -942,3 +942,28 @@ a.queue-eintrag:focus-visible { outline: 2px solid var(--ink); outline-offset: 3
 .queue-icon { font-size: 20px; flex: none; }
 .queue-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; overflow-wrap: anywhere; }
 .queue-preis { align-self: flex-start; margin-top: 2px; white-space: nowrap; }
+
+/* Vater-Startseite: die drei Zeilen je Kind (auf Kurs, Hausaufgaben, Klassenarbeit). Der Ton färbt nur den Rand – die
+   Aussage steht im Text, die Farbe ist Zugabe. */
+.blick-zeilen { margin: 10px 0 0; display: grid; gap: 6px; font-size: 15px; }
+.blick-zeilen p { margin: 0; padding-left: 8px; border-left: 3px solid transparent; }
+.blick-zeilen p[data-ton="gruen"] { border-left-color: var(--lime); }
+.blick-zeilen p[data-ton="gelb"] { border-left-color: var(--gold); }
+.blick-zeilen p[data-ton="rot"] { border-left-color: var(--red); }
+
+/* Am Telefon (dieselbe Grenze wie useNarrowViewport): die Bereichs-Navigation in einer wischbaren Zeile statt vier
+   umbrochenen – vorher füllte sie den halben ersten Bildschirm, bevor ein Kind zu sehen war. Das Wischen bleibt in der
+   Leiste; die Seite selbst scrollt nie seitlich (e2e/vater-handy.spec.ts). */
+@media (max-width: 767px) {
+  .vater-top { padding: 10px 14px; gap: 8px; }
+  .vater-top-row { gap: 10px; }
+  .vater-top .brand { font-size: 16px; white-space: nowrap; }
+  .vater-top-row .inline-btn { padding: 6px 12px; font-size: 13px; }
+  /* Rand nach rechts ausgeblendet: zeigt, dass die Leiste weitergeht (Shop mit Zähler steht hinten). Oben/unten Luft,
+     weil overflow-x auch senkrecht schneidet und sonst der Fokusrahmen abgeschnitten wäre. */
+  .vater-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -14px; padding: 4px 14px;
+    mask-image: linear-gradient(to right, #000 85%, transparent); }
+  .vater-nav::-webkit-scrollbar { display: none; }
+  .vater-nav a { white-space: nowrap; flex: none; padding: 7px 10px; }
+  .vater-nav .nav-group { flex: none; }
+}

@@ -3,7 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../lib/api";
 import { AuthProvider } from "../lib/auth";
-import type { ActivationRequest, ChildrenDashboard, ChildrenOverview, FeedbackEntry } from "../lib/types";
+import type { ActivationRequest, ChildrenDashboard, ChildrenGlance, ChildrenOverview, FeedbackEntry } from "../lib/types";
 import { offeneJeKind, VaterDashboard } from "./VaterDashboard";
 import { useOffeneEinloesungenZahl } from "./einloesungen";
 
@@ -19,6 +19,25 @@ const tag = {
   ],
 } as unknown as ChildrenDashboard;
 
+// Der Blick je Kind: Friedrich hängt hinterher und hat eine Arbeit morgen, Theodor ist auf Kurs ohne geplante Arbeit.
+const blick = {
+  date: "2026-11-20",
+  children: [
+    {
+      childId: 1, name: "Friedrich", ungradedClassTests: 1,
+      duty: { track: "Behind", dutyDaysLastWeek: 6, missedDaysLastWeek: 2, goalsMetLastWeek: 18, goalsTotalLastWeek: 24, goalsTotalToday: 4, goalsMetToday: 3, dutyDoneToday: false, answersToday: 37 },
+      homework: { open: 2, doneToday: 0, missed: 1, awaitingReview: 0 },
+      nextClassTest: { id: 7, title: "Englisch", subjectName: "Englisch", scheduledDate: "2026-11-21", daysUntil: 1, totalItems: 30, secureItems: 12 },
+    },
+    {
+      childId: 3, name: "Theodor", ungradedClassTests: 0,
+      duty: { track: "OnTrack", dutyDaysLastWeek: 6, missedDaysLastWeek: 0, goalsMetLastWeek: 12, goalsTotalLastWeek: 12, goalsTotalToday: 2, goalsMetToday: 2, dutyDoneToday: true, answersToday: 1 },
+      homework: { open: 0, doneToday: 0, missed: 0, awaitingReview: 0 },
+      nextClassTest: null,
+    },
+  ],
+} as unknown as ChildrenGlance;
+
 const anfrage = (id: number, childId: number, articleTitle: string) => ({
   id, childId, articleTitle, requestedQuantity: 30, unitType: "Minute", status: "Pending",
   requestedAt: "2026-11-20T07:00:00Z", canApprove: true, canReject: true,
@@ -30,6 +49,7 @@ beforeEach(() => {
   }));
   vi.stubGlobal("confirm", () => true);
   vi.spyOn(api, "childrenDaily").mockResolvedValue(tag);
+  vi.spyOn(api, "childrenGlance").mockResolvedValue(blick);
   vi.spyOn(api, "childrenOverview").mockResolvedValue({ children: [] } as unknown as ChildrenOverview);
   vi.spyOn(api, "listFeedback").mockResolvedValue([]);
 });
@@ -49,9 +69,9 @@ describe("Vater-Startseite (B-749)", () => {
 
     const friedrich = within(screen.getByRole("list", { name: "Kinder heute" })).getAllByRole("listitem")[0];
     expect(friedrich.textContent).toContain("37 Antworten");
-    expect(friedrich.textContent).toContain("3 von 4");
-    // B-954: die Zahl heißt „Münzen heute“ und kommt aus `coinsToday`. Rot, wenn die Beschriftung zurück zu „Punkte“ wandert.
-    expect(friedrich.textContent).toContain("Münzen heute40");
+    expect(friedrich.textContent).toContain("Tagesziel 3 von 4");
+    // B-954: die Münzen des Tages kommen aus `coinsToday`. Rot, wenn die Beschriftung zurück zu „Punkte“ wandert.
+    expect(friedrich.textContent).toContain("Münzen heute: 40");
     expect(friedrich.textContent).not.toContain("Punkte");
     const theodor = within(screen.getByRole("list", { name: "Kinder heute" })).getAllByRole("listitem")[1];
     expect(theodor.textContent).toContain("1 Antwort");
@@ -60,7 +80,40 @@ describe("Vater-Startseite (B-749)", () => {
     expect(screen.queryByRole("button", { name: "Kind anlegen" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Kinder" })).toBeNull();
     expect(screen.queryByText("🎯 Lehrpläne")).toBeNull();
-    expect(screen.getByText("Nichts einzulösen.")).toBeTruthy();
+    // Ohne offenen Wunsch kein leerer Abschnitt, der die Kinder-Karten am Handy nach oben wegschiebt.
+    expect(screen.queryByRole("heading", { name: "Einlösen" })).toBeNull();
+  });
+
+  // Die drei Fragen des Vaters je Kind. Rot, wenn eine Zeile fehlt, ein Link das Kind nicht mitnimmt, die fehlende Note
+  // verschwiegen wird oder ein Kind ohne geplante Arbeit leer bleibt.
+  it("beantwortet je Kind Kurs, Hausaufgaben und nächste Klassenarbeit", async () => {
+    vi.spyOn(api, "allActivations").mockResolvedValue({ items: [], total: 0 });
+    await zeige();
+
+    const friedrich = screen.getByRole("group", { name: "Friedrich auf einen Blick" });
+    expect(friedrich.textContent).toContain("2 von 6 Tagen verpasst · 75\u00a0% der Ziele");
+    expect(friedrich.textContent).toContain("Hausaufgaben: 1 versäumt · 2 offen");
+    expect(friedrich.textContent).toContain("Englisch · morgen");
+    expect(friedrich.textContent).toContain("12 von 30 Wörtern sicher");
+    expect(friedrich.textContent).toContain("1 Note fehlt");
+    expect(within(friedrich).getByRole("link", { name: /Englisch/ }).getAttribute("href")).toBe("/vater/class-tests?childId=1");
+    expect(within(friedrich).getByRole("link", { name: /versäumt/ }).getAttribute("href")).toBe("/vater/kind/1?bereich=hausaufgaben");
+
+    const theodor = screen.getByRole("group", { name: "Theodor auf einen Blick" });
+    expect(theodor.textContent).toContain("Auf Kurs · 6 von 6 Tagen geschafft");
+    expect(theodor.textContent).toContain("Hausaufgaben: nichts offen");
+    expect(theodor.textContent).toContain("Keine Klassenarbeit geplant");
+  });
+
+  // Fällt der Blick aus, bleibt der Tag stehen und der Fehler ist zu sehen. Rot, wenn die Karten mit dem Blick verschwinden.
+  it("zeigt den Tag auch, wenn der Blick nicht lädt", async () => {
+    vi.spyOn(api, "allActivations").mockResolvedValue({ items: [], total: 0 });
+    vi.spyOn(api, "childrenGlance").mockRejectedValue(new Error("kaputt"));
+    await zeige();
+
+    expect(within(screen.getByRole("list", { name: "Kinder heute" })).getAllByRole("listitem")).toHaveLength(2);
+    expect(screen.queryByRole("group", { name: "Friedrich auf einen Blick" })).toBeNull();
+    expect(screen.getByRole("button", { name: /erneut|wiederholen/i })).toBeTruthy();
   });
 
   // AK 2. Rot, wenn die Liste ein Kind wählen lässt statt alle zu zeigen oder der Name fehlt (dann stünde „Kind #3").
@@ -88,7 +141,8 @@ describe("Vater-Startseite (B-749)", () => {
 
     expect(freigeben).toHaveBeenCalledWith(3, 9);
     expect(liste).toHaveBeenCalledTimes(2);
-    expect(screen.getByText("Nichts einzulösen.")).toBeTruthy();
+    // Der Abschnitt bleibt für die Meldung stehen, die Liste ist leer.
+    expect(screen.getByText("Nichts mehr einzulösen.")).toBeTruthy();
   });
 
   // Review-Fund: lag die Rückfrage in `action.run`, meldete ein „Abbrechen" „freigegeben". Rot, wenn sie dorthin zurückwandert

@@ -828,3 +828,7 @@ export type CreateRemarkDto = S["CreateRemarkDto"];
 
 /** Änderungen an einer Anmerkung. `null`/weglassen = „nicht angegeben"; geleert wird über `clear…`. */
 export type UpdateRemarkDto = S["UpdateRemarkDto"];
+// Der Blick des Vaters auf jedes Kind: auf Kurs, Hausaufgaben, nächste Klassenarbeit.
+export type ChildrenGlance = S["ChildrenGlance"];
+export type ChildGlance = S["ChildGlance"];
+export type GlanceTrack = S["GlanceTrack"];

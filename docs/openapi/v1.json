@@ -3555,6 +3555,46 @@
         }
       }
     },
+    "/api/v1/supervisor/children/at-a-glance": {
+      "get": {
+        "tags": [
+          "Supervisor \u2013 Children"
+        ],
+        "summary": "All own children at a glance on today\u0027s learning day, ordered by name. The duty is judged on the seven finished\ndays before today; homework counts Pugling\u0027s own homework (also the one taken over from school), not WebUntis live.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChildrenGlance"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/supervisor/children/overview": {
       "get": {
         "tags": [
@@ -37382,6 +37422,54 @@
         },
         "description": "Daily state of a child, aggregated across its active study plans. \u0060AnswersToday\u0060 counts the answers the child\ngave that day across all of its plans (practice cards plus test answers) - how much was done, independent of\ncoins (B-770). \u0060CoinsToday\u0060 is what the child earned that learning day: the positive ledger entries of the\nearned coin kinds, the number the child reads as its week - no gems, fines, purchases or gifts (B-954).\n\u0060Practiced\u0060 is true once \u0060AnswersToday\u0060 is above 0 or a goal was met that day (B-777) - not on coins alone:\na chest opened that morning earns coins without learning."
       },
+      "ChildGlance": {
+        "required": [
+          "childId",
+          "duty",
+          "homework",
+          "name",
+          "ungradedClassTests"
+        ],
+        "type": "object",
+        "properties": {
+          "childId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "duty": {
+            "$ref": "#/components/schemas/GlanceDuty"
+          },
+          "homework": {
+            "$ref": "#/components/schemas/GlanceHomework"
+          },
+          "nextClassTest": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GlanceClassTest"
+              }
+            ]
+          },
+          "ungradedClassTests": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "One child at a glance. \u0060NextClassTest\u0060 is null when none is planned. \u0060UngradedClassTests\u0060 counts tests that are\nover but carry no grade yet: planned ones whose day has passed and written ones without a grade."
+      },
       "ChildInterestInput": {
         "required": [
           "weight"
@@ -37622,6 +37710,26 @@
           }
         },
         "description": "Balance of the child (both currencies) with a page of its ledger entries."
+      },
+      "ChildrenGlance": {
+        "required": [
+          "children",
+          "date"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChildGlance"
+            }
+          }
+        },
+        "description": "All of the supervisor\u0027s children at a glance on \u0060Date\u0060, ordered by name."
       },
       "ChildrenOverview": {
         "required": [
@@ -48463,6 +48571,198 @@
           }
         },
         "description": "An answer submitted by the child, positional (index in the respective item list)."
+      },
+      "GlanceClassTest": {
+        "required": [
+          "daysUntil",
+          "id",
+          "scheduledDate",
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "title": {
+            "type": "string"
+          },
+          "subjectName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "scheduledDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "daysUntil": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "totalItems": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "secureItems": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "The next planned class test, dated today or later: \u0060DaysUntil\u0060 is 0 on the day itself. \u0060SecureItems\u0060 of\n\u0060TotalItems\u0060 are the bundle\u0027s words the child is already sure of (as in the child\u0027s readiness view); both are null\nwhen the bundle holds no vocabulary."
+      },
+      "GlanceDuty": {
+        "required": [
+          "answersToday",
+          "dutyDaysLastWeek",
+          "dutyDoneToday",
+          "goalsMetLastWeek",
+          "goalsMetToday",
+          "goalsTotalLastWeek",
+          "goalsTotalToday",
+          "missedDaysLastWeek",
+          "track"
+        ],
+        "type": "object",
+        "properties": {
+          "track": {
+            "$ref": "#/components/schemas/GlanceTrack"
+          },
+          "dutyDaysLastWeek": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "missedDaysLastWeek": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "goalsMetLastWeek": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "goalsTotalLastWeek": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "goalsTotalToday": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "goalsMetToday": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "dutyDoneToday": {
+            "type": "boolean"
+          },
+          "answersToday": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "The daily duty at a glance. \u0060Track\u0060 judges only finished days, today-7 to yesterday, so a morning look does not\nread as a miss; today stands next to it in \u0060GoalsMetToday\u0060/\u0060GoalsTotalToday\u0060/\u0060DutyDoneToday\u0060.\nA day without duty (Sunday, a pause) neither counts as met nor as missed. The duty is all or nothing, so\n\u0060GoalsMetLastWeek\u0060 of \u0060GoalsTotalLastWeek\u0060 (the same days, summed as the timeline sums them) shows how far a\nmissed week fell short."
+      },
+      "GlanceHomework": {
+        "required": [
+          "awaitingReview",
+          "doneToday",
+          "missed",
+          "open"
+        ],
+        "type": "object",
+        "properties": {
+          "open": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "doneToday": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "missed": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "awaitingReview": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "The child\u0027s homework at a glance. \u0060Open\u0060: due today or later and nothing handed in (or given back for rework).\n\u0060DoneToday\u0060: due today and accepted or confirmed. \u0060Missed\u0060: due in the last seven days before today and missed\nby the penalty\u0027s rule - nothing handed in by the end of the due day, set before it, not in a pause; a hand-in on time\nthat was given back later is not missed, a late one is. \u0060AwaitingReview\u0060: handed in and waiting for a supervisor,\nwhatever its due day; such a homework counts there only."
+      },
+      "GlanceTrack": {
+        "enum": [
+          "NoDuty",
+          "OnTrack",
+          "Slipping",
+          "Behind"
+        ],
+        "type": "string",
+        "description": "How the child kept its daily duty over the last seven days before today.\n\nAllowed values: NoDuty, OnTrack, Slipping, Behind."
       },
       "GoalCadence": {
         "enum": [

@@ -165,6 +165,10 @@ public sealed class SupervisorApi(HttpClient http)
     public Task<Dashboard> GetDailyOverviewAsync(DateOnly? date = null, CancellationToken ct = default) =>
         Http.GetAsync<Dashboard>($"{Root}/children/daily-overview" + PuglingHttp.Query(("date", date)), ct);
 
+    /// <summary>Every supervised child at a glance: on track with the duty, homework, next class test.</summary>
+    public Task<ChildrenGlance> GetChildrenAtAGlanceAsync(CancellationToken ct = default) =>
+        Http.GetAsync<ChildrenGlance>($"{Root}/children/at-a-glance", ct);
+
     /// <summary>
     /// The own children over time (B-39): goals, points and duty per day, week or month in <paramref name="from"/>..
     /// <paramref name="to"/> (at most 92 days), paged over the children.

@@ -49,6 +49,8 @@ test("Der Vater sieht die erfüllte Tagespflicht seines Kindes auf der Zeitachse
 
   await vaterLogin(page, FATHER);
   await page.goto("/vater");
+  // Der Verlauf ist auf der Startseite eingeklappt und lädt erst beim Aufklappen.
+  await page.getByText("📈 Verlauf nach Tag, Woche, Monat").click();
   await page.getByRole("button", { name: "Tag", exact: true }).click();
   const achse = page.getByRole("list", { name: `Zeitachse von ${name}` });
   await expect(achse.getByRole("listitem").last()).toContainText("1 von 1 Zielen – Pflicht geschafft ✓");

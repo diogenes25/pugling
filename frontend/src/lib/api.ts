@@ -11,7 +11,7 @@ import type {
   CreateChildTagDto, ExerciseWriteResult,
   ExerciseSearchParams, ExerciseSharing, ExerciseSummary, MeResponse, TeacherAccount, CreateTeacherDto, UpdateMyAccountDto, ExerciseUsage, KlassenarbeitDetail, KlassenarbeitPractice, KlassenarbeitRepeat,
   KlassenarbeitResponse, KlassenarbeitStatus, LoginResponse, MissionDef, UpdateMissionDto, MissionStatus, PlanResponse,
-  ChildrenDashboard, ChildrenOverview, OverviewGranularity, CreatePositionDto, CreateReviewFromWordsDto, PositionResponse, PositionReport, UpdatePositionDto, OverviewResponse, PositionSession, PracticeCard,
+  ChildrenDashboard, ChildrenGlance, ChildrenOverview, OverviewGranularity, CreatePositionDto, CreateReviewFromWordsDto, PositionResponse, PositionReport, UpdatePositionDto, OverviewResponse, PositionSession, PracticeCard,
   ProgressResponse, ReviewInput, ReviewOutcome, TodayResponse, ProgressCurveResponse, QueueResponse, UpcomingClassTest, ClassTestReadiness, DayPreview,
   SkinState, SubjectResponse,
   TestAttemptResponse, TestNextResponse, TestAnswerAck, TestSubmitResponse,
@@ -920,6 +920,8 @@ export const api = {
   // ---- Vater: kindübergreifender Tagesüberblick ----
   childrenDaily: (date?: string) =>
     http<ChildrenDashboard>(`${V1}/supervisor/children/daily-overview${date ? `?date=${date}` : ""}`),
+  // Je Kind auf einen Blick: auf Kurs, Hausaufgaben, nächste Klassenarbeit.
+  childrenGlance: () => http<ChildrenGlance>(`${V1}/supervisor/children/at-a-glance`),
   // B-377: Lob an ein Kind; die Liste zeigt nur die eigenen, mit „gelesen am“.
   sendPraise: (childId: number, text: string) =>
     http<Praise>(`${V1}/supervisor/children/${childId}/praise`, "POST", { text }),

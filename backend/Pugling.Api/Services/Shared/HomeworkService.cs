@@ -299,11 +299,9 @@ public class HomeworkService(PuglingDbContext db, TimeProvider time, LearningDay
             .ToListAsync(ct);
         // Days on the learning-day calendar (B-730), so in memory: "set in time" and "handed in in time" both end with the
         // due day in the family's zone, not in UTC.
-        var missed = due.Where(h => learningDay.DayOf(h.CreatedAt) <= h.DueOn
-            && !h.Submissions.Any(s => InTime(h, s))).ToList();
-        if (missed.Count == 0) return 0;
+        if (due.Count == 0) return 0;
         var dutyDays = await calendar.ForChildAsync(childId, ct);
-        missed.RemoveAll(h => dutyDays.InPause(h.DueOn));
+        var missed = due.Where(h => IsMissed(h, dutyDays)).ToList();
         if (missed.Count == 0) return 0;
 
         var child = await db.Children.FirstAsync(c => c.Id == childId, ct);
@@ -338,6 +336,17 @@ public class HomeworkService(PuglingDbContext db, TimeProvider time, LearningDay
         }
         return amount * missed.Count;
     }
+
+    /// <summary>
+    /// Whether a homework whose due day has passed counts as missed - the one rule behind the penalty and every view that
+    /// calls a homework missed: set before its due day was over, nothing handed in by the end of it, and the due day not in
+    /// one of the child's pauses. Its status does not decide: a homework handed in on time and given back afterwards is not
+    /// missed, one handed in late is. Needs the homework's <see cref="Homework.Submissions"/> loaded.
+    /// </summary>
+    public bool IsMissed(Homework homework, ChildDutyDays dutyDays) =>
+        learningDay.DayOf(homework.CreatedAt) <= homework.DueOn
+        && !homework.Submissions.Any(s => InTime(homework, s))
+        && !dutyDays.InPause(homework.DueOn);
 
     private bool InTime(Homework homework, HomeworkSubmission submission) => learningDay.DayOf(submission.SubmittedAt) <= homework.DueOn;
 

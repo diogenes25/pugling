@@ -163,8 +163,10 @@ export function VaterApp() {
           {/* Die Id ist der Login-Name – sie steht hier, damit sie nicht verloren geht. */}
           {/* Für beide Konto-Arten: die Selbstverwaltung liegt bei `PATCH auth/me` und damit außerhalb der
               Supervisor-Rolle – ein Lehrer kann seinen Namen und seine PIN jetzt selbst ändern. */}
-          <NavLink to="/vater/profil" className="muted" style={{ fontSize: 14 }}>
-            {adultRole === "Creator" ? "🎓" : "👤"} {session.name} (#{session.id})
+          <NavLink to="/vater/profil" className="muted" style={{ fontSize: 14, whiteSpace: "nowrap" }}
+            aria-label={`${session.name} (#${session.id}), Profil`}>
+            {/* Am Telefon nur der Name: die Id steht im Profil, und mit ihr bräche die Kopfzeile in zwei. */}
+            {adultRole === "Creator" ? "🎓" : "👤"} {session.name}{narrow ? "" : ` (#${session.id})`}
           </NavLink>
           <button type="button" className="btn ghost inline-btn" onClick={signOut} style={{ width: "auto" }}>Abmelden</button>
         </div>
