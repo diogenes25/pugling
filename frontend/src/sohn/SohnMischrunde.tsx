@@ -202,7 +202,7 @@ export function SohnMischrunde() {
           hinweis={card.hint && typed && <div className="sub" style={{ marginTop: 6 }}>💡 <MathText text={card.hint} /></div>}
           aufloesung={!typed && revealed && (
             <>
-              <div className="rev">→ {card.reveal ?? t("test.revealedFallback")}</div>
+              <div className="rev">→ {card.reveal ? <MathText text={card.reveal} /> : t("test.revealedFallback")}</div>
               <RevealAlternatives alternatives={card.revealAlternatives} />
             </>
           )}

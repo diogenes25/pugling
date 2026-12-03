@@ -210,6 +210,18 @@ describe("Mischrunde – Spielseite", () => {
     expect(await screen.findByText(/Erst ausklammern/)).toBeTruthy();
   });
 
+  // B-638 AK 2 (Review): die aufgedeckte Lösung der Mischrunde setzt eine Formel. Rot, wenn `→ card.reveal` roh rendert.
+  it("setzt eine Formel in der aufgedeckten Lösung", async () => {
+    const selbst = {
+      runId: 54, coinsLeftToday: 90,
+      cards: [{ cardId: 12, positionId: 3, planTitle: "Mathe-Plan", subjectName: "Mathe", exerciseTitle: "Formeln", stage: 2, typed: false,
+        card: { itemIndex: 0, prompt: "Pythagoras", reveal: "$a^2 + b^2 = c^2$", coinsPerHit: 3, answerLength: null } }],
+    } as unknown as MixedReviewRunResponse;
+    spiele({ run: selbst });
+    fireEvent.click(await screen.findByRole("button", { name: /Aufdecken/ }));
+    await waitFor(() => expect(document.querySelector(".rev .katex")).toBeTruthy());
+  });
+
   // B-638 AK 2: ein Hinweis setzt eine Formel. Rot, wenn die Hinweiszeile der Mischrunde `card.hint` roh rendert.
   it("setzt eine Formel im Hinweis", async () => {
     const mitFormel = {

@@ -298,7 +298,8 @@ export function FeldErgebnisse({ felder }: { felder: { text: string; richtig: bo
 
 /** Die Lösung; bei einem einfachen Verschreiben sind die Buchstaben hervorgehoben, an denen es lag. */
 function Loesung({ r, loesung }: { r: Rueckmeldung; loesung: string }) {
-  const stuecke = r.falschGeschrieben || r.akzent ? markiereSchreibfehler(r.gegeben, loesung) : null;
+  // Ein Buchstaben-Abgleich gegen LaTeX hilft nicht – eine Formel steht gesetzt, ohne Markierung (B-638).
+  const stuecke = (r.falschGeschrieben || r.akzent) && !hasMath(loesung) ? markiereSchreibfehler(r.gegeben, loesung) : null;
   if (!stuecke) return <MathText text={loesung} />;
   return <>{stuecke.map((s, k) => (s.falsch ? <mark key={k} className="lektion-fehlerstelle">{s.text}</mark> : s.text))}</>;
 }

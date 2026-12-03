@@ -496,6 +496,17 @@ describe("SohnPractice, falsche Antwort", () => {
     await waitFor(() => expect(document.querySelector(".rev .katex")).toBeTruthy());
   });
 
+  // B-638 AK 7 (Review): die Meldung nach einer falschen Antwort ist auch Ansage – eine Formel-Lösung heißt dort „Formel“.
+  // Rot, wenn der Toast `feedback.expected` roh trägt.
+  it("sagt eine Formel-Lösung als „Formel“ an", async () => {
+    cards.mockImplementation(() => Promise.resolve([card(0, "Löse die Gleichung")]));
+    review.mockResolvedValueOnce(outcome(false, "$x = 2$"));
+    renderPractice();
+    await answerTyped("x = 3");
+    expect(toastRegion().textContent).toContain("Formel");
+    expect(toastRegion().textContent).not.toContain("$");
+  });
+
   // B-638 AK 2: ein Hinweis setzt eine Formel. Rot, wenn die Hinweiszeile `card.hint` roh rendert.
   it("setzt eine Formel im Hinweis", async () => {
     cards.mockImplementation(() => Promise.resolve([{ ...card(0, "eins"), hint: "Denk an $p = -6$" }]));

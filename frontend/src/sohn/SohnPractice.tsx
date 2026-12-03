@@ -9,6 +9,7 @@ import { useAction } from "../lib/useAction";
 import { useSohn } from "./SohnApp";
 import { TaskAnnouncer } from "../components/ClozePrompt";
 import { MathText } from "../components/MathText";
+import { spokenMath } from "../lib/mathText";
 import { RevealAlternatives } from "../components/RevealAlternatives";
 import { aufgabenform, istDiktat } from "./aufgabenform";
 import { Lernkarte } from "./Lernkarte";
@@ -330,9 +331,12 @@ export function SohnPractice() {
             erklaerung: outcome?.explanation ?? null, nochmal: outcome?.repeatsAtEnd ?? false, naechsteRunde,
             wissen: wissensSprung(outcome?.knowledge),
           });
-          const absage = feedback.expected ? t("practice.solution", { expected: feedback.expected }) : t("practice.wrong");
-          setToast(feedback.accentSlip && feedback.expected ? `${t("lektion.accentSlip")} ${feedback.expected}`
-            : feedback.partlyRight && feedback.expected ? `${t("lektion.partlyRight")} ${feedback.expected}`
+          // Die Meldung ist auch Ansage (Live-Region): eine Formel heißt dort „Formel“, nie LaTeX (B-638); sichtbar steht
+          // die Lösung gesetzt im Blatt.
+          const loesung = feedback.expected ? spokenMath(feedback.expected, t("play.formula")) : null;
+          const absage = loesung ? t("practice.solution", { expected: loesung }) : t("practice.wrong");
+          setToast(feedback.accentSlip && loesung ? `${t("lektion.accentSlip")} ${loesung}`
+            : feedback.partlyRight && loesung ? `${t("lektion.partlyRight")} ${loesung}`
             : feedback.misspelled ? `${t("test.misspelled")}. ${absage}` : absage);
           setPhase("blatt");
         }

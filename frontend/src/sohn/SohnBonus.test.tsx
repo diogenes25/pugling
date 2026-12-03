@@ -212,6 +212,21 @@ describe("Bonus-Runde – Aufwärm-Hinweis (B-785)", () => {
     expect(screen.getByText(/jedes gewusste Wort bringt 1 🪙, beim Tippen gibt es mehr/)).toBeTruthy();
     expect(screen.queryByText(/ab der Auswahl/)).toBeNull();
   });
+
+  // B-638 AK 2 (Review): die aufgedeckte Lösung der Bonus-Runde setzt eine Formel. Rot, wenn `→ card.reveal` roh rendert.
+  it("setzt eine Formel in der aufgedeckten Lösung", async () => {
+    startExtraRun.mockResolvedValue({
+      runId: 786, exerciseId: 3, title: "Formeln", type: "Vocabulary", form: "SelfAssess", stage: 2, typed: false,
+      coinsPerHit: 1, runPercent: 100, cards: [{ itemIndex: 0, coinsPerHit: 1, prompt: "Pythagoras", reveal: "$a^2 + b^2 = c^2$" }],
+    } as unknown as ExtraRunResponse);
+    render(
+      <MemoryRouter initialEntries={["/sohn/bonus/3"]}>
+        <Routes><Route path="/sohn/bonus/:exerciseId" element={<SohnBonusRun />} /></Routes>
+      </MemoryRouter>,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: /Aufdecken/ }));
+    await waitFor(() => expect(document.querySelector(".rev .katex")).toBeTruthy());
+  });
 });
 
 /*

@@ -1,4 +1,6 @@
+import { Fragment } from "react";
 import { useChromeT } from "../lib/chromeText";
+import { MathText, WERT } from "./MathText";
 
 /**
  * Die gleichwertigen Antworten unter der aufgedeckten Lösung – „auch richtig: …" (B-70).
@@ -17,5 +19,13 @@ export function RevealAlternatives({ alternatives }: { alternatives?: readonly s
   // Mittelpunkt als Trenner, nicht Komma: eine Übersetzung darf selbst ein Komma enthalten.
   // Der Abstand steht in der CSS-Klasse, nicht als Prop: er ist eine Entscheidung, nicht drei (und die
   // UA-Vorgabe eines <p> hätte die Zeile von der Lösung weggedrückt, zu der sie gehört – wie bei `.list-rule`).
-  return <p className="sub reveal-alternatives">{t("play.alsoRight", { list: alternatives.join(" · ") })}</p>;
+  // Jede Alternative einzeln gesetzt (B-638): eine Formel-Lösung hat Formel-Alternativen.
+  const [vor, nach = ""] = t("play.alsoRight", { list: WERT }).split(WERT);
+  return (
+    <p className="sub reveal-alternatives">
+      {vor}
+      {alternatives.map((a, i) => <Fragment key={i}>{i > 0 && " · "}<MathText text={a} /></Fragment>)}
+      {nach}
+    </p>
+  );
 }

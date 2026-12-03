@@ -300,3 +300,23 @@ Ansage und Vorlesen lesen keinen LaTeX-Quelltext, die PWA hält die Schrift offl
   | M19/M20 Hinweis Bonus/Mischrunde roh | `SohnBonus.tsx:369`, `SohnMischrunde.tsx:202` | rot (erst nach Nachzug) |
 - Werkzeug-Lehre: ein Bash-Heredoc `<<'EOF'` hat `\b` in einem TS-Template zu `\b` gemacht (Muster griff nie, Test rot
   statt grün) – Escapes in Quelltext über Write/Edit schreiben, nicht über die Shell.
+- Review `frontend-reviewer` (cb29f05f): kein 🔴, **vier 🟡** – 1 aufgedeckte Lösung in Bonus und Mischrunde roh
+  (`SohnBonus.tsx:372`, `SohnMischrunde.tsx:205`); 2 die Meldung nach einer falschen Antwort im Üben (zugleich
+  Live-Region) sagte die Lösung als LaTeX an (`SohnPractice.tsx:333`); 3 Lernkarte: Wort roh und Anhören bei Formel
+  (`Lernkarte.tsx:112`, `:124`); 4 „auch richtig“ roh (`RevealAlternatives.tsx:20`). **Zähler Sprint 2: 4 ≤ 5.**
+  🟢 ohne Zählung: 5 Quelltext blitzte je neue Formel einen Frame auf (behoben: `useLayoutEffect`, setzt sofort, wenn
+  KaTeX geladen ist), 6 StrictMode-Zusicherung konnte nie rot werden (ersetzt durch „ersetzt eine geänderte Formel
+  sofort“), 7 `WERT` als unsichtbares Literal (jetzt Escape), 8 lange Formel am Handy (gemessen, s. u.), 9 keine
+  Schreibfehler-Markierung über LaTeX (behoben).
+- Behoben 1–4 und 5, 6, 7, 9. Mutanten zu den Fixes (gemessen an `cb29f05f + Arbeitsbaum geändert`): R1 Bonus-Aufdecken,
+  R2 Mischrunde-Aufdecken, R3 Meldung mit LaTeX, R4 Lernkarten-Wort roh, R5 Anhören bei Formel, R6 Alternativen roh,
+  R7 Markierung über LaTeX, R8 kein sofortiges Setzen – **8 von 8 rot** am benannten Fall. Erste Messung: R1/R2 als
+  ungültige Mutanten (JSX-Syntax, „unklar“) neu formuliert, R7 überlebte, weil der Fall zu grob verschrieb
+  („x = 3“ gegen „$x = 2$“ – der Abgleich markiert dann gar nicht); Fall auf „$x = 3$“ geschärft, dann rot.
+- 🟢 8 gemessen: Wegwerf-Spec auf 360 × 740 mit der pq-Formel
+  `$x_{1,2} = -\frac{p}{2} \pm \sqrt{\left(\frac{p}{2}\right)^2 - q}$` – Karte 252 px, Formel 168 px breit, kein
+  Überlauf (`scrollWidth = clientWidth` an Wort, Karte und Dokument); KaTeX bricht am ±. Nebenbefund derselben Messung:
+  ein Quelltext mit Steuerzeichen (`\f` als Seitenvorschub) erscheint im echten Browser als `katex-error` mit Quelltext,
+  nie als leere Karte (AK 6 im Browser).
+- Offen als Produktfrage (nicht entschieden, an B-640): ob eine Formelkarte überhaupt eine Lernkarte mit **Abschreiben**
+  bekommen soll – `abgeschrieben` verlangt heute den LaTeX-Quelltext samt `$`. Die Anzeige ist gesetzt, Anhören fehlt.

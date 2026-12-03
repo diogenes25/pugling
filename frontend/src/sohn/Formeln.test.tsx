@@ -97,6 +97,18 @@ describe("Formeln in Auswahl und Auflösung", () => {
     await waitFor(() => expect(container.querySelectorAll(".rev .katex")).toHaveLength(2));
   });
 
+  // Review: bei „falsch geschrieben“ markiert das Blatt keine Buchstaben in LaTeX – die Lösung steht gesetzt. Rot, wenn
+  // `markiereSchreibfehler` über eine Formel läuft (dann stünden `$` und `mark` statt `.katex`).
+  it("setzt eine Formel-Lösung auch nach einem Verschreiben", async () => {
+    const r: Rueckmeldung = {
+      richtig: false, gegeben: "$x = 3$", loesung: "$x = 2$", muenzen: 0, comboBonus: 0, tempoBonus: 0,
+      faelligAm: null, lob: 0, falschGeschrieben: true,
+    };
+    const { container } = render(<RueckmeldungsBlatt r={r} onWeiter={() => {}} />);
+    await waitFor(() => expect(container.querySelector(".rev .katex")).toBeTruthy());
+    expect(container.querySelector(".rev mark")).toBeNull();
+  });
+
   // AK 2, Auflösung im Ergebnis. Rot, wenn `ErgebnisZeile` „Richtig: …“ roh rendert oder den Satz um die Formel verliert.
   it("setzt die Formel in der Ergebniszeile", async () => {
     const { container } = render(<ErgebnisZeile prompt={`Löse ${FORMEL}`} expected="$x = 2$" givenAnswer="x = 3"

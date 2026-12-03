@@ -262,3 +262,7 @@ Umbau mit Datenrettung wie E6. Nicht XL, weil das Backend unberührt bleibt und 
   `document.compatMode` gesetzt ist – happy-dom kennt die Eigenschaft nicht, KaTeX wirft dann **trotz**
   `throwOnError: false` („doesn't work in quirks mode“); der Baustein fängt darum jeden Wurf ab. `trust: false` setzt
   `\href` ohne Link, ein LaTeX-Fehler erscheint als `katex-error` mit Quelltext.
+- **2026-12-03** — Review `frontend-reviewer`: vier 🟡 (Aufdecken in Bonus/Mischrunde, Meldung im Üben mit LaTeX,
+  Lernkarte, „auch richtig“) behoben, dazu vier 🟢. **Offene Frage für [B-640](B-640-uebungstyp-gleichung-loesen.md),
+  nicht entschieden:** soll eine Formelkarte eine Lernkarte mit Abschreiben bekommen? Die Abschrift verlangt heute den
+  LaTeX-Quelltext samt `$` (`Lernkarte.abgeschrieben`); gesetzt wird das Wort, Anhören fehlt bei Formel.

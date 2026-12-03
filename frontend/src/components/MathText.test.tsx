@@ -19,8 +19,18 @@ describe("MathText", () => {
     expect(p.firstChild?.textContent).toBe("Löse ");
     expect(p.childNodes[1].textContent).toBe("die ");
     expect(p.lastChild?.textContent).toBe(" jetzt.");
-    // StrictMode lässt die Wirkung zweimal laufen: genau eine Formel, nicht zwei übereinander.
+  });
+
+  // Review: eine geänderte Formel ersetzt die alte, und ist KaTeX schon geladen, steht sie sofort – ohne Quelltext-Phase.
+  // Rot, wenn die Wirkung nicht an `tex` hängt (alte Formel bliebe), wenn die Quelle stehen bleibt, oder wenn die zweite
+  // Formel erst asynchron käme (die Zusicherung direkt nach `rerender` sähe dann `.formel-quelle`).
+  it("ersetzt eine geänderte Formel sofort", async () => {
+    const { container, rerender } = render(<StrictMode><p><MathText text="$a + b$" /></p></StrictMode>);
+    await waitFor(() => expect(container.querySelector(".katex")).toBeTruthy());
+    rerender(<StrictMode><p><MathText text="$c - d$" /></p></StrictMode>);
+    expect(container.querySelector(".formel-quelle")).toBeNull();
     expect(container.querySelectorAll(".katex")).toHaveLength(1);
+    expect(container.querySelector("annotation")?.textContent).toBe("c - d");
   });
 
   // AK 10: ohne `$` ein nackter Textknoten – kein Wrapper, nichts nachgeladen. Rot, wenn der Baustein jeden Text einpackt.
