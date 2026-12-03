@@ -16,8 +16,11 @@ public class DayPreviewService(PuglingDbContext db, LearningDay learningDay)
         var day = learningDay.Today.AddDays(1);
         var entries = await db.TimetableEntries.AsNoTracking()
             .Where(t => t.ChildId == childId && t.DayOfWeek == day.DayOfWeek)
-            .Select(t => new { t.SubjectId, SubjectName = t.Subject!.Name, t.TimeOfDay, t.Topic })
+            .Select(t => new { t.SubjectId, SubjectName = t.Subject!.Name, t.TimeOfDay, t.Topic, t.CreatedAt })
             .ToListAsync(ct);
+        // The school's text belongs to one dated lesson of the import's window: it is tomorrow's topic only when that window held
+        // tomorrow. An older one (no import since) would show last week's lesson as tomorrow's and hide the book's current unit.
+        var freshFrom = day.AddDays(-(SchoolTimetableService.ImportDays - 1));
         var subjectIds = entries.Select(e => e.SubjectId).Distinct().ToList();
         // The hand-kept topic: the current unit of the child's book in the subject; of two books the older one with a unit wins.
         var units = (await db.Textbooks.AsNoTracking()
@@ -32,7 +35,7 @@ public class DayPreviewService(PuglingDbContext db, LearningDay learningDay)
             .OrderBy(e => e.TimeOfDay ?? "").ThenBy(e => e.SubjectName, StringComparer.CurrentCultureIgnoreCase)
             .Select(e =>
             {
-                if (!string.IsNullOrWhiteSpace(e.Topic))
+                if (!string.IsNullOrWhiteSpace(e.Topic) && learningDay.DayOf(e.CreatedAt) >= freshFrom)
                     return new DayPreviewLessonResponse(e.SubjectId, e.SubjectName, e.TimeOfDay, e.Topic, DayPreviewTopicSource.School,
                         null, null, []);
                 return units.TryGetValue(e.SubjectId, out var unit)

@@ -12,7 +12,8 @@ namespace Pugling.Api.Tests;
 /// </summary>
 public class DayPreviewTests(SchoolWebAppFactory host) : IClassFixture<SchoolWebAppFactory>
 {
-    private static readonly DateOnly Tomorrow = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(1);
+    // A property, not a field: a run across midnight would otherwise compare against yesterday's tomorrow.
+    private static DateOnly Tomorrow => DateOnly.FromDateTime(DateTime.UtcNow).AddDays(1);
 
     private readonly FakeWebUntisConnector _fake = host.Fake.Reset();
     private readonly SchoolWebAppFactory _host = host;
@@ -86,6 +87,8 @@ public class DayPreviewTests(SchoolWebAppFactory host) : IClassFixture<SchoolWeb
         // Latin: no school topic, but a book with a current unit.
         await EnterAsync(father, childId, latin.Id, Tomorrow.DayOfWeek, "3. Stunde");
         var latinUnit = await BookAsync(father, childId, latin.Id, "Lektion 7");
+        // A second, newer book of the subject: the older one with a unit wins (the story's risk 2).
+        await BookAsync(father, childId, latin.Id, "Lektion 9");
         // Maths: neither - a lesson without topic. Neither a book of ANOTHER subject nor ANOTHER child's maths book lends it a unit.
         await EnterAsync(father, childId, math.Id, Tomorrow.DayOfWeek);
         var sibling = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/supervisor/children",
@@ -109,6 +112,31 @@ public class DayPreviewTests(SchoolWebAppFactory host) : IClassFixture<SchoolWeb
     }
 
     [Fact]
+    public async Task Ein_Altes_Schulthema_Gilt_Nicht_Fuer_Morgen_Die_Unit_Springt_Ein()
+    {
+        var (father, childId) = await ChildAsync();
+        var english = await SubjectAsync(father, "Englisch");
+        (await father.PutAsJsonAsync($"/api/v1/supervisor/children/{childId}/school-account",
+            new { server = "nessa.webuntis.com", school = "test-gym", userName = "eltern.test", password = "Geheim-7c41", studentId = 4711 }))
+            .EnsureSuccessStatusCode();
+        _fake.NextTimetable = (_, _, _, _) => [new(Tomorrow, "E", english.Name, "Simple past")];
+        await JsonAsync(await father.PostAsync($"{Timetable(childId)}/school-import", null));
+        await BookAsync(father, childId, english.Id, "Unit 2");
+        // The import is a week older: its window (import day + 6) ended before tomorrow.
+        using (var scope = _host.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            foreach (var entry in db.TimetableEntries.Where(t => t.ChildId == childId)) entry.CreatedAt = entry.CreatedAt.AddDays(-7);
+            await db.SaveChangesAsync();
+        }
+
+        var en = Lesson(await JsonAsync(await father.GetAsync(Preview(childId))), english.Name);
+
+        // Rot: the stale text shown as tomorrow's school topic.
+        Assert.Equal(("Unit 2", "Unit"), (en.GetProperty("topic").GetString(), en.GetProperty("topicSource").GetString()));
+    }
+
+    [Fact]
     public async Task Kind_Liest_Seine_Vorschau_Ohne_Dass_Etwas_Gebucht_Oder_Geplant_Wird()
     {
         var (father, childId) = await ChildAsync();
@@ -122,7 +150,8 @@ public class DayPreviewTests(SchoolWebAppFactory host) : IClassFixture<SchoolWeb
 
         var preview = await JsonAsync(await child.GetAsync(Preview(childId)));
 
-        Assert.Equal(english.Name, Lesson(preview, english.Name).GetProperty("subjectName").GetString());
+        // The child reads its own preview (Lesson's Single is the presence check).
+        Assert.Equal("None", Lesson(preview, english.Name).GetProperty("topicSource").GetString());
         using (var scope = _host.Services.CreateScope())
             Assert.Equal(before, Count(scope.ServiceProvider.GetRequiredService<PuglingDbContext>()));
     }

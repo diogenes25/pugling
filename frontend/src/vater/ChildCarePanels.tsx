@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StatusBanner } from "../components/StatusBanner";
 import { api } from "../lib/api";
 import { SUPERVISOR_RELATIONS, WEEKDAYS, supervisorRelationLabel } from "../lib/labels";
@@ -115,24 +115,41 @@ export function SupervisorsSection({ childId, childName }: { childId: number; ch
   );
 }
 
-/** Der Stundenplan: je Wochentag die Fächer. Ein Fach kann pro Tag nur einmal stehen (Server: 409). */
 /**
  * „Morgen in der Schule“ (B-1447): was das Kind auf seiner Startseite sieht – die Fächer des nächsten Tages mit Thema aus
  * der Schule, sonst aus der Unit des Buchs. Nur ein Vorschlag, keine Pflicht. `stand` ist der geladene Stundenplan: ändert
- * er sich (Eintrag, Import), wird die Vorschau neu gelesen.
+ * er sich (Eintrag, Import), wird die Vorschau neu gelesen – die alte bleibt stehen, bis die neue da ist; nur ein anderes
+ * Kind blendet sie aus.
  */
 export function MorgenInDerSchule({ childId, stand }: { childId: number; stand: TimetableEntry[] }) {
-  const vorschau = useAsync<DayPreview>(() => api.dayPreview(childId), [childId, stand]);
-  if (!vorschau.data || vorschau.stale) return null;
+  const vorschau = useAsync<DayPreview>(() => api.dayPreview(childId), [childId]);
+  const { reload } = vorschau;
+  // Der erste Stand ist der, zu dem die Vorschau gerade geladen wird: erst ein späterer liest neu.
+  const ersterStand = useRef(stand);
+  useEffect(() => {
+    if (stand !== ersterStand.current) reload();
+  }, [stand, reload]);
   const herkunft = { School: "Schule", Unit: "Buch", None: "" } as const;
+  const titelId = `morgen-in-der-schule-${childId}`;
   return (
-    <div style={{ marginTop: 12 }} aria-label="Morgen in der Schule" role="group">
-      <b>Morgen in der Schule</b> <span className="muted">({formatDate(vorschau.data.day)})</span>
-      {vorschau.data.lessons.length === 0
+    <div style={{ marginTop: 12 }} aria-labelledby={titelId} role="group">
+      <b id={titelId}>Morgen in der Schule</b>
+      <ListenAusfall was="Die Vorschau auf morgen" fehler={vorschau.error} laedt={vorschau.loading} onRetry={reload}
+        schluessel={childId} />
+      {vorschau.data && !vorschau.stale && <MorgenListe vorschau={vorschau.data} herkunft={herkunft} />}
+    </div>
+  );
+}
+
+function MorgenListe({ vorschau, herkunft }: { vorschau: DayPreview; herkunft: Record<DayPreview["lessons"][number]["topicSource"], string> }) {
+  return (
+    <>
+      {" "}<span className="muted">({formatDate(vorschau.day)})</span>
+      {vorschau.lessons.length === 0
         ? <p className="muted">Morgen steht nichts im Stundenplan.</p>
         : (
           <ul style={{ margin: "4px 0 0", paddingLeft: 18 }}>
-            {vorschau.data.lessons.map((l) => (
+            {vorschau.lessons.map((l) => (
               <li key={l.subjectId}>
                 {l.subjectName}{l.timeOfDay ? ` · ${l.timeOfDay}` : ""}:{" "}
                 {l.topic
@@ -142,10 +159,11 @@ export function MorgenInDerSchule({ childId, stand }: { childId: number; stand: 
             ))}
           </ul>
         )}
-    </div>
+    </>
   );
 }
 
+/** Der Stundenplan: je Wochentag die Fächer. Ein Fach kann pro Tag nur einmal stehen (Server: 409). */
 export function TimetableSection({ childId, subjects }: { childId: number; subjects: SubjectResponse[] }) {
   const entries = useAsync<TimetableEntry[]>(() => api.childTimetable(childId), [childId]);
   const [subjectId, setSubjectId] = useState<number | "">("");

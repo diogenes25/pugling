@@ -102,4 +102,33 @@ describe("Stundenplan aus WebUntis", () => {
 
     expect(dayPreview.mock.calls.length).toBeGreaterThan(vorher);
   });
+
+  // B-1447: Rot, wenn ein gescheitertes Lesen die Vater-Sicht stumm verschwinden lässt statt „Erneut laden“ anzubieten.
+  it("meldet ein gescheitertes Lesen der Vorschau", async () => {
+    childTimetable.mockImplementation(async () => [entry({ id: 1 })]);
+    dayPreview.mockRejectedValue(new Error("kaputt"));
+    render(<TimetableSection childId={7} subjects={[]} />);
+    await settle();
+
+    const block = screen.getByRole("group", { name: "Morgen in der Schule" });
+    expect(block.textContent).toContain("Die Vorschau auf morgen");
+  });
+
+  // B-1447: Rot, wenn die Vater-Sicht während des Neu-Lesens nach einer Änderung ausgeblendet wird.
+  it("lässt die alte Vorschau stehen, bis die neue da ist", async () => {
+    childTimetable.mockImplementation(async () => [entry({ id: 1 })]);
+    dayPreview.mockResolvedValueOnce({ day: "2026-12-04", lessons: [
+      { subjectId: 3, subjectName: "Englisch", timeOfDay: null, topic: "Simple past", topicSource: "School", unitId: null, unitLabel: null, unitTopics: [] },
+    ] }).mockReturnValue(new Promise(() => {}));
+    importSchoolTimetable.mockResolvedValue({ entries: [entry({ id: 1 })], unmatchedSubjects: [] });
+    render(<TimetableSection childId={7} subjects={[]} />);
+    await settle();
+
+    fireEvent.click(screen.getByRole("button", { name: "Aus WebUntis übernehmen" }));
+    await settle();
+    await settle();
+
+    expect(dayPreview.mock.calls.length).toBeGreaterThan(1);
+    expect(screen.getByRole("group", { name: "Morgen in der Schule" }).textContent).toContain("Simple past");
+  });
 });
