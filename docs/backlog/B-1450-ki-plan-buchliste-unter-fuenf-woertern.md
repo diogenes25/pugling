@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/agent, bereich/katalog, rolle/creator, lerntechnik/vokabeln]
+tags: [typ/story, status/abgenommen, bereich/agent, bereich/katalog, rolle/creator, lerntechnik/vokabeln]
 aliases: [Planer und kurze Buchliste]
-status: idee
+status: abgenommen
 prio: P2
 art: Defekt
 groesse: XS
@@ -42,3 +42,7 @@ Die Testsuite sieht es nicht: der Schalter `Exercises:MinWordsOnAssignEnabled` s
 ## Verlauf
 
 - **2026-12-02** — angelegt (Nachtlauf e, Review-Fund 🟡 zu B-596, nicht behoben: Fünfer-Zähler bei 6).
+- **2026-12-03** — für Sprint 1b des Nachtlaufs e eingeplant (Fortsetzung nach Halt, Zähler neu ab 0).
+- **2026-12-03** — **abgenommen** (Nachtlauf e, Sprint 1b). `PlanPlanner.BookListPosition` setzt `AllowShortList: true` (Entscheidung 5 von
+  B-596: die Buchliste ist die ganze Unit). Getragen von `ShortListAgentTests.Buchliste_Unter_Fuenf_Woertern_Wird_Eingeplant` gegen die Fabrik
+  mit eingeschalteter Untergrenze; rote Probe am Stand `47dade78` rot, Mutante M10 (Feld weg) rot.

@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { AddPanel } from "../components/AddPanel";
 import { ListenAusfall } from "../components/ListenAusfall";
 import { StatusBanner } from "../components/StatusBanner";
-import { api } from "../lib/api";
+import { api, ApiError } from "../lib/api";
 import { useAction, type ActionState } from "../lib/useAction";
 import { confirmAction } from "../lib/ui";
 import { useAsync } from "../lib/useAsync";
@@ -641,14 +641,6 @@ function PositionFields({ value, onChange, stages, nacharbeit = false, staged = 
 }
 
 /** Katalog-Übung über eine Filterleiste finden und als Position hinzufügen (übrige Werte erbt die Position). */
-/** Spiegelt `VocabularyLimits.MinWords` (B-596): darunter weist der Server eine Vokabelliste nur mit `allowShortList` zu. */
-export const MIN_WOERTER_JE_LISTE = 5;
-
-/** Eine Vokabelübung mit Wörtern, aber weniger als {@link MIN_WOERTER_JE_LISTE} – nur für sie gibt es die Rückfrage. */
-export function istKurzeVokabelliste(ex: { type: string; itemCount?: number | null } | undefined): boolean {
-  return !!ex && ex.type === "Vocabulary" && ex.itemCount != null && ex.itemCount > 0 && ex.itemCount < MIN_WOERTER_JE_LISTE;
-}
-
 function AddPosition({ planId, onAdded }: { planId: number; onAdded: () => void }) {
   /*
    * Eine eigene Aktion samt Banner am Absende-Knopf: die Rückmeldung landet dort, wo gehandelt wurde. Mit der
@@ -766,10 +758,13 @@ function AddPosition({ planId, onAdded }: { planId: number; onAdded: () => void 
 
   /*
    * B-596: die Übung, für die der Server eine kurze Vokabelliste abgewiesen hat. Erst dann fragt das Panel zurück
-   * („Trotzdem zuweisen“) und schickt `allowShortList` – die Regel selbst bleibt beim Server. An die Übung gebunden:
-   * wählt der Vater eine andere, gilt die Rückfrage nicht mehr.
+   * („Trotzdem zuweisen“) und schickt `allowShortList` – die Regel selbst bleibt beim Server. Erkannt am Code
+   * `vocabulary_list_too_short` (B-1452), nicht an der Wortzahl der Zeile: eine kurze Liste, die aus einem anderen Grund
+   * scheitert, bekäme sonst eine Rückfrage, deren zweiter Versuch am selben anderen Grund scheitert. An die Übung
+   * gebunden: wählt der Vater eine andere, gilt die Rückfrage nicht mehr.
    */
   const [kurzeListeFuer, setKurzeListeFuer] = useState<number | null>(null);
+  const kurzeListeHinweisId = useId();
 
   async function add(e: React.FormEvent) {
     e.preventDefault();
@@ -785,13 +780,22 @@ function AddPosition({ planId, onAdded }: { planId: number; onAdded: () => void 
       ...(startLevel === "" ? {} : { currentBuildLevel: startLevel }),
       ...(allowShortList ? { allowShortList: true } : {}),
     };
-    // Nur eine echte Ablehnung öffnet die Rückfrage, nicht ein zweiter Klick, den die Sperre in `useAction` schluckt.
-    let abgewiesen = false;
+    // Nur die Ablehnung „Liste zu kurz“ öffnet die Rückfrage; jeder andere Fehler schließt sie wieder – sonst böte sie
+    // nach einer falschen Stufe einen zweiten Versuch an, der am selben Grund scheitert. Ein zweiter Klick, den die Sperre
+    // in `useAction` schluckt, lässt sie stehen (`lief` bleibt falsch).
+    let lief = false;
+    let zuKurz = false;
     const ok = await action.run(async () => {
-      try { return await api.addPosition(planId, dto); } catch (err) { abgewiesen = true; throw err; }
+      lief = true;
+      try {
+        return await api.addPosition(planId, dto);
+      } catch (err) {
+        zuKurz = err instanceof ApiError && err.code === "vocabulary_list_too_short";
+        throw err;
+      }
     }, "Übung als Position hinzugefügt.");
     if (!ok) {
-      if (abgewiesen && !allowShortList && istKurzeVokabelliste(gewaehlt)) setKurzeListeFuer(Number(exerciseId));
+      if (lief) setKurzeListeFuer(zuKurz && !allowShortList ? Number(exerciseId) : null);
       return;
     }
     setKurzeListeFuer(null);
@@ -898,6 +902,8 @@ function AddPosition({ planId, onAdded }: { planId: number; onAdded: () => void 
                   // ganz außen vor – für ihn gibt es keine Empfehlung, er ist eine Aussage des Vaters.
                   onChange={() => {
                     setExerciseId(ex.id);
+                    // Eine Rückfrage gilt der Ablehnung, die sie ausgelöst hat – nach einem Wechsel fragt erst der Server neu.
+                    setKurzeListeFuer(null);
                     setStartLevel("");
                     setVerdraengt(null);
                     setSettings((cur) => withRemediation({
@@ -984,10 +990,11 @@ function AddPosition({ planId, onAdded }: { planId: number; onAdded: () => void 
       <StatusBanner message={action.message} style={{ marginTop: 0 }} />
       {kurzeListeFuer !== null && kurzeListeFuer === exerciseId && gewaehlt && (
         <div className="row" style={{ alignItems: "center", gap: 8 }}>
-          <span className="muted" style={{ fontSize: 13 }}>
-            „{gewaehlt.title}“ hat nur {gewaehlt.itemCount} Wörter. Ist das die ganze Unit, kannst du sie trotzdem zuweisen.
+          <span id={kurzeListeHinweisId} className="muted" style={{ fontSize: 13 }}>
+            Ist „{gewaehlt.title}“ die ganze Unit, kannst du die kurze Liste trotzdem zuweisen.
           </span>
           <button type="button" className="btn secondary inline-btn" style={{ width: "auto" }}
+            aria-describedby={kurzeListeHinweisId}
             disabled={action.busy || zeilenVeraltet} onClick={() => void zuweisen(true)}>
             Trotzdem zuweisen (kurze Liste)
           </button>

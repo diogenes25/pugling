@@ -38661,7 +38661,7 @@
               "null",
               "boolean"
             ],
-            "description": "The adult confirms a vocabulary list below int VocabularyLimits.MinWords words (B-596), typically the whole\nunit. Without it such a list is refused with \u0060validation_error\u0060; \u0060null\u0060 = \u0060false\u0060. Request-only, not stored."
+            "description": "The adult confirms a vocabulary list below int VocabularyLimits.MinWords words (B-596), typically the whole\nunit. Without it such a list is refused with \u0060vocabulary_list_too_short\u0060 (B-1452); \u0060null\u0060 = \u0060false\u0060.\nRequest-only, not stored."
           }
         },
         "description": "Creating a position. Empty override fields inherit the exercise\u0027s suggestion (hybrid principle):\nstage/item count then stay \u0060null\u0060 and are resolved from the exercise defaults only when played;\nthe points/bonus fields are prefilled from the exercise\u0027s bonus suggestion."
@@ -52460,6 +52460,7 @@
               "unknown_field",
               "validation_error",
               "vocabulary_in_use",
+              "vocabulary_list_too_short",
               "vocabulary_not_assigned"
             ],
             "type": "string",

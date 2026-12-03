@@ -32,10 +32,11 @@ test("Vater stellt das Fenster ein, sieht die Last, das Kind findet die Pflicht 
   const seriesId = (await postJson(request, "/api/v1/creator/textbook-series", headers, { name: `KV-Reihe ${RUN}`, subjectId })).id;
   const units = `/api/v1/creator/textbook-series/${seriesId}/units`;
   const unitId = (await postJson(request, units, headers, { label: "Unit 1", orderIndex: 1 })).id;
-  const words = Array.from({ length: 24 }, (_, i) => ({ front: `word${i} ${RUN}`, back: `Wort${i}` }));
+  // Acht Wörter in beide Richtungen = 16 Karten: höchstens 10 Wörter je Übung (B-596).
+  const words = Array.from({ length: 8 }, (_, i) => ({ front: `word${i} ${RUN}`, back: `Wort${i}` }));
   await postJson(request, `${units}/${unitId}/vocabulary`, headers, {
     title: titel, orderIndex: 1, rewardPoints: 10, defaultUseLeitner: true,
-    config: { direction: "front-to-back", sourceLang: "en", targetLang: "de", items: words },
+    config: { direction: "both", sourceLang: "en", targetLang: "de", items: words },
   });
   await postJson(request, "/api/v1/supervisor/study-plans", headers, { childId, title: `KV-Plan ${RUN}`, subjectId, durationDays: 30 });
 
@@ -55,10 +56,10 @@ test("Vater stellt das Fenster ein, sieht die Last, das Kind findet die Pflicht 
   await page.getByLabel("Suche im Katalog").fill(titel);
   await page.getByRole("button", { name: "Suchen" }).click();
   await page.getByRole("listitem").filter({ hasText: titel }).getByRole("button", { name: "zuweisen" }).click();
-  // Das Zuweisen gleicht sofort ab (6162599c): das Fenster läuft schon, die Pflicht startet heute und verteilt 24 Karten auf
-  // die verbleibenden 10 Tage (9, wenn der Server in deutscher Zeit schon einen Tag weiter ist) – beides 3 je Tag. Die Zahl
+  // Das Zuweisen gleicht sofort ab (6162599c): das Fenster läuft schon, die Pflicht startet heute und verteilt 16 Karten auf
+  // die verbleibenden 10 Tage (9, wenn der Server in deutscher Zeit schon einen Tag weiter ist) – beides 2 je Tag. Die Zahl
   // rechnet der Server.
-  await expect(zeile).toContainText("etwa 3 Karten je Tag");
+  await expect(zeile).toContainText("etwa 2 Karten je Tag");
   await expect(zeile).toContainText("12 Tage");
 
   // Das Kind ohne Plan im Fach: keine Pflicht, und die Liste sagt warum.

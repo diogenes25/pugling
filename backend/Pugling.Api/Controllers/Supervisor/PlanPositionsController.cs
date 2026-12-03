@@ -275,7 +275,7 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
             return this.ProblemWithCode(ApiErrors.ExerciseEmpty,
                 "This exercise has no items yet. Add its content before assigning it to a study plan.");
         if (await ShortListProblemAsync(exercise, dto.AllowShortList, ct) is { } shortList)
-            return this.ProblemWithCode(ApiErrors.ValidationError, shortList);
+            return this.ProblemWithCode(ApiErrors.VocabularyListTooShort, shortList);
         // Only checkable once the exercise (and thus its type) is known - unlike the threshold above.
         if (StageProblem(exercise, dto.Stage, dto.StageSchedule) is { } stageProblem)
             return this.ProblemWithCode(ApiErrors.ValidationError, stageProblem);

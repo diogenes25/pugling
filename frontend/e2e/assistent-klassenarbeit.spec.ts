@@ -91,6 +91,20 @@ test("Klassenarbeit aus dem Assistenten: Plan bis zum Vortag, Leiter, Arbeit –
     await vaterLogin(page, FATHER);
     await bisZumUeberblick(page, s, termin);
 
+    // B-1453: der Stoff ist eine Ein-Wort-Liste – der Assistent fragt einmal, bevor er etwas anlegt. Abbrechen legt nichts an
+    // (rot, wenn die Rückfrage fehlt oder erst nach dem Plan kommt), OK legt an. Ob `allowShortList` mitgeht, trägt
+    // `wizardFinish.test.ts` – E2E schaltet die Untergrenze im Server ab.
+    let planAngelegt = 0;
+    page.on("request", (r) => { if (r.method() === "POST" && /\/supervisor\/study-plans$/.test(r.url())) planAngelegt++; });
+    const fragen: string[] = [];
+    page.once("dialog", (d) => { fragen.push(d.message()); void d.dismiss(); });
+    await page.getByRole("button", { name: "✅ Lehrplan erstellen" }).click();
+    await expect.poll(() => fragen.length).toBe(1);
+    expect(fragen[0]).toContain(`weniger als 5 Wörter: „${s.titel}“`);
+    await expect(page.getByRole("heading", { name: "Überblick" })).toBeVisible();
+    expect(planAngelegt).toBe(0);
+
+    page.once("dialog", (d) => void d.accept());
     await page.getByRole("button", { name: "✅ Lehrplan erstellen" }).click();
     await expect(page).toHaveURL(/\/vater\/plan\/\d+$/);
 
@@ -133,6 +147,8 @@ test("Scheitert die Klassenarbeit, steht der Plan, und das Banner nennt die fehl
     ? route.fulfill({ status: 500, contentType: "application/problem+json",
       body: JSON.stringify({ status: 500, title: "Server error", detail: "B-423 Probe" }) })
     : route.fallback());
+  // Ein-Wort-Liste: die Rückfrage von B-1453 bestätigen.
+  page.once("dialog", (d) => void d.accept());
   await page.getByRole("button", { name: "✅ Lehrplan erstellen" }).click();
 
   const kasten = page.getByRole("alert").filter({ hasText: "Der Plan ist angelegt, aber die Klassenarbeit fehlt" });

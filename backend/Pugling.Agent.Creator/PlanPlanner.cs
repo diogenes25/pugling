@@ -288,6 +288,10 @@ public sealed class PlanPlanner(CreatorPipeline pipeline, SupervisorApi supervis
     /// the free-text stage, because the class test it prepares is written - new words are shown for acquaintance
     /// first anyway (B-419). Points and penalty follow the intensity like every other position.
     /// </para>
+    /// <para>
+    /// <c>AllowShortList</c>: the book's list is the unit's whole list, so a short one is the book's choice, not an unfinished
+    /// exercise - B-596 decision 5 assigns it anyway (B-1450).
+    /// </para>
     /// </summary>
     public static CreatePositionDto BookListPosition(UnitWordList list, int durationDays, PlanSettings settings) =>
         new(ExerciseId: list.ExerciseId,
@@ -311,7 +315,8 @@ public sealed class PlanPlanner(CreatorPipeline pipeline, SupervisorApi supervis
             SpeedThresholdSeconds: null,
             SpeedBonusPoints: null,
             TimeSlots: null,
-            NewItemsPerDay: Math.Max(1, (list.ItemCount + durationDays - 1) / durationDays));
+            NewItemsPerDay: Math.Max(1, (list.ItemCount + durationDays - 1) / durationDays),
+            AllowShortList: true);
 
     private static bool IsVocabulary(string typeKey) =>
         string.Equals(typeKey, "Vocabulary", StringComparison.OrdinalIgnoreCase);

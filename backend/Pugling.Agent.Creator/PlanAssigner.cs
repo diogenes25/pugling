@@ -16,6 +16,10 @@ namespace Pugling.Agent.Creator;
 /// <param name="GoalThreshold">Override for the passing threshold of the goal.</param>
 /// <param name="Cadence">Override for the goal rhythm.</param>
 /// <param name="DryRun">Resolve and report only; no write.</param>
+/// <param name="AllowShortList">
+/// <c>--kurze-liste</c>: assign a vocabulary list below five words anyway (B-596). Off by default - the unattended run never
+/// releases a short list itself; a human who types the switch makes the father's call (B-1451).
+/// </param>
 public sealed record AssignRequest(
     int ChildId,
     int? PlanId,
@@ -24,7 +28,8 @@ public sealed record AssignRequest(
     int? Points,
     int? GoalThreshold,
     GoalCadence? Cadence,
-    bool DryRun)
+    bool DryRun,
+    bool AllowShortList = false)
 {
     /// <summary>
     /// Reads the request from the command line. Exactly one source of exercises - repeated <c>--exercise-id</c>
@@ -66,7 +71,8 @@ public sealed record AssignRequest(
             command.Has("points") ? command.RequiredInt("points") : null,
             command.Has("goal-threshold") ? command.RequiredInt("goal-threshold") : null,
             cadence,
-            command.Flag("dry-run"));
+            command.Flag("dry-run"),
+            command.Flag("kurze-liste"));
     }
 }
 
@@ -76,7 +82,12 @@ public sealed record AssignRequest(
 /// <param name="AlreadyPresent">It is already a position of the plan and was skipped.</param>
 /// <param name="PositionId">The position created for it; <c>null</c> when skipped, not yet written or refused.</param>
 /// <param name="Assignable">May this account put it into a plan (<c>ExerciseDetail.CanAssign</c>)?</param>
-public sealed record AssignItem(int ExerciseId, string Title, bool AlreadyPresent, int? PositionId, bool Assignable = true);
+/// <param name="ShortList">
+/// The server's reason when it refused the exercise as a vocabulary list below five words and the run skipped it (B-1451);
+/// <c>null</c> otherwise.
+/// </param>
+public sealed record AssignItem(int ExerciseId, string Title, bool AlreadyPresent, int? PositionId, bool Assignable = true,
+    string? ShortList = null);
 
 /// <summary>The result of an assign run.</summary>
 /// <param name="Request">The request as resolved.</param>
@@ -96,6 +107,9 @@ public sealed record AssignOutcome(
 
     /// <summary>New exercises this account may not assign - any of them stops the run before the first write.</summary>
     public IReadOnlyList<AssignItem> NotAssignable => [.. New.Where(i => !i.Assignable)];
+
+    /// <summary>The short vocabulary lists the run skipped instead of releasing them itself (B-1451).</summary>
+    public IReadOnlyList<AssignItem> SkippedShortLists => [.. Items.Where(i => i.ShortList is not null)];
 
     /// <summary>The positions actually created.</summary>
     public IReadOnlyList<int> CreatedPositionIds => [.. Items.Where(i => i.PositionId is not null).Select(i => i.PositionId!.Value)];
@@ -122,6 +136,7 @@ public sealed record AssignOutcome(
         foreach (var item in Items)
         {
             var state = item.AlreadyPresent ? "schon vorhanden – übersprungen"
+                : item.ShortList is { } why ? $"übersprungen: Liste zu kurz ({why})"
                 : !item.Assignable ? "nicht zuweisbar – privat, ohne Ausführungsrecht für dieses Konto"
                 : item.PositionId is { } pid ? $"angelegt (Position {pid})"
                 : Rejected?.ExerciseId == item.ExerciseId ? $"abgelehnt: {Rejected.Error}"
@@ -135,6 +150,11 @@ public sealed record AssignOutcome(
         else if (Rejected is not null)
             lines.Add($"Abgebrochen: {CreatedPositionIds.Count} Position(en) angelegt, die bleiben stehen; ein erneuter Lauf überspringt sie.");
         else if (New.Count == 0) lines.Add("Nichts Neues: alle Übungen stehen schon im Plan.");
+        if (SkippedShortLists.Count > 0)
+            lines.Add($"{SkippedShortLists.Count} kurze Vokabelliste(n) übersprungen – ist eine davon die ganze Unit, weist sie der "
+                + "Vater mit --kurze-liste oder im Vater-Web zu.");
+        else if (Request.DryRun)
+            lines.Add("Kurze Vokabellisten (unter 5 Wörtern) erkennt erst der echte Lauf – er überspringt und nennt sie.");
         return lines;
     }
 
@@ -144,6 +164,7 @@ public sealed record AssignOutcome(
         if (Request.Points is { } p) parts.Add($"Punkte {p}");
         if (Request.GoalThreshold is { } g) parts.Add($"Schwelle {g}");
         if (Request.Cadence is { } c) parts.Add($"Rhythmus {c}");
+        if (Request.AllowShortList) parts.Add("kurze Listen frei (--kurze-liste)");
         return parts.Count == 0 ? "Server-Vorgaben" : string.Join(", ", parts);
     }
 }
@@ -154,11 +175,15 @@ public sealed record AssignOutcome(
 /// Read everything first, then write: the plan, its positions and every exercise are resolved before the first
 /// <c>AddPositionAsync</c>, so a dry run, a wrong id or a foreign plan never leaves half a run behind. Duplicates are
 /// skipped here because the server accepts a second position on the same exercise. The first refused write stops the
-/// run; what was created stays, and a rerun is safe because it skips those.
+/// run; what was created stays, and a rerun is safe because it skips those. A vocabulary list below five words is no such
+/// refusal: without <c>--kurze-liste</c> it is skipped and named, and the run goes on (B-1451).
 /// </para>
 /// </summary>
 public sealed class PlanAssigner(CreatorApi creator, SupervisorApi supervisor)
 {
+    /// <summary>The server's code for a vocabulary list below five words (<c>ApiErrors.VocabularyListTooShort</c>).</summary>
+    public const string VocabularyListTooShortCode = "vocabulary_list_too_short";
+
     /// <summary>
     /// The window read from a tag - by default the server's <c>MaxTake</c>. A tag holding more is refused before
     /// anything is written, never assigned in part. Settable so a test can provoke the case with a small tag.
@@ -187,8 +212,15 @@ public sealed class PlanAssigner(CreatorApi creator, SupervisorApi supervisor)
                     Cadence: request.Cadence, OrderStrategy: null, GoalThreshold: request.GoalThreshold,
                     RequireTypedTest: null, UseLeitner: null, MaxBox: null, BoxIntervalDays: null, StageSchedule: null,
                     PointsGoalMet: request.Points, PenaltyCoins: null, NewContentPoints: null, ComboThreshold: null,
-                    ComboBonusPoints: null, SpeedThresholdSeconds: null, SpeedBonusPoints: null), ct);
+                    ComboBonusPoints: null, SpeedThresholdSeconds: null, SpeedBonusPoints: null,
+                    AllowShortList: request.AllowShortList ? true : null), ct);
                 items[i] = items[i] with { PositionId = position.Id };
+            }
+            // A short list is the father's call (B-1451): skipped and named, not a reason to stop. The server decides what is
+            // short (one rule, its switch included); the read phase cannot see it, so a dry run cannot name it either.
+            catch (PuglingApiException ex) when (ex.Code == VocabularyListTooShortCode)
+            {
+                items[i] = items[i] with { ShortList = ex.Detail ?? ex.Message };
             }
             catch (PuglingApiException ex)
             {

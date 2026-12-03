@@ -248,7 +248,8 @@ public record LearningCheck(LearningCheckKind Kind, int? TypedFromDay = null);
 /// </param>
 /// <param name="AllowShortList">
 /// The adult confirms a vocabulary list below <see cref="VocabularyLimits.MinWords"/> words (B-596), typically the whole
-/// unit. Without it such a list is refused with <c>validation_error</c>; <c>null</c> = <c>false</c>. Request-only, not stored.
+/// unit. Without it such a list is refused with <c>vocabulary_list_too_short</c> (B-1452); <c>null</c> = <c>false</c>.
+/// Request-only, not stored.
 /// </param>
 public record CreatePositionDto(int ExerciseId, int? Order, int? Stage, int? ItemCount, ItemScope? Scope,
     GoalCadence? Cadence, PracticeOrder? OrderStrategy, int? GoalThreshold, bool? RequireTypedTest,

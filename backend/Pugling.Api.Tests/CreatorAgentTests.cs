@@ -2610,12 +2610,14 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
     }
 
     /// <summary>
-    /// B-596, AK 11: a vocabulary exercise holds at most ten words - the server refuses a longer one. A <c>--count 25</c>
-    /// ends as a usage error before the model runs, not as a 400 after a model call. Red if the vocabulary type keeps the
-    /// general bound of 30 (then the model is asked and no usage error comes).
+    /// B-596, AK 11: a vocabulary exercise holds five to ten words - the server refuses a longer one and a plan a shorter
+    /// one. A <c>--count</c> outside ends as a usage error before the model runs, not as a 400 after a model call. Red if
+    /// the vocabulary type keeps the general bounds of 3 to 30 (then the model is asked and no usage error comes).
     /// </summary>
-    [Fact]
-    public async Task Vokabeluebung_mit_25_Woertern_endet_vor_dem_Modell()
+    [Theory]
+    [InlineData("25", "Maximum von 10")]
+    [InlineData("3", "Minimum von 5")]
+    public async Task Vokabeluebung_ausserhalb_5_bis_10_Woertern_endet_vor_dem_Modell(string count, string message)
     {
         var (pipeline, creator, chat) = BuildAgent(VocabularyJson);
         var supervisor = new SupervisorApi(Authenticated());
@@ -2633,13 +2635,26 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
             DefaultTypes: ["Vocabulary"], Active: true));
 
         var command = CommandLine.Parse(["create", "--profile", profile.Id.ToString(), "--child", child.Id.ToString(),
-            "--type", "Vocabulary", "--count", "25"]);
+            "--type", "Vocabulary", "--count", count]);
         var error = await Assert.ThrowsAsync<AgentUsageException>(() => Commands(creator, pipeline).RunAsync(command, default));
 
-        Assert.Contains("Maximum von 10", error.Message);
+        Assert.Contains(message, error.Message);
         Assert.Equal(0, chat.Calls);
         Assert.Empty(await creator.SearchExercisesAsync(seriesUnitId: unit.Id));
     }
+
+    /// <summary>
+    /// B-596: exam and plan share one count across types, so each type's part is held to its own bounds - vocabulary to 5..10,
+    /// the rest to 3..30. Red if the clamp uses the general bounds for vocabulary (3 stays 3, 20 stays 20) or vocabulary's for
+    /// every type (a cloze of 3 would become 5).
+    /// </summary>
+    [Theory]
+    [InlineData("Vocabulary", 3, 5)]
+    [InlineData("Vocabulary", 20, 10)]
+    [InlineData("Cloze", 3, 3)]
+    [InlineData("Cloze", 40, 30)]
+    public void Geteilte_Anzahl_bleibt_in_den_Grenzen_des_Typs(string typeKey, int count, int expected) =>
+        Assert.Equal(expected, DraftRules.ClampCount(typeKey, count));
 
     private static CommandLine CreateFor(CreatorProfileResponse profile, ChildResponse child) =>
         CommandLine.Parse(["create", "--profile", profile.Id.ToString(), "--child", child.Id.ToString(),

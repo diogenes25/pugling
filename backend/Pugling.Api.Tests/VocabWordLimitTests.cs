@@ -99,12 +99,15 @@ public class VocabWordLimitTests(WordLimitWebAppFactory factory) : IClassFixture
         u.Father.PutAsJsonAsync($"{u.Vocab}/{exerciseId}",
             Body(new { direction = "front-to-back", refs = refs.Select(w => new { vocabularyId = w }) }));
 
-    private static async Task AssertValidationAsync(HttpResponseMessage res, string? detailPart = null)
+    private static Task AssertValidationAsync(HttpResponseMessage res, string? detailPart = null) =>
+        AssertProblemAsync(res, "validation_error", detailPart);
+
+    private static async Task AssertProblemAsync(HttpResponseMessage res, string code, string? detailPart = null)
     {
         var body = await res.Content.ReadAsStringAsync();
         Assert.True(res.StatusCode == HttpStatusCode.BadRequest, $"{(int)res.StatusCode}: {body}");
         var problem = JsonDocument.Parse(body).RootElement;
-        Assert.Equal("validation_error", problem.GetProperty("code").GetString());
+        Assert.Equal(code, problem.GetProperty("code").GetString());
         if (detailPart is not null) Assert.Contains(detailPart, problem.GetProperty("detail").GetString());
     }
 
@@ -204,9 +207,12 @@ public class VocabWordLimitTests(WordLimitWebAppFactory factory) : IClassFixture
         var tag = TestApi.UniqueName("elf-treffer");
         await StoreWordsAsync(u.Father, 11, tag);
         var id = await TestApi.IdAsync(await PostInlineAsync(u, 5));
-        // Red if the snapshot is cut to ten or saved, or the route does not know the limit.
-        await AssertValidationAsync(await u.Father.PostAsJsonAsync($"{u.Vocab}/{id}/refs-from-tags", new { tags = new[] { tag } }),
-            "The tags match 11 words");
+        // Red if the snapshot is cut to ten or saved, or the route does not know the limit; red too if the detail names a way
+        // out the reader cannot take here (B-1452: splitting is not a tag snapshot's lever).
+        var refused = await u.Father.PostAsJsonAsync($"{u.Vocab}/{id}/refs-from-tags", new { tags = new[] { tag } });
+        var detail = await refused.Content.ReadAsStringAsync();
+        await AssertValidationAsync(refused, "The tags match 11 words");
+        Assert.Contains("narrow the tags", detail);
         Assert.Equal(5, WordCount(id));
     }
 
@@ -236,8 +242,10 @@ public class VocabWordLimitTests(WordLimitWebAppFactory factory) : IClassFixture
         var four = await TestApi.IdAsync(await PostInlineAsync(u, 4));
         var five = await TestApi.IdAsync(await PostInlineAsync(u, 5));
 
-        // Red if the lower bound is missing or sits at creation instead of assigning (then `four` would not exist).
-        await AssertValidationAsync(await AssignAsync(u.Father, await TestApi.CreateEmptyPlanAsync(u.Father), four), "allowShortList");
+        // Red if the lower bound is missing or sits at creation instead of assigning (then `four` would not exist), or if it
+        // answers with a generic code - the Vater-Web retry and the agent's skip key on this one (B-1452).
+        await AssertProblemAsync(await AssignAsync(u.Father, await TestApi.CreateEmptyPlanAsync(u.Father), four),
+            "vocabulary_list_too_short", "only 4 words");
         // Red if the field is ignored.
         Assert.Equal(HttpStatusCode.Created,
             (await AssignAsync(u.Father, await TestApi.CreateEmptyPlanAsync(u.Father), four, allowShortList: true)).StatusCode);

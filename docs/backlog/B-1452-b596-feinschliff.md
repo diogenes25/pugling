@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/frontend, bereich/katalog, rolle/supervisor, lerntechnik/vokabeln]
+tags: [typ/story, status/abgenommen, bereich/frontend, bereich/katalog, rolle/supervisor, lerntechnik/vokabeln]
 aliases: [B-596 Feinschliff]
-status: idee
+status: abgenommen
 prio: P3
 art: Defekt
 groesse: S
@@ -38,3 +38,10 @@ Laufs (Fünfer-Zähler bei 6) nicht mehr angefasst, ohne Zählung.
 ## Verlauf
 
 - **2026-12-02** — angelegt (Nachtlauf e, 🟢-Hinweise zu B-596, ohne Zählung).
+- **2026-12-03** — Frage beantwortet, stellvertretend durch die Orchestrierung auf Anweisung des Nutzers („Ja, wie zuvor“ = Fragen nach Empfehlung der Orchestrierung beantworten, 2026-12-03): eigener Code `vocabulary_list_too_short` statt `validation_error`. Grund: die
+  Vater-Web-Rückfrage hängt daran, ein Abgleich über den Meldungstext ist brüchig (Linie von B-101). **Weicht von B-596
+  Entscheidung 4 ab** (dort `validation_error`). Sprint 1b des Nachtlaufs e baut es.
+- **2026-12-03** — **abgenommen** (Nachtlauf e, Sprint 1b) mit Punkten 1, 2, 3 und 5: eigener Code `vocabulary_list_too_short` (Mutante M9 rot),
+  Vater-Web-Rückfrage am Code statt an `itemCount` (F1/F3 rot), JSDoc wieder an `AddPosition`, `refs-from-tags` endet mit „narrow the tags, or
+  combine them with matchAll or baseFormsOnly“ (M18 rot), `frontend-reviewer` gelaufen (drei 🟡 behoben, daraus B-1453). **Punkt 4**
+  (Testnaht abbauen, `IConfiguration`) bewusst nicht gebaut → [B-1454](B-1454-testnaht-untergrenze-abbauen.md).

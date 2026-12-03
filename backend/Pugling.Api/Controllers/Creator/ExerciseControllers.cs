@@ -180,9 +180,12 @@ public class VocabularyController(PuglingDbContext db, ExerciseTypeRegistry regi
             return this.ProblemWithCode(ApiErrors.NoTagMatches,
                 "No vocabulary matched these tags; the exercise was left unchanged.");
 
-        // Nothing is cut or saved: the detail names the hit count, so the adult narrows the tags instead (B-596).
-        if (GrowthProblem(await StoredWordCountAsync(exercise.Id, ct), hitIds.Count) is { } tooMany)
-            return this.ProblemWithCode(tooMany.Error, $"The tags match {hitIds.Count} words; the exercise was left unchanged. {tooMany.Detail}");
+        // Nothing is cut or saved: the detail names the hit count and the lever a snapshot has - narrower tags (B-596, B-1452).
+        var stored = await StoredWordCountAsync(exercise.Id, ct);
+        if (GrowthProblem(stored, hitIds.Count) is not null)
+            return this.ProblemWithCode(ApiErrors.ValidationError,
+                $"The tags match {hitIds.Count} words; the exercise was left unchanged. It may hold at most "
+                + $"{Math.Max(stored, VocabularyLimits.MaxWords)} words - narrow the tags, or combine them with matchAll or baseFormsOnly.");
         if (await ExerciseInPlanAsync(exercise.Id, ct) && await items.WouldShiftAsync(exercise.Id, hitIds.ConvertAll(id => (int?)id), ct))
             return ShiftBlockedProblem();
         await items.ReconcileAsync(exercise.Id, hitIds.Select(id => new DesiredItem(id, null)).ToList(), ct);

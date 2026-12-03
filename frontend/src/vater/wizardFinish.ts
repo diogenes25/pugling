@@ -97,6 +97,29 @@ export interface WizardFinishInput {
    * kommen aus dem Durchgang. `null`/weggelassen: keine.
    */
   classTest?: Omit<CreateKlassenarbeitDto, "childId" | "exerciseIds"> | null;
+  /**
+   * Die kurzen Vokabellisten, die der Vater vor dem Abschluss ausdrücklich bestätigt hat (B-1453): nur sie gehen mit
+   * `allowShortList` an den Server. Weggelassen: keine.
+   */
+  kurzeListenErlaubt?: number[];
+}
+
+/** Spiegelt `VocabularyLimits.MinWords` (B-596): darunter nimmt der Server eine Vokabelliste nur mit `allowShortList`. */
+export const MIN_WOERTER_JE_LISTE = 5;
+
+/**
+ * Die gewählten Vokabellisten unter {@link MIN_WOERTER_JE_LISTE} Wörtern (B-1453) – der Assistent fragt vor dem Abschluss
+ * **einmal** nach, statt mitten im Anlegen an der ersten zu scheitern. Eine leere Liste zählt nicht: sie scheitert am Server
+ * als „noch nicht gefüllt“, und eine Rückfrage „trotzdem zuweisen?“ wäre dort falsch.
+ */
+export function kurzeVokabellisten(
+  exerciseIds: number[],
+  info: (exerciseId: number) => { type: string; itemCount?: number | null } | undefined,
+): number[] {
+  return exerciseIds.filter((id) => {
+    const ex = info(id);
+    return ex?.type === "Vocabulary" && ex.itemCount != null && ex.itemCount > 0 && ex.itemCount < MIN_WOERTER_JE_LISTE;
+  });
 }
 
 /**
@@ -187,6 +210,7 @@ export async function runWizardFinish(
          * zählte falsch. Ob sie geordnet ist, steht nicht in der Übersicht – darum gilt es für jede Liste (B-477).
          */
         if (type === "List") dto.newItemsPerDay = 0;
+        if (input.kurzeListenErlaubt?.includes(exerciseId)) dto.allowShortList = true;
         await writer.addPosition(planId, dto);
       } catch (err) {
         /*

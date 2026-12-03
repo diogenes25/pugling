@@ -1,0 +1,40 @@
+---
+tags: [typ/story, status/idee, bereich/test, bereich/lehrplan, rolle/entwickler, lerntechnik/vokabeln]
+aliases: [Testnaht Untergrenze abbauen]
+status: idee
+prio: P3
+art: Wunsch
+groesse: M
+wo: backend
+migration: nein
+vertragsbruch: nein
+quelle: docs/pm-sitzung-2026-12-03-e.md
+grund: ""
+ersetzt_durch: []
+entgangen_bei: []
+wartet_auf: ""
+---
+
+# B-1454 · Testnaht `Exercises:MinWordsOnAssignEnabled` abbauen
+
+Ausgelagert aus [B-1452](B-1452-b596-feinschliff.md) Punkt 4 (Nachtlauf e, Sprint 1b): dort bewusst nicht gebaut, weil es die
+Fixtures der ganzen Suite anfasst.
+
+## Ist-Stand am Code
+
+- `PlanPositionsController` liest den Schalter `Exercises:MinWordsOnAssignEnabled` direkt aus `IConfiguration`; die übrigen Schalter
+  laufen über Options-Typen.
+- Die Test-Fabrik (`PuglingWebAppFactory`) und die Playwright-Konfiguration schalten die Untergrenze von B-596 ab, weil rund 90
+  Zuweisungen in der Suite Übungen mit weniger als 5 Wörtern anlegen (`TestApi.CreateVocabExerciseAsync` und Verwandte). Nur
+  `WordLimitWebAppFactory` (`VocabWordLimitTests`, `ShortListAgentTests`) schaltet sie ein.
+- Folge: Jeder neue Zuweisungsweg läuft in der Suite ungeprüft gegen die Untergrenze – genau so blieben B-1450 und B-1451 in
+  Sprint 1 unsichtbar, bis das Review sie fand.
+
+## Idee
+
+Fixture-Vorgabe auf 5 Wörter heben (Messlauf vorab: welche Tests brauchen wirklich weniger?), danach den Schalter entfernen oder
+wenigstens auf einen Options-Typ umstellen. E2E-Seeds ebenso.
+
+## Verlauf
+
+- **2026-12-03** — angelegt (Nachtlauf e, Sprint 1b; aus B-1452 Punkt 4 ausgelagert).

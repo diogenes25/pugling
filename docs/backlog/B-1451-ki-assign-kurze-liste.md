@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/agent, bereich/lehrplan, rolle/supervisor, lerntechnik/vokabeln]
+tags: [typ/story, status/abgenommen, bereich/agent, bereich/lehrplan, rolle/supervisor, lerntechnik/vokabeln]
 aliases: [assign und kurze Liste]
-status: idee
+status: abgenommen
 prio: P2
 art: Defekt
 groesse: S
@@ -12,7 +12,7 @@ quelle: docs/pm-sitzung-2026-12-03-e.md
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
-wartet_auf: "Vater: darf der unbeaufsichtigte Agent eine kurze Liste selbst freigeben?"
+wartet_auf: ""
 ---
 
 # B-1451 · `assign` bricht an einer Vokabelübung unter fünf Wörtern mitten im Lauf ab
@@ -41,3 +41,11 @@ Weg 1 ist auf jeden Fall nötig (der halbe Stand ist der Defekt); Weg 2 nur, wen
 ## Verlauf
 
 - **2026-12-02** — angelegt (Nachtlauf e, Review-Fund 🟡 zu B-596, nicht behoben: Fünfer-Zähler bei 6). `wartet_auf` für Weg 2.
+- **2026-12-03** — Frage beantwortet, stellvertretend durch die Orchestrierung auf Anweisung des Nutzers („Ja, wie zuvor“ = Fragen nach Empfehlung der Orchestrierung beantworten, 2026-12-03): Der unbeaufsichtigte `assign` gibt eine Liste unter 5 Wörtern **nie selbst** frei. Er
+  überspringt die Position, nennt sie in der Ausgabe („übersprungen: Liste zu kurz, n Wörter“) und läuft mit den übrigen weiter – kein
+  Abbruch mitten im Lauf. Schalter `--kurze-liste` erlaubt, Vorgabe aus; ein Mensch, der ihn tippt, trifft die Vater-Entscheidung.
+  Nachtläufe und Skripte setzen ihn nicht. `wartet_auf` geleert; Sprint 1b des Nachtlaufs e baut es.
+- **2026-12-03** — **abgenommen** (Nachtlauf e, Sprint 1b). `assign` fängt `vocabulary_list_too_short`, nennt die Übung („übersprungen: Liste zu
+  kurz (…)“, Wortzahl aus der Server-Antwort) und läuft weiter; Exit 0, wenn nur übersprungen wurde. `--kurze-liste` (Vorgabe aus) schickt
+  `AllowShortList`. Tests: `ShortListAgentTests.Kurze_Liste_Wird_Uebersprungen_Und_Genannt`, `Mit_Kurze_Liste_Wird_Sie_Zugewiesen`; Mutanten
+  M11 (bricht ab), M12 (Schalter nicht gesendet), M13 (Schalter nicht gelesen) rot. Trockenlauf sagt kurze Listen nicht voraus (steht im Bericht).

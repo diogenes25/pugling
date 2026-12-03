@@ -1172,7 +1172,7 @@ public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, 
                                    --max: höchstens so viele Wörter je Lauf (Standard 20))
           pugling-creator assign   --child <id> (--exercise-id <id> [--exercise-id <id> …] | --tag <name>)
                                    [--plan-id <id>] [--points <n>] [--goal-threshold <n>]
-                                   [--cadence Daily|Weekly] [--dry-run]
+                                   [--cadence Daily|Weekly] [--kurze-liste] [--dry-run]
                                    (vorhandene Übungen als Positionen in den spielbaren Plan des Kindes
                                    übernehmen – ohne Sprachmodell; --plan-id wählt einen anderen eigenen
                                    Plan des Kindes; schon vorhandene Übungen werden übersprungen;
