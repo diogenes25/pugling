@@ -12,7 +12,7 @@ import type {
   ExerciseSearchParams, ExerciseSharing, ExerciseSummary, MeResponse, TeacherAccount, CreateTeacherDto, UpdateMyAccountDto, ExerciseUsage, KlassenarbeitDetail, KlassenarbeitPractice, KlassenarbeitRepeat,
   KlassenarbeitResponse, KlassenarbeitStatus, LoginResponse, MissionDef, UpdateMissionDto, MissionStatus, PlanResponse,
   ChildrenDashboard, ChildrenOverview, OverviewGranularity, CreatePositionDto, CreateReviewFromWordsDto, PositionResponse, PositionReport, UpdatePositionDto, OverviewResponse, PositionSession, PracticeCard,
-  ProgressResponse, ReviewInput, ReviewOutcome, TodayResponse, ProgressCurveResponse, QueueResponse, UpcomingClassTest, ClassTestReadiness,
+  ProgressResponse, ReviewInput, ReviewOutcome, TodayResponse, ProgressCurveResponse, QueueResponse, UpcomingClassTest, ClassTestReadiness, DayPreview,
   SkinState, SubjectResponse,
   TestAttemptResponse, TestNextResponse, TestAnswerAck, TestSubmitResponse,
   ExtraTrainingOverview, TowerGameOverview, ExtraRunResponse, ExtraAnswer, ExtraRunResult, MixedReviewOverview, MixedReviewRunResponse, MixedReviewAnswer, MixedReviewResult, DailyBoxOpened, UpdateKlassenarbeitDto, UpdatePlanDto, UpdateVocabularyDto,
@@ -879,6 +879,7 @@ export const api = {
     http<UpcomingClassTest[]>(`${V1}/student/children/${childId}/class-tests/upcoming`),
   classTestReadiness: (childId: number, classTestId: number) =>
     http<ClassTestReadiness>(`${V1}/student/children/${childId}/class-tests/${classTestId}/readiness`),
+  dayPreview: (childId: number) => http<DayPreview>(`${V1}/student/children/${childId}/day-preview`),
 
   // ---- Sohn: Tagestruhe (B-527) ----
   // Verdient beim Abschluss der Tagesziele, gebucht erst hier: der Server öffnet die älteste wartende Truhe.

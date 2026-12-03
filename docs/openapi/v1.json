@@ -10615,6 +10615,58 @@
         }
       }
     },
+    "/api/v1/student/children/{childId}/day-preview": {
+      "get": {
+        "tags": [
+          "Student \u2013 Day Preview"
+        ],
+        "summary": "Tomorrow\u0027s lessons, by time text and subject name, each with the school\u0027s topic, else the current unit of the\nchild\u0027s book in that subject. Empty when tomorrow has no lesson in the timetable.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DayPreviewResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/student/children/{childId}/learn/subjects": {
       "get": {
         "tags": [
@@ -32059,7 +32111,7 @@
         "tags": [
           "Creator \u2013 Subjects"
         ],
-        "summary": "Deletes a subject along with its exercise categories (owner only), unless a row that cannot live\nwithout it points at it.\n\nThe line runs along whether the reference is REQUIRED, not along who owns the row (B-144). Every\noptional \u0060SubjectId\u0060 only loses its assignment - textbook series, textbooks, creator profiles,\nstudy plans and class tests are \u0060SetNull\u0060, and the last three belong to a child just as much\nas the two below do. Of the three mandatory ones, the cheap one cascades: an exercise category is\ncatalog-internal and meaningless without its subject (its exercises survive - \u0060CategoryId\u0060 is\n\u0060SetNull\u0060 in turn). The other two are \u0060Restrict\u0060 and block the delete with 409\n\u0060subject_in_use\u0060, because the cascade would take a child\u0027s work with it: a key result\u0027s\nmilestone together with the payout it earned, and a timetable entry that was typed by hand.\n\nStating the rule as \u0022child data blocks\u0022 would be the trap it was written to close: it reads as a\npromise for the next child-owned entity, and one added with a \u0060SetNull\u0060 subject would quietly\nfall on the other side of the line.\n\nOne catalog rule blocks as well (B-404): a series of this subject that hosts exercises. The series\u0027\n\u0060SetNull\u0060 would otherwise produce a series without a subject that carries exercises - the state\nthat creating an exercise (B-106 T-01) and clearing a series\u0027 subject (B-401) both refuse. A series\nwithout exercises keeps losing only its assignment and shows the old name as free text (B-142).\nKnown limit: units with grammar topics of this subject and exercises of other series that carry one\nof its categories do not block; those links still go with the cascade.\n\nThe pre-check is not redundant next to \u0060DeleteBehavior.Restrict\u0060, and vice versa. Without the\ncheck the database would raise the conflict as a bare 500 with a half-saved state instead of a\nreadable 409. Without \u0060Restrict\u0060 this check would be the only thing between a child\u0027s\nmilestones and their deletion - and it only guards the one path that runs through here.",
+        "summary": "Deletes a subject along with its exercise categories (owner only), unless a row that cannot live\nwithout it points at it.\n\nThe line runs along whether the reference is REQUIRED, not along who owns the row (B-144). Every\noptional \u0060SubjectId\u0060 only loses its assignment - textbook series, textbooks, creator profiles,\nstudy plans and class tests are \u0060SetNull\u0060, and the last three belong to a child just as much\nas the two below do. Of the three mandatory ones, the cheap one cascades: an exercise category is\ncatalog-internal and meaningless without its subject (its exercises survive - \u0060CategoryId\u0060 is\n\u0060SetNull\u0060 in turn). The other two are \u0060Restrict\u0060 and block the delete with 409\n\u0060subject_in_use\u0060, because the cascade would take a child\u0027s work with it: a key result\u0027s\nmilestone together with the payout it earned, and a timetable entry (typed by hand or taken over from WebUntis).\n\nStating the rule as \u0022child data blocks\u0022 would be the trap it was written to close: it reads as a\npromise for the next child-owned entity, and one added with a \u0060SetNull\u0060 subject would quietly\nfall on the other side of the line.\n\nOne catalog rule blocks as well (B-404): a series of this subject that hosts exercises. The series\u0027\n\u0060SetNull\u0060 would otherwise produce a series without a subject that carries exercises - the state\nthat creating an exercise (B-106 T-01) and clearing a series\u0027 subject (B-401) both refuse. A series\nwithout exercises keeps losing only its assignment and shows the old name as free text (B-142).\nKnown limit: units with grammar topics of this subject and exercises of other series that carry one\nof its categories do not block; those links still go with the cascade.\n\nThe pre-check is not redundant next to \u0060DeleteBehavior.Restrict\u0060, and vice versa. Without the\ncheck the database would raise the conflict as a bare 500 with a half-saved state instead of a\nreadable 409. Without \u0060Restrict\u0060 this check would be the only thing between a child\u0027s\nmilestones and their deletion - and it only guards the one path that runs through here.",
         "parameters": [
           {
             "name": "subjectId",
@@ -40138,6 +40190,94 @@
           }
         },
         "description": "Daily rollup of a study plan across its positions. bool DayOverview.DutyDone counts every goal (daily and weekly) and\ndrives streak and evaluation; bool DayOverview.RewardsUnlocked counts only the daily goals - or every goal when the\nplan has no daily one - and gates the daily box and the bonus training (B-535): a week of hard grammar must not\nlock seven days of rewards."
+      },
+      "DayPreviewLessonResponse": {
+        "required": [
+          "subjectId",
+          "subjectName",
+          "topicSource",
+          "unitTopics"
+        ],
+        "type": "object",
+        "properties": {
+          "subjectId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "subjectName": {
+            "type": "string"
+          },
+          "timeOfDay": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "topic": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "topicSource": {
+            "$ref": "#/components/schemas/DayPreviewTopicSource"
+          },
+          "unitId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "unitLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "unitTopics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "One lesson of tomorrow with its topic: the school\u0027s text first (\u0060TopicSource = School\u0060), else the current unit of\nthe child\u0027s book in the subject (\u0060Unit\u0060, then \u0060UnitId\u0060, \u0060UnitLabel\u0060 and the unit\u0027s \u0060UnitTopics\u0060 are\nset), else none (\u0060Topic\u0060 null)."
+      },
+      "DayPreviewResponse": {
+        "required": [
+          "day",
+          "lessons"
+        ],
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "lessons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayPreviewLessonResponse"
+            }
+          }
+        },
+        "description": "The preview of the child\u0027s next school day (B-1447): \u0060Day\u0060 is tomorrow, \u0060Lessons\u0060 the subjects of tomorrow\u0027s\nweekday in the timetable. A suggestion only - reading it books, plans and owes nothing."
+      },
+      "DayPreviewTopicSource": {
+        "enum": [
+          "None",
+          "School",
+          "Unit"
+        ],
+        "type": "string",
+        "description": "Where the topic of a lesson in the preview of tomorrow comes from (B-1447).\n\nAllowed values: None, School, Unit."
       },
       "DecodedSentence": {
         "required": [
@@ -60733,6 +60873,9 @@
     },
     {
       "name": "Student \u2013 Daily Box"
+    },
+    {
+      "name": "Student \u2013 Day Preview"
     },
     {
       "name": "Student \u2013 Feedback"

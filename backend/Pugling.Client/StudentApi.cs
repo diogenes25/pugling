@@ -248,6 +248,10 @@ public sealed class StudentApi(HttpClient http)
     public Task<ClassTestReadinessResponse> GetClassTestReadinessAsync(int childId, int classTestId, CancellationToken ct = default) =>
         Http.GetAsync<ClassTestReadinessResponse>($"{Root}/children/{childId}/class-tests/{classTestId}/readiness", ct);
 
+    /// <summary>The subjects of the child's next school day with their topic (B-1447).</summary>
+    public Task<DayPreviewResponse> GetDayPreviewAsync(int childId, CancellationToken ct = default) =>
+        Http.GetAsync<DayPreviewResponse>($"{Root}/children/{childId}/day-preview", ct);
+
     // ---------------------------------------------------------------- Daily reward chest
 
     /// <summary>Opens the oldest waiting reward chest and books its draw - the child's own seat only.</summary>

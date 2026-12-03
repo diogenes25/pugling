@@ -8,6 +8,7 @@ import type { TimetableEntry, TimetableImport } from "../lib/types";
  */
 const importSchoolTimetable = vi.fn();
 const childTimetable = vi.fn();
+const dayPreview = vi.fn();
 
 vi.mock("../lib/auth", () => ({ useAuth: () => ({ session: { id: 1 } }) }));
 vi.mock("../lib/api", async (importOriginal) => {
@@ -17,6 +18,7 @@ vi.mock("../lib/api", async (importOriginal) => {
     api: {
       childTimetable: (...a: unknown[]) => childTimetable(...a),
       importSchoolTimetable: (...a: unknown[]) => importSchoolTimetable(...a),
+      dayPreview: (...a: unknown[]) => dayPreview(...a),
     },
   };
 });
@@ -33,6 +35,7 @@ const entry = (over: Partial<TimetableEntry>): TimetableEntry => ({
 beforeEach(() => {
   childTimetable.mockReset().mockResolvedValue([]);
   importSchoolTimetable.mockReset();
+  dayPreview.mockReset().mockResolvedValue({ day: "2026-12-04", lessons: [] });
 });
 
 describe("Stundenplan aus WebUntis", () => {
@@ -71,5 +74,32 @@ describe("Stundenplan aus WebUntis", () => {
     await settle();
 
     expect(screen.getByText("Englisch").closest(".token")?.textContent).toContain("Unit 3 Grammar");
+  });
+
+  // B-1447: Rot, wenn die Vater-Sicht das Thema oder seine Herkunft verschweigt oder nach einem Import nicht neu liest.
+  it("zeigt morgen in der Schule mit Thema und Herkunft und liest nach dem Import neu", async () => {
+    // Jeder Abruf bringt ein neues Array wie ein echter Server – erst daran erkennt die Vorschau den neuen Stand.
+    childTimetable.mockImplementation(async () => [entry({ id: 1 })]);
+    dayPreview.mockResolvedValue({ day: "2026-12-04", lessons: [
+      { subjectId: 3, subjectName: "Englisch", timeOfDay: null, topic: "Simple past", topicSource: "School", unitId: null, unitLabel: null, unitTopics: [] },
+      { subjectId: 4, subjectName: "Latein", timeOfDay: "3. Stunde", topic: "Lektion 7", topicSource: "Unit", unitId: 9, unitLabel: "Lektion 7", unitTopics: [] },
+      { subjectId: 5, subjectName: "Mathe", timeOfDay: null, topic: null, topicSource: "None", unitId: null, unitLabel: null, unitTopics: [] },
+    ] });
+    importSchoolTimetable.mockResolvedValue({ entries: [entry({ id: 1 })], unmatchedSubjects: [] });
+    render(<TimetableSection childId={7} subjects={[]} />);
+    await settle();
+
+    const block = screen.getByRole("group", { name: "Morgen in der Schule" });
+    expect(block.textContent).toContain("Englisch: Simple past (Schule)");
+    expect(block.textContent).toContain("Latein · 3. Stunde: Lektion 7 (Buch)");
+    expect(block.textContent).toContain("Mathe: kein Thema bekannt");
+    expect(dayPreview).toHaveBeenCalledWith(7);
+    const vorher = dayPreview.mock.calls.length;
+
+    fireEvent.click(screen.getByRole("button", { name: "Aus WebUntis übernehmen" }));
+    await settle();
+    await settle();
+
+    expect(dayPreview.mock.calls.length).toBeGreaterThan(vorher);
   });
 });

@@ -1,0 +1,154 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
+using Pugling.Api.Data;
+
+namespace Pugling.Api.Tests;
+
+/// <summary>
+/// B-1447: the preview of tomorrow's school day - subjects of tomorrow's weekday and their topic, the school's (WebUntis) first,
+/// else the current unit of the child's book in that subject. The test zone is UTC, so "tomorrow" is the next UTC day.
+/// </summary>
+public class DayPreviewTests(SchoolWebAppFactory host) : IClassFixture<SchoolWebAppFactory>
+{
+    private static readonly DateOnly Tomorrow = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(1);
+
+    private readonly FakeWebUntisConnector _fake = host.Fake.Reset();
+    private readonly SchoolWebAppFactory _host = host;
+
+    private static string Preview(int childId) => $"/api/v1/student/children/{childId}/day-preview";
+    private static string Timetable(int childId) => $"/api/v1/supervisor/children/{childId}/timetable";
+
+    private async Task<(HttpClient Father, int ChildId)> ChildAsync()
+    {
+        var father = await TestApi.AdultAsync(_host);
+        var childId = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/supervisor/children",
+            new { name = TestApi.UniqueName("Vorschaukind"), pin = "1357" }));
+        return (father, childId);
+    }
+
+    private static async Task<(int Id, string Name)> SubjectAsync(HttpClient father, string stem)
+    {
+        var name = TestApi.UniqueName(stem);
+        return (await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/creator/subjects", new { name })), name);
+    }
+
+    private static async Task<JsonElement> JsonAsync(HttpResponseMessage res)
+    {
+        Assert.True(res.IsSuccessStatusCode, $"{(int)res.StatusCode}: {await res.Content.ReadAsStringAsync()}");
+        return await res.Content.ReadFromJsonAsync<JsonElement>();
+    }
+
+    private static async Task EnterAsync(HttpClient father, int childId, int subjectId, DayOfWeek day, string? time = null) =>
+        (await father.PostAsJsonAsync(Timetable(childId), new { subjectId, dayOfWeek = day.ToString(), timeOfDay = time }))
+            .EnsureSuccessStatusCode();
+
+    /// <summary>A book of the child in the subject with <paramref name="unitLabel"/> as its current unit; returns the unit id.</summary>
+    private static async Task<int> BookAsync(HttpClient father, int childId, int subjectId, string unitLabel)
+    {
+        var (seriesId, unitId) = await TestApi.CreateSeriesAndUnitAsync(father, subjectId, unitLabel);
+        (await father.PostAsJsonAsync($"/api/v1/supervisor/children/{childId}/textbooks",
+            new
+            {
+                title = TestApi.UniqueName("Buch"),
+                subjectName = (string?)null,
+                subjectId,
+                grade = (int?)null,
+                publisher = (string?)null,
+                isbn = (string?)null,
+                currentChapter = (string?)null,
+                seriesId,
+                currentUnitId = unitId
+            }))
+            .EnsureSuccessStatusCode();
+        return unitId;
+    }
+
+    private static JsonElement Lesson(JsonElement preview, string subjectName) =>
+        preview.GetProperty("lessons").EnumerateArray().Single(l => l.GetProperty("subjectName").GetString() == subjectName);
+
+    [Fact]
+    public async Task Morgen_Zeigt_Faecher_Mit_Thema_Aus_Der_Schule_Sonst_Aus_Der_Unit()
+    {
+        var (father, childId) = await ChildAsync();
+        var english = await SubjectAsync(father, "Englisch");
+        var latin = await SubjectAsync(father, "Latein");
+        var math = await SubjectAsync(father, "Mathe");
+        var art = await SubjectAsync(father, "Kunst");
+        // English: the school names a topic (imported from WebUntis) AND a book unit exists - the school wins.
+        (await father.PutAsJsonAsync($"/api/v1/supervisor/children/{childId}/school-account",
+            new { server = "nessa.webuntis.com", school = "test-gym", userName = "eltern.test", password = "Geheim-7c41", studentId = 4711 }))
+            .EnsureSuccessStatusCode();
+        _fake.NextTimetable = (_, _, _, _) => [new(Tomorrow, "E", english.Name, "Simple past")];
+        await JsonAsync(await father.PostAsync($"{Timetable(childId)}/school-import", null));
+        await BookAsync(father, childId, english.Id, "Unit 2");
+        // Latin: no school topic, but a book with a current unit.
+        await EnterAsync(father, childId, latin.Id, Tomorrow.DayOfWeek, "3. Stunde");
+        var latinUnit = await BookAsync(father, childId, latin.Id, "Lektion 7");
+        // Maths: neither - a lesson without topic. Neither a book of ANOTHER subject nor ANOTHER child's maths book lends it a unit.
+        await EnterAsync(father, childId, math.Id, Tomorrow.DayOfWeek);
+        var sibling = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/supervisor/children",
+            new { name = TestApi.UniqueName("Geschwister"), pin = "1357" }));
+        await BookAsync(father, sibling, math.Id, "Bruchrechnung");
+        // Art is on another weekday: not tomorrow.
+        await EnterAsync(father, childId, art.Id, Tomorrow.AddDays(1).DayOfWeek);
+
+        var preview = await JsonAsync(await father.GetAsync(Preview(childId)));
+
+        Assert.Equal(Tomorrow.ToString("yyyy-MM-dd"), preview.GetProperty("day").GetString());
+        Assert.Equal(3, preview.GetProperty("lessons").GetArrayLength());
+        var en = Lesson(preview, english.Name);
+        Assert.Equal(("Simple past", "School"), (en.GetProperty("topic").GetString(), en.GetProperty("topicSource").GetString()));
+        var la = Lesson(preview, latin.Name);
+        Assert.Equal(("Lektion 7", "Unit", latinUnit, "3. Stunde"), (la.GetProperty("topic").GetString(),
+            la.GetProperty("topicSource").GetString(), la.GetProperty("unitId").GetInt32(), la.GetProperty("timeOfDay").GetString()));
+        var ma = Lesson(preview, math.Name);
+        Assert.Equal(JsonValueKind.Null, ma.GetProperty("topic").ValueKind);
+        Assert.Equal("None", ma.GetProperty("topicSource").GetString());
+    }
+
+    [Fact]
+    public async Task Kind_Liest_Seine_Vorschau_Ohne_Dass_Etwas_Gebucht_Oder_Geplant_Wird()
+    {
+        var (father, childId) = await ChildAsync();
+        var english = await SubjectAsync(father, "Englisch");
+        await EnterAsync(father, childId, english.Id, Tomorrow.DayOfWeek);
+        var child = await TestApi.ChildAsync(_host, childId, "1357");
+
+        int Count(PuglingDbContext db) => db.ChildPointsEntries.Count(p => p.ChildId == childId) + db.DailyPlans.Count(p => p.ChildId == childId);
+        int before;
+        using (var scope = _host.Services.CreateScope()) before = Count(scope.ServiceProvider.GetRequiredService<PuglingDbContext>());
+
+        var preview = await JsonAsync(await child.GetAsync(Preview(childId)));
+
+        Assert.Equal(english.Name, Lesson(preview, english.Name).GetProperty("subjectName").GetString());
+        using (var scope = _host.Services.CreateScope())
+            Assert.Equal(before, Count(scope.ServiceProvider.GetRequiredService<PuglingDbContext>()));
+    }
+
+    [Fact]
+    public async Task Ohne_Stunden_Morgen_Ist_Die_Liste_Leer()
+    {
+        var (father, childId) = await ChildAsync();
+        var english = await SubjectAsync(father, "Englisch");
+        await EnterAsync(father, childId, english.Id, Tomorrow.AddDays(1).DayOfWeek);
+        // A sibling has a lesson tomorrow: it is not this child's. Rot: the timetable read without the child.
+        var sibling = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/supervisor/children",
+            new { name = TestApi.UniqueName("Geschwister"), pin = "1357" }));
+        await EnterAsync(father, sibling, english.Id, Tomorrow.DayOfWeek);
+
+        var preview = await JsonAsync(await father.GetAsync(Preview(childId)));
+
+        Assert.Equal(0, preview.GetProperty("lessons").GetArrayLength());
+    }
+
+    [Fact]
+    public async Task Fremdes_Kind_Ist_Nicht_Zu_Sehen()
+    {
+        var (_, childId) = await ChildAsync();
+        var stranger = await TestApi.AdultAsync(_host, await TestApi.IdAsync(await _host.CreateClient().PostAsJsonAsync(
+            "/api/v1/supervisor/adults", new { name = TestApi.UniqueName("Fremd"), pin = "2468" })), "2468");
+        Assert.Equal(HttpStatusCode.NotFound, (await stranger.GetAsync(Preview(childId))).StatusCode);
+    }
+}

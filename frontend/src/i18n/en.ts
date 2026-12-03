@@ -95,6 +95,10 @@ export const en = {
       penalty_one: "or −{{count}} coin",
       penalty_other: "or −{{count}} coins",
     },
+    dayPreview: {
+      label: "Tomorrow at school",
+      noTopic: "no topic known",
+    },
     classTest: {
       label: "Next class test",
       today: "today",

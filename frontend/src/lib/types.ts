@@ -565,6 +565,9 @@ export type UpcomingClassTest = S["UpcomingClassTestResponse"];
 /** Wie sicher das Kind im Vokabelstoff einer Klassenarbeit ist (B-751); ohne Vokabeln kein Maß (`null`). */
 export type ClassTestReadiness = S["ClassTestReadinessResponse"];
 
+/** Der nächste Schultag des Kindes mit dem Thema je Fach (B-1447): Schule vor Unit, nur ein Vorschlag. */
+export type DayPreview = S["DayPreviewResponse"];
+
 /** Ein Tag im Verlauf (Vater-Auswertung). */
 export type ProgressDay = S["ProgressDay"];
 

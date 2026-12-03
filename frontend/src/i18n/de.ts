@@ -104,6 +104,11 @@ export const de = {
       penalty_one: "sonst −{{count}} Münze",
       penalty_other: "sonst −{{count}} Münzen",
     },
+    // Morgen in der Schule (B-1447): Fächer des nächsten Tages mit ihrem Thema.
+    dayPreview: {
+      label: "Morgen in der Schule",
+      noTopic: "kein Thema bekannt",
+    },
     // Die nächste Klassenarbeit auf der Startseite (B-750) und die Sicherheit im Vokabelstoff (B-751).
     classTest: {
       label: "Nächste Klassenarbeit",

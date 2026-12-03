@@ -6,7 +6,7 @@ import { confirmAction } from "../lib/ui";
 import { useAction } from "../lib/useAction";
 import { useAsync } from "../lib/useAsync";
 import type {
-  ChildPause, ChildResponse, SubjectResponse, SupervisorLink, SupervisorRelation, TimetableEntry, TimetableImport, UpdateChildDto, Weekday,
+  ChildPause, ChildResponse, DayPreview, SubjectResponse, SupervisorLink, SupervisorRelation, TimetableEntry, TimetableImport, UpdateChildDto, Weekday,
 } from "../lib/types";
 import { AddPanel } from "../components/AddPanel";
 import { ListenAusfall } from "../components/ListenAusfall";
@@ -116,6 +116,36 @@ export function SupervisorsSection({ childId, childName }: { childId: number; ch
 }
 
 /** Der Stundenplan: je Wochentag die Fächer. Ein Fach kann pro Tag nur einmal stehen (Server: 409). */
+/**
+ * „Morgen in der Schule“ (B-1447): was das Kind auf seiner Startseite sieht – die Fächer des nächsten Tages mit Thema aus
+ * der Schule, sonst aus der Unit des Buchs. Nur ein Vorschlag, keine Pflicht. `stand` ist der geladene Stundenplan: ändert
+ * er sich (Eintrag, Import), wird die Vorschau neu gelesen.
+ */
+export function MorgenInDerSchule({ childId, stand }: { childId: number; stand: TimetableEntry[] }) {
+  const vorschau = useAsync<DayPreview>(() => api.dayPreview(childId), [childId, stand]);
+  if (!vorschau.data || vorschau.stale) return null;
+  const herkunft = { School: "Schule", Unit: "Buch", None: "" } as const;
+  return (
+    <div style={{ marginTop: 12 }} aria-label="Morgen in der Schule" role="group">
+      <b>Morgen in der Schule</b> <span className="muted">({formatDate(vorschau.data.day)})</span>
+      {vorschau.data.lessons.length === 0
+        ? <p className="muted">Morgen steht nichts im Stundenplan.</p>
+        : (
+          <ul style={{ margin: "4px 0 0", paddingLeft: 18 }}>
+            {vorschau.data.lessons.map((l) => (
+              <li key={l.subjectId}>
+                {l.subjectName}{l.timeOfDay ? ` · ${l.timeOfDay}` : ""}:{" "}
+                {l.topic
+                  ? <>{l.topic} <span className="muted">({herkunft[l.topicSource]})</span></>
+                  : <span className="muted">kein Thema bekannt</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+    </div>
+  );
+}
+
 export function TimetableSection({ childId, subjects }: { childId: number; subjects: SubjectResponse[] }) {
   const entries = useAsync<TimetableEntry[]>(() => api.childTimetable(childId), [childId]);
   const [subjectId, setSubjectId] = useState<number | "">("");
@@ -193,6 +223,8 @@ export function TimetableSection({ childId, subjects }: { childId: number; subje
             ))}
           </div>
         ))}
+
+      {entries.data && <MorgenInDerSchule childId={childId} stand={entries.data} />}
 
       {/* Erst mit geladenem Bestand: der Leerfall öffnet das Formular gleich (AddPanel liest `defaultOpen` nur einmal). */}
       {/* Bewusst kein Panel nach gescheitertem Laden: der ListenAusfall oben bietet „Erneut laden", danach erscheint es. */}
