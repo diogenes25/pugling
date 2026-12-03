@@ -46,11 +46,11 @@ public class PositionTestsController(PuglingDbContext db, PositionPlayService pl
     private ActionResult StaleAttempt() =>
         this.ProblemWithCode(ApiErrors.NotFound, "This test belongs to a level the position no longer plays.");
 
-    // B-1442: the attempts this caller may drive. Under a "view as child" token only the supervisor's own impersonated
-    // attempts - never the child's open one, which the resume below would otherwise hand over; every other caller sees
-    // the child's attempts (the model's query filter hides the impersonated ones).
+    // B-1442: the attempts this caller may drive. Under a "view as child" token only this supervisor's own impersonated
+    // attempts - never the child's open one, which the resume below would otherwise hand over, nor another supervisor's
+    // view; every other caller sees the child's attempts (the model's query filter hides the impersonated ones).
     private IQueryable<TestAttempt> Attempts => User.IsImpersonating()
-        ? db.TestAttempts.IgnoreQueryFilters().Where(t => t.Impersonated)
+        ? db.TestAttempts.IgnoreQueryFilters().OwnViewAttempts(User.AccountId())
         : db.TestAttempts;
 
     private Task<TestAttempt?> LoadAttempt(int planId, int positionId, int attemptId, CancellationToken ct) =>
@@ -213,6 +213,7 @@ public class PositionTestsController(PuglingDbContext db, PositionPlayService pl
             // Stamp the actor: everything below the child's rules (resume, attempt cap) keys off it.
             BySupervisor = !User.IsStudent(),
             Impersonated = User.IsImpersonating(),
+            ImpersonatorAccountId = User.IsImpersonating() ? User.AccountId() : null,
             TotalItems = pool.Count,
             Order = [.. order],
             // The exercise sits on the attempt (through the position), not on every result row: ContentId was

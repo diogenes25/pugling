@@ -174,7 +174,34 @@ public class PracticeSession
     /// </summary>
     public bool Impersonated { get; set; }
 
+    /// <summary>
+    /// The account that played an <see cref="Impersonated"/> round. A child has several supervisors, and each view drives
+    /// only its own rounds - otherwise grandma's view would resume the father's round and count it as her own.
+    /// <c>null</c> for the child's rounds and for view rounds from before the column; those belong to no view.
+    /// Deliberately no foreign key: a view round is a throwaway that must not hold up deleting the account.
+    /// </summary>
+    public int? ImpersonatorAccountId { get; set; }
+
     public List<ReviewEvent> Reviews { get; set; } = new();
+}
+
+/// <summary>Query helpers for the "view as child" runs (B-1442).</summary>
+public static class ViewRunQueries
+{
+    /// <summary>
+    /// The "view as child" rounds (B-1442) of one supervisor account. The source must ignore the query filter, which
+    /// hides every impersonated round. Without an account the view owns nothing - never the rounds of all views.
+    /// </summary>
+    public static IQueryable<PracticeSession> OwnViewRounds(this IQueryable<PracticeSession> rounds, int? accountId) =>
+        accountId is { } id
+            ? rounds.Where(s => s.Impersonated && s.ImpersonatorAccountId == id)
+            : rounds.Where(_ => false);
+
+    /// <summary>The "view as child" test attempts of one supervisor account; same rules as <see cref="OwnViewRounds"/>.</summary>
+    public static IQueryable<TestAttempt> OwnViewAttempts(this IQueryable<TestAttempt> attempts, int? accountId) =>
+        accountId is { } id
+            ? attempts.Where(t => t.Impersonated && t.ImpersonatorAccountId == id)
+            : attempts.Where(_ => false);
 }
 
 /// <summary>
@@ -231,6 +258,13 @@ public class TestAttempt
     /// every reader; only the test controller loads it on purpose (see <c>PuglingDbContext</c>).
     /// </summary>
     public bool Impersonated { get; set; }
+
+    /// <summary>
+    /// The account that took an <see cref="Impersonated"/> attempt. Each view resumes and caps only its own attempts, not
+    /// another supervisor's; <c>null</c> for the child's attempts and for view attempts from before the column. No foreign
+    /// key, as with <see cref="PracticeSession.ImpersonatorAccountId"/>.
+    /// </summary>
+    public int? ImpersonatorAccountId { get; set; }
     public DateTime StartedAt { get; set; } = DateTime.UtcNow;
     public DateTime? CompletedAt { get; set; }
     public int TotalItems { get; set; }

@@ -43,12 +43,13 @@ public static class TokenSubjectCheck
         }
         // A "view as child" token (B-1442) is a supervisor's right on loan: it ends with the supervision, not an hour
         // after it. The ownership filter checked the link when the token was issued, nothing checks it afterwards.
-        if (context.Principal!.IsImpersonating() && !await SupervisesAsync(db, aid.Value, context.Principal!.ChildId()))
+        if (context.Principal!.IsImpersonating()
+            && !await SupervisesAsync(db, aid.Value, context.Principal!.ChildId(), CancellationToken.None))
             context.Fail("The account behind this view no longer supervises the child.");
     }
 
-    private static Task<bool> SupervisesAsync(PuglingDbContext db, int accountId, int? childId) =>
+    private static Task<bool> SupervisesAsync(PuglingDbContext db, int accountId, int? childId, CancellationToken ct) =>
         db.SupervisorLinks.AsNoTracking().AnyAsync(l => l.StudentId == childId
             && db.Set<AccountProfile>().Any(p => p.AccountId == accountId && p.Role == ProfileRole.Supervisor
-                && p.AdultId == l.SupervisorId), CancellationToken.None);
+                && p.AdultId == l.SupervisorId), ct);
 }

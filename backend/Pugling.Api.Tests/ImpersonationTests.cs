@@ -369,6 +369,67 @@ public class ImpersonationTests(PuglingWebAppFactory factory) : IClassFixture<Pu
     }
 
     /// <summary>
+    /// A child has several supervisors, and each view counts only its own rounds: another supervisor's view rounds and the
+    /// unowned view rounds from before the impersonator column are not this view's. Seeded today and still open, so they
+    /// would also be resumed. Red when <c>Rounds</c> takes every impersonated round (the view's first round reports 3).
+    /// </summary>
+    [Fact]
+    public async Task Ansicht_Zaehlt_Nicht_Die_Runden_Einer_Anderen_Ansicht()
+    {
+        var s = await SetupAsync();
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            db.PlanPositions.Single(p => p.Id == s.PositionId).Remediation = true;
+            var today = DateOnly.FromDateTime(factory.Clock.GetUtcNow().UtcDateTime);
+            foreach (var impersonator in new int?[] { int.MaxValue, null })
+                db.PracticeSessions.Add(new PracticeSession
+                {
+                    StudyPlanId = s.PlanId,
+                    PlanPositionId = s.PositionId,
+                    Day = today,
+                    Order = [0, 1, 2],
+                    Impersonated = true,
+                    ImpersonatorAccountId = impersonator,
+                });
+            db.SaveChanges();
+        }
+
+        var started = await s.View.PostAsJsonAsync(TestApi.PracticeBase(s.PlanId, s.PositionId), new { });
+        Assert.True(started.IsSuccessStatusCode, await started.Content.ReadAsStringAsync());
+
+        var round = (await started.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("remediation").GetProperty("round");
+        Assert.Equal(1, round.GetInt32());
+    }
+
+    /// <summary>
+    /// Each view resumes only its own open test attempt: one handed to another supervisor's account, or left without an
+    /// account (a view attempt from before the column), is not this view's. Red when <c>Attempts</c> takes every
+    /// impersonated attempt - the view would get the other one back instead of a fresh attempt.
+    /// </summary>
+    [Fact]
+    public async Task Ansicht_Setzt_Nicht_Den_Test_Einer_Anderen_Ansicht_Fort()
+    {
+        var s = await SetupAsync();
+        var baseUrl = TestsBase(s);
+        var seen = new List<int>();
+        foreach (var owner in new int?[] { int.MaxValue, null })
+        {
+            var attemptId = await TestApi.IdWithKeyAsync(await s.View.PostAsJsonAsync(baseUrl, new { }), "attemptId");
+            Assert.DoesNotContain(attemptId, seen);
+            seen.Add(attemptId);
+            using var scope = factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            db.TestAttempts.IgnoreQueryFilters().Single(t => t.Id == attemptId).ImpersonatorAccountId = owner;
+            db.SaveChanges();
+        }
+
+        var fresh = await TestApi.IdWithKeyAsync(await s.View.PostAsJsonAsync(baseUrl, new { }), "attemptId");
+
+        Assert.DoesNotContain(fresh, seen);
+    }
+
+    /// <summary>
     /// A view ends with the supervision: once the supervisor is removed from the child, the token issued before is refused.
     /// Red when the subject check looks at the account only - the removed supervisor keeps reading the child's arcade until
     /// the token expires.
