@@ -50036,9 +50036,13 @@
             "items": {
               "type": "boolean"
             }
+          },
+          "partlyRight": {
+            "type": "boolean",
+            "default": false
           }
         },
-        "description": "One card of a graded round, revealed after the round (Expected is the solution in hindsight).\nBox and DueOn are the card\u0027s place in its own position\u0027s Leitner box afterwards.\nSkipped marks a card that was not graded and moved nothing: no longer due (practised in its position\nmeanwhile), its position now carrying an open duty, no longer using Leitner or playing another exercise, or its\nexercise changed since the start. AccentSlip (B-624): wrong only by its diacritics on a position with\naccent leniency - WasCorrect stays false and nothing is paid, but the box held, as in the position\u0027s\nown practice.\nKnowledge (B-1158) is how the card\u0027s answer moved the knowledge grade of its word; \u0060null\u0060 for a\nskipped card.\nFieldResults (B-625): per field of a card with several fields, whether it hit a part."
+        "description": "One card of a graded round, revealed after the round (Expected is the solution in hindsight).\nBox and DueOn are the card\u0027s place in its own position\u0027s Leitner box afterwards.\nSkipped marks a card that was not graded and moved nothing: no longer due (practised in its position\nmeanwhile), its position now carrying an open duty, no longer using Leitner or playing another exercise, or its\nexercise changed since the start. AccentSlip (B-624): wrong only by its diacritics on a position with\naccent leniency - WasCorrect stays false and nothing is paid, but the box held, as in the position\u0027s\nown practice.\nKnowledge (B-1158) is how the card\u0027s answer moved the knowledge grade of its word; \u0060null\u0060 for a\nskipped card.\nFieldResults (B-625): per field of a card with several fields, whether it hit a part.\nPartlyRight (B-625): at least half of the fields hit - counted half like an accent slip, the box held\nand nothing was paid, as in the position\u0027s own practice."
       },
       "MixedReviewOverview": {
         "required": [

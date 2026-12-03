@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Pugling.Api.Data;
 using Pugling.Api.Models;
 
 namespace Pugling.Api.Tests;
@@ -510,4 +511,73 @@ public class MischrundeWertungTests(PuglingWebAppFactory factory) : MischrundeTe
         Assert.True(Read(db => db.ItemReviewEvents.Any(e => e.PlanPositionId == lenient && e.AccentSlip)));
         Assert.False(Read(db => db.ItemReviewEvents.Any(e => e.PlanPositionId == strict && e.AccentSlip)));
     }
+
+    /// <summary>
+    /// B-625, decision (c) corrected: the round writes the position's own box, so a partial answer of several fields counts
+    /// half as in the position's practice - three of four forms hold box 3 (due after box 3's interval) and pay nothing,
+    /// on a strict position too (the half from the parts does not hang on the accent switch). Red when the round grades the
+    /// partial answer as a plain miss (box 1).
+    /// </summary>
+    [Fact]
+    public async Task Teilantwort_Haelt_Den_Kasten_Wie_Im_Ueben()
+    {
+        var k = await KidAsync();
+        var (_, pos) = await PositionAsync(k);
+        Db(db =>
+        {
+            db.PlanPositions.Single(p => p.Id == pos).AccentLenient = false;
+            SetWord(db, pos, "quel / quelle / quels / quelles");
+        });
+        SetDue(pos, 0, Today);
+
+        var run = await StartAsync(k);
+        var result = await SubmitOkAsync(k, run, Parts(run, pos, "quel", "quelle", "quels", "quell"));
+
+        Assert.Equal((TestApi.ClimbedBox, (DateOnly?)Today.AddDays(4)), (Progress(pos, 0).Box, Progress(pos, 0).DueOn));
+        var item = result.GetProperty("items")[0];
+        Assert.False(item.GetProperty("wasCorrect").GetBoolean());
+        Assert.True(item.GetProperty("partlyRight").GetBoolean());
+        Assert.Equal(0, result.GetProperty("coinsAwarded").GetInt32());
+    }
+
+    /// <summary>
+    /// B-1460 in the round: fields wrong only in their accents count toward the half on a lenient position (box holds) and
+    /// not on a strict one (box 1) - the same as the position's practice. Red when the round ignores the leniency per field.
+    /// </summary>
+    [Fact]
+    public async Task Akzentfelder_Zaehlen_Nur_Auf_Milder_Position_Zur_Haelfte()
+    {
+        var k = await KidAsync();
+        var (_, lenient) = await PositionAsync(k);
+        var (_, strict) = await PositionAsync(k);
+        Db(db =>
+        {
+            db.PlanPositions.Single(p => p.Id == strict).AccentLenient = false;
+            SetWord(db, lenient, "dès que, aussitôt que");
+            SetWord(db, strict, "dès que, aussitôt que");
+        });
+        SetDue(lenient, 0, Today);
+        SetDue(strict, 0, Today);
+
+        var run = await StartAsync(k);
+        var result = await SubmitOkAsync(k, run, Parts(run, lenient, "des que", "aussitot que"), Parts(run, strict, "des que", "aussitot que"));
+
+        // The half comes from the accent fields, not from reading the whole text as one accent slip.
+        var mild = result.GetProperty("items").EnumerateArray().Single(i => i.GetProperty("positionId").GetInt32() == lenient);
+        Assert.True(mild.GetProperty("partlyRight").GetBoolean());
+        Assert.NotEqual(JsonValueKind.True, mild.GetProperty("accentSlip").ValueKind);
+
+        Assert.Equal(TestApi.ClimbedBox, Progress(lenient, 0).Box);
+        Assert.Equal(1, Progress(strict, 0).Box);
+    }
+
+    private static void SetWord(PuglingDbContext db, int positionId, string word)
+    {
+        var exerciseId = db.PlanPositions.Single(p => p.Id == positionId).ExerciseId;
+        var item = db.ExerciseItems.Where(i => i.ExerciseId == exerciseId).OrderBy(i => i.OrderIndex).First();
+        db.Vocabularies.Single(v => v.Id == item.VocabularyId).Word = word;
+    }
+
+    private static object Parts(JsonElement run, int positionId, params string[] fields) =>
+        new { cardId = CardOf(run, positionId).GetProperty("cardId").GetInt32(), givenParts = fields, wasKnown = (bool?)null };
 }

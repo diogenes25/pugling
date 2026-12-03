@@ -190,3 +190,36 @@ neue Route, kein neuer Fehlercode; OpenAPI unverändert.
   Teilantwort (3 von 4, oder B-1460-Akzentfelder) hält im Üben den Kasten, in der Mischrunde fällt sie auf Kasten 1.
   „Belohnungsrunde ohne Kasten“ stimmt nur für den Bonus. Nicht selbst entschieden – Frage an die Orchestrierung.
 - Zähler 1b: 0 (der 🟡-Fund zählt erst, wenn seine Behebung Code ändert).
+- **Antwort der Orchestrierung zur Mischrunde:** (c) war falsch begründet; die Mischrunde wertet eine Teilantwort ab
+  der Hälfte halb wie im Üben, Akzentfelder nur mit `AccentLenient`, der Bonus bleibt binär. Gebaut:
+  `MixedReviewService` ruft `GradeTyped` mit derselben `FieldParts`-Regel und geht bei `AtLeastHalf` über
+  `ApplyAccentSlip`; `MixedReviewOutcome.PartlyRight` (additiv) trägt es zur Anzeige, `ErgebnisZeile` zeigt ✏️ und
+  „nicht alle Formen – zählt halb“. Rote Probe (vor dem Fix): `Teilantwort_Haelt_Den_Kasten_Wie_Im_Ueben` erwartet
+  Kasten 3 / fällig 06.12.2026, gemessen Kasten 1 / 02.12.2026; `Akzentfelder_Zaehlen_Nur_Auf_Milder_Position_Zur_Haelfte`
+  erwartet 3, gemessen 1. Danach 84/84 in Mischrunde + EingabefeldJeTeil. Vitest-Fall für die Anzeige in
+  `Antwortfelder.test.tsx`.
+- **Zähler 1b: 1** (Mischrunde-Fund, Freigabe der Orchestrierung).
+- Mutanten zum Mischrunde-Fix (Skript `mutant-probe.py`, gemessen an `bc6a7a1c + Arbeitsbaum geändert`):
+
+  | Mutante | Stelle | erwartet | gemessen |
+  |---|---|---|---|
+  | MX1 Teilantwort zählt nicht halb | `MixedReviewService.cs:245` | rot | rot (`Teilantwort_Haelt_Den_Kasten_Wie_Im_Ueben`) |
+  | MX2 Akzentfelder auch ohne `AccentLenient` | `MixedReviewService.cs:244` | rot | rot (`Akzentfelder_Zaehlen_Nur_Auf_Milder_Position_Zur_Haelfte`) |
+  | FX1 Anzeige übergeht `teilweise` | `ErgebnisZeile.tsx:43` | rot | rot (Vitest „Mischrunde eine Teilantwort als halb“) |
+
+  Unbewacht bleibt die eine Zeile `teilweise={o.partlyRight ?? false}` in `SohnMischrunde.tsx` (kein nachgebauter
+  Bildschirm in Vitest; die E2E `mischrunde` spielt keine Teilantwort) – siehe Re-Review, dort nachgezogen.
+- Re-Review `frontend-reviewer` zum Mischrunde-Fix: 🟡 1 der Hinweis „zählt halb“ stand nur für den Screenreader (Feld-
+  Zweig) bzw. fehlte im Zweig ohne Feldurteile; 🟡 2 der Test fand den `sr-only`-Text und blieb so grün; 🟢 3 das
+  Durchreichen in `SohnMischrunde` unbewacht (ohne Zählung mitgenommen). Behoben: sichtbare Zeile `.falsch` in beiden
+  Zweigen, Tests prüfen `{ selector: ".falsch" }`, neuer Fall über `<Ergebnis>` in `SohnMischrunde.test.tsx`.
+  Mutanten FX2 (Feld-Zweig, `ErgebnisZeile.tsx:49`), FX3 (ohne Feldurteile, `:54`), FX4 (Durchreichen,
+  `SohnMischrunde.tsx:270`) – je rot am benannten Fall, Grundlinie danach grün.
+- Re-Review `pugling-reviewer` zum Mischrunde-Fix: kein 🔴; Wirkung wie im Üben bestätigt (Kasten hält, keine Münzen,
+  kein `AccentSlip`-Flag am Item, keine Doppelwertung, nur getippte Stufen). 🟡 Kommentar in
+  `ExercisePreviewService.cs:95` nannte die Mischrunde noch binär → berichtigt. 🟢 Test prüft nur den Kasten → schärfer:
+  die milde Zeile trägt `partlyRight` und kein `accentSlip` (ohne Zählung). 🟢 doppeltes `GradeTyped` nur zur Kenntnis.
+- Suite (Release) 3216/3216 vor den Kommentar-/Test-Nachzügen, danach Mischrunde + EingabefeldJeTeil 70/70 (Debug);
+  Vitest 1688/1688 vor dem Frontend-Re-Review-Fix, danach betroffene Dateien 47/47; E2E (5222/5192) `mehrere-formen`,
+  `mischrunde`, `lektion`, `bonus`, `sonderzeichen`: **5 passed** (Zeile gelesen).
+- **Zähler 1b: 4** (Mischrunde-Fund + zwei 🟡 Frontend + ein 🟡 Backend) – unter der Grenze.

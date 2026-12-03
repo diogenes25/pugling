@@ -153,4 +153,19 @@ describe("Ergebnis je Feld (AK 7)", () => {
     expect(zeilen[0].className).toBe("richtig");
     expect(zeilen[1].className).toBe("falsch");
   });
+
+  it("zeigt in der Mischrunde eine Teilantwort als halb (Orchestrierung zu B-625 c)", () => {
+    // Rot, wenn die Zeile `teilweise` übergeht (❌ statt ✏️) oder den Hinweis nur dem Screenreader sagt (Re-Review):
+    // der Kasten hielt wie im Üben, das Kind soll es sehen.
+    const { container } = render(<ErgebnisZeile expected="quel / quelle" givenAnswer="quel / quell" wasCorrect={false}
+      teilweise zeigeAntwort feldErgebnisse={[true, false]} />);
+    expect(container.querySelector("[aria-hidden]")?.textContent).toBe("✏️");
+    expect(screen.getByText("nicht alle Formen – zählt halb", { selector: ".falsch" })).toBeTruthy();
+  });
+
+  it("nennt die Teilantwort auch ohne Ergebnis je Feld", () => {
+    // Rot, wenn der Zweig ohne Feldurteile (Anzahl passt nicht, Review F4) den Hinweis nicht anhängt.
+    render(<ErgebnisZeile expected="quel / quelle" givenAnswer="quel" wasCorrect={false} teilweise zeigeAntwort />);
+    expect(screen.getByText(/nicht alle Formen – zählt halb/, { selector: ".falsch" })).toBeTruthy();
+  });
 });

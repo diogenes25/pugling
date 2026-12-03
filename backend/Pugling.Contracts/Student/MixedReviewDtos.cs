@@ -60,7 +60,10 @@ public record MixedReviewResult(int RunId, int Total, int Correct, int CoinsAwar
 /// <paramref name="Knowledge"/> (B-1158) is how the card's answer moved the knowledge grade of its word; <c>null</c> for a
 /// skipped card.
 /// <paramref name="FieldResults"/> (B-625): per field of a card with several fields, whether it hit a part.
+/// <paramref name="PartlyRight"/> (B-625): at least half of the fields hit - counted half like an accent slip, the box held
+/// and nothing was paid, as in the position's own practice.
 /// </summary>
 public record MixedReviewOutcome(int CardId, int PositionId, string ExerciseTitle, string? Prompt, string Expected,
     string? GivenAnswer, bool WasCorrect, bool Skipped, int CoinsAwarded, int? Box, DateOnly? DueOn, int? GapIndex,
-    bool AccentSlip = false, KnowledgeJump? Knowledge = null, IReadOnlyList<bool>? FieldResults = null);
+    bool AccentSlip = false, KnowledgeJump? Knowledge = null, IReadOnlyList<bool>? FieldResults = null,
+    bool PartlyRight = false);

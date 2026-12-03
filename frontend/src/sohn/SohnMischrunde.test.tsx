@@ -152,6 +152,17 @@ describe("Mischrunde – Ergebnis mit Deckelstand (B-766 AK 3)", () => {
     expect(screen.getByText(/nur der Akzent – zählt halb/, { selector: ".falsch" })).toBeTruthy();
   });
 
+  // B-625: eine Teilantwort ab der Hälfte zählte halb wie im Üben. Rot, wenn das Ergebnis `partlyRight` nicht an die
+  // Zeile reicht.
+  it("nennt die Teilantwort als halb gewertet", () => {
+    const items = [{ cardId: 1, positionId: 3, exerciseTitle: "Formen", prompt: "welcher", expected: "quel / quelle",
+      givenAnswer: "quel / quell", wasCorrect: false, skipped: false, coinsAwarded: 0, box: 4, dueOn: "2026-11-30", gapIndex: null,
+      fieldResults: [true, false], partlyRight: true }];
+    render(<Ergebnis result={ergebnis({ items, total: 1, correct: 0, coinsAwarded: 0, coinsEarned: 0 } as Partial<MixedReviewResult>)}
+      getippt={[1]} onZurueck={() => {}} skin={DEFAULT_SKIN} />);
+    expect(screen.getByText("nicht alle Formen – zählt halb", { selector: ".falsch" })).toBeTruthy();
+  });
+
   // Rot, wenn das Ergebnis jeden Treffer ohne Münzen für „heute schon gesehen" hält: selbst eingeschätzte Karten zahlen nie.
   it("nennt bei nur selbst eingeschätzten Treffern deren eigenen Grund", () => {
     render(<Ergebnis result={ergebnis({ coinsAwarded: 0, coinsEarned: 0 })} getippt={[]} onZurueck={() => {}} skin={DEFAULT_SKIN} />);

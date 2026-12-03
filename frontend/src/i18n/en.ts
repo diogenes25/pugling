@@ -624,6 +624,7 @@ export const en = {
       notNamed: "not named",
       misspelled: "Misspelled",
       accentSlip: "only the accent – counts half",
+      partlyRight: "not every form – counts half",
       answerYou: "You: {{given}}",
       answerNone: "You: –",
       answerRight: "Right: {{expected}}",

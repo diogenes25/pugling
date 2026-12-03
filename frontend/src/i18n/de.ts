@@ -654,6 +654,7 @@ export const de = {
       notNamed: "nicht genannt",
       misspelled: "Falsch geschrieben",
       accentSlip: "nur der Akzent – zählt halb",
+      partlyRight: "nicht alle Formen – zählt halb",
       answerYou: "Du: {{given}}",
       answerNone: "Du: –",
       answerRight: "Richtig: {{expected}}",

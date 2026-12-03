@@ -227,8 +227,11 @@ derselben Zerlegung.
   Mutantenproben je AK stehen noch aus (nach den Fixes).
 - **2026-12-03** — Antworten der Orchestrierung, stellvertretend für den Vater („Ja, wie zuvor“): (a) Akzent je Feld →
   [B-1460](B-1460-akzent-toleranz-je-feld.md), im selben Sprint gebaut. (b) Die Teilwertung „halb“ ab der Hälfte der
-  Felder gilt **unabhängig** von `AccentLenient` – Entscheidung 3 bindet sie nicht an den Schalter. (c) Mischrunde
-  und Bonus werten Teilantworten **bewusst binär**: Belohnungsrunden ohne Kasten. (d) Die nicht erleichterte
+  Felder gilt **unabhängig** von `AccentLenient` – Entscheidung 3 bindet sie nicht an den Schalter. (c) ~~Mischrunde
+  und Bonus werten Teilantworten bewusst binär~~ – **berichtigt am selben Tag** (die Prämisse „ohne Kasten“ trug nur
+  für den Bonus): in der **Mischrunde** zählt eine Teilantwort ab der Hälfte **halb wie im Üben** (Kasten hält, keine
+  Münzen, Combo hält; Akzentfelder nur auf einer Position mit `AccentLenient`). Der **Bonus** bleibt binär, weil er
+  keinen Kasten schreibt. (d) Die nicht erleichterte
   Lernkarte behält **ein** Feld (der Server zerlegt die Zeile); Entscheidung 2 zählt die Lernkarte nicht auf, sie ist
   Einführung, keine Tipp-Stufe. (e) Die Retro-Regel (Aufrufer-/Wertungsstellen-Liste im Brief) landet die
   Orchestrierung nach dem Merge im `pm-loop`.

@@ -213,6 +213,7 @@ public class MixedReviewService(PuglingDbContext db, PositionProgressService pro
         var now = time.GetUtcNow().UtcDateTime;
         var earned = new Dictionary<int, int>();
         var accentSlips = new HashSet<int>();
+        var partlyRight = new HashSet<int>();
         // B-1158: how each card's answer moved the knowledge grade of its word.
         var knowledge = new Dictionary<int, KnowledgeJump>();
         foreach (var (card, pos, exercise, type, prog) in gradable)
@@ -237,10 +238,15 @@ public class MixedReviewService(PuglingDbContext db, PositionProgressService pro
             // the box and pays nothing (only hits pay below).
             var accentSlip = verified && !verdict.WasCorrect && pos.AccentLenient
                 && grader.IsAccentSlip(given?.GivenAnswer, asked);
-            if (accentSlip)
+            // B-625: for the same reason a partial answer of several fields counts half as in the practice - at least half
+            // of the parts hit, accent-only fields toward the half on a lenient position (B-1460).
+            var partly = verified && !verdict.WasCorrect && grader.GradeTyped(given?.GivenAnswer, asked,
+                PositionPlayService.FieldParts(exercise.ConfigJson, stagedCards, asked, type, cardStage), pos.AccentLenient).AtLeastHalf;
+            if (accentSlip || partly)
             {
                 play.ApplyAccentSlip(pos, prog, today, now);
-                accentSlips.Add(card.Id);
+                if (accentSlip) accentSlips.Add(card.Id);
+                if (partly) partlyRight.Add(card.Id);
             }
             else play.ApplyReview(pos, prog, verdict.WasCorrect, verified, today, now);
             // A claim moves the box like a review but is none for the score (pattern of the practice's self-assessment).
@@ -311,7 +317,7 @@ public class MixedReviewService(PuglingDbContext db, PositionProgressService pro
             outcomes.Add(new MixedReviewOutcome(card.Id, card.PlanPositionId, title, verdict?.Prompt, verdict?.Expected ?? "",
                 card.GivenAnswer, card.WasCorrect == true, card.WasCorrect is null, card.CoinsAwarded,
                 prog?.Box, prog?.DueOn, verdict?.GapIndex, accentSlips.Contains(card.Id), knowledge.GetValueOrDefault(card.Id),
-                verdict?.FieldResults));
+                verdict?.FieldResults, partlyRight.Contains(card.Id)));
         }
         var total = run.Cards.Count(c => c.WasCorrect is not null);
         var sumEarned = earned.Values.Sum();

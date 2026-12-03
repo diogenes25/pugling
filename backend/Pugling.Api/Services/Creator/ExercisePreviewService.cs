@@ -92,7 +92,8 @@ public class ExercisePreviewService(ExerciseContentResolver content, AnswerGrade
             byIndex.TryGetValue(item.Index, out var answer);
             // B-625: the fields of a card with several parts are graded as one joined text, per field.
             var given = AnswerGrader.Joined(answer?.GivenAnswer, answer?.GivenParts);
-            // Bonus and mixed review grade through here and stay all-or-nothing (B-625): rounds without a box, no half.
+            // The verdict is all-or-nothing (B-625): the bonus keeps it, the mixed review counts a half itself against
+            // the position's box (MixedReviewService).
             var grade = typed
                 ? grader.GradeTyped(given, item, PositionPlayService.FieldParts(configJson, staged, item, type, cardStage),
                     accentLenient: false)
