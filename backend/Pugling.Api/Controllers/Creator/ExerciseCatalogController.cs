@@ -146,6 +146,8 @@ public class ExerciseCatalogController(PuglingDbContext db, ExerciseTypeRegistry
                 // B-700: the build path, so a unit listing shows which exercises are prerequisites of which.
                 e.BuildLevel, e.BuildTargetExerciseId,
                 // B-1453: words, not cards - the unit of the lower bound on assigning, which ItemCount does not share.
+                // The same count as above runs as a second subquery: EF does not share one between two client calls, an
+                // intermediate Select included (it is inlined). Both are index-only counts on (ExerciseId, OrderIndex).
                 WordCountOf(registry, e.Type, db.ExerciseItems.Count(i => i.ExerciseId == e.Id))))
             .ToPagedListAsync(Response, skip, take, ct);
     }

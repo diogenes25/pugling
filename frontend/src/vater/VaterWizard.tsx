@@ -384,7 +384,7 @@ export function VaterWizard() {
    */
   async function finish() {
     /*
-     * B-1453: eine Vokabelliste unter fünf Wörtern nimmt der Server nur auf ausdrückliche Rückfrage (B-596). Einmal vor dem
+     * B-1453: eine Vokabelliste unter der Untergrenze des Typs nimmt der Server nur auf ausdrückliche Rückfrage (B-596). Einmal vor dem
      * Anlegen gefragt – nicht mitten darin, wo der Plan schon stünde und die Liste fehlte. Abbrechen ändert nichts.
      */
     // Nach einem Teilfehler nur die noch nicht angelegten – eine schon zugewiesene Liste überspringt der zweite Anlauf ohnehin.
