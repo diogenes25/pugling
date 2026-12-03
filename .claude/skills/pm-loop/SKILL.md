@@ -100,8 +100,10 @@ parameter without a default.
 block's height and where the first path node lands at 375 px – and runs the full E2E suite, not a pick
 (B-220: 19 rows pushed the son's path three screens down; the tests' children had a handful of positions).
 
-**A new rule over data the supervisor enters (exams, timetable, pauses) gets a dry run on the copy's real
-rows before its tests** – real rows hold shapes the tests don't, such as an exam without exercises.
+**A new rule over data the supervisor enters or imports (exams, timetable, pauses) gets a dry run on the copy's real
+rows before its tests** – real rows hold shapes the tests don't, such as an exam without exercises. A writer replacing
+rows from a fetched window keeps what the window could not show, and a snapshot read as "now" carries its age: test the
+empty fetch, a gap and a stale row first (B-1445/B-1447).
 
 **The brief names three neighbours per new sink or newly read field** (retro 2026-12-03, runs a/c): every other
 **writer** of the field and when it writes (`PATCH scheduledDate` was the missed second writer, B-1402); every rule

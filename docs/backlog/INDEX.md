@@ -12,25 +12,24 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 <!-- backlog-index:start -->
 <!-- Erzeugt von .claude/scripts/backlog-index.sh — nicht von Hand pflegen. -->
 
-### Offen (97)
+### Offen (96)
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [B-1202](B-1202-planer-nach-dem-stichtag-ausschalten.md) | Darf der Vater den Planer nach dem Stichtag wieder ausschalten? | Frage | `idee` | P1 | — | beides | — |
 | [B-1260](B-1260-taeglicher-hausaufgaben-import-aus-webuntis.md) | Werktags um 14 Uhr die WebUntis-Hausaufgaben je Fach als Tagesaufgabe übernehmen, das Kind bestätigt mit „Ja“ | Wunsch | `in-arbeit` | P1 | M | beides | Migration |
+| [B-1445](B-1445-stundenplan-aus-webuntis-lesen.md) | Stundenplan aus WebUntis lesen | Wunsch | `in-arbeit` | P1 | M | beides | Migration |
+| [B-1447](B-1447-tagesvorschau-morgen-je-kind.md) | Tagesvorschau „morgen“ je Kind | Wunsch | `in-arbeit` | P1 | M | beides | — |
 | [B-1205](B-1205-bonusaufgabe-im-scharfen-planer.md) | Der scharfe Planer schlägt eine Bonusaufgabe vor | Wunsch | `geschaetzt` | P1 | M | beides | Migration |
 | [B-580](B-580-plan-aus-unit.md) | Plan aus Unit: ein Kapitel wird in einem Schritt zum Vier-Wochen-Plan | Wunsch | `geschaetzt` | P1 | L | beides | — |
 | [B-621](B-621-stundenplan-pflicht-backend.md) | Der Stundenplan erzeugt eine Pflicht: Taktung „Stundenplan“ und Obergrenze je Tag (Backend) | Wunsch | `geschaetzt` | P1 | L | backend | Migration + Vertrag |
 | [B-622](B-622-stundenplan-pflicht-vater-web-und-sohn-app.md) | Die Stundenplan-Pflicht im Vater-Web einstellen und in der Sohn-App begründen | Wunsch | `geschaetzt` | P1 | M | frontend | — |
 | [B-703](B-703-ki-creator-erzeugt-vorstufen.md) | Der KI-Creator erzeugt zu einer Ziel-Übung leichtere Vorstufen | Wunsch | `geschaetzt` | P1 | M | backend | — |
 | [B-1204](B-1204-vater-legt-eine-tagesaufgabe-dazu.md) | Der Vater legt eine eigene Tagesaufgabe dazu | Wunsch | `ausformuliert` | P1 | — | beides | Migration |
+| [B-1446](B-1446-stundenplan-aus-datei-importieren.md) | Stundenplan aus Datei importieren | Wunsch | `ausformuliert` | P1 | — | beides | — |
+| [B-1448](B-1448-hausaufgaben-check-vor-schulbeginn.md) | Hausaufgaben-Check vor Schulbeginn | Wunsch | `ausformuliert` | P1 | — | backend | — |
 | [B-1154](B-1154-beute-bildschirm-nach-jeder-sitzung.md) | Beute-Bildschirm: jede Sitzung endet mit sichtbarer Belohnung | Wunsch | `idee` | P1 | — | beides | — |
 | [B-1156](B-1156-lern-level-mit-xp-balken.md) | Lern-Level je Kind mit XP-Balken auf jeder Sohn-Seite | Wunsch | `idee` | P1 | — | beides | — |
-| [B-1445](B-1445-stundenplan-aus-webuntis-lesen.md) | Stundenplan aus WebUntis lesen | Wunsch | `idee` | P1 | — | backend | — |
-| [B-1446](B-1446-stundenplan-aus-datei-importieren.md) | Stundenplan aus Datei importieren | Wunsch | `idee` | P1 | — | beides | — |
-| [B-1447](B-1447-tagesvorschau-morgen-je-kind.md) | Tagesvorschau „morgen“ je Kind | Wunsch | `idee` | P1 | — | beides | — |
-| [B-1448](B-1448-hausaufgaben-check-vor-schulbeginn.md) | Hausaufgaben-Check vor Schulbeginn | Wunsch | `idee` | P1 | — | backend | — |
-| [B-1449](B-1449-klassenarbeit-vorrang-im-tagesplaner.md) | Klassenarbeit-Vorrang im Tagesplaner | Wunsch | `idee` | P1 | — | backend | — |
 | [B-748](B-748-vater-morgenuebersicht-tagesmission-lernstand-klausurchance.md) | Vater-Übersicht: Tagesmission geschafft? Lernstand? Chance auf die nächste Klausur? | Wunsch | `idee` | P1 | — | — | — |
 | [B-1047](B-1047-turmspiel-schilder-ueberdecken-sich.md) | Turmspiel: Schilder, HUD und Banner überdecken sich und den Helden | Defekt | `idee` | P2 | — | game | — |
 | [B-31](B-31-geraete-vorbehalt-klang.md) | Geräte-Vorbehalt: Klang und Haptik am echten Handy gegenhören | Frage | `geschaetzt` | P2 | XS | frontend | — |
@@ -115,7 +114,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1153](B-1153-pflichtkalender-liest-ganze-malus-historie.md) | `DutyCalendar.ForChildAsync` liest die ganze Malus- und Tagesplan-Historie des Kindes | Verbesserung | `idee` | P3 | — | backend | — |
 
 <details>
-<summary>Abgenommen (715)</summary>
+<summary>Abgenommen (716)</summary>
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -227,6 +226,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1431](B-1431-zusammenfassung-datum-im-zahlencheck.md) | Der Zahlencheck der Tageszusammenfassung verwirft das Datum, das er dem Modell selbst zeigt | Defekt | `abgenommen` | P3 | XS | backend | — |
 | [B-1432](B-1432-zusammenfassung-nach-nachtrag-veraltet.md) | Eine Tageszusammenfassung bleibt stehen, wenn der Tag durch einen Nachtrag neu berechnet wird | Wunsch | `abgenommen` | P3 | S | beides | — |
 | [B-144](B-144-fach-loeschen-trifft-reihen-lautlos.md) | Ein Fach zu löschen löscht Meilensteine und Stundenpläne des Kindes | Defekt | `abgenommen` | P3 | M | beides | Migration |
+| [B-1449](B-1449-klassenarbeit-vorrang-im-tagesplaner.md) | Klassenarbeit-Vorrang im Tagesplaner | Wunsch | `abgenommen` | P1 | S | backend | — |
 | [B-145](B-145-fach-umbenennen-laesst-namen-stehen.md) | Ein umbenanntes Fach lässt seinen Namen in drei Tabellen stehen | Defekt | `abgenommen` | P3 | S | backend | — |
 | [B-1450](B-1450-ki-plan-buchliste-unter-fuenf-woertern.md) | Der KI-Planer weist eine Buch-Wortliste unter fünf Wörtern nicht mehr zu | Defekt | `abgenommen` | P2 | XS | backend | — |
 | [B-1451](B-1451-ki-assign-kurze-liste.md) | `assign` bricht an einer Vokabelübung unter fünf Wörtern mitten im Lauf ab | Defekt | `abgenommen` | P2 | S | backend | — |
@@ -837,7 +837,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 
 </details>
 
-### Wartet auf Zutun von außen (13)
+### Wartet auf Zutun von außen (17)
 
 Diese Stories kommen **im Repo nicht weiter** — es fehlt ein Schritt, den nur ein Mensch
 oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird gerade gebaut".
@@ -849,6 +849,10 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-1220](B-1220-vokabelbestand-nachfuellen.md) | Vokabelbestand nachfüllen: Wortart und Formen für die echte DB | `geschaetzt` | Stichprobe des Vaters je Buch und seine Freigabe für den Lauf gegen die echte DB |
 | [B-1260](B-1260-taeglicher-hausaufgaben-import-aus-webuntis.md) | Werktags um 14 Uhr die WebUntis-Hausaufgaben je Fach als Tagesaufgabe übernehmen, das Kind bestätigt mit „Ja“ | `in-arbeit` | Vater: Heimnetz-Neustart (turmspiel-gdscript trägt B-1260), Schulzugang in der echten DB einrichten (bisher keiner), dann echter Lauf (Mo–Fr ab 14 Uhr oder „Jetzt übernehmen“) und ein „Ja“ in der Sohn-App |
 | [B-1433](B-1433-naechtliche-aufgabenplanung-ki-creator.md) | Die Windows-Aufgabenplanung startet nachts Förder-Übung und Zusammenfassung je Kind | `idee` | Abnahme von B-739 und Merge nach main |
+| [B-1445](B-1445-stundenplan-aus-webuntis-lesen.md) | Stundenplan aus WebUntis lesen | `in-arbeit` | Mensch: Klick-Rollengang Vater-Web (Knopf „Aus WebUntis übernehmen“, Herkunft/Thema am Eintrag); Probe gegen den echten WebUntis-Zugang, sobald einer hinterlegt ist |
+| [B-1446](B-1446-stundenplan-aus-datei-importieren.md) | Stundenplan aus Datei importieren | `ausformuliert` | Vater: welches Dateiformat (WebUntis-Export, CSV, iCal) er liefern kann – mit einer Beispieldatei |
+| [B-1447](B-1447-tagesvorschau-morgen-je-kind.md) | Tagesvorschau „morgen“ je Kind | `in-arbeit` | Mensch: Klick-Rollengang Vater-Web („Morgen in der Schule“ im Stundenplan) und Sohn-App (Karte auf der Startseite) |
+| [B-1448](B-1448-hausaufgaben-check-vor-schulbeginn.md) | Hausaufgaben-Check vor Schulbeginn | `ausformuliert` | Vater: Zeitpunkt des Checks, Herkunft der Vorab-Übung und ihr Weg in den Tag (Offene Punkte 1–3) |
 | [B-31](B-31-geraete-vorbehalt-klang.md) | Geräte-Vorbehalt: Klang und Haptik am echten Handy gegenhören | `geschaetzt` | ein echtes Handy — Klang und Haptik sind nicht maschinell zu beurteilen |
 | [B-580](B-580-plan-aus-unit.md) | Plan aus Unit: ein Kapitel wird in einem Schritt zum Vier-Wochen-Plan | `geschaetzt` | Vater: gilt B-580 nach dem Leitbild Privatlehrer noch? |
 | [B-586](B-586-kind-fragt-den-betreuer-zur-aufgabe.md) | Das Kind stellt zur aktuellen Aufgabe eine Frage an seine Betreuer und bekommt die Antwort in der App | `geschaetzt` | Z3 (Absender Lehrer-Agent, Rollenschnitt) offen; Z1 und Z2 mit Empfehlung entschieden |
@@ -860,7 +864,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 
 ### Nach der Abnahme entgangen (233)
 
-**Nachgeschaut: 622 von 715 abgenommenen** — und in 203 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 93 sind **unbeobachtet**, nicht sauber.
+**Nachgeschaut: 624 von 716 abgenommenen** — und in 203 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 92 sind **unbeobachtet**, nicht sauber.
 
 | Defekt | Titel | Entgangen bei | Stufe |
 | --- | --- | --- | --- |
@@ -1099,7 +1103,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-993](B-993-leerzeichen-um-den-schraegstrich.md) | Ein Leerzeichen am Schrägstrich kostet die Karte | [B-626] | `abgenommen` |
 
 <details>
-<summary>Nie nachgeschaut (93) — Arbeitsvorrat der Nachschau</summary>
+<summary>Nie nachgeschaut (92) — Arbeitsvorrat der Nachschau</summary>
 
 Abgenommen, aber nach der Abnahme nie wieder angesehen. Wer hier einen Blick tut, setzt
 danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst zählt der Blick nicht.
@@ -1121,10 +1125,8 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-1159](B-1159-turmspiel-turm-verbessern-durch-schreiben.md) | Turmspiel: ein Turm wird erst besser, wenn seine Vokabeln aufgeschrieben wurden |
 | [B-1221](B-1221-birkenbihl-verankern-faltet-nicht.md) | Birkenbihl-Verankern legt Dubletten an (Großschreibung, Artikel) |
 | [B-1222](B-1222-vokabel-batch-patch-halb-angewendet.md) | `PATCH creator/vocabulary/batch` speichert einen abgewiesenen Eintrag halb mit |
-| [B-1242](B-1242-tagesaufgabe-notfound-mit-code.md) | Streichen einer unbekannten Tagesaufgabe: 404 mit Code statt nacktem NotFound |
 | [B-1243](B-1243-birkenbihl-editor-vertragstypen.md) | Birkenbihl-Editor: Satz- und Config-Typen aus dem Vertrag statt von Hand |
 | [B-1247](B-1247-auswertung-zeigt-ruhenden-malus.md) | Die Auswertung sagt, wenn eine verpasste Pflicht keinen Malus kostet, weil der Plan nie geöffnet wurde |
-| [B-1301](B-1301-e2e-naht-fuer-scharfen-tagesplan.md) | Eine E2E-Spec kann keinen scharfen Tagesplan mit Aufgaben herstellen |
 | [B-1303](B-1303-doku-kennt-den-einzug-nicht.md) | Wiki, Tutorial und Domänen-Doku kennen den Einzug nicht und nennen die alten Regeln |
 | [B-1310](B-1310-abdeckungs-ratsche-macht-die-suite-rot.md) | Die Abdeckungs-Ratsche macht `dotnet test` rot, obwohl alle Tests bestehen |
 | [B-1311](B-1311-regel-10-sperrt-grammatik-luecken.md) | Regel 10 des KI-Creators verlangt für jede Lücke ein Wort der Wortliste – auch im Grammatik-Lückentext |
@@ -1143,6 +1145,7 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-1430](B-1430-zusammenfassung-ausserhalb-des-fensters.md) | `PUT …/evaluations/{day}/summary` nimmt einen Tag außerhalb des 28-Tage-Fensters an, wenn er noch Zeilen hat |
 | [B-1431](B-1431-zusammenfassung-datum-im-zahlencheck.md) | Der Zahlencheck der Tageszusammenfassung verwirft das Datum, das er dem Modell selbst zeigt |
 | [B-1432](B-1432-zusammenfassung-nach-nachtrag-veraltet.md) | Eine Tageszusammenfassung bleibt stehen, wenn der Tag durch einen Nachtrag neu berechnet wird |
+| [B-1449](B-1449-klassenarbeit-vorrang-im-tagesplaner.md) | Klassenarbeit-Vorrang im Tagesplaner |
 | [B-1450](B-1450-ki-plan-buchliste-unter-fuenf-woertern.md) | Der KI-Planer weist eine Buch-Wortliste unter fünf Wörtern nicht mehr zu |
 | [B-1451](B-1451-ki-assign-kurze-liste.md) | `assign` bricht an einer Vokabelübung unter fünf Wörtern mitten im Lauf ab |
 | [B-1452](B-1452-b596-feinschliff.md) | Feinschliff an B-596: Rückfrage nur bei „zu kurz“, Ausweg bei Tags, Testnaht |
@@ -1267,6 +1270,11 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1432](B-1432-zusammenfassung-nach-nachtrag-veraltet.md) | `abgenommen` | Abschnitt „Schätzung" |
 | [B-1433](B-1433-naechtliche-aufgabenplanung-ki-creator.md) | `idee` | `unverifiziert: true` |
 | [B-1441](B-1441-waechter-jahreszahl-in-arcade-tests.md) | `idee` | `unverifiziert: true` |
+| [B-1445](B-1445-stundenplan-aus-webuntis-lesen.md) | `in-arbeit` | Abschnitt „User Story" |
+| [B-1446](B-1446-stundenplan-aus-datei-importieren.md) | `ausformuliert` | Abschnitt „User Story" |
+| [B-1447](B-1447-tagesvorschau-morgen-je-kind.md) | `in-arbeit` | Abschnitt „User Story" |
+| [B-1448](B-1448-hausaufgaben-check-vor-schulbeginn.md) | `ausformuliert` | Abschnitt „User Story" |
+| [B-1449](B-1449-klassenarbeit-vorrang-im-tagesplaner.md) | `abgenommen` | Abschnitt „User Story" |
 | [B-1450](B-1450-ki-plan-buchliste-unter-fuenf-woertern.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-1451](B-1451-ki-assign-kurze-liste.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-1452](B-1452-b596-feinschliff.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |

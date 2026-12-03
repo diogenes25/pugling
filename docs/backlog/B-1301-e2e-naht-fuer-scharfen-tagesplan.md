@@ -9,6 +9,7 @@ wo: beides
 migration: nein
 vertragsbruch: nein
 quelle: docs/pm-sitzung-2026-12-01-nachtlauf.md
+nachgeschaut: 2026-12-03
 grund: ""
 ersetzt_durch: []
 ---
@@ -123,3 +124,4 @@ nicht herstellbar – der Stichtag löscht die Positionen, bevor er den Plan bau
   - Backend-Suite 3168/3168, Vitest 1676/1676.
   - Review: `pugling-reviewer` und `frontend-reviewer`, Zähler 4 ≤ 5. Rollengang Vater/Sohn ist die Spec selbst.
   - Bekannter Preis (Entscheidung 4): Ein Lauf über deutsche Mitternacht lässt die Spec mit genanntem Grund scheitern.
+- **2026-12-03** — Nachschau (Nachtlauf Stundenplan, Retrospektive): gegen den Code geprüft, sauber – `PlannerChildSeed` legt keine Klassenarbeiten an, der neue Bündel-Vorrang (B-1449) ändert den E2E-Startzustand nicht.

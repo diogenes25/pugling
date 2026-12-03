@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/lehrplan, rolle/supervisor]
+tags: [typ/story, status/in-arbeit, bereich/lehrplan, rolle/supervisor]
 aliases: [Stundenplan aus WebUntis lesen]
-status: geschaetzt
+status: in-arbeit
 prio: P1
 art: Wunsch
 groesse: M
@@ -9,6 +9,7 @@ wo: beides
 migration: ja
 vertragsbruch: nein
 quelle: docs/plan-stundenplan-tagesvorbereitung.md (Chat 2026-12-03, Schritt 1 N1)
+wartet_auf: "Mensch: Klick-Rollengang Vater-Web (Knopf „Aus WebUntis übernehmen“, Herkunft/Thema am Eintrag); Probe gegen den echten WebUntis-Zugang, sobald einer hinterlegt ist"
 grund: ""
 ersetzt_durch: []
 ---
@@ -62,20 +63,22 @@ Schulzugang rechnen muss; also **Migration**, die Bestandszeilen als `Manual` ü
 
 Endpunkt in WebUntis: JSON-RPC `getTimetable` mit `element = {id: StudentId, type: 5}` – derselbe RPC-Pfad und dieselbe
 Sitzung wie `authenticate`, offiziell dokumentiert (WebUntis JSON-RPC-Schnittstelle). Abgesagte Stunden (`code: cancelled`)
-zählen nicht.
+gehören weiter zum Wochenmuster, nur ohne ihren Text (nach Review, siehe Verlauf).
 
 ## Akzeptanzkriterien
 
 Je Kriterium die Änderung, die es rot macht.
 
 1. Der Connector ruft `getTimetable` für die Schüler-Id des Zugangs mit Start- und Enddatum (`yyyyMMdd`) auf und liest
-   Datum, Fach (Lang- und Kurzname) und Unterrichtstext; abgesagte Stunden fallen weg. Rot: `cancelled` mitnehmen, die
-   Schüler-Id nicht senden.
+   Datum, Fach (Lang- und Kurzname) und Unterrichtstext; eine abgesagte Stunde zählt zum Wochenmuster, ihr Text wird kein
+   Thema. Rot: die Schüler-Id nicht senden, die abgesagte Stunde verwerfen, ihren Text als Thema nehmen.
 2. `POST supervisor/children/{childId}/timetable/school-import` holt die nächsten 7 Tage ab heute, macht daraus je
    Wochentag × zugeordnetem Fach einen Eintrag mit Quelle `WebUntis` und gibt die Einträge sowie die nicht zuordenbaren
    Fachnamen zurück. Rot: Fach nicht zuordnen (Eintrag mit falschem Fach) oder unbekannte Fächer stumm verwerfen.
-3. Ein zweiter Import ersetzt nur die `WebUntis`-Einträge des Kindes; von Hand gepflegte bleiben, und ein Fach, das schon
-   von Hand am selben Wochentag steht, wird nicht doppelt angelegt. Rot: alle Einträge löschen oder Dubletten zulassen.
+3. Ein zweiter Import ersetzt nur die `WebUntis`-Einträge des Kindes, und nur an Wochentagen, an denen die abgerufene Woche
+   Stunden zeigt; von Hand gepflegte bleiben, und ein Fach, das schon von Hand am selben Wochentag steht, wird nicht doppelt
+   angelegt. Eine Ferienwoche (keine Stunde) und ein freier Tag löschen nichts. Rot: alle Einträge löschen, Dubletten
+   zulassen, einen Wochentag ohne Stunden ersetzen.
 4. Kein Zugang, abgelehnter Login, nicht erreichbare Schule und unlesbares Passwort antworten mit denselben Codes wie der
    Hausaufgaben-Abruf; die Einträge bleiben dann unverändert. Rot: bei einem Fehler vorher löschen.
 5. `GET …/timetable` liefert zusätzlich `source` und `topic` (additiv). Rot: Feld fehlt.
@@ -126,3 +129,40 @@ Story verlangt nur, dass der Vater nicht von Hand pflegt; ein Knopfdruck erfüll
 - **2026-12-03** — Nachtlauf Stundenplan ([Protokoll](../pm-sitzung-2026-12-03-stundenplan.md)): **ausformuliert** gegen
   `main` b56c8b1d; **gegrillt**, weil die offenen Punkte gedeckt sind – Quelle durch Entscheidung 1, Speicherung und „speichern
   oder laden" vom Nutzer im Auftrag an die Ausformulierung delegiert, der tägliche Abruf zurückgestellt; **geschaetzt** M.
+- **2026-12-03** — gebaut auf `nachtlauf/2026-12-03-stundenplan` (9844f339), Review-Fixes 77742eef (Backend) und 9159c38c
+  (Frontend). Migration `20261203101929_StundenplanQuelle` (Spalten `Source`, `Topic`; Rückfüllung `Manual`) an der Kopie der
+  echten DB geprobt (`kopie-server.sh`, Port 5203): eingespielt, 20.282 Datenzeilen unverändert, keine FK-Verletzung; die
+  echte DB hat 0 Stundenplan-Zeilen, die Rückfüllung belegt darum `StundenplanQuelleMigrationTests` (liest den Rohwert).
+- **2026-12-03** — Review `pugling-reviewer`: (1) eine Ferienwoche löschte alle WebUntis-Zeilen, ein Ausfall nahm dem
+  Wochentag das Fach → ersetzt wird nur an Wochentagen mit Stunden, der Ausfall bleibt im Muster ohne Text; (2) zwei
+  Importe oder Import gegen Handeintrag endeten als 500 → `concurrency_conflict` bzw. `timetable_slot_taken`.
+  **AK 1 und 3 dazu nachgeschärft** – der alte Satz „abgesagte Stunden fallen weg" war meine Ausformulierung, keine
+  Entscheidung; er widersprach dem eigenen Grund der Speicherung („das Wochenmuster kennt keine ausfallenden Stunden").
+  Zur Bestätigung durch den Vater im Protokoll vermerkt. Nicht blockierend, offen gelassen: Fehler `-8509` (falsche
+  Schüler-Id) meldet „später erneut" statt eines eigenen Texts. `frontend-reviewer`: Thema nur im Tooltip → sichtbar;
+  Meldung blieb beim Kindwechsel stehen → `key` je Kind; Einzahl „1 Eintrag".
+- **2026-12-03** — Belege je AK (Mutantenprobe nach dem letzten Edit, `.claude/scripts/mutant-probe.py`, Debug):
+  AK 1 Schüler-Id/Datum/Sitzung → `WebUntisConnectorTests.Stundenplan_Abruf_Fragt_GetTimetable_…`, Ausfall im Muster ohne
+  Text → `Stundenplan_Parser_Liest_Datum_Fach_Und_Text_Ohne_Ausfall` (R2 Text behalten → rot, R3 Ausfall verwerfen → rot);
+  fremde Form → `Stundenplan_In_Fremder_Form_Ist_Unreachable`. AK 2 → `SchoolTimetableTests.Import_Ordnet_Faecher_Zu_…`;
+  AK 3 → `Zweiter_Import_Ersetzt_Nur_…`, `Ferienwoche_Und_Freier_Tag_Loeschen_…` (R1 Wochentag-Filter weg → rot);
+  AK 4 → `Gescheiterter_Abruf_Laesst_…`, `Ohne_Zugang_Kommt_…`; AK 5 → `Rows(...)` in beiden Import-Tests;
+  AK 6 → `StundenplanQuelleMigrationTests`; AK 7 → `stundenplanImport.test.tsx` (3 Fälle); AK 8 →
+  `Nur_Ein_Betreuer_Des_Kindes_Darf_Importieren`. Erste Probe M1–M8/F1–F2 (2026-12-03 11:40) alle rot; Nachprobe:
+
+  | Mutante | Stelle | erwartet | gemessen |
+  |---|---|---|---|
+  | R1 | SchoolTimetableService.cs:59 | red | red |
+  | R2 | WebUntisTimetableParser.cs:44 | red | red |
+  | R3 | WebUntisTimetableParser.cs:43 | red | red |
+
+  Gemessen an `9844f339 + Arbeitsbaum`, 2026-12-03 11:56, Grundlinie danach grün. Ungemessen: der `DbUpdateException`-Zweig
+  (ein Wettlauf ist im In-Process-Test nicht verlässlich herzustellen).
+- **2026-12-03** — Rollengang an der Kopie der echten DB (`kopie-server.sh`, Port 5203, nach dem letzten Edit gestartet,
+  Skript `rollengang.py`, Ausgabe im Protokoll): Vater liest `GET …/timetable` (Felder `source`/`topic`), legt drei Einträge von Hand an (201, `source: Manual`); der Import antwortet an der Kopie `409 school_secret_lost` – die Kopie trägt eine Zugangszeile, aber nicht den Schlüssel, derselbe Pfad wie beim Hausaufgaben-Abruf; ein echter Abruf gegen WebUntis fand wie beauftragt nicht statt. Sohn: Import `403`.
+  **Nicht gelaufen:** der Klick-Rollengang in Vater-Web und Sohn-App – das Vorschau-Werkzeug startet nur das Frontend des
+  Haupt-Checkouts, ein Dev-Server per Hand ist hier nicht erlaubt. Die Oberfläche ist nur durch Komponententests belegt
+  (Vitest 157 Dateien / 1758 Tests grün). Ein Mensch klickt noch: „Aus WebUntis übernehmen" mit Meldung, „· WebUntis" und das Thema am Eintrag, Wechsel des Kindes.
+- **2026-12-03** — Abnahme-Stand: volle Suite `dotnet test Pugling.sln -c Release` **3277 / 3277 grün** (9 min, aus dem
+  Worktree), `dotnet build Pugling.sln` 0 Fehler, `dotnet format Pugling.sln --verify-no-changes` sauber, Vitest 1758 grün,
+  `tsc -b` sauber; Reviewer `pugling-reviewer` und `frontend-reviewer` gelaufen, Funde eingearbeitet. **Bleibt `in-arbeit`:** der Rollengang der Oberfläche fehlt (volle Regel), dazu die Probe gegen echtes WebUntis.

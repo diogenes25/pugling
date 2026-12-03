@@ -9,6 +9,7 @@ wo: backend
 migration: nein
 vertragsbruch: nein
 quelle: "pugling-reviewer, Merge-Review merge-1129 (2026-11-29)"
+nachgeschaut: 2026-12-03
 grund: ""
 ersetzt_durch: []
 wartet_auf: ""
@@ -76,3 +77,4 @@ Eine Ablehnung des Streichens trägt einen Satz – nur „gibt es nicht“ nich
   Suite 3168/3168 grün (Release). `pugling-reviewer`: keine 🔴/🟡 für diesen Teil; der 404 steht jetzt auch im `<summary>`.
   Rollengang: Fehlerpfad ohne Oberfläche – der Vater sieht ihn nur, wenn ein Kind-Hub mit veralteter Liste streicht; der
   Weg durch die Oberfläche ist in `tagesplan-eingriff.spec.ts` (B-1301) gegangen.
+- **2026-12-03** — Nachschau (Nachtlauf Stundenplan, Retrospektive): gegen den Code geprüft, sauber – `ChildDailyTasksController.cs:36` antwortet mit Code und Text, `TagesplanEingriffeTests` hält beide Fälle.
