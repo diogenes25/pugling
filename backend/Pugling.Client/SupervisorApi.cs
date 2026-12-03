@@ -38,6 +38,13 @@ public sealed class SupervisorApi(HttpClient http)
     public Task<ChildPauseResponse> AddPauseAsync(int childId, CreateChildPauseDto dto, CancellationToken ct = default) =>
         Http.PostAsync<ChildPauseResponse>($"{Root}/children/{childId}/pauses", dto, ct);
 
+    /// <summary>
+    /// A one-hour "view as child" token (B-1442): the child's surface with every rule of the child, read-only for the
+    /// child's world - its practice and tests leave no trace.
+    /// </summary>
+    public Task<LoginResponse> ImpersonateChildAsync(int childId, CancellationToken ct = default) =>
+        Http.PostAsync<LoginResponse>($"{Root}/children/{childId}/impersonation", new { }, ct);
+
     /// <summary>Removes a pause; its days owe their duty again.</summary>
     public Task DeletePauseAsync(int childId, int pauseId, CancellationToken ct = default) =>
         Http.SendAsync(HttpMethod.Delete, $"{Root}/children/{childId}/pauses/{pauseId}", null, ct);

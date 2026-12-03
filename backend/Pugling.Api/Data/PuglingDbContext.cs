@@ -1339,6 +1339,16 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
         modelBuilder.Entity<TestItemResult>()
             .HasOne(r => r.TestAttempt).WithMany(t => t.Results).HasForeignKey(r => r.TestAttemptId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        // B-1442: a round played in the "view as child" mode is the supervisor's, not the child's. A filter per reader
+        // would have to be repeated at two dozen places (goals, metrics, evaluation, strikes, planner, dashboards) and
+        // forgotten at the next one, so the model hides these rows from every query. Only the two play controllers
+        // load them deliberately with IgnoreQueryFilters. The answers carry the same filter through their run: a
+        // required child of a filtered parent would otherwise surface on its own (EF warning 10622).
+        modelBuilder.Entity<PracticeSession>().HasQueryFilter(s => !s.Impersonated);
+        modelBuilder.Entity<TestAttempt>().HasQueryFilter(t => !t.Impersonated);
+        modelBuilder.Entity<ReviewEvent>().HasQueryFilter(r => !r.PracticeSession!.Impersonated);
+        modelBuilder.Entity<TestItemResult>().HasQueryFilter(r => !r.TestAttempt!.Impersonated);
     }
 
     /// <summary>

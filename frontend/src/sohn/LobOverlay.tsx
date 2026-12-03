@@ -5,6 +5,7 @@ import { useAction } from "../lib/useAction";
 import { useDialogFocus } from "../lib/useDialogFocus";
 import { useErrorMessage } from "../lib/chromeText";
 import type { MyPraise } from "../lib/types";
+import { useAnsichtAlsKind } from "./AnsichtAlsKind";
 
 /**
  * Das Lob der Eltern (B-377): beim Öffnen der Startseite einmal alle ungelesenen Lobe (höchstens fünf, neueste zuerst),
@@ -28,6 +29,8 @@ export function LobOverlay({ childId }: { childId: number }) {
 function LobDialog({ lobe, onClose }: { lobe: MyPraise[]; onClose: () => void }) {
   const { t } = useTranslation();
   const action = useAction(useErrorMessage());
+  // In der Ansicht als Kind (B-1442) schließt „Danke" ohne Stempel: das Lob bleibt für das Kind ungelesen.
+  const ansicht = useAnsichtAlsKind();
   const dialog = useRef<HTMLDivElement | null>(null);
   const knopf = useRef<HTMLButtonElement | null>(null);
   // Escape schließt ohne Stempel: das Lob bleibt ungelesen und kommt beim nächsten Öffnen wieder (Entscheidung 5).
@@ -35,7 +38,7 @@ function LobDialog({ lobe, onClose }: { lobe: MyPraise[]; onClose: () => void })
 
   async function danke() {
     // Ohne `okText`: das Schließen ist die Rückmeldung. Scheitert der Stempel, schließt es trotzdem (siehe oben).
-    await action.run(() => api.markPraiseSeen(lobe.map((l) => l.id)));
+    if (!ansicht) await action.run(() => api.markPraiseSeen(lobe.map((l) => l.id)));
     onClose();
   }
 

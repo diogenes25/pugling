@@ -147,6 +147,7 @@ Der Multiplikator hängt an der **Server-Uhrzeit** der Antwort. Fenster kommen a
    | --- | --- | --- |
    | Vormittag | 08:00–12:00 | ×1.5 |
    | Nachmittag | 12:00–18:00 | ×1.0 |
+   | Nach der Schule | 14:00–16:00 | ×1.5 (beginnt später als „Nachmittag“, gewinnt also) |
    | Abend | 18:00–21:00 | ×0.8 |
 
 2. **je Pflicht** an der `PlanPosition` (`timeSlots`, vom Vater im Positions-Formular gesetzt) — der

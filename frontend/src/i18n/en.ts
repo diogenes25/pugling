@@ -5,6 +5,12 @@
 export const en = {
   sohn: {
     nav: { home: "Path", trophies: "Trophies", account: "Account", shop: "Shop", skins: "Skins" },
+    ansicht: {
+      banner: "Viewing as {{name}} – doesn't count",
+      end: "Exit",
+      locked: "Not available while viewing as the child.",
+      notCounted: "doesn't count",
+    },
     hud: {
       typeLetters: "Please type it letter by letter.",
       coins_one: "{{count}} coin",
@@ -641,6 +647,7 @@ export const en = {
       practice: "▶ Practise",
     },
     problem: {
+      impersonation_read_only: "Not available while viewing as the child.",
       test_attempts_exhausted: "You've used up your tries for today. You can have another go tomorrow.",
       exercise_empty: "This exercise has no content yet.",
       no_checkable_content: "This exercise has no tasks that can be checked one by one.",

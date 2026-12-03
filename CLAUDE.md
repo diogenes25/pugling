@@ -1,9 +1,11 @@
 # Pugling – Claude-Leitfaden
 
-Lern-App mit Punktesystem (Leitner-Prinzip). **Vater** steuert und **erzwingt** Lernerfolg – Kernidee:
-wiederkehrende **Pflichtziele** (täglich/wöchentlich) + Klausuren, und **verpasste Pflicht kostet Münzen**
-(der „Stick"; siehe Positions-`PenaltyCoins` / Reward-Ökonomie). **Sohn** lernt mit Spaß. Drei Ebenen
-(Creator/Supervisor/Student), Punkte, Zeitfenster, Klassenarbeiten.
+**Schulbegleiter** ([docs/grundprinzip.md](docs/grundprinzip.md)): Ein Planer legt **täglich je Kind und Fach**
+fest, was dran ist – aus Lehrbuch-Stoff, Klassenarbeits-Terminen, WebUntis-Hausaufgaben und Lernstand.
+Kernidee bleibt die **tägliche Pflicht**: erfüllt bringt Münzen, **verpasst kostet Münzen** (der „Stick";
+Positions-`PenaltyCoins` / Reward-Ökonomie). Der **Vater** plant nicht selbst, er hat ein Auge drauf, nimmt
+ab und belohnt (Shop); der **Sohn** lernt mit Spaß. Drei Ebenen (Creator/Supervisor/Student) schneiden API
+und Code.
 
 ## Grundprinzip: API-First
 

@@ -119,6 +119,10 @@ a { color: var(--cyan); }
 }
 .app-sohn input, .app-sohn textarea { -webkit-user-select: text; user-select: text; }
 .sohn-hud { display: flex; align-items: center; gap: 6px; padding: 14px 12px 8px; }
+/* Ansicht als Kind (B-1442): klebt oben, damit auf jedem Bildschirm zu sehen ist, dass hier nichts zählt. */
+.ansicht-banner { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; background: #5a3d00; color: #ffe2a3; font-weight: 600; border-bottom: 1.5px solid #c98a00; }
+.ansicht-banner .chip { cursor: pointer; color: inherit; }
+.ansicht-gesperrt { font-size: 13px; margin: 6px 0 0; }
 .chip { display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-display); font-size: 13px; padding: 5px 9px 5px 6px; border-radius: 999px; background: #0c0e2c; border: 1.5px solid var(--stroke); }
 .chip b { font-variant-numeric: tabular-nums; }
 .chip.flame { margin-left: auto; color: #ffd9a3; }

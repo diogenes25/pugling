@@ -384,7 +384,8 @@ public class ChildrenController(PuglingDbContext db, WalletService wallet, Accou
     public async Task<ActionResult<PointsEntryResponse>> AddPoints(int childId, PointsEntryDto dto, CancellationToken ct = default)
     {
         // B-1302: a typo of an extra zero must neither gift nor take a fortune, and a zero entry is only noise in the history.
-        if (dto.Amount == 0 || Math.Abs(dto.Amount) > MaxManualEntry)
+        // Compared without Math.Abs: it throws on int.MinValue, which would answer 500 instead of this 400.
+        if (dto.Amount is 0 or < -MaxManualEntry or > MaxManualEntry)
             return this.ProblemWithCode(ApiErrors.ValidationError, ManualAmountMessage);
         // A deduction without a reason would read to the child as a gift ("Geschenk vom Papa") in its history.
         if (dto.Amount < 0 && string.IsNullOrWhiteSpace(dto.Reason))

@@ -6,6 +6,8 @@ import { NotenstufenSection } from "./NotenstufenSection";
 import { LeitplankenSection, PauseSection, SupervisorsSection, TimetableSection } from "./ChildCarePanels";
 import { TagesplanerSection } from "./Tagesplaene";
 import { StatusBanner } from "../components/StatusBanner";
+import { SavedNotice } from "../components/SavedNotice";
+import { useAuth } from "../lib/auth";
 import { Pflicht } from "../components/Pflicht";
 import { FieldLabel } from "../components/InfoHint";
 import { api } from "../lib/api";
@@ -77,10 +79,13 @@ export function VaterKind() {
         {muenzenHeute.pill}
         {/* `width: auto` ist Pflicht, nicht Kosmetik: `.btn` ist vollbreit: ohne die Angabe füllte der
             Zurück-Knopf die halbe Zeile und quetschte die Münz-/Gem-Anzeigen in den Umbruch. */}
+        <AnsichtAlsKindKnopf child={me} />
         <Link to="/vater/kinder" className="btn ghost small"
-          style={{ width: "auto", marginLeft: "auto", textDecoration: "none", textAlign: "center" }}>← Alle Kinder</Link>
+          style={{ width: "auto", textDecoration: "none", textAlign: "center" }}>← Alle Kinder</Link>
       </div>
       {muenzenHeute.ausfall}
+      {/* Die Rückkehr aus einer abgelaufenen Ansicht als Kind meldet sich hier (B-1442). */}
+      <SavedNotice />
 
       <SparzielZeile childId={childId} />
 
@@ -151,6 +156,29 @@ export function VaterKind() {
 
       {/* Wer betreut das Kind – mit gemeinsamem Wallet. */}
       <SectionPanel section="betreuer" active={tab}><SupervisorsSection childId={childId} childName={me.name} /></SectionPanel>
+    </>
+  );
+}
+
+/**
+ * „Als ‹Name› ansehen" (B-1442): öffnet die Arcade in diesem Tab mit dem Stand des Kindes von heute, ohne seine PIN.
+ * Nichts davon zählt für das Kind; die eigene Sitzung bleibt angemeldet, „Beenden" führt hierher zurück.
+ */
+function AnsichtAlsKindKnopf({ child }: { child: ChildResponse }) {
+  const action = useAction();
+  const { startImpersonation } = useAuth();
+  const navigate = useNavigate();
+  const open = async () => {
+    const login = await action.runFor(() => api.impersonateChild(child.id));
+    if (!login) return;
+    startImpersonation(login);
+    navigate("/sohn");
+  };
+  return (
+    <>
+      <button type="button" className="btn ghost small" style={{ width: "auto", marginLeft: "auto" }}
+        onClick={() => { void open(); }} disabled={action.busy}>👀 Als {child.name} ansehen</button>
+      <StatusBanner message={action.message} style={{ marginTop: 0, flexBasis: "100%" }} />
     </>
   );
 }

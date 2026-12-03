@@ -31,6 +31,7 @@ import { HausaufgabenKarte } from "./HausaufgabenKarte";
 import { SparzielStart } from "./Sparziel";
 import { LobOverlay } from "./LobOverlay";
 import { Warteschlange } from "./Warteschlange";
+import { AnsichtGesperrt, useAnsichtAlsKind } from "./AnsichtAlsKind";
 
 const TYPE_ICON: Record<string, string> = {
   Vocabulary: "🗣️", Cloze: "📝", Matching: "🔗", Arithmetic: "➗", ArithmeticDrill: "➗",
@@ -53,6 +54,8 @@ export function SohnHome() {
   const { t } = useTranslation();
   const { signOut } = useAuth();
   const { childId, skin, setStreak } = useSohn();
+  // „Abmelden" träfe in der Ansicht als Kind die Sitzung des Vaters (B-1442) – dort führt „Beenden" im Band hinaus.
+  const ansicht = useAnsichtAlsKind();
   const skinText = useSkinText();
   const titelPraefix = useId();
   const sicht = useAsync<TodayResponse>(() => api.today(childId), [childId]);
@@ -93,7 +96,7 @@ export function SohnHome() {
         <HausaufgabenKarte childId={childId} />
         <KlassenarbeitKarte childId={childId} />
         <MorgenKarte childId={childId} />
-        <button type="button" className="btn ghost" onClick={signOut}>{t("home.signOut")}</button>
+        {!ansicht && <button type="button" className="btn ghost" onClick={signOut}>{t("home.signOut")}</button>}
       </div>
     );
   }
@@ -490,6 +493,8 @@ export function Truhe({ box, heute, ziele, freigeschaltet, onVeraltet }: {
   const { childId, refreshWallet } = useSohn();
   const errorMessage = useErrorMessage();
   const action = useAction(errorMessage);
+  // Die Truhe bucht Münzen – in der Ansicht als Kind gesperrt (B-1442).
+  const ansicht = useAnsichtAlsKind();
   const flaeche = useRef<HTMLElement | null>(null);
   const [geoeffnet, setGeoeffnet] = useState<DailyBoxOpened | null>(null);
   // Nach `daily_box_none` (Doppeltipp, zweiter Tab) wartet nichts mehr, bis die neu geladene Übersicht da ist.
@@ -541,7 +546,8 @@ export function Truhe({ box, heute, ziele, freigeschaltet, onVeraltet }: {
         <>
           <b>{t("truhe.ready")}</b>
           {wartend > 1 && <span className="truhe-zahl">{t("truhe.waiting", { count: wartend })}</span>}
-          <button type="button" className="btn gold" disabled={action.busy} onClick={oeffnen}>{t("truhe.open")}</button>
+          <button type="button" className="btn gold" disabled={action.busy || ansicht} onClick={oeffnen}>{t("truhe.open")}</button>
+          <AnsichtGesperrt />
         </>
       )}
       <div role="alert">{action.message && !action.message.ok ? <div className="error-box">{action.message.text}</div> : null}</div>

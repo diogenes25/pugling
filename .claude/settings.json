@@ -59,11 +59,29 @@
       "PowerShell(Start-Process -FilePath \"dotnet\" *)",
       "PowerShell(Invoke-WebRequest *)"
     ],
+    "deny": [
+      "Read(.claude/worktrees/**/bin/**)",
+      "Read(.claude/worktrees/**/obj/**)",
+      "Read(.claude/worktrees/**/node_modules/**)"
+    ],
     "additionalDirectories": [
       "c:\\Users\\TjarkOnnen\\.claude\\projects\\c--Users-TjarkOnnen-source-repos-priv-pugling\\memory"
     ]
   },
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-generated.sh\"",
+            "timeout": 10,
+            "statusMessage": "Pr\u00fcfe gesch\u00fctzte Dateien \u2026"
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Edit|Write|MultiEdit",

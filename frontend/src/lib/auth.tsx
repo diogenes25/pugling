@@ -1,5 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { setToken, setUnauthorizedHandler } from "./api";
+import {
+  forgetEndedImpersonation, restoreImpersonation, setImpersonationExpiredHandler, setToken, setUnauthorizedHandler, writeImpersonation,
+  type Impersonation,
+} from "./api";
 import type { LoginResponse, Role } from "./types";
 
 interface Session {
@@ -18,6 +21,18 @@ interface AuthContextValue {
    */
   signIn: (login: LoginResponse) => boolean;
   signOut: () => void;
+  /** Die laufende Ansicht als Kind dieses Tabs (B-1442), sonst `null`. */
+  impersonation: Impersonation | null;
+  /**
+   * Das Kind, dessen Ansicht gerade **abgelaufen** ist (Server-401 oder Uhr) – die Arcade schickt den Vater dann zur
+   * Kind-Seite zurück statt auf das Login des Kindes. `null`, solange nichts abgelaufen ist.
+   */
+  impersonationExpired: number | null;
+  startImpersonation: (login: LoginResponse) => void;
+  /** Beendet die Ansicht; die Vater-Sitzung bleibt angemeldet. */
+  endImpersonation: () => void;
+  /** Die Rückkehr nach einer abgelaufenen Ansicht ist erfolgt – sonst führte jeder spätere Besuch der Arcade zurück. */
+  consumeImpersonationExpired: () => void;
 }
 
 const SESSION_KEY = "pugling.session";
@@ -51,6 +66,8 @@ function load(): Session | null {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(load);
+  const [impersonation, setImpersonation] = useState<Impersonation | null>(restoreImpersonation);
+  const [impersonationExpired, setImpersonationExpired] = useState<number | null>(null);
 
   useEffect(() => {
     setToken(session?.token ?? null);
@@ -70,6 +87,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => setUnauthorizedHandler(null);
   }, []);
 
+  /*
+   * Das Ende einer Ansicht als Kind – durch ein 401 des Servers oder durch die eigene Uhr, je nachdem, was zuerst
+   * kommt. Die Uhr ist nötig, weil ein offener Bildschirm ohne Anfrage sonst über die Stunde hinaus „das Kind" bliebe.
+   */
+  useEffect(() => {
+    const expire = () => {
+      writeImpersonation(null);
+      if (impersonation) setImpersonationExpired(impersonation.childId);
+      setImpersonation(null);
+    };
+    setImpersonationExpiredHandler(expire);
+    if (!impersonation) return () => setImpersonationExpiredHandler(null);
+    const timer = window.setTimeout(expire, Math.max(0, new Date(impersonation.expiresAt).getTime() - Date.now()));
+    return () => { window.clearTimeout(timer); setImpersonationExpiredHandler(null); };
+  }, [impersonation]);
+
+  /*
+   * Eine Ansicht gehört zur Sitzung, die sie gestartet hat. Überlebte sie Ab- oder Anmeldung, spielte das Kind, das sich
+   * danach im selben Tab anmeldet, bis zu einer Stunde unter dem Ansicht-Token – und nichts davon zählte.
+   */
+  const dropImpersonation = () => {
+    writeImpersonation(null);
+    forgetEndedImpersonation();
+    setImpersonationExpired(null);
+    setImpersonation(null);
+  };
+
   const value = useMemo<AuthContextValue>(() => ({
     session,
     signIn: (login) => {
@@ -78,16 +122,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         token: login.token, role: login.role, id: login.id, name: login.name, expiresAt: login.expiresAt,
       };
       localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+      dropImpersonation();
       setToken(s.token);
       setSession(s);
       return true;
     },
     signOut: () => {
       localStorage.removeItem(SESSION_KEY);
+      dropImpersonation();
       setToken(null);
       setSession(null);
     },
-  }), [session]);
+    impersonation,
+    impersonationExpired,
+    startImpersonation: (login) => {
+      const imp: Impersonation = { token: login.token, childId: login.id, name: login.name, expiresAt: login.expiresAt };
+      writeImpersonation(imp);
+      setImpersonationExpired(null);
+      setImpersonation(imp);
+    },
+    endImpersonation: () => {
+      writeImpersonation(null);
+      setImpersonationExpired(null);
+      setImpersonation(null);
+    },
+    consumeImpersonationExpired: () => setImpersonationExpired(null),
+  }), [session, impersonation, impersonationExpired]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
+using Pugling.Api.Auth;
 using Pugling.Api.Data;
 using Pugling.Api.Errors;
 using Pugling.Api.Models;
@@ -14,8 +15,67 @@ namespace Pugling.Api.Services.Shared;
 /// The counterpart to the former plan-wide schedule/progress services, but per exercise
 /// instead of per plan – goals and points now hang off the position.
 /// </summary>
-public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver content, ExerciseTypeRegistry registry)
+public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver content, ExerciseTypeRegistry registry,
+    IHttpContextAccessor http)
 {
+    /// <summary>The view's introductions per position and day, read once per request.</summary>
+    private readonly Dictionary<(int PositionId, DateOnly Day), Dictionary<int, bool>> viewIntroductions = [];
+
+    /// <summary>
+    /// The cards the "view as child" (B-1442) introduced on <paramref name="day"/>, by item index, with whether the card was
+    /// also imprinted - empty under any other token. The view saves no learning state (its wall drops it), so without this
+    /// a card it introduced would be a learn card again in its next round, and the view could never reach the quiz. The
+    /// facts come from the view's own rounds of the day: every card before a round's cursor was answered, and a card whose
+    /// last place in the round is passed was recalled - a wrong or given-up recall appends the card once more. Rounds of
+    /// any supervisor's view count alike, as the view's rounds are not told apart by issuer.
+    /// </summary>
+    /// <remarks>
+    /// An approximation of the real rule, accepted for a view that books nothing: an answer without a verdict (empty, not
+    /// given up) and an answer away from the cursor pass the card without imprinting it and without appending it, yet count
+    /// as imprinted here. The position's test reads the stored progress only, and the view's own test introductions do not
+    /// feed back into practice.
+    /// </remarks>
+    private async Task<Dictionary<int, bool>> ViewIntroductionsAsync(PlanPosition pos, DateOnly day, CancellationToken ct)
+    {
+        if (http.HttpContext?.User.IsImpersonating() != true) return [];
+        // Several calls per request (the test introduces card by card) read the same rounds once.
+        if (viewIntroductions.TryGetValue((pos.Id, day), out var cached)) return cached;
+        var introduced = new Dictionary<int, bool>();
+        viewIntroductions[(pos.Id, day)] = introduced;
+        var rounds = await db.PracticeSessions.IgnoreQueryFilters().AsNoTracking()
+            // A free-practice round needs no filter: its cursor never moves.
+            .Where(s => s.Impersonated && s.PlanPositionId == pos.Id && s.Day == day)
+            .Select(s => new { s.Order, s.Cursor, s.BuildLevel })
+            .ToListAsync(ct);
+        foreach (var round in rounds)
+        {
+            // A round of another build level holds item indices of another exercise's cards.
+            if (IsOvertaken(pos, round.BuildLevel, day)) continue;
+            var passed = Math.Min(round.Cursor, round.Order.Count);
+            for (var i = 0; i < passed; i++)
+            {
+                var index = round.Order[i];
+                var imprinted = round.Order.LastIndexOf(index) < passed;
+                introduced[index] = introduced.GetValueOrDefault(index) || imprinted;
+            }
+        }
+        return introduced;
+    }
+
+    /// <summary>
+    /// Lays the view's introductions (<see cref="ViewIntroductionsAsync"/>) over a progress row - in memory only: under the
+    /// view token the change-tracker wall drops every change to the child's progress on save.
+    /// </summary>
+    private static void ApplyViewIntroduction(PositionItemProgress prog, bool imprinted, DateOnly day)
+    {
+        if (prog.IntroducedAt is null)
+        {
+            prog.IntroducedAt = day;
+            prog.DueOn ??= day;
+        }
+        if (imprinted) prog.ImprintedAt ??= day;
+    }
+
     /// <summary>
     /// The <see cref="IExerciseType"/> behind an exercise (for stage/facet rules), or <c>null</c> if its
     /// type key is unknown. Null-safe like the content resolution (<see cref="ExerciseContentResolver"/>),
@@ -422,10 +482,24 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
     public async Task<Dictionary<int, CardProgress>> IntroducedCardsAsync(PlanPosition pos, DateOnly day, CancellationToken ct)
     {
         var exerciseId = PlayedExerciseId(pos, day);
-        return await db.PositionItemProgress.AsNoTracking()
+        var cards = await db.PositionItemProgress.AsNoTracking()
             .Where(p => p.PlanPositionId == pos.Id && p.ExerciseId == exerciseId && p.IntroducedAt != null)
             .ToDictionaryAsync(p => p.ItemIndex, p => new CardProgress(p.Box, p.IntroducedAt!.Value, p.ImprintedAt,
                 p.RemediationDoneAt != null), ct);
+        var view = await ViewIntroductionsAsync(pos, day, ct);
+        if (view.Count == 0) return cards;
+        // A row without an introduction may still carry a box (a supervisor's catch-up review): the ladder reads it like
+        // the other two paths do.
+        var boxes = await db.PositionItemProgress.AsNoTracking()
+            .Where(p => p.PlanPositionId == pos.Id && p.ExerciseId == exerciseId && p.IntroducedAt == null)
+            .ToDictionaryAsync(p => p.ItemIndex, p => p.Box, ct);
+        foreach (var (index, imprinted) in view)
+        {
+            cards[index] = cards.TryGetValue(index, out var card)
+                ? card with { ImprintedAt = card.ImprintedAt ?? (imprinted ? day : null) }
+                : new CardProgress(boxes.GetValueOrDefault(index), day, imprinted ? day : null);
+        }
+        return cards;
     }
 
     /// <summary>
@@ -541,6 +615,14 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
         var progress = await db.PositionItemProgress
             .Where(p => p.PlanPositionId == pos.Id && p.ExerciseId == exerciseId && p.ItemIndex < poolSize)
             .ToDictionaryAsync(p => p.ItemIndex, ct);
+        foreach (var (index, imprinted) in await ViewIntroductionsAsync(pos, day, ct))
+        {
+            if (index >= poolSize) continue;
+            // A card the view met that has no row yet gets one in memory only - not added to the context.
+            if (!progress.TryGetValue(index, out var prog))
+                progress[index] = prog = new PositionItemProgress { PlanPositionId = pos.Id, ExerciseId = exerciseId, ItemIndex = index };
+            ApplyViewIntroduction(prog, imprinted, day);
+        }
 
         var type = PlayedExercise(pos, day) is { } ex ? TypeOf(ex) : null;
         IEnumerable<(int Index, PositionItemProgress? Prog)> due = Enumerable.Range(0, poolSize)
@@ -955,6 +1037,8 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
             prog = new PositionItemProgress { PlanPositionId = positionId, ExerciseId = exerciseId, ItemIndex = itemIndex };
             db.PositionItemProgress.Add(prog);
         }
+        if ((await ViewIntroductionsAsync(pos, day, ct)).TryGetValue(itemIndex, out var imprinted))
+            ApplyViewIntroduction(prog, imprinted, day);
         return prog;
     }
 
