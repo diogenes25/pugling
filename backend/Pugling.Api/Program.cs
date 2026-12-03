@@ -758,12 +758,22 @@ using (var scope = app.Services.CreateScope())
     // it: they were not a legacy-data path but seed follow-up - without them a fresh DB has people without a
     // login and vocabulary exercises without items.
     if (app.Configuration.GetValue("Seed:Enabled", app.Environment.IsDevelopment()))
+    {
         await Seed.RunAsync(db,
             scope.ServiceProvider.GetRequiredService<ExerciseItemService>(),
             scope.ServiceProvider.GetRequiredService<AccountService>(),
             scope.ServiceProvider.GetRequiredService<InterestTagService>(),
             // Deliberately None: seeding at startup hangs on no request that could be aborted.
             CancellationToken.None);
+        // B-1301: the browser tests' family with an enforced day plan - off unless the Playwright configuration switches it on.
+        if (app.Configuration.GetValue("Seed:PlannerChild", false))
+            await PlannerChildSeed.RunAsync(db,
+                scope.ServiceProvider.GetRequiredService<AccountService>(),
+                scope.ServiceProvider.GetRequiredService<ExerciseItemService>(),
+                scope.ServiceProvider.GetRequiredService<LearningDay>(),
+                scope.ServiceProvider.GetRequiredService<DailyPlanner>(),
+                CancellationToken.None);
+    }
 }
 
 // The OpenAPI document at /openapi/v1.json + Swagger UI at /swagger + Scalar UI at /scalar/v1

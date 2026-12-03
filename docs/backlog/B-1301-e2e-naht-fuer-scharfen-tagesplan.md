@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/lehrplan, bereich/test]
+tags: [typ/story, status/abgenommen, bereich/lehrplan, bereich/test]
 aliases: [E2E-Naht scharfer Tagesplan]
-status: geschaetzt
+status: abgenommen
 prio: P2
 art: Aufräumen
 groesse: M
@@ -109,3 +109,17 @@ nicht herstellbar – der Stichtag löscht die Positionen, bevor er den Plan bau
 - **2026-12-02** — Nachtlauf g ([Protokoll](../pm-sitzung-2026-12-03-g.md)): am Code reproduziert (Stichtag löscht vor dem
   Planbau), ausformuliert, autonom gegrillt (`Aufräumen`, Freigabe 1; die Abwägung SQL/Endpunkt ist eine technische, keine
   Produktentscheidung – kein sichtbares Verhalten für Vater oder Sohn ändert sich) und geschätzt.
+- **2026-12-03** — Nachtlauf g, Sprint 1: gebaut und **abgenommen**.
+  - **AK 1:** `PlanerKindSeedTests.cs:45` (Uhr 04:00 UTC, also vor der 6-Uhr-Sperre). Rot bei Mutante M3
+    (`EnsureTodayAsync` statt `SwitchedToEnforcedAsync`) und M4 (`Shadow`).
+  - **AK 2:** `PlanerKindSeedTests.cs:107`. Rot bei M2 (Schalter-Vorgabe `true`).
+  - **AK 3:** `PlanerKindSeedTests.cs:78`. Rot bei M5 (Anker verfälscht).
+  - **AK 4:** `frontend/e2e/tagesplan-eingriff.spec.ts`. Rot bei E1 (Streich-Filter in `DailyPlanner.cs:98` entfernt) an
+    `:87`, Expected 0, Received 1.
+  - **AK 5:** volle E2E-Suite, Lauf 3: 214 grün, 1 übersprungen (`tagesplan-schatten`, vor 6 Uhr), 3 rot
+    (`assistent-klassenarbeit` ×2, `erfolge-woche-frist`). Die drei rechnen den Tag in UTC und lagen im Fenster 0–1 Uhr
+    deutscher Zeit (→ B-1470). Nach 1 Uhr derselbe Code: diese drei Specs plus `tagesplan-eingriff` 4/4 grün. Der einzige
+    Ausfall durch die Naht selbst (Lauf 1: `reihe-anlegen-scheitert-fokus`, Namensstück „Probe“) ist behoben.
+  - Backend-Suite 3168/3168, Vitest 1676/1676.
+  - Review: `pugling-reviewer` und `frontend-reviewer`, Zähler 4 ≤ 5. Rollengang Vater/Sohn ist die Spec selbst.
+  - Bekannter Preis (Entscheidung 4): Ein Lauf über deutsche Mitternacht lässt die Spec mit genanntem Grund scheitern.
