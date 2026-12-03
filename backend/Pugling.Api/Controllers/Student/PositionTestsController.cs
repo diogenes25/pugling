@@ -323,7 +323,7 @@ public class PositionTestsController(PuglingDbContext db, PositionPlayService pl
                     result.ErrorKind = itemTyped
                         ? await classifier.ClassifyAsync(type, PositionPlayService.ConfigOf(played),
                             PositionPlayService.AtStage(type, items, StageAt(attempt, index)), item, StageAt(attempt, index),
-                            dto.GivenAnswer, correct, ct)
+                            dto.GivenAnswer, correct, FieldPartsOf(played, type, items, item, StageAt(attempt, index)), ct)
                         : null;
                 }
                 await IntroduceAnsweredAsync(pos, attempt, [index], ct);
@@ -455,7 +455,7 @@ public class PositionTestsController(PuglingDbContext db, PositionPlayService pl
                     result.ErrorKind = type.IsTypedStage(result.StageValue)
                         ? await classifier.ClassifyAsync(type, PositionPlayService.ConfigOf(played),
                             PositionPlayService.AtStage(type, items, result.StageValue), item, result.StageValue,
-                            answer.GivenAnswer, result.WasCorrect, ct)
+                            answer.GivenAnswer, result.WasCorrect, FieldPartsOf(played, type, items, item, result.StageValue), ct)
                         : null;
                     if (result.WasCorrect) await ImprintAnsweredAsync(pos, attempt, type, index, result.StageValue, ct);
                 }

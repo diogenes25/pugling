@@ -660,10 +660,10 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
                 session.Order.Where(i => !named.Contains(i)), dto.GivenAnswer, grader);
         }
 
-        var grade = typed && !setMode
-            ? grader.GradeTyped(dto.GivenAnswer, item,
-                PositionPlayService.FieldParts(PositionPlayService.ConfigOf(played), staged, item, type, stage), pos.AccentLenient)
+        var fieldParts = typed && !setMode
+            ? PositionPlayService.FieldParts(PositionPlayService.ConfigOf(played), staged, item, type, stage)
             : null;
+        var grade = typed && !setMode ? grader.GradeTyped(dto.GivenAnswer, item, fieldParts, pos.AccentLenient) : null;
         var wasCorrect = setMode ? creditedIndex is not null
             : grade?.Correct ?? dto.WasKnown ?? false;
         // B-422: a wrong typed answer that is the right word misspelled is named, not forgiven - the review stays wrong,
@@ -771,7 +771,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             // B-732: why a typed miss was wrong, against the card as asked - a self-assessment has no text to classify.
             var errorKind = typed && !displayOnly
                 ? await classifier.ClassifyAsync(type, PositionPlayService.ConfigOf(played), staged, staged[recorded], stage, dto.GivenAnswer,
-                    wasCorrect, ct)
+                    wasCorrect, fieldParts, ct)
                 : null;
             knowledge = await itemProgress.RecordAsync(plan.ChildId, PositionPlayService.PlayedExerciseId(pos, session.Day), staged[recorded], wasCorrect && !displayOnly,
                 stage, typed ? dto.GivenAnswer : null, ItemReviewSource.Practice, positionId, session.Day, countsForMastery: scored,
@@ -970,7 +970,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             var errorKind = (dto.GaveUp || !string.IsNullOrWhiteSpace(dto.GivenAnswer))
                 && PositionPlayService.PlayedExercise(pos, session.Day) is { } played
                 ? await classifier.ClassifyAsync(type, PositionPlayService.ConfigOf(played), staged, item, easedStage ?? (int)TestStage.LearnCard,
-                    dto.GivenAnswer, recalled, ct)
+                    dto.GivenAnswer, recalled, fieldParts, ct)
                 : null;
             knowledge = await itemProgress.RecordAsync(plan.ChildId, PositionPlayService.PlayedExerciseId(pos, session.Day), item, recalled, easedStage ?? (int)TestStage.LearnCard,
                 string.IsNullOrWhiteSpace(dto.GivenAnswer) ? null : dto.GivenAnswer, ItemReviewSource.Practice, pos.Id,

@@ -23,7 +23,9 @@ public class AnswerErrorClassifier(PuglingDbContext db, AnswerGrader grader)
     /// (<see cref="ContentItem.IsNumber"/>) carries none either: the kinds name what went wrong with a word, and a wrong
     /// number is no accent, no typo and no other word. The caller calls this only for an answer the server checked as text;
     /// a self-assessment has no text to classify. An empty answer is <see cref="AnswerErrorKind.WrongWord"/>: the child did
-    /// not know the word.
+    /// not know the word. A card answered in several fields (<paramref name="fieldParts"/>) gets no accent and no typo: those
+    /// measure the whole answer against the whole entry, so one form with a wrong accent would read as a near miss while the
+    /// same form spelled right reads as another word - accents count per field there (B-1460).
     /// </summary>
     /// <param name="type">The exercise's type.</param>
     /// <param name="configJson">The played exercise's config, which the type's choices are built from.</param>
@@ -32,12 +34,14 @@ public class AnswerErrorClassifier(PuglingDbContext db, AnswerGrader grader)
     /// <param name="stage">The stage the card was asked at.</param>
     /// <param name="given">The child's answer.</param>
     /// <param name="wasCorrect">The verdict the caller stored for the answer.</param>
+    /// <param name="fieldParts">The fields the answer was graded in (<see cref="PositionPlayService.FieldParts"/>), the same
+    /// list the caller graded with; <c>null</c> for a card of one field.</param>
     /// <param name="ct">Cancellation token.</param>
     public async Task<AnswerErrorKind?> ClassifyAsync(IExerciseType type, string configJson, IReadOnlyList<ContentItem> staged,
-        ContentItem item, int stage, string? given, bool wasCorrect, CancellationToken ct)
+        ContentItem item, int stage, string? given, bool wasCorrect, IReadOnlyList<string>? fieldParts, CancellationToken ct)
     {
         if (wasCorrect || item.IsNumber || type.Choices(configJson, staged, item, stage) is { Count: > 0 }) return null;
-        if (grader.SpellingSlip(given, item, staged) is { } slip) return slip;
+        if (fieldParts is not { Count: > 1 } && grader.SpellingSlip(given, item, staged) is { } slip) return slip;
         return await IsSynonymOfAnyAsync(given, [item], ct) ? AnswerErrorKind.Synonym : AnswerErrorKind.WrongWord;
     }
 

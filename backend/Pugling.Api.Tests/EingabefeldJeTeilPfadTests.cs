@@ -234,7 +234,9 @@ public class EingabefeldJeTeilPfadTests(PuglingWebAppFactory factory) : IClassFi
     /// Merge review B-1203, practice: on a lenient position one form of a four-form card with a wrong accent ("quél" as
     /// the whole answer, no fields) is a plain miss - box 1, no accent slip, no half - as the same form spelled right
     /// ("quel", one of four) is. Red when the whole-answer accent slip also runs on a card with fields: it folds "quél"
-    /// onto the single meaning "quel" and holds the box.
+    /// onto the single meaning "quel" and holds the box. The history row carries no spelling kind either: red when the
+    /// classifier measures the whole answer on a card with fields (Accent, which the knowledge grade rates above the
+    /// right spelling's wrong word).
     /// </summary>
     [Fact]
     public async Task Ueben_Akzentfehler_In_Einer_Form_Einer_Mehrfeld_Karte_Ist_Falsch()
@@ -252,6 +254,52 @@ public class EingabefeldJeTeilPfadTests(PuglingWebAppFactory factory) : IClassFi
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
         Assert.False(db.ItemReviewEvents.Any(e => e.PlanPositionId == s.PositionId && e.AccentSlip));
+        AssertNoSpellingKind(db.ItemReviewEvents.Single(e => e.PlanPositionId == s.PositionId && e.GivenAnswer == "quél").ErrorKind);
+    }
+
+    /// <summary>
+    /// Merge review B-1203, test: both ways of answering store no spelling kind for "quél" on the four-form card - neither on
+    /// the test row nor in the history - as the practice does. Red when a test path classifies the whole answer on a card
+    /// with fields (Accent on both rows).
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Test_Akzentfehler_In_Einer_Form_Einer_Mehrfeld_Karte_Traegt_Keine_Schreibart(bool bulk)
+    {
+        var s = await SetupAsync(startBox: 3, TestStage.FreeText);
+        var baseUrl = $"/api/v1/student/study-plans/{s.PlanId}/positions/{s.PositionId}/tests";
+        var attemptId = await TestApi.IdWithKeyAsync(await s.Child.PostAsJsonAsync(baseUrl, new { }), "attemptId");
+        var answers = new Dictionary<int, string> { [0] = "quél", [1] = "x", [2] = "y" };
+        if (!bulk)
+        {
+            for (var i = 0; i < answers.Count; i++)
+            {
+                var next = await s.Child.GetFromJsonAsync<JsonElement>($"{baseUrl}/{attemptId}/next");
+                var index = next.GetProperty("item").GetProperty("itemIndex").GetInt32();
+                var answer = await s.Child.PostAsJsonAsync($"{baseUrl}/{attemptId}/answer",
+                    new { itemIndex = index, givenAnswer = answers[index] });
+                Assert.True(answer.IsSuccessStatusCode, await answer.Content.ReadAsStringAsync());
+            }
+        }
+        var submit = await s.Child.PostAsJsonAsync($"{baseUrl}/{attemptId}/submit", new
+        {
+            answers = bulk ? answers.Select(a => new { itemIndex = a.Key, givenAnswer = a.Value }) : null,
+        });
+        Assert.True(submit.IsSuccessStatusCode, await submit.Content.ReadAsStringAsync());
+
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+        AssertNoSpellingKind(db.Set<TestItemResult>().Single(r => r.TestAttemptId == attemptId && r.ItemIndex == 0).ErrorKind);
+        AssertNoSpellingKind(db.ItemReviewEvents.Single(e => e.PlanPositionId == s.PositionId && e.GivenAnswer == "quél").ErrorKind);
+    }
+
+    // A miss on a card of several fields still has a kind, just not one measured against the whole entry.
+    private static void AssertNoSpellingKind(AnswerErrorKind? kind)
+    {
+        Assert.NotNull(kind);
+        Assert.NotEqual(AnswerErrorKind.Accent, kind);
+        Assert.NotEqual(AnswerErrorKind.Typo, kind);
     }
 
     /// <summary>

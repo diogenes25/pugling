@@ -176,7 +176,7 @@ public class FehlerartTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
         using var scope = factory.Services.CreateScope();
         var classifier = scope.ServiceProvider.GetRequiredService<Services.Shared.AnswerErrorClassifier>();
         var kind = await classifier.ClassifyAsync(type, config, items, items[0], stage, "2;5", wasCorrect: false,
-            CancellationToken.None);
+            fieldParts: null, CancellationToken.None);
 
         Assert.Null(kind);
     }

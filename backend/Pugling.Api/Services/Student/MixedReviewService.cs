@@ -259,7 +259,7 @@ public class MixedReviewService(PuglingDbContext db, PositionProgressService pro
             // B-732: why a checked miss was wrong; a claim has no text to classify.
             var errorKind = verified
                 ? await classifier.ClassifyAsync(type, exercise.ConfigJson, stagedCards, asked, cardStage, card.GivenAnswer,
-                    verdict.WasCorrect, ct)
+                    verdict.WasCorrect, fieldParts, ct)
                 : null;
             if (await itemProgress.RecordAsync(childId, card.ExerciseId, asked,
                 verdict.WasCorrect, cardStage, card.GivenAnswer, ItemReviewSource.Practice, pos.Id, today,
