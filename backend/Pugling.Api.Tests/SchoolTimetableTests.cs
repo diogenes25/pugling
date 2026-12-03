@@ -106,15 +106,40 @@ public class SchoolTimetableTests(SchoolWebAppFactory host) : IClassFixture<Scho
             [new(Next(DayOfWeek.Monday), "E", english.Name, "x"), new(Next(DayOfWeek.Thursday), "M", math.Name, null)];
         await JsonAsync(await father.PostAsync(Import(childId), null));
 
-        // The school dropped Thursday's maths and moved it to Wednesday.
+        // The school dropped Thursday's maths and moved it to Wednesday; Thursday still has a lesson, so it is replaced.
         _fake.NextTimetable = (_, _, _, _) =>
-            [new(Next(DayOfWeek.Monday), "E", english.Name, "x"), new(Next(DayOfWeek.Wednesday), "M", math.Name, null)];
+            [new(Next(DayOfWeek.Monday), "E", english.Name, "x"), new(Next(DayOfWeek.Wednesday), "M", math.Name, null),
+             new(Next(DayOfWeek.Thursday), "E", english.Name, null)];
         var rows = Rows((await JsonAsync(await father.PostAsync(Import(childId), null))).GetProperty("entries"));
 
-        Assert.Equal(3, rows.Count);
+        Assert.Equal(4, rows.Count);
         Assert.Contains((english.Name, DayOfWeek.Monday, "Manual", (string?)null), rows);
+        Assert.Contains((english.Name, DayOfWeek.Thursday, "WebUntis", (string?)null), rows);
         Assert.Contains((art.Name, DayOfWeek.Friday, "Manual", (string?)null), rows);
         Assert.Contains((math.Name, DayOfWeek.Wednesday, "WebUntis", (string?)null), rows);
+    }
+
+    [Fact]
+    public async Task Ferienwoche_Und_Freier_Tag_Loeschen_Den_Importierten_Stundenplan_Nicht()
+    {
+        var (father, childId) = await ChildWithAccessAsync();
+        var english = await SubjectAsync(father, "Englisch");
+        var math = await SubjectAsync(father, "Mathe");
+        _fake.NextTimetable = (_, _, _, _) =>
+            [new(Next(DayOfWeek.Monday), "E", english.Name, null), new(Next(DayOfWeek.Tuesday), "M", math.Name, null)];
+        await JsonAsync(await father.PostAsync(Import(childId), null));
+
+        // Holidays: WebUntis lists no lesson at all. Rot: every imported row deleted, the planner loses its lesson signal.
+        _fake.NextTimetable = (_, _, _, _) => [];
+        var holiday = Rows((await JsonAsync(await father.PostAsync(Import(childId), null))).GetProperty("entries"));
+        Assert.Equal(2, holiday.Count);
+
+        // A day off on Tuesday (public holiday): Monday is replaced, Tuesday's maths stays. Rot: a weekday without lessons replaced.
+        _fake.NextTimetable = (_, _, _, _) => [new(Next(DayOfWeek.Monday), "M", math.Name, null)];
+        var dayOff = Rows((await JsonAsync(await father.PostAsync(Import(childId), null))).GetProperty("entries"));
+        Assert.Equal(2, dayOff.Count);
+        Assert.Contains((math.Name, DayOfWeek.Monday, "WebUntis", (string?)null), dayOff);
+        Assert.Contains((math.Name, DayOfWeek.Tuesday, "WebUntis", (string?)null), dayOff);
     }
 
     [Fact]

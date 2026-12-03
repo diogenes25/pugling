@@ -49,7 +49,15 @@ public class TimetableController(PuglingDbContext db, SchoolTimetableService sch
 
         var entry = new TimetableEntry { ChildId = childId, SubjectId = dto.SubjectId, DayOfWeek = dto.DayOfWeek, TimeOfDay = dto.TimeOfDay };
         db.TimetableEntries.Add(entry);
-        await db.SaveChangesAsync(ct);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException)
+        {
+            // A WebUntis import took the slot between the check above and this save (unique child/subject/weekday).
+            return this.ProblemWithCode(ApiErrors.TimetableSlotTaken, "This subject is already scheduled on this weekday.");
+        }
         await db.Entry(entry).Reference(t => t.Subject).LoadAsync(ct);
         return CreatedAtAction(nameof(List), new { childId }, Map(entry));
     }

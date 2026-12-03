@@ -123,7 +123,7 @@ public class SubjectsController(PuglingDbContext db) : ControllerBase
     /// catalog-internal and meaningless without its subject (its exercises survive - <c>CategoryId</c> is
     /// <c>SetNull</c> in turn). The other two are <c>Restrict</c> and block the delete with 409
     /// <c>subject_in_use</c>, because the cascade would take a child's work with it: a key result's
-    /// milestone together with the payout it earned, and a timetable entry that was typed by hand.
+    /// milestone together with the payout it earned, and a timetable entry (typed by hand or taken over from WebUntis).
     ///
     /// Stating the rule as "child data blocks" would be the trap it was written to close: it reads as a
     /// promise for the next child-owned entity, and one added with a <c>SetNull</c> subject would quietly

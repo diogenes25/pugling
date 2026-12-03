@@ -6,13 +6,14 @@ namespace Pugling.Api.Services.Supervisor;
 /// <summary>
 /// Reads the answer of the JSON-RPC method <c>getTimetable</c> (B-1445): a <c>result</c> list of periods, each with
 /// <c>date</c> (<c>yyyyMMdd</c>), the subjects in <c>su</c> (<c>name</c>, <c>longname</c>), the lesson text <c>lstext</c> and a
-/// <c>code</c> that is <c>cancelled</c> for a lesson that does not take place. The interface is unofficial, so unknown members
-/// are ignored and a period without a subject (an event, a break) is skipped; only a period without a date - or no JSON
-/// object at all - counts as an unreadable answer.
+/// <c>code</c> that is <c>cancelled</c> for a lesson that does not take place this week. A cancelled lesson is still read: it
+/// belongs to the weekly pattern, only its text is dropped. The interface is unofficial, so unknown members are ignored and a
+/// period without a subject (an event, a break) is skipped; only a period without a date - or no JSON object at all - counts as
+/// an unreadable answer.
 /// </summary>
 public static class WebUntisTimetableParser
 {
-    /// <summary>Parses the body into the lessons that take place.</summary>
+    /// <summary>Parses the body into the lessons of the timetable, cancelled ones without their text.</summary>
     /// <exception cref="SchoolConnectorException">An RPC error or a body in an unknown form (reported as unreachable).</exception>
     public static IReadOnlyList<WebUntisLesson> Parse(string body)
     {
@@ -31,7 +32,6 @@ public static class WebUntisTimetableParser
             foreach (var period in result.EnumerateArray().Where(p => p.ValueKind == JsonValueKind.Object))
             {
                 var date = Day(period, "date") ?? throw Unreadable("a period without a date");
-                if (string.Equals(Str(period, "code"), "cancelled", StringComparison.OrdinalIgnoreCase)) continue;
                 var subject = period.TryGetProperty("su", out var su) && su.ValueKind == JsonValueKind.Array
                     ? su.EnumerateArray().FirstOrDefault(e => e.ValueKind == JsonValueKind.Object)
                     : default;
@@ -39,7 +39,9 @@ public static class WebUntisTimetableParser
                 var name = NullIfBlank(Str(subject, "name"));
                 var longName = NullIfBlank(Str(subject, "longname"));
                 if (name is null && longName is null) continue;
-                lessons.Add(new WebUntisLesson(date, name ?? longName!, longName, NullIfBlank(Str(period, "lstext"))));
+                // A cancelled lesson's text tells what was planned, not what will be taught: no topic from it.
+                var cancelled = string.Equals(Str(period, "code"), "cancelled", StringComparison.OrdinalIgnoreCase);
+                lessons.Add(new WebUntisLesson(date, name ?? longName!, longName, cancelled ? null : NullIfBlank(Str(period, "lstext"))));
             }
             return lessons;
         }

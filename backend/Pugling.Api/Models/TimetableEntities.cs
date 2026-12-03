@@ -21,7 +21,10 @@ public class TimetableEntry
     /// </summary>
     public TimetableSource Source { get; set; } = TimetableSource.Manual;
 
-    /// <summary>The lesson text the school lists for this lesson (WebUntis <c>lstext</c>), if any - the school's topic.</summary>
+    /// <summary>
+    /// The lesson text the school lists (WebUntis <c>lstext</c>), if any - the school's topic. It belongs to the dated lesson of
+    /// the last import, not to the weekday: it holds until the next import replaces it.
+    /// </summary>
     public string? Topic { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

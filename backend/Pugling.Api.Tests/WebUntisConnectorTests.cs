@@ -285,7 +285,7 @@ public class WebUntisConnectorTests
               "lstext": "  Unit 3 Grammar ", "kl": [], "te": [] },
             { "id": 2, "date": "20261207", "startTime": 855, "endTime": 940, "su": [ { "id": 12, "name": "Franz." } ] },
             { "id": 3, "date": 20261208, "startTime": 800, "endTime": 845, "su": [ { "id": 13, "name": "M", "longname": "Mathe" } ],
-              "code": "cancelled" },
+              "lstext": "Bruchrechnung", "code": "cancelled" },
             { "id": 4, "date": 20261208, "startTime": 1000, "endTime": 1045, "su": [], "lstext": "Wandertag" },
             null
           ]
@@ -297,10 +297,12 @@ public class WebUntisConnectorTests
     {
         var lessons = WebUntisTimetableParser.Parse(TimetableFixture);
 
-        // Rot: a cancelled lesson taken along, or a period without subject (an event) read as a lesson.
-        Assert.Equal(2, lessons.Count);
+        // Rot: a period without subject (an event) read as a lesson, or a cancelled lesson dropped from the weekly pattern.
+        Assert.Equal(3, lessons.Count);
         Assert.Equal(new WebUntisLesson(new DateOnly(2026, 12, 7), "E", "Englisch", "Unit 3 Grammar"), lessons[0]);
         Assert.Equal(new WebUntisLesson(new DateOnly(2026, 12, 7), "Franz.", null, null), lessons[1]);
+        // Rot: the text of a cancelled lesson kept as a topic.
+        Assert.Equal(new WebUntisLesson(new DateOnly(2026, 12, 8), "M", "Mathe", null), lessons[2]);
     }
 
     [Theory]
@@ -327,7 +329,7 @@ public class WebUntisConnectorTests
         var lessons = await connector.FetchTimetableAsync(Login, 4711, new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 13),
             CancellationToken.None);
 
-        Assert.Equal(2, lessons.Count);
+        Assert.Equal(3, lessons.Count);
         Assert.Equal(3, handler.Requests.Count);
         var fetch = handler.Requests[1];
         Assert.Equal("https://nessa.webuntis.com/WebUntis/jsonrpc.do?school=test-gym", fetch.Uri);
