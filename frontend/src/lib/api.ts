@@ -90,6 +90,9 @@ export class ApiError extends Error {
 const GERMAN_PROBLEM_TEXT: Record<string, string> = {
   exercise_empty:
     "Diese Übung hat noch keine Inhalte.",
+  // B-596: der Satz nennt nur die Sperre – den Ausweg („Trotzdem zuweisen“) hat allein das Hinzufügen-Panel, der Assistent
+  // zeigt denselben Text ohne ihn.
+  vocabulary_list_too_short: "Diese Vokabelliste hat weniger als 5 Wörter.",
   no_checkable_content: "Diese Übung hat keine einzeln prüfbaren Aufgaben.",
   // Bonus-Training: die Sperre nennt, was zuerst kommt – sonst wäre sie ein Schloss ohne Weg hinaus.
   // Ohne Zielart in der Antwort neutral: bei reinen Wochenzielen hängt die Sperre an ihnen (B-612).

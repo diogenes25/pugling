@@ -342,6 +342,12 @@ public static class ApiErrors
     /// </summary>
     public static readonly ApiError ExerciseEmpty = new("exercise_empty", 400, "Exercise has no content yet.");
     /// <summary>
+    /// A vocabulary list below <c>VocabularyLimits.MinWords</c> words is assigned only with <c>AllowShortList</c> (400, B-596).
+    /// A code of its own rather than <see cref="ValidationError"/>: the adult's retry and the agent's skip key on it (B-1452),
+    /// and matching a detail text would break with its wording.
+    /// </summary>
+    public static readonly ApiError VocabularyListTooShort = new("vocabulary_list_too_short", 400, "Vocabulary list too short.");
+    /// <summary>
     /// The tag snapshot would have matched **no** vocabulary – the exercise remains unchanged (400).
     /// A separate code instead of <see cref="ValidationError"/>, because a caller (AI creator, REST tutorial)
     /// must distinguish this from "no tag sent at all": here a *different* tag helps, there it's a bugfix.

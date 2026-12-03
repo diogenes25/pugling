@@ -18,12 +18,12 @@ import {
   auswahlNachFilterwechsel, NICHT_ZUWEISBAR_GRUND, nurZuweisbare, unsichtbareAuswahl, wizardFilterKey, wizardSearchParams,
 } from "./wizardSearch";
 import {
-  dosisZeile, haekchenZeile, KlassenarbeitFehlt, leiterText, newWizardProgress, planVorgaben, plusTage, runWizardFinish,
-  terminProblem,
+  dosisZeile, haekchenZeile, KlassenarbeitFehlt, kurzeVokabellisten, leiterText, MIN_WOERTER_JE_LISTE, newWizardProgress,
+  planVorgaben, plusTage, runWizardFinish, terminProblem,
 } from "./wizardFinish";
 import type { WizardProgress } from "./wizardFinish";
 import { PlanUnitSelect } from "./PlanUnitSelect";
-import { radioGroupKeys } from "../lib/ui";
+import { confirmAction, radioGroupKeys } from "../lib/ui";
 import { formatDate, heuteImLerntag } from "../lib/datum";
 import type {
   CategoryResponse, ChildResponse, ExerciseSummary, GrammarTopicResponse, Paged, SchoolType, SubjectResponse,
@@ -383,6 +383,17 @@ export function VaterWizard() {
    * [wizardFinish.ts](wizardFinish.ts) – dort ist er ohne Router und Bildschirm prüfbar.
    */
   async function finish() {
+    /*
+     * B-1453: eine Vokabelliste unter fünf Wörtern nimmt der Server nur auf ausdrückliche Rückfrage (B-596). Einmal vor dem
+     * Anlegen gefragt – nicht mitten darin, wo der Plan schon stünde und die Liste fehlte. Abbrechen ändert nichts.
+     */
+    // Nach einem Teilfehler nur die noch nicht angelegten – eine schon zugewiesene Liste überspringt der zweite Anlauf ohnehin.
+    const kurz = kurzeVokabellisten(selected.filter((id) => !progress.current.positions.includes(id)), (id) => gesehen.current.get(id));
+    if (kurz.length > 0 && !confirmAction(
+      `${kurz.length === 1 ? "Diese Vokabelliste hat" : "Diese Vokabellisten haben"} weniger als ${MIN_WOERTER_JE_LISTE} Wörter: `
+      + kurz.map((id) => `„${gesehen.current.get(id)?.title ?? `#${id}`}“`).join(", ")
+      + ". Ist das jeweils die ganze Unit, weist der Assistent sie trotzdem zu. Abbrechen: zurück zur Auswahl, nichts wird angelegt.",
+    )) return;
     setError(null);
     setKlassenarbeitFehlt(null);
     setBusy(true);
@@ -421,6 +432,7 @@ export function VaterWizard() {
         },
         titleOf: (id) => gesehen.current.get(id)?.title ?? `#${id}`,
         typeOf: (id) => gesehen.current.get(id)?.type ?? "",
+        kurzeListenErlaubt: kurz,
         stageSchedule: vorgaben.stageSchedule,
         classTest: vorgaben.klassenarbeitTermin === null ? null : {
           title: `${subject?.name ?? "Klassen"}-Arbeit`,

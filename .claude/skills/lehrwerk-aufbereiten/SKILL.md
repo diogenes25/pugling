@@ -208,6 +208,12 @@ Aufräumen: Server auf 5280 beenden, `backend/Pugling.Api/pugling_lehrwerk.db*` 
 
 ### 6. In die echte Instanz laden (nur nach Freigabe)
 
+> **Warnung – ein Buch, das vor B-596 geladen wurde, nicht erneut durch `laden.py` schicken.** Seit B-596 teilt
+> `laden.py` Abschnitte über 10 Wörter in gleich große Teile („… (Teil 1/3)“) und hängt Abschnitte unter 5 Wörtern an den
+> Nachbarn. Die Titel der Übungen ändern sich damit; „schon da“ erkennt eine Übung am Titel, also legt ein zweiter Lauf
+> über ein altes Buch **neue** Übungen neben die alten, statt sie zu überspringen. Die alten (mit dem Lernstand der Kinder)
+> bleiben stehen. Nur bewusst und nach Rückfrage beim Nutzer starten – und vorher gegen eine Wegwerf-DB ansehen, was entsteht.
+
 Dem Nutzer vorlegen: Units, Zahl der Wörter je Unit, alle Zeilen, die einmal `unsicher` waren, und wie sie geklärt
 wurden, die Start-Übungen mit Titel. Erst nach seinem Ja, mit seiner PIN und seiner Adresse (`--base`, Vorgabe
 `http://127.0.0.1:5200`; nicht `localhost`: Python versucht zuerst IPv6, der Heimnetz-Server hört nur auf IPv4 –

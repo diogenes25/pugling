@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  dosisZeile, haekchenZeile, KlassenarbeitFehlt, leiterText, newWizardProgress, planVorgaben, runWizardFinish, stageScheduleFor, terminProblem,
+  dosisZeile, haekchenZeile, KlassenarbeitFehlt, kurzeVokabellisten, leiterText, newWizardProgress, planVorgaben, runWizardFinish,
+  stageScheduleFor, terminProblem,
 } from "./wizardFinish";
 import type { WizardFinishInput, WizardWriter } from "./wizardFinish";
 import type { CreateChildDto, CreateKlassenarbeitDto, CreatePlanDto, CreatePositionDto } from "../lib/types";
@@ -139,6 +140,37 @@ describe("runWizardFinish – Wiederaufnahme nach einem Fehler", () => {
     await expect(runWizardFinish(newWizardProgress(), auftrag(), s.writer))
       // Backticks, weil der erwartete Text selbst ein Anführungszeichen trägt.
       .rejects.toThrow(`„Übung 11": Übung ist leer Der Plan ist angelegt – nimm die Übung ab und versuche es erneut.`);
+  });
+});
+
+/*
+ * B-1453: eine Vokabelliste unter fünf Wörtern nimmt der Server nur mit `allowShortList` (B-596). Der Assistent fragt vorher
+ * einmal nach und schickt das Feld genau für die bestätigten Listen.
+ */
+describe("runWizardFinish – kurze Vokabellisten", () => {
+  const info = new Map<number, { type: string; itemCount?: number | null }>([
+    [1, { type: "Vocabulary", itemCount: 4 }],
+    [2, { type: "Vocabulary", itemCount: 5 }],
+    [3, { type: "Vocabulary", itemCount: 0 }],
+    [4, { type: "Cloze", itemCount: 3 }],
+    [5, { type: "Vocabulary", itemCount: null }],
+  ]);
+
+  // Rot, wenn die Grenze bei 6 liegt (5 käme dazu), eine leere Liste gefragt wird (sie ist „noch nicht gefüllt“, nicht kurz),
+  // ein anderer Typ mitzählt oder eine unbekannte Wortzahl als kurz gilt.
+  it("findet nur Vokabellisten mit 1 bis 4 Wörtern", () => {
+    expect(kurzeVokabellisten([1, 2, 3, 4, 5, 6], (id) => info.get(id))).toEqual([1]);
+  });
+
+  // Rot, wenn das Feld fehlt (der Server lehnte die bestätigte Liste ab) oder an jede Position geht (eine unbestätigte
+  // kurze Liste käme ohne Rückfrage in den Plan).
+  it("schickt allowShortList nur für die bestätigten Listen", async () => {
+    const s = schreiber();
+
+    await runWizardFinish(newWizardProgress(), auftrag({ exerciseIds: [11, 12], kurzeListenErlaubt: [12] }), s.writer);
+
+    expect(s.positionen[0].dto).not.toHaveProperty("allowShortList");
+    expect(s.positionen[1].dto).toMatchObject({ exerciseId: 12, allowShortList: true });
   });
 });
 

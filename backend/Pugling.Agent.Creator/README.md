@@ -279,6 +279,10 @@ dotnet run --project backend/Pugling.Agent.Creator -- assign --child 1 --tag "Kl
   übersteuern sie (`None` – kein Ziel – lehnt der Agent ab: eine Position, die nie zählt, ist kein Zuweisen).
 - **Zuweisbar:** eine fremde private Übung ohne Ausführungsrecht (`canAssign: false` am Übungsdetail) bricht den Lauf
   **vor** dem ersten Schreiben ab (Exit 1); `--dry-run` nennt sie.
+- **Kurze Liste (B-1451):** eine Vokabelübung unter 5 Wörtern weist der Server nur mit `allowShortList` zu. Ohne
+  `--kurze-liste` gibt `assign` sie **nie selbst** frei: es überspringt sie, nennt sie („übersprungen: Liste zu kurz“) und
+  weist die übrigen zu – Exit 0. Wer `--kurze-liste` tippt, trifft die Entscheidung des Vaters; Nachtläufe und Skripte setzen
+  den Schalter nicht. `--dry-run` kann kurze Listen nicht vorhersagen (der Server entscheidet).
 - **Reihenfolge:** erst alles lesen (Plan, Positionen, Übungen), dann schreiben; `--dry-run` endet nach dem Lesen.
   Lehnt der Server eine Position ab (etwa `exercise_not_executable` für eine fremde private Übung), bricht der Lauf
   mit Exit 1 ab; die schon angelegten Positionen bleiben, ein erneuter Lauf überspringt sie.

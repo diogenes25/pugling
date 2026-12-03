@@ -621,13 +621,14 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         return (subject.Id, series.Id, unit.Id);
     }
 
+    // Without a count the smallest one the type allows: 3 tasks, 5 words for a vocabulary exercise (B-596).
     private static GenerationRequest Request(int subjectId, int seriesId, int seriesUnitId, string type,
-        int count = 3, IReadOnlyList<string>? words = null, bool dryRun = false, bool strict = true,
+        int? count = null, IReadOnlyList<string>? words = null, bool dryRun = false, bool strict = true,
         int? childId = 1, int? profileId = null, int? unitId = null, bool general = false,
         IReadOnlyList<string>? interests = null) =>
         new(ChildId: childId, ProfileId: profileId, UnitId: unitId, General: general,
             SubjectId: subjectId, SeriesId: seriesId, SeriesUnitId: seriesUnitId, TypeKey: type,
-            Topic: "Unit 1: Animals", ItemCount: count, Words: words ?? [], UseWeakWords: false,
+            Topic: "Unit 1: Animals", ItemCount: count ?? DraftRules.CountBounds(type).Min, Words: words ?? [], UseWeakWords: false,
             SourceLang: "en", TargetLang: "de", RewardPoints: 10, Interests: interests ?? [],
             DryRun: dryRun, Strict: strict);
 
@@ -657,7 +658,9 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         {"title":"Tiere auf dem Bauernhof","items":[
           {"front":"the horse","back":"das Pferd","hint":"Reiten"},
           {"front":"the sheep","back":"das Schaf","hint":null},
-          {"front":"the goat","back":"die Ziege","hint":null}]}
+          {"front":"the goat","back":"die Ziege","hint":null},
+          {"front":"the cow","back":"die Kuh","hint":null},
+          {"front":"the pig","back":"das Schwein","hint":null}]}
         """;
 
     /// <summary>
@@ -819,7 +822,7 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
 
         // The word pairs must sit in the catalog as their own item tier and be linked in the vocabulary store.
         var items = await creator.ListItemsAsync(seriesId, seriesUnitId, outcome.ExerciseId!.Value);
-        Assert.Equal(3, items.Count);
+        Assert.Equal(5, items.Count);
         Assert.All(items, i => Assert.True(i.VocabularyId > 0));
         Assert.Contains(items, i => i.Front == "the horse" && i.Back == "das Pferd");
 
@@ -1283,7 +1286,9 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
             {"title":"Verben mit Ergänzung","items":[
               {"front":"marcher sur","back":"auf etwas treten","hint":null},
               {"front":"the sheep","back":"das Schaf","hint":null},
-              {"front":"the goat","back":"die Ziege","hint":null}]}
+              {"front":"the goat","back":"die Ziege","hint":null},
+              {"front":"the cow","back":"die Kuh","hint":null},
+              {"front":"the pig","back":"das Schwein","hint":null}]}
             """;
         var (pipeline, creator, _) = BuildAgent(vocabulary);
         var (subjectId, seriesId, seriesUnitId) = await FreshUnitAsync(creator, "Vokabel-Pflichtwort-Kern");
@@ -1923,7 +1928,8 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         const string partB = """
             {"title":"Teil B","items":[
               {"front":"the cow","back":"die Kuh","hint":null},{"front":"the pig","back":"das Schwein","hint":null},
-              {"front":"the duck","back":"die Ente","hint":null}]}
+              {"front":"the duck","back":"die Ente","hint":null},{"front":"the hen","back":"das Huhn","hint":null},
+              {"front":"the dog","back":"der Hund","hint":null}]}
             """;
         var (pipeline, creator, _) = BuildAgent(VocabularyJson, partB);
         var (subjectId, seriesId, seriesUnitId) = await FreshUnitAsync(creator, "Keine-Wortliste");
@@ -1938,8 +1944,8 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         var words = new List<string[]>();
         foreach (var id in outcome.ExerciseIds)
             words.Add([.. (await creator.ListItemsAsync(seriesId, seriesUnitId, id)).Select(i => i.Front)]);
-        Assert.Equal(["the horse", "the sheep", "the goat"], words[0]);
-        Assert.Equal(["the cow", "the pig", "the duck"], words[1]);
+        Assert.Equal(["the horse", "the sheep", "the goat", "the cow", "the pig"], words[0]);
+        Assert.Equal(["the cow", "the pig", "the duck", "the hen", "the dog"], words[1]);
     }
 
     /// <summary>
@@ -2009,7 +2015,7 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
             DefaultTypes: ["Vocabulary"], Active: true));
         var commands = Commands(creator, pipeline);
 
-        var command = CommandLine.Parse(["create", "--child", child.Id.ToString(), "--type", "Vocabulary", "--count", "3"]);
+        var command = CommandLine.Parse(["create", "--child", child.Id.ToString(), "--type", "Vocabulary", "--count", "5"]);
         Assert.Equal(0, await commands.RunAsync(command, default));
 
         Assert.Single(await creator.SearchExercisesAsync(seriesUnitId: current.Id));
@@ -2032,7 +2038,7 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         var child = await supervisor.CreateChildAsync(new CreateChildDto($"Ohne Buch {Guid.NewGuid():N}"[..20], null, 8,
             SchoolTypes.Gymnasium, null));
 
-        var command = CommandLine.Parse(["create", "--child", child.Id.ToString(), "--type", "Vocabulary", "--count", "3"]);
+        var command = CommandLine.Parse(["create", "--child", child.Id.ToString(), "--type", "Vocabulary", "--count", "5"]);
         var error = await Assert.ThrowsAsync<AgentUsageException>(() => Commands(creator, pipeline).RunAsync(command, default));
 
         // Its own message, not just "--profile": the list of several books names that option too (B-481).
@@ -2070,7 +2076,7 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
 
         var value = option == "--series" ? series.Id : profile.Id;
         var command = CommandLine.Parse(["create", "--child", child.Id.ToString(), option, value.ToString(),
-            "--type", "Vocabulary", "--count", "3"]);
+            "--type", "Vocabulary", "--count", "5"]);
         Assert.Equal(0, await Commands(creator, pipeline).RunAsync(command, default));
 
         Assert.Single(await creator.SearchExercisesAsync(seriesUnitId: current.Id));
@@ -2096,7 +2102,7 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
             SeriesId: series.Id, CurrentUnitId: current.Id));
 
         var command = CommandLine.Parse(["create", "--child", child.Id.ToString(), "--series", series.Id.ToString(),
-            "--unit", named.Id.ToString(), "--type", "Vocabulary", "--count", "3"]);
+            "--unit", named.Id.ToString(), "--type", "Vocabulary", "--count", "5"]);
         Assert.Equal(0, await Commands(creator, pipeline).RunAsync(command, default));
 
         Assert.Single(await creator.SearchExercisesAsync(seriesUnitId: named.Id));
@@ -2114,7 +2120,7 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         var (_, seriesId, _) = await FreshUnitAsync(creator, "Fremdes Kind");
 
         var command = CommandLine.Parse(["create", "--child", "999999", "--series", seriesId.ToString(),
-            "--type", "Vocabulary", "--count", "3"]);
+            "--type", "Vocabulary", "--count", "5"]);
         var error = await Assert.ThrowsAsync<AgentUsageException>(() => Commands(creator, pipeline).RunAsync(command, default));
 
         Assert.Contains("nicht sichtbar", error.Message);
@@ -2144,7 +2150,7 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         var onBooks = matches.Where(m => m.Reasons.Contains("series_match")).Select(m => m.Score).Distinct().ToList();
         Assert.True(onBooks.Count == 2, "Setup: the two book profiles must score differently.");
 
-        var command = CommandLine.Parse(["create", "--child", child.Id.ToString(), "--type", "Vocabulary", "--count", "3"]);
+        var command = CommandLine.Parse(["create", "--child", child.Id.ToString(), "--type", "Vocabulary", "--count", "5"]);
         var error = await Assert.ThrowsAsync<AgentUsageException>(() => Commands(creator, pipeline).RunAsync(command, default));
 
         Assert.Contains("mehrere Lehrbücher", error.Message);
@@ -2171,7 +2177,7 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
                 Persona: null, Didactics: null, DefaultTypes: ["Vocabulary"], Active: true));
         }
 
-        var command = CommandLine.Parse(["create", "--child", child.Id.ToString(), "--type", "Vocabulary", "--count", "3"]);
+        var command = CommandLine.Parse(["create", "--child", child.Id.ToString(), "--type", "Vocabulary", "--count", "5"]);
         var error = await Assert.ThrowsAsync<AgentUsageException>(() => Commands(creator, pipeline).RunAsync(command, default));
 
         Assert.Contains("mehrere Lehrbücher", error.Message);
@@ -2242,7 +2248,7 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         string[] place = option == "--series"
             ? ["--series", series.Id.ToString()]
             : ["--series", series.Id.ToString(), "--series-unit", current.Id.ToString()];
-        var command = CommandLine.Parse(["create", "--child", child.Id.ToString(), .. place, "--type", "Vocabulary", "--count", "3"]);
+        var command = CommandLine.Parse(["create", "--child", child.Id.ToString(), .. place, "--type", "Vocabulary", "--count", "5"]);
         Assert.Equal(0, await Commands(creator, pipeline).RunAsync(command, default));
 
         var system = Assert.Single(chat.LastMessages, m => m.Role == ChatRole.System).Text;
@@ -2266,7 +2272,7 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
             await TwoTeachersAsync("Ohne Buchlehrer", profileOnSeries: false);
 
         var command = CommandLine.Parse(["create", "--child", child.Id.ToString(), "--series", series.Id.ToString(),
-            "--type", "Vocabulary", "--count", "3"]);
+            "--type", "Vocabulary", "--count", "5"]);
         Assert.Equal(0, await Commands(creator, pipeline).RunAsync(command, default));
 
         var system = Assert.Single(chat.LastMessages, m => m.Role == ChatRole.System).Text;
@@ -2291,7 +2297,7 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
             await TwoTeachersAsync("Ohne Lehrer", profileOnSeries: false, bookTeacherActive: false);
 
         var command = CommandLine.Parse(["create", "--child", child.Id.ToString(), "--series", series.Id.ToString(),
-            "--type", "Vocabulary", "--count", "3"]);
+            "--type", "Vocabulary", "--count", "5"]);
         Assert.Equal(0, await Commands(creator, pipeline).RunAsync(command, default));
 
         var prompt = string.Join("\n", chat.LastMessages.Select(m => m.Text));
@@ -2317,7 +2323,7 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         var (creator, pipeline, _, child, series, _, _, _, elsewhere) = await TwoTeachersAsync("Profil fremd");
 
         var command = CommandLine.Parse(["create", "--child", child.Id.ToString(), "--profile", elsewhere.Id.ToString(),
-            "--series", series.Id.ToString(), "--type", "Vocabulary", "--count", "3"]);
+            "--series", series.Id.ToString(), "--type", "Vocabulary", "--count", "5"]);
         var error = await Assert.ThrowsAsync<AgentUsageException>(() => Commands(creator, pipeline).RunAsync(command, default));
 
         Assert.Contains("gehört zur Reihe", error.Message);
@@ -2344,7 +2350,7 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
     /// unit's material for plan and exam).
     /// </summary>
     [Theory]
-    [InlineData("create", "--type", "Vocabulary", "--count", "3")]
+    [InlineData("create", "--type", "Vocabulary", "--count", "5")]
     [InlineData("exam", "--types", "Vocabulary", "--per-type", "3")]
     [InlineData("plan", "--child", "1", "--types", "Vocabulary", "--per-type", "3")]
     public async Task Werkunabhaengiges_Profil_eines_anderen_Fachs_neben_genannter_Reihe_ist_eine_Fehlbedienung(
@@ -2530,7 +2536,7 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         Assert.True(scores[misfit.Id] > scores[fitting.Id], "Setup: the misfit must score higher.");
 
         Assert.Equal(0, await Commands(creator, pipeline).RunAsync(CommandLine.Parse(
-            ["create", "--child", child.Id.ToString(), "--type", "Vocabulary", "--count", "3"]), default));
+            ["create", "--child", child.Id.ToString(), "--type", "Vocabulary", "--count", "5"]), default));
 
         // Which one spoke: the fitting profile's persona leads the system prompt (a pick of any other profile is red).
         var system = Assert.Single(chat.LastMessages, m => m.Role == ChatRole.System).Text;
@@ -2603,9 +2609,56 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         return (pipeline, creator, child, subjectA, seriesId, unitId);
     }
 
+    /// <summary>
+    /// B-596, AK 11: a vocabulary exercise holds five to ten words - the server refuses a longer one and a plan a shorter
+    /// one. A <c>--count</c> outside ends as a usage error before the model runs, not as a 400 after a model call. Red if
+    /// the vocabulary type keeps the general bounds of 3 to 30 (then the model is asked and no usage error comes).
+    /// </summary>
+    [Theory]
+    [InlineData("25", "Maximum von 10")]
+    [InlineData("3", "Minimum von 5")]
+    public async Task Vokabeluebung_ausserhalb_5_bis_10_Woertern_endet_vor_dem_Modell(string count, string message)
+    {
+        var (pipeline, creator, chat) = BuildAgent(VocabularyJson);
+        var supervisor = new SupervisorApi(Authenticated());
+        var subject = await creator.CreateSubjectAsync(new CreateSubjectDto($"Agent-Test Wortgrenze {Guid.NewGuid():N}"));
+        var series = await creator.CreateSeriesAsync(new CreateTextbookSeriesDto(
+            $"Wortgrenze {Guid.NewGuid():N}", null, subject.Name, subject.Id, SchoolTypes.Gymnasium, "en", "de", null));
+        var unit = await creator.CreateUnitAsync(series.Id, new CreateSeriesUnitDto("Unit 1", 8, 1, null, null, null, null));
+        var child = await supervisor.CreateChildAsync(new CreateChildDto($"Wortgrenze {Guid.NewGuid():N}"[..20], null, 8,
+            SchoolTypes.Gymnasium, null));
+        await supervisor.CreateTextbookAsync(child.Id, new CreateTextbookDto("Access", subject.Name, subject.Id, 8, null, null, null,
+            SeriesId: series.Id, CurrentUnitId: unit.Id));
+        var profile = await creator.CreateProfileAsync(new CreateCreatorProfileDto(
+            $"Lehrer Wortgrenze {Guid.NewGuid():N}", subject.Name, subject.Id, SchoolTypes.Gymnasium, GradeMin: 7, GradeMax: 9,
+            SeriesId: series.Id, SourceLang: "en", TargetLang: "de", Persona: null, Didactics: null,
+            DefaultTypes: ["Vocabulary"], Active: true));
+
+        var command = CommandLine.Parse(["create", "--profile", profile.Id.ToString(), "--child", child.Id.ToString(),
+            "--type", "Vocabulary", "--count", count]);
+        var error = await Assert.ThrowsAsync<AgentUsageException>(() => Commands(creator, pipeline).RunAsync(command, default));
+
+        Assert.Contains(message, error.Message);
+        Assert.Equal(0, chat.Calls);
+        Assert.Empty(await creator.SearchExercisesAsync(seriesUnitId: unit.Id));
+    }
+
+    /// <summary>
+    /// B-596: exam and plan share one count across types, so each type's part is held to its own bounds - vocabulary to 5..10,
+    /// the rest to 3..30. Red if the clamp uses the general bounds for vocabulary (3 stays 3, 20 stays 20) or vocabulary's for
+    /// every type (a cloze of 3 would become 5).
+    /// </summary>
+    [Theory]
+    [InlineData("Vocabulary", 3, 5)]
+    [InlineData("Vocabulary", 20, 10)]
+    [InlineData("Cloze", 3, 3)]
+    [InlineData("Cloze", 40, 30)]
+    public void Geteilte_Anzahl_bleibt_in_den_Grenzen_des_Typs(string typeKey, int count, int expected) =>
+        Assert.Equal(expected, DraftRules.ClampCount(typeKey, count));
+
     private static CommandLine CreateFor(CreatorProfileResponse profile, ChildResponse child) =>
         CommandLine.Parse(["create", "--profile", profile.Id.ToString(), "--child", child.Id.ToString(),
-            "--type", "Vocabulary", "--count", "3"]);
+            "--type", "Vocabulary", "--count", "5"]);
 
     private static Task<CreatorProfileResponse> SubjectProfileAsync(CreatorApi creator, int? subjectId, string? subjectName) =>
         creator.CreateProfileAsync(new CreateCreatorProfileDto($"Ohne Reihe {Guid.NewGuid():N}", subjectName, subjectId,
@@ -2696,7 +2749,7 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         Assert.True(scores[misfit.Id] > scores[onSeries.Id], "Setup: the misfit must outscore the book's teacher.");
 
         var error = await Assert.ThrowsAsync<AgentUsageException>(() => Commands(creator, pipeline).RunAsync(
-            CommandLine.Parse(["create", "--child", child.Id.ToString(), "--type", "Vocabulary", "--count", "3"]), default));
+            CommandLine.Parse(["create", "--child", child.Id.ToString(), "--type", "Vocabulary", "--count", "5"]), default));
 
         Assert.Contains("mehrere Lehrbücher", error.Message);
         Assert.Contains($"[{onSeries.Id}]", error.Message);
@@ -2723,7 +2776,7 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
             SourceLang: "en", TargetLang: "de", Persona: null, Didactics: null, DefaultTypes: ["Vocabulary"], Active: true));
 
         var error = await Assert.ThrowsAsync<AgentUsageException>(() => Commands(creator, pipeline).RunAsync(
-            CommandLine.Parse(["create", "--child", child.Id.ToString(), "--type", "Vocabulary", "--count", "3"]), default));
+            CommandLine.Parse(["create", "--child", child.Id.ToString(), "--type", "Vocabulary", "--count", "5"]), default));
 
         Assert.Contains($"[{misfit.Id}] {misfit.Name} (passt nicht zum Fach seiner Reihe)", error.Message);
         Assert.Contains($"[{onSeries.Id}] {onSeries.Name},", error.Message);
@@ -2775,7 +2828,7 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
 
         var error = await Assert.ThrowsAsync<AgentUsageException>(() => Commands(creator, pipeline).RunAsync(
             CommandLine.Parse(["create", "--profile", latin.Id.ToString(), "--child", child.Id.ToString(),
-                "--type", "Vocabulary", "--count", "3"]), default));
+                "--type", "Vocabulary", "--count", "5"]), default));
 
         Assert.Contains("kein Lehrbuch", error.Message);
     }
@@ -2791,7 +2844,7 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         var (creator, pipeline, _, child, _, _, current, _, elsewhere) = await TwoTeachersAsync("Unit fremd");
 
         var command = CommandLine.Parse(["create", "--child", child.Id.ToString(), "--profile", elsewhere.Id.ToString(),
-            "--series-unit", current.Id.ToString(), "--type", "Vocabulary", "--count", "3"]);
+            "--series-unit", current.Id.ToString(), "--type", "Vocabulary", "--count", "5"]);
         var error = await Assert.ThrowsAsync<AgentUsageException>(() => Commands(creator, pipeline).RunAsync(command, default));
 
         Assert.Contains("gehört zur Reihe", error.Message);
@@ -2813,7 +2866,7 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
             otherSubject, 8, null, null, null, SeriesId: otherSeries, CurrentUnitId: otherUnit));
 
         var command = CommandLine.Parse(["create", "--child", child.Id.ToString(), "--profile", generalist.Id.ToString(),
-            "--type", "Vocabulary", "--count", "3"]);
+            "--type", "Vocabulary", "--count", "5"]);
         Assert.Equal(0, await Commands(creator, pipeline).RunAsync(command, default));
 
         Assert.Single(await creator.SearchExercisesAsync(seriesUnitId: current.Id));
@@ -2856,7 +2909,7 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
                 null, null, null, SeriesId: secondSeries, CurrentUnitId: secondUnit));
         }
 
-        var command = CommandLine.Parse(["create", .. who, "--profile", generalist.Id.ToString(), "--type", "Vocabulary", "--count", "3"]);
+        var command = CommandLine.Parse(["create", .. who, "--profile", generalist.Id.ToString(), "--type", "Vocabulary", "--count", "5"]);
         var error = await Assert.ThrowsAsync<AgentUsageException>(() => Commands(creator, pipeline).RunAsync(command, default));
 
         Assert.Contains(expected, error.Message);
@@ -2872,7 +2925,7 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         var (creator, pipeline, _, child, series, first, current, _, _) = await TwoTeachersAsync("Zwei Units");
 
         var command = CommandLine.Parse(["create", "--child", child.Id.ToString(), "--series", series.Id.ToString(),
-            "--series-unit", current.Id.ToString(), "--unit", first.Id.ToString(), "--type", "Vocabulary", "--count", "3"]);
+            "--series-unit", current.Id.ToString(), "--unit", first.Id.ToString(), "--type", "Vocabulary", "--count", "5"]);
         var error = await Assert.ThrowsAsync<AgentUsageException>(() => Commands(creator, pipeline).RunAsync(command, default));
 
         Assert.Contains("--unit und --series-unit", error.Message);
@@ -3027,7 +3080,9 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         {"title":"Erwachsen werden","items":[
           {"front":"to grow up","back":"aufwachsen","hint":"Unit 3"},
           {"front":"the responsibility","back":"die Verantwortung","hint":null},
-          {"front":"to argue","back":"streiten","hint":null}]}
+          {"front":"to argue","back":"streiten","hint":null},
+          {"front":"the teenager","back":"der Jugendliche","hint":null},
+          {"front":"to decide","back":"entscheiden","hint":null}]}
         """;
 
     /// <summary>
@@ -3278,7 +3333,7 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         // `--count 3` must be given, though - the fake model answers with three items, and the request's
         // own default of 10 would have the draft rejected by the rules before the figure ever mattered.
         var command = CommandLine.Parse([
-            "create", "--child", "1", "--type", "Vocabulary", "--count", "3",
+            "create", "--child", "1", "--type", "Vocabulary", "--count", "5",
             "--series", seriesId.ToString(), "--series-unit", seriesUnitId.ToString(),
         ]);
         Assert.Equal(0, await commands.RunAsync(command, default));
@@ -3326,7 +3381,8 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
 
         var planner = new PlanPlanner(pipeline, supervisor);
         var outcome = await planner.RunAsync(new PlanRequest(
-            Request(subjectId, seriesId, seriesUnitId, "Vocabulary"),
+            // Three tasks per type: the cloze draft has three gaps; the vocabulary part is held to its five words (B-596).
+            Request(subjectId, seriesId, seriesUnitId, "Vocabulary", count: 3),
             Types: ["Vocabulary", "Cloze"], PerType: 1, Intensity: PlanIntensity.Intensiv,
             StartDate: null, DurationDays: 21, Title: null));
 
@@ -3447,7 +3503,7 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
     {
         var (pipeline, creator, chat) = BuildAgent(VocabularyJson);
         var command = CommandLine.Parse([
-            "create", "--child", "1", "--type", "Vocabulary", "--count", "3",
+            "create", "--child", "1", "--type", "Vocabulary", "--count", "5",
             "--series", "987654", "--series-unit", "1",
         ]);
 
@@ -3931,7 +3987,7 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
 
     private static CommandLine OnSeries(string verb, CreatorProfileResponse teacher, int seriesId, int unitId, params string[] more) =>
         CommandLine.Parse([verb, "--profile", teacher.Id.ToString(), "--series", seriesId.ToString(),
-            "--series-unit", unitId.ToString(), "--type", "Vocabulary", "--count", "3", .. more]);
+            "--series-unit", unitId.ToString(), "--type", "Vocabulary", "--count", "5", .. more]);
 
     /// <summary>
     /// B-508, AK 1 and 2: every writing verb - a dry run too, which predicts the real run - ends at a series without a
@@ -4091,7 +4147,7 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
             DefaultTypes: null, Active: true));
 
         var error = await Assert.ThrowsAsync<AgentUsageException>(() => Commands(creator, pipeline).RunAsync(
-            CommandLine.Parse(["create", "--child", child.Id.ToString(), "--type", "Vocabulary", "--count", "3"]), default));
+            CommandLine.Parse(["create", "--child", child.Id.ToString(), "--type", "Vocabulary", "--count", "5"]), default));
 
         Assert.Contains($"[{onBare.Id}] {onBare.Name} (Reihe ohne Fach – nimmt keine Übung auf)", error.Message);
         Assert.Contains($"[{onE.Id}] {onE.Name}", error.Message);
@@ -4128,7 +4184,7 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
             otherSubject, null, null, null, otherSeries, SourceLang: "en", TargetLang: "de", Persona: null, Didactics: null,
             DefaultTypes: null, Active: true));
         Assert.Equal(0, await Commands(creator, pipeline).RunAsync(CommandLine.Parse(
-            ["create", "--profile", other.Id.ToString(), "--type", "Vocabulary", "--count", "3"]), default));
+            ["create", "--profile", other.Id.ToString(), "--type", "Vocabulary", "--count", "5"]), default));
     }
 
     /// <summary>
@@ -4180,7 +4236,7 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
 
         // The way out, taken (pm-loop Step 5): without --series/--series-unit the profile's own series files the exercise.
         Assert.Equal(0, await Commands(creator, pipeline).RunAsync(CommandLine.Parse(
-            ["create", "--profile", bound.Id.ToString(), "--type", "Vocabulary", "--count", "3"]), default));
+            ["create", "--profile", bound.Id.ToString(), "--type", "Vocabulary", "--count", "5"]), default));
     }
 
     /// <summary>
@@ -4220,7 +4276,7 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
 
         var error = await Assert.ThrowsAsync<AgentUsageException>(() => Commands(creator, pipeline).RunAsync(CommandLine.Parse(
             ["create", "--profile", teacher.Id.ToString(), "--series", seriesId.ToString(), "--child", child.Id.ToString(),
-             "--type", "Vocabulary", "--count", "3"]), default));
+             "--type", "Vocabulary", "--count", "5"]), default));
 
         Assert.Contains("verschiedenen Units", error.Message);
         Assert.Contains("--series-unit", error.Message);
@@ -4229,7 +4285,7 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         // The way out, taken: with --series-unit the exercise lands in that unit.
         Assert.Equal(0, await Commands(creator, pipeline).RunAsync(CommandLine.Parse(
             ["create", "--profile", teacher.Id.ToString(), "--series-unit", unit2.ToString(), "--child", child.Id.ToString(),
-             "--type", "Vocabulary", "--count", "3"]), default));
+             "--type", "Vocabulary", "--count", "5"]), default));
         Assert.Single(await creator.SearchExercisesAsync(seriesUnitId: unit2));
     }
 

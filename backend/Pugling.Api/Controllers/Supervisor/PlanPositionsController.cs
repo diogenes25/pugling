@@ -23,8 +23,31 @@ namespace Pugling.Api.Controllers.Supervisor;
 [Authorize(Roles = Roles.Supervisor)]
 [ServiceFilter(typeof(PlanOwnershipFilter))]
 public class PlanPositionsController(PuglingDbContext db, ExercisePermissionService perms, ExerciseTypeRegistry types,
-    TimeProvider time, LearningDay learningDay, PositionProgressService progress, PositionPlayService play) : ControllerBase
+    TimeProvider time, LearningDay learningDay, PositionProgressService progress, PositionPlayService play,
+    IConfiguration configuration) : ControllerBase
 {
+    /// <summary>
+    /// Switch for the lower bound on assigning (B-596), on by default. The test host and the E2E servers turn it off -
+    /// their fixtures assign two-word exercises by the hundred, like <c>RateLimiting:LoginEnabled</c> exists for their logins.
+    /// </summary>
+    public const string MinWordsOnAssignSetting = "Exercises:MinWordsOnAssignEnabled";
+
+    /// <summary>
+    /// A vocabulary list below <see cref="VocabularyLimits.MinWords"/> words, assigned without the adult's explicit
+    /// <c>AllowShortList</c>, as a message - or <c>null</c>. Checked on assigning, not on creating: "create first, fill later"
+    /// is a wanted path, and only the adult knows whether a short list is the whole unit.
+    /// </summary>
+    private async Task<string?> ShortListProblemAsync(Exercise exercise, bool? allowShortList, CancellationToken ct)
+    {
+        if (allowShortList == true || !configuration.GetValue(MinWordsOnAssignSetting, true)
+            || types.ByKey(exercise.Type)?.StoreResolution != StoreResolution.ItemTable)
+            return null;
+        var words = await db.ExerciseItems.CountAsync(i => i.ExerciseId == exercise.Id, ct);
+        return words >= VocabularyLimits.MinWords ? null
+            : $"This vocabulary exercise has only {words} words; a study plan takes at least {VocabularyLimits.MinWords}. "
+              + "If the list is the whole unit, assign it with allowShortList = true.";
+    }
+
     /// <summary>
     /// Is the exercise <b>not yet filled</b>? Applies only to types that carry their content as an item table
     /// (<see cref="StoreResolution.ItemTable"/>, currently vocabulary): there, "no item" is an unfinished
@@ -251,6 +274,8 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
         if (await IsUnfilledAsync(exercise, ct))
             return this.ProblemWithCode(ApiErrors.ExerciseEmpty,
                 "This exercise has no items yet. Add its content before assigning it to a study plan.");
+        if (await ShortListProblemAsync(exercise, dto.AllowShortList, ct) is { } shortList)
+            return this.ProblemWithCode(ApiErrors.VocabularyListTooShort, shortList);
         // Only checkable once the exercise (and thus its type) is known - unlike the threshold above.
         if (StageProblem(exercise, dto.Stage, dto.StageSchedule) is { } stageProblem)
             return this.ProblemWithCode(ApiErrors.ValidationError, stageProblem);

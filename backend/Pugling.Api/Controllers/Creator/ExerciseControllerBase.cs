@@ -71,6 +71,14 @@ public abstract class ExerciseControllerBase<TConfig>(PuglingDbContext db, Exerc
         Task.FromResult<RequestProblem?>(null);
 
     /// <summary>
+    /// A size limit the replacement or creation would break (default: none). Unlike <see cref="ValidateConfigAsync"/> it
+    /// sees the stored exercise - <c>null</c> on POST - because a limit on growth needs the size before the change:
+    /// vocabulary exercises refuse to grow above ten words but let a longer existing one be saved unchanged (B-596).
+    /// </summary>
+    protected virtual Task<RequestProblem?> SizeProblemAsync(Exercise? existing, TConfig config, CancellationToken ct) =>
+        Task.FromResult<RequestProblem?>(null);
+
+    /// <summary>
     /// Normalizes the config before saving (default: unchanged). Derived controllers override this
     /// to establish server-side invariants – e.g. assigning exercise-wide unique IDs when the
     /// caller (like the create form) does not maintain them itself.
@@ -457,6 +465,7 @@ public abstract class ExerciseControllerBase<TConfig>(PuglingDbContext db, Exerc
         if (await BuildPathProblemAsync(seriesUnitId, null, body.BuildLevel, body.BuildTargetExerciseId, ct) is { } createBuildErr)
             return this.ProblemWithCode(createBuildErr.Error, createBuildErr.Detail);
         if (await ValidateConfigAsync(seriesId, config, ct) is { } createErr) return this.ProblemWithCode(createErr.Error, createErr.Detail);
+        if (await SizeProblemAsync(null, config, ct) is { } createSizeErr) return this.ProblemWithCode(createSizeErr.Error, createSizeErr.Detail);
         NormalizeConfig(config);
         await NormalizeConfigAsync(seriesId, config, ct);
 
@@ -554,6 +563,7 @@ public abstract class ExerciseControllerBase<TConfig>(PuglingDbContext db, Exerc
         if (await BuildPathProblemAsync(seriesUnitId, exerciseId, body.BuildLevel, body.BuildTargetExerciseId, ct) is { } updateBuildErr)
             return this.ProblemWithCode(updateBuildErr.Error, updateBuildErr.Detail);
         if (await ValidateConfigAsync(seriesId, config, ct) is { } updateErr) return this.ProblemWithCode(updateErr.Error, updateErr.Detail);
+        if (await SizeProblemAsync(exercise, config, ct) is { } updateSizeErr) return this.ProblemWithCode(updateSizeErr.Error, updateSizeErr.Detail);
         NormalizeConfig(config);
         if (await UpdateConflictAsync(exercise, config, ct) is { } conflict) return conflict;
         // After the conflict check: this step may already write store entries, and a rejected PUT must not half-write.

@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { AddPanel } from "../components/AddPanel";
 import { ListenAusfall } from "../components/ListenAusfall";
 import { StatusBanner } from "../components/StatusBanner";
-import { api } from "../lib/api";
+import { api, ApiError } from "../lib/api";
 import { useAction, type ActionState } from "../lib/useAction";
 import { confirmAction } from "../lib/ui";
 import { useAsync } from "../lib/useAsync";
@@ -756,16 +756,49 @@ function AddPosition({ planId, onAdded }: { planId: number; onAdded: () => void 
     setVerdraengt(r.verdraengt);
   }
 
+  /*
+   * B-596: die Übung, für die der Server eine kurze Vokabelliste abgewiesen hat. Erst dann fragt das Panel zurück
+   * („Trotzdem zuweisen“) und schickt `allowShortList` – die Regel selbst bleibt beim Server. Erkannt am Code
+   * `vocabulary_list_too_short` (B-1452), nicht an der Wortzahl der Zeile: eine kurze Liste, die aus einem anderen Grund
+   * scheitert, bekäme sonst eine Rückfrage, deren zweiter Versuch am selben anderen Grund scheitert. An die Übung
+   * gebunden: wählt der Vater eine andere, gilt die Rückfrage nicht mehr.
+   */
+  const [kurzeListeFuer, setKurzeListeFuer] = useState<number | null>(null);
+  const kurzeListeHinweisId = useId();
+
   async function add(e: React.FormEvent) {
     e.preventDefault();
+    await zuweisen(false);
+  }
+
+  async function zuweisen(allowShortList: boolean) {
     if (exerciseId === "") { action.fail("Bitte eine Übung aus der Liste wählen."); return; }
     const settingsProblem = positionSettingsProblem(settings);
     if (settingsProblem) { action.fail(settingsProblem); return; }
     const dto: CreatePositionDto = {
       exerciseId: Number(exerciseId), ...settingsToDto(settings),
       ...(startLevel === "" ? {} : { currentBuildLevel: startLevel }),
+      ...(allowShortList ? { allowShortList: true } : {}),
     };
-    if (!await action.run(() => api.addPosition(planId, dto), "Übung als Position hinzugefügt.")) return;
+    // Nur die Ablehnung „Liste zu kurz“ öffnet die Rückfrage; jeder andere Fehler schließt sie wieder – sonst böte sie
+    // nach einer falschen Stufe einen zweiten Versuch an, der am selben Grund scheitert. Ein zweiter Klick, den die Sperre
+    // in `useAction` schluckt, lässt sie stehen (`lief` bleibt falsch).
+    let lief = false;
+    let zuKurz = false;
+    const ok = await action.run(async () => {
+      lief = true;
+      try {
+        return await api.addPosition(planId, dto);
+      } catch (err) {
+        zuKurz = err instanceof ApiError && err.code === "vocabulary_list_too_short";
+        throw err;
+      }
+    }, "Übung als Position hinzugefügt.");
+    if (!ok) {
+      if (lief) setKurzeListeFuer(zuKurz && !allowShortList ? Number(exerciseId) : null);
+      return;
+    }
+    setKurzeListeFuer(null);
     setExerciseId("");
     setStartLevel("");
     setVerdraengt(null);
@@ -869,6 +902,8 @@ function AddPosition({ planId, onAdded }: { planId: number; onAdded: () => void 
                   // ganz außen vor – für ihn gibt es keine Empfehlung, er ist eine Aussage des Vaters.
                   onChange={() => {
                     setExerciseId(ex.id);
+                    // Eine Rückfrage gilt der Ablehnung, die sie ausgelöst hat – nach einem Wechsel fragt erst der Server neu.
+                    setKurzeListeFuer(null);
                     setStartLevel("");
                     setVerdraengt(null);
                     setSettings((cur) => withRemediation({
@@ -953,6 +988,18 @@ function AddPosition({ planId, onAdded }: { planId: number; onAdded: () => void 
         </button>
       </div>
       <StatusBanner message={action.message} style={{ marginTop: 0 }} />
+      {kurzeListeFuer !== null && kurzeListeFuer === exerciseId && gewaehlt && (
+        <div className="row" style={{ alignItems: "center", gap: 8 }}>
+          <span id={kurzeListeHinweisId} className="muted" style={{ fontSize: 13 }}>
+            Ist „{gewaehlt.title}“ die ganze Unit, kannst du die kurze Liste trotzdem zuweisen.
+          </span>
+          <button type="button" className="btn secondary inline-btn" style={{ width: "auto" }}
+            aria-describedby={kurzeListeHinweisId}
+            disabled={action.busy || zeilenVeraltet} onClick={() => void zuweisen(true)}>
+            Trotzdem zuweisen (kurze Liste)
+          </button>
+        </div>
+      )}
       <p className="muted" style={{ margin: 0, fontSize: 12 }}>
         Leere Felder bedeuten den Standard: Bestehen ab 80 %, alle Inhalte – und bei den Bonus-Werten den
         <b> Vorschlag der Übung</b>. Beim Auswählen einer Übung übernimmt das Formular deren Lern-Standards.

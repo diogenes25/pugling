@@ -14,6 +14,25 @@ namespace Pugling.Contracts;
 public record Question(string Prompt, List<string>? Choices, string Answer);
 
 /// <summary>
+/// How many words one vocabulary exercise of the catalog holds (B-596): enough to fill a session, few enough not to
+/// become a wall of words. Counted in words (items), not cards - "both" doubles the cards, the daily dose caps those.
+/// </summary>
+public static class VocabularyLimits
+{
+    /// <summary>
+    /// Below this a vocabulary exercise is assigned to a study plan only on an explicit <c>AllowShortList</c>; creating
+    /// it shorter stays possible, because "create first, fill later" is a wanted path.
+    /// </summary>
+    public const int MinWords = 5;
+
+    /// <summary>
+    /// No creator route lets a vocabulary exercise grow above this. Existing longer exercises stay storable as long as
+    /// they do not grow; the weak-word review (up to 25) is a daily packet, not a catalog unit, and is exempt.
+    /// </summary>
+    public const int MaxWords = 10;
+}
+
+/// <summary>
 /// Vocabulary exercise. References entries of the vocabulary store via <see cref="Refs"/> (by <see cref="VocabRef.VocabularyId"/>),
 /// so the same vocabulary item can be linked across multiple exercises and maintained centrally. Inline <see cref="Items"/>
 /// without their own <see cref="VocabItem.VocabularyId"/> are automatically created in the store and linked on save –

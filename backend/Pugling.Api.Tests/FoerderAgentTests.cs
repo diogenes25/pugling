@@ -92,12 +92,14 @@ public class FoerderAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         return new Child(child.Id, words);
     }
 
-    // The model's draft: the three weak words, nothing else - the vocabulary rule demands exactly the required words.
+    // The model's draft: the three weak words plus two of its own - a vocabulary exercise holds at least five (B-596).
     private static string Draft(Child child) => $$"""
         {"title":"Förderung: Tiere am Fluss","items":[
           {"front":"{{child.Words[0]}}","back":"der Otter","hint":null},
           {"front":"{{child.Words[1]}}","back":"der Dachs","hint":null},
-          {"front":"{{child.Words[2]}}","back":"der Reiher","hint":null}]}
+          {"front":"{{child.Words[2]}}","back":"der Reiher","hint":null},
+          {"front":"the beaver {{child.Id}}","back":"der Biber","hint":null},
+          {"front":"the trout {{child.Id}}","back":"die Forelle","hint":null}]}
         """;
 
     private static async Task<(int SeriesId, int UnitId)> ShelfAsync(CreatorApi creator)

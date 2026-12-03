@@ -32,7 +32,7 @@ async function uebung(request: APIRequestContext, t: string, name: string, subje
   const seriesId = (await send(request, "POST", "/api/v1/creator/textbook-series", t, { name: `Reihe ${name}`, subjectId: fach })).id;
   const units = `/api/v1/creator/textbook-series/${seriesId}/units`;
   const unitId = (await send(request, "POST", units, t, { label: "Unit 1", orderIndex: 1 })).id;
-  const words = Array.from({ length: 12 }, (_, i) => ({ front: `w${i} ${name}`, back: `Wort${i}` }));
+  const words = Array.from({ length: 10 }, (_, i) => ({ front: `w${i} ${name}`, back: `Wort${i}` }));
   const id = (await send(request, "POST", `${units}/${unitId}/vocabulary`, t, {
     title: name, orderIndex: 1, rewardPoints: 10, defaultUseLeitner: true,
     config: { direction: "front-to-back", sourceLang: "en", targetLang: "de", items: words },

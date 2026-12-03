@@ -71,7 +71,8 @@ public sealed class ExamPlanner(CreatorPipeline pipeline, CreatorApi creator, Su
             var part = request.Base with
             {
                 TypeKey = typeKey,
-                ItemCount = request.PerType,
+                // One count for every type, held to each type's bounds (B-596: a vocabulary part takes 5 to 10 words).
+                ItemCount = Drafting.DraftRules.ClampCount(typeKey, request.PerType),
                 // The part title comes from the model; the link to the exam is carried by the source. The topic
                 // names it explicitly so that the tasks are created for the same subject matter.
                 Topic = $"{request.Base.Topic ?? title} (Übungsklausur, Teil {index + 1}: {typeKey})",

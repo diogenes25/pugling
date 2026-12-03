@@ -70,7 +70,9 @@ Fach der Aufgabe als Reihe (mehrere oder keines: `--series`). Braucht einen Schu
 Positionen in den **spielbaren** Plan des Kindes – hat es mehrere (ein aktiver Plan je Fach), ist `--plan-id`
 Pflicht, sonst Exit 2 mit der Liste der spielbaren Pläne; `--plan-id` nimmt auch einen anderen eigenen Plan – ohne Sprachmodell,
 also auch ohne Ollama. Schon vorhandene Positionen werden übersprungen (nichts neu ⇒ Exit 3, nicht 2 – der Aufruf war ja richtig), Ziel und Punkte sind
-Server-Vorgaben, übersteuerbar mit `--points`, `--goal-threshold`, `--cadence Daily|Weekly`. Typischer Weg: `exam`
+Server-Vorgaben, übersteuerbar mit `--points`, `--goal-threshold`, `--cadence Daily|Weekly`. Eine Vokabelliste unter 5 Wörtern
+überspringt `assign` mit Nennung (B-1451); `--kurze-liste` weist sie doch zu – das ist die Entscheidung des Vaters, in Nachtläufen
+nie setzen. Typischer Weg: `exam`
 oder `create` erzeugt, `assign --tag`/`--exercise-id` hängt es in den laufenden Plan.
 
 Bei `plan` zählt `--per-type` **Übungen** je Typ (je eine Position), nicht Aufgaben – die kommen wie bei

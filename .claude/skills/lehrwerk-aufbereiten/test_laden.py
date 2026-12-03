@@ -272,5 +272,48 @@ class Grundform(unittest.TestCase):
         self.assertEqual([m for m, _, _ in calls], ["POST"])
 
 
+class Uebungsgroesse(unittest.TestCase):
+    """B-596: eine Vokabelübung hat 5 bis 10 Wörter; sized_sections schneidet die Abschnitte einer Unit zurecht."""
+
+    @staticmethod
+    def abschnitt(label, n):
+        return (label, [f"{label}{i}" for i in range(n)])
+
+    def test_25_woerter_werden_drei_teile_9_8_8(self):
+        # Rot, wenn der Abschnitt unverändert als eine Übung mit 25 Wörtern bleibt oder ungleich geteilt wird (10/10/5).
+        out = laden.sized_sections([self.abschnitt("A", 25)])
+        self.assertEqual([len(items) for _, items in out], [9, 8, 8])
+        self.assertEqual([label for label, _ in out], ["A (Teil 1/3)", "A (Teil 2/3)", "A (Teil 3/3)"])
+        self.assertEqual(sum((items for _, items in out), []), self.abschnitt("A", 25)[1])
+
+    def test_11_woerter_werden_6_und_5(self):
+        # Rot bei einem Schnitt in Zehnerblöcken (10 + 1): der Rest läge unter der Untergrenze.
+        self.assertEqual([len(i) for _, i in laden.sized_sections([self.abschnitt("A", 11)])], [6, 5])
+
+    def test_10_woerter_bleiben_eine_uebung_ohne_teil(self):
+        # Rot, wenn die Grenze bei >= 10 statt > 10 teilt.
+        self.assertEqual(laden.sized_sections([self.abschnitt("A", 10)]), [self.abschnitt("A", 10)])
+
+    def test_kurzer_abschnitt_haengt_am_vorgaenger(self):
+        # Rot, wenn ein Abschnitt mit 4 Wörtern als eigene Mini-Übung bleibt.
+        out = laden.sized_sections([self.abschnitt("A", 6), self.abschnitt("B", 4)])
+        self.assertEqual([(label, len(items)) for label, items in out], [("A + B", 10)])
+
+    def test_kurzer_erster_abschnitt_haengt_am_nachfolger(self):
+        # Rot, wenn der erste Abschnitt ohne Vorgänger stehen bleibt (oder über das Listenende hinaus greift).
+        out = laden.sized_sections([self.abschnitt("A", 2), self.abschnitt("B", 7), self.abschnitt("C", 5)])
+        self.assertEqual([(label, len(items)) for label, items in out], [("A + B", 9), ("C", 5)])
+        self.assertEqual(out[0][1][:2], ["A0", "A1"])
+
+    def test_ganze_unit_unter_fuenf_bleibt_eine_kurze_liste(self):
+        # Rot, wenn eine kurze Unit verworfen oder endlos zusammengelegt wird.
+        self.assertEqual(laden.sized_sections([self.abschnitt("A", 3)]), [self.abschnitt("A", 3)])
+
+    def test_zusammenlegen_dann_teilen(self):
+        # 9 + 4 = 13 → 7 + 6: Rot, wenn erst geteilt und dann zusammengelegt wird (ein Teil läge über 10).
+        out = laden.sized_sections([self.abschnitt("A", 9), self.abschnitt("B", 4)])
+        self.assertEqual([(label, len(items)) for label, items in out], [("A + B (Teil 1/2)", 7), ("A + B (Teil 2/2)", 6)])
+
+
 if __name__ == "__main__":
     unittest.main()

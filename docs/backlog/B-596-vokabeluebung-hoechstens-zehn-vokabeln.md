@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/katalog, rolle/creator, lerntechnik/vokabeln]
+tags: [typ/story, status/abgenommen, bereich/katalog, rolle/creator, lerntechnik/vokabeln]
 aliases: [Zehn Vokabeln, Obergrenze Vokabelübung, Untergrenze Vokabelübung, Mini-Übung]
-status: geschaetzt
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: L
@@ -135,6 +135,7 @@ Clients) und die echten Daten der Söhne nicht berühren darf.
    teilt. Ausgeschlossener Fall: Bestand per API auf ≤ 10 zwingen; gegen die Schüler-Story heißt das, dass der Sohn die
    vorhandenen langen Listen weiter bekommt.
 4. **Untergrenze 5 greift nur beim Zuweisen** (`PlanPositionsController.cs:185`, neben `IsUnfilledAsync`), als `validation_error`.
+   *Geändert 2026-12-03 ([B-1452](B-1452-b596-feinschliff.md)): eigener Code `vocabulary_list_too_short` statt `validation_error`.*
    Ausnahme nur durch ein neues, additives Feld `AllowShortList` (bool, Vorgabe `false`) an `CreatePositionDto`, das das
    Vater-Web nach einer Rückfrage setzt. Begründung: „anlegen, dann füllen“ ist ausdrücklich gewollt
    (`PlanPositionsController.cs:181-184`), eine Untergrenze auf POST verböte ihn; ob eine Liste die ganze Unit ist, kann
@@ -187,7 +188,7 @@ Je Kriterium: welche Änderung macht es rot.
    wenn der Item-Weg die Grenze nicht kennt.
 6. `refs-from-tags` mit 11 Treffern liefert `validation_error`, dessen Text „11“ nennt, und lässt die Items unverändert; auf
    einer 44er-Übung sind 40 Treffer erlaubt. Rot, wenn gekürzt oder gespeichert wird oder der Weg die Grenze nicht kennt.
-7. Zuweisen einer Vokabelübung mit 4 Wörtern liefert `validation_error`, mit `AllowShortList = true` `201`, mit 5 Wörtern ohne
+7. Zuweisen einer Vokabelübung mit 4 Wörtern liefert ~~`validation_error`~~ `vocabulary_list_too_short` (B-1452), mit `AllowShortList = true` `201`, mit 5 Wörtern ohne
    das Feld `201`; Anlegen einer leeren Übung und späteres `…/items` bleibt möglich. Rot, wenn die Untergrenze beim Anlegen
    statt beim Zuweisen greift oder das Feld ignoriert wird.
 8. Zehn Wörter mit `direction = both` (20 Karten) werden angenommen, fünf (10 Karten) auch. Rot, wenn `CardCount` statt der
@@ -284,3 +285,34 @@ Zwischenstände, in denen der Server scharf und ein Erzeuger noch alt ist.
 - **2026-11-19** — geschaetzt (Vorbereitungslauf, Sonnet; `wartet_auf` bleibt): L, beides (Backend zuerst), keine Migration, kein Vertragsbruch
   (additives `AllowShortList`). Größter Posten: die Test-Fixtures (zwei Wörter als Vorgabe, 185 Aufrufe in 62 Dateien) laufen gegen die Untergrenze.
 - **2026-11-19** — Entscheidungen 1 bis 9 bestätigt. Stellvertretend auf Anweisung des Nutzers („nimm für alle Fragen deine Empfehlung“): die Empfehlung der Sonnet-Entscheidungen wurde übernommen.
+- **2026-12-02** — in-arbeit (Nachtlauf e, Sprint 1, Branch `claude/nachtlauf-2026-12-03-e-12832e`). Gebaut: `VocabularyLimits` im
+  Vertrag; Obergrenze „nicht über 10 wachsen“ an POST/PUT (Basis-Haken `SizeProblemAsync`), `POST …/items`, `refs-from-tags`;
+  Untergrenze 5 nur in `PlanPositionsController.Create` mit `AllowShortList`; `laden.py` teilt/legt zusammen (`sized_sections`);
+  KI-Creator: Grenzen je Typ (`DraftRules.CountBounds`), Bedienfehler bei `--count` außerhalb 5..10, Klausur/Plan klemmen die
+  geteilte Anzahl; Vater-Web „Trotzdem zuweisen (kurze Liste)“ nach der Ablehnung. Testnaht `Exercises:MinWordsOnAssignEnabled`
+  (Fabrik und Playwright aus).
+  AK → Test: 1 `VocabWordLimitTests.Anlegen_Mit_Elf_Woertern_Abgewiesen_Mit_Zehn_Angenommen`; 2
+  `Gespielte_44er_Uebung_Darf_Gleich_Bleiben_Aber_Nicht_Wachsen_Und_Nicht_Schrumpfen`; 3 `Ungespielte_44er_Uebung_Darf_Auf_30_Schrumpfen`;
+  4 `Put_Ohne_Items_Laesst_Die_44er_Uebung_Speicherbar`; 5 `Einzelnes_Item_Nur_Bis_Zehn`; 6
+  `Tag_Schnappschuss_Mit_Elf_Treffern_Aendert_Nichts_Und_Nennt_Die_Zahl` + `Tag_Schnappschuss_Mit_40_Treffern_Auf_Der_44er_Uebung_Erlaubt`;
+  7 `Vier_Woerter_Nur_Mit_AllowShortList_Fuenf_Ohne` + `Leer_Anlegen_Und_Spaeter_Fuellen_Bleibt_Moeglich`; 8
+  `Beide_Richtungen_Zaehlen_Woerter_Nicht_Karten` (10/5); 9 `Wiederholung_Schwacher_Woerter_Bleibt_Ausgenommen` (25/3); 10
+  `test_laden.py` Klasse `Uebungsgroesse` (7 Fälle); 11 `CreatorAgentTests.Vokabeluebung_mit_25_Woertern_endet_vor_dem_Modell`;
+  Vater-Web `PlanPositionsAdd.test.tsx` „kurze Vokabelliste“ (3 Fälle).
+  **Rote Proben: keine gelaufen** – der Lauf hielt nach dem ersten Review (Fünfer-Zähler 6, siehe Protokoll), bevor die Mutanten-Proben
+  dran waren. Die Tests oben sind darum nur grün gemessen, nicht rot; Auflage 5 ist für diese Story offen.
+  Halt: Review-Funde 🟡 → [B-1450](B-1450-ki-plan-buchliste-unter-fuenf-woertern.md), [B-1451](B-1451-ki-assign-kurze-liste.md);
+  🟢 → [B-1452](B-1452-b596-feinschliff.md). Bleibt `in-arbeit`.
+- **2026-12-03** — Fortsetzung (Sprint 1b, Zähler neu ab 0), stellvertretend durch die Orchestrierung auf Anweisung des Nutzers („Ja, wie zuvor“ = Fragen nach Empfehlung der Orchestrierung beantworten, 2026-12-03). Antworten: `assign` gibt kurze Listen nie selbst frei
+  ([B-1451](B-1451-ki-assign-kurze-liste.md)); eigener Fehlercode `vocabulary_list_too_short` – **Abweichung von Entscheidung 4**
+  ([B-1452](B-1452-b596-feinschliff.md)); Fixture-Anpassungen einer gewollten, vorhergesagten Verhaltensänderung sind kein Fund;
+  `laden.py` über geladene Bücher nur als Warnhinweis in der Skill-Doku.
+- **2026-12-03** — **abgenommen** (Nachtlauf e, Sprint 1b; Fünfer-Zähler 4 ≤ 5). AK → Test: AK1 `Anlegen_Mit_Elf_Woertern_Abgewiesen_Mit_Zehn_Angenommen`;
+  AK2 `Gespielte_44er_Uebung_Darf_Gleich_Bleiben_Aber_Nicht_Wachsen_Und_Nicht_Schrumpfen`; AK3 `Ungespielte_44er_Uebung_Darf_Auf_30_Schrumpfen`;
+  AK4 `Put_Ohne_Items_Laesst_Die_44er_Uebung_Speicherbar`; AK5 `Einzelnes_Item_Nur_Bis_Zehn`; AK6 `Tag_Schnappschuss_Mit_Elf_Treffern_…` und
+  `…_Mit_40_Treffern_Auf_Der_44er_Uebung_Erlaubt`; AK7 `Vier_Woerter_Nur_Mit_AllowShortList_Fuenf_Ohne` (Code `vocabulary_list_too_short`, B-1452);
+  AK8 `Beide_Richtungen_Zaehlen_Woerter_Nicht_Karten`; AK9 `Wiederholung_Schwacher_Woerter_Bleibt_Ausgenommen`; AK10 `test_laden.py`;
+  AK11 `CreatorAgentTests.Vokabeluebung_ausserhalb_5_bis_10_Woertern_endet_vor_dem_Modell` und `Geteilte_Anzahl_bleibt_in_den_Grenzen_des_Typs`.
+  Mutanten (Debug, 2026-12-03): Backend 18 – 17 rot wie erwartet, M3 grün als Probenfehler (bildete AK4 falsch nach), neu als M3b rot in
+  `Put_Ohne_Items`; Frontend/`laden.py` 10/10 rot. Rollengang am Kopie-Server 5211 (Creator, Vater im Panel und im Assistenten, Sohn
+  übt die kurze Position) – Protokoll in `docs/pm-sitzung-2026-12-03-e.md`. Suite 3186/3186, Vitest 1681/1681, E2E 216 bestanden / 1 übersprungen / 0 rot.

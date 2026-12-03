@@ -17,7 +17,8 @@ const DOSE = 4;
 const PAIRS: [string, string][] = [
   "la ville|die Stadt", "la rue|die Straße", "le magasin|das Geschäft", "le quartier|das Viertel",
   "la gare|der Bahnhof", "le pont|die Brücke", "la mairie|das Rathaus", "le marché|der Markt",
-  "la place|der Platz", "le bâtiment|das Gebäude", "la banlieue|der Vorort", "le trottoir|der Gehweg",
+  // Zehn Wörter: mehr nimmt eine Vokabelübung seit B-596 nicht an.
+  "la place|der Platz", "le bâtiment|das Gebäude",
 ].map((l) => { const [w, t] = l.split("|"); return [`${w} ${RUN}`, t]; });
 
 test("Vater gibt eine Liste als tägliche Pflicht mit Tagesdosis auf, das Kind bekommt seine Portion", async ({ browser }) => {

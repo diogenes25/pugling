@@ -34,7 +34,7 @@ public class VierWochenTests(PuglingWebAppFactory factory) : IClassFixture<Pugli
         var father = await TestApi.AdultAsync(factory);
         var childId = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/supervisor/children",
             new { name = TestApi.UniqueName("Neuntklaessler"), grade = 9, pin = ChildPin }));
-        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, "fr", "de", Words(poolSize));
+        var exerciseId = await TestApi.CreateLongVocabExerciseAsync(factory, father, "fr", "de", Words(poolSize));
         var planId = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/supervisor/study-plans",
             new { childId, subjectId = await TestApi.DefaultSubjectIdAsync(father), title = "Vier Wochen Französisch", durationDays }));
         var positionId = await TestApi.IdAsync(await father.PostAsJsonAsync(

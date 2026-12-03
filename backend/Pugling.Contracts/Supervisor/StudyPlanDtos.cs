@@ -246,13 +246,18 @@ public record LearningCheck(LearningCheckKind Kind, int? TypedFromDay = null);
 /// The exercise must have a prerequisite on that level (or any prerequisite for 3), and the position takes no daily or
 /// weekly duty while on a path.
 /// </param>
+/// <param name="AllowShortList">
+/// The adult confirms a vocabulary list below <see cref="VocabularyLimits.MinWords"/> words (B-596), typically the whole
+/// unit. Without it such a list is refused with <c>vocabulary_list_too_short</c> (B-1452); <c>null</c> = <c>false</c>.
+/// Request-only, not stored.
+/// </param>
 public record CreatePositionDto(int ExerciseId, int? Order, int? Stage, int? ItemCount, ItemScope? Scope,
     GoalCadence? Cadence, PracticeOrder? OrderStrategy, int? GoalThreshold, bool? RequireTypedTest,
     bool? UseLeitner, int? MaxBox, List<int>? BoxIntervalDays, List<StageStep>? StageSchedule,
     int? PointsGoalMet, int? PenaltyCoins, int? NewContentPoints, int? ComboThreshold, int? ComboBonusPoints,
     int? SpeedThresholdSeconds, int? SpeedBonusPoints, List<ScoringTimeSlot>? TimeSlots = null,
     int? NewItemsPerDay = null, bool? ForgivingDemotion = null, bool? Remediation = null, int? CompletionBonus = null,
-    int? CurrentBuildLevel = null, bool? AccentLenient = null);
+    int? CurrentBuildLevel = null, bool? AccentLenient = null, bool? AllowShortList = null);
 
 /// <summary>
 /// The weak words of the plan's child to review daily (B-584): ids of vocabulary store entries the child already has

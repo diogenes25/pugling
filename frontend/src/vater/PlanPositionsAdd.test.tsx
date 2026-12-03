@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { api } from "../lib/api";
+import { api, ApiError } from "../lib/api";
 import { AuthProvider } from "../lib/auth";
 import type { ExerciseSummary, Paged } from "../lib/types";
 import { PlanPositions } from "./PlanPositions";
@@ -153,5 +153,66 @@ describe("PlanPositions – nicht zuweisbare Übung (B-140)", () => {
     expect(frei.getAttribute("aria-describedby")).toBeNull();
     // Ausprobieren bleibt möglich – Lesen ist global (Entscheidung 4).
     expect((screen.getByRole("button", { name: "„Zurückgezogen 1\" ausprobieren" }) as HTMLButtonElement).disabled).toBe(false);
+  });
+});
+
+/*
+ * B-596: eine Vokabelliste unter fünf Wörtern weist der Server nur mit `allowShortList` zu. Die Rückfrage kommt nach
+ * seiner Ablehnung und nur, wenn er „Liste zu kurz“ sagt (Code `vocabulary_list_too_short`, B-1452).
+ */
+describe("PlanPositions – kurze Vokabelliste", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const VOKABELN = (itemCount: number) =>
+    ({ ...EX, id: 7, type: "Vocabulary", title: "Wörter S. 175", itemCount }) as unknown as ExerciseSummary;
+
+  const ZU_KURZ = new ApiError(400, "This vocabulary exercise has only 4 words.", "t-1", "vocabulary_list_too_short");
+  const ANDERER_GRUND = new ApiError(400, "Stage 9 does not exist.", "t-2", "validation_error");
+
+  async function abweisen(ex: ExerciseSummary, fehler: ApiError = ZU_KURZ) {
+    vi.spyOn(api, "positions").mockResolvedValue([]);
+    vi.spyOn(api, "subjects").mockResolvedValue([]);
+    vi.spyOn(api, "exerciseTypes").mockResolvedValue([]);
+    vi.spyOn(api, "textbookSeries").mockResolvedValue([]);
+    vi.spyOn(api, "searchExercises").mockResolvedValue({ items: [ex], total: 1 } as unknown as Paged<ExerciseSummary>);
+    const add = vi.spyOn(api, "addPosition")
+      .mockRejectedValueOnce(fehler)
+      .mockResolvedValue({} as never);
+    render(<AuthProvider><PlanPositions planId={1} /></AuthProvider>);
+    fireEvent.click(await screen.findByRole("radio", { name: new RegExp(ex.title) }));
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "+ Position hinzufügen" })); });
+    return add;
+  }
+
+  // Rot, wenn die Rückfrage fehlt oder `allowShortList` nicht mitschickt; rot auch, wenn schon der erste Versuch es setzt.
+  it("bietet nach der Ablehnung „Trotzdem zuweisen“ an und schickt dann allowShortList", async () => {
+    const add = await abweisen(VOKABELN(4));
+    expect(add.mock.calls[0][1]).not.toHaveProperty("allowShortList");
+    expect(await screen.findByText(/weniger als 5 Wörter/)).toBeTruthy();
+    await act(async () => { fireEvent.click(await screen.findByRole("button", { name: "Trotzdem zuweisen (kurze Liste)" })); });
+    expect(add).toHaveBeenCalledTimes(2);
+    expect(add.mock.calls[1][1]).toMatchObject({ exerciseId: 7, allowShortList: true });
+    expect(await screen.findByText("Übung als Position hinzugefügt.")).toBeTruthy();
+    // Absichtserklärung, kann nicht fallen: nach dem Erfolg ist keine Übung mehr gewählt, das blendet die Rückfrage ohnehin aus.
+    expect(screen.queryByRole("button", { name: "Trotzdem zuweisen (kurze Liste)" })).toBeNull();
+  });
+
+  // Rot, wenn ein anderer Fehler die Rückfrage stehen lässt (Frontend-Review B-596, 🟡 1): der nächste „Trotzdem“-Klick
+  // scheiterte am selben anderen Grund.
+  it("schließt die Rückfrage, wenn der zweite Versuch aus anderem Grund scheitert", async () => {
+    const add = await abweisen(VOKABELN(4));
+    add.mockReset();
+    add.mockRejectedValue(ANDERER_GRUND);
+    await act(async () => { fireEvent.click(await screen.findByRole("button", { name: "Trotzdem zuweisen (kurze Liste)" })); });
+    expect(await screen.findByText("Stage 9 does not exist. (Ref: t-2)")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Trotzdem zuweisen (kurze Liste)" })).toBeNull();
+  });
+
+  // Rot, wenn jede Ablehnung einer kurzen Liste die Rückfrage öffnet (B-1452): scheitert sie aus einem anderen Grund,
+  // scheiterte der zweite Versuch am selben – die Rückfrage hängt am Code, nicht an der Wortzahl der Zeile.
+  it("fragt bei einer kurzen Liste, die aus anderem Grund scheitert, nicht zurück", async () => {
+    await abweisen(VOKABELN(4), ANDERER_GRUND);
+    expect(await screen.findByText("Stage 9 does not exist. (Ref: t-2)")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Trotzdem zuweisen (kurze Liste)" })).toBeNull();
   });
 });

@@ -189,6 +189,39 @@ internal static class TestApi
     }
 
     /// <summary>
+    /// Like <c>CreateVocabExerciseAsync</c>, for a pool above
+    /// <see cref="VocabularyLimits.MaxWords"/> words (B-596): the creator routes refuse to grow an exercise past ten, so the
+    /// first ten go over the route and the rest is written by the item service - the shape of the long word lists the real
+    /// books left before the rule. For tests whose subject is a big pool (dose, level over 200 words), not the authoring rule.
+    /// </summary>
+    public static async Task<int> CreateLongVocabExerciseAsync(WebApplicationFactory<Program> f, HttpClient father,
+        string sourceLang, string targetLang, params (string Front, string Back)[] items)
+    {
+        var id = await CreateVocabExerciseAsync(father, sourceLang, targetLang, [.. items.Take(VocabularyLimits.MaxWords)]);
+        await AppendVocabItemsAsync(f, id, sourceLang, targetLang, [.. items.Skip(VocabularyLimits.MaxWords)]);
+        return id;
+    }
+
+    /// <summary>
+    /// Appends words to an existing vocabulary exercise past the creator routes (they refuse growth above ten words, B-596),
+    /// through the item service the way the long lists of the real books came to be. Test setup only.
+    /// </summary>
+    public static async Task AppendVocabItemsAsync(WebApplicationFactory<Program> f, int exerciseId, string sourceLang,
+        string targetLang, params (string Front, string Back)[] items)
+    {
+        if (items.Length == 0) return;
+        using var scope = f.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+        var added = await scope.ServiceProvider.GetRequiredService<Services.Creator.VocabularyStoreService>()
+            .GetOrCreateManyAsync(sourceLang, targetLang, [.. items.Select(i => (i.Front, i.Back))]);
+        await db.SaveChangesAsync();
+        var current = await db.ExerciseItems.Where(i => i.ExerciseId == exerciseId).OrderBy(i => i.OrderIndex)
+            .Select(i => i.VocabularyId).ToListAsync();
+        await scope.ServiceProvider.GetRequiredService<Services.Creator.ExerciseItemService>()
+            .ReconcileAsync(exerciseId, [.. current.Concat(added.Select(v => v.Id)).Select(v => new Services.Creator.DesiredItem(v, null))]);
+    }
+
+    /// <summary>
     /// Creates (as the supervisor) a family shop article together with a listing (<c>ShopListing</c>) and
     /// returns the listing id. Shared setup helper for the shop tests (instead of posting article+listing by
     /// hand in every test). The article number is unique per father - it may repeat across multiple fathers.

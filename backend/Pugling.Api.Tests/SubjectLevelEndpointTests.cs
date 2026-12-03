@@ -28,7 +28,8 @@ public class SubjectLevelEndpointTests(PuglingWebAppFactory factory) : IClassFix
         return (id, await TestApi.ChildAsync(f, id, "4444"));
     }
 
-    private static async Task<(int SubjectId, int ExerciseId)> VocabSubjectAsync(HttpClient father, string prefix, int count)
+    // Above ten words the rest is appended past the creator routes (B-596).
+    private async Task<(int SubjectId, int ExerciseId)> VocabSubjectAsync(HttpClient father, string prefix, int count)
     {
         var subjectId = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/creator/subjects", new { name = TestApi.UniqueName(prefix) }));
         var (seriesId, unitId) = await TestApi.CreateSeriesAndUnitAsync(father, subjectId, "Unit 1");
@@ -44,9 +45,12 @@ public class SubjectLevelEndpointTests(PuglingWebAppFactory factory) : IClassFix
                     direction = "front-to-back",
                     sourceLang = "en",
                     targetLang = "de",
-                    items = Enumerable.Range(0, count).Select(i => new { front = $"{prefix}{tag}w{i}", back = $"{prefix}{tag}b{i}" }),
+                    items = Enumerable.Range(0, Math.Min(count, VocabularyLimits.MaxWords))
+                        .Select(i => new { front = $"{prefix}{tag}w{i}", back = $"{prefix}{tag}b{i}" }),
                 },
             }));
+        await TestApi.AppendVocabItemsAsync(factory, exerciseId, "en", "de",
+            [.. Enumerable.Range(VocabularyLimits.MaxWords, Math.Max(0, count - VocabularyLimits.MaxWords)).Select(i => ($"{prefix}{tag}w{i}", $"{prefix}{tag}b{i}"))]);
         return (subjectId, exerciseId);
     }
 

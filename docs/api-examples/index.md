@@ -20,7 +20,7 @@ Automatisch erzeugt von `backend/Pugling.Api.Tests/DocsCaptureTests.cs`. Insgesa
 
 ## Fehler-Code-Abdeckung
 
-Verifiziert: **34 / 110** Codes aus `ApiErrors`.
+Verifiziert: **34 / 111** Codes aus `ApiErrors`.
 
 | Code | Beispiel |
 | --- | --- |
@@ -136,4 +136,5 @@ Verifiziert: **34 / 110** Codes aus `ApiErrors`.
 - `typed_test_unreachable` — Von DocsCaptureTests nicht mitgeschnitten – ob ein anderer Test den Code über HTTP auslöst, ist hier nicht geprüft.
 - `unit_content_in_use` — Von DocsCaptureTests nicht mitgeschnitten – ob ein anderer Test den Code über HTTP auslöst, ist hier nicht geprüft.
 - `unknown_exercise_type` — Von DocsCaptureTests nicht mitgeschnitten – ob ein anderer Test den Code über HTTP auslöst, ist hier nicht geprüft.
+- `vocabulary_list_too_short` — Die Untergrenze beim Zuweisen (B-596) ist in der Test-Factory abgeschaltet (`Exercises:MinWordsOnAssignEnabled=false`), weil Bestands-Fixtures Zwei-Wort-Übungen zuweisen; ausgelöst und geprüft in `VocabWordLimitTests` und `ShortListAgentTests`.
 - `vocabulary_not_assigned` — Von DocsCaptureTests nicht mitgeschnitten – ob ein anderer Test den Code über HTTP auslöst, ist hier nicht geprüft.
