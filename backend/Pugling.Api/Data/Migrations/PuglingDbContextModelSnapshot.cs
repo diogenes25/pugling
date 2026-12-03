@@ -2565,6 +2565,9 @@ namespace Pugling.Api.Data.Migrations
                     b.Property<int>("ExerciseId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateOnly?>("HintedOn")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateOnly?>("ImprintedAt")
                         .HasColumnType("TEXT");
 

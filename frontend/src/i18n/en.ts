@@ -606,6 +606,8 @@ export const en = {
       endRound: "End round",
       task: "Task",
       hint: "💡 Hint",
+      hintCost: "Costs half the coins",
+      hintFailed: "There is no hint for this card right now.",
       choices: "Answer options",
       yourAnswer: "Your answer",
       answerPlaceholder: "Answer…",

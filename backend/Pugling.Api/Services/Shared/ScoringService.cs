@@ -59,27 +59,36 @@ public class ScoringService(IOptions<ScoringOptions> options)
     /// new-content points yet (B-535) – it counts the most. Wrong answer → no points. <paramref name="postBox"/> is the box AFTER
     /// the promotion, only for the ledger entry text. <paramref name="elapsedSeconds"/> is the
     /// server-side measured time since the last answer (null for the first card of a session).
+    /// <paramref name="hinted"/> (B-223): the child requested this card's hint today - the base is halved, rounded down, and
+    /// the speed bonus is dropped; the combo counts as usual. No default: a caller that forgets it would pay a hinted card
+    /// in full, and the compiler would not say a word.
     /// </summary>
     public ReviewScore ScoreReview(ScoreConfig cfg, bool isNew, int box, int postBox,
-        bool wasCorrect, int combo, DateTime nowLocal, double? elapsedSeconds = null)
+        bool wasCorrect, int combo, bool hinted, DateTime nowLocal, double? elapsedSeconds = null)
     {
         var contributions = new List<Contribution>();
         if (!wasCorrect)
             return new ReviewScore(contributions, combo);
 
         var basePoints = BasePoints(cfg, isNew, box, nowLocal);
+        // Decision 3: noticeable for the son, traceable for the father in the ledger, but never so harsh that giving up
+        // beats asking for the hint.
+        if (hinted) basePoints /= 2;
+        var hintMark = hinted ? " (mit Tipp, ½)" : "";
         // A position without a card box (B-657) has no box to name.
         if (basePoints > 0)
             contributions.Add(new Contribution(PointKind.Base, basePoints, postBox > 0
-                ? $"[{cfg.Label}] Leitner-Wiederholung richtig → Box {postBox}"
-                : $"[{cfg.Label}] Richtig beantwortet"));
+                ? $"[{cfg.Label}] Leitner-Wiederholung richtig{hintMark} → Box {postBox}"
+                : $"[{cfg.Label}] Richtig beantwortet{hintMark}"));
 
         var comboBonus = ComboBonus(cfg, combo);
         if (comboBonus > 0)
             contributions.Add(new Contribution(PointKind.Combo, comboBonus,
-                $"[{cfg.Label}] Combo ×{combo} – Bonus!"));
+                // The hint mark here too: a base halved to 0 books no base row, and the father must still see the hint.
+                $"[{cfg.Label}] Combo ×{combo} – Bonus!{hintMark}"));
 
-        if (IsFastAnswer(cfg, elapsedSeconds))
+        // A hinted answer is fast because of the hint; the bonus rewards knowing it, not reading it.
+        if (!hinted && IsFastAnswer(cfg, elapsedSeconds))
             contributions.Add(new Contribution(PointKind.Speed, cfg.SpeedBonusPoints,
                 $"[{cfg.Label}] Schnelle Antwort (≤ {cfg.SpeedThresholdSeconds}s) – Bonus!"));
 

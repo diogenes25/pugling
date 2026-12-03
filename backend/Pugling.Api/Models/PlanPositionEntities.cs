@@ -359,4 +359,10 @@ public class PositionItemProgress
     /// at (stage value → count). Kept across days; <c>null</c> = never solved. Reassign, do not mutate in place.
     /// </summary>
     public Dictionary<int, int>? SolvedByStage { get; set; }
+    /// <summary>
+    /// B-223: the day the child last requested this card's hint in practice (<c>POST …/cards/{itemIndex}/hint</c>). A right
+    /// answer on that same day pays half its base coins and no speed bonus. Only the child's own request stamps; the
+    /// supervisor's preview reads the text without it. <c>null</c> = never requested.
+    /// </summary>
+    public DateOnly? HintedOn { get; set; }
 }

@@ -19,6 +19,8 @@ const cardShown = vi.fn();
 const overview = vi.fn();
 // B-660: der Leerzustand liest das Bonus-Training; vorgegeben ist eine Sperre ohne offene Ziele (der Block bleibt leer).
 const extraTraining = vi.fn();
+// B-223: der Tipp kommt auf Anfrage.
+const hint = vi.fn();
 
 /**
  * Wartet, bis der Fokus-Effekt gelaufen ist (B-603). `findBy…` meldet den Fund, sobald das Element im DOM steht – außerhalb
@@ -49,6 +51,7 @@ vi.mock("../lib/api", async (importOriginal) => {
       cardShown: (...a: unknown[]) => cardShown(...a),
       overview: (...a: unknown[]) => overview(...a),
       extraTraining: (...a: unknown[]) => extraTraining(...a),
+      hint: (...a: unknown[]) => hint(...a),
     },
   };
 });
@@ -68,6 +71,7 @@ beforeEach(() => {
   cardShown.mockReset().mockResolvedValue(undefined);
   overview.mockReset().mockResolvedValue({ currentStreak: 0, today: { positions: [] } });
   extraTraining.mockReset().mockResolvedValue({ unlocked: false, outstanding: [], exercises: [], rewardCadence: "Daily" });
+  hint.mockReset();
   cards.mockReset().mockImplementation(() => Promise.resolve(["eins", "zwei", "drei"].map((prompt, i) => card(i, prompt))));
 });
 
@@ -467,7 +471,7 @@ describe("SohnPractice, falsche Antwort", () => {
 
   // Entscheidung 8. Rot, wenn der Tipp-Knopf unter dem Blatt weiter bedienbar ist – ein Tipp gehört vor die Antwort.
   it("nimmt den Tipp-Knopf weg, solange das Blatt steht", async () => {
-    cards.mockImplementation(() => Promise.resolve([{ ...card(0, "eins"), hint: "beginnt mit o" }, card(1, "zwei")]));
+    cards.mockImplementation(() => Promise.resolve([{ ...card(0, "eins"), hasHint: true }, card(1, "zwei")]));
     review.mockResolvedValueOnce(outcome(true, null));
     renderPractice();
     expect(await screen.findByRole("button", { name: de.sohn.practice.hint })).toBeTruthy();
@@ -477,10 +481,65 @@ describe("SohnPractice, falsche Antwort", () => {
     expect(screen.queryByRole("button", { name: de.sohn.practice.hint })).toBeNull();
   });
 
+  // B-223 AK 8: der Knopf holt den Tipp beim Server, zeigt ihn und darunter, was er kostet. Rot, wenn der Knopf ohne
+  // Abruf aus der Karte liest (dann fehlt der Aufruf und der Text), oder die Kostenzeile fehlt.
+  it("holt den Tipp beim Server und sagt, was er kostet", async () => {
+    cards.mockImplementation(() => Promise.resolve([{ ...card(0, "eins"), hasHint: true, hint: "aus der Karte" } as PracticeCard]));
+    hint.mockResolvedValue({ hint: "beginnt mit o" });
+    renderPractice();
+    fireEvent.click(await screen.findByRole("button", { name: de.sohn.practice.hint }));
+
+    expect(await screen.findByText(/beginnt mit o/)).toBeTruthy();
+    expect(screen.getByText(de.sohn.practice.hintCost)).toBeTruthy();
+    expect(hint).toHaveBeenCalledWith(3, expect.anything(), 11, 0);
+    expect(screen.queryByText(/aus der Karte/)).toBeNull();
+    expect(screen.queryByRole("button", { name: de.sohn.practice.hint })).toBeNull();
+  });
+
+  // B-223 (Review, 🟡): der Tipp gehört zu seiner Karte. Rot, wenn `next()` ihn nicht räumt – dann stünde der Tipp von
+  // Karte A samt Kostenzeile unter Karte B, die nie abgerufen wurde.
+  it("räumt den Tipp beim Wechsel zur nächsten Karte", async () => {
+    cards.mockImplementation(() => Promise.resolve([{ ...card(0, "eins"), hasHint: true }, { ...card(1, "zwei"), hasHint: true }]));
+    hint.mockResolvedValue({ hint: "beginnt mit o" });
+    review.mockResolvedValueOnce(outcome(true, null));
+    renderPractice();
+    fireEvent.click(await screen.findByRole("button", { name: de.sohn.practice.hint }));
+    expect(await screen.findByText(/beginnt mit o/)).toBeTruthy();
+    await answerTyped("one");
+    weiter();
+
+    expect(await screen.findByText("zwei")).toBeTruthy();
+    expect(screen.queryByText(/beginnt mit o/)).toBeNull();
+    expect(screen.queryByText(de.sohn.practice.hintCost)).toBeNull();
+    expect(screen.getByRole("button", { name: de.sohn.practice.hint })).toBeTruthy();
+  });
+
+  // B-223 AK 8, Fehlschlag: eine Meldung statt eines leeren Tipps, und der Knopf bleibt für einen zweiten Versuch. Rot,
+  // wenn ein abgelehnter Abruf eine leere Tippzeile samt Kostenhinweis zeigt.
+  it("zeigt bei einem Fehlschlag eine Meldung statt eines leeren Tipps", async () => {
+    cards.mockImplementation(() => Promise.resolve([{ ...card(0, "eins"), hasHint: true }]));
+    hint.mockRejectedValue(new ApiError(404, "This card has no hint.", undefined, "not_found"));
+    renderPractice();
+    fireEvent.click(await screen.findByRole("button", { name: de.sohn.practice.hint }));
+
+    await waitFor(() => expect(toastRegion().textContent).toBe(de.sohn.practice.hintFailed));
+    expect(screen.queryByText(de.sohn.practice.hintCost)).toBeNull();
+    expect(screen.getByRole("button", { name: de.sohn.practice.hint })).toBeTruthy();
+  });
+
+  // B-223 AK 1 im Client: eine Karte ohne Tipp hat keinen Knopf. Rot, wenn der Knopf an etwas anderem als `hasHint` hängt.
+  it("zeigt ohne hasHint keinen Tipp-Knopf", async () => {
+    cards.mockImplementation(() => Promise.resolve([{ ...card(0, "eins"), hasHint: false }]));
+    renderPractice();
+    await screen.findByText("eins");
+    expect(screen.queryByRole("button", { name: de.sohn.practice.hint })).toBeNull();
+  });
+
   // B-1000: the server drops only the separator hint from a set card; a real hint stays. Red when the practice
   // round hides every hint on `setAnswer` cards again.
   it("zeigt einen echten Hinweis auch auf einer Mengen-Karte", async () => {
-    cards.mockImplementation(() => Promise.resolve([{ ...card(0, "$x^2 - 6x + 8 = 0$"), hint: "Erst ausklammern", setAnswer: true }]));
+    cards.mockImplementation(() => Promise.resolve([{ ...card(0, "$x^2 - 6x + 8 = 0$"), hasHint: true, setAnswer: true }]));
+    hint.mockResolvedValue({ hint: "Erst ausklammern" });
     renderPractice();
     fireEvent.click(await screen.findByRole("button", { name: de.sohn.practice.hint }));
 
@@ -509,7 +568,8 @@ describe("SohnPractice, falsche Antwort", () => {
 
   // B-638 AK 2: ein Hinweis setzt eine Formel. Rot, wenn die Hinweiszeile `card.hint` roh rendert.
   it("setzt eine Formel im Hinweis", async () => {
-    cards.mockImplementation(() => Promise.resolve([{ ...card(0, "eins"), hint: "Denk an $p = -6$" }]));
+    cards.mockImplementation(() => Promise.resolve([{ ...card(0, "eins"), hasHint: true }]));
+    hint.mockResolvedValue({ hint: "Denk an $p = -6$" });
     renderPractice();
     fireEvent.click(await screen.findByRole("button", { name: de.sohn.practice.hint }));
     const zeile = (await screen.findByText(/Denk an/)).closest(".sub")!;

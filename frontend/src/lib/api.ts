@@ -11,7 +11,7 @@ import type {
   CreateChildTagDto, ExerciseWriteResult,
   ExerciseSearchParams, ExerciseSharing, ExerciseSummary, MeResponse, TeacherAccount, CreateTeacherDto, UpdateMyAccountDto, ExerciseUsage, KlassenarbeitDetail, KlassenarbeitPractice, KlassenarbeitRepeat,
   KlassenarbeitResponse, KlassenarbeitStatus, LoginResponse, MissionDef, UpdateMissionDto, MissionStatus, PlanResponse,
-  ChildrenDashboard, ChildrenGlance, ChildrenOverview, OverviewGranularity, CreatePositionDto, CreateReviewFromWordsDto, PositionResponse, PositionReport, UpdatePositionDto, OverviewResponse, PositionSession, PracticeCard,
+  ChildrenDashboard, ChildrenGlance, ChildrenOverview, OverviewGranularity, CreatePositionDto, CreateReviewFromWordsDto, PositionResponse, PositionReport, UpdatePositionDto, OverviewResponse, PositionSession, PracticeCard, HintResponse,
   ProgressResponse, ReviewInput, ReviewOutcome, TodayResponse, ProgressCurveResponse, QueueResponse, UpcomingClassTest, ClassTestReadiness, DayPreview,
   SkinState, SubjectResponse,
   TestAttemptResponse, TestNextResponse, TestAnswerAck, TestSubmitResponse,
@@ -954,6 +954,11 @@ export const api = {
   easier: (planId: number, positionId: number, sessionId: number, itemIndex: number) =>
     http<PracticeCard>(`${V1}/student/study-plans/${planId}/positions/${positionId}/practice-sessions/${sessionId}/easier`,
       "POST", { itemIndex }),
+  // B-223: der Tipp kommt nicht mit der Karte, sondern auf Anfrage – der Server zählt ihn (beim Kind halbe Münzen für die Karte).
+  hint: (planId: number, positionId: number, sessionId: number, itemIndex: number) =>
+    http<HintResponse>(
+      `${V1}/student/study-plans/${planId}/positions/${positionId}/practice-sessions/${sessionId}/cards/${itemIndex}/hint`,
+      "POST", {}),
   // B-530: „die nächste Karte ist jetzt sichtbar" – der Server stempelt mit seiner Uhr; der Client meldet nur das Wann
   // und welche Karte. Der Server stempelt nur, wenn sie seine aktuelle Karte ist.
   cardShown: (planId: number, positionId: number, sessionId: number, itemIndex: number) =>

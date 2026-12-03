@@ -355,8 +355,9 @@ public class LueckentextEingabeartenTests(PuglingWebAppFactory factory) : IClass
 
         var cards = await CardsAsync(exerciseId, stage);
 
-        Assert.Equal("Bahnhof", cards[0].GetProperty("hint").GetString());
-        Assert.Equal(JsonValueKind.Null, cards[1].GetProperty("hint").ValueKind);
+        // B-223: the card says whether it has a hint; the text comes from the hint request.
+        Assert.True(cards[0].GetProperty("hasHint").GetBoolean());
+        Assert.False(cards[1].GetProperty("hasHint").GetBoolean());
     }
 
     /// <summary>

@@ -65,7 +65,11 @@ public sealed class AufbauStufePlayMigrationTests
 
             await using (var db = new PuglingDbContext(options))
             {
-                var rows = await db.PositionItemProgress.AsNoTracking().OrderBy(p => p.PlanPositionId).ToListAsync();
+                // Projected to the columns this migration knows: the database stands at `Target`, and a column added by a
+                // later migration (B-223 HintedOn) would make a full entity read fail.
+                var rows = await db.PositionItemProgress.AsNoTracking().OrderBy(p => p.PlanPositionId)
+                    .Select(p => new { p.PlanPositionId, p.ExerciseId, p.Box, p.DueOn, p.ReviewCount, p.ImprintedAt, p.LastMissed, p.RemediationDoneAt })
+                    .ToListAsync();
                 Assert.Equal(2, rows.Count);
                 Assert.Equal((firstPosition, firstExercise), (rows[0].PlanPositionId, rows[0].ExerciseId));
                 Assert.Equal((secondPosition, secondExercise), (rows[1].PlanPositionId, rows[1].ExerciseId));

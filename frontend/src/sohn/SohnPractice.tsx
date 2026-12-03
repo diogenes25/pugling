@@ -111,8 +111,9 @@ export function SohnPractice() {
   // B-635: der Stand einer Nacharbeit (Runde, erledigt, gesamt) – vom Server beim Start, „erledigt“ wächst je Antwort.
   const [nacharbeit, setNacharbeit] = useState<{ round: number; done: number; total: number } | null>(null);
   const { buchbezug, stufe } = useRundenKopf(planId, positionId);
-  // Abwechslung: Tipp erst auf Wunsch aufdecken; Tempo-Modus (persistiert) blendet eine Countdown-Leiste ein.
-  const [hintShown, setHintShown] = useState(false);
+  // B-223: der Tipp der aktuellen Karte, erst auf Anfrage vom Server (`null` = nicht geholt); Tempo-Modus (persistiert)
+  // blendet eine Countdown-Leiste ein.
+  const [hintText, setHintText] = useState<string | null>(null);
   const [tempo, setTempo] = useState(() => localStorage.getItem("pugling.tempo") === "1");
 
   function toggleTempo() {
@@ -376,6 +377,8 @@ export function SohnPractice() {
         fokusNachLeichter.current = true;
         setCards((prev) => prev.map((c, i) => (i === idx ? eased : c)));
         setTypedAnswer("");
+        // B-223: der Tipp hing an der alten Form; die neue holt ihren eigenen (der Server stempelt nur einmal je Tag).
+        setHintText(null);
       } catch (e) {
         setToast(errorMessage(e));
       }
@@ -395,6 +398,17 @@ export function SohnPractice() {
   }, [cards]);
 
   /*
+   * B-223: nach dem Tipp verschwindet sein Knopf samt Fokus – der Fokus geht zurück in die Antwortform, damit
+   * weitergetippte Buchstaben nicht ins Leere gehen.
+   */
+  const fokusNachTipp = useRef(false);
+  useEffect(() => {
+    if (!fokusNachTipp.current || hintText === null) return;
+    fokusNachTipp.current = false;
+    answerRef.current?.querySelector<HTMLElement>("input, .lettertiles-pool button, .lektion-option")?.focus();
+  }, [hintText]);
+
+  /*
    * Nach dem Blatt steht der erste Knopf der nächsten Karte dort, wo eben „Weiter" stand. Ein Doppeltipp (oder ein
    * gehaltenes Enter) träfe ihn: eine Kennenlern-Karte wäre gebucht, ohne gesehen zu sein, eine Selbsteinschätzung
    * aufgedeckt, bevor die Frage gelesen ist (Review B-526). Für einen Augenblick nehmen diese beiden Knöpfe darum
@@ -406,7 +420,7 @@ export function SohnPractice() {
   function next() {
     if (phase === "blatt") ruheBis.current = performance.now() + NACH_BLATT_MS;
     setTypedAnswer("");
-    setHintShown(false);
+    setHintText(null);
     setBlatt(null);
     setToast(null);
     setFailed(null);
@@ -514,6 +528,26 @@ export function SohnPractice() {
   // B-625: bei mehreren Feldern gehen die Teile einzeln und verbunden zum Server.
   const submitTyped = (antwort: GetippteAntwort) => { if (!failed) judge(card, antwort); };
 
+  /*
+   * B-223: der Tipp kommt vom Server und kostet beim Kind die Hälfte der Münzen dieser Karte – der Server zählt ihn, nicht
+   * der Knopf. Dieselbe Sperre wie Bewertung und Bildwechsel; ein Fehlschlag geht in die Ansage-Region statt eines leeren
+   * Tipps.
+   */
+  async function holeTipp(card: PracticeCard) {
+    if (!planId || !session.current) return;
+    await action.run(async () => {
+      try {
+        const { hint } = await api.hint(planId, positionId, session.current!.id, card.itemIndex);
+        fokusNachTipp.current = true;
+        setHintText(hint);
+      } catch (e) {
+        // Ein 404 heißt, Karte und Server sind sich über `hasHint` uneins – dafür ein Satz des Kindes statt des englischen
+        // Serversatzes; alles andere (Netz, Plan beendet) sagt `errorMessage`.
+        setToast(e instanceof ApiError && e.status === 404 ? t("practice.hintFailed") : errorMessage(e));
+      }
+    });
+  }
+
   /**
    * „Anderes Bild": das abgelehnte kommt nie wieder. Die neue Wahl wird lokal in die Karte gespiegelt,
    * damit der Wechsel sofort sichtbar ist – ein Neuladen der Sitzung würde den Fortschritt anfassen.
@@ -583,10 +617,18 @@ export function SohnPractice() {
         )}
         /* Der Tipp gehört VOR die Antwort (Entscheidung 8): unter dem Blatt gibt es den Knopf nicht mehr – ein schon
            aufgedeckter Tipp bleibt als Text stehen. */
-        hinweis={card.hint && typed && (
-          hintShown
-            ? <div className="sub">💡 <MathText text={card.hint} /></div>
-            : phase !== "blatt" && <button type="button" className="btn ghost small" style={{ marginTop: 6 }} onClick={() => setHintShown(true)}>{t("practice.hint")}</button>
+        hinweis={card.hasHint && typed && (
+          hintText !== null
+            ? (
+              <>
+                <div className="sub">💡 <MathText text={hintText} /></div>
+                <div className="sub">{t("practice.hintCost")}{zaehltNicht}</div>
+              </>
+            )
+            : phase !== "blatt" && (
+              <button type="button" className="btn ghost small" style={{ marginTop: 6 }} disabled={action.busy}
+                onClick={() => holeTipp(card)}>{t("practice.hint")}</button>
+            )
         )}
         /* ShowBoth (B-96): eine freie Anzeigestufe zeigt beide Seiten sofort – der Server meldet das über
            `displayOnly`, anders als die Selbsteinschätzung, die erst nach „Aufdecken" auflöst. */
