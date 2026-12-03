@@ -82,11 +82,11 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
     private ActionResult OvertakenRound() =>
         this.ProblemWithCode(ApiErrors.NotFound, "This round belongs to a level the position no longer plays.");
 
-    // B-1442: the rounds this caller may drive. Under a "view as child" token only the supervisor's own impersonated
-    // rounds - never the child's, which it would otherwise resume and move; every other caller sees the child's rounds
-    // (the model's query filter hides the impersonated ones).
+    // B-1442: the rounds this caller may drive. Under a "view as child" token only this supervisor's own impersonated
+    // rounds - never the child's, which it would otherwise resume and move, nor another supervisor's view; every other
+    // caller sees the child's rounds (the model's query filter hides the impersonated ones).
     private IQueryable<PracticeSession> Rounds => User.IsImpersonating()
-        ? db.PracticeSessions.IgnoreQueryFilters().Where(s => s.Impersonated)
+        ? db.PracticeSessions.IgnoreQueryFilters().OwnViewRounds(User.AccountId())
         : db.PracticeSessions;
 
     private Task<PracticeSession?> GetSession(int planId, int positionId, int sessionId, CancellationToken ct) =>
@@ -130,6 +130,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             PlanPosition = pos,
             StartedAt = time.GetUtcNow().UtcDateTime,
             Impersonated = User.IsImpersonating(),
+            ImpersonatorAccountId = User.IsImpersonating() ? User.AccountId() : null,
         };
         // Freeze the order ONCE (per the position's strategy) so that it does not shift during the run and
         // cursor (learn) and batch (info/offline) use the same stable sequence.

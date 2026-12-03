@@ -369,6 +369,40 @@ public class ImpersonationTests(PuglingWebAppFactory factory) : IClassFixture<Pu
     }
 
     /// <summary>
+    /// A child has several supervisors, and each view counts only its own rounds: another supervisor's view rounds and the
+    /// unowned view rounds from before the impersonator column are not this view's. Seeded today and still open, so they
+    /// would also be resumed. Red when <c>Rounds</c> takes every impersonated round (the view's first round reports 3).
+    /// </summary>
+    [Fact]
+    public async Task Ansicht_Zaehlt_Nicht_Die_Runden_Einer_Anderen_Ansicht()
+    {
+        var s = await SetupAsync();
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            db.PlanPositions.Single(p => p.Id == s.PositionId).Remediation = true;
+            var today = DateOnly.FromDateTime(factory.Clock.GetUtcNow().UtcDateTime);
+            foreach (var impersonator in new int?[] { int.MaxValue, null })
+                db.PracticeSessions.Add(new PracticeSession
+                {
+                    StudyPlanId = s.PlanId,
+                    PlanPositionId = s.PositionId,
+                    Day = today,
+                    Order = [0, 1, 2],
+                    Impersonated = true,
+                    ImpersonatorAccountId = impersonator,
+                });
+            db.SaveChanges();
+        }
+
+        var started = await s.View.PostAsJsonAsync(TestApi.PracticeBase(s.PlanId, s.PositionId), new { });
+        Assert.True(started.IsSuccessStatusCode, await started.Content.ReadAsStringAsync());
+
+        var round = (await started.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("remediation").GetProperty("round");
+        Assert.Equal(1, round.GetInt32());
+    }
+
+    /// <summary>
     /// A view ends with the supervision: once the supervisor is removed from the child, the token issued before is refused.
     /// Red when the subject check looks at the account only - the removed supervisor keeps reading the child's arcade until
     /// the token expires.

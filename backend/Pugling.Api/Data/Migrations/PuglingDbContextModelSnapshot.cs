@@ -2635,6 +2635,9 @@ namespace Pugling.Api.Data.Migrations
                     b.Property<bool>("Impersonated")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("ImpersonatorAccountId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Mode")
                         .IsRequired()
                         .HasColumnType("TEXT");

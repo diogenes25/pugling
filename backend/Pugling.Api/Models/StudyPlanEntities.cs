@@ -174,7 +174,28 @@ public class PracticeSession
     /// </summary>
     public bool Impersonated { get; set; }
 
+    /// <summary>
+    /// The account that played an <see cref="Impersonated"/> round. A child has several supervisors, and each view drives
+    /// only its own rounds - otherwise grandma's view would resume the father's round and count it as her own.
+    /// <c>null</c> for the child's rounds and for view rounds from before the column; those belong to no view.
+    /// Deliberately no foreign key: a view round is a throwaway that must not hold up deleting the account.
+    /// </summary>
+    public int? ImpersonatorAccountId { get; set; }
+
     public List<ReviewEvent> Reviews { get; set; } = new();
+}
+
+/// <summary>Query helpers for <see cref="PracticeSession"/>.</summary>
+public static class PracticeSessionQueries
+{
+    /// <summary>
+    /// The "view as child" rounds (B-1442) of one supervisor account. The source must ignore the query filter, which
+    /// hides every impersonated round. Without an account the view owns nothing - never the rounds of all views.
+    /// </summary>
+    public static IQueryable<PracticeSession> OwnViewRounds(this IQueryable<PracticeSession> rounds, int? accountId) =>
+        accountId is { } id
+            ? rounds.Where(s => s.Impersonated && s.ImpersonatorAccountId == id)
+            : rounds.Where(_ => false);
 }
 
 /// <summary>

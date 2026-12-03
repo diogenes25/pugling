@@ -37,14 +37,15 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
     /// </remarks>
     private async Task<Dictionary<int, bool>> ViewIntroductionsAsync(PlanPosition pos, DateOnly day, CancellationToken ct)
     {
-        if (http.HttpContext?.User.IsImpersonating() != true) return [];
+        if (http.HttpContext?.User is not { } user || !user.IsImpersonating()) return [];
         // Several calls per request (the test introduces card by card) read the same rounds once.
         if (viewIntroductions.TryGetValue((pos.Id, day), out var cached)) return cached;
         var introduced = new Dictionary<int, bool>();
         viewIntroductions[(pos.Id, day)] = introduced;
-        var rounds = await db.PracticeSessions.IgnoreQueryFilters().AsNoTracking()
+        // Only this supervisor's view: another supervisor's rounds introduced nothing to this one.
+        var rounds = await db.PracticeSessions.IgnoreQueryFilters().AsNoTracking().OwnViewRounds(user.AccountId())
             // A free-practice round needs no filter: its cursor never moves.
-            .Where(s => s.Impersonated && s.PlanPositionId == pos.Id && s.Day == day)
+            .Where(s => s.PlanPositionId == pos.Id && s.Day == day)
             .Select(s => new { s.Order, s.Cursor, s.BuildLevel })
             .ToListAsync(ct);
         foreach (var round in rounds)
