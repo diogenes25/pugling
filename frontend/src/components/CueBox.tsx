@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { MathText } from "./MathText";
 
 /**
  * Der Wortkasten des Schul-Vokabeltests (B-524): die Bedeutungen aller Lücken plus Ablenker, vom Server
@@ -16,7 +17,7 @@ export function CueBox({ words, label }: { words?: readonly string[] | null; lab
     <div role="group" aria-labelledby={headingId} style={{ marginTop: 8 }}>
       <div id={headingId} className="sub" style={{ marginBottom: 4 }}>{label}</div>
       <ul style={{ display: "flex", flexWrap: "wrap", gap: 6, listStyle: "none", padding: 0, margin: 0 }}>
-        {words.map((w) => <li key={w} className="chip" style={{ padding: "4px 10px" }}>{w}</li>)}
+        {words.map((w) => <li key={w} className="chip" style={{ padding: "4px 10px" }}><MathText text={w} /></li>)}
       </ul>
     </div>
   );

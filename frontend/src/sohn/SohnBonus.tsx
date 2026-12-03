@@ -8,6 +8,7 @@ import { useErrorMessage } from "../lib/chromeText";
 import { useAction } from "../lib/useAction";
 import { Mascot } from "../components/Mascot";
 import { TaskAnnouncer } from "../components/ClozePrompt";
+import { MathText } from "../components/MathText";
 import { ErgebnisZeile } from "./ErgebnisZeile";
 import { RevealAlternatives } from "../components/RevealAlternatives";
 import { useSohn } from "./SohnApp";
@@ -365,7 +366,7 @@ export function SohnBonusRun() {
       >
         <Aufgabe
           karte={card} form={form} skin={skin} gedreht={!typed && revealed}
-          hinweis={card.hint && typed && <div className="sub" style={{ marginTop: 6 }}>💡 {card.hint}</div>}
+          hinweis={card.hint && typed && <div className="sub" style={{ marginTop: 6 }}>💡 <MathText text={card.hint} /></div>}
           aufloesung={!typed && revealed && (
             <>
               <div className="rev">→ {card.reveal ?? t("test.revealedFallback")}</div>

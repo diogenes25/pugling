@@ -26,3 +26,10 @@ afterEach(cleanup);
  * Element bleibt rot, nur später.
  */
 configure({ asyncUtilTimeout: 4000 });
+
+/**
+ * happy-dom kennt `document.compatMode` nicht; jeder Browser meldet für eine Seite mit Doctype `CSS1Compat`. KaTeX
+ * (`MathText`, B-638) liest die Eigenschaft und wirft ohne sie „doesn't work in quirks mode“ – die Tests sähen dann nur
+ * den Quelltext-Rückfall, nie eine gesetzte Formel.
+ */
+if (!("compatMode" in document)) Object.defineProperty(document, "compatMode", { configurable: true, get: () => "CSS1Compat" });

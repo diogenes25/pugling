@@ -8,6 +8,7 @@ import { useAction } from "../lib/useAction";
 import { useSohn } from "./SohnApp";
 import { LearningDad } from "../components/LearningDad";
 import { TaskAnnouncer } from "../components/ClozePrompt";
+import { MathText } from "../components/MathText";
 import { ErgebnisZeile } from "./ErgebnisZeile";
 import { KartenMeldung } from "./KartenMeldung";
 import { RevealAlternatives } from "../components/RevealAlternatives";
@@ -269,7 +270,7 @@ export function SohnTest() {
            `revealed` bleibt die einzige Bedingung: vor dem Aufdecken steht sie nirgends. */
         aufloesung={!typed && revealed && (
           <>
-            <div className="rev">→ {item.reveal ?? t("test.revealedFallback")}</div>
+            <div className="rev">→ {item.reveal ? <MathText text={item.reveal} /> : t("test.revealedFallback")}</div>
             <RevealAlternatives alternatives={item.revealAlternatives} />
           </>
         )}
@@ -414,7 +415,7 @@ export function TestResult({ result, stageName, titleRef, onHome, onRetry, onPra
             <div key={o.itemIndex}>
               <div className="row" style={{ padding: "4px 0" }}>
                 <span aria-hidden="true">{o.wasCorrect ? "✅" : "❌"}</span>
-                <span className="test-prompt">{o.expected}</span>
+                <span className="test-prompt"><MathText text={o.expected} /></span>
                 <span className="sub" style={{ marginLeft: "auto" }}>{o.wasCorrect ? t("test.named") : t("test.notNamed")}</span>
               </div>
               {rueckmeldung && <KartenMeldung {...rueckmeldung} itemIndex={o.itemIndex} />}

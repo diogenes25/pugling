@@ -487,6 +487,24 @@ describe("SohnPractice, falsche Antwort", () => {
     expect(await screen.findByText(/Erst ausklammern/)).toBeTruthy();
   });
 
+  // B-638 AK 2: die aufgedeckte Seite einer Anzeigekarte setzt eine Formel. Rot, wenn `→ card.reveal` roh rendert.
+  it("setzt eine Formel auf der aufgedeckten Seite", async () => {
+    cards.mockImplementation(() => Promise.resolve([
+      { itemIndex: 0, prompt: "Satz des Pythagoras", reveal: "$a^2 + b^2 = c^2$", displayOnly: true } as PracticeCard,
+    ]));
+    renderPractice();
+    await waitFor(() => expect(document.querySelector(".rev .katex")).toBeTruthy());
+  });
+
+  // B-638 AK 2: ein Hinweis setzt eine Formel. Rot, wenn die Hinweiszeile `card.hint` roh rendert.
+  it("setzt eine Formel im Hinweis", async () => {
+    cards.mockImplementation(() => Promise.resolve([{ ...card(0, "eins"), hint: "Denk an $p = -6$" }]));
+    renderPractice();
+    fireEvent.click(await screen.findByRole("button", { name: de.sohn.practice.hint }));
+    const zeile = (await screen.findByText(/Denk an/)).closest(".sub")!;
+    await waitFor(() => expect(zeile.querySelector(".katex")).toBeTruthy());
+  });
+
   // Review B-526. Rot, wenn ein Doppeltipp auf „Weiter" die nächste Karte trifft: die Kennenlern-Karte wäre gebucht
   // (ein zweites `review`), ohne dass das Kind sie gesehen hat. Nach der Ruhezeit nimmt derselbe Knopf wieder an –
   // rot auch, wenn die Sperre nie endet.

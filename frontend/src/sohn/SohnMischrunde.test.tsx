@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import "../lib/i18n";
@@ -208,6 +208,18 @@ describe("Mischrunde – Spielseite", () => {
     } as unknown as MixedReviewRunResponse;
     spiele({ run: menge });
     expect(await screen.findByText(/Erst ausklammern/)).toBeTruthy();
+  });
+
+  // B-638 AK 2: ein Hinweis setzt eine Formel. Rot, wenn die Hinweiszeile der Mischrunde `card.hint` roh rendert.
+  it("setzt eine Formel im Hinweis", async () => {
+    const mitFormel = {
+      runId: 53, coinsLeftToday: 90,
+      cards: [{ cardId: 11, positionId: 3, planTitle: "Mathe-Plan", subjectName: "Mathe", exerciseTitle: "Gleichungen", stage: 4, typed: true,
+        card: { itemIndex: 0, prompt: "Löse die Gleichung", hint: "Denk an $p = -6$", coinsPerHit: 3, answerLength: null } }],
+    } as unknown as MixedReviewRunResponse;
+    spiele({ run: mitFormel });
+    const zeile = (await screen.findByText(/Denk an/)).closest(".sub")!;
+    await waitFor(() => expect(zeile.querySelector(".katex")).toBeTruthy());
   });
 
   // Rot, wenn die Seite ohne mitgegebene Runde nicht selbst startet (Neuladen).

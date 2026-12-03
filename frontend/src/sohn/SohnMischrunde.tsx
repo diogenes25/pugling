@@ -8,6 +8,7 @@ import { useAction } from "../lib/useAction";
 import { StatusBanner } from "../components/StatusBanner";
 import { Mascot } from "../components/Mascot";
 import { TaskAnnouncer } from "../components/ClozePrompt";
+import { MathText } from "../components/MathText";
 import { RevealAlternatives } from "../components/RevealAlternatives";
 import { useVoiceFor } from "../components/SpeakButton";
 import { ErgebnisZeile } from "./ErgebnisZeile";
@@ -198,7 +199,7 @@ export function SohnMischrunde() {
       >
         <Aufgabe
           karte={card} form={form} skin={skin} gedreht={!typed && revealed}
-          hinweis={card.hint && typed && <div className="sub" style={{ marginTop: 6 }}>💡 {card.hint}</div>}
+          hinweis={card.hint && typed && <div className="sub" style={{ marginTop: 6 }}>💡 <MathText text={card.hint} /></div>}
           aufloesung={!typed && revealed && (
             <>
               <div className="rev">→ {card.reveal ?? t("test.revealedFallback")}</div>

@@ -8,6 +8,7 @@ import { useOncePerKey } from "../lib/useOncePerKey";
 import { useAction } from "../lib/useAction";
 import { useSohn } from "./SohnApp";
 import { TaskAnnouncer } from "../components/ClozePrompt";
+import { MathText } from "../components/MathText";
 import { RevealAlternatives } from "../components/RevealAlternatives";
 import { aufgabenform, istDiktat } from "./aufgabenform";
 import { Lernkarte } from "./Lernkarte";
@@ -576,14 +577,14 @@ export function SohnPractice() {
            aufgedeckter Tipp bleibt als Text stehen. */
         hinweis={card.hint && typed && (
           hintShown
-            ? <div className="sub">💡 {card.hint}</div>
+            ? <div className="sub">💡 <MathText text={card.hint} /></div>
             : phase !== "blatt" && <button type="button" className="btn ghost small" style={{ marginTop: 6 }} onClick={() => setHintShown(true)}>{t("practice.hint")}</button>
         )}
         /* ShowBoth (B-96): eine freie Anzeigestufe zeigt beide Seiten sofort – der Server meldet das über
            `displayOnly`, anders als die Selbsteinschätzung, die erst nach „Aufdecken" auflöst. */
         aufloesung={(phase === "back" || card.displayOnly) && card.reveal && (
           <>
-            <div className="rev">→ {card.reveal}</div>
+            <div className="rev">→ <MathText text={card.reveal} /></div>
             <RevealAlternatives alternatives={card.revealAlternatives} />
           </>
         )}

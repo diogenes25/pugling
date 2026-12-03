@@ -230,3 +230,73 @@ neue Route, kein neuer Fehlercode; OpenAPI unverändert.
   04.12.). Server danach gestoppt.
 - **B-625 und B-1460 abgenommen** (Commits `bc6a7a1c`, `c5bd9004`). Sprint 1b endet mit Zähler 4 ≤ 5 – weiter mit
   Sprint 2 (B-638).
+
+## Sprint 2 — Ziel & Umfang (2026-12-03)
+
+**Ziel:** Eine Formel `$…$` steht im Sohn-Web gesetzt – Karte, Lesetext, Hinweis, Wortkasten, Auswahl, Auflösung –,
+Ansage und Vorlesen lesen keinen LaTeX-Quelltext, die PWA hält die Schrift offline. Zähler neu ab 0.
+
+**Umfang:** B-638 nach Teilung (AK 1, 2, 5–10); AK 3/4 (Vater-Vorschau, Editor) → neu [B-1461](backlog/B-1461-formeln-im-vater-web.md),
+`geschaetzt`, nicht in diesem Sprint. Offener Punkt 8 (Lücke in einer Formel) bleibt zurückgestellt.
+
+**Brief (Baustellen und Aufrufer):**
+- Parser `src/lib/mathText.ts` (rein): Text-/Formelstücke nach der Pandoc-Regel, `\$` wörtlich; Ansage-Hilfe ersetzt
+  Formelstücke durch das Wort „Formel“.
+- Baustein `src/components/MathText.tsx`: Text ohne `$` bleibt ein nackter Textknoten (AK 10); Formel über
+  `katex.render(…, Element)` in einer Ref-Wirkung in einem Knoten **ohne** React-Kinder, Quelltext daneben bis zum
+  Laden; jeder Wurf fällt auf den Quelltext zurück. KaTeX + CSS dynamisch nachgeladen.
+- Einsatzstellen Sohn: `ClozePrompt` (je Textstück und im Rückfall), `Passage`, `CueBox`, Auswahlknöpfe in
+  `Antwortflaeche`, Hinweis-Zeilen der Aufrufer (`SohnPractice`, `SohnBonus`, `SohnMischrunde`), Auflösung in
+  `Lektion` (`Loesung`), `ErgebnisZeile` („Richtig: …“), `SohnTest` (Mengen-Auflösung). Ansage: `TaskAnnouncer`/`spoken`
+  in `ClozePrompt.tsx`; Vorlesen: `SpeakButton` an `Lektion.tsx:116`.
+- PWA: `workbox.globPatterns` um `woff2` in `vite.config.ts`, Vitest liest die Datei (AK 9), Wirkung per `dist/sw.js`.
+- Testumgebung: `src/test-setup.ts` setzt `document.compatMode` (happy-dom kennt es nicht).
+- **Neue Abhängigkeit:** `katex` **0.19.1** exakt (`dependencies`), dazu im Lockfile `node_modules/katex` und
+  `node_modules/katex/node_modules/commander@15.1.0` (nur die CLI braucht es). Eingetragen per
+  `npm install --package-lock-only`; das Paket selbst (Integrität = Lockfile) liegt im gitignorten **Worktree-Root**
+  `node_modules/katex`, damit die Junction `frontend/node_modules` → Haupt-Checkout unberührt bleibt. Nach dem Merge
+  braucht der Haupt-Checkout ein `npm install` (bzw. `npm ci`).
+- **Geteilte Ratschen/Tore, vorhergesagt:** `steuerzeichen.test.ts` (kein Literal-Steuerzeichen – Marker nur als
+  Escape), `liveRegions.test.ts` (Region `TaskAnnouncer` bleibt immer im DOM), i18n-Parität (`play.formula` in de/en),
+  `lesefehler`/`leerfall` unberührt. Backend unberührt – Suite nur als Gegenprobe.
+- **Nicht angefasst:** Vater-Web (B-1461), Lader/Agent (`[ ]`-Markup), alles aus den Revieren der Spuren e/g/h.
+
+### Verlauf 2
+- Teilung: B-638 behält Sohn-Seite und Baustein (AK 1, 2, 5–10), [B-1461](backlog/B-1461-formeln-im-vater-web.md)
+  (`geschaetzt`, M) nimmt Vater-Vorschau und Editor. Gemessen vor dem Bau: KaTeX 0.19.1 rendert unter happy-dom erst
+  mit `document.compatMode` (dort fehlt die Eigenschaft; KaTeX wirft sonst **trotz** `throwOnError: false`) – darum die
+  Ergänzung in `test-setup.ts` und ein `try` im Baustein.
+- Gebaut: `lib/mathText.ts` (Pandoc-Regel, `\$`, kein `$$`), `components/MathText.tsx` (`Formel` rendert per
+  `katex.render` in einen Knoten ohne React-Kinder, Quelltext bis zum Laden, `SatzMitFormel` für „Richtig: …“), Einsatz
+  an 13 Stellen: `ClozePrompt` (Stücke + Rückfall), `Passage`, `CueBox`, Auswahlknöpfe, `Loesung`, `ErgebnisZeile`,
+  `SohnTest` (Menge, Aufdecken), `SohnPractice` (Hinweis, Aufdecken), Hinweis in `SohnBonus`/`SohnMischrunde`;
+  `TaskAnnouncer` sagt „Formel“ (`play.formula`), `SpeakButton` fehlt bei Formel; `workbox.globPatterns` mit `woff2`.
+- `vite build`: KaTeX als eigener Chunk `katex-*.js` 259 kB (78 kB gzip) + `katex-*.css` 30 kB, das Hauptbündel trägt
+  es nicht; `dist/sw.js` nennt **19 `woff2`**-Einträge (`KaTeX_Main-Regular-*.woff2` u. a.), Precache 32 Einträge
+  (1583 KiB). `woff`/`ttf` bleiben draußen.
+- Tests: `mathText.test.ts` (13), `MathText.test.tsx` (5), `Formeln.test.tsx` (9), je ein Fall in `SohnTest`,
+  `SohnPractice` (2), `SohnBonus`, `SohnMischrunde`, `viteConfig.test.ts`. Vitest 1721/1721 vor den drei Nachzügen.
+  E2E `formel.spec.ts` (Ports 5222/5192): **1 passed** – Karte zeigt `.katex` mit MathML, Ansage „Löse Formel für x > 0“,
+  Schrift `KaTeX_Main`, keine Seitenfehler.
+- Mutanten (Skript, gemessen an `88b5e4f0 + Arbeitsbaum geändert`): 20 von 20 rot am benannten Fall. Die erste Messung
+  ließ drei überleben (M11 Aufdecken im Üben, M19/M20 Hinweis in Bonus und Mischrunde – je ohne Fall); Fälle ergänzt,
+  dann rot. Kein Fund (eigene Messung vor dem Review).
+
+  | Mutante | Stelle | gemessen |
+  |---|---|---|
+  | M1/M2 Textstück/Rückfall roh | `ClozePrompt.tsx:60`/`:54` | rot |
+  | M3 Lesetext roh | `Passage.tsx:22` | rot |
+  | M4 Wortkasten roh | `CueBox.tsx:20` | rot |
+  | M5 Auswahl roh | `Lektion.tsx:198` | rot |
+  | M6 Lösung im Blatt roh | `Lektion.tsx:302` | rot |
+  | M7 „Richtig: …“ roh | `ErgebnisZeile.tsx:58` | rot |
+  | M8/M9 Menge/Aufdecken im Test roh | `SohnTest.tsx:418`/`:273` | rot |
+  | M10/M11 Hinweis/Aufdecken im Üben roh | `SohnPractice.tsx:580`/`:587` | rot (M11 erst nach Nachzug) |
+  | M12 Vorlesen trotz Formel | `Lektion.tsx:119` | rot |
+  | M13/M14 Ansage mit LaTeX | `ClozePrompt.tsx:110`/`:111` | rot |
+  | M15 `trust: true` / M16 `throwOnError: true` | `MathText.tsx:39` | rot |
+  | M17 Ziffer-Regel weg | `mathText.ts:23` | rot |
+  | M18 `woff2` weg | `vite.config.ts:12` | rot |
+  | M19/M20 Hinweis Bonus/Mischrunde roh | `SohnBonus.tsx:369`, `SohnMischrunde.tsx:202` | rot (erst nach Nachzug) |
+- Werkzeug-Lehre: ein Bash-Heredoc `<<'EOF'` hat `\b` in einem TS-Template zu `\b` gemacht (Muster griff nie, Test rot
+  statt grün) – Escapes in Quelltext über Write/Edit schreiben, nicht über die Shell.

@@ -10,6 +10,8 @@ import { feldAnzahl, hatEingabe, antwortNutzlast, type GetippteAntwort } from ".
 import { AudioButton } from "../components/AudioButton";
 import { SpeakButton } from "../components/SpeakButton";
 import { ClozePrompt } from "../components/ClozePrompt";
+import { MathText } from "../components/MathText";
+import { hasMath } from "../lib/mathText";
 import { ListRule } from "../components/ListRule";
 import { Passage } from "../components/Passage";
 import { BirkenbihlDecoding } from "../components/BirkenbihlDecoding";
@@ -113,7 +115,8 @@ export function Aufgabe({ karte, form, skin, gedreht = false, bild, hinweis, auf
       */}
       {karte.audioUrl && <AudioButton url={karte.audioUrl} autoPlay={!karte.prompt} withControls={!!karte.prompt} />}
       {/* B-252: vorgelesen wird nur der Text, der ohnehin auf der Karte steht – ob und in welcher Sprache, sagt der Server. */}
-      {karte.speechLang && karte.prompt && <SpeakButton text={karte.prompt} lang={karte.speechLang} />}
+      {/* B-638: eine Formel liest keine Stimme vor – sie spräche LaTeX. */}
+      {karte.speechLang && karte.prompt && !hasMath(karte.prompt) && <SpeakButton text={karte.prompt} lang={karte.speechLang} />}
       {/*
         B-597: Beim Diktat liest das Gerät das Fremdwort vor, und die Karte zeigt keinen Text – auch das deutsche Wort
         nicht, sonst wäre es eine Übersetzung mit Hörhilfe. Ohne Stimme (form.diktat aus) steht das deutsche Wort da.
@@ -192,7 +195,7 @@ export function Antwortflaeche({ karte, kartenId, wert, onWert, gesperrt, knopf,
               type="button" key={`${i}-${c}`} className={`btn ghost lektion-option${markiert === i ? " gewaehlt" : ""}`}
               aria-pressed={markiert === i} disabled={gesperrt}
               onClick={() => { const an = markiert !== i; setMarkiert(an ? i : null); onWert(an ? c : ""); }}
-            >{c}</button>
+            ><MathText text={c} /></button>
           ))}
         </div>
       ) : karte.setAnswer ? (
@@ -296,7 +299,7 @@ export function FeldErgebnisse({ felder }: { felder: { text: string; richtig: bo
 /** Die Lösung; bei einem einfachen Verschreiben sind die Buchstaben hervorgehoben, an denen es lag. */
 function Loesung({ r, loesung }: { r: Rueckmeldung; loesung: string }) {
   const stuecke = r.falschGeschrieben || r.akzent ? markiereSchreibfehler(r.gegeben, loesung) : null;
-  if (!stuecke) return <>{loesung}</>;
+  if (!stuecke) return <MathText text={loesung} />;
   return <>{stuecke.map((s, k) => (s.falsch ? <mark key={k} className="lektion-fehlerstelle">{s.text}</mark> : s.text))}</>;
 }
 

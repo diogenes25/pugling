@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import "../lib/i18n";
@@ -172,6 +172,22 @@ describe("Bonus-Runde – Hinweis auf einer Mengen-Karte (B-1000)", () => {
     );
     await screen.findByText("x^2 - 6x + 8 = 0");
     expect(screen.getByText(/Erst ausklammern/)).toBeTruthy();
+  });
+
+  // B-638 AK 2: ein Hinweis setzt eine Formel. Rot, wenn die Hinweiszeile der Bonus-Runde `card.hint` roh rendert.
+  it("setzt eine Formel im Hinweis", async () => {
+    startExtraRun.mockResolvedValue({
+      runId: 1001, exerciseId: 4, title: "Gleichungen", type: "QuadraticEquation", form: "Typed", stage: 1, typed: true,
+      coinsPerHit: 3, runPercent: 100,
+      cards: [{ itemIndex: 0, coinsPerHit: 3, prompt: "Löse die Gleichung", hint: "Denk an $p = -6$" }],
+    } as unknown as ExtraRunResponse);
+    render(
+      <MemoryRouter initialEntries={["/sohn/bonus/4"]}>
+        <Routes><Route path="/sohn/bonus/:exerciseId" element={<SohnBonusRun />} /></Routes>
+      </MemoryRouter>,
+    );
+    const zeile = (await screen.findByText(/Denk an/)).closest(".sub")!;
+    await waitFor(() => expect(zeile.querySelector(".katex")).toBeTruthy());
   });
 });
 

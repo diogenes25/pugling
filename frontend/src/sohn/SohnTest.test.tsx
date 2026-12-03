@@ -150,6 +150,28 @@ describe("SohnTest, Stufe je Frage (B-476)", () => {
     expect(karte.textContent).toContain("→ das Pferd");
     expect(document.querySelector(".lektion-fuss")!.textContent).not.toContain("das Pferd");
   });
+
+  // B-638 AK 2: die aufgedeckte Lösung setzt eine Formel. Rot, wenn `→ reveal` roh rendert.
+  it("setzt eine Formel in der aufgedeckten Lösung", async () => {
+    await setLanguage("de");
+    nextTest.mockResolvedValue({ item: { itemIndex: 0, prompt: "Löse $x^2 = 4$", stage: 2, reveal: "$x = \\pm 2$" }, done: false, cursor: 0, total: 2 });
+    renderTest();
+    fireEvent.click(await screen.findByRole("button", { name: "Aufdecken 🔄" }));
+    await waitFor(() => expect(document.querySelector(".fcard.flipped .rev .katex")).toBeTruthy());
+  });
+
+  // B-638 AK 2: die Auflösung einer Menge (ein Auftrag, viele Lösungen) setzt eine Formel. Rot, wenn die Zeile
+  // `o.expected` roh rendert.
+  it("setzt eine Formel in der Auflösung einer Menge", async () => {
+    await setLanguage("de");
+    nextTest.mockReset().mockResolvedValueOnce({ item: null, done: true, cursor: 0, total: 0 });
+    const zeile = (itemIndex: number, expected: string) => ({ itemIndex, prompt: "Nenne die Lösungen", expected, givenAnswer: null,
+      wasCorrect: false, gapIndex: null });
+    submitTest.mockResolvedValueOnce({ passed: false, scorePercent: 0, passPercent: 80, correctItems: 0, totalItems: 2, stage: 3,
+      items: [zeile(0, "$x = 2$"), zeile(1, "$x = 4$")], attemptsRemaining: 1 });
+    renderTest();
+    await waitFor(() => expect(document.querySelectorAll(".test-prompt .katex")).toHaveLength(2));
+  });
 });
 
 /** Liest den Navigation-State, mit dem der Test ins Üben schickt. */

@@ -426,6 +426,7 @@ export const en = {
       decoding: "Word-by-word decoding",
       decodingGap: "gap",
       gapAsked: "the gap you're asked for",
+      formula: "formula",
       gap: "gap {{n}}",
       newTask: "New task: {{task}}",
       letterBoxes: "Letter boxes",

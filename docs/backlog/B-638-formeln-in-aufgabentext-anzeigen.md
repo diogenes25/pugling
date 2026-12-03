@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt]
+tags: [typ/story, status/in-arbeit]
 aliases: []
-status: geschaetzt
+status: in-arbeit
 prio: P2
 art: Wunsch
 groesse: L
@@ -255,3 +255,10 @@ Umbau mit Datenrettung wie E6. Nicht XL, weil das Backend unberührt bleibt und 
   Testumgebung ist `happy-dom` (nicht jsdom wie in der Story), Zahl der Editor-Felder und Chunk-Größe ungemessen;
   AK 9 beweist nur die Konfiguration, die Wirkung belegt `dist/sw.js`. `wartet_auf` bleibt.
 - **2026-11-19** — Entscheidungen 1 bis 7 bestätigt; offener Punkt 8 (Lücke in einer Formel) bleibt zurückgestellt. Stellvertretend auf Anweisung des Nutzers („nimm für alle Fragen deine Empfehlung“): die Empfehlung der Sonnet-Entscheidungen wurde übernommen.
+- **2026-12-03** — **geteilt und in-arbeit** (Nachtlauf f, Sprint 2): faktisch XL (Sohn- und Vater-Web, Editor-Felder
+  ungezählt). Dieser Story bleiben die Sohn-Seite und der Baustein: AK 1, 2, 5–10. AK 3 und 4 (Vater-Vorschau, Editor)
+  und die E2E über den Editor gehen an [B-1461](B-1461-formeln-im-vater-web.md). Offener Punkt 8 bleibt zurückgestellt.
+  Gemessen vor dem Bau: `katex@0.19.1` (veröffentlicht 23.10.2026) rendert unter `happy-dom` `.katex` mit MathML, wenn
+  `document.compatMode` gesetzt ist – happy-dom kennt die Eigenschaft nicht, KaTeX wirft dann **trotz**
+  `throwOnError: false` („doesn't work in quirks mode“); der Baustein fängt darum jeden Wurf ab. `trust: false` setzt
+  `\href` ohne Link, ein LaTeX-Fehler erscheint als `katex-error` mit Quelltext.

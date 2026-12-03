@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { ClozePrompt } from "../components/ClozePrompt";
+import { SatzMitFormel, WERT } from "../components/MathText";
 import { clozeSentence } from "../lib/cloze";
 import { wissensSprung } from "../lib/wissen";
 import type { KnowledgeJump } from "../lib/types";
@@ -54,7 +55,7 @@ export function ErgebnisZeile({ prompt, gapIndex, expected, givenAnswer, wasCorr
             {akzent ? <> · {t("test.accentSlip")}</> : teilweise ? <> · {t("test.partlyRight")}</> : misspelled && <> · {t("test.misspelled")}</>}
           </div>
         )}
-        <div className="richtig">{t("test.answerRight", { expected })}</div>
+        <div className="richtig"><SatzMitFormel satz={t("test.answerRight", { expected: WERT })} wert={expected} /></div>
         {sprung && <WissensSprung sprung={sprung} />}
       </div>
     </div>

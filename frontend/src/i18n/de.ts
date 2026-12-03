@@ -449,6 +449,7 @@ export const de = {
       decoding: "Wort-für-Wort-Dekodierung",
       decodingGap: "Lücke",
       gapAsked: "gesuchte Lücke",
+      formula: "Formel",
       gap: "Lücke {{n}}",
       newTask: "Neue Aufgabe: {{task}}",
       letterBoxes: "Buchstaben-Kästchen",
