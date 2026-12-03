@@ -374,6 +374,26 @@ public class TagesplanEingriffeTests : IClassFixture<LerntageWebAppFactory>
         Assert.Equal((2, 1), (monday.GetProperty("tasksPlanned").GetInt32(), monday.GetProperty("tasksStruck").GetInt32()));
     }
 
+    /// <summary>
+    /// B-1242: a task the child does not have - one of another own child, or an id that does not exist - answers 404 not_found with a
+    /// sentence, like every other refusal of the strike. Red if the branch answers a bare NotFound() (no detail).
+    /// </summary>
+    [Fact]
+    public async Task Streichen_einer_unbekannten_Aufgabe_nennt_den_Grund()
+    {
+        var s = await SetupAsync();
+        var sibling = await SetupAsync(s.Father);
+
+        foreach (var taskId in new[] { sibling.TaskA, int.MaxValue })
+        {
+            var res = await s.Father.DeleteAsync(s.Strike(taskId));
+            var body = await res.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.True(res.StatusCode == HttpStatusCode.NotFound, $"{taskId}: {(int)res.StatusCode} {body}");
+            Assert.Equal("not_found", body.GetProperty("code").GetString());
+            Assert.Equal("Daily task not found.", body.TryGetProperty("detail", out var detail) ? detail.GetString() : null);
+        }
+    }
+
     private static async Task AssertCodeAsync(HttpResponseMessage res, HttpStatusCode status, string code)
     {
         var body = await res.Content.ReadFromJsonAsync<JsonElement>();

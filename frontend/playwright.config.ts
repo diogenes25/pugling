@@ -104,6 +104,10 @@ export default defineConfig({
         // B-596-Untergrenze aus (wie im In-Process-TestServer): die Specs weisen Zwei-Wort-Übungen zu. Die Rückfrage im
         // Vater-Web prüft `PlanPositionsAdd.test.tsx`, die Regel selbst `VocabWordLimitTests`.
         Exercises__MinWordsOnAssignEnabled: "false",
+        // Die Familie mit scharfem Tagesplan und heutigen Aufgaben (B-1301, `PlannerChildSeed`): über die API nicht herstellbar,
+        // weil der Stichtag alle Pläne löscht, bevor er den heutigen baut. Eigene Familie – der Startzustand der übrigen Specs
+        // bleibt, wie er war. Liest nur `tagesplan-eingriff.spec.ts`.
+        Seed__PlannerChild: "true",
       },
     },
     {

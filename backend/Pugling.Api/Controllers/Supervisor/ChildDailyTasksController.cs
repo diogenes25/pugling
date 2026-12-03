@@ -23,7 +23,7 @@ public class ChildDailyTasksController(DailyTaskStrikeService strike) : Controll
     /// goal not met. From then on the task owes nothing - no duty, no penalty, no dose - and it stays in the plan marked as struck, so
     /// the evaluation tells the planner's set from the supervisor's change. Booked coins and penalties are untouched. A started task
     /// answers <c>409 task_started</c>, a task of another day <c>409 task_not_today</c>, a task of a shadow plan
-    /// <c>409 task_not_enforced</c>, a struck one <c>409 task_struck</c>.
+    /// <c>409 task_not_enforced</c>, a struck one <c>409 task_struck</c>, a task this child does not have <c>404 not_found</c>.
     /// </summary>
     [HttpDelete("{taskId:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -33,7 +33,7 @@ public class ChildDailyTasksController(DailyTaskStrikeService strike) : Controll
         await strike.StrikeAsync(childId, taskId, ct) switch
         {
             TaskStrikeRefusal.None => NoContent(),
-            TaskStrikeRefusal.NotFound => NotFound(),
+            TaskStrikeRefusal.NotFound => this.ProblemWithCode(ApiErrors.NotFound, "Daily task not found."),
             TaskStrikeRefusal.NotToday => this.ProblemWithCode(ApiErrors.TaskNotToday, "Only tasks of today's plan can be struck."),
             TaskStrikeRefusal.NotEnforced => this.ProblemWithCode(ApiErrors.TaskNotEnforced,
                 "Only tasks of an enforced plan can be struck; a shadow plan owes nothing."),
