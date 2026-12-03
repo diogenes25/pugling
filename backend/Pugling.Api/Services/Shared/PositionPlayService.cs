@@ -43,11 +43,14 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
         var introduced = new Dictionary<int, bool>();
         viewIntroductions[(pos.Id, day)] = introduced;
         var rounds = await db.PracticeSessions.IgnoreQueryFilters().AsNoTracking()
+            // A free-practice round needs no filter: its cursor never moves.
             .Where(s => s.Impersonated && s.PlanPositionId == pos.Id && s.Day == day)
-            .Select(s => new { s.Order, s.Cursor })
+            .Select(s => new { s.Order, s.Cursor, s.BuildLevel })
             .ToListAsync(ct);
         foreach (var round in rounds)
         {
+            // A round of another build level holds item indices of another exercise's cards.
+            if (IsOvertaken(pos, round.BuildLevel, day)) continue;
             var passed = Math.Min(round.Cursor, round.Order.Count);
             for (var i = 0; i < passed; i++)
             {

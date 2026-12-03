@@ -304,6 +304,38 @@ public class ImpersonationTests(PuglingWebAppFactory factory) : IClassFixture<Pu
     }
 
     /// <summary>
+    /// A view round of a build level the position no longer plays introduces nothing: its order names another exercise's
+    /// cards. The round is seeded, as a level change between two view rounds of one day needs a whole build path. Red when
+    /// the view's introductions are read from every round of the day whatever its level - the round below is quiz cards.
+    /// </summary>
+    [Fact]
+    public async Task Ansicht_Liest_Keine_Einfuehrungen_Aus_Runden_Einer_Anderen_Stufe()
+    {
+        var s = await SetupAsync(introduced: false);
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            db.PracticeSessions.Add(new PracticeSession
+            {
+                StudyPlanId = s.PlanId,
+                PlanPositionId = s.PositionId,
+                Day = DateOnly.FromDateTime(factory.Clock.GetUtcNow().UtcDateTime),
+                Impersonated = true,
+                // The position has no build path, so a stamped level marks the round as overtaken.
+                BuildLevel = 1,
+                Order = [0, 1, 2],
+                Cursor = 3,
+            });
+            db.SaveChanges();
+        }
+
+        var cards = await CardsAsync(s.View, s, await TestApi.StartPositionSessionAsync(s.View, s.PlanId, s.PositionId));
+
+        Assert.NotEmpty(cards);
+        Assert.All(cards, card => Assert.True(IsLearnCard(card), card.ToString()));
+    }
+
+    /// <summary>
     /// AK 9: an expired view token is refused. A statement of intent: the token is built by hand, so the case turns red
     /// only when lifetime validation is switched off for every token - the one-hour lifetime of an issued view token is
     /// asserted in <see cref="Supervisor_Bekommt_Ein_Token_Mit_Der_Sicht_Des_Kindes"/>.

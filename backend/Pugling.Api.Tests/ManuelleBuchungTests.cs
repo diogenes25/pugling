@@ -72,6 +72,8 @@ public class ManuelleBuchungTests(PuglingWebAppFactory factory) : IClassFixture<
     [InlineData(0, "Coins", HttpStatusCode.BadRequest)]
     [InlineData(1001, "Coins", HttpStatusCode.BadRequest)]
     [InlineData(-1001, "Coins", HttpStatusCode.BadRequest)]
+    // Red when the bound is taken through Math.Abs: it throws on this value and the answer is 500.
+    [InlineData(int.MinValue, "Coins", HttpStatusCode.BadRequest)]
     [InlineData(1000, "Coins", HttpStatusCode.Created)]
     [InlineData(-1000, "Coins", HttpStatusCode.Created)]
     [InlineData(0, "Gems", HttpStatusCode.BadRequest)]

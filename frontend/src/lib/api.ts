@@ -114,8 +114,9 @@ export function forgetEndedImpersonation() {
   ended = null;
 }
 
-// Die Spiel-Endpunkte von Übung und Test; das Vater-Web ruft sie nie, nur die Arcade.
-const PLAY_PATH = "/api/v1/student/study-plans/";
+// Die Endpunkte einer Übungsrunde (Heartbeat, Rundenende); das Vater-Web ruft sie nie, nur die Arcade. Bewusst nicht
+// der ganze Zweig `student/study-plans/`: dessen `overview/progress` liest auch die Plan-Seite des Vaters.
+const ROUND_PATH = /\/api\/v1\/student\/study-plans\/\d+\/positions\/\d+\/practice-sessions\//;
 
 /**
  * Welches Token eine Anfrage trägt.
@@ -128,7 +129,7 @@ const PLAY_PATH = "/api/v1/student/study-plans/";
 function activeToken(url: string): { token: string | null; impersonating: boolean } {
   if (view && window.location.pathname.startsWith("/sohn")) return { token: view.token, impersonating: true };
   const imp = view ?? (ended && Date.now() - ended.at < CLEANUP_GRACE_MS ? ended.imp : null);
-  if (imp && url.includes(PLAY_PATH)) return { token: imp.token, impersonating: true };
+  if (imp && ROUND_PATH.test(url)) return { token: imp.token, impersonating: true };
   return { token: getToken(), impersonating: false };
 }
 

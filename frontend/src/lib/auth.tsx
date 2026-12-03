@@ -103,6 +103,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => { window.clearTimeout(timer); setImpersonationExpiredHandler(null); };
   }, [impersonation]);
 
+  /*
+   * Eine Ansicht gehört zur Sitzung, die sie gestartet hat. Überlebte sie Ab- oder Anmeldung, spielte das Kind, das sich
+   * danach im selben Tab anmeldet, bis zu einer Stunde unter dem Ansicht-Token – und nichts davon zählte.
+   */
+  const dropImpersonation = () => {
+    writeImpersonation(null);
+    forgetEndedImpersonation();
+    setImpersonationExpired(null);
+    setImpersonation(null);
+  };
+
   const value = useMemo<AuthContextValue>(() => ({
     session,
     signIn: (login) => {
@@ -111,13 +122,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         token: login.token, role: login.role, id: login.id, name: login.name, expiresAt: login.expiresAt,
       };
       localStorage.setItem(SESSION_KEY, JSON.stringify(s));
-      forgetEndedImpersonation();
+      dropImpersonation();
       setToken(s.token);
       setSession(s);
       return true;
     },
     signOut: () => {
       localStorage.removeItem(SESSION_KEY);
+      dropImpersonation();
       setToken(null);
       setSession(null);
     },

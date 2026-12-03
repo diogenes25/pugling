@@ -93,6 +93,19 @@ describe("Ansicht als Kind: welches Token eine Anfrage trägt", () => {
     expect(sent).toEqual(["Bearer kind", "Bearer vater"]);
   });
 
+  // Rot, wenn die Ausnahme den ganzen Zweig `student/study-plans/` fasst: die Plan-Seite des Vaters liest dort den
+  // Fortschritt – mit dem Ansicht-Token scheiterte er für den Plan jedes anderen Kindes.
+  it.each([
+    ["nach „Beenden“", true],
+    ["bei laufender Ansicht (Browser-Zurück)", false],
+  ])("die Plan-Seite des Vaters liest den Fortschritt als Vater: %s", async (_fall, beendet) => {
+    writeImpersonation({ token: "kind", childId: 1, name: "Theo", expiresAt: inHour() });
+    if (beendet) writeImpersonation(null);
+    window.history.pushState(null, "", "/vater/plaene/7");
+    await api.overviewProgress(7);
+    expect(sent).toEqual(["Bearer vater"]);
+  });
+
   // Rot, wenn ein 401 auf das Ansicht-Token die Vater-Sitzung beendet – AK 9 verlangt, dass sie angemeldet bleibt.
   it("ein 401 auf das Ansicht-Token beendet nur die Ansicht", async () => {
     const vaterAbgemeldet = vi.fn();
