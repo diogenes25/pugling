@@ -59,10 +59,10 @@ derselben Umgebung** ausführt.
 
 **Konsequenz für jede Neufassung:**
 
-- **Dieselbe Node-Version wie `ci.yml`** (`NODE_VERSION: "20"`). Ein Tor, das eine andere Umgebung prüft
-  als die, in der gebaut und deployt wird, bewacht nichts. `setup-node` zieht bei `"20"` das neueste
-  20.x und erfüllt damit die `engines` von `vite@8` (`^20.19.0 || >=22.12.0`) – wer hier auf ein
-  älteres 20.x pinnt, bricht den Build.
+- **Dieselbe Node-Version wie `ci.yml`** (`NODE_VERSION: "22"`). Ein Tor, das eine andere Umgebung prüft
+  als die, in der gebaut und deployt wird, bewacht nichts. `setup-node` zieht bei `"22"` das neueste
+  22.x und erfüllt damit die `engines` von `vite@8` (`^20.19.0 || >=22.12.0`) und von `commander@15`
+  unter `katex` (`>=22.12.0`, [B-1496](backlog/B-1496-katex-cli-verlangt-node-22.md)).
 - Der Peer-Konflikt ist mit [B-25](backlog/B-25-vite-pwa-peer-konflikt.md) gelöst; `deploy-azure.yml`,
   `ci.yml` und `e2e.yml` laufen mit schlichtem `npm ci`. Kommt `--legacy-peer-deps` je zurück, verdeckt es
   einen neuen Konflikt – erst die Ursache suchen.

@@ -38,7 +38,7 @@ concurrency:
 env:
   DOTNET_VERSION: "10.0.x"
   # Dieselbe Node-Version wie in ci.yml und deploy-azure.yml.
-  NODE_VERSION: "20"
+  NODE_VERSION: "22"
   DOTNET_NOLOGO: "true"
   DOTNET_CLI_TELEMETRY_OPTOUT: "true"
   TZ: UTC
