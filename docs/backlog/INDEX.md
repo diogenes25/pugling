@@ -12,7 +12,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 <!-- backlog-index:start -->
 <!-- Erzeugt von .claude/scripts/backlog-index.sh — nicht von Hand pflegen. -->
 
-### Offen (97)
+### Offen (102)
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -26,6 +26,11 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1204](B-1204-vater-legt-eine-tagesaufgabe-dazu.md) | Der Vater legt eine eigene Tagesaufgabe dazu | Wunsch | `ausformuliert` | P1 | — | beides | Migration |
 | [B-1154](B-1154-beute-bildschirm-nach-jeder-sitzung.md) | Beute-Bildschirm: jede Sitzung endet mit sichtbarer Belohnung | Wunsch | `idee` | P1 | — | beides | — |
 | [B-1156](B-1156-lern-level-mit-xp-balken.md) | Lern-Level je Kind mit XP-Balken auf jeder Sohn-Seite | Wunsch | `idee` | P1 | — | beides | — |
+| [B-1445](B-1445-stundenplan-aus-webuntis-lesen.md) | Stundenplan aus WebUntis lesen | Wunsch | `idee` | P1 | — | backend | — |
+| [B-1446](B-1446-stundenplan-aus-datei-importieren.md) | Stundenplan aus Datei importieren | Wunsch | `idee` | P1 | — | beides | — |
+| [B-1447](B-1447-tagesvorschau-morgen-je-kind.md) | Tagesvorschau „morgen“ je Kind | Wunsch | `idee` | P1 | — | beides | — |
+| [B-1448](B-1448-hausaufgaben-check-vor-schulbeginn.md) | Hausaufgaben-Check vor Schulbeginn | Wunsch | `idee` | P1 | — | backend | — |
+| [B-1449](B-1449-klassenarbeit-vorrang-im-tagesplaner.md) | Klassenarbeit-Vorrang im Tagesplaner | Wunsch | `idee` | P1 | — | backend | — |
 | [B-748](B-748-vater-morgenuebersicht-tagesmission-lernstand-klausurchance.md) | Vater-Übersicht: Tagesmission geschafft? Lernstand? Chance auf die nächste Klausur? | Wunsch | `idee` | P1 | — | — | — |
 | [B-1047](B-1047-turmspiel-schilder-ueberdecken-sich.md) | Turmspiel: Schilder, HUD und Banner überdecken sich und den Helden | Defekt | `idee` | P2 | — | game | — |
 | [B-31](B-31-geraete-vorbehalt-klang.md) | Geräte-Vorbehalt: Klang und Haptik am echten Handy gegenhören | Frage | `geschaetzt` | P2 | XS | frontend | — |
