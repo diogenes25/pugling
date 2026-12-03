@@ -82,6 +82,7 @@ Gemessen am 2026-12-01 (Stand `main` 46ae88ad):
 | Mutante | Stelle | erwartet | gemessen | Anmerkung |
 | --- | --- | --- | --- | --- |
 | F4 | frontend/src/vater/BirkenbihlWordEditor.tsx:39 | red | red | |
+
 - **2026-12-02** — **abgenommen** (Nachtlauf c, Sprint 1b). Belege: volle Suite `dotnet test Pugling.sln -c Release` 3078/3078 (Stand 62073a81; danach nur Frontend geändert), Vitest 1642/1642 und E2E 2/2 auf 25c2188e, `test_laden.py` 18/18; Mutante F4 rot. Reviewer: `frontend-reviewer` zweimal,
   zu B-1243 ohne Fund. Rollengang: E2E `birkenbihl-unvollstaendig.spec.ts` (der Vorschlag „Als Form von …“ kommt über die eine
   Anfrage an). Commit: 0fb218be.

@@ -110,7 +110,7 @@ Server (Release, Wegwerf-DB, Ports 5233/5183) nach dem letzten Edit:
 
 - **Vater (Creator/Supervisor):** öffnet den Lückensatz im Bearbeiten-Dialog, „Ermitteln“ füllt die Wort-für-Wort-Zeile aus
   dem Vokabelspeicher, fehlende Bedeutungen nachgetragen, „Übung speichern“ – gelaufen und grün.
-- **Sohn (Student):** im Tagestest steht unter „Tom runs ___.“ die Zeile „Tom/Tom · runs/rennt · ___/heim…“, das gesuchte
+- **Sohn (Student):** im Tagestest steht unter „`Tom runs ___.`“ die Zeile „`Tom/Tom · runs/rennt · ___/heim…`“, das gesuchte
   Wort nirgends auf der Seite – gelaufen und grün.
 - **Regressionszeuge Creator (Birkenbihl):** `birkenbihl-unvollstaendig.spec.ts` grün (Marke, Glosse, Grundform-Vorschlag
   nach B-1243).

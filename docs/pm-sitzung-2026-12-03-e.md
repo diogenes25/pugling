@@ -237,6 +237,7 @@ Beide E2E-Anpassungen folgen aus einer **gewollten und in der Story vorhergesagt
 Zähler bleibt bei **4**. Nach der strengeren Lesart von Freigabe 13 (Datei und Zeile im Brief vorhergesagt) wären es zwei Funde
 mehr (5: E2E-Seeds über 10 Wörter; 6: E2E-Assistent am Dialog), also **6 > 5 und Halt vor der Abnahme**. Der Lauf folgt der
 Antwort 3 und legt die Lesart hier offen; die Orchestrierung kann die Abnahmen beim Merge zurücknehmen.
+
 - **Zweiter voller Lauf:** **216 bestanden, 1 übersprungen, 0 rot** (217, 13 min).
 
 ## Abnahme Sprint 1b

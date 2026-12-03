@@ -178,6 +178,7 @@ neue Route, kein neuer Fehlercode; OpenAPI unverändert.
 | F4-Laenge | frontend/src/lib/antwortfelder.ts:59 | red | red |  |
 
   Gemessen an `cd2650b4 + Arbeitsbaum geändert`, Grundlinie nach dem Zurückspielen je grün (Skript `mutant-probe.py`).
+
 - E2E (Ports 5222/5192): `mehrere-formen`, `lektion`, `sonderzeichen`, `mischrunde`, `bonus` – **5 passed** (Zeile
   gelesen, nicht der Exit-Code).
 - Re-Review `frontend-reviewer`: alle vier Funde behoben, kein 🔴/🟡; 🟢 offen: `Lektion.test.tsx`-Hülle wirft die
@@ -240,6 +241,7 @@ Ansage und Vorlesen lesen keinen LaTeX-Quelltext, die PWA hält die Schrift offl
 `geschaetzt`, nicht in diesem Sprint. Offener Punkt 8 (Lücke in einer Formel) bleibt zurückgestellt.
 
 **Brief (Baustellen und Aufrufer):**
+
 - Parser `src/lib/mathText.ts` (rein): Text-/Formelstücke nach der Pandoc-Regel, `\$` wörtlich; Ansage-Hilfe ersetzt
   Formelstücke durch das Wort „Formel“.
 - Baustein `src/components/MathText.tsx`: Text ohne `$` bleibt ein nackter Textknoten (AK 10); Formel über
@@ -262,6 +264,7 @@ Ansage und Vorlesen lesen keinen LaTeX-Quelltext, die PWA hält die Schrift offl
 - **Nicht angefasst:** Vater-Web (B-1461), Lader/Agent (`[ ]`-Markup), alles aus den Revieren der Spuren e/g/h.
 
 ### Verlauf 2
+
 - Teilung: B-638 behält Sohn-Seite und Baustein (AK 1, 2, 5–10), [B-1461](backlog/B-1461-formeln-im-vater-web.md)
   (`geschaetzt`, M) nimmt Vater-Vorschau und Editor. Gemessen vor dem Bau: KaTeX 0.19.1 rendert unter happy-dom erst
   mit `document.compatMode` (dort fehlt die Eigenschaft; KaTeX wirft sonst **trotz** `throwOnError: false`) – darum die
@@ -298,6 +301,7 @@ Ansage und Vorlesen lesen keinen LaTeX-Quelltext, die PWA hält die Schrift offl
   | M17 Ziffer-Regel weg | `mathText.ts:23` | rot |
   | M18 `woff2` weg | `vite.config.ts:12` | rot |
   | M19/M20 Hinweis Bonus/Mischrunde roh | `SohnBonus.tsx:369`, `SohnMischrunde.tsx:202` | rot (erst nach Nachzug) |
+
 - Werkzeug-Lehre: ein Bash-Heredoc `<<'EOF'` hat `\b` in einem TS-Template zu `\b` gemacht (Muster griff nie, Test rot
   statt grün) – Escapes in Quelltext über Write/Edit schreiben, nicht über die Shell.
 - Review `frontend-reviewer` (cb29f05f): kein 🔴, **vier 🟡** – 1 aufgedeckte Lösung in Bonus und Mischrunde roh

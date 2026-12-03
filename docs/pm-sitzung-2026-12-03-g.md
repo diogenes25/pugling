@@ -125,6 +125,7 @@ Index laut `backlog-index.sh`: **Nachgeschaut 620 von 702**. Die erzeugte `INDEX
 sonst mit den parallelen Spuren.
 
 **Was die eigenen Tore durchgelassen haben:**
+
 - **Fund 3:** Die Naht ändert den Startzustand **jeder** Spec. Der Brief sagte „keine Spec berührt“ voraus und prüfte das
   nur an Kinderlisten, nicht an Namen in Auswahllisten. Eine neue Seed-Zeile trifft jedes Regex, das nur ein Wortstück
   sucht.
@@ -137,6 +138,7 @@ bestehenden Treffers sein könnte. Das wäre billiger als ein E2E-Volllauf, der 
 Mechanisch geht es nicht ohne Weiteres, weil Specs ihre Regexe zur Laufzeit bauen. Darum bleibt es eine Brief-Zeile, kein Tor.
 
 **Bewusst ungedeckt:**
+
 - **Mitternacht (Entscheidung 4):** Die Naht baut den Plan nur für den Starttag. Ein E2E-Lauf über deutsche Mitternacht
   lässt `tagesplan-eingriff` mit genanntem Grund scheitern (Lauf 2).
 - **UTC-Specs (B-1470):** Unabhängig von diesem Sprint zählen mehrere Specs „heute“ in UTC und scheitern zwischen 0 und

@@ -166,7 +166,7 @@ Anzeige. Feld `penaltyDormant` additiv, zur Lesezeit; keine Migration. Danach `V
 - **Sohn — Regressionszeuge.** Keine Student-Route im Diff; Suite grün. Er sieht nichts Neues.
 - **Creator — Regressionszeuge.** Kein Pfad im Diff; Suite grün.
 
-## Retrospektive
+## Retrospektive (Sprint 2)
 
 **Nachschau:** B-1245 (voriger Sprint) – die vier Folge-Commits gelesen; ihre Fixes liegen in B-1159-Code, kein Entkommener.
 `nachgeschaut: 2026-11-30` gesetzt. Index: 609 von 663.
@@ -183,7 +183,7 @@ Anzeige. Feld `penaltyDormant` additiv, zur Lesezeit; keine Migration. Danach `V
 - **Bewusst ungedeckt:** die Waise am Port selbst (räumt weiterhin der Mensch); zwei Sitzungen im selben Checkout (Memory
   „Parallele Sitzungen stören sich").
 
-## Offene Roadmap (priorisiert)  ·  Konkreter Änderungsstand (für Review)
+## Offene Roadmap (priorisiert)  ·  Konkreter Änderungsstand (Sprint 2)
 
 - Kein neuer Übertrag aus Runde 3; beobachtet, aber schon als Story da: Turmspiel zählt nicht zur Pflicht (B-852), Vater-
   Morgenübersicht (B-748). Sonst `docs/backlog/`.

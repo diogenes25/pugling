@@ -72,6 +72,7 @@ belegt durch einen Test, der nur den Client benutzt.
 | M4 B-1434 nur erste Seite | `backend/Pugling.Agent.Creator/DaySummaryWriter.cs:93` | rot | rot |
 
   Grundlinie nach dem Zurückspielen jeweils grün.
+
 - Commit `c3f5d8c4` (B-1241 abgenommen, B-1434 verworfen).
 
 ## Runde 2 — Re-Review / Abnahme Sprint 1

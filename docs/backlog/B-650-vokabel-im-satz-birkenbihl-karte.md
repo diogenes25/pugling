@@ -355,6 +355,7 @@ trägt eine Etappe, aber kein XL: alles hängt an einem Feld und einer Maskierun
 | F8 | frontend/src/vater/GapDecodingEditor.tsx:103 | red | red | |
 | F9 | frontend/src/vater/GapDecodingEditor.tsx:69 | red | red | |
 | F10 | frontend/src/vater/GapDecodingEditor.tsx:119 | red | red | |
+
 - **2026-12-02** — Antworten stellvertretend auf Anweisung des Nutzers (Orchestrierung, 2026-12-02: „Beantworte die offenen
   Fragen der 4 Läufe nach deinen eigenen Empfehlungen“): (1) AK 6 – kein eigener Schalter, jeder `--schultest`-Satz bekommt
   die Zeile; „hat schon eine Satzkarte“ zählt im Katalog. Gebaut wird das nach dem Merge von Spur d durch die Orchestrierung,
