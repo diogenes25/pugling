@@ -18,7 +18,7 @@ import {
   auswahlNachFilterwechsel, NICHT_ZUWEISBAR_GRUND, nurZuweisbare, unsichtbareAuswahl, wizardFilterKey, wizardSearchParams,
 } from "./wizardSearch";
 import {
-  dosisZeile, haekchenZeile, KlassenarbeitFehlt, kurzeVokabellisten, leiterText, MIN_WOERTER_JE_LISTE, newWizardProgress,
+  dosisZeile, haekchenZeile, KlassenarbeitFehlt, kurzeVokabellisten, leiterText, newWizardProgress,
   planVorgaben, plusTage, runWizardFinish, terminProblem,
 } from "./wizardFinish";
 import type { WizardProgress } from "./wizardFinish";
@@ -388,9 +388,12 @@ export function VaterWizard() {
      * Anlegen gefragt – nicht mitten darin, wo der Plan schon stünde und die Liste fehlte. Abbrechen ändert nichts.
      */
     // Nach einem Teilfehler nur die noch nicht angelegten – eine schon zugewiesene Liste überspringt der zweite Anlauf ohnehin.
-    const kurz = kurzeVokabellisten(selected.filter((id) => !progress.current.positions.includes(id)), (id) => gesehen.current.get(id));
+    // Wörter gegen die Grenze des Servers – beide aus der API (`wordCount`, Manifest `minWordsToAssign`), keine Kopie hier.
+    const untergrenze = (type: string) => types.byType.get(type)?.minWordsToAssign;
+    const kurz = kurzeVokabellisten(selected.filter((id) => !progress.current.positions.includes(id)), (id) => gesehen.current.get(id), untergrenze);
+    const grenzeVon = (id: number) => untergrenze(gesehen.current.get(id)?.type ?? "");
     if (kurz.length > 0 && !confirmAction(
-      `${kurz.length === 1 ? "Diese Vokabelliste hat" : "Diese Vokabellisten haben"} weniger als ${MIN_WOERTER_JE_LISTE} Wörter: `
+      `${kurz.length === 1 ? "Diese Vokabelliste hat" : "Diese Vokabellisten haben"} weniger als ${grenzeVon(kurz[0])} Wörter: `
       + kurz.map((id) => `„${gesehen.current.get(id)?.title ?? `#${id}`}“`).join(", ")
       + ". Ist das jeweils die ganze Unit, weist der Assistent sie trotzdem zu. Abbrechen: zurück zur Auswahl, nichts wird angelegt.",
     )) return;
@@ -433,6 +436,11 @@ export function VaterWizard() {
         titleOf: (id) => gesehen.current.get(id)?.title ?? `#${id}`,
         typeOf: (id) => gesehen.current.get(id)?.type ?? "",
         kurzeListenErlaubt: kurz,
+        // Nur das Netz: die Rückfrage oben deckt den Normalfall. Hier steht der Plan schon; Abbrechen endet im gewohnten Teilfehler.
+        kurzeListeBestaetigen: (id) => confirmAction(
+          `„${gesehen.current.get(id)?.title ?? `#${id}`}“ ist für einen Lehrplan zu kurz. Ist das die ganze Unit, weist der `
+          + "Assistent sie trotzdem zu. Abbrechen: der Plan steht schon, die Liste fehlt darin – der nächste Anlauf fragt erneut.",
+        ),
         stageSchedule: vorgaben.stageSchedule,
         classTest: vorgaben.klassenarbeitTermin === null ? null : {
           title: `${subject?.name ?? "Klassen"}-Arbeit`,

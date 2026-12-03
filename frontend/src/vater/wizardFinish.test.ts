@@ -4,6 +4,7 @@ import {
   stageScheduleFor, terminProblem,
 } from "./wizardFinish";
 import type { WizardFinishInput, WizardWriter } from "./wizardFinish";
+import { ApiError } from "../lib/api";
 import type { CreateChildDto, CreateKlassenarbeitDto, CreatePlanDto, CreatePositionDto } from "../lib/types";
 
 /**
@@ -148,18 +149,54 @@ describe("runWizardFinish – Wiederaufnahme nach einem Fehler", () => {
  * einmal nach und schickt das Feld genau für die bestätigten Listen.
  */
 describe("runWizardFinish – kurze Vokabellisten", () => {
-  const info = new Map<number, { type: string; itemCount?: number | null }>([
-    [1, { type: "Vocabulary", itemCount: 4 }],
-    [2, { type: "Vocabulary", itemCount: 5 }],
-    [3, { type: "Vocabulary", itemCount: 0 }],
-    [4, { type: "Cloze", itemCount: 3 }],
-    [5, { type: "Vocabulary", itemCount: null }],
+  // `wordCount` und die Grenze kommen vom Server (Katalogzeile bzw. Manifest `minWordsToAssign`); `itemCount` sind Karten.
+  const info = new Map<number, { type: string; itemCount?: number | null; wordCount?: number | null }>([
+    [1, { type: "Vocabulary", itemCount: 4, wordCount: 4 }],
+    [2, { type: "Vocabulary", itemCount: 5, wordCount: 5 }],
+    [3, { type: "Vocabulary", itemCount: 0, wordCount: 0 }],
+    [4, { type: "Cloze", itemCount: 3, wordCount: null }],
+    [5, { type: "Vocabulary", itemCount: null, wordCount: null }],
+    // „In beide Richtungen": drei Wörter sind sechs Karten – die Grenze zählt Wörter.
+    [7, { type: "Vocabulary", itemCount: 6, wordCount: 3 }],
   ]);
+  const grenze = (type: string) => (type === "Vocabulary" ? 5 : null);
 
-  // Rot, wenn die Grenze bei 6 liegt (5 käme dazu), eine leere Liste gefragt wird (sie ist „noch nicht gefüllt“, nicht kurz),
-  // ein anderer Typ mitzählt oder eine unbekannte Wortzahl als kurz gilt.
-  it("findet nur Vokabellisten mit 1 bis 4 Wörtern", () => {
-    expect(kurzeVokabellisten([1, 2, 3, 4, 5, 6], (id) => info.get(id))).toEqual([1]);
+  // Rot, wenn die Grenze bei 6 liegt (2 käme dazu), eine leere Liste gefragt wird (sie ist „noch nicht gefüllt“, nicht kurz),
+  // ein Typ ohne Grenze mitzählt, eine unbekannte Wortzahl als kurz gilt – oder Karten statt Wörter zählen (7 fiele heraus).
+  it("findet nur Listen unter der Grenze des Servers, gezählt in Wörtern", () => {
+    expect(kurzeVokabellisten([1, 2, 3, 4, 5, 6, 7], (id) => info.get(id), grenze)).toEqual([1, 7]);
+  });
+
+  // Rot, wenn die Zahl im Frontend stünde: die Grenze 4 des Servers macht die Vier-Wort-Liste lang genug.
+  it("nimmt die Grenze aus dem Manifest", () => {
+    expect(kurzeVokabellisten([1, 7], (id) => info.get(id), () => 4)).toEqual([7]);
+    expect(kurzeVokabellisten([1, 7], (id) => info.get(id), () => undefined)).toEqual([]);
+  });
+
+  // Rot, wenn die Ablehnung den halben Plan stehen lässt, obwohl der Vater bestätigt, oder ohne Bestätigung trotzdem zuweist.
+  it("fragt nach, wenn der Server die Liste trotzdem als zu kurz ablehnt, und wiederholt mit allowShortList", async () => {
+    const s = schreiber();
+    const abgelehnt = s.writer.addPosition;
+    let erster = true;
+    s.writer.addPosition = async (planId, dto) => {
+      if (dto.exerciseId === 12 && erster) {
+        erster = false;
+        await abgelehnt(planId, dto);
+        throw new ApiError(400, "only 3 words", "t-1", "vocabulary_list_too_short");
+      }
+      return abgelehnt(planId, dto);
+    };
+    const gefragt: number[] = [];
+
+    await runWizardFinish(newWizardProgress(), auftrag({ kurzeListeBestaetigen: (id) => { gefragt.push(id); return true; } }), s.writer);
+
+    expect(gefragt).toEqual([12]);
+    expect(s.positionen.map((p) => [p.dto.exerciseId, p.dto.allowShortList ?? false])).toEqual([[11, false], [12, false], [12, true]]);
+
+    const t = schreiber();
+    t.writer.addPosition = async () => { throw new ApiError(400, "only 3 words", "t-1", "vocabulary_list_too_short"); };
+    await expect(runWizardFinish(newWizardProgress(), auftrag({ kurzeListeBestaetigen: () => false }), t.writer))
+      .rejects.toThrow(/Der Plan ist angelegt/);
   });
 
   // Rot, wenn das Feld fehlt (der Server lehnte die bestätigte Liste ab) oder an jede Position geht (eine unbestätigte

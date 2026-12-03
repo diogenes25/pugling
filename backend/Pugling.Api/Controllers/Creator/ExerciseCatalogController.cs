@@ -144,7 +144,9 @@ public class ExerciseCatalogController(PuglingDbContext db, ExerciseTypeRegistry
                 // load the grants per row. ExerciseSharingTests compares both on every constellation.
                 e.ExecutePublic || isAdmin || (fid != null && e.Grants.Any(g => g.CreatorId == fid)),
                 // B-700: the build path, so a unit listing shows which exercises are prerequisites of which.
-                e.BuildLevel, e.BuildTargetExerciseId))
+                e.BuildLevel, e.BuildTargetExerciseId,
+                // B-1453: words, not cards - the unit of the lower bound on assigning, which ItemCount does not share.
+                WordCountOf(registry, e.Type, db.ExerciseItems.Count(i => i.ExerciseId == e.Id))))
             .ToPagedListAsync(Response, skip, take, ct);
     }
 
@@ -166,6 +168,10 @@ public class ExerciseCatalogController(PuglingDbContext db, ExerciseTypeRegistry
             return null;
         }
     }
+
+    // Static for the same reason as ItemCountOf. Non-null exactly where a lower bound on assigning exists.
+    private static int? WordCountOf(ExerciseTypeRegistry types, string typeKey, int itemTableRows) =>
+        ExerciseTypeRegistry.MinWordsToAssign(types.ByKey(typeKey)) is null ? null : itemTableRows;
 
     /// <summary>
     /// Applies the sorting allowed via whitelist; every variant ends with <c>Id</c> as a tiebreaker,

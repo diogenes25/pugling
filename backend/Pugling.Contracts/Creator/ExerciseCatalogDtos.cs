@@ -37,13 +37,18 @@ namespace Pugling.Contracts.Creator;
 /// <c>BuildLevel</c>/<c>BuildTargetExerciseId</c> (B-700): the build path - which target exercise this one is a prerequisite
 /// of, and on which level; both <c>null</c> on every other exercise. On the lean row because a unit listing is where the
 /// editor finds a prerequisite's possible targets and a target's prerequisites.
+///
+/// <c>WordCount</c> is the number of words (item rows) of a type that keeps its content in the item table (vocabulary),
+/// <c>null</c> for every other type. It is not <c>ItemCount</c>: a vocabulary list asked in direction "both" has two cards per
+/// word, while the lower bound on assigning (<c>ExerciseTypeManifest.MinWordsToAssign</c>, B-596) counts words. A picker that
+/// compared cards let a three-word "both" list through and the server then refused the position (B-1453).
 /// </summary>
 public record ExerciseSummary(int Id, int SeriesId, int SeriesUnitId, int? SubjectId, string Type, string Title,
     int? GradeMin, int? GradeMax, SchoolTypes SchoolTypes, string? Source, int? CategoryId, string? CategoryName,
     int? AuthorAdultId, string? AuthorName, bool IsOwn, bool IsOwner, bool ExecutePublic, string? Description,
     bool DefaultUseLeitner, bool DefaultRequireTypedTest, int? DefaultItemCount, int RewardPoints,
     int SuggestedGoalPoints, double? AverageRating, int RatingCount, int? ItemCount, bool CanAssign,
-    int? BuildLevel = null, int? BuildTargetExerciseId = null);
+    int? BuildLevel = null, int? BuildTargetExerciseId = null, int? WordCount = null);
 
 /// <summary>
 /// Complete, type-spanning view of an exercise including raw config and all metadata –

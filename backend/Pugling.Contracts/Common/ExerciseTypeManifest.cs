@@ -49,6 +49,9 @@ public enum ExerciseCheckMode
 /// <param name="SelfAssessedTest">A test of this type can run on a stage that is not typed (self-assessment), so a
 /// position without "typed tests only" may count a claim as a pass (B-469). <c>false</c> where every testable stage is
 /// typed (e.g. matching) - there the switch changes nothing.</param>
+/// <param name="MinWordsToAssign">Below this many words (<c>ExerciseSummary.WordCount</c>) a study plan takes an exercise of
+/// this type only with <c>allowShortList</c> (B-596) - the server's bound, so a client asks before it assigns instead of
+/// copying the number. <c>null</c> for a type without such a bound.</param>
 public record ExerciseTypeManifest(
     string Type,
     string Label,
@@ -62,4 +65,5 @@ public record ExerciseTypeManifest(
     string? ItemNoun = null,
     string? ItemNounOne = null,
     IReadOnlyList<StageOption>? Stages = null,
-    bool SelfAssessedTest = false);
+    bool SelfAssessedTest = false,
+    int? MinWordsToAssign = null);

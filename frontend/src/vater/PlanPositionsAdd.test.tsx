@@ -188,7 +188,7 @@ describe("PlanPositions – kurze Vokabelliste", () => {
   it("bietet nach der Ablehnung „Trotzdem zuweisen“ an und schickt dann allowShortList", async () => {
     const add = await abweisen(VOKABELN(4));
     expect(add.mock.calls[0][1]).not.toHaveProperty("allowShortList");
-    expect(await screen.findByText(/weniger als 5 Wörter/)).toBeTruthy();
+    expect(await screen.findByText(/für einen Lehrplan zu kurz/)).toBeTruthy();
     await act(async () => { fireEvent.click(await screen.findByRole("button", { name: "Trotzdem zuweisen (kurze Liste)" })); });
     expect(add).toHaveBeenCalledTimes(2);
     expect(add.mock.calls[1][1]).toMatchObject({ exerciseId: 7, allowShortList: true });

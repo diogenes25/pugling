@@ -90,9 +90,9 @@ export class ApiError extends Error {
 const GERMAN_PROBLEM_TEXT: Record<string, string> = {
   exercise_empty:
     "Diese Übung hat noch keine Inhalte.",
-  // B-596: der Satz nennt nur die Sperre – den Ausweg („Trotzdem zuweisen“) hat allein das Hinzufügen-Panel, der Assistent
-  // zeigt denselben Text ohne ihn.
-  vocabulary_list_too_short: "Diese Vokabelliste hat weniger als 5 Wörter.",
+  // B-596: der Satz nennt nur die Sperre – den Ausweg („Trotzdem zuweisen“) bieten das Hinzufügen-Panel und der Assistent.
+  // Ohne Zahl: die Grenze ist die des Servers (Manifest `minWordsToAssign`), eine Kopie hier liefe ihr davon (B-1453).
+  vocabulary_list_too_short: "Diese Vokabelliste ist für einen Lehrplan zu kurz.",
   no_checkable_content: "Diese Übung hat keine einzeln prüfbaren Aufgaben.",
   // Bonus-Training: die Sperre nennt, was zuerst kommt – sonst wäre sie ein Schloss ohne Weg hinaus.
   // Ohne Zielart in der Antwort neutral: bei reinen Wochenzielen hängt die Sperre an ihnen (B-612).
