@@ -103,6 +103,33 @@ public class SchoolHomeworkImportTests(SchoolWebAppFactory host) : IClassFixture
     }
 
     /// <summary>
+    /// B-1444 AK 1 and AK 2: an entry under the short name "L" lands on the subject of its long name without a prefix, and an
+    /// entry whose long name has no Pugling subject leads its text with the long name ("Kunst:"), not the short name. Red
+    /// without the long-name branch of the match (AK 1) or if the import prefixed the short name (AK 2).
+    /// </summary>
+    [Fact]
+    public async Task Kuerzel_Landet_Am_Fach_Und_Sonst_Fuehrt_Der_Langname()
+    {
+        var (father, childId) = await ChildWithAccessAsync();
+        var latein = TestApi.UniqueName("Latein");
+        var lateinId = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/creator/subjects", new { name = latein }));
+        var kunst = TestApi.UniqueName("Kunst");
+        _fake.Next = (_, _, _) =>
+        [
+            Hw(30, "L", Today.AddDays(1)) with { LongNames = [latein] },
+            Hw(31, "Ku", Today.AddDays(1)) with { LongNames = [kunst] },
+        ];
+
+        var created = (await JsonAsync(await father.PostAsync(Import(childId), null))).GetProperty("created").EnumerateArray().ToList();
+
+        var lat = Assert.Single(created, h => h.GetProperty("subjectId").ValueKind == JsonValueKind.Number);
+        Assert.Equal(lateinId, lat.GetProperty("subjectId").GetInt32());
+        Assert.Equal($"Aufgabe 30 – fällig {Today.AddDays(1):dd.MM.}", lat.GetProperty("text").GetString());
+        var art = Assert.Single(created, h => h.GetProperty("subjectId").ValueKind == JsonValueKind.Null);
+        Assert.Equal($"{kunst}:\nAufgabe 31 – fällig {Today.AddDays(1):dd.MM.}", art.GetProperty("text").GetString());
+    }
+
+    /// <summary>
     /// Each WebUntis entry comes once: a second import finds nothing, a new entry comes alone, and a homework the supervisor
     /// deleted does not come back. Red without the import record or if deleting the homework deletes the record with it.
     /// </summary>

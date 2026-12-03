@@ -122,8 +122,8 @@ public class SchoolHomeworkService(PuglingDbContext db, IDataProtectionProvider 
         var list = mine.Select(h =>
             {
                 var check = checks.GetValueOrDefault(h.Id);
-                return new SchoolHomeworkResponse(h.Id, h.Subject, subjects.TryGetValue(h.Subject.Trim(), out var id) ? id : null,
-                    h.Teacher, h.AssignedOn, h.DueOn, h.Text, h.Remark, h.Completed,
+                var (subject, subjectId) = MatchSubject(h, subjects);
+                return new SchoolHomeworkResponse(h.Id, subject, subjectId, h.Teacher, h.AssignedOn, h.DueOn, h.Text, h.Remark, h.Completed,
                     !h.Completed && check is null && h.DueOn < today,
                     check?.CheckedAt, check?.CheckedBy, confirmed.GetValueOrDefault(h.Id));
             })
@@ -218,6 +218,24 @@ public class SchoolHomeworkService(PuglingDbContext db, IDataProtectionProvider 
 
         await NoteAsync(account, null, CancellationToken.None);
         return new((account, result));
+    }
+
+    /// <summary>
+    /// The subject a WebUntis homework belongs to (B-1444): its raw name first (a school writing "Englisch"), else the long
+    /// names the school lists for that short name ("L" - "Latein"). Long names hitting different Pugling subjects give none -
+    /// no subject is better than a wrong one. The name shown is the one long name where the school has exactly one, else
+    /// the raw name; the import prefixes the text with it when no subject matched.
+    /// </summary>
+    private static (string Name, int? SubjectId) MatchSubject(WebUntisHomework homework, IReadOnlyDictionary<string, int> subjects)
+    {
+        var raw = homework.Subject.Trim();
+        var longNames = homework.LongNames.Select(n => n.Trim()).Where(n => n.Length > 0)
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var name = longNames.Count == 1 ? longNames[0] : raw;
+        if (subjects.TryGetValue(raw, out var byRaw)) return (name, byRaw);
+
+        var byLong = longNames.Select(n => subjects.TryGetValue(n, out var id) ? id : (int?)null).OfType<int>().Distinct().ToList();
+        return (name, byLong.Count == 1 ? byLong[0] : null);
     }
 
     /// <summary>Pugling subjects by name, case ignored; of two subjects with one name the older wins, as on every read.</summary>

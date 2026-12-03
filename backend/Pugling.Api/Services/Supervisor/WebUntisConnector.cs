@@ -54,7 +54,14 @@ public sealed record WebUntisLogin(string Server, string School, string UserName
 /// <param name="Completed">Whether it is ticked off in WebUntis.</param>
 /// <param name="ElementIds">The students the homework is recorded for; a parents' login sees those of all its children.</param>
 public sealed record WebUntisHomework(long Id, string Subject, string? Teacher, DateOnly AssignedOn, DateOnly DueOn, string Text,
-    string? Remark, bool Completed, IReadOnlyList<long> ElementIds);
+    string? Remark, bool Completed, IReadOnlyList<long> ElementIds)
+{
+    /// <summary>
+    /// The long names the school's subject list (<c>getSubjects</c>) gives <see cref="Subject"/> as short name (B-1444) - one
+    /// for "L" ("Latein"), several where a school reuses a short name, none when the list was not to be had.
+    /// </summary>
+    public IReadOnlyList<string> LongNames { get; init; } = [];
+}
 
 /// <summary>One lesson of the timetable as WebUntis lists it (B-1445).</summary>
 /// <param name="Day">The school day of the lesson.</param>
@@ -101,8 +108,9 @@ public interface IWebUntisConnector
 
 /// <summary>
 /// WebUntis over its JSON-RPC login and the homework endpoint of its web app, as probed against the school on 2026-11-18:
-/// <c>authenticate</c> yields a session, <c>api/homeworks/lessons</c> lists the homework with that session's cookie, and
-/// <c>logout</c> ends it. Cookies are carried by hand per fetch - a shared cookie container would mix two children's sessions.
+/// <c>authenticate</c> yields a session, <c>api/homeworks/lessons</c> lists the homework with that session's cookie,
+/// <c>getSubjects</c> adds the long names of its subjects (B-1444), and <c>logout</c> ends it. Cookies are carried by hand
+/// per fetch - a shared cookie container would mix two children's sessions.
 /// </summary>
 public sealed partial class WebUntisConnector(HttpClient http, IOptions<WebUntisOptions> options, ILogger<WebUntisConnector> logger)
     : IWebUntisConnector
@@ -118,20 +126,56 @@ public sealed partial class WebUntisConnector(HttpClient http, IOptions<WebUntis
     /// <inheritdoc />
     public Task<IReadOnlyList<WebUntisHomework>> FetchHomeworkAsync(WebUntisLogin login, DateOnly from, DateOnly to,
         CancellationToken ct) =>
-        WithSessionAsync(login, "homework", async (baseUri, _, cookies, token) =>
+        WithSessionAsync(login, "homework", async (baseUri, rpc, cookies, token) =>
         {
             var url = new Uri(baseUri,
                 $"api/homeworks/lessons?startDate={from.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}" +
                 $"&endDate={to.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}");
-            using var request = new HttpRequestMessage(HttpMethod.Get, url);
-            request.Headers.Add("Cookie", cookies);
-            request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-            using var response = await http.SendAsync(request, token);
-            if (!response.IsSuccessStatusCode)
-                throw new SchoolConnectorException(SchoolConnectorFailure.Unreachable,
-                    $"WebUntis answered the homework request with {(int)response.StatusCode}.");
-            return WebUntisHomeworkParser.Parse(await response.Content.ReadAsStringAsync(token));
+            IReadOnlyList<WebUntisHomework> homework;
+            using (var request = new HttpRequestMessage(HttpMethod.Get, url))
+            {
+                request.Headers.Add("Cookie", cookies);
+                request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                using var response = await http.SendAsync(request, token);
+                if (!response.IsSuccessStatusCode)
+                    throw new SchoolConnectorException(SchoolConnectorFailure.Unreachable,
+                        $"WebUntis answered the homework request with {(int)response.StatusCode}.");
+                homework = WebUntisHomeworkParser.Parse(await response.Content.ReadAsStringAsync(token));
+            }
+            if (homework.Count == 0) return homework;
+
+            var longNames = await FetchSubjectLongNamesAsync(rpc, cookies, token, ct);
+            return [.. homework.Select(h => h with { LongNames = longNames.GetValueOrDefault(h.Subject.Trim()) ?? [] })];
         }, ct);
+
+    /// <summary>
+    /// The school's subject list (<c>getSubjects</c>) as short name to long names (B-1444). Asked after the homework, so the
+    /// homework is in hand whatever this call does: an error status, an RPC error, an unknown form or our own timeout yield an
+    /// empty map and the fetch goes on with the raw names - the import must never fail on this extra. Only the caller cancelling
+    /// stays a cancellation.
+    /// </summary>
+    private async Task<IReadOnlyDictionary<string, IReadOnlyList<string>>> FetchSubjectLongNamesAsync(Uri rpc, string cookies,
+        CancellationToken token, CancellationToken callerToken)
+    {
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, rpc)
+            {
+                Content = new StringContent($$"""{"id":"{{Client}}","method":"getSubjects","params":{},"jsonrpc":"2.0"}""",
+                    Encoding.UTF8, "application/json"),
+            };
+            request.Headers.Add("Cookie", cookies);
+            using var response = await http.SendAsync(request, token);
+            if (response.IsSuccessStatusCode)
+                return WebUntisHomeworkParser.ParseSubjects(await response.Content.ReadAsStringAsync(token));
+            logger.LogInformation("WebUntis answered getSubjects with {Status}; subjects stay as listed.", (int)response.StatusCode);
+        }
+        catch (Exception ex) when (IsTransport(ex, callerToken))
+        {
+            logger.LogInformation("WebUntis getSubjects failed: {Message}; subjects stay as listed.", ex.Message);
+        }
+        return new Dictionary<string, IReadOnlyList<string>>();
+    }
 
     /// <inheritdoc />
     /// <remarks>

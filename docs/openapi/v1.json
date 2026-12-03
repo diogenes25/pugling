@@ -55582,7 +55582,7 @@
           },
           "subject": {
             "type": "string",
-            "description": "The subject as WebUntis names it."
+            "description": "The subject as WebUntis names it: the long name from the school\u0027s subject list where it has exactly one for the short\nname (\u0022Latein\u0022 for \u0022L\u0022), else the name the homework list carries."
           },
           "subjectId": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -55591,7 +55591,7 @@
               "integer",
               "string"
             ],
-            "description": "The Pugling subject of the same name (case ignored), \u0060null\u0060 without a match.",
+            "description": "The Pugling subject of that name (case ignored) - matched by the listed name first, else by the long names; \u0060null\u0060\nwithout a match or when the long names of one short name hit different subjects.",
             "format": "int32"
           },
           "teacher": {

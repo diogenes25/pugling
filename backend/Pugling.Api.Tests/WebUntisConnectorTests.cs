@@ -108,8 +108,10 @@ public class WebUntisConnectorTests
         var list = await connector.FetchHomeworkAsync(Login, new DateOnly(2026, 11, 2), new DateOnly(2026, 12, 1), CancellationToken.None);
 
         Assert.Equal(3, list.Count);
-        Assert.Equal(3, handler.Requests.Count);
-        var (auth, fetch, logout) = (handler.Requests[0], handler.Requests[1], handler.Requests[2]);
+        Assert.Equal(4, handler.Requests.Count);
+        var (auth, fetch, subjects, logout) = (handler.Requests[0], handler.Requests[1], handler.Requests[2], handler.Requests[3]);
+        Assert.Contains("\"method\":\"getSubjects\"", subjects.Body, StringComparison.Ordinal);
+        Assert.Contains("JSESSIONID=S3SS10N", subjects.Cookie, StringComparison.Ordinal);
         Assert.Equal("https://nessa.webuntis.com/WebUntis/jsonrpc.do?school=test-gym", auth.Uri);
         Assert.Contains("\"user\":\"eltern.test\"", auth.Body, StringComparison.Ordinal);
         Assert.Contains("\"password\":\"pw-123\"", auth.Body, StringComparison.Ordinal);
@@ -117,6 +119,99 @@ public class WebUntisConnectorTests
         Assert.Contains("JSESSIONID=S3SS10N", fetch.Cookie, StringComparison.Ordinal);
         Assert.Contains("JSESSIONID=S3SS10N", logout.Cookie, StringComparison.Ordinal);
         Assert.Contains("\"method\":\"logout\"", logout.Body, StringComparison.Ordinal);
+    }
+
+    /// <summary>Shape of the JSON-RPC <c>getSubjects</c> answer, as seen at both schools on 2026-11-29 (names made up).</summary>
+    private const string SubjectsFixture = """
+        {"jsonrpc":"2.0","id":"pugling","result":[
+          { "id": 1, "name": "Franz.", "longName": "Französisch", "alternateName": "", "active": true },
+          { "id": 2, "name": "d8", "longName": "Deutsch", "active": true },
+          { "id": 3, "name": "D8", "longName": "Darstellendes Spiel", "active": false },
+          { "id": 4, "name": "d8", "longName": "deutsch" },
+          { "id": 5, "name": "Ku", "longName": "  " },
+          { "id": 6, "name": 7, "longName": "Zahl" },
+          null
+        ]}
+        """;
+
+    private static (WebUntisConnector Connector, StubHandler Handler) WithSubjects(
+        Func<HttpRequestMessage, string, HttpResponseMessage> subjects, string homework = Fixture) =>
+        Connector((r, b) =>
+            IsRpc(r, b, "authenticate") ? Json("""{"result":{"sessionId":"S1"}}""")
+            : IsRpc(r, b, "logout") ? Json("""{"result":null}""")
+            : IsRpc(r, b, "getSubjects") ? subjects(r, b)
+            : Json(homework));
+
+    /// <summary>
+    /// B-1444 decision 1: the long names of the school's subject list reach the homework by its short name, case ignored, a
+    /// short name listed twice with all its distinct long names. Red if the connector does not ask getSubjects or the map
+    /// is keyed case-sensitively.
+    /// </summary>
+    [Fact]
+    public async Task Abruf_Haengt_Die_Langnamen_Des_Kuerzels_An_Die_Hausaufgabe()
+    {
+        var (connector, _) = WithSubjects((_, _) => Json(SubjectsFixture), Fixture.Replace("\"Englisch\"", "\"D8\"", StringComparison.Ordinal));
+
+        var list = await connector.FetchHomeworkAsync(Login, new DateOnly(2026, 11, 2), new DateOnly(2026, 12, 1), CancellationToken.None);
+
+        Assert.Equal(["Deutsch", "Darstellendes Spiel"], list[0].LongNames);
+        Assert.Equal(["Französisch"], list[1].LongNames);
+        Assert.Empty(list[2].LongNames); // its lesson is not listed: no short name, no long name
+    }
+
+    /// <summary>
+    /// B-1444 AK 4: the subject list is an extra - whatever goes wrong with it, the homework comes back with its raw names
+    /// and the session is ended. Red if a failure of getSubjects is passed on (the import would stop at a passing error).
+    /// </summary>
+    [Theory]
+    [InlineData("status")]
+    [InlineData("rpc-error")]
+    [InlineData("html")]
+    [InlineData("result-object")]
+    [InlineData("network")]
+    [InlineData("timeout")]
+    public async Task Ein_Gescheitertes_GetSubjects_Laesst_Den_Abruf_Laufen(string failure)
+    {
+        var (connector, handler) = WithSubjects((_, _) => failure switch
+        {
+            "status" => new HttpResponseMessage(HttpStatusCode.InternalServerError),
+            "rpc-error" => Json("""{"jsonrpc":"2.0","id":"pugling","error":{"message":"no right","code":-8509}}"""),
+            "html" => Json("<html>Wartungsarbeiten</html>"),
+            "result-object" => Json("""{"result":{"name":"L","longName":"Latein"}}"""),
+            "network" => throw new HttpRequestException("connection reset"),
+            _ => throw new TaskCanceledException("timeout"),
+        });
+
+        var list = await connector.FetchHomeworkAsync(Login, new DateOnly(2026, 11, 2), new DateOnly(2026, 12, 1), CancellationToken.None);
+
+        Assert.Equal(3, list.Count);
+        Assert.All(list, h => Assert.Empty(h.LongNames));
+        Assert.Equal("Englisch", list[0].Subject);
+        Assert.Contains(handler.Requests, r => r.Body.Contains("\"method\":\"logout\"", StringComparison.Ordinal));
+    }
+
+    /// <summary>The caller going away during getSubjects stays a cancellation - red if the extra swallowed it.</summary>
+    [Fact]
+    public async Task Abbruch_Des_Aufrufers_Waehrend_GetSubjects_Bleibt_Ein_Abbruch()
+    {
+        using var cts = new CancellationTokenSource();
+        var (connector, _) = WithSubjects((_, _) =>
+        {
+            cts.Cancel();
+            throw new TaskCanceledException();
+        });
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            connector.FetchHomeworkAsync(Login, new DateOnly(2026, 11, 2), new DateOnly(2026, 11, 3), cts.Token));
+    }
+
+    /// <summary>Without homework the subject list has nothing to name - no extra call. Red if getSubjects is always asked.</summary>
+    [Fact]
+    public async Task Ohne_Hausaufgaben_Kein_GetSubjects()
+    {
+        var (connector, handler) = WithSubjects((_, _) => Json(SubjectsFixture), """{"data":{}}""");
+
+        Assert.Empty(await connector.FetchHomeworkAsync(Login, new DateOnly(2026, 11, 2), new DateOnly(2026, 11, 3), CancellationToken.None));
+        Assert.DoesNotContain(handler.Requests, r => r.Body.Contains("getSubjects", StringComparison.Ordinal));
     }
 
     [Fact]
