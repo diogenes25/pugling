@@ -77,7 +77,19 @@ public class HomeworkController(PuglingDbContext db, HomeworkService homework) :
         return Result(await homework.ReworkAsync(childId, homeworkId, note, ct));
     }
 
-    /// <summary>Removes a homework; coins or a penalty already booked stay in the ledger.</summary>
+    /// <summary>
+    /// One photo of a hand-in as an image (B-761): only for a supervisor of the child, never under a public URL. A photo past
+    /// its retention period (30 days after acceptance) answers <c>410 homework_photo_deleted</c>.
+    /// </summary>
+    [HttpGet("{homeworkId:int}/photos/{photoId:int}")]
+    [Produces("image/webp", "application/problem+json")]
+    [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK, "image/webp")]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status410Gone)]
+    public async Task<IActionResult> Photo(int childId, int homeworkId, int photoId, CancellationToken ct) =>
+        this.HomeworkPhoto(await homework.ReadPhotoAsync(childId, homeworkId, photoId, ct));
+
+    /// <summary>Removes a homework with its photos; coins or a penalty already booked stay in the ledger.</summary>
     [HttpDelete("{homeworkId:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

@@ -17,7 +17,7 @@ namespace Pugling.Api.Controllers.Supervisor;
 [Tags("Supervisor – Adults")]
 [Produces("application/json")]
 [Authorize(Roles = Roles.Supervisor)]
-public class AdultsController(PuglingDbContext db, AccountService accounts) : ControllerBase, IActionFilter
+public class AdultsController(PuglingDbContext db, AccountService accounts, HomeworkPhotoStore homeworkPhotos) : ControllerBase, IActionFilter
 {
     /// <summary>An adult may only read/change/delete their own record (route adultId == token fid).</summary>
     [NonAction]
@@ -157,6 +157,8 @@ public class AdultsController(PuglingDbContext db, AccountService accounts) : Co
 
         db.Adults.Remove(adult);
         await db.SaveChangesAsync(ct);
+        // The orphaned children's homework photos (B-761) are files, not rows: they go after the commit.
+        foreach (var childId in verwaisteIds) homeworkPhotos.DeleteChild(childId);
         return NoContent();
     }
 }

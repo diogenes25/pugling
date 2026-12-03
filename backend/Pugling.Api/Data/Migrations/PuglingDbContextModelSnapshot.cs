@@ -1528,6 +1528,42 @@ namespace Pugling.Api.Data.Migrations
                     b.ToTable("HomeworkPenalties");
                 });
 
+            modelBuilder.Entity("Pugling.Api.Models.HomeworkPhoto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Bytes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Height")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SubmissionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Width")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SubmissionId");
+
+                    b.ToTable("HomeworkPhotos");
+                });
+
             modelBuilder.Entity("Pugling.Api.Models.HomeworkSubmission", b =>
                 {
                     b.Property<int>("Id")
@@ -4560,6 +4596,17 @@ namespace Pugling.Api.Data.Migrations
                     b.Navigation("Homework");
                 });
 
+            modelBuilder.Entity("Pugling.Api.Models.HomeworkPhoto", b =>
+                {
+                    b.HasOne("Pugling.Api.Models.HomeworkSubmission", "Submission")
+                        .WithMany("Photos")
+                        .HasForeignKey("SubmissionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Submission");
+                });
+
             modelBuilder.Entity("Pugling.Api.Models.HomeworkSubmission", b =>
                 {
                     b.HasOne("Pugling.Api.Models.Homework", "Homework")
@@ -5525,6 +5572,11 @@ namespace Pugling.Api.Data.Migrations
             modelBuilder.Entity("Pugling.Api.Models.Homework", b =>
                 {
                     b.Navigation("Submissions");
+                });
+
+            modelBuilder.Entity("Pugling.Api.Models.HomeworkSubmission", b =>
+                {
+                    b.Navigation("Photos");
                 });
 
             modelBuilder.Entity("Pugling.Api.Models.InterestTag", b =>

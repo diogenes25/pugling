@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/training, bereich/belohnung, rolle/student, rolle/supervisor, bereich/frontend]
+tags: [typ/story, status/in-arbeit, bereich/training, bereich/belohnung, rolle/student, rolle/supervisor, bereich/frontend]
 aliases: [Hausaufgabe Sohn-App]
-status: geschaetzt
+status: in-arbeit
 prio: P2
 art: Wunsch
 groesse: M
@@ -12,6 +12,7 @@ quelle: "B-687"
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
+wartet_auf: "Handy-Probe Kamera (Mensch)"
 ---
 
 # B-763 · Hausaufgaben in der Sohn-App: Karte mit Frist, Foto aufnehmen und abgeben, Nacharbeit lesen
@@ -41,6 +42,10 @@ Die gesamte Kind-Oberfläche; das Backend liefert die Wege.
 1. **Die Kamera wird angeboten, nicht erzwungen** (B-687 Entscheidung 4): `<input type="file" accept="image/*" capture="environment">`; kein EXIF.
 2. **Die Hausaufgabe ist keine Pflicht des Tages:** sie erscheint als eigene Karte, nicht im Pfad, und ändert Serie und Kiste nicht (B-687 Entscheidung 1).
 3. **Nacharbeit zeigt die Notiz an der Karte**, die Frist verschiebt sich nicht (B-687 Entscheidung 6).
+4. **WebUntis-Hausaufgaben zeigen nur „Ja, erledigt“** (B-761 Entscheidung 9): kein Foto-Knopf; ein Tipp erledigt sie sofort.
+   Vom Vater angelegte Hausaufgaben zeigen nur die Foto-Abgabe. Vater, 2026-12-02.
+5. **In einer Pause droht die Karte keinen Malus** (B-1023): vor der Abnahme gebaut, über ein Feld `PenaltyWaived` am
+   `HomeworkResponse` (Pause am Fälligkeitstag). Verworfen: als eigene Story nach der Abnahme. Vater, 2026-12-02.
 
 ## Akzeptanzkriterien
 
@@ -81,3 +86,29 @@ Die gesamte Kind-Oberfläche; das Backend liefert die Wege.
 - **2026-11-26** — Hinweis aus B-1023: eine Hausaufgabe mit Fälligkeit in einer Pause kostet nichts, `HomeworkResponse.PenaltyCoins`
   trägt aber weiter den Betrag des Kindes (`penaltyCharged: false`). Die Karte darf für sie keine Malus-Drohung zeigen.
 - **2026-11-29** — geprüft im Nachtlauf b, **nicht gebaut**: der Ablageweg der Fotos (B-684 weiter `idee`) und die Frage „Abgabe vorerst ohne Foto?“ sind unverändert offen (Protokoll `pm-sitzung-2026-11-29-b.md`, offene Fragen an den Vater).
+- **2026-12-02** — gebaut im Nachtlauf (Sprint A), **nicht abgenommen**: der Lauf endete vor dem Review (sechster zählender Fund
+  in Sprint A, Protokoll `pm-sitzung-2026-12-02-nachtlauf.md`).
+  - **Bau:** die Karte aus B-1260 (`frontend/src/sohn/HausaufgabenKarte.tsx`) gibt jetzt mit Foto ab: je offener Aufgabe ein
+    Datei-Feld (`accept="image/*" capture="environment" multiple`), „Abgeben“ gesperrt ohne Foto, beim Senden und bei mehr als fünf
+    Fotos (mit Hinweis), Serverfehler bleiben an der Karte (eigene Kind-Texte für `media_not_an_image`, `media_upload_too_large`,
+    `homework_photo_limit`, `homework_accepted`, wortgleich mit dem Vater-Web), Nacharbeits-Notiz wie bisher. „Ja, erledigt“ ist weg –
+    seit B-761 zählt eine Abgabe nur mit Foto. Client `submitMyHomework(id, photos)` als `FormData`.
+  - **AK → Test** (`HausaufgabenKarte.test.tsx`): AK 1 keine Karte ohne Aufgabe, Feld nur bei Offenem; AK 2 schickt die gewählten
+    Fotos der Zeile, zweimal tippen sendet einmal, sechs Fotos gesperrt; AK 3 Ablehnung bleibt an der Karte; AK 4 Notiz. Mutanten:
+    **nicht gemessen**.
+  - **Nicht gebaut:** der Hinweis aus B-1023 (keine Malus-Drohung, wenn die Fälligkeit in einer Pause liegt) braucht ein Feld
+    `PenaltyWaived` am `HomeworkResponse` (Backend, `DutyCalendar.InPause`); angefangen, wegen des Abbruchs zurückgenommen. Die Karte
+    droht in einer Pause also weiter (wie vor B-763).
+  - **Offen bis zur Abnahme:** `frontend-reviewer`, Mutanten, E2E `hausaufgabe.spec.ts` (Rollengang Sohn), Handy-Prüfung „öffnet die
+    Kamera“ (Mensch).
+- **2026-12-02 (Fortsetzung nach Freigabe 12)** — E2E `hausaufgabe.spec.ts` lief zuerst rot: Klappknopf „Hausaufgabe anlegen“ und Absende-Knopf „Anlegen“ trafen denselben Namen (Fund 5, rote Probe in `VaterHausaufgaben.test.tsx`, Klappknopf heißt jetzt „Neue Hausaufgabe“). Danach **1 passed**. `frontend-reviewer`: 8 🟡 / 5 🟢 → [B-1322](B-1322-hausaufgaben-frontend-review-funde.md); nicht gebaut, weil der erste Fix Fund 6 gewesen wäre. Mutanten (29 vorbereitet) nicht gelaufen. Bleibt `in-arbeit`.
+- **2026-12-02** — Die Review-Funde sind behoben ([B-1322](B-1322-hausaufgaben-frontend-review-funde.md)):
+  - die Karte zeigt die Frist;
+  - jede Foto-Auswahl hängt an, ✕ je Foto;
+  - der Foto-Knopf hat einen sichtbaren Tastaturfokus;
+  - ein Foto über 10 MB sperrt die Abgabe und ist markiert.
+
+  E2E **1 passed**. **Nicht abgenommen**: Die Karte bietet nur die Foto-Abgabe, und ob das auch für WebUntis-Aufgaben gilt, ist
+  Vater-Frage 3. Der Malus-Hinweis in einer Pause ist Frage 5. Beide entscheide ich nicht selbst. Dazu fehlt die Kamera-Probe am Handy.
+- **2026-12-02** — Vater-Fragen gegrillt: Frage 3 → Entscheidung 4 (WebUntis: nur „Ja, erledigt“, sofort erledigt), Frage 5 →
+  Entscheidung 5 (`PenaltyWaived` vor der Abnahme). Beides ist neue Arbeit vor der Abnahme; offen bleibt die Kamera-Probe am Handy.

@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/training, bereich/belohnung, rolle/student, rolle/supervisor, bereich/medien]
+tags: [typ/story, status/in-arbeit, bereich/training, bereich/belohnung, rolle/student, rolle/supervisor, bereich/medien]
 aliases: [Foto-Ablage Hausaufgabe]
-status: geschaetzt
+status: in-arbeit
 prio: P2
 art: Wunsch
 groesse: M
@@ -57,6 +57,12 @@ Ein eigener Ablageweg: geschützte Auslieferung, Student-Upload, Löschfrist und
    Auslieferung) für Klausur-Scans. Vater, 2026-12-01.
 7. **Höchstens fünf Fotos je Abgabe**; ein sechstes wird mit `400` abgelehnt (schließt den Review-Fund aus B-760: keine Obergrenze).
    Verworfen: genau eins mit Ersetzen, bis zu zehn. Vater, 2026-12-01.
+8. **Die fünf Fotos gelten je Prüfrunde:** nach einer Rückgabe zur Nacharbeit zählt die Grenze wieder ab null; die Fotos der
+   früheren Runde bleiben bis zur Löschfrist. Verworfen: fünf über alle Runden. Vater, 2026-12-02.
+9. **Ausnahme von Entscheidung 6: Hausaufgaben aus WebUntis (B-1260) brauchen kein Foto.** Dort genügt „Ja, erledigt“, und die
+   Hausaufgabe ist damit sofort erledigt, ohne Annahme durch den Vater; ein Foto wird dort nicht angeboten. Die Foto-Pflicht
+   gilt nur für Hausaufgaben, die der Vater selbst anlegt. Verworfen: Foto-Pflicht für alle; Foto freiwillig; „Ja, erledigt“
+   zur Annahme durch den Vater. Vater, 2026-12-02.
 
 ## Akzeptanzkriterien
 
@@ -116,3 +122,79 @@ Nachgesehen am 2026-11-20:
   keine Obergrenze je Hausaufgabe – mit Dateien braucht sie eine (oder „letzte ersetzen“).
 - **2026-11-29** — geprüft im Nachtlauf b, **nicht gebaut**: der Ablageweg der Fotos (B-684 weiter `idee`) und die Frage „Abgabe vorerst ohne Foto?“ sind unverändert offen (Protokoll `pm-sitzung-2026-11-29-b.md`, offene Fragen an den Vater).
 - **2026-12-01** — Ablageweg im Dialog mit dem Vater gegrillt (Entscheidungen 3–7): Ordner neben der DB, Abruf als Blob, 30 Tage nach Annahme lazy, Foto Pflicht, B-684 teilt den Weg, höchstens fünf Fotos je Abgabe. `wartet_auf` aufgehoben; Entscheidungen 1–2 damit ebenfalls bestätigt.
+- **2026-12-02** — gebaut im Nachtlauf (Sprint A, Protokoll `pm-sitzung-2026-12-02-nachtlauf.md`). Nachprüfung vor dem Bau: keine
+  „Nachprüfung"-Zeile; die echte DB hat **0** Hausaufgaben (Kopie gezählt), die Foto-Pflicht trifft also keine Altzeile.
+  - **Bau:** Tabelle `HomeworkPhotos` (Migration `HausaufgabenFotos`, rein additiv), Ordner `pugling-homework-photos` neben der DB
+    (`HomeworkPhotoStore`, `HomeworkPhotos:Path`, ein Unterordner je Kind, GUID-Namen), `heimnetz.ps1` **spiegelt** ihn (`robocopy /MIR`,
+    damit die Löschfrist auch in der Sicherung greift), `.gitignore`. Die Abgabe `POST student/homework/{id}/submissions` ist jetzt
+    Multipart mit 1–5 Fotos (Feld `photos`) – **Vertragsbruch** gegenüber B-760 (Abgabe ohne Rumpf), daher `vertragsbruch: ja`; einziger
+    Verbraucher außer Tests: die Sohn-Karte aus B-1260, die B-763 umstellt. Abruf `GET student/homework/{hid}/photos/{pid}` und
+    `GET supervisor/children/{cid}/homework/{hid}/photos/{pid}` (`image/webp`, `no-store`), `410 homework_photo_deleted`,
+    `400 homework_photo_limit`. Neu kodiert über `MediaImageProcessor.ProcessDocument` (2048 px, WebP, EXIF-Drehung angewandt, Metadaten
+    verworfen, höchstens 50 MP vor dem Dekodieren). Client: `SubmitHomeworkAsync(photos)`, `GetMyHomeworkPhotoAsync`, `GetHomeworkPhotoAsync`.
+  - **Lesart von Entscheidung 7 („höchstens fünf Fotos je Abgabe“):** gezählt wird je *Prüfrunde* – alle Fotos seit der letzten Durchsicht
+    des Vaters (`ReviewedAt`); mehrere Aufrufe heben die Grenze nicht, eine Nacharbeit öffnet fünf neue. So schließt sie den B-760-Fund
+    (keine Obergrenze), ohne die Nacharbeit zu blockieren. Der Reviewer hat die Lesart gegengeprüft.
+  - **Löschfrist:** 30 Tage nach der Annahme, lazy in `PurgeExpiredPhotosAsync` (Liste beider Seiten, Abruf, Login des Kindes). Datei
+    zuerst, Marke nur, wenn die Datei weg ist; ein gescheitertes Löschen wirft nie und bleibt für den nächsten Lauf offen.
+  - **AK → Test** (`backend/Pugling.Api.Tests/HausaufgabenFotoTests.cs`):
+    - AK 1 Foto nur Kind + eigener Supervisor, nicht unter `/media`, nicht anonym, `no-store`, neu kodiert → `:71`
+      (Mutanten M5, M16); fremder Supervisor zusätzlich über `OwnershipMatrixTests` (neue Route unter `{childId}`).
+    - AK 2 fremde Hausaufgabe bekommt kein Foto, keine Datei → `:124` (Eigentumsfilter von B-760 in `SubmitAsync`).
+    - AK 3 zu groß / kein Bild → `:144` (M15b); Riesenbild vor dem Dekodieren → `:167` (M20); Hochkant bleibt hochkant → `:186` (M21).
+    - AK 4 nach 30 Tagen Datei weg, Zeile sagt „gelöscht“, Abgabe zählt (angenommen, rechtzeitig, kein Malus); 29 Tage bleibt → `:280`
+      (M6, M8b, M9b, M10); Frist zählt ab Annahme, nicht ab Nacharbeit → `:311` (M7); Marke gewinnt → `:329` (M17b); Abruf löscht
+      ohne Liste → `:346` (M22); gescheitertes Löschen bleibt offen, Login geht → `:365` (M18, M19); Login löscht → `:390` (M11).
+    - AK 5 Abgabe ohne Foto → `400 validation_error`, kein Eintrag, Malus kommt → `:409` (M1).
+    - E 7 fünf je Runde: 6 auf einmal, 3+3, nach Nacharbeit wieder 5 → `:252` (M2b, M3, M4).
+    - Dateien folgen den Zeilen: Hausaufgabe/Kind löschen → `:432` (M12b, M13b), verwaistes Kind beim Löschen des Erwachsenen → `:453` (M14b).
+  - **Review** (`pugling-reviewer`): kein 🔴; vier 🟡 behoben und gezählt (Marke trotz gescheitertem Löschen; andere Ausnahmen als
+    `IOException` brechen den Login; EXIF-Drehung fiel weg; keine Pixelgrenze vor dem Dekodieren, jetzt kindseitig erreichbar).
+    🟢 ohne Zählung behoben: eigener Text für eine fehlende Datei, Test für den Abruf ohne Liste, Code-Prüfung im Leer-Test,
+    Absichts-Beschriftung der `/media`-Probe, Hinweis in `appsettings.json`. 🟢 zurückgestellt als B-1321: Anfragegrenze aus der
+    Konfiguration, parallele Abgabe über fünf Fotos.
+  - **Rote Wächter:** `SchemaGuardTests.Jeder_Fremdschluessel_Hat_Ein_Abgenommenes_Loeschverhalten` verlangte die Zeile
+    `HomeworkPhoto.SubmissionId = Cascade` (erwartet rot beim ersten Lauf: 1 von 3059 gefallen, nach der Zeile grün) – gezählt (Freigabe 11).
+  - **Mutanten** (nach der letzten Änderung, Debug, Filter `HausaufgabenFotoTests|HausaufgabenTests`):
+
+    Gemessen an `1b992f5b + Arbeitsbaum geändert`, 2026-12-01 16:15.
+
+    | Mutante | Stelle | erwartet | gemessen | Anmerkung |
+    |---|---|---|---|---|
+    |---|---|---|---|---|
+    | M1 AK5 leere Abgabe | backend/Pugling.Api/Services/Shared/HomeworkService.cs:91 | red | red |  |
+    | M3 E7 nur je Aufruf | backend/Pugling.Api/Services/Shared/HomeworkService.cs:98 | red | red |  |
+    | M4 E7 je Hausaufgabe statt je Runde | backend/Pugling.Api/Services/Shared/HomeworkService.cs:96 | red | red |  |
+    | M5 AK1 Kind liest fremdes Foto | backend/Pugling.Api/Services/Shared/HomeworkService.cs:138 | red | red |  |
+    | M6 AK4 Frist fehlt (sofort) | backend/Pugling.Api/Services/Shared/HomeworkService.cs:161 | red | red |  |
+    | M7 AK4 ohne Annahme-Bedingung | backend/Pugling.Api/Services/Shared/HomeworkService.cs:161 | red | red |  |
+    | M10 AK4 Liste löscht nicht | backend/Pugling.Api/Services/Shared/HomeworkService.cs:60 | red | red |  |
+    | M11 AK4 Login löscht nicht | backend/Pugling.Api/Controllers/AuthController.cs:94 | red | red |  |
+    | M16 no-store fehlt | backend/Pugling.Api/Controllers/HomeworkPhotoResult.cs:16 | red | red |  |
+    | M2b E7 Grenze fehlt | backend/Pugling.Api/Services/Shared/HomeworkService.cs:98 | red | red |  |
+    | M13b Löschen Kind lässt Ordner | backend/Pugling.Api/Controllers/Supervisor/ChildrenController.cs:287 | red | red |  |
+    | M14b Löschen Erwachsener lässt Ordner | backend/Pugling.Api/Controllers/Supervisor/AdultsController.cs:161 | red | red |  |
+    | M15b AK3 Größe ungeprüft | backend/Pugling.Api/Controllers/Student/MyHomeworkController.cs:63 | red | red |  |
+    | M8b AK4 Datei bleibt liegen | backend/Pugling.Api/Services/Shared/HomeworkService.cs:168 | red | red |  |
+    | M9b AK4 Zeile nennt es nicht | backend/Pugling.Api/Services/Shared/HomeworkService.cs:170 | red | red |  |
+    | M12b Löschen Hausaufgabe lässt Datei | backend/Pugling.Api/Services/Shared/HomeworkService.cs:248 | red | red |  |
+    | M17b AK4 gelöscht wird ausgeliefert | backend/Pugling.Api/Services/Shared/HomeworkService.cs:140 | red | red |  |
+    | M18 R1 Marke trotz gescheitertem Löschen | backend/Pugling.Api/Services/Shared/HomeworkService.cs:168 | red | red |  |
+    | M19 R2 nur IOException gefangen | backend/Pugling.Api/Services/Shared/HomeworkPhotoStore.cs:79 | red | red |  |
+    | M20 R4 Pixelgrenze fehlt | backend/Pugling.Api/Services/Shared/MediaImageProcessor.cs:89 | red | red |  |
+    | M21 R3 Drehung fällt weg | backend/Pugling.Api/Services/Shared/MediaImageProcessor.cs:92 | red | red |  |
+    | M22 R8 Abruf löscht nicht | backend/Pugling.Api/Services/Shared/HomeworkService.cs:135 | red | red |  |
+
+    Grundlinie nach dem Zurückspielen: green.
+
+    M19 ist unter Windows gemessen (dort wirft `File.Delete` auf einem Ordner `UnauthorizedAccessException`); auf Linux (CI) kann die
+    Ausnahme eine andere sein – der Test bleibt dort grün mit dem Fix, ob M19 auch dort rot würde, ist ungemessen.
+  - **Stand bei Lauf-Ende:** gebaut, getestet, reviewt, **nicht abgenommen** – der Rollengang von Sprint A lief nicht mehr (der Lauf endete
+    am sechsten zählenden Fund: die Abdeckungs-Ratsche verlangte 351 statt 349 für die zwei neuen Foto-Routen). Volle Suite nach dem
+    Nachziehen: siehe Protokoll.
+- **2026-12-02 (Fortsetzung)** — Rollengang an der Kopie der echten DB (:5207, Migration lief ein), über die API als Vater und Sohn (Testjunge): anlegen 201; Abgabe ohne Foto → 400 `validation_error`; kein Bild → 400 `media_not_an_image`; **sechs Fotos → 400 `homework_photo_limit`**; zwei Fotos → `Submitted`, beide 300×400 neu kodiert. Annehmen/Nacharbeit nur in der E2E (grün), an der Kopie wegen des Halts nicht mehr gefahren. Bleibt `in-arbeit`: Sprint A geht nur als Ganzes, B-762/B-763 warten auf B-1322.
+- **2026-12-02** — Rollengang erledigt: E2E `hausaufgabe.spec.ts` **1 passed** nach B-1322, dazu der API-Gang an der Kopie (sechstes
+  Foto → `homework_photo_limit`). **Nicht abgenommen**, weil die Lesart der Grenze (je Prüfrunde) Vater-Frage 4 ist.
+- **2026-12-02** — Vater-Fragen gegrillt: Frage 4 → Entscheidung 8 (je Prüfrunde, wie gebaut). Frage 3 → Entscheidung 9:
+  WebUntis-Hausaufgaben ohne Foto, „Ja, erledigt“ erledigt sofort. **Neue Arbeit:** AK 5 gilt nur noch für vom Vater angelegte
+  Hausaufgaben; der Server muss die Abgabe ohne Foto für WebUntis-Aufgaben wieder zulassen (heute `400`). `wartet_auf` aufgehoben.

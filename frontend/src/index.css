@@ -106,6 +106,8 @@ a { color: var(--cyan); }
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
+/* Ein verstecktes Datei-Feld trägt den Fokus, sein Label ist der sichtbare Knopf (Foto-Abgabe, B-1322). */
+.foto-feld:focus-visible + label { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 /* ---------- Sohn-App-Rahmen (mobil, max. Handybreite) ---------- */
 .app-sohn {

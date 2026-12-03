@@ -24,6 +24,10 @@ public abstract class PuglingWebAppFactoryBase : WebApplicationFactory<Program>
 {
     private readonly string _mediaPath = Path.Combine(Path.GetTempPath(), $"pugling_media_{Guid.NewGuid():N}");
     private readonly string _keysPath = Path.Combine(Path.GetTempPath(), $"pugling_keys_{Guid.NewGuid():N}");
+    private readonly string _photosPath = Path.Combine(Path.GetTempPath(), $"pugling_photos_{Guid.NewGuid():N}");
+
+    /// <summary>The homework photo folder of this host (B-761) - a test looks into it to see a file written or deleted.</summary>
+    public string HomeworkPhotosPath => _photosPath;
 
     /// <summary>
     /// The SQLite file this host runs against – a fresh throwaway file per factory instance unless a
@@ -93,6 +97,8 @@ public abstract class PuglingWebAppFactoryBase : WebApplicationFactory<Program>
         builder.UseSetting("Media:RootPath", _mediaPath);
         // The Data Protection key ring would otherwise land next to the test database in the shared temp folder (B-654).
         builder.UseSetting("DataProtection:KeysPath", _keysPath);
+        // The homework photos (B-761) likewise - next to the test database they would pile up in the shared temp folder.
+        builder.UseSetting("HomeworkPhotos:Path", _photosPath);
     }
 
     /// <inheritdoc />
@@ -141,7 +147,7 @@ public abstract class PuglingWebAppFactoryBase : WebApplicationFactory<Program>
             try { if (File.Exists(file)) File.Delete(file); }
             catch { /* Temp file; cleaning up is best effort. */ }
         }
-        foreach (var folder in new[] { _mediaPath, _keysPath })
+        foreach (var folder in new[] { _mediaPath, _keysPath, _photosPath })
         {
             try { if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true); }
             catch { /* ditto */ }

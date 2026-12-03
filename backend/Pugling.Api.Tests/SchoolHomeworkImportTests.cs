@@ -146,7 +146,7 @@ public class SchoolHomeworkImportTests(SchoolWebAppFactory host) : IClassFixture
         Assert.Equal(id, mine.GetProperty("id").GetInt32());
         Assert.Equal("Open", mine.GetProperty("status").GetString());
 
-        var done = await JsonAsync(await child.PostAsync($"/api/v1/student/homework/{id}/submissions", null));
+        var done = await JsonAsync(await TestApi.SubmitHomeworkAsync(child, id));
         Assert.Equal("Submitted", done.GetProperty("status").GetString());
         Assert.True(done.GetProperty("submissions")[0].GetProperty("inTime").GetBoolean());
     }

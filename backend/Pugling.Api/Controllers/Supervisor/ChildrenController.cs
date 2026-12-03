@@ -20,7 +20,7 @@ namespace Pugling.Api.Controllers.Supervisor;
 [Authorize(Roles = Roles.Supervisor)]
 [ServiceFilter(typeof(ChildOwnershipFilter))]
 public class ChildrenController(PuglingDbContext db, WalletService wallet, AccountService accounts, TimeProvider time,
-    LearningDay learningDay, DailyPlanner planner) : ControllerBase
+    LearningDay learningDay, DailyPlanner planner, HomeworkPhotoStore homeworkPhotos) : ControllerBase
 {
     /// <summary>Upper bound of a child's bonus cap: a typo of an extra zero must not open the family shop wide.</summary>
     private const int MaxBonusDailyCoinCap = 1000;
@@ -283,6 +283,8 @@ public class ChildrenController(PuglingDbContext db, WalletService wallet, Accou
 
         db.Children.Remove(child);
         await db.SaveChangesAsync(ct);
+        // The cascade took the photo rows (B-761); the files are not in the database and go after the commit.
+        homeworkPhotos.DeleteChild(childId);
         return NoContent();
     }
 

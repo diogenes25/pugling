@@ -290,6 +290,8 @@ export type SchoolHomework = S["SchoolHomeworkResponse"];
 // Hausaufgabe am Kind (B-760) und der tägliche Import aus WebUntis (B-1260): je Fach eine, fällig heute.
 export type Homework = S["HomeworkResponse"];
 export type HomeworkStatus = Homework["status"];
+export type HomeworkPhoto = S["HomeworkPhotoResponse"];
+export type CreateHomeworkDto = S["CreateHomeworkDto"];
 export type SchoolHomeworkImport = S["SchoolHomeworkImportResponse"];
 /** B-731: eine Pause des Kindes von Datum bis Datum – kein Malus, die Serie steht. */
 export type ChildPause = S["ChildPauseResponse"];

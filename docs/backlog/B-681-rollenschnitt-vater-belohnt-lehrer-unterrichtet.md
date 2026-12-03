@@ -11,6 +11,7 @@ vertragsbruch: nein
 quelle: docs/leitbild-privatlehrer.md
 grund: ""
 ersetzt_durch: []
+nachgeschaut: "2026-12-02"
 ---
 
 # B-681 · Rollenschnitt: der Vater belohnt, der Lehrer(-Agent) unterrichtet
@@ -229,3 +230,4 @@ Unabhängig von B-730 bis B-739 und sofort baubar. Die Kriterien 4 und 5 laufen 
     stellvertretend gegrillt – wer sie mit dem Vater bestätigt, liest zuerst Entscheidung 1 (kein `Teacher`, kein `TeacherLink`): das neue Tor
     hält genau sie fest.
 - **2026-12-01 Bestätigung des Vaters:** Die stellvertretend gegrillten Entscheidungen gelten, insbesondere Entscheidung 1 (keine Rolle `Teacher`, kein `TeacherLink`); das Tor bleibt scharf.
+- **2026-12-02** — Nachschau im Nachtlauf 2026-12-02: sauber. Geprüft: Theorie in `RollenschnittTests.cs` hat 8 Zeilen wie behauptet; `ConventionGuardTests.Rollen_Sind_Die_Drei_Ebenen_Ohne_Lehrer_Zuordnung` pinnt die Rollenfelder und scannt nach `TeacherLink`; die im Verlauf selbst benannte Lücke (Zeilen, die bei offenem Rollen-Gate über den PlanOwnershipFilter grün blieben) bestätigt, keine neue.

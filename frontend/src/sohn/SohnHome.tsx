@@ -161,7 +161,7 @@ export function SohnHome() {
       {/* B-1410: derselbe Kasten wie beim Neuladen der Tagessicht – er überlebt das Tippen auf „Nochmal versuchen“. */}
       <NeuLadenFehler fehler={warteschlange.error} laedt={warteschlange.loading} onRetry={warteschlange.reload}
         text="queue.loadFailed" />
-      {/* B-1260: die Hausaufgaben aus der Schule, je Fach mit „Ja, erledigt“ – vor dem Lernstoff, nach der Tagespflicht. */}
+      {/* B-1260/B-763: die Hausaufgaben, je Aufgabe mit Foto-Abgabe – vor dem Lernstoff, nach der Tagespflicht. */}
       <HausaufgabenKarte childId={childId} />
 
       {/* B-750: wofür das Kind gerade lernt – über dem Pfad, aber nach der Tagespflicht. */}

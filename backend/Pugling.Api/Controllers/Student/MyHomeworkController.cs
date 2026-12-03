@@ -16,7 +16,7 @@ namespace Pugling.Api.Controllers.Student;
 [Tags("Student – Homework")]
 [Produces("application/json")]
 [Authorize]
-public class MyHomeworkController(HomeworkService homework) : ControllerBase
+public class MyHomeworkController(HomeworkService homework, MediaImageProcessor images, MediaOptions mediaOptions) : ControllerBase
 {
     /// <summary>The own homework with its hand-ins, latest due day first; <c>take</c> bounds the list (no default).</summary>
     [HttpGet]
@@ -32,19 +32,69 @@ public class MyHomeworkController(HomeworkService homework) : ControllerBase
     }
 
     /// <summary>
-    /// Hands the homework in. Another hand-in after a rework note is the way back; after acceptance there is nothing to hand
-    /// in. Somebody else's homework answers like an unknown one.
+    /// Hands the homework in with one to five photos of the exercise book (multipart, field <c>photos</c>, B-761): a hand-in
+    /// counts only with a photo. Each file is decoded and re-encoded (metadata such as the location is dropped) and must stay
+    /// under the media upload limit. Another hand-in after a rework note is the way back; after acceptance there is nothing to
+    /// hand in. Somebody else's homework answers like an unknown one.
     /// </summary>
     [HttpPost("{homeworkId:int}/submissions")]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(MaxRequestBytes)]
+    [RequestFormLimits(MultipartBodyLengthLimit = MaxRequestBytes)]
     [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<HomeworkResponse>> Submit(int homeworkId, CancellationToken ct)
+    public async Task<ActionResult<HomeworkResponse>> Submit(int homeworkId, [FromForm] HomeworkSubmissionForm form,
+        CancellationToken ct)
     {
         if (!User.IsStudent() || User.ChildId() is not { } childId)
             return this.ProblemWithCode(ApiErrors.Forbidden, "Only the child hands in its homework.");
-        var outcome = await homework.SubmitAsync(childId, homeworkId, ct);
+        var files = form.Photos ?? [];
+        // An early way out before decoding up to 50 MB; the rule itself (also across calls) holds in SubmitAsync.
+        if (files.Count > HomeworkService.MaxPhotosPerHandIn)
+            return this.ProblemWithCode(ApiErrors.HomeworkPhotoLimit, $"At most {HomeworkService.MaxPhotosPerHandIn} photos per hand-in.");
+
+        var photos = new List<RenderedVariant>(files.Count);
+        foreach (var file in files)
+        {
+            if (file.Length == 0) return this.ProblemWithCode(ApiErrors.MediaNotAnImage, $"The file '{file.FileName}' is empty.");
+            if (file.Length > mediaOptions.MaxUploadBytes)
+                return this.ProblemWithCode(ApiErrors.MediaUploadTooLarge,
+                    $"The file '{file.FileName}' exceeds the limit of {mediaOptions.MaxUploadBytes / (1024 * 1024)} MB.");
+            using var buffer = new MemoryStream();
+            await file.CopyToAsync(buffer, ct);
+            try
+            {
+                photos.Add(images.ProcessDocument(buffer.GetBuffer().AsSpan(0, (int)buffer.Length), HomeworkService.PhotoLongestEdge));
+            }
+            catch (ArgumentException e)
+            {
+                return this.ProblemWithCode(ApiErrors.MediaNotAnImage, $"'{file.FileName}': {e.Message}");
+            }
+        }
+        var outcome = await homework.SubmitAsync(childId, homeworkId, photos, ct);
         return outcome.Error is { } error ? this.ProblemWithCode(error, outcome.Detail) : outcome.Value!;
     }
+
+    /// <summary>
+    /// One photo of the own homework as an image (B-761). Never public: the child fetches it with its token. A photo past its
+    /// retention period answers <c>410 homework_photo_deleted</c>.
+    /// </summary>
+    [HttpGet("{homeworkId:int}/photos/{photoId:int}")]
+    [Produces("image/webp", "application/problem+json")]
+    [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK, "image/webp")]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status410Gone)]
+    public async Task<IActionResult> Photo(int homeworkId, int photoId, CancellationToken ct)
+    {
+        if (!User.IsStudent() || User.ChildId() is not { } childId)
+            return this.ProblemWithCode(ApiErrors.Forbidden, "Only the child reads its homework here.");
+        return this.HomeworkPhoto(await homework.ReadPhotoAsync(childId, homeworkId, photoId, ct));
+    }
+
+    /// <summary>Five photos at the media limit, plus room for the multipart framing.</summary>
+    private const long MaxRequestBytes = HomeworkService.MaxPhotosPerHandIn * 10L * 1024 * 1024 + 1024 * 1024;
 }

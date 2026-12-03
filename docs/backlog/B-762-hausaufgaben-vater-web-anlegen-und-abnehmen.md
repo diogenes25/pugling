@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/training, bereich/belohnung, rolle/student, rolle/supervisor, bereich/frontend]
+tags: [typ/story, status/abgenommen, bereich/training, bereich/belohnung, rolle/student, rolle/supervisor, bereich/frontend]
 aliases: [Hausaufgabe Vater-Web]
-status: geschaetzt
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: M
@@ -12,6 +12,7 @@ quelle: "B-687"
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
+wartet_auf: ""
 ---
 
 # B-762 · Hausaufgaben im Vater-Web: anlegen, Abgaben mit Foto ansehen, annehmen oder zur Nacharbeit zurückgeben
@@ -78,3 +79,20 @@ Die gesamte Oberfläche; das Backend (B-760, B-761) liefert die Wege.
   `…/accept`, `…/rework`, `DELETE`, `take`); die Beträge je Kind gehören als zwei Felder auf die Kind-Einstellungen
   (Muster `towerGameMinutesPerDay` in `VaterKind.tsx`). Offene Entscheidung im Protokoll `pm-sitzung-2026-11-24-j.md`.
 - **2026-11-29** — geprüft im Nachtlauf b, **nicht gebaut**: der Ablageweg der Fotos (B-684 weiter `idee`) und die Frage „Abgabe vorerst ohne Foto?“ sind unverändert offen (Protokoll `pm-sitzung-2026-11-29-b.md`, offene Fragen an den Vater).
+- **2026-12-02** — gebaut im Nachtlauf (Sprint A), **nicht abgenommen**: der Lauf endete vor dem Review, weil der sechste zählende
+  Fund in Sprint A anfiel (Freigabe 3/11, Protokoll `pm-sitzung-2026-12-02-nachtlauf.md`).
+  - **Bau:** neuer Reiter „📚 Hausaufgaben“ im Kind-Hub (`frontend/src/vater/VaterHausaufgaben.tsx`, eingehängt in `VaterKind.tsx`):
+    Anlegen von Hand (Fach optional, Text und Frist Pflicht, Leerfall offen), Liste mit Zustand, je Abgabe Zeit und Fotos
+    (`AbgabeFoto` holt das Bild per `fetch` mit Token als Object-URL, Upload-Zeit darunter, Klick vergrößert, gelöschtes Foto sagt
+    warum), *Annehmen* und *Nacharbeit…* mit Pflicht-Notiz. Der Reiter „Schule“ behält nur den WebUntis-Import
+    (`HausaufgabenKontrolle.tsx`) – eine Liste statt zwei. Client: `createChildHomework`, `reworkChildHomework`, `childHomeworkPhoto`.
+  - **AK → Test** (`VaterHausaufgaben.test.tsx`): AK 1 anlegen samt Fach und Reload; AK 2 Foto über `childHomeworkPhoto` (Token),
+    Upload-Zeit, gelöschtes Foto; AK 3 zwei Klicks buchen einmal, Nacharbeit nur mit Notiz; AK 4 fremde Zeilen ausgeblendet,
+    Annehmen nur bei Abgabe. Vitest gesamt 1637/1637, `tsc -b` sauber. Mutanten: **nicht gemessen**.
+  - **Offen bis zur Abnahme:** `frontend-reviewer`, Mutanten, E2E `frontend/e2e/hausaufgabe.spec.ts` (geschrieben, **nicht
+    gelaufen**) als Rollengang Vater.
+- **2026-12-02 (Fortsetzung nach Freigabe 12)** — E2E `hausaufgabe.spec.ts` lief zuerst rot: Klappknopf „Hausaufgabe anlegen“ und Absende-Knopf „Anlegen“ trafen denselben Namen (Fund 5, rote Probe in `VaterHausaufgaben.test.tsx`, Klappknopf heißt jetzt „Neue Hausaufgabe“). Danach **1 passed**. `frontend-reviewer`: 8 🟡 / 5 🟢 → [B-1322](B-1322-hausaufgaben-frontend-review-funde.md); nicht gebaut, weil der erste Fix Fund 6 gewesen wäre. Mutanten (29 vorbereitet) nicht gelaufen. Bleibt `in-arbeit`.
+- **2026-12-02** — **abgenommen** nach [B-1322](B-1322-hausaufgaben-frontend-review-funde.md). Neu ist ein Knopf „Löschen“ je Zeile mit
+  Rückfrage. Die Liste lädt beim Öffnen des Reiters neu, die Fotos werden nur bei offenem Reiter geholt. E2E `hausaufgabe.spec.ts`
+  **1 passed** (anlegen, Abgabe mit zwei Fotos ansehen, zurückgeben, annehmen), Vitest 1646/1646. Die Vater-Fragen 3–5 betreffen
+  die Sohn-Karte und die Foto-Grenze, nicht diese Seite. Nach `main` nur zusammen mit B-761/B-763 (Frage 2 im Protokoll).

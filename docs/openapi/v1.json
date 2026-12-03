@@ -4375,12 +4375,118 @@
         }
       }
     },
+    "/api/v1/supervisor/children/{childId}/homework/{homeworkId}/photos/{photoId}": {
+      "get": {
+        "tags": [
+          "Supervisor \u2013 Homework"
+        ],
+        "summary": "One photo of a hand-in as an image (B-761): only for a supervisor of the child, never under a public URL. A photo past\nits retention period (30 days after acceptance) answers \u0060410 homework_photo_deleted\u0060.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "homeworkId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "photoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileContentResult"
+                }
+              },
+              "application/json": {},
+              "application/problem\u002Bjson": {}
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {}
+            }
+          },
+          "410": {
+            "description": "Gone",
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/supervisor/children/{childId}/homework/{homeworkId}": {
       "delete": {
         "tags": [
           "Supervisor \u2013 Homework"
         ],
-        "summary": "Removes a homework; coins or a penalty already booked stay in the ledger.",
+        "summary": "Removes a homework with its photos; coins or a penalty already booked stay in the ledger.",
         "parameters": [
           {
             "name": "childId",
@@ -14279,7 +14385,7 @@
         "tags": [
           "Student \u2013 Homework"
         ],
-        "summary": "Hands the homework in. Another hand-in after a rework note is the way back; after acceptance there is nothing to hand\nin. Somebody else\u0027s homework answers like an unknown one.",
+        "summary": "Hands the homework in with one to five photos of the exercise book (multipart, field \u0060photos\u0060, B-761): a hand-in\ncounts only with a photo. Each file is decoded and re-encoded (metadata such as the location is dropped) and must stay\nunder the media upload limit. Another hand-in after a rework note is the way back; after acceptance there is nothing to\nhand in. Somebody else\u0027s homework answers like an unknown one.",
         "parameters": [
           {
             "name": "homeworkId",
@@ -14292,6 +14398,25 @@
             }
           }
         ],
+        "requestBody": {
+          "description": "One to five image files under the field name \u0060photos\u0060; the server re-encodes each one.",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Photos": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/IFormFile"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "description": "OK",
@@ -14299,6 +14424,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HomeworkResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -14331,6 +14466,108 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/student/homework/{homeworkId}/photos/{photoId}": {
+      "get": {
+        "tags": [
+          "Student \u2013 Homework"
+        ],
+        "summary": "One photo of the own homework as an image (B-761). Never public: the child fetches it with its token. A photo past its\nretention period answers \u0060410 homework_photo_deleted\u0060.",
+        "parameters": [
+          {
+            "name": "homeworkId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "photoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileContentResult"
+                }
+              },
+              "application/json": {},
+              "application/problem\u002Bjson": {}
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {}
+            }
+          },
+          "410": {
+            "description": "Gone",
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {}
             }
           },
           "401": {
@@ -40515,6 +40752,21 @@
         },
         "description": "Ends a run. Wave is the wave the app reached - the one thing of a run only the app knows. The\nserver accepts it only as far as the run\u0027s counted play time makes it plausible."
       },
+      "EntityTagHeaderValue": {
+        "required": [
+          "isWeak",
+          "tag"
+        ],
+        "type": "object",
+        "properties": {
+          "tag": {
+            "$ref": "#/components/schemas/StringSegment"
+          },
+          "isWeak": {
+            "type": "boolean"
+          }
+        }
+      },
       "EntryResponse": {
         "required": [
           "childId",
@@ -47769,6 +48021,53 @@
         "type": "string",
         "description": "Processing state of a feedback: open until a supervisor marks it done (for all supervisors of the child).\n\nAllowed values: Open, Done."
       },
+      "FileContentResult": {
+        "required": [
+          "contentType",
+          "enableRangeProcessing",
+          "fileContents",
+          "fileDownloadName"
+        ],
+        "type": "object",
+        "properties": {
+          "fileContents": {
+            "type": "string",
+            "format": "byte"
+          },
+          "contentType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fileDownloadName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastModified": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "entityTag": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/EntityTagHeaderValue"
+              }
+            ]
+          },
+          "enableRangeProcessing": {
+            "type": "boolean"
+          }
+        }
+      },
       "Gap": {
         "required": [
           "answer",
@@ -48255,6 +48554,58 @@
         },
         "description": "A logged answer event from the item history."
       },
+      "HomeworkPhotoResponse": {
+        "required": [
+          "height",
+          "id",
+          "uploadedAt",
+          "width"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The photo.",
+            "format": "int32"
+          },
+          "uploadedAt": {
+            "type": "string",
+            "description": "Server time of the upload - the supervisor compares it with the homework.",
+            "format": "date-time"
+          },
+          "width": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Width of the stored image in pixels.",
+            "format": "int32"
+          },
+          "height": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Height of the stored image in pixels.",
+            "format": "int32"
+          },
+          "deletedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the file was deleted after the retention period (30 days after acceptance), or \u0060null\u0060\nwhile it can be fetched. The hand-in keeps counting either way.",
+            "format": "date-time"
+          }
+        },
+        "description": "One photo of a hand-in (B-761). The image itself is never public: it is fetched with the token from\n\u0060student/homework/{homeworkId}/photos/{id}\u0060 (the child) or\n\u0060supervisor/children/{childId}/homework/{homeworkId}/photos/{id}\u0060 (a supervisor of the child)."
+      },
       "HomeworkResponse": {
         "required": [
           "childId",
@@ -48384,6 +48735,7 @@
         "required": [
           "id",
           "inTime",
+          "photos",
           "submittedAt"
         ],
         "type": "object",
@@ -48405,6 +48757,13 @@
           "inTime": {
             "type": "boolean",
             "description": "Whether it came by the end of the due day, so that it averts the penalty."
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HomeworkPhotoResponse"
+            },
+            "description": "The photos of the hand-in in upload order (B-761); empty for a hand-in made before photos existed."
           }
         },
         "description": "One hand-in of a homework."
@@ -52837,6 +53196,8 @@
               "grammar_topic_in_use",
               "homework_accepted",
               "homework_not_submitted",
+              "homework_photo_deleted",
+              "homework_photo_limit",
               "http_error",
               "impersonation_read_only",
               "insufficient_coins",
@@ -55847,6 +56208,47 @@
           }
         },
         "description": "Starts a tower-game run from the vocabulary of one plan position."
+      },
+      "StringSegment": {
+        "required": [
+          "hasValue",
+          "length",
+          "offset"
+        ],
+        "type": "object",
+        "properties": {
+          "buffer": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "offset": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "length": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "value": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "hasValue": {
+            "type": "boolean"
+          }
+        }
       },
       "SubjectLevelResponse": {
         "required": [

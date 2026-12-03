@@ -16,6 +16,14 @@ internal static class PuglingHttp
         return await ReadAsync<T>(response, ct);
     }
 
+    /// <summary>GET on a binary resource (an image): the raw bytes, errors mapped like every other call.</summary>
+    internal static async Task<byte[]> GetBytesAsync(this HttpClient http, string uri, CancellationToken ct)
+    {
+        using var response = await http.GetAsync(uri, ct);
+        await PuglingResponse.EnsureSuccessAsync(response, ct);
+        return await response.Content.ReadAsByteArrayAsync(ct);
+    }
+
     /// <summary>GET on a resource that may be absent: 204 means "none" and comes back as <c>null</c>.</summary>
     internal static async Task<T?> GetOptionalAsync<T>(this HttpClient http, string uri, CancellationToken ct)
         where T : class

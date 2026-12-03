@@ -111,6 +111,16 @@ if (Test-Path $keyRing) {
     Copy-Item -Recurse -Force (Join-Path $keyRing '*') (New-Item -ItemType Directory -Force "$Database.keys-sicherung")
     Write-Host "Schlüsselbund gesichert: $Database.keys-sicherung"
 }
+# Die Hausaufgaben-Fotos (B-761) liegen in pugling-homework-photos neben der Datenbank. Gespiegelt, nicht fortgeschrieben:
+# der Server löscht sie 30 Tage nach der Annahme, und eine Sicherung, die nichts verliert, hielte ein Kinderfoto für immer.
+$photos = Join-Path (Split-Path $Database) 'pugling-homework-photos'
+if (Test-Path $photos) {
+    robocopy $photos "$Database.fotos-sicherung" /MIR /NJH /NJS /NDL /NFL /NP | Out-Null
+    # robocopy meldet Erfolg mit 0–7; erst ab 8 ist etwas schiefgegangen.
+    if ($LASTEXITCODE -ge 8) { throw "Sicherung der Hausaufgaben-Fotos gescheitert (robocopy $LASTEXITCODE)." }
+    $global:LASTEXITCODE = 0
+    Write-Host "Hausaufgaben-Fotos gespiegelt: $Database.fotos-sicherung"
+}
 # Nur die automatischen Sicherungen ausdünnen (die letzten 20 bleiben); von Hand angelegte bleiben unberührt.
 Get-ChildItem -Path (Split-Path $Database) -Filter "$(Split-Path $Database -Leaf).bak-auto-*" |
     Where-Object { $_.Name -notlike '*-wal' } | Sort-Object Name -Descending | Select-Object -Skip 20 |
