@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/katalog, rolle/creator]
+tags: [typ/story, status/in-arbeit, bereich/katalog, rolle/creator]
 aliases: [Formeln im Vater-Web, Formel-Vorschau im Editor]
-status: geschaetzt
+status: in-arbeit
 prio: P2
 art: Wunsch
 groesse: M
@@ -52,3 +52,19 @@ und die fünf Stellen in `ExercisePreviewModal`. Keine Migration, kein Vertragsb
 - **2026-12-03** — aus B-638 abgeteilt (Nachtlauf f, Sprint 2): B-638 ist mit Sohn- und Vater-Web faktisch XL; der
   Sohn-Teil wird zuerst gebaut, weil er den Baustein liefert. Status `geschaetzt` übernommen (Entscheidungen bestätigt,
   Größe neu geschätzt: M).
+- **2026-12-04** — Nachprüfung vor dem Bau (Nachtlauf j, Basis f3c4c208): `MathText` steht; `Passage`, `ClozePrompt`,
+  `CueBox`, `RevealAlternatives` setzen schon. Roh im `ExercisePreviewModal` waren zehn Stellen (Aufgabe/Hinweis der
+  Nur-ansehen-Sicht, Listen-Anweisung, Aufgabe/Hinweis je Karte, Auswahlknöpfe, Auflösung, im Ergebnis Anweisung,
+  Aufgabe, gegebene Antwort, Lösung). Im Editor gab es keine Vorschau. Status `in-arbeit`.
+- **2026-12-04** — gebaut: Baustein `FormelVorschau` (nur bei gepaartem `$…$`, `hasMath`). Er steht unter Lückentext,
+  Anweisung, Lesetext, Schreibauftrag und jedem Feld von `RepeatedTextFields`; bei `RowField` steht er als benannte
+  Zeile am Zeilenende (`.zeilen-vorschau`, Befund aus dem Rollengang: eine Vorschau im Feld verschob die Eingabefelder
+  der unten ausgerichteten Zeile). Kriterium (Aufsatz) und die Birkenbihl-Felder zeigen keine Vorschau
+  (`formel={false}`), weil das Kind sie nie gesetzt sieht. Das Eingabefeld zeigt per `aria-describedby` auf seine
+  Vorschau. Alle zehn Modal-Stellen laufen über `MathText`. Tests: `ExercisePreviewModal.test.tsx` (5 Fälle, je Stelle
+  eine eigene Annotation), `FormelEditor.test.tsx` (20), E2E `formel.spec.ts` Test 2 (AK 3).
+- **2026-12-04** — Belege: Vitest 1831 grün, `tsc -b`/`vite build` `exit=0`, E2E `formel.spec.ts` 2 passed. Mutanten
+  M1–M11, E1–E8, E6b, F2, F3a, F3b und M6 gegen die E2E alle rot am benannten Fall; E6 erst ungemessen (Import
+  verwaist), als E6b rot nachgemessen. Tabellen in `docs/pm-sitzung-2026-12-04-j.md`. Rollengang Vater im Browser
+  gegen den Kopie-Server, Sohn über E2E. `frontend-reviewer`: 3 🟡 (E2E-Schritt 3 trug nichts Neues, Vorschau unter
+  Feldern ohne `MathText` beim Kind, kein `aria-describedby`) behoben, 🟢 `ClozePrompt` als B-1510 abgelegt.

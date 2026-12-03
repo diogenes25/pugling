@@ -11,6 +11,7 @@ import { RevealAlternatives } from "../components/RevealAlternatives";
 import { BirkenbihlDecoding } from "../components/BirkenbihlDecoding";
 import { Modal } from "../components/Modal";
 import { CueBox } from "../components/CueBox";
+import { MathText } from "../components/MathText";
 import { Mengeneingabe } from "../sohn/Mengeneingabe";
 import { Antwortfelder } from "../sohn/Antwortfelder";
 import { antwortNutzlast, feldAnzahl } from "../lib/antwortfelder";
@@ -156,8 +157,8 @@ export function ExercisePreviewModal({ exerciseId, title, onClose }: {
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {data.items.map((it) => (
               <div className="card" key={it.itemIndex}>
-                <div className="test-prompt">{it.prompt}</div>
-                {it.hint && <p className="muted" style={{ margin: "6px 0 0" }}>{it.hint}</p>}
+                <div className="test-prompt"><MathText text={it.prompt ?? ""} /></div>
+                {it.hint && <p className="muted" style={{ margin: "6px 0 0" }}><MathText text={it.hint} /></p>}
               </div>
             ))}
             <p className="muted" style={{ margin: 0 }}>
@@ -195,7 +196,7 @@ export function ExercisePreviewModal({ exerciseId, title, onClose }: {
                 geordnete Zweig, sagte die Vorschau dem Vater etwas anderes als die Klausur dem Kind. */}
             {listShared && (
               <div className="card" style={{ background: "var(--surface-2, transparent)" }}>
-                <div className="test-prompt">{data.items[0]?.prompt}</div>
+                <div className="test-prompt"><MathText text={data.items[0]?.prompt ?? ""} /></div>
                 <p className="muted" style={{ margin: "4px 0 0" }}>
                   {isSet
                     ? "Reihenfolge egal – jede Antwort zählt einmal, eine Wiederholung zählt nicht."
@@ -230,8 +231,8 @@ export function ExercisePreviewModal({ exerciseId, title, onClose }: {
                         Eintrags – dieselbe Adressierung, die das Kind auf der Karte liest. */}
                     {isSet ? <b>Antwort {it.itemIndex + 1}</b>
                       : isOrderedList ? <b>Eintrag {it.itemIndex + 1}</b>
-                      : (it.prompt || isCloze) && <b>{isCloze ? `Lücke ${it.gapIndex}` : it.prompt}</b>}
-                    {it.hint && <span className="muted" style={{ fontSize: 13 }}>💡 {it.hint}</span>}
+                      : (it.prompt || isCloze) && <b>{isCloze ? `Lücke ${it.gapIndex}` : <MathText text={it.prompt ?? ""} />}</b>}
+                    {it.hint && <span className="muted" style={{ fontSize: 13 }}>💡 <MathText text={it.hint} /></span>}
                   </div>
                   {/* Dieselbe Wort-für-Wort-Ansicht wie beim Kind: wer die Dekodierung pflegt, muss sie so
                       prüfen können, wie sie ankommt (B-78). */}
@@ -247,7 +248,7 @@ export function ExercisePreviewModal({ exerciseId, title, onClose }: {
                         <button type="button" key={`${i}-${c}`}
                           className={`btn ${a?.givenAnswer === c ? "" : "ghost"} small`} style={{ width: "auto" }}
                           aria-pressed={a?.givenAnswer === c}
-                          onClick={() => (isCloze ? chooseCloze(it.itemIndex, c) : setText(it.itemIndex, c))}>{a?.givenAnswer === c ? "✓ " : ""}{c}</button>
+                          onClick={() => (isCloze ? chooseCloze(it.itemIndex, c) : setText(it.itemIndex, c))}>{a?.givenAnswer === c ? "✓ " : ""}<MathText text={c} /></button>
                       ))}
                     </div>
                   ) : data.typed && it.setAnswer ? (
@@ -292,7 +293,7 @@ export function ExercisePreviewModal({ exerciseId, title, onClose }: {
                     <div style={{ marginTop: 8 }}>
                       {revealed.has(it.itemIndex)
                         ? <>
-                            <div style={{ color: "var(--accent, #2563eb)", fontWeight: 700, marginBottom: 6 }}>→ {it.reveal ?? "(aufgedeckt)"}</div>
+                            <div style={{ color: "var(--accent, #2563eb)", fontWeight: 700, marginBottom: 6 }}>→ {it.reveal ? <MathText text={it.reveal} /> : "(aufgedeckt)"}</div>
                             {/* Der Autor sieht hier, was beim Kind als „auch richtig" ankommt – sonst prüft
                                 er eine Karte, die es so nie zu sehen bekommt. */}
                             <RevealAlternatives alternatives={it.revealAlternatives} />
@@ -338,7 +339,7 @@ export function ExercisePreviewModal({ exerciseId, title, onClose }: {
               {/* Auch im ERGEBNIS teilt die Liste ihre Anweisung – ohne diese Zeile stünde sie sechzehnmal, also
                   wieder das Bild, das B-77 als Defekt beschreibt. Anders als in der Sohn-App wird hier nicht
                   geraten: die Vorschau hält die Aufgaben noch und weiß, dass es eine Liste ist. */}
-              {listShared && <p className="muted" style={{ margin: "0 0 2px" }}>{data.items[0]?.prompt}</p>}
+              {listShared && <p className="muted" style={{ margin: "0 0 2px" }}><MathText text={data.items[0]?.prompt ?? ""} /></p>}
               {result.items.map((o) => (
                 <div className="row" key={o.itemIndex} style={{ alignItems: "center", gap: 8, padding: "3px 0" }}>
                   {/* B-524: dieselbe Kategorie wie im Testergebnis des Kindes – das Wort war da, die Schreibweise nicht. */}
@@ -348,9 +349,9 @@ export function ExercisePreviewModal({ exerciseId, title, onClose }: {
                   <span className="sr-only">
                     {isSet ? (o.wasCorrect ? "Genannt" : "Nicht genannt") : (o.wasCorrect ? "Richtig" : o.misspelled ? "Falsch geschrieben" : "Falsch")}
                   </span>
-                  {!isSet && <span>{isOrderedList ? `Eintrag ${o.itemIndex + 1}` : o.prompt}</span>}
+                  {!isSet && <span>{isOrderedList ? `Eintrag ${o.itemIndex + 1}` : <MathText text={o.prompt ?? ""} />}</span>}
                   <span className="muted" style={{ marginLeft: "auto" }}>
-                    {o.misspelled && !isSet && "falsch geschrieben · "}{o.givenAnswer ? `„${o.givenAnswer}" → ` : ""}<b>{o.expected}</b>
+                    {o.misspelled && !isSet && "falsch geschrieben · "}{o.givenAnswer ? <>„<MathText text={o.givenAnswer} />" → </> : ""}<b><MathText text={o.expected ?? ""} /></b>
                     {/* B-625: je Feld, ob es eine Form traf. */}
                     {o.fieldResults && !o.wasCorrect && (
                       <> · {o.fieldResults.filter(Boolean).length} von {o.fieldResults.length} Formen richtig</>
