@@ -1,6 +1,6 @@
 import { test, expect, type APIRequestContext } from "@playwright/test";
 import { vaterLogin } from "./helpers";
-import { formatDate, heuteImLerntag } from "../src/lib/datum";
+import { formatDate, lerntagIn } from "../src/lib/datum";
 
 /*
  * B-733 (Rollengang Vater, AK 7): das Kind lernt heute zwei Wörter kennen und vertippt sich im Test; der Vater öffnet im Kind-Hub „Auswertung“ und
@@ -79,7 +79,7 @@ test("Der Vater liest Verlauf mit Lücke und das Problemwort mit der getippten A
   await expect(heute).toContainText(`Auswertungsfach ${RUN}`);
   await expect(heute).toContainText("offen 1");
   // Gestern hat das Kind nicht geübt: eine Lücke, kein Nulltag – gesucht über das Datum, nie über die Position.
-  const gestern = new Date(Date.parse(`${heuteImLerntag()}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+  const gestern = lerntagIn(-1);
   await expect(verlauf.getByRole("row").filter({ hasText: formatDate(gestern) })).toContainText("Lücke – nicht geübt");
 
   const woerter = page.getByRole("table", { name: "Problemwörter" });
@@ -103,7 +103,7 @@ test("Der Vater liest die Zusammenfassung des Vortags neben den Zahlen", async (
   const login = await request.post("/api/v1/auth/adult", { data: { adultId: 1, pin: "0000" } });
   expect(login.ok(), await login.text()).toBeTruthy();
   const vater = { Authorization: `Bearer ${(await login.json()).token}` };
-  const gestern = new Date(Date.parse(`${heuteImLerntag()}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+  const gestern = lerntagIn(-1);
 
   const childId = await postId(request, "/api/v1/supervisor/children", vater,
     { name: `Zusammenfassung ${run}`, pin: "6" + String(Date.now() % 1000).padStart(3, "0") });

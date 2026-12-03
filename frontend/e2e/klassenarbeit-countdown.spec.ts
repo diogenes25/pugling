@@ -1,17 +1,17 @@
 import { test, expect, type APIRequestContext } from "@playwright/test";
+import { lerntagIn } from "../src/lib/datum";
 import { sohnLogin, vaterLogin } from "./helpers";
 
 /*
  * B-750/B-751 – der Rollengang des Sohns: der Vater plant eine Klassenarbeit mit Vokabelstoff, das Kind sieht auf seiner
  * Startseite, wann sie ist und wie viele Wörter es schon sicher kann. Der Stoff entsteht über die API (Gegenstand ist die
- * Sohn-App, nicht das Anlegen): ein eigenes Kind je Lauf, damit keine fremde Arbeit davor steht. Termin = UTC-heute + 5
- * Tage; der Server zählt in deutscher Zeit (B-730), die zwischen Mitternacht und ein bzw. zwei Uhr schon einen Tag weiter ist
- * – darum „in 4 oder 5 Tagen“.
+ * Sohn-App, nicht das Anlegen): ein eigenes Kind je Lauf, damit keine fremde Arbeit davor steht. Termin = heute + 5
+ * Tage im Lerntag (deutsche Zeit, wie der Server zählt, B-730/B-1470) – darum genau „in 5 Tagen“.
  */
 
 const RUN = Date.now().toString(36).slice(-5);
-const TAG = 86_400_000;
-const iso = (tage: number) => new Date(Date.now() + tage * TAG).toISOString().slice(0, 10);
+/** Der Lerntag in `tage` Tagen, wie der Server zählt (deutsche Zeit, B-1470). */
+const iso = (tage: number) => lerntagIn(tage);
 
 async function postJson(request: APIRequestContext, url: string, headers: Record<string, string>, data: unknown) {
   const res = await request.post(url, { headers, data });
@@ -46,7 +46,7 @@ test("das Kind sieht seine nächste Klassenarbeit und wie sicher es im Stoff ist
   await expect(karte).toBeVisible();
   await expect(karte).toContainText(`Vokabeltest ${RUN}`);
   await expect(karte).toContainText(`KA-Countdown-Fach ${RUN}`);
-  await expect(karte).toContainText(/in [45] Tagen/);
+  await expect(karte).toContainText("in 5 Tagen");
   await expect(karte).not.toContainText("Spätere Arbeit");
   // B-751: zwei Wörter im Bündel, noch keins geübt.
   await expect(karte).toContainText("0 von 2 Wörtern sicher");
