@@ -2,7 +2,7 @@
 tags: [typ/story, status/abgenommen, bereich/katalog, rolle/creator]
 aliases: [Aufbau-Weg Wettlauf]
 status: abgenommen
-nachgeschaut: ""
+nachgeschaut: "2026-12-03"
 prio: P3
 art: Defekt
 groesse: S
@@ -112,6 +112,7 @@ keine sieht die andere, weil beide vor dem Speichern prüfen.
   | M3 Create ohne Commit | `ExerciseControllerBase.cs:517` | rot | rot |
   | M4 Update ohne Sperre | `ExerciseControllerBase.cs:576` | rot | rot |
   | M5 Update ohne Commit | `ExerciseControllerBase.cs:608` | rot | grün → nach dem Zusatztest rot |
+
 - **2026-12-03** — `pugling-reviewer`: keine 🔴/🟡, vier 🟢 (ohne Zählung). Behoben: Kommentar „both wait for each other“
   → „the lock puts them one after the other“; je Runde `Assert.Single` statt `Assert.Contains` (AK 1 „genau eine“). Nicht
   behoben, bewusst: (1) die Sperre engen auf die Zeit nach Config-/Größen-/Konfliktprüfung – das ordnete die
@@ -128,3 +129,7 @@ keine sieht die andere, weil beide vor dem Speichern prüfen.
   `exit=1` allein durch die Ratsche `EndpointCoverageGuard` 360 statt 357 – Stand von HEAD, eigener Commit `c162cb96`).
   `dotnet format --verify-no-changes` auf den drei Dateien sauber. Commit `161a3304`. Review und Rollengang siehe oben;
   Fund-Zähler Sprint 1: **1** (M5, fehlender Rücklesetest).
+- **2026-12-03** — nachgeschaut (Retro Sprint 2, Nachtlauf l, Diff `161a3304` frisch gelesen). Prüfpunkte: Reihenfolge der
+  Prüfungen vorher/nachher – der Diff fügt nur Zeilen ein, keine Prüfung wandert (`git show 161a3304`); die Sperre beginnt
+  nach Interessen-/Grammatik-Prüfung und vor `BuildPathProblemAsync`, der Commit sitzt direkt nach dem Haupt-`SaveChanges`
+  und vor Besitzer-Grant bzw. `AfterSaveAsync` (wie vorher je eigener Speichervorgang). Kein Befund.

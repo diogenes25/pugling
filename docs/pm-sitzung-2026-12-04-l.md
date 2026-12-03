@@ -121,3 +121,67 @@ Spec zählt „heute“ anders als der Server.
 - **Testweg:** Vitest `src/lib/datum.test.ts` (feste Uhr im Fenster, rote Probe gegen die UTC-Rechnung), die sechs Specs
   und die volle E2E-Suite auf eigenen Ports (`PUGLING_E2E_API_PORT=5274`, `PUGLING_E2E_WEB_PORT=5194`), gelesen an
   „N passed“.
+
+## Sprint 2 — Iteration
+
+1. **Rote Probe zuerst (Vitest, feste Uhr im Fenster):** zwei neue Fälle in `src/lib/datum.test.ts`; Mutanten N1 (alte
+   UTC-Rechnung `Date.now() + n·24 h`) und N2 (`getUTCDay`) → rot.
+2. **Fix:** `lerntagIn`/`wochentagImLerntag` in `src/lib/datum.ts:166-174`; sechs Specs importieren sie,
+   `klassenarbeit-countdown.spec.ts` prüft wieder genau „in 5 Tagen“ (vorher `/in [45] Tagen/`, wie im Brief vorhergesagt).
+   `grep -rn "toISOString().slice\|getUTCDay" frontend/e2e/` danach leer.
+3. **`frontend-reviewer`:** keine 🔴/🟡, fünf 🟢 ohne Zählung. Behoben: beide Fälle in `inZone("America/New_York")`
+   (vorher wäre eine Fassung über die lokale Uhr auf einem Rechner in deutscher Zeit grün geblieben – Mutante N3, jetzt
+   rot), Sommerzeit- und Rückwärtsfall, ein veralteter Kommentar „Server rechnet in UTC“ in `GamificationPanels.test.tsx`.
+   Bewusst nicht: zwei Specs mit eigener, aber richtiger Berlin-Rechnung (`klassenarbeit-abweichung`, `tagesplan-schatten`).
+4. **Verifikation:** Vitest 1806/1806 nach dem Review-Fix (164 Dateien), `tsc -b` grün;
+   E2E der sechs Specs **8 passed** (Ports 5274/5194, 23:03 deutscher Zeit); volle E2E-Suite **223 passed** (14,2 min),
+   kein `failed`, kein `flaky`. Commit `be7b1764`. **Zähler Sprint 2: 0.**
+
+## Sprint 2 — Rollengang / Abnahme
+
+- **Entwickler (die Rolle dieser Story) – abgenommen, mit einer echten Probe im Fenster.** Start 23:02:20 UTC = 00:02 deutscher
+  Zeit: ein Playwright-Lauf mit den alten Fassungen (`f3c4c208`, als `zz-alt-*`-Kopie) neben den neuen. Alt **3 failed**
+  (`assistent-klassenarbeit:87`, `:140` – „Frühestens am 05.12.2026“ nicht sichtbar; `erfolge-woche-frist:33` – erwartet
+  „noch 4 Tage“, gezeigt „noch 3 Tage“), alt `klassenarbeit-countdown` grün nur dank der alten Toleranz; neu alle vier
+  **ok**. Damit ist die Lücke aus dem Brief geschlossen: die E2E belegen jetzt auch „grün im Fenster“, nicht nur die Vitest-Uhr.
+- **Vater, Sohn, Creator – Regressionszeugen:** volle E2E-Suite 223 passed; kein Produktcode außer zwei Lib-Funktionen, die
+  nur die Specs nutzen.
+- **B-1470 `abgenommen`**, Commit `be7b1764`.
+
+## Sprint 2 — Retrospektive
+
+**Nachschau:** B-860 (Sprint 1) – Diff `161a3304` frisch gelesen; Prüfpunkte: keine Prüfung wandert (der Diff fügt nur ein),
+Sperre beginnt vor `BuildPathProblemAsync`, Commit direkt nach dem Haupt-`SaveChanges` und vor Grant bzw. `AfterSaveAsync`.
+Kein Befund, `nachgeschaut: 2026-12-03` gesetzt.
+
+- **Was die eigenen Tore durchgelassen hätten:** Die erste Vitest-Fassung prüfte in der Zone der Maschine. Eine Rechnung
+  über die lokale Uhr wäre auf diesem Rechner grün geblieben, auf der Linux-CI in UTC rot – der `frontend-reviewer` fand es,
+  N3 belegt es jetzt.
+- **Was beinahe falsch ins Protokoll gegangen wäre:** Der erste E2E-Lauf zeigte im Server-Log „23:03“ – das ist Ortszeit, nicht
+  UTC; ich hielt ihn kurz für einen Lauf im Fenster. Erst `date -u` im nächsten Schritt zeigte 22:04 UTC. Der echte Lauf im
+  Fenster kam eine Stunde später.
+- **Vorgeschlagener Mechanismus (nur Vorschlag):** (L3) Eine E2E-Konfiguration, die die Uhr des Backends verschieben kann
+  (`TimeProvider` mit festem Versatz über eine Umgebungsvariable, nur in E2E), damit eine Spec das Fenster 0–1 Uhr
+  herstellen kann, ohne auf Mitternacht zu warten. Vorher messen, welche Specs zeitabhängig sind; heute gab es diesen Weg
+  nicht, darum die Wartezeit bis 23:02 UTC.
+- **Bewusst ungedeckt:** Specs mit eigener, richtiger Berlin-Rechnung (`klassenarbeit-abweichung`, `tagesplan-schatten`);
+  die Sekunden-Lücke um Mitternacht zwischen Anlegen und Prüfen trifft jede Datums-Spec.
+
+## Abschlussbericht
+
+- **Branch:** `claude/nachtlauf-2026-12-04-l-013201` (Worktree `nachtlauf-2026-12-04-l-013201`), ungepusht, nicht nach `main`
+  gemergt. Commits: `c162cb96` (Ratsche 360), `161a3304` (B-860), `0878b05c` (Sprint 1 Protokoll), `be7b1764` (B-1470), dazu
+  der Abschluss-Commit dieses Protokolls.
+- **Abgenommen:** B-860 (Sprint 1), B-1470 (Sprint 2).
+- **Angehalten:** B-1454 (`art: Wunsch` ohne Freigabe-Zeile). **Neu:** B-1530 (`idee`, Defekt, ungeprüft).
+- **Testzahlen (gemessen):** `dotnet test Pugling.sln -c Release` 3329/3329, `exit=0`; Vitest 1806/1806 (164 Dateien);
+  `tsc -b` grün; E2E voll 223 passed; Fenster-Probe alt 3 failed / neu 4 ok.
+- **Fund-Zähler:** Sprint 1: 1 (M5), Sprint 2: 0. Ohne Zählung: neun 🟢 aus zwei Reviews, die Ratsche (außerhalb des Diffs).
+- **Migrationen:** keine.
+- **Für den Merge:** `EndpointCoverageGuard.FullRunTouchedActions` steht in diesem Branch auf 360 (Spur i hat sie bewusst
+  nicht nachgezogen) – nach dem Merge aller Spuren einmal voll messen und auf den gemessenen Wert setzen. Der Worktree hat
+  ein eigenes `frontend/node_modules` (`npm ci`) statt der Junction; der Haupt-Checkout braucht weiter `npm install` für
+  `katex`.
+- **Offene Fragen an den Vater:** (1) Darf B-1454 als `Aufräumen` laufen, und falls ja: Schalter entfernen oder Options-Typ?
+  (2) Retro-Vorschläge L1 (Rücklesetest je Transaktion, evtl. als Tor), L2 (Merge liest `exit=` statt „Passed!“), L3
+  (verschiebbare Backend-Uhr für E2E) – landen oder verwerfen.
