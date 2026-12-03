@@ -16,7 +16,8 @@ export function ordneNachWissen(words: readonly WordMastery[]): WordMastery[] {
 
 /**
  * Eine Zeile: Vorgabe, Wissensgrad, und die Lösung hinter einem Knopf (Entscheidung 7) – eine Liste mit beiden Seiten wäre vor
- * einem Test ein Nachschlagewerk. Rein über Props, damit sie ohne Server prüfbar ist.
+ * einem Test ein Nachschlagewerk. Rein über Props, damit sie ohne Server prüfbar ist. Der Knopfname nennt die Vorgabe der Zeile
+ * (B-1244) – sonst hört ein Screenreader lauter gleiche Knöpfe –, nie die Lösung, die er verbergen soll.
  */
 export function WortZeile({ word, offen, onToggle }: { word: WordMastery; offen: boolean; onToggle: () => void }) {
   const { t } = useTranslation();
@@ -25,7 +26,8 @@ export function WortZeile({ word, offen, onToggle }: { word: WordMastery; offen:
       <div className="row" style={{ alignItems: "center", gap: 8 }}>
         <b className="test-prompt">{word.translation}</b>
         <button type="button" className="btn ghost small" style={{ width: "auto", marginLeft: "auto" }}
-          aria-expanded={offen} onClick={onToggle}>
+          aria-expanded={offen} onClick={onToggle}
+          aria-label={t(offen ? "words.hideFor" : "words.revealFor", { prompt: word.translation })}>
           {offen ? t("words.hide") : t("words.reveal")}
         </button>
       </div>

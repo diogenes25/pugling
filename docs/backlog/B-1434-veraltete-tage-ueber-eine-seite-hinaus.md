@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/ki-agent, rolle/supervisor]
+tags: [typ/story, status/verworfen, bereich/ki-agent, rolle/supervisor]
 aliases: [Veraltete Tage über die erste Seite hinaus]
-status: idee
+status: verworfen
 prio: P3
 art: Defekt
 groesse: XS
@@ -9,7 +9,7 @@ wo: backend
 migration: nein
 vertragsbruch: nein
 quelle: docs/pm-sitzung-2026-12-03-d.md
-grund: ""
+grund: "gegenstandslos – behoben vor dem Bau durch b5c79e18 (Merge-Review Fund 3 zu B-739): DaySummaryWriter.StaleDaysAsync blättert über SupervisorApi.ListEvaluationsPageAsync bis X-Total-Count (DaySummaryWriter.cs:84-96), Test ZusammenfassungTests.Veraltete_Tage_werden_auch_hinter_der_ersten_Seite_gefunden"
 ersetzt_durch: []
 entgangen_bei: []
 wartet_auf: ""
@@ -36,3 +36,8 @@ Seiten bis `X-Total-Count` lesen oder ein größeres `take` übergeben; ein Fall
 ## Verlauf
 
 - **2026-12-02** — angelegt im Nachtlauf d (Re-Review zu B-1432).
+- **2026-12-02** — Nachtlauf h: gegen den Code geprüft – die Lücke ist auf `main` seit `b5c79e18` geschlossen (Vorfahr von `52001d4a`, per
+  `git merge-base --is-ancestor`). `StaleDaysAsync` liest seitenweise bis `X-Total-Count` (`DaySummaryWriter.cs:84-96`). Eigene Mutante als Beleg,
+  dass der Test die Lücke trägt: Schleife nach der ersten Seite abgebrochen (`DaySummaryWriter.cs:93` → `break;`) → erwartet rot, gemessen **rot**
+  an `Veraltete_Tage_werden_auch_hinter_der_ersten_Seite_gefunden` (`mutant-probe.py`, Debug, Grundlinie danach grün). → `verworfen`
+  (gegenstandslos, nichts gebaut). Protokoll [pm-sitzung-2026-12-03-h](../pm-sitzung-2026-12-03-h.md).

@@ -64,6 +64,11 @@ export function ChildrenTimeline({ reloadToken = 0 }: { reloadToken?: number }) 
           ))}
         </div>
       </div>
+      {/* B-955 Entscheidung 3 (B-954 Entsch. 6 bleibt): Münzen stehen am Tag ihrer Buchung; ohne den Satz liest der Vater beim
+          nachgetragenen Tag „1 von 1 Zielen, 0 Münzen“ als Fehler. `ChildPeriod` kennt keinen Nachtrag, darum gilt er für alle Balken. */}
+      <p className="sub" style={{ margin: "6px 0 0" }}>
+        Bonus am Nachtragstag gebucht: Ein nachgetragener Test zeigt seine Münzen am Tag des Nachtrags, nicht am Testtag.
+      </p>
       <ListenAusfall was="Die Zeitachse" fehler={overview.error} laedt={overview.loading} onRetry={overview.reload}
         schluessel={granularity} />
       {/* Ein Wechsel des Rasters lässt die alten Balken fallen – ohne diese Zeile stünde die Fläche bis zur Antwort leer (B-116). */}

@@ -58,4 +58,6 @@ test("Der Vater sieht die erfüllte Tagespflicht seines Kindes auf der Zeitachse
   await expect(achse.getByRole("listitem").last()).toContainText("1 von 1 Zielen – Pflicht geschafft ✓");
 
   await expect(page.getByRole("link", { name: `Lernstand von ${name}` })).toHaveAttribute("href", `/vater/kind/${childId}/lernstand`);
+  // B-955: der Satz zum Nachtrag steht über den Balken (B-954 Entsch. 6 – Münzen am Buchungstag).
+  await expect(page.getByText(/^Bonus am Nachtragstag gebucht: /)).toBeVisible();
 });

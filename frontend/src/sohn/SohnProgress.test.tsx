@@ -237,3 +237,18 @@ describe("Eigene Kurve", () => {
     expect(container.textContent).toBe("");
   });
 });
+
+// B-955: die 🏆-Zahl sind die Punkte der Positionen des Plans, keine Münzen – sie trägt ihr Wort.
+describe("SohnProgress – Chip „Punkte im Plan“ (B-955)", () => {
+  // AK 3. Rot, wenn der Chip wieder nur „🏆 42“ zeigte oder das Emoji mit vorgelesen würde (Vorlesename ≠ sichtbarer Text).
+  it("zeigt die Zahl mit dem Wort und liest das Emoji nicht vor", async () => {
+    plans.mockResolvedValue([plan(5, true)]);
+    overviewProgress.mockResolvedValue({ days: [], totalPoints: 42, daysComplete: 0, totalDays: 7, currentStreak: 0 });
+    renderProgress();
+
+    await screen.findByText(/Plan 5 ·/);
+    const chip = [...document.querySelectorAll(".chip")].find((c) => (c.textContent ?? "").includes("Punkte im Plan"));
+    expect(chip?.textContent).toBe("🏆 Punkte im Plan 42");
+    expect(chip?.querySelector("[aria-hidden='true']")?.textContent).toBe("🏆");
+  });
+});

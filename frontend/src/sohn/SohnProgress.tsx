@@ -122,7 +122,10 @@ function ProgressForPlan({ planId }: { planId: number }) {
     <div className="sohn-body">
       <div className="row">
         <span className="screen-title" style={{ margin: 0 }}>{t("progress.title")}</span>
-        <span className="chip" style={{ marginLeft: "auto" }}>🏆<b className="tabnum">{pr.totalPoints}</b></span>
+        {/* B-955: die Zahl sind die Punkte der Positionen dieses Plans, keine Münzen – das Wort trennt sie vom 🪙 daneben. */}
+        <span className="chip" style={{ marginLeft: "auto" }}>
+          <span aria-hidden="true">🏆</span> {t("progress.planPoints")} <b className="tabnum">{pr.totalPoints}</b>
+        </span>
       </div>
       <p className="sub">{t("progress.summary", { title: o.title, done: pr.daysComplete, total: pr.totalDays, streak: pr.currentStreak })}</p>
       <WeekComparison />

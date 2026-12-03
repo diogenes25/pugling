@@ -4,6 +4,7 @@ using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Pugling.Api.Data;
+using Pugling.Client;
 
 namespace Pugling.Api.Tests;
 
@@ -36,8 +37,8 @@ public class SchoolHomeworkImportTests(SchoolWebAppFactory host) : IClassFixture
         var father = await TestApi.AdultAsync(_host);
         var childId = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/supervisor/children",
             new { name = TestApi.UniqueName("Hausaufgabenkind"), pin = "1357" }));
-        await JsonAsync(await father.PutAsJsonAsync($"/api/v1/supervisor/children/{childId}/school-account",
-            new { server = "nessa.webuntis.com", school = "test-gymnasium", userName = "eltern.test", password = "Pw-1234", studentId = StudentId }));
+        await new SupervisorApi(father).SetSchoolAccountAsync(childId,
+            new SetSchoolAccountDto("nessa.webuntis.com", "test-gymnasium", "eltern.test", "Pw-1234", StudentId));
         return (father, childId);
     }
 
