@@ -43,13 +43,13 @@ function Formel({ tex }: { tex: string }) {
   const [gesetzt, setGesetzt] = useState(false);
   // Layout-Wirkung: ist KaTeX schon da, steht die Formel vor dem ersten Zeichnen; sonst bleibt bis zum Laden der Quelltext.
   useLayoutEffect(() => {
-    let lebt = true;
     // Eine geänderte Formel löscht die alte, bevor die neue steht – sonst stünden Quelltext und alte Formel nebeneinander.
     if (ziel.current) ziel.current.textContent = "";
     if (katexGeladen && ziel.current) {
       setGesetzt(setze(katexGeladen, tex, ziel.current));
       return;
     }
+    let lebt = true;
     setGesetzt(false);
     ladeKatex().then((katex) => {
       if (lebt && ziel.current) setGesetzt(setze(katex, tex, ziel.current));
