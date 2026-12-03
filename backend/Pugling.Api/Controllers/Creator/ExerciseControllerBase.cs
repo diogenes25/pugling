@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Pugling.Api.Auth;
 using Pugling.Api.Data;
 using Pugling.Api.Errors;
@@ -287,6 +288,16 @@ public abstract class ExerciseControllerBase<TConfig>(PuglingDbContext db, Exerc
     }
 
     /// <summary>
+    /// Makes the build-path check and the write one step (B-860): two edits that are each valid (<c>X → T</c> and
+    /// <c>T → Y</c>) would otherwise both pass the check and store a chain. On SQLite the EF transaction begins
+    /// IMMEDIATE, so it takes the write lock up front; the second edit waits at the begin and then checks against the
+    /// first one's saved state. Only a write that sets a target takes it - a chain or a cycle needs two such writes, and
+    /// the lock puts them one after the other. <c>null</c> when nothing needs locking.
+    /// </summary>
+    private async Task<IDbContextTransaction?> BuildPathLockAsync(int? targetId, CancellationToken ct) =>
+        targetId is null ? null : await db.Database.BeginTransactionAsync(ct);
+
+    /// <summary>
     /// Validates the build path (B-700) and returns the problem, or <c>null</c>. <paramref name="selfId"/> is the
     /// exercise being replaced (<c>null</c> on create). The path is one level deep and stays inside one unit: a
     /// prerequisite of another unit would be the stuff of another lesson, and a chain over two levels has no place
@@ -462,6 +473,7 @@ public abstract class ExerciseControllerBase<TConfig>(PuglingDbContext db, Exerc
             return this.ProblemWithCode(createTagErr.Error, createTagErr.Detail);
         if (await GrammarTopicsProblemAsync(seriesId, body.GrammarTopicIds, ct) is { } createTopicErr)
             return this.ProblemWithCode(createTopicErr.Error, createTopicErr.Detail);
+        await using var createBuildLock = await BuildPathLockAsync(body.BuildTargetExerciseId, ct);
         if (await BuildPathProblemAsync(seriesUnitId, null, body.BuildLevel, body.BuildTargetExerciseId, ct) is { } createBuildErr)
             return this.ProblemWithCode(createBuildErr.Error, createBuildErr.Detail);
         if (await ValidateConfigAsync(seriesId, config, ct) is { } createErr) return this.ProblemWithCode(createErr.Error, createErr.Detail);
@@ -502,6 +514,7 @@ public abstract class ExerciseControllerBase<TConfig>(PuglingDbContext db, Exerc
         SetGrammarLinks(exercise, body.GrammarTopicIds);
         db.Exercises.Add(exercise);
         await db.SaveChangesAsync(ct);
+        if (createBuildLock is not null) await createBuildLock.CommitAsync(ct);
 
         // The creator becomes the first owner (edit/delete/manage right). Without a fid (no creator profile)
         // the exercise stays ownerless like a system exercise - but then reachable only through [Authorize] anyway.
@@ -560,6 +573,7 @@ public abstract class ExerciseControllerBase<TConfig>(PuglingDbContext db, Exerc
             return this.ProblemWithCode(updateTagErr.Error, updateTagErr.Detail);
         if (await GrammarTopicsProblemAsync(seriesId, body.GrammarTopicIds, ct) is { } updateTopicErr)
             return this.ProblemWithCode(updateTopicErr.Error, updateTopicErr.Detail);
+        await using var updateBuildLock = await BuildPathLockAsync(body.BuildTargetExerciseId, ct);
         if (await BuildPathProblemAsync(seriesUnitId, exerciseId, body.BuildLevel, body.BuildTargetExerciseId, ct) is { } updateBuildErr)
             return this.ProblemWithCode(updateBuildErr.Error, updateBuildErr.Detail);
         if (await ValidateConfigAsync(seriesId, config, ct) is { } updateErr) return this.ProblemWithCode(updateErr.Error, updateErr.Detail);
@@ -591,6 +605,7 @@ public abstract class ExerciseControllerBase<TConfig>(PuglingDbContext db, Exerc
         SetInterestLinks(exercise, body.InterestTagIds);
         SetGrammarLinks(exercise, body.GrammarTopicIds);
         await db.SaveChangesAsync(ct);
+        if (updateBuildLock is not null) await updateBuildLock.CommitAsync(ct);
         await AfterSaveAsync(exercise, config, isCreate: false, ct);
 
         // Refresh the navigation after a possibly changed CategoryId so that CategoryName is right.
