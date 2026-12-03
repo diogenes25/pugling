@@ -1,7 +1,7 @@
 import type {
   AchievementDef, UpdateAchievementDto, AchievementStatus, AnswerDto, CategoryResponse, ChildResponse, CreateAchievementDto,
   CreateChildDto, CreateExercisePayload, CreateKlassenarbeitDto, CreateMissionDto, CreatePlanDto, CreateVocabularyDto,
-  UpdateChildDto, SupervisorLink, SupervisorRelation, TimetableEntry, CreateTimetableEntryDto, SchoolAccount, SetSchoolAccountDto, SchoolHomework, SchoolHomeworkImport, Homework, ChildPause, CreateChildPauseDto, DailyEvaluation, DailyPlan, PlannerCutoff, EvaluationProfile, ProblemWord,
+  UpdateChildDto, SupervisorLink, SupervisorRelation, TimetableEntry, TimetableImport, CreateTimetableEntryDto, SchoolAccount, SetSchoolAccountDto, SchoolHomework, SchoolHomeworkImport, Homework, ChildPause, CreateChildPauseDto, DailyEvaluation, DailyPlan, PlannerCutoff, EvaluationProfile, ProblemWord,
   ClozeResponse, CreateClozeDto, UpdateClozeDto,
   ExerciseGrant, ExerciseRating, GrantPermission,
   CreateFeedbackDto, ExerciseFeedbackSummary, FeedbackEntry, FeedbackNotice, FeedbackReceipt,
@@ -436,6 +436,9 @@ export const api = {
     http<TimetableEntry>(`${V1}/supervisor/children/${childId}/timetable`, "POST", dto),
   removeTimetableEntry: (childId: number, entryId: number) =>
     http<void>(`${V1}/supervisor/children/${childId}/timetable/${entryId}`, "DELETE"),
+  // B-1445: Stundenplan aus WebUntis übernehmen; ersetzt nur die WebUntis-Einträge, eigene bleiben.
+  importSchoolTimetable: (childId: number) =>
+    http<TimetableImport>(`${V1}/supervisor/children/${childId}/timetable/school-import`, "POST"),
   // Schulzugang (B-654): WebUntis je Kind. Das Passwort ist nur schreibbar; leer beim Ändern = das gespeicherte bleibt.
   childSchoolAccount: (childId: number) =>
     http<SchoolAccount>(`${V1}/supervisor/children/${childId}/school-account`),

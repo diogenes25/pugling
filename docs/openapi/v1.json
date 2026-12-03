@@ -10410,6 +10410,94 @@
         }
       }
     },
+    "/api/v1/supervisor/children/{childId}/timetable/school-import": {
+      "post": {
+        "tags": [
+          "Supervisor \u2013 Timetable"
+        ],
+        "summary": "Takes the timetable over from the child\u0027s WebUntis (B-1445): the next seven days, one entry per weekday and subject,\nmarked \u0060WebUntis\u0060. A repeated import replaces only those; entries made by hand stay and are not doubled. Lessons whose\nsubject matches no Pugling subject are listed in \u0060unmatchedSubjects\u0060. Without a working school access the\ntimetable stays as it is.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimetableImportResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/student/children/{childId}/class-tests/upcoming": {
       "get": {
         "tags": [
@@ -40230,6 +40318,7 @@
           "childId",
           "dayOfWeek",
           "id",
+          "source",
           "subjectId",
           "subjectName"
         ],
@@ -40270,9 +40359,18 @@
               "null",
               "string"
             ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/TimetableSource"
+          },
+          "topic": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
-        "description": "A timetable entry: subject on a weekday."
+        "description": "A timetable entry: subject on a weekday. \u0060Source\u0060 says who wrote it (an import replaces only its own source);\n\u0060Topic\u0060 is the lesson text the school lists, if any (B-1445)."
       },
       "ErrorKindCount": {
         "required": [
@@ -56657,6 +56755,36 @@
           }
         },
         "description": "A textbook series (\u0022Access\u0022) including its own permission view. \u0060Slug\u0060 is the normalized, globally\nunique and immutable key of the series, \u0060IsOwn\u0060 says whether the calling account may\nchange it, \u0060UnitCount\u0060 counts the stored units across all volumes. \u0060GradeMin\u0060/\u0060GradeMax\u0060\naggregate the volumes actually present (\u0060SeriesUnit.Grade\u0060) - \u0060null\u0060 when no unit carries one."
+      },
+      "TimetableImportResponse": {
+        "required": [
+          "entries",
+          "unmatchedSubjects"
+        ],
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntryResponse"
+            }
+          },
+          "unmatchedSubjects": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "Result of taking the timetable over from WebUntis (B-1445): the child\u0027s whole timetable afterwards, and the school\u0027s\nsubject names no Pugling subject matched - those lessons were left out, not guessed."
+      },
+      "TimetableSource": {
+        "enum": [
+          "Manual",
+          "WebUntis"
+        ],
+        "type": "string",
+        "description": "Where a timetable entry came from; a further import way (a file, B-1446) adds its own value.\n\nAllowed values: Manual, WebUntis."
       },
       "TodayResponse": {
         "required": [

@@ -56,6 +56,13 @@ public sealed record WebUntisLogin(string Server, string School, string UserName
 public sealed record WebUntisHomework(long Id, string Subject, string? Teacher, DateOnly AssignedOn, DateOnly DueOn, string Text,
     string? Remark, bool Completed, IReadOnlyList<long> ElementIds);
 
+/// <summary>One lesson of the timetable as WebUntis lists it (B-1445).</summary>
+/// <param name="Day">The school day of the lesson.</param>
+/// <param name="Subject">The subject's short name, e.g. <c>Franz.</c>.</param>
+/// <param name="SubjectLong">The subject's long name, e.g. <c>Französisch</c>, if listed.</param>
+/// <param name="Text">The lesson text WebUntis keeps for the lesson (<c>lstext</c>), if any - the only topic it offers.</param>
+public sealed record WebUntisLesson(DateOnly Day, string Subject, string? SubjectLong, string? Text);
+
 /// <summary>Why a fetch from WebUntis failed - each maps to its own API error code.</summary>
 public enum SchoolConnectorFailure
 {
@@ -82,6 +89,14 @@ public interface IWebUntisConnector
     /// <summary>All homework the login sees between <paramref name="from"/> and <paramref name="to"/> (both inclusive).</summary>
     /// <exception cref="SchoolConnectorException">Login rejected, school unreachable or an unreadable answer.</exception>
     Task<IReadOnlyList<WebUntisHomework>> FetchHomeworkAsync(WebUntisLogin login, DateOnly from, DateOnly to, CancellationToken ct);
+
+    /// <summary>
+    /// The lessons of the student <paramref name="studentId"/> between <paramref name="from"/> and <paramref name="to"/> (both
+    /// inclusive), cancelled ones left out (B-1445).
+    /// </summary>
+    /// <exception cref="SchoolConnectorException">Login rejected, school unreachable or an unreadable answer.</exception>
+    Task<IReadOnlyList<WebUntisLesson>> FetchTimetableAsync(WebUntisLogin login, int studentId, DateOnly from, DateOnly to,
+        CancellationToken ct);
 }
 
 /// <summary>
@@ -97,9 +112,71 @@ public sealed partial class WebUntisConnector(HttpClient http, IOptions<WebUntis
     /// <summary>The JSON-RPC error codes of WebUntis for a wrong user name or password and for an unknown school name.</summary>
     private const int BadCredentialsCode = -8504, InvalidSchoolCode = -8500;
 
+    /// <summary>The element type WebUntis gives a student in <c>getTimetable</c>.</summary>
+    private const int StudentElementType = 5;
+
     /// <inheritdoc />
-    public async Task<IReadOnlyList<WebUntisHomework>> FetchHomeworkAsync(WebUntisLogin login, DateOnly from, DateOnly to,
-        CancellationToken ct)
+    public Task<IReadOnlyList<WebUntisHomework>> FetchHomeworkAsync(WebUntisLogin login, DateOnly from, DateOnly to,
+        CancellationToken ct) =>
+        WithSessionAsync(login, "homework", async (baseUri, _, cookies, token) =>
+        {
+            var url = new Uri(baseUri,
+                $"api/homeworks/lessons?startDate={from.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}" +
+                $"&endDate={to.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}");
+            using var request = new HttpRequestMessage(HttpMethod.Get, url);
+            request.Headers.Add("Cookie", cookies);
+            request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+            using var response = await http.SendAsync(request, token);
+            if (!response.IsSuccessStatusCode)
+                throw new SchoolConnectorException(SchoolConnectorFailure.Unreachable,
+                    $"WebUntis answered the homework request with {(int)response.StatusCode}.");
+            return WebUntisHomeworkParser.Parse(await response.Content.ReadAsStringAsync(token));
+        }, ct);
+
+    /// <inheritdoc />
+    /// <remarks>
+    /// Over the documented JSON-RPC method <c>getTimetable</c> with the student as element (type 5) - the same path and session
+    /// as <c>authenticate</c>. Not yet probed against the school; the parents' login is known to see the timetable (B-651).
+    /// </remarks>
+    public Task<IReadOnlyList<WebUntisLesson>> FetchTimetableAsync(WebUntisLogin login, int studentId, DateOnly from, DateOnly to,
+        CancellationToken ct) =>
+        WithSessionAsync(login, "timetable", async (_, rpc, cookies, token) =>
+        {
+            var payload = new JsonObject
+            {
+                ["id"] = Client,
+                ["method"] = "getTimetable",
+                ["jsonrpc"] = "2.0",
+                ["params"] = new JsonObject
+                {
+                    ["options"] = new JsonObject
+                    {
+                        ["element"] = new JsonObject { ["id"] = studentId, ["type"] = StudentElementType },
+                        ["startDate"] = int.Parse(from.ToString("yyyyMMdd", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture),
+                        ["endDate"] = int.Parse(to.ToString("yyyyMMdd", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture),
+                        ["showLsText"] = true,
+                        ["subjectFields"] = new JsonArray("name", "longname"),
+                    },
+                },
+            };
+            using var request = new HttpRequestMessage(HttpMethod.Post, rpc)
+            {
+                Content = new StringContent(payload.ToJsonString(), Encoding.UTF8, "application/json"),
+            };
+            request.Headers.Add("Cookie", cookies);
+            using var response = await http.SendAsync(request, token);
+            if (!response.IsSuccessStatusCode)
+                throw new SchoolConnectorException(SchoolConnectorFailure.Unreachable,
+                    $"WebUntis answered the timetable request with {(int)response.StatusCode}.");
+            return WebUntisTimetableParser.Parse(await response.Content.ReadAsStringAsync(token));
+        }, ct);
+
+    /// <summary>
+    /// Logs in, runs <paramref name="fetch"/> with the session's cookies and logs out again - whatever the fetch did. A transport
+    /// failure or our own timeout becomes <see cref="SchoolConnectorFailure.Unreachable"/>.
+    /// </summary>
+    private async Task<T> WithSessionAsync<T>(WebUntisLogin login, string what,
+        Func<Uri, Uri, string, CancellationToken, Task<T>> fetch, CancellationToken ct)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(TimeSpan.FromSeconds(Math.Max(1, options.Value.TimeoutSeconds)));
@@ -118,22 +195,11 @@ public sealed partial class WebUntisConnector(HttpClient http, IOptions<WebUntis
 
         try
         {
-            var url = new Uri(baseUri,
-                $"api/homeworks/lessons?startDate={from.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}" +
-                $"&endDate={to.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}");
-            using var request = new HttpRequestMessage(HttpMethod.Get, url);
-            request.Headers.Add("Cookie", cookies);
-            request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-            using var response = await http.SendAsync(request, timeout.Token);
-            if (!response.IsSuccessStatusCode)
-                throw new SchoolConnectorException(SchoolConnectorFailure.Unreachable,
-                    $"WebUntis answered the homework request with {(int)response.StatusCode}.");
-            var body = await response.Content.ReadAsStringAsync(timeout.Token);
-            return WebUntisHomeworkParser.Parse(body);
+            return await fetch(baseUri, rpc, cookies, timeout.Token);
         }
         catch (Exception ex) when (IsTransport(ex, ct))
         {
-            throw new SchoolConnectorException(SchoolConnectorFailure.Unreachable, "WebUntis did not answer the homework request.", ex);
+            throw new SchoolConnectorException(SchoolConnectorFailure.Unreachable, $"WebUntis did not answer the {what} request.", ex);
         }
         finally
         {

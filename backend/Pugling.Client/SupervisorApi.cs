@@ -379,6 +379,10 @@ public sealed class SupervisorApi(HttpClient http)
     public Task<SchoolHomeworkImportResponse> ImportSchoolHomeworkAsync(int childId, CancellationToken ct = default) =>
         Http.PostAsync<SchoolHomeworkImportResponse>($"{Root}/children/{childId}/school-homework/import", null, ct);
 
+    /// <summary>Takes the child's timetable over from WebUntis (B-1445); entries made by hand stay.</summary>
+    public Task<TimetableImportResponse> ImportSchoolTimetableAsync(int childId, CancellationToken ct = default) =>
+        Http.PostAsync<TimetableImportResponse>($"{Root}/children/{childId}/timetable/school-import", null, ct);
+
     /// <summary>The child's homework with its hand-ins, latest due day first.</summary>
     public Task<IReadOnlyList<HomeworkResponse>> ListHomeworkAsync(int childId, int? take = null, CancellationToken ct = default) =>
         Http.GetAsync<IReadOnlyList<HomeworkResponse>>($"{Root}/children/{childId}/homework" + PuglingHttp.Query(("take", take)), ct);

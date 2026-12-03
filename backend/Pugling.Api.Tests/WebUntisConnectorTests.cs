@@ -276,6 +276,83 @@ public class WebUntisConnectorTests
         Assert.Contains("eltern.test", Login.ToString(), StringComparison.Ordinal);
     }
 
+    /// <summary>Shape of the JSON-RPC <c>getTimetable</c> answer (B-1445), made up after the documented interface.</summary>
+    private const string TimetableFixture = """
+        {
+          "jsonrpc": "2.0", "id": "pugling",
+          "result": [
+            { "id": 1, "date": 20261207, "startTime": 800, "endTime": 845, "su": [ { "id": 11, "name": "E", "longname": "Englisch" } ],
+              "lstext": "  Unit 3 Grammar ", "kl": [], "te": [] },
+            { "id": 2, "date": "20261207", "startTime": 855, "endTime": 940, "su": [ { "id": 12, "name": "Franz." } ] },
+            { "id": 3, "date": 20261208, "startTime": 800, "endTime": 845, "su": [ { "id": 13, "name": "M", "longname": "Mathe" } ],
+              "code": "cancelled" },
+            { "id": 4, "date": 20261208, "startTime": 1000, "endTime": 1045, "su": [], "lstext": "Wandertag" },
+            null
+          ]
+        }
+        """;
+
+    [Fact]
+    public void Stundenplan_Parser_Liest_Datum_Fach_Und_Text_Ohne_Ausfall()
+    {
+        var lessons = WebUntisTimetableParser.Parse(TimetableFixture);
+
+        // Rot: a cancelled lesson taken along, or a period without subject (an event) read as a lesson.
+        Assert.Equal(2, lessons.Count);
+        Assert.Equal(new WebUntisLesson(new DateOnly(2026, 12, 7), "E", "Englisch", "Unit 3 Grammar"), lessons[0]);
+        Assert.Equal(new WebUntisLesson(new DateOnly(2026, 12, 7), "Franz.", null, null), lessons[1]);
+    }
+
+    [Theory]
+    [InlineData("""{"jsonrpc":"2.0","id":"pugling","error":{"code":-8509,"message":"no right"}}""")]
+    [InlineData("""{"jsonrpc":"2.0","id":"pugling","result":{"x":1}}""")]
+    [InlineData("""{"jsonrpc":"2.0","id":"pugling","result":[{"su":[{"name":"E"}]}]}""")]
+    [InlineData("[]")]
+    public void Stundenplan_In_Fremder_Form_Ist_Unreachable(string body)
+    {
+        var ex = Assert.Throws<SchoolConnectorException>(() => WebUntisTimetableParser.Parse(body));
+        // An RPC error after a good login must not lock the stored login out (LoginFailed would).
+        Assert.Equal(SchoolConnectorFailure.Unreachable, ex.Failure);
+    }
+
+    [Fact]
+    public async Task Stundenplan_Abruf_Fragt_GetTimetable_Fuer_Den_Schueler_Mit_Der_Sitzung()
+    {
+        var (connector, handler) = Connector((r, b) =>
+            IsRpc(r, b, "authenticate") ? Json("""{"jsonrpc":"2.0","id":"pugling","result":{"sessionId":"S3SS10N","personType":12}}""")
+            : IsRpc(r, b, "logout") ? Json("""{"jsonrpc":"2.0","id":"pugling","result":null}""")
+            : IsRpc(r, b, "getTimetable") ? Json(TimetableFixture)
+            : new HttpResponseMessage(HttpStatusCode.NotFound));
+
+        var lessons = await connector.FetchTimetableAsync(Login, 4711, new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 13),
+            CancellationToken.None);
+
+        Assert.Equal(2, lessons.Count);
+        Assert.Equal(3, handler.Requests.Count);
+        var fetch = handler.Requests[1];
+        Assert.Equal("https://nessa.webuntis.com/WebUntis/jsonrpc.do?school=test-gym", fetch.Uri);
+        Assert.Contains("\"element\":{\"id\":4711,\"type\":5}", fetch.Body, StringComparison.Ordinal);
+        Assert.Contains("\"startDate\":20261207", fetch.Body, StringComparison.Ordinal);
+        Assert.Contains("\"endDate\":20261213", fetch.Body, StringComparison.Ordinal);
+        Assert.Contains("JSESSIONID=S3SS10N", fetch.Cookie, StringComparison.Ordinal);
+        Assert.Contains("\"method\":\"logout\"", handler.Requests[2].Body, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Stundenplan_Abruf_Meldet_Auch_Nach_Fehler_Ab()
+    {
+        var (connector, handler) = Connector((r, b) =>
+            IsRpc(r, b, "authenticate") ? Json("""{"jsonrpc":"2.0","id":"pugling","result":{"sessionId":"S3SS10N"}}""")
+            : IsRpc(r, b, "logout") ? Json("""{"jsonrpc":"2.0","id":"pugling","result":null}""")
+            : new HttpResponseMessage(HttpStatusCode.InternalServerError));
+
+        var ex = await Assert.ThrowsAsync<SchoolConnectorException>(() => connector.FetchTimetableAsync(Login, 4711,
+            new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 13), CancellationToken.None));
+
+        Assert.Equal(SchoolConnectorFailure.Unreachable, ex.Failure);
+        Assert.Contains("\"method\":\"logout\"", handler.Requests[^1].Body, StringComparison.Ordinal);
+    }
+
     /// <summary>One recorded request: its URI, body and Cookie header, read before the message is disposed.</summary>
     private sealed record Recorded(string Uri, string Body, string Cookie);
 

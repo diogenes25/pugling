@@ -14,6 +14,16 @@ public class TimetableEntry
     public DayOfWeek DayOfWeek { get; set; }
     /// <summary>Optional time of day as free text (e.g. "Nachmittag").</summary>
     public string? TimeOfDay { get; set; }
+
+    /// <summary>
+    /// Where the entry came from (B-1445): an import replaces only the entries of its own source, so the supervisor's own
+    /// entries survive every re-import.
+    /// </summary>
+    public TimetableSource Source { get; set; } = TimetableSource.Manual;
+
+    /// <summary>The lesson text the school lists for this lesson (WebUntis <c>lstext</c>), if any - the school's topic.</summary>
+    public string? Topic { get; set; }
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 

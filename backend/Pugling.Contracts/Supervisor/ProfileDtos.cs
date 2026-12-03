@@ -67,8 +67,18 @@ public record UpdateTextbookDto(string? Title, string? SubjectName, int? Subject
     bool ClearSeries = false, bool ClearUnit = false,
     bool ClearSubject = false, bool ClearGrade = false);
 
-/// <summary>A timetable entry: subject on a weekday.</summary>
-public record EntryResponse(int Id, int ChildId, int SubjectId, string SubjectName, DayOfWeek DayOfWeek, string? TimeOfDay);
+/// <summary>
+/// A timetable entry: subject on a weekday. <c>Source</c> says who wrote it (an import replaces only its own source);
+/// <c>Topic</c> is the lesson text the school lists, if any (B-1445).
+/// </summary>
+public record EntryResponse(int Id, int ChildId, int SubjectId, string SubjectName, DayOfWeek DayOfWeek, string? TimeOfDay,
+    TimetableSource Source, string? Topic);
+
+/// <summary>
+/// Result of taking the timetable over from WebUntis (B-1445): the child's whole timetable afterwards, and the school's
+/// subject names no Pugling subject matched - those lessons were left out, not guessed.
+/// </summary>
+public record TimetableImportResponse(IReadOnlyList<EntryResponse> Entries, IReadOnlyList<string> UnmatchedSubjects);
 
 /// <summary>Input for entering a subject on a weekday.</summary>
 public record CreateEntryDto(int SubjectId, DayOfWeek DayOfWeek, string? TimeOfDay);

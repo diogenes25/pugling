@@ -99,17 +99,41 @@ public class SchoolHomeworkService(PuglingDbContext db, IDataProtectionProvider 
         if (end.DayNumber - start.DayNumber >= MaxRangeDays)
             return Fail<IReadOnlyList<SchoolHomeworkResponse>>(ApiErrors.ValidationError, $"The period may span at most {MaxRangeDays} days.");
 
+        var fetched = await WithSchoolLoginAsync(childId,
+            (login, _, token) => connector.FetchHomeworkAsync(login, start, end, token), ct);
+        if (fetched.Error is { } failed) return Fail<IReadOnlyList<SchoolHomeworkResponse>>(failed, fetched.Detail!);
+        var (account, homework) = fetched.Value;
+
+        var subjects = await SubjectIdsByNameAsync(ct);
+        var list = homework
+            .Where(h => h.ElementIds.Contains(account.StudentId))
+            .OrderBy(h => h.DueOn).ThenBy(h => h.Id)
+            .Select(h => new SchoolHomeworkResponse(h.Id, h.Subject, subjects.TryGetValue(h.Subject.Trim(), out var id) ? id : null,
+                h.Teacher, h.AssignedOn, h.DueOn, h.Text, h.Remark, h.Completed, !h.Completed && h.DueOn < today))
+            .ToList();
+        return new(list);
+    }
+
+    /// <summary>
+    /// Runs one fetch against the child's WebUntis with the stored login, behind every guard of the access: it exists, its host
+    /// is still allowed, its login was not rejected before, its password is readable. A failed fetch maps to
+    /// <c>school_login_failed</c> or <c>school_unreachable</c>; the outcome is noted on the access either way. Shared by the
+    /// homework (B-654) and the timetable (B-1445), so both treat a wrong password the same way.
+    /// </summary>
+    public async Task<Outcome<(SchoolAccount Account, T Result)>> WithSchoolLoginAsync<T>(int childId,
+        Func<WebUntisLogin, SchoolAccount, CancellationToken, Task<T>> fetch, CancellationToken ct)
+    {
         var account = await db.SchoolAccounts.AsNoTracking().FirstOrDefaultAsync(a => a.ChildId == childId, ct);
         if (account is null)
-            return Fail<IReadOnlyList<SchoolHomeworkResponse>>(ApiErrors.SchoolAccountMissing,
+            return Fail<(SchoolAccount, T)>(ApiErrors.SchoolAccountMissing,
                 "The child has no school access. Set it up first (PUT school-account).");
         // The host rule is checked again here, not only on saving: a tightened rule must stop a stored access from sending the
         // password to a host it no longer allows.
         if (!IsAllowedServer(account.Server))
-            return Fail<IReadOnlyList<SchoolHomeworkResponse>>(ApiErrors.ValidationError,
+            return Fail<(SchoolAccount, T)>(ApiErrors.ValidationError,
                 $"The stored server is not under {options.Value.AllowedHostSuffix}. Set the school access again.");
         if (account.LastFetchError == ApiErrors.SchoolLoginFailed.Code)
-            return Fail<IReadOnlyList<SchoolHomeworkResponse>>(ApiErrors.SchoolLoginFailed, LoginFailedDetail);
+            return Fail<(SchoolAccount, T)>(ApiErrors.SchoolLoginFailed, LoginFailedDetail);
 
         string password;
         try
@@ -119,15 +143,14 @@ public class SchoolHomeworkService(PuglingDbContext db, IDataProtectionProvider 
         catch (CryptographicException)
         {
             await NoteAsync(account, ApiErrors.SchoolSecretLost.Code, CancellationToken.None);
-            return Fail<IReadOnlyList<SchoolHomeworkResponse>>(ApiErrors.SchoolSecretLost,
+            return Fail<(SchoolAccount, T)>(ApiErrors.SchoolSecretLost,
                 "The stored password can no longer be read. Set the password of the school access again.");
         }
 
-        IReadOnlyList<WebUntisHomework> fetched;
+        T result;
         try
         {
-            fetched = await connector.FetchHomeworkAsync(new WebUntisLogin(account.Server, account.School, account.UserName, password),
-                start, end, ct);
+            result = await fetch(new WebUntisLogin(account.Server, account.School, account.UserName, password), account, ct);
         }
         catch (SchoolConnectorException ex)
         {
@@ -137,23 +160,18 @@ public class SchoolHomeworkService(PuglingDbContext db, IDataProtectionProvider 
                 ? (ApiErrors.SchoolLoginFailed, LoginFailedDetail)
                 : (ApiErrors.SchoolUnreachable, "The school's WebUntis is not reachable right now. Try again later.");
             await NoteAsync(account, error.Code, CancellationToken.None);
-            return Fail<IReadOnlyList<SchoolHomeworkResponse>>(error, detail);
+            return Fail<(SchoolAccount, T)>(error, detail);
         }
 
-        var subjects = (await db.Subjects.AsNoTracking().OrderBy(s => s.Id).Select(s => new { s.Id, s.Name }).ToListAsync(ct))
+        await NoteAsync(account, null, CancellationToken.None);
+        return new((account, result));
+    }
+
+    /// <summary>Pugling subjects by name, case ignored; of two subjects with one name the older wins, as on every read.</summary>
+    public async Task<Dictionary<string, int>> SubjectIdsByNameAsync(CancellationToken ct) =>
+        (await db.Subjects.AsNoTracking().OrderBy(s => s.Id).Select(s => new { s.Id, s.Name }).ToListAsync(ct))
             .GroupBy(s => s.Name.Trim(), StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => g.First().Id, StringComparer.OrdinalIgnoreCase);
-
-        var list = fetched
-            .Where(h => h.ElementIds.Contains(account.StudentId))
-            .OrderBy(h => h.DueOn).ThenBy(h => h.Id)
-            .Select(h => new SchoolHomeworkResponse(h.Id, h.Subject, subjects.TryGetValue(h.Subject.Trim(), out var id) ? id : null,
-                h.Teacher, h.AssignedOn, h.DueOn, h.Text, h.Remark, h.Completed, !h.Completed && h.DueOn < today))
-            .ToList();
-
-        await NoteAsync(account, null, CancellationToken.None);
-        return new(list);
-    }
 
     /// <summary>Whether the host is the allowed domain or below it - a bare host name, nothing else.</summary>
     private bool IsAllowedServer(string server)

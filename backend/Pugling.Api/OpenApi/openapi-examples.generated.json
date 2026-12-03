@@ -1230,7 +1230,7 @@
     "role": "father",
     "requestBodyJson": "{\n  \u0022subjectId\u0022: 5,\n  \u0022dayOfWeek\u0022: \u0022Tuesday\u0022,\n  \u0022timeOfDay\u0022: \u0022Nachmittag\u0022\n}",
     "expectedStatus": 201,
-    "responseBodyJson": "{\n  \u0022id\u0022: 1,\n  \u0022childId\u0022: 1,\n  \u0022subjectId\u0022: 5,\n  \u0022subjectName\u0022: \u0022Doku-Fach\u0022,\n  \u0022dayOfWeek\u0022: \u0022Tuesday\u0022,\n  \u0022timeOfDay\u0022: \u0022Nachmittag\u0022\n}",
+    "responseBodyJson": "{\n  \u0022id\u0022: 1,\n  \u0022childId\u0022: 1,\n  \u0022subjectId\u0022: 5,\n  \u0022subjectName\u0022: \u0022Doku-Fach\u0022,\n  \u0022dayOfWeek\u0022: \u0022Tuesday\u0022,\n  \u0022timeOfDay\u0022: \u0022Nachmittag\u0022,\n  \u0022source\u0022: \u0022Manual\u0022,\n  \u0022topic\u0022: null\n}",
     "isError": false,
     "expectedCode": null
   },

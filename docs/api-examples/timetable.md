@@ -27,7 +27,9 @@ Response — `HTTP 201`:
   "subjectId": 5,
   "subjectName": "Doku-Fach",
   "dayOfWeek": "Tuesday",
-  "timeOfDay": "Nachmittag"
+  "timeOfDay": "Nachmittag",
+  "source": "Manual",
+  "topic": null
 }
 ```
 

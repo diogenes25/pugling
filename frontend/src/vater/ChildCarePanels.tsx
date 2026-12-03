@@ -6,7 +6,7 @@ import { confirmAction } from "../lib/ui";
 import { useAction } from "../lib/useAction";
 import { useAsync } from "../lib/useAsync";
 import type {
-  ChildPause, ChildResponse, SubjectResponse, SupervisorLink, SupervisorRelation, TimetableEntry, UpdateChildDto, Weekday,
+  ChildPause, ChildResponse, SubjectResponse, SupervisorLink, SupervisorRelation, TimetableEntry, TimetableImport, UpdateChildDto, Weekday,
 } from "../lib/types";
 import { AddPanel } from "../components/AddPanel";
 import { ListenAusfall } from "../components/ListenAusfall";
@@ -137,6 +137,17 @@ export function TimetableSection({ childId, subjects }: { childId: number; subje
     if (await action.run(() => api.removeTimetableEntry(childId, entry.id))) entries.reload();
   }
 
+  // B-1445: übernimmt die nächsten sieben Schultage aus WebUntis; eigene Einträge bleiben stehen.
+  async function importFromSchool() {
+    const r = await action.runFor<TimetableImport>(() => api.importSchoolTimetable(childId));
+    if (!r) return;
+    const fromSchool = r.entries.filter((e) => e.source === "WebUntis").length;
+    action.succeed(r.unmatchedSubjects.length === 0
+      ? `Aus WebUntis übernommen: ${fromSchool} Einträge.`
+      : `Aus WebUntis übernommen: ${fromSchool} Einträge. Ohne passendes Fach ausgelassen: ${r.unmatchedSubjects.join(", ")}.`);
+    entries.reload();
+  }
+
   // Nach Wochentag gruppieren: der Plan wird als Woche gelesen, nicht als flache Liste.
   const byDay = WEEKDAYS
     .map((d) => ({ ...d, items: (entries.data ?? []).filter((e) => e.dayOfWeek === d.value) }))
@@ -150,6 +161,16 @@ export function TimetableSection({ childId, subjects }: { childId: number; subje
         KI-Creator) zu entscheiden, worauf heute der Schwerpunkt liegt.
       </p>
 
+      <div className="row" style={{ gap: 8, marginBottom: 8 }}>
+        <button type="button" className="btn btn-ghost inline-btn" style={{ width: "auto" }} disabled={action.busy}
+          onClick={importFromSchool}>
+          Aus WebUntis übernehmen
+        </button>
+        <span className="muted">
+          Liest die nächsten sieben Tage aus dem Schulzugang des Kindes. Ersetzt nur Einträge aus WebUntis – was du selbst
+          eingetragen hast, bleibt.
+        </span>
+      </div>
       <ListenAusfall was="Die Stundenplan-Einträge" fehler={entries.error} laedt={entries.loading} onRetry={entries.reload} schluessel={childId} />
       {entries.data && (byDay.length === 0
         ? <p className="muted">Noch nichts eingetragen.</p>
@@ -159,8 +180,9 @@ export function TimetableSection({ childId, subjects }: { childId: number; subje
               <div key={d.value} className="row" style={{ gap: 8, alignItems: "baseline", flexWrap: "wrap" }}>
                 <span style={{ minWidth: 110, fontWeight: 600 }}>{d.label}</span>
                 {d.items.map((e) => (
-                  <span key={e.id} className="token">
+                  <span key={e.id} className="token" title={e.topic ?? undefined}>
                     {e.subjectName}{e.timeOfDay ? ` · ${e.timeOfDay}` : ""}
+                    {e.source === "WebUntis" && <span className="muted"> · WebUntis</span>}
                     <button type="button" aria-label={`${e.subjectName} am ${d.label} entfernen`}
                       disabled={action.busy} onClick={() => remove(e)}>×</button>
                   </span>

@@ -387,11 +387,27 @@ public sealed class FakeWebUntisConnector : IWebUntisConnector
     /// <summary>The last day of the last fetch.</summary>
     public DateOnly LastTo { get; private set; }
 
+    /// <summary>The answer of the next timetable fetch (B-1445); it may throw a <see cref="SchoolConnectorException"/>.</summary>
+    public Func<WebUntisLogin, int, DateOnly, DateOnly, IReadOnlyList<WebUntisLesson>> NextTimetable { get; set; } = (_, _, _, _) => [];
+
+    /// <summary>The student id of the last timetable fetch.</summary>
+    public int LastStudentId { get; private set; }
+
     /// <summary>Forgets the last call and answers with an empty list again (tests of a class share the host).</summary>
     public FakeWebUntisConnector Reset()
     {
         (Next, LastLogin, LastFrom, LastTo, Calls) = ((_, _, _) => [], null, default, default, 0);
+        (NextTimetable, LastStudentId) = ((_, _, _, _) => [], 0);
         return this;
+    }
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<WebUntisLesson>> FetchTimetableAsync(WebUntisLogin login, int studentId, DateOnly from, DateOnly to,
+        CancellationToken ct)
+    {
+        (LastLogin, LastStudentId, LastFrom, LastTo) = (login, studentId, from, to);
+        Calls++;
+        return Task.FromResult(NextTimetable(login, studentId, from, to));
     }
 
     /// <inheritdoc />

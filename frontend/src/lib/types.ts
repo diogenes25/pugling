@@ -282,6 +282,7 @@ export type Weekday = S["DayOfWeek"];
 export type CreateTimetableEntryDto = S["CreateEntryDto"];
 
 export type TimetableEntry = S["EntryResponse"];
+export type TimetableImport = S["TimetableImportResponse"];
 // Schulzugang (B-654/B-655): das Passwort geht nur hinein, die Antwort trägt es nie.
 export type SchoolAccount = S["SchoolAccountResponse"];
 export type SetSchoolAccountDto = S["SetSchoolAccountDto"];

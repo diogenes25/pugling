@@ -19,10 +19,9 @@ namespace Pugling.Api.Controllers.Supervisor;
 // Side effect and intent: on someone else's child the filter answers **404** instead of 403 - like every
 // other child-scoped controller, so other people's child ids cannot be enumerated through status codes.
 [ServiceFilter(typeof(ChildOwnershipFilter))]
-public class TimetableController(PuglingDbContext db) : ControllerBase
+public class TimetableController(PuglingDbContext db, SchoolTimetableService schoolTimetable) : ControllerBase
 {
-    static EntryResponse Map(TimetableEntry t) =>
-        new(t.Id, t.ChildId, t.SubjectId, t.Subject!.Name, t.DayOfWeek, t.TimeOfDay);
+    static EntryResponse Map(TimetableEntry t) => SchoolTimetableService.Map(t);
 
     /// <summary>Timetable of the child.</summary>
     [HttpGet]
@@ -66,5 +65,23 @@ public class TimetableController(PuglingDbContext db) : ControllerBase
         db.TimetableEntries.Remove(entry);
         await db.SaveChangesAsync(ct);
         return NoContent();
+    }
+
+    /// <summary>
+    /// Takes the timetable over from the child's WebUntis (B-1445): the next seven days, one entry per weekday and subject,
+    /// marked <c>WebUntis</c>. A repeated import replaces only those; entries made by hand stay and are not doubled. Lessons whose
+    /// subject matches no Pugling subject are listed in <c>unmatchedSubjects</c>. Without a working school access the
+    /// timetable stays as it is.
+    /// </summary>
+    [HttpPost("school-import")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status502BadGateway)]
+    public async Task<ActionResult<TimetableImportResponse>> SchoolImport(int childId, CancellationToken ct)
+    {
+        var outcome = await schoolTimetable.ImportAsync(childId, ct);
+        return outcome.Error is { } error ? this.ProblemWithCode(error, outcome.Detail) : outcome.Value!;
     }
 }
