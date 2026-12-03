@@ -231,6 +231,30 @@ public class EingabefeldJeTeilPfadTests(PuglingWebAppFactory factory) : IClassFi
     }
 
     /// <summary>
+    /// Merge review B-1203, practice: on a lenient position one form of a four-form card with a wrong accent ("quél" as
+    /// the whole answer, no fields) is a plain miss - box 1, no accent slip, no half - as the same form spelled right
+    /// ("quel", one of four) is. Red when the whole-answer accent slip also runs on a card with fields: it folds "quél"
+    /// onto the single meaning "quel" and holds the box.
+    /// </summary>
+    [Fact]
+    public async Task Ueben_Akzentfehler_In_Einer_Form_Einer_Mehrfeld_Karte_Ist_Falsch()
+    {
+        var s = await SetupAsync(startBox: 3, TestStage.FreeText, accentLenient: true);
+        var res = await s.Child.PostAsJsonAsync($"{TestApi.PracticeBase(s.PlanId, s.PositionId)}/{await SessionAsync(s)}/review",
+            new { itemIndex = 0, givenAnswer = "quél", wasKnown = (bool?)null });
+        Assert.True(res.IsSuccessStatusCode, await res.Content.ReadAsStringAsync());
+        var outcome = await res.Content.ReadFromJsonAsync<JsonElement>();
+
+        Assert.False(outcome.GetProperty("wasCorrect").GetBoolean());
+        Assert.False(outcome.GetProperty("accentSlip").GetBoolean());
+        Assert.False(outcome.GetProperty("partlyRight").GetBoolean());
+        Assert.Equal(1, Progress(s.PositionId, 0).Box);
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+        Assert.False(db.ItemReviewEvents.Any(e => e.PlanPositionId == s.PositionId && e.AccentSlip));
+    }
+
+    /// <summary>
     /// Review finding B4: on the choice stage the card shows no fields, so the result has no verdict per field either - the
     /// choice asks the German side, here "rennen, laufen" of two parts. Red when the grading splits the chosen option into
     /// parts (two verdicts for a card with buttons).
