@@ -223,3 +223,10 @@ neue Route, kein neuer Fehlercode; OpenAPI unverändert.
   Vitest 1688/1688 vor dem Frontend-Re-Review-Fix, danach betroffene Dateien 47/47; E2E (5222/5192) `mehrere-formen`,
   `mischrunde`, `lektion`, `bonus`, `sonderzeichen`: **5 passed** (Zeile gelesen).
 - **Zähler 1b: 4** (Mischrunde-Fund + zwei 🟡 Frontend + ein 🟡 Backend) – unter der Grenze.
+- Rollengang Sohn per API an der Kopie der echten DB (`kopie-server.sh`, :5212, nie :5200): Theodor und Friedrich –
+  Mischrunde gesperrt (`duty_open`, Tagesziele offen). Üben aller Positionen: Mehrfeld-Karten nur in Friedrichs Plan 15
+  „Unité 5 · Wörter Atelier A“ (Pos. 166/168: „ein Boot, ein Schiff / Boote, Schiffe“, „ein Tier / Tiere“, „normal“
+  je 2 Felder). „normal“ + leeres Feld ⇒ `partlyRight`, `fieldResults` [✔, ✘], 0 Münzen, Kasten 5 hält (fällig
+  04.12.). Server danach gestoppt.
+- **B-625 und B-1460 abgenommen** (Commits `bc6a7a1c`, `c5bd9004`). Sprint 1b endet mit Zähler 4 ≤ 5 – weiter mit
+  Sprint 2 (B-638).

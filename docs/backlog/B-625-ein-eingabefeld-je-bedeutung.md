@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/training, rolle/student, lerntechnik/vokabeln]
+tags: [typ/story, status/abgenommen, bereich/training, rolle/student, lerntechnik/vokabeln]
 aliases: [Eingabefeld je Bedeutung, mehrere Übersetzungen getrennt eingeben]
-status: in-arbeit
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: L
@@ -235,3 +235,11 @@ derselben Zerlegung.
   Lernkarte behält **ein** Feld (der Server zerlegt die Zeile); Entscheidung 2 zählt die Lernkarte nicht auf, sie ist
   Einführung, keine Tipp-Stufe. (e) Die Retro-Regel (Aufrufer-/Wertungsstellen-Liste im Brief) landet die
   Orchestrierung nach dem Merge im `pm-loop`.
+- **2026-12-03** — **abgenommen** (Nachtlauf f, Sprint 1b; Commits `bc6a7a1c`, `c5bd9004`). Sieben Review-Funde
+  behoben, Mischrunde zählt eine Teilantwort halb wie im Üben (`MixedReviewOutcome.PartlyRight`, sichtbar „nicht alle
+  Formen – zählt halb“), Bonus binär. Belege: Suite 3216/3216 (Release), Vitest 1688/1688, E2E `mehrere-formen`,
+  `mischrunde`, `lektion`, `bonus`, `sonderzeichen` 5 passed (Ports 5222/5192), Mutanten Backend 11/11 und Frontend
+  7/7 rot am benannten Fall, Re-Review beider Reviewer ohne offenes 🔴/🟡. Rollengang Sohn per API an einer Kopie der
+  echten DB (:5212): Friedrichs Karte „normal“ (Plan 15, Pos. 166) trägt zwei Felder, „normal“ + leer ⇒ halb, ✔/✘,
+  0 Münzen, Kasten 5 hält. Die Mischrunde war in den echten Daten gesperrt (Tagesziele offen) – dort tragen
+  `MischrundeWertungTests` und die E2E. Keine Migration, keine neue Abhängigkeit.

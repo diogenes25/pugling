@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/training, rolle/student, lerntechnik/vokabeln]
+tags: [typ/story, status/abgenommen, bereich/training, rolle/student, lerntechnik/vokabeln]
 aliases: [Akzent-Toleranz je Feld]
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Wunsch
 groesse: S
@@ -45,3 +45,8 @@ schwerer macht? Die Entscheidungen von B-625 und B-624 sagen dazu nichts; der Na
 - **2026-12-02** — als Frage aufgenommen (Nachtlauf f, Review zu B-625).
 - **2026-12-03** — entschieden von der Orchestrierung stellvertretend für den Vater (Antwort 1); geschätzt S, keine
   Migration, kein Vertragsbruch; gebaut im Nachtlauf f, Sprint 1b, zusammen mit den Review-Fixes von B-625.
+- **2026-12-03** — **abgenommen** (Nachtlauf f, Sprint 1b; Commits `bc6a7a1c`, `c5bd9004`): AK 1–3 in
+  `EingabefeldJeTeilTests.Akzent_Je_Feld_Zaehlt_Nur_Zur_Haelfte`, Üben in
+  `EingabefeldJeTeilPfadTests.Ueben_Akzent_Im_Feld_Zaehlt_Auf_Nachsichtiger_Position_Halb`, Mischrunde in
+  `MischrundeWertungTests.Akzentfelder_Zaehlen_Nur_Auf_Milder_Position_Zur_Haelfte`; Mutanten rot, Re-Review ohne
+  offenes 🔴/🟡. Rollengang gemeinsam mit B-625.
