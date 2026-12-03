@@ -63,6 +63,9 @@ Ein eigener Ablageweg: geschützte Auslieferung, Student-Upload, Löschfrist und
    Hausaufgabe ist damit sofort erledigt, ohne Annahme durch den Vater; ein Foto wird dort nicht angeboten. Die Foto-Pflicht
    gilt nur für Hausaufgaben, die der Vater selbst anlegt. Verworfen: Foto-Pflicht für alle; Foto freiwillig; „Ja, erledigt“
    zur Annahme durch den Vater. Vater, 2026-12-02.
+10. **Die erledigte Schul-Hausaufgabe bringt keine Münzen** (Folge von Entscheidung 9): „Ja, erledigt“ wendet nur den Malus ab,
+    das Wallet bleibt unberührt – ein Tipp ohne Nachweis bucht nie Münzen. Verworfen: dieselben Münzen wie bei der Annahme.
+    Vater, 2026-12-03.
 
 ## Akzeptanzkriterien
 
@@ -75,8 +78,13 @@ Nummerierung folgt B-687; die Entscheidung über den Ablageweg ist die Vorausset
    Nachbau fehlt.*
 4. (**neu, aus Entscheidung 1**) Nach Ablauf der Löschfrist ist die Datei weg und die Zeile benennt das („Foto gelöscht“); die Abgabe zählt für den Malus weiter.
    *Rot, wenn die Löschung die Abgabezeile entfernt (dann kostet die Hausaufgabe nachträglich einen Malus) oder die Datei liegen bleibt.*
-5. (**neu, aus B-687 Entscheidung 2**) Eine Abgabe **zählt erst mit mindestens einem Foto**, sobald dieser Teil gebaut ist. *Rot, wenn ein leerer Abgabe-Aufruf
-   den Malus abwendet.*
+5. (**neu, aus B-687 Entscheidung 2**) Eine Abgabe **zählt erst mit mindestens einem Foto**, sobald dieser Teil gebaut ist – für
+   Hausaufgaben, die der Vater anlegt (Entscheidung 9). *Rot, wenn ein leerer Abgabe-Aufruf den Malus abwendet.*
+6. (**neu, aus Entscheidung 9 und 10**) Eine Hausaufgabe aus der Schule bestätigt das Kind ohne Foto
+   (`POST student/homework/{id}/confirmation`); sie ist danach `Done`: endgültig, ohne Annahme, ohne Münzen, und rechtzeitig
+   bestätigt wendet sie den Malus ab. Die Foto-Abgabe lehnt sie ab, die Bestätigung lehnt eine Hausaufgabe vom Vater ab (`400`);
+   Annehmen, Nacharbeit und ein zweites Bestätigen antworten `409 homework_done`. *Rot, wenn die Bestätigung ein Foto verlangt,
+   beim Vater zur Annahme landet, Münzen bucht oder eine Hausaufgabe vom Vater ohne Foto erledigt.*
 
 ## Schätzung
 
@@ -198,3 +206,31 @@ Nachgesehen am 2026-11-20:
 - **2026-12-02** — Vater-Fragen gegrillt: Frage 4 → Entscheidung 8 (je Prüfrunde, wie gebaut). Frage 3 → Entscheidung 9:
   WebUntis-Hausaufgaben ohne Foto, „Ja, erledigt“ erledigt sofort. **Neue Arbeit:** AK 5 gilt nur noch für vom Vater angelegte
   Hausaufgaben; der Server muss die Abgabe ohne Foto für WebUntis-Aufgaben wieder zulassen (heute `400`). `wartet_auf` aufgehoben.
+- **2026-12-03** — Entscheidung 9 gebaut (Nutzer: „bau die Ausnahme ohne Foto gleich ein“), Entscheidung 10 (keine Münzen) im
+  Dialog entschieden. Anlass: nach dem Merge des Nachtlaufs 2026-12-02 nach `main` verlangte die Abgabe für jede Hausaufgabe ein
+  Foto – die WebUntis-Hausaufgaben aus B-1260 (in der echten DB 6 offene) hätten „Ja, erledigt“ verloren. Gebaut: neuer Status
+  `Done`, Feld `fromSchool` (Herkunft über `SchoolHomeworkImport`, keine Migration), eigener Endpunkt `…/confirmation` (ein leeres
+  Multipart-Formular weist ASP.NET schon vor der Action ab), Code `homework_done`, `rewardCoins` 0 für Schul-Hausaufgaben.
+  AK 6 → `SchoolHomeworkImportTests` (`Das_Kind_Bestaetigt_Ohne_Foto_Und_Ist_Fertig`, `Fertige_Schul_Hausaufgabe_Bleibt_Fertig`,
+  `Hausaufgabe_Vom_Vater_Laesst_Sich_Nicht_Ohne_Foto_Bestaetigen`, `Nur_Das_Eigene_Kind_Bestaetigt`); AK 5 hält weiter
+  `HausaufgabenFotoTests`. Mutantenprobe nach dem letzten Edit (`mutant-probe.py`, Debug):
+
+  | Mutante | Stelle | erwartet | gemessen |
+  |---|---|---|---|
+  | B1 Herkunftsprüfung Foto-Abgabe | HomeworkService.cs:99 | red | red |
+  | B2 Herkunftsprüfung Bestätigung | HomeworkService.cs:146 | red | red |
+  | B3 Status `Done` | HomeworkService.cs:149 | red | red |
+  | B5 zweites Bestätigen | HomeworkService.cs:145 | red | red |
+  | B6 Annehmen auf `Done` | HomeworkService.cs:219 | red | red |
+  | B7 Nacharbeit auf `Done` | HomeworkService.cs:262 | red | red |
+  | B8 `fromSchool` in der Antwort | HomeworkService.cs:398 | red | red |
+  | B9 Kind-Filter der Bestätigung | HomeworkService.cs:142 | red | red |
+  | B11 `rewardCoins` 0 | HomeworkService.cs:393 | red | red |
+  | B12 Code `homework_done` | HomeworkService.cs:407 | red | red |
+
+  (B4 maß `AwardedCoins = 0`, das nach dem Review entfiel; die Rollenprüfung des Controllers ist mit der Kind-Id doppelt, eine
+  Mutante allein bliebe grün – der 403-Fall prüft beide zusammen.) Reviewer `pugling-reviewer` und `frontend-reviewer`: kein
+  Blocker; eingearbeitet eigener Code statt `homework_accepted` (dessen Text nannte gebuchte Münzen), `rewardCoins` 0,
+  Ownership-/Rollen-Test, Vater-Texte, „Sende…“, Notiz bei `Done` ausgeblendet. Offen gelassen: Alt-Zeilen einer
+  Schul-Hausaufgabe mit Fotos oder in `Submitted` (Löschfrist, Wettlauf mit der Annahme) – die echte DB hat keine (6 Importe, alle
+  `Open`, keine Abgabe); kein E2E für den Bestätigungs-Weg; gleichnamige Knöpfe bei zwei Fächern (wie „Abgeben“).

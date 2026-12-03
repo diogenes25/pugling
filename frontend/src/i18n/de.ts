@@ -127,7 +127,7 @@ export const de = {
       secureWords_other: "{{secure}} von {{count}} Wörtern sicher",
       noMeasure: "Für diese Arbeit gibt es kein Wörter-Maß.",
     },
-    // Die Hausaufgaben aus der Schule (B-1260): das Kind bestätigt je Fach mit „Ja“.
+    // Die Hausaufgaben (B-1260, B-763): vom Vater angelegte gibt das Kind mit Foto ab, die aus der Schule bestätigt es mit „Ja, erledigt“.
     homework: {
       label: "Hausaufgaben",
       question: "Hast du deine Hausaufgaben gemacht?",
@@ -145,6 +145,9 @@ export const de = {
       sending: "Sende…",
       tooMany: "Höchstens {{max}} Fotos auf einmal.",
       done: "✓ abgegeben – Papa schaut drauf",
+      // Hausaufgaben aus der Schule (B-761 Entscheidung 9): ein Tipp erledigt sie, ohne Foto und ohne Papas Annahme.
+      yes: "Ja, erledigt",
+      doneSchool: "✓ erledigt",
       accepted: "✓ von Papa angenommen",
       rework: "Nochmal ran: {{note}}",
       noSubject: "Hausaufgabe",
@@ -722,6 +725,7 @@ export const de = {
       media_upload_too_large: "Die Datei ist zu groß (höchstens 10 MB).",
       homework_photo_limit: "Höchstens fünf Fotos je Abgabe, bis die Abgabe angenommen oder zurückgegeben ist.",
       homework_accepted: "Diese Hausaufgabe ist schon angenommen, die Münzen sind gebucht.",
+      homework_done: "Diese Hausaufgabe ist schon erledigt.",
     },
   },
 } as const;

@@ -279,6 +279,11 @@ public static class ApiErrors
     /// <summary>The homework is accepted and its coins are booked (B-760): it takes no further hand-in or verdict (409).</summary>
     public static readonly ApiError HomeworkAccepted = new("homework_accepted", 409, "Homework already accepted.");
     /// <summary>
+    /// The homework from school is confirmed as done (B-761 decision 9): it takes no further confirmation, hand-in or verdict, and
+    /// no coins were booked for it (409).
+    /// </summary>
+    public static readonly ApiError HomeworkDone = new("homework_done", 409, "Homework already done.");
+    /// <summary>
     /// The homework waits for no hand-in (B-760): nothing handed in yet, or given back for rework and not handed in again. It can
     /// be accepted only with a new hand-in (409).
     /// </summary>

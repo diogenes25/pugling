@@ -132,6 +132,8 @@ export const en = {
       sending: "Sending…",
       tooMany: "At most {{max}} photos at once.",
       done: "✓ handed in – Dad will have a look",
+      yes: "Yes, done",
+      doneSchool: "✓ done",
       accepted: "✓ accepted by Dad",
       rework: "Once more: {{note}}",
       noSubject: "Homework",
@@ -688,6 +690,7 @@ export const en = {
       media_upload_too_large: "The photo is too big (10 MB at most). Take it again at a lower resolution.",
       homework_photo_limit: "Too many photos: at most 5 per hand-in until Dad has had a look.",
       homework_accepted: "Dad has already accepted this homework.",
+      homework_done: "This homework is already done.",
     },
   },
 } as const;

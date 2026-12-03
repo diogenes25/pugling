@@ -43,8 +43,8 @@ public class Homework
 
 /// <summary>
 /// One hand-in of a homework (B-760) with its photos (B-761). Server time is what counts - the supervisor's look at the
-/// hand-in is the anti-cheat, not forensics (B-687 decision 4). A hand-in made since B-761 always carries at least one photo;
-/// older ones carry none and keep counting as they were made.
+/// hand-in is the anti-cheat, not forensics (B-687 decision 4). A hand-in made since B-761 carries at least one photo, except
+/// the confirmation of homework from school (decision 9); older ones carry none and keep counting as they were made.
 /// </summary>
 public class HomeworkSubmission
 {

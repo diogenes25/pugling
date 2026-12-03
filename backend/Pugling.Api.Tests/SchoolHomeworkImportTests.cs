@@ -32,6 +32,8 @@ public class SchoolHomeworkImportTests(SchoolWebAppFactory host) : IClassFixture
 
     private static string Import(int childId) => $"/api/v1/supervisor/children/{childId}/school-homework/import";
 
+    private static string Confirm(int homeworkId) => $"/api/v1/student/homework/{homeworkId}/confirmation";
+
     private async Task<(HttpClient Father, int ChildId)> ChildWithAccessAsync()
     {
         var father = await TestApi.AdultAsync(_host);
@@ -131,11 +133,13 @@ public class SchoolHomeworkImportTests(SchoolWebAppFactory host) : IClassFixture
     }
 
     /// <summary>
-    /// The child's "yes" is the hand-in: the imported homework is in its list and handing it in marks it submitted in time.
-    /// Red if the import made the homework somewhere the child does not read, or due on another day than today.
+    /// B-761 decision 9: the child's "yes, done" without a photo finishes homework from school - in time, final, no coins.
+    /// Red if the import made the homework somewhere the child does not read or due on another day than today, if the
+    /// homework does not say it comes from school, if the confirmation is refused or waits for the supervisor
+    /// (<c>Submitted</c>), or if it books coins.
     /// </summary>
     [Fact]
-    public async Task Das_Kind_Bestaetigt_Mit_Der_Abgabe()
+    public async Task Das_Kind_Bestaetigt_Ohne_Foto_Und_Ist_Fertig()
     {
         var (father, childId) = await ChildWithAccessAsync();
         _fake.Next = (_, _, _) => [Hw(20, "Tanz-AG", Today.AddDays(1))];
@@ -145,10 +149,83 @@ public class SchoolHomeworkImportTests(SchoolWebAppFactory host) : IClassFixture
         var mine = Assert.Single((await JsonAsync(await child.GetAsync("/api/v1/student/homework"))).EnumerateArray());
         Assert.Equal(id, mine.GetProperty("id").GetInt32());
         Assert.Equal("Open", mine.GetProperty("status").GetString());
+        Assert.True(mine.GetProperty("fromSchool").GetBoolean());
+        Assert.Equal(0, mine.GetProperty("rewardCoins").GetInt32());
 
-        var done = await JsonAsync(await TestApi.SubmitHomeworkAsync(child, id));
-        Assert.Equal("Submitted", done.GetProperty("status").GetString());
+        var done = await JsonAsync(await child.PostAsync(Confirm(id), null));
+        Assert.Equal("Done", done.GetProperty("status").GetString());
         Assert.True(done.GetProperty("submissions")[0].GetProperty("inTime").GetBoolean());
+        Assert.Equal(0, done.GetProperty("rewardCoins").GetInt32());
+        Assert.Equal(0, Read(db => db.ChildPointsEntries.Count(e => e.ChildId == childId && e.Kind == PointKind.HomeworkCoins)));
+    }
+
+    /// <summary>
+    /// Done is final: neither a second confirmation nor the supervisor's acceptance or rework moves it (409), so a later
+    /// acceptance cannot book the coins the confirmation left out. A photo is not offered for homework from school and is
+    /// refused (400). Red if any of the four calls goes through.
+    /// </summary>
+    [Fact]
+    public async Task Fertige_Schul_Hausaufgabe_Bleibt_Fertig()
+    {
+        var (father, childId) = await ChildWithAccessAsync();
+        _fake.Next = (_, _, _) => [Hw(21, "Tanz-AG", Today.AddDays(1))];
+        var id = (await JsonAsync(await father.PostAsync(Import(childId), null))).GetProperty("created")[0].GetProperty("id").GetInt32();
+        var child = await TestApi.ChildAsync(_host, childId, "1357");
+
+        var withPhoto = await TestApi.SubmitHomeworkAsync(child, id, photos: 1);
+        Assert.Equal(HttpStatusCode.BadRequest, withPhoto.StatusCode);
+        await JsonAsync(await child.PostAsync(Confirm(id), null));
+
+        var homework = $"/api/v1/supervisor/children/{childId}/homework/{id}";
+        Assert.Equal(HttpStatusCode.Conflict, (await child.PostAsync(Confirm(id), null)).StatusCode);
+        // The code, not only the status: "not submitted" would also be a 409 and invite the supervisor to wait for one, and
+        // "accepted" would claim coins that were never booked.
+        var accept = await father.PostAsync($"{homework}/accept", null);
+        Assert.Equal(HttpStatusCode.Conflict, accept.StatusCode);
+        Assert.Equal("homework_done", (await accept.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+        Assert.Equal(HttpStatusCode.Conflict,
+            (await father.PostAsJsonAsync($"{homework}/rework", new { note = "Bitte zeigen" })).StatusCode);
+        Assert.Equal(0, Read(db => db.ChildPointsEntries.Count(e => e.ChildId == childId && e.Kind == PointKind.HomeworkCoins)));
+    }
+
+    /// <summary>
+    /// The exception is only for homework from school: one the supervisor set is not confirmed without a photo (400) and
+    /// stays open, and it says it does not come from school. Red if the confirmation skips the origin check.
+    /// </summary>
+    [Fact]
+    public async Task Hausaufgabe_Vom_Vater_Laesst_Sich_Nicht_Ohne_Foto_Bestaetigen()
+    {
+        var (father, childId) = await ChildWithAccessAsync();
+        var created = await JsonAsync(await father.PostAsJsonAsync($"/api/v1/supervisor/children/{childId}/homework",
+            new { subjectId = (int?)null, text = "S. 12 Nr. 3", dueOn = Today.AddDays(1) }));
+        var id = created.GetProperty("id").GetInt32();
+        Assert.False(created.GetProperty("fromSchool").GetBoolean());
+        var child = await TestApi.ChildAsync(_host, childId, "1357");
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await child.PostAsync(Confirm(id), null)).StatusCode);
+        var mine = Assert.Single((await JsonAsync(await child.GetAsync("/api/v1/student/homework"))).EnumerateArray());
+        Assert.Equal("Open", mine.GetProperty("status").GetString());
+    }
+
+    /// <summary>
+    /// Only the child confirms, and only its own homework: a sibling's answers like an unknown one (404) and the supervisor's
+    /// token is refused (403); both leave the homework open. Red if the confirmation drops the child filter or the role check.
+    /// </summary>
+    [Fact]
+    public async Task Nur_Das_Eigene_Kind_Bestaetigt()
+    {
+        var (father, childId) = await ChildWithAccessAsync();
+        _fake.Next = (_, _, _) => [Hw(22, "Tanz-AG", Today.AddDays(1))];
+        var id = (await JsonAsync(await father.PostAsync(Import(childId), null))).GetProperty("created")[0].GetProperty("id").GetInt32();
+        var siblingId = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/supervisor/children",
+            new { name = TestApi.UniqueName("Geschwister"), pin = "2468" }));
+        var sibling = await TestApi.ChildAsync(_host, siblingId, "2468");
+
+        Assert.Equal(HttpStatusCode.NotFound, (await sibling.PostAsync(Confirm(id), null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await father.PostAsync(Confirm(id), null)).StatusCode);
+        var child = await TestApi.ChildAsync(_host, childId, "1357");
+        var mine = Assert.Single((await JsonAsync(await child.GetAsync("/api/v1/student/homework"))).EnumerateArray());
+        Assert.Equal("Open", mine.GetProperty("status").GetString());
     }
 
     /// <summary>

@@ -54,7 +54,7 @@ const PROBLEM_KEYS = [
   // B-635: leichter geht nur die aktuelle Karte und nur bis zur leichtesten Form.
   "cannot_ease",
   // B-763: die Foto-Abgabe einer Hausaufgabe.
-  "media_not_an_image", "media_upload_too_large", "homework_photo_limit", "homework_accepted",
+  "media_not_an_image", "media_upload_too_large", "homework_photo_limit", "homework_accepted", "homework_done",
 ] as const;
 type ProblemKey = (typeof PROBLEM_KEYS)[number];
 const isProblemKey = (code: string): code is ProblemKey => (PROBLEM_KEYS as readonly string[]).includes(code);

@@ -14,13 +14,16 @@ namespace Pugling.Contracts.Shared;
 /// <param name="Status">Where it stands.</param>
 /// <param name="ReworkNote">The supervisor's note when he last gave it back, or <c>null</c>; it stays after a new hand-in.</param>
 /// <param name="ReviewedAt">When the supervisor last accepted it or gave it back, or <c>null</c>.</param>
-/// <param name="RewardCoins">Coins an acceptance books - the amount booked once accepted, else the child's current amount.</param>
+/// <param name="RewardCoins">Coins an acceptance books - the amount booked once accepted, else the child's current amount; always 0
+/// for homework from school, which books none.</param>
 /// <param name="PenaltyCoins">Coins missing the due day costs - the amount booked once charged, else the child's current amount.</param>
 /// <param name="PenaltyCharged">Whether the penalty was booked; a later hand-in does not take it back.</param>
 /// <param name="Submissions">The hand-ins, oldest first.</param>
+/// <param name="FromSchool">Taken over from school (WebUntis): the child confirms it without a photo, and that finishes it
+/// as <see cref="HomeworkStatus.Done"/> - no review, no coins (B-761 decision 9).</param>
 public record HomeworkResponse(int Id, int ChildId, int? SubjectId, string? SubjectName, string Text, DateOnly DueOn,
     DateTime CreatedAt, HomeworkStatus Status, string? ReworkNote, DateTime? ReviewedAt, int RewardCoins, int PenaltyCoins,
-    bool PenaltyCharged, IReadOnlyList<HomeworkSubmissionResponse> Submissions);
+    bool PenaltyCharged, IReadOnlyList<HomeworkSubmissionResponse> Submissions, bool FromSchool);
 
 /// <summary>One hand-in of a homework.</summary>
 /// <param name="Id">The hand-in.</param>

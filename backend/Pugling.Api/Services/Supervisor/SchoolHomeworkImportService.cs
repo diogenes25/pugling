@@ -7,9 +7,9 @@ namespace Pugling.Api.Services.Supervisor;
 
 /// <summary>
 /// Takes a child's school homework from WebUntis over into Pugling homework (B-1260): one homework per subject, due today,
-/// holding every entry of that subject not taken over before. The child confirms it with a hand-in ("Ja, erledigt"); from
-/// there the homework rules apply unchanged - no hand-in by the end of the day costs the penalty, the supervisor's
-/// acceptance brings the coins. Each WebUntis entry is taken over once (<see cref="SchoolHomeworkImport"/>), so a late entry
+/// holding every entry of that subject not taken over before. The child confirms it with "Ja, erledigt", which finishes it
+/// without a photo, a review or coins (B-761 decision 9); no confirmation by the end of the day still costs the penalty.
+/// Each WebUntis entry is taken over once (<see cref="SchoolHomeworkImport"/>), so a late entry
 /// arrives with the next day's import and nothing comes twice.
 /// </summary>
 public class SchoolHomeworkImportService(PuglingDbContext db, SchoolHomeworkService school, HomeworkService homework,

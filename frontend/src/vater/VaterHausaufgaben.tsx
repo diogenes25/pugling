@@ -17,6 +17,7 @@ const TAKE = 40;
 export function zustandText(h: Homework): string {
   switch (h.status) {
     case "Accepted": return `angenommen (+${h.rewardCoins} Münzen)`;
+    case "Done": return "vom Kind erledigt (aus der Schule, ohne Münzen)";
     case "Submitted": return "abgegeben – wartet auf dich";
     case "Rework": return "zur Nacharbeit zurückgegeben";
     default: return h.penaltyCharged ? `nicht abgegeben – Malus −${h.penaltyCoins} gebucht` : "offen";
@@ -51,7 +52,8 @@ export function VaterHausaufgaben({ childId, subjects, aktiv = true }: {
       <p className="sub">
         Dein Kind gibt eine Hausaufgabe mit einem bis fünf Fotos vom Heft ab. Ohne Abgabe bis zum Ende des Fälligkeitstags
         kostet sie den Malus; die Münzen gibt es, wenn du annimmst. Die Fotos sieht nur ihr beide – 30 Tage nach der
-        Annahme löscht Pugling sie.
+        Annahme löscht Pugling sie. Hausaufgaben aus der Schule bestätigt dein Kind mit „Ja, erledigt“ – ohne Foto, ohne
+        deine Annahme und ohne Münzen; der Malus bei Versäumnis bleibt.
       </p>
       {/* Leerfall offen (B-534). `key`: `defaultOpen` gilt nur beim Einhängen – vor dem ersten Laden wüsste es nichts. */}
       <AddPanel key={liste.data === null ? "laedt" : "geladen"} label="Neue Hausaufgabe"
@@ -150,17 +152,17 @@ function HausaufgabeZeile({ h, childId, fotos, onChanged }: {
     <li className="item">
       <div>
         <strong>{h.subjectName ?? "ohne Fach"}</strong> · fällig {formatDate(h.dueOn)} · <span
-          className={h.status === "Accepted" || h.status === "Submitted" ? "token ok" : h.penaltyCharged ? "token warn" : "token"}>
+          className={h.status === "Accepted" || h.status === "Submitted" || h.status === "Done" ? "token ok" : h.penaltyCharged ? "token warn" : "token"}>
           {zustandText(h)}
         </span>
       </div>
       <div style={{ whiteSpace: "pre-line" }}>{h.text}</div>
-      {h.reworkNote && h.status !== "Accepted" && <p className="sub">Deine Notiz: {h.reworkNote}</p>}
+      {h.reworkNote && h.status !== "Accepted" && h.status !== "Done" && <p className="sub">Deine Notiz: {h.reworkNote}</p>}
       {h.submissions.map((s) => (
         <div key={s.id} style={{ marginTop: 6 }}>
           <p className="sub">
             Abgabe am {formatDateTime(s.submittedAt)}{s.inTime ? "" : " (nach der Frist)"}
-            {s.photos.length === 0 && " – ohne Foto (vor der Foto-Pflicht)"}
+            {s.photos.length === 0 && (h.fromSchool ? " – „Ja, erledigt“ (aus der Schule, ohne Foto)" : " – ohne Foto (vor der Foto-Pflicht)")}
           </p>
           {fotos && s.photos.length > 0 && (
             <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>

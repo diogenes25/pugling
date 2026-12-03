@@ -20,7 +20,8 @@ export const MAX_FOTO_MB = 10;
 
 /**
  * Die Hausaufgaben auf der Startseite (B-1260, seit B-763 mit Foto): Das Kind macht ein Foto vom Heft und gibt ab – das ist
- * die Abgabe aus B-760, und ohne Foto zählt keine (B-761 Entscheidung 6). Ohne Abgabe bis Tagesende kommt der Malus, die
+ * die Abgabe aus B-760, und ohne Foto zählt keine (B-761 Entscheidung 6). Ausnahme: eine Hausaufgabe aus der Schule erledigt
+ * ein „Ja, erledigt“ ohne Foto (Entscheidung 9). Ohne Abgabe bis Tagesende kommt der Malus, die
  * Münzen bringt erst Papas Annahme. Die Hausaufgabe ist keine Pflicht des Tages: eine eigene Karte, nicht im Pfad. Ohne
  * offene Aufgabe steht nichts da (kein leerer Kasten); scheitert das Lesen, bleibt die Karte ebenfalls weg – die Tagessicht
  * meldet einen ganz fehlenden Server.
@@ -77,7 +78,37 @@ function Zustand({ h, gesperrt, onDone }: { h: Homework; gesperrt: boolean; onDo
   const { t } = useTranslation();
   if (h.status === "Accepted") return <p className="sub">{t("homework.accepted")}</p>;
   if (h.status === "Submitted") return <p className="sub">{t("homework.done")}</p>;
+  if (h.status === "Done") return <p className="sub">{t("homework.doneSchool")}</p>;
+  if (h.fromSchool) return <JaErledigt h={h} ansicht={gesperrt} onDone={onDone} />;
   return <FotoAbgabe h={h} ansicht={gesperrt} onDone={onDone} />;
+}
+
+/**
+ * Hausaufgaben aus der Schule (WebUntis) bestätigt das Kind mit einem Tipp (B-761 Entscheidung 9, B-763 Entscheidung 4):
+ * kein Foto, sofort erledigt, ohne Papas Annahme und ohne Münzen. Je Hausaufgabe eine eigene Sperre.
+ */
+function JaErledigt({ h, ansicht, onDone }: { h: Homework; ansicht: boolean; onDone: () => void }) {
+  const { t } = useTranslation();
+  const action = useAction(useErrorMessage());
+
+  async function ja() {
+    if (await action.run(() => api.confirmMyHomework(h.id))) onDone();
+  }
+
+  return (
+    <div style={{ marginTop: 6 }}>
+      <div className="row" style={{ gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+        <button type="button" className="btn inline-btn" style={{ width: "auto" }} disabled={action.busy || ansicht}
+          onClick={ja}>
+          {action.busy ? t("homework.sending") : t("homework.yes")}
+        </button>
+        {!h.penaltyCharged && h.penaltyCoins > 0 && (
+          <span className="sub">{t("homework.penalty", { count: h.penaltyCoins })}</span>
+        )}
+      </div>
+      <StatusBanner message={action.message} />
+    </div>
+  );
 }
 
 /**

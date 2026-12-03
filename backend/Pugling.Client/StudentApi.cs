@@ -288,6 +288,10 @@ public sealed class StudentApi(HttpClient http)
         return await Http.PostContentAsync<HomeworkResponse>($"{Root}/homework/{homeworkId}/submissions", form, ct);
     }
 
+    /// <summary>"Ja, erledigt" for homework from school: done at once, without a photo and without coins (B-761 decision 9).</summary>
+    public Task<HomeworkResponse> ConfirmHomeworkAsync(int homeworkId, CancellationToken ct = default) =>
+        Http.PostAsync<HomeworkResponse>($"{Root}/homework/{homeworkId}/confirmation", null, ct);
+
     /// <summary>One photo of the own homework as WebP bytes (B-761).</summary>
     public Task<byte[]> GetMyHomeworkPhotoAsync(int homeworkId, int photoId, CancellationToken ct = default) =>
         Http.GetBytesAsync($"{Root}/homework/{homeworkId}/photos/{photoId}", ct);

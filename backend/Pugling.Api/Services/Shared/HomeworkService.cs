@@ -61,8 +61,10 @@ public class HomeworkService(PuglingDbContext db, TimeProvider time, LearningDay
         var child = await AmountsAsync(childId, ct);
         var query = Query().Where(h => h.ChildId == childId).OrderByDescending(h => h.DueOn).ThenByDescending(h => h.Id);
         var rows = await (take is { } n ? query.Take(n) : query).ToListAsync(ct);
-        var charged = await ChargedAsync(rows.Select(h => h.Id).ToList(), ct);
-        return [.. rows.Select(h => Project(h, child, charged))];
+        var ids = rows.Select(h => h.Id).ToList();
+        var charged = await ChargedAsync(ids, ct);
+        var fromSchool = await FromSchoolAsync(ids, ct);
+        return [.. rows.Select(h => Project(h, child, charged, fromSchool))];
     }
 
     /// <summary>Sets a new homework for the child. The caller has checked text and subject.</summary>
@@ -84,15 +86,19 @@ public class HomeworkService(PuglingDbContext db, TimeProvider time, LearningDay
     /// <summary>
     /// The child hands in with its photos, already decoded and re-encoded by the caller (at least one: a hand-in counts only
     /// with a photo, B-761 decision 6). Allowed after the due day too - it then averts nothing - but not after acceptance, and
-    /// not beyond <see cref="MaxPhotosPerHandIn"/> photos since the supervisor's last review.
+    /// not beyond <see cref="MaxPhotosPerHandIn"/> photos since the supervisor's last review. Homework taken over from school
+    /// is the exception (B-761 decision 9): it takes no photo and is confirmed instead - see <see cref="ConfirmAsync"/>.
     /// </summary>
     public async Task<Outcome> SubmitAsync(int childId, int homeworkId, IReadOnlyList<RenderedVariant> photos, CancellationToken ct)
     {
-        if (photos.Count == 0) return new Outcome(null, ApiErrors.ValidationError, "A hand-in needs at least one photo.");
         var homework = await db.Homeworks.Include(h => h.Submissions).ThenInclude(s => s.Photos)
             .FirstOrDefaultAsync(h => h.Id == homeworkId && h.ChildId == childId, ct);
         if (homework is null) return NotFound();
         if (homework.Status == HomeworkStatus.Accepted) return AlreadyAccepted();
+        if (homework.Status == HomeworkStatus.Done) return AlreadyDone();
+        if (await FromSchoolAsync(homework.Id, ct))
+            return new Outcome(null, ApiErrors.ValidationError, "Homework from school takes no photo; confirm it as done instead.");
+        if (photos.Count == 0) return new Outcome(null, ApiErrors.ValidationError, "A hand-in needs at least one photo.");
         var inRound = homework.Submissions.Where(s => homework.ReviewedAt is not { } reviewed || s.SubmittedAt > reviewed)
             .Sum(s => s.Photos.Count);
         if (inRound + photos.Count > MaxPhotosPerHandIn)
@@ -125,6 +131,29 @@ public class HomeworkService(PuglingDbContext db, TimeProvider time, LearningDay
         }
         return new Outcome(await OneAsync(childId, homeworkId, ct));
     }
+
+    /// <summary>
+    /// Homework taken over from school (WebUntis, B-1260) is done on the child's word (B-761 decision 9): no photo, no
+    /// supervisor's review, and no coins either - a tap without proof must not move the wallet (decided 2026-12-03). The
+    /// hand-in by the due day still averts the penalty, as any hand-in does.
+    /// </summary>
+    public async Task<Outcome> ConfirmAsync(int childId, int homeworkId, CancellationToken ct)
+    {
+        var homework = await db.Homeworks.FirstOrDefaultAsync(h => h.Id == homeworkId && h.ChildId == childId, ct);
+        if (homework is null) return NotFound();
+        if (homework.Status == HomeworkStatus.Accepted) return AlreadyAccepted();
+        if (homework.Status == HomeworkStatus.Done) return AlreadyDone();
+        if (!await FromSchoolAsync(homework.Id, ct))
+            return new Outcome(null, ApiErrors.ValidationError, "Only homework from school is confirmed; hand this one in with a photo.");
+        db.HomeworkSubmissions.Add(new HomeworkSubmission { HomeworkId = homework.Id, SubmittedAt = time.GetUtcNow().UtcDateTime });
+        homework.Status = HomeworkStatus.Done;
+        await db.SaveChangesAsync(ct);
+        return new Outcome(await OneAsync(childId, homeworkId, ct));
+    }
+
+    /// <summary>Whether the homework was taken over from school: a WebUntis entry points at it.</summary>
+    private Task<bool> FromSchoolAsync(int homeworkId, CancellationToken ct) =>
+        db.SchoolHomeworkImports.AnyAsync(i => i.HomeworkId == homeworkId, ct);
 
     /// <summary>
     /// One photo of the child's homework for a reader the caller has checked (the child itself or a supervisor of it).
@@ -186,6 +215,7 @@ public class HomeworkService(PuglingDbContext db, TimeProvider time, LearningDay
             .FirstOrDefaultAsync(h => h.Id == homeworkId && h.ChildId == childId, ct);
         if (homework is null) return NotFound();
         if (homework.Status == HomeworkStatus.Accepted) return AlreadyAccepted();
+        if (homework.Status == HomeworkStatus.Done) return AlreadyDone();
         if (homework.Status != HomeworkStatus.Submitted) return NotSubmitted();
         var child = await db.Children.FirstAsync(c => c.Id == childId, ct);
 
@@ -228,6 +258,7 @@ public class HomeworkService(PuglingDbContext db, TimeProvider time, LearningDay
             .FirstOrDefaultAsync(h => h.Id == homeworkId && h.ChildId == childId, ct);
         if (homework is null) return NotFound();
         if (homework.Status == HomeworkStatus.Accepted) return AlreadyAccepted();
+        if (homework.Status == HomeworkStatus.Done) return AlreadyDone();
         if (homework.Submissions.Count == 0) return NotSubmitted();
 
         homework.Status = HomeworkStatus.Rework;
@@ -331,7 +362,8 @@ public class HomeworkService(PuglingDbContext db, TimeProvider time, LearningDay
     {
         var homework = await Query().FirstOrDefaultAsync(h => h.Id == homeworkId && h.ChildId == childId, ct);
         if (homework is null) return null;
-        return Project(homework, await AmountsAsync(childId, ct), await ChargedAsync([homework.Id], ct));
+        return Project(homework, await AmountsAsync(childId, ct), await ChargedAsync([homework.Id], ct),
+            await FromSchoolAsync([homework.Id], ct));
     }
 
     private async Task<(int? Coins, int? Penalty)> AmountsAsync(int childId, CancellationToken ct)
@@ -346,22 +378,33 @@ public class HomeworkService(PuglingDbContext db, TimeProvider time, LearningDay
         await db.HomeworkPenalties.AsNoTracking().Where(p => homeworkIds.Contains(p.HomeworkId))
             .ToDictionaryAsync(p => p.HomeworkId, p => p.Points, ct);
 
-    private HomeworkResponse Project(Homework h, (int? Coins, int? Penalty) child, Dictionary<int, int> charged)
+    private async Task<HashSet<int>> FromSchoolAsync(List<int> homeworkIds, CancellationToken ct) =>
+        [.. await db.SchoolHomeworkImports.AsNoTracking()
+            .Where(i => i.HomeworkId != null && homeworkIds.Contains(i.HomeworkId.Value))
+            .Select(i => i.HomeworkId!.Value).Distinct().ToListAsync(ct)];
+
+    private HomeworkResponse Project(Homework h, (int? Coins, int? Penalty) child, Dictionary<int, int> charged,
+        HashSet<int> fromSchool)
     {
         var isCharged = charged.TryGetValue(h.Id, out var booked);
         return new HomeworkResponse(h.Id, h.ChildId, h.SubjectId, h.Subject?.Name, h.Text, h.DueOn, h.CreatedAt, h.Status,
             h.ReworkNote, h.ReviewedAt,
-            h.AwardedCoins ?? child.Coins ?? Options.Coins,
+            // Homework from school never books coins (decided 2026-12-03), so it never shows an amount to earn either.
+            fromSchool.Contains(h.Id) ? 0 : h.AwardedCoins ?? child.Coins ?? Options.Coins,
             isCharged ? booked : child.Penalty ?? Options.PenaltyCoins,
             isCharged,
             [.. h.Submissions.Select(s => new HomeworkSubmissionResponse(s.Id, s.SubmittedAt, InTime(h, s),
-                [.. s.Photos.Select(p => new HomeworkPhotoResponse(p.Id, p.UploadedAt, p.Width, p.Height, p.DeletedAt))]))]);
+                [.. s.Photos.Select(p => new HomeworkPhotoResponse(p.Id, p.UploadedAt, p.Width, p.Height, p.DeletedAt))]))],
+            fromSchool.Contains(h.Id));
     }
 
     private static Outcome NotFound() => new(null, ApiErrors.NotFound, "Homework not found.");
 
     private static Outcome AlreadyAccepted() =>
         new(null, ApiErrors.HomeworkAccepted, "This homework is already accepted and its coins are booked.");
+
+    private static Outcome AlreadyDone() =>
+        new(null, ApiErrors.HomeworkDone, "This homework from school is already done.");
 
     private static Outcome NotSubmitted() =>
         new(null, ApiErrors.HomeworkNotSubmitted,

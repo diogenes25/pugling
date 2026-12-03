@@ -32,8 +32,8 @@ export function HausaufgabenKontrolle({ childId, account, onImported }: {
       <h4>Hausaufgaben-Import</h4>
       <p className="sub">
         Montag bis Freitag ab 14 Uhr legt Pugling aus den neuen WebUntis-Aufgaben je Fach eine Hausaufgabe an, fällig am selben
-        Tag. Dein Kind gibt sie in der App mit einem Foto ab; ohne Abgabe bis Tagesende kommt der Malus. Abgaben ansehen und
-        annehmen: Reiter „Hausaufgaben“. · {importText(account)}
+        Tag. Dein Kind bestätigt sie in der App mit „Ja, erledigt“ – ohne Foto und ohne Münzen; ohne Bestätigung bis Tagesende
+        kommt der Malus. Was erledigt ist: Reiter „Hausaufgaben“. · {importText(account)}
       </p>
       <button type="button" className="btn inline-btn" style={{ width: "auto" }} disabled={importAction.busy} onClick={importNow}>
         {importAction.busy ? "Übernehme…" : "Jetzt übernehmen"}

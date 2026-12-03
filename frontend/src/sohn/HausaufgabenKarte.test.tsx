@@ -7,6 +7,7 @@ import { AuthProvider } from "../lib/auth";
 import type { Homework } from "../lib/types";
 
 const submit = vi.fn<(id: number, photos: readonly File[]) => Promise<Homework>>();
+const confirm = vi.fn<(id: number) => Promise<Homework>>();
 const list = vi.fn<() => Promise<Homework[]>>();
 vi.mock("../lib/api", async (importOriginal) => {
   const original = await importOriginal<typeof import("../lib/api")>();
@@ -15,6 +16,7 @@ vi.mock("../lib/api", async (importOriginal) => {
     api: {
       ...original.api,
       submitMyHomework: (id: number, photos: readonly File[]) => submit(id, photos),
+      confirmMyHomework: (id: number) => confirm(id),
       myHomework: () => list(),
     },
   };
@@ -25,7 +27,7 @@ const { HausaufgabenAnzeige, HausaufgabenKarte, sichtbar } = await import("./Hau
 const hw = (over: Partial<Homework>): Homework => ({
   id: 1, childId: 4, subjectId: 3, subjectName: "Englisch", text: "S. 12 Nr. 3 – fällig 03.12.", dueOn: "2026-12-02",
   createdAt: "2026-12-02T13:00:00Z", status: "Open", reworkNote: null, reviewedAt: null, rewardCoins: 20, penaltyCoins: 2,
-  penaltyCharged: false, submissions: [], ...over,
+  penaltyCharged: false, submissions: [], fromSchool: false, ...over,
 });
 
 const bild = (name = "heft.jpg") => new File([new Uint8Array([1, 2, 3])], name, { type: "image/jpeg" });
@@ -39,7 +41,7 @@ function waehle(...files: File[]) {
   fireEvent.change(document.querySelector("input[type=file]")!, { target: { files } });
 }
 
-afterEach(() => { submit.mockReset(); list.mockReset(); });
+afterEach(() => { submit.mockReset(); confirm.mockReset(); list.mockReset(); });
 
 /*
  * B-1260/B-763 – die Hausaufgaben-Karte der Startseite: abgeben mit Foto. Je Fall steht, welche Änderung ihn rot macht.
@@ -173,5 +175,35 @@ describe("Hausaufgaben-Karte", () => {
     expect(screen.getByRole("button", { name: "Foto 2 entfernen, es ist zu groß" }).textContent).toContain("Foto 2 – zu groß");
     fireEvent.click(screen.getByRole("button", { name: "Foto 2 entfernen, es ist zu groß" }));
     expect((screen.getByRole("button", { name: "Abgeben" }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("B-761 Entscheidung 9: eine Hausaufgabe aus der Schule erledigt ein Tipp, ohne Foto", async () => {
+    // Rot, wenn die Schul-Hausaufgabe den Foto-Knopf zeigt, „Ja, erledigt“ fehlt oder die Foto-Abgabe statt der Bestätigung ruft.
+    confirm.mockResolvedValue(hw({ id: 7, status: "Done", fromSchool: true }));
+    const onDone = zeige([hw({ id: 7, fromSchool: true })]);
+    expect(screen.queryByText(/Foto vom Heft/)).toBeNull();
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Ja, erledigt" })); });
+    expect(confirm).toHaveBeenCalledWith(7);
+    expect(submit).not.toHaveBeenCalled();
+    expect(onDone).toHaveBeenCalled();
+  });
+
+  it("B-761 Entscheidung 9: die erledigte Schul-Hausaufgabe sagt „erledigt“, nicht „Papa schaut drauf“", () => {
+    // Rot, wenn „Done“ in die Foto-Abgabe fällt oder als Abgabe an Papa erscheint.
+    zeige([hw({ id: 7, status: "Done", fromSchool: true }), hw({ id: 8, subjectName: "Latein", status: "Open" })]);
+    expect(screen.getByText("✓ erledigt")).toBeTruthy();
+    expect(screen.queryByText(/Papa schaut drauf/)).toBeNull();
+    // Die Hausaufgabe vom Vater daneben behält die Foto-Abgabe.
+    expect(screen.getByText(/Foto vom Heft/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Ja, erledigt" })).toBeNull();
+  });
+
+  it("B-1442: in der Ansicht als Kind bleibt „Ja, erledigt“ gesperrt", async () => {
+    // Rot, wenn die Bestätigung die Sperre der Ansicht nicht trägt – der Vater erledigte sonst die Hausaufgabe seines Kindes.
+    const { AnsichtAlsKindProvider } = await import("./AnsichtAlsKind");
+    render(<AuthProvider><AnsichtAlsKindProvider value={true}>
+      <HausaufgabenAnzeige onDone={vi.fn()} rows={[hw({ id: 7, fromSchool: true })]} />
+    </AnsichtAlsKindProvider></AuthProvider>);
+    expect((screen.getByRole("button", { name: "Ja, erledigt" }) as HTMLButtonElement).disabled).toBe(true);
   });
 });

@@ -35,7 +35,8 @@ public class MyHomeworkController(HomeworkService homework, MediaImageProcessor 
     /// Hands the homework in with one to five photos of the exercise book (multipart, field <c>photos</c>, B-761): a hand-in
     /// counts only with a photo. Each file is decoded and re-encoded (metadata such as the location is dropped) and must stay
     /// under the media upload limit. Another hand-in after a rework note is the way back; after acceptance there is nothing to
-    /// hand in. Somebody else's homework answers like an unknown one.
+    /// hand in. Homework from school (<c>fromSchool</c>) takes no photo - it is confirmed (<c>…/confirmation</c>). Somebody
+    /// else's homework answers like an unknown one.
     /// </summary>
     [HttpPost("{homeworkId:int}/submissions")]
     [Consumes("multipart/form-data")]
@@ -75,6 +76,25 @@ public class MyHomeworkController(HomeworkService homework, MediaImageProcessor 
             }
         }
         var outcome = await homework.SubmitAsync(childId, homeworkId, photos, ct);
+        return outcome.Error is { } error ? this.ProblemWithCode(error, outcome.Detail) : outcome.Value!;
+    }
+
+    /// <summary>
+    /// "Ja, erledigt" for homework taken over from school (<c>fromSchool</c>, B-761 decision 9): no photo, and it is done at
+    /// once (<c>Done</c>) - no review by the supervisor and no coins. In time it averts the penalty like any hand-in. Homework
+    /// the supervisor set is handed in with a photo instead (<c>400</c>); a done one answers <c>409 homework_done</c>.
+    /// </summary>
+    [HttpPost("{homeworkId:int}/confirmation")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<HomeworkResponse>> Confirm(int homeworkId, CancellationToken ct)
+    {
+        if (!User.IsStudent() || User.ChildId() is not { } childId)
+            return this.ProblemWithCode(ApiErrors.Forbidden, "Only the child confirms its homework.");
+        var outcome = await homework.ConfirmAsync(childId, homeworkId, ct);
         return outcome.Error is { } error ? this.ProblemWithCode(error, outcome.Detail) : outcome.Value!;
     }
 

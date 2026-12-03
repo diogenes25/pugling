@@ -14385,7 +14385,7 @@
         "tags": [
           "Student \u2013 Homework"
         ],
-        "summary": "Hands the homework in with one to five photos of the exercise book (multipart, field \u0060photos\u0060, B-761): a hand-in\ncounts only with a photo. Each file is decoded and re-encoded (metadata such as the location is dropped) and must stay\nunder the media upload limit. Another hand-in after a rework note is the way back; after acceptance there is nothing to\nhand in. Somebody else\u0027s homework answers like an unknown one.",
+        "summary": "Hands the homework in with one to five photos of the exercise book (multipart, field \u0060photos\u0060, B-761): a hand-in\ncounts only with a photo. Each file is decoded and re-encoded (metadata such as the location is dropped) and must stay\nunder the media upload limit. Another hand-in after a rework note is the way back; after acceptance there is nothing to\nhand in. Homework from school (\u0060fromSchool\u0060) takes no photo - it is confirmed (\u0060\u2026/confirmation\u0060). Somebody\nelse\u0027s homework answers like an unknown one.",
         "parameters": [
           {
             "name": "homeworkId",
@@ -14417,6 +14417,88 @@
           },
           "required": true
         },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeworkResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/student/homework/{homeworkId}/confirmation": {
+      "post": {
+        "tags": [
+          "Student \u2013 Homework"
+        ],
+        "summary": "\u0022Ja, erledigt\u0022 for homework taken over from school (\u0060fromSchool\u0060, B-761 decision 9): no photo, and it is done at\nonce (\u0060Done\u0060) - no review by the supervisor and no coins. In time it averts the penalty like any hand-in. Homework\nthe supervisor set is handed in with a photo instead (\u0060400\u0060); a done one answers \u0060409 homework_done\u0060.",
+        "parameters": [
+          {
+            "name": "homeworkId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -48611,6 +48693,7 @@
           "childId",
           "createdAt",
           "dueOn",
+          "fromSchool",
           "id",
           "penaltyCharged",
           "penaltyCoins",
@@ -48695,7 +48778,7 @@
               "integer",
               "string"
             ],
-            "description": "Coins an acceptance books - the amount booked once accepted, else the child\u0027s current amount.",
+            "description": "Coins an acceptance books - the amount booked once accepted, else the child\u0027s current amount; always 0\nfor homework from school, which books none.",
             "format": "int32"
           },
           "penaltyCoins": {
@@ -48717,6 +48800,10 @@
               "$ref": "#/components/schemas/HomeworkSubmissionResponse"
             },
             "description": "The hand-ins, oldest first."
+          },
+          "fromSchool": {
+            "type": "boolean",
+            "description": "Taken over from school (WebUntis): the child confirms it without a photo, and that finishes it\nas HomeworkStatus.Done - no review, no coins (B-761 decision 9)."
           }
         },
         "description": "A homework of a child with its hand-ins."
@@ -48726,10 +48813,11 @@
           "Open",
           "Submitted",
           "Accepted",
-          "Rework"
+          "Rework",
+          "Done"
         ],
         "type": "string",
-        "description": "Where a homework stands (B-760). Whether it was handed in by its due day is a separate question: the penalty asks only\nthat, and no state here averts or causes it.\n\nAllowed values: Open, Submitted, Accepted, Rework."
+        "description": "Where a homework stands (B-760). Whether it was handed in by its due day is a separate question: the penalty asks only\nthat, and no state here averts or causes it.\n\nAllowed values: Open, Submitted, Accepted, Rework, Done."
       },
       "HomeworkSubmissionResponse": {
         "required": [
@@ -53195,6 +53283,7 @@
               "forbidden",
               "grammar_topic_in_use",
               "homework_accepted",
+              "homework_done",
               "homework_not_submitted",
               "homework_photo_deleted",
               "homework_photo_limit",

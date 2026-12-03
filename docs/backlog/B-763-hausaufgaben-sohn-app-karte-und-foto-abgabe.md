@@ -112,3 +112,8 @@ Die gesamte Kind-Oberfläche; das Backend liefert die Wege.
   Vater-Frage 3. Der Malus-Hinweis in einer Pause ist Frage 5. Beide entscheide ich nicht selbst. Dazu fehlt die Kamera-Probe am Handy.
 - **2026-12-02** — Vater-Fragen gegrillt: Frage 3 → Entscheidung 4 (WebUntis: nur „Ja, erledigt“, sofort erledigt), Frage 5 →
   Entscheidung 5 (`PenaltyWaived` vor der Abnahme). Beides ist neue Arbeit vor der Abnahme; offen bleibt die Kamera-Probe am Handy.
+- **2026-12-03** — Entscheidung 4 gebaut: die Karte zeigt bei `fromSchool` nur „Ja, erledigt“ (Komponente `JaErledigt`, eigene
+  Sperre, in der Ansicht als Kind gesperrt, „Sende…“ beim Warten), danach „✓ erledigt“; die Vater-Sicht nennt `Done` „vom Kind
+  erledigt (aus der Schule, ohne Münzen)“. Tests `HausaufgabenKarte.test.tsx` (drei neue Fälle) und `VaterHausaufgaben.test.tsx`;
+  Mutanten F1–F4 rot (Zweig `Done`, Zweig `fromSchool`, Vater-Text, Sperre der Ansicht). Offen wie zuvor: `PenaltyWaived`
+  (Entscheidung 5) und die Kamera-Probe am Handy; dazu kein E2E für den Bestätigungs-Weg.

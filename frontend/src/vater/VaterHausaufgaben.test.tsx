@@ -11,7 +11,7 @@ const foto = (over: Partial<HomeworkPhoto> = {}): HomeworkPhoto => ({
 const hw = (over: Partial<Homework>): Homework => ({
   id: 1, childId: 4, subjectId: 3, subjectName: "Englisch", text: "S. 12 Nr. 3", dueOn: "2026-12-03",
   createdAt: "2026-12-02T13:00:00Z", status: "Open", reworkNote: null, reviewedAt: null, rewardCoins: 20, penaltyCoins: 2,
-  penaltyCharged: false, submissions: [], ...over,
+  penaltyCharged: false, submissions: [], fromSchool: false, ...over,
 });
 const abgegeben = (over: Partial<Homework> = {}) => hw({
   status: "Submitted",
@@ -36,11 +36,13 @@ describe("Hausaufgaben des Vaters", () => {
   });
   afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
-  it("unterscheidet offen, abgegeben, zurückgegeben, angenommen und gebuchten Malus", () => {
+  it("unterscheidet offen, abgegeben, zurückgegeben, angenommen, vom Kind erledigt und gebuchten Malus", () => {
     // Rot, wenn zwei dieser Zustände denselben Text bekommen.
     const texte = [hw({}), hw({ status: "Submitted" }), hw({ status: "Rework" }), hw({ status: "Accepted" }),
-      hw({ penaltyCharged: true })].map(zustandText);
-    expect(new Set(texte).size).toBe(5);
+      hw({ status: "Done", fromSchool: true }), hw({ penaltyCharged: true })].map(zustandText);
+    expect(new Set(texte).size).toBe(6);
+    // B-761 Entscheidung 9: die erledigte Schul-Hausaufgabe nennt keine Münzen, die nie gebucht wurden.
+    expect(zustandText(hw({ status: "Done", fromSchool: true, rewardCoins: 0 }))).toMatch(/ohne Münzen/);
   });
 
   it("AK 1: legt eine Hausaufgabe mit Fach, Text und Frist an und lädt die Liste neu", async () => {

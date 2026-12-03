@@ -193,6 +193,7 @@ const GERMAN_PROBLEM_TEXT: Record<string, string> = {
   extra_exercise_done: "Diese Bonus-Übung bringt heute nichts mehr.",
   // Hausaufgaben (B-760): die Sperre nennt, was gebucht ist bzw. worauf sie wartet.
   homework_accepted: "Diese Hausaufgabe ist schon angenommen, die Münzen sind gebucht.",
+  homework_done: "Diese Hausaufgabe ist schon erledigt.",
   homework_not_submitted: "Zu dieser Hausaufgabe liegt keine neue Abgabe vor – annehmen geht erst, wenn das Kind (wieder) abgegeben hat.",
   media_not_an_image: "Die Datei ist kein lesbares Bild.",
   media_upload_too_large: "Die Datei ist zu groß (höchstens 10 MB).",
@@ -1003,6 +1004,9 @@ export const api = {
     for (const photo of photos) form.append("photos", photo);
     return httpForm<Homework>(`${V1}/student/homework/${homeworkId}/submissions`, form);
   },
+  /** „Ja, erledigt" für eine Hausaufgabe aus der Schule: ohne Foto, sofort erledigt, ohne Münzen (B-761 Entscheidung 9). */
+  confirmMyHomework: (homeworkId: number) =>
+    http<Homework>(`${V1}/student/homework/${homeworkId}/confirmation`, "POST"),
   upcomingClassTests: (childId: number) =>
     http<UpcomingClassTest[]>(`${V1}/student/children/${childId}/class-tests/upcoming`),
   classTestReadiness: (childId: number, classTestId: number) =>
