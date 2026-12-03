@@ -104,7 +104,7 @@ export function VaterKind() {
         {/* Klasse und Schulart entscheiden mit, welcher Fachlehrer passt: nach dem Speichern im Profil neu fragen. */}
         <ChildMaterialSection childId={childId} childName={me.name} subjects={subjects.data ?? []}
           kindStand={`${me.grade ?? "-"}:${me.schoolType}`} />
-        <TimetableSection childId={childId} subjects={subjects.data ?? []} />
+        <TimetableSection key={`timetable-${childId}`} childId={childId} subjects={subjects.data ?? []} />
         <SchulZugangSection childId={childId} />
       </SectionPanel>
 

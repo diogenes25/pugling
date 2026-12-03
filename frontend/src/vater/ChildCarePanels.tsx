@@ -142,9 +142,10 @@ export function TimetableSection({ childId, subjects }: { childId: number; subje
     const r = await action.runFor<TimetableImport>(() => api.importSchoolTimetable(childId));
     if (!r) return;
     const fromSchool = r.entries.filter((e) => e.source === "WebUntis").length;
+    const taken = `Aus WebUntis übernommen: ${fromSchool} ${fromSchool === 1 ? "Eintrag" : "Einträge"}.`;
     action.succeed(r.unmatchedSubjects.length === 0
-      ? `Aus WebUntis übernommen: ${fromSchool} Einträge.`
-      : `Aus WebUntis übernommen: ${fromSchool} Einträge. Ohne passendes Fach ausgelassen: ${r.unmatchedSubjects.join(", ")}.`);
+      ? taken
+      : `${taken} Ohne passendes Fach ausgelassen: ${r.unmatchedSubjects.join(", ")}.`);
     entries.reload();
   }
 
@@ -163,12 +164,12 @@ export function TimetableSection({ childId, subjects }: { childId: number; subje
 
       <div className="row" style={{ gap: 8, marginBottom: 8 }}>
         <button type="button" className="btn btn-ghost inline-btn" style={{ width: "auto" }} disabled={action.busy}
-          onClick={importFromSchool}>
+          onClick={importFromSchool} aria-describedby={`stundenplan-import-hinweis-${childId}`}>
           Aus WebUntis übernehmen
         </button>
-        <span className="muted">
+        <span className="muted" id={`stundenplan-import-hinweis-${childId}`}>
           Liest die nächsten sieben Tage aus dem Schulzugang des Kindes. Ersetzt nur Einträge aus WebUntis – was du selbst
-          eingetragen hast, bleibt.
+          eingetragen hast, bleibt. Ein gelöschter WebUntis-Eintrag kommt mit dem nächsten Import wieder.
         </span>
       </div>
       <ListenAusfall was="Die Stundenplan-Einträge" fehler={entries.error} laedt={entries.loading} onRetry={entries.reload} schluessel={childId} />
@@ -180,9 +181,10 @@ export function TimetableSection({ childId, subjects }: { childId: number; subje
               <div key={d.value} className="row" style={{ gap: 8, alignItems: "baseline", flexWrap: "wrap" }}>
                 <span style={{ minWidth: 110, fontWeight: 600 }}>{d.label}</span>
                 {d.items.map((e) => (
-                  <span key={e.id} className="token" title={e.topic ?? undefined}>
+                  <span key={e.id} className="token">
                     {e.subjectName}{e.timeOfDay ? ` · ${e.timeOfDay}` : ""}
                     {e.source === "WebUntis" && <span className="muted"> · WebUntis</span>}
+                    {e.topic && <span className="muted"> · {e.topic}</span>}
                     <button type="button" aria-label={`${e.subjectName} am ${d.label} entfernen`}
                       disabled={action.busy} onClick={() => remove(e)}>×</button>
                   </span>

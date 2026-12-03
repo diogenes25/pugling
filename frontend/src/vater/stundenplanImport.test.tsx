@@ -50,7 +50,7 @@ describe("Stundenplan aus WebUntis", () => {
     await settle();
 
     expect(importSchoolTimetable).toHaveBeenCalledWith(7);
-    expect(screen.getByText(/Aus WebUntis übernommen: 1 Einträge\. Ohne passendes Fach ausgelassen: Physik\./)).toBeTruthy();
+    expect(screen.getByText(/Aus WebUntis übernommen: 1 Eintrag\. Ohne passendes Fach ausgelassen: Physik\./)).toBeTruthy();
     expect(childTimetable).toHaveBeenCalledTimes(2);
   });
 
@@ -62,5 +62,14 @@ describe("Stundenplan aus WebUntis", () => {
 
     expect(screen.getByText("Mathe").closest(".token")?.textContent).toContain("WebUntis");
     expect(screen.getByText("Englisch").closest(".token")?.textContent).not.toContain("WebUntis");
+  });
+
+  // Rot, wenn das Thema der Schule nur im Tooltip steht oder fehlt: am Handy und per Tastatur wäre es unerreichbar.
+  it("zeigt das Thema der Schule sichtbar", async () => {
+    childTimetable.mockResolvedValue([entry({ id: 2, source: "WebUntis", topic: "Unit 3 Grammar" })]);
+    render(<TimetableSection childId={7} subjects={[]} />);
+    await settle();
+
+    expect(screen.getByText("Englisch").closest(".token")?.textContent).toContain("Unit 3 Grammar");
   });
 });
