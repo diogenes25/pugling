@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Pugling.Api.Data;
+using Pugling.Api.Models;
 
 namespace Pugling.Api.Auth;
 
@@ -36,6 +37,18 @@ public static class TokenSubjectCheck
         // rethrowing, so a client hanging up would bypass the "abort ends as 499 without an error log" rule. A
         // primary-key lookup is too short to be worth cancelling.
         if (!await db.Accounts.AsNoTracking().AnyAsync(a => a.Id == aid, CancellationToken.None))
+        {
             context.Fail("The account behind this token no longer exists.");
+            return;
+        }
+        // A "view as child" token (B-1442) is a supervisor's right on loan: it ends with the supervision, not an hour
+        // after it. The ownership filter checked the link when the token was issued, nothing checks it afterwards.
+        if (context.Principal!.IsImpersonating() && !await SupervisesAsync(db, aid.Value, context.Principal!.ChildId()))
+            context.Fail("The account behind this view no longer supervises the child.");
     }
+
+    private static Task<bool> SupervisesAsync(PuglingDbContext db, int accountId, int? childId) =>
+        db.SupervisorLinks.AsNoTracking().AnyAsync(l => l.StudentId == childId
+            && db.Set<AccountProfile>().Any(p => p.AccountId == accountId && p.Role == ProfileRole.Supervisor
+                && p.AdultId == l.SupervisorId), CancellationToken.None);
 }

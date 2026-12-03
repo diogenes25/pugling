@@ -46,7 +46,8 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
     private async Task<RemediationState?> RemediationOfAsync(PracticeSession s, CancellationToken ct)
     {
         if (s.PlanPosition is not { Remediation: true } pos || s.Mode != PlayMode.Lern) return null;
-        var round = await db.PracticeSessions.CountAsync(
+        // Through Rounds: the view counts its own rounds, as the child counts the child's.
+        var round = await Rounds.CountAsync(
             x => x.PlanPositionId == pos.Id && x.Mode == PlayMode.Lern && x.Id <= s.Id, ct);
         var total = play.PoolSize(pos, s.Day, (await play.ItemsOfAsync(pos, s.Day, ct: ct)).Count);
         var exerciseId = PositionPlayService.PlayedExerciseId(pos, s.Day);

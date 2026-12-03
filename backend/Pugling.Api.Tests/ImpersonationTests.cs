@@ -336,6 +336,68 @@ public class ImpersonationTests(PuglingWebAppFactory factory) : IClassFixture<Pu
     }
 
     /// <summary>
+    /// The round number of a remediation position counts the view's own rounds, not the child's: the view plays its own
+    /// rounds only. The child's two earlier rounds are seeded. Red when the count reads the child's rounds under the view
+    /// token (the view's first round reports 2).
+    /// </summary>
+    [Fact]
+    public async Task Ansicht_Zaehlt_Ihre_Eigenen_Nacharbeitsrunden()
+    {
+        var s = await SetupAsync();
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            db.PlanPositions.Single(p => p.Id == s.PositionId).Remediation = true;
+            var yesterday = DateOnly.FromDateTime(factory.Clock.GetUtcNow().UtcDateTime).AddDays(-1);
+            for (var i = 0; i < 2; i++)
+                db.PracticeSessions.Add(new PracticeSession
+                {
+                    StudyPlanId = s.PlanId,
+                    PlanPositionId = s.PositionId,
+                    Day = yesterday,
+                    Order = [0, 1, 2],
+                    Cursor = 3,
+                });
+            db.SaveChanges();
+        }
+
+        var started = await s.View.PostAsJsonAsync(TestApi.PracticeBase(s.PlanId, s.PositionId), new { });
+        Assert.True(started.IsSuccessStatusCode, await started.Content.ReadAsStringAsync());
+
+        var round = (await started.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("remediation").GetProperty("round");
+        Assert.Equal(1, round.GetInt32());
+    }
+
+    /// <summary>
+    /// A view ends with the supervision: once the supervisor is removed from the child, the token issued before is refused.
+    /// Red when the subject check looks at the account only - the removed supervisor keeps reading the child's arcade until
+    /// the token expires.
+    /// </summary>
+    [Fact]
+    public async Task Ansicht_Endet_Mit_Der_Betreuung()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var childId = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/supervisor/children",
+            new { name = TestApi.UniqueName("Betreutes Kind"), pin = "6411" }));
+        const string pin = "6412";
+        var grandmaId = await TestApi.IdAsync(await factory.CreateClient().PostAsJsonAsync("/api/v1/supervisor/adults",
+            new { name = TestApi.UniqueName("Oma"), pin }));
+        var supervisors = $"/api/v1/supervisor/children/{childId}/supervisors";
+        (await father.PostAsJsonAsync(supervisors, new { supervisorId = grandmaId, relation = "Grandma" })).EnsureSuccessStatusCode();
+        var grandma = await TestApi.AdultAsync(factory, grandmaId, pin);
+        var issued = await grandma.PostAsJsonAsync($"/api/v1/supervisor/children/{childId}/impersonation", new { });
+        issued.EnsureSuccessStatusCode();
+        var view = WithToken((await issued.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString()!);
+        var today = $"/api/v1/student/children/{childId}/today";
+        // The case only carries when the view worked while the supervision stood.
+        Assert.Equal(HttpStatusCode.OK, (await view.GetAsync(today)).StatusCode);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await father.DeleteAsync($"{supervisors}/{grandmaId}")).StatusCode);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await view.GetAsync(today)).StatusCode);
+    }
+
+    /// <summary>
     /// AK 9: an expired view token is refused. A statement of intent: the token is built by hand, so the case turns red
     /// only when lifetime validation is switched off for every token - the one-hour lifetime of an issued view token is
     /// asserted in <see cref="Supervisor_Bekommt_Ein_Token_Mit_Der_Sicht_Des_Kindes"/>.
