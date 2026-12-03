@@ -40,11 +40,11 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
     private async Task<string?> ShortListProblemAsync(Exercise exercise, bool? allowShortList, CancellationToken ct)
     {
         if (allowShortList == true || !configuration.GetValue(MinWordsOnAssignSetting, true)
-            || types.ByKey(exercise.Type)?.StoreResolution != StoreResolution.ItemTable)
+            || ExerciseTypeRegistry.MinWordsToAssign(types.ByKey(exercise.Type)) is not int minWords)
             return null;
         var words = await db.ExerciseItems.CountAsync(i => i.ExerciseId == exercise.Id, ct);
-        return words >= VocabularyLimits.MinWords ? null
-            : $"This vocabulary exercise has only {words} words; a study plan takes at least {VocabularyLimits.MinWords}. "
+        return words >= minWords ? null
+            : $"This vocabulary exercise has only {words} words; a study plan takes at least {minWords}. "
               + "If the list is the whole unit, assign it with allowShortList = true.";
     }
 

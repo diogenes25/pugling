@@ -42,7 +42,16 @@ public sealed class ExerciseTypeRegistry
         SelfAssessedTest = (type.StageOptions.Count > 0 ? type.StageOptions.Select(o => o.Value) : [type.PreviewStage])
             .Where(s => !type.IsLearnCardStage(s))
             .Any(s => !type.IsTypedStage(s) && !type.IsDisplayOnlyStage(s)),
+        MinWordsToAssign = MinWordsToAssign(type),
     };
+
+    /// <summary>
+    /// The lower bound on assigning (B-596): a type that keeps its content in the item table counts words, every other type
+    /// has none. One rule for the check on <c>POST …/positions</c>, the manifest and <c>ExerciseSummary.WordCount</c>, so a
+    /// picker asks about exactly the lists the server would refuse.
+    /// </summary>
+    public static int? MinWordsToAssign(IExerciseType? type) =>
+        type?.StoreResolution == StoreResolution.ItemTable ? VocabularyLimits.MinWords : null;
 
     /// <summary>Keys of the types with cross-plan item learning progress – for in-DB filters (capability can't go into SQL).</summary>
     public IReadOnlyList<string> KeysSupportingItemProgress =>

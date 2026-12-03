@@ -253,6 +253,33 @@ public class VocabWordLimitTests(WordLimitWebAppFactory factory) : IClassFixture
         Assert.Equal(HttpStatusCode.Created, (await AssignAsync(u.Father, await TestApi.CreateEmptyPlanAsync(u.Father), five)).StatusCode);
     }
 
+    /// <summary>
+    /// B-1453: the picker asks before assigning, so the catalog row must speak the bound's unit. A three-word list in
+    /// direction "both" is six cards; a picker comparing cards let it through and the server then refused the position.
+    /// </summary>
+    [Fact]
+    public async Task Katalogzeile_Nennt_Woerter_Nicht_Karten_Und_Das_Manifest_Die_Grenze()
+    {
+        var u = await UnitAsync();
+        var three = await TestApi.IdAsync(await PostInlineAsync(u, 3, "both"));
+
+        var rows = await u.Father.GetFromJsonAsync<List<JsonElement>>($"/api/v1/creator/exercises?seriesUnitId={u.UnitId}");
+        var row = Assert.Single(rows!, r => r.GetProperty("id").GetInt32() == three);
+        // Red if wordCount reports cards (6) or stays empty.
+        Assert.Equal(3, row.GetProperty("wordCount").GetInt32());
+        Assert.Equal(6, row.GetProperty("itemCount").GetInt32());
+        // Red if the server refuses something else than what the row announces as short.
+        await AssertProblemAsync(await AssignAsync(u.Father, await TestApi.CreateEmptyPlanAsync(u.Father), three),
+            "vocabulary_list_too_short", "only 3 words");
+
+        var manifests = await u.Father.GetFromJsonAsync<List<JsonElement>>("/api/v1/creator/exercise-types");
+        JsonElement Bound(string type) =>
+            manifests!.Single(m => m.GetProperty("type").GetString() == type).GetProperty("minWordsToAssign");
+        // Red if the bound does not reach the client, or reaches a type without one.
+        Assert.Equal(5, Bound("Vocabulary").GetInt32());
+        Assert.Equal(JsonValueKind.Null, Bound("Cloze").ValueKind);
+    }
+
     [Fact]
     public async Task Leer_Anlegen_Und_Spaeter_Fuellen_Bleibt_Moeglich()
     {
