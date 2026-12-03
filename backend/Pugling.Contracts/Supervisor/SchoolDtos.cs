@@ -36,9 +36,26 @@ public record SchoolAccountResponse(bool Configured, string? Server, string? Sch
 /// <param name="Text">What is to be done.</param>
 /// <param name="Remark">The teacher's remark, if any.</param>
 /// <param name="Completed">Whether it is ticked off in WebUntis.</param>
-/// <param name="Missed">Not completed and its due day is over (learning-day calendar).</param>
+/// <param name="Missed">
+/// Its due day is over (learning-day calendar) and it is done neither in WebUntis nor by a supervisor's tick.
+/// </param>
+/// <param name="CheckedAt">
+/// When a supervisor ticked it as done (UTC), <c>null</c> without a tick. The tick stands above <see cref="Completed"/>: WebUntis
+/// often keeps done homework unticked.
+/// </param>
+/// <param name="CheckedBy">The name of the supervisor who ticked it, <c>null</c> without a tick or once that adult is gone.</param>
+/// <param name="ChildConfirmedAt">
+/// When the child said "yes, done" for the Pugling homework the daily import made of it (UTC), <c>null</c> otherwise - the
+/// child's own word, shown beside the school's flag; it does not count as done by itself.
+/// </param>
 public record SchoolHomeworkResponse(long Id, string Subject, int? SubjectId, string? Teacher, DateOnly AssignedOn, DateOnly DueOn,
-    string Text, string? Remark, bool Completed, bool Missed);
+    string Text, string? Remark, bool Completed, bool Missed, DateTime? CheckedAt, string? CheckedBy, DateTime? ChildConfirmedAt);
+
+/// <summary>A supervisor's tick on a WebUntis homework of the child: seen, it is done.</summary>
+/// <param name="WebUntisId">The WebUntis id of the homework.</param>
+/// <param name="CheckedAt">When it was ticked (UTC); a second tick keeps the first one's time.</param>
+/// <param name="CheckedBy">The name of the supervisor who ticked it, <c>null</c> once that adult is gone.</param>
+public record SchoolHomeworkCheckResponse(long WebUntisId, DateTime CheckedAt, string? CheckedBy);
 
 /// <summary>
 /// Result of a homework import (B-1260): the school homework not taken over before, one Pugling homework per subject, due

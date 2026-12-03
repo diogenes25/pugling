@@ -346,6 +346,9 @@ public class SchemaGuardTests
             ["RemarkComment.RemarkId"] = DeleteBehavior.Cascade, // -> Remark
             ["ReviewEvent.PracticeSessionId"] = DeleteBehavior.Cascade, // -> PracticeSession
             ["SchoolAccount.ChildId"] = DeleteBehavior.Cascade, // -> Child (B-654: the school access is the child's, 1:1)
+            // The supervisor's tick on a WebUntis homework: gone with the child, kept when the adult who ticked is gone.
+            ["SchoolHomeworkCheck.AdultId"] = DeleteBehavior.SetNull, // -> Adult
+            ["SchoolHomeworkCheck.ChildId"] = DeleteBehavior.Cascade, // -> Child
             ["SchoolHomeworkImport.ChildId"] = DeleteBehavior.Cascade, // -> Child (B-1260: what the import took over for it)
             // B-1260: a deleted homework keeps its import record, or the next import would bring it back.
             ["SchoolHomeworkImport.HomeworkId"] = DeleteBehavior.SetNull, // -> Homework

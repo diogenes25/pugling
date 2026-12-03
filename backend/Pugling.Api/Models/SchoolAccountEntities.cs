@@ -68,3 +68,27 @@ public class SchoolHomeworkImport
 
     public DateTime ImportedAt { get; set; }
 }
+
+/// <summary>
+/// A supervisor's tick on one WebUntis homework of a child: "seen, it is done". WebUntis often keeps homework unticked although
+/// the child did it, so the tick stands above the school's flag - the homework counts as done, is no longer missed and is not
+/// taken over by the daily import. Nothing of the homework itself is stored (it stays live in WebUntis); the unique key on
+/// child and WebUntis id keeps one tick per homework, and taking it back deletes the row.
+/// </summary>
+public class SchoolHomeworkCheck
+{
+    public int Id { get; set; }
+
+    /// <summary>The child; the tick disappears with it.</summary>
+    public int ChildId { get; set; }
+    public Child? Child { get; set; }
+
+    /// <summary>The homework's id in WebUntis.</summary>
+    public long WebUntisId { get; set; }
+
+    /// <summary>The supervisor who ticked it, <c>null</c> once that adult is gone - the tick itself stays.</summary>
+    public int? AdultId { get; set; }
+    public Adult? Adult { get; set; }
+
+    public DateTime CheckedAt { get; set; }
+}

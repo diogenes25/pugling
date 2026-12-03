@@ -21,7 +21,8 @@ const mitZugang: SchoolAccount = {
 };
 const aufgabe = (h: Partial<SchoolHomework>): SchoolHomework => ({
   id: 1, subject: "Englisch", subjectId: 3, teacher: "Lehrkraft A", assignedOn: "2026-11-20", dueOn: "2026-11-24",
-  text: "Workbook p. 12", remark: null, completed: false, missed: false, ...h,
+  text: "Workbook p. 12", remark: null, completed: false, missed: false, checkedAt: null, checkedBy: null,
+  childConfirmedAt: null, ...h,
 });
 
 function zeige() {

@@ -2922,6 +2922,34 @@ namespace Pugling.Api.Data.Migrations
                     b.ToTable("SchoolAccounts");
                 });
 
+            modelBuilder.Entity("Pugling.Api.Models.SchoolHomeworkCheck", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("AdultId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CheckedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ChildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("WebUntisId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AdultId");
+
+                    b.HasIndex("ChildId", "WebUntisId")
+                        .IsUnique();
+
+                    b.ToTable("SchoolHomeworkChecks");
+                });
+
             modelBuilder.Entity("Pugling.Api.Models.SchoolHomeworkImport", b =>
                 {
                     b.Property<int>("Id")
@@ -5086,6 +5114,24 @@ namespace Pugling.Api.Data.Migrations
                         .HasForeignKey("Pugling.Api.Models.SchoolAccount", "ChildId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Child");
+                });
+
+            modelBuilder.Entity("Pugling.Api.Models.SchoolHomeworkCheck", b =>
+                {
+                    b.HasOne("Pugling.Api.Models.Adult", "Adult")
+                        .WithMany()
+                        .HasForeignKey("AdultId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Pugling.Api.Models.Child", "Child")
+                        .WithMany()
+                        .HasForeignKey("ChildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Adult");
 
                     b.Navigation("Child");
                 });

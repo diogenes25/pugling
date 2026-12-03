@@ -147,6 +147,7 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
     public DbSet<HomeworkPenalty> HomeworkPenalties => Set<HomeworkPenalty>();
     public DbSet<SchoolAccount> SchoolAccounts => Set<SchoolAccount>();
     public DbSet<SchoolHomeworkImport> SchoolHomeworkImports => Set<SchoolHomeworkImport>();
+    public DbSet<SchoolHomeworkCheck> SchoolHomeworkChecks => Set<SchoolHomeworkCheck>();
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
@@ -1291,6 +1292,14 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
             e.HasOne(i => i.Child).WithMany().HasForeignKey(i => i.ChildId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(i => i.Homework).WithMany().HasForeignKey(i => i.HomeworkId).OnDelete(DeleteBehavior.SetNull);
             e.HasIndex(i => new { i.ChildId, i.WebUntisId }).IsUnique();
+        });
+        // The supervisor's tick on a WebUntis homework: gone with the child, kept without its adult (SetNull). The unique key
+        // makes two parallel ticks one.
+        modelBuilder.Entity<SchoolHomeworkCheck>(e =>
+        {
+            e.HasOne(c => c.Child).WithMany().HasForeignKey(c => c.ChildId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(c => c.Adult).WithMany().HasForeignKey(c => c.AdultId).OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(c => new { c.ChildId, c.WebUntisId }).IsUnique();
         });
 
         ApplyEnumConvention(modelBuilder);

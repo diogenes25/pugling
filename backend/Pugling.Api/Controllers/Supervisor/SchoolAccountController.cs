@@ -65,6 +65,30 @@ public class SchoolAccountController(SchoolHomeworkService school, SchoolHomewor
     }
 
     /// <summary>
+    /// Ticks a WebUntis homework of the child as done - "seen, it is done" - above the school's own flag, which WebUntis often
+    /// leaves unset. The homework then counts as done: it is no longer missed and the daily import does not take it over. A
+    /// second tick keeps the first.
+    /// </summary>
+    [HttpPut("school-homework/{webUntisId:long}/check")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<SchoolHomeworkCheckResponse>> Check(int childId, long webUntisId, CancellationToken ct)
+    {
+        if (webUntisId <= 0) return this.ProblemWithCode(ApiErrors.ValidationError, "webUntisId must be a WebUntis homework id.");
+        return await school.CheckAsync(childId, webUntisId, User.AdultId(), ct);
+    }
+
+    /// <summary>Takes the supervisor's tick back; the homework then counts as WebUntis has it.</summary>
+    [HttpDelete("school-homework/{webUntisId:long}/check")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Uncheck(int childId, long webUntisId, CancellationToken ct) =>
+        await school.UncheckAsync(childId, webUntisId, ct)
+            ? NoContent()
+            : this.ProblemWithCode(ApiErrors.NotFound, "This homework has no tick.");
+
+    /// <summary>
     /// Takes the child's school homework over now (B-1260), as the daily timer does on school days from two o'clock: one
     /// homework per subject, due today, from the WebUntis entries not taken over before. A second call finds nothing new.
     /// </summary>

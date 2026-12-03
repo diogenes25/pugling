@@ -83,7 +83,8 @@ public class SchoolHomeworkService(PuglingDbContext db, IDataProtectionProvider 
 
     /// <summary>
     /// Fetches the child's homework of the period live from WebUntis: only homework recorded for the child's student id,
-    /// subject matched to a Pugling subject by name (case ignored), "missed" when not completed and its due day is over.
+    /// subject matched to a Pugling subject by name (case ignored), with the supervisor's tick and the child's confirmation;
+    /// "missed" when its due day is over and it is done neither in WebUntis nor by the tick.
     /// The outcome is noted on the access either way. After the school rejected the login, the stored credentials are not tried
     /// again until the access is saved anew: every retry with a known-wrong password counts toward the school's lockout of the
     /// (often the parents') login.
@@ -105,14 +106,66 @@ public class SchoolHomeworkService(PuglingDbContext db, IDataProtectionProvider 
         var (account, homework) = fetched.Value;
 
         var subjects = await SubjectIdsByNameAsync(ct);
-        var list = homework
-            .Where(h => h.ElementIds.Contains(account.StudentId))
-            .OrderBy(h => h.DueOn).ThenBy(h => h.Id)
-            .Select(h => new SchoolHomeworkResponse(h.Id, h.Subject, subjects.TryGetValue(h.Subject.Trim(), out var id) ? id : null,
-                h.Teacher, h.AssignedOn, h.DueOn, h.Text, h.Remark, h.Completed, !h.Completed && h.DueOn < today))
+        var mine = homework.Where(h => h.ElementIds.Contains(account.StudentId)).OrderBy(h => h.DueOn).ThenBy(h => h.Id).ToList();
+        var ids = mine.Select(h => h.Id).ToList();
+        var checks = await db.SchoolHomeworkChecks.AsNoTracking()
+            .Where(c => c.ChildId == childId && ids.Contains(c.WebUntisId))
+            .Select(c => new { c.WebUntisId, c.CheckedAt, CheckedBy = c.Adult != null ? c.Adult.Name : null })
+            .ToDictionaryAsync(c => c.WebUntisId, ct);
+        // The child's "yes, done" lives on the Pugling homework the import made; several entries of one subject share it.
+        var confirmed = await db.SchoolHomeworkImports.AsNoTracking()
+            .Where(i => i.ChildId == childId && ids.Contains(i.WebUntisId) && i.Homework != null
+                && i.Homework.Status == HomeworkStatus.Done)
+            .Select(i => new { i.WebUntisId, At = i.Homework!.Submissions.Min(s => (DateTime?)s.SubmittedAt) })
+            .ToDictionaryAsync(i => i.WebUntisId, i => i.At, ct);
+
+        var list = mine.Select(h =>
+            {
+                var check = checks.GetValueOrDefault(h.Id);
+                return new SchoolHomeworkResponse(h.Id, h.Subject, subjects.TryGetValue(h.Subject.Trim(), out var id) ? id : null,
+                    h.Teacher, h.AssignedOn, h.DueOn, h.Text, h.Remark, h.Completed,
+                    !h.Completed && check is null && h.DueOn < today,
+                    check?.CheckedAt, check?.CheckedBy, confirmed.GetValueOrDefault(h.Id));
+            })
             .ToList();
         return new(list);
     }
+
+    /// <summary>
+    /// Ticks a WebUntis homework of the child as done ("seen"), above the school's own flag. The id is not checked against
+    /// WebUntis - that would cost a live login per tick, and a tick on an unknown id matches nothing in any list. A second
+    /// tick keeps the first one.
+    /// </summary>
+    public async Task<SchoolHomeworkCheckResponse> CheckAsync(int childId, long webUntisId, int? adultId, CancellationToken ct)
+    {
+        if (await CheckOfAsync(childId, webUntisId, ct) is { } existing) return existing;
+        db.SchoolHomeworkChecks.Add(new SchoolHomeworkCheck
+        {
+            ChildId = childId,
+            WebUntisId = webUntisId,
+            AdultId = adultId,
+            CheckedAt = time.GetUtcNow().UtcDateTime,
+        });
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException)
+        {
+            // A parallel tick (two supervisors, a double click) won the unique key - its tick stands.
+            db.ChangeTracker.Clear();
+        }
+        return (await CheckOfAsync(childId, webUntisId, ct))!;
+    }
+
+    /// <summary>Takes the supervisor's tick back; returns whether there was one.</summary>
+    public async Task<bool> UncheckAsync(int childId, long webUntisId, CancellationToken ct) =>
+        await db.SchoolHomeworkChecks.Where(c => c.ChildId == childId && c.WebUntisId == webUntisId).ExecuteDeleteAsync(ct) > 0;
+
+    private Task<SchoolHomeworkCheckResponse?> CheckOfAsync(int childId, long webUntisId, CancellationToken ct) =>
+        db.SchoolHomeworkChecks.AsNoTracking().Where(c => c.ChildId == childId && c.WebUntisId == webUntisId)
+            .Select(c => new SchoolHomeworkCheckResponse(c.WebUntisId, c.CheckedAt, c.Adult != null ? c.Adult.Name : null))
+            .FirstOrDefaultAsync(ct);
 
     /// <summary>
     /// Runs one fetch against the child's WebUntis with the stored login, behind every guard of the access: it exists, its host

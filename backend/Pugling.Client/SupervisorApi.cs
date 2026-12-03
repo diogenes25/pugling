@@ -382,6 +382,14 @@ public sealed class SupervisorApi(HttpClient http)
         Http.GetAsync<IReadOnlyList<SchoolHomeworkResponse>>($"{Root}/children/{childId}/school-homework"
             + PuglingHttp.Query(("from", from), ("to", to)), ct);
 
+    /// <summary>Ticks a WebUntis homework of the child as done, above the school's own flag; a second tick keeps the first.</summary>
+    public Task<SchoolHomeworkCheckResponse> CheckSchoolHomeworkAsync(int childId, long webUntisId, CancellationToken ct = default) =>
+        Http.PutAsync<SchoolHomeworkCheckResponse>($"{Root}/children/{childId}/school-homework/{webUntisId}/check", null, ct);
+
+    /// <summary>Takes the supervisor's tick on a WebUntis homework back; <c>not_found</c> when there is none.</summary>
+    public Task UncheckSchoolHomeworkAsync(int childId, long webUntisId, CancellationToken ct = default) =>
+        Http.SendAsync(HttpMethod.Delete, $"{Root}/children/{childId}/school-homework/{webUntisId}/check", null, ct);
+
     /// <summary>Takes the child's new WebUntis homework over into today's homework, one per subject (B-1260).</summary>
     public Task<SchoolHomeworkImportResponse> ImportSchoolHomeworkAsync(int childId, CancellationToken ct = default) =>
         Http.PostAsync<SchoolHomeworkImportResponse>($"{Root}/children/{childId}/school-homework/import", null, ct);

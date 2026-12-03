@@ -196,6 +196,8 @@ export function SchulZugangSection({ childId }: { childId: number }) {
                       {" · "}
                       {h.completed
                         ? <span className="token ok">✓ erledigt</span>
+                        : h.checkedAt != null
+                          ? <span className="token ok">✓ abgehakt{h.checkedBy ? ` von ${h.checkedBy}` : ""}</span>
                         : h.missed
                           ? <span className="token warn">⚠ verpasst</span>
                           : <span className="token">offen</span>}

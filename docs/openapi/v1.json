@@ -7807,6 +7807,154 @@
         }
       }
     },
+    "/api/v1/supervisor/children/{childId}/school-homework/{webUntisId}/check": {
+      "put": {
+        "tags": [
+          "Supervisor \u2013 School"
+        ],
+        "summary": "Ticks a WebUntis homework of the child as done - \u0022seen, it is done\u0022 - above the school\u0027s own flag, which WebUntis often\nleaves unset. The homework then counts as done: it is no longer missed and the daily import does not take it over. A\nsecond tick keeps the first.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "webUntisId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolHomeworkCheckResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Supervisor \u2013 School"
+        ],
+        "summary": "Takes the supervisor\u0027s tick back; the homework then counts as WebUntis has it.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "webUntisId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/supervisor/children/{childId}/school-homework/import": {
       "post": {
         "tags": [
@@ -55054,6 +55202,37 @@
         },
         "description": "A child\u0027s WebUntis access as the supervisor sees it - never with the password."
       },
+      "SchoolHomeworkCheckResponse": {
+        "required": [
+          "checkedAt",
+          "webUntisId"
+        ],
+        "type": "object",
+        "properties": {
+          "webUntisId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The WebUntis id of the homework.",
+            "format": "int64"
+          },
+          "checkedAt": {
+            "type": "string",
+            "description": "When it was ticked (UTC); a second tick keeps the first one\u0027s time.",
+            "format": "date-time"
+          },
+          "checkedBy": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name of the supervisor who ticked it, \u0060null\u0060 once that adult is gone."
+          }
+        },
+        "description": "A supervisor\u0027s tick on a WebUntis homework of the child: seen, it is done."
+      },
       "SchoolHomeworkImportResponse": {
         "required": [
           "created",
@@ -55149,7 +55328,30 @@
           },
           "missed": {
             "type": "boolean",
-            "description": "Not completed and its due day is over (learning-day calendar)."
+            "description": "Its due day is over (learning-day calendar) and it is done neither in WebUntis nor by a supervisor\u0027s tick."
+          },
+          "checkedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When a supervisor ticked it as done (UTC), \u0060null\u0060 without a tick. The tick stands above bool SchoolHomeworkResponse.Completed: WebUntis\noften keeps done homework unticked.",
+            "format": "date-time"
+          },
+          "checkedBy": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name of the supervisor who ticked it, \u0060null\u0060 without a tick or once that adult is gone."
+          },
+          "childConfirmedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the child said \u0022yes, done\u0022 for the Pugling homework the daily import made of it (UTC), \u0060null\u0060 otherwise - the\nchild\u0027s own word, shown beside the school\u0027s flag; it does not count as done by itself.",
+            "format": "date-time"
           }
         },
         "description": "One homework of the child as WebUntis lists it, fetched live (nothing of it is stored)."

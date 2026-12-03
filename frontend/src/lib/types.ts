@@ -287,6 +287,7 @@ export type TimetableImport = S["TimetableImportResponse"];
 export type SchoolAccount = S["SchoolAccountResponse"];
 export type SetSchoolAccountDto = S["SetSchoolAccountDto"];
 export type SchoolHomework = S["SchoolHomeworkResponse"];
+export type SchoolHomeworkCheck = S["SchoolHomeworkCheckResponse"];
 // Hausaufgabe am Kind (B-760) und der tägliche Import aus WebUntis (B-1260): je Fach eine, fällig heute.
 export type Homework = S["HomeworkResponse"];
 export type HomeworkStatus = Homework["status"];

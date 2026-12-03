@@ -133,6 +133,50 @@ public class SchoolHomeworkImportTests(SchoolWebAppFactory host) : IClassFixture
     }
 
     /// <summary>
+    /// A homework the supervisor already ticked as done is not taken over - he saw it done, a "yes" from the child would ask
+    /// again. Red if the import ignores the tick.
+    /// </summary>
+    [Fact]
+    public async Task Ein_Abgehakter_Eintrag_Wird_Nicht_Uebernommen()
+    {
+        var (father, childId) = await ChildWithAccessAsync();
+        _fake.Next = (_, _, _) => [Hw(30, "Tanz-AG", Today.AddDays(1)), Hw(31, "Tanz-AG", Today.AddDays(2))];
+        await JsonAsync(await father.PutAsync($"/api/v1/supervisor/children/{childId}/school-homework/30/check", null));
+
+        var result = await JsonAsync(await father.PostAsync(Import(childId), null));
+
+        Assert.Equal(1, result.GetProperty("taken").GetInt32());
+        Assert.Equal($"Tanz-AG:\nAufgabe 31 – fällig {Today.AddDays(2):dd.MM.}",
+            Assert.Single(result.GetProperty("created").EnumerateArray()).GetProperty("text").GetString());
+    }
+
+    /// <summary>
+    /// The child's "yes, done" on the imported homework shows on the school homework it came from, as the child's word beside
+    /// the school's flag - not on an entry that was never imported. Red if the field stays empty after the confirmation or is
+    /// set on the other entry.
+    /// </summary>
+    [Fact]
+    public async Task Die_Bestaetigung_Des_Kindes_Steht_An_Der_Schul_Hausaufgabe()
+    {
+        var (father, childId) = await ChildWithAccessAsync();
+        _fake.Next = (_, _, _) => [Hw(40, "Tanz-AG", Today.AddDays(1))];
+        var id = (await JsonAsync(await father.PostAsync(Import(childId), null))).GetProperty("created")[0].GetProperty("id").GetInt32();
+        _fake.Next = (_, _, _) => [Hw(40, "Tanz-AG", Today.AddDays(1)), Hw(41, "Tanz-AG", Today.AddDays(5), assigned: Today.AddDays(1))];
+
+        var list = $"/api/v1/supervisor/children/{childId}/school-homework";
+        Assert.All((await JsonAsync(await father.GetAsync(list))).EnumerateArray(),
+            h => Assert.Equal(JsonValueKind.Null, h.GetProperty("childConfirmedAt").ValueKind));
+
+        var child = await TestApi.ChildAsync(_host, childId, "1357");
+        await JsonAsync(await child.PostAsync(Confirm(id), null));
+
+        var rows = (await JsonAsync(await father.GetAsync(list))).EnumerateArray().ToList();
+        Assert.Equal(Wednesday.UtcDateTime,
+            rows.Single(h => h.GetProperty("id").GetInt64() == 40).GetProperty("childConfirmedAt").GetDateTime());
+        Assert.Equal(JsonValueKind.Null, rows.Single(h => h.GetProperty("id").GetInt64() == 41).GetProperty("childConfirmedAt").ValueKind);
+    }
+
+    /// <summary>
     /// B-761 decision 9: the child's "yes, done" without a photo finishes homework from school - in time, final, no coins.
     /// Red if the import made the homework somewhere the child does not read or due on another day than today, if the
     /// homework does not say it comes from school, if the confirmation is refused or waits for the supervisor

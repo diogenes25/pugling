@@ -21,6 +21,7 @@ import { VaterRewards } from "./VaterRewards";
 import { VaterShop } from "./VaterShop";
 import { VaterKonto } from "./VaterKonto";
 import { VaterClassTests } from "./VaterClassTests";
+import { VaterHausaufgabenUebersicht } from "./VaterHausaufgabenUebersicht";
 import { VaterExercises } from "./VaterExercises";
 import { VaterExerciseCreate } from "./VaterExerciseCreate";
 import { VaterKatalog } from "./VaterKatalog";
@@ -230,6 +231,7 @@ export function VaterApp() {
           <Route path="rewards" element={<VaterRewards />} />
           <Route path="shop" element={<VaterShop />} />
           <Route path="konto" element={<VaterKonto />} />
+          <Route path="hausaufgaben" element={<VaterHausaufgabenUebersicht />} />
           <Route path="class-tests" element={<VaterClassTests />} />
           <Route path="rueckmeldungen" element={<VaterRueckmeldungen />} />
           <Route path="plan/new" element={<VaterPlanCreate />} />

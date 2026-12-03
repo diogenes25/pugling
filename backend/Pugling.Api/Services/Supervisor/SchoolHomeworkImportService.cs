@@ -19,8 +19,8 @@ public class SchoolHomeworkImportService(PuglingDbContext db, SchoolHomeworkServ
     public record Outcome(SchoolHomeworkImportResponse? Value, ApiError? Error = null, string? Detail = null);
 
     /// <summary>
-    /// Fetches the child's homework and creates the day's homework from what is new: not ticked off in WebUntis, set by
-    /// today and still to be done after today. An entry due today is left out - it was handed in at school this morning, a
+    /// Fetches the child's homework and creates the day's homework from what is new: not ticked off in WebUntis nor by
+    /// the supervisor, set by today and still to be done after today. An entry due today is left out - it was handed in at school this morning, a
     /// "yes" this afternoon would confirm nothing.
     /// </summary>
     public async Task<Outcome> ImportAsync(int childId, CancellationToken ct)
@@ -29,7 +29,7 @@ public class SchoolHomeworkImportService(PuglingDbContext db, SchoolHomeworkServ
         if (fetched.Error is { } error) return new Outcome(null, error, fetched.Detail);
 
         var today = learningDay.Today;
-        var candidates = fetched.Value!.Where(h => !h.Completed && h.AssignedOn <= today && h.DueOn > today).ToList();
+        var candidates = fetched.Value!.Where(h => !h.Completed && h.CheckedAt is null && h.AssignedOn <= today && h.DueOn > today).ToList();
         var ids = candidates.Select(h => h.Id).ToList();
         var known = await db.SchoolHomeworkImports.AsNoTracking()
             .Where(i => i.ChildId == childId && ids.Contains(i.WebUntisId)).Select(i => i.WebUntisId).ToListAsync(ct);

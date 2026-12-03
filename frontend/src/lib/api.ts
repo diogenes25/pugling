@@ -1,7 +1,7 @@
 import type {
   AchievementDef, UpdateAchievementDto, AchievementStatus, AnswerDto, CategoryResponse, ChildResponse, CreateAchievementDto,
   CreateChildDto, CreateExercisePayload, CreateKlassenarbeitDto, CreateMissionDto, CreatePlanDto, CreateVocabularyDto,
-  UpdateChildDto, SupervisorLink, SupervisorRelation, TimetableEntry, TimetableImport, CreateTimetableEntryDto, SchoolAccount, SetSchoolAccountDto, SchoolHomework, SchoolHomeworkImport, Homework, CreateHomeworkDto, ChildPause, CreateChildPauseDto, DailyEvaluation, DailyPlan, PlannerCutoff, EvaluationProfile, ProblemWord,
+  UpdateChildDto, SupervisorLink, SupervisorRelation, TimetableEntry, TimetableImport, CreateTimetableEntryDto, SchoolAccount, SetSchoolAccountDto, SchoolHomework, SchoolHomeworkCheck, SchoolHomeworkImport, Homework, CreateHomeworkDto, ChildPause, CreateChildPauseDto, DailyEvaluation, DailyPlan, PlannerCutoff, EvaluationProfile, ProblemWord,
   ClozeResponse, CreateClozeDto, UpdateClozeDto,
   ExerciseGrant, ExerciseRating, GrantPermission,
   CreateFeedbackDto, ExerciseFeedbackSummary, FeedbackEntry, FeedbackNotice, FeedbackReceipt,
@@ -562,6 +562,11 @@ export const api = {
   childSchoolHomework: (childId: number, from: string, to: string) =>
     http<SchoolHomework[]>(`${V1}/supervisor/children/${childId}/school-homework?from=${from}&to=${to}`),
   // B-1260: übernimmt die neuen WebUntis-Aufgaben jetzt (sonst werktags ab 14 Uhr der Timer) – je Fach eine Hausaufgabe.
+  // Vater-Haken: „gesehen, erledigt“ über dem Haken von WebUntis, der oft fehlt. Ein zweiter Haken behält den ersten.
+  checkChildSchoolHomework: (childId: number, webUntisId: number) =>
+    http<SchoolHomeworkCheck>(`${V1}/supervisor/children/${childId}/school-homework/${webUntisId}/check`, "PUT"),
+  uncheckChildSchoolHomework: (childId: number, webUntisId: number) =>
+    http<void>(`${V1}/supervisor/children/${childId}/school-homework/${webUntisId}/check`, "DELETE"),
   importChildSchoolHomework: (childId: number) =>
     http<SchoolHomeworkImport>(`${V1}/supervisor/children/${childId}/school-homework/import`, "POST"),
   // Hausaufgaben am Kind (B-760): Abgabe des Kindes annehmen bringt die Münzen.

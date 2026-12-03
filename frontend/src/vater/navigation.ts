@@ -62,6 +62,7 @@ export const PERSPECTIVES: Perspective[] = [
       { to: "/vater", label: "🏠 Heute", end: true },
       // Stammdaten der Kinder und das Anlegen (B-749): Verwaltung, nicht der tägliche Blick – darum nicht die Startseite.
       { to: "/vater/kinder", label: "👨‍👧 Kinder" },
+      { to: "/vater/hausaufgaben", label: "📒 Hausaufgaben" },
       { to: "/vater/class-tests", label: "📝 Klassenarbeiten" },
       { to: "/vater/rueckmeldungen", label: "💬 Rückmeldungen" },
       { to: "/vater/rewards", label: "🏆 Belohnungen" },
