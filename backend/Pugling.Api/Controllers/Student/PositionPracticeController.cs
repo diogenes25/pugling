@@ -673,7 +673,10 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         var misspelled = typed && !setMode && !wasCorrect && grade?.Fields is null && grader.IsMisspelled(dto.GivenAnswer, item, staged);
         // B-624: right but for its diacritics counts half in practice on a lenient position - the box holds, nothing is
         // paid, the combo carries on. A grade, not a claim: only a typed answer the server checked can be a slip.
-        var accentSlip = typed && !setMode && !wasCorrect && pos.AccentLenient && grader.IsAccentSlip(dto.GivenAnswer, item);
+        // Not on a card of several fields: there accents count per field (B-1460), and the whole-entry fold would let one
+        // form with a wrong accent outscore the same form spelled right.
+        var accentSlip = typed && !setMode && !wasCorrect && pos.AccentLenient && grade?.Fields is null
+            && grader.IsAccentSlip(dto.GivenAnswer, item);
         // B-625 decision 3: at least half of the parts hit counts half the same way - box holds, nothing paid, combo carries on.
         var partlyRight = grade?.AtLeastHalf == true;
         var half = accentSlip || partlyRight;

@@ -236,12 +236,14 @@ public class MixedReviewService(PuglingDbContext db, PositionProgressService pro
             // B-624: the round writes the position's own box, so it follows the position's accent leniency like the
             // position's practice does - otherwise the box would depend on the screen the word was typed on. A slip holds
             // the box and pays nothing (only hits pay below).
-            var accentSlip = verified && !verdict.WasCorrect && pos.AccentLenient
+            // A card of several fields takes its half only from the per-field rule below, as in the practice (B-1460).
+            var fieldParts = PositionPlayService.FieldParts(exercise.ConfigJson, stagedCards, asked, type, cardStage);
+            var accentSlip = verified && !verdict.WasCorrect && pos.AccentLenient && fieldParts is not { Count: > 1 }
                 && grader.IsAccentSlip(given?.GivenAnswer, asked);
             // B-625: for the same reason a partial answer of several fields counts half as in the practice - at least half
             // of the parts hit, accent-only fields toward the half on a lenient position (B-1460).
-            var partly = verified && !verdict.WasCorrect && grader.GradeTyped(given?.GivenAnswer, asked,
-                PositionPlayService.FieldParts(exercise.ConfigJson, stagedCards, asked, type, cardStage), pos.AccentLenient).AtLeastHalf;
+            var partly = verified && !verdict.WasCorrect
+                && grader.GradeTyped(given?.GivenAnswer, asked, fieldParts, pos.AccentLenient).AtLeastHalf;
             if (accentSlip || partly)
             {
                 play.ApplyAccentSlip(pos, prog, today, now);

@@ -571,6 +571,35 @@ public class MischrundeWertungTests(PuglingWebAppFactory factory) : MischrundeTe
         Assert.Equal(1, Progress(strict, 0).Box);
     }
 
+    /// <summary>
+    /// Merge review B-1203 in the round: on a lenient position one form of a four-form card with a wrong accent ("quél" as
+    /// the whole answer, no fields) is a plain miss - box 1, no accent slip in the result or the history - as in the
+    /// practice. Red when the round's whole-answer accent slip also runs on a card with fields (box held at 3).
+    /// </summary>
+    [Fact]
+    public async Task Akzentfehler_In_Einer_Form_Einer_Mehrfeld_Karte_Ist_Falsch()
+    {
+        var k = await KidAsync();
+        var (_, pos) = await PositionAsync(k);
+        Db(db =>
+        {
+            db.PlanPositions.Single(p => p.Id == pos).AccentLenient = true;
+            SetWord(db, pos, "quel / quelle / quels / quelles");
+        });
+        SetDue(pos, 0, Today);
+
+        var run = await StartAsync(k);
+        var result = await SubmitOkAsync(k, run,
+            new { cardId = CardOf(run, pos).GetProperty("cardId").GetInt32(), givenAnswer = "quél", wasKnown = (bool?)null });
+
+        Assert.Equal(1, Progress(pos, 0).Box);
+        var item = result.GetProperty("items")[0];
+        Assert.False(item.GetProperty("wasCorrect").GetBoolean());
+        Assert.NotEqual(JsonValueKind.True, item.GetProperty("accentSlip").ValueKind);
+        Assert.False(item.GetProperty("partlyRight").GetBoolean());
+        Assert.False(Read(db => db.ItemReviewEvents.Any(e => e.PlanPositionId == pos && e.AccentSlip)));
+    }
+
     private static void SetWord(PuglingDbContext db, int positionId, string word)
     {
         var exerciseId = db.PlanPositions.Single(p => p.Id == positionId).ExerciseId;
