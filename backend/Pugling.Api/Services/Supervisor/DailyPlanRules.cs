@@ -30,10 +30,13 @@ namespace Pugling.Api.Services.Supervisor;
 /// <param name="ExamNewAvailable">The words a class test still needs from this position (B-1040): the exercise's words the child
 /// met at none of its positions, counted at one position per exercise and 0 at the others; <c>null</c> = <paramref name="NewAvailable"/>.</param>
 /// <param name="Introduced">Words of the pool the position introduced already; <c>null</c> = not known (treated as some).</param>
+/// <param name="PrepBundle">The exercise is in the bundle of a class test whose preparation window covers the planned day
+/// (B-1449): the position always is in the plan, before every other task, and the ceiling of tasks never cuts it.</param>
 public sealed record PlannerCandidate(int PositionId, int ExerciseId, string ExerciseTitle, int? SubjectId, int Order,
     int DueReviews, int NewAvailable, int WrongYesterday, int CorrectYesterday, bool FailedTestYesterday, int DayStage,
     int? EasierStage, DateOnly? ExamDate = null, int ExamLearningDays = 0, bool LessonSoon = false, double Weakness = 0,
-    bool ExamPresses = true, bool MissedYesterday = false, int? ExamNewAvailable = null, int? Introduced = null)
+    bool ExamPresses = true, bool MissedYesterday = false, int? ExamNewAvailable = null, int? Introduced = null,
+    bool PrepBundle = false)
 {
     /// <summary>
     /// A position that introduces its cards but has not met one yet: without new words its round and its test are empty, so a
@@ -94,15 +97,18 @@ public static partial class DailyPlanRules
         if (candidates.Count == 0)
             return new PlannerResult(budget, [], ["Kein aktiver Lehrplan mit Positionen – der Plan bleibt leer."]);
 
-        // Rule 1 before rule 2: due reviews lead (most first), then yesterday's failures, then the rest in the plan's order.
+        // A class test's preparation bundle comes before everything (B-1449, decision 1: the test wins against the daily work).
+        // Then rule 1 before rule 2: due reviews lead (most first), then yesterday's failures, then the rest in the plan's order.
         // Among the rest the nearer test leads, then a lesson today or tomorrow, then the weaker subject (B-680), then the plan's order.
-        var byPlan = candidates.OrderBy(c => c.ExamDate ?? DateOnly.MaxValue).ThenByDescending(c => c.LessonSoon)
+        var ordered = candidates.OrderBy(c => c.ExamDate ?? DateOnly.MaxValue).ThenByDescending(c => c.LessonSoon)
             .ThenByDescending(c => c.Weakness).ThenBy(c => c.Order).ThenBy(c => c.PositionId).ToList();
-        var ranked = byPlan.Where(c => c.DueReviews > 0).OrderByDescending(c => c.DueReviews).ThenBy(c => c.Order)
+        var byPlan = ordered.Where(c => !c.PrepBundle).ToList();
+        var ranked = ordered.Where(c => c.PrepBundle)
+            .Concat(byPlan.Where(c => c.DueReviews > 0).OrderByDescending(c => c.DueReviews).ThenBy(c => c.Order)
             .ThenBy(c => c.PositionId)
             .Concat(byPlan.Where(c => c.DueReviews == 0 && (c.Failed || c.MissedYesterday)))
             .Concat(byPlan.Where(c => c.DueReviews == 0 && !c.Failed && !c.MissedYesterday && c.NewAvailable > 0))
-            .Concat(byPlan.Where(c => c.DueReviews == 0 && !c.Failed && !c.MissedYesterday && c.NewAvailable == 0))
+            .Concat(byPlan.Where(c => c.DueReviews == 0 && !c.Failed && !c.MissedYesterday && c.NewAvailable == 0)))
             .ToList();
 
         // What the day needs: every due review and failure, and positions until the new-word budget is placed; then the floor.
@@ -111,7 +117,7 @@ public static partial class DailyPlanRules
         foreach (var c in ranked)
         {
             // A position a class test presses is always in: its own pace is part of the budget, not what is left over.
-            var needed = c.DueReviews > 0 || c.Failed || c.MissedYesterday || c.NewWordsNeededPerDay > 0
+            var needed = c.PrepBundle || c.DueReviews > 0 || c.Failed || c.MissedYesterday || c.NewWordsNeededPerDay > 0
                 || (placed < budget && c.NewAvailable > 0);
             if (!needed) continue;
             chosen.Add(c);
@@ -131,8 +137,16 @@ public static partial class DailyPlanRules
             warnings.Add($"Nur {chosen.Count} Positionen in den aktiven Plänen – weniger als der Boden von {limits.TasksMin} Aufgaben.");
         if (chosen.Count > limits.TasksMax)
         {
-            warnings.Add($"{chosen.Count - limits.TasksMax} weitere Aufgaben fielen über den Deckel von {limits.TasksMax}.");
-            chosen = [.. ranked.Where(chosen.Contains).Take(limits.TasksMax)];
+            // The bundle is never cut (B-1449, decision 1): the other tasks share what is left of the ceiling.
+            var bundle = chosen.Count(c => c.PrepBundle);
+            var kept = ranked.Where(c => chosen.Contains(c) && c.PrepBundle)
+                .Concat(ranked.Where(c => chosen.Contains(c) && !c.PrepBundle).Take(Math.Max(0, limits.TasksMax - bundle))).ToList();
+            if (bundle > limits.TasksMax)
+                warnings.Add($"Die Vorbereitung auf die Klassenarbeit braucht allein {bundle} Aufgaben – mehr als der Deckel von "
+                    + $"{limits.TasksMax}; sie steht trotzdem vollständig im Plan.");
+            if (chosen.Count > kept.Count)
+                warnings.Add($"{chosen.Count - kept.Count} weitere Aufgaben fielen über den Deckel von {limits.TasksMax}.");
+            chosen = kept;
         }
         chosen = [.. ranked.Where(chosen.Contains)];
 
@@ -179,6 +193,8 @@ public static partial class DailyPlanRules
         int examNeed, bool filledForFloor)
     {
         var parts = new List<string>();
+        if (c.PrepBundle)
+            parts.Add("Vorbereitung auf die Klassenarbeit – geht vor");
         if (c.DueReviews > 0)
             parts.Add(c.DueReviews == 1 ? "1 fällige Wiederholung" : $"{c.DueReviews} fällige Wiederholungen");
         if (c.Failed)

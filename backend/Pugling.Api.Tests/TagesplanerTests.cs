@@ -135,8 +135,10 @@ public class TagesplanerTests : IClassFixture<LerntageWebAppFactory>
         Assert.Equal([s.A, s.B, s.C], tasks.Select(t => t.GetProperty("planPositionId").GetInt32()));
     }
 
-    // A class test of the child in the subject of position C, on `date`; no preparation duty (B-752), so the plan's positions stay.
-    private async Task AddExamAsync(Setup s, DateOnly date, int[]? exerciseIds = null, string? status = null, bool wholeSubject = false)
+    // A class test of the child in the subject of position C, on `date`; by default no preparation window (B-752), so the plan's
+    // positions stay and the bundle has no precedence (B-1449).
+    private async Task AddExamAsync(Setup s, DateOnly date, int[]? exerciseIds = null, string? status = null, bool wholeSubject = false,
+        int prepWindowDays = 0)
     {
         // By default the test names C's exercise, so it sets a pace; a test without material only orders (B-1034).
         if (!wholeSubject) exerciseIds ??= [Read(db => TestApi.ExerciseOf(db, s.C))];
@@ -147,7 +149,7 @@ public class TagesplanerTests : IClassFixture<LerntageWebAppFactory>
             title = "Arbeit",
             subjectId,
             scheduledDate = date.ToString("yyyy-MM-dd"),
-            prepWindowDays = 0,
+            prepWindowDays,
             exerciseIds,
             status,
         });
@@ -329,6 +331,28 @@ public class TagesplanerTests : IClassFixture<LerntageWebAppFactory>
         Assert.Equal(2, plan.GetProperty("newWordsBudget").GetInt32());
         Assert.Contains("Klassenarbeit am 01.12.", ReasonOf(plan, s.C));
         Assert.DoesNotContain(plan.GetProperty("warnings").EnumerateArray(), w => w.GetString()!.Contains("Klassenarbeit"));
+    }
+
+    /// <summary>
+    /// B-1449 AK 5 over the real data, at a ceiling of one task: A (due reviews) leads the daily work. A test naming C's exercise
+    /// in its preparation window puts C first and cuts A; the same test with its window not yet begun (or off) gives no
+    /// precedence. Red if the planner does not read the window (both cases alike), or reads a bundle without its window.
+    /// </summary>
+    [Theory]
+    [InlineData(3, true)]   // window of 3 days before a test in 2 days: today is in it
+    [InlineData(1, false)]  // window of 1 day: it begins tomorrow
+    [InlineData(0, false)]  // no window
+    public async Task Buendel_im_Vorbereitungsfenster_geht_vor_die_Tagesuebung(int window, bool precedes)
+    {
+        var s = await SetupAsync(switchOn: false);
+        var limits = await s.Father.PatchAsJsonAsync($"/api/v1/supervisor/children/{s.ChildId}", new { dailyTasksMax = 1 });
+        Assert.True(limits.IsSuccessStatusCode, await limits.Content.ReadAsStringAsync());
+        await AddExamAsync(s, Today.AddDays(2), prepWindowDays: window);
+        await SwitchAsync(s, "Shadow");
+
+        var tasks = (await TodayPlanAsync(s)).GetProperty("tasks").EnumerateArray().Select(t => t.GetProperty("planPositionId").GetInt32()).ToList();
+
+        Assert.Equal(precedes ? [s.C] : [s.A], tasks);
     }
 
     // A second, weekly position E on C's exercise in C's plan (B-1040: Friedrich's plan 16 holds a day and a week position per exercise);
@@ -991,8 +1015,8 @@ public class TagesplanerTests : IClassFixture<LerntageWebAppFactory>
     /// <summary>A planner that fails for one child, as a broken build path or a lost position would.</summary>
     private sealed class FailingPlanner(int failFor, PuglingDbContext db, LearningDay learningDay, DutyCalendar calendar,
         PositionProgressService progress, PositionPlayService play, DailyEvaluationService evaluations, TimeProvider time,
-        ILogger<DailyPlanner> logger)
-        : DailyPlanner(db, learningDay, calendar, progress, play, evaluations, time, logger)
+        ILogger<DailyPlanner> logger, ClassTestPrepService classTestPrep)
+        : DailyPlanner(db, learningDay, calendar, progress, play, evaluations, time, logger, classTestPrep)
     {
         public override Task<DailyPlan?> EnsureTodayAsync(int childId, CancellationToken ct) =>
             childId == failFor ? throw new InvalidOperationException("Planer kaputt (Test).") : base.EnsureTodayAsync(childId, ct);

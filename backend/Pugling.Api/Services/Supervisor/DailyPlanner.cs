@@ -13,7 +13,8 @@ namespace Pugling.Api.Services.Supervisor;
 /// has no effect anywhere: nothing here books points or touches the child's app.
 /// </summary>
 public class DailyPlanner(PuglingDbContext db, LearningDay learningDay, DutyCalendar calendar, PositionProgressService progress,
-    PositionPlayService play, DailyEvaluationService evaluations, TimeProvider time, ILogger<DailyPlanner> logger)
+    PositionPlayService play, DailyEvaluationService evaluations, TimeProvider time, ILogger<DailyPlanner> logger,
+    ClassTestPrepService classTestPrep)
 {
     private const int SqliteUniqueViolation = 2067;
 
@@ -264,7 +265,7 @@ public class DailyPlanner(PuglingDbContext db, LearningDay learningDay, DutyCale
                     stage, EasierStage(type, stage), examDate, examDate is { } ed ? LearningDaysUntil(day, ed, dutyDays) : 0,
                     subjectId is { } sid && lessonSubjects.Contains(sid), subjectId is { } wid ? weakness.GetValueOrDefault(wid) : 0, named is not null,
                     missed.Contains(pos.Id) && !await progress.IsTaskMetAsync(pos, plan, lastLearningDay!.Value, ct),
-                    Introduced: introduced.Count));
+                    Introduced: introduced.Count, PrepBundle: exams.Any(e => e.InWindow && e.Names(played.Id))));
                 pools[pos.Id] = (pool, introduced.Count);
             }
         }
@@ -308,8 +309,11 @@ public class DailyPlanner(PuglingDbContext db, LearningDay learningDay, DutyCale
         return [.. result.OrderBy(c => c.Order).ThenBy(c => c.PositionId)];
     }
 
-    /// <summary>An upcoming class test with the exercises its bundle covers (B-751): none = the whole subject.</summary>
-    private sealed record Exam(DateOnly On, int? SubjectId, HashSet<int> Exercises)
+    /// <summary>
+    /// An upcoming class test with the exercises its bundle covers (B-751): none = the whole subject. <c>InWindow</c>: the planned
+    /// day is in its preparation window (B-752), so its bundle goes before every other task (B-1449).
+    /// </summary>
+    private sealed record Exam(DateOnly On, int? SubjectId, HashSet<int> Exercises, bool InWindow)
     {
         public bool Names(int exerciseId) => Exercises.Contains(exerciseId);
 
@@ -322,10 +326,11 @@ public class DailyPlanner(PuglingDbContext db, LearningDay learningDay, DutyCale
     {
         var tests = await db.Klassenarbeiten.AsNoTracking()
             .Where(k => k.ChildId == childId && k.Status == KlassenarbeitStatus.Planned && k.ScheduledDate >= day)
-            .Select(k => new { k.Id, k.ScheduledDate, k.SubjectId }).ToListAsync(ct);
+            .ToListAsync(ct);
         var exams = new List<Exam>(tests.Count);
         foreach (var t in tests)
-            exams.Add(new Exam(t.ScheduledDate, t.SubjectId, [.. await ClassTestBundle.ExerciseIdsAsync(db, [t.Id], ct)]));
+            exams.Add(new Exam(t.ScheduledDate, t.SubjectId, [.. await ClassTestBundle.ExerciseIdsAsync(db, [t.Id], ct)],
+                classTestPrep.InWindow(t, day)));
         return exams;
     }
 
