@@ -320,3 +320,48 @@ Ansage und Vorlesen lesen keinen LaTeX-Quelltext, die PWA hält die Schrift offl
   nie als leere Karte (AK 6 im Browser).
 - Offen als Produktfrage (nicht entschieden, an B-640): ob eine Formelkarte überhaupt eine Lernkarte mit **Abschreiben**
   bekommen soll – `abgeschrieben` verlangt heute den LaTeX-Quelltext samt `$`. Die Anzeige ist gesetzt, Anhören fehlt.
+- Re-Review `frontend-reviewer` über die Fixes (8bb66fdb): alle acht Funde behoben, kein 🔴/🟡; zwei 🟢 mitgenommen
+  ohne Zählung – der Ladeweg „Quelltext bis KaTeX geladen ist“ war nach dem ersten Fall einer Datei unerreichbar (neue
+  Datei `MathTextLaden.test.tsx` mit frisch importiertem Modul je Fall), totes `lebt` im synchronen Zweig verschoben.
+  Mutanten L1–L3: L2 (kein Quelltext vor dem Laden) und L3 (Quelltext bleibt nach dem Setzen) rot, L1 (`lebt`-Sperre
+  weg) **wie vorhergesagt grün** – alle Formeln teilen ein Ladeversprechen; der Fall ist als Absichtserklärung beschriftet.
+- Schlussstand: Vitest **1734/1734** (155 Dateien), `tsc -b` grün, E2E (5222/5192) `formel`, `mehrere-formen`,
+  `mischrunde`, `lektion`, `bonus`, `sonderzeichen` **6 passed** (vor dem letzten, reinen Test-Nachzug; Zeile gelesen).
+  Backend seit `c5bd9004` unberührt – Suite 3216/3216 (Release) gilt weiter.
+- Rollengang Sohn: die E2E `formel.spec.ts` fährt den Weg (Login, Pfad, Test, Formel gesetzt, Ansage, Antwort), dazu
+  die Messung auf 360 px mit der pq-Formel (Bildschirmfoto: Formel bricht am ±, Karte ohne Überlauf). Vater-Seite ist
+  B-1461 und nicht Teil dieses Sprints.
+- **B-638 abgenommen** (Commits `cb29f05f`, `8bb66fdb`, `81c07ea9`). **Zähler Sprint 2: 4 ≤ 5.**
+
+## Retrospektive Sprint 1b und 2
+
+- **Gut:** die Mutantenprobe fand in beiden Sprints genau die Aufrufer, die der Brief nannte, aber kein Test trug
+  (Sprint 2: drei Stellen beim ersten Lauf) – „je Einsatzstelle ein Fall“ trägt erst nach der Messung.
+- **Schlecht:** der Brief zu B-638 zählte die Auflösung an fünf Stellen, übersah aber `RevealAlternatives`, die Lernkarte,
+  Aufdecken in Bonus/Mischrunde und die Meldung im Üben – vier der vier 🟡. Dieselbe Lehre wie die Retro-Regel aus
+  Sprint 1 (Aufrufer-Liste im Brief): **Vorschlag:** für einen Anzeige-Baustein den Brief per Suche nach jedem Feld
+  bauen, das er darstellen soll (`reveal`, `expected`, `hint`, `prompt`, `choices` …), nicht nach den Stellen, die die
+  Story aufzählt.
+- **Werkzeug:** Bash-Heredocs halbieren `\\` – zweimal entstand so ein Steuerzeichen (ein Muster griff nie, im Log ein
+  Seitenvorschub und ein Wagenrücklauf aus `\frac`/`\right`). Quelltext und Doku mit Backslashes nur über Write/Edit.
+
+## Abschlussbericht (Stand 2026-12-03, ersetzt den Bericht oben)
+
+- **B-625 – abgenommen** (Sprint 1b; Commits `bc6a7a1c`, `c5bd9004`, Abnahme `88b5e4f0`). Mischrunde zählt eine
+  Teilantwort halb wie im Üben (`MixedReviewOutcome.PartlyRight`, additiv), Bonus binär – Antwort (c) berichtigt.
+- **B-1460 – abgenommen** (mit B-625).
+- **B-638 – abgenommen** nach Teilung (Sohn-Web und Baustein, AK 1, 2, 5–10; Commits `cb29f05f`, `8bb66fdb`, `81c07ea9`).
+- **B-1461 – neu, `geschaetzt` (M):** Formeln in Vater-Vorschau und Editor (AK 3/4 von B-638) – nicht begonnen.
+- **Branch:** `claude/nachtlauf-2026-12-03-f-f63c80`, ungepusht, ungemergt; letzter Commit siehe Abschluss-Commit.
+- **Tests:** Suite 3216/3216 (Release, Backend seit `c5bd9004` unberührt); Vitest 1734/1734; E2E 6 passed
+  (`formel`, `mehrere-formen`, `mischrunde`, `lektion`, `bonus`, `sonderzeichen`, Ports 5222/5192); Mutanten Sprint 1b
+  Mischrunde 3+3, Sprint 2 20+8+3 – alle wie erwartet.
+- **Migration:** keine.
+- **Neue Abhängigkeit:** `katex` **0.19.1** exakt in `frontend/package.json` (`dependencies`); im Lockfile dazu
+  `node_modules/katex` und `node_modules/katex/node_modules/commander@15.1.0`. Eingetragen mit
+  `npm install --package-lock-only`; das Paket liegt im gitignorten Worktree-Root `node_modules/katex` (Integrität =
+  Lockfile), die Junction `frontend/node_modules` ist unberührt. **Nach dem Merge braucht der Haupt-Checkout
+  `npm install`**, sonst findet Vite `katex` nicht.
+- **Offene Fragen an den Vater:** (1) B-640: Soll eine Formelkarte eine Lernkarte mit Abschreiben bekommen? Die Abschrift
+  verlangt heute den LaTeX-Quelltext samt `$`. (2) B-638 offener Punkt 8 (Lücke in einer Formel) bleibt zurückgestellt.
+  (3) Retro-Vorschlag oben (Brief eines Anzeige-Bausteins nach Feldern statt nach aufgezählten Stellen) – annehmen?

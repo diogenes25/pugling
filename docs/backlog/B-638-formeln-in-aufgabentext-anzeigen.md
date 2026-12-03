@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit]
+tags: [typ/story, status/abgenommen]
 aliases: []
-status: in-arbeit
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: L
@@ -266,3 +266,9 @@ Umbau mit Datenrettung wie E6. Nicht XL, weil das Backend unberührt bleibt und 
   Lernkarte, „auch richtig“) behoben, dazu vier 🟢. **Offene Frage für [B-640](B-640-uebungstyp-gleichung-loesen.md),
   nicht entschieden:** soll eine Formelkarte eine Lernkarte mit Abschreiben bekommen? Die Abschrift verlangt heute den
   LaTeX-Quelltext samt `$` (`Lernkarte.abgeschrieben`); gesetzt wird das Wort, Anhören fehlt bei Formel.
+- **2026-12-03** — **abgenommen** (Nachtlauf f, Sprint 2; Commits `cb29f05f`, `8bb66fdb`, `81c07ea9`) für AK 1, 2, 5–10;
+  AK 3/4 liegen bei [B-1461](B-1461-formeln-im-vater-web.md). Belege: Vitest 1734/1734, E2E `formel.spec.ts` (Rollengang
+  Sohn: Formel gesetzt mit MathML, Ansage „Formel“, Schrift `KaTeX_Main`) und fünf Nachbar-Specs 6 passed, 31 Mutanten wie
+  erwartet, Review + Re-Review `frontend-reviewer` ohne offenes 🔴/🟡. AK 9 Wirkung: `vite build` → `dist/sw.js` nennt
+  19 `woff2` (u. a. `KaTeX_Main-Regular-*.woff2`), KaTeX als eigener Chunk 259 kB (78 kB gzip). Handy-Breite 360 px mit
+  der pq-Formel ohne Überlauf. Neue Abhängigkeit `katex@0.19.1`; keine Migration, Backend unberührt.
