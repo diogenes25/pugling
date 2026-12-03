@@ -1,150 +1,155 @@
 ---
 tags: [typ/konzept, bereich/doku, rolle/creator, rolle/supervisor, rolle/student]
-aliases: [Grundprinzip, Drei-Ebenen-Modell, Creator-Supervisor-Student]
+aliases: [Grundprinzip, Grundkonzept, Schulbegleiter, Drei-Ebenen-Modell, Creator-Supervisor-Student]
 ---
 
 # Grundprinzip von Pugling
 
-Pugling ist eine Lern-App mit Punktesystem (Leitner-Prinzip). Das fachliche Grundmodell teilt die
-Beteiligten in **drei Ebenen**, die sauber getrennte Aufgaben haben. Wer diese Aufteilung verinnerlicht,
-versteht, warum die API so geschnitten ist: Inhalt, Steuerung und Lernen liegen bewusst in verschiedenen
-Händen.
+Pugling ist ein **Schulbegleiter**: Die App sorgt dafür, dass ein Kind jeden Tag das Richtige für die Schule
+tut, und dass der Vater sieht, ob es lernt und im Stoff mitkommt. Neu gefasst am 2026-12-03, weil sich die
+Grundidee über die Monate verschoben hat – von der Lern-App mit handgebauten Lehrplänen zum Begleiter, der
+sich am echten Schulalltag ausrichtet.
 
-← [Zurück zum Wiki-Index](../README.md) · Technische Landkarte: [wiki/01 · Überblick & Architektur](../wiki/01-ueberblick-architektur.md)
-
----
-
-## Die drei Ebenen im Überblick
-
-| Ebene | Rolle | Analogie | Verantwortet |
-| --- | --- | --- | --- |
-| **1. Creator** | Ersteller von Inhalten | Lehrer / Schulbuchautor | Baut **Übungen** für Fächer und Lehrwerk-Units. Liefert den reinen Lernstoff. |
-| **2. Supervisor** | Steuerung | Lehrer / Erziehungsberechtigter | Baut aus vorhandenen Übungen **Lehrpläne**, setzt **Ziele** (Tag/Woche/Hausaufgabe) und **Punkte**, betreibt den **Shop** mit Artikeln, Preisen und Bestand. |
-| **3. Student** | Lernen | Schüler | Sieht die Lehrpläne, **erreicht die Ziele**, verdient dabei **Münzen/Gems** und gibt sie im **Shop** aus. |
-
-Der rote Faden: **Der Creator liefert den Stoff, der Supervisor macht daraus eine verbindliche
-Lernaufgabe mit Belohnung, der Student lernt und wird belohnt.** Reale Belohnungen (Taschengeld,
-Bildschirmzeit) werden außerhalb der App eingelöst – die App hält nur den Vertrag und den Kontostand.
+← [Zurück zum Wiki-Index](../README.md) · Technische Landkarte: [wiki/01 · Überblick & Architektur](../wiki/01-ueberblick-architektur.md) ·
+Richtungsentscheidung vom 2026-11-19: [leitbild-privatlehrer.md](leitbild-privatlehrer.md)
 
 ---
 
-## Ebene 1 · Creator — der Inhalt
+## Die Idee in einem Absatz
 
-Der Creator ist vergleichbar mit einem **Lehrer oder Schulbuchautor**. Er erstellt Übungen für
-unterschiedliche Fächer (`Subject`) und Lehrwerk-Units (`SeriesUnit`) – zum Beispiel einen Satz von 200 Vokabeln
-für „Englisch, Unit 3". Diese Übungen sind **kindneutral**: Der Creator weiß nichts von einzelnen
-Kindern, Zielen oder Punkten.[^1] Er füllt allein die **globale Übungs-Bibliothek** (den Lern-Katalog). Die
-Bibliothek ist für alle Creator **lesbar**; ändern/löschen darf nur ein **Owner** der Übung, und über
-**RWX-Grants** (Owner/Write/Execute) kann ein Owner einzelnen Creatorn gezielt Mit-Pflege oder das Zuweisen
-erlauben bzw. das Zuweisen für alle abschalten (`executePublic`).
+Das Kind bekommt **jeden Tag** eine überschaubare Menge Aufgaben, die zum **aktuellen Schulstoff** passen: Der
+Stoff kommt aus den eingescannten Lehrbüchern, die Termine aus den Klassenarbeiten, die Hausaufgaben aus
+WebUntis. Ein **Planer** legt daraus täglich je Kind und Fach neu fest, was heute dran ist – abhängig davon,
+was das Kind schon kann und was bis zur nächsten Arbeit noch fehlt. Wer seine Pflicht erfüllt, verdient
+**Münzen** für den Familien-Shop; wer sie verpasst, verliert welche. Der **Vater plant nicht mehr selbst**: Er
+sieht zu, nimmt ab und belohnt.
 
-- Der Creator entscheidet über den **Übungstyp** (Vokabeltraining, Lückentext, Rechnen …) und den
-  konkreten Inhalt.
-- Er sagt **nichts** darüber, wie oft, für wie viele Punkte oder mit welchem Ziel geübt wird – das ist
-  Sache der zweiten Ebene.
+## Wie sich die Idee entwickelt hat
 
-> **Umsetzung:** Die drei Ebenen sind **Rollen** (`ProfileRole` Creator/Supervisor/Student), entkoppelt
-> vom Login. Ein `Account` trägt eine oder mehrere Rollen über `AccountProfile`-Zeilen; ein Vater ist
-> zugleich Creator **und** Supervisor (ein Token, beide Ebenen). Die REST-API ist nach den Ebenen
-> geschnitten: `api/v1/creator/…`, `api/v1/supervisor/…`, `api/v1/student/…`. Daneben gibt es das
-> vom Vater getrennte **Lehrer-Konto**: ein reines Creator-Konto ohne Betreuungsauftrag, anonym angelegt
-> über `POST creator/teacher-accounts` (einen Beitrittscode oder Klassen gibt es noch nicht). Im
-> Familienalltag pflegt meist der Vater den Katalog. Fachlich gilt: **Inhalt ≠ Lehrplan.**
+| Schritt | Grundidee | Was davon bleibt |
+| --- | --- | --- |
+| 1 · Lernrhythmus | Jeden Tag ein paar Übungen, damit das Kind in einen Rhythmus kommt (Leitner, Punkte) | die tägliche Pflicht als Kern |
+| 2 · Schulstoff | Übungen zum aktuellen Thema; der Creator erzeugt sie, später aus den eingescannten Lehrbüchern mit deren Stoff und Übungsarten | der Katalog je Buch und Unit |
+| 3 · Privatlehrer | Kein einmalig erstellter Lernpfad mehr: täglich ein neuer Plan aus Klausurterminen, Hausaufgaben und Lernstand, individuell je Kind | der Tagesplaner |
+| 4 · Schulbegleiter | Hausaufgabenkontrolle über WebUntis, Vater als Aufsicht, Shop und Münzen als Antrieb, Turmspiel als Spielvariante | das heutige Produkt |
 
-[^1]: Gilt für die Katalog-**Entität** (`Exercise` trägt keine `ChildId`) — nicht mehr uneingeschränkt
-    für den Creator-**Arbeitsplatz**: `GET creator/profiles/match?childId=` liest bewusst kindbezogen und
-    ist ownership-geprüft. Die fachliche Neuverhandlung dieses Grenzfalls ist
+Verworfen ist damit der **feste, vom Vater von Hand gebaute Lehrplan** als Normalweg. Die Werkzeuge dafür
+gibt es in der API weiter (siehe „Drei Ebenen"), sie sind aber Eingriff und Ausnahme, nicht der Alltag.
+
+---
+
+## Die fünf Bausteine
+
+### 1 · Tägliche Pflicht
+
+Jeden Tag wird etwas getan – das ist der älteste und wichtigste Gedanke. Eine verpasste Pflicht kostet
+Münzen (`PenaltyCoins`), bleibt als Nacharbeit stehen und bricht die Serie. Ein Plan, der jeden Tag neu
+entsteht, darf das nicht aufweichen und nicht unfair machen.
+
+### 2 · Stoff aus der Schule
+
+Die Lehrbücher der Kinder sind aus Fotos aufbereitet und liegen als Katalog vor
+(`TextbookSeries → SeriesUnit → Exercise`). Der Creator – ein Mensch oder der KI-Creator – baut Übungen in
+den Themen **und Übungsarten** des Buchs, wo vorhanden auch nach den Arbeitsblättern. Geübt wird also das,
+was in der Schule gerade dran ist, in der Form, in der es dort abgefragt wird.
+
+### 3 · Täglicher Plan je Kind und Fach
+
+Der Planer erzeugt jeden Tag die Aufgaben aus drei Quellen:
+
+- **Termine:** eingetragene Klassenarbeiten und ihr Stoff.
+- **Schulalltag:** die Hausaufgaben aus WebUntis, künftig der Stundenplan.
+- **Lernstand:** was das Kind schon beherrscht, was fällig ist, wo es Fehler macht.
+
+Ziel ist die bestmögliche Vorbereitung auf die nächste Arbeit; ohne Termin läuft ein freier Plan, damit das
+Kind im Stoff bleibt.
+
+### 4 · Hausaufgabenkontrolle
+
+Was die Schule aufgibt, taucht in Pugling als Tagesaufgabe auf. Deckt Pugling das Thema ab, wird dort geübt
+und gemessen. Deckt Pugling es nicht ab, gibt das Kind mindestens eine **Rückmeldung** („erledigt"), auf
+Wunsch mit einem **Foto** des Hefts, das der Vater abnimmt.
+
+### 5 · Motivation
+
+Münzen fürs Lernen (Familien-Shop: Spielzeit, Taschengeld), Gems aus Boni (Skins), dazu Auszeichnungen,
+Missionen, Truhe und Serie. Das **Turmspiel** ist die Spielvariante desselben Lernstoffs. Reale Belohnungen
+löst der Vater außerhalb der App ein – die App hält nur Vertrag und Kontostand.
+
+---
+
+## Wer was tut
+
+| Wer | Aufgabe |
+| --- | --- |
+| **Kind** | Erledigt die Tagesaufgaben, bestätigt Hausaufgaben, verdient Münzen und gibt sie im Shop aus. |
+| **Planer / Privatlehrer** | Legt täglich je Fach fest, was dran ist; wertet den Lernstand aus. |
+| **Creator** (Mensch oder KI) | Liefert den Stoff: Bücher aufbereiten, Übungen bauen. |
+| **Vater** | **Aufsicht und Belohnung:** sieht, ob und was das Kind lernt und ob es mitkommt; nimmt Hausaufgaben ab; füllt den Shop und löst ein. Er richtet ein (Bücher, Schulzugang, Klassenarbeiten), baut aber keine Tagespläne. |
+
+> **Entschieden vom Vater am 2026-12-03:** (a) Der Vater ist **Aufsicht**, nicht Planer – mehr als „nur
+> Belohnung" im Leitbild, weniger als „steuert" im alten Grundprinzip. (b) Der **Malus bleibt Kernidee**:
+> Pugling motiviert mit Münzen *und* erzwingt mit ihrem Verlust.
+
+---
+
+## Die drei Ebenen (Schnitt von API und Code)
+
+Unabhängig von der Produktidee ist die API in drei **Rollen** geschnitten, entkoppelt vom Login. Dieser
+Schnitt gilt unverändert.
+
+| Ebene | Verantwortet | Route |
+| --- | --- | --- |
+| **Creator** | Inhalt: Fächer, Lehrwerk-Reihen und Units, typisierte Übungen, Vokabelspeicher. **Kindneutral** – die Übung kennt kein Kind, kein Ziel, keine Punkte.[^1] | `api/v1/creator/…` |
+| **Supervisor** | Alles am Kind: Lehrpläne und Positionen mit Pflichtziel und Punkten, Klassenarbeiten, Schulzugang, Hausaufgaben, Shop, Auswertung. | `api/v1/supervisor/…` |
+| **Student** | Lernen: Tagesaufgaben spielen, Abschlusstests, eigener Fortschritt, Shop. | `api/v1/student/…` |
+
+Fachlich gilt weiter **Inhalt ≠ Lehrplan**: Dieselbe Creator-Übung kann in beliebig vielen Plänen stecken,
+jeweils mit eigenem Ziel. Ein `StudyPlan` ist ein Container aus `PlanPosition`s; der Planer wählt täglich
+aus ihnen aus, statt dass das Kind sie der Reihe nach abarbeitet. Der Vater ist zugleich Creator und
+Supervisor (ein Token, beide Ebenen); daneben gibt es das reine **Lehrer-Konto** ohne Betreuungsauftrag.
+
+Die Bibliothek ist für alle Creator lesbar; ändern darf nur ein Owner, über **RWX-Grants** lässt sich
+Mit-Pflege oder das Zuweisen gezielt freigeben.
+
+[^1]: Gilt für die Katalog-**Entität** (`Exercise` trägt keine `ChildId`) — nicht uneingeschränkt für den
+    Creator-**Arbeitsplatz**: `GET creator/profiles/match?childId=` liest bewusst kindbezogen und ist
+    ownership-geprüft. Die fachliche Neuverhandlung dieses Grenzfalls ist
     [B-46](backlog/B-46-interessenbasierte-uebungen.md) zugewiesen.
-
----
-
-## Ebene 2 · Supervisor — die Steuerung
-
-Der Vater ist der **Supervisor**. Er greift **nicht** in den Lernstoff selbst ein, sondern arrangiert
-ihn und legt die Spielregeln fest. Er hat drei Werkzeuge:
-
-### a) Lehrpläne bauen
-
-Aus den vorhandenen Creator-Übungen stellt der Supervisor **Lehrpläne** (`StudyPlan`) zusammen. Ein
-Lehrplan ist ein Container aus vielen **Positionen** – jede Position verweist auf eine Katalog-Übung und
-trägt ihr **eigenes Ziel und ihre eigenen Punkte**.
-
-### b) Ziele und Punkte definieren
-
-Zu jeder Position setzt der Supervisor ein Ziel – vergleichbar mit **Hausaufgaben, Wochenaufgaben oder
-Tagesaufgaben**, die erreicht werden müssen (Rhythmus `None|Daily|Weekly` + Bestehensschwelle). Für das
-Üben und das Erreichen der Ziele vergibt er **Punkte** (Münzen und/oder Gems).
-
-### c) Den Shop bestücken
-
-Der Supervisor erstellt **Artikel** und gibt ihnen **Preise**. Diese Artikel sind in der Regel
-**immaterielle Dinge**, die der Student später einlösen kann: Spielzeit, Naschzeit, Taschengeld. Der Shop
-hat einen **Bestand / ein Kontingent**: So kann etwa der Artikel „Taschengeld" nur **einmal pro Woche**
-eingelöst werden. Der Student bezahlt mit den Münzen, die er sich zuvor durch die Übungen erlernt hat –
-zu Preisen, die ebenfalls der Supervisor festgelegt hat.
-
----
-
-## Ebene 3 · Student — das Lernen
-
-Der Student (der Schüler) sieht die **Lehrpläne des Supervisors**, in denen die **Übungen des Creators**
-stecken, und muss die vom Supervisor gesetzten **Ziele erreichen**. Das ist der Pflichtteil.
-
-Darüber hinaus **verdient** der Student beim Üben **Münzen und/oder Gems**. Damit kann er im Shop, den
-der Supervisor bereitstellt, **Dinge kaufen**. Gekaufte Artikel kann er anschließend **aktivieren**. Die
-Aktivierung erzeugt eine **Meldung an den Supervisor**, der die gekauften und aktivierten Artikel
-seinerseits **einlösen / bestätigen** muss. Der Supervisor hält das im Backend fest – die reale Handlung
-dahinter (das Kind darf 10 Minuten fernsehen) passiert **außerhalb** der App.
-
----
-
-## Der Loop an einem konkreten Beispiel
-
-1. **Creator** stellt eine Übung mit **200 Vokabeln** bereit (Fach + Unit).
-2. **Vater** nimmt diese Übung in einen Lehrplan auf, setzt das Ziel „lerne diese 200 Vokabeln" und
-   verspricht dafür **150 Münzen**. Im Shop legt er den Artikel **„10 Minuten Computerzeit"** für
-   **100 Münzen** an.
-3. **Kind** lernt die 200 Vokabeln, erreicht das Ziel und bekommt die **150 Münzen** gutgeschrieben.
-4. **Kind** kauft im Shop für **100 Münzen** die „10 Minuten Computerzeit" (Saldo danach: 50 Münzen)
-   und **aktiviert** den Artikel.
-5. **Vater** erhält die Aktivierungs-Meldung und **löst sie ein / bestätigt** sie im Backend.
-6. **Außerhalb der App:** Der Vater sorgt dafür, dass das Kind tatsächlich 10 Minuten fernsehen /
-   am Computer sein darf. Die App kümmert sich nicht um die reale Einlösung – nur um den Vertrag,
-   die Punkte und den bestätigten Status.
-
----
 
 ## Technische Umsetzung (Kurzabriss)
 
 - **Identität ≠ Rolle:** `Account` (Login + PIN-Hash) → `AccountProfile[]` (`Role` → `Adult`/`Child`-Profil).
   Das JWT trägt `aid` und **mehrere** Rollen-Claims; `AuthAccess` prüft Eigentum OR-verknüpft je Rolle.
-  Login über `api/v1/auth/{adult|child}` oder konto-zentrisch `api/v1/auth/login`.
-- **Ein Student, mehrere Supervisor:** `SupervisorLink` (Supervisor ⇢ Student) ersetzt die frühere
-  1:1-Bindung. Betreuung verwalten: `…/supervisor/children/{id}/supervisors`.
-- **Gemeinsames Wallet, ausstellergebundene Einlösung:** Der Punkte-Ledger (`ChildPointsEntry`) ist rein
-  student-skopiert – ein Saldo über alle Supervisor. Die Zuordnung „wer löst ein" ist eine **Momentaufnahme**
-  (`SupervisorId`) auf `ShopPurchase`/`ActivationRequest`: nur der ausstellende
-  Supervisor sieht und erfüllt/genehmigt den Kauf; die Student-Shop-Sicht aggregiert alle Supervisor.
-- **API nach Ebenen** (`ApiRoutes.Creator/Supervisor/Student`); Code ebenso in `Controllers/{Tier}` und
-  `Services/{Creator,Supervisor,Student,Shared}`. Das URL-Präfix ist Taxonomie, nicht die Auth-Wand –
-  einzelne Routen sind bewusst dual (z. B. liest der Supervisor eine Student-getaggte Report-Route).
-
-## Warum diese Trennung wichtig ist
-
-- **Inhalt ist wiederverwendbar.** Dieselbe Creator-Übung kann in beliebig vielen Lehrplänen
-  verschiedener Supervisor auftauchen, jeweils mit eigenen Zielen und Preisen.
-- **Steuerung ist familienspezifisch.** Ziele, Punkte und Shop-Preise passt jeder Supervisor an seinen
-  Student an, ohne den Lernstoff zu verändern.
-- **Lernen ist gekapselt und geschützt.** Der Student sieht nur seine eigenen Pläne, und der Server
-  bestimmt autoritativ, ob ein Ziel erreicht ist und wie viele Punkte fließen – das verhindert
-  Selbstbetrug.
-- **Die Belohnungs-Ökonomie hat zwei Enden.** Münzen fürs Lernen (einziger Ausgabeweg: der Familien-Shop) und
-  Gems aus Boni (Skins) trennen „Pflicht wird belohnt" von „Extra-Motivation". Reale Belohnungen bleiben
-  eine bewusste **manuelle** Handlung des Supervisors – die App erzwingt nur die Buchführung.
+- **Ein Student, mehrere Supervisor:** `SupervisorLink` (Supervisor ⇢ Student). Das Wallet ist gemeinsam,
+  die Einlösung **ausstellergebunden** (`SupervisorId`-Momentaufnahme auf Kauf und Aktivierung).
+- **Der Server entscheidet:** ob ein Ziel erreicht ist, wie viele Punkte fließen und was heute dran ist –
+  das Kind kann sich nichts selbst gutschreiben.
+- **API nach Ebenen** (`ApiRoutes.Creator/Supervisor/Student`); das Präfix ist Taxonomie, nicht die
+  Auth-Wand – einzelne Routen sind bewusst dual.
 
 ---
 
-**Verwandt:** [wiki/01 · Überblick & Architektur](../wiki/01-ueberblick-architektur.md) ·
-[wiki/04 · Lernplan bauen](../wiki/04-lernplan-bauen.md) ·
+## Was vom Konzept schon trägt
+
+Stand 2026-12-03 laut [Backlog](backlog/INDEX.md); maßgeblich bleibt der Index, nicht diese Tabelle.
+
+| Baustein | Stand |
+| --- | --- |
+| Tägliche Pflicht, Malus, Nacharbeit, Serie | gebaut |
+| Lehrbücher als Katalog, Übungen in Buch-Form | gebaut (vier Bücher) |
+| Tagesplaner | gebaut, mit Schattenmodus; Klausur-Vorrang offen ([B-1449](backlog/B-1449-klassenarbeit-vorrang-im-tagesplaner.md)) |
+| WebUntis-Hausaufgaben als Tagesaufgabe | gebaut ([B-1260](backlog/B-1260-taeglicher-hausaufgaben-import-aus-webuntis.md)), Abnahme am echten Schulzugang steht aus |
+| Hausaufgabe mit Foto | Kern gebaut; Foto-Ablage und Abgabe in der Sohn-App offen ([B-761](backlog/B-761-hausaufgaben-foto-ablage-mit-anmeldung-und-loeschfrist.md), [B-763](backlog/B-763-hausaufgaben-sohn-app-karte-und-foto-abgabe.md)) |
+| Automatische Prüfung, ob die fotografierte Hausaufgabe richtig ist | keine Story – bisher nimmt der Vater ab |
+| Stundenplan, Vorschau auf morgen | Ideen ([B-1445](backlog/B-1445-stundenplan-aus-webuntis-lesen.md)–[B-1448](backlog/B-1448-hausaufgaben-check-vor-schulbeginn.md)) |
+| Notenstufe je Fach | Idee ([B-682](backlog/B-682-notenstufe-je-fach-statt-liga.md)) |
+| Shop, Münzen, Gems, Auszeichnungen | gebaut |
+| Turmspiel | in Arbeit (`game/`) |
+
+---
+
+**Verwandt:** [leitbild-privatlehrer.md](leitbild-privatlehrer.md) ·
+[wiki/01 · Überblick & Architektur](../wiki/01-ueberblick-architektur.md) ·
 [wiki/05 · Punkte & Bonus](../wiki/05-punkte-und-bonus.md) ·
 [docs/endpunkt-beziehungen.md](endpunkt-beziehungen.md) · [CLAUDE.md](../CLAUDE.md)

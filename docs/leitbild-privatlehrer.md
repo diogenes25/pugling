@@ -6,9 +6,10 @@ aliases: [Leitbild Privatlehrer, Privatunterricht, Täglicher Lehrplan, Notenstu
 # Leitbild: vom Einheitsplan zum Privatlehrer
 
 Festgehalten am 2026-11-19 aus einem Gespräch mit dem Vater. Das Dokument beschreibt die **Richtung**, in die Pugling
-sich entwickeln soll, und gleicht sie mit dem Stand an diesem Tag ab. Es ist **kein** Abbild des heutigen Codes – das
-bleiben [grundprinzip.md](grundprinzip.md) und die `CLAUDE.md`-Dateien, bis der Umbau gebaut ist. Die einzelnen
-Bausteine liegen als Stories im [Backlog](backlog/README.md) (Liste unten).
+sich entwickeln soll, und gleicht sie mit dem Stand an diesem Tag ab. Seit 2026-12-03 ist die Richtung in das
+[Grundprinzip](grundprinzip.md) eingegangen („Schulbegleiter"); dieses Dokument bleibt als Protokoll der Entscheidung
+und für die Notenstufe stehen, der Abgleich unten ist der Stand vom 19.11. Die einzelnen Bausteine liegen als Stories
+im [Backlog](backlog/README.md) (Liste unten).
 
 ← [Wissenskarte](obsidian.md) · Heutiges Rollenmodell: [grundprinzip.md](grundprinzip.md)
 
