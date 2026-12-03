@@ -12,7 +12,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 <!-- backlog-index:start -->
 <!-- Erzeugt von .claude/scripts/backlog-index.sh — nicht von Hand pflegen. -->
 
-### Offen (100)
+### Offen (99)
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -61,7 +61,6 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-821](B-821-freies-ueben-info-modus-in-der-sohn-app.md) | Freies Üben ohne Münzen nach einer erledigten Aufgabe | Wunsch | `idee` | P2 | — | frontend | — |
 | [B-882](B-882-stufe-im-positions-bearbeiten.md) | Die Stufe einer bestehenden Position ändern und einen wartenden Aufstieg sehen | Wunsch | `idee` | P2 | — | beides | — |
 | [B-1312](B-1312-landeskunde-zuordnungen-auf-vokabeln.md) | Die sechs Landeskunde-Zuordnungen fragen Vokabeln statt Sachwissen ab | Aufräumen | `ausformuliert` | P2 | — | daten | — |
-| [B-1320](B-1320-einzug-grenze-fehlt-in-der-api-doku.md) | Die Domänen-Doku nennt beim Einziehen die Grenze nicht mehr | Defekt | `idee` | P3 | XS | doku | — |
 | [B-1470](B-1470-e2e-specs-zaehlen-den-tag-in-utc.md) | E2E-Specs zählen „heute“ in UTC und scheitern zwischen 0 und 1 Uhr deutscher Zeit | Defekt | `idee` | P3 | S | frontend | — |
 | [B-860](B-860-aufbau-weg-wettlauf-baut-kette.md) | Zwei gleichzeitige Bearbeitungen bauen am Aufbau-Weg eine Kette oder einen Kreis | Defekt | `idee` | P3 | — | backend | Migration? + Vertrag? |
 | [B-1152](B-1152-platzhalter-art-franzoesisch-deutsch.md) | Gilt die falsche Platzhalter-Art auch im Französischen und Deutschen nicht als Schreibfehler? | Frage | `idee` | P3 | — | backend | — |
@@ -74,7 +73,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1493](B-1493-teilweise-richtig-im-wissensgrad.md) | „Teilweise richtig“ zählt im Wissensgrad als ganzer Fehler | Frage | `idee` | P3 | — | backend | — |
 | [B-784](B-784-tippfehler-im-ueben-bei-theodor.md) | Theodor meldet „zu streng“ bei Tippfehlern, die er nicht aus Unwissen macht | Frage | `idee` | P3 | — | — | — |
 | [B-970](B-970-urteil-an-richtig-gewerteter-antwort.md) | „Berechtigt“ an einer im Test richtig gewerteten Antwort: was soll es heißen? | Frage | `idee` | P3 | — | — | — |
-| [B-1444](B-1444-webuntis-fachkuerzel-auf-faecher.md) | WebUntis-Fachkürzel werden auf Pugling-Fächer abgebildet | Wunsch | `geschaetzt` | P3 | M | backend | — |
+| [B-1444](B-1444-webuntis-fachkuerzel-auf-faecher.md) | WebUntis-Fachkürzel werden auf Pugling-Fächer abgebildet | Wunsch | `in-arbeit` | P3 | M | backend | — |
 | [B-223](B-223-gestufte-hinweise-vor-der-antwort.md) | Gestufte Hinweise vor der Antwort, die Punkte kosten | Wunsch | `geschaetzt` | P3 | M | beides | Migration + Vertrag |
 | [B-822](B-822-vokabel-tuerme-natives-spiel.md) | Vokabel-Türme: ein natives Tower-Defense-Spiel als eigener Übungsbereich | Wunsch | `gegrillt` | P3 | — | — | — |
 | [B-09](B-09-lehrer-hausaufgaben.md) | Lehrer erteilt Hausaufgaben: zuweisen mit Frist, ohne Betreuungsauftrag | Wunsch | `ausformuliert` | P3 | L | backend | Migration |
@@ -118,7 +117,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1153](B-1153-pflichtkalender-liest-ganze-malus-historie.md) | `DutyCalendar.ForChildAsync` liest die ganze Malus- und Tagesplan-Historie des Kindes | Verbesserung | `idee` | P3 | — | backend | — |
 
 <details>
-<summary>Abgenommen (720)</summary>
+<summary>Abgenommen (721)</summary>
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -203,6 +202,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1310](B-1310-abdeckungs-ratsche-macht-die-suite-rot.md) | Die Abdeckungs-Ratsche macht `dotnet test` rot, obwohl alle Tests bestehen | Defekt | `abgenommen` | P1 | XS | backend | — |
 | [B-1311](B-1311-regel-10-sperrt-grammatik-luecken.md) | Regel 10 des KI-Creators verlangt für jede Lücke ein Wort der Wortliste – auch im Grammatik-Lückentext | Defekt | `abgenommen` | P2 | XS | backend | — |
 | [B-132](B-132-hinweis-live-region-haengt-aus.md) | Der Hinweis „aus dem Lehrwerk übernommen" wird angesagt, indem seine Live-Region entsteht | Defekt | `abgenommen` | P3 | XS | frontend | — |
+| [B-1320](B-1320-einzug-grenze-fehlt-in-der-api-doku.md) | Die Domänen-Doku nennt beim Einziehen die Grenze nicht mehr | Defekt | `abgenommen` | P3 | XS | doku | — |
 | [B-1322](B-1322-hausaufgaben-frontend-review-funde.md) | Hausaufgaben-Frontend: die Review-Funde zu B-762/B-763 beheben | Defekt | `abgenommen` | P2 | M | frontend | — |
 | [B-133](B-133-zwei-reihen-ein-anzeigename.md) | Nach einer Umbenennung können zwei Reihen denselben Anzeigenamen tragen | Defekt | `abgenommen` | P3 | S | backend | — |
 | [B-134](B-134-bedingte-live-regionen.md) | Dreizehn Live-Regionen entstehen zusammen mit ihrem Text — und schweigen darum | Defekt | `abgenommen` | P3 | M | frontend | — |
@@ -845,7 +845,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 
 </details>
 
-### Wartet auf Zutun von außen (19)
+### Wartet auf Zutun von außen (20)
 
 Diese Stories kommen **im Repo nicht weiter** — es fehlt ein Schritt, den nur ein Mensch
 oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird gerade gebaut".
@@ -858,6 +858,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-1260](B-1260-taeglicher-hausaufgaben-import-aus-webuntis.md) | Werktags um 14 Uhr die WebUntis-Hausaufgaben je Fach als Tagesaufgabe übernehmen, das Kind bestätigt mit „Ja“ | `in-arbeit` | Vater: Heimnetz-Neustart (turmspiel-gdscript trägt B-1260), Schulzugang in der echten DB einrichten (bisher keiner), dann echter Lauf (Mo–Fr ab 14 Uhr oder „Jetzt übernehmen“) und ein „Ja“ in der Sohn-App |
 | [B-1433](B-1433-naechtliche-aufgabenplanung-ki-creator.md) | Die Windows-Aufgabenplanung startet nachts Förder-Übung und Zusammenfassung je Kind | `idee` | Abnahme von B-739 und Merge nach main |
 | [B-1443](B-1443-ansicht-als-kind-bonusbereich.md) | In der Ansicht als Kind lässt sich auch der Bonusbereich folgenlos spielen | `idee` | B-1442 |
+| [B-1444](B-1444-webuntis-fachkuerzel-auf-faecher.md) | WebUntis-Fachkürzel werden auf Pugling-Fächer abgebildet | `in-arbeit` | Vater: Freigabe Datenschritt Mathe → Mathematik (AK 3) und Import am echten Bestand nach Heimnetz-Start |
 | [B-1445](B-1445-stundenplan-aus-webuntis-lesen.md) | Stundenplan aus WebUntis lesen | `in-arbeit` | Mensch: Klick-Rollengang Vater-Web (Knopf „Aus WebUntis übernehmen“, Herkunft/Thema am Eintrag); Probe gegen den echten WebUntis-Zugang, sobald einer hinterlegt ist |
 | [B-1446](B-1446-stundenplan-aus-datei-importieren.md) | Stundenplan aus Datei importieren | `ausformuliert` | Vater: welches Dateiformat (WebUntis-Export, CSV, iCal) er liefern kann – mit einer Beispieldatei |
 | [B-1447](B-1447-tagesvorschau-morgen-je-kind.md) | Tagesvorschau „morgen“ je Kind | `in-arbeit` | Mensch: Klick-Rollengang Vater-Web („Morgen in der Schule“ im Stundenplan) und Sohn-App (Karte auf der Startseite) |
@@ -874,7 +875,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 
 ### Nach der Abnahme entgangen (234)
 
-**Nachgeschaut: 629 von 720 abgenommenen** — und in 204 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 91 sind **unbeobachtet**, nicht sauber.
+**Nachgeschaut: 630 von 721 abgenommenen** — und in 204 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 91 sind **unbeobachtet**, nicht sauber.
 
 | Defekt | Titel | Entgangen bei | Stufe |
 | --- | --- | --- | --- |
@@ -897,7 +898,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-1303](B-1303-doku-kennt-den-einzug-nicht.md) | Wiki, Tutorial und Domänen-Doku kennen den Einzug nicht und nennen die alten Regeln | [B-1302] | `abgenommen` |
 | [B-1311](B-1311-regel-10-sperrt-grammatik-luecken.md) | Regel 10 des KI-Creators verlangt für jede Lücke ein Wort der Wortliste – auch im Grammatik-Lückentext | [B-604] | `abgenommen` |
 | [B-132](B-132-hinweis-live-region-haengt-aus.md) | Der Hinweis „aus dem Lehrwerk übernommen" wird angesagt, indem seine Live-Region entsteht | [B-67] | `abgenommen` |
-| [B-1320](B-1320-einzug-grenze-fehlt-in-der-api-doku.md) | Die Domänen-Doku nennt beim Einziehen die Grenze nicht mehr | [B-1303] | `idee` |
+| [B-1320](B-1320-einzug-grenze-fehlt-in-der-api-doku.md) | Die Domänen-Doku nennt beim Einziehen die Grenze nicht mehr | [B-1303] | `abgenommen` |
 | [B-133](B-133-zwei-reihen-ein-anzeigename.md) | Nach einer Umbenennung können zwei Reihen denselben Anzeigenamen tragen | [B-124] | `abgenommen` |
 | [B-139](B-139-e2e-nachtlauf-login-bricht-ab-test-2.md) | Der Aufräum-Sweep der E2E löschte das Journal seiner eigenen Datenbank | [B-55] | `abgenommen` |
 | [B-1470](B-1470-e2e-specs-zaehlen-den-tag-in-utc.md) | E2E-Specs zählen „heute“ in UTC und scheitern zwischen 0 und 1 Uhr deutscher Zeit | [B-730] | `idee` |
@@ -1138,6 +1139,7 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-1222](B-1222-vokabel-batch-patch-halb-angewendet.md) | `PATCH creator/vocabulary/batch` speichert einen abgewiesenen Eintrag halb mit |
 | [B-1243](B-1243-birkenbihl-editor-vertragstypen.md) | Birkenbihl-Editor: Satz- und Config-Typen aus dem Vertrag statt von Hand |
 | [B-1247](B-1247-auswertung-zeigt-ruhenden-malus.md) | Die Auswertung sagt, wenn eine verpasste Pflicht keinen Malus kostet, weil der Plan nie geöffnet wurde |
+| [B-1320](B-1320-einzug-grenze-fehlt-in-der-api-doku.md) | Die Domänen-Doku nennt beim Einziehen die Grenze nicht mehr |
 | [B-1322](B-1322-hausaufgaben-frontend-review-funde.md) | Hausaufgaben-Frontend: die Review-Funde zu B-762/B-763 beheben |
 | [B-1401](B-1401-notenstufe-lost-update-beim-tageslauf.md) | Tageslauf und Klausurnote können sich bei der Notenstufe überschreiben |
 | [B-1402](B-1402-spaete-noteneintragung-verkuerzt-den-senk-takt.md) | Eine spät eingetragene Note kann den Senk-Takt verkürzen |
@@ -1192,7 +1194,6 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-638](B-638-formeln-in-aufgabentext-anzeigen.md) | Formeln in Aufgabentext und Auswahl anzeigen |
 | [B-650](B-650-vokabel-im-satz-birkenbihl-karte.md) | Vokabel im Satz: Karte mit Birkenbihl-Zeile, nur die Zielvokabel ist offen |
 | [B-652](B-652-abschlussbonus-feld-nachschliff.md) | Das Abschlussbonus-Feld und die beendete Nacharbeit glätten |
-| [B-654](B-654-webuntis-connector-backend.md) | WebUntis-Connector im Backend: Schulzugang am Kind, Hausaufgaben je Kind abrufen |
 | [B-655](B-655-webuntis-hausaufgaben-vater-web.md) | Vater-Web: WebUntis-Zugang je Kind einrichten, Hausaufgaben ansehen, Übung daraus erstellen |
 | [B-657](B-657-kuer-uebungen-zahlen-muenzen.md) | Jede Übung gibt Münzen – auch die Zusatzübungen ohne Pflicht |
 | [B-658](B-658-positionstest-abgabe-500-unique.md) | Positions-Test abgeben scheitert mit 500 (UNIQUE PositionItemProgress) |
@@ -1260,7 +1261,6 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1260](B-1260-taeglicher-hausaufgaben-import-aus-webuntis.md) | `in-arbeit` | Abschnitt „Schätzung" |
 | [B-1300](B-1300-begruendung-in-kindersprache.md) | `idee` | Abschnitt „Verlauf" |
 | [B-1312](B-1312-landeskunde-zuordnungen-auf-vokabeln.md) | `ausformuliert` | Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien" |
-| [B-1320](B-1320-einzug-grenze-fehlt-in-der-api-doku.md) | `idee` | `unverifiziert: true` |
 | [B-1321](B-1321-foto-abgabe-anfragegrenze-und-parallele-abgabe.md) | `idee` | `unverifiziert: true` |
 | [B-1322](B-1322-hausaufgaben-frontend-review-funde.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-1323](B-1323-hausaufgaben-frontend-feinschliff.md) | `idee` | `unverifiziert: true` |
