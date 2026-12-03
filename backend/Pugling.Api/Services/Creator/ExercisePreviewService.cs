@@ -66,7 +66,7 @@ public class ExercisePreviewService(ExerciseContentResolver content, AnswerGrade
         // trial run would contradict the exam - and the trial run is what they assign the exercise on.
         var outcomes = typed && type.GradesAsSet(exercise.ConfigJson)
             ? GradeAsSet(items, answers)
-            : GradeByIndex(type, items, answers, stage);
+            : GradeByIndex(exercise.ConfigJson, type, items, answers, stage);
 
         var correctCount = outcomes.Count(o => o.WasCorrect);
         var percent = outcomes.Count == 0 ? 0 : (int)Math.Round(100.0 * correctCount / outcomes.Count);
@@ -77,7 +77,7 @@ public class ExercisePreviewService(ExerciseContentResolver content, AnswerGrade
     // indexes), as in ExerciseAnswerChecker.
     // Each card at its own stage (B-597): the run's stage, capped by the card's ceiling, and the card turned the way that
     // stage asks it - the same rule the child's practice and test grade by, and the form Present showed it in.
-    private List<PreviewItemOutcome> GradeByIndex(IExerciseType type, IReadOnlyList<ContentItem> items,
+    private List<PreviewItemOutcome> GradeByIndex(string configJson, IExerciseType type, IReadOnlyList<ContentItem> items,
         IReadOnlyList<PreviewAnswer> answers, int stage)
     {
         var byIndex = new Dictionary<int, PreviewAnswer>();
@@ -90,11 +90,18 @@ public class ExercisePreviewService(ExerciseContentResolver content, AnswerGrade
             var item = type.CardForStage(raw, cardStage);
             var typed = type.IsTypedStage(cardStage);
             byIndex.TryGetValue(item.Index, out var answer);
-            var correct = typed
-                ? grader.Matches(answer?.GivenAnswer, item)
-                : answer?.WasKnown ?? false;
-            var misspelled = typed && !correct && grader.IsMisspelled(answer?.GivenAnswer, item, staged);
-            return new PreviewItemOutcome(item.Index, item.Prompt, item.Answer, answer?.GivenAnswer, correct, misspelled, item.GapIndex);
+            // B-625: the fields of a card with several parts are graded as one joined text, per field.
+            var given = AnswerGrader.Joined(answer?.GivenAnswer, answer?.GivenParts);
+            // The verdict is all-or-nothing (B-625): the bonus keeps it, the mixed review counts a half itself against
+            // the position's box (MixedReviewService).
+            var grade = typed
+                ? grader.GradeTyped(given, item, PositionPlayService.FieldParts(configJson, staged, item, type, cardStage),
+                    accentLenient: false)
+                : null;
+            var correct = grade?.Correct ?? answer?.WasKnown ?? false;
+            var misspelled = typed && !correct && grade?.Fields is null && grader.IsMisspelled(given, item, staged);
+            return new PreviewItemOutcome(item.Index, item.Prompt, item.Answer, given, correct, misspelled, item.GapIndex,
+                grade?.Fields);
         }).ToList();
     }
 
@@ -134,6 +141,6 @@ public class ExercisePreviewService(ExerciseContentResolver content, AnswerGrade
         // things out child-neutrally. An arbitrary image would mislead - it would not show what their child sees.
         return new PreviewItem(item.Index, f.Prompt, f.GapIndex, f.Hint, f.AnswerLength, f.Reveal,
             f.Choices, f.AudioUrl, f.Passage, f.AnyOrder, f.RevealAlternatives, f.Decoding, f.AnswerPattern, f.LetterTiles,
-            f.CueBox, f.DictationSpokenAnswer, f.DictationLang, f.SetAnswer);
+            f.CueBox, f.DictationSpokenAnswer, f.DictationLang, f.SetAnswer, f.AnswerFields, f.AnswerPatterns);
     }
 }

@@ -125,6 +125,11 @@ public record HeartbeatDto(int Seconds, bool Active);
 ///
 /// <c>SetAnswer</c> (B-712): the answer is a solution set - the client shows separate number fields and a "no solution"
 /// switch and sends them as one text (<c>2;4</c>, <c>keine Lösung</c>). A form, not a solution; <c>false</c> on every other card.
+///
+/// <c>AnswerFields</c>/<c>AnswerPatterns</c> (B-625): the answer of a word-list entry with several forms or meanings
+/// ("quel / quelle / quels / quelles") is typed one part per field, in any order - <c>AnswerFields</c> is how many
+/// fields, <c>AnswerPatterns</c> one letter-box mask per field on the letter-box stage. Both <c>null</c> for an answer of
+/// one part (one field, <c>AnswerPattern</c> as before). A field count and masks, never the parts' text.
 /// </summary>
 public record PracticeCard(int ItemIndex, int Stage, string Type, string? Prompt,
     string? Hint, int? AnswerLength, string? Reveal, IReadOnlyList<string>? Choices, string? AudioUrl,
@@ -135,7 +140,7 @@ public record PracticeCard(int ItemIndex, int Stage, string Type, string? Prompt
     string? SpeechLang = null, string? DictationSpokenAnswer = null, string? DictationLang = null,
     bool LearnCard = false, string? RevealSpeechLang = null, string? RevealAudioUrl = null,
     bool CanEase = false, bool Eased = false, string? KeyboardLang = null, IReadOnlyList<SolvedGap>? SolvedGaps = null,
-    bool SetAnswer = false);
+    bool SetAnswer = false, int? AnswerFields = null, IReadOnlyList<string>? AnswerPatterns = null);
 
 /// <summary>A gap of a cloze text solved earlier in a remediation, with the word that solved it.</summary>
 public record SolvedGap(int GapIndex, string Text);
@@ -149,8 +154,12 @@ public record NextResponse(PracticeCard? Card, bool Done, int Cursor, int Total)
 /// name="WasKnown"/>. The server enforces the stage; it grades – never the frontend. <paramref name="GaveUp"/> (B-686)
 /// is read on the learn card only: the child gave up the recall. It tells that verdict apart from an answer carrying
 /// nothing at all, which is no verdict (B-433).
+/// <paramref name="GivenParts"/> (B-625) are the fields of a card with <c>AnswerFields</c>, one entry per field in the
+/// order shown; when sent they replace <paramref name="GivenAnswer"/>, which the server then stores as the fields joined by
+/// <c>" / "</c>.
 /// </summary>
-public record ReviewDto(int ItemIndex, string? GivenAnswer, bool? WasKnown, bool GaveUp = false);
+public record ReviewDto(int ItemIndex, string? GivenAnswer, bool? WasKnown, bool GaveUp = false,
+    IReadOnlyList<string>? GivenParts = null);
 
 /// <summary>
 /// "This card is visible now" (B-530). <paramref name="ItemIndex"/> names the card the client shows, the same atom
@@ -197,8 +206,14 @@ public record CardShownDto(int ItemIndex);
 /// <see cref="CompletionBonus"/> (B-636): coins booked because this answer finished the last task of a remediation
 /// "daily, until done"; 0 otherwise.
 /// </para>
+/// <para>
+/// <see cref="FieldResults"/> (B-625) says per field of a card with several fields whether it hit a part, in the order
+/// sent; <c>null</c> for a card of one field. <see cref="PartlyRight"/>: at least half of the parts were hit but not all -
+/// it counts half like <see cref="AccentSlip"/> (box holds, nothing paid, combo carries on).
+/// </para>
 /// </summary>
 public record ReviewOutcome(bool WasCorrect, string? Expected, int Awarded, int Box,
     DateOnly? DueOn, int Combo, int ComboBonus, int SpeedBonus, PracticeCard? Next, bool Done, bool Misspelled = false,
     string? Explanation = null, bool RepeatsAtEnd = false, bool TaskDone = false,
-    int CompletionBonus = 0, bool AccentSlip = false, KnowledgeJump? Knowledge = null);
+    int CompletionBonus = 0, bool AccentSlip = false, KnowledgeJump? Knowledge = null,
+    IReadOnlyList<bool>? FieldResults = null, bool PartlyRight = false);

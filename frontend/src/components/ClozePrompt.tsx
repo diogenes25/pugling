@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
 import { clozeParts, showsGaps } from "../lib/cloze";
+import { spokenMath } from "../lib/mathText";
+import { MathText } from "./MathText";
 import { useChromeT } from "../lib/chromeText";
 
 /**
@@ -49,12 +51,13 @@ export function ClozePrompt({ text, gapIndex, className = "word", filled, onGap,
   // Rückfall auf den unveränderten Text, wenn die gefragte Lücke im Text gar nicht vorkommt. Der Editor
   // verhindert das beim Anlegen (`gapProblem`), umnummerierter Altbestand kann es trotzdem: alle Lücken
   // neutral zu zeichnen wäre schlimmer als die rohe Vorlage – dann rät das Kind ohne jeden Anhalt.
-  if (!showsGaps(parts, gapIndex)) return <div className={className}>{text}</div>;
+  if (!showsGaps(parts, gapIndex)) return <div className={className}><MathText text={text} /></div>;
 
   return (
     <div ref={boxRef} className={`${className} cloze-prompt${fitAsked ? " cloze-fit" : ""}`}>
       {parts.map((part, i) => {
-        if ("text" in part) return <span key={i}>{part.text}</span>;
+        // B-638: jedes Textstück einzeln – eine Lücke mitten in `$…$` lässt zwei unpaarige `$` zurück, die Rohtext bleiben.
+        if ("text" in part) return <span key={i}><MathText text={part.text} /></span>;
         const asked = part.gap === gapIndex;
         const label = asked ? t("play.gapAsked") : t("play.gap", { n: part.gap });
         const answer = filled?.[part.gap] || null;
@@ -97,9 +100,13 @@ export function TaskAnnouncer({ text, gapIndex }: { text?: string | null; gapInd
   return <p className="sr-only" role="status" aria-live="polite">{text ? t("play.newTask", { task: spoken(text, gapIndex, t) }) : ""}</p>;
 }
 
-/** Der Text, wie `ClozePrompt` ihn zeigt, mit den Lücken als Wörter – dieselbe Rückfall-Regel. */
+/**
+ * Der Text, wie `ClozePrompt` ihn zeigt, mit den Lücken als Wörter – dieselbe Rückfall-Regel. Eine Formel heißt „Formel“,
+ * nie LaTeX (B-638): den Inhalt liest die Hilfstechnik aus dem MathML der gesetzten Karte.
+ */
 function spoken(text: string, gapIndex: number | null | undefined, t: ReturnType<typeof useChromeT>): string {
+  const formel = t("play.formula");
   const parts = clozeParts(text);
-  if (!showsGaps(parts, gapIndex)) return text;
-  return parts.map((p) => ("text" in p ? p.text : p.gap === gapIndex ? t("play.gapAsked") : t("play.gap", { n: p.gap }))).join("");
+  if (!showsGaps(parts, gapIndex)) return spokenMath(text, formel);
+  return parts.map((p) => ("text" in p ? spokenMath(p.text, formel) : p.gap === gapIndex ? t("play.gapAsked") : t("play.gap", { n: p.gap }))).join("");
 }

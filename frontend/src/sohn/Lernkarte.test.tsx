@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import "../lib/i18n";
 import type { PracticeCard } from "../lib/types";
@@ -24,6 +24,16 @@ function stimme() {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("Lernkarte", () => {
+  // B-638 (Review): das aufgedeckte Wort setzt eine Formel, und keine Stimme liest LaTeX vor. Rot, wenn `→ {wort}` roh
+  // rendert oder der Anhören-Knopf bei einer Formel erscheint.
+  it("setzt eine Formel und bietet dann kein Anhören an", async () => {
+    stimme();
+    render(<Lernkarte karte={{ ...KARTE, reveal: "$x = 2$" }} gesperrt={false} onFertig={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Aufdecken" }));
+    await waitFor(() => expect(document.querySelector(".lernkarte-wort .katex")).toBeTruthy());
+    expect(screen.queryByRole("button", { name: "🔊 Anhören" })).toBeNull();
+  });
+
   // AK 2–4 im Ablauf. Rot, wenn ein Schritt fehlt, das Wort im Erinnern noch zu sehen oder zu hören ist, oder wenn
   // die Karte mehr als einen Aufruf mit beiden Ergebnissen schickte.
   it("führt vom Aufdecken übers Abschreiben zum Erinnern und schickt beide Ergebnisse auf einmal", () => {

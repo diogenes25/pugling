@@ -45,13 +45,18 @@ namespace Pugling.Contracts.Student;
 /// without "î" never blocks a word. It names a character set, not an answer; <c>null</c> = no bar.
 ///
 /// <c>SetAnswer</c> (B-712): the answer is a solution set, entered in separate fields - as on the practice card.
+///
+/// <c>AnswerFields</c>/<c>AnswerPatterns</c> (B-625): the answer of a word-list entry with several forms or meanings
+/// ("quel / quelle / quels / quelles") is typed one part per field, in any order - <c>AnswerFields</c> is how many
+/// fields, <c>AnswerPatterns</c> one letter-box mask per field on the letter-box stage. Both <c>null</c> for an answer of
+/// one part (one field, <c>AnswerPattern</c> as before). A field count and masks, never the parts' text.
 /// </summary>
 public record TestItem(int ItemIndex, string? Prompt, int Stage, string? Reveal, int? AnswerLength,
     IReadOnlyList<string>? Choices, string? AudioUrl, int? GapIndex = null, string? Passage = null,
     bool AnyOrder = false, string? Type = null, IReadOnlyList<string>? RevealAlternatives = null,
     string? AnswerPattern = null, IReadOnlyList<WordPair>? Decoding = null, IReadOnlyList<string>? LetterTiles = null,
     IReadOnlyList<string>? CueBox = null, string? DictationSpokenAnswer = null, string? DictationLang = null,
-    string? KeyboardLang = null, bool SetAnswer = false);
+    string? KeyboardLang = null, bool SetAnswer = false, int? AnswerFields = null, IReadOnlyList<string>? AnswerPatterns = null);
 
 /// <summary>
 /// Response of the test start. Class-test mode is strictly server-driven: <b>no</b> questions are sent
@@ -96,7 +101,7 @@ public record AttemptDetail(int Id, int PlanId, int PositionId, DateOnly Day, in
     IReadOnlyList<ItemResultDto> Results, int? CorrectedItems, bool? PassedAfterCorrection);
 
 /// <summary>A submitted exam answer: typed (<paramref name="GivenAnswer"/>) or self-assessed (<paramref name="WasKnown"/>).</summary>
-public record AnswerDto(int ItemIndex, string? GivenAnswer, bool? WasKnown);
+public record AnswerDto(int ItemIndex, string? GivenAnswer, bool? WasKnown, IReadOnlyList<string>? GivenParts = null);
 
 /// <summary>Bulk submission of the test (alternative to individual submission via the <c>answer</c> endpoint).</summary>
 public record SubmitDto(List<AnswerDto>? Answers);
@@ -113,9 +118,13 @@ public record SubmitDto(List<AnswerDto>? Answers);
 /// <c>Knowledge</c> (B-1158) is how this answer moved the knowledge grade of its word. It rides on the result and not on the
 /// per-question acknowledgement: the test does not reveal a verdict while it runs.
 /// </para>
+/// <para>
+/// <c>FieldResults</c> (B-625): per field of a card with several fields, whether it hit a part. The item is right only
+/// when every part is hit - the test does not count a partial answer half.
+/// </para>
 /// </summary>
 public record ItemOutcome(int ItemIndex, string Prompt, string Expected, string? GivenAnswer, bool WasCorrect,
-    int? GapIndex = null, bool Misspelled = false, KnowledgeJump? Knowledge = null);
+    int? GapIndex = null, bool Misspelled = false, KnowledgeJump? Knowledge = null, IReadOnlyList<bool>? FieldResults = null);
 
 /// <summary>
 /// Overall result of the class test incl. pass threshold.

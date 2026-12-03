@@ -5,9 +5,13 @@ import { LearningDad } from "../components/LearningDad";
 import { LetterBoxes } from "../components/LetterBoxes";
 import { LetterTiles } from "../components/LetterTiles";
 import { Mengeneingabe } from "./Mengeneingabe";
+import { Antwortfelder } from "./Antwortfelder";
+import { feldAnzahl, hatEingabe, antwortNutzlast, type GetippteAntwort } from "../lib/antwortfelder";
 import { AudioButton } from "../components/AudioButton";
 import { SpeakButton } from "../components/SpeakButton";
 import { ClozePrompt } from "../components/ClozePrompt";
+import { MathText } from "../components/MathText";
+import { hasMath } from "../lib/mathText";
 import { ListRule } from "../components/ListRule";
 import { Passage } from "../components/Passage";
 import { BirkenbihlDecoding } from "../components/BirkenbihlDecoding";
@@ -31,7 +35,8 @@ import { WissensSprung } from "./WissensSprung";
 
 /** Was Übungs- und Testkarte gemeinsam tragen und der Rahmen anzeigt. */
 export type LektionsKarte = Pick<PracticeCard, "itemIndex" | "prompt" | "gapIndex" | "passage" | "audioUrl"
-  | "decoding" | "anyOrder" | "cueBox" | "choices" | "letterTiles" | "answerLength" | "answerPattern">
+  | "decoding" | "anyOrder" | "cueBox" | "choices" | "letterTiles" | "answerLength" | "answerPattern"
+  | "answerFields" | "answerPatterns">
   // Die Testkarte nennt ihren Typ nur optional – und trägt keine Vorlese-Sprache (B-252: nur die Übungskarte).
   & { type?: string | null } & Partial<Pick<PracticeCard, "speechLang" | "dictationSpokenAnswer" | "dictationLang" | "keyboardLang"
     | "solvedGaps" | "setAnswer">>;
@@ -110,7 +115,8 @@ export function Aufgabe({ karte, form, skin, gedreht = false, bild, hinweis, auf
       */}
       {karte.audioUrl && <AudioButton url={karte.audioUrl} autoPlay={!karte.prompt} withControls={!!karte.prompt} />}
       {/* B-252: vorgelesen wird nur der Text, der ohnehin auf der Karte steht – ob und in welcher Sprache, sagt der Server. */}
-      {karte.speechLang && karte.prompt && <SpeakButton text={karte.prompt} lang={karte.speechLang} />}
+      {/* B-638: eine Formel liest keine Stimme vor – sie spräche LaTeX. */}
+      {karte.speechLang && karte.prompt && !hasMath(karte.prompt) && <SpeakButton text={karte.prompt} lang={karte.speechLang} />}
       {/*
         B-597: Beim Diktat liest das Gerät das Fremdwort vor, und die Karte zeigt keinen Text – auch das deutsche Wort
         nicht, sonst wäre es eine Übersetzung mit Hörhilfe. Ohne Stimme (form.diktat aus) steht das deutsche Wort da.
@@ -166,7 +172,8 @@ export function Antwortflaeche({ karte, kartenId, wert, onWert, gesperrt, knopf,
   knopf: string;
   feldName: string;
   platzhalter: string;
-  onAbschicken: () => void;
+  /** Die fertige Nutzlast (B-625): bei mehreren Feldern die Teile einzeln und verbunden – nie den rohen Wert. */
+  onAbschicken: (antwort: GetippteAntwort) => void;
 }) {
   const { t } = useTranslation();
   const [markiert, setMarkiert] = useState<number | null>(null);
@@ -174,7 +181,9 @@ export function Antwortflaeche({ karte, kartenId, wert, onWert, gesperrt, knopf,
   // an der neuen Karte.
   const [gesehen, setGesehen] = useState(kartenId);
   if (gesehen !== kartenId) { setGesehen(kartenId); setMarkiert(null); }
-  const abschicken = () => { if (wert.trim()) onAbschicken(); };
+  // B-625: bei mehreren Feldern trägt der Wert ein Trennzeichen – eingegeben ist, was in irgendeinem Feld steht.
+  const abschicken = () => { if (hatEingabe(wert)) onAbschicken(antwortNutzlast(wert, karte)); };
+  const felder = feldAnzahl(karte);
   const feld = useRef<HTMLInputElement | null>(null);
   const zeichen = leistenZeichen(karte.keyboardLang);
   return (
@@ -186,12 +195,16 @@ export function Antwortflaeche({ karte, kartenId, wert, onWert, gesperrt, knopf,
               type="button" key={`${i}-${c}`} className={`btn ghost lektion-option${markiert === i ? " gewaehlt" : ""}`}
               aria-pressed={markiert === i} disabled={gesperrt}
               onClick={() => { const an = markiert !== i; setMarkiert(an ? i : null); onWert(an ? c : ""); }}
-            >{c}</button>
+            ><MathText text={c} /></button>
           ))}
         </div>
       ) : karte.setAnswer ? (
         // B-712: eine Lösungsmenge – getrennte Felder und „keine Lösung“ statt eines Textfelds mit Trenner-Regel.
         <Mengeneingabe kartenId={kartenId} onWert={onWert} onAbschicken={abschicken} gesperrt={gesperrt} />
+      ) : felder > 1 ? (
+        // B-625: je Form ein Feld – Kästchenreihen, wo der Server je Teil eine Maske schickt, sonst Textfelder.
+        <Antwortfelder anzahl={felder} masken={karte.answerPatterns?.length === felder ? karte.answerPatterns : null}
+          wert={wert} onWert={onWert} onAbschicken={abschicken} gesperrt={gesperrt} feldName={feldName} zeichen={zeichen} />
       ) : karte.letterTiles ? (
         <LetterTiles tiles={karte.letterTiles} value={wert} onChange={onWert} onSubmit={abschicken} gesperrt={gesperrt}
           pattern={karte.answerPattern} />
@@ -211,7 +224,7 @@ export function Antwortflaeche({ karte, kartenId, wert, onWert, gesperrt, knopf,
         </form>
       )}
       <div className="lektion-fuss">
-        <button type="button" className="btn lime" disabled={gesperrt || !wert.trim()} onClick={abschicken}>{knopf}</button>
+        <button type="button" className="btn lime" disabled={gesperrt || !hatEingabe(wert)} onClick={abschicken}>{knopf}</button>
       </div>
     </>
   );
@@ -258,12 +271,36 @@ export interface Rueckmeldung {
    * die Antwort den Wert nicht bewegt hat – dann steht keine Zeile da.
    */
   wissen?: Sprung | null;
+  /**
+   * B-625: je Feld eines Eintrags mit mehreren Formen, was das Kind tippte und ob es eine Form traf – in der Reihenfolge der
+   * Felder. Steht da, zeigt das Blatt die Felder statt der einen Antwort.
+   */
+  felder?: { text: string; richtig: boolean }[] | null;
+  /** B-625: mindestens die Hälfte der Formen getroffen, aber nicht alle – zählt halb wie ein Akzentfehler (B-624). */
+  teilweise?: boolean;
+}
+
+/** Die Felder einer geprüften Antwort mit ✔/✘ je Feld (B-625, AK 7) – das Zeichen allein trägt keine Bedeutung, daher sr-only. */
+export function FeldErgebnisse({ felder }: { felder: { text: string; richtig: boolean }[] }) {
+  const { t } = useTranslation();
+  return (
+    <ul className="feld-ergebnisse">
+      {felder.map((f, i) => (
+        <li key={i} className={f.richtig ? "richtig" : "falsch"}>
+          <span aria-hidden="true">{f.richtig ? "✔" : "✘"}</span>{" "}
+          <span className="sr-only">{f.richtig ? t("test.correct") : t("test.incorrect")}: </span>
+          {f.text.trim() ? f.text : t("lektion.fieldEmpty")}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 /** Die Lösung; bei einem einfachen Verschreiben sind die Buchstaben hervorgehoben, an denen es lag. */
 function Loesung({ r, loesung }: { r: Rueckmeldung; loesung: string }) {
-  const stuecke = r.falschGeschrieben || r.akzent ? markiereSchreibfehler(r.gegeben, loesung) : null;
-  if (!stuecke) return <>{loesung}</>;
+  // Ein Buchstaben-Abgleich gegen LaTeX hilft nicht – eine Formel steht gesetzt, ohne Markierung (B-638).
+  const stuecke = (r.falschGeschrieben || r.akzent) && !hasMath(loesung) ? markiereSchreibfehler(r.gegeben, loesung) : null;
+  if (!stuecke) return <MathText text={loesung} />;
   return <>{stuecke.map((s, k) => (s.falsch ? <mark key={k} className="lektion-fehlerstelle">{s.text}</mark> : s.text))}</>;
 }
 
@@ -291,12 +328,13 @@ export function RueckmeldungsBlatt({ r, weiterRef, onWeiter }: {
     r.tempoBonus > 0 ? t("lektion.speedPlus", { count: r.tempoBonus }) : null,
   ].filter(Boolean).join(" · ");
   return (
-    <div className={`lektion-blatt ${r.richtig ? "richtig" : r.akzent ? "halb" : "falsch"}`}>
+    <div className={`lektion-blatt ${r.richtig ? "richtig" : r.akzent || r.teilweise ? "halb" : "falsch"}`}>
       <div className="row" style={{ alignItems: "center" }}>
         <div className="lektion-begleiter" aria-hidden="true" style={{ display: "flex", alignItems: "center", gap: 6 }}>
           <LearningDad action={r.richtig ? "thumbs-up" : "facepalm"} size={48} />
         </div>
         <b className="lektion-blatt-titel">{r.richtig ? t(LOB[Math.abs(r.lob) % LOB.length]) : r.akzent ? t("lektion.accentSlip")
+          : r.teilweise ? t("lektion.partlyRight")
           : r.falschGeschrieben ? t("test.misspelled") : t("lektion.almost")}</b>
         {r.richtig && r.muenzen > 0 && <span className="pill gold" style={{ marginLeft: "auto" }}>+{r.muenzen} 🪙</span>}
       </div>
@@ -311,7 +349,8 @@ export function RueckmeldungsBlatt({ r, weiterRef, onWeiter }: {
         <>
           {/* Nicht durchgestrichen: das machte das Wort schwer lesbar, und „falsch“ sagt schon das rote Blatt. Bei einem
               Schreibfehler fällt die Zeile ganz weg – die Lösung markiert dann die Stelle. Aufgegeben (B-598) gibt es keine. */}
-          {r.gegeben && !r.falschGeschrieben && !r.akzent && <div className="sub">{t("practice.yourAnswerWas")} {r.gegeben}</div>}
+          {r.felder ? <FeldErgebnisse felder={r.felder} />
+            : r.gegeben && !r.falschGeschrieben && !r.akzent && <div className="sub">{t("practice.yourAnswerWas")} {r.gegeben}</div>}
           <div className="rev">{r.loesung ? <>{t("practice.solutionLabel")} <Loesung r={r} loesung={r.loesung} /></> : t("practice.wrong")}</div>
           {r.nochmal && <div className="sub">{t("lektion.learnAgain")}</div>}
         </>

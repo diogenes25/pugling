@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { RevealAlternatives } from "./RevealAlternatives";
 
@@ -12,6 +12,14 @@ describe("RevealAlternatives", () => {
     render(<RevealAlternatives alternatives={["sehr groß", "enorm"]} />);
 
     expect(screen.getByText(/auch richtig:/).textContent).toBe("auch richtig: sehr groß · enorm");
+  });
+
+  // B-638 (Review): jede Alternative einzeln gesetzt. Rot, wenn die Liste als ein Text in den Satz geht (Quelltext).
+  it("setzt Formel-Alternativen einzeln", async () => {
+    const { container } = render(<RevealAlternatives alternatives={["$x = 2$", "$x = 4$"]} />);
+    await waitFor(() => expect(container.querySelectorAll(".katex")).toHaveLength(2));
+    expect(container.textContent).toMatch(/^auch richtig: /);
+    expect(container.textContent).toContain(" · ");
   });
 
   /**

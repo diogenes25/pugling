@@ -8,7 +8,7 @@ namespace Pugling.Api.Services.Shared;
 /// (<c>/review</c>). Stateless and without DB access; text comparisons go through
 /// <see cref="StageMechanics.Normalize"/> (what it forgives is listed there).
 /// </summary>
-public class AnswerGrader
+public partial class AnswerGrader
 {
     /// <summary>
     /// A typed answer against a content atom: its solution or any accepted alternative, each with the atom's article
@@ -22,6 +22,95 @@ public class AnswerGrader
         item.NumericSet is { } set ? NumericAnswer.MatchesSet(given, set.Values, set.Tolerance)
         : item.Numeric is { } number ? NumericAnswer.Matches(given, number.Value, number.Tolerance)
         : item.GradedAnswers().Any(a => Matches(given, a, item.ArticleOptionalIn));
+
+    /// <summary>
+    /// A typed answer on a writing stage (letter boxes, free text, dictation; B-625). <paramref name="fieldParts"/> are the
+    /// parts the card asked one field each (<see cref="PositionPlayService.FieldParts"/>) - <c>null</c> for a card that
+    /// showed one field, which is graded by <see cref="Matches(string?, ContentItem)"/> as before. Otherwise every part is
+    /// asked, in any order: the fields come joined by <c>" / "</c> - the way the client sends and the server stores them -
+    /// and each field may hit one part not yet hit (a maximum matching, so "quel", "quel" against four forms hits once, and
+    /// a field fitting two parts never blocks another). More filled fields than parts are guesses, not forms: right only as
+    /// the whole entry, never half. The whole entry or an accepted alternative typed in one line still counts. On a
+    /// lenient position (<paramref name="accentLenient"/>, B-1460) a field wrong only in its accents counts toward the
+    /// half, never toward right. Where the rule ends: what a partial hit costs is the caller's decision (practice counts at
+    /// least half as half, the test does not).
+    /// </summary>
+    public TypedGrade GradeTyped(string? given, ContentItem item, IReadOnlyList<string>? fieldParts, bool accentLenient)
+    {
+        if (fieldParts is not { Count: > 1 } parts) return new TypedGrade(Matches(given, item), null, 0, 1, 0, false);
+        var fields = Fields(given, parts.Count);
+        var expected = parts.Select(p => item with { Answer = p, AcceptedAnswers = [p] }).ToList();
+        var fits = fields.Select(f => expected.Select(e => Matches(f, e)).ToArray()).ToArray();
+        var partOf = MaximumMatching(fits, parts.Count);
+        var hitFields = new bool[fields.Count];
+        foreach (var f in partOf.Where(f => f >= 0)) hitFields[f] = true;
+        var hits = partOf.Count(f => f >= 0);
+        var halfHits = accentLenient
+            ? MaximumMatching(fields.Select((f, i) => expected.Select((e, p) => fits[i][p] || IsAccentSlip(f, e)).ToArray())
+                .ToArray(), parts.Count).Count(f => f >= 0)
+            : hits;
+        var overflow = fields.Count(f => !string.IsNullOrWhiteSpace(f)) > parts.Count;
+        // The entire entry (or an accepted alternative) typed in one line is every part at once - B-993's spaced slash
+        // ("turn sth. up / down") included, which no field split can read back.
+        var whole = item.AcceptedAnswers.SelectMany(AnswerVariants.WholeForms).Any(a => Matches(given, a, item.ArticleOptionalIn));
+        return new TypedGrade((hits == parts.Count && !overflow) || whole, hitFields, hits, parts.Count, halfHits, overflow);
+    }
+
+    /// <summary>
+    /// The answer as graded and stored (B-625): the fields of a card with several fields joined by <c>" / "</c> - the way
+    /// the entry itself is written - or the single text when no fields were sent. One text, so history, test result and
+    /// mixed review recompute the same grade from what was stored.
+    /// </summary>
+    public static string? Joined(string? givenAnswer, IReadOnlyList<string>? givenParts) =>
+        givenParts is not { Count: > 0 } parts ? givenAnswer
+        // No field filled is no answer, as an empty text is (B-433), not " /  / ".
+        : parts.All(string.IsNullOrWhiteSpace) ? ""
+        : string.Join(" / ", parts.Select(p => (p ?? "").Trim()));
+
+    // The fields of a joined answer: split where the client joined them. A slot-only piece ("qc" of "connaître qn / qc")
+    // was never a field of its own - it rejoins its neighbour, as AnswerVariants.Parts keeps it. A single field typed as
+    // the whole entry ("quel, quelle, quels, quelles") is split like the entry, so typing everything in one line counts.
+    private static List<string> Fields(string? given, int partCount)
+    {
+        var text = given ?? "";
+        var fields = new List<string>();
+        foreach (var piece in JoinedField().Split(text))
+        {
+            if (fields.Count > 0 && piece.Trim().Length > 0 && WordListPlaceholders.Core(piece.Trim()).Length == 0)
+                fields[^1] = $"{fields[^1]} / {piece.Trim()}";
+            else fields.Add(piece);
+        }
+        if (fields.Count == 1 && partCount > 1) fields = [.. AnswerVariants.Parts(text)];
+        return fields;
+    }
+
+    // Which field each part got (-1: none), as large as possible.
+    private static int[] MaximumMatching(bool[][] fits, int partCount)
+    {
+        var partOf = new int[partCount];
+        Array.Fill(partOf, -1);
+        for (var f = 0; f < fits.Length; f++) Augment(f, fits, partOf, new bool[partCount]);
+        return partOf;
+    }
+
+    // Kuhn's augmenting path: a handful of parts, so the quadratic search is free.
+    private static bool Augment(int field, bool[][] fits, int[] partOf, bool[] seen)
+    {
+        for (var p = 0; p < partOf.Length; p++)
+        {
+            if (!fits[field][p] || seen[p]) continue;
+            seen[p] = true;
+            if (partOf[p] < 0 || Augment(partOf[p], fits, partOf, seen))
+            {
+                partOf[p] = field;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"\s/\s")]
+    private static partial System.Text.RegularExpressions.Regex JoinedField();
 
     /// <summary>
     /// Text answer against one expected solution. An empty input is never correct. With
@@ -158,4 +247,19 @@ public class AnswerGrader
         return g.Length > 0 && (g == StageMechanics.Normalize(ClozeGaps.SolutionOf(gap, gap.Answer))
             || (gap.Alternatives?.Any(a => StageMechanics.Normalize(a) == g) ?? false));
     }
+}
+
+/// <summary>
+/// The grade of a typed answer (<see cref="AnswerGrader.GradeTyped"/>). <paramref name="Fields"/> says per field whether it
+/// hit a part - <c>null</c> for a card of one field; <paramref name="Hits"/> of <paramref name="Parts"/> were hit.
+/// <paramref name="HalfHits"/> adds the fields wrong only in their accents on a lenient position (B-1460);
+/// <paramref name="Overflow"/> says more fields were filled than the entry has parts.
+/// </summary>
+public record TypedGrade(bool Correct, IReadOnlyList<bool>? Fields, int Hits, int Parts, int HalfHits, bool Overflow)
+{
+    /// <summary>
+    /// A partial answer of several parts with at least half of them hit (B-625, decision 3) - practice counts it half like
+    /// an accent slip (B-624); the test grades it wrong. Guesses beyond the parts never count half.
+    /// </summary>
+    public bool AtLeastHalf => Fields is not null && !Correct && !Overflow && HalfHits * 2 >= Parts;
 }

@@ -7,6 +7,9 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
+      // The plugin default precaches js, css and html only. KaTeX's fonts (B-638) must be offline too – at home without
+      // internet a formula would otherwise fall back to a substitute font.
+      workbox: { globPatterns: ["**/*.{js,css,html,woff2}"] },
       manifest: {
         name: "Pugling – Lernen & Punkte",
         short_name: "Pugling",

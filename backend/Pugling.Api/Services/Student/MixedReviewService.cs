@@ -172,7 +172,8 @@ public class MixedReviewService(PuglingDbContext db, PositionProgressService pro
             .Select(r => (r.PlanPositionId!.Value, r.ItemIndex!.Value)).ToHashSet();
 
         var byCard = new Dictionary<int, MixedReviewAnswer>();
-        foreach (var a in answers) byCard[a.CardId] = a;
+        // B-625: the fields of a card with several parts are graded and stored as one joined text.
+        foreach (var a in answers) byCard[a.CardId] = a with { GivenAnswer = AnswerGrader.Joined(a.GivenAnswer, a.GivenParts), GivenParts = null };
 
         // The cards that are still what they were at the start; everything else is skipped below.
         var gradable = new List<(MixedReviewCard Card, PlanPosition Pos, Exercise Exercise, IExerciseType Type, PositionItemProgress Prog)>();
@@ -212,6 +213,7 @@ public class MixedReviewService(PuglingDbContext db, PositionProgressService pro
         var now = time.GetUtcNow().UtcDateTime;
         var earned = new Dictionary<int, int>();
         var accentSlips = new HashSet<int>();
+        var partlyRight = new HashSet<int>();
         // B-1158: how each card's answer moved the knowledge grade of its word.
         var knowledge = new Dictionary<int, KnowledgeJump>();
         foreach (var (card, pos, exercise, type, prog) in gradable)
@@ -236,10 +238,15 @@ public class MixedReviewService(PuglingDbContext db, PositionProgressService pro
             // the box and pays nothing (only hits pay below).
             var accentSlip = verified && !verdict.WasCorrect && pos.AccentLenient
                 && grader.IsAccentSlip(given?.GivenAnswer, asked);
-            if (accentSlip)
+            // B-625: for the same reason a partial answer of several fields counts half as in the practice - at least half
+            // of the parts hit, accent-only fields toward the half on a lenient position (B-1460).
+            var partly = verified && !verdict.WasCorrect && grader.GradeTyped(given?.GivenAnswer, asked,
+                PositionPlayService.FieldParts(exercise.ConfigJson, stagedCards, asked, type, cardStage), pos.AccentLenient).AtLeastHalf;
+            if (accentSlip || partly)
             {
                 play.ApplyAccentSlip(pos, prog, today, now);
-                accentSlips.Add(card.Id);
+                if (accentSlip) accentSlips.Add(card.Id);
+                if (partly) partlyRight.Add(card.Id);
             }
             else play.ApplyReview(pos, prog, verdict.WasCorrect, verified, today, now);
             // A claim moves the box like a review but is none for the score (pattern of the practice's self-assessment).
@@ -309,7 +316,8 @@ public class MixedReviewService(PuglingDbContext db, PositionProgressService pro
             var title = exercises.TryGetValue(card.ExerciseId, out var ex) ? ex.Title : "";
             outcomes.Add(new MixedReviewOutcome(card.Id, card.PlanPositionId, title, verdict?.Prompt, verdict?.Expected ?? "",
                 card.GivenAnswer, card.WasCorrect == true, card.WasCorrect is null, card.CoinsAwarded,
-                prog?.Box, prog?.DueOn, verdict?.GapIndex, accentSlips.Contains(card.Id), knowledge.GetValueOrDefault(card.Id)));
+                prog?.Box, prog?.DueOn, verdict?.GapIndex, accentSlips.Contains(card.Id), knowledge.GetValueOrDefault(card.Id),
+                verdict?.FieldResults, partlyRight.Contains(card.Id)));
         }
         var total = run.Cards.Count(c => c.WasCorrect is not null);
         var sumEarned = earned.Values.Sum();
@@ -432,6 +440,6 @@ public class MixedReviewService(PuglingDbContext db, PositionProgressService pro
         var rate = typed ? extras.CardRate(exercise, type, items, raw, card.Stage) : 0;
         return new ExtraCard(item.Index, f.Prompt, f.GapIndex, f.Hint, f.AnswerLength, f.Reveal, f.RevealAlternatives,
             choices, f.AudioUrl, f.Passage, f.AnyOrder, f.Decoding, f.AnswerPattern, f.LetterTiles, f.CueBox, rate,
-            f.DictationSpokenAnswer, f.DictationLang, PositionPlayService.KeyboardLangOf(exercise), f.SetAnswer);
+            f.DictationSpokenAnswer, f.DictationLang, PositionPlayService.KeyboardLangOf(exercise), f.SetAnswer, f.AnswerFields, f.AnswerPatterns);
     }
 }

@@ -2,11 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ApiError, api } from "../lib/api";
+import { feldZeilen, type GetippteAntwort } from "../lib/antwortfelder";
 import { useErrorMessage } from "../lib/chromeText";
 import { useOncePerKey } from "../lib/useOncePerKey";
 import { useAction } from "../lib/useAction";
 import { useSohn } from "./SohnApp";
 import { TaskAnnouncer } from "../components/ClozePrompt";
+import { MathText } from "../components/MathText";
+import { spokenMath } from "../lib/mathText";
 import { RevealAlternatives } from "../components/RevealAlternatives";
 import { aufgabenform, istDiktat } from "./aufgabenform";
 import { Lernkarte } from "./Lernkarte";
@@ -47,7 +50,8 @@ type ReviewAntwort = Omit<ReviewInput, "itemIndex">;
 export function reviewFeedback(outcome: ReviewOutcome | null | undefined, displayOnly: boolean):
   | { kind: "none" }
   | { kind: "correct"; awarded: number; combo: number; comboBonus: number; speedBonus: number; box: number }
-  | { kind: "wrong"; expected: string | null; misspelled: boolean; accentSlip: boolean } {
+  | { kind: "wrong"; expected: string | null; misspelled: boolean; accentSlip: boolean; partlyRight: boolean;
+      fieldResults: boolean[] | null } {
   if (!outcome || displayOnly) return { kind: "none" };
   if (outcome.wasCorrect) {
     return {
@@ -60,6 +64,8 @@ export function reviewFeedback(outcome: ReviewOutcome | null | undefined, displa
   return {
     kind: "wrong", expected: outcome.expected ?? null, misspelled: outcome.misspelled ?? false,
     accentSlip: outcome.accentSlip ?? false,
+    // B-625: je Feld getroffen oder nicht, und ob mindestens die Hälfte der Formen saß (halb wie B-624).
+    partlyRight: outcome.partlyRight ?? false, fieldResults: outcome.fieldResults ?? null,
   };
 }
 
@@ -320,11 +326,17 @@ export function SohnPractice() {
           setBlatt({
             richtig: false, gegeben: payload.givenAnswer ?? "", loesung: feedback.expected, muenzen: 0, comboBonus: 0,
             tempoBonus: 0, lob: 0, faelligAm: null, falschGeschrieben: feedback.misspelled, akzent: feedback.accentSlip,
+            teilweise: feedback.partlyRight,
+            felder: feldZeilen(payload.givenParts, feedback.fieldResults),
             erklaerung: outcome?.explanation ?? null, nochmal: outcome?.repeatsAtEnd ?? false, naechsteRunde,
             wissen: wissensSprung(outcome?.knowledge),
           });
-          const absage = feedback.expected ? t("practice.solution", { expected: feedback.expected }) : t("practice.wrong");
-          setToast(feedback.accentSlip && feedback.expected ? `${t("lektion.accentSlip")} ${feedback.expected}`
+          // Die Meldung ist auch Ansage (Live-Region): eine Formel heißt dort „Formel“, nie LaTeX (B-638); sichtbar steht
+          // die Lösung gesetzt im Blatt.
+          const loesung = feedback.expected ? spokenMath(feedback.expected, t("play.formula")) : null;
+          const absage = loesung ? t("practice.solution", { expected: loesung }) : t("practice.wrong");
+          setToast(feedback.accentSlip && loesung ? `${t("lektion.accentSlip")} ${loesung}`
+            : feedback.partlyRight && loesung ? `${t("lektion.partlyRight")} ${loesung}`
             : feedback.misspelled ? `${t("test.misspelled")}. ${absage}` : absage);
           setPhase("blatt");
         }
@@ -495,7 +507,8 @@ export function SohnPractice() {
   // Die Lernkarte (B-598) schreibt zwar, bringt ihre Lösung aber mit – sie hat ihre eigene Fläche, keine getippte.
   const typed = form.antwort !== "selbst" && form.antwort !== "kennenlernen" && form.antwort !== "lernkarte";
   // Steht die Meldung (B-532), schickt Enter im Feld nichts: was noch einmal geht, entscheiden die beiden Knöpfe darunter.
-  const submitTyped = () => { if (typedAnswer.trim() && !failed) judge(card, { givenAnswer: typedAnswer }); };
+  // B-625: bei mehreren Feldern gehen die Teile einzeln und verbunden zum Server.
+  const submitTyped = (antwort: GetippteAntwort) => { if (!failed) judge(card, antwort); };
 
   /**
    * „Anderes Bild": das abgelehnte kommt nie wieder. Die neue Wahl wird lokal in die Karte gespiegelt,
@@ -568,14 +581,14 @@ export function SohnPractice() {
            aufgedeckter Tipp bleibt als Text stehen. */
         hinweis={card.hint && typed && (
           hintShown
-            ? <div className="sub">💡 {card.hint}</div>
+            ? <div className="sub">💡 <MathText text={card.hint} /></div>
             : phase !== "blatt" && <button type="button" className="btn ghost small" style={{ marginTop: 6 }} onClick={() => setHintShown(true)}>{t("practice.hint")}</button>
         )}
         /* ShowBoth (B-96): eine freie Anzeigestufe zeigt beide Seiten sofort – der Server meldet das über
            `displayOnly`, anders als die Selbsteinschätzung, die erst nach „Aufdecken" auflöst. */
         aufloesung={(phase === "back" || card.displayOnly) && card.reveal && (
           <>
-            <div className="rev">→ {card.reveal}</div>
+            <div className="rev">→ <MathText text={card.reveal} /></div>
             <RevealAlternatives alternatives={card.revealAlternatives} />
           </>
         )}

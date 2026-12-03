@@ -78,6 +78,13 @@ public record ContentItem(
     /// </summary>
     public IEnumerable<string> GradedAnswers() =>
         MeaningsSeparable ? AcceptedAnswers.SelectMany(AnswerVariants.Of).Distinct() : AcceptedAnswers;
+
+    /// <summary>
+    /// The parts a typed answer to this atom is asked in, one field each (B-625): the parts of a word-list entry
+    /// (<see cref="AnswerVariants.Parts"/>), otherwise the answer itself. More than one part means every part is asked.
+    /// </summary>
+    public IReadOnlyList<string> TypedParts() =>
+        MeaningsSeparable && !IsNumber ? AnswerVariants.Parts(Answer) : [Answer];
 }
 
 /// <summary>

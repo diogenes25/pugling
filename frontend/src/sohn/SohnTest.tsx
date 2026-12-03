@@ -2,11 +2,13 @@ import { useEffect, useRef, useState, type Ref } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ApiError, api } from "../lib/api";
+import type { GetippteAntwort } from "../lib/antwortfelder";
 import { useErrorMessage } from "../lib/chromeText";
 import { useAction } from "../lib/useAction";
 import { useSohn } from "./SohnApp";
 import { LearningDad } from "../components/LearningDad";
 import { TaskAnnouncer } from "../components/ClozePrompt";
+import { MathText } from "../components/MathText";
 import { ErgebnisZeile } from "./ErgebnisZeile";
 import { KartenMeldung } from "./KartenMeldung";
 import { RevealAlternatives } from "../components/RevealAlternatives";
@@ -235,7 +237,8 @@ export function SohnTest() {
   // Getippte Stufe: Server liefert keine aufgedeckte Lösung (reveal === null) → Eingabefeld.
   const form = aufgabenform(item, diktatStimme !== null);
   const typed = form.antwort !== "selbst" && form.antwort !== "kennenlernen";
-  const submitTyped = () => { if (typedAnswer.trim()) answerAndAdvance({ itemIndex: item.itemIndex, givenAnswer: typedAnswer }); };
+  // B-625: bei mehreren Feldern gehen die Teile einzeln und verbunden zum Server.
+  const submitTyped = (antwort: GetippteAntwort) => answerAndAdvance({ itemIndex: item.itemIndex, ...antwort });
 
   return (
     <LektionsRahmen
@@ -267,7 +270,7 @@ export function SohnTest() {
            `revealed` bleibt die einzige Bedingung: vor dem Aufdecken steht sie nirgends. */
         aufloesung={!typed && revealed && (
           <>
-            <div className="rev">→ {item.reveal ?? t("test.revealedFallback")}</div>
+            <div className="rev">→ {item.reveal ? <MathText text={item.reveal} /> : t("test.revealedFallback")}</div>
             <RevealAlternatives alternatives={item.revealAlternatives} />
           </>
         )}
@@ -401,7 +404,7 @@ export function TestResult({ result, stageName, titleRef, onHome, onRetry, onPra
             <div key={o.itemIndex}>
               <ErgebnisZeile prompt={o.prompt} gapIndex={o.gapIndex} expected={o.expected}
                 givenAnswer={o.givenAnswer} wasCorrect={o.wasCorrect} misspelled={o.misspelled}
-                zeigeAntwort={o.givenAnswer != null} wissen={o.knowledge} />
+                zeigeAntwort={o.givenAnswer != null} wissen={o.knowledge} feldErgebnisse={o.fieldResults} />
               {rueckmeldung && <KartenMeldung {...rueckmeldung} itemIndex={o.itemIndex} />}
             </div>
           ))}
@@ -412,7 +415,7 @@ export function TestResult({ result, stageName, titleRef, onHome, onRetry, onPra
             <div key={o.itemIndex}>
               <div className="row" style={{ padding: "4px 0" }}>
                 <span aria-hidden="true">{o.wasCorrect ? "✅" : "❌"}</span>
-                <span className="test-prompt">{o.expected}</span>
+                <span className="test-prompt"><MathText text={o.expected} /></span>
                 <span className="sub" style={{ marginLeft: "auto" }}>{o.wasCorrect ? t("test.named") : t("test.notNamed")}</span>
               </div>
               {rueckmeldung && <KartenMeldung {...rueckmeldung} itemIndex={o.itemIndex} />}

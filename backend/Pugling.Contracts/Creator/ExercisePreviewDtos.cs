@@ -26,12 +26,18 @@ namespace Pugling.Contracts.Creator;
 /// plays the card as free text from the German <c>Prompt</c>.
 ///
 /// <c>SetAnswer</c> (B-712): the answer is a solution set, entered in separate fields - as on the child's card.
+///
+/// <c>AnswerFields</c>/<c>AnswerPatterns</c> (B-625): the answer of a word-list entry with several forms or meanings
+/// ("quel / quelle / quels / quelles") is typed one part per field, in any order - <c>AnswerFields</c> is how many
+/// fields, <c>AnswerPatterns</c> one letter-box mask per field on the letter-box stage. Both <c>null</c> for an answer of
+/// one part (one field, <c>AnswerPattern</c> as before). A field count and masks, never the parts' text.
 /// </summary>
 public record PreviewItem(int ItemIndex, string? Prompt, int? GapIndex, string? Hint, int? AnswerLength, string? Reveal,
     IReadOnlyList<string>? Choices, string? AudioUrl, string? Passage = null, bool AnyOrder = false,
     IReadOnlyList<string>? RevealAlternatives = null, IReadOnlyList<WordPair>? Decoding = null,
     string? AnswerPattern = null, IReadOnlyList<string>? LetterTiles = null, IReadOnlyList<string>? CueBox = null,
-    string? DictationSpokenAnswer = null, string? DictationLang = null, bool SetAnswer = false);
+    string? DictationSpokenAnswer = null, string? DictationLang = null, bool SetAnswer = false, int? AnswerFields = null,
+    IReadOnlyList<string>? AnswerPatterns = null);
 
 /// <summary>
 /// The playable state of an exercise in test mode: type, chosen stage, whether typed, the problems and
@@ -43,16 +49,17 @@ public record PreviewData(string Type, int Stage, bool Typed, IReadOnlyList<Stag
     bool Gradable = true);
 
 /// <summary>An answer from the supervisor: typed (<paramref name="GivenAnswer"/>) or self-assessment (<paramref name="WasKnown"/>).</summary>
-public record PreviewAnswer(int ItemIndex, string? GivenAnswer, bool? WasKnown);
+public record PreviewAnswer(int ItemIndex, string? GivenAnswer, bool? WasKnown, IReadOnlyList<string>? GivenParts = null);
 
 /// <summary>
 /// Individual evaluation including the expected solution (in test mode the solution is always disclosed).
 /// <c>Misspelled</c> marks a wrong typed answer that is the right word misspelled - display only, as in
 /// <c>ItemOutcome</c> (B-524). <c>GapIndex</c> names the asked placeholder of a cloze <c>Prompt</c>: every gap shares
 /// the whole text, and without it a result list repeats that text with nothing to tell the rows apart.
+/// <c>FieldResults</c> (B-625): per field of a card with several fields, whether it hit a part.
 /// </summary>
 public record PreviewItemOutcome(int ItemIndex, string Prompt, string Expected, string? GivenAnswer, bool WasCorrect,
-    bool Misspelled = false, int? GapIndex = null);
+    bool Misspelled = false, int? GapIndex = null, IReadOnlyList<bool>? FieldResults = null);
 
 /// <summary>Overall result of a test-mode run.</summary>
 public record PreviewResult(int Total, int Correct, int ScorePercent, IReadOnlyList<PreviewItemOutcome> Items);

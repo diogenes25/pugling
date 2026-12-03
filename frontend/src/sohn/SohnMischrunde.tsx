@@ -8,6 +8,7 @@ import { useAction } from "../lib/useAction";
 import { StatusBanner } from "../components/StatusBanner";
 import { Mascot } from "../components/Mascot";
 import { TaskAnnouncer } from "../components/ClozePrompt";
+import { MathText } from "../components/MathText";
 import { RevealAlternatives } from "../components/RevealAlternatives";
 import { useVoiceFor } from "../components/SpeakButton";
 import { ErgebnisZeile } from "./ErgebnisZeile";
@@ -198,10 +199,10 @@ export function SohnMischrunde() {
       >
         <Aufgabe
           karte={card} form={form} skin={skin} gedreht={!typed && revealed}
-          hinweis={card.hint && typed && <div className="sub" style={{ marginTop: 6 }}>💡 {card.hint}</div>}
+          hinweis={card.hint && typed && <div className="sub" style={{ marginTop: 6 }}>💡 <MathText text={card.hint} /></div>}
           aufloesung={!typed && revealed && (
             <>
-              <div className="rev">→ {card.reveal ?? t("test.revealedFallback")}</div>
+              <div className="rev">→ {card.reveal ? <MathText text={card.reveal} /> : t("test.revealedFallback")}</div>
               <RevealAlternatives alternatives={card.revealAlternatives} />
             </>
           )}
@@ -211,7 +212,7 @@ export function SohnMischrunde() {
             <Antwortflaeche
               kartenId={view.cardId} karte={card} wert={wert} onWert={setWert} gesperrt={action.busy}
               knopf={t("practice.next")} feldName={t("test.solution")} platzhalter={t("test.solutionPlaceholder")}
-              onAbschicken={() => answer({ cardId: view.cardId, givenAnswer: wert, wasKnown: null })}
+              onAbschicken={(antwort) => answer({ cardId: view.cardId, ...antwort, wasKnown: null })}
             />
           ) : (
             <div className="lektion-fuss">
@@ -267,8 +268,8 @@ export function Ergebnis({ result, getippt, titleRef, onZurueck, skin }: {
             o.skipped
               ? <div key={o.cardId} className="ergebnis-zeile sub">{t("mix.skipped", { title: o.exerciseTitle })}</div>
               : <ErgebnisZeile key={o.cardId} prompt={o.prompt} gapIndex={o.gapIndex} expected={o.expected}
-                  givenAnswer={o.givenAnswer} wasCorrect={o.wasCorrect} akzent={o.accentSlip ?? false}
-                  zeigeAntwort={o.givenAnswer != null} wissen={o.knowledge} />
+                  givenAnswer={o.givenAnswer} wasCorrect={o.wasCorrect} akzent={o.accentSlip ?? false} teilweise={o.partlyRight ?? false}
+                  zeigeAntwort={o.givenAnswer != null} wissen={o.knowledge} feldErgebnisse={o.fieldResults} />
           ))}
         </div>
         <p className="sub">{t("mix.voluntary")}</p>

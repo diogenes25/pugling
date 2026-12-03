@@ -757,7 +757,8 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
         string? AudioUrl, string? ImageUrl, string? ImageAlt, int? GapIndex, string? Prompt, string? Passage,
         bool AnyOrder, IReadOnlyList<string>? RevealAlternatives, IReadOnlyList<WordPair>? Decoding,
         string? AnswerPattern, IReadOnlyList<string>? LetterTiles, IReadOnlyList<string>? CueBox,
-        string? DictationSpokenAnswer, string? DictationLang, bool SetAnswer)
+        string? DictationSpokenAnswer, string? DictationLang, bool SetAnswer, int? AnswerFields,
+        IReadOnlyList<string>? AnswerPatterns)
         CardFacets(string configJson, IReadOnlyList<ContentItem> items, ContentItem item, IExerciseType type,
             int stage, bool typed, int seed)
     {
@@ -774,6 +775,8 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
         // B-597, decision 9: without a recording the device reads the dictation aloud, and for that it needs the word -
         // which is the answer. A deliberate exception to "no solution before the answer", accepted by the father for a
         // household app: the child does not see it, only the network tab would. A recording replaces it.
+        // B-625: only the count and masks of the parts leave the server, as the one mask did before.
+        var fields = typed ? FieldParts(configJson, items, item, type, stage) : null;
         var dictation = type.AudioReplacesPrompt(stage) && string.IsNullOrWhiteSpace(audioUrl)
             && !string.IsNullOrWhiteSpace(item.DictationLang) && !string.IsNullOrWhiteSpace(item.Answer);
         return (
@@ -831,7 +834,24 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
             dictation ? item.DictationLang : null,
             // B-712: the answer is a solution set, typed into separate fields with a "no solution" switch. A form, not a
             // secret - only where the child types (a choice stage answers with a button).
-            typed && choices is null && item.NumericSet is not null);
+            typed && choices is null && item.NumericSet is not null,
+            fields is null ? null : fields.Count,
+            fields is null || answerPattern is null ? null : [.. fields.Select(StageMechanics.EntryLetterBoxPattern)]);
+    }
+
+    /// <summary>
+    /// B-625: the parts a card asks one field each - a word-list entry of several parts on a stage where the child writes
+    /// (no options, no tiles) and the round is not graded as a set. <c>null</c> for a card of one field. One rule for the
+    /// card (its <c>AnswerFields</c>) and every grading of its answer, so a card without fields never gets a verdict per
+    /// field.
+    /// </summary>
+    public static IReadOnlyList<string>? FieldParts(string configJson, IReadOnlyList<ContentItem> items, ContentItem item,
+        IExerciseType type, int stage)
+    {
+        if (!type.IsTypedStage(stage) || type.LetterTileSource(item, stage) is not null
+            || type.Choices(configJson, items, item, stage) is not null || type.GradesAsSet(configJson)) return null;
+        var parts = item.TypedParts();
+        return parts.Count > 1 ? parts : null;
     }
 
     // The options in an order of their own per card and session: an author's list (reading questions) usually starts with

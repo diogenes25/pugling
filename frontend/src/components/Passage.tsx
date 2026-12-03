@@ -1,4 +1,5 @@
 import { useChromeT } from "../lib/chromeText";
+import { MathText } from "./MathText";
 
 /**
  * Der Stoff, auf den sich eine Frage bezieht: der Lesetext einer Leseverstehen-Übung, die übergreifende
@@ -18,7 +19,7 @@ export function Passage({ text, label }: { text?: string | null; label?: string 
   return (
     // `tabIndex={0}` macht den Scroll-Bereich per Tastatur erreichbar, die Rolle trägt seinen Namen.
     <div className="passage" tabIndex={0} role="group" aria-label={label ?? t("play.passage")}>
-      {text}
+      <MathText text={text} />
     </div>
   );
 }

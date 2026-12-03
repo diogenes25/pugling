@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import "../lib/i18n";
@@ -152,6 +152,17 @@ describe("Mischrunde – Ergebnis mit Deckelstand (B-766 AK 3)", () => {
     expect(screen.getByText(/nur der Akzent – zählt halb/, { selector: ".falsch" })).toBeTruthy();
   });
 
+  // B-625: eine Teilantwort ab der Hälfte zählte halb wie im Üben. Rot, wenn das Ergebnis `partlyRight` nicht an die
+  // Zeile reicht.
+  it("nennt die Teilantwort als halb gewertet", () => {
+    const items = [{ cardId: 1, positionId: 3, exerciseTitle: "Formen", prompt: "welcher", expected: "quel / quelle",
+      givenAnswer: "quel / quell", wasCorrect: false, skipped: false, coinsAwarded: 0, box: 4, dueOn: "2026-11-30", gapIndex: null,
+      fieldResults: [true, false], partlyRight: true }];
+    render(<Ergebnis result={ergebnis({ items, total: 1, correct: 0, coinsAwarded: 0, coinsEarned: 0 } as Partial<MixedReviewResult>)}
+      getippt={[1]} onZurueck={() => {}} skin={DEFAULT_SKIN} />);
+    expect(screen.getByText("nicht alle Formen – zählt halb", { selector: ".falsch" })).toBeTruthy();
+  });
+
   // Rot, wenn das Ergebnis jeden Treffer ohne Münzen für „heute schon gesehen" hält: selbst eingeschätzte Karten zahlen nie.
   it("nennt bei nur selbst eingeschätzten Treffern deren eigenen Grund", () => {
     render(<Ergebnis result={ergebnis({ coinsAwarded: 0, coinsEarned: 0 })} getippt={[]} onZurueck={() => {}} skin={DEFAULT_SKIN} />);
@@ -197,6 +208,30 @@ describe("Mischrunde – Spielseite", () => {
     } as unknown as MixedReviewRunResponse;
     spiele({ run: menge });
     expect(await screen.findByText(/Erst ausklammern/)).toBeTruthy();
+  });
+
+  // B-638 AK 2 (Review): die aufgedeckte Lösung der Mischrunde setzt eine Formel. Rot, wenn `→ card.reveal` roh rendert.
+  it("setzt eine Formel in der aufgedeckten Lösung", async () => {
+    const selbst = {
+      runId: 54, coinsLeftToday: 90,
+      cards: [{ cardId: 12, positionId: 3, planTitle: "Mathe-Plan", subjectName: "Mathe", exerciseTitle: "Formeln", stage: 2, typed: false,
+        card: { itemIndex: 0, prompt: "Pythagoras", reveal: "$a^2 + b^2 = c^2$", coinsPerHit: 3, answerLength: null } }],
+    } as unknown as MixedReviewRunResponse;
+    spiele({ run: selbst });
+    fireEvent.click(await screen.findByRole("button", { name: /Aufdecken/ }));
+    await waitFor(() => expect(document.querySelector(".rev .katex")).toBeTruthy());
+  });
+
+  // B-638 AK 2: ein Hinweis setzt eine Formel. Rot, wenn die Hinweiszeile der Mischrunde `card.hint` roh rendert.
+  it("setzt eine Formel im Hinweis", async () => {
+    const mitFormel = {
+      runId: 53, coinsLeftToday: 90,
+      cards: [{ cardId: 11, positionId: 3, planTitle: "Mathe-Plan", subjectName: "Mathe", exerciseTitle: "Gleichungen", stage: 4, typed: true,
+        card: { itemIndex: 0, prompt: "Löse die Gleichung", hint: "Denk an $p = -6$", coinsPerHit: 3, answerLength: null } }],
+    } as unknown as MixedReviewRunResponse;
+    spiele({ run: mitFormel });
+    const zeile = (await screen.findByText(/Denk an/)).closest(".sub")!;
+    await waitFor(() => expect(zeile.querySelector(".katex")).toBeTruthy());
   });
 
   // Rot, wenn die Seite ohne mitgegebene Runde nicht selbst startet (Neuladen).
