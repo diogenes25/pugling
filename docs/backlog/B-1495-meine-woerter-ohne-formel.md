@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/training, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/training, rolle/student]
 aliases: []
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Aufräumen
 groesse: S
@@ -60,3 +60,7 @@ Rollengang Sohn läuft über die E2E `formel.spec.ts` (Karte), „Meine Wörter�
 - **2026-12-03** — angelegt bei der Orchestrierung der Nachtläufe e–h (🟢-Hinweis aus dem Merge-Review).
 - **2026-12-04** — Nachtlauf j: ausformuliert (Ist-Stand gegen f3c4c208 belegt, Behauptung „~27–30“ stimmt; dazu die
   Lösung in Z. 34), autonom gegrillt (Freigabe 1, `Aufräumen`), geschätzt (S). Im Sprint 1 neben B-1461 gebaut.
+- **2026-12-04** — gebaut (5a8718a8): Vorgabe und Lösung über `MathText`, Knopfname über `spokenMath`. Belege: zwei
+  neue Fälle in `Wissensgrad.test.tsx` (13 grün), Mutanten W1–W3 rot (Vorgabe roh, Lösung roh, Knopfname mit
+  Quelltext), Vitest gesamt 1831 grün. Rollengang: nur Komponententest, ausdrücklich benannt (siehe
+  `docs/pm-sitzung-2026-12-04-j.md`). `frontend-reviewer`: sauber. **abgenommen.**

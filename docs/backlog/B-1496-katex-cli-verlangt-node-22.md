@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/betrieb, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/betrieb, rolle/supervisor]
 aliases: []
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Aufräumen
 groesse: XS
@@ -65,3 +65,7 @@ nach dem Push ist der eigentliche Beleg und bleibt beim Vater.
 - **2026-12-04** — Nachtlauf j: ausformuliert (Behauptung gegen Lockfile und Workflows nachgeprüft, dazu
   `deploy-azure.yml:40` und `docs/deployment-azure.md:62` gefunden), autonom gegrillt (Freigabe 1), geschätzt (XS).
   Im Sprint 1 neben B-1461 gebaut.
+- **2026-12-04** — gebaut (c969210b): `NODE_VERSION: "22"` in `ci.yml`, `e2e.yml`, `deploy-azure.yml`, Doku
+  nachgezogen. Beleg: lokal Node 22.17.0, Vitest 1831 grün, `vite build` und E2E `formel.spec.ts` grün;
+  `frontend-reviewer`: sauber. Kein Rollengang: CI-Konfiguration, keine Oberfläche. Den CI-Lauf auf 22 zeigt erst der
+  Push des Vaters. **abgenommen.**

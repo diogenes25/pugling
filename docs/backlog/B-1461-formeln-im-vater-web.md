@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/katalog, rolle/creator]
+tags: [typ/story, status/abgenommen, bereich/katalog, rolle/creator]
 aliases: [Formeln im Vater-Web, Formel-Vorschau im Editor]
-status: in-arbeit
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: M
@@ -68,3 +68,6 @@ und die fünf Stellen in `ExercisePreviewModal`. Keine Migration, kein Vertragsb
   verwaist), als E6b rot nachgemessen. Tabellen in `docs/pm-sitzung-2026-12-04-j.md`. Rollengang Vater im Browser
   gegen den Kopie-Server, Sohn über E2E. `frontend-reviewer`: 3 🟡 (E2E-Schritt 3 trug nichts Neues, Vorschau unter
   Feldern ohne `MathText` beim Kind, kein `aria-describedby`) behoben, 🟢 `ClozePrompt` als B-1510 abgelegt.
+- **2026-12-04** — Re-Review der drei Fixes durch den `frontend-reviewer`: keine neuen 🔴/🟡. Ein 🟢 bleibt
+  liegen, ohne Zählung (`aria-describedby` an den vier Einzelfeldern, deren Vorschau ohnehin direkt im DOM folgt).
+  **abgenommen** (Commit 70ec84ad).
