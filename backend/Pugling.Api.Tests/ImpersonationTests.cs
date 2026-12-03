@@ -403,6 +403,33 @@ public class ImpersonationTests(PuglingWebAppFactory factory) : IClassFixture<Pu
     }
 
     /// <summary>
+    /// Each view resumes only its own open test attempt: one handed to another supervisor's account, or left without an
+    /// account (a view attempt from before the column), is not this view's. Red when <c>Attempts</c> takes every
+    /// impersonated attempt - the view would get the other one back instead of a fresh attempt.
+    /// </summary>
+    [Fact]
+    public async Task Ansicht_Setzt_Nicht_Den_Test_Einer_Anderen_Ansicht_Fort()
+    {
+        var s = await SetupAsync();
+        var baseUrl = TestsBase(s);
+        var seen = new List<int>();
+        foreach (var owner in new int?[] { int.MaxValue, null })
+        {
+            var attemptId = await TestApi.IdWithKeyAsync(await s.View.PostAsJsonAsync(baseUrl, new { }), "attemptId");
+            Assert.DoesNotContain(attemptId, seen);
+            seen.Add(attemptId);
+            using var scope = factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            db.TestAttempts.IgnoreQueryFilters().Single(t => t.Id == attemptId).ImpersonatorAccountId = owner;
+            db.SaveChanges();
+        }
+
+        var fresh = await TestApi.IdWithKeyAsync(await s.View.PostAsJsonAsync(baseUrl, new { }), "attemptId");
+
+        Assert.DoesNotContain(fresh, seen);
+    }
+
+    /// <summary>
     /// A view ends with the supervision: once the supervisor is removed from the child, the token issued before is refused.
     /// Red when the subject check looks at the account only - the removed supervisor keeps reading the child's arcade until
     /// the token expires.

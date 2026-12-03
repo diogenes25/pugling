@@ -185,8 +185,8 @@ public class PracticeSession
     public List<ReviewEvent> Reviews { get; set; } = new();
 }
 
-/// <summary>Query helpers for <see cref="PracticeSession"/>.</summary>
-public static class PracticeSessionQueries
+/// <summary>Query helpers for the "view as child" runs (B-1442).</summary>
+public static class ViewRunQueries
 {
     /// <summary>
     /// The "view as child" rounds (B-1442) of one supervisor account. The source must ignore the query filter, which
@@ -196,6 +196,12 @@ public static class PracticeSessionQueries
         accountId is { } id
             ? rounds.Where(s => s.Impersonated && s.ImpersonatorAccountId == id)
             : rounds.Where(_ => false);
+
+    /// <summary>The "view as child" test attempts of one supervisor account; same rules as <see cref="OwnViewRounds"/>.</summary>
+    public static IQueryable<TestAttempt> OwnViewAttempts(this IQueryable<TestAttempt> attempts, int? accountId) =>
+        accountId is { } id
+            ? attempts.Where(t => t.Impersonated && t.ImpersonatorAccountId == id)
+            : attempts.Where(_ => false);
 }
 
 /// <summary>
@@ -252,6 +258,13 @@ public class TestAttempt
     /// every reader; only the test controller loads it on purpose (see <c>PuglingDbContext</c>).
     /// </summary>
     public bool Impersonated { get; set; }
+
+    /// <summary>
+    /// The account that took an <see cref="Impersonated"/> attempt. Each view resumes and caps only its own attempts, not
+    /// another supervisor's; <c>null</c> for the child's attempts and for view attempts from before the column. No foreign
+    /// key, as with <see cref="PracticeSession.ImpersonatorAccountId"/>.
+    /// </summary>
+    public int? ImpersonatorAccountId { get; set; }
     public DateTime StartedAt { get; set; } = DateTime.UtcNow;
     public DateTime? CompletedAt { get; set; }
     public int TotalItems { get; set; }
