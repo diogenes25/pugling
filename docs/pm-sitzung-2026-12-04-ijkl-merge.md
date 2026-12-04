@@ -69,6 +69,8 @@ Reihenfolge i → j → l → k in `merge-1204`, je `--no-ff`, vor jedem Commit 
 - `dotnet test Pugling.sln -c Release`: 3359/3359 `exit=0` auf 7f9e13cf (Merge), 3360/3360 `exit=0` auf e08dd873 (nach
   den ersten beiden Fixes). Der Nachzügler f5b48334 ändert einen Test und ein Attribut: `TippKostetTests` 15/15,
   `ContractDocumentTests` 3/3, `dotnet format --verify-no-changes` 0.
+- Nachzügler auf `main` (a1426c3b, „Tagesauswertung: Übungszeit zählt die eigenen Tests mit“, andere Sitzung) per
+  Merge 2a696605 hereingeholt, ohne Konflikt; danach `dotnet test Pugling.sln -c Release` 3361/3361 `exit=0`.
 - `dotnet format Pugling.sln --verify-no-changes`: 0.
 - Frontend: `npm run build` 0, `tsc -b` 0, Vitest 1839/1839 (165 Dateien).
 - Playwright voll (Ports 5245/5185) auf 427cb7b8: 224 passed, 1 failed – `tipp-kostet.spec.ts`, Strict-Mode-Verstoß:
