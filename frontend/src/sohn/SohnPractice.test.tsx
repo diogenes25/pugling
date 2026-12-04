@@ -489,7 +489,7 @@ describe("SohnPractice, falsche Antwort", () => {
     renderPractice();
     fireEvent.click(await screen.findByRole("button", { name: de.sohn.practice.hint }));
 
-    expect(await screen.findByText(/beginnt mit o/)).toBeTruthy();
+    expect(await screen.findByText(/beginnt mit o/, { selector: ".sub" })).toBeTruthy();
     expect(screen.getByText(de.sohn.practice.hintCost)).toBeTruthy();
     expect(hint).toHaveBeenCalledWith(3, expect.anything(), 11, 0);
     expect(screen.queryByText(/aus der Karte/)).toBeNull();
@@ -504,7 +504,7 @@ describe("SohnPractice, falsche Antwort", () => {
     review.mockResolvedValueOnce(outcome(true, null));
     renderPractice();
     fireEvent.click(await screen.findByRole("button", { name: de.sohn.practice.hint }));
-    expect(await screen.findByText(/beginnt mit o/)).toBeTruthy();
+    expect(await screen.findByText(/beginnt mit o/, { selector: ".sub" })).toBeTruthy();
     await answerTyped("one");
     weiter();
 
@@ -543,7 +543,7 @@ describe("SohnPractice, falsche Antwort", () => {
     renderPractice();
     fireEvent.click(await screen.findByRole("button", { name: de.sohn.practice.hint }));
 
-    expect(await screen.findByText(/Erst ausklammern/)).toBeTruthy();
+    expect(await screen.findByText(/Erst ausklammern/, { selector: ".sub" })).toBeTruthy();
   });
 
   // B-638 AK 2: die aufgedeckte Seite einer Anzeigekarte setzt eine Formel. Rot, wenn `→ card.reveal` roh rendert.
@@ -566,14 +566,41 @@ describe("SohnPractice, falsche Antwort", () => {
     expect(toastRegion().textContent).not.toContain("$");
   });
 
-  // B-638 AK 2: ein Hinweis setzt eine Formel. Rot, wenn die Hinweiszeile `card.hint` roh rendert.
+  // B-638 AK 2: ein Hinweis setzt eine Formel. Rot, wenn die Hinweiszeile den abgerufenen Tipp roh rendert.
   it("setzt eine Formel im Hinweis", async () => {
     cards.mockImplementation(() => Promise.resolve([{ ...card(0, "eins"), hasHint: true }]));
     hint.mockResolvedValue({ hint: "Denk an $p = -6$" });
     renderPractice();
     fireEvent.click(await screen.findByRole("button", { name: de.sohn.practice.hint }));
-    const zeile = (await screen.findByText(/Denk an/)).closest(".sub")!;
+    const zeile = (await screen.findByText(/Denk an/, { selector: ".sub" })).closest(".sub")!;
     await waitFor(() => expect(zeile.querySelector(".katex")).toBeTruthy());
+  });
+
+  // B-223 (Review): der Tipp erscheint, während der Fokus schon im Antwortfeld steht. Rot, wenn er nur sichtbar ist und
+  // keine Region ihn samt Kosten ansagt – oder wenn sie die Formel als LaTeX vorliest.
+  it("sagt den abgerufenen Tipp samt Kosten an", async () => {
+    cards.mockImplementation(() => Promise.resolve([{ ...card(0, "eins"), hasHint: true }]));
+    hint.mockResolvedValue({ hint: "Denk an $p = -6$" });
+    renderPractice();
+    const ansage = await screen.findByTestId("tipp-ansage");
+    expect(ansage.getAttribute("role")).toBe("status");
+    expect(ansage.textContent).toBe("");
+    fireEvent.click(await screen.findByRole("button", { name: de.sohn.practice.hint }));
+    await waitFor(() => expect(ansage.textContent).toContain(de.sohn.practice.hintCost));
+    expect(ansage.textContent).toContain("Denk an");
+    expect(ansage.textContent).not.toContain("$");
+  });
+
+  // B-223 (Review): ein Doppeltipp auf den Tipp-Knopf holt ihn einmal. Rot, wenn `holeTipp` an der Sperre von
+  // `useAction` vorbeiläuft.
+  it("holt den Tipp bei einem Doppeltipp nur einmal", async () => {
+    cards.mockImplementation(() => Promise.resolve([{ ...card(0, "eins"), hasHint: true }]));
+    hint.mockResolvedValue({ hint: "Denk an eins" });
+    renderPractice();
+    const knopf = await screen.findByRole("button", { name: de.sohn.practice.hint });
+    await act(async () => { fireEvent.click(knopf); fireEvent.click(knopf); });
+    await screen.findByText(/Denk an eins/, { selector: ".sub" });
+    expect(hint).toHaveBeenCalledTimes(1);
   });
 
   // Review B-526. Rot, wenn ein Doppeltipp auf „Weiter" die nächste Karte trifft: die Kennenlern-Karte wäre gebucht

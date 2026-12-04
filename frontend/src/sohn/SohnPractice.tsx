@@ -709,6 +709,12 @@ export function SohnPractice() {
       {/* Solange das Blatt steht, sagt die Region nur an, was dort schon zu lesen ist; sichtbar wird sie allein für
           die Meldung des Bildwechsels. Sie steht immer da – eine Region, die erst mit ihrem Text entsteht, bleibt stumm. */}
       <div className={`live-region${toast ? (phase === "blatt" ? " sr-only" : " toast") : ""}`} role="status" aria-live="polite">{toast}</div>
+      {/* B-223 (Review): der Tipp erscheint, während der Fokus schon im Antwortfeld steht – ohne eigene Ansage hörte das
+          Kind nur das Feld, nicht den Tipp, für den es eben die Hälfte bezahlt hat. Die Region steht immer da, eine Formel
+          heißt in ihr „Formel“ (B-638). */}
+      <div className="sr-only" role="status" aria-live="polite" data-testid="tipp-ansage">
+        {hintText !== null ? `💡 ${spokenMath(hintText, t("play.formula"))}. ${t("practice.hintCost")}${zaehltNicht}` : ""}
+      </div>
     </LektionsRahmen>
   );
   }
