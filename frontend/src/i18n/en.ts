@@ -483,6 +483,9 @@ export const en = {
       easier: "Make it easier",
       listen: "🔊 Listen",
       accentHint: "Almost – watch the accents",
+      stuck: "Doesn't work?",
+      stuckWhy: "Why can't you copy it? (required)",
+      stuckSend: "Send and continue",
     },
     lektion: {
       setField: "Solution {{n}}",

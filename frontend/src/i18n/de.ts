@@ -510,6 +510,9 @@ export const de = {
       easier: "Mach's mir leichter",
       listen: "🔊 Anhören",
       accentHint: "Fast – achte auf die Akzente",
+      stuck: "Klappt nicht?",
+      stuckWhy: "Warum klappt das Abschreiben nicht? (Pflicht)",
+      stuckSend: "Senden und weiter",
     },
     // Der Lektionsbildschirm (B-526): die Arbeitsanweisung je Antwortform.
     lektion: {

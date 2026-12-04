@@ -648,8 +648,11 @@ export function SohnPractice() {
           <>
             {form.antwort === "lernkarte" ? (
               // Je Karte frisch eingehängt: die Schritte beginnen bei jeder Lernkarte (auch der Wiederholung) vorn.
+              // B-1544: der Ausweg aus dem Abschreiben meldet den Grund zur Karte, wie die Karten-Meldung (nicht in der Ansicht als Kind).
               !failed && <Lernkarte key={`${round}-${idx}`} karte={card} gesperrt={action.busy} zuFrueh={zuFrueh}
-                onFertig={(ergebnis) => judge(card, ergebnis)} onLeichter={() => easier(card)} />
+                onFertig={(ergebnis) => judge(card, ergebnis)} onLeichter={() => easier(card)}
+                onAusweg={planId ? (grund) => (ansicht ? Promise.resolve()
+                  : api.reportFeedback(planId, positionId, { reasons: [], text: grund, itemIndex: card.itemIndex })) : undefined} />
             ) : typed ? (
               // Die Kennung trägt Runde und Karte: die Markierung einer Auswahl darf nicht auf die nächste Karte wandern.
               // Dieselbe Stelle im Baum mit und ohne Meldung (B-532): sonst baute React die Fläche neu auf, und eine

@@ -903,8 +903,11 @@ th.sortable[aria-sort="ascending"] .th-sort, th.sortable[aria-sort="descending"]
 .rueckmeldung fieldset:focus { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .rueckmeldung legend { padding: 0 6px; color: var(--muted); }
 .rueckmeldung-gruende { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-.rueckmeldung textarea { width: 100%; box-sizing: border-box; background: var(--bg-2); color: var(--ink);
+.rueckmeldung textarea, .lernkarte-ausweg textarea { width: 100%; box-sizing: border-box; background: var(--bg-2); color: var(--ink);
   border: 1px solid var(--stroke); border-radius: 10px; padding: 8px; font: inherit; }
+/* B-1544: der Ausweg aus dem Abschreiben, in der Optik der Karten-Meldung. */
+.lernkarte-ausweg { margin-top: 10px; }
+.lernkarte-ausweg textarea:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .meldungs-hinweis { border-color: var(--lime); }
 /* B-593: das Sparziel auf Startseite und im Shop; ein verschwundenes Angebot ist gedämpft, nicht weg. */
 .sparziel { border-color: var(--gold); }

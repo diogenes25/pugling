@@ -162,6 +162,42 @@
       "b": "non solum \u2026, sed etiam",
       "gleich": true,
       "warum": "drei Punkte mitten im Wort sind das Auslassungszeichen"
+    },
+    {
+      "a": "non solum..., sed etiam",
+      "b": "non solum \u2026, sed etiam",
+      "gleich": true,
+      "warum": "Auslassungszeichen ohne Leerraum davor, wie am Handy getippt (B-1544)"
+    },
+    {
+      "a": "aussi\u2026que",
+      "b": "aussi \u2026 que",
+      "gleich": true,
+      "warum": "Leerraum um das Auslassungszeichen z\u00e4hlt nicht (B-1544)"
+    },
+    {
+      "a": "non solum \u2026 sed etiam",
+      "b": "non solum \u2026, sed etiam",
+      "gleich": true,
+      "warum": "Komma nach dem Auslassungszeichen z\u00e4hlt nicht (B-1544, Entscheidung 2)"
+    },
+    {
+      "a": "Dear Sir or Madam \u2026",
+      "b": "Dear Sir or Madam, \u2026",
+      "gleich": true,
+      "warum": "Komma vor dem Auslassungszeichen z\u00e4hlt nicht (B-1544, Entscheidung 2)"
+    },
+    {
+      "a": "non solum sed etiam",
+      "b": "non solum \u2026, sed etiam",
+      "gleich": false,
+      "warum": "ohne Auslassungszeichen ist es ein anderer Text; das Weglassen erlaubt erst die W\u00f6rterliste (AnswerVariants), nicht der Vergleich"
+    },
+    {
+      "a": "ja bitte",
+      "b": "ja, bitte",
+      "gleich": false,
+      "warum": "ein Komma ohne Auslassungszeichen daneben z\u00e4hlt weiter (B-1544 faltet nur am \u2026)"
     }
   ]
 }

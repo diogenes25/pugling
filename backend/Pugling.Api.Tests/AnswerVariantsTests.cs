@@ -182,8 +182,40 @@ public class AnswerVariantsTests
     [InlineData("antworten (auf); erwidern, entgegnen")]
     [InlineData("Aha! / Verstehe.")]
     [InlineData("(Schul-, Aus-)Bildung; Erziehung")]
+    // B-1544 AK 2: red if Of kept the space before the comma ("non solum , sed etiam").
+    [InlineData("non solum …, sed etiam")]
     public void Abschreib_Form_Wird_Als_Richtig_Gewertet(string entry) =>
         Assert.True(_grader.Matches(AnswerVariants.CopyForm(entry), Entry(entry)));
+
+    // B-1544 AK 1 (observed: Theodor, 2026-11-28): the ellipsis of a slot pattern, the whitespace and a comma next to it
+    // are no vocabulary. Each case names the change that turns it red.
+    [Theory]
+    [InlineData("non solum..., sed etiam")] // Normalize keeping the whitespace at the ellipsis
+    [InlineData("non solum … sed etiam")] // Normalize keeping the comma after the ellipsis
+    [InlineData("non solum, sed etiam")] // Of keeping " ," in the form without the ellipsis
+    [InlineData("non solum sed etiam")] // Of without the comma-dropped form
+    public void Auslassungszeichen_Leerraum_Und_Komma_Sind_Frei(string given) =>
+        Assert.True(_grader.Matches(given, Entry("non solum …, sed etiam")));
+
+    // B-1544 AK 1/3: one half of a slot pattern stays one half (B-462), the folding frees only the ellipsis and its edges.
+    [Theory]
+    [InlineData("non solum …, sed etiam", "non solum")]
+    [InlineData("non solum …, sed etiam", "sed etiam")]
+    [InlineData("Es war schade, dass ...", "es war schade dass")]
+    public void Haelfte_Des_Musters_Bleibt_Falsch(string expected, string given) =>
+        Assert.False(_grader.Matches(given, Entry(expected)));
+
+    // B-1544 review: a held space bar must not tie up a thread. Statement of intent, not a regression net: the pattern
+    // backtracks cubically in Python and in the browser (the twins have red timing tests), but .NET's engine does not
+    // (measured 2026-12-04: the raw-whitespace pattern takes 1 ms for 2000 spaces), so no edit here turns this red.
+    [Fact]
+    public void Lange_Leerzeichenfolge_Kostet_Keine_Rechenzeit()
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        Assert.Equal("a b", StageMechanics.Normalize("a" + new string(' ', 1000) + "b"));
+        Assert.Contains("a sed", AnswerVariants.Of("a" + new string(' ', 1000) + "…, sed"));
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(1), $"took {clock.Elapsed}");
+    }
 
     // An entry that is nothing but accessories keeps itself, or the child would copy an empty word.
     [Fact]

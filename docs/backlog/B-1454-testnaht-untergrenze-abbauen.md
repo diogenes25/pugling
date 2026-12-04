@@ -2,6 +2,7 @@
 tags: [typ/story, status/abgenommen, bereich/test, bereich/lehrplan, rolle/entwickler, lerntechnik/vokabeln]
 aliases: [Testnaht Untergrenze abbauen]
 status: abgenommen
+nachgeschaut: "2026-12-05"
 prio: P3
 art: Aufräumen
 groesse: M
@@ -98,3 +99,4 @@ Stellvertretend auf Anweisung des Nutzers (Orchestrierung, 2026-12-04), Antwort 
     **225 passed** (Ports 5274/5194, kein `failed`/`flaky`).
 - **2026-12-04** — Reviews: `pugling-reviewer` 1 🟡, `frontend-reviewer` 3 🟡, alle behoben; Zähler Sprint 3: 4.
 - **2026-12-04** — **abgenommen** (Rollengang Entwickler + Vater über `vater-von-null`).
+- **2026-12-05** — nachgeschaut (Retro Sprint 1, PM-Sitzung 2026-12-04, Diff `1cf1db5b` gelesen): der Produktionspfad verliert nur den Schalter, die Bedingung `allowShortList == true || MinWordsToAssign … is not int` bleibt sonst gleich; die Fixtures füllen auf oder tragen `allowShortList` mit Grund. Kein Fund.

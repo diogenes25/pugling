@@ -35,6 +35,14 @@ class Antwortvergleich(unittest.TestCase):
             with self.subTest(warum=fall["warum"]):
                 self.assertEqual(laden.graded(fall["a"]) == laden.graded(fall["b"]), fall["gleich"])
 
+    def test_lange_leerzeichenfolge_ohne_rechenzeit(self):
+        # B-1544: Pythons re backtrackt kubisch, faltete graded() das Auslassungszeichen auf dem rohen Leerraum
+        # (gemessen 2026-12-04: 1000 Leerzeichen 3,5 s, 2000 Leerzeichen 27 s).
+        import time
+        start = time.perf_counter()
+        self.assertEqual(laden.graded("a" + " " * 1000 + "b"), laden.graded("a b"))
+        self.assertLess(time.perf_counter() - start, 1.0)
+
 
 class Lueckentext(unittest.TestCase):
     """B-483/B-487/B-491: die Kurzschreibweise [Lösung|Alternative] wird zu Text, Lücken und Wortbank."""

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import "../lib/i18n";
 import type { PracticeCard } from "../lib/types";
@@ -201,5 +201,94 @@ describe("Lernkarte – Sonderzeichen (B-661)", () => {
     expect(nurAkzenteFalsch("connaitre", "connaître (qn)")).toBe(true);
     expect(nurAkzenteFalsch("connaître", "connaître (qn)")).toBe(false);
     expect(nurAkzenteFalsch("conaitre", "connaître (qn)")).toBe(false);
+  });
+  // B-1544 AK 5 (beobachtet: Theodor, 2026-11-28, „Richtig abgeschrieben. trotzdem kann ich nicht OK drücken.“).
+  // Je Zeile die Änderung, die sie rot macht.
+  it("lässt ein Wort mit Auslassungszeichen so abschreiben, wie man es am Handy tippt", () => {
+    const wort = "non solum …, sed etiam";
+    // Rot ohne die neue Faltung in normalizeAnswer (Leerraum am „…“).
+    expect(abgeschrieben("non solum..., sed etiam", wort)).toBe(true);
+    // Rot ohne das freie Komma am „…“ (Entscheidung 2).
+    expect(abgeschrieben("non solum … sed etiam", wort)).toBe(true);
+    // Rot ohne die Form „…“ weg, Komma behalten (ohneAuslassung, erste Form).
+    expect(abgeschrieben("non solum, sed etiam", wort)).toBe(true);
+    // Rot ohne die Form „…“ und Komma weg (ohneAuslassung, zweite Form).
+    expect(abgeschrieben("non solum sed etiam", wort)).toBe(true);
+    // Rot, wenn das Auslassungszeichen beliebig viel vom Wort schluckte.
+    expect(abgeschrieben("non solum", wort)).toBe(false);
+    expect(abgeschrieben("sed etiam", wort)).toBe(false);
+    // Ein Wort ohne „…“ bleibt beim Abschreiben wie vor B-1544: sein Schlusskomma bleibt Pflicht. Rot, wenn ohneAuslassung
+    // auch ohne „…“ seine Formen bildete.
+    expect(abgeschrieben("Dear Sir", "Dear Sir,")).toBe(false);
+  });
+
+  // B-1544 AK 6, Entscheidung 3: der Ausweg aus dem Abschreiben, nur mit Grund. Rot, wenn „Senden und weiter“ ohne Grund
+  // frei ist, der Grund nicht beim Aufrufer ankommt, die Karte vor dem Erfolg weiterginge oder nach einem Fehler nicht
+  // im Abschreiben bliebe.
+  it("geht mit einem Grund aus dem Abschreiben weiter – erst nach erfolgreichem Senden", async () => {
+    let scheitern = true;
+    const ausweg = vi.fn(async () => { if (scheitern) throw new Error("kaputt"); });
+    render(<Lernkarte karte={KARTE} gesperrt={false} onFertig={vi.fn()} onAusweg={ausweg} />);
+    fireEvent.click(screen.getByRole("button", { name: "Aufdecken" }));
+    fireEvent.click(screen.getByRole("button", { name: "Klappt nicht?" }));
+    // Der Fokus beim Öffnen kommt per requestAnimationFrame; erst abwarten, sonst setzte er den Fokus später selbst ins Feld
+    // und die Zusicherung nach dem Fehler trüge nichts.
+    await act(async () => { await new Promise((r) => requestAnimationFrame(r)); });
+
+    const senden = () => screen.getByRole("button", { name: "Senden und weiter" }) as HTMLButtonElement;
+    const feld = screen.getByLabelText("Warum klappt das Abschreiben nicht? (Pflicht)");
+    expect(senden().disabled).toBe(true);
+    fireEvent.change(feld, { target: { value: "   " } });
+    expect(senden().disabled).toBe(true);
+    fireEvent.change(feld, { target: { value: " OK bleibt grau " } });
+    expect(senden().disabled).toBe(false);
+
+    senden().focus();
+    fireEvent.click(senden());
+    await act(async () => {});
+    expect(ausweg).toHaveBeenCalledWith("OK bleibt grau");
+    expect(screen.getByLabelText("Schreib es ab")).toBeTruthy();
+    expect(screen.queryByLabelText("Und jetzt aus dem Kopf")).toBeNull();
+
+    // Review: nach dem Fehler steht der Fokus wieder im Feld. Rot ohne das Zurücksetzen nach `run`.
+    expect(document.activeElement).toBe(feld);
+
+    scheitern = false;
+    fireEvent.click(senden());
+    await act(async () => {});
+    expect(ausweg).toHaveBeenCalledTimes(2);
+    expect(screen.getByLabelText("Und jetzt aus dem Kopf")).toBeTruthy();
+    expect(screen.queryByLabelText("Schreib es ab")).toBeNull();
+  });
+
+  // Review: wer den Ausweg aus Versehen öffnet, kommt zurück, und der Fokus steht wieder auf dem Knopf. Rot ohne
+  // „Abbrechen“ oder wenn der Knopf nicht `aria-expanded` meldet.
+  it("schließt den Ausweg mit Abbrechen wieder", async () => {
+    render(<Lernkarte karte={KARTE} gesperrt={false} onFertig={vi.fn()} onAusweg={vi.fn(async () => {})} />);
+    fireEvent.click(screen.getByRole("button", { name: "Aufdecken" }));
+    const knopf = screen.getByRole("button", { name: "Klappt nicht?" });
+    expect(knopf.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(knopf);
+    expect(knopf.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "Abbrechen" }));
+    expect(screen.queryByLabelText("Warum klappt das Abschreiben nicht? (Pflicht)")).toBeNull();
+    await waitFor(() => expect(document.activeElement).toBe(knopf));
+    expect(screen.getByLabelText("Schreib es ab")).toBeTruthy();
+  });
+
+  // Review (B-1544): eine gehaltene Leertaste darf den Tab nicht einfrieren. Rot, wenn die Faltung am Auslassungszeichen
+  // auf dem rohen Leerraum liefe (kubisches Backtracking im Browser; gemessen 2026-12-04 in Node: 2000 Leerzeichen 1,2 s,
+  // 3000 Leerzeichen 3,9 s).
+  it("prüft eine lange Leerzeichenfolge ohne Rechenzeit", () => {
+    const start = performance.now();
+    expect(abgeschrieben("a" + " ".repeat(3000) + "b", "a b")).toBe(true);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
+  // Ohne `onAusweg` (keine Position zum Melden) gibt es keinen Ausweg. Rot, wenn der Knopf ohne Empfänger erschiene.
+  it("zeigt den Ausweg nur, wenn jemand den Grund annimmt", () => {
+    render(<Lernkarte karte={KARTE} gesperrt={false} onFertig={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Aufdecken" }));
+    expect(screen.queryByRole("button", { name: "Klappt nicht?" })).toBeNull();
   });
 });

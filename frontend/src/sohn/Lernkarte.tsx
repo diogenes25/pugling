@@ -1,4 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { StatusBanner } from "../components/StatusBanner";
+import { useErrorMessage } from "../lib/chromeText";
+import { useAction } from "../lib/useAction";
 import { useTranslation } from "react-i18next";
 import { AudioButton } from "../components/AudioButton";
 import { SpeakButton } from "../components/SpeakButton";
@@ -33,11 +36,25 @@ type Schritt = "aufdecken" | "abschreiben" | "erinnern";
  * Klammerteile sind wie beim Server (`AnswerVariants.OptionalParts`, B-462) einzeln weglassbar: „folk“ genügt für
  * „folk (pl) (infml)“ – das Kürzel ist Wörterbuch-Angabe, kein Teil des Worts, und der Server wertet „folk“ in
  * im Erinnern ohnehin als richtig.
+ *
+ * Ein Auslassungszeichen ist wie beim Server (`AnswerVariants.WithoutEllipsis`, B-1544) weglassbar, mit oder ohne das
+ * Komma daneben: „non solum, sed etiam“ und „non solum sed etiam“ genügen für „non solum …, sed etiam“.
  */
 export function abgeschrieben(eingabe: string, wort: string): boolean {
   if (eingabe.trim() === "") return false;
   const gegeben = normalizeAnswer(eingabe);
-  return klammerFormen(wort).some((form) => normalizeAnswer(form) === gegeben);
+  return klammerFormen(wort).flatMap(ohneAuslassung).some((form) => normalizeAnswer(form) === gegeben);
+}
+
+const AUSLASSUNG = /\.{3,}|…/;
+const AUSLASSUNG_MIT_KOMMA = /\s?(?:,\s?)?(?:\.{3,}|…)(?:\s?,)?\s?/g;
+
+// Die Form selbst, dazu ohne Auslassungszeichen einmal mit, einmal ohne Komma daneben – nur wo das Wort eins trägt,
+// sonst bliebe ein Schlusskomma anderer Wörter plötzlich weglassbar.
+function ohneAuslassung(form: string): string[] {
+  if (!AUSLASSUNG.test(form)) return [form];
+  const blank = (s: string) => s.split(/\s+/).filter(Boolean).join(" ").replace(/ ,/g, ",").replace(/[.!?,\s]+$/, "");
+  return [form, blank(form.replace(/\.{3,}|…/g, " ")), blank(form.replace(/\s+/g, " ").replace(AUSLASSUNG_MIT_KOMMA, " "))];
 }
 
 /**
@@ -74,7 +91,7 @@ function klammerFormen(wort: string): string[] {
  * tiefer (Kästchen, Buchstabensalat, Auswahl) und schickt sie neu; die Karte bleibt dabei eingehängt und im Erinnern,
  * nur die Antwortfläche folgt der neuen Form (`eased`). „Später nochmal“ (vorher „Weiß ich nicht“) gibt ohne Hilfe auf.
  */
-export function Lernkarte({ karte, gesperrt, zuFrueh = () => false, onFertig, onLeichter }: {
+export function Lernkarte({ karte, gesperrt, zuFrueh = () => false, onFertig, onLeichter, onAusweg }: {
   karte: PracticeCard;
   gesperrt: boolean;
   /**
@@ -85,11 +102,21 @@ export function Lernkarte({ karte, gesperrt, zuFrueh = () => false, onFertig, on
   onFertig: (ergebnis: LernkartenErgebnis) => void;
   /** B-643: die Karte eine Stufe leichter – der Aufrufer fragt den Server und reicht die neue Karte herein. */
   onLeichter?: () => void;
+  /**
+   * B-1544, Entscheidung 3: der Ausweg aus dem Abschreiben. Der Aufrufer schickt den Grund an die Betreuer (oder, in der
+   * Ansicht als Kind, nirgends hin); erst wenn das gelingt, geht die Karte zum Erinnern. Fehlt er, gibt es keinen Ausweg.
+   */
+  onAusweg?: (grund: string) => Promise<unknown>;
 }) {
   const { t } = useTranslation();
   const [schritt, setSchritt] = useState<Schritt>("aufdecken");
   const [kopie, setKopie] = useState("");
   const [erinnert, setErinnert] = useState("");
+  const [klemmt, setKlemmt] = useState(false);
+  const [grund, setGrund] = useState("");
+  const ausweg = useAction(useErrorMessage());
+  const grundFeld = useRef<HTMLTextAreaElement | null>(null);
+  const auswegKnopf = useRef<HTMLButtonElement | null>(null);
   const fokus = useRef<HTMLElement | null>(null);
   const kopieFeld = useRef<HTMLInputElement | null>(null);
   const erinnertFeld = useRef<HTMLInputElement | null>(null);
@@ -145,8 +172,45 @@ export function Lernkarte({ karte, gesperrt, zuFrueh = () => false, onFertig, on
             onZeichen={(z) => einsetzen(kopieFeld.current, kopie, z, setKopie)} />
           {/* Die Region steht immer, nur ihr Text wechselt: eine erst eingehängte Live-Region liest mancher Screenreader nicht vor (B-134). */}
           <p className="sub lernkarte-akzent" role="status">{nurAkzenteFalsch(kopie, wort) ? t("lernkarte.accentHint") : ""}</p>
-          <button type="submit" className="btn lime" disabled={gesperrt || !abgeschrieben(kopie, wort)}>{t("lernkarte.ok")}</button>
+          <button type="submit" className="btn lime" disabled={gesperrt || ausweg.busy || !abgeschrieben(kopie, wort)}>{t("lernkarte.ok")}</button>
         </form>
+      )}
+
+      {schritt === "abschreiben" && onAusweg && (
+        // Ein Grund ist Pflicht (Entscheidung 3): er geht als Rückmeldung zur Karte an die Betreuer, damit ein Wort, das
+        // sich nicht abschreiben lässt, jemand sieht – und ein Überspringen ohne Grund kein bequemer Weg wird.
+        <div className="lernkarte-ausweg" onKeyDown={(e) => e.stopPropagation()}>
+          {/* Der Knopf bleibt stehen, solange das Feld offen ist (`aria-expanded`), wie bei der Karten-Meldung. */}
+          <button type="button" className="btn ghost small" ref={auswegKnopf} disabled={gesperrt || klemmt}
+            aria-expanded={klemmt} aria-controls={`${wortId}-ausweg`}
+            onClick={() => { setKlemmt(true); requestAnimationFrame(() => grundFeld.current?.focus()); }}>
+            {t("lernkarte.stuck")}
+          </button>
+          {klemmt && (
+            <div id={`${wortId}-ausweg`}>
+              <label className="sub" htmlFor={`${wortId}-grund`}>{t("lernkarte.stuckWhy")}</label>
+              {/* Kein Lernstoff, sondern die Stimme des Kindes: hier darf diktiert und eingefügt werden. */}
+              <textarea id={`${wortId}-grund`} ref={grundFeld} data-einfuegen-erlaubt rows={2} maxLength={500}
+                value={grund} onChange={(e) => setGrund(e.target.value)} />
+              <div className="lektion-fuss">
+                <button type="button" className="btn small" disabled={gesperrt || ausweg.busy || !grund.trim()}
+                  onClick={async () => {
+                    if (!grund.trim()) return;
+                    // Nach einem Fehler zurück ins Feld: der Knopf war währenddessen gesperrt und hätte den Fokus verloren.
+                    if (await ausweg.run(() => onAusweg(grund.trim()))) setSchritt("erinnern");
+                    else grundFeld.current?.focus();
+                  }}>
+                  {t("lernkarte.stuckSend")}
+                </button>
+                <button type="button" className="btn ghost small" disabled={ausweg.busy}
+                  onClick={() => { setKlemmt(false); requestAnimationFrame(() => auswegKnopf.current?.focus()); }}>
+                  {t("feedback.cancel")}
+                </button>
+              </div>
+              <StatusBanner message={ausweg.message} />
+            </div>
+          )}
+        </div>
       )}
 
       {schritt === "erinnern" && karte.eased && (

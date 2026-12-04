@@ -25,6 +25,10 @@ ziel="${1:-${TMPDIR:-/tmp}/pugling-kopie}"
 port="${2:-5201}"
 pin="${PUGLING_KOPIE_PIN:-4711}"
 [ "$port" = "5200" ] && { echo "Port 5200 gehört dem Heimnetz-Server – anderen Port wählen." >&2; exit 1; }
+# Ein belegter Port bricht ab, bevor gebaut wird: sonst scheitert der Build an der Sperre der verwaisten API, und wer auf
+# den Port wartet, bekommt ihre Antworten – ein Rollengang gegen den alten Stand (PM-Sitzung 2026-12-04, Sprint 1).
+belegt="$(netstat -ano 2>/dev/null | grep -E "[:.]$port[[:space:]].*(LISTENING|LISTEN)" | awk '{print $NF}' | head -1 || true)"
+[ -n "$belegt" ] && { echo "Port $port ist belegt (PID $belegt) – erst diesen Prozess beenden, dann neu starten." >&2; exit 1; }
 
 mkdir -p "$ziel"
 kopie="$ziel/kopie.db"

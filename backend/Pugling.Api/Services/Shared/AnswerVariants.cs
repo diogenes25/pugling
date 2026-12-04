@@ -63,12 +63,13 @@ public static partial class AnswerVariants
         {
             foreach (var form in OptionalParts(meaning))
             {
-                // The comma goes too: what is left of "Und überhaupt, ..." is the phrase, not the phrase plus a comma.
-                var bare = Collapse(form.Replace("...", " ").Replace("…", " ")).TrimEnd('.', '!', '?', ',', ' ');
-                if (bare.Length > 0 && !variants.Contains(bare)) variants.Add(bare);
-                // B-626: the slots may be left out as a whole ("marcher sur qc" -> "marcher sur").
-                var core = WordListPlaceholders.Core(bare);
-                if (core.Length > 0 && !variants.Contains(core)) variants.Add(core);
+                foreach (var bare in WithoutEllipsis(form))
+                {
+                    if (bare.Length > 0 && !variants.Contains(bare)) variants.Add(bare);
+                    // B-626: the slots may be left out as a whole ("marcher sur qc" -> "marcher sur").
+                    var core = WordListPlaceholders.Core(bare);
+                    if (core.Length > 0 && !variants.Contains(core)) variants.Add(core);
+                }
             }
         }
         return variants;
@@ -85,7 +86,7 @@ public static partial class AnswerVariants
         var first = SplitOutsideBrackets(entry, IsSegmentSeparator)[0];
         var accessory = AccessoryMask(first);
         var kept = new string([.. first.Where((_, i) => !accessory[i])]);
-        var core = Collapse(kept.Replace("...", " ").Replace("…", " ")).Replace(" ,", ",").TrimEnd('.', '!', '?', ',', ' ');
+        var core = WithoutEllipsis(kept).First();
         return core.Length > 0 ? core : entry.Trim();
     }
 
@@ -99,10 +100,12 @@ public static partial class AnswerVariants
         var forms = new List<string> { entry };
         foreach (var form in OptionalParts(entry))
         {
-            var bare = Collapse(form.Replace("...", " ").Replace("…", " ")).TrimEnd('.', '!', '?', ',', ' ');
-            if (bare.Length > 0 && !forms.Contains(bare)) forms.Add(bare);
-            var core = WordListPlaceholders.Core(bare);
-            if (core.Length > 0 && !forms.Contains(core)) forms.Add(core);
+            foreach (var bare in WithoutEllipsis(form))
+            {
+                if (bare.Length > 0 && !forms.Contains(bare)) forms.Add(bare);
+                var core = WordListPlaceholders.Core(bare);
+                if (core.Length > 0 && !forms.Contains(core)) forms.Add(core);
+            }
         }
         return forms;
     }
@@ -242,6 +245,16 @@ public static partial class AnswerVariants
             var index = 0;
             return Bracketed().Replace(meaning, _ => pick[index++]);
         });
+    }
+
+    // A form without its ellipsis and closing punctuation, once with the comma at the slot kept and once without
+    // (B-1544): "non solum …, sed etiam" -> "non solum, sed etiam" and "non solum sed etiam". The comma goes at the end
+    // too: what is left of "Und überhaupt, ..." is the phrase, not the phrase plus a comma.
+    private static IEnumerable<string> WithoutEllipsis(string form)
+    {
+        static string Bare(string s) => Collapse(s).Replace(" ,", ",").TrimEnd('.', '!', '?', ',', ' ');
+        yield return Bare(form.Replace("...", " ").Replace("…", " "));
+        yield return Bare(StageMechanics.DropEllipsis(form));
     }
 
     private static string Collapse(string s) =>

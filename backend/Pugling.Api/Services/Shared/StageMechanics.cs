@@ -33,7 +33,8 @@ public static partial class StageMechanics
     /// of the apostrophe). Any whitespace separates words - a no-break space copied from a PDF is a space, or an option
     /// and the answer would look alike and compare apart (B-497). A tablet keyboard types the typographic apostrophe on
     /// its own ("l’école"), and which key the device picked is not what the child is asked for (B-440). A closing
-    /// <c>. ? ! …</c> is dropped as well: a right translation without its full stop is a right translation (B-457).
+    /// <c>. ? ! …</c> is dropped as well: a right translation without its full stop is a right translation (B-457). An
+    /// ellipsis with the whitespace and a comma next to it is one spaced <c>…</c> (B-1544).
     /// </summary>
     // U+FEFF (zero width no-break space, a pasted BOM) is no whitespace for .NET and invisible to the reader - the
     // editor strips it, so the comparison drops it too, or two buttons that look alike would differ (B-501).
@@ -54,11 +55,24 @@ public static partial class StageMechanics
         return stripped.Length > 0 ? stripped : s;
     }
 
-    // Three or more typed dots are the ellipsis character: "non solum ..., sed etiam" is "non solum …, sed etiam".
-    internal static string FoldEllipsis(string s) => EllipsisDots().Replace(s, "…");
+    // Three or more typed dots are the ellipsis character, and the whitespace and a comma on either side of it do not
+    // count (B-1544): a phone types "solum...," without the space the word list prints, and the comma at a slot is
+    // punctuation of the list, not the vocabulary. One spaced "…" keeps the slot a word of its own.
+    internal static string FoldEllipsis(string s) => EllipsisWithEdges().Replace(WhitespaceRun().Replace(s, " "), " … ");
 
-    [System.Text.RegularExpressions.GeneratedRegex(@"\.{3,}")]
-    private static partial System.Text.RegularExpressions.Regex EllipsisDots();
+    /// <summary>
+    /// <paramref name="s"/> without its ellipses and the comma next to each (B-1544): "non solum …, sed etiam" becomes
+    /// "non solum sed etiam" - the form of a word-list entry a child may type without the slot.
+    /// </summary>
+    internal static string DropEllipsis(string s) => EllipsisWithEdges().Replace(WhitespaceRun().Replace(s, " "), " ");
+
+    // Whitespace runs are collapsed first: with optional whitespace on both sides of an optional comma, a long run of
+    // spaces without an ellipsis made the engine try every split of the run at every start (cubic; 2000 spaces, 80 s).
+    [System.Text.RegularExpressions.GeneratedRegex(@"\s+")]
+    private static partial System.Text.RegularExpressions.Regex WhitespaceRun();
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"\s?(?:,\s?)?(?:\.{3,}|…)(?:\s?,)?\s?")]
+    private static partial System.Text.RegularExpressions.Regex EllipsisWithEdges();
 
     // Right and left single quotation mark, modifier apostrophe, acute and grave accent as stand-alone characters.
     internal static string FoldApostrophes(string s) =>

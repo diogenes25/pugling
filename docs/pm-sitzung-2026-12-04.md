@@ -67,3 +67,80 @@ die Entscheidung, die den Planer in der echten DB möglich macht (B-1202 → B-1
 
 Siehe [docs/backlog/](backlog/README.md). Reihenfolge: B-1544 (Defekt im Kernkreis, beobachtet) vor allem anderen; B-1202
 ist eine Vater-Entscheidung und blockiert das Einschalten des Planers, auf dem B-1545 und B-748 aufsetzen.
+
+## Refinement B-1544
+
+`idee` → `ausformuliert` (Server am Wegwerf-Test gemessen: auch er wertet `non solum, sed etiam` falsch, obwohl seine
+eigene `CopyForm` genau das vorgibt) → `gegrillt` im Chat (fünf Entscheidungen, darunter gegen den Vorschlag: auch das
+Komma am `…` ist frei; der Abschreib-Schritt bekommt einen Ausweg mit Pflicht-Grund) → `geschaetzt` (S, beides). Details
+in der [Story](backlog/B-1544-lernkarte-abschreiben-auslassungszeichen.md).
+
+## Sprint 1 — Ziel & Umfang
+
+**Sprint-Ziel:** Theodor kommt über jede Lernkarte hinweg – ein Wort mit „…“ lässt sich abschreiben, wie man es am Handy
+tippt, und wo das Abschreiben trotzdem klemmt, geht es mit einem Grund weiter, den der Vater liest.
+**Umfang:** B-1544.
+
+**Entwickler-Brief:**
+
+- **Quelle der Wahrheit:** `StageMechanics.Normalize` (Gleichheit) und `AnswerVariants.Of`/`WholeForms` (zulässige
+  Formen). Client (`answerNormalize.ts`, `Lernkarte.abgeschrieben`) und Lader (`laden.py graded`) spiegeln, gehalten von
+  `docs/fallliste-antwortvergleich.json`.
+- **Drei Nachbarn der Senke:** (a) weitere **Schreiber** derselben Formen: `CopyForm` (räumt `" ,"` schon auf – muss
+  Variante von `Of` bleiben), `WholeForms` (gleiche Lücke wie `Of`); (b) Regeln, die an derselben Ausgabe **zurückhalten**:
+  B-462 Slot-Muster („Es war schade, dass ...“ ≠ „es war schade“), Wortkasten-Dubletten (`BuiltInExerciseTypes.cs:331`,
+  `:703`), `SameMeaning` im Vokabelspeicher (`ExerciseControllers.cs:638`) – alle Gleichheits-Semantik, die neue Faltung
+  ist dort gewollt; (c) kein lazy aufgebauter Zustand betroffen (reine Funktion, nichts gespeichert).
+- **Ausweg:** nur der bestehende `POST …/positions/{positionId}/feedback` mit `text` (Server erlaubt Text ohne Grund,
+  `ExerciseFeedbackController.cs:53-55`); kein neuer Vertrag. Ansicht als Kind sendet nichts.
+- **Guard-Checkliste:** kein neuer Fehlercode, keine neue Route, kein neuer Routenparameter, kein Datum in einer Meldung.
+- **Migration:** keine. **Testweg:** siehe Story → Schätzung; danach volle Suite, E2E, Mutanten, `pugling-reviewer` +
+  `frontend-reviewer`, Rollengang Sohn an der Kopie.
+
+## Iteration 1 — umgesetzt
+
+- **Backend (Senke):** `StageMechanics.FoldEllipsis` fasst zuerst Leerraum zusammen und faltet dann `...`/`…` samt
+  anliegendem Leerraum und Komma zu einem `…`; `AnswerVariants.Of`/`WholeForms` bieten je Form zusätzlich die Fassung
+  ohne `…` (mit und ohne anliegendes Komma) an, `CopyForm` nimmt deren erste. Kein Vertrag, keine Migration.
+- **Frontend:** `answerNormalize.ts` und `Lernkarte.abgeschrieben` spiegeln; „Klappt nicht?“ im Abschreib-Schritt mit
+  Pflicht-Grund, gesendet als Rückmeldung zur Karte (`reportFeedback`), danach das Erinnern; Ansicht als Kind sendet
+  nichts. Lader `laden.py graded()` spiegelt.
+- **Verifikation:** `dotnet test Pugling.sln -c Release` 3376/3376, `dotnet format --verify-no-changes` sauber, Vitest
+  1850/1850, `npm run build` grün, Python 26/26, E2E 225 grün + 1 übersprungen (`tagesplan-schatten`, vor 6 Uhr
+  deutscher Zeit gewollt), neue Spec `lernkarte-auslassung.spec.ts` grün. Mutanten M1–M21: 20 rot, M3 erwartet grün
+  (Tabelle in der Story).
+- **Review:** `pugling-reviewer` 🟡 kubisches Backtracking, `frontend-reviewer` 🟡 CSS des Grund-Felds plus vier 🟢 –
+  alle eingearbeitet. Nachgemessen trifft das Backtracking Python und den Browser, nicht .NET; der Server-Zeittest ist
+  darum als Absichtserklärung beschriftet.
+
+## Runde 2 — Re-Review / Abnahme
+
+- **Sohn — abgenommen.** Maschinengang: `lernkarte-auslassung.spec.ts` gegen frisch gestarteten Server – „non
+  solum..., sed etiam“ abgeschrieben, OK frei, „non solum, sed etiam“ aus dem Kopf richtig, zweite Karte über „Klappt
+  nicht?“ mit Grund weiter, der Grund steht beim Vater. Klick-Gang an der Kopie (Server nach der letzten Änderung
+  gestartet, Theodor, Plan 14, Position 195): OK und „Senden und weiter“ ohne Grund gesperrt, Fokus im Grund-Feld,
+  nach dem Senden das Erinnern; `supervisor/feedback?childId=1` zeigt den Grund mit dem Wort der Karte. Sein echter
+  Eintrag lautet genau „non solum …, sed etiam“ – die Form der Tests. Die Karte selbst kam im Klick-Gang nicht dran
+  (Karte 1 von 27); was das Tippen am echten Handy angeht, bleibt Theodors nächste Runde der Beleg.
+- **Vater — Regressionszeuge:** sieht die Rückmeldung in `supervisor/feedback` (Kopie); seine Specs in der vollen
+  E2E-Suite grün, kein Pfad seiner Oberfläche im Diff.
+- **Creator — Regressionszeuge:** volle Suite grün; `AnswerVariants`/`Normalize` gelten auch für seine Vorschau, die
+  Fallliste hält Server, Vater-Web und Lader gleich.
+
+## Retrospektive
+
+**Nachschau:** B-1454 (Nachtlauf l, Sprint 3, `1cf1db5b`) gelesen – Produktionspfad verliert nur den Schalter, kein
+Fund; `nachgeschaut: 2026-12-05` gesetzt. Index: 633 von 728 (vor dem Eintrag).
+
+- **Was die eigenen Tore durchgelassen hätten:** (1) Ein Zeittest am Server, der nie fallen konnte – die Zahl des
+  Reviewers stammte aus einer anderen Engine; erst die Mutantenprobe zeigte M3 grün. (2) Eine Fokus-Zusicherung, die
+  der verspätete `requestAnimationFrame` des Öffnens erfüllte – M18 grün in zwei Messungen, bis der Test den
+  Öffnungs-Fokus abwartete. Beides fing das eigene Tor (Mutantenprobe), nicht erst ein Mensch.
+- **Von außerhalb der Schleife:** nichts. Aber fast: Auf :5201 lief noch die Kopie-API von 17:08 mit dem Stand vor den
+  Review-Fixes. Der Neustart scheiterte am gesperrten Build, und die Warteschleife bekam trotzdem `200` – von der
+  alten API. Erst die Fehlermeldung des Hintergrundlaufs fiel auf.
+- **Der eine Mechanismus:** `kopie-server.sh` bricht ab, bevor gebaut wird, wenn der Port belegt ist, und nennt die
+  PID (geprobt gegen einen belegten Port und einen freien). Das ist eine Abbruchbedingung im Skript, kein neues Tor
+  der Suite; der Lauf endet ohnehin mit diesem Sprint.
+- **Bewusst ungedeckt:** Ein Zeittest, der auf einer Engine nicht fallen kann, bleibt Absichtserklärung; die Schwesterumsetzungen
+  (Browser, Python) tragen die rote Probe.

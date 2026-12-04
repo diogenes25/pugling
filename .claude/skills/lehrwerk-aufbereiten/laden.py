@@ -140,8 +140,9 @@ def graded(word):
     s = word.replace(chr(0xFEFF), "")
     for c in "’‘ʼ´`":
         s = s.replace(c, "'")
-    # Three or more typed dots are the ellipsis character, like the server's FoldEllipsis.
-    s = re.sub(r"\.{3,}", "…", s)
+    # Three or more typed dots are the ellipsis character, and the whitespace and a comma next to it do not count,
+    # like the server's FoldEllipsis (B-1544). Whitespace runs collapse first, or the pattern backtracks cubically.
+    s = re.sub(r"\s?(?:,\s?)?(?:\.{3,}|…)(?:\s?,)?\s?", " … ", re.sub(r"\s+", " ", s))
     s = s.strip()
     stripped = s.rstrip()
     while stripped and stripped[-1] in ".?!…":
