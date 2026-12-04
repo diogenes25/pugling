@@ -180,6 +180,44 @@ public class SchoolHomeworkTests(SchoolWebAppFactory host) : IClassFixture<Schoo
         Assert.Equal(JsonValueKind.Null, account.GetProperty("lastFetchError").ValueKind);
     }
 
+    /// <summary>
+    /// B-1444: a short name finds its subject over the school's long name, and the live list shows the long name (AK 5).
+    /// Per case the change that turns it red: 20 without the long-name branch; 21 if ambiguity took the first subject (AK 6);
+    /// 22 if the long name came before the raw name (decision 1, raw first); 23 if a long name without a Pugling subject
+    /// voided the one that has one; 24 if several long names were joined or the first one shown. Case 25 is a statement of intent, not a probe: a blank name
+    /// stays without subject and name, and no change of this story turns it red.
+    /// </summary>
+    [Fact]
+    public async Task Kuerzel_Trifft_Das_Fach_Ueber_Den_Langnamen()
+    {
+        var (father, childId) = await FreshChildAsync();
+        await JsonAsync(await father.PutAsJsonAsync(Account(childId), Access()));
+        var latein = TestApi.UniqueName("Latein");
+        var lateinId = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/creator/subjects", new { name = latein }));
+        var other = TestApi.UniqueName("Darstellendes Spiel");
+        var otherId = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/creator/subjects", new { name = other }));
+        _fake.Next = (_, _, _) =>
+        [
+            Hw(20, "L", Today.AddDays(1)) with { LongNames = [latein.ToUpperInvariant()] },
+            Hw(21, "d8", Today.AddDays(1)) with { LongNames = [latein, other] },
+            Hw(22, latein, Today.AddDays(1)) with { LongNames = [other] },
+            Hw(23, "Ku", Today.AddDays(1)) with { LongNames = ["Kunst ohne Fach", other] },
+            Hw(24, "X", Today.AddDays(1)) with { LongNames = ["Erstes", "Zweites"] },
+            Hw(25, "", Today.AddDays(1)),
+        ];
+
+        var list = (await JsonAsync(await father.GetAsync(Homework(childId)))).EnumerateArray().ToList();
+
+        JsonElement One(long id) => list.Single(h => h.GetProperty("id").GetInt64() == id);
+        int? SubjectId(long id) => One(id).GetProperty("subjectId") is { ValueKind: JsonValueKind.Number } v ? v.GetInt32() : null;
+        Assert.Equal((lateinId, latein.ToUpperInvariant()), (SubjectId(20), One(20).GetProperty("subject").GetString()));
+        Assert.Equal(((int?)null, "d8"), (SubjectId(21), One(21).GetProperty("subject").GetString()));
+        Assert.Equal((lateinId, other), (SubjectId(22), One(22).GetProperty("subject").GetString()));
+        Assert.Equal((otherId, "Ku"), (SubjectId(23), One(23).GetProperty("subject").GetString()));
+        Assert.Equal(((int?)null, "X"), (SubjectId(24), One(24).GetProperty("subject").GetString()));
+        Assert.Equal(((int?)null, ""), (SubjectId(25), One(25).GetProperty("subject").GetString()));
+    }
+
     [Fact]
     public async Task Abruf_Reicht_Den_Zeitraum_Durch_Und_Prueft_Ihn()
     {

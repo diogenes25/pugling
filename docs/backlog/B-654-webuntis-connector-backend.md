@@ -11,7 +11,7 @@ vertragsbruch: nein
 quelle: B-651
 grund: ""
 ersetzt_durch: []
-nachgeschaut: ""
+nachgeschaut: 2026-12-03
 wartet_auf: "Vater: AK 6 – echter Abruf mit Friedrichs WebUntis-Zugang im Heimnetz (:5200), Liste gegen die Seite student-homework"
 ---
 
@@ -186,3 +186,12 @@ Jeder Punkt für sich wäre M; zusammen und mit Betriebsfolgen sind sie L.
   echte Abruf braucht Friedrichs Zugang, den nur der Vater eingibt. Creator und Sohn: Regressionszeugen – .NET 2860/2860, Vitest
   1564/1564, keine ihrer Routen im Diff. Migration `SchulZugang` beim ersten Heimnetz-Start nach dem Merge; der neue Schlüsselbund
   macht dabei eine gerade laufende Turm-Runde einmalig ungültig.
+- **2026-12-03** — Nachschau (Nachtlauf i, Retro Sprint 1), am Stand `2ead30b5`, kein Befund an diesen Prüfpunkten:
+  AK 1 – `SchoolAccountController.cs:18-19` trägt `[Authorize(Roles = Roles.Supervisor)]` und `ChildOwnershipFilter` auf
+  allen sieben Actions; AK 2 – `SchoolHomeworkService.Map` gibt kein Passwortfeld aus, `WebUntisLogin.ToString`
+  (`WebUntisConnector.cs:43`) lässt es weg, die Connector-Meldungen nennen nur Status/Code; AK 3 – gelesen wird nur über
+  `protector.Unprotect(account.ProtectedPassword)`; AK 4 – Geschwister-Filter `h.ElementIds.Contains(account.StudentId)` und
+  „verpasst“ = `!Completed && kein Haken && DueOn < heute` in `FetchAsync`; AK 5 – `SchoolConnectorException` wird in
+  `WithSchoolLoginAsync` auf `school_login_failed` (409) bzw. `school_unreachable` (502) abgebildet, der Parser verwandelt
+  `JsonException`/`InvalidOperationException`/`FormatException` in „unreachable“. AK 6 (echter Abruf) ist ein Heimnetz-Schritt
+  und nicht nachgeprüft.

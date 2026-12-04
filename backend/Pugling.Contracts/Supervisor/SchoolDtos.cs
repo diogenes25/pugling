@@ -28,8 +28,14 @@ public record SchoolAccountResponse(bool Configured, string? Server, string? Sch
 
 /// <summary>One homework of the child as WebUntis lists it, fetched live (nothing of it is stored).</summary>
 /// <param name="Id">The WebUntis id of the homework.</param>
-/// <param name="Subject">The subject as WebUntis names it.</param>
-/// <param name="SubjectId">The Pugling subject of the same name (case ignored), <c>null</c> without a match.</param>
+/// <param name="Subject">
+/// The subject as WebUntis names it: the long name from the school's subject list where it has exactly one for the short
+/// name ("Latein" for "L"), else the name the homework list carries.
+/// </param>
+/// <param name="SubjectId">
+/// The Pugling subject of that name (case ignored) - matched by the listed name first, else by the long names; <c>null</c>
+/// without a match or when the long names of one short name hit different subjects.
+/// </param>
 /// <param name="Teacher">The teacher's name, if WebUntis gives one.</param>
 /// <param name="AssignedOn">The day it was set.</param>
 /// <param name="DueOn">The due day.</param>

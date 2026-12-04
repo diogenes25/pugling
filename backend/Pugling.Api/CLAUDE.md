@@ -167,10 +167,9 @@ genehmigt/lehnt ab (`ShopService`, `children/{}/shop/activations/{}/approve|reje
 Aktivierungen sind **ausstellergebunden** (`SupervisorId`-Snapshot).
 
 Daneben drei vater-getriebene Münz-Bewegungen: der **Malus** (`GoalPenalty`, s. o.) zieht ab, das
-**Verschenken** gibt dazu, das **Einziehen** (negativer Betrag mit Pflicht-Grund, B-1302) nimmt zurück.
-`POST children/{}/points` nimmt `currency` (Coins → `PointKind.Manual`, Gems → `PointKind.ManualGems`).
-`PointKind.Reward` ist nur noch Ledger-Tombstone historischer Buchungen (das alte „Angebots"-System
-`Reward`/`RewardRedemption`/`OfferService` ist entfernt).
+**Verschenken** gibt dazu, das **Einziehen** (negativ, Pflicht-Grund) nimmt zurück – je Buchung −1000…1000, nie 0
+(B-1302). `POST children/{}/points` nimmt `currency` (Coins → `PointKind.Manual`, Gems → `PointKind.ManualGems`).
+`PointKind.Reward` ist nur noch Ledger-Tombstone historischer Buchungen (das alte Angebots-System ist entfernt).
 
 > **Invariante – Wallet & Nebenläufigkeit:** Jeder Pfad, der das Wallet **abbucht**, MUSS
 > `child.ConcurrencyStamp` bumpen. Der Stamp ist der geteilte Serialisierungspunkt des Saldos; ohne Bump

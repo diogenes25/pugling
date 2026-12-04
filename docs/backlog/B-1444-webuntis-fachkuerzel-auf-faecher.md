@@ -1,7 +1,8 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/hausaufgaben, rolle/supervisor]
+tags: [typ/story, status/in-arbeit, bereich/hausaufgaben, rolle/supervisor]
 aliases: [WebUntis-Fachkürzel]
-status: geschaetzt
+status: in-arbeit
+wartet_auf: "Vater: Freigabe Datenschritt Mathe → Mathematik (AK 3) und Import am echten Bestand nach Heimnetz-Start"
 prio: P3
 art: Wunsch
 groesse: M
@@ -177,3 +178,59 @@ Kein L: keine Migration, kein Vertrag, kein Frontend.
   Langname als Präfix, kein Nachziehen, robust und streng, Langname im Feld `subject` (Entscheidungen 1–6).
 - **2026-12-02** — geschaetzt: M, backend, keine Migration, kein Vertragsbruch; Naht `IWebUntisConnector`,
   Testweg über `WebUntisConnectorTests`, `SchoolHomeworkTests`, `SchoolHomeworkImportTests` und den echten Import.
+- **2026-12-03** — Nachtlauf i, Sprint 1: gebaut. `WebUntisConnector.FetchHomeworkAsync` fragt nach den Hausaufgaben
+  `getSubjects` (neu `FetchSubjectLongNamesAsync`, Parser `WebUntisHomeworkParser.ParseSubjects`, Feld
+  `WebUntisHomework.LongNames`); die Abgleichregel sitzt an der einen Senke `SchoolHomeworkService.MatchSubject`, der Import
+  zieht über die Antwort mit. Keine Migration, kein neues Vertragsfeld (nur die `///`-Doku von `SchoolHomeworkResponse`).
+  Lesart festgehalten: „verschiedene Fächer“ (Entscheidung 5) heißt wörtlich *zwei Treffer*; trifft von zwei Langnamen nur
+  einer ein Fach, gilt der Treffer (Fall 23).
+- **2026-12-03** — Fälle je AK und Entscheidung → Test → Mutante (alle rot, Tabelle unten):
+  AK 1, Kürzel „L“ → Fach ohne Präfix → `SchoolHomeworkImportTests.cs:119` → M1;
+  AK 2, Langname ohne Fach → Präfix „Kunst:“ → `SchoolHomeworkImportTests.cs:120` → M6;
+  AK 3, „Mathematik“ trifft Fach „Mathematik“ → bestehender Rohnamen-Zweig (`SchoolHomeworkTests.cs` Fall 10 „ENGLISCH“,
+  `SchoolHomeworkImportTests.cs` Englisch-Fall) → eigene Mutante M14 (Rohnamen-Zweig aus) rot, gemessen 22:48; der
+  Datenschritt selbst wartet (siehe `wartet_auf`);
+  AK 4, `getSubjects` scheitert (Status, RPC-Fehler, HTML, Objekt statt Liste, Netz, eigene Zeitüberschreitung) →
+  `WebUntisConnectorTests.cs:167-191` → M8, M10, M12; Abbruch des Aufrufers bleibt Abbruch → `:195` → M9;
+  AK 5, Live-Liste `subjectId` + Langname → `SchoolHomeworkTests.cs:201` → M1, M6;
+  AK 6, mehrdeutig → kein Fach → `SchoolHomeworkTests.cs:202` → M2;
+  Entscheidung 1, Rohname vor Langname → `:203` → M3; Kürzel-Langnamen am Abruf, Groß/klein → `WebUntisConnectorTests.cs:151` →
+  M7, M13; Entscheidung 6, nur *ein* Langname wird angezeigt → `SchoolHomeworkTests.cs:205` → M5; Fehlgriff neben Treffer →
+  `:204` → M4; ohne Hausaufgaben kein Zusatzaufruf → `WebUntisConnectorTests.cs:209` → M11. Fall 25 (leerer Name) ist als
+  Absichtserklärung beschriftet, keine Probe.
+- **2026-12-03** — Mutanten-Probe nach dem letzten Edit (`mutant-probe.py`, Debug, Filter `WebUntisConnectorTests|SchoolHomework`):
+
+| Mutante | Stelle | erwartet | gemessen | Anmerkung |
+|---|---|---|---|---|
+| M1 Langnamen-Zweig fehlt | backend/Pugling.Api/Services/Supervisor/SchoolHomeworkService.cs:238 | red | red |  |
+| M2 Mehrdeutig nimmt erstes | backend/Pugling.Api/Services/Supervisor/SchoolHomeworkService.cs:238 | red | red |  |
+| M3 Langname vor Rohname | backend/Pugling.Api/Services/Supervisor/SchoolHomeworkService.cs:235 | red | red |  |
+| M4 Fehlgriff entwertet Treffer | backend/Pugling.Api/Services/Supervisor/SchoolHomeworkService.cs:237 | red | red |  |
+| M5 erster von mehreren Langnamen | backend/Pugling.Api/Services/Supervisor/SchoolHomeworkService.cs:234 | red | red |  |
+| M6 Anzeige immer Rohname | backend/Pugling.Api/Services/Supervisor/SchoolHomeworkService.cs:234 | red | red |  |
+| M7 kein getSubjects | backend/Pugling.Api/Services/Supervisor/WebUntisConnector.cs:147 | red | red |  |
+| M8 Netzfehler durchgereicht | backend/Pugling.Api/Services/Supervisor/WebUntisConnector.cs:173 | red | red |  |
+| M9 Abbruch des Aufrufers verschluckt | backend/Pugling.Api/Services/Supervisor/WebUntisConnector.cs:173 | red | red |  |
+| M10 Fehlerstatus durchgereicht | backend/Pugling.Api/Services/Supervisor/WebUntisConnector.cs:171 | red | red |  |
+| M11 getSubjects auch ohne Hausaufgaben | backend/Pugling.Api/Services/Supervisor/WebUntisConnector.cs:145 | red | red |  |
+| M12 unlesbare Fachliste wirft | backend/Pugling.Api/Services/Supervisor/WebUntisHomeworkParser.cs:85 | red | red |  |
+| M13 Langnamen doppelt | backend/Pugling.Api/Services/Supervisor/WebUntisHomeworkParser.cs:82 | red | red |  |
+
+  Grundlinie nach dem Zurückspielen grün.
+- **2026-12-03** — Volle Suite aus dem Worktree (`dotnet test Pugling.sln -c Release`): 3336 bestanden, 0 fehlgeschlagen,
+  `exit=1` allein durch `EndpointCoverageGuard` (Assembly-Cleanup): 360 Actions berührt, Ratsche `FullRunTouchedActions = 357`.
+  Schon auf `HEAD` so – die Ratsche stammt aus `84cf9253`, danach brachten `2331ee92` und `418e8115` neue Routen; dieser Diff
+  berührt keinen Controller. Außerhalb des Diffs, nicht nachgezogen, an die Orchestrierung gemeldet.
+- **2026-12-03** — `pugling-reviewer`: 🔴 an `SchoolHomeworkService.cs:238` (`>= 1`) war die gerade laufende Mutante M2 –
+  nachgelesen, die Zeile steht auf `== 1`, **kein Fund**. 🟡 Anzeige und Fach können auseinanderlaufen (Rohname trifft
+  Fach A, einziger Langname heißt B → `subject` B, `subjectId` A; Fall 22): **nicht geändert**, weil Entscheidung 6 wörtlich
+  „Langname, wo es einen gibt“ sagt – Frage an den Vater im Protokoll, keine Zählung (keine Code-Änderung). 🟢 ohne Zählung
+  behoben: Rückfall-Anzeige nimmt den getrimmten Rohnamen, Fall 25 (leerer Name) ergänzt, Klassen-Doku umbrochen. 🟢 nur
+  gemeldet: der Stundenplan (`SchoolTimetableService.cs:45-47`) prüft den Langnamen *vor* dem Kurznamen – Gegenrichtung zu
+  Entscheidung 1; gehört zu B-1445, nicht angefasst. Zähler Sprint 1: 0.
+- **2026-12-03** — Rollengang (Vater) als Ersatz: der Kopie-Server erreicht WebUntis nur mit den echten Zugangsdaten der
+  Söhne (ein Login an der Schule aus einem Nachtlauf heraus – nicht gefahren). Belegt stattdessen über die API mit dem
+  Fake-Connector: `GET …/school-homework` (Live-Liste, AK 5/6) und `POST …/school-homework/import` (AK 1/2) als
+  Integrationstests gegen den echten Server-Stack. **Was ein Mensch noch tun muss:** nach dem Heimnetz-Start den Import je
+  Kind auslösen und lesend prüfen, dass Theodors „L“ an Fach 5 hängt (AK 1); nach Freigabe `PATCH creator/subjects/2` auf
+  „Mathematik“ (Sicherung vorher) und prüfen, dass Friedrichs Mathematik an Fach 2 hängt (AK 3).

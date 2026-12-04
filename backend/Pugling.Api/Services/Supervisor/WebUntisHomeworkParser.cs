@@ -61,6 +61,34 @@ public static class WebUntisHomeworkParser
         }
     }
 
+    /// <summary>
+    /// Reads the answer of the JSON-RPC <c>getSubjects</c> (B-1444): a <c>result</c> list of subjects with short name
+    /// (<c>name</c>) and long name (<c>longName</c>). Keyed by the short name, case ignored; a short name a school lists more
+    /// than once keeps every distinct long name. Never throws: an answer of another form is an empty map, because the
+    /// subject list only refines the homework and must not fail its fetch.
+    /// </summary>
+    public static IReadOnlyDictionary<string, IReadOnlyList<string>> ParseSubjects(string body)
+    {
+        var map = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            using var doc = JsonDocument.Parse(body);
+            if (doc.RootElement.ValueKind == JsonValueKind.Object)
+                foreach (var subject in List(doc.RootElement, "result"))
+                {
+                    if (NullIfBlank(Str(subject, "name")) is not { } name || NullIfBlank(Str(subject, "longName")) is not { } longName)
+                        continue;
+                    if (!map.TryGetValue(name, out var names)) map[name] = names = [];
+                    if (!names.Contains(longName, StringComparer.OrdinalIgnoreCase)) names.Add(longName);
+                }
+        }
+        catch (JsonException)
+        {
+            map.Clear();
+        }
+        return map.ToDictionary(e => e.Key, e => (IReadOnlyList<string>)e.Value, StringComparer.OrdinalIgnoreCase);
+    }
+
     private static SchoolConnectorException Unreadable(string what) =>
         new(SchoolConnectorFailure.Unreachable, $"WebUntis answered in an unknown form: {what}.");
 
