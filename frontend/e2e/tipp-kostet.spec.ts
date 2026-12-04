@@ -71,8 +71,10 @@ test("Tipp kostet: der Sohn holt ihn, der Vater sieht die halbe Buchung", async 
     knopf.click(),
   ]);
   expect(abruf.status()).toBe(200);
-  await expect(sohn.getByText(bedeutung)).toBeVisible();
-  await expect(sohn.getByText("Kostet die Hälfte der Münzen")).toBeVisible();
+  // Sichtbar in der Tipp-Zeile; dieselben Worte sagt die sr-only-Region an (Review des Merges 2026-12-04).
+  await expect(sohn.locator(".sub").getByText(bedeutung)).toBeVisible();
+  await expect(sohn.locator(".sub").getByText("Kostet die Hälfte der Münzen")).toBeVisible();
+  await expect(sohn.getByTestId("tipp-ansage")).toContainText("Kostet die Hälfte der Münzen");
   await expect(knopf).toHaveCount(0);
 
   // 3. Richtig getippt …
