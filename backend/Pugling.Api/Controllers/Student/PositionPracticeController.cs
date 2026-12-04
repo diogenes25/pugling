@@ -544,6 +544,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
     /// </remarks>
     [HttpPost("{sessionId:int}/cards/{itemIndex:int}/hint")]
     [AdmitsImpersonation]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<HintResponse>> Hint(int planId, int positionId, int sessionId, int itemIndex,
         CancellationToken ct = default)

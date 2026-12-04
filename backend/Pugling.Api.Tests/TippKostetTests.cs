@@ -208,7 +208,7 @@ public class TippKostetTests(PuglingWebAppFactory factory) : IClassFixture<Pugli
 
     /// <summary>
     /// Review of the merge 2026-12-04: a hint through yesterday's round would stamp yesterday and leave today's answer at
-    /// full pay. Red when the child gets a hint from a round of another day.
+    /// full pay. Red when the child gets a hint from a round of another day, or when the supervisor loses it.
     /// </summary>
     [Fact]
     public async Task Tipp_Ueber_Die_Runde_Von_Gestern_Wird_Abgelehnt()
@@ -224,6 +224,13 @@ public class TippKostetTests(PuglingWebAppFactory factory) : IClassFixture<Pugli
         var res = await r.Child.PostAsync($"{r.Base}/cards/0/hint", null);
 
         Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode);
+        Assert.Null(Progress(r, 0).HintedOn);
+
+        // Other days stay the supervisor's: red when the guard drops its student condition.
+        var father = await TestApi.AdultAsync(factory);
+        var preview = await father.PostAsync($"{r.Base}/cards/0/hint", null);
+        Assert.Equal(HttpStatusCode.OK, preview.StatusCode);
+        Assert.Equal(Tipp, (await preview.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("hint").GetString());
         Assert.Null(Progress(r, 0).HintedOn);
     }
 
