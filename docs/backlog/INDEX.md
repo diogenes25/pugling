@@ -12,10 +12,11 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 <!-- backlog-index:start -->
 <!-- Erzeugt von .claude/scripts/backlog-index.sh — nicht von Hand pflegen. -->
 
-### Offen (93)
+### Offen (97)
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| [B-1544](B-1544-lernkarte-abschreiben-auslassungszeichen.md) | Die Lernkarte lässt ein Wort mit „…“ nicht abschreiben – „OK“ bleibt gesperrt | Defekt | `idee` | P1 | S | frontend | — |
 | [B-1202](B-1202-planer-nach-dem-stichtag-ausschalten.md) | Darf der Vater den Planer nach dem Stichtag wieder ausschalten? | Frage | `idee` | P1 | — | beides | — |
 | [B-1260](B-1260-taeglicher-hausaufgaben-import-aus-webuntis.md) | Werktags um 14 Uhr die WebUntis-Hausaufgaben je Fach als Tagesaufgabe übernehmen, das Kind bestätigt mit „Ja“ | Wunsch | `in-arbeit` | P1 | M | beides | Migration |
 | [B-1445](B-1445-stundenplan-aus-webuntis-lesen.md) | Stundenplan aus WebUntis lesen | Wunsch | `in-arbeit` | P1 | M | beides | Migration |
@@ -34,6 +35,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1200](B-1200-stichtag-tag-ohne-pflicht.md) | Soll der Stichtag-Tag selbst schon eine Pflicht tragen? | Frage | `idee` | P2 | — | backend | — |
 | [B-1201](B-1201-turm-trophaeen-nach-dem-stichtag.md) | Sollen die Turm-Trophäen den Stichtag überleben? | Frage | `idee` | P2 | — | backend | — |
 | [B-1540](B-1540-lueckentext-uebersetzung-als-bezahlter-tipp.md) | Lückentext: die Übersetzung der Stufe „Übersetzung + …“ ist jetzt ein bezahlter Tipp | Frage | `idee` | P2 | S | beides | — |
+| [B-1545](B-1545-klassenarbeitstag-ohne-planer.md) | Am Tag der Klassenarbeit steht das Fach der Arbeit nicht vorn, solange der Planer aus ist | Frage | `idee` | P2 | — | beides | — |
 | [B-648](B-648-birkenbihl-jedes-wort-eine-vokabel.md) | Birkenbihl: jedes Wort eines Textes hat eine Vokabel | Wunsch | `in-arbeit` | P2 | L | beides | — |
 | [B-761](B-761-hausaufgaben-foto-ablage-mit-anmeldung-und-loeschfrist.md) | Hausaufgaben-Foto: authentifizierte Ablage, Upload des Kindes und Löschfrist (Backend) | Wunsch | `in-arbeit` | P2 | M | backend | Migration |
 | [B-763](B-763-hausaufgaben-sohn-app-karte-und-foto-abgabe.md) | Hausaufgaben in der Sohn-App: Karte mit Frist, Foto aufnehmen und abgeben, Nacharbeit lesen | Wunsch | `in-arbeit` | P2 | M | frontend | — |
@@ -49,6 +51,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1050](B-1050-turmspiel-level-optik-und-einfuehrung.md) | Turmspiel: das Level sieht aus wie ein Prototyp, und der erste Lauf erklärt nichts | Wunsch | `idee` | P2 | — | game | — |
 | [B-1155](B-1155-lautes-feedback-bei-richtigen-antworten.md) | Lautes Sofort-Feedback bei richtigen Antworten | Wunsch | `idee` | P2 | — | frontend | — |
 | [B-1157](B-1157-sammelkarten-aus-gemeisterten-vokabeln.md) | Sammelkarten: jede gemeisterte Vokabel wird eine Karte | Wunsch | `idee` | P2 | — | beides | — |
+| [B-1546](B-1546-creator-sammelsicht-offener-rueckmeldungen.md) | Der Creator sieht offene Rückmeldungen nur Übung für Übung | Wunsch | `idee` | P2 | — | beides | — |
 | [B-773](B-773-dad-sequenz-vortag-verfehlt.md) | Learning Dad reagiert auf verfehlte Tagesziele vom Vortag (wütend → Monster → Kampfansage) | Wunsch | `idee` | P2 | — | — | — |
 | [B-779](B-779-mehr-zufall-und-arcade-mechaniken.md) | Mehr Arcade: Zufallsboxen und Bindungs-Mechaniken über die eine Tagestruhe hinaus | Wunsch | `idee` | P2 | — | — | — |
 | [B-781](B-781-lernzeit-anzeige-mit-aktivitaetsnachweis.md) | Lernzeit-Anzeige: wie viele Minuten das Kind heute aktiv geübt hat – ohne dass sich Zeit absitzen lässt | Wunsch | `idee` | P2 | — | — | — |
@@ -78,6 +81,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1300](B-1300-begruendung-in-kindersprache.md) | Die Begründung an der Aufgabe spricht die Sprache des Kindes | Wunsch | `idee` | P3 | — | — | — |
 | [B-1433](B-1433-naechtliche-aufgabenplanung-ki-creator.md) | Die Windows-Aufgabenplanung startet nachts Förder-Übung und Zusammenfassung je Kind | Wunsch | `idee` | P3 | — | betrieb | — |
 | [B-1443](B-1443-ansicht-als-kind-bonusbereich.md) | In der Ansicht als Kind lässt sich auch der Bonusbereich folgenlos spielen | Wunsch | `idee` | P3 | — | — | — |
+| [B-1547](B-1547-hausaufgabenkarte-zwei-faelligkeiten.md) | Die Hausaufgaben-Karte nennt zwei Fälligkeiten nebeneinander | Wunsch | `idee` | P3 | XS | frontend | — |
 | [B-221](B-221-level-leiter-fuer-auszeichnungen.md) | Eine Level-Leiter für Auszeichnungen statt einzelner Badges | Wunsch | `idee` | P3 | — | — | — |
 | [B-369](B-369-lesefehler-in-ternaer-form.md) | Lesefehler in Ternär-Form und unter nacktem Namen bieten noch keinen erneuten Versuch | Wunsch | `idee` | P3 | — | frontend | — |
 | [B-587](B-587-einstufungstest-vor-der-vokabel-position.md) | Ein Einstufungstest vor einer Vokabel-Position lässt sicher gewusste Wörter die Einführung überspringen | Wunsch | `idee` | P3 | — | — | — |
@@ -1299,6 +1303,9 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1541](B-1541-fachzuordnung-reihenfolge-einheitlich.md) | `idee` | `unverifiziert: true` |
 | [B-1542](B-1542-tipp-abruf-raender.md) | `idee` | `unverifiziert: true` |
 | [B-1543](B-1543-tipp-und-formel-feinschliff-frontend.md) | `idee` | `unverifiziert: true` |
+| [B-1544](B-1544-lernkarte-abschreiben-auslassungszeichen.md) | `idee` | `unverifiziert: true` |
+| [B-1545](B-1545-klassenarbeitstag-ohne-planer.md) | `idee` | `unverifiziert: true` |
+| [B-1547](B-1547-hausaufgabenkarte-zwei-faelligkeiten.md) | `idee` | `unverifiziert: true` |
 | [B-160](B-160-gesperrter-knopf-nennt-den-grund-nie.md) | `abgenommen` | Abschnitt „Schätzung" |
 | [B-165](B-165-backend-suite-flackert.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…" |
 | [B-168](B-168-eigentuemer-zusicherung-prueft-eine-konstante.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Schätzung" |
