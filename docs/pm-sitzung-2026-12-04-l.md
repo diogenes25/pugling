@@ -185,3 +185,153 @@ Kein Befund, `nachgeschaut: 2026-12-03` gesetzt.
 - **Offene Fragen an den Vater:** (1) Darf B-1454 als `Aufräumen` laufen, und falls ja: Schalter entfernen oder Options-Typ?
   (2) Retro-Vorschläge L1 (Rücklesetest je Transaktion, evtl. als Tor), L2 (Merge liest `exit=` statt „Passed!“), L3
   (verschiebbare Backend-Uhr für E2E) – landen oder verwerfen.
+
+## Sprint 3 — Ziel & Umfang (Nachtrag 2026-12-04)
+
+Anlass: Der Nutzer hat die Frage (1) aus dem Abschlussbericht beantwortet („Ja, B-1454 bauen“, über die Orchestrierung):
+`art: Aufräumen`, der Schalter `Exercises:MinWordsOnAssignEnabled` wird **ganz entfernt**, kein Options-Typ. Eigener Branch
+`nachtlauf-2026-12-04-l-b1454` ab `main` (`84ed434b`), neuer Fünfer-Zähler.
+
+**Sprint-Ziel:** Die Testsuite und die E2E-Server laufen mit der Untergrenze beim Zuweisen (B-596), wie das Produkt – ein
+neuer Zuweisungsweg kann sie nicht mehr ungeprüft umgehen, und es gibt keinen Schalter mehr, der sie abschaltet.
+
+**Umfang:** B-1454.
+
+**Reihenfolge, offen gesagt:** Vor dem Brief lief ein **Messlauf** (Schalter in der Test-Fabrik und in
+`playwright.config.ts` probeweise entfernt, sonst nichts): `dotnet test` **138 rot** in 21 Klassen, volle E2E **44 failed /
+181 passed** (17,5 min). Erst diese Zahlen machten die vorhergesagten Teständerungen benennbar; der Brief steht darum nach
+dem Messlauf, aber vor der ersten Fixture-Änderung.
+
+**Entwickler-Brief:**
+
+- **Ziel:** `PlanPositionsController` verliert `MinWordsOnAssignSetting` und `IConfiguration`; `PuglingWebAppFactory`,
+  `WordLimitWebAppFactory` (entfällt ganz, `VocabWordLimitTests`/`ShortListAgentTests` laufen auf der Standard-Fabrik) und
+  `playwright.config.ts` setzen nichts mehr.
+- **Senke:** `ShortListProblemAsync` – die einzige Stelle, die die Untergrenze prüft. **Weitere Schreiber derselben
+  Entscheidung:** keine; die Regel liest nur noch `allowShortList` und die Wortzahl. **Regel, die am selben Ausgang etwas
+  zurückhält:** `allowShortList` (B-1452) – bleibt, ist der vorgesehene Weg für eine bewusst kurze Liste.
+- **Fixture-Regel (aus dem Messlauf):**
+  1. `TestApi.CreateVocabExerciseAsync` ohne Wörter bleibt bei **zwei** Wörtern; wer über die API zuweist, gibt
+     `TestApi.AssignableVocab` (fünf, beginnt mit denselben zwei) ausdrücklich mit. **Korrigiert nach der ersten vollen
+     Suite:** die Vorgabe auf fünf zu heben heilte 45 Tests, brach aber 48 andere, die ihre Position direkt in die DB säen
+     und genau zwei Antworten geben (Halb-richtig-Schwellen, Truhe, Warteschlange) – die laufen gar nicht durch die
+     Untergrenze.
+  2. Store-Verweis-Übungen, die über die API zugewiesen werden, nehmen `TestApi.AssignableKeysAsync` – eindeutige
+     Füllwörter **hinten**, die genannten behalten ihren Index. Ebenfalls korrigiert: im Helfer selbst aufgefüllt brach es 12
+     Tests mit DB-gesäten Positionen.
+  3. Explizite Kurzlisten in einzelnen Tests werden **nicht** pauschal aufgefüllt (Probe: Auffüllen machte 28
+     `KartenstufeTests` rot, die jede Karte kennen). Je Datei: wo die Wortzahl egal ist, fünf Wörter; wo die kurze Liste
+     der Gegenstand ist (ein Wort und sein Bild, „genau diese drei Wörter“), weist der Test ausdrücklich mit
+     `allowShortList = true` zu – wie der Vater.
+  4. E2E: Die Specs spielen ihre Karten von Hand; wer per API zuweist, schickt `allowShortList: true` (eine Kommentarzeile
+     je Spec). Die zwei Specs, die **über das Formular** zuweisen, bekommen keinen Freibrief: `aufbau-stufen` fünf Wörter,
+     `vater-von-null` klickt die echte Rückfrage „Trotzdem zuweisen“ (B-1452) – die war bisher in keiner E2E zu sehen.
+- **Wächter-Checkliste:** keine Route, kein DTO, kein Fehlercode, keine Migration. `DocsCaptureTests`: der Code
+  `vocabulary_list_too_short` ist jetzt mitschneidbar – neuer Capture „Zu kurze Vokabelliste zuweisen“, die
+  Ausnahmebegründung fällt; die Doku-Übung bekommt fünf Wörter (generierte Beispiele ändern sich mit).
+- **Vorhergesagte Bestandstests:** alle 138 des Messlaufs (Liste im Messlog) und die 44 E2E; inhaltlich geändert, nicht nur
+  gefüllt: `BeideRichtungenTests` (Erwartungsliste + Index 8/9), `PlanPositionCrudTests.Spaetere_Aenderung…` (PUT trägt
+  alle Verweise, sonst `exercise_items_locked`), `RueckwirkendePflichtTests` (Test-Zeilen tragen 5 statt 2 Karten),
+  `DocsCaptureTests` (neuer Capture).
+- **Risiko, das der Messlauf zeigte:** Ein Test, der nur `400` ohne Code prüft, könnte jetzt aus dem falschen Grund grün
+  sein (zu kurze Liste statt der geprüften Regel). Beispiel gefunden: `VierWochenTests.Dosis_OhneLeitner…` legte eine
+  Drei-Wort-Übung an und erwartete `400` – jetzt fünf Wörter. Mutanten-Probe zielt genau darauf.
+- **Testweg:** volle Release-Suite (`exit=` gelesen), Vitest, `tsc -b`, volle E2E auf 5274/5194 („N passed“ gelesen).
+
+## Sprint 3 — Iteration
+
+1. **Messlauf** (siehe Brief): 138 rot / 44 E2E failed ohne Schalter.
+2. **Fixture-Regel, zweimal korrigiert – am Messwert, nicht am Plan:**
+   - Vorgabe des Helfers auf fünf Wörter: heilte 45, brach in der ersten vollen Suite 48 andere (DB-gesäte Positionen mit
+     genau zwei Antworten). Zurück auf zwei, dafür `TestApi.AssignableVocab` dort, wo über die API zugewiesen wird.
+   - Store-Verweis-Übungen im Helfer aufgefüllt: brach 12 Tests derselben Art. Stattdessen `TestApi.AssignableKeysAsync` an
+     den zuweisenden Stellen (`PlanPositionCrudTests`, `EmptyExerciseGuardTests`, `ExerciseUsageScopeTests`).
+   - Explizite Kurzlisten je Datei: fünf Wörter, wo die Zahl egal ist (Sharing, Grants, Usage-Scope, Reihe-Fachwechsel,
+     Lernkontrolle, Shared-Library, Akzent-Milde, Vier-Wochen, Aufbau-Stufe-Play, Beide-Richtungen mit angepasster
+     Erwartung); `allowShortList = true` mit Begründung, wo die kurze Liste der Gegenstand ist (Bild je Wort:
+     `MediaSelection`, `ImageAgent`, `MediaDemand`, `KindInteressen`; „genau diese drei Wörter“: `WeakWordReview`; leere
+     Schranke: `EmptyExerciseGuard`).
+3. **Schalter entfernt:** `PlanPositionsController` (Konstante, `IConfiguration`), `PuglingWebAppFactory`,
+   `WordLimitWebAppFactory` (gelöscht; zwei Klassen auf der Standard-Fabrik), `playwright.config.ts`. `grep -rn
+   MinWordsOnAssign` über `backend/` und `frontend/` leer (AK 1).
+4. **DocsCapture:** neuer Capture „Zu kurze Vokabelliste zuweisen“, Codes 34 → **35 / 115**, Ausnahmebegründung weg (AK 4);
+   die Doku-Übung trägt fünf Wörter, die generierten Beispiele verschieben sich um Ids und `total`.
+5. **E2E:** 38 Specs mit API-Zuweisung schicken `allowShortList: true` (eine Kommentarzeile je Spec); `aufbau-stufen` fünf
+   Wörter; `vater-von-null` sichert die Rückfrage zu und klickt „Trotzdem zuweisen“ – der Weg B-1452 steht damit erstmals in
+   einer E2E.
+6. **Mutanten-Probe** (Debug, 33 Klassen mit Positions-Zuweisung, gemessen an `84ed434b` + Arbeitsbaum):
+
+   | Mutante | Stelle | erwartet | gemessen |
+   |---|---|---|---|
+   | M1 Untergrenze aus (`fails`: `VocabWordLimitTests`, `DocsCaptureTests`) | `PlanPositionsController.cs:269` | rot | rot |
+   | M2 Stufen-Prüfung beim Anlegen aus | `:272` | rot | rot |
+   | M3 „nur getippt“-Prüfung aus | `:278` | rot | rot |
+   | M4 Dosis-Prüfung aus | `:284` | rot | rot |
+   | M5 Nachhilfe-Prüfung aus | `:287` | rot | rot |
+   | M6 „bis erledigt“-Prüfung aus | `:289` | rot | rot |
+   | M7 Aufbau-Stufe-Prüfung aus | `:291` | rot | rot |
+
+   Grundlinie nach dem Zurückspielen grün. M2–M7 belegen: keine der Prüfungen **nach** der Untergrenze wird jetzt aus dem
+   falschen Grund (zu kurze Liste) gehalten – die Sorge aus dem Brief bestätigt sich nicht. M1 belegt AK 2.
+7. **Reviews:**
+   - `pugling-reviewer`: keine 🔴, **ein 🟡** – veralteter Kommentar zum entfernten Schalter in `PuglingWebAppFactory.cs`
+     (entfernt). Seine eigene Suche nach 400-ohne-Code auf dem Anlege-Weg: nichts, was die kurze Liste befriedigen könnte.
+     🟢 nicht übernommen: einige Fixture-Änderungen an DB-gesäten Stellen seien unnötig – stimmt für `PositionTimeSlotTests`
+     teilweise, schadet aber nicht; `RueckwirkendePflichtTests` weist sehr wohl über die API zu.
+   - `frontend-reviewer`: keine 🔴, **drei 🟡**, alle behoben: (a) die kopierte Kommentarzeile „spielt jede Karte von Hand“
+     stimmte in vielen Specs nicht → überall wahre Fassung; (b) `allowShortList` an einer Grammatik- und einer
+     Lückentext-Übung war Rauschen → gestrichen; (c) `vater-von-null` hätte bei fehlendem Knopf nur am Timeout gemeldet →
+     erst die Rückfrage zusichern, dann klicken. Dazu zwei 🟢 (Umbau-Erzählung im Kommentar, Kommentar zwischen `for` und
+     Rumpf) behoben.
+   - **Zähler Sprint 3: 4** (1 + 3 🟡), unter fünf.
+8. **Verifikation (Endstand):** `dotnet test Pugling.sln -c Release` **3361/3361, `exit=0`** (Lauf 3, vor dem
+   Kommentar-Fix; danach nur Kommentar- und Spec-Zeilen geändert, `dotnet format --verify-no-changes` über die geänderten
+   `.cs` sauber); Vitest **1839/1839** (165 Dateien); `tsc -b` grün; E2E voll **225 passed** (15,8 min, Ports 5274/5194,
+   Start 10:41 UTC, kein `failed`/`flaky`, gelesen an der Zusammenfassung).
+
+## Sprint 3 — Rollengang / Abnahme
+
+- **Entwickler (die Rolle dieser Story) – abgenommen.** Kein Schalter mehr (`grep` leer); die Suite fängt eine abgeschaltete
+  Untergrenze außerhalb ihrer eigenen Testklassen (M1 in `DocsCaptureTests`); keine Anlege-Prüfung wird von der Untergrenze
+  verdeckt (M2–M7).
+- **Vater – abgenommen über den Browser:** `vater-von-null` legt eine Vier-Wort-Übung im Formular an, weist sie zu, sieht die
+  Rückfrage „… kurze Liste trotzdem zuweisen“ und weist bewusst zu – am E2E-Server ohne Testschalter, also mit derselben
+  Regel wie zu Hause. Produktverhalten unverändert (der Schalter stand im Produkt schon auf „an“), darum kein Kopie-Server.
+- **Sohn, Creator – Regressionszeugen:** volle E2E 225 passed.
+- **B-1454 `abgenommen`.**
+
+## Sprint 3 — Retrospektive
+
+**Nachschau:** B-1470 (Sprint 2) – Diff `be7b1764` frisch gelesen; geprüft, ob nach dem Merge aller Spuren (`main` 84ed434b)
+eine Spec wieder aus der UTC-Uhr rechnet: `grep -rn "toISOString().slice\|getUTCDay" frontend/e2e/` leer. Kein Befund,
+`nachgeschaut: 2026-12-04` gesetzt.
+
+- **Was beinahe durchgegangen wäre:** Der Messlauf zeigte nur, was **ohne** Schalter rot wird – nicht, was eine
+  Fixture-Änderung **anderswo** bricht. Zweimal heilte eine Vorgabe die Zielgruppe und brach eine andere (48, dann 12
+  Tests), beide Male erst in der vollen Suite sichtbar, nie im gefilterten Teillauf über die zuvor roten Klassen.
+- **Was die eigenen Tore gefunden haben:** die Sorge „400 aus dem falschen Grund“ – geprüft von zwei Seiten (Reviewer-Suche
+  über alle 400-ohne-Code, Mutanten M2–M7), ohne Befund. Das ist ein Beleg, kein Glück: die Untergrenze prüft beim Anlegen
+  vor sechs anderen Regeln.
+- **Vorgeschlagene Mechanismen (nur Vorschläge):**
+  - (L4) Bei einer Änderung an einem **geteilten** Test-Helfer (Vorgabewert, Auffüllen) den gefilterten Teillauf nie als
+    Beleg nehmen – erst die volle Suite. Als Satz in den pm-loop-Schritt „Brief“ (Testweg), kein Tor.
+  - (L5) Die 38 `allowShortList: true` in E2E sind ehrlich, aber flach: eine Spec, die künftig über einen **neuen** Weg
+    zuweist (Wizard, Agent), bekommt es per Kopie mit. Vorher messen, wie viele davon wirklich eine kurze Liste brauchen
+    (die meisten spielen ein bis vier Wörter); ein `kurzeListe(…)`-Helfer in `e2e/helpers.ts` könnte den Freibrief an
+    **eine** Stelle holen.
+- **Bewusst ungedeckt:** Formular-Specs, die über die Vater-Oberfläche zuweisen und schon fünf oder mehr Wörter tragen, hat
+  nur der E2E-Lauf belegt, kein Einzelblick. Zwei Lint-Funde in Dateien anderer Spuren (`B-1444…md:226`,
+  `pm-sitzung-2026-12-04-k.md:146`) – nicht angefasst.
+
+## Abschlussbericht Sprint 3
+
+- **Branch:** `nachtlauf-2026-12-04-l-b1454` ab `main` `84ed434b` (Worktree `nachtlauf-2026-12-04-l-013201`), ungepusht,
+  nicht gemergt.
+- **Abgenommen:** B-1454. **Neue Ids:** keine.
+- **Testzahlen (gemessen):** `dotnet test` Release 3361/3361 `exit=0`; Vitest 1839/1839; `tsc -b` grün; E2E voll 225 passed.
+- **Mutanten:** M1–M7 rot, Grundlinie grün. **Fund-Zähler Sprint 3:** 4.
+- **Migrationen:** keine. **Vertrag:** unverändert (die Doku-Beispiele ändern sich: neuer Capture, verschobene Ids).
+- **Für den Merge:** Neue Specs anderer Spuren, die per API eine Vokabelliste unter fünf Wörtern zuweisen, werden nach dem
+  Merge rot (`vocabulary_list_too_short`) – sie brauchen `allowShortList: true` oder fünf Wörter. Dasselbe gilt für neue
+  C#-Tests: `TestApi.AssignableVocab` / `AssignableKeysAsync`.
+- **Offene Fragen an den Vater:** Retro-Vorschläge L4 und L5 (dazu weiter L1–L3 aus Sprint 1/2) – landen oder verwerfen.
