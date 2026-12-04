@@ -1,4 +1,5 @@
 import { test, expect, type APIRequestContext } from "@playwright/test";
+import { lerntagIn } from "../src/lib/datum";
 import { sohnLogin, vaterLogin } from "./helpers";
 
 /*
@@ -6,13 +7,13 @@ import { sohnLogin, vaterLogin } from "./helpers";
  * eigenen Übung und einem Schlagwort, das zurückgezogenes fremdes Material trägt. Die Liste sagt ihm, dass eine Übung ohne
  * Ausführ-Recht ausgelassen wird (B-941); das Fenster speichert er im Dialog und sieht die Bestätigung (B-942). Das Kind kann
  * das Schlagwort der geplanten Arbeit nicht lösen (B-940, über die API – eine Oberfläche dafür hat es nicht) und findet nur die
- * erlaubte Übung als Pflicht auf seinem Pfad. Stoff über die API, je Lauf eigene Namen; Termin heute + 10, Fenster 12 Tage
- * (sicher im Fenster, auch bei einem Tag Versatz zwischen deutscher Zeit und UTC).
+ * erlaubte Übung als Pflicht auf seinem Pfad. Stoff über die API, je Lauf eigene Namen; Termin heute + 10 im Lerntag
+ * (deutsche Zeit, wie der Server zählt, B-1470), Fenster 12 Tage.
  */
 
 const RUN = Date.now().toString(36).slice(-5);
-const TAG = 86_400_000;
-const iso = (tage: number) => new Date(Date.now() + tage * TAG).toISOString().slice(0, 10);
+/** Der Lerntag in `tage` Tagen, wie der Server zählt (deutsche Zeit, B-1470). */
+const iso = (tage: number) => lerntagIn(tage);
 
 async function send(request: APIRequestContext, method: "POST" | "PATCH", url: string, token: string, data: unknown) {
   const res = await request.fetch(url, { method, headers: { Authorization: `Bearer ${token}` }, data });

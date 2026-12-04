@@ -12,6 +12,7 @@ quelle: B-536
 unverifiziert: false
 grund: ""
 ersetzt_durch: []
+nachgeschaut: "2026-11-23"
 wartet_auf: ""
 ---
 
@@ -189,3 +190,7 @@ Fremdschlüssel entsteht.
   Befund: 🟢 die Behauptung im Verlauf, ein Wettlauf ende „in 500 statt stillem Verlust“, stimmt für die Ein-Ebenen-Regel
   nicht → [B-860](B-860-aufbau-weg-wettlauf-baut-kette.md); 🟢 deutscher Block-Kommentar in `Delete` (`:602-607`) →
   [B-861](B-861-deutscher-kommentar-im-uebungs-loeschen.md).
+- **2026-12-03** — Nachtlauf l: das Feld `nachgeschaut` fehlte, obwohl die Nachschau vom 2026-11-23 im Verlauf steht;
+  nachgetragen mit deren Datum. Beim Bau von B-860 erneut gelesen: Schreiber von `BuildTargetExerciseId` sind nur
+  `Create`/`Update` (`grep` über `backend/`), `WeakWordReviewService` legt Übungen ohne Aufbau-Weg an. Neuer Fund am
+  Rand: [B-1530](B-1530-ziel-loeschen-gegen-vorstufe-anlegen.md) (Löschen gegen Anlegen, ungeprüft).

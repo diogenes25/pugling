@@ -1,4 +1,5 @@
 import { test, expect, type APIRequestContext, type Page } from "@playwright/test";
+import { lerntagIn } from "../src/lib/datum";
 import { pfadStart, sohnLogin, vaterLogin } from "./helpers";
 
 /*
@@ -7,13 +8,13 @@ import { pfadStart, sohnLogin, vaterLogin } from "./helpers";
  *
  * Der Stoff entsteht über die API (Gegenstand ist der Assistent, nicht das Anlegen): ein eigenes Fach mit genau einer
  * Vokabelübung und ein eigenes Kind je Fall – je Kind und Fach ist genau ein aktiver Plan spielbar, und ein geseedetes Kind trüge
- * fremde Pläne. Termin = heute + 8 Tage (UTC, wie der Server zählt): Plan 8 Tage, getippt ab Tag ceil(8/3)+1 = 4.
+ * fremde Pläne. Termin = heute + 8 Tage (Lerntag in deutscher Zeit, wie der Server zählt): Plan 8 Tage, getippt ab Tag ceil(8/3)+1 = 4.
  */
 
 const FATHER = { id: "1", pin: "0000" };
 const RUN = Date.now().toString(36).slice(-5);
-const TAG = 86_400_000;
-const iso = (tage: number) => new Date(Date.now() + tage * TAG).toISOString().slice(0, 10);
+/** Der Lerntag in `tage` Tagen, wie der Server zählt (deutsche Zeit, B-1470). */
+const iso = (tage: number) => lerntagIn(tage);
 const deutsch = (d: string) => d.split("-").reverse().join(".");
 
 async function postId(request: APIRequestContext, url: string, headers: Record<string, string>, data: unknown) {

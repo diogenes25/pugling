@@ -1,4 +1,5 @@
 import { test, expect, type APIRequestContext } from "@playwright/test";
+import { wochentagImLerntag } from "../src/lib/datum";
 import { sohnLogin } from "./helpers";
 
 /*
@@ -7,7 +8,7 @@ import { sohnLogin } from "./helpers";
  * `WochenvergleichTests` und `MissionFristTests` mit eingefrorener Uhr; hier liegt der Blick auf die laufende App, der
  * vorher ein Handblick am Gerät war.
  *
- * Die Uhr läuft echt: die erwartete Wochenfrist rechnet die Spec aus dem UTC-Wochentag (Woche Mo–So UTC), nicht aus
+ * Die Uhr läuft echt: die erwartete Wochenfrist rechnet die Spec aus dem Wochentag des Lerntags (Woche Mo–So deutscher Zeit, wie der Server, B-1470), nicht aus
  * der Antwort des Servers – sonst prüfte sie nur, dass die Oberfläche abschreibt, was der Server sagt.
  *
  * Eigene Datei (eine Fläche je Spec, B-109); eigenes, frisches Kind – darum ist seine Vorwoche leer.
@@ -22,9 +23,9 @@ async function postId(request: APIRequestContext, url: string, headers: Record<s
   return (await res.json())[key] as number;
 }
 
-/** Was das Panel für eine offene Wochenmission zeigen muss: bis Sonntag (UTC) einschließlich heute. */
+/** Was das Panel für eine offene Wochenmission zeigen muss: bis Sonntag (deutsche Zeit) einschließlich heute. */
 function erwarteteWochenfrist(now: Date): string {
-  const tag = now.getUTCDay(); // 0 = Sonntag
+  const tag = wochentagImLerntag(now); // 0 = Sonntag
   if (tag === 0) return "nur noch heute";
   const tage = 8 - tag; // Montag: 7 Tage inkl. heute, Samstag: 2
   return `noch ${tage} Tage inkl. heute`;

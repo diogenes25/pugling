@@ -5,8 +5,8 @@ import { setLanguage } from "../lib/i18n";
 import type { MissionStatus } from "../lib/types";
 
 /**
- * B-528: jede offene Mission nennt ihre Frist („noch 4 Tage", „nur noch heute"); die Restzeit rechnet der Server in
- * UTC (`daysLeft`), das Panel formuliert nur. Eine erledigte Mission zeigt weiter die Belohnung, keine Frist.
+ * B-528: jede offene Mission nennt ihre Frist („noch 4 Tage", „nur noch heute"); die Restzeit rechnet der Server im
+ * Lerntag, deutsche Zeit (`daysLeft`, B-730), das Panel formuliert nur. Eine erledigte Mission zeigt weiter die Belohnung, keine Frist.
  */
 const missions = vi.fn();
 

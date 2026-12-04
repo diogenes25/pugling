@@ -1,17 +1,18 @@
 import { test, expect, type APIRequestContext } from "@playwright/test";
+import { lerntagIn } from "../src/lib/datum";
 import { sohnLogin, vaterLogin } from "./helpers";
 
 /*
  * B-752/B-757/B-758 – der Rollengang des Vaters und des Sohns: der Vater plant im Klassenarbeiten-Dialog eine Arbeit mit
  * eigenem Vorbereitungs-Fenster, sieht „etwa N Karten je Tag“ vom Server und, für ein Kind ohne Plan im Fach, den Grund;
  * das Kind meldet sich an und findet die Vorbereitungs-Pflicht als Knoten auf seinem Pfad. Stoff über die API (Gegenstand ist
- * der Dialog und die Pflicht, nicht das Anlegen), je Lauf eigene Kinder. Termin = heute + 10, Fenster 12 Tage: liegt sicher
- * im Fenster, auch wenn der Server (deutsche Zeit, B-730) schon einen Tag weiter zählt als die UTC-Uhr dieser Spec.
+ * der Dialog und die Pflicht, nicht das Anlegen), je Lauf eigene Kinder. Termin = heute + 10 im Lerntag (deutsche Zeit, wie der
+ * Server zählt, B-730/B-1470), Fenster 12 Tage.
  */
 
 const RUN = Date.now().toString(36).slice(-5);
-const TAG = 86_400_000;
-const iso = (tage: number) => new Date(Date.now() + tage * TAG).toISOString().slice(0, 10);
+/** Der Lerntag in `tage` Tagen, wie der Server zählt (deutsche Zeit, B-1470). */
+const iso = (tage: number) => lerntagIn(tage);
 
 async function postJson(request: APIRequestContext, url: string, headers: Record<string, string>, data: unknown) {
   const res = await request.post(url, { headers, data });

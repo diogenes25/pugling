@@ -12,7 +12,7 @@ quelle: docs/pm-sitzung-2026-12-03-e.md
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
-wartet_auf: ""
+wartet_auf: "Vater: art Aufräumen oder Wunsch? (Nachtlauf l)"
 ---
 
 # B-1454 · Testnaht `Exercises:MinWordsOnAssignEnabled` abbauen
@@ -38,3 +38,8 @@ wenigstens auf einen Options-Typ umstellen. E2E-Seeds ebenso.
 ## Verlauf
 
 - **2026-12-03** — angelegt (Nachtlauf e, Sprint 1b; aus B-1452 Punkt 4 ausgelagert).
+- **2026-12-03** — Nachtlauf l ([Protokoll](../pm-sitzung-2026-12-04-l.md)): **angehalten.** Der Sache nach Aufräumen (das
+  Produkt bleibt mit Untergrenze, nur Fixtures und Schalter ändern sich), aber `art: Wunsch` steht und trägt keine
+  Freigabe-Zeile des Nutzers; die Art selbst umzuschreiben wäre eine Selbstfreigabe (vgl. B-1153 im Nachtlauf g). Frage an
+  den Vater: darf B-1454 als `Aufräumen` laufen? Falls ja, zusätzlich: Schalter ganz entfernen oder auf einen Options-Typ
+  umstellen (die Story nennt beides)?

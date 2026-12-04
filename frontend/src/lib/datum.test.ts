@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import {
   alsUtcText, arcadeDatum, augenblick, beginnDesLerntags, formatDate, formatDateIn, formatDateRange, formatDateTime, heuteImLerntag,
-  istServerSonntag, LERNTAG_ZONE, stundenBisServerTagesende,
+  istServerSonntag, LERNTAG_ZONE, lerntagIn, stundenBisServerTagesende, wochentagImLerntag,
 } from "./datum";
 
 /**
@@ -271,6 +271,29 @@ describe("Lerntag in deutscher Zeit", () => {
     // Sonntag 23:30 UTC ist Montag in deutscher Zeit; Samstag 23:30 UTC schon Sonntag.
     expect(istServerSonntag(new Date(Date.UTC(2027, 6, 18, 23, 30)))).toBe(false);
     expect(istServerSonntag(new Date(Date.UTC(2027, 6, 17, 23, 30)))).toBe(true);
+  });
+
+  it("zählt „heute + n“ vom Lerntag aus, auch zwischen 0 und 1 Uhr deutscher Zeit (B-1470)", () => {
+    // 03.12.2026 23:30 UTC ist der 04.12. um 00:30 deutscher Zeit. Rot mit `Date.now() + n·24 h` und `toISOString()`:
+    // dort wäre heute noch der 03.12. und morgen der 04.12.
+    // In New York gerechnet, damit auch eine Fassung über die lokale Uhr (`getDate()`) rot wird, nicht nur die UTC-Rechnung.
+    inZone("America/New_York", () => {
+      const nachMitternacht = new Date(Date.UTC(2026, 11, 3, 23, 30));
+      expect(lerntagIn(0, nachMitternacht)).toBe("2026-12-04");
+      expect(lerntagIn(1, nachMitternacht)).toBe("2026-12-05");
+      // Sommerzeit (22:30 UTC = 00:30 MESZ) und rückwärts über ein Monatsende, wie `auswertung-verlauf` es mit -1 nutzt.
+      expect(lerntagIn(-1, new Date(Date.UTC(2027, 6, 31, 22, 30)))).toBe("2027-07-31");
+      // Über ein Jahresende und mitten am Tag (beide Kalender gleich).
+      expect(lerntagIn(30, new Date(Date.UTC(2026, 11, 3, 12, 0)))).toBe("2027-01-02");
+    });
+  });
+
+  it("nennt den Wochentag der Lernwoche, nicht den der UTC (B-1470)", () => {
+    // Sonntag, 18.07.2027 23:30 UTC ist Montag in deutscher Zeit. Rot mit `getUTCDay()`: das wäre 0.
+    inZone("America/New_York", () => {
+      expect(wochentagImLerntag(new Date(Date.UTC(2027, 6, 18, 23, 30)))).toBe(1);
+      expect(wochentagImLerntag(new Date(Date.UTC(2027, 6, 18, 12, 0)))).toBe(0);
+    });
   });
 
   it("schickt den Beginn eines Tags als Mitternacht deutscher Zeit", () => {

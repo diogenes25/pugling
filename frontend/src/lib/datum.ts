@@ -158,6 +158,21 @@ export function tagDanach(tag: string): string {
   return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + 1)).toISOString().slice(0, 10);
 }
 
+/**
+ * Der Lerntag in `tage` Tagen („heute + n“) als `DateOnly`-Text – das Datum, das der Server für diesen Tag nennt. Nicht
+ * `Date.now() + n·24 h` mit `toISOString()`: das ist der UTC-Tag und zwischen 0 und 1 Uhr deutscher Zeit ein Tag zu
+ * früh (B-1470). Erst der heutige Lerntag, dann reine Tagesrechnung wie in `tagDanach`.
+ */
+export function lerntagIn(tage: number, jetzt: Date = new Date(), zone: string = LERNTAG_ZONE): string {
+  const m = NUR_TAG.exec(heuteImLerntag(jetzt, zone))!;
+  return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + tage)).toISOString().slice(0, 10);
+}
+
+/** Der Wochentag des heutigen Lerntags, 0 = Sonntag wie `getDay()` – in deutscher Zeit, nicht `getUTCDay()` (B-1470). */
+export function wochentagImLerntag(jetzt: Date = new Date(), zone: string = LERNTAG_ZONE): number {
+  return new Date(`${heuteImLerntag(jetzt, zone)}T00:00:00Z`).getUTCDay();
+}
+
 /** Mitternacht eines Wanduhr-Tags (`Date.UTC(…)` der Wanduhr) in `zone` als Augenblick (ms) – zweimal mit dem Versatz,
  * weil er um Mitternacht an einem Umstellungstag ein anderer sein kann als einen Tag davor. */
 function mitternacht(wand: number, zone: string): number {
