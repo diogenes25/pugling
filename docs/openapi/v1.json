@@ -40558,7 +40558,7 @@
               "integer",
               "string"
             ],
-            "description": "Active practice seconds.",
+            "description": "Learning seconds: active practice plus the child\u0027s finished tests (capped per question).",
             "format": "int32"
           },
           "errorKinds": {
