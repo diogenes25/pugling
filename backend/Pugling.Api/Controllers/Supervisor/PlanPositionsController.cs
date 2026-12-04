@@ -23,15 +23,8 @@ namespace Pugling.Api.Controllers.Supervisor;
 [Authorize(Roles = Roles.Supervisor)]
 [ServiceFilter(typeof(PlanOwnershipFilter))]
 public class PlanPositionsController(PuglingDbContext db, ExercisePermissionService perms, ExerciseTypeRegistry types,
-    TimeProvider time, LearningDay learningDay, PositionProgressService progress, PositionPlayService play,
-    IConfiguration configuration) : ControllerBase
+    TimeProvider time, LearningDay learningDay, PositionProgressService progress, PositionPlayService play) : ControllerBase
 {
-    /// <summary>
-    /// Switch for the lower bound on assigning (B-596), on by default. The test host and the E2E servers turn it off -
-    /// their fixtures assign two-word exercises by the hundred, like <c>RateLimiting:LoginEnabled</c> exists for their logins.
-    /// </summary>
-    public const string MinWordsOnAssignSetting = "Exercises:MinWordsOnAssignEnabled";
-
     /// <summary>
     /// A vocabulary list below <see cref="VocabularyLimits.MinWords"/> words, assigned without the adult's explicit
     /// <c>AllowShortList</c>, as a message - or <c>null</c>. Checked on assigning, not on creating: "create first, fill later"
@@ -39,8 +32,7 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
     /// </summary>
     private async Task<string?> ShortListProblemAsync(Exercise exercise, bool? allowShortList, CancellationToken ct)
     {
-        if (allowShortList == true || !configuration.GetValue(MinWordsOnAssignSetting, true)
-            || ExerciseTypeRegistry.MinWordsToAssign(types.ByKey(exercise.Type)) is not int minWords)
+        if (allowShortList == true || ExerciseTypeRegistry.MinWordsToAssign(types.ByKey(exercise.Type)) is not int minWords)
             return null;
         var words = await db.ExerciseItems.CountAsync(i => i.ExerciseId == exercise.Id, ct);
         return words >= minWords ? null

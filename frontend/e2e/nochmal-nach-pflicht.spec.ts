@@ -53,10 +53,11 @@ test("Nichts fällig führt weiter: nach erfüllter Pflicht geht es aus dem Übe
 
   const planId = await postId(request, "/api/v1/supervisor/study-plans", vater, { childId, subjectId, title: `Nochmal-Plan ${RUN}`, durationDays: 7, active: true });
   // Zuerst angelegt, also erste Position des Plans.
+  // allowShortList: die Spec rechnet mit genau diesen Wörtern; die Untergrenze (B-596) ist nicht ihr Gegenstand.
   const farbenId = await postId(request, `/api/v1/supervisor/study-plans/${planId}/positions`, vater,
-    { exerciseId: exFarben, stage: 4, cadence: "Daily", useLeitner: false });
+    { allowShortList: true, exerciseId: exFarben, stage: 4, cadence: "Daily", useLeitner: false });
   const positionId = await postId(request, `/api/v1/supervisor/study-plans/${planId}/positions`, vater,
-    { exerciseId: exVokabeln, stage: 4, cadence: "Daily", useLeitner: false });
+    { allowShortList: true, exerciseId: exVokabeln, stage: 4, cadence: "Daily", useLeitner: false });
 
   // „Nichts fällig“ selbst ist alter Server-Stand (Leitner-Fälligkeit); ihn über die Oberfläche herzustellen hieße, alle
   // Karten einer Runde zu spielen. Darum antwortet nur die Kartenliste dieser Position leer – Übersicht, Bonus-Training und

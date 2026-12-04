@@ -48,8 +48,9 @@ test("Der Vater macht schwache Wörter zur täglichen Wiederholung, das Kind sie
   const planId = await postId(request, "/api/v1/supervisor/study-plans", vater,
     { childId, subjectId, title: `Schwachplan ${RUN}`, durationDays: 7, active: true });
   const positions = `/api/v1/supervisor/study-plans/${planId}/positions`;
-  const posA = await postId(request, positions, vater, { exerciseId: exA, cadence: "Daily", stage: 4 });
-  const posB = await postId(request, positions, vater, { exerciseId: exB, cadence: "Daily", stage: 4 });
+  // allowShortList: die Spec rechnet mit genau diesen Wörtern; die Untergrenze (B-596) ist nicht ihr Gegenstand.
+  const posA = await postId(request, positions, vater, { allowShortList: true, exerciseId: exA, cadence: "Daily", stage: 4 });
+  const posB = await postId(request, positions, vater, { allowShortList: true, exerciseId: exB, cadence: "Daily", stage: 4 });
 
   // Das Kind schreibt beide Tests und liegt überall daneben – daraus entsteht der Lernstand mit schwachen Wörtern.
   const kindLogin = await request.post("/api/v1/auth/child", { data: { childId, pin } });

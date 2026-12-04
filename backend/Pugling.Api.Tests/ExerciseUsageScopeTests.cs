@@ -49,7 +49,7 @@ public class ExerciseUsageScopeTests(PuglingWebAppFactory factory) : IClassFixtu
                     direction = "front-to-back",
                     sourceLang = "en",
                     targetLang = "de",
-                    items = new[] { new { front = "bridge", back = "Brücke" } },
+                    items = TestApi.AssignableVocab.Select(w => new { front = w.Front, back = w.Back }),
                 },
             }));
 
@@ -92,7 +92,7 @@ public class ExerciseUsageScopeTests(PuglingWebAppFactory factory) : IClassFixtu
     {
         var father = await TestApi.AdultAsync(_factory);
         var (_, key) = await TestApi.CreateStoreVocabAsync(father, "castle", "Burg");
-        var exerciseId = await TestApi.CreateVocabRefExerciseAsync(father, key);
+        var exerciseId = await TestApi.CreateVocabRefExerciseAsync(father, await TestApi.AssignableKeysAsync(father, key));
         var planId = await TestApi.IdAsync(await father.PostAsJsonAsync(
             "/api/v1/supervisor/study-plans", new { childId = 1, subjectId = await TestApi.DefaultSubjectIdAsync(father), title = "Eigener Plan", durationDays = 10 }));
         (await father.PostAsJsonAsync($"/api/v1/supervisor/study-plans/{planId}/positions",
@@ -130,7 +130,7 @@ public class ExerciseUsageScopeTests(PuglingWebAppFactory factory) : IClassFixtu
                     direction = "front-to-back",
                     sourceLang = "en",
                     targetLang = "de",
-                    items = new[] { new { front = "island", back = "Insel" } },
+                    items = TestApi.AssignableVocab.Select(w => new { front = w.Front, back = w.Back }),
                 },
             }));
         // They supervise nobody - that is the precondition, not an intermediate state.
@@ -166,7 +166,7 @@ public class ExerciseUsageScopeTests(PuglingWebAppFactory factory) : IClassFixtu
     {
         var father = await TestApi.AdultAsync(_factory);
         var (_, key) = await TestApi.CreateStoreVocabAsync(father, "harbour", "Hafen");
-        var exerciseId = await TestApi.CreateVocabRefExerciseAsync(father, key);
+        var exerciseId = await TestApi.CreateVocabRefExerciseAsync(father, await TestApi.AssignableKeysAsync(father, key));
         var detail = await father.GetFromJsonAsync<JsonElement>($"/api/v1/creator/exercises/{exerciseId}");
         var seriesId = detail.GetProperty("seriesId").GetInt32();
         var seriesUnitId = detail.GetProperty("seriesUnitId").GetInt32();

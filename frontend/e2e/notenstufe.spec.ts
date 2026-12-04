@@ -43,8 +43,9 @@ test("Stufe 6: der Sohn sieht nur sein Ziel, der Vater die Zahl, Mathe bleibt oh
     });
     const planId = await postId(request, "/api/v1/supervisor/study-plans", vater,
       { childId, subjectId, title: `${fach}-Plan ${RUN}`, durationDays: 7, active: true });
+    // allowShortList: die Spec rechnet mit genau diesen Wörtern; die Untergrenze (B-596) ist nicht ihr Gegenstand (Rechnen ignoriert das Feld).
     await postId(request, `/api/v1/supervisor/study-plans/${planId}/positions`, vater,
-      { exerciseId, stage: 4, cadence: "Daily", useLeitner: false });
+      { allowShortList: true, exerciseId, stage: 4, cadence: "Daily", useLeitner: false });
   };
   await fachPlan("Englisch", "vocabulary");
   await fachPlan("Mathe", "arithmetic");

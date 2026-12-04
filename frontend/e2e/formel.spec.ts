@@ -47,8 +47,9 @@ test("Formel: gesetzt auf der Karte, als „Formel“ angesagt", async ({ page, 
   });
   const planId = await postId(request, "/api/v1/supervisor/study-plans", headers,
     { childId, subjectId, title: `Formel-Plan ${RUN}`, durationDays: 7, active: true });
+  // allowShortList: die Spec rechnet mit genau diesen Wörtern; die Untergrenze (B-596) ist nicht ihr Gegenstand.
   await postId(request, `/api/v1/supervisor/study-plans/${planId}/positions`, headers,
-    { exerciseId, stage: 4, cadence: "Daily", useLeitner: false, orderStrategy: "Serial" });
+    { allowShortList: true, exerciseId, stage: 4, cadence: "Daily", useLeitner: false, orderStrategy: "Serial" });
 
   await sohnLogin(page, { id: String(childId), pin: childPin });
   await pfadStart(page, "test");
@@ -153,7 +154,7 @@ test("Formel: der Vater sieht sie im Editor und im Testmodus, der Sohn auf der K
   const planId = await postId(request, "/api/v1/supervisor/study-plans", headers,
     { childId, subjectId, title: `Editor-Plan ${RUN}`, durationDays: 7, active: true });
   await postId(request, `/api/v1/supervisor/study-plans/${planId}/positions`, headers,
-    { exerciseId, stage: 4, cadence: "Daily", useLeitner: false, orderStrategy: "Serial" });
+    { allowShortList: true, exerciseId, stage: 4, cadence: "Daily", useLeitner: false, orderStrategy: "Serial" });
   await page.evaluate(() => localStorage.clear());
   await sohnLogin(page, { id: String(childId), pin: childPin });
   await pfadStart(page, "test");

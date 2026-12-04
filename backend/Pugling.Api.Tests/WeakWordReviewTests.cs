@@ -200,7 +200,9 @@ public class WeakWordReviewTests(PuglingWebAppFactory factory) : IClassFixture<P
         using (var scope = factory.Services.CreateScope())
             sourceExercise = scope.ServiceProvider.GetRequiredService<PuglingDbContext>().ExerciseItems
                 .Where(i => i.VocabularyId == s.WordsA[0]).Select(i => i.ExerciseId).First();
-        (await s.Father.PostAsJsonAsync($"/api/v1/supervisor/study-plans/{s.PlanId}/positions", new { exerciseId = sourceExercise })).EnsureSuccessStatusCode();
+        // `allowShortList`: the conflict needs the source to hold exactly these three words (B-1454).
+        (await s.Father.PostAsJsonAsync($"/api/v1/supervisor/study-plans/{s.PlanId}/positions",
+            new { exerciseId = sourceExercise, allowShortList = true })).EnsureSuccessStatusCode();
 
         await AssertProblemAsync(await PostAsync(s, [.. s.WordsA]), HttpStatusCode.Conflict, "review_already_in_plan");
     }

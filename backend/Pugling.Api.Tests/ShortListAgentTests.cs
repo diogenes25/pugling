@@ -6,10 +6,9 @@ namespace Pugling.Api.Tests;
 
 /// <summary>
 /// B-1450/B-1451: the agent's two ways of assigning meet the lower bound of B-596 (a vocabulary list below five words is
-/// assigned only with <c>AllowShortList</c>). Run against <see cref="WordLimitWebAppFactory"/>: the standard factory switches
-/// the bound off, and with it every agent path would pass whatever the agent sends.
+/// assigned only with <c>AllowShortList</c>).
 /// </summary>
-public class ShortListAgentTests(WordLimitWebAppFactory factory) : IClassFixture<WordLimitWebAppFactory>
+public class ShortListAgentTests(PuglingWebAppFactory factory) : IClassFixture<PuglingWebAppFactory>
 {
     private HttpClient Authenticated() =>
         factory.CreateDefaultClient(AuthHandler.Standalone(new PuglingClientOptions

@@ -42,8 +42,9 @@ test("Tagesziel geschafft, Wochenziel offen: Kiste verdient und Bonus-Training o
 
   const planId = await postId(request, "/api/v1/supervisor/study-plans", vater, { childId, subjectId, title: `Kisten-Plan ${RUN}`, durationDays: 7, active: true });
   const positions = `/api/v1/supervisor/study-plans/${planId}/positions`;
-  const tagId = await postId(request, positions, vater, { exerciseId: exTag, stage: 4, cadence: "Daily", useLeitner: false });
-  await postId(request, positions, vater, { exerciseId: exWoche, stage: 4, cadence: "Weekly", useLeitner: false });
+  // allowShortList: die Spec rechnet mit genau diesen Wörtern; die Untergrenze (B-596) ist nicht ihr Gegenstand.
+  const tagId = await postId(request, positions, vater, { allowShortList: true, exerciseId: exTag, stage: 4, cadence: "Daily", useLeitner: false });
+  await postId(request, positions, vater, { allowShortList: true, exerciseId: exWoche, stage: 4, cadence: "Weekly", useLeitner: false });
 
   await sohnLogin(page, { id: String(childId), pin });
   await expect(page.getByText("🔒 Erst die Tagesziele – dann öffnet das Bonus-Training.")).toBeVisible();

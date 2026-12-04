@@ -69,6 +69,9 @@ public class SharedLibraryScenarioTests(PuglingWebAppFactory factory) : IClassFi
                     {
                         new { front = "sustainability", back = "Nachhaltigkeit" },
                         new { front = "pollution", back = "Umweltverschmutzung" },
+                        new { front = "climate", back = "Klima" },
+                        new { front = "recycling", back = "Wiederverwertung" },
+                        new { front = "energy", back = "Energie" },
                     },
                 },
             }));

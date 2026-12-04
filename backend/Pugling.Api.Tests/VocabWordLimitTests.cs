@@ -1,38 +1,18 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
-using Pugling.Api.Controllers.Supervisor;
 using Pugling.Api.Data;
 using Pugling.Api.Models;
 
 namespace Pugling.Api.Tests;
 
 /// <summary>
-/// The standard factories switch the lower bound on assigning off (their fixtures assign two-word exercises); this one keeps
-/// the production rule for <see cref="VocabWordLimitTests"/>.
-/// </summary>
-public sealed class WordLimitWebAppFactory : PuglingWebAppFactoryBase
-{
-    /// <inheritdoc />
-    protected override string EnvironmentName => "Development";
-
-    /// <inheritdoc />
-    protected override void ConfigureFactory(IWebHostBuilder builder)
-    {
-        builder.UseSetting("RateLimiting:LoginEnabled", "false");
-        builder.UseSetting("Scoring:TimeSlotsEnabled", "false");
-        builder.UseSetting(PlanPositionsController.MinWordsOnAssignSetting, "true");
-    }
-}
-
-/// <summary>
 /// B-596: a vocabulary exercise holds 5 to 10 words. Above 10 no creator route lets it GROW (an existing longer one stays
 /// storable at its length); below 5 it is assigned only on an explicit <c>allowShortList</c>. Words are counted, not cards,
 /// and the weak-word review (up to 25 words, built by a service) is exempt. Each case names the change that turns it red.
 /// </summary>
-public class VocabWordLimitTests(WordLimitWebAppFactory factory) : IClassFixture<WordLimitWebAppFactory>
+public class VocabWordLimitTests(PuglingWebAppFactory factory) : IClassFixture<PuglingWebAppFactory>
 {
     private sealed record Unit(HttpClient Father, int SubjectId, int SeriesId, int UnitId)
     {

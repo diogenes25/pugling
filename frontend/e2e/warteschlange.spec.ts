@@ -46,9 +46,10 @@ test("Der Block „Was steht an?“ nennt Pflicht mit Preis, Kür und Mission un
   const planId = await postId(request, "/api/v1/supervisor/study-plans", vater,
     { childId, subjectId, title: `Schlangen-Plan ${RUN}`, durationDays: 7, active: true });
   const positions = `/api/v1/supervisor/study-plans/${planId}/positions`;
+  // allowShortList: die Spec rechnet mit genau diesen Wörtern; die Untergrenze (B-596) ist nicht ihr Gegenstand.
   const pflichtId = await postId(request, positions, vater,
-    { exerciseId: pflichtUebung, stage: 4, cadence: "Daily", useLeitner: true, penaltyCoins: 15 });
-  await postId(request, positions, vater, { exerciseId: kuerUebung, stage: 4, cadence: "None", useLeitner: true });
+    { allowShortList: true, exerciseId: pflichtUebung, stage: 4, cadence: "Daily", useLeitner: true, penaltyCoins: 15 });
+  await postId(request, positions, vater, { allowShortList: true, exerciseId: kuerUebung, stage: 4, cadence: "None", useLeitner: true });
   const MISSION = `Fünf richtig ${RUN}`;
   await postId(request, `/api/v1/supervisor/children/${childId}/missions`, vater,
     { title: MISSION, metric: "CorrectReviews", target: 5, period: "Daily", rewardPoints: 0 });

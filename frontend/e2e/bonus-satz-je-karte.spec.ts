@@ -45,8 +45,9 @@ test("Übersicht sagt „bis zu“, jede Karte nennt ihren eigenen Satz", async 
 
   const planId = await postId(request, "/api/v1/supervisor/study-plans", vater,
     { childId, subjectId, title: `Satz-Plan ${RUN}`, durationDays: 7, active: true });
+  // allowShortList: die Spec rechnet mit genau diesen Wörtern; die Untergrenze (B-596) ist nicht ihr Gegenstand.
   const positionId = await postId(request, `/api/v1/supervisor/study-plans/${planId}/positions`, vater,
-    { exerciseId: exVokabeln, stage: 4, cadence: "Daily", useLeitner: false });
+    { allowShortList: true, exerciseId: exVokabeln, stage: 4, cadence: "Daily", useLeitner: false });
 
   // Die Pflicht über die API erfüllen, damit das Bonus-Training offen ist.
   const kindLogin = await request.post("/api/v1/auth/child", { data: { childId, pin } });

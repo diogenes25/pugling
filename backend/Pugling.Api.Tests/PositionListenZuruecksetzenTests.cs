@@ -21,7 +21,7 @@ public class PositionListenZuruecksetzenTests(PuglingWebAppFactory factory) : IC
     {
         var father = await TestApi.AdultAsync(factory);
         var planId = await TestApi.CreateEmptyPlanAsync(father);
-        var exerciseId = await TestApi.CreateVocabExerciseAsync(father);
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, TestApi.AssignableVocab);
         var id = await TestApi.IdAsync(await father.PostAsJsonAsync($"/api/v1/supervisor/study-plans/{planId}/positions",
             new
             {
@@ -48,7 +48,7 @@ public class PositionListenZuruecksetzenTests(PuglingWebAppFactory factory) : IC
     {
         var father = await TestApi.AdultAsync(factory);
         var planId = await TestApi.CreateEmptyPlanAsync(father);
-        var exerciseId = await TestApi.CreateVocabExerciseAsync(father);
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, TestApi.AssignableVocab);
 
         var res = await father.PostAsJsonAsync($"/api/v1/supervisor/study-plans/{planId}/positions",
             new { exerciseId, boxIntervalDays = Array.Empty<int>(), stageSchedule = Array.Empty<object>() });
@@ -67,7 +67,7 @@ public class PositionListenZuruecksetzenTests(PuglingWebAppFactory factory) : IC
     {
         var father = await TestApi.AdultAsync(factory);
         var planId = await TestApi.CreateEmptyPlanAsync(father);
-        var exerciseId = await TestApi.CreateVocabExerciseAsync(father);
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, TestApi.AssignableVocab);
         var id = await TestApi.IdAsync(await father.PostAsJsonAsync($"/api/v1/supervisor/study-plans/{planId}/positions",
             new { exerciseId, boxIntervalDays = new[] { 0, 2, 5 } }));
 

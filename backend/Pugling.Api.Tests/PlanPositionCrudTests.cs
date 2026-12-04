@@ -59,7 +59,7 @@ public class PlanPositionCrudTests(PuglingWebAppFactory factory) : IClassFixture
         var father = await TestApi.AdultAsync(_factory);
         var (_, k1) = await TestApi.CreateStoreVocabAsync(father, "spring", "Frühling");
         var (_, k2) = await TestApi.CreateStoreVocabAsync(father, "autumn", "Herbst");
-        var exerciseId = await TestApi.CreateVocabRefExerciseAsync(father, k1, k2);
+        var exerciseId = await TestApi.CreateVocabRefExerciseAsync(father, await TestApi.AssignableKeysAsync(father, k1, k2));
         var planId = await EmptyPlanAsync(father);
 
         // The supervisor creates the position on the global exercise (Leitner, typed stage).
@@ -87,7 +87,7 @@ public class PlanPositionCrudTests(PuglingWebAppFactory factory) : IClassFixture
     {
         var father = await TestApi.AdultAsync(_factory);
         var (_, key) = await TestApi.CreateStoreVocabAsync(father, "winter", "Winter");
-        var exerciseId = await TestApi.CreateVocabRefExerciseAsync(father, key);
+        var exerciseId = await TestApi.CreateVocabRefExerciseAsync(father, await TestApi.AssignableKeysAsync(father, key));
         var planId = await EmptyPlanAsync(father);
 
         // Unplayed → deletable.
@@ -146,6 +146,8 @@ public class PlanPositionCrudTests(PuglingWebAppFactory factory) : IClassFixture
                         new { front = "a", back = "1" },
                         new { front = "b", back = "2" },
                         new { front = "c", back = "3" },
+                        new { front = "d", back = "4" },
+                        new { front = "e", back = "5" },
                     },
                 },
             }));
@@ -189,7 +191,7 @@ public class PlanPositionCrudTests(PuglingWebAppFactory factory) : IClassFixture
     {
         var father = await TestApi.AdultAsync(_factory);
         var (_, key) = await TestApi.CreateStoreVocabAsync(father, "summer", "Sommer");
-        var exerciseId = await TestApi.CreateVocabRefExerciseAsync(father, key);
+        var exerciseId = await TestApi.CreateVocabRefExerciseAsync(father, await TestApi.AssignableKeysAsync(father, key));
         var planId = await EmptyPlanAsync(father);
         var posId = await TestApi.IdAsync(await father.PostAsJsonAsync(
             $"/api/v1/supervisor/study-plans/{planId}/positions", new { exerciseId, useLeitner = true, stage = (int)TestStage.FreeText }));
@@ -215,7 +217,7 @@ public class PlanPositionCrudTests(PuglingWebAppFactory factory) : IClassFixture
     {
         var father = await TestApi.AdultAsync(_factory);
         var (_, key) = await TestApi.CreateStoreVocabAsync(father, "winter", "Winter");
-        var exerciseId = await TestApi.CreateVocabRefExerciseAsync(father, key);
+        var exerciseId = await TestApi.CreateVocabRefExerciseAsync(father, await TestApi.AssignableKeysAsync(father, key));
         var planId = await EmptyPlanAsync(father);
         await TestApi.IdAsync(await father.PostAsJsonAsync(
             $"/api/v1/supervisor/study-plans/{planId}/positions", new { exerciseId, useLeitner = true, stage = (int)TestStage.FreeText }));
@@ -239,7 +241,7 @@ public class PlanPositionCrudTests(PuglingWebAppFactory factory) : IClassFixture
     public async Task Position_SchwelleAusserhalbProzent_WirdAbgewiesen(int goalThreshold)
     {
         var father = await TestApi.AdultAsync(_factory);
-        var exerciseId = await TestApi.CreateVocabExerciseAsync(father);
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, TestApi.AssignableVocab);
         var planId = await EmptyPlanAsync(father);
         var url = $"/api/v1/supervisor/study-plans/{planId}/positions";
 
@@ -304,7 +306,7 @@ public class PlanPositionCrudTests(PuglingWebAppFactory factory) : IClassFixture
 
         // A type that DOES have a typed stage (vocabulary) is unaffected - the same setting still works there, on a typed
         // stage (without one it would fall on self-assessment, which B-552 refuses for a reason of its own).
-        var vocabId = await TestApi.CreateVocabExerciseAsync(father);
+        var vocabId = await TestApi.CreateVocabExerciseAsync(father, TestApi.AssignableVocab);
         var vocabPos = await father.PostAsJsonAsync(url, new { exerciseId = vocabId, requireTypedTest = true, stage = 4 });
         Assert.Equal(HttpStatusCode.Created, vocabPos.StatusCode);
     }
@@ -314,7 +316,7 @@ public class PlanPositionCrudTests(PuglingWebAppFactory factory) : IClassFixture
     {
         // The single view of the position (a C3 coverage gap): only the list was covered so far.
         var father = await TestApi.AdultAsync(_factory);
-        var exerciseId = await TestApi.CreateVocabExerciseAsync(father);
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, TestApi.AssignableVocab);
         var planId = await EmptyPlanAsync(father);
         var url = $"/api/v1/supervisor/study-plans/{planId}/positions";
         var posId = await TestApi.IdAsync(await father.PostAsJsonAsync(url, new { exerciseId, stage = 2 }));
@@ -340,7 +342,7 @@ public class PlanPositionCrudTests(PuglingWebAppFactory factory) : IClassFixture
     {
         var father = await TestApi.AdultAsync(_factory);
         var (_, key) = await TestApi.CreateStoreVocabAsync(father, "meadow", "Wiese");
-        var exerciseId = await TestApi.CreateVocabRefExerciseAsync(father, 15, key);
+        var exerciseId = await TestApi.CreateVocabRefExerciseAsync(father, 15, await TestApi.AssignableKeysAsync(father, key));
         var planId = await EmptyPlanAsync(father);
 
         // No pointsGoalMet in the request: the recommendation has to fill the gap.
@@ -363,7 +365,7 @@ public class PlanPositionCrudTests(PuglingWebAppFactory factory) : IClassFixture
     {
         var father = await TestApi.AdultAsync(_factory);
         var (_, key) = await TestApi.CreateStoreVocabAsync(father, "pasture", "Weide");
-        var exerciseId = await TestApi.CreateVocabRefExerciseAsync(father, 15, key);
+        var exerciseId = await TestApi.CreateVocabRefExerciseAsync(father, 15, await TestApi.AssignableKeysAsync(father, key));
         var planId = await EmptyPlanAsync(father);
 
         var eigen = await (await father.PostAsJsonAsync(
@@ -383,7 +385,7 @@ public class PlanPositionCrudTests(PuglingWebAppFactory factory) : IClassFixture
     {
         var father = await TestApi.AdultAsync(_factory);
         var (_, key) = await TestApi.CreateStoreVocabAsync(father, "windmill", "Windmühle");
-        var exerciseId = await TestApi.CreateVocabRefExerciseAsync(father, 100_000, key);
+        var exerciseId = await TestApi.CreateVocabRefExerciseAsync(father, 100_000, await TestApi.AssignableKeysAsync(father, key));
         var planId = await EmptyPlanAsync(father);
         var url = $"/api/v1/supervisor/study-plans/{planId}/positions";
 
@@ -417,8 +419,8 @@ public class PlanPositionCrudTests(PuglingWebAppFactory factory) : IClassFixture
 
         // Two exercises that differ only in their suggestion - one plausible, one beyond every bound. Without BOTH
         // cases the test could not tell "passed through" from "computed as effective".
-        var brauchbar = await TestApi.CreateVocabRefExerciseAsync(father, 30, key);
-        var unsinnig = await TestApi.CreateVocabRefExerciseAsync(father, 100_000, key);
+        var brauchbar = await TestApi.CreateVocabRefExerciseAsync(father, 30, await TestApi.AssignableKeysAsync(father, key));
+        var unsinnig = await TestApi.CreateVocabRefExerciseAsync(father, 100_000, await TestApi.AssignableKeysAsync(father, key));
 
         var zeilen = await KatalogZeilenAsync(father);
 
@@ -436,7 +438,7 @@ public class PlanPositionCrudTests(PuglingWebAppFactory factory) : IClassFixture
         // (`PlanPositions.test.ts`), where the form no longer decides anything - without this case the coverage
         // would have been lost when the rule moved. `0` is falsy in JS anyway, `-5` is not: it is the only case where
         // the lower bound matters at all.
-        var negativ = await TestApi.CreateVocabRefExerciseAsync(father, -5, key);
+        var negativ = await TestApi.CreateVocabRefExerciseAsync(father, -5, await TestApi.AssignableKeysAsync(father, key));
         var c = (await KatalogZeilenAsync(father))
             .Single(z => z.GetProperty("id").GetInt32() == negativ);
         Assert.Equal(-5, c.GetProperty("rewardPoints").GetInt32());
@@ -453,7 +455,7 @@ public class PlanPositionCrudTests(PuglingWebAppFactory factory) : IClassFixture
     {
         var father = await TestApi.AdultAsync(_factory);
         var (_, key) = await TestApi.CreateStoreVocabAsync(father, "lighthouse", "Leuchtturm");
-        var exerciseId = await TestApi.CreateVocabRefExerciseAsync(father, 100_000, key);
+        var exerciseId = await TestApi.CreateVocabRefExerciseAsync(father, 100_000, await TestApi.AssignableKeysAsync(father, key));
         var planId = await EmptyPlanAsync(father);
 
 
@@ -473,7 +475,7 @@ public class PlanPositionCrudTests(PuglingWebAppFactory factory) : IClassFixture
         // defect injection. Only here does the test make good on its own doc comment: "each side right on its own and
         // still apart".
         var (_, key2) = await TestApi.CreateStoreVocabAsync(father, "anchor", "Anker");
-        var plausibel = await TestApi.CreateVocabRefExerciseAsync(father, 35, key2);
+        var plausibel = await TestApi.CreateVocabRefExerciseAsync(father, 35, await TestApi.AssignableKeysAsync(father, key2));
         var vorschlag2 = (await KatalogZeilenAsync(father))
             .Single(z => z.GetProperty("id").GetInt32() == plausibel)
             .GetProperty("suggestedGoalPoints").GetInt32();
@@ -513,7 +515,7 @@ public class PlanPositionCrudTests(PuglingWebAppFactory factory) : IClassFixture
     {
         var father = await TestApi.AdultAsync(_factory);
         var (_, key) = await TestApi.CreateStoreVocabAsync(father, "harvest", "Ernte");
-        var exerciseId = await TestApi.CreateVocabRefExerciseAsync(father, 0, key);
+        var exerciseId = await TestApi.CreateVocabRefExerciseAsync(father, 0, await TestApi.AssignableKeysAsync(father, key));
         var planId = await EmptyPlanAsync(father);
 
         var position = await (await father.PostAsJsonAsync(
@@ -531,8 +533,8 @@ public class PlanPositionCrudTests(PuglingWebAppFactory factory) : IClassFixture
     public async Task Spaetere_Aenderung_Der_Empfehlung_Verschiebt_Bestehende_Positionen_Nicht()
     {
         var father = await TestApi.AdultAsync(_factory);
-        var (vocabId, key) = await TestApi.CreateStoreVocabAsync(father, "orchard", "Obstgarten");
-        var exerciseId = await TestApi.CreateVocabRefExerciseAsync(father, 15, key);
+        var (_, key) = await TestApi.CreateStoreVocabAsync(father, "orchard", "Obstgarten");
+        var exerciseId = await TestApi.CreateVocabRefExerciseAsync(father, 15, await TestApi.AssignableKeysAsync(father, key));
         var planId = await EmptyPlanAsync(father);
         var url = $"/api/v1/supervisor/study-plans/{planId}/positions";
         var posId = await TestApi.IdAsync(await father.PostAsJsonAsync(url, new { exerciseId, stage = 2 }));
@@ -542,13 +544,17 @@ public class PlanPositionCrudTests(PuglingWebAppFactory factory) : IClassFixture
         var detail = await father.GetFromJsonAsync<JsonElement>($"/api/v1/creator/exercises/{exerciseId}");
         var seriesId = detail.GetProperty("seriesId").GetInt32();
         var unitId = detail.GetProperty("seriesUnitId").GetInt32();
+        // All words, in order: the planned exercise may not lose any (exercise_items_locked).
+        var refs = (await father.GetFromJsonAsync<List<JsonElement>>(
+                $"/api/v1/creator/textbook-series/{seriesId}/units/{unitId}/vocabulary/{exerciseId}/items"))!
+            .Select(i => new { vocabularyId = i.GetProperty("vocabularyId").GetInt32() });
         var geaendert = await father.PutAsJsonAsync(
             $"/api/v1/creator/textbook-series/{seriesId}/units/{unitId}/vocabulary/{exerciseId}", new
             {
                 title = "Vokabeln (Store)",
                 orderIndex = 1,
                 rewardPoints = 99,
-                config = new { direction = "front-to-back", refs = new[] { new { vocabularyId = vocabId } } },
+                config = new { direction = "front-to-back", refs },
             });
         Assert.True(geaendert.IsSuccessStatusCode, await geaendert.Content.ReadAsStringAsync());
         // The precondition, asserted rather than staged: without this the test would stay green even if the
@@ -567,7 +573,7 @@ public class PlanPositionCrudTests(PuglingWebAppFactory factory) : IClassFixture
     {
         var father = await TestApi.AdultAsync(_factory);
         var (_, key) = await TestApi.CreateStoreVocabAsync(father, "meadow", "Wiese");
-        var exerciseId = await TestApi.CreateVocabRefExerciseAsync(father, key);
+        var exerciseId = await TestApi.CreateVocabRefExerciseAsync(father, await TestApi.AssignableKeysAsync(father, key));
         var planId = await EmptyPlanAsync(father);
         var url = $"/api/v1/supervisor/study-plans/{planId}/positions";
 

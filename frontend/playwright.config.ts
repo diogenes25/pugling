@@ -101,9 +101,6 @@ export default defineConfig({
         // Sonntag ohne Pflicht aus (wie im In-Process-TestServer): seit B-1022 zeigt die Arcade an einem pflichtfreien
         // Tag keine Frist, und `pfad.spec.ts` prüft sie – sonntags wäre die Suite sonst rot, je nach Wochentag des Laufs.
         LearningDay__SundayFree: "false",
-        // B-596-Untergrenze aus (wie im In-Process-TestServer): die Specs weisen Zwei-Wort-Übungen zu. Die Rückfrage im
-        // Vater-Web prüft `PlanPositionsAdd.test.tsx`, die Regel selbst `VocabWordLimitTests`.
-        Exercises__MinWordsOnAssignEnabled: "false",
         // Die Familie mit scharfem Tagesplan und heutigen Aufgaben (B-1301, `PlannerChildSeed`): über die API nicht herstellbar,
         // weil der Stichtag alle Pläne löscht, bevor er den heutigen baut. Eigene Familie – der Startzustand der übrigen Specs
         // bleibt, wie er war. Liest nur `tagesplan-eingriff.spec.ts`.

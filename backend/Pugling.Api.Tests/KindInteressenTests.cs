@@ -445,8 +445,9 @@ public class KindInteressenTests(PuglingWebAppFactory factory) : IClassFixture<P
         }));
         var positionId = await TestApi.IdAsync(await father.PostAsJsonAsync(
             $"/api/v1/supervisor/study-plans/{planId}/positions",
-            // Stage 2 = SelfAssess: the solution is visible anyway, so an image is allowed there.
-            new { exerciseId, order = 1, cadence = "Daily", goalThreshold = 1, pointsGoalMet = 5, stage = 2 }));
+            // Stage 2 = SelfAssess: the solution is visible anyway, so an image is allowed there. `allowShortList`: one
+            // word and its image, a short list on purpose (B-1454).
+            new { exerciseId, order = 1, cadence = "Daily", goalThreshold = 1, pointsGoalMet = 5, stage = 2, allowShortList = true }));
 
         return new MediaScenario(childId, planId, positionId);
     }

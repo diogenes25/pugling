@@ -42,8 +42,9 @@ test("Sohn liest nach jeder Antwort den Sprung des Wissensgrads und sieht die WÃ
   });
   const planId = await postId(request, "/api/v1/supervisor/study-plans", headers,
     { childId, subjectId, title: `Wissen-Plan ${RUN}`, durationDays: 7, active: true });
+  // allowShortList: die Spec rechnet mit genau diesen WÃ¶rtern; die Untergrenze (B-596) ist nicht ihr Gegenstand.
   await postId(request, `/api/v1/supervisor/study-plans/${planId}/positions`, headers,
-    { exerciseId, stage: 4, cadence: "Daily", useLeitner: false, orderStrategy: "Serial" });
+    { allowShortList: true, exerciseId, stage: 4, cadence: "Daily", useLeitner: false, orderStrategy: "Serial" });
 
   await sohnLogin(page, { id: String(childId), pin: childPin });
   await pfadStart(page, "practice");

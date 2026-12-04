@@ -920,8 +920,8 @@ Response — `HTTP 201`:
         "alternatives": [
           "Guten Tag"
         ],
-        "vocabularyId": 26,
-        "_self": "/api/v1/creator/vocabulary/26"
+        "vocabularyId": 28,
+        "_self": "/api/v1/creator/vocabulary/28"
       },
       {
         "source": "Thank you",
@@ -929,8 +929,8 @@ Response — `HTTP 201`:
         "alternatives": [
           "Vielen Dank"
         ],
-        "vocabularyId": 27,
-        "_self": "/api/v1/creator/vocabulary/27"
+        "vocabularyId": 29,
+        "_self": "/api/v1/creator/vocabulary/29"
       }
     ]
   },

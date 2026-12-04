@@ -51,8 +51,9 @@ test("Bei vollem Bonus-Deckel wartet eine Übung fester Form bis morgen, Vokabel
   });
 
   const planId = await postId(request, "/api/v1/supervisor/study-plans", vater, { childId, subjectId, title: `Deckel-Plan ${RUN}`, durationDays: 7, active: true });
+  // allowShortList: die Spec rechnet mit genau diesen Wörtern; die Untergrenze (B-596) ist nicht ihr Gegenstand.
   const positionId = await postId(request, `/api/v1/supervisor/study-plans/${planId}/positions`, vater,
-    { exerciseId: exVokabeln, stage: 4, cadence: "Daily", useLeitner: false });
+    { allowShortList: true, exerciseId: exVokabeln, stage: 4, cadence: "Daily", useLeitner: false });
 
   // Der eigene Deckel des Kindes: klein genug, dass eine Rechen-Übung ihn füllt.
   const cap = await request.patch(`/api/v1/supervisor/children/${childId}`, { headers: vater, data: { bonusDailyCoinCap: 4 } });

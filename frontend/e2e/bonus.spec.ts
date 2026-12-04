@@ -45,8 +45,9 @@ test("Das Bonus-Training öffnet nach der Tagespflicht, zahlt eine getippte Übu
   });
 
   const planId = await postId(request, "/api/v1/supervisor/study-plans", vater, { childId, subjectId, title: `Bonus-Plan ${RUN}`, durationDays: 7, active: true });
+  // allowShortList: die Spec rechnet mit genau diesen Wörtern; die Untergrenze (B-596) ist nicht ihr Gegenstand.
   const positionId = await postId(request, `/api/v1/supervisor/study-plans/${planId}/positions`, vater,
-    { exerciseId: exVokabeln, stage: 4, cadence: "Daily", useLeitner: false });
+    { allowShortList: true, exerciseId: exVokabeln, stage: 4, cadence: "Daily", useLeitner: false });
 
   // Vor der Pflicht: der Einstieg steht gesperrt unter dem Pfad.
   await sohnLogin(page, { id: String(childId), pin });

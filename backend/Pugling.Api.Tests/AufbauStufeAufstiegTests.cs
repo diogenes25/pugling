@@ -236,7 +236,7 @@ public class AufbauStufeAufstiegTests(BerlinWebAppFactory factory) : IClassFixtu
         await TestAsync(p.Child, p, "3");
         Assert.Equal([1, 1], AttemptsOf(p.PositionId).Select(a => a.BuildLevel));
 
-        var exerciseId = await TestApi.CreateVocabExerciseAsync(p.Father, "en", "de", [("dog", "Hund")]);
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(p.Father, TestApi.AssignableVocab);
         var free = await TestApi.IdAsync(await p.Father.PostAsJsonAsync(
             $"/api/v1/supervisor/study-plans/{p.PlanId}/positions", new { exerciseId, cadence = "None" }));
         var started = await p.Child.PostAsJsonAsync($"/api/v1/student/study-plans/{p.PlanId}/positions/{free}/tests", new { });

@@ -40,7 +40,7 @@ public class ReiheFachwechselTests(PuglingWebAppFactory factory) : IClassFixture
             orderIndex = 1,
             rewardPoints = 10,
             categoryId,
-            config = new { direction = "front-to-back", sourceLang = "en", targetLang = "de", items = new[] { new { front = "hello", back = "hallo" } } },
+            config = new { direction = "front-to-back", sourceLang = "en", targetLang = "de", items = TestApi.AssignableVocab.Select(w => new { front = w.Front, back = w.Back }) },
             grammarTopicIds = topicIds ?? [],
         }));
 
@@ -49,7 +49,7 @@ public class ReiheFachwechselTests(PuglingWebAppFactory factory) : IClassFixture
         title,
         orderIndex = 1,
         rewardPoints = 10,
-        config = new { direction = "front-to-back", sourceLang = "en", targetLang = "de", items = new[] { new { front = "hello", back = "hallo" } } },
+        config = new { direction = "front-to-back", sourceLang = "en", targetLang = "de", items = TestApi.AssignableVocab.Select(w => new { front = w.Front, back = w.Back }) },
         grammarTopicIds = topicIds,
     };
 
@@ -207,7 +207,7 @@ public class ReiheFachwechselTests(PuglingWebAppFactory factory) : IClassFixture
                 orderIndex = 1,
                 rewardPoints = 10,
                 categoryId = category,
-                config = new { direction = "front-to-back", sourceLang = "en", targetLang = "de", items = new[] { new { front = "hello", back = "hallo" } } },
+                config = new { direction = "front-to-back", sourceLang = "en", targetLang = "de", items = TestApi.AssignableVocab.Select(w => new { front = w.Front, back = w.Back }) },
                 grammarTopicIds = Array.Empty<int>()
             }));
         var (planId, positionId) = TestApi.SeedLeitnerPosition(factory, exerciseId, stage: 1);
@@ -226,7 +226,7 @@ public class ReiheFachwechselTests(PuglingWebAppFactory factory) : IClassFixture
             orderIndex = 1,
             rewardPoints = 10,
             categoryId = (int?)null,
-            config = new { direction = "front-to-back", sourceLang = "en", targetLang = "de", items = new[] { new { front = "hello", back = "hallo" } } },
+            config = new { direction = "front-to-back", sourceLang = "en", targetLang = "de", items = TestApi.AssignableVocab.Select(w => new { front = w.Front, back = w.Back }) },
             grammarTopicIds = Array.Empty<int>(),
         });
         Assert.Equal(HttpStatusCode.OK, put.StatusCode);

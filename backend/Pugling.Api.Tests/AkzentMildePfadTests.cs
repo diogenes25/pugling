@@ -123,7 +123,8 @@ public class AkzentMildePfadTests(PuglingWebAppFactory factory) : IClassFixture<
     public async Task Neue_Position_Ist_Mild_Und_Abschaltbar()
     {
         var father = await TestApi.AdultAsync(factory);
-        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, ("plage", "Strand"));
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father,
+            ("plage", "Strand"), ("mer", "Meer"), ("soleil", "Sonne"), ("sable", "Sand"), ("vague", "Welle"));
         var planId = await TestApi.CreateEmptyPlanAsync(father);
         var created = await father.PostAsJsonAsync($"/api/v1/supervisor/study-plans/{planId}/positions",
             new { exerciseId });

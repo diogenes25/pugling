@@ -40,8 +40,9 @@ test("Die Startseite zeigt die Pflichten nach Fach, und „Los“ führt in den 
   });
   const PLAN = `Tagessicht-Plan ${RUN}`;
   const planId = await postId(request, "/api/v1/supervisor/study-plans", vater, { childId, subjectId, title: PLAN, durationDays: 7, active: true });
+  // allowShortList: die Spec rechnet mit genau diesen Wörtern; die Untergrenze (B-596) ist nicht ihr Gegenstand.
   const positionId = await postId(request, `/api/v1/supervisor/study-plans/${planId}/positions`, vater,
-    { exerciseId, stage: 4, cadence: "Daily", useLeitner: false });
+    { allowShortList: true, exerciseId, stage: 4, cadence: "Daily", useLeitner: false });
 
   // Der Vater liest die Tagessicht seines Kindes: eine Position mit Plan, Plantitel und Fach, Pflicht offen.
   const sicht = await request.get(`/api/v1/student/children/${childId}/today`, { headers: vater });

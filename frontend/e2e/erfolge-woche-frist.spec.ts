@@ -50,8 +50,9 @@ test("Erfolge zeigt die Woche gegen die Vorwoche und die Frist jeder offenen Mis
     config: { direction: "front-to-back", sourceLang: "en", targetLang: "de", items: WORDS.map(([front, back]) => ({ front, back })) },
   });
   const planId = await postId(request, "/api/v1/supervisor/study-plans", vater, { childId, subjectId, title: `Erfolge-Plan ${RUN}`, durationDays: 7, active: true });
+  // allowShortList: die Spec rechnet mit genau diesen Wörtern; die Untergrenze (B-596) ist nicht ihr Gegenstand.
   const positionId = await postId(request, `/api/v1/supervisor/study-plans/${planId}/positions`, vater,
-    { exerciseId: exVokabeln, stage: 4, cadence: "Daily", useLeitner: false });
+    { allowShortList: true, exerciseId: exVokabeln, stage: 4, cadence: "Daily", useLeitner: false });
 
   // Zwei offene Missionen: Ziele, die ein bestandener Test nicht erreicht, damit beide ihre Frist zeigen.
   const TAG = `Tagesmission ${RUN}`, WOCHE = `Wochenmission ${RUN}`;

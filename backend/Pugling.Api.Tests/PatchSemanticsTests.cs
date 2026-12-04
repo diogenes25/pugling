@@ -302,7 +302,7 @@ public class PatchSemanticsTests(PuglingWebAppFactory factory) : IClassFixture<P
             var c = await TestApi.AdultAsync(f);
             var childId = await NeuesKindAsync(c);
             var planId = await TestApi.CreateEmptyPlanAsync(c, childId);
-            var exerciseId = await TestApi.CreateVocabExerciseAsync(c);
+            var exerciseId = await TestApi.CreateVocabExerciseAsync(c, TestApi.AssignableVocab);
             // With a time slot and a stage from the start - a switch proves nothing on a position that has no value.
             var id = await TestApi.IdAsync(await c.PostAsJsonAsync(
                 $"/api/v1/supervisor/study-plans/{planId}/positions", new
@@ -353,7 +353,7 @@ public class PatchSemanticsTests(PuglingWebAppFactory factory) : IClassFixture<P
         {
             var c = await TestApi.AdultAsync(f);
             var childId = await NeuesKindAsync(c);
-            var exerciseId = await TestApi.CreateVocabExerciseAsync(c);
+            var exerciseId = await TestApi.CreateVocabExerciseAsync(c, TestApi.AssignableVocab);
             var planId = await TestApi.CreateEmptyPlanAsync(c, childId);
             var positionId = await TestApi.IdAsync(await c.PostAsJsonAsync(
                 $"/api/v1/supervisor/study-plans/{planId}/positions", new { exerciseId }));

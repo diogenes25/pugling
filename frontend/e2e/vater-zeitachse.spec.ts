@@ -36,8 +36,9 @@ test("Der Vater sieht die erfüllte Tagespflicht seines Kindes auf der Zeitachse
   });
   const planId = await postId(request, "/api/v1/supervisor/study-plans", vater,
     { childId, subjectId, title: `Zeitplan ${RUN}`, durationDays: 7, active: true });
+  // allowShortList: die Spec rechnet mit genau diesen Wörtern; die Untergrenze (B-596) ist nicht ihr Gegenstand.
   const positionId = await postId(request, `/api/v1/supervisor/study-plans/${planId}/positions`, vater,
-    { exerciseId, cadence: "Daily", stage: 4 });
+    { allowShortList: true, exerciseId, cadence: "Daily", stage: 4 });
 
   const kindLogin = await request.post("/api/v1/auth/child", { data: { childId, pin } });
   expect(kindLogin.ok(), await kindLogin.text()).toBeTruthy();

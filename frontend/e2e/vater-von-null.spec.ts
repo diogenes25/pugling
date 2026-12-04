@@ -333,6 +333,10 @@ test("Vater legt sich selbst an und richtet ein Englisch-Szenario von Null ein",
   await vater.locator('input[aria-label="Münz-Malus bei gerissener Pflicht"]').fill("5");
   await vater.getByRole("checkbox", { name: /Leitner/ }).check();
   await vater.getByRole("button", { name: /Position hinzufügen/ }).click();
+  // Vier Wörter liegen unter der Untergrenze (B-596): der Server lehnt ab, das Formular fragt nach, der Vater weist
+  // die kurze Liste bewusst trotzdem zu (B-1452).
+  await expect(vater.getByText(/kurze Liste trotzdem zuweisen/)).toBeVisible();
+  await vater.getByRole("button", { name: /Trotzdem zuweisen/ }).click();
   const positionRow = vater.getByRole("row", { name: new RegExp(EXERCISE) });
   await expect(positionRow).toBeVisible();
   await expect(positionRow).toContainText("Malus −5");

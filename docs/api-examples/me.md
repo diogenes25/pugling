@@ -123,7 +123,7 @@ Response — `HTTP 200`:
     "metric": "NewWords",
     "period": "Weekly",
     "target": 25,
-    "current": 2,
+    "current": 5,
     "completed": false,
     "rewardPoints": 40,
     "daysLeft": "<days-left>"
@@ -227,7 +227,7 @@ Response — `HTTP 200`:
     "icon": "\uD83D\uDCDA",
     "metric": "NewWords",
     "threshold": 100,
-    "current": 2,
+    "current": 5,
     "earned": false,
     "earnedAt": null,
     "rewardPoints": 50

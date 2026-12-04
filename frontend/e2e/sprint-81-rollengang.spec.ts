@@ -57,8 +57,9 @@ test("B-219: der Vater verzeiht Ausrutscher an einer Leitner-Position, ohne Leit
   const planId = await postId(request, "/api/v1/supervisor/study-plans", vater,
     { childId, subjectId, title: `Verzeihplan ${RUN}`, durationDays: 7, active: true });
   const positions = `/api/v1/supervisor/study-plans/${planId}/positions`;
-  await postId(request, positions, vater, { exerciseId: exMit, cadence: "Daily", useLeitner: true });
-  await postId(request, positions, vater, { exerciseId: exOhne, cadence: "Daily", useLeitner: false });
+  // allowShortList: die Spec rechnet mit genau diesen Wörtern; die Untergrenze (B-596) ist nicht ihr Gegenstand.
+  await postId(request, positions, vater, { allowShortList: true, exerciseId: exMit, cadence: "Daily", useLeitner: true });
+  await postId(request, positions, vater, { allowShortList: true, exerciseId: exOhne, cadence: "Daily", useLeitner: false });
 
   await vaterLogin(page, FATHER);
   await page.goto(`/vater/plan/${planId}`);
@@ -108,8 +109,8 @@ test("B-588: der Creator trägt die Buchseite ein, der Sohn sieht Reihe, Unit un
   const planId = await postId(request, "/api/v1/supervisor/study-plans", vater,
     { childId, subjectId, title: `Buchplan ${RUN}`, durationDays: 7, active: true });
   const positions = `/api/v1/supervisor/study-plans/${planId}/positions`;
-  await postId(request, positions, vater, { exerciseId: exMit, stage: 4, cadence: "Daily", useLeitner: false });
-  await postId(request, positions, vater, { exerciseId: exOhne, stage: 4, cadence: "Daily", useLeitner: false });
+  await postId(request, positions, vater, { allowShortList: true, exerciseId: exMit, stage: 4, cadence: "Daily", useLeitner: false });
+  await postId(request, positions, vater, { allowShortList: true, exerciseId: exOhne, stage: 4, cadence: "Daily", useLeitner: false });
 
   // Creator: Seite im Übungs-Editor eintragen und speichern.
   await vaterLogin(page, FATHER);

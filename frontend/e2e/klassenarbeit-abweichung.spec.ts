@@ -42,8 +42,9 @@ test("Prognose vom Klausurtag neben der Note, ohne Fach keine", async ({ page, r
   });
   const planId = await postId(request, "/api/v1/supervisor/study-plans", vater,
     { childId, subjectId, title: `Plan ${RUN}`, durationDays: 7, active: true });
+  // allowShortList: die Spec rechnet mit genau diesen Wörtern; die Untergrenze (B-596) ist nicht ihr Gegenstand.
   await postId(request, `/api/v1/supervisor/study-plans/${planId}/positions`, vater,
-    { exerciseId, stage: 4, cadence: "Daily", useLeitner: false });
+    { allowShortList: true, exerciseId, stage: 4, cadence: "Daily", useLeitner: false });
 
   const plane = async (title: string, fach: number | null) => {
     const res = await request.post("/api/v1/supervisor/class-tests", { headers: vater, data: {

@@ -246,7 +246,7 @@ public class VierWochenTests(PuglingWebAppFactory factory) : IClassFixture<Pugli
     [Fact]
     public async Task Dosis_AufUngeordneterListe_WirdAbgelehnt()
     {
-        var s = await SetupAsync(poolSize: 3, newItemsPerDay: 0);
+        var s = await SetupAsync(poolSize: 5, newItemsPerDay: 0);
         var subjectId = await TestApi.IdAsync(await s.Father.PostAsJsonAsync("/api/v1/creator/subjects", new { name = TestApi.UniqueName("Erdkunde-Dosis") }));
         var (seriesId, unitId) = await TestApi.CreateSeriesAndUnitAsync(s.Father, subjectId);
         var listId = await TestApi.IdAsync(await s.Father.PostAsJsonAsync(
@@ -270,7 +270,7 @@ public class VierWochenTests(PuglingWebAppFactory factory) : IClassFixture<Pugli
     [InlineData(201)]
     public async Task Dosis_AusserhalbDerGrenzen_WirdAbgelehnt(int newItemsPerDay)
     {
-        var s = await SetupAsync(poolSize: 3, newItemsPerDay: 0);
+        var s = await SetupAsync(poolSize: 5, newItemsPerDay: 0);
         var res = await s.Father.PatchAsJsonAsync(
             $"/api/v1/supervisor/study-plans/{s.PlanId}/positions/{s.PositionId}", new { newItemsPerDay });
         Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
@@ -279,9 +279,9 @@ public class VierWochenTests(PuglingWebAppFactory factory) : IClassFixture<Pugli
     [Fact]
     public async Task Dosis_OhneLeitner_WirdAbgelehnt_BeimAnlegenUndBeimAbschalten()
     {
-        var s = await SetupAsync(poolSize: 3, newItemsPerDay: 4);
+        var s = await SetupAsync(poolSize: 5, newItemsPerDay: 4);
         var url = $"/api/v1/supervisor/study-plans/{s.PlanId}/positions";
-        var exerciseId = await TestApi.CreateVocabExerciseAsync(s.Father, "fr", "de", Words(3));
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(s.Father, "fr", "de", Words(5));
 
         var create = await s.Father.PostAsJsonAsync(url, new { exerciseId, useLeitner = false, newItemsPerDay = 4 });
         Assert.Equal(HttpStatusCode.BadRequest, create.StatusCode);
@@ -296,7 +296,7 @@ public class VierWochenTests(PuglingWebAppFactory factory) : IClassFixture<Pugli
     [Fact]
     public async Task Dosis_PatchSetztUndNullLaesstStehen()
     {
-        var s = await SetupAsync(poolSize: 3, newItemsPerDay: 4);
+        var s = await SetupAsync(poolSize: 5, newItemsPerDay: 4);
         var url = $"/api/v1/supervisor/study-plans/{s.PlanId}/positions/{s.PositionId}";
         var untouched = await (await s.Father.PatchAsJsonAsync(url, new { penaltyCoins = 3 })).Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal(4, untouched.GetProperty("newItemsPerDay").GetInt32());

@@ -38,8 +38,9 @@ test("nicht bestandener Test: „▶ Üben“ öffnet die Übungsrunde dieser Po
   });
   const planId = await postId(request, "/api/v1/supervisor/study-plans", headers,
     { childId, subjectId, title: `Ueben-Plan ${RUN}`, durationDays: 7, active: true });
+  // allowShortList: die Spec rechnet mit genau diesen Wörtern; die Untergrenze (B-596) ist nicht ihr Gegenstand.
   const positionId = await postId(request, `/api/v1/supervisor/study-plans/${planId}/positions`, headers,
-    { exerciseId, stage: 2, cadence: "Daily", useLeitner: false, orderStrategy: "Serial" });
+    { allowShortList: true, exerciseId, stage: 2, cadence: "Daily", useLeitner: false, orderStrategy: "Serial" });
 
   await sohnLogin(page, { id: String(childId), pin: childPin });
   // Über den Knoten des Pfads, nicht per `goto`: ein Neuladen verliert die Anmeldung.

@@ -510,8 +510,9 @@ public class MediaSelectionTests(PuglingWebAppFactory factory) : IClassFixture<P
             $"/api/v1/supervisor/study-plans/{planId}/positions",
             // `cadence`/`pointsGoalMet` - this used to say `goalCadence`/`goalPoints`. Neither name exists in
             // the contract; the server discarded them silently, so the position never had the mandatory cadence
-            // and the points this setup prescribes.
-            new { exerciseId, order = 1, cadence = "Daily", goalThreshold = 1, pointsGoalMet = 5 }));
+            // and the points this setup prescribes. `allowShortList`: the scenario is one word and its image, a
+            // short list on purpose (B-1454).
+            new { exerciseId, order = 1, cadence = "Daily", goalThreshold = 1, pointsGoalMet = 5, allowShortList = true }));
 
         return new Scenario(marker, childId, planId, positionId, exerciseId, itemId, vocabularyId);
     }

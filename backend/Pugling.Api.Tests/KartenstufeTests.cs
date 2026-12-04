@@ -569,7 +569,7 @@ public class KartenstufeTests(PuglingWebAppFactory factory) : IClassFixture<Pugl
     public async Task Position_Traegt_Das_Datum_Der_Serveruhr()
     {
         var father = await TestApi.AdultAsync(factory);
-        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, "fr", "de", FourWords);
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, TestApi.AssignableVocab);
         var planId = await TestApi.CreateEmptyPlanAsync(father);
         var past = factory.Clock.GetUtcNow().AddDays(-40);
         factory.Clock.FreezeAt(past);

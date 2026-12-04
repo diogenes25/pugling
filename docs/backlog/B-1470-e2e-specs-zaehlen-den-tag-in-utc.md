@@ -2,7 +2,7 @@
 tags: [typ/story, status/abgenommen, bereich/frontend, bereich/test]
 aliases: [E2E-Specs zählen den Tag in UTC]
 status: abgenommen
-nachgeschaut: ""
+nachgeschaut: "2026-12-04"
 prio: P3
 art: Defekt
 groesse: S

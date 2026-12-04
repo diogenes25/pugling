@@ -323,10 +323,11 @@ public class DocsCaptureTests(PuglingWebAppFactory factory) : IClassFixture<Pugl
         await Capture(father, g, "Vokabelpaar hinzufügen", HttpMethod.Post,
             $"/api/v1/creator/textbook-series/{seriesId}/units/{seriesUnitId}/vocabulary/{exerciseId}/items",
             new { front = "hello", back = "hallo" }, HttpStatusCode.Created);
-        // Create a second pair directly (not as an example), so that the exercise carries two items for the play flow.
-        (await father.PostAsJsonAsync(
-            $"/api/v1/creator/textbook-series/{seriesId}/units/{seriesUnitId}/vocabulary/{exerciseId}/items",
-            new { front = "goodbye", back = "tschüss" })).EnsureSuccessStatusCode();
+        // Four more pairs directly (not as an example): a study plan takes a list of at least five words (B-596).
+        foreach (var (front, back) in TestApi.AssignableVocab.Skip(1))
+            (await father.PostAsJsonAsync(
+                $"/api/v1/creator/textbook-series/{seriesId}/units/{seriesUnitId}/vocabulary/{exerciseId}/items",
+                new { front, back })).EnsureSuccessStatusCode();
 
         await Capture(father, g, "Unbekannte Übung lesen", HttpMethod.Get, "/api/v1/creator/exercises/999999",
             null, HttpStatusCode.NotFound, ApiErrors.NotFound.Code);
@@ -673,6 +674,11 @@ public class DocsCaptureTests(PuglingWebAppFactory factory) : IClassFixture<Pugl
             new { exerciseId = docExerciseId, useLeitner = true, stage = (int)TestStage.FreeText, cadence = "Daily" },
             HttpStatusCode.Created);
         var positionId = pos.GetProperty("id").GetInt32();
+
+        // A list below five words is assigned only on the adult's explicit allowShortList (B-596).
+        var shortList = await TestApi.CreateVocabExerciseAsync(father, ("yes", "ja"), ("no", "nein"));
+        await Capture(father, g, "Zu kurze Vokabelliste zuweisen", HttpMethod.Post, $"/api/v1/supervisor/study-plans/{planId}/positions",
+            new { exerciseId = shortList }, HttpStatusCode.BadRequest, ApiErrors.VocabularyListTooShort.Code);
 
         await Capture(father, g, "Position mit unbekannter Übung", HttpMethod.Post, $"/api/v1/supervisor/study-plans/{planId}/positions",
             new { exerciseId = 999999 }, HttpStatusCode.BadRequest, ApiErrors.InvalidReference.Code);
@@ -1363,7 +1369,6 @@ public class DocsCaptureTests(PuglingWebAppFactory factory) : IClassFixture<Pugl
             ["bad_request"] = "Generischer 400-Default (`ForStatus`): nur Sicherheitsnetz für Framework-Antworten ohne spezifischen Code – alle regulären 400-Pfade tragen bereits einen fachlichen Code.",
             ["concurrency_conflict"] = "Erfordert eine echte Schreib-Kollision (Doppelklick/Retry) über das Concurrency-Token; in-process nicht deterministisch per HTTP auslösbar (siehe SkinPurchaseTests, direkt über DbContext).",
             ["rate_limited"] = "Login-Rate-Limit ist in der Test-Factory bewusst abgeschaltet (`RateLimiting:LoginEnabled=false`), sonst würden die vielen Test-Logins scheitern.",
-            ["vocabulary_list_too_short"] = "Die Untergrenze beim Zuweisen (B-596) ist in der Test-Factory abgeschaltet (`Exercises:MinWordsOnAssignEnabled=false`), weil Bestands-Fixtures Zwei-Wort-Übungen zuweisen; ausgelöst und geprüft in `VocabWordLimitTests` und `ShortListAgentTests`.",
             ["internal_error"] = "500-Fallback für unbehandelte Ausnahmen – kein sicherer, gezielter Auslöser über die öffentliche API.",
         };
         var missing = ApiErrors.AllCodes.Where(c => !_codeHits.ContainsKey(c)).ToList();

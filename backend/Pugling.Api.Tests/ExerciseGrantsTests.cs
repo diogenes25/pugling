@@ -45,7 +45,7 @@ public class ExerciseGrantsTests(PuglingWebAppFactory factory) : IClassFixture<P
         orderIndex = 1,
         rewardPoints = 10,
         executePublic,
-        config = new { direction = "front-to-back", sourceLang = "en", targetLang = "de", items = new[] { new { front = "cat", back = "Katze" } } },
+        config = new { direction = "front-to-back", sourceLang = "en", targetLang = "de", items = TestApi.AssignableVocab.Select(w => new { front = w.Front, back = w.Back }) },
     };
 
     private static async Task AssertCodeAsync(HttpResponseMessage res, string code)

@@ -38,8 +38,9 @@ test("Tagesziel geschafft: das Kind öffnet die Truhe auf dem Pfad, die Münzen 
     config: { direction: "front-to-back", sourceLang: "en", targetLang: "de", items: WORDS.map(([front, back]) => ({ front, back })) },
   });
   const planId = await postId(request, "/api/v1/supervisor/study-plans", vater, { childId, subjectId, title: `Truhen-Plan ${RUN}`, durationDays: 7, active: true });
+  // allowShortList: die Spec rechnet mit genau diesen Wörtern; die Untergrenze (B-596) ist nicht ihr Gegenstand.
   const positionId = await postId(request, `/api/v1/supervisor/study-plans/${planId}/positions`, vater,
-    { exerciseId, stage: 4, cadence: "Daily", useLeitner: false });
+    { allowShortList: true, exerciseId, stage: 4, cadence: "Daily", useLeitner: false });
 
   await sohnLogin(page, { id: String(childId), pin });
   const truhe = page.getByRole("region", { name: "Tagestruhe" });

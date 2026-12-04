@@ -53,9 +53,10 @@ test("Der Pfad gliedert nach Unit, nennt Frist und Malus, und ein bestandener Te
   const planId = await postId(request, "/api/v1/supervisor/study-plans", vater, { childId, subjectId, title: PLAN, durationDays: 7, active: true });
   const positions = `/api/v1/supervisor/study-plans/${planId}/positions`;
   // Stufe 4 (Freitext) ohne Karteikasten: prüfbar, und der Knoten führt zuerst ins Üben (B-454).
-  const posTag = await postId(request, positions, vater, { exerciseId: exTag, stage: 4, cadence: "Daily", useLeitner: false, penaltyCoins: 5 });
-  await postId(request, positions, vater, { exerciseId: exWoche, stage: 4, cadence: "Weekly", useLeitner: false, penaltyCoins: 0 });
-  await postId(request, positions, vater, { exerciseId: exFrei, stage: 4, cadence: "None", useLeitner: false });
+  // allowShortList: die Spec rechnet mit genau diesen Wörtern; die Untergrenze (B-596) ist nicht ihr Gegenstand.
+  const posTag = await postId(request, positions, vater, { allowShortList: true, exerciseId: exTag, stage: 4, cadence: "Daily", useLeitner: false, penaltyCoins: 5 });
+  await postId(request, positions, vater, { allowShortList: true, exerciseId: exWoche, stage: 4, cadence: "Weekly", useLeitner: false, penaltyCoins: 0 });
+  await postId(request, positions, vater, { allowShortList: true, exerciseId: exFrei, stage: 4, cadence: "None", useLeitner: false });
 
   await sohnLogin(page, { id: String(childId), pin });
   await expect(page.getByText(PLAN)).toBeVisible();

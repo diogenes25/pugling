@@ -38,8 +38,9 @@ async function planAnlegen(request: APIRequestContext, vater: Kopf, childId: num
     config: { direction: "front-to-back", sourceLang: "en", targetLang: "de", items: woerter.map(([front, back]) => ({ front, back })) },
   });
   const planId = await postId(request, "/api/v1/supervisor/study-plans", vater, { childId, subjectId, title: `${fach}-Plan ${RUN}`, durationDays: 7, active: true });
+  // allowShortList: die Spec rechnet mit genau diesen Wörtern; die Untergrenze (B-596) ist nicht ihr Gegenstand.
   const positionId = await postId(request, `/api/v1/supervisor/study-plans/${planId}/positions`, vater,
-    { exerciseId, stage: 4, cadence: "Daily", useLeitner: true });
+    { allowShortList: true, exerciseId, stage: 4, cadence: "Daily", useLeitner: true });
   return { planId, positionId };
 }
 

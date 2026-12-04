@@ -37,7 +37,9 @@ test("Der Vater setzt die Start-Stufe im Positionsformular, und der Sohn sieht s
     { label: "Unit 1", grade: 6, orderIndex: 1 });
   const vocab = (title: string, extra: object = {}) => ({
     title, orderIndex: 1, rewardPoints: 10,
-    config: { direction: "front-to-back", sourceLang: "en", targetLang: "de", items: [{ front: "dog", back: "Hund" }] },
+    // Fünf Wörter: so viele nimmt ein Lehrplan mindestens (B-596), und das Formular weist ohne Rückfrage zu.
+    config: { direction: "front-to-back", sourceLang: "en", targetLang: "de", items: [["dog", "Hund"], ["cat", "Katze"],
+      ["bird", "Vogel"], ["fish", "Fisch"], ["horse", "Pferd"]].map(([front, back]) => ({ front, back })) },
     ...extra,
   });
   const base = `/api/v1/creator/textbook-series/${seriesId}/units/${unitId}/vocabulary`;

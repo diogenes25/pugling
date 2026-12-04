@@ -73,7 +73,7 @@ public class EmptyExerciseGuardTests(PuglingWebAppFactory factory) : IClassFixtu
     {
         var father = await TestApi.AdultAsync(_factory);
         var (_, k1) = await TestApi.CreateStoreVocabAsync(father, "spring", "Frühling");
-        var exerciseId = await TestApi.CreateVocabRefExerciseAsync(father, k1);
+        var exerciseId = await TestApi.CreateVocabRefExerciseAsync(father, await TestApi.AssignableKeysAsync(father, k1));
         var planId = await EmptyPlanAsync(father);
 
         var res = await father.PostAsJsonAsync($"/api/v1/supervisor/study-plans/{planId}/positions",
@@ -107,10 +107,11 @@ public class EmptyExerciseGuardTests(PuglingWebAppFactory factory) : IClassFixtu
             $"/api/v1/creator/textbook-series/{s}/units/{c}/vocabulary/{exerciseId}/items");
         Assert.Contains(items!, i => i.GetProperty("front").GetString() == "sun");
 
-        // … and once it is filled the barrier no longer bites.
+        // … and once it is filled the barrier no longer bites. One word is below the lower bound on assigning (B-596);
+        // `allowShortList` keeps this case about the empty barrier alone.
         var planId = await EmptyPlanAsync(father);
         var res = await father.PostAsJsonAsync($"/api/v1/supervisor/study-plans/{planId}/positions",
-            new { exerciseId, cadence = "Daily" });
+            new { exerciseId, cadence = "Daily", allowShortList = true });
         Assert.Equal(HttpStatusCode.Created, res.StatusCode);
         await AssertPositionOnPlanAsync(father, planId, exerciseId);
     }

@@ -38,8 +38,9 @@ test("Der Vater liest „Münzen heute“ auf Startseite und Kind-Hub als diesel
   });
   const planId = await postId(request, "/api/v1/supervisor/study-plans", vater,
     { childId, subjectId, title: `Muenzplan ${RUN}`, durationDays: 7, active: true });
+  // allowShortList: die Spec rechnet mit genau diesen Wörtern; die Untergrenze (B-596) ist nicht ihr Gegenstand.
   const positionId = await postId(request, `/api/v1/supervisor/study-plans/${planId}/positions`, vater,
-    { exerciseId, cadence: "Daily", stage: 4 });
+    { allowShortList: true, exerciseId, cadence: "Daily", stage: 4 });
 
   const kindLogin = await request.post("/api/v1/auth/child", { data: { childId, pin } });
   expect(kindLogin.ok(), await kindLogin.text()).toBeTruthy();

@@ -28,7 +28,7 @@ public class PositionTimeSlotTests(PuglingWebAppFactory factory) : IClassFixture
         var childId = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/supervisor/children",
             new { name = TestApi.UniqueName("Kind"), pin = "1111" }));
         var planId = await TestApi.CreateEmptyPlanAsync(father, childId);
-        var exerciseId = await TestApi.CreateVocabExerciseAsync(father);
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, TestApi.AssignableVocab);
         var positionId = await TestApi.IdAsync(await father.PostAsJsonAsync(
             $"/api/v1/supervisor/study-plans/{planId}/positions", new { exerciseId, timeSlots }));
         return (father, planId, positionId);
@@ -106,7 +106,7 @@ public class PositionTimeSlotTests(PuglingWebAppFactory factory) : IClassFixture
         var childId = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/supervisor/children",
             new { name = TestApi.UniqueName("Kind"), pin = "1111" }));
         var planId = await TestApi.CreateEmptyPlanAsync(father, childId);
-        var exerciseId = await TestApi.CreateVocabExerciseAsync(father);
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, TestApi.AssignableVocab);
 
         var res = await father.PostAsJsonAsync($"/api/v1/supervisor/study-plans/{planId}/positions", new
         {
@@ -192,7 +192,7 @@ public class PositionTimeSlotScoringTests(TimeSlotsOnFactory factory) : IClassFi
     {
         FreezeAtLocalHour(factory, 14);
         var father = await TestApi.AdultAsync(factory);
-        var exerciseId = await TestApi.CreateVocabExerciseAsync(father);
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, TestApi.AssignableVocab);
         var (planId, positionId) = TestApi.SeedLeitnerPosition(factory, exerciseId, (int)TestStage.SelfAssess,
             comboThreshold: 0,
             timeSlots: [new ScoringTimeSlot { Name = "Nachmittag", Start = new TimeOnly(13, 0), End = new TimeOnly(15, 0), Multiplier = 2.0 }]);
@@ -217,7 +217,7 @@ public class PositionTimeSlotScoringTests(TimeSlotsOnFactory factory) : IClassFi
     {
         FreezeAtLocalHour(factory, 10);
         var father = await TestApi.AdultAsync(factory);
-        var exerciseId = await TestApi.CreateVocabExerciseAsync(father);
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, TestApi.AssignableVocab);
         var (planId, positionId) = TestApi.SeedLeitnerPosition(factory, exerciseId, (int)TestStage.SelfAssess,
             comboThreshold: 0,
             timeSlots: [new ScoringTimeSlot { Name = "Nachmittag", Start = new TimeOnly(13, 0), End = new TimeOnly(15, 0), Multiplier = 2.0 }]);
@@ -236,7 +236,7 @@ public class PositionTimeSlotScoringTests(TimeSlotsOnFactory factory) : IClassFi
     public async Task Ohne_Positions_Fenster_Bleiben_Die_Basispunkte_Stehen()
     {
         var father = await TestApi.AdultAsync(factory);
-        var exerciseId = await TestApi.CreateVocabExerciseAsync(father);
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, TestApi.AssignableVocab);
         var (planId, positionId) = TestApi.SeedLeitnerPosition(factory, exerciseId, (int)TestStage.SelfAssess,
             comboThreshold: 0);
 

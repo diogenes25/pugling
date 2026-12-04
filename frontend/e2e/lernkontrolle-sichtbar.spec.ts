@@ -48,8 +48,9 @@ test("Die Positionszeilen nennen die Art der Lernkontrolle", async ({ page, requ
   const positions = `/api/v1/supervisor/study-plans/${planId}/positions`;
   // Stufe 4 (Freitext): ohne sie gälte die Vorgabestufe der Vokabeln (Selbsteinschätzung), und „nur getippt“ machte das
   // Ziel unerreichbar – das meldet der Server dann als `Unreachable` (B-550, gemessen im Gesamt-Review).
-  await postId(request, positions, vater, { exerciseId: exGetippt, requireTypedTest: true, stage: 4 });
-  await postId(request, positions, vater, { exerciseId: exUngetippt, requireTypedTest: false });
+  // allowShortList: die Spec rechnet mit genau diesen Wörtern; die Untergrenze (B-596) ist nicht ihr Gegenstand.
+  await postId(request, positions, vater, { allowShortList: true, exerciseId: exGetippt, requireTypedTest: true, stage: 4 });
+  await postId(request, positions, vater, { allowShortList: true, exerciseId: exUngetippt, requireTypedTest: false });
   await postId(request, positions, vater, { exerciseId: exGrammatik });
 
   await vaterLogin(page, FATHER);

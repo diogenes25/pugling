@@ -41,8 +41,9 @@ test("Vater sieht als Kind, spielt eine Runde und beendet – beim Kind zählt n
     config: { direction: "front-to-back", sourceLang: "en", targetLang: "de", items: WORDS.map(([front, back]) => ({ front, back })) },
   });
   const planId = await postId(request, "/api/v1/supervisor/study-plans", vater, { childId, subjectId, title: `Ansicht-Plan ${RUN}`, durationDays: 7, active: true });
+  // allowShortList: die Spec rechnet mit genau diesen Wörtern; die Untergrenze (B-596) ist nicht ihr Gegenstand.
   await postId(request, `/api/v1/supervisor/study-plans/${planId}/positions`, vater,
-    { exerciseId, stage: 2, cadence: "Daily", useLeitner: true });
+    { allowShortList: true, exerciseId, stage: 2, cadence: "Daily", useLeitner: true });
 
   const wallet = async () => {
     const res = await request.get(`/api/v1/supervisor/children/${childId}`, { headers: vater });

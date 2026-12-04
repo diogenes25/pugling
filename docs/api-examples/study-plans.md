@@ -130,6 +130,33 @@ Response — `HTTP 201`:
 }
 ```
 
+### Zu kurze Vokabelliste zuweisen — Fehlerfall
+
+`POST /api/v1/supervisor/study-plans/4/positions`
+
+Rolle: **father** — `Authorization: Bearer <father-token>`
+
+Request:
+
+```json
+{
+  "exerciseId": 26
+}
+```
+
+Response — `HTTP 400`:
+
+```json
+{
+  "type": "https://pugling.app/errors/vocabulary_list_too_short",
+  "title": "Vocabulary list too short.",
+  "status": 400,
+  "detail": "This vocabulary exercise has only 2 words; a study plan takes at least 5. If the list is the whole unit, assign it with allowShortList = true.",
+  "code": "vocabulary_list_too_short",
+  "traceId": "<trace-id>"
+}
+```
+
 ### Position mit unbekannter Übung — Fehlerfall
 
 `POST /api/v1/supervisor/study-plans/4/positions`
@@ -204,7 +231,7 @@ Response — `HTTP 201`:
   "reviewCount": 0,
   "mode": "Lern",
   "cursor": 0,
-  "total": 2,
+  "total": 5,
   "testable": true,
   "testAttemptsLeft": 2,
   "remediation": null
@@ -259,7 +286,7 @@ Response — `HTTP 200`:
   },
   "done": false,
   "cursor": 0,
-  "total": 2
+  "total": 5
 }
 ```
 
@@ -370,7 +397,7 @@ Response — `HTTP 201`:
   "reviewCount": 0,
   "mode": "Info",
   "cursor": 0,
-  "total": 2,
+  "total": 5,
   "testable": true,
   "testAttemptsLeft": 2,
   "remediation": null
@@ -518,8 +545,10 @@ Response — `HTTP 200`:
     "reveal": null,
     "answerLength": null,
     "choices": [
+      "danke",
       "hallo",
-      "tsch\u00FCss"
+      "tsch\u00FCss",
+      "bitte"
     ],
     "audioUrl": null,
     "gapIndex": null,
@@ -674,8 +703,8 @@ Response — `HTTP 200`:
         "testable": true,
         "goalMet": true,
         "goalProgress": 1,
-        "dueCount": 2,
-        "poolSize": 2,
+        "dueCount": 5,
+        "poolSize": 5,
         "pointsGoalMet": 10,
         "introducedCount": 1,
         "penaltyCoins": 0,
@@ -837,7 +866,7 @@ Request:
 
 ```json
 {
-  "exerciseId": 27,
+  "exerciseId": 28,
   "cadence": "Daily"
 }
 ```
@@ -857,7 +886,7 @@ Response — `HTTP 400`:
 
 ### Tag-Schnappschuss ohne Treffer — Fehlerfall
 
-`POST /api/v1/creator/textbook-series/5/units/7/vocabulary/27/refs-from-tags`
+`POST /api/v1/creator/textbook-series/5/units/7/vocabulary/28/refs-from-tags`
 
 Rolle: **father** — `Authorization: Bearer <father-token>`
 

@@ -57,10 +57,11 @@ test("Ein Plan je Fach: zwei Fächer bleiben aktiv, der Sohn sieht beide, die Tr
   const PLAN_EN = `Plan EN ${RUN}`, PLAN_FR = `Plan FR ${RUN}`;
   const planEn = await planAnlegen(page, PLAN_EN, childId, ENGLISCH);
   const planFr = await planAnlegen(page, PLAN_FR, childId, FRANZ);
+  // allowShortList: die Spec rechnet mit genau diesen Wörtern; die Untergrenze (B-596) ist nicht ihr Gegenstand.
   const posEn = await postId(request, `/api/v1/supervisor/study-plans/${planEn}/positions`, vater,
-    { exerciseId: en.exerciseId, stage: 4, cadence: "Daily", useLeitner: false });
+    { allowShortList: true, exerciseId: en.exerciseId, stage: 4, cadence: "Daily", useLeitner: false });
   const posFr = await postId(request, `/api/v1/supervisor/study-plans/${planFr}/positions`, vater,
-    { exerciseId: fr.exerciseId, stage: 4, cadence: "Daily", useLeitner: false });
+    { allowShortList: true, exerciseId: fr.exerciseId, stage: 4, cadence: "Daily", useLeitner: false });
 
   // Beide aktiv, keiner „mehrfach aktiv“: der zweite Plan hat den ersten nicht abgeschaltet.
   await page.goto(`/vater/plaene?childId=${childId}`);

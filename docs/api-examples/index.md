@@ -1,6 +1,6 @@
 # API-Beispiele – Übersicht
 
-Automatisch erzeugt von `backend/Pugling.Api.Tests/DocsCaptureTests.cs`. Insgesamt **155** Beispiele in **13** Gruppen.
+Automatisch erzeugt von `backend/Pugling.Api.Tests/DocsCaptureTests.cs`. Insgesamt **156** Beispiele in **13** Gruppen.
 
 | Gruppe | Beispiele | Fehlerfälle | Datei |
 | --- | ---: | ---: | --- |
@@ -13,14 +13,14 @@ Automatisch erzeugt von `backend/Pugling.Api.Tests/DocsCaptureTests.cs`. Insgesa
 | me | 15 | 5 | [`me.md`](./me.md) |
 | remarks | 19 | 7 | [`remarks.md`](./remarks.md) |
 | shop | 28 | 8 | [`shop.md`](./shop.md) |
-| study-plans | 25 | 10 | [`study-plans.md`](./study-plans.md) |
+| study-plans | 26 | 11 | [`study-plans.md`](./study-plans.md) |
 | tags | 5 | 3 | [`tags.md`](./tags.md) |
 | timetable | 3 | 2 | [`timetable.md`](./timetable.md) |
 | vocabulary | 4 | 2 | [`vocabulary.md`](./vocabulary.md) |
 
 ## Fehler-Code-Abdeckung
 
-Verifiziert: **34 / 115** Codes aus `ApiErrors`.
+Verifiziert: **35 / 115** Codes aus `ApiErrors`.
 
 | Code | Beispiel |
 | --- | --- |
@@ -58,6 +58,7 @@ Verifiziert: **34 / 115** Codes aus `ApiErrors`.
 | `unknown_field` | timetable – Unbekanntes Feld im Body |
 | `validation_error` | auth – Login mit nicht-numerischer adultId |
 | `vocabulary_in_use` | vocabulary – Verwendete Grundform löschen |
+| `vocabulary_list_too_short` | study-plans – Zu kurze Vokabelliste zuweisen |
 
 ## Nicht automatisch erfassbar
 
@@ -140,5 +141,4 @@ Verifiziert: **34 / 115** Codes aus `ApiErrors`.
 - `typed_test_unreachable` — Von DocsCaptureTests nicht mitgeschnitten – ob ein anderer Test den Code über HTTP auslöst, ist hier nicht geprüft.
 - `unit_content_in_use` — Von DocsCaptureTests nicht mitgeschnitten – ob ein anderer Test den Code über HTTP auslöst, ist hier nicht geprüft.
 - `unknown_exercise_type` — Von DocsCaptureTests nicht mitgeschnitten – ob ein anderer Test den Code über HTTP auslöst, ist hier nicht geprüft.
-- `vocabulary_list_too_short` — Die Untergrenze beim Zuweisen (B-596) ist in der Test-Factory abgeschaltet (`Exercises:MinWordsOnAssignEnabled=false`), weil Bestands-Fixtures Zwei-Wort-Übungen zuweisen; ausgelöst und geprüft in `VocabWordLimitTests` und `ShortListAgentTests`.
 - `vocabulary_not_assigned` — Von DocsCaptureTests nicht mitgeschnitten – ob ein anderer Test den Code über HTTP auslöst, ist hier nicht geprüft.

@@ -180,8 +180,9 @@ public class MediaDemandTests(PuglingWebAppFactory factory) : IClassFixture<Pugl
             startDate = today.AddDays(-1).ToString("yyyy-MM-dd"),
             durationDays = 31,
         }));
+        // `allowShortList`: two words keep the demand list countable, a short list on purpose (B-1454).
         (await father.PostAsJsonAsync($"/api/v1/supervisor/study-plans/{planId}/positions",
-            new { exerciseId, order = 1, cadence = "Daily", goalThreshold = 1, pointsGoalMet = 5 })).EnsureSuccessStatusCode();
+            new { exerciseId, order = 1, cadence = "Daily", goalThreshold = 1, pointsGoalMet = 5, allowShortList = true })).EnsureSuccessStatusCode();
 
         return new Scenario(childId, seriesUnitId, vocabularyIds, tagA, tagB);
     }

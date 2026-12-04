@@ -56,7 +56,7 @@ public class ExerciseSharingTests(PuglingWebAppFactory factory) : IClassFixture<
                     direction = "front-to-back",
                     sourceLang = "en",
                     targetLang = "de",
-                    items = new[] { new { front = "cloud", back = "Wolke" } },
+                    items = TestApi.AssignableVocab.Select(w => new { front = w.Front, back = w.Back }),
                 },
             }));
         return (subjectId, seriesUnitId, exerciseId);

@@ -36,7 +36,7 @@ public class AufbauStufePlayTests(PuglingWebAppFactory factory) : IClassFixture<
         var father = await TestApi.AdultAsync(factory);
         var (seriesId, unitId) = await TestApi.CreateSeriesAndUnitAsync(father, await TestApi.DefaultSubjectIdAsync(father));
         var targetId = await TestApi.IdAsync(await father.PostAsJsonAsync(Unit(seriesId, unitId, "vocabulary"),
-            Vocab("Ziel: Tiere", [("dog", "Hund"), ("cat", "Katze")], bookPages: "S. 20")));
+            Vocab("Ziel: Tiere", [("dog", "Hund"), ("cat", "Katze"), ("bird", "Vogel"), ("fish", "Fisch"), ("horse", "Pferd")], bookPages: "S. 20")));
         var prereqId = arithmeticPrereq
             ? await TestApi.IdAsync(await father.PostAsJsonAsync(Unit(seriesId, unitId, "arithmetic"), new
             {
@@ -49,7 +49,7 @@ public class AufbauStufePlayTests(PuglingWebAppFactory factory) : IClassFixture<
                 buildTargetExerciseId = targetId,
             }))
             : await TestApi.IdAsync(await father.PostAsJsonAsync(Unit(seriesId, unitId, "vocabulary"),
-                Vocab("Vorstufe: Farben", [("red", "rot"), ("blue", "blau")], 1, targetId, "S. 8")));
+                Vocab("Vorstufe: Farben", [("red", "rot"), ("blue", "blau"), ("green", "grün"), ("yellow", "gelb"), ("black", "schwarz")], 1, targetId, "S. 8")));
         var planId = await TestApi.CreateEmptyPlanAsync(father);
         var prereqUrl = $"{Unit(seriesId, unitId, arithmeticPrereq ? "arithmetic" : "vocabulary")}/{prereqId}";
         return (father, planId, targetId, prereqId, prereqUrl);

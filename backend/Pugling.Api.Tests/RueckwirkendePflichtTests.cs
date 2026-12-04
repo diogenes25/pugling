@@ -35,7 +35,7 @@ public class RueckwirkendePflichtTests : IClassFixture<PuglingWebAppFactory>
         var pin = "6" + Random.Shared.Next(100, 999);
         var childId = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/supervisor/children",
             new { name = TestApi.UniqueName("Serien-Kind"), pin }));
-        var exerciseId = await TestApi.CreateVocabExerciseAsync(father); // hello→hallo, goodbye→tschüss
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, TestApi.AssignableVocab);
         var (planA, positionA) = TestApi.SeedLeitnerPosition(factory, exerciseId, (int)TestStage.FreeText, childId: childId);
         Backdate(planA, positionA, Today.AddDays(-3));
         for (var d = -3; d <= (metToday ? 0 : -1); d++) SeedPassedTest(planA, positionA, Today.AddDays(d));
@@ -93,7 +93,7 @@ public class RueckwirkendePflichtTests : IClassFixture<PuglingWebAppFactory>
     {
         var testsUrl = $"/api/v1/student/study-plans/{planId}/positions/{positionId}/tests";
         var attemptId = await TestApi.IdWithKeyAsync(await child.PostAsJsonAsync(testsUrl, new { }), "attemptId");
-        var answers = new[] { new { itemIndex = 0, givenAnswer = "hello" }, new { itemIndex = 1, givenAnswer = "goodbye" } };
+        var answers = TestApi.AssignableVocab.Select((w, i) => new { itemIndex = i, givenAnswer = w.Front }).ToArray();
         (await child.PostAsJsonAsync($"{testsUrl}/{attemptId}/submit", new { answers })).EnsureSuccessStatusCode();
     }
 

@@ -470,7 +470,8 @@ public class ImageAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pugli
             }));
             var positionId = await TestApi.IdAsync(await father.PostAsJsonAsync(
                 $"/api/v1/supervisor/study-plans/{planId}/positions",
-                new { exerciseId, order = 1, cadence = "Daily", goalThreshold = 1, pointsGoalMet = 5 }));
+                // `allowShortList`: two words keep the image demand countable, a short list on purpose (B-1454).
+                new { exerciseId, order = 1, cadence = "Daily", goalThreshold = 1, pointsGoalMet = 5, allowShortList = true }));
             childIds.Add(childId);
             planIds.Add(planId);
             positionIds.Add(positionId);

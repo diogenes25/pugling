@@ -41,7 +41,7 @@ public class LernkontrolleTests(PuglingWebAppFactory factory) : IClassFixture<Pu
     public async Task Feste_Getippte_Stufe_Ohne_Nur_Getippt_Ist_Getippt()
     {
         var (father, planId) = await PlanAsync();
-        var exerciseId = await TestApi.CreateVocabExerciseAsync(father);
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, TestApi.AssignableVocab);
 
         Assert.Equal(new Check("Typed", null), await CheckOfAsync(await AddAsync(father, planId,
             new { exerciseId, stage = 4, requireTypedTest = false })));
@@ -52,7 +52,7 @@ public class LernkontrolleTests(PuglingWebAppFactory factory) : IClassFixture<Pu
     public async Task Ohne_Stufe_Zaehlt_Die_Selbsteinschaetzung()
     {
         var (father, planId) = await PlanAsync();
-        var exerciseId = await TestApi.CreateVocabExerciseAsync(father);
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, TestApi.AssignableVocab);
 
         Assert.Equal(new Check("SelfAssessed", null), await CheckOfAsync(await AddAsync(father, planId,
             new { exerciseId, requireTypedTest = false })));
@@ -66,7 +66,7 @@ public class LernkontrolleTests(PuglingWebAppFactory factory) : IClassFixture<Pu
     public async Task Getippte_Standardstufe_Der_Uebung_Zaehlt()
     {
         var (father, planId) = await PlanAsync();
-        var exerciseId = await TestApi.CreateVocabExerciseAsync(father);
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, TestApi.AssignableVocab);
         var detail = await father.GetFromJsonAsync<JsonElement>($"/api/v1/creator/exercises/{exerciseId}");
         var url = $"/api/v1/creator/textbook-series/{detail.GetProperty("seriesId").GetInt32()}/units/{detail.GetProperty("seriesUnitId").GetInt32()}/vocabulary/{exerciseId}";
         (await father.PutAsJsonAsync(url, new
@@ -75,7 +75,7 @@ public class LernkontrolleTests(PuglingWebAppFactory factory) : IClassFixture<Pu
             orderIndex = 1,
             rewardPoints = 10,
             defaultStage = 4,
-            config = new { direction = "front-to-back", sourceLang = "en", targetLang = "de", items = new[] { new { front = "hello", back = "hallo" } } },
+            config = new { direction = "front-to-back", sourceLang = "en", targetLang = "de", items = TestApi.AssignableVocab.Select(w => new { front = w.Front, back = w.Back }) },
         })).EnsureSuccessStatusCode();
 
         Assert.Equal(new Check("Typed", null), await CheckOfAsync(await AddAsync(father, planId, new { exerciseId })));
@@ -86,7 +86,7 @@ public class LernkontrolleTests(PuglingWebAppFactory factory) : IClassFixture<Pu
     public async Task Stufenleiter_Ist_Leiter_Mit_Schwellentag()
     {
         var (father, planId) = await PlanAsync();
-        var exerciseId = await TestApi.CreateVocabExerciseAsync(father);
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, TestApi.AssignableVocab);
 
         Assert.Equal(new Check("Ladder", 5), await CheckOfAsync(await AddAsync(father, planId, new
         {
@@ -100,7 +100,7 @@ public class LernkontrolleTests(PuglingWebAppFactory factory) : IClassFixture<Pu
     public async Task Anzeigestufe_Zaehlt_Durchspielen()
     {
         var (father, planId) = await PlanAsync();
-        var exerciseId = await TestApi.CreateVocabExerciseAsync(father);
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, TestApi.AssignableVocab);
 
         Assert.Equal(new Check("Playthrough", null), await CheckOfAsync(await AddAsync(father, planId, new { exerciseId, stage = 1 })));
     }
@@ -133,7 +133,7 @@ public class LernkontrolleTests(PuglingWebAppFactory factory) : IClassFixture<Pu
     public async Task Bestand_Nur_Getippt_Auf_Selbsteinschaetzung_Bleibt_Unerreichbar_Und_Aenderbar()
     {
         var (father, planId) = await PlanAsync();
-        var exerciseId = await TestApi.CreateVocabExerciseAsync(father);
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, TestApi.AssignableVocab);
         var id = await TestApi.IdAsync(await AddAsync(father, planId, new { exerciseId, requireTypedTest = true, stage = 4 }));
         await WithDbAsync(db => db.PlanPositions.Where(p => p.Id == id).ExecuteUpdateAsync(u => u.SetProperty(p => p.Stage, (int?)null)));
 
@@ -164,7 +164,7 @@ public class LernkontrolleTests(PuglingWebAppFactory factory) : IClassFixture<Pu
     public async Task Leerer_Stufenplan_Bei_Nur_Getippt_Ohne_Stufe_Wird_Abgelehnt()
     {
         var (father, planId) = await PlanAsync();
-        var exerciseId = await TestApi.CreateVocabExerciseAsync(father);
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, TestApi.AssignableVocab);
         var id = await TestApi.IdAsync(await AddAsync(father, planId,
             new { exerciseId, requireTypedTest = true, stageSchedule = new[] { new { dayNumber = 1, stage = 4 } } }));
 
@@ -181,7 +181,7 @@ public class LernkontrolleTests(PuglingWebAppFactory factory) : IClassFixture<Pu
     public async Task Nur_Getippt_Ohne_Getippte_Basisstufe_Wird_Abgelehnt()
     {
         var (father, planId) = await PlanAsync();
-        var exerciseId = await TestApi.CreateVocabExerciseAsync(father);
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, TestApi.AssignableVocab);
 
         await AssertRefusedAsync(await AddAsync(father, planId, new { exerciseId, requireTypedTest = true }));
         await AssertRefusedAsync(await AddAsync(father, planId, new { exerciseId, requireTypedTest = true, stage = 2 }));
@@ -198,7 +198,7 @@ public class LernkontrolleTests(PuglingWebAppFactory factory) : IClassFixture<Pu
     public async Task Geerbtes_Nur_Getippt_Ohne_Getippte_Stufe_Wird_Abgelehnt()
     {
         var (father, planId) = await PlanAsync();
-        var exerciseId = await TestApi.CreateVocabExerciseAsync(father);
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, TestApi.AssignableVocab);
         await WithDbAsync(db => db.Exercises.Where(e => e.Id == exerciseId)
             .ExecuteUpdateAsync(u => u.SetProperty(e => e.DefaultRequireTypedTest, true)));
 
@@ -213,7 +213,7 @@ public class LernkontrolleTests(PuglingWebAppFactory factory) : IClassFixture<Pu
     public async Task Stufenplan_Ab_Tag_Eins_Ersetzt_Die_Basisstufe()
     {
         var (father, planId) = await PlanAsync();
-        var exerciseId = await TestApi.CreateVocabExerciseAsync(father);
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, TestApi.AssignableVocab);
 
         Assert.Equal(new Check("Typed", null), await CheckOfAsync(await AddAsync(father, planId,
             new { exerciseId, requireTypedTest = true, stageSchedule = new[] { new { dayNumber = 1, stage = 4 } } })));
@@ -228,7 +228,7 @@ public class LernkontrolleTests(PuglingWebAppFactory factory) : IClassFixture<Pu
     public async Task Patch_Der_Die_Kombination_Kippt_Wird_Abgelehnt()
     {
         var (father, planId) = await PlanAsync();
-        var exerciseId = await TestApi.CreateVocabExerciseAsync(father);
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, TestApi.AssignableVocab);
         var typedId = await TestApi.IdAsync(await AddAsync(father, planId, new { exerciseId, requireTypedTest = true, stage = 4 }));
         var plainId = await TestApi.IdAsync(await AddAsync(father, planId, new { exerciseId }));
 
@@ -297,7 +297,7 @@ public class LernkontrolleTests(PuglingWebAppFactory factory) : IClassFixture<Pu
     public async Task Nur_Getippt_Mit_Selbsteinschaetzung_In_Der_Leiter_Wird_Abgelehnt()
     {
         var (father, planId) = await PlanAsync();
-        var exerciseId = await TestApi.CreateVocabExerciseAsync(father);
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, TestApi.AssignableVocab);
         var selfAssessedLadder = new[] { new { dayNumber = 1, stage = 2 }, new { dayNumber = 5, stage = 4 } };
 
         var refused = await AddAsync(father, planId, new { exerciseId, requireTypedTest = true, stageSchedule = selfAssessedLadder });

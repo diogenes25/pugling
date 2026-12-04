@@ -194,7 +194,18 @@ internal static class TestApi
         return (subjectId, seriesUnitId, exerciseId);
     }
 
-    /// <summary>Creates (as the supervisor) a vocabulary exercise in the catalog and returns its id.</summary>
+    /// <summary>
+    /// Five words - exactly <see cref="VocabularyLimits.MinWords"/> - for a fixture that is assigned through the API, which
+    /// keeps the lower bound on assigning (B-596) since B-1454. Starts with the two words of the default fixture.
+    /// </summary>
+    public static readonly (string Front, string Back)[] AssignableVocab =
+        [("hello", "hallo"), ("goodbye", "tschüss"), ("thanks", "danke"), ("please", "bitte"), ("friend", "Freund")];
+
+    /// <summary>
+    /// Creates (as the supervisor) a vocabulary exercise in the catalog and returns its id. Without named words it holds two
+    /// (hello, goodbye) - below the lower bound on assigning: enough for a position seeded in the database, not for one
+    /// assigned through the API (pass <see cref="AssignableVocab"/> there).
+    /// </summary>
     public static Task<int> CreateVocabExerciseAsync(HttpClient father, params (string Front, string Back)[] items) =>
         CreateVocabExerciseAsync(father, "en", "de", items);
 
@@ -275,6 +286,19 @@ internal static class TestApi
         res.EnsureSuccessStatusCode();
         var v = await res.Content.ReadFromJsonAsync<JsonElement>();
         return (v.GetProperty("id").GetInt32(), v.GetProperty("key").GetString()!);
+    }
+
+    /// <summary>
+    /// The keys plus unique filler entries from the store up to <see cref="VocabularyLimits.MinWords"/>, for a reference
+    /// exercise that is assigned through the API (lower bound on assigning, B-596). The named keys keep their indexes.
+    /// </summary>
+    public static async Task<string[]> AssignableKeysAsync(HttpClient father, params string[] keys)
+    {
+        var marker = Guid.NewGuid().ToString("N")[..6];
+        var all = new List<string>(keys);
+        for (var i = keys.Length + 1; i <= VocabularyLimits.MinWords; i++)
+            all.Add((await CreateStoreVocabAsync(father, $"filler{i}-{marker}", $"Füllwort{i}-{marker}")).key);
+        return [.. all];
     }
 
     /// <summary>Resolves a store key to its id (refs now reference by id).</summary>

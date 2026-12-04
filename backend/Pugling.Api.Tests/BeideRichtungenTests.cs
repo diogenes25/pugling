@@ -11,7 +11,7 @@ namespace Pugling.Api.Tests;
 public class BeideRichtungenTests(PuglingWebAppFactory factory) : IClassFixture<PuglingWebAppFactory>
 {
     private static readonly (string Front, string Back)[] Words =
-        [("the city", "die Stadt"), ("the street", "die Straße"), ("the station", "der Bahnhof"), ("the school", "die Schule")];
+        [("the city", "die Stadt"), ("the street", "die Straße"), ("the station", "der Bahnhof"), ("the school", "die Schule"), ("the park", "der Park")];
 
     private async Task<(int ExerciseId, int UnitId)> ExerciseAsync(HttpClient father, string direction, int? unitId = null)
     {
@@ -49,9 +49,9 @@ public class BeideRichtungenTests(PuglingWebAppFactory factory) : IClassFixture<
         var items = await PreviewItemsAsync(father, exerciseId, TestStage.FreeText);
 
         Assert.Equal(
-            ["the city", "die Stadt", "the street", "die Straße", "the station", "der Bahnhof", "the school", "die Schule"],
+            ["the city", "die Stadt", "the street", "die Straße", "the station", "der Bahnhof", "the school", "die Schule", "the park", "der Park"],
             items.Select(i => i.GetProperty("prompt").GetString()));
-        Assert.Equal([0, 1, 2, 3, 4, 5, 6, 7], items.Select(i => i.GetProperty("itemIndex").GetInt32()));
+        Assert.Equal([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], items.Select(i => i.GetProperty("itemIndex").GetInt32()));
     }
 
     /// <summary>
@@ -137,7 +137,7 @@ public class BeideRichtungenTests(PuglingWebAppFactory factory) : IClassFixture<
         Assert.Equal(2, (await submit.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("correctItems").GetInt32());
         var progress = (await child.GetFromJsonAsync<JsonElement>(
             $"/api/v1/student/children/1/vocabulary-progress?exerciseId={exerciseId}")).EnumerateArray().ToList();
-        // Every card of the test is scored (an unanswered one as wrong), so all four words have a row - one each.
+        // Every card of the test is scored (an unanswered one as wrong), so every word has a row - one each.
         Assert.Equal(Words.Length, progress.Count);
         var city = Assert.Single(progress, p => p.GetProperty("front").GetString() == "the city");
         Assert.Equal(2, city.GetProperty("seenCount").GetInt32());
@@ -147,8 +147,8 @@ public class BeideRichtungenTests(PuglingWebAppFactory factory) : IClassFixture<
     /// <summary>
     /// A planned exercise keeps its cards: switching into or out of "both" would make every saved card index point at
     /// another card, so it is locked like reordering the words. Turning one direction into the other keeps one card per
-    /// word and stays allowed. Red if the lock only looks at items (the switch goes through and the preview has four
-    /// cards), or if it locks every direction change (the second PUT fails).
+    /// word and stays allowed. Red if the lock only looks at items (the switch goes through and the preview has twice as
+    /// many cards), or if it locks every direction change (the second PUT fails).
     /// </summary>
     [Fact]
     public async Task Eine_verplante_Uebung_wechselt_nicht_in_oder_aus_beiden_Richtungen()

@@ -76,8 +76,9 @@ test("B-597: im Freitext-Test schreibt der Sohn das englische Wort – eine both
     });
   const exVor = await vokabeln(VORWAERTS, "front-to-back", paare);
   const exBeide = await vokabeln(BEIDE, "both", paareBeide);
-  await postId(request, positions, vater, { exerciseId: exVor, stage: 4, cadence: "Daily", useLeitner: false, orderStrategy: "Serial" });
-  await postId(request, positions, vater, { exerciseId: exBeide, stage: 4, cadence: "Daily", useLeitner: false, orderStrategy: "Serial" });
+  // allowShortList: die Spec rechnet mit genau diesen Wörtern; die Untergrenze (B-596) ist nicht ihr Gegenstand.
+  await postId(request, positions, vater, { allowShortList: true, exerciseId: exVor, stage: 4, cadence: "Daily", useLeitner: false, orderStrategy: "Serial" });
+  await postId(request, positions, vater, { allowShortList: true, exerciseId: exBeide, stage: 4, cadence: "Daily", useLeitner: false, orderStrategy: "Serial" });
 
   await sohnLogin(page, { id: String(childId), pin });
 
@@ -194,7 +195,7 @@ test("B-598: eine frische Station lehrt jedes Wort auf der Lernkarte – Aufgebe
     title: `Lernkarten ${RUN}`, orderIndex: 1, rewardPoints: 10,
     config: { direction: "front-to-back", sourceLang: "en", targetLang: "de", items: paare.map(([front, back]) => ({ front, back })) },
   });
-  await postId(request, positions, vater, { exerciseId, stage: 4, cadence: "Daily", useLeitner: false, orderStrategy: "Serial" });
+  await postId(request, positions, vater, { allowShortList: true, exerciseId, stage: 4, cadence: "Daily", useLeitner: false, orderStrategy: "Serial" });
 
   await sohnLogin(page, { id: String(childId), pin });
   await pfadStart(page, "practice");

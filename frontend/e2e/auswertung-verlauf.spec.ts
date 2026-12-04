@@ -44,8 +44,9 @@ test("Der Vater liest Verlauf mit Lücke und das Problemwort mit der getippten A
   });
   const planId = await postId(request, "/api/v1/supervisor/study-plans", vater,
     { childId, subjectId, title: `Plan ${RUN}`, durationDays: 7, active: true });
+  // allowShortList: die Spec rechnet mit genau diesen Wörtern; die Untergrenze (B-596) ist nicht ihr Gegenstand.
   const positionId = await postId(request, `/api/v1/supervisor/study-plans/${planId}/positions`, vater,
-    { exerciseId, stage: 4, cadence: "Daily", useLeitner: true });
+    { allowShortList: true, exerciseId, stage: 4, cadence: "Daily", useLeitner: true });
 
   // Das Kind lernt die Wörter im Üben richtig kennen (Lernkarten tragen kein Urteil) und vertippt sich dann im Test beim
   // ersten Wort (der Test fragt das Fremdwort, B-597) – eine gewertete falsche Antwort mit Tippfehler; der Test fällt durch,
@@ -121,7 +122,7 @@ test("Der Vater liest die Zusammenfassung des Vortags neben den Zahlen", async (
   const planId = await postId(request, "/api/v1/supervisor/study-plans", vater,
     { childId, subjectId, title: `Plan ${run}`, startDate: gestern, durationDays: 7, active: true });
   const positionId = await postId(request, `/api/v1/supervisor/study-plans/${planId}/positions`, vater,
-    { exerciseId, stage: 4, cadence: "Daily", useLeitner: true });
+    { allowShortList: true, exerciseId, stage: 4, cadence: "Daily", useLeitner: true });
 
   // Der Nachtrag: der Vater spielt für gestern eine Übungsrunde (Kennenlernen – eine Lernkarte trägt kein Urteil) und einen
   // Test des Kindes nach; erst die gewertete Testantwort gibt gestern eine Zeile mit Zahlen.

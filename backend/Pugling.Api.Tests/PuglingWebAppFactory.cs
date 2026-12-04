@@ -65,9 +65,6 @@ public abstract class PuglingWebAppFactoryBase : WebApplicationFactory<Program>
     protected sealed override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment(EnvironmentName);
-        // B-596: the fixtures assign two-word vocabulary exercises by the hundred; the lower bound on assigning has its own
-        // tests (VocabWordLimitTests), which switch it back on. Set before ConfigureFactory so a factory may override it.
-        builder.UseSetting(Pugling.Api.Controllers.Supervisor.PlanPositionsController.MinWordsOnAssignSetting, "false");
         // Counts process-wide which actions were served successfully - the data source of the coverage guard
         // (EndpointCoverageGuard). Purely observing, it changes no behavior.
         builder.ConfigureServices(s =>

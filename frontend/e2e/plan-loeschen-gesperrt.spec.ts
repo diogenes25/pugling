@@ -41,8 +41,9 @@ test("Plan-Seite: ein gespielter Plan lässt sich nicht löschen, und der Vater 
   });
   const planId = await postId(request, "/api/v1/supervisor/study-plans", vater,
     { childId: lerner, subjectId, title: `Lern-Plan ${RUN}`, durationDays: 7, active: true });
+  // allowShortList: die Spec rechnet mit genau diesen Wörtern; die Untergrenze (B-596) ist nicht ihr Gegenstand.
   const positionId = await postId(request, `/api/v1/supervisor/study-plans/${planId}/positions`, vater,
-    { exerciseId, stage: 4, cadence: "Daily", useLeitner: false });
+    { allowShortList: true, exerciseId, stage: 4, cadence: "Daily", useLeitner: false });
 
   // Das Kind lernt: ein Test über die API.
   const kindLogin = await request.post("/api/v1/auth/child", { data: { childId: lerner, pin } });

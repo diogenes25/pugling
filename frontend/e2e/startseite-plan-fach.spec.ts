@@ -43,9 +43,10 @@ test("Eine fachfremde Übung im Englisch-Plan steht unter Englisch", async ({ pa
 
   const planId = await postId(request, "/api/v1/supervisor/study-plans", vater,
     { childId, subjectId: englisch, title: `Englisch-Plan ${RUN}`, durationDays: 7, active: true });
+  // allowShortList: die Spec rechnet mit genau diesen Wörtern; die Untergrenze (B-596) ist nicht ihr Gegenstand.
   for (const exerciseId of [eigene, fremde])
     await postId(request, `/api/v1/supervisor/study-plans/${planId}/positions`, vater,
-      { exerciseId, stage: 4, cadence: "Daily", useLeitner: false });
+      { allowShortList: true, exerciseId, stage: 4, cadence: "Daily", useLeitner: false });
 
   await sohnLogin(page, { id: String(childId), pin });
   const karten = page.locator(".fach-karte");
