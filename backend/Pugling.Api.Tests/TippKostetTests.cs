@@ -207,6 +207,27 @@ public class TippKostetTests(PuglingWebAppFactory factory) : IClassFixture<Pugli
     }
 
     /// <summary>
+    /// Review of the merge 2026-12-04: a hint through yesterday's round would stamp yesterday and leave today's answer at
+    /// full pay. Red when the child gets a hint from a round of another day.
+    /// </summary>
+    [Fact]
+    public async Task Tipp_Ueber_Die_Runde_Von_Gestern_Wird_Abgelehnt()
+    {
+        var r = await RoundAsync();
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            db.PracticeSessions.Single(s => s.Id == r.SessionId).Day = r.Day.AddDays(-1);
+            db.SaveChanges();
+        }
+
+        var res = await r.Child.PostAsync($"{r.Base}/cards/0/hint", null);
+
+        Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode);
+        Assert.Null(Progress(r, 0).HintedOn);
+    }
+
+    /// <summary>
     /// AK 5: the supervisor reads the text without a stamp, and the child's answer afterwards pays in full. Red when the
     /// preview stamps.
     /// </summary>

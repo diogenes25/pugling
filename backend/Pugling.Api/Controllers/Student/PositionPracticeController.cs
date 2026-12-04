@@ -537,7 +537,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
     /// dropped by the <see cref="ImpersonationWall"/>.
     /// </summary>
     /// <remarks>
-    /// Only cards of this round, and only where the card itself shows a hint - the card is built exactly as the round
+    /// For the child only rounds of today (<c>403</c> otherwise). Only cards of this round, and only where the card itself shows a hint - the card is built exactly as the round
     /// serves it, so a stage without a hint (writing turn, cue box) has none to give. <c>404</c> otherwise. The stamp does
     /// not ask for the round's mode: decision 2 counts the child's first request of the day, so a hint read in free practice
     /// (Info) costs the learn round of the same day as well - otherwise Info would be the free way to every hint.
@@ -550,6 +550,9 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
     {
         var session = await GetSession(planId, positionId, sessionId, ct);
         if (session is null) return NotFound();
+        // Anti-cheat: the stamp carries the round's day, so a hint fetched through an older round would mark that day and
+        // leave today's answer at full pay. Other days are the supervisor's.
+        if (User.IsStudent() && session.Day != learningDay.Today) return Forbid();
         var plan = (await GetPlan(planId, ct))!;
         if (User.IsStudent() && !PositionPlayService.PlanPlayableForChild(plan, learningDay.Today))
             return this.ProblemWithCode(ApiErrors.PlanInactive, "This study plan is not currently active. Ask your parent.");
