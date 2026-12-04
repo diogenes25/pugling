@@ -12,7 +12,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 <!-- backlog-index:start -->
 <!-- Erzeugt von .claude/scripts/backlog-index.sh — nicht von Hand pflegen. -->
 
-### Offen (99)
+### Offen (97)
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -41,7 +41,6 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-761](B-761-hausaufgaben-foto-ablage-mit-anmeldung-und-loeschfrist.md) | Hausaufgaben-Foto: authentifizierte Ablage, Upload des Kindes und Löschfrist (Backend) | Wunsch | `in-arbeit` | P2 | M | backend | Migration |
 | [B-763](B-763-hausaufgaben-sohn-app-karte-und-foto-abgabe.md) | Hausaufgaben in der Sohn-App: Karte mit Frist, Foto aufnehmen und abgeben, Nacharbeit lesen | Wunsch | `in-arbeit` | P2 | M | frontend | — |
 | [B-1220](B-1220-vokabelbestand-nachfuellen.md) | Vokabelbestand nachfüllen: Wortart und Formen für die echte DB | Wunsch | `geschaetzt` | P2 | M | .claude/skills/lehrwerk-aufbereiten | — |
-| [B-1461](B-1461-formeln-im-vater-web.md) | Formeln in der Vater-Vorschau und im Editor | Wunsch | `geschaetzt` | P2 | M | frontend | — |
 | [B-586](B-586-kind-fragt-den-betreuer-zur-aufgabe.md) | Das Kind stellt zur aktuellen Aufgabe eine Frage an seine Betreuer und bekommt die Antwort in der App | Wunsch | `geschaetzt` | P2 | M | beides | Migration |
 | [B-618](B-618-faecher-verteilung-backend.md) | Die Fächer eines Kindes teilen ein Tagesbudget neuer Wörter in Prozent (Backend) | Wunsch | `geschaetzt` | P2 | L | backend | Migration |
 | [B-619](B-619-faecher-verteilung-vater-web-und-sohn-app.md) | Der Vater stellt die Fächer-Verteilung mit Reglern ein, und der Sohn sieht sie | Wunsch | `geschaetzt` | P2 | M | frontend | — |
@@ -62,6 +61,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-882](B-882-stufe-im-positions-bearbeiten.md) | Die Stufe einer bestehenden Position ändern und einen wartenden Aufstieg sehen | Wunsch | `idee` | P2 | — | beides | — |
 | [B-1312](B-1312-landeskunde-zuordnungen-auf-vokabeln.md) | Die sechs Landeskunde-Zuordnungen fragen Vokabeln statt Sachwissen ab | Aufräumen | `ausformuliert` | P2 | — | daten | — |
 | [B-1470](B-1470-e2e-specs-zaehlen-den-tag-in-utc.md) | E2E-Specs zählen „heute“ in UTC und scheitern zwischen 0 und 1 Uhr deutscher Zeit | Defekt | `idee` | P3 | S | frontend | — |
+| [B-1510](B-1510-gefuellte-luecke-zeigt-formel-roh.md) | Eine gefüllte Lücke zeigt und liest eine gewählte Formel roh | Defekt | `idee` | P3 | — | frontend | — |
 | [B-860](B-860-aufbau-weg-wettlauf-baut-kette.md) | Zwei gleichzeitige Bearbeitungen bauen am Aufbau-Weg eine Kette oder einen Kreis | Defekt | `idee` | P3 | — | backend | Migration? + Vertrag? |
 | [B-1152](B-1152-platzhalter-art-franzoesisch-deutsch.md) | Gilt die falsche Platzhalter-Art auch im Französischen und Deutschen nicht als Schreibfehler? | Frage | `idee` | P3 | — | backend | — |
 | [B-1240](B-1240-gestrichen-von-dir-bei-mehreren-betreuern.md) | „von dir gestrichen“ stimmt bei mehreren Betreuern nicht | Frage | `idee` | P3 | — | beides | — |
@@ -111,13 +111,11 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1441](B-1441-waechter-jahreszahl-in-arcade-tests.md) | Ein Wächter gegen Jahreszahlen als Literal in Arcade-Komponententests | Aufräumen | `idee` | P3 | — | frontend | — |
 | [B-1480](B-1480-vater-lernstand-einzelheiten-knopfname.md) | Vater-Lernstand: „Einzelheiten“ nennt das Wort nicht | Aufräumen | `idee` | P3 | — | frontend | — |
 | [B-1494](B-1494-wortgrenze-tests-ohne-rollenfall.md) | Die Tests der Wortgrenze prüfen keinen Rollen- oder Eigentumsfall | Aufräumen | `idee` | P3 | — | backend | — |
-| [B-1495](B-1495-meine-woerter-ohne-formel.md) | „Meine Wörter“ zeigt und liest Formeln als LaTeX | Aufräumen | `idee` | P3 | — | frontend | — |
-| [B-1496](B-1496-katex-cli-verlangt-node-22.md) | Die KaTeX-Abhängigkeit verlangt Node ≥ 22.12, CI fährt Node 20 | Aufräumen | `idee` | P3 | — | frontend | — |
 | [B-944](B-944-vorbereitungs-pflicht-restpunkte.md) | Vorbereitungs-Pflicht: Restpunkte aus dem Review von B-752 und B-757 | Aufräumen | `idee` | P3 | — | beides | — |
 | [B-1153](B-1153-pflichtkalender-liest-ganze-malus-historie.md) | `DutyCalendar.ForChildAsync` liest die ganze Malus- und Tagesplan-Historie des Kindes | Verbesserung | `idee` | P3 | — | backend | — |
 
 <details>
-<summary>Abgenommen (721)</summary>
+<summary>Abgenommen (724)</summary>
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -240,9 +238,12 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1453](B-1453-assistent-kurze-vokabelliste.md) | Der Plan-Assistent bricht an einer Vokabelliste unter fünf Wörtern ab – ohne Rückfrage | Defekt | `abgenommen` | P2 | S | frontend | — |
 | [B-146](B-146-anlegeformular-schickt-toten-fachnamen.md) | Das Anlege-Formular schickt einen Fachnamen, den der Server ignoriert | Aufräumen | `abgenommen` | P3 | XS | frontend | — |
 | [B-1460](B-1460-akzent-toleranz-je-feld.md) | Zählt ein Akzentfehler in einem von mehreren Feldern halb? | Wunsch | `abgenommen` | P3 | S | backend | — |
+| [B-1461](B-1461-formeln-im-vater-web.md) | Formeln in der Vater-Vorschau und im Editor | Wunsch | `abgenommen` | P2 | M | frontend | — |
 | [B-147](B-147-para-summaries-tragen-einrueckung-ins-dokument.md) | Ein `<para>` im `<summary>` trägt seine Quelltext-Einrückung ins OpenAPI-Dokument | Defekt | `abgenommen` | P3 | S | backend | — |
 | [B-148](B-148-lehrbuch-formular-zerstoert-fachnamen.md) | Das Lehrbuch-Formular am Kind zerstört den Fachnamen bei jedem Speichern | Defekt | `abgenommen` | P2 | M | frontend | — |
 | [B-149](B-149-schularten-tabelle-statt-manifest.md) | Die Schularten-Liste ist eine handgepflegte Kopie eines Server-Enums | Aufräumen | `abgenommen` | P3 | S | beides | — |
+| [B-1495](B-1495-meine-woerter-ohne-formel.md) | „Meine Wörter“ zeigt und liest Formeln als LaTeX | Aufräumen | `abgenommen` | P3 | S | frontend | — |
+| [B-1496](B-1496-katex-cli-verlangt-node-22.md) | Die KaTeX-Abhängigkeit verlangt Node ≥ 22.12, CI fährt Node 20 | Aufräumen | `abgenommen` | P3 | XS | frontend | — |
 | [B-1497](B-1497-vater-blick-je-kind-am-handy.md) | Ein Blick je Kind: auf Kurs, Hausaufgaben, nächste Klassenarbeit | Wunsch | `abgenommen` | P1 | M | backend+frontend | — |
 | [B-15](B-15-testmodus-weitere-typen.md) | Vorschau für die nicht-prüfbaren Übungstypen | Wunsch | `abgenommen` | P3 | S | beides | — |
 | [B-150](B-150-verlagssperre-unsichtbar-dialog-verspricht-gegenteil.md) | Die Verlags-Löschsperre war für den Vater unsichtbar — der Dialog versprach das Gegenteil | Defekt | `abgenommen` | P2 | S | beides | — |
@@ -875,7 +876,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 
 ### Nach der Abnahme entgangen (234)
 
-**Nachgeschaut: 630 von 721 abgenommenen** — und in 204 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 91 sind **unbeobachtet**, nicht sauber.
+**Nachgeschaut: 630 von 724 abgenommenen** — und in 204 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 94 sind **unbeobachtet**, nicht sauber.
 
 | Defekt | Titel | Entgangen bei | Stufe |
 | --- | --- | --- | --- |
@@ -1115,7 +1116,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-993](B-993-leerzeichen-um-den-schraegstrich.md) | Ein Leerzeichen am Schrägstrich kostet die Karte | [B-626] | `abgenommen` |
 
 <details>
-<summary>Nie nachgeschaut (91) — Arbeitsvorrat der Nachschau</summary>
+<summary>Nie nachgeschaut (94) — Arbeitsvorrat der Nachschau</summary>
 
 Abgenommen, aber nach der Abnahme nie wieder angesehen. Wer hier einen Blick tut, setzt
 danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst zählt der Blick nicht.
@@ -1163,6 +1164,9 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-1452](B-1452-b596-feinschliff.md) | Feinschliff an B-596: Rückfrage nur bei „zu kurz“, Ausweg bei Tags, Testnaht |
 | [B-1453](B-1453-assistent-kurze-vokabelliste.md) | Der Plan-Assistent bricht an einer Vokabelliste unter fünf Wörtern ab – ohne Rückfrage |
 | [B-1460](B-1460-akzent-toleranz-je-feld.md) | Zählt ein Akzentfehler in einem von mehreren Feldern halb? |
+| [B-1461](B-1461-formeln-im-vater-web.md) | Formeln in der Vater-Vorschau und im Editor |
+| [B-1495](B-1495-meine-woerter-ohne-formel.md) | „Meine Wörter“ zeigt und liest Formeln als LaTeX |
+| [B-1496](B-1496-katex-cli-verlangt-node-22.md) | Die KaTeX-Abhängigkeit verlangt Node ≥ 22.12, CI fährt Node 20 |
 | [B-207](B-207-kind-auswahlliste-ist-unkuratiert.md) | Die Auswahlliste des Kindes zeigt jedes Schlagwort, das je irgendwer getippt hat |
 | [B-220](B-220-learning-queue-im-sohn-dashboard.md) | Eine Learning Queue in der Sohn-Arcade: heute, diese Woche, überfällig |
 | [B-375](B-375-heftseite-wird-uebungsentwurf.md) | Fotografierte Buchseiten werden zu Stoffnotizen einer Unit, aus denen eigene Übungen entstehen |
@@ -1296,7 +1300,7 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1454](B-1454-testnaht-untergrenze-abbauen.md) | `idee` | `unverifiziert: true` |
 | [B-146](B-146-anlegeformular-schickt-toten-fachnamen.md) | `abgenommen` | Abschnitt „Entscheidungen" |
 | [B-1460](B-1460-akzent-toleranz-je-feld.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
-| [B-1461](B-1461-formeln-im-vater-web.md) | `geschaetzt` | Abschnitt „Ist-Stand…" |
+| [B-1461](B-1461-formeln-im-vater-web.md) | `abgenommen` | Abschnitt „Ist-Stand…" |
 | [B-1470](B-1470-e2e-specs-zaehlen-den-tag-in-utc.md) | `idee` | `unverifiziert: true` |
 | [B-1497](B-1497-vater-blick-je-kind-am-handy.md) | `abgenommen` | Abschnitt „Schätzung", Abschnitt „Verlauf" |
 | [B-153](B-153-bilder-spec-flackert-im-vollen-lauf.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |

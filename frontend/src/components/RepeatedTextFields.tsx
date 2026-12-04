@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
+import { FormelVorschau, vorschauFuer } from "./FormelVorschau";
 
 /**
  * Eine Liste gleichartiger Textwerte – **ein Eingabefeld je Wert**, mit „+ …" und Entfernen.
@@ -36,6 +37,7 @@ export function RepeatedTextFields({ label, values, onChange, addLabel, scope, p
   const suffix = scope ? ` (${scope})` : "";
   const name = (i: number) => `${label} ${i + 1}${suffix}`;
   const addText = addLabel ?? `+ ${label}`;
+  const vorschauId = useId();
 
   /*
    * Ein neu angelegtes Feld bekommt den Fokus. Ohne das passiert für die Tastatur sichtbar nichts – das
@@ -64,21 +66,26 @@ export function RepeatedTextFields({ label, values, onChange, addLabel, scope, p
   return (
     <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
       {values.map((v, i) => (
-        <span key={i} className="row" style={{ gap: 4, alignItems: "center" }}>
-          <input aria-label={name(i)} value={v} placeholder={placeholder} disabled={disabled}
-            ref={(el) => { inputs.current[i] = el; }}
-            onChange={(e) => patch(i, e.target.value)}
-            /* Kein umgebendes Formular vorausgesetzt – und wo eines steht, darf Enter hier nicht
-               absenden, sondern legt die nächste Variante an. Aus einem leeren Feld heraus nicht: sonst
-               wächst die Liste, während man nur bestätigen wollte. */
-            onKeyDown={(e) => {
-              if (e.key !== "Enter") return;
-              e.preventDefault();
-              if (!disabled && v.trim()) add();
-            }} />
-          <button type="button" className="btn ghost inline-btn" style={{ width: "auto" }}
-            disabled={disabled} aria-label={`${name(i)} entfernen`} onClick={() => remove(i)}>×</button>
-        </span>
+        <Fragment key={i}>
+          <span className="row" style={{ gap: 4, alignItems: "center" }}>
+            <input aria-label={name(i)} value={v} placeholder={placeholder} disabled={disabled}
+              aria-describedby={vorschauFuer(v, `${vorschauId}-${i}`)}
+              ref={(el) => { inputs.current[i] = el; }}
+              onChange={(e) => patch(i, e.target.value)}
+              /* Kein umgebendes Formular vorausgesetzt – und wo eines steht, darf Enter hier nicht
+                 absenden, sondern legt die nächste Variante an. Aus einem leeren Feld heraus nicht: sonst
+                 wächst die Liste, während man nur bestätigen wollte. */
+              onKeyDown={(e) => {
+                if (e.key !== "Enter") return;
+                e.preventDefault();
+                if (!disabled && v.trim()) add();
+              }} />
+            <button type="button" className="btn ghost inline-btn" style={{ width: "auto" }}
+              disabled={disabled} aria-label={`${name(i)} entfernen`} onClick={() => remove(i)}>×</button>
+          </span>
+          {/* B-1461: eine Auswahl oder ein „auch richtig“ mit Formel steht beim Kind gesetzt – hier dieselbe Zeile. */}
+          <FormelVorschau text={v} id={`${vorschauId}-${i}`} />
+        </Fragment>
       ))}
       <span>
         {/*

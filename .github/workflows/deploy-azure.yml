@@ -37,7 +37,7 @@ on:
 env:
   AZURE_WEBAPP_NAME: pugling            # ggf. an den echten App-Service-Namen anpassen
   DOTNET_VERSION: "10.0.x"
-  NODE_VERSION: "20"
+  NODE_VERSION: "22"
   API_PROJECT: backend/Pugling.Api
 
 jobs:

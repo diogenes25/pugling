@@ -36,10 +36,10 @@ env:
   DOTNET_NOLOGO: "true"
   DOTNET_CLI_TELEMETRY_OPTOUT: "true"
   # **Dieselbe Version wie in deploy-azure.yml** – ein Tor, das eine andere Umgebung prüft als die,
-  # in der gebaut und deployt wird, bewacht nichts. `setup-node` zieht bei "20" das neueste 20.x und
-  # erfüllt damit `vite@8` (engines `^20.19.0 || >=22.12.0`); wer hier auf ein älteres 20.x pinnt,
-  # bricht den Build.
-  NODE_VERSION: "20"
+  # in der gebaut und deployt wird, bewacht nichts. `setup-node` zieht bei "22" das neueste 22.x und
+  # erfüllt damit `vite@8` (engines `^20.19.0 || >=22.12.0`) und `commander@15` unter `katex`
+  # (engines `>=22.12.0`, B-1496). Mit "20" warnte `npm ci` (EBADENGINE) und bräche mit `engine-strict`.
+  NODE_VERSION: "22"
   # Die Testsuite fährt je Testklasse eine frische SQLite hoch; ohne UTC-Runner-Annahme arbeiten die
   # Tests ohnehin (Wanduhr ist in der WebAppFactory neutralisiert), aber explizit ist besser als implizit.
   TZ: UTC

@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next";
 import type { WordMastery } from "../lib/types";
+import { MathText } from "../components/MathText";
+import { spokenMath } from "../lib/mathText";
 import { WissensBalken } from "./WissensSprung";
 
 /*
@@ -21,17 +23,19 @@ export function ordneNachWissen(words: readonly WordMastery[]): WordMastery[] {
  */
 export function WortZeile({ word, offen, onToggle }: { word: WordMastery; offen: boolean; onToggle: () => void }) {
   const { t } = useTranslation();
+  // B-1495: eine Vorgabe mit Formel steht gesetzt wie auf der Karte (B-638), und ihr Knopfname sagt „Formel“ statt LaTeX.
+  const vorgabe = spokenMath(word.translation, t("play.formula"));
   return (
     <div className="wort-zeile">
       <div className="row" style={{ alignItems: "center", gap: 8 }}>
-        <b className="test-prompt">{word.translation}</b>
+        <b className="test-prompt"><MathText text={word.translation} /></b>
         <button type="button" className="btn ghost small" style={{ width: "auto", marginLeft: "auto" }}
           aria-expanded={offen} onClick={onToggle}
-          aria-label={t(offen ? "words.hideFor" : "words.revealFor", { prompt: word.translation })}>
+          aria-label={t(offen ? "words.hideFor" : "words.revealFor", { prompt: vorgabe })}>
           {offen ? t("words.hide") : t("words.reveal")}
         </button>
       </div>
-      {offen && <div className="richtig" style={{ margin: "4px 0" }}>{word.word}</div>}
+      {offen && <div className="richtig" style={{ margin: "4px 0" }}><MathText text={word.word} /></div>}
       <WissensBalken percent={word.knowledgePercent ?? 0} />
     </div>
   );

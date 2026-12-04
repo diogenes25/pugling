@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { FormelVorschau, vorschauFuer } from "../components/FormelVorschau";
 import { InfoHint } from "../components/InfoHint";
 import { RepeatedTextFields, nonEmpty } from "../components/RepeatedTextFields";
 import { RepeatedPairFields, nonEmptyPairs, type Pair } from "../components/RepeatedPairFields";
@@ -559,7 +560,8 @@ export function ConfigEditor({ type, rows, extra, setExtra, patchRow, addRow, re
       {type === "Cloze" && (
         <>
           <div className="field"><label>Text (Lücken als {"{{1}}"}, {"{{2}}"} …)</label>
-            <input value={extra.text ?? ""} onChange={(e) => ex({ text: e.target.value })} placeholder="Je {{1}} du pain à la {{2}}." /></div>
+            <input value={extra.text ?? ""} onChange={(e) => ex({ text: e.target.value })} placeholder="Je {{1}} du pain à la {{2}}." />
+            <FormelVorschau text={extra.text} /></div>
           <div className="field"><span className="label-row group-label">Wortpool <span className="muted">(optional)</span></span>
             <RepeatedTextFields label="Wort" placeholder="achète"
               values={Array.isArray(extra.wordBank) ? extra.wordBank : []}
@@ -579,7 +581,8 @@ export function ConfigEditor({ type, rows, extra, setExtra, patchRow, addRow, re
         // hier liefe der Vater erst nach sechzehn getippten Einträgen in eine englische Serverantwort.
         <div className="field"><label>Anweisung{type === "List" ? "" : " (optional)"}</label>
           <input aria-label="Anweisung" value={extra.instruction ?? ""} onChange={(e) => ex({ instruction: e.target.value })}
-            placeholder={type === "Grammar" ? "Setze ins Passiv." : type === "List" ? "Nenne alle …" : "Ordne zu."} /></div>
+            placeholder={type === "Grammar" ? "Setze ins Passiv." : type === "List" ? "Nenne alle …" : "Ordne zu."} />
+          <FormelVorschau text={extra.instruction} /></div>
       )}
       {type === "List" && (
         <label className="checkline"><input type="checkbox" checked={!!extra.ordered} onChange={(e) => ex({ ordered: e.target.checked })} /> Reihenfolge zählt</label>
@@ -589,6 +592,7 @@ export function ConfigEditor({ type, rows, extra, setExtra, patchRow, addRow, re
           <label htmlFor="cfg-reading-text">Lesetext</label>
           <textarea id="cfg-reading-text" rows={6} value={extra.text ?? ""} onChange={(e) => ex({ text: e.target.value })}
             placeholder="Der Text, den das Kind liest. Die Fragen darunter beziehen sich darauf." />
+          <FormelVorschau text={extra.text} />
         </div>
       )}
       {type === "Listening" && (
@@ -612,6 +616,7 @@ export function ConfigEditor({ type, rows, extra, setExtra, patchRow, addRow, re
             <label htmlFor="cfg-prompt">Schreibauftrag</label>
             <textarea id="cfg-prompt" rows={4} value={extra.prompt ?? ""} onChange={(e) => ex({ prompt: e.target.value })}
               placeholder="Schreibe einen Brief an deinen Austauschpartner über deine Hobbys." />
+            <FormelVorschau text={extra.prompt} />
           </div>
           <div className="row" style={{ gap: 10, alignItems: "flex-end", flexWrap: "wrap" }}>
             <div className="field" style={{ maxWidth: 150 }}>
@@ -790,7 +795,7 @@ export function ConfigEditor({ type, rows, extra, setExtra, patchRow, addRow, re
             </span>
           </>}
           {type === "Essay" && <>
-            <RowField label="Kriterium" value={r.criterion} onChange={(v) => patchRow(i, { criterion: v })} placeholder="Aufbau" />
+            <RowField label="Kriterium" value={r.criterion} onChange={(v) => patchRow(i, { criterion: v })} placeholder="Aufbau" formel={false} />
             <RowField label="Punkte" value={r.maxScore} onChange={(v) => patchRow(i, { maxScore: v })} type="number" width={90} />
           </>}
           {type === "Grammar" && <>
@@ -806,10 +811,10 @@ export function ConfigEditor({ type, rows, extra, setExtra, patchRow, addRow, re
               onChange={(v) => patchRow(i, { alternatives: v })} />
           </>}
           {type === "Birkenbihl" && <>
-            <RowField label="Satz (Lernsprache)" value={r.text} onChange={(v) => patchRow(i, { text: v })} />
+            <RowField label="Satz (Lernsprache)" value={r.text} onChange={(v) => patchRow(i, { text: v })} formel={false} />
             <RowRepeatedPairField label="Dekodierung" wordLabel="Wort" glossLabel="wörtlich"
               scope={`Satz ${i + 1}`} pairs={r.decoding} onChange={(v) => patchRow(i, { decoding: v })} />
-            <RowField label="Natürliche Übersetzung" value={r.naturalTranslation} onChange={(v) => patchRow(i, { naturalTranslation: v })} />
+            <RowField label="Natürliche Übersetzung" value={r.naturalTranslation} onChange={(v) => patchRow(i, { naturalTranslation: v })} formel={false} />
           </>}
           <button type="button" className="btn ghost inline-btn" style={{ width: "auto" }} onClick={() => removeRow(i)} aria-label="Zeile entfernen">×</button>
         </div>
@@ -839,21 +844,36 @@ export function ArticleRequiredCheck({ checked, onChange }: { checked: boolean; 
   );
 }
 
-export function RowField({ label, value, onChange, type = "text", placeholder, optional, width, topic, inputMode }: {
+export function RowField({ label, value, onChange, type = "text", placeholder, optional, width, topic, inputMode, formel = true }: {
   label: string; value: unknown; onChange: (v: string) => void;
   type?: string; placeholder?: string; optional?: boolean; width?: number; topic?: HelpTopic;
   /** Tastatur am Handy; `decimal` statt `type="number"`, damit ein Dezimalkomma nicht verschluckt wird. */
   inputMode?: "decimal";
+  /**
+   * Zeigt eine Formel-Vorschau (B-1461). `false` für Felder, die das Kind nie über `MathText` sieht – die Notizen des
+   * Vaters zum Korrigieren, die Birkenbihl-Sätze –, sonst verspräche „so sieht es das Kind“ etwas Falsches.
+   */
+  formel?: boolean;
 }) {
   const uid = useId();
+  const vid = useId();
+  const vorschau = formel ? vorschauFuer(value, vid) : undefined;
   return (
-    <div className="field" style={{ flex: width ? "none" : 1, minWidth: width ?? 120, width }}>
-      <span className="label-row">
-        <label htmlFor={uid}>{label}{optional && <span className="muted"> (optional)</span>}</label>
-        {topic && <InfoHint topic={topic} />}
-      </span>
-      <input id={uid} type={type} inputMode={inputMode} value={String(value ?? "")} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
-    </div>
+    <>
+      <div className="field" style={{ flex: width ? "none" : 1, minWidth: width ?? 120, width }}>
+        <span className="label-row">
+          <label htmlFor={uid}>{label}{optional && <span className="muted"> (optional)</span>}</label>
+          {topic && <InfoHint topic={topic} />}
+        </span>
+        <input id={uid} type={type} inputMode={inputMode} value={String(value ?? "")} placeholder={placeholder}
+          aria-describedby={vorschau} onChange={(e) => onChange(e.target.value)} />
+      </div>
+      {/* B-1461: jedes Inhaltsfeld einer Zeile – Aufgabe, Lösung, Hinweis – zeigt seine Formel, wie das Kind sie sieht. Die
+          Vorschau steht neben dem Feld, nicht darin: die Zeile richtet unten aus, und eine Vorschau im Feld schöbe dessen
+          Eingabefeld über die der Nachbarn. CSS `.zeilen-vorschau` stellt sie als volle Zeile ans Ende der Editor-Zeile;
+          darum nennt sie ihr Feld. */}
+      {vorschau && <FormelVorschau text={value} feld={label} id={vorschau} />}
+    </>
   );
 }
 

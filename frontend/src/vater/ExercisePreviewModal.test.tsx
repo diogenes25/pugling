@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError, api } from "../lib/api";
 import { ExercisePreviewModal } from "./ExercisePreviewModal";
@@ -95,5 +95,84 @@ describe("Testmodus – Lösungsmenge", () => {
     render(<ExercisePreviewModal exerciseId={1} title="Gleichungen" onClose={() => {}} />);
 
     expect(await screen.findByText(/Erst ausklammern/)).toBeTruthy();
+  });
+});
+
+/*
+ * B-1461 AK 1: die Vorschau zeigt eine Formel so gesetzt wie die Karte des Kindes. Jede Stelle trägt ihre eigene Formel
+ * (`a_1`, `h_1`, …), die Zusicherung liest die Quelltexte aus den MathML-Annotationen. Rot, wenn eine Stelle `MathText`
+ * verliert: dann fehlt genau ihre Annotation, und ihr Quelltext steht roh im Dialog.
+ */
+describe("Testmodus – Formeln", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  /** Die Quelltexte aller gesetzten Formeln im Dialog, sortiert. */
+  async function gesetzt(erwartet: number): Promise<string[]> {
+    await waitFor(() => expect(document.querySelectorAll(".katex annotation")).toHaveLength(erwartet));
+    return [...document.querySelectorAll(".katex annotation")].map((a) => a.textContent ?? "").sort();
+  }
+
+  it("setzt Aufgabe, Hinweis und Auswahl einer Karte", async () => {
+    vi.spyOn(api, "previewExercise").mockResolvedValue({
+      gradable: true, typed: true, stage: 0, stages: [], type: "Reading",
+      items: [{ itemIndex: 0, prompt: "Löse $a_1$", hint: "Tipp $h_1$", choices: ["$c_1$", "$c_2$"] }],
+    } as never);
+    render(<ExercisePreviewModal exerciseId={1} title="Formeln" onClose={() => {}} />);
+
+    expect(await gesetzt(4)).toEqual(["a_1", "c_1", "c_2", "h_1"]);
+    expect(document.body.textContent).not.toContain("$");
+  });
+
+  it("setzt die Auflösung nach dem Aufdecken", async () => {
+    vi.spyOn(api, "previewExercise").mockResolvedValue({
+      gradable: true, typed: false, stage: 0, stages: [], type: "Reading",
+      items: [{ itemIndex: 0, prompt: "$p_2$", reveal: "$r_2$" }],
+    } as never);
+    render(<ExercisePreviewModal exerciseId={1} title="Formeln" onClose={() => {}} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Aufdecken" }));
+
+    expect(await gesetzt(2)).toEqual(["p_2", "r_2"]);
+  });
+
+  it("setzt Aufgabe und Hinweis der Nur-ansehen-Sicht", async () => {
+    vi.spyOn(api, "previewExercise").mockResolvedValue(
+      { gradable: false, stages: [], items: [{ itemIndex: 0, prompt: "$p_3$", hint: "$h_3$" }] } as never);
+    render(<ExercisePreviewModal exerciseId={1} title="Formeln" onClose={() => {}} />);
+
+    expect(await gesetzt(2)).toEqual(["h_3", "p_3"]);
+  });
+
+  it("setzt die geteilte Anweisung einer Liste, auch im Ergebnis", async () => {
+    vi.spyOn(api, "previewExercise").mockResolvedValue({
+      gradable: true, typed: true, stage: 0, stages: [], type: "List",
+      items: [{ itemIndex: 0, prompt: "Nenne $l_4$" }, { itemIndex: 1, prompt: "Nenne $l_4$" }],
+    } as never);
+    vi.spyOn(api, "checkPreviewExercise").mockResolvedValue({
+      scorePercent: 0, correct: 0, total: 2,
+      items: [{ itemIndex: 0, prompt: "Nenne $l_4$", givenAnswer: "", expected: "x", wasCorrect: false }],
+    } as never);
+    render(<ExercisePreviewModal exerciseId={1} title="Formeln" onClose={() => {}} />);
+
+    expect(await gesetzt(1)).toEqual(["l_4"]);
+    fireEvent.click(screen.getByRole("button", { name: "Auswerten" }));
+    expect(await screen.findByText(/Ergebnis/)).toBeTruthy();
+    expect(await gesetzt(1)).toEqual(["l_4"]);
+  });
+
+  it("setzt Aufgabe, gegebene Antwort und Lösung im Ergebnis", async () => {
+    vi.spyOn(api, "previewExercise").mockResolvedValue({
+      gradable: true, typed: true, stage: 0, stages: [], type: "Reading",
+      items: [{ itemIndex: 0, prompt: "Frage" }],
+    } as never);
+    vi.spyOn(api, "checkPreviewExercise").mockResolvedValue({
+      scorePercent: 0, correct: 0, total: 1,
+      items: [{ itemIndex: 0, prompt: "$q_5$", givenAnswer: "$g_5$", expected: "$e_5$", wasCorrect: false }],
+    } as never);
+    render(<ExercisePreviewModal exerciseId={1} title="Formeln" onClose={() => {}} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Auswerten" }));
+
+    expect(await gesetzt(3)).toEqual(["e_5", "g_5", "q_5"]);
   });
 });

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import "../lib/i18n";
 import type { WordMastery } from "../lib/types";
@@ -88,6 +88,23 @@ describe("WortZeile – Knopfname je Zeile (B-1244)", () => {
     // Rot, wenn i18next den Platzhalter HTML-maskierte (`escapeValue`): der Screenreader läse „Tom &amp; Jerry“.
     render(<WortZeile word={wort({ translation: "Tom & Jerry <3" })} offen={false} onToggle={() => {}} />);
     expect(screen.getByRole("button").getAttribute("aria-label")).toBe("Lösung zeigen: Tom & Jerry <3");
+  });
+});
+
+// B-1495: ein Wort mit Formel steht in „Meine Wörter“ wie auf der Karte (B-638) – gesetzt, und vorgelesen als „Formel“.
+describe("WortZeile – Formeln (B-1495)", () => {
+  // Rot, wenn die Vorgabe roh steht: dann fehlt die Annotation `a^2`, und `$` steht in der Zeile.
+  it("setzt die Formel der Vorgabe und der Lösung", async () => {
+    const { container } = render(<WortZeile word={wort({ translation: "Fläche $a^2$", word: "$A$" })} offen onToggle={() => {}} />);
+    await waitFor(() => expect(container.querySelectorAll(".katex annotation")).toHaveLength(2));
+    expect([...container.querySelectorAll(".katex annotation")].map((a) => a.textContent)).toEqual(["a^2", "A"]);
+    expect(container.textContent).not.toContain("$");
+  });
+
+  // Rot, wenn der Knopfname den Quelltext durchreicht (B-638, Entscheidung 5: keine Stimme liest LaTeX).
+  it("nennt die Formel im Knopfnamen „Formel“", () => {
+    render(<WortZeile word={wort({ translation: "Fläche $a^2$" })} offen={false} onToggle={() => {}} />);
+    expect(screen.getByRole("button").getAttribute("aria-label")).toBe("Lösung zeigen: Fläche Formel");
   });
 });
 
