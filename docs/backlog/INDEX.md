@@ -70,10 +70,10 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1491](B-1491-turmspiel-eine-bedeutung-genuegt.md) | Das Turmspiel wertet eine einzelne Bedeutung als richtig | Frage | `idee` | P3 | — | backend | — |
 | [B-1492](B-1492-mindestwortzahl-nach-dem-zuweisen.md) | Eine zugewiesene, noch nicht gespielte Vokabelübung lässt sich unter fünf Wörter kürzen | Frage | `idee` | P3 | — | backend | — |
 | [B-1493](B-1493-teilweise-richtig-im-wissensgrad.md) | „Teilweise richtig“ zählt im Wissensgrad als ganzer Fehler | Frage | `idee` | P3 | — | backend | — |
+| [B-1520](B-1520-mischrunde-liefert-den-tipp-kostenlos.md) | Mischrunde und Bonus liefern den Tipp kostenlos | Frage | `idee` | P3 | S | beides | Vertrag |
 | [B-784](B-784-tippfehler-im-ueben-bei-theodor.md) | Theodor meldet „zu streng“ bei Tippfehlern, die er nicht aus Unwissen macht | Frage | `idee` | P3 | — | — | — |
 | [B-970](B-970-urteil-an-richtig-gewerteter-antwort.md) | „Berechtigt“ an einer im Test richtig gewerteten Antwort: was soll es heißen? | Frage | `idee` | P3 | — | — | — |
 | [B-1444](B-1444-webuntis-fachkuerzel-auf-faecher.md) | WebUntis-Fachkürzel werden auf Pugling-Fächer abgebildet | Wunsch | `in-arbeit` | P3 | M | backend | — |
-| [B-223](B-223-gestufte-hinweise-vor-der-antwort.md) | Gestufte Hinweise vor der Antwort, die Punkte kosten | Wunsch | `geschaetzt` | P3 | M | beides | Migration + Vertrag |
 | [B-822](B-822-vokabel-tuerme-natives-spiel.md) | Vokabel-Türme: ein natives Tower-Defense-Spiel als eigener Übungsbereich | Wunsch | `gegrillt` | P3 | — | — | — |
 | [B-09](B-09-lehrer-hausaufgaben.md) | Lehrer erteilt Hausaufgaben: zuweisen mit Frist, ohne Betreuungsauftrag | Wunsch | `ausformuliert` | P3 | L | backend | Migration |
 | [B-952](B-952-vokabel-tuerme-buchstaben-modus.md) | Vokabel-Türme: Buchstaben-Modus – Monster lassen Buchstaben fallen, der Turm wird buchstabiert | Wunsch | `ausformuliert` | P3 | — | — | — |
@@ -114,7 +114,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1153](B-1153-pflichtkalender-liest-ganze-malus-historie.md) | `DutyCalendar.ForChildAsync` liest die ganze Malus- und Tagesplan-Historie des Kindes | Verbesserung | `idee` | P3 | — | backend | — |
 
 <details>
-<summary>Abgenommen (726)</summary>
+<summary>Abgenommen (727)</summary>
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -320,6 +320,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-219](B-219-verzeihende-abstufung-je-position.md) | Verzeihende Abstufung als Positions-Option | Wunsch | `abgenommen` | P3 | M | beides | Migration |
 | [B-22](B-22-unit-stoffnotizen-llm.md) | Unit-Stoffnotizen LLM-gestützt befüllen | Wunsch | `abgenommen` | P3 | M | backend | Migration |
 | [B-220](B-220-learning-queue-im-sohn-dashboard.md) | Eine Learning Queue in der Sohn-Arcade: heute, diese Woche, überfällig | Wunsch | `abgenommen` | P2 | L | beides | — |
+| [B-223](B-223-gestufte-hinweise-vor-der-antwort.md) | Gestufte Hinweise vor der Antwort, die Punkte kosten | Wunsch | `abgenommen` | P3 | M | beides | Migration + Vertrag |
 | [B-224](B-224-verlagsbaustein-traegt-zweiten-meldungsplatz.md) | Der Verlags-Baustein trägt auf der Lehrwerke-Seite einen zweiten Meldungsplatz | Defekt | `abgenommen` | P3 | S | frontend | — |
 | [B-225](B-225-reihe-anlegen-schweigt-bei-leerem-namen.md) | „Reihe anlegen“ ist bei leerem Namen klickbar und schweigt | Defekt | `abgenommen` | P3 | XS | frontend | — |
 | [B-227](B-227-fehlergedaechtnis-ueberlebt-den-filterwechsel.md) | Das Fehler-Gedächtnis überlebt auch den Start einer *anderen* Abfrage | Defekt | `abgenommen` | P3 | S | frontend | — |
@@ -878,7 +879,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 
 ### Nach der Abnahme entgangen (234)
 
-**Nachgeschaut: 632 von 726 abgenommenen** — und in 205 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 94 sind **unbeobachtet**, nicht sauber.
+**Nachgeschaut: 632 von 727 abgenommenen** — und in 205 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 95 sind **unbeobachtet**, nicht sauber.
 
 | Defekt | Titel | Entgangen bei | Stufe |
 | --- | --- | --- | --- |
@@ -1118,7 +1119,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-993](B-993-leerzeichen-um-den-schraegstrich.md) | Ein Leerzeichen am Schrägstrich kostet die Karte | [B-626] | `abgenommen` |
 
 <details>
-<summary>Nie nachgeschaut (94) — Arbeitsvorrat der Nachschau</summary>
+<summary>Nie nachgeschaut (95) — Arbeitsvorrat der Nachschau</summary>
 
 Abgenommen, aber nach der Abnahme nie wieder angesehen. Wer hier einen Blick tut, setzt
 danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst zählt der Blick nicht.
@@ -1172,6 +1173,7 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-1496](B-1496-katex-cli-verlangt-node-22.md) | Die KaTeX-Abhängigkeit verlangt Node ≥ 22.12, CI fährt Node 20 |
 | [B-207](B-207-kind-auswahlliste-ist-unkuratiert.md) | Die Auswahlliste des Kindes zeigt jedes Schlagwort, das je irgendwer getippt hat |
 | [B-220](B-220-learning-queue-im-sohn-dashboard.md) | Eine Learning Queue in der Sohn-Arcade: heute, diese Woche, überfällig |
+| [B-223](B-223-gestufte-hinweise-vor-der-antwort.md) | Gestufte Hinweise vor der Antwort, die Punkte kosten |
 | [B-375](B-375-heftseite-wird-uebungsentwurf.md) | Fotografierte Buchseiten werden zu Stoffnotizen einer Unit, aus denen eigene Übungen entstehen |
 | [B-430](B-430-nach-test-diese-woerter-ueben.md) | Nach einem nicht bestandenen Test gibt es nur „Nochmal versuchen" – keinen Weg zum Üben |
 | [B-442](B-442-capture-wochenmission-haengt-am-wochentag.md) | Die Doku-Capture der Wochenmission hängt am Wochentag |
@@ -1304,6 +1306,7 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1460](B-1460-akzent-toleranz-je-feld.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-1461](B-1461-formeln-im-vater-web.md) | `abgenommen` | Abschnitt „Ist-Stand…" |
 | [B-1497](B-1497-vater-blick-je-kind-am-handy.md) | `abgenommen` | Abschnitt „Schätzung", Abschnitt „Verlauf" |
+| [B-1520](B-1520-mischrunde-liefert-den-tipp-kostenlos.md) | `idee` | `unverifiziert: true` |
 | [B-153](B-153-bilder-spec-flackert-im-vollen-lauf.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-160](B-160-gesperrter-knopf-nennt-den-grund-nie.md) | `abgenommen` | Abschnitt „Schätzung" |
 | [B-165](B-165-backend-suite-flackert.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…" |

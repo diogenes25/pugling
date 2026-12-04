@@ -639,6 +639,8 @@ export const de = {
       endRound: "Runde beenden",
       task: "Aufgabe",
       hint: "💡 Tipp",
+      hintCost: "Kostet die Hälfte der Münzen",
+      hintFailed: "Für diese Karte gibt es gerade keinen Tipp.",
       choices: "Antwortmöglichkeiten",
       yourAnswer: "Deine Antwort",
       answerPlaceholder: "Antwort…",

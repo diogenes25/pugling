@@ -585,9 +585,10 @@ export type PositionSession = S["SessionResponse"];
 /**
  * Eine Übungskarte einer Position. `reveal` ist bei Anzeige-/Selbsteinschätzungs-Stufen die aufgedeckte
  * Lösung (Flip-Karte); bei getippten Stufen ist es `null` (Eingabefeld). `answerLength` nur bei
- * Vokabel-Buchstabenkästchen, `hint` nur bei getippten Stufen.
+ * Vokabel-Buchstabenkästchen, `hasHint` nur bei getippten Stufen; den Text liefert erst `api.hint` (B-223).
  */
 export type PracticeCard = S["PracticeCard"];
+export type HintResponse = S["HintResponse"];
 
 /** Ein Wortpaar der Birkenbihl-Dekodierung: Wort der Lernsprache + wörtliche Bedeutung (`gloss`). */
 export type WordPair = S["WordPair"];

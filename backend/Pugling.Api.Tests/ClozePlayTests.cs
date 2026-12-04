@@ -551,7 +551,7 @@ public class ClozePlayTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
         var card = Assert.Single((await CardsAsync(await TestApi.ChildAsync(_factory), planId, positionId)).EnumerateArray());
 
         Assert.Equal("Während des Films schlief ich ein.", card.GetProperty("passage").GetString());
-        JsonAssert.Null(card, "hint");
+        Assert.False(card.GetProperty("hasHint").GetBoolean());
     }
 
     /// <summary>
@@ -573,7 +573,7 @@ public class ClozePlayTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
         var card = Assert.Single((await CardsAsync(await TestApi.ChildAsync(_factory), planId, positionId)).EnumerateArray());
 
         Assert.Equal("Die Burg ist alt.", card.GetProperty("passage").GetString());
-        JsonAssert.Null(card, "hint");
+        Assert.False(card.GetProperty("hasHint").GetBoolean());
     }
 
     /// <summary>
@@ -594,7 +594,8 @@ public class ClozePlayTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
 
         var card = Assert.Single((await CardsAsync(await TestApi.ChildAsync(_factory), planId, positionId)).EnumerateArray());
 
-        Assert.Equal("die Burg", card.GetProperty("hint").GetString());
+        // B-223: the card only says it has one; the text ("die Burg") comes from the hint request (TippKostetTests).
+        Assert.True(card.GetProperty("hasHint").GetBoolean());
         JsonAssert.Null(card, "passage");
     }
 

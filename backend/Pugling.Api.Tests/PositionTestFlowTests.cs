@@ -563,7 +563,7 @@ public class PositionTestFlowTests(PuglingWebAppFactory factory) : IClassFixture
 
         var sessionId = await TestApi.StartPositionSessionAsync(child, planId, positionId);
         var cards = await child.GetFromJsonAsync<JsonElement>($"{TestApi.PracticeBase(planId, positionId)}/{sessionId}/cards");
-        Assert.Contains(cards.EnumerateArray(), c => c.GetProperty("hint").GetString() is { Length: > 0 });
+        Assert.Contains(cards.EnumerateArray(), c => c.GetProperty("hasHint").GetBoolean());
 
         var baseUrl = $"/api/v1/student/study-plans/{planId}/positions/{positionId}/tests";
         var attemptId = await TestApi.IdWithKeyAsync(await child.PostAsJsonAsync(baseUrl, new { }), "attemptId");

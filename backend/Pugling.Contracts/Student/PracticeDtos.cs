@@ -130,9 +130,13 @@ public record HeartbeatDto(int Seconds, bool Active);
 /// ("quel / quelle / quels / quelles") is typed one part per field, in any order - <c>AnswerFields</c> is how many
 /// fields, <c>AnswerPatterns</c> one letter-box mask per field on the letter-box stage. Both <c>null</c> for an answer of
 /// one part (one field, <c>AnswerPattern</c> as before). A field count and masks, never the parts' text.
+///
+/// <c>HasHint</c> (B-223): the card has a hint the child may request (<c>POST …/cards/{itemIndex}/hint</c>). The text
+/// itself never travels with the card - only that request hands it out, so the server counts it, and a right answer
+/// after it pays half the coins.
 /// </summary>
 public record PracticeCard(int ItemIndex, int Stage, string Type, string? Prompt,
-    string? Hint, int? AnswerLength, string? Reveal, IReadOnlyList<string>? Choices, string? AudioUrl,
+    bool HasHint, int? AnswerLength, string? Reveal, IReadOnlyList<string>? Choices, string? AudioUrl,
     string? ImageUrl = null, string? ImageAlt = null, int? GapIndex = null, string? Passage = null,
     bool AnyOrder = false, IReadOnlyList<string>? RevealAlternatives = null,
     IReadOnlyList<WordPair>? Decoding = null, bool DisplayOnly = false, string? AnswerPattern = null,
@@ -141,6 +145,12 @@ public record PracticeCard(int ItemIndex, int Stage, string Type, string? Prompt
     bool LearnCard = false, string? RevealSpeechLang = null, string? RevealAudioUrl = null,
     bool CanEase = false, bool Eased = false, string? KeyboardLang = null, IReadOnlyList<SolvedGap>? SolvedGaps = null,
     bool SetAnswer = false, int? AnswerFields = null, IReadOnlyList<string>? AnswerPatterns = null);
+
+/// <summary>
+/// The hint of a practice card (B-223), handed out on request. For the child the request is stamped on the card for the
+/// day, and a right answer to it that day pays half its base coins without the speed bonus.
+/// </summary>
+public record HintResponse(string Hint);
 
 /// <summary>A gap of a cloze text solved earlier in a remediation, with the word that solved it.</summary>
 public record SolvedGap(int GapIndex, string Text);

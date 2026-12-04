@@ -305,7 +305,15 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
     /// it by design, or supply the audio source.
     /// </summary>
     private static PracticeCard BuildCard(PlanPosition pos, IExerciseType type, int dayStage, PracticeSession session,
-        Dictionary<int, CardProgress> introduced, IReadOnlyList<ContentItem> items, int position)
+        Dictionary<int, CardProgress> introduced, IReadOnlyList<ContentItem> items, int position) =>
+        BuildCardWithHint(pos, type, dayStage, session, introduced, items, position).Card;
+
+    /// <summary>
+    /// The card together with the hint it withholds (B-223): <c>HasHint</c> and the hint endpoint read the one facet, so the
+    /// button the child sees and the text the request returns cannot disagree.
+    /// </summary>
+    private static (PracticeCard Card, string? Hint) BuildCardWithHint(PlanPosition pos, IExerciseType type, int dayStage,
+        PracticeSession session, Dictionary<int, CardProgress> introduced, IReadOnlyList<ContentItem> items, int position)
     {
         var exercise = PositionPlayService.PlayedExercise(pos, session.Day)!;
         var index = session.Order[position];
@@ -325,8 +333,8 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             type.IsTypedStage(stage), session.Id);
         var canEase = EaseFrom(pos, session, type, baseStage, stage) is { } from
             && PositionPlayService.EasierStage(type, PositionPlayService.ConfigOf(exercise), staged, item, from) is not null;
-        return new PracticeCard(index, stage, type.Key, f.Prompt,
-            f.Hint, f.AnswerLength, f.Reveal, f.Choices, f.AudioUrl, f.ImageUrl, f.ImageAlt, f.GapIndex, f.Passage,
+        return (new PracticeCard(index, stage, type.Key, f.Prompt,
+            f.Hint is not null, f.AnswerLength, f.Reveal, f.Choices, f.AudioUrl, f.ImageUrl, f.ImageAlt, f.GapIndex, f.Passage,
             f.AnyOrder, f.RevealAlternatives, f.Decoding, type.IsDisplayOnlyStage(stage), f.AnswerPattern, f.LetterTiles,
             introduction, f.CueBox,
             // B-252: never on the listening stage - there hearing the word IS the task, and its text stands in only when
@@ -337,7 +345,8 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             // An eased recall asks for the word: reading it aloud there would be the answer.
             learnCard, learnCard && !eased ? item.DictationLang : null, learnCard && !eased ? item.DictationAudioUrl : null,
             canEase, session.EasedStages?.ContainsKey(position) == true, PositionPlayService.KeyboardLangOf(exercise),
-            SolvedGapsOf(pos, type, session, introduced, items, index, f.GapIndex), f.SetAnswer, f.AnswerFields, f.AnswerPatterns);
+            SolvedGapsOf(pos, type, session, introduced, items, index, f.GapIndex), f.SetAnswer, f.AnswerFields, f.AnswerPatterns),
+            f.Hint);
     }
 
     // The other gaps of the text a remediation already ticked off, filled with their words - a round resumes at the first
@@ -518,6 +527,59 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         var introduced = await play.IntroducedCardsAsync(pos, session.Day, ct);
         var card = BuildCard(pos, type, stage, session, introduced, items, cursor);
         return new NextResponse(card, false, cursor, session.Order.Count);
+    }
+
+    /// <summary>
+    /// Hands out the hint of a card of this round (B-223). The card no longer carries it (<c>HasHint</c> only), so the
+    /// server sees every request: the child's stamps <see cref="PositionItemProgress.HintedOn"/> with the round's day, and a
+    /// right answer to the card that day pays half its base coins without the speed bonus. The supervisor reads the text
+    /// without a stamp (preview, the same wall as the introduction, B-433); in the view as child the stamp is computed and
+    /// dropped by the <see cref="ImpersonationWall"/>.
+    /// </summary>
+    /// <remarks>
+    /// Only cards of this round, and only where the card itself shows a hint - the card is built exactly as the round
+    /// serves it, so a stage without a hint (writing turn, cue box) has none to give. <c>404</c> otherwise. The stamp does
+    /// not ask for the round's mode: decision 2 counts the child's first request of the day, so a hint read in free practice
+    /// (Info) costs the learn round of the same day as well - otherwise Info would be the free way to every hint.
+    /// </remarks>
+    [HttpPost("{sessionId:int}/cards/{itemIndex:int}/hint")]
+    [AdmitsImpersonation]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<HintResponse>> Hint(int planId, int positionId, int sessionId, int itemIndex,
+        CancellationToken ct = default)
+    {
+        var session = await GetSession(planId, positionId, sessionId, ct);
+        if (session is null) return NotFound();
+        var plan = (await GetPlan(planId, ct))!;
+        if (User.IsStudent() && !PositionPlayService.PlanPlayableForChild(plan, learningDay.Today))
+            return this.ProblemWithCode(ApiErrors.PlanInactive, "This study plan is not currently active. Ask your parent.");
+        var pos = await GetPosition(planId, positionId, ct);
+        if (pos is null || PositionPlayService.PlayedExercise(pos, session.Day) is not { } played) return NotFound();
+        if (PositionPlayService.IsOvertaken(pos, session.BuildLevel, session.Day)) return OvertakenRound();
+        if (play.TypeOf(played) is not { } type)
+            return this.ProblemWithCode(ApiErrors.UnknownExerciseType, "The exercise has an unknown type.");
+
+        var items = await play.ItemsOfAsync(pos, session.Day, pos.StudyPlan?.ChildId, ct);
+        // The card's place in the round as Review finds it: the cursor when it shows this card, otherwise its first place.
+        var position = session.Cursor < session.Order.Count && session.Order[session.Cursor] == itemIndex
+            ? session.Cursor : session.Order.IndexOf(itemIndex);
+        if (position < 0 || itemIndex >= items.Count)
+            return this.ProblemWithCode(ApiErrors.NotFound, "The card is not part of this practice round.");
+        var dayStage = PositionPlayService.StageForDay(pos, plan, session.Day, type);
+        var introduced = await play.IntroducedCardsAsync(pos, session.Day, ct);
+        if (BuildCardWithHint(pos, type, dayStage, session, introduced, items, position).Hint is not { } hint)
+            return this.ProblemWithCode(ApiErrors.NotFound, "This card has no hint.");
+
+        if (User.IsStudent())
+        {
+            var prog = await play.ProgressForAsync(pos, session.Day, itemIndex, ct);
+            if (prog.HintedOn != session.Day)
+            {
+                prog.HintedOn = session.Day;
+                await db.SaveChangesAsync(ct);
+            }
+        }
+        return new HintResponse(hint);
     }
 
     /// <summary>
@@ -820,8 +882,9 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             else if (wasCorrect) prog.LastReviewedAt = now;
 
             var cfg = ScoreConfigOf(plan, pos, session.Day);
+            // B-223: the hint requested for this card on the round's day halves the pay; one from another day costs nothing.
             var score = scoring.ScoreReview(cfg, isNew, preBox, prog.Box, wasCorrect, combo,
-                learningDay.LocalNow, elapsedSeconds);
+                hinted: prog.HintedOn == session.Day, learningDay.LocalNow, elapsedSeconds);
             foreach (var c in score.Contributions)
                 db.ChildPointsEntries.Add(new ChildPointsEntry { ChildId = plan.ChildId, Kind = c.Kind, Amount = c.Amount, Reason = c.Reason, CreatedAt = now });
             awarded = score.BasePoints;

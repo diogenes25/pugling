@@ -34,7 +34,7 @@ public class ScoringTimeSlotTests
 
     private static int BasePointsAt(ScoringService scoring, ScoringService.ScoreConfig cfg, TimeOnly at) =>
         scoring.ScoreReview(cfg, isNew: true, box: 1, postBox: 2,
-            wasCorrect: true, combo: 0,
+            wasCorrect: true, combo: 0, hinted: false,
             DateOnly.FromDateTime(DateTime.UtcNow).ToDateTime(at), elapsedSeconds: null).BasePoints;
 
     [Fact]

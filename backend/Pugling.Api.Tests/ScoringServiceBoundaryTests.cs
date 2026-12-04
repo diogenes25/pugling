@@ -26,7 +26,7 @@ public class ScoringServiceBoundaryTests
     {
         var cfg = Cfg with { SpeedThresholdSeconds = 10, SpeedBonusPoints = 5 };
         var score = PlainService().ScoreReview(cfg, isNew: false, box: 3, postBox: 3,
-            wasCorrect: true, combo: 0, DateTime.UtcNow, elapsedSeconds);
+            wasCorrect: true, combo: 0, hinted: false, DateTime.UtcNow, elapsedSeconds);
 
         Assert.Equal(expectBonus ? 5 : 0, score.SpeedBonus);
     }
@@ -38,7 +38,7 @@ public class ScoringServiceBoundaryTests
     {
         var cfg = Cfg with { SpeedThresholdSeconds = 10, SpeedBonusPoints = 5 };
         var score = PlainService().ScoreReview(cfg, isNew: false, box: 3, postBox: 3,
-            wasCorrect: true, combo: 0, DateTime.UtcNow, elapsedSeconds);
+            wasCorrect: true, combo: 0, hinted: false, DateTime.UtcNow, elapsedSeconds);
 
         Assert.Equal(expectBonus ? 5 : 0, score.SpeedBonus);
     }
@@ -50,7 +50,7 @@ public class ScoringServiceBoundaryTests
     {
         var cfg = Cfg with { ComboThreshold = 3, ComboBonusPoints = 5 };
         var score = PlainService().ScoreReview(cfg, isNew: false, box: 3, postBox: 3,
-            wasCorrect: true, combo, DateTime.UtcNow, elapsedSeconds: null);
+            wasCorrect: true, combo, hinted: false, DateTime.UtcNow, elapsedSeconds: null);
 
         Assert.Equal(expectBonus ? 5 : 0, score.ComboBonus);
     }
@@ -67,7 +67,7 @@ public class ScoringServiceBoundaryTests
         };
         var at = DateOnly.FromDateTime(DateTime.UtcNow).ToDateTime(new TimeOnly(hour, minute));
         var score = scoring.ScoreReview(cfg, isNew: true, box: 1, postBox: 2,
-            wasCorrect: true, combo: 0, at, elapsedSeconds: null);
+            wasCorrect: true, combo: 0, hinted: false, at, elapsedSeconds: null);
 
         Assert.Equal(expectDoubled ? 20 : 10, score.BasePoints);
     }
@@ -79,8 +79,59 @@ public class ScoringServiceBoundaryTests
     public void Wiederholungspunkte_BodenBeiZweiPunkten_GreiftAbBox6(int box, int expectedBasePoints)
     {
         var score = PlainService().ScoreReview(Cfg, isNew: false, box, postBox: box + 1,
-            wasCorrect: true, combo: 0, DateTime.UtcNow, elapsedSeconds: null);
+            wasCorrect: true, combo: 0, hinted: false, DateTime.UtcNow, elapsedSeconds: null);
 
         Assert.Equal(expectedBasePoints, score.BasePoints);
+    }
+
+    /// <summary>
+    /// B-223 decision 3: a hinted hit pays half its base, rounded down - on new content (10 → 5) and on an odd repetition
+    /// (box 3: 5 → 2), the booking names the hint, and the speed bonus is gone while the combo stays. Red when the full
+    /// base is paid, when it rounds up, or when the speed bonus survives the hint.
+    /// </summary>
+    [Theory]
+    [InlineData(true, 3, 5)]
+    [InlineData(false, 3, 2)]
+    [InlineData(false, 7, 1)]
+    public void Tipp_Halbiert_Die_Basis_Abgerundet(bool isNew, int box, int expectedBase)
+    {
+        var cfg = Cfg with { SpeedThresholdSeconds = 10, SpeedBonusPoints = 5, ComboThreshold = 1, ComboBonusPoints = 4 };
+        var score = PlainService().ScoreReview(cfg, isNew, box, postBox: box + 1,
+            wasCorrect: true, combo: 1, hinted: true, DateTime.UtcNow, elapsedSeconds: 2);
+
+        Assert.Equal(expectedBase, score.BasePoints);
+        Assert.Equal(0, score.SpeedBonus);
+        Assert.Equal(4, score.ComboBonus);
+        Assert.Contains(score.Contributions, c => c.Kind == PointKind.Base && c.Reason.Contains("(mit Tipp, ½)"));
+        Assert.Contains(score.Contributions, c => c.Kind == PointKind.Combo && c.Reason.Contains("(mit Tipp, ½)"));
+    }
+
+    /// <summary>
+    /// B-223, the yardstick of the case above: the same review without the hint pays the full base and the speed bonus,
+    /// and its booking names no hint. Red when the hint rule fires without <c>hinted</c>.
+    /// </summary>
+    [Fact]
+    public void Ohne_Tipp_Volle_Basis_Und_Tempo()
+    {
+        var cfg = Cfg with { SpeedThresholdSeconds = 10, SpeedBonusPoints = 5 };
+        var score = PlainService().ScoreReview(cfg, isNew: false, box: 3, postBox: 4,
+            wasCorrect: true, combo: 0, hinted: false, DateTime.UtcNow, elapsedSeconds: 2);
+
+        Assert.Equal(5, score.BasePoints);
+        Assert.Equal(5, score.SpeedBonus);
+        Assert.DoesNotContain(score.Contributions, c => c.Reason.Contains("Tipp"));
+    }
+
+    /// <summary>
+    /// B-223: a position without a card box names no box - the hinted booking reads "Richtig beantwortet (mit Tipp, ½)".
+    /// Red when the box-less text loses the hint mark.
+    /// </summary>
+    [Fact]
+    public void Tipp_Ohne_Kasten_Nennt_Den_Tipp()
+    {
+        var score = PlainService().ScoreReview(Cfg, isNew: true, box: 0, postBox: 0,
+            wasCorrect: true, combo: 0, hinted: true, DateTime.UtcNow, elapsedSeconds: null);
+
+        Assert.Equal("[Test] Richtig beantwortet (mit Tipp, ½)", Assert.Single(score.Contributions).Reason);
     }
 }

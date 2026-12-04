@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/training, bereich/backend, rolle/student, rolle/creator]
+tags: [typ/story, status/abgenommen, bereich/training, bereich/backend, rolle/student, rolle/creator]
 aliases: [Gestufte Hinweise, Hint-Stufen, Hilfe vor der Antwort, Tipp kostet]
-status: geschaetzt
+status: abgenommen
 prio: P3
 art: Wunsch
 groesse: M
@@ -11,6 +11,7 @@ vertragsbruch: ja
 quelle: docs/khan-academy-vergleich-plan.md#wo-khan-weiter-ist
 grund: ""
 ersetzt_durch: []
+nachgeschaut: ""
 ---
 
 # B-223 · Gestufte Hinweise vor der Antwort, die Punkte kosten
@@ -138,3 +139,21 @@ lieferte und zeigte den Tipp (`TestItem.Hint`, `SohnTest.tsx:215`) entgegen der 
 - **2026-11-13** — `gegrillt`: Entscheidungen 1–4 (Tipp per Anfrage, Zählung als `HintedOn` an `PositionItemProgress` – Auslegung von G-5, weil `HintsUsed` am Test liegt –, halbe Basis ohne Tempo-Bonus, nur Stufe 1); Stakeholder-Entscheidung im Auftrag des Nutzers (Backlog-Lauf 2026-11-13, [Protokoll](../pm-sitzung-2026-11-13-backlog-lauf.md)); G-5 und 2026-11-05 unverändert.
 - **2026-11-13** — `geschaetzt`: M (schon auf Stufe 1 geschnitten), beides, Migration ja, Vertragsbruch ja; Buchstaben-Stufen und der Test-Befund ausdrücklich nicht in dieser Story.
 - **2026-11-14** — Abgleich Backlog-Lauf: Kern gilt – der Tipp reist weiter mit der Karte (`PositionPlayService.cs:328`, `PracticeDtos.cs:82`), kein `hint`-Endpunkt, kein `HintedOn`. Ist-Stand-Zeilen berichtigt; der Rand-Befund (Tipp im Abschlusstest) ist durch B-544 erledigt (`TestDtos.cs:37` ohne `Hint`).
+- **2026-12-04** — `in-arbeit` → `abgenommen` im Nachtlauf k ([Protokoll](../pm-sitzung-2026-12-04-k.md)). Gebaut: Spalte
+  `PositionItemProgress.HintedOn` (Migration `20261203205843_TippAbruf`, nur `AddColumn`, nullable), Endpunkt
+  `POST …/practice-sessions/{id}/cards/{itemIndex}/hint` (`HintResponse`), `PracticeCard.HasHint` statt `Hint`,
+  `ScoreReview(…, hinted, …)`: ⌊Basis/2⌋, kein Tempo-Bonus, Buchungstext „(mit Tipp, ½)"; Arcade-Knopf holt den Tipp
+  über `useAction` und nennt die Kosten. **Für den Vater:** gezählt wird als `HintedOn` (Tag des Abrufs) an der
+  Fortschrittszeile des Übens, nicht über `HintsUsed` – die Spalte hängt am Abschlusstest (Auslegung von G-5 aus dem
+  Grill vom 2026-11-13). Spur AK → Test → Mutante (alle 17 gemessen rot, Debug, an `f3c4c208` + Arbeitsbaum):
+  - AK 1 → `TippKostetTests.cs:96`, `:114`; Vitest „zeigt ohne hasHint keinen Tipp-Knopf" (`SohnPractice.test.tsx:531`) → M1, F4
+  - AK 2 → `TippKostetTests.cs:134`, `:323` (faule Zeile) → M2, M8
+  - AK 3 → `TippKostetTests.cs:134`, `:157`; `ScoringServiceBoundaryTests.cs:96`, `:130` → M3, M10, M11, M12
+  - AK 4 → `TippKostetTests.cs:177`, `:193` (Stempel von gestern) → M4
+  - AK 5 → `TippKostetTests.cs:214`; Ansicht als Kind `:232` → M5, M9
+  - AK 6 → `TippKostetTests.cs:254`, `:269` (Karte außerhalb der Runde, neu nach der Probe), `:289` (Schreibstufe) → M6, M7
+  - AK 7 → `SchemaGuardTests` grün; Migrationsprobe an der Kopie der echten DB: 823/823 Bestandszeilen unverändert, `HintedOn` null
+  - AK 8 → Vitest `SohnPractice.test.tsx:486`, `:519`, `:501` (Kartenwechsel) → F1, F2, F3, F5
+  Rollengang: Sohn + Vater über `frontend/e2e/tipp-kostet.spec.ts` (Tipp holen, Kosten lesen, Buchung „(mit Tipp, ½)"
+  mit `+5 🪙` im Vater-Konto) und Live-Probe am Kopie-Server; Creator unverändert (Regressionszeuge: volle E2E 224
+  passed). Seitentür Mischrunde/Bonus als [B-1520](B-1520-mischrunde-liefert-den-tipp-kostenlos.md) (Frage an den Vater).

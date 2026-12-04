@@ -226,7 +226,7 @@ Response — `HTTP 200`:
     "stage": 8,
     "type": "Vocabulary",
     "prompt": "hallo",
-    "hint": null,
+    "hasHint": false,
     "answerLength": null,
     "reveal": "hello",
     "choices": null,
@@ -295,7 +295,7 @@ Response — `HTTP 200`:
     "stage": 8,
     "type": "Vocabulary",
     "prompt": "tsch\u00FCss",
-    "hint": null,
+    "hasHint": false,
     "answerLength": null,
     "reveal": "goodbye",
     "choices": null,
@@ -392,7 +392,7 @@ Response — `HTTP 200`:
     "stage": 4,
     "type": "Vocabulary",
     "prompt": "hallo",
-    "hint": null,
+    "hasHint": false,
     "answerLength": null,
     "reveal": null,
     "choices": null,
@@ -428,7 +428,7 @@ Response — `HTTP 200`:
     "stage": 4,
     "type": "Vocabulary",
     "prompt": "tsch\u00FCss",
-    "hint": null,
+    "hasHint": false,
     "answerLength": null,
     "reveal": null,
     "choices": null,
@@ -451,7 +451,7 @@ Response — `HTTP 200`:
     "learnCard": false,
     "revealSpeechLang": null,
     "revealAudioUrl": null,
-    "canEas
+   
 … (gekürzt)
 ```
 
