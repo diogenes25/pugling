@@ -11,7 +11,7 @@ vertragsbruch: nein
 quelle: B-738
 grund: ""
 ersetzt_durch: []
-wartet_auf: "Vater: Vorschlagsregel der Bonusaufgabe (Fragen im Verlauf)"
+wartet_auf: ""
 ---
 
 # B-1205 · Der scharfe Planer schlägt eine Bonusaufgabe vor
@@ -23,10 +23,22 @@ Dritte Teilstory aus der Teilung von [B-738](B-738-eingriffe-bonus-und-sohn-begr
 Als *Sohn* möchte ich nach der Pflicht ein vorgeschlagenes Bonus-Training mit Begründung sehen, das mir im Rahmen des Bonus-Deckels Münzen
 bringt.
 
-## Entscheidungen (geerbt)
+## Entscheidungen
+
+Geerbt aus B-738:
 
 1. **Eine Bonusaufgabe ist ein vom Planer vorgeschlagenes Bonus-Training mit Begründung, gedeckelt durch `BonusDailyCoinCap`; Tagesbox und
    Missionen bleiben unverändert** (B-644 Entscheidung 15, stellvertretend, unbestätigt). Schließt aus: Bonus ohne Münzdeckel.
+
+Entscheidungen des Nutzers (Chat 2026-12-03), Antwort auf die Fragen 1–3 aus dem Verlauf vom 2026-12-01:
+
+<!-- markdownlint-disable MD029 -->
+
+2. **Der Planer wählt die schwächste Position des Fachs.**
+3. **Höchstens eine Bonusaufgabe je Kind und Tag. Fällt nichts über den Deckel, gibt es keinen Vorschlag.**
+4. **Die Bonusaufgabe spielt die Übung der Position; der Fortschritt zählt, es gibt keinen Malus.**
+
+<!-- markdownlint-enable MD029 -->
 
 ### Schätz-Annahmen (aus B-738, stellvertretend, unbestätigt)
 
@@ -57,3 +69,4 @@ bringt.
      eine Ersatzregel)?
   3. Spielt die Bonusaufgabe die Übung der Position (Fortschritt zählt) oder als freies Bonus-Training ohne Lernstand?
   Dazu fehlen für `geschaetzt` Angriffsplan und Testweg.
+- **2026-12-03** — Entscheidung des Nutzers (Chat 2026-12-03, eingetragen beim Merge der Nachtläufe i–l am 2026-12-04): Vorschlagsregel entschieden (Entscheidungen 2–4): schwächste Position des Fachs, höchstens eine je Kind und Tag, kein Vorschlag, wenn nichts über den Deckel fällt; sie spielt die Übung der Position, der Fortschritt zählt, kein Malus. `wartet_auf` geleert. Die Stufe bleibt `geschaetzt`; für `geschaetzt` fehlen weiterhin Angriffsplan und Testweg. Schätz-Annahme 1 (Start über `extra-training`) ist gegen Entscheidung 4 (Fortschritt der Position zählt) neu zu prüfen.

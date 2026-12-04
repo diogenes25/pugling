@@ -12,7 +12,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 <!-- backlog-index:start -->
 <!-- Erzeugt von .claude/scripts/backlog-index.sh — nicht von Hand pflegen. -->
 
-### Offen (96)
+### Offen (90)
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -21,9 +21,6 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1445](B-1445-stundenplan-aus-webuntis-lesen.md) | Stundenplan aus WebUntis lesen | Wunsch | `in-arbeit` | P1 | M | beides | Migration |
 | [B-1447](B-1447-tagesvorschau-morgen-je-kind.md) | Tagesvorschau „morgen“ je Kind | Wunsch | `in-arbeit` | P1 | M | beides | — |
 | [B-1205](B-1205-bonusaufgabe-im-scharfen-planer.md) | Der scharfe Planer schlägt eine Bonusaufgabe vor | Wunsch | `geschaetzt` | P1 | M | beides | Migration |
-| [B-580](B-580-plan-aus-unit.md) | Plan aus Unit: ein Kapitel wird in einem Schritt zum Vier-Wochen-Plan | Wunsch | `geschaetzt` | P1 | L | beides | — |
-| [B-621](B-621-stundenplan-pflicht-backend.md) | Der Stundenplan erzeugt eine Pflicht: Taktung „Stundenplan“ und Obergrenze je Tag (Backend) | Wunsch | `geschaetzt` | P1 | L | backend | Migration + Vertrag |
-| [B-622](B-622-stundenplan-pflicht-vater-web-und-sohn-app.md) | Die Stundenplan-Pflicht im Vater-Web einstellen und in der Sohn-App begründen | Wunsch | `geschaetzt` | P1 | M | frontend | — |
 | [B-703](B-703-ki-creator-erzeugt-vorstufen.md) | Der KI-Creator erzeugt zu einer Ziel-Übung leichtere Vorstufen | Wunsch | `geschaetzt` | P1 | M | backend | — |
 | [B-1204](B-1204-vater-legt-eine-tagesaufgabe-dazu.md) | Der Vater legt eine eigene Tagesaufgabe dazu | Wunsch | `ausformuliert` | P1 | — | beides | Migration |
 | [B-1446](B-1446-stundenplan-aus-datei-importieren.md) | Stundenplan aus Datei importieren | Wunsch | `ausformuliert` | P1 | — | beides | — |
@@ -36,14 +33,11 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1100](B-1100-planer-zaehlt-karten-nicht-woerter.md) | Meinen Deckel, Budget und Meldung des Tagesplaners Wörter oder Karten? | Frage | `idee` | P2 | — | backend | — |
 | [B-1200](B-1200-stichtag-tag-ohne-pflicht.md) | Soll der Stichtag-Tag selbst schon eine Pflicht tragen? | Frage | `idee` | P2 | — | backend | — |
 | [B-1201](B-1201-turm-trophaeen-nach-dem-stichtag.md) | Sollen die Turm-Trophäen den Stichtag überleben? | Frage | `idee` | P2 | — | backend | — |
-| [B-1210](B-1210-schluesselbund-im-klartext-neben-der-db.md) | Der Schlüsselbund für die Schul-Passwörter liegt unverschlüsselt neben der Datenbank | Frage | `idee` | P2 | — | backend | — |
 | [B-648](B-648-birkenbihl-jedes-wort-eine-vokabel.md) | Birkenbihl: jedes Wort eines Textes hat eine Vokabel | Wunsch | `in-arbeit` | P2 | L | beides | — |
 | [B-761](B-761-hausaufgaben-foto-ablage-mit-anmeldung-und-loeschfrist.md) | Hausaufgaben-Foto: authentifizierte Ablage, Upload des Kindes und Löschfrist (Backend) | Wunsch | `in-arbeit` | P2 | M | backend | Migration |
 | [B-763](B-763-hausaufgaben-sohn-app-karte-und-foto-abgabe.md) | Hausaufgaben in der Sohn-App: Karte mit Frist, Foto aufnehmen und abgeben, Nacharbeit lesen | Wunsch | `in-arbeit` | P2 | M | frontend | — |
 | [B-1220](B-1220-vokabelbestand-nachfuellen.md) | Vokabelbestand nachfüllen: Wortart und Formen für die echte DB | Wunsch | `geschaetzt` | P2 | M | .claude/skills/lehrwerk-aufbereiten | — |
 | [B-586](B-586-kind-fragt-den-betreuer-zur-aufgabe.md) | Das Kind stellt zur aktuellen Aufgabe eine Frage an seine Betreuer und bekommt die Antwort in der App | Wunsch | `geschaetzt` | P2 | M | beides | Migration |
-| [B-618](B-618-faecher-verteilung-backend.md) | Die Fächer eines Kindes teilen ein Tagesbudget neuer Wörter in Prozent (Backend) | Wunsch | `geschaetzt` | P2 | L | backend | Migration |
-| [B-619](B-619-faecher-verteilung-vater-web-und-sohn-app.md) | Der Vater stellt die Fächer-Verteilung mit Reglern ein, und der Sohn sieht sie | Wunsch | `geschaetzt` | P2 | M | frontend | — |
 | [B-249](B-249-probeklausur-mit-notenprognose.md) | Eine Probeklausur über das Bündel einer Klassenarbeit, mit Notenprognose | Wunsch | `ausformuliert` | P2 | — | — | — |
 | [B-592](B-592-erinnerung-vor-pflicht-frist.md) | Erinnerung vor Ablauf der Pflicht-Frist – für Kind und Vater | Wunsch | `ausformuliert` | P2 | — | — | — |
 | [B-664](B-664-diktat-und-einfuegen-beim-vokabeltippen-erkennen.md) | Diktieren, Einfügen und Autovervollständigung beim Vokabeltippen erkennen | Wunsch | `ausformuliert` | P2 | — | frontend | — |
@@ -82,7 +76,6 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1300](B-1300-begruendung-in-kindersprache.md) | Die Begründung an der Aufgabe spricht die Sprache des Kindes | Wunsch | `idee` | P3 | — | — | — |
 | [B-1433](B-1433-naechtliche-aufgabenplanung-ki-creator.md) | Die Windows-Aufgabenplanung startet nachts Förder-Übung und Zusammenfassung je Kind | Wunsch | `idee` | P3 | — | betrieb | — |
 | [B-1443](B-1443-ansicht-als-kind-bonusbereich.md) | In der Ansicht als Kind lässt sich auch der Bonusbereich folgenlos spielen | Wunsch | `idee` | P3 | — | — | — |
-| [B-1454](B-1454-testnaht-untergrenze-abbauen.md) | Testnaht `Exercises:MinWordsOnAssignEnabled` abbauen | Wunsch | `idee` | P3 | M | backend | — |
 | [B-221](B-221-level-leiter-fuer-auszeichnungen.md) | Eine Level-Leiter für Auszeichnungen statt einzelner Badges | Wunsch | `idee` | P3 | — | — | — |
 | [B-369](B-369-lesefehler-in-ternaer-form.md) | Lesefehler in Ternär-Form und unter nacktem Namen bieten noch keinen erneuten Versuch | Wunsch | `idee` | P3 | — | frontend | — |
 | [B-587](B-587-einstufungstest-vor-der-vokabel-position.md) | Ein Einstufungstest vor einer Vokabel-Position lässt sicher gewusste Wörter die Einführung überspringen | Wunsch | `idee` | P3 | — | — | — |
@@ -108,6 +101,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1416](B-1416-arcade-a11y-waechter-links-und-fokus.md) | Ein Vitest-Wächter für Arcade-Links ohne Vorlesenamen und Fokus ohne Rahmen | Aufräumen | `idee` | P3 | S | frontend | — |
 | [B-1420](B-1420-satzkarte-editor-feinschliff.md) | Satzkarte: Feinschliff am Editor der Wort-für-Wort-Zeile | Aufräumen | `idee` | P3 | — | beides | — |
 | [B-1441](B-1441-waechter-jahreszahl-in-arcade-tests.md) | Ein Wächter gegen Jahreszahlen als Literal in Arcade-Komponententests | Aufräumen | `idee` | P3 | — | frontend | — |
+| [B-1454](B-1454-testnaht-untergrenze-abbauen.md) | Testnaht `Exercises:MinWordsOnAssignEnabled` abbauen | Aufräumen | `idee` | P3 | M | backend | — |
 | [B-1480](B-1480-vater-lernstand-einzelheiten-knopfname.md) | Vater-Lernstand: „Einzelheiten“ nennt das Wort nicht | Aufräumen | `idee` | P3 | — | frontend | — |
 | [B-1494](B-1494-wortgrenze-tests-ohne-rollenfall.md) | Die Tests der Wortgrenze prüfen keinen Rollen- oder Eigentumsfall | Aufräumen | `idee` | P3 | — | backend | — |
 | [B-944](B-944-vorbereitungs-pflicht-restpunkte.md) | Vorbereitungs-Pflicht: Restpunkte aus dem Review von B-752 und B-757 | Aufräumen | `idee` | P3 | — | beides | — |
@@ -848,32 +842,22 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 
 </details>
 
-### Wartet auf Zutun von außen (21)
+### Wartet auf Zutun von außen (11)
 
 Diese Stories kommen **im Repo nicht weiter** — es fehlt ein Schritt, den nur ein Mensch
 oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird gerade gebaut".
 
 | Id | Story | Stufe | Wartet auf |
 | --- | --- | --- | --- |
-| [B-1205](B-1205-bonusaufgabe-im-scharfen-planer.md) | Der scharfe Planer schlägt eine Bonusaufgabe vor | `geschaetzt` | Vater: Vorschlagsregel der Bonusaufgabe (Fragen im Verlauf) |
-| [B-1210](B-1210-schluesselbund-im-klartext-neben-der-db.md) | Der Schlüsselbund für die Schul-Passwörter liegt unverschlüsselt neben der Datenbank | `idee` | Entscheidung des Vaters: Schlüsselbund portabel (wie jetzt) oder an Rechner und Benutzer gebunden (DPAPI) |
 | [B-1220](B-1220-vokabelbestand-nachfuellen.md) | Vokabelbestand nachfüllen: Wortart und Formen für die echte DB | `geschaetzt` | Stichprobe des Vaters je Buch und seine Freigabe für den Lauf gegen die echte DB |
 | [B-1260](B-1260-taeglicher-hausaufgaben-import-aus-webuntis.md) | Werktags um 14 Uhr die WebUntis-Hausaufgaben je Fach als Tagesaufgabe übernehmen, das Kind bestätigt mit „Ja“ | `in-arbeit` | Vater: Heimnetz-Neustart (turmspiel-gdscript trägt B-1260), Schulzugang in der echten DB einrichten (bisher keiner), dann echter Lauf (Mo–Fr ab 14 Uhr oder „Jetzt übernehmen“) und ein „Ja“ in der Sohn-App |
 | [B-1433](B-1433-naechtliche-aufgabenplanung-ki-creator.md) | Die Windows-Aufgabenplanung startet nachts Förder-Übung und Zusammenfassung je Kind | `idee` | Abnahme von B-739 und Merge nach main |
 | [B-1443](B-1443-ansicht-als-kind-bonusbereich.md) | In der Ansicht als Kind lässt sich auch der Bonusbereich folgenlos spielen | `idee` | B-1442 |
-| [B-1444](B-1444-webuntis-fachkuerzel-auf-faecher.md) | WebUntis-Fachkürzel werden auf Pugling-Fächer abgebildet | `in-arbeit` | Vater: Freigabe Datenschritt Mathe → Mathematik (AK 3) und Import am echten Bestand nach Heimnetz-Start |
+| [B-1444](B-1444-webuntis-fachkuerzel-auf-faecher.md) | WebUntis-Fachkürzel werden auf Pugling-Fächer abgebildet | `in-arbeit` | Vater: Freigabe Datenschritt Mathe → Mathematik (AK 3) und Import am echten Bestand nach Heimnetz-Start (offene Frage 1 aus docs/pm-sitzung-2026-12-04-i.md) |
 | [B-1445](B-1445-stundenplan-aus-webuntis-lesen.md) | Stundenplan aus WebUntis lesen | `in-arbeit` | Mensch: Klick-Rollengang Vater-Web (Knopf „Aus WebUntis übernehmen“, Herkunft/Thema am Eintrag); Probe gegen den echten WebUntis-Zugang, sobald einer hinterlegt ist |
 | [B-1446](B-1446-stundenplan-aus-datei-importieren.md) | Stundenplan aus Datei importieren | `ausformuliert` | Vater: welches Dateiformat (WebUntis-Export, CSV, iCal) er liefern kann – mit einer Beispieldatei |
 | [B-1447](B-1447-tagesvorschau-morgen-je-kind.md) | Tagesvorschau „morgen“ je Kind | `in-arbeit` | Mensch: Klick-Rollengang Vater-Web („Morgen in der Schule“ im Stundenplan) und Sohn-App (Karte auf der Startseite) |
-| [B-1448](B-1448-hausaufgaben-check-vor-schulbeginn.md) | Hausaufgaben-Check vor Schulbeginn | `ausformuliert` | Vater: Zeitpunkt des Checks, Herkunft der Vorab-Übung und ihr Weg in den Tag (Offene Punkte 1–3) |
-| [B-1454](B-1454-testnaht-untergrenze-abbauen.md) | Testnaht `Exercises:MinWordsOnAssignEnabled` abbauen | `idee` | Vater: art Aufräumen oder Wunsch? (Nachtlauf l) |
 | [B-31](B-31-geraete-vorbehalt-klang.md) | Geräte-Vorbehalt: Klang und Haptik am echten Handy gegenhören | `geschaetzt` | ein echtes Handy — Klang und Haptik sind nicht maschinell zu beurteilen |
-| [B-580](B-580-plan-aus-unit.md) | Plan aus Unit: ein Kapitel wird in einem Schritt zum Vier-Wochen-Plan | `geschaetzt` | Vater: gilt B-580 nach dem Leitbild Privatlehrer noch? |
-| [B-586](B-586-kind-fragt-den-betreuer-zur-aufgabe.md) | Das Kind stellt zur aktuellen Aufgabe eine Frage an seine Betreuer und bekommt die Antwort in der App | `geschaetzt` | Z3 (Absender Lehrer-Agent, Rollenschnitt) offen; Z1 und Z2 mit Empfehlung entschieden |
-| [B-618](B-618-faecher-verteilung-backend.md) | Die Fächer eines Kindes teilen ein Tagesbudget neuer Wörter in Prozent (Backend) | `geschaetzt` | B-644 (Tagesplaner) – nicht bauen, bis B-644 gegrillt ist |
-| [B-619](B-619-faecher-verteilung-vater-web-und-sohn-app.md) | Der Vater stellt die Fächer-Verteilung mit Reglern ein, und der Sohn sieht sie | `geschaetzt` | B-644 (Tagesplaner) – nicht bauen, bis B-644 gegrillt ist |
-| [B-621](B-621-stundenplan-pflicht-backend.md) | Der Stundenplan erzeugt eine Pflicht: Taktung „Stundenplan“ und Obergrenze je Tag (Backend) | `geschaetzt` | B-644 (Tagesplaner) – nicht bauen, bis B-644 gegrillt ist |
-| [B-622](B-622-stundenplan-pflicht-vater-web-und-sohn-app.md) | Die Stundenplan-Pflicht im Vater-Web einstellen und in der Sohn-App begründen | `geschaetzt` | B-644 (Tagesplaner) – nicht bauen, bis B-644 gegrillt ist |
 | [B-648](B-648-birkenbihl-jedes-wort-eine-vokabel.md) | Birkenbihl: jedes Wort eines Textes hat eine Vokabel | `in-arbeit` | "Vater: Freigabe für den Datenlauf AK 6 (Übung |
 | [B-763](B-763-hausaufgaben-sohn-app-karte-und-foto-abgabe.md) | Hausaufgaben in der Sohn-App: Karte mit Frist, Foto aufnehmen und abgeben, Nacharbeit lesen | `in-arbeit` | Handy-Probe Kamera (Mensch) |
 
@@ -1262,7 +1246,6 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1202](B-1202-planer-nach-dem-stichtag-ausschalten.md) | `idee` | `unverifiziert: true` |
 | [B-1204](B-1204-vater-legt-eine-tagesaufgabe-dazu.md) | `ausformuliert` | Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien" |
 | [B-1205](B-1205-bonusaufgabe-im-scharfen-planer.md) | `geschaetzt` | Abschnitt „Ist-Stand…" |
-| [B-1210](B-1210-schluesselbund-im-klartext-neben-der-db.md) | `idee` | `unverifiziert: true` |
 | [B-1220](B-1220-vokabelbestand-nachfuellen.md) | `geschaetzt` | Abschnitt „Ist-Stand…", Abschnitt „Entscheidungen" |
 | [B-1240](B-1240-gestrichen-von-dir-bei-mehreren-betreuern.md) | `idee` | `unverifiziert: true` |
 | [B-1246](B-1246-turmspiel-offene-schreibrunde-fortsetzen.md) | `verworfen` | Abschnitt „Verlauf" |
@@ -1478,7 +1461,7 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-992](B-992-buchstabensalat-legt-platzhalter.md) | `idee` | `unverifiziert: true` |
 
 <details>
-<summary>Verworfen (72)</summary>
+<summary>Verworfen (78)</summary>
 
 | Id | Story | Grund |
 | --- | --- | --- |
@@ -1491,6 +1474,7 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1033](B-1033-kuer-positionen-im-tagesplan.md) | Darf der Tagesplaner eine Kür-Position zur Aufgabe machen? | Beantwortet am 2026-11-27: der Planer wählt nur Positionen mit Pflicht, Kür bleibt Kür (Option 1). Gebaut als Teil von B-736. |
 | [B-1034](B-1034-klassenarbeit-ohne-uebungen-und-der-planer.md) | Darf eine Klassenarbeit ohne Übungen und Tags das ganze Fach unter Druck setzen? | Beantwortet am 2026-11-27: Kein Druck ohne Stoff (Option 1). Gebaut direkt im Anschluss an Sprint 197. |
 | [B-1101](B-1101-positions-malus-preis-gebuchter-tag.md) | Ein abgerechneter Positions-Tag zeigt den heutigen Malus der Position, nicht den gebuchten | > |
+| [B-1210](B-1210-schluesselbund-im-klartext-neben-der-db.md) | Der Schlüsselbund für die Schul-Passwörter liegt unverschlüsselt neben der Datenbank | entschieden: bleibt portabel, kein DPAPI |
 | [B-1246](B-1246-turmspiel-offene-schreibrunde-fortsetzen.md) | Turmspiel: Soll eine offene Schreibrunde nach einem App-Absturz fortsetzbar sein? | Entschieden vom Nutzer 2026-11-30: ein App-Absturz zählt wie Abbrechen; das gebaute Verhalten aus B-1245 bleibt, kein Fortsetzen. |
 | [B-137](B-137-freitext-fach-unerreichbar.md) | Ein Freitext-Fach an der Reihe ist sichtbar, aber nicht wegzubekommen | geteilt — faktisch XL (sechs Akzeptanzkriterien, drei Controller, Backend und Frontend, dazu eine Flags-Enum-Mehrfachauswahl); Freigabe 3 des Nachtlaufs verlangt dafür Teilen statt Bauen → [B-142, B-143, B-144] |
 | [B-14](B-14-learngoal-belohnung.md) | Idempotente Belohnung, wenn ein Lernziel erreicht ist — **gegenstandslos** | erfüllt durch KeyResult/ObjectiveRewardService (DB-Umbau E13) |
@@ -1524,12 +1508,17 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-503](B-503-lernstand-ueberlebt-loeschen.md) | Prüfauftrag: soll der Lernstand der Kinder das Löschen einer Übung oder Vokabel überleben? | Nutzer-Entscheidung 2026-11-12: Löschen bleibt hart. Nur ein Lehrplan-freier Inhalt ist löschbar, die Lösch-Fragen nennen den Verlust (B-499/B-502), und die Antwort-Historie je Wort (ItemReviewEvent, SetNull) überlebt – ein späterer Lernstand je Wort ließe sich aus ihr nachrechnen. |
 | [B-536](B-536-aufbau-uebungen-statt-versagen.md) | Aufbau-Übungen: ein Weg zum aktuellen Stoff statt Versagen daran | geteilt — XL laut Entscheidungen (Katalog-Stufe, Positions-Wechsel, Abstieg/Pflichtziel, Agent-Verb, Oberfläche); gebaut wird in fünf Teilen, zwei davon warten auf den Nutzer (Malus-Regel, Rollenschnitt) → [B-700, B-701, B-702, B-703, B-704] |
 | [B-537](B-537-lehrplan-als-kapitel-pflicht-und-kuer.md) | Lehrplan als Kapitel: tägliche Pflicht plus großer Kür-Pool mit abnehmenden Münzen | geteilt — gegrillt am 2026-11-15 (elf Entscheidungen hier), gebaut wird in drei unabhängigen Teilen: Bonus-Münzregeln, ein Plan je Fach, Plan aus Unit → [B-538, B-539, B-580] |
+| [B-580](B-580-plan-aus-unit.md) | Plan aus Unit: ein Kapitel wird in einem Schritt zum Vier-Wochen-Plan | Entscheidung des Nutzers 2026-12-03: der Tagesplaner ersetzt feste Pläne je Kapitel |
 | [B-581](B-581-rockettutor-vergleich-sammel-story.md) | RocketTutor-Vergleich: die Verbesserungen übernehmen (Sammel-Story) | geteilt – Sammel-Story ohne eigene Arbeit; die Teil-Stories B-582, B-583, B-584 führt der Index einzeln, der Plan liegt in docs/rockettutor-vergleich-plan.md → [B-582, B-583, B-584] |
 | [B-582](B-582-probearbeit-auf-papier-mit-foto-korrektur.md) | Eine Probearbeit wird auf Papier geschrieben, fotografiert und mit Note zurückgemeldet | Stakeholder-Entscheidung im Auftrag des Nutzers (2026-11-16): setzt die ungebaute Probeklausur B-249 voraus; wird mit B-249 neu angelegt, falls diese gebaut ist |
 | [B-585](B-585-sofatutor-vergleich-sammel-story.md) | sofatutor-Vergleich: die Verbesserungen übernehmen (Sammel-Story) | geteilt – Sammel-Story ohne eigene Arbeit; die Teil-Stories B-586, B-587 führt der Index einzeln, der Plan liegt in docs/sofatutor-vergleich-plan.md → [B-586, B-587] |
 | [B-595](B-595-rang-der-nie-sinkt.md) | Ein Rang, der nie sinkt – getrennt vom ausgebbaren Guthaben | ersetzt durch die Notenstufe je Fach (B-682), Entscheidung des Vaters 2026-11-19: der Rang darf sinken, die echte Klausur verifiziert ihn → [B-682] |
 | [B-615](B-615-tagesmission-faechermix-nach-staerke-und-stundenplan.md) | Die Tagesmission mischt die Fächer – gewichtet nach Stärke und Stundenplan | geteilt – Entscheidung 1 (Dreiteilung) beim Schätzen am 2026-11-17 eingelöst: Teil (a) Inhalt, Teil (c) Stundenplan-Pflicht in Backend und Frontend (als Ganzes XL), Teil (b) war schon nach B-616 und von dort nach B-618/B-619 gegangen. Entscheidungen und AKs leben in den Teil-Stories weiter → [B-620, B-621, B-622, B-618, B-619] |
 | [B-616](B-616-faecher-gewichtung-in-prozent.md) | Die Fächer eines Kindes werden prozentual gewichtet und verschieben sich mit dem Lernstand | geteilt – am Code gemessen XL (zwei Tabellen mit Migration, Verteilung an fünf Dosis-Stellen, 0-%-Pflichtregel, Endpunkte, Regler im Vater-Web, Anzeige in der Sohn-App); Schnitt vom Vater am 2026-11-17 gewählt: Backend zuerst, dann Frontend. Entscheidungen und AKs leben in den Teil-Stories weiter → [B-618, B-619] |
+| [B-618](B-618-faecher-verteilung-backend.md) | Die Fächer eines Kindes teilen ein Tagesbudget neuer Wörter in Prozent (Backend) | gegenstandslos durch Tagesplaner (B-730..B-739) und Stundenplan (B-1445..B-1449) |
+| [B-619](B-619-faecher-verteilung-vater-web-und-sohn-app.md) | Der Vater stellt die Fächer-Verteilung mit Reglern ein, und der Sohn sieht sie | gegenstandslos durch Tagesplaner (B-730..B-739) und Stundenplan (B-1445..B-1449) |
+| [B-621](B-621-stundenplan-pflicht-backend.md) | Der Stundenplan erzeugt eine Pflicht: Taktung „Stundenplan“ und Obergrenze je Tag (Backend) | gegenstandslos durch Tagesplaner (B-730..B-739) und Stundenplan (B-1445..B-1449) |
+| [B-622](B-622-stundenplan-pflicht-vater-web-und-sohn-app.md) | Die Stundenplan-Pflicht im Vater-Web einstellen und in der Sohn-App begründen | gegenstandslos durch Tagesplaner (B-730..B-739) und Stundenplan (B-1445..B-1449) |
 | [B-623](B-623-feedback-knopf-an-der-karte.md) | Der Lernende gibt zur Karte eine Rückmeldung, und neue Übungen berücksichtigen sie | geteilt beim Schätzen am 2026-11-17 – als Ganzes XL (Backend L + Frontend M + KI-Creator M). Entscheidungen und AKs leben hier und werden von den Teil-Stories nach Nummer zitiert → [B-628, B-629, B-630] |
 | [B-627](B-627-berechtigte-meldung-bucht-nach.md) | Eine vom Vater als berechtigt bestätigte Meldung bucht den Fehler des Kindes nach | geteilt, zu groß für eine Stufe (faktisch XL) → [B-767, B-768, B-769] |
 | [B-631](B-631-buchimport-fuellt-vokabel-store-nur-flach.md) | Der Buchimport füllt vom Vokabel-Store nur Wort und Übersetzung | gegenstandslos durch B-647 (abgenommen): Spalte wortart, Laden mit Wortart und Grammatik; dessen Entscheidungen gelten (optionale Spalte, deutsche Werte, die TSV ist die Quelle der Grammatik). Datenläufe AK 2/AK 4 → B-1220 → [B-647] |

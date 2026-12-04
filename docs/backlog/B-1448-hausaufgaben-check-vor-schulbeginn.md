@@ -8,7 +8,7 @@ wo: backend
 quelle: docs/plan-stundenplan-tagesvorbereitung.md (Chat 2026-12-03, Schritt 2 N4)
 grund: ""
 ersetzt_durch: []
-wartet_auf: "Vater: Zeitpunkt des Checks, Herkunft der Vorab-Übung und ihr Weg in den Tag (Offene Punkte 1–3)"
+wartet_auf: ""
 ---
 
 # B-1448 · Hausaufgaben-Check vor Schulbeginn
@@ -46,19 +46,25 @@ Wie diese Übung entsteht und wie sie in den Tag kommt, ist im Code an keiner St
 
 ## Offene Punkte
 
-1. **Zeitpunkt des Checks.** Die Story nennt „Abend vor dem Schultag"; ob ein fester Zeitpunkt (Uhrzeit) oder beim Öffnen
-   der App am Vortag, ist nicht entschieden.
-2. **Woher kommt die Vorab-Übung?** (a) eine vorhandene Übung der aktuellen Unit des Fachs (B-1447 kennt sie), oder (b) eine
-   vom KI-Creator aus dem Hausaufgabentext erzeugte (B-656) – dann: wer startet den Agenten, und was gilt, solange es keine gibt?
-3. **Wie kommt sie in den Tag?** Als Aufgabe des Tagesplaners (wirkt nur mit eingeschaltetem Planer), als eigene Position im
+1. ~~**Zeitpunkt des Checks.** Die Story nennt „Abend vor dem Schultag"; ob ein fester Zeitpunkt (Uhrzeit) oder beim Öffnen
+   der App am Vortag, ist nicht entschieden.~~ → Entscheidung 2.
+2. ~~**Woher kommt die Vorab-Übung?** (a) eine vorhandene Übung der aktuellen Unit des Fachs (B-1447 kennt sie), oder (b) eine
+   vom KI-Creator aus dem Hausaufgabentext erzeugte (B-656) – dann: wer startet den Agenten, und was gilt, solange es keine gibt?~~
+   → Entscheidung 3.
+3. ~~**Wie kommt sie in den Tag?** Als Aufgabe des Tagesplaners (wirkt nur mit eingeschaltetem Planer), als eigene Position im
    aktiven Plan des Fachs (dann mit Pflicht und eigenem Malus – widerspräche „keine zweite Strafe"), oder nur als Vorschlag in
-   der Tagesvorschau (B-1447)?
+   der Tagesvorschau (B-1447)?~~ → Entscheidung 4.
 
 ## Entscheidungen
 
 1. **Unerledigte Hausaufgabe: nur der bestehende Malus, keine zweite Strafe.** Dazu kommt eine Übung zum Stoff der Stunde,
    damit das Kind vorbereitet in die Stunde geht. Folge: Die Vorab-Übung ist eine Hilfe, kein zweiter Malus. Kosten: Der
    Check muss die Übung erzeugen und den bestehenden Malus unverändert lassen (B-760).
+2. **Der Check läuft beim Öffnen der App am Vortag, ohne Zeitgeber** (Entscheidung des Nutzers, Chat 2026-12-03; Offener Punkt 1).
+3. **Die Vorab-Übung ist eine vorhandene Übung der aktuellen Unit des Fachs; kein KI-Creator. Gibt es keine, entfällt sie**
+   (Entscheidung des Nutzers, Chat 2026-12-03; Offener Punkt 2).
+4. **Sie kommt als Aufgabe des Tagesplaners in den Tag, ohne eigenen Malus** (Entscheidung des Nutzers, Chat 2026-12-03; Offener
+   Punkt 3).
 
 ## Verlauf
 
@@ -67,3 +73,4 @@ Wie diese Übung entsteht und wie sie in den Tag kommt, ist im Code an keiner St
 - **2026-12-03** — Nachtlauf Stundenplan ([Protokoll](../pm-sitzung-2026-12-03-stundenplan.md)): **ausformuliert**, dann
   **angehalten**: Entscheidung 1 sagt *dass* eine Übung kommt und *dass* kein zweiter Malus entsteht, aber nicht wann geprüft
   wird, woher die Übung stammt und wie sie in den Tag kommt (Offene Punkte 1–3). Jede Wahl wäre eine neue Produktentscheidung.
+- **2026-12-03** — Entscheidung des Nutzers (Chat 2026-12-03, eingetragen beim Merge der Nachtläufe i–l am 2026-12-04): Offene Punkte 1–3 entschieden (Entscheidungen 2–4): Check beim Öffnen der App am Vortag ohne Zeitgeber; Vorab-Übung ist eine vorhandene Übung der aktuellen Unit (kein KI-Creator, ohne eine entfällt sie); sie kommt als Aufgabe des Tagesplaners in den Tag, ohne eigenen Malus. `wartet_auf` geleert; die Stufe bleibt `ausformuliert`.

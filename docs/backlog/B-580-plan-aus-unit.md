@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/lehrplan, rolle/supervisor, rolle/creator]
+tags: [typ/story, status/verworfen, bereich/lehrplan, rolle/supervisor, rolle/creator]
 aliases: [Plan aus Unit, Kapitel-Plan in einem Schritt, Vier-Wochen-Plan]
-status: geschaetzt
+status: verworfen
 prio: P1
 art: Wunsch
 groesse: L
@@ -10,9 +10,9 @@ migration: nein
 vertragsbruch: nein
 quelle: B-537 (Teil c, Entscheidungen 8–10)
 unverifiziert: false
-grund: ""
+grund: "Entscheidung des Nutzers 2026-12-03: der Tagesplaner ersetzt feste Pläne je Kapitel"
 ersetzt_durch: []
-wartet_auf: "Vater: gilt B-580 nach dem Leitbild Privatlehrer noch?"
+wartet_auf: ""
 ---
 
 # B-580 · Plan aus Unit: ein Kapitel wird in einem Schritt zum Vier-Wochen-Plan
@@ -238,3 +238,4 @@ B-539 (keine Migration, kein Bruch).
   (Teil A) bauen.
 - **2026-11-15** — umnummeriert von B-540 auf B-580: die Id war auf `origin/main` schon vergeben (main belegt bis B-552, der Backlog-Lauf vom 2026-11-15 bis B-584). Inhalt unverändert.
 - **2026-12-01** — Nachtlauf: **nicht gebaut, angehalten.** Die Story (geschätzt 2026-11-15) baut einen festen Vier-Wochen-Plan, den der Vater je Unit auslöst. Am 2026-11-19 hat der Vater die Richtung geändert (`docs/leitbild-privatlehrer.md`): der Plan entsteht täglich je Fach (B-644, Tagesplaner seit B-734/B-737 gebaut), der Vater soll nicht tiefer in die Plan-Steuerung. Frage an den Vater: B-580 verwerfen, oder als Lieferant des Stoffs für den Tagesplaner (Unit → Positionen ohne feste Taktung) neu zuschneiden?
+- **2026-12-03** — Entscheidung des Nutzers (Chat 2026-12-03, eingetragen beim Merge der Nachtläufe i–l am 2026-12-04): **verworfen.** Der Tagesplaner ersetzt feste Pläne je Kapitel; ein Vier-Wochen-Plan je Unit passt nicht mehr zum Leitbild Privatlehrer. Die Frage aus dem Nachtlauf vom 2026-12-01 ist damit beantwortet, `wartet_auf` geleert.

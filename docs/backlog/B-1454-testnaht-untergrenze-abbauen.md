@@ -3,7 +3,7 @@ tags: [typ/story, status/idee, bereich/test, bereich/lehrplan, rolle/entwickler,
 aliases: [Testnaht Untergrenze abbauen]
 status: idee
 prio: P3
-art: Wunsch
+art: Aufräumen
 groesse: M
 wo: backend
 migration: nein
@@ -12,7 +12,7 @@ quelle: docs/pm-sitzung-2026-12-03-e.md
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
-wartet_auf: "Vater: art Aufräumen oder Wunsch? (Nachtlauf l)"
+wartet_auf: ""
 ---
 
 # B-1454 · Testnaht `Exercises:MinWordsOnAssignEnabled` abbauen
@@ -35,6 +35,14 @@ Fixtures der ganzen Suite anfasst.
 Fixture-Vorgabe auf 5 Wörter heben (Messlauf vorab: welche Tests brauchen wirklich weniger?), danach den Schalter entfernen oder
 wenigstens auf einen Options-Typ umstellen. E2E-Seeds ebenso.
 
+## Entscheidungen
+
+Stellvertretend auf Anweisung des Nutzers (Orchestrierung, 2026-12-04), Antwort auf die Frage aus Nachtlauf l.
+
+1. **`art: Aufräumen`.** Das Produkt behält die Untergrenze; nur Fixtures und Schalter ändern sich.
+2. **Den Schalter `Exercises:MinWordsOnAssignEnabled` ganz entfernen, kein Options-Typ**, damit jeder Zuweisungsweg in der Suite
+   gegen die Untergrenze läuft.
+
 ## Verlauf
 
 - **2026-12-03** — angelegt (Nachtlauf e, Sprint 1b; aus B-1452 Punkt 4 ausgelagert).
@@ -43,3 +51,4 @@ wenigstens auf einen Options-Typ umstellen. E2E-Seeds ebenso.
   Freigabe-Zeile des Nutzers; die Art selbst umzuschreiben wäre eine Selbstfreigabe (vgl. B-1153 im Nachtlauf g). Frage an
   den Vater: darf B-1454 als `Aufräumen` laufen? Falls ja, zusätzlich: Schalter ganz entfernen oder auf einen Options-Typ
   umstellen (die Story nennt beides)?
+- **2026-12-04** — stellvertretend auf Anweisung des Nutzers (Orchestrierung, 2026-12-04): `art` von `Wunsch` auf `Aufräumen` (Entscheidung 1); der Schalter wird ganz entfernt, kein Options-Typ (Entscheidung 2). `wartet_auf` geleert. Die Stufe bleibt `idee`; ein Nachtlauf grillt sie autonom.

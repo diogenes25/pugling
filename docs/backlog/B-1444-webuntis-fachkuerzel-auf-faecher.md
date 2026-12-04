@@ -2,7 +2,7 @@
 tags: [typ/story, status/in-arbeit, bereich/hausaufgaben, rolle/supervisor]
 aliases: [WebUntis-Fachkürzel]
 status: in-arbeit
-wartet_auf: "Vater: Freigabe Datenschritt Mathe → Mathematik (AK 3) und Import am echten Bestand nach Heimnetz-Start"
+wartet_auf: "Vater: Freigabe Datenschritt Mathe → Mathematik (AK 3) und Import am echten Bestand nach Heimnetz-Start (offene Frage 1 aus docs/pm-sitzung-2026-12-04-i.md)"
 prio: P3
 art: Wunsch
 groesse: M
@@ -97,6 +97,12 @@ Gegrillt mit dem Vater am 2026-12-02.
 6. **Anzeige: `SchoolHomeworkResponse.Subject` trägt den Langnamen**, wo es einen gibt, sonst den Rohnamen –
    kein neues Feld. Begründung: kein Vertragsbruch, nur anderer Inhalt. Kosten: das Kürzel selbst ist in der
    Live-Liste nicht mehr zu sehen.
+7. **Anzeige bei Treffer über den Rohnamen bleibt wie gebaut** (stellvertretend auf Anweisung des Nutzers, Orchestrierung,
+   2026-12-04; offene Frage 2 aus [pm-sitzung-2026-12-04-i](../pm-sitzung-2026-12-04-i.md)): Entscheidung 6 gilt wörtlich, die
+   Liste zeigt den Langnamen. Begründung: der Fall kommt an beiden Schulen nicht vor. Kosten: keine.
+8. **Lesart von Entscheidung 5 bleibt wie gebaut** (stellvertretend auf Anweisung des Nutzers, Orchestrierung, 2026-12-04;
+   offene Frage 3): nur Langnamen, die zwei verschiedene Pugling-Fächer treffen, bleiben ohne Fach; trifft von mehreren
+   Langnamen nur einer ein Fach, gilt dieser. Kosten: keine Code-Änderung.
 
 ## Akzeptanzkriterien
 
@@ -234,3 +240,4 @@ Kein L: keine Migration, kein Vertrag, kein Frontend.
   Integrationstests gegen den echten Server-Stack. **Was ein Mensch noch tun muss:** nach dem Heimnetz-Start den Import je
   Kind auslösen und lesend prüfen, dass Theodors „L“ an Fach 5 hängt (AK 1); nach Freigabe `PATCH creator/subjects/2` auf
   „Mathematik“ (Sicherung vorher) und prüfen, dass Friedrichs Mathematik an Fach 2 hängt (AK 3).
+- **2026-12-04** — stellvertretend auf Anweisung des Nutzers (Orchestrierung, 2026-12-04): offene Fragen 2 und 3 aus `docs/pm-sitzung-2026-12-04-i.md` (Abschlussbericht) beantwortet, beides bleibt wie gebaut (Entscheidungen 7 und 8): Anzeige nach Entscheidung 6 wörtlich, der Fall kommt an beiden Schulen nicht vor; nur Langnamen, die zwei verschiedene Fächer treffen, bleiben ohne Fach. Frage 1 (Datenschritt Mathe → Mathematik in der echten DB) bleibt beim Vater; `wartet_auf` nennt nur noch sie.

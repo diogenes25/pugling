@@ -1,8 +1,8 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/lehrplan, bereich/ui, rolle/supervisor, rolle/student]
+tags: [typ/story, status/verworfen, bereich/lehrplan, bereich/ui, rolle/supervisor, rolle/student]
 aliases: [Stundenplan-Pflicht Frontend, Taktung Stundenplan im Vater-Web, morgen Englisch]
-status: geschaetzt
-wartet_auf: "B-644 (Tagesplaner) – nicht bauen, bis B-644 gegrillt ist"
+status: verworfen
+wartet_auf: ""
 prio: P1
 art: Wunsch
 groesse: M
@@ -10,7 +10,7 @@ wo: frontend
 migration: nein
 vertragsbruch: nein
 quelle: B-615
-grund: ""
+grund: "gegenstandslos durch Tagesplaner (B-730..B-739) und Stundenplan (B-1445..B-1449)"
 ersetzt_durch: []
 ---
 
@@ -136,3 +136,4 @@ erst mit B-621 feststeht.
   Assistent aus den Entscheidungen abgeleitet, vom Vater nicht einzeln bestätigt. Geschätzt: M, `frontend`,
   keine Migration, kein Vertragsbruch; die Schätzung entstand ohne die fertige API aus B-621.
 - **2026-11-17** — **Entscheidung des Vaters (Grill-Runde B-644, Entscheidung 6): angehalten.** Die Story wird nicht gebaut, bis [B-644](B-644-tagesplaner-statt-fester-lauf.md) gegrillt ist: der Tagesplaner verlegt die Pflicht von der Position an die Tagesaufgabe. Stufe und Entscheidungen bleiben bestehen; danach wird sie als Regel des Planers überführt oder verworfen.
+- **2026-12-03** — Entscheidung des Nutzers (Chat 2026-12-03, eingetragen beim Merge der Nachtläufe i–l am 2026-12-04): **verworfen**, gegenstandslos durch den Tagesplaner (B-730..B-739) und den Stundenplan (B-1445..B-1449). Das bisherige `wartet_auf: B-644` war veraltet (B-644 ist selbst verworfen, geteilt in B-730..B-739 und B-680) und ist geleert.

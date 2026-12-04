@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/backend, bereich/auth, rolle/supervisor]
+tags: [typ/story, status/verworfen, bereich/backend, bereich/auth, rolle/supervisor]
 aliases: [Schlüsselbund verschlüsseln, DPAPI für den Schlüsselbund]
-status: idee
+status: verworfen
 prio: P2
 art: Frage
 groesse: ""
@@ -10,11 +10,11 @@ migration: ""
 vertragsbruch: ""
 quelle: docs/pm-sitzung-2026-11-29-b.md
 unverifiziert: false
-grund: ""
+grund: "entschieden: bleibt portabel, kein DPAPI"
 ersetzt_durch: []
 entgangen_bei: []
 nachgeschaut: ""
-wartet_auf: "Entscheidung des Vaters: Schlüsselbund portabel (wie jetzt) oder an Rechner und Benutzer gebunden (DPAPI)"
+wartet_auf: ""
 ---
 
 # B-1210 · Der Schlüsselbund für die Schul-Passwörter liegt unverschlüsselt neben der Datenbank
@@ -52,7 +52,15 @@ nur vor einer einzeln entwendeten `pugling.db`.
 3. **Zertifikat** (`ProtectKeysWithCertificate`): portabel mit dem Zertifikat. Kosten: ein weiteres Betriebsartefakt, das gesichert
    und getrennt aufbewahrt werden muss.
 
+## Entscheidungen
+
+1. **Portabel lassen, kein DPAPI** (Offener Punkt 1; Entscheidung des Nutzers, Chat 2026-12-03). Begründung: Eine Sicherung des
+   Datenordners soll sich auf einem anderen Rechner zurückspielen lassen, ohne alle Schul-Passwörter neu einzugeben. Kosten: Wer den
+   Datenordner oder die Sicherungen besitzt, kann die Schul-Passwörter lesen. Verworfen: `ProtectKeysWithDpapi()` (Punkt 2) und ein
+   Zertifikat (Punkt 3).
+
 ## Verlauf
 
 - **2026-11-29** — angelegt aus dem Review von B-654 (Nachtlauf b). Der Kommentar in `Program.cs` nennt den heutigen Stand als
   vorläufig akzeptiert und verweist hierher.
+- **2026-12-03** — Entscheidung des Nutzers (Chat 2026-12-03, eingetragen beim Merge der Nachtläufe i–l am 2026-12-04): Schlüsselbund bleibt portabel neben der DB, kein DPAPI (Entscheidung 1). Die Frage ist beantwortet: **verworfen** mit `grund` „entschieden: bleibt portabel, kein DPAPI“, `wartet_auf` geleert. Der Kommentar in `Program.cs`, der den Stand „vorläufig akzeptiert“ nennt und hierher verweist, ist nicht angepasst (dieser Eintrag ändert nur den Backlog).

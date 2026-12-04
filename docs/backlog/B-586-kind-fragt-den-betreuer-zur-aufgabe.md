@@ -11,7 +11,7 @@ vertragsbruch: nein
 quelle: docs/sofatutor-vergleich-plan.md
 grund: ""
 ersetzt_durch: []
-wartet_auf: "Z3 (Absender Lehrer-Agent, Rollenschnitt) offen; Z1 und Z2 mit Empfehlung entschieden"
+wartet_auf: ""
 ---
 
 # B-586 · Das Kind stellt zur aktuellen Aufgabe eine Frage an seine Betreuer und bekommt die Antwort in der App
@@ -150,6 +150,8 @@ Pflicht und Malus (`FeedbackEntities.cs:6-10`); die Frage erbt das.
   B-680/B-681). Heute ist die Antwort an `Roles.Supervisor` gebunden (`FeedbackController.cs:20`); ein reines Lehrer-Konto könnte nicht
   antworten. *Empfehlung:* `RepliedByAdultId` trägt jeden `Adult`, der Absender wechselt, das Modell nicht; wer antworten darf,
   entscheidet der Nutzer im Leitbild-Lauf.
+  **Entschieden (Nutzer, Chat 2026-12-03):** Es antwortet nur der Vater. Ein Lehrer-Agent als Absender wäre eine eigene, spätere
+  Story.
 
 ## Akzeptanzkriterien
 
@@ -260,3 +262,4 @@ gehören **nicht** in diesen Bau. Bis zur Bestätigung der Entscheidungen 1 bis 
   mehr (B-685 hat die Sperre entfernt). Der Ist-Stand oben (`:41-42`, `:70`) und Risiko 1 nennen sie noch als
   Vorbild für die Sperre des Antworttexts. Vor dem Bau gegen den Code neu lesen und die Prüfung „offener Versuch von heute“
   **nicht** zurückbringen: Genau sie war der Defekt aus B-685.
+- **2026-12-03** — Entscheidung des Nutzers (Chat 2026-12-03, eingetragen beim Merge der Nachtläufe i–l am 2026-12-04): Z3 entschieden: Es antwortet nur der Vater; ein Lehrer-Agent als Absender wäre eine eigene, spätere Story. Damit sind Z1 bis Z3 entschieden, `wartet_auf` (nannte nur Z3) geleert. Die Bau-Sperre „kein Lehrer-Konto als Absender“ gilt damit als Entscheidung, nicht mehr als Zurückstellung.
