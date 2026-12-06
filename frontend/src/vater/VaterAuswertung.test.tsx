@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fehlerartText, pflichtText, tagesZusammenfassung, tagesplanText, verlaufFenster, verlaufTage } from "./VaterAuswertung";
+import { fehlerartText, linienPfad, pflichtText, tagesZusammenfassung, tagesplanText, verlaufFenster, verlaufLinien, verlaufTage } from "./VaterAuswertung";
 import type { DailyEvaluation } from "../lib/types";
 
 const row = (day: string, subjectId: number | null, extra: Partial<DailyEvaluation> = {}): DailyEvaluation => ({
@@ -73,5 +73,31 @@ describe("tagesZusammenfassung (B-739 AK 4, B-1432 AK 3)", () => {
     expect(tagesZusammenfassung([row("2026-11-30", 1, { live: true, summary: "zu früh" })])).toBeNull();
     expect(tagesZusammenfassung([row("2026-11-27", 1)])).toBeNull();
     expect(tagesZusammenfassung([row("2026-11-27", 1, { summary: "Alt.", summaryStale: true })])).toEqual({ text: "Alt.", veraltet: true });
+  });
+});
+
+describe("verlaufLinien", () => {
+  // Rot, wenn ein Fach fremde Antworten zählt, das 7-Tage-Fenster Tag 8 noch mitnimmt oder ein leeres Fenster als 0 % statt Lücke läuft.
+  it("rechnet je Fach gleitend über 7 und 28 Tage und lässt leere Fenster als null", () => {
+    const rows = [
+      row("2026-11-01", 1, { correctAnswers: 1, wrongAnswers: 3 }),
+      row("2026-11-09", 1, { correctAnswers: 3, wrongAnswers: 1 }),
+      row("2026-11-09", 2, { correctAnswers: 0, wrongAnswers: 9 }),
+    ];
+    const p = verlaufLinien(rows, 1, "2026-11-01", "2026-11-09");
+    const at = (d: string) => p.find((x) => x.day === d)!;
+    expect(at("2026-11-01")).toMatchObject({ p7: 25, p28: 25 });
+    // 11-01 liegt am 11-08 gerade noch im 7-Tage-Fenster (02..08 nicht), am 11-07 noch drin
+    expect(at("2026-11-07").p7).toBe(25);
+    expect(at("2026-11-08").p7).toBeNull();
+    // am 11-09: 7 Tage = nur 11-09 (75 %), 28 Tage = beide Tage (4 von 8 = 50 %); Fach 2 zählt nicht mit
+    expect(at("2026-11-09")).toMatchObject({ p7: 75, p28: 50 });
+  });
+});
+
+describe("linienPfad", () => {
+  // Rot, wenn eine Lücke überbrückt statt unterbrochen wird.
+  it("beginnt nach einer Lücke ein neues Segment", () => {
+    expect(linienPfad([10, 20, null, 30], (i) => i, (v) => v)).toBe("M0.0 10.0 L1.0 20.0 M3.0 30.0");
   });
 });

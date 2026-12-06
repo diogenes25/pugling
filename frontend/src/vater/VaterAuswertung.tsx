@@ -67,6 +67,10 @@ const minuten = (seconds: number) => (seconds === 0 ? "–" : `${Math.max(1, Mat
 export function VaterAuswertung() {
   const childId = Number(useParams().childId);
   const child = useAsync<ChildResponse>(() => api.child(childId), [childId]);
+  // Window formed once per child and sent to the server: what is drawn and what is delivered come from the same values.
+  // The profile chart reads the same rows, so one request feeds both.
+  const [{ from, to: today }] = useState(() => verlaufFenster());
+  const rows = useAsync<DailyEvaluation[]>(() => api.childEvaluations(childId, { from, to: today }), [childId, from, today]);
   return (
     <>
       <div className="row" style={{ marginBottom: 8 }}>
@@ -74,47 +78,138 @@ export function VaterAuswertung() {
       </div>
       <ListenAusfall was="Die Angaben zum Kind" fehler={child.error} laedt={child.loading} onRetry={child.reload} schluessel={childId} />
       {/* Ein anderes Kind ist eine andere Auswertung: nichts vom vorigen bleibt stehen (B-509). */}
-      <Profil key={`p${childId}`} childId={childId} />
-      <Verlauf key={`v${childId}`} childId={childId} />
+      <Profil key={`p${childId}`} childId={childId} rows={rows.data} from={from} to={today} />
+      <Verlauf key={`v${childId}`} childId={childId} rows={rows} from={from} today={today} />
       <Problemwoerter key={`w${childId}`} childId={childId} />
     </>
   );
 }
 
-function Profil({ childId }: { childId: number }) {
+/** One point of the trend chart: the share of right answers over the trailing 7 and 28 days ending that day. */
+export interface VerlaufPunkt {
+  day: string;
+  /** Percent right over the 7 days up to and including `day`; `null` when no answer fell into the window. */
+  p7: number | null;
+  /** Same over 28 days. Before the first loaded day the window is cut short, so the first 27 points are partial. */
+  p28: number | null;
+}
+
+/**
+ * The two trend lines for one subject, from the daily rows the page already loaded: for every day of `from..to` the
+ * right-answer share of the trailing 7 and 28 days. A window without any answer is `null` (a gap in the line), never 0 %.
+ */
+export function verlaufLinien(rows: DailyEvaluation[], subjectId: number | null | undefined, from: string, to: string): VerlaufPunkt[] {
+  const own = rows.filter((r) => (r.subjectId ?? null) === (subjectId ?? null));
+  const dayMs = 86_400_000;
+  const start = Date.parse(`${from}T00:00:00Z`);
+  const end = Date.parse(`${to}T00:00:00Z`);
+  const share = (endMs: number, days: number): number | null => {
+    let right = 0, wrong = 0;
+    for (const r of own) {
+      const t = Date.parse(`${r.day}T00:00:00Z`);
+      if (t <= endMs && t > endMs - days * dayMs) { right += r.correctAnswers; wrong += r.wrongAnswers; }
+    }
+    return right + wrong === 0 ? null : Math.round((100 * right) / (right + wrong));
+  };
+  const punkte: VerlaufPunkt[] = [];
+  for (let t = start; t <= end; t += dayMs) {
+    punkte.push({ day: new Date(t).toISOString().slice(0, 10), p7: share(t, 7), p28: share(t, 28) });
+  }
+  return punkte;
+}
+
+/** SVG path for a series with gaps: a `null` ends the current segment so the line is not drawn through a gap. */
+export function linienPfad(werte: (number | null)[], x: (i: number) => number, y: (v: number) => number): string {
+  let d = "";
+  let offen = false;
+  werte.forEach((v, i) => {
+    if (v === null) { offen = false; return; }
+    d += `${offen ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)} `;
+    offen = true;
+  });
+  return d.trim();
+}
+
+function VerlaufDiagramm({ punkte }: { punkte: VerlaufPunkt[] }) {
+  const w = 560, h = 150, l = 30, r = 8, t = 8, b = 20;
+  const x = (i: number) => l + (punkte.length < 2 ? 0 : (i * (w - l - r)) / (punkte.length - 1));
+  const y = (v: number) => t + ((100 - v) * (h - t - b)) / 100;
+  const beschreibung = "Anteil richtiger Antworten je Tag, gleitend über 7 und über 28 Tage";
+  return (
+    <figure style={{ margin: "12px 0 0" }}>
+      <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={beschreibung} style={{ width: "100%", height: "auto" }}>
+        {[0, 50, 100].map((v) => (
+          <g key={v}>
+            <line x1={l} x2={w - r} y1={y(v)} y2={y(v)} stroke="var(--stroke)" strokeWidth="1" />
+            <text x={l - 4} y={y(v) + 4} textAnchor="end" fontSize="10" fill="var(--muted)">{v} %</text>
+          </g>
+        ))}
+        <text x={l} y={h - 4} fontSize="10" fill="var(--muted)">{formatDate(punkte[0].day)}</text>
+        <text x={w - r} y={h - 4} textAnchor="end" fontSize="10" fill="var(--muted)">{formatDate(punkte[punkte.length - 1].day)}</text>
+        <path d={linienPfad(punkte.map((p) => p.p28), x, y)} fill="none" stroke="#f5a524" strokeWidth="2" strokeDasharray="5 3" data-testid="linie-28" />
+        <path d={linienPfad(punkte.map((p) => p.p7), x, y)} fill="none" stroke="var(--cyan)" strokeWidth="2.5" data-testid="linie-7" />
+      </svg>
+      <figcaption className="muted" style={{ fontSize: 13 }}>
+        <span style={{ color: "var(--cyan)" }}>━</span> 7 Tage &nbsp; <span style={{ color: "#f5a524" }}>╌</span> 28 Tage · Anteil richtiger Antworten.
+        Die 28-Tage-Linie wird erst nach vier Wochen vollständig; Lücken sind Tage ohne Antworten im Fenster.
+      </figcaption>
+    </figure>
+  );
+}
+
+function Profil({ childId, rows, from, to }: { childId: number; rows: DailyEvaluation[] | null; from: string; to: string }) {
   const profile = useAsync<EvaluationProfile>(() => api.childEvaluationProfile(childId), [childId]);
+  // One subject and one window at a time: the table was two rows per subject and grew with every subject taught.
+  const [fach, setFach] = useState<string | null>(null);
+  const [fenster, setFenster] = useState<"7" | "28">("28");
+  const subjects = profile.data?.subjects ?? [];
+  const key = (id: number | null | undefined) => String(id ?? 0);
+  const s = subjects.find((x) => key(x.subjectId) === fach) ?? subjects[0];
+  const w: ProfileWindow | null = s ? (fenster === "7" ? s.last7Days : s.last28Days) : null;
   return (
     <section className="card" aria-labelledby="profil-titel" style={{ marginBottom: 16 }}>
       <h3 id="profil-titel" className="h-sub">Profil je Fach</h3>
       <ListenAusfall was="Das Profil" fehler={profile.error} laedt={profile.loading && profile.data === null}
         onRetry={profile.reload} schluessel={childId} />
-      {profile.data && profile.data.subjects.length === 0 && (
+      {profile.data && subjects.length === 0 && (
         <p className="muted">Noch keine ausgewerteten Tage in den letzten 28 Tagen.</p>
       )}
-      {profile.data && profile.data.subjects.length > 0 && (
-        <table className="table" aria-label="Profil">
-          <thead>
-            <tr><th>Fach</th><th>Zeitraum</th><th>Lerntage</th><th>Beherrschung</th><th>Tempo</th>
-              <th>Belastbarkeit</th><th>Häufigste Fehler</th></tr>
-          </thead>
-          <tbody>
-            {profile.data.subjects.flatMap((s) =>
-              ([["7 Tage", s.last7Days], ["28 Tage", s.last28Days]] as [string, ProfileWindow][]).map(([label, w]) => (
-                <tr key={`${s.subjectId ?? 0}-${label}`}>
-                  <td>{s.subjectName || "ohne Fach"}</td>
-                  <td>{label}</td>
-                  <td>{w.learningDays}</td>
-                  <td>{w.correctAnswers + w.wrongAnswers === 0 ? "–" : `${w.masteryPercent} %`}</td>
-                  <td title="gefestigte Wörter je Lerntag">{w.learningDays === 0 ? "–" : `${w.tempoPerLearningDay} / Tag`}</td>
-                  <td title="Tage mit allen Tagespflichten erfüllt">
-                    {w.resiliencePercent == null ? "–" : `${w.resiliencePercent} % (${w.dutyDaysMet}/${w.dutyDays})`}
-                  </td>
-                  <td>{w.topErrorKinds.length === 0 ? "–"
-                    : w.topErrorKinds.map((k) => `${FEHLERART[k.kind] ?? k.kind} ${k.count}×`).join(", ")}</td>
-                </tr>
-              )))}
-          </tbody>
-        </table>
+      {s && w && (
+        <>
+          <div className="row" style={{ gap: 12, flexWrap: "wrap", marginBottom: 8 }}>
+            <label className="row" style={{ gap: 6, margin: 0 }}>
+              <span className="muted">Fach</span>
+              <select value={key(s.subjectId)} onChange={(e) => setFach(e.target.value)} style={{ width: "auto" }}>
+                {subjects.map((x) => <option key={key(x.subjectId)} value={key(x.subjectId)}>{x.subjectName || "ohne Fach"}</option>)}
+              </select>
+            </label>
+            <label className="row" style={{ gap: 6, margin: 0 }}>
+              <span className="muted">Zeitraum</span>
+              <select value={fenster} onChange={(e) => setFenster(e.target.value === "7" ? "7" : "28")} style={{ width: "auto" }}>
+                <option value="7">Letzte 7 Tage</option>
+                <option value="28">Letzte 28 Tage</option>
+              </select>
+            </label>
+          </div>
+          <table className="table" aria-label="Profil">
+            <thead>
+              <tr><th>Lerntage</th><th>Beherrschung</th><th>Tempo</th><th>Belastbarkeit</th><th>Häufigste Fehler</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>{w.learningDays}</td>
+                <td>{w.correctAnswers + w.wrongAnswers === 0 ? "–" : `${w.masteryPercent} %`}</td>
+                <td title="gefestigte Wörter je Lerntag">{w.learningDays === 0 ? "–" : `${w.tempoPerLearningDay} / Tag`}</td>
+                <td title="Tage mit allen Tagespflichten erfüllt">
+                  {w.resiliencePercent == null ? "–" : `${w.resiliencePercent} % (${w.dutyDaysMet}/${w.dutyDays})`}
+                </td>
+                <td>{w.topErrorKinds.length === 0 ? "–"
+                  : w.topErrorKinds.map((k) => `${FEHLERART[k.kind] ?? k.kind} ${k.count}×`).join(", ")}</td>
+              </tr>
+            </tbody>
+          </table>
+          {rows && <VerlaufDiagramm punkte={verlaufLinien(rows, s.subjectId, from, to)} />}
+        </>
       )}
     </section>
   );
@@ -170,10 +265,10 @@ function zusammenfassungZeile(t: VerlaufTag) {
     : [];
 }
 
-function Verlauf({ childId }: { childId: number }) {
-  // Fenster einmal je Kind gebildet und an den Server gegeben: Gezeichnetes und Geliefertes kommen aus denselben Werten.
-  const [{ from, to: today }] = useState(() => verlaufFenster());
-  const rows = useAsync<DailyEvaluation[]>(() => api.childEvaluations(childId, { from, to: today }), [childId, from, today]);
+function Verlauf({ childId, rows, from, today }: {
+  childId: number; rows: { data: DailyEvaluation[] | null; error: string | null; loading: boolean; reload: () => void };
+  from: string; today: string;
+}) {
   const tage = rows.data ? verlaufTage(rows.data, from, today) : [];
   return (
     <section className="card" aria-labelledby="verlauf-titel" style={{ marginBottom: 16 }}>
