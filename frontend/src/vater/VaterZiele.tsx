@@ -97,8 +97,6 @@ export function VaterZiele() {
     <>
       <div className="row" style={{ marginBottom: 8 }}>
         <h2 className="h-section">Ziele{child.data ? ` · ${child.data.name}` : ""}</h2>
-        <Link to={`/vater/kind/${childId}`} className="btn ghost small"
-          style={{ marginLeft: "auto", textDecoration: "none" }}>← Kind</Link>
       </div>
       <p className="muted" style={{ marginTop: -4 }}>
         Ziele messen den <strong>Stand</strong>, nicht die Pflicht von heute: kein Malus, kein Tagesrhythmus.

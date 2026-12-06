@@ -33,6 +33,7 @@ import { VaterMedia } from "./VaterMedia";
 import { VaterLehrwerke } from "./VaterLehrwerke";
 import { VaterFachlehrer } from "./VaterFachlehrer";
 import { VaterKind } from "./VaterKind";
+import { VaterKindRahmen } from "./VaterKindRahmen";
 import { VaterProfil } from "./VaterProfil";
 import { VaterAuswertung } from "./VaterAuswertung";
 import { VaterLernstand } from "./VaterLernstand";
@@ -225,10 +226,13 @@ export function VaterApp() {
           <Route path="media" element={<VaterMedia />} />
           <Route path="lehrwerke" element={<VaterLehrwerke />} />
           <Route path="fachlehrer" element={<VaterFachlehrer />} />
-          <Route path="kind/:childId" element={<VaterKind />} />
-          <Route path="kind/:childId/lernstand" element={<VaterLernstand />} />
-          <Route path="kind/:childId/auswertung" element={<VaterAuswertung />} />
-          <Route path="kind/:childId/ziele" element={<VaterZiele />} />
+          {/* Ein Rahmen für alle Kind-Seiten: Kinderwechsel und eine Reiterleiste (VaterKindRahmen). */}
+          <Route path="kind/:childId" element={<VaterKindRahmen />}>
+            <Route index element={<VaterKind />} />
+            <Route path="lernstand" element={<VaterLernstand />} />
+            <Route path="auswertung" element={<VaterAuswertung />} />
+            <Route path="ziele" element={<VaterZiele />} />
+          </Route>
           <Route path="profil" element={<VaterProfil />} />
           <Route path="rewards" element={<VaterRewards />} />
           <Route path="shop" element={<VaterShop />} />

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { api } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
 import { PAGE_SIZE, Pager } from "../components/ListControls";
@@ -71,8 +71,6 @@ export function VaterAuswertung() {
     <>
       <div className="row" style={{ marginBottom: 8 }}>
         <h2 className="h-section">Auswertung{child.data && !child.stale ? ` · ${child.data.name}` : ""}</h2>
-        <Link to={`/vater/kind/${childId}`} className="btn ghost small"
-          style={{ marginLeft: "auto", textDecoration: "none" }}>← Kind</Link>
       </div>
       <ListenAusfall was="Die Angaben zum Kind" fehler={child.error} laedt={child.loading} onRetry={child.reload} schluessel={childId} />
       {/* Ein anderes Kind ist eine andere Auswertung: nichts vom vorigen bleibt stehen (B-509). */}

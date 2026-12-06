@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { ChildMaterialSection } from "./ChildMaterialSection";
 import { SchulZugangSection } from "./SchulZugangSection";
 import { NotenstufenSection } from "./NotenstufenSection";
@@ -23,7 +23,7 @@ import type {
 } from "../lib/types";
 import { ListenAusfall } from "../components/ListenAusfall";
 import { VaterHausaufgaben } from "./VaterHausaufgaben";
-import { SectionPanel, SectionTabs, useActiveSection, type SectionTab } from "../components/SectionTabs";
+import { SectionPanel, useActiveSection, type SectionTab } from "../components/SectionTabs";
 
 /**
  * Die Reiter des Kind-Hubs. Gruppiert nach der Frage, die der Vater gerade hat – nicht nach dem Endpunkt:
@@ -82,8 +82,6 @@ export function VaterKind() {
         {/* `width: auto` ist Pflicht, nicht Kosmetik: `.btn` ist vollbreit: ohne die Angabe füllte der
             Zurück-Knopf die halbe Zeile und quetschte die Münz-/Gem-Anzeigen in den Umbruch. */}
         <AnsichtAlsKindKnopf child={me} />
-        <Link to="/vater/kinder" className="btn ghost small"
-          style={{ width: "auto", textDecoration: "none", textAlign: "center" }}>← Alle Kinder</Link>
       </div>
       {muenzenHeute.ausfall}
       {/* Die Rückkehr aus einer abgelaufenen Ansicht als Kind meldet sich hier (B-1442). */}
@@ -91,15 +89,12 @@ export function VaterKind() {
 
       <SparzielZeile childId={childId} />
 
-      <ChildNav child={me} />
-
       {/*
-        Reiter statt einer langen Seite (B-534): vorher standen neun Abschnitte mit drei verschiedenen
-        „Speichern" untereinander, und welcher Knopf welche Eingabe sichert, musste der Vater erraten. Jetzt ist
-        je Reiter höchstens ein Speichern sichtbar. Die Reiter bleiben eingehängt (`SectionPanel`): wer im Profil
-        tippt und kurz in „Schule" nachsieht, findet seine ungespeicherte Eingabe beim Zurückkommen wieder.
+        Reiter statt einer langen Seite (B-534): je Reiter höchstens ein Speichern sichtbar. Die Reiterleiste
+        selbst steht im Rahmen (`VaterKindRahmen`), damit sie auch auf Lernstand/Auswertung/Ziele da ist. Die
+        Reiter bleiben eingehängt (`SectionPanel`): wer im Profil tippt und kurz in „Schule" nachsieht, findet
+        seine ungespeicherte Eingabe beim Zurückkommen wieder.
       */}
-      <SectionTabs tabs={CHILD_TABS} active={tab} label={`Profil von ${me.name}`} />
 
       <SectionPanel section="profil" active={tab}><CoreDataSection child={me} onSaved={child.reload} /></SectionPanel>
 
@@ -187,34 +182,6 @@ function AnsichtAlsKindKnopf({ child }: { child: ChildResponse }) {
         onClick={() => { void open(); }} disabled={action.busy}>👀 Als {child.name} ansehen</button>
       <StatusBanner message={action.message} style={{ marginTop: 0, flexBasis: "100%" }} />
     </>
-  );
-}
-
-/**
- * Alles, was zu *diesem* Kind gehört, von einer Stelle aus erreichbar. Ohne diese Leiste beginnt jeder
- * Weg im Hauptmenü und endet an einem Kind-Pulldown – bei mehreren Kindern eine ständige Fehlerquelle,
- * weil dort immer das erste vorausgewählt ist. Die Ziel-Seiten übernehmen das Kind aus `?childId=`.
- */
-function ChildNav({ child }: { child: ChildResponse }) {
-  const links: [string, string][] = [
-    [`/vater/kind/${child.id}/lernstand`, "📈 Lernstand"],
-    [`/vater/kind/${child.id}/auswertung`, "🔎 Auswertung"],
-    [`/vater/kind/${child.id}/ziele`, "🎯 Ziele"],
-    [`/vater/plaene?childId=${child.id}`, "🗂️ Lehrpläne"],
-    [`/vater/class-tests?childId=${child.id}`, "📝 Klassenarbeiten"],
-    [`/vater/rewards?childId=${child.id}`, "🏆 Belohnungen"],
-    [`/vater/shop?childId=${child.id}`, "🛒 Shop"],
-    [`/vater/konto?childId=${child.id}`, "💰 Kontostand"],
-  ];
-  return (
-    // Leise Links statt einer Knopfreihe (B-534): darunter liegen die Reiter, und zwei gleich laute Leisten
-    // übereinander ließen offen, welche die Seite wechselt und welche nur den Reiter.
-    <nav className="child-links" aria-label={`Bereiche für ${child.name}`}>
-      <span className="muted" aria-hidden="true">Für {child.name}:</span>
-      {links.map(([to, label]) => (
-        <Link key={to} to={to}>{label}</Link>
-      ))}
-    </nav>
   );
 }
 

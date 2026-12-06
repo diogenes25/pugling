@@ -41,8 +41,6 @@ export function VaterLernstand() {
         {/* Der Name nur, wenn er zu diesem Kind gehört: im Ladefenster nach einem Wechsel stünde sonst der des vorigen über
             der Liste des neuen (B-509). */}
         <h2 className="h-section">Lernstand{child.data && !child.stale ? ` · ${child.data.name}` : ""}</h2>
-        <Link to={`/vater/kind/${childId}`} className="btn ghost small"
-          style={{ marginLeft: "auto", textDecoration: "none" }}>← Kind</Link>
       </div>
 
       <div className="row" style={{ gap: 8, marginBottom: 12 }} role="radiogroup" aria-label="Sicht" onKeyDown={radioGroupKeys}>
