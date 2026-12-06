@@ -1005,12 +1005,14 @@ Response — `HTTP 201`:
       {
         "prompt": "7 \u002B 8",
         "answer": 15,
-        "tolerance": 0
+        "tolerance": 0,
+        "steps": null
       },
       {
         "prompt": "12 / 5",
         "answer": 2.4,
-        "tolerance": 0.1
+        "tolerance": 0.1,
+        "steps": null
       }
     ]
   },

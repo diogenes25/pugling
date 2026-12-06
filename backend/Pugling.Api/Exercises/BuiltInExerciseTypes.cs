@@ -477,14 +477,31 @@ public sealed class ArithmeticExerciseType : ExerciseTypeBase
         ExerciseTypeKeys.Arithmetic, "Rechenaufgaben", "arithmetic", 1, "arithmetic",
         ExerciseCheckMode.CatalogCheck, null, null, ["tolerance"], ItemNoun: "Aufgaben", ItemNounOne: "Aufgabe");
 
+    /// <summary>
+    /// Only the introduction card is a display card (B-1551); every other stage asks the number. Without this a stage the
+    /// type does not know would still be typed, as before.
+    /// </summary>
+    public override bool IsTypedStage(int stage) => !IsDisplayOnlyStage(stage);
+
     /// <inheritdoc/>
+    public override bool IsDisplayOnlyStage(int stage) => stage == (int)ArithmeticStage.Steps;
+
+    /// <summary>
+    /// B-1551, decision 5: a problem is introduced only when it has a worked solution - a card with nothing but the result
+    /// teaches nothing and gives the answer away. The type-wide <see cref="ExerciseTypeBase.IntroductionStage"/> stays
+    /// <c>null</c> (no stage options): arithmetic brings no new words, so the daily dose and the planner read it as before.
+    /// </summary>
+    public override int? IntroductionStageFor(ContentItem item) => item.Steps is null ? null : (int)ArithmeticStage.Steps;
+
+    /// <summary>The problems as atoms; a blank worked solution counts as none (decision 5), here where every reader passes.</summary>
     public override IReadOnlyList<ContentItem> ItemsOf(string configJson)
     {
         var c = Deserialize<ArithmeticConfig>(configJson);
         return [.. c.Problems.Select((p, i) =>
         {
             var answer = p.Answer.ToString(CultureInfo.InvariantCulture);
-            return new ContentItem(i, p.Prompt, answer, [answer], Numeric: new NumericTarget(p.Answer, p.Tolerance));
+            return new ContentItem(i, p.Prompt, answer, [answer], Numeric: new NumericTarget(p.Answer, p.Tolerance),
+                Steps: string.IsNullOrWhiteSpace(p.Steps) ? null : p.Steps.Trim());
         })];
     }
 

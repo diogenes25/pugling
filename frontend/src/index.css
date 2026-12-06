@@ -889,6 +889,10 @@ th.sortable[aria-sort="ascending"] .th-sort, th.sortable[aria-sort="descending"]
 .lektion-blatt.richtig { background: #123a26; border-color: var(--lime); }
 .lektion-blatt.falsch { background: #40152a; border-color: var(--red); }
 .lektion-blatt-titel { font-family: var(--font-display); font-size: 20px; }
+/* B-1551: der Rechenweg – Schritte untereinander, nummeriert; links bündig, auch wenn die Karte zentriert. */
+.lektion-rechenweg { text-align: left; margin: 6px 0; }
+.lektion-rechenweg ol { margin: 4px 0 0; padding-left: 1.4em; }
+.lektion-rechenweg li { margin: 2px 0; }
 .lektion-blatt.richtig .lektion-blatt-titel { color: var(--lime); }
 .lektion-blatt.falsch .lektion-blatt-titel { color: #ff96aa; }
 /* B-624: ein Akzentfehler zählt halb – weder grün noch rot. */

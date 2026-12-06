@@ -15,7 +15,7 @@ import { aufgabenform, istDiktat } from "./aufgabenform";
 import { Lernkarte } from "./Lernkarte";
 import { useRundenKopf } from "./buchbezug";
 import { useVoiceFor } from "../components/SpeakButton";
-import { Antwortflaeche, Aufgabe, LektionsRahmen, RueckmeldungsBlatt, type Rueckmeldung } from "./Lektion";
+import { Antwortflaeche, Aufgabe, LektionsRahmen, Rechenweg, RueckmeldungsBlatt, type Rueckmeldung } from "./Lektion";
 import { SelfAssessAnswer } from "./SohnTest";
 import { Mascot } from "../components/Mascot";
 import type { PracticeCard, PositionSession, ReviewInput, ReviewOutcome } from "../lib/types";
@@ -334,7 +334,7 @@ export function SohnPractice() {
             teilweise: feedback.partlyRight,
             felder: feldZeilen(payload.givenParts, feedback.fieldResults),
             erklaerung: outcome?.explanation ?? null, nochmal: outcome?.repeatsAtEnd ?? false, naechsteRunde,
-            wissen: wissensSprung(outcome?.knowledge),
+            wissen: wissensSprung(outcome?.knowledge), rechenweg: outcome?.steps ?? null,
           });
           // Die Meldung ist auch Ansage (Live-Region): eine Formel heißt dort „Formel“, nie LaTeX (B-638); sichtbar steht
           // die Lösung gesetzt im Blatt.
@@ -634,6 +634,8 @@ export function SohnPractice() {
            `displayOnly`, anders als die Selbsteinschätzung, die erst nach „Aufdecken" auflöst. */
         aufloesung={(phase === "back" || card.displayOnly) && card.reveal && (
           <>
+            {/* B-1551: die Einführungskarte einer Rechenaufgabe zeigt den Weg vor dem Ergebnis. */}
+            {card.steps && <Rechenweg text={card.steps} titel={t("practice.stepsIntro")} />}
             <div className="rev">→ <MathText text={card.reveal} /></div>
             <RevealAlternatives alternatives={card.revealAlternatives} />
           </>

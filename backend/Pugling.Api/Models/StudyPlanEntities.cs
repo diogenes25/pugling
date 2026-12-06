@@ -47,6 +47,17 @@ public enum QuadraticEquationStage
     Distractors = 2,
 }
 
+/// <summary>
+/// Stage of the fixed arithmetic problems (B-1551). The type has no stage selection: every card is typed, except the
+/// introduction card of a problem with a worked solution. That stage is never a day's stage - <c>StageValidation</c>
+/// rejects it - so it only ever comes from the introduction rule.
+/// </summary>
+public enum ArithmeticStage
+{
+    /// <summary>Problem, worked solution and result are shown; nothing is asked (the introduction card).</summary>
+    Steps = 1,
+}
+
 /// <summary>Test stage of the vocabulary flashcard test (increasing difficulty).</summary>
 public enum TestStage
 {

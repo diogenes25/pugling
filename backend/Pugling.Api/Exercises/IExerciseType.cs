@@ -105,6 +105,14 @@ public interface IExerciseType
     int? IntroductionStage { get; }
 
     /// <summary>
+    /// The stage this one never-seen card is shown at, or <c>null</c> when it is asked straight away (B-1551). Default:
+    /// <see cref="IntroductionStage"/> for every card. A type whose atoms decide it themselves - an arithmetic problem is
+    /// introduced only with a worked solution - overrides it, while <see cref="IntroductionStage"/> keeps answering
+    /// "does this type bring new words", which the daily dose and the planner read.
+    /// </summary>
+    int? IntroductionStageFor(ContentItem item);
+
+    /// <summary>
     /// The stage one introduced card is asked at, given its Leitner <paramref name="box"/> and the
     /// <paramref name="targetStage"/> the position sets for the day (B-476). The target is a ceiling, not the entry
     /// point: a type with a ladder of easier forms (recognise, then choose, then produce) lets a card earn its way up

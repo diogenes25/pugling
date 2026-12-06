@@ -185,7 +185,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             var card = CardOf(introduced, i);
             // The order comes from the same item list; an index beyond it is skipped by the cursor anyway.
             if (i >= items.Count) return 2;
-            if (PositionPlayService.IsIntroduction(type, dayStage, mode, PositionPlayService.Known(type, card, items[i]))) return 0;
+            if (PositionPlayService.IsIntroduction(type, items[i], dayStage, mode, PositionPlayService.Known(type, card, items[i]))) return 0;
             var stage = PositionPlayService.CardStage(type, pos, dayStage, mode, card, day, items[i]);
             return IsSelfClaimRung(type, dayStage, stage) ? 1 : 2;
         })];
@@ -318,7 +318,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         var exercise = PositionPlayService.PlayedExercise(pos, session.Day)!;
         var index = session.Order[position];
         var card = CardOf(introduced, index);
-        var introduction = PositionPlayService.IsIntroduction(type, dayStage, session.Mode,
+        var introduction = PositionPlayService.IsIntroduction(type, items[index], dayStage, session.Mode,
             PositionPlayService.Known(type, card, items[index]));
         var stage = StageAt(type, pos, dayStage, session, introduced, items, position);
         // B-643: a learn card eased in its recall stays a learn card - in its own form (the learnt word written), only the
@@ -345,7 +345,9 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             // An eased recall asks for the word: reading it aloud there would be the answer.
             learnCard, learnCard && !eased ? item.DictationLang : null, learnCard && !eased ? item.DictationAudioUrl : null,
             canEase, session.EasedStages?.ContainsKey(position) == true, PositionPlayService.KeyboardLangOf(exercise),
-            SolvedGapsOf(pos, type, session, introduced, items, index, f.GapIndex), f.SetAnswer, f.AnswerFields, f.AnswerPatterns),
+            SolvedGapsOf(pos, type, session, introduced, items, index, f.GapIndex), f.SetAnswer, f.AnswerFields, f.AnswerPatterns,
+            // B-1551: the worked solution only where the card shows its result anyway - never on a card that asks for it.
+            type.IsDisplayOnlyStage(stage) ? item.Steps : null),
             f.Hint);
     }
 
@@ -770,7 +772,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         // invisible to the child. Narrow on purpose: a word introduced today sits in box 1 anyway, so nothing is lost by
         // not demoting it. Read before the first-contact stamp below, which would make every new atom look like this.
         var noVerdict = !setMode && !displayOnly && dto.WasKnown is null && string.IsNullOrEmpty(dto.GivenAnswer)
-            && PositionPlayService.IntroductionStage(type) is not null
+            && type.IntroductionStageFor(item) is not null
             && prog is { ReviewCount: 0 } && prog.IntroducedAt == session.Day;
         // First contact counts as the introduction - otherwise IntroducedAt/DueOn would stand still for purely
         // practice-based learning (due dates, the "new/old" scope). Only the child's own encounter introduces the
@@ -967,7 +969,9 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             awarded, prog?.Box ?? 0, prog?.DueOn, combo, comboBonus, speedBonus, next, done, misspelled,
             creditedIndex is { } explained ? staged[explained].Explanation : null, TaskDone: taskDone,
             CompletionBonus: completionBonus, AccentSlip: accentSlip, Knowledge: knowledge, FieldResults: grade?.Fields,
-            PartlyRight: partlyRight);
+            PartlyRight: partlyRight,
+            // B-1551: how to get there, after a checked miss - free, unlike the hint; a right answer needs no worked solution.
+            Steps: typed && !wasCorrect && creditedIndex is { } missed ? staged[missed].Steps : null);
     }
 
     /// <summary>
