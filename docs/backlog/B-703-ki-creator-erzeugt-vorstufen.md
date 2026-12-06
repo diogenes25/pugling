@@ -12,7 +12,7 @@ quelle: B-536
 unverifiziert: false
 grund: ""
 ersetzt_durch: []
-wartet_auf: ""
+wartet_auf: "Vater: Typ-Rangfolge build --existing; zweiter Lauf abbrechen oder ergänzen"
 ---
 
 # B-703 · Der KI-Creator erzeugt zu einer Ziel-Übung leichtere Vorstufen
@@ -133,3 +133,9 @@ weil das Verb zwei Wege trägt (Modell und ohne Modell) und die Auswahlregel von
   sie „aufs Bauen", die `## Entscheidungen` tragen sie nicht. Nach Freigabe 8 angehalten. Zu entscheiden: die
   Typ-Rangfolge (Vorschlag aus dem Risiko: Auswahl, Cloze, Freitext) und ob ein zweiter `build`-Lauf zur selben
   Ziel-Übung abbricht oder ergänzt. Ohne B-701 erreicht eine Vorstufe das Kind ohnehin nicht.
+- **2026-12-06** — Nachprüfung (Nachtlauf 2026-12-06-b, Opus): wieder angehalten, nichts gebaut. Die Orchestrierung
+  bestätigt: beide Fragen sind Produktentscheidungen des Vaters. `wartet_auf` gesetzt. Neu am Code: Der Server nimmt
+  mehrere Vorstufen auf derselben Stufe an und spielt die mit der kleinsten Id (`PlanPositionsController.PlayedAt`) –
+  eine Dublette bliebe also unsichtbar liegen. Empfehlungen: (1) Typ-Rangfolge Auswahl vor Cloze vor Freitext wie in
+  der Schätzung; (2) ein zweiter Lauf ergänzt wie `assign` nur freie Stufen, nie eine zweite Vorstufe auf eine belegte
+  Stufe, ist nichts frei: Exit 3. Protokoll: [pm-sitzung-2026-12-06-b](../pm-sitzung-2026-12-06-b.md).
