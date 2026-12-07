@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { fehlerartText, linienPfad, pflichtText, tagesZusammenfassung, tagesplanText, verlaufFenster, verlaufLinien, verlaufTage } from "./VaterAuswertung";
-import type { DailyEvaluation } from "../lib/types";
+import {
+  VERLAUF_OHNE_FILTER, fehlerartText, linienPfad, pflichtText, sollZeile, tagesZusammenfassung, tagesplanText, verlaufFenster,
+  verlaufFiltern, verlaufLinien, verlaufTage,
+} from "./VaterAuswertung";
+import type { ClassTestReadiness, DailyEvaluation, UpcomingClassTest } from "../lib/types";
 
 const row = (day: string, subjectId: number | null, extra: Partial<DailyEvaluation> = {}): DailyEvaluation => ({
   day, subjectId, subjectName: subjectId ? "Französisch" : "", newWords: 0, consolidatedWords: 0, fellBackWords: 0,
@@ -99,5 +102,42 @@ describe("linienPfad", () => {
   // Rot, wenn eine Lücke überbrückt statt unterbrochen wird.
   it("beginnt nach einer Lücke ein neues Segment", () => {
     expect(linienPfad([10, 20, null, 30], (i) => i, (v) => v)).toBe("M0.0 10.0 L1.0 20.0 M3.0 30.0");
+  });
+});
+
+describe("verlaufFiltern", () => {
+  const tage = verlaufTage([
+    row("2026-11-30", 1, { dutiesMissed: 1 }),
+    row("2026-11-30", 2, { dutiesMet: 1 }),
+    row("2026-11-28", 1, { dutiesMet: 1 }),
+  ], "2026-11-24", "2026-11-30"); // 30, 29(Lücke), 28, 27(L), 26(L), 25(L), 24(L)
+  const tagesliste = (f: Partial<typeof VERLAUF_OHNE_FILTER>) => verlaufFiltern(tage, { ...VERLAUF_OHNE_FILTER, ...f }).map((t) => t.day);
+
+  // Rot, wenn „7 Tage" nicht an den neuesten Tagen zählt oder ein Filter die Lückenzeilen stehen lässt.
+  it("zeigt ohne Filter alle Tage, kürzt auf die neuesten und blendet Lücken auf Wunsch aus", () => {
+    expect(tagesliste({})).toHaveLength(7);
+    expect(tagesliste({ tage: 7 })).toHaveLength(7);
+    expect(tagesliste({ luecken: false })).toEqual(["2026-11-30", "2026-11-28"]);
+  });
+
+  // Rot, wenn der Fachfilter fremde Fächer durchlässt oder die Lücken unter einem Filter bleiben.
+  it("filtert nach Fach und Pflicht und lässt unter einem Filter keine Lücke stehen", () => {
+    expect(tagesliste({ fach: "2" })).toEqual(["2026-11-30"]);
+    expect(tagesliste({ pflicht: "verpasst" })).toEqual(["2026-11-30"]);
+    const erfuellt = verlaufFiltern(tage, { ...VERLAUF_OHNE_FILTER, pflicht: "erfuellt" });
+    expect(erfuellt.map((t) => [t.day, t.rows.map((r) => r.subjectId)])).toEqual([["2026-11-30", [2]], ["2026-11-28", [1]]]);
+  });
+});
+
+describe("sollZeile", () => {
+  const test: UpcomingClassTest = { id: 1, title: "Vokabeltest Unit 1", subjectId: 1, subjectName: "Englisch", scheduledDate: "2026-12-13", daysUntil: 7 };
+  const stand = (over: Partial<ClassTestReadiness>): ClassTestReadiness =>
+    ({ classTestId: 1, exerciseCount: 1, vocabularyExerciseCount: 1, totalItems: 100, secureItems: 30, weakBelowPercent: 50, ...over });
+
+  // Rot, wenn der Anteil nicht vom Soll (alle Wörter) gerechnet wird oder ein Test ohne Vokabeln als 0 % läuft.
+  it("nennt sichere von allen Wörtern des Tests, nicht von den geübten", () => {
+    expect(sollZeile(test, stand({}))).toContain("30 von 100 Wörtern sicher (30 %)");
+    expect(sollZeile(test, stand({ totalItems: null, secureItems: null }))).toContain("keine Messung");
+    expect(sollZeile(test, null)).toContain("nicht lesbar");
   });
 });

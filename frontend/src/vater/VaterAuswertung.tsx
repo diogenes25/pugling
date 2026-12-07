@@ -5,7 +5,9 @@ import { useAsync } from "../lib/useAsync";
 import { PAGE_SIZE, Pager } from "../components/ListControls";
 import { ListenAusfall } from "../components/ListenAusfall";
 import { formatDate, formatDateTime, heuteImLerntag } from "../lib/datum";
-import type { ChildResponse, DailyEvaluation, EvaluationProfile, Paged, ProblemWord, ProfileWindow } from "../lib/types";
+import type {
+  ChildResponse, ClassTestReadiness, DailyEvaluation, EvaluationProfile, Paged, ProblemWord, ProfileWindow, UpcomingClassTest,
+} from "../lib/types";
 
 /**
  * Die Auswertung eines Kindes (B-733): je Tag und Fach, was gelernt wurde und wo es hakte – mit dem *Warum* (Fehlerart),
@@ -63,6 +65,33 @@ export function verlaufFenster(jetzt: Date = new Date()): { from: string; to: st
 }
 
 const minuten = (seconds: number) => (seconds === 0 ? "–" : `${Math.max(1, Math.round(seconds / 60))} min`);
+
+/** The filters of the history table: subject (`"alle"` or the subject key), duty state, how many recent days, and the gap rows. */
+export interface VerlaufFilter {
+  fach: string;
+  pflicht: "alle" | "verpasst" | "erfuellt";
+  tage: 7 | 14 | 28;
+  luecken: boolean;
+}
+
+export const VERLAUF_OHNE_FILTER: VerlaufFilter = { fach: "alle", pflicht: "alle", tage: 28, luecken: true };
+
+/**
+ * Narrows the history like a spreadsheet filter. `tage` is newest first. Gap days (no row at all) only survive while no
+ * subject/duty filter is set - a gap has no subject and no duty, so under a filter it cannot match and would only be noise.
+ * A day whose rows are all filtered out disappears; `luecken: false` hides the gaps and nothing else.
+ */
+export function verlaufFiltern(tage: VerlaufTag[], f: VerlaufFilter): VerlaufTag[] {
+  const gefiltert = f.fach !== "alle" || f.pflicht !== "alle";
+  return tage.slice(0, f.tage).flatMap((t) => {
+    if (t.rows.length === 0) return gefiltert || !f.luecken ? [] : [t];
+    const rows = t.rows.filter((r) =>
+      (f.fach === "alle" || String(r.subjectId ?? 0) === f.fach)
+      && (f.pflicht === "alle"
+        || (f.pflicht === "verpasst" ? r.dutiesMissed > 0 : r.dutiesMet > 0 && r.dutiesMissed === 0)));
+    return rows.length === 0 ? [] : [{ ...t, rows }];
+  });
+}
 
 export function VaterAuswertung() {
   const childId = Number(useParams().childId);
@@ -157,6 +186,39 @@ function VerlaufDiagramm({ punkte }: { punkte: VerlaufPunkt[] }) {
   );
 }
 
+/** One line of "Stand zum Soll": how many of the test's words the child is already sure of. */
+export function sollZeile(t: UpcomingClassTest, r: ClassTestReadiness | null): string {
+  const wann = t.daysUntil === 0 ? "heute" : t.daysUntil === 1 ? "morgen" : `in ${t.daysUntil} Tagen`;
+  const kopf = `${t.title}${t.subjectName ? ` (${t.subjectName})` : ""} · ${formatDate(t.scheduledDate)}, ${wann}`;
+  if (r === null) return `${kopf}: Stand nicht lesbar`;
+  if (r.totalItems == null || r.secureItems == null) return `${kopf}: kein Vokabelstoff – dafür gibt es keine Messung`;
+  const prozent = r.totalItems === 0 ? 0 : Math.round((100 * r.secureItems) / r.totalItems);
+  return `${kopf}: ${r.secureItems} von ${r.totalItems} Wörtern sicher (${prozent} %)`;
+}
+
+/**
+ * What the child should know versus what he knows: for every upcoming class test the share of its words that are secure.
+ * A word never practised counts as not secure, so a child who drills three words perfectly still shows a low stand.
+ * The accuracy column of the profile cannot say this – it only looks at what was practised.
+ */
+function SollStand({ childId }: { childId: number }) {
+  const stand = useAsync<{ test: UpcomingClassTest; readiness: ClassTestReadiness | null }[]>(async () => {
+    const tests = await api.upcomingClassTests(childId);
+    return Promise.all(tests.map(async (test) => ({
+      test, readiness: await api.classTestReadiness(childId, test.id).catch(() => null),
+    })));
+  }, [childId]);
+  if (!stand.data || stand.data.length === 0) return null;
+  return (
+    <div style={{ marginBottom: 12 }}>
+      <h4 className="h-sub" style={{ marginBottom: 4 }}>Stand zum Soll</h4>
+      <ul style={{ margin: 0, paddingLeft: 18 }} aria-label="Stand zum Soll je Klassenarbeit">
+        {stand.data.map(({ test, readiness }) => <li key={test.id}>{sollZeile(test, readiness)}</li>)}
+      </ul>
+    </div>
+  );
+}
+
 function Profil({ childId, rows, from, to }: { childId: number; rows: DailyEvaluation[] | null; from: string; to: string }) {
   const profile = useAsync<EvaluationProfile>(() => api.childEvaluationProfile(childId), [childId]);
   // One subject and one window at a time: the table was two rows per subject and grew with every subject taught.
@@ -174,6 +236,7 @@ function Profil({ childId, rows, from, to }: { childId: number; rows: DailyEvalu
       {profile.data && subjects.length === 0 && (
         <p className="muted">Noch keine ausgewerteten Tage in den letzten 28 Tagen.</p>
       )}
+      <SollStand childId={childId} />
       {s && w && (
         <>
           <div className="row" style={{ gap: 12, flexWrap: "wrap", marginBottom: 8 }}>
@@ -193,13 +256,15 @@ function Profil({ childId, rows, from, to }: { childId: number; rows: DailyEvalu
           </div>
           <table className="table" aria-label="Profil">
             <thead>
-              <tr><th>Lerntage</th><th>Beherrschung</th><th>Tempo</th><th>Belastbarkeit</th><th>Häufigste Fehler</th></tr>
+              <tr><th>Lerntage</th>
+                <th title="Anteil richtiger Antworten in dem, was geübt wurde. Sagt nichts darüber, wie viel vom Soll schon gelernt ist – das zeigt „Stand zum Soll“ oben.">Trefferquote</th>
+                <th>Gefestigt je Lerntag</th><th>Belastbarkeit</th><th>Häufigste Fehler</th></tr>
             </thead>
             <tbody>
               <tr>
                 <td>{w.learningDays}</td>
                 <td>{w.correctAnswers + w.wrongAnswers === 0 ? "–" : `${w.masteryPercent} %`}</td>
-                <td title="gefestigte Wörter je Lerntag">{w.learningDays === 0 ? "–" : `${w.tempoPerLearningDay} / Tag`}</td>
+                <td title="Gefestigte Wörter je Lerntag – nicht je Kalendertag">{w.learningDays === 0 ? "–" : `${w.tempoPerLearningDay} Wörter`}</td>
                 <td title="Tage mit allen Tagespflichten erfüllt">
                   {w.resiliencePercent == null ? "–" : `${w.resiliencePercent} % (${w.dutyDaysMet}/${w.dutyDays})`}
                 </td>
@@ -269,13 +334,52 @@ function Verlauf({ childId, rows, from, today }: {
   childId: number; rows: { data: DailyEvaluation[] | null; error: string | null; loading: boolean; reload: () => void };
   from: string; today: string;
 }) {
-  const tage = rows.data ? verlaufTage(rows.data, from, today) : [];
+  const [filter, setFilter] = useState<VerlaufFilter>(VERLAUF_OHNE_FILTER);
+  const alle = rows.data ? verlaufTage(rows.data, from, today) : [];
+  const tage = verlaufFiltern(alle, filter);
+  const faecher = [...new Map((rows.data ?? []).map((r) => [String(r.subjectId ?? 0), r.subjectName || "ohne Fach"])).entries()];
+  const gesetzt = (k: Partial<VerlaufFilter>) => setFilter((f) => ({ ...f, ...k }));
   return (
     <section className="card" aria-labelledby="verlauf-titel" style={{ marginBottom: 16 }}>
       <h3 id="verlauf-titel" className="h-sub">Verlauf der letzten 28 Tage</h3>
       <ListenAusfall was="Der Verlauf" fehler={rows.error} laedt={rows.loading && rows.data === null}
         onRetry={rows.reload} schluessel={childId} />
       {rows.data && (
+        <div className="row" style={{ gap: 12, flexWrap: "wrap", marginBottom: 8 }} role="group" aria-label="Verlauf filtern">
+          <label className="row" style={{ gap: 6, margin: 0 }}>
+            <span className="muted">Fach</span>
+            <select value={filter.fach} onChange={(e) => gesetzt({ fach: e.target.value })} style={{ width: "auto" }}>
+              <option value="alle">Alle Fächer</option>
+              {faecher.map(([k, name]) => <option key={k} value={k}>{name}</option>)}
+            </select>
+          </label>
+          <label className="row" style={{ gap: 6, margin: 0 }}>
+            <span className="muted">Pflicht</span>
+            <select value={filter.pflicht} style={{ width: "auto" }}
+              onChange={(e) => gesetzt({ pflicht: e.target.value === "verpasst" ? "verpasst" : e.target.value === "erfuellt" ? "erfuellt" : "alle" })}>
+              <option value="alle">Alle</option>
+              <option value="verpasst">Offen / verpasst</option>
+              <option value="erfuellt">Erfüllt</option>
+            </select>
+          </label>
+          <label className="row" style={{ gap: 6, margin: 0 }}>
+            <span className="muted">Zeitraum</span>
+            <select value={filter.tage} style={{ width: "auto" }}
+              onChange={(e) => gesetzt({ tage: e.target.value === "7" ? 7 : e.target.value === "14" ? 14 : 28 })}>
+              <option value="7">Letzte 7 Tage</option>
+              <option value="14">Letzte 14 Tage</option>
+              <option value="28">Letzte 28 Tage</option>
+            </select>
+          </label>
+          <label className="row" style={{ gap: 6, margin: 0 }}>
+            <input type="checkbox" checked={!filter.luecken} onChange={(e) => gesetzt({ luecken: !e.target.checked })} />
+            <span>Lücken ausblenden</span>
+          </label>
+          <span className="muted" role="status">{tage.length} von {alle.length} Tagen</span>
+        </div>
+      )}
+      {rows.data && (
+        <div className="table-scroll">
         <table className="table" aria-label="Verlauf">
           <thead>
             <tr><th>Tag</th><th>Fach</th><th>Neu</th><th>Gefestigt</th><th>Zurückgefallen</th><th>Richtig / Falsch</th>
@@ -305,6 +409,7 @@ function Verlauf({ childId, rows, from, today }: {
               )), ...zusammenfassungZeile(t)])}
           </tbody>
         </table>
+        </div>
       )}
       {rows.data?.some((r) => r.penaltyDormant) && (
         <p className="muted" data-testid="malus-ruht">

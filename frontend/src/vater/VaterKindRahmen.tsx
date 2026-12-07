@@ -32,20 +32,14 @@ export function VaterKindRahmen() {
 
   const base = `/vater/kind/${childId}`;
   const onHub = matchPath({ path: base, end: true }, pathname) !== null;
-  const hubTab = onHub ? activeSection(CHILD_TABS, new URLSearchParams(search).get(SECTION_PARAM)) : null;
+  const bereich = new URLSearchParams(search).get(SECTION_PARAM);
+  const onUebersicht = onHub && !bereich;
+  const hubTab = onHub && bereich ? activeSection(CHILD_TABS, bereich) : null;
 
   const switchChild = (id: number) => {
     // Replace only the id: sub-page and (for the hub) the `?bereich=` tab stay.
     navigate(`${pathname.replace(`/kind/${childId}`, `/kind/${id}`)}${search}`);
   };
-
-  const links: [string, string][] = [
-    [`/vater/plaene?childId=${childId}`, "🗂️ Lehrpläne"],
-    [`/vater/class-tests?childId=${childId}`, "📝 Klassenarbeiten"],
-    [`/vater/rewards?childId=${childId}`, "🏆 Belohnungen"],
-    [`/vater/shop?childId=${childId}`, "🛒 Shop"],
-    [`/vater/konto?childId=${childId}`, "💰 Kontostand"],
-  ];
 
   return (
     <>
@@ -63,6 +57,9 @@ export function VaterKindRahmen() {
       </div>
 
       <nav className="section-tabs" aria-label={`Bereiche von ${name}`}>
+        <Link to={base} className={`section-tab${onUebersicht ? " active" : ""}`} aria-current={onUebersicht ? "page" : undefined}>
+          🏠 Übersicht
+        </Link>
         {LEARN_PAGES.map((p) => {
           const current = pathname === `${base}/${p.segment}`;
           return (
@@ -82,12 +79,6 @@ export function VaterKindRahmen() {
           );
         })}
       </nav>
-      {/* Quiet links out of the frame: these pages belong to other perspectives and take the child as `?childId=`. */}
-      <nav className="child-links" aria-label={`Weitere Bereiche für ${name}`} style={{ marginTop: 6, marginBottom: 8 }}>
-        <span className="muted" aria-hidden="true">Für {name}:</span>
-        {links.map(([to, label]) => <Link key={to} to={to}>{label}</Link>)}
-      </nav>
-
       <Fragment key={childId}><Outlet /></Fragment>
     </>
   );

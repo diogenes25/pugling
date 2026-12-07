@@ -59,15 +59,13 @@ export const PERSPECTIVES: Perspective[] = [
     purpose: "Wie läuft es bei deinem Kind – und was steuerst du daran?",
     home: "/vater",
     entries: [
-      { to: "/vater", label: "🏠 Heute", end: true },
-      // Stammdaten der Kinder und das Anlegen (B-749): Verwaltung, nicht der tägliche Blick – darum nicht die Startseite.
-      { to: "/vater/kinder", label: "👨‍👧 Kinder" },
-      { to: "/vater/hausaufgaben", label: "📒 Hausaufgaben" },
-      { to: "/vater/class-tests", label: "📝 Klassenarbeiten" },
-      { to: "/vater/rueckmeldungen", label: "💬 Rückmeldungen" },
-      { to: "/vater/rewards", label: "🏆 Belohnungen" },
+      // Kind zuerst: die Startseite wählt das Kind, alles Weitere (Hausaufgaben, Klassenarbeiten, Rückmeldungen,
+      // Belohnungen, Kontostand) liegt unter /vater/kind/:id. Die Seiten darunter bleiben als EXTRA_ROUTES erreichbar.
+      { to: "/vater", label: "👨‍👧 Kinder", end: true },
+      // Stammdaten der Kinder und das Anlegen (B-749): Verwaltung, nicht der tägliche Blick.
+      { to: "/vater/kinder", label: "⚙️ Verwalten" },
+      // Bewusst kindübergreifend: der Zähler offener Einlöse-Wünsche (B-749) gilt für alle Kinder, nicht für eines.
       { to: "/vater/shop", label: "🛒 Shop" },
-      { to: "/vater/konto", label: "💰 Kontostand" },
     ],
   },
   {
@@ -110,6 +108,12 @@ export const PERSPECTIVES: Perspective[] = [
 const EXTRA_ROUTES: [prefix: string, key: PerspectiveKey][] = [
   // Kindbezogenes gehört zum Betreuen: Stammdaten, Lernstand, Ziele.
   ["/vater/kind", "betreuen"],
+  // Die Seiten mit `?childId=`, erreicht über den Kind-Rahmen statt über die Navigation (Kind zuerst).
+  ["/vater/hausaufgaben", "betreuen"],
+  ["/vater/class-tests", "betreuen"],
+  ["/vater/rueckmeldungen", "betreuen"],
+  ["/vater/rewards", "betreuen"],
+  ["/vater/konto", "betreuen"],
   // Ein Plan und sein Anlegen sind das Zuweisen selbst. Beißt sich nicht mit „/vater/plaene": das trennt
   // sich schon am fünften Zeichen, und der Abgleich verlangt exakte Gleichheit oder einen Schrägstrich.
   ["/vater/plan", "zuweisen"],

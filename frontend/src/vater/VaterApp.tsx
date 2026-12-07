@@ -32,7 +32,7 @@ import { VaterWizard } from "./VaterWizard";
 import { VaterMedia } from "./VaterMedia";
 import { VaterLehrwerke } from "./VaterLehrwerke";
 import { VaterFachlehrer } from "./VaterFachlehrer";
-import { VaterKind } from "./VaterKind";
+import { VaterKindStart } from "./VaterKindUebersicht";
 import { VaterKindRahmen } from "./VaterKindRahmen";
 import { VaterProfil } from "./VaterProfil";
 import { VaterAuswertung } from "./VaterAuswertung";
@@ -228,7 +228,7 @@ export function VaterApp() {
           <Route path="fachlehrer" element={<VaterFachlehrer />} />
           {/* Ein Rahmen für alle Kind-Seiten: Kinderwechsel und eine Reiterleiste (VaterKindRahmen). */}
           <Route path="kind/:childId" element={<VaterKindRahmen />}>
-            <Route index element={<VaterKind />} />
+            <Route index element={<VaterKindStart />} />
             <Route path="lernstand" element={<VaterLernstand />} />
             <Route path="auswertung" element={<VaterAuswertung />} />
             <Route path="ziele" element={<VaterZiele />} />

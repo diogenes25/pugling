@@ -31,7 +31,7 @@ test("Buchreihe, Fachlehrer und Kind treffen zusammen", async ({ page }) => {
   const childId = await createChild(page, CHILD.name, CHILD.pin);
 
   // ---- Klasse und Schulart am Kind: sie entscheiden mit, welches Profil überhaupt passt ----
-  await page.goto(`/vater/kind/${childId}`);
+  await page.goto(`/vater/kind/${childId}?bereich=profil`);
   await page.locator("#kd-grade").fill("8");
   await page.locator("#kd-school").selectOption("Gymnasium");
   await page.getByRole("button", { name: "Speichern" }).first().click();

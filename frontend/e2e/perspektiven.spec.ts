@@ -34,10 +34,12 @@ test("Vater betreut: Autorenwerkzeug liegt nicht im Weg", async ({ page }) => {
   await vaterLogin(page);
 
   await expect(currentPerspective(page)).toContainText("Betreuen");
-  // Was der Vater beim Betreuen braucht …
-  for (const area of ["Klassenarbeiten", "Belohnungen", "Shop", "Kontostand"]) {
-    await expect(areaNav(page).getByRole("link", { name: new RegExp(area) })).toBeVisible();
+  // Kind zuerst: oben nur die Kinder, Klassenarbeiten & Co. liegen je Kind unter /vater/kind/:id.
+  for (const area of ["Klassenarbeiten", "Belohnungen", "Kontostand"]) {
+    await expect(areaNav(page).getByRole("link", { name: new RegExp(area) })).toHaveCount(0);
   }
+  // Der Shop bleibt oben: seine Zahl offener Einlöse-Wünsche gilt für alle Kinder zugleich.
+  await expect(areaNav(page).getByRole("link", { name: /Shop/ })).toBeVisible();
   // … und was hier nichts zu suchen hat: die Werkbank des Autors.
   for (const area of ["Lehrwerke", "Fachlehrer", "Lückentexte", "Katalog", "Vokabeln"]) {
     await expect(areaNav(page).getByRole("link", { name: new RegExp(area) })).toHaveCount(0);
@@ -46,7 +48,7 @@ test("Vater betreut: Autorenwerkzeug liegt nicht im Weg", async ({ page }) => {
   // steht der tägliche Blick, der Weg zu den Plänen liegt mit den Stammdaten unter „Kinder".
   await expect(page.getByRole("columnheader", { name: "Zeitraum" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: /Zum Zuweisen/ })).toHaveCount(0);
-  await areaNav(page).getByRole("link", { name: "👨‍👧 Kinder", exact: true }).click();
+  await areaNav(page).getByRole("link", { name: "⚙️ Verwalten", exact: true }).click();
   await expect(page).toHaveURL(/\/vater\/kinder$/);
   await expect(currentPerspective(page)).toContainText("Betreuen");
   await expect(page.getByRole("link", { name: /Zum Zuweisen/ })).toBeVisible();

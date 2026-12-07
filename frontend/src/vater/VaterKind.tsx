@@ -166,7 +166,7 @@ export function VaterKind() {
  * „Als ‹Name› ansehen" (B-1442): öffnet die Arcade in diesem Tab mit dem Stand des Kindes von heute, ohne seine PIN.
  * Nichts davon zählt für das Kind; die eigene Sitzung bleibt angemeldet, „Beenden" führt hierher zurück.
  */
-function AnsichtAlsKindKnopf({ child }: { child: ChildResponse }) {
+export function AnsichtAlsKindKnopf({ child }: { child: ChildResponse }) {
   const action = useAction();
   const { startImpersonation } = useAuth();
   const navigate = useNavigate();

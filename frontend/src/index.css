@@ -975,3 +975,7 @@ a.queue-eintrag:focus-visible { outline: 2px solid var(--ink); outline-offset: 3
   .vater-nav a { white-space: nowrap; flex: none; padding: 7px 10px; }
   .vater-nav .nav-group { flex: none; }
 }
+
+/* Long tables (e.g. the evaluation history) scroll inside their card; the header stays visible while scrolling. */
+.table-scroll { max-height: 420px; overflow: auto; }
+.table-scroll thead th { position: sticky; top: 0; background: var(--card); z-index: 1; }

@@ -49,7 +49,7 @@ test("Vater legt sich selbst an und richtet ein Englisch-Szenario von Null ein",
 
   // ---------- 2a. Ein Fehler beim Anlegen erscheint ROT (B-54) ----------
   // Angelegt wird auf der Verwaltungsseite (B-749), erreicht über die Navigation wie ein neuer Vater sie fände.
-  await vater.locator("nav.vater-nav").getByRole("link", { name: "👨‍👧 Kinder", exact: true }).click();
+  await vater.locator("nav.vater-nav").getByRole("link", { name: "⚙️ Verwalten", exact: true }).click();
   /*
    * Bis zum 2026-08-01 schrieben Erfolg und Fehler in *dieselbe* Variable, die fest als `banner ok`
    * gerendert wurde: „Kind angelegt." und „Name schon vergeben" sahen identisch aus.
@@ -113,6 +113,8 @@ test("Vater legt sich selbst an und richtet ein Englisch-Szenario von Null ein",
   // ---------- 3. Stammdaten des Kindes nachziehen ----------
   await childLink.click();
   await expect(vater.getByRole("heading", { name: CHILD.name })).toBeVisible();
+  // Das Kind öffnet in der Übersicht; die Stammdaten stehen im Reiter „Profil".
+  await vater.getByRole("navigation", { name: /^Bereiche von / }).getByRole("link", { name: /Profil/ }).click();
   await vater.locator("#kd-grade").fill("6");
   await vater.locator("#kd-interests").fill("Fußball, Minecraft");
   await vater.getByRole("button", { name: "Speichern", exact: true }).click();
