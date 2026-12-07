@@ -12,7 +12,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 <!-- backlog-index:start -->
 <!-- Erzeugt von .claude/scripts/backlog-index.sh — nicht von Hand pflegen. -->
 
-### Offen (96)
+### Offen (98)
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -69,11 +69,13 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1492](B-1492-mindestwortzahl-nach-dem-zuweisen.md) | Eine zugewiesene, noch nicht gespielte Vokabelübung lässt sich unter fünf Wörter kürzen | Frage | `idee` | P3 | — | backend | — |
 | [B-1493](B-1493-teilweise-richtig-im-wissensgrad.md) | „Teilweise richtig“ zählt im Wissensgrad als ganzer Fehler | Frage | `idee` | P3 | — | backend | — |
 | [B-1520](B-1520-mischrunde-liefert-den-tipp-kostenlos.md) | Mischrunde und Bonus liefern den Tipp kostenlos | Frage | `idee` | P3 | S | beides | Vertrag |
+| [B-1560](B-1560-rechenweg-muenzen-am-einfuehrungstag.md) | Zahlt eine Rechenaufgabe am Tag ihrer Einführungskarte schon Münzen? | Frage | `idee` | P3 | — | backend | — |
 | [B-784](B-784-tippfehler-im-ueben-bei-theodor.md) | Theodor meldet „zu streng“ bei Tippfehlern, die er nicht aus Unwissen macht | Frage | `idee` | P3 | — | — | — |
 | [B-970](B-970-urteil-an-richtig-gewerteter-antwort.md) | „Berechtigt“ an einer im Test richtig gewerteten Antwort: was soll es heißen? | Frage | `idee` | P3 | — | — | — |
 | [B-1444](B-1444-webuntis-fachkuerzel-auf-faecher.md) | WebUntis-Fachkürzel werden auf Pugling-Fächer abgebildet | Wunsch | `in-arbeit` | P3 | M | backend | — |
 | [B-822](B-822-vokabel-tuerme-natives-spiel.md) | Vokabel-Türme: ein natives Tower-Defense-Spiel als eigener Übungsbereich | Wunsch | `gegrillt` | P3 | — | — | — |
 | [B-09](B-09-lehrer-hausaufgaben.md) | Lehrer erteilt Hausaufgaben: zuweisen mit Frist, ohne Betreuungsauftrag | Wunsch | `ausformuliert` | P3 | L | backend | Migration |
+| [B-1552](B-1552-ki-creator-rechenaufgaben-mit-rechenweg.md) | Der KI-Creator erzeugt Rechenaufgaben mit Rechenweg | Wunsch | `ausformuliert` | P3 | — | — | — |
 | [B-952](B-952-vokabel-tuerme-buchstaben-modus.md) | Vokabel-Türme: Buchstaben-Modus – Monster lassen Buchstaben fallen, der Turm wird buchstabiert | Wunsch | `ausformuliert` | P3 | — | — | — |
 | [B-1035](B-1035-turmspiel-eigener-animierter-dad.md) | Turmspiel: ein eigener, komplett animierter Learning Dad als Held | Wunsch | `idee` | P3 | — | game | — |
 | [B-1151](B-1151-falsch-uebersetzt-filtert-die-wortliste.md) | Eine als „falsch übersetzt“ gemeldete Karte landet trotzdem in der nächsten Vokabelübung | Wunsch | `idee` | P3 | — | backend | — |
@@ -114,7 +116,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1153](B-1153-pflichtkalender-liest-ganze-malus-historie.md) | `DutyCalendar.ForChildAsync` liest die ganze Malus- und Tagesplan-Historie des Kindes | Verbesserung | `idee` | P3 | — | backend | — |
 
 <details>
-<summary>Abgenommen (729)</summary>
+<summary>Abgenommen (730)</summary>
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -254,6 +256,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-154](B-154-katalogseite-bietet-fremde-faecher-zum-umbenennen.md) | Die Katalogseite bietet „Umbenennen" und „Löschen" an jedem Fach an — auch an fremden | Defekt | `abgenommen` | P2 | S | frontend | — |
 | [B-1544](B-1544-lernkarte-abschreiben-auslassungszeichen.md) | Ein Wort mit „…“ lässt sich auf der Lernkarte nicht abschreiben und gilt ohne „…“ als falsch | Defekt | `abgenommen` | P1 | S | beides | — |
 | [B-155](B-155-grammatik-themen-als-tags.md) | Grammatik als Thema, nicht als Freitext | Wunsch | `abgenommen` | P3 | L | beides | Migration |
+| [B-1551](B-1551-rechenaufgaben-mit-rechenweg-einfuehren.md) | Rechenaufgaben führen mit Rechenweg ein – im Editor, in Friedrichs Lern-Runde und für Kapitel III | Wunsch | `abgenommen` | P2 | M | beides | — |
 | [B-156](B-156-ismine-heisst-anderswo-isown.md) | Dasselbe Eigentums-Flag heißt im Vertrag einmal `isMine` und siebenmal `isOwn` | Aufräumen | `abgenommen` | P3 | S | beides | Vertrag |
 | [B-157](B-157-kategorien-unter-fremdem-fach-ungeschuetzt.md) | Das Fach ist geschützt, seine „Arten" sind es nicht | Defekt | `abgenommen` | P2 | S | beides | — |
 | [B-158](B-158-subjectscontroller-drei-kleine-reste.md) | Drei kleine Reste im `SubjectsController` | Aufräumen | `abgenommen` | P3 | S | backend | — |
@@ -872,7 +875,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 
 ### Nach der Abnahme entgangen (234)
 
-**Nachgeschaut: 634 von 729 abgenommenen** — und in 205 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 95 sind **unbeobachtet**, nicht sauber.
+**Nachgeschaut: 635 von 730 abgenommenen** — und in 205 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 95 sind **unbeobachtet**, nicht sauber.
 
 | Defekt | Titel | Entgangen bei | Stufe |
 | --- | --- | --- | --- |
@@ -1163,7 +1166,7 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-1461](B-1461-formeln-im-vater-web.md) | Formeln in der Vater-Vorschau und im Editor |
 | [B-1495](B-1495-meine-woerter-ohne-formel.md) | „Meine Wörter“ zeigt und liest Formeln als LaTeX |
 | [B-1496](B-1496-katex-cli-verlangt-node-22.md) | Die KaTeX-Abhängigkeit verlangt Node ≥ 22.12, CI fährt Node 20 |
-| [B-1544](B-1544-lernkarte-abschreiben-auslassungszeichen.md) | Ein Wort mit „…“ lässt sich auf der Lernkarte nicht abschreiben und gilt ohne „…“ als falsch |
+| [B-1551](B-1551-rechenaufgaben-mit-rechenweg-einfuehren.md) | Rechenaufgaben führen mit Rechenweg ein – im Editor, in Friedrichs Lern-Runde und für Kapitel III |
 | [B-207](B-207-kind-auswahlliste-ist-unkuratiert.md) | Die Auswahlliste des Kindes zeigt jedes Schlagwort, das je irgendwer getippt hat |
 | [B-220](B-220-learning-queue-im-sohn-dashboard.md) | Eine Learning Queue in der Sohn-Arcade: heute, diese Woche, überfällig |
 | [B-223](B-223-gestufte-hinweise-vor-der-antwort.md) | Gestufte Hinweise vor der Antwort, die Punkte kosten |
@@ -1305,6 +1308,7 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1543](B-1543-tipp-und-formel-feinschliff-frontend.md) | `idee` | `unverifiziert: true` |
 | [B-1545](B-1545-klassenarbeitstag-ohne-planer.md) | `idee` | `unverifiziert: true` |
 | [B-1547](B-1547-hausaufgabenkarte-zwei-faelligkeiten.md) | `idee` | `unverifiziert: true` |
+| [B-1560](B-1560-rechenweg-muenzen-am-einfuehrungstag.md) | `idee` | `unverifiziert: true` |
 | [B-160](B-160-gesperrter-knopf-nennt-den-grund-nie.md) | `abgenommen` | Abschnitt „Schätzung" |
 | [B-165](B-165-backend-suite-flackert.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…" |
 | [B-168](B-168-eigentuemer-zusicherung-prueft-eine-konstante.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Schätzung" |
@@ -1475,7 +1479,7 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-992](B-992-buchstabensalat-legt-platzhalter.md) | `idee` | `unverifiziert: true` |
 
 <details>
-<summary>Verworfen (78)</summary>
+<summary>Verworfen (79)</summary>
 
 | Id | Story | Grund |
 | --- | --- | --- |
@@ -1493,6 +1497,7 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-137](B-137-freitext-fach-unerreichbar.md) | Ein Freitext-Fach an der Reihe ist sichtbar, aber nicht wegzubekommen | geteilt — faktisch XL (sechs Akzeptanzkriterien, drei Controller, Backend und Frontend, dazu eine Flags-Enum-Mehrfachauswahl); Freigabe 3 des Nachtlaufs verlangt dafür Teilen statt Bauen → [B-142, B-143, B-144] |
 | [B-14](B-14-learngoal-belohnung.md) | Idempotente Belohnung, wenn ein Lernziel erreicht ist — **gegenstandslos** | erfüllt durch KeyResult/ObjectiveRewardService (DB-Umbau E13) |
 | [B-1434](B-1434-veraltete-tage-ueber-eine-seite-hinaus.md) | Der nächtliche `summary`-Lauf sieht veraltete Tage nur auf der ersten Seite der Auswertung | gegenstandslos – behoben vor dem Bau durch b5c79e18 (Merge-Review Fund 3 zu B-739): DaySummaryWriter.StaleDaysAsync blättert über SupervisorApi.ListEvaluationsPageAsync bis X-Total-Count (DaySummaryWriter.cs:84-96), Test ZusammenfassungTests.Veraltete_Tage_werden_auch_hinter_der_ersten_Seite_gefunden |
+| [B-1548](B-1548-mathe-pflicht-blockiert-tagesabschluss.md) | Eine Mathe-Pflicht lässt sich nicht erfüllen – Friedrich kommt nicht zur Kür | geteilt beim Schätzen: Rechenweg in Spiel und Editor (B-1551), KI-Creator erzeugt Rechenaufgaben (B-1552) → [B-1551, B-1552] |
 | [B-186](B-186-assistent-und-planseite-setzen-zielpunkte-verschieden.md) | Assistent und Plan-Seite setzen die Zielpunkte nach verschiedenen Regeln | bleibt wie es ist – Entscheidung des Nutzers am 2026-10-23 (G-1): im Assistenten gewinnt die gewählte Intensität, weil sie eine ausdrückliche, angezeigte und in der Zusammenfassung bestätigte Aussage des Vaters ist; die Creator-Empfehlung gilt nur auf der Plan-Seite |
 | [B-213](B-213-bilder-spec-flackert-im-vollen-lauf.md) | `bilder.spec.ts` fällt im vollen Lauf gelegentlich, allein nie | Dublette zu B-153, das denselben Fall seit 2026-08-11 fuehrt und die Ursache belegt hat → [B-153] |
 | [B-217](B-217-khan-academy-vergleich-sammel-story.md) | Khan-Academy-Vergleich: die Verbesserungen übernehmen (Sammel-Story) | geteilt – Sammel-Story ohne eigene Arbeit; die offenen Teil-Stories führt der Index einzeln, der Plan liegt in docs/khan-academy-vergleich-plan.md → [B-218, B-219, B-220, B-221, B-223, B-39] |

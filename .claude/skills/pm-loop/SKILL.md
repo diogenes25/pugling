@@ -139,8 +139,8 @@ are only unique per branch: a branch that created stories after its base meets t
   line that is green without the fix are no evidence, nor is a red from an injected delay not shown to hit
   (assert a counter, B-602). An AK that rests on "existing tests" still gets its own named mutant (B-1402).
   Size or contract claims: measured at the file,
-  command in the line. Mutants build in `Debug` (the test gate holds `Release`), never while a reviewer builds or a Godot smoke
-  runs (under that load its timing checks go red: 4 false reds, 2026-11-30).
+  command in the line. Mutants build in `Debug` (the test gate holds `Release`); no build beside a reviewer's, a Godot smoke or
+  a full E2E run (timing checks go red under that load: 4 false reds 2026-11-30, an E2E login 2026-12-06).
   Parallel runs share one scratchpad: keep the mutant file in a folder named after the run (Lauf N, 2026-11-25).
 - Error messages name the lock and no way out beyond it **that this reader may take** (owner, base stock,
   foreign); a surface they point at must exist and show the lock. Prefer naming only the step that **lifts this

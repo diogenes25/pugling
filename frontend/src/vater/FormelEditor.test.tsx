@@ -26,6 +26,15 @@ describe("FormelVorschau", () => {
       const { container } = render(<FormelVorschau text={text} />);
       expect(container.innerHTML).toBe("");
     });
+
+  // B-1551: der Rechenweg ist eine Liste je Zeile wie beim Kind. Rot, wenn die Vorschau den Text als einen Absatz setzt
+  // (Umbrüche fielen zu Leerzeichen) oder Leerzeilen als Schritt zählt.
+  it("setzt zeilenweise jede Zeile als eigenen Schritt", async () => {
+    const { container } = render(<FormelVorschau text={"$3^2 = 9$\n\n$2 \\cdot 9 = 18$"} zeilenweise />);
+    await waitFor(() => expect(container.querySelectorAll("ol > li .katex annotation")).toHaveLength(2));
+    expect([...container.querySelectorAll("ol > li")].map((li) => li.querySelector("annotation")?.textContent))
+      .toEqual(["3^2 = 9", "2 \\cdot 9 = 18"]);
+  });
 });
 
 /** Ein Editor wie auf der Anlegen-Seite: Zeilen und Extra im State, `patchRow` schreibt durch. */

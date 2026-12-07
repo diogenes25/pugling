@@ -471,9 +471,11 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
     /// out because it records nothing - every card would stay "new" there forever. A day that is already a display
     /// stage needs no second rule.
     /// </summary>
-    public static bool IsIntroduction(IExerciseType type, int dayStage, PlayMode mode, bool introduced) =>
+    /// <remarks>Asked per card (B-1551): an arithmetic problem is introduced only with a worked solution
+    /// (<see cref="IExerciseType.IntroductionStageFor"/>).</remarks>
+    public static bool IsIntroduction(IExerciseType type, ContentItem item, int dayStage, PlayMode mode, bool introduced) =>
         mode != PlayMode.Info && !introduced && !type.IsDisplayOnlyStage(dayStage)
-            && IntroductionStage(type) is not null;
+            && type.IntroductionStageFor(item) is not null;
 
     /// <summary>
     /// Box and introduction date of every introduced item of the position, by item index - the one lookup the card
@@ -531,12 +533,12 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
     /// <remarks>The card's own ceiling (B-597, <see cref="IExerciseType.CardCeiling"/>) caps whatever the rules above chose.</remarks>
     public static int CardStage(IExerciseType type, PlanPosition pos, int dayStage, PlayMode mode, CardProgress? card,
         DateOnly day, ContentItem item) =>
-        type.CardCeiling(item, UncappedCardStage(type, pos, dayStage, mode, card, day, Known(type, card, item)));
+        type.CardCeiling(item, UncappedCardStage(type, item, pos, dayStage, mode, card, day, Known(type, card, item)));
 
-    private static int UncappedCardStage(IExerciseType type, PlanPosition pos, int dayStage, PlayMode mode,
+    private static int UncappedCardStage(IExerciseType type, ContentItem item, PlanPosition pos, int dayStage, PlayMode mode,
         CardProgress? card, DateOnly day, bool known)
     {
-        if (IsIntroduction(type, dayStage, mode, known)) return IntroductionStage(type)!.Value;
+        if (IsIntroduction(type, item, dayStage, mode, known)) return type.IntroductionStageFor(item)!.Value;
         // B-598, decision 9: free practice records nothing, so a learn-card day shows the word on its display stage there.
         if (mode == PlayMode.Info && type.IsLearnCardStage(dayStage)) return DisplayStage(type) ?? dayStage;
         if (mode != PlayMode.Lern || !pos.UseLeitner || card is not { } c || c.Box >= pos.MaxBox) return dayStage;

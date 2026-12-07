@@ -8,14 +8,24 @@ import { MathText } from "./MathText";
  *
  * Mit `feld` steht die Zeile nicht direkt unter ihrem Feld, sondern als volle Zeile am Ende einer Editor-Zeile
  * (`.zeilen-vorschau`) – dort nennt sie das Feld, dessen Formel sie zeigt.
+ *
+ * Mit `zeilenweise` (B-1551, Rechenweg) setzt sie jede Zeile für sich als nummerierten Schritt – so wie das Kind ihn sieht;
+ * als ein Text fielen die Umbrüche zu Leerzeichen zusammen, und ein `$…$` über eine Zeilengrenze erschiene nur hier gesetzt.
  */
-export function FormelVorschau({ text, feld, id }: { text: unknown; feld?: string; id?: string }) {
+export function FormelVorschau({ text, feld, id, zeilenweise }: {
+  text: unknown; feld?: string; id?: string; zeilenweise?: boolean;
+}) {
   if (vorschauFuer(text, "") === undefined) return null;
+  // Eine Liste gehört nicht in ein `span`: zeilenweise ist der Rahmen ein Block.
+  const Rahmen = zeilenweise ? "div" : "span";
   return (
-    <span id={id} className={feld ? "sub formel-vorschau zeilen-vorschau" : "sub formel-vorschau"}>
+    <Rahmen id={id} className={feld ? "sub formel-vorschau zeilen-vorschau" : "sub formel-vorschau"}>
       <span className="muted">{feld ? `${feld} – so sieht es das Kind: ` : "So sieht es das Kind: "}</span>
-      <MathText text={text as string} />
-    </span>
+      {zeilenweise
+        ? <ol>{(text as string).split("\n").map((z) => z.trim()).filter((z) => z.length > 0)
+            .map((z, i) => <li key={i}><MathText text={z} /></li>)}</ol>
+        : <MathText text={text as string} />}
+    </Rahmen>
   );
 }
 

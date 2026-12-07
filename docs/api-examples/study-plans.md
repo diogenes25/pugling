@@ -282,7 +282,8 @@ Response — `HTTP 200`:
     "solvedGaps": null,
     "setAnswer": false,
     "answerFields": null,
-    "answerPatterns": null
+    "answerPatterns": null,
+    "steps": null
   },
   "done": false,
   "cursor": 0,
@@ -351,7 +352,8 @@ Response — `HTTP 200`:
     "solvedGaps": null,
     "setAnswer": false,
     "answerFields": null,
-    "answerPatterns": null
+    "answerPatterns": null,
+    "steps": null
   },
   "done": false,
   "misspelled": true,
@@ -365,7 +367,8 @@ Response — `HTTP 200`:
     "to": 0
   },
   "fieldResults": null,
-  "partlyRight": false
+  "partlyRight": false,
+  "steps": null
 }
 ```
 
@@ -448,7 +451,8 @@ Response — `HTTP 200`:
     "solvedGaps": null,
     "setAnswer": false,
     "answerFields": null,
-    "answerPatterns": null
+    "answerPatterns": null,
+    "steps": null
   },
   {
     "itemIndex": 1,
@@ -477,8 +481,7 @@ Response — `HTTP 200`:
     "dictationLang": null,
     "learnCard": false,
     "revealSpeechLang": null,
-    "revealAudioUrl": null,
-   
+    "revealA
 … (gekürzt)
 ```
 

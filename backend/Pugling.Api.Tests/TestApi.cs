@@ -388,10 +388,13 @@ internal static class TestApi
         var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
         var play = scope.ServiceProvider.GetRequiredService<PositionPlayService>();
         var pos = db.PlanPositions.Include(p => p.Exercise).Include(p => p.StudyPlan).Single(p => p.Id == positionId);
-        // Only a type that introduces its cards has a first contact to skip; the others keep no progress here.
-        if (play.TypeOf(pos.Exercise!) is not { } type || PositionPlayService.IntroductionStage(type) is null) return;
+        // Only content that introduces its cards has a first contact to skip; the rest keeps no progress here. Asked per card:
+        // an arithmetic problem is introduced only with a worked solution (B-1551).
+        if (play.TypeOf(pos.Exercise!) is not { } type) return;
         var today = scope.ServiceProvider.GetRequiredService<LearningDay>().Today;
-        var count = play.ItemsOfAsync(pos, today, pos.StudyPlan!.ChildId, CancellationToken.None).GetAwaiter().GetResult().Count;
+        var items = play.ItemsOfAsync(pos, today, pos.StudyPlan!.ChildId, CancellationToken.None).GetAwaiter().GetResult();
+        if (!items.Any(i => type.IntroductionStageFor(i) is not null)) return;
+        var count = items.Count;
         var yesterday = DateOnly.FromDateTime(scope.ServiceProvider.GetRequiredService<TimeProvider>().GetUtcNow().UtcDateTime).AddDays(-1);
         var existing = db.PositionItemProgress.Where(p => p.PlanPositionId == positionId).ToDictionary(p => p.ItemIndex);
         for (var i = 0; i < count; i++)

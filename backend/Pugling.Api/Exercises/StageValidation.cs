@@ -23,12 +23,18 @@ public static class StageValidation
     /// Returns an error text if any of the <paramref name="stages"/> is outside the type's
     /// <see cref="IExerciseType.StageOptions"/>, otherwise <c>null</c>. An <b>empty</b> option list means
     /// "this type has no stage selection" (matching, essay, reading): there the value has no effect at all,
-    /// so validating it would reject requests that are fine. Where the list exists it is complete - a guard
+    /// so validating it would reject requests that are fine - apart from a display stage (B-1551). Where the list exists it is complete - a guard
     /// test pins that (<c>ExerciseTypeManifestTests</c>), which is what makes it usable as the permitted set.
     /// </summary>
     public static string? ProblemText(IExerciseType? type, params IEnumerable<int?> stages)
     {
-        if (type is null || type.StageOptions.Count == 0) return null;
+        if (type is null) return null;
+        // B-1551: without a selection a value has no effect - except a display stage, which only the introduction rule may
+        // pick (arithmetic). As a day's stage it would show every solution and never ask.
+        if (type.StageOptions.Count == 0)
+            return stages.FirstOrDefault(s => s is { } v && type.IsDisplayOnlyStage(v)) is { } shown
+                ? $"Stage {shown} is the introduction card of exercise type '{type.Key}' and cannot be set; leave the stage empty."
+                : null;
 
         foreach (var stage in stages)
         {
