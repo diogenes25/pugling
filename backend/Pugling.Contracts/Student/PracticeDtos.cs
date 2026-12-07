@@ -226,7 +226,7 @@ public record CardShownDto(int ItemIndex);
 /// </para>
 /// <para>
 /// <see cref="Steps"/> (B-1551) is the worked solution of an arithmetic problem, handed out after a wrong checked answer in
-/// any practice round (learn or free info mode, never the test) - next to <see cref="Expected"/>, so the child sees how to
+/// a learn round (never in info mode, whose review returns no outcome, and never in the test) - next to <see cref="Expected"/>, so the child sees how to
 /// get there. <c>null</c> on a right answer and for content without one; the test has no such field.
 /// </para>
 /// </summary>

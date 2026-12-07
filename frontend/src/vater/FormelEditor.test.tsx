@@ -128,4 +128,15 @@ describe("Vorschauzeile im Übungseditor", () => {
     render(<Editor type={type} extra={extra} />);
     expect(await vorschauen(1)).toEqual([tex]);
   });
+
+  // B-1551 AK 2: der Rechenweg ist im Editor ein mehrzeiliges Feld, und seine Vorschau setzt jede Zeile als Schritt.
+  // Rot, wenn das Feld fehlt (getByLabelText wirft), wenn es ein einzeiliges <input> wird (`mehrzeilig` fehlt) oder
+  // wenn die Vorschau die Zeilen zu einem Absatz zusammenzieht (`zeilenweise` wird nicht durchgereicht).
+  it("Rechenweg: mehrzeiliges Feld mit Schritt-Vorschau je Zeile", async () => {
+    render(<Editor type="Arithmetic" />);
+    const feld = screen.getByLabelText(/^Rechenweg/);
+    expect(feld.tagName).toBe("TEXTAREA");
+    fireEvent.change(feld, { target: { value: "$3^2 = 9$\n$2 \\cdot 9 = 18$" } });
+    await waitFor(() => expect(document.querySelectorAll(".formel-vorschau ol > li .katex annotation")).toHaveLength(2));
+  });
 });
