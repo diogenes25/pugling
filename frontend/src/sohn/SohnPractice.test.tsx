@@ -1180,6 +1180,26 @@ describe("SohnPractice, Aufgeben mit Auflösung", () => {
   });
 });
 
+/** B-1561, Etappe 2: ein Treffer auf einer leichter geschalteten Karte zahlt nichts – das Blatt sagt, warum. */
+describe("SohnPractice, mit Hilfe gelöst", () => {
+  beforeEach(async () => { await setLanguage("de"); });
+
+  // Rot, wenn die Zeile fehlte (ein Treffer ohne Münzen und ohne Grund) oder an jedem Treffer stünde.
+  it("sagt nur nach einer leichter geschalteten Karte, dass es ohne Hilfe Münzen gibt", async () => {
+    cards.mockImplementation(() => Promise.resolve([{ ...card(0, "eins"), eased: true }, card(1, "zwei")]));
+    review.mockResolvedValueOnce({ ...outcome(true, null), awarded: 0 }).mockResolvedValueOnce(outcome(true, null));
+    renderPractice();
+    await answerTyped("one");
+    expect(screen.getByText(de.sohn.lektion.withHelp)).toBeTruthy();
+
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: de.sohn.practice.next })); });
+    await answerTyped("two");
+
+    expect(document.querySelector(".lektion-blatt")).toBeTruthy();
+    expect(screen.queryByText(de.sohn.lektion.withHelp)).toBeNull();
+  });
+});
+
 /** B-598: eine aufgegebene Lernkarte kommt einmal ans Ende der Runde. */
 describe("SohnPractice, Lernkarte am Rundenende", () => {
   beforeEach(async () => { await setLanguage("de"); });

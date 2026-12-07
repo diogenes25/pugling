@@ -246,7 +246,7 @@ public static class ApiErrors
     public static readonly ApiError PlanInactive = new("plan_inactive", 403, "Study plan is not active.");
     /// <summary>
     /// The card cannot be made easier (B-635): it is not the round's current card, it is already at the easiest form, or
-    /// the position is no remediation and the card no learn card (409).
+    /// its type or round has no easier form to offer (409).
     /// </summary>
     public static readonly ApiError CannotEase = new("cannot_ease", 409, "This card cannot be made easier.");
     /// <summary>Test has already been submitted (400).</summary>

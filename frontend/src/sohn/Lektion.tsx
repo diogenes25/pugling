@@ -281,6 +281,11 @@ export interface Rueckmeldung {
   felder?: { text: string; richtig: boolean }[] | null;
   /** B-625: mindestens die Hälfte der Formen getroffen, aber nicht alle – zählt halb wie ein Akzentfehler (B-624). */
   teilweise?: boolean;
+  /**
+   * B-1561: richtig, aber auf einer leichter geschalteten Karte einer gewöhnlichen Lernrunde – der Server zahlt dann nichts.
+   * Das Blatt sagt es, sonst sähe ein Treffer ohne Münzen wie ein Fehler der App aus.
+   */
+  mitHilfe?: boolean;
 }
 
 /** Die Felder einer geprüften Antwort mit ✔/✘ je Feld (B-625, AK 7) – das Zeichen allein trägt keine Bedeutung, daher sr-only. */
@@ -350,6 +355,7 @@ export function RueckmeldungsBlatt({ r, weiterRef, onWeiter }: {
           {r.faelligAm && !ansicht && <div className="sub">{t("practice.nextDue", { date: arcadeDatum(r.faelligAm, i18n.language) })}</div>}
           {/* B-643: mit Hilfe richtig ist noch nicht eingeprägt – das Wort kommt als ganze Lernkarte wieder. */}
           {r.nochmal && <div className="sub">{t("lektion.learnAgain")}</div>}
+          {r.mitHilfe && <div className="sub">{t("lektion.withHelp")}</div>}
         </>
       ) : (
         <>

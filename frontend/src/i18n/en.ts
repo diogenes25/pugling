@@ -503,6 +503,7 @@ export const en = {
       look: "Have another look",
       learn: "New word – learn it",
       learnAgain: "The word comes back at the end of the round.",
+      withHelp: "Solved with help. Coins come when you do it on your own.",
       nextRound: "Not done yet – only a freely typed answer counts. The task comes back in the next round.",
       inTest: "Test · {{task}}",
       praise1: "Great!",

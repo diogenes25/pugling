@@ -531,6 +531,7 @@ export const de = {
       look: "Schau es dir noch mal an",
       learn: "Neues Wort – lerne es",
       learnAgain: "Das Wort kommt am Ende der Runde noch einmal.",
+      withHelp: "Mit Hilfe gelöst. Münzen gibt es, wenn du es allein schaffst.",
       nextRound: "Noch nicht erledigt – erst frei getippt zählt. Die Aufgabe kommt in der nächsten Runde wieder.",
       inTest: "Test · {{task}}",
       praise1: "Stark!",

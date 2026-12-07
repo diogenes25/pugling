@@ -17,7 +17,7 @@ public class RemediationPositionTests(PuglingWebAppFactory factory) : IClassFixt
 {
     // Three tasks of a failed test: a phrase, a single word and a sentence word. Gap 1 has its own distractors, so every
     // rung of the ladder is a different form for it.
-    private async Task<int> NacharbeitAsync(HttpClient father)
+    private async Task<int> NacharbeitAsync(HttpClient father, string[]? wordBank = null)
     {
         var subjectId = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/creator/subjects",
             new { name = TestApi.UniqueName("Englisch-Nacharbeit") }));
@@ -32,6 +32,7 @@ public class RemediationPositionTests(PuglingWebAppFactory factory) : IClassFixt
                 config = new
                 {
                     text = "{{1}} | I fell {{2}} during the film. | Call me {{3}} you can.",
+                    wordBank,
                     gaps = new object[]
                     {
                         new { index = 1, answer = "eastwards", prompt = "Richtung Osten", distractors = new[] { "westwards", "northwards" } },
@@ -257,25 +258,81 @@ public class RemediationPositionTests(PuglingWebAppFactory factory) : IClassFixt
             .Select(g => (g.GetProperty("gapIndex").GetInt32(), g.GetProperty("text").GetString()!))];
 
     /// <summary>
-    /// Guard: a position without remediation plays as before - its day stage, no ease flag - and refuses "easier". Red if
-    /// the remediation branch fires for every cloze position.
+    /// Guard: a position without remediation plays its day stage and opens no remediation round, and a stage that is a
+    /// help of its own (the word pool, here with its words) has no easier form. Red if the remediation branch fires for
+    /// every cloze position, or if every stage off the ladder enters it.
     /// </summary>
     [Fact]
-    public async Task Ohne_Nacharbeit_bleibt_alles_wie_es_war()
+    public async Task Ohne_Nacharbeit_bleibt_der_Wortkasten_wie_er_war()
     {
         var father = await TestApi.AdultAsync(factory);
-        var exerciseId = await NacharbeitAsync(father);
-        var (planId, positionId) = TestApi.SeedLeitnerPosition(factory, exerciseId, (int)ClozeStage.FreeText);
+        var exerciseId = await NacharbeitAsync(father, wordBank: ["eastwards", "asleep", "as soon as", "westwards"]);
+        var (planId, positionId) = TestApi.SeedLeitnerPosition(factory, exerciseId, (int)ClozeStage.TranslationWordBank);
         var child = await TestApi.ChildAsync(factory);
         var (sessionId, session) = await StartAsync(child, planId, positionId);
 
         var card = await NextCardAsync(child, planId, positionId, sessionId);
-        Assert.Equal((int)ClozeStage.FreeText, card.GetProperty("stage").GetInt32());
+        Assert.Equal((int)ClozeStage.TranslationWordBank, card.GetProperty("stage").GetInt32());
         JsonAssert.False(card, "canEase");
         Assert.Equal(JsonValueKind.Null, card.GetProperty("solvedGaps").ValueKind);
         Assert.Equal(JsonValueKind.Null, session.GetProperty("remediation").ValueKind);
         await AssertProblemAsync(await EasierAsync(child, planId, positionId, sessionId,
             card.GetProperty("itemIndex").GetInt32()), HttpStatusCode.Conflict, "cannot_ease");
+    }
+
+    /// <summary>
+    /// B-1561, stage 2: a free-text cloze card of an ordinary learn round can be made easier - it enters the ladder at
+    /// its first rung, so the first press gives letter boxes. Red if "easier" stays with remediation and learn cards.
+    /// </summary>
+    [Fact]
+    public async Task Freitext_Luecke_wird_auch_ohne_Nacharbeit_leichter()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var exerciseId = await NacharbeitAsync(father);
+        var (planId, positionId) = TestApi.SeedLeitnerPosition(factory, exerciseId, (int)ClozeStage.FreeText);
+        var child = await TestApi.ChildAsync(factory);
+        var (sessionId, _) = await StartAsync(child, planId, positionId);
+        var card = await NextCardAsync(child, planId, positionId, sessionId);
+        JsonAssert.True(card, "canEase");
+        var index = card.GetProperty("itemIndex").GetInt32();
+
+        var eased = await (await EasierAsync(child, planId, positionId, sessionId, index)).Content.ReadFromJsonAsync<JsonElement>();
+
+        Assert.Equal((int)ClozeStage.LetterBoxes, eased.GetProperty("stage").GetInt32());
+        JsonAssert.True(eased, "eased");
+        Assert.NotEqual(JsonValueKind.Null, eased.GetProperty("answerLength").ValueKind);
+    }
+
+    /// <summary>
+    /// B-1561, stage 2 (anti-farming): a card eased in an ordinary learn round shows right and pays nothing, and its box
+    /// stays - the help must not be the cheap way to coins or up the boxes. Red if an eased hit is scored outside a
+    /// remediation; the control card answered without help pays and climbs.
+    /// </summary>
+    [Fact]
+    public async Task Leichter_geschaltete_Luecke_zahlt_nichts_und_bewegt_keinen_Kasten()
+    {
+        string[] answers = ["eastwards", "asleep", "as soon as"];
+        var father = await TestApi.AdultAsync(factory);
+        var exerciseId = await NacharbeitAsync(father);
+        var (planId, positionId) = TestApi.SeedLeitnerPosition(factory, exerciseId, (int)ClozeStage.FreeText);
+        var child = await TestApi.ChildAsync(factory);
+        var (sessionId, _) = await StartAsync(child, planId, positionId);
+        var index = (await NextCardAsync(child, planId, positionId, sessionId)).GetProperty("itemIndex").GetInt32();
+        // A card not answered yet has no row; a new row starts in box 1.
+        var boxBefore = Progress(positionId, index)?.Box ?? 1;
+        (await EasierAsync(child, planId, positionId, sessionId, index)).EnsureSuccessStatusCode();
+
+        var helped = await ReviewAsync(child, planId, positionId, sessionId, index, answers[index]);
+        var other = helped.GetProperty("next").GetProperty("itemIndex").GetInt32();
+        var otherBoxBefore = Progress(positionId, other)?.Box ?? 1;
+        var alone = await ReviewAsync(child, planId, positionId, sessionId, other, answers[other]);
+
+        JsonAssert.True(helped, "wasCorrect");
+        Assert.Equal(0, helped.GetProperty("awarded").GetInt32());
+        Assert.Equal(boxBefore, Progress(positionId, index)?.Box ?? 1);
+        JsonAssert.False(helped, "taskDone");
+        Assert.True(alone.GetProperty("awarded").GetInt32() > 0);
+        Assert.True(Progress(positionId, other)!.Box > otherBoxBefore);
     }
 
     /// <summary>

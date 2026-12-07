@@ -314,6 +314,8 @@ export function SohnPractice() {
               // Eine Lernkarte bewegt keinen Kasten: ein Fälligkeitsdatum sähe wie ein Leitner-Termin aus, den es nicht gibt.
               faelligAm: card.learnCard ? null : outcome?.dueOn ?? null, erklaerung: outcome?.explanation ?? null,
               naechsteRunde, nochmal: outcome?.repeatsAtEnd ?? false, wissen: wissensSprung(outcome?.knowledge),
+              // B-1561: in der Nacharbeit sagt es schon „nächste Runde“, bei der Lernkarte „kommt noch einmal“.
+              mitHilfe: !!card.eased && !card.learnCard && nacharbeit === null,
             });
             // Die Ansage für die Region, die schon dasteht – das Blatt selbst ist keine (B-134).
             setToast(abschluss > 0
@@ -669,7 +671,7 @@ export function SohnPractice() {
                   knopf={t("practice.check")} feldName={t("practice.yourAnswer")} platzhalter={t("practice.answerPlaceholder")}
                   onAbschicken={submitTyped}
                 />
-                {/* B-635: nur wo der Server es anbietet (Nacharbeit, noch nicht die leichteste Form) – die Stufe wählt er.
+                {/* B-635/B-1561: nur wo der Server es anbietet (Nacharbeit oder Lückentext, noch nicht die leichteste Form) – die Stufe wählt er.
                     Hinter der Antwortfläche, damit der Fokus nach „Weiter" im Feld landet und nicht hier; dieselbe Ruhe
                     nach dem Blatt wie bei „Aufdecken": ein gehaltenes Enter schaltet keine ungelesene Karte leichter. */}
                 {(card.canEase || kannAufgeben) && !failed && (

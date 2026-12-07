@@ -110,9 +110,10 @@ public record HeartbeatDto(int Seconds, bool Active);
 /// <c>RevealSpeechLang</c>/<c>RevealAudioUrl</c> read that learnt word aloud - on the learn card only, where it is
 /// shown anyway, and only while it is shown.
 ///
-/// <c>CanEase</c> (B-635) says the child may make this card easier (<c>POST …/easier</c>): a remediation task, or a learn
-/// card's recall, not yet at the easiest form. <c>Eased</c> marks a card made easier in this round: an answer to it shows
-/// right or wrong and the solution, but never marks the task done.
+/// <c>CanEase</c> (B-635) says the child may make this card easier (<c>POST …/easier</c>): a remediation task, a learn
+/// card's recall, or (B-1561) a cloze card of any learn round, not yet at the easiest form. <c>Eased</c> marks a card
+/// made easier in this round: an answer to it shows right or wrong and the solution, but it pays nothing, moves no box
+/// and never marks a task done.
 ///
 /// <c>KeyboardLang</c> (B-661) is the language the learner types in on this exercise: the learnt language of its
 /// textbook series. The client offers the special characters of that language as an on-screen bar, so a phone keyboard

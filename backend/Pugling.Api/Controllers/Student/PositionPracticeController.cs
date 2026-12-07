@@ -237,14 +237,17 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
 
     /// <summary>
     /// B-643: the stage a card can be made easier from, or <c>null</c> when it cannot - a remediation task at its stage, or a
-    /// learn card in its recall: not eased yet, the recall is the ladder's free-text rung. Shared by the card's flag and
-    /// the "easier" call, so the button the child sees and the call it makes cannot disagree.
+    /// learn card in its recall: not eased yet, the recall is the ladder's free-text rung. B-1561: and every card of a learn
+    /// round on a type that plays remediation (the cloze) at its own stage - whether that stage has an easier form is
+    /// <see cref="PositionPlayService.EasierStage"/>'s to say. Shared by the card's flag and the "easier" call, so the
+    /// button the child sees and the call it makes cannot disagree.
     /// </summary>
     private static int? EaseFrom(PlanPosition pos, PracticeSession session, IExerciseType type, int baseStage, int stage)
     {
         if (IsRemediationRound(pos, session, type)) return stage;
-        if (session.Mode != PlayMode.Lern || type.EaseLadder.Count == 0 || !type.IsLearnCardStage(baseStage)) return null;
-        return type.IsLearnCardStage(stage) ? type.EaseLadder[0] : stage;
+        if (session.Mode != PlayMode.Lern || type.EaseLadder.Count == 0) return null;
+        if (type.IsLearnCardStage(baseStage)) return type.IsLearnCardStage(stage) ? type.EaseLadder[0] : stage;
+        return type.SupportsRemediation ? stage : null;
     }
 
     /// <summary>
@@ -602,13 +605,14 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
     /// <summary>
     /// Makes the round's current card easier (B-635): one rung down its type's ease ladder - free text, letter boxes,
     /// scrambled letters, choice - skipping a rung the card cannot take, and never back up. Free of charge (decision 4);
-    /// its only cost is that the task stays open. The stage is kept on the session for this place of the round, so the
+    /// its only cost is that the task stays open - outside a remediation (B-1561), that the card pays nothing and its box
+    /// stays where it is. The stage is kept on the session for this place of the round, so the
     /// answer is graded as what was shown whatever the client sends. Returns the card at its new stage.
     /// </summary>
     /// <remarks>
     /// Only the current card: an index elsewhere in the round would let a client ease a card it has not reached and then
     /// keep the free form for the one it is on. <c>409 cannot_ease</c> when the card is not current, is at its easiest
-    /// form already, or the position is no remediation.
+    /// form already, or its type or round offers no easier form (info mode, a type without a ladder, the word pool).
     /// </remarks>
     [HttpPost("{sessionId:int}/easier")]
     [AdmitsImpersonation]
@@ -637,9 +641,9 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         var introduced = await play.IntroducedCardsAsync(pos, session.Day, ct);
         var stage = StageAt(type, pos, dayStage, session, introduced, items, position);
         var baseStage = StageAt(type, pos, dayStage, session, introduced, items, position, ignoreEased: true);
-        // Only a remediation task or a learn card's recall (B-643) can be made easier.
+        // A remediation task, a learn card's recall (B-643), or a card of a learn round on a type with a ladder (B-1561).
         if (EaseFrom(pos, session, type, baseStage, stage) is not { } from)
-            return this.ProblemWithCode(ApiErrors.CannotEase, "Only remediation tasks and learn cards can be made easier.");
+            return this.ProblemWithCode(ApiErrors.CannotEase, "This card cannot be made easier in this round.");
         var staged = PositionPlayService.AtStage(type, items, type.IsLearnCardStage(baseStage) ? baseStage : stage);
         if (PositionPlayService.EasierStage(type, PositionPlayService.ConfigOf(played), staged, staged[dto.ItemIndex],
                 from) is not { } easier)

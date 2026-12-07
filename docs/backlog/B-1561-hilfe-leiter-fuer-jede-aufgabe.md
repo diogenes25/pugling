@@ -12,7 +12,7 @@ quelle: Rückmeldung von Friedrich an den Vater, 2026-12-07 (Französisch, Gramm
 unverifiziert: false
 grund: ""
 ersetzt_durch: []
-wartet_auf: "Vater: Probe an der Arcade nach dem Heimnetz-Neustart; Etappen 2–5 offen"
+wartet_auf: "Vater: Probe an der Arcade nach dem Heimnetz-Neustart; Etappen 3–5 offen"
 ---
 
 # B-1561 · Hilfe-Leiter für jede Aufgabe: Hilfe, noch eine Hilfe, Auflösung, weiter
@@ -111,3 +111,18 @@ geschenkt, weil die Leiter schon gebaut ist.
     (`PlayedRoundMeetsGoalAsync`); die angehängte Karte gehört jetzt zur Runde und muss mitgespielt werden.
   - *Nacharbeit:* Aufgeben möglich, aber ohne Anhängen – die nächste Runde ist ohnehin die Liste der offenen Aufgaben.
   **Offen:** Rollengang an der laufenden Arcade (live erst nach dem nächsten Heimnetz-Start mit diesem Stand), E2E-Spec, Etappen 2–5.
+- **2026-12-07** — **Etappe 2 gebaut** auf Zuruf des Vaters („Mach weiter mit Etappe 2“), keine Migration, Vertrag
+  unverändert (nur Beschreibungen):
+  - „Mach's mir leichter“ gibt es jetzt in jeder Lernrunde eines Lückentexts, nicht nur in der Nacharbeit
+    (`EaseFrom`: Typen mit `SupportsRemediation`). Eine Stufe, die nicht auf der Leiter steht, steigt bei der ersten
+    Sprosse ein, wenn sie frei getippt wird (reiner Freitext, Wortkasten-Test): der erste Druck gibt Buchstabenkästchen,
+    dann Buchstaben sortieren, dann die Auswahl (`PositionPlayService.EasierStage`). Der Wortkasten mit hinterlegten
+    Wörtern ist selbst eine Hilfe und hat keine leichtere Form.
+  - Eine leichter geschaltete Karte zahlt nichts und bewegt keinen Kasten (die Regel `eased` aus B-635 gilt
+    unverändert); das Blatt sagt es dem Kind: „Mit Hilfe gelöst. Münzen gibt es, wenn du es allein schaffst.“
+    **Abweichung vom Vorschlag zu Frage 1** (halbe Münzen): nichts statt der Hälfte, weil die Auswahl-Stufe sonst der
+    billige Weg zu Münzen und durch die Kästen wäre. Die Karte bleibt fällig und kommt am nächsten Tag in ihrer
+    eigenen Form wieder.
+  - Tests: `RemediationPositionTests.cs` – drei Fälle neu bzw. umgeschrieben (Wortkasten-Wächter, Freitext wird
+    leichter, Hilfe zahlt nichts; drei Mutanten rot gemessen, Release), `SohnPractice.test.tsx` „mit Hilfe gelöst“.
+  **Nicht in dieser Etappe:** Vokabelkarten außerhalb der Lernkarte, Regelaufgaben und Übersetzung (Etappe 3).

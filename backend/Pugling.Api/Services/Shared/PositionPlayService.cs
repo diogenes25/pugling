@@ -666,6 +666,11 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
     /// a scramble of an answer that cannot be scrambled is letter boxes again, a choice without distractors too - so it is
     /// skipped: a press must always change the card, and never back to a harder form (decision 3). <c>null</c> = the card
     /// is at its easiest form already.
+    /// <para>
+    /// B-1561: a stage that is no rung of the ladder enters it at the first rung when it asks for free text (the cloze's
+    /// plain free text and its cue box) - the help then starts at the rung after. Any other stage off the ladder (the word
+    /// pool) is a help of its own and has no easier form.
+    /// </para>
     /// </summary>
     public static int? EasierStage(IExerciseType type, string configJson, IReadOnlyList<ContentItem> items,
         ContentItem item, int current)
@@ -673,7 +678,11 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
         var ladder = type.EaseLadder;
         var at = -1;
         for (var i = 0; i < ladder.Count; i++) if (ladder[i] == current) at = i;
-        if (at < 0) return null;
+        if (at < 0)
+        {
+            if (ladder.Count == 0 || FormOf(type, configJson, items, item, current) != "free") return null;
+            at = 0;
+        }
         // Every form up to the current rung counts as shown: a rung the card skipped had one of these forms anyway.
         var shown = new HashSet<string>();
         for (var i = 0; i <= at; i++) shown.Add(FormOf(type, configJson, items, item, ladder[i]));
