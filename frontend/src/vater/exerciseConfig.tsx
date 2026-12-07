@@ -42,7 +42,8 @@ interface VocabularyRow { front: string; back: string; hint: string }
 /** `articleRequired` (B-421): die Übung trainiert den Artikel – ohne den Haken zählt „Stadt" für „die Stadt". */
 interface VocabularyExtra { direction: string; sourceLang: string; targetLang: string; articleRequired: boolean }
 
-interface ArithmeticRow { prompt: string; answer: string; tolerance: string }
+/** B-1551: `steps` ist der Rechenweg der Aufgabe; leer = keiner (das Kind bekommt sie dann sofort getippt). */
+interface ArithmeticRow { prompt: string; answer: string; tolerance: string; steps: string }
 /** B-710: nur die Koeffizienten von a·x² + b·x + c = 0 und die Toleranz – die Lösungsmenge rechnet der Server. */
 interface QuadraticEquationRow { a: string; b: string; c: string; tolerance: string }
 interface ArithmeticDrillExtra {
@@ -198,7 +199,7 @@ export function equationPreview(r: QuadraticEquationRow): string {
 export function emptyRow(type: ExerciseTypeKey): Row {
   switch (type) {
     case "Vocabulary": return { front: "", back: "", hint: "" } satisfies VocabularyRow;
-    case "Arithmetic": return { prompt: "", answer: "", tolerance: "0" } satisfies ArithmeticRow;
+    case "Arithmetic": return { prompt: "", answer: "", tolerance: "0", steps: "" } satisfies ArithmeticRow;
     case "ArithmeticDrill": return {};
     case "QuadraticEquation": return { a: "1", b: "", c: "", tolerance: "0.01" } satisfies QuadraticEquationRow;
     case "Cloze": return { index: 1, answer: "", alternatives: [], vocabKey: null, form: "", distractors: [], prompt: "", decoding: null } satisfies ClozeRow;
@@ -259,7 +260,11 @@ export function buildTypeConfig(
     }
     case "Arithmetic": {
       const items = rows as ArithmeticRow[];
-      return { problems: items.map((r) => ({ prompt: r.prompt, answer: Number(r.answer), tolerance: Number(r.tolerance) || 0 })) };
+      return { problems: items.map((r) => ({
+        prompt: r.prompt, answer: Number(r.answer), tolerance: Number(r.tolerance) || 0,
+        // Leer heißt „kein Rechenweg“ – als `null`, damit eine Zeile aus Leerzeichen keine leere Einführungskarte verspricht.
+        steps: r.steps?.trim() ? r.steps : null,
+      })) };
     }
     case "QuadraticEquation": {
       const items = rows as QuadraticEquationRow[];
@@ -415,7 +420,9 @@ export function configToEditorState(type: ExerciseTypeKey, config: unknown): { r
       } satisfies VocabularyExtra };
     case "Arithmetic":
       return fallback(
-        list(c.problems).map((p): ArithmeticRow => ({ prompt: p.prompt ?? "", answer: num(p.answer), tolerance: num(p.tolerance ?? 0) })),
+        list(c.problems).map((p): ArithmeticRow => ({
+          prompt: p.prompt ?? "", answer: num(p.answer), tolerance: num(p.tolerance ?? 0), steps: str(p.steps),
+        })),
         {});
     case "QuadraticEquation":
       return fallback(
@@ -730,6 +737,9 @@ export function ConfigEditor({ type, rows, extra, setExtra, patchRow, addRow, re
             <RowField label="Aufgabe" value={r.prompt} onChange={(v) => patchRow(i, { prompt: v })} placeholder="7 × 6" />
             <RowField label="Lösung" value={r.answer} onChange={(v) => patchRow(i, { answer: v })} type="number" width={90} />
             <RowField label="Toleranz" value={r.tolerance} onChange={(v) => patchRow(i, { tolerance: v })} type="number" width={90} optional />
+            {/* B-1551: der Rechenweg – Einführungskarte beim ersten Kontakt und nach einer falschen Antwort, nie im Test. */}
+            <RowField label="Rechenweg" value={r.steps} onChange={(v) => patchRow(i, { steps: v })} optional mehrzeilig
+              placeholder={"3² = 9\n2 · 9 = 18"} topic={i === 0 ? "arithmeticSteps" : undefined} />
           </>}
           {type === "QuadraticEquation" && <>
             {/* B-710: der Vater tippt nur die Koeffizienten; die Lösungsmenge rechnet der Server. */}
@@ -844,7 +854,8 @@ export function ArticleRequiredCheck({ checked, onChange }: { checked: boolean; 
   );
 }
 
-export function RowField({ label, value, onChange, type = "text", placeholder, optional, width, topic, inputMode, formel = true }: {
+export function RowField({ label, value, onChange, type = "text", placeholder, optional, width, topic, inputMode, formel = true,
+  mehrzeilig = false }: {
   label: string; value: unknown; onChange: (v: string) => void;
   type?: string; placeholder?: string; optional?: boolean; width?: number; topic?: HelpTopic;
   /** Tastatur am Handy; `decimal` statt `type="number"`, damit ein Dezimalkomma nicht verschluckt wird. */
@@ -854,25 +865,31 @@ export function RowField({ label, value, onChange, type = "text", placeholder, o
    * Vaters zum Korrigieren, die Birkenbihl-Sätze –, sonst verspräche „so sieht es das Kind“ etwas Falsches.
    */
   formel?: boolean;
+  /** Mehrere Zeilen (B-1551, Rechenweg): ein Textfeld statt einer Eingabezeile; jede Zeile ist ein Schritt. */
+  mehrzeilig?: boolean;
 }) {
   const uid = useId();
   const vid = useId();
   const vorschau = formel ? vorschauFuer(value, vid) : undefined;
   return (
     <>
-      <div className="field" style={{ flex: width ? "none" : 1, minWidth: width ?? 120, width }}>
+      <div className="field" style={{ flex: width ? "none" : 1, minWidth: width ?? 120, width,
+        ...(mehrzeilig ? { flexBasis: "100%" } : {}) }}>
         <span className="label-row">
           <label htmlFor={uid}>{label}{optional && <span className="muted"> (optional)</span>}</label>
           {topic && <InfoHint topic={topic} />}
         </span>
-        <input id={uid} type={type} inputMode={inputMode} value={String(value ?? "")} placeholder={placeholder}
-          aria-describedby={vorschau} onChange={(e) => onChange(e.target.value)} />
+        {mehrzeilig
+          ? <textarea id={uid} rows={3} value={String(value ?? "")} placeholder={placeholder}
+              aria-describedby={vorschau} onChange={(e) => onChange(e.target.value)} />
+          : <input id={uid} type={type} inputMode={inputMode} value={String(value ?? "")} placeholder={placeholder}
+              aria-describedby={vorschau} onChange={(e) => onChange(e.target.value)} />}
       </div>
       {/* B-1461: jedes Inhaltsfeld einer Zeile – Aufgabe, Lösung, Hinweis – zeigt seine Formel, wie das Kind sie sieht. Die
           Vorschau steht neben dem Feld, nicht darin: die Zeile richtet unten aus, und eine Vorschau im Feld schöbe dessen
           Eingabefeld über die der Nachbarn. CSS `.zeilen-vorschau` stellt sie als volle Zeile ans Ende der Editor-Zeile;
           darum nennt sie ihr Feld. */}
-      {vorschau && <FormelVorschau text={value} feld={label} id={vorschau} />}
+      {vorschau && <FormelVorschau text={value} feld={label} id={vorschau} zeilenweise={mehrzeilig} />}
     </>
   );
 }

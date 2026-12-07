@@ -220,8 +220,13 @@ public class ArithmeticConfig
 /// <summary>
 /// A fixed arithmetic problem. <see cref="Tolerance"/> allows rounding leeway
 /// (0 = exact solution expected), e.g. for divisions that don't come out evenly.
+/// <para>
+/// <see cref="Steps"/> (B-1551) is the worked solution: how the problem is solved, ending in its result. A child who
+/// meets the problem for the first time in a learn round sees it on an introduction card, and again after a wrong answer;
+/// the final test never shows it. Optional - a problem without it is asked straight away, as before.
+/// </para>
 /// </summary>
-public record ArithmeticProblem(string Prompt, decimal Answer, decimal Tolerance = 0m);
+public record ArithmeticProblem(string Prompt, decimal Answer, decimal Tolerance = 0m, string? Steps = null);
 
 /// <summary>
 /// Quadratic equations to solve (B-710): the author enters only the coefficients, the server computes the solution set.

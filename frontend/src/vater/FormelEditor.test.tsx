@@ -26,6 +26,15 @@ describe("FormelVorschau", () => {
       const { container } = render(<FormelVorschau text={text} />);
       expect(container.innerHTML).toBe("");
     });
+
+  // B-1551: der Rechenweg ist eine Liste je Zeile wie beim Kind. Rot, wenn die Vorschau den Text als einen Absatz setzt
+  // (Umbrüche fielen zu Leerzeichen) oder Leerzeilen als Schritt zählt.
+  it("setzt zeilenweise jede Zeile als eigenen Schritt", async () => {
+    const { container } = render(<FormelVorschau text={"$3^2 = 9$\n\n$2 \\cdot 9 = 18$"} zeilenweise />);
+    await waitFor(() => expect(container.querySelectorAll("ol > li .katex annotation")).toHaveLength(2));
+    expect([...container.querySelectorAll("ol > li")].map((li) => li.querySelector("annotation")?.textContent))
+      .toEqual(["3^2 = 9", "2 \\cdot 9 = 18"]);
+  });
 });
 
 /** Ein Editor wie auf der Anlegen-Seite: Zeilen und Extra im State, `patchRow` schreibt durch. */
@@ -118,5 +127,16 @@ describe("Vorschauzeile im Übungseditor", () => {
   ])("erscheint unter dem %s", async (_feld, type, extra, tex) => {
     render(<Editor type={type} extra={extra} />);
     expect(await vorschauen(1)).toEqual([tex]);
+  });
+
+  // B-1551 AK 2: der Rechenweg ist im Editor ein mehrzeiliges Feld, und seine Vorschau setzt jede Zeile als Schritt.
+  // Rot, wenn das Feld fehlt (getByLabelText wirft), wenn es ein einzeiliges <input> wird (`mehrzeilig` fehlt) oder
+  // wenn die Vorschau die Zeilen zu einem Absatz zusammenzieht (`zeilenweise` wird nicht durchgereicht).
+  it("Rechenweg: mehrzeiliges Feld mit Schritt-Vorschau je Zeile", async () => {
+    render(<Editor type="Arithmetic" />);
+    const feld = screen.getByLabelText(/^Rechenweg/);
+    expect(feld.tagName).toBe("TEXTAREA");
+    fireEvent.change(feld, { target: { value: "$3^2 = 9$\n$2 \\cdot 9 = 18$" } });
+    await waitFor(() => expect(document.querySelectorAll(".formel-vorschau ol > li .katex annotation")).toHaveLength(2));
   });
 });

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import "../lib/i18n";
 import { DEFAULT_SKIN } from "../lib/skins";
 import { aufgabenform } from "./aufgabenform";
-import { Antwortflaeche, Aufgabe, LektionsRahmen, RueckmeldungsBlatt, type LektionsKarte, type Rueckmeldung } from "./Lektion";
+import { Antwortflaeche, Aufgabe, LektionsRahmen, Rechenweg, RueckmeldungsBlatt, type LektionsKarte, type Rueckmeldung } from "./Lektion";
 
 /*
  * B-526 – der gemeinsame Aufbau von Üben und Test. Je Fall steht dabei, welche Änderung ihn rot macht.
@@ -562,5 +562,33 @@ describe("Antwortfläche, Lösungsmenge (B-712)", () => {
     rerender(<Flaeche k={gleichung({ itemIndex: 1 })} kartenId={2} onAbschicken={() => {}} />);
     expect(screen.queryByRole("textbox", { name: "Lösung 3" })).toBeNull();
     expect(document.activeElement).toBe(feld(1));
+  });
+});
+
+describe("Rechenweg (B-1551)", () => {
+  const r = (over: Partial<Rueckmeldung>): Rueckmeldung => ({
+    richtig: false, gegeben: "12", loesung: "18", muenzen: 0, comboBonus: 0, tempoBonus: 0, faelligAm: null, lob: 0, ...over,
+  });
+  const zeige = (rueck: Rueckmeldung) =>
+    render(<RueckmeldungsBlatt r={rueck} onWeiter={() => {}} />).container.querySelector(".lektion-blatt")!;
+
+  // AK 4 (Blatt): nach einer falschen Antwort steht der Rechenweg unter der Lösung, ein Schritt je Zeile. Rot, wenn das
+  // Blatt ihn nicht zeigt oder die Zeilen zu einem Block zusammenzieht.
+  it("zeigt den Rechenweg nach falscher Antwort, Schritt für Schritt", () => {
+    const blatt = zeige(r({ rechenweg: "3² = 9\n2 · 9 = 18" }));
+    expect(blatt.textContent).toContain("Rechenweg:");
+    expect([...blatt.querySelectorAll(".lektion-rechenweg li")].map((li) => li.textContent)).toEqual(["3² = 9", "2 · 9 = 18"]);
+  });
+
+  // Der Server schickt ihn bei richtig nicht; schickte er ihn doch, bliebe das Blatt still. Rot, wenn die Bedingung `!richtig` fehlt.
+  it("zeigt bei richtig keinen Rechenweg", () => {
+    expect(zeige(r({ richtig: true, muenzen: 2, rechenweg: "3² = 9" })).querySelector(".lektion-rechenweg")).toBeNull();
+  });
+
+  // Leerzeilen sind keine Schritte, ein Text nur aus Leerzeilen ist gar kein Rechenweg. Rot, wenn leere Punkte erscheinen.
+  it("überspringt leere Zeilen und zeigt ohne Schritte nichts", () => {
+    const { container } = render(<Rechenweg text={"a = 1\n\n  \nb = 2"} titel="So geht's:" />);
+    expect([...container.querySelectorAll("li")].map((li) => li.textContent)).toEqual(["a = 1", "b = 2"]);
+    expect(render(<Rechenweg text={" \n "} titel="So geht's:" />).container.querySelector(".lektion-rechenweg")).toBeNull();
   });
 });

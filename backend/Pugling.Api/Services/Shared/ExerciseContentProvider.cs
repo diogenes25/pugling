@@ -28,6 +28,8 @@ namespace Pugling.Api.Services.Shared;
 /// word): its answer is in the source language. Distractors are only drawn from cards answered in the same language.
 /// <paramref name="Explanation"/> (B-529) says why an answer is right - handed out only with the review, never on the
 /// card. Unlike <paramref name="Hint"/>, which is help before the answer ("starts with b").
+/// <paramref name="Steps"/> (B-1551) is the worked solution of an arithmetic problem: shown on its introduction card and
+/// after a wrong answer in practice, never on a card that asks for it and never in the test. <c>null</c> = none.
 /// <paramref name="SpeechLang"/> (B-252) is the language the prompt may be read aloud in by the device's speech output:
 /// set only for a vocabulary card asked in its reading direction whose word has no recording - the prompt is then the
 /// foreign word itself, never the solution. A reversed card loses it (its prompt is the German side).
@@ -64,7 +66,8 @@ public record ContentItem(
     string? DictationAudioUrl = null,
     string? DictationLang = null,
     NumericTarget? Numeric = null,
-    NumericSetTarget? NumericSet = null)
+    NumericSetTarget? NumericSet = null,
+    string? Steps = null)
 {
     /// <summary>
     /// Is this atom graded as a number or a set of numbers (B-639, B-710)? Such an answer is never a spelling or an

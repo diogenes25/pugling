@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode, type Ref } from "react";
+import { useId, useRef, useState, type ReactNode, type Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { Mascot } from "../components/Mascot";
 import { LearningDad } from "../components/LearningDad";
@@ -260,6 +260,8 @@ export interface Rueckmeldung {
    * sie erst mit der Bewertung; `null`, wo der Inhalt keine kennt – dann steht auch keine leere Zeile da.
    */
   erklaerung?: string | null;
+  /** B-1551: der Rechenweg einer Rechenaufgabe – der Server schickt ihn nur nach einer falschen, geprüften Antwort. */
+  rechenweg?: string | null;
   /** B-598: eine Lernkarte, aufgegeben oder falsch erinnert, kommt am Ende der Runde noch einmal (der Server meldet es). */
   nochmal?: boolean;
   /**
@@ -365,7 +367,25 @@ export function RueckmeldungsBlatt({ r, weiterRef, onWeiter }: {
       {/* B-1158: bei richtig UND falsch – ein Fehler zeigt den Rückgang genauso wie ein Treffer den Sprung. */}
       {r.wissen && <WissensSprung sprung={r.wissen} />}
       {r.erklaerung && <div className="sub lektion-erklaerung">{t("lektion.rule", { text: r.erklaerung })}</div>}
+      {!r.richtig && r.rechenweg && <Rechenweg text={r.rechenweg} titel={t("practice.stepsLabel")} />}
       <button type="button" ref={weiterRef} className={`btn ${r.richtig ? "lime" : "red"}`} onClick={onWeiter}>{t("practice.next")}</button>
+    </div>
+  );
+}
+
+/**
+ * B-1551: der Rechenweg einer Rechenaufgabe – auf ihrer Einführungskarte und im Blatt nach einer falschen Antwort. Eine
+ * Zeile je Schritt, jede für sich gesetzt (`MathText`): ein Zeilenumbruch in einer Formel wäre kein Schritt, sondern Lärm.
+ * Der Text ist Nutzerdaten des Creators und reist nie durch die Übersetzung; nur der Titel tut es.
+ */
+export function Rechenweg({ text, titel }: { text: string; titel: string }) {
+  const schritte = text.split("\n").map((s) => s.trim()).filter((s) => s.length > 0);
+  const titelId = useId();
+  if (schritte.length === 0) return null;
+  return (
+    <div className="lektion-rechenweg">
+      <div className="sub" id={titelId}>{titel}</div>
+      <ol aria-labelledby={titelId}>{schritte.map((s, i) => <li key={i}><MathText text={s} /></li>)}</ol>
     </div>
   );
 }

@@ -134,6 +134,9 @@ public record HeartbeatDto(int Seconds, bool Active);
 /// <c>HasHint</c> (B-223): the card has a hint the child may request (<c>POST …/cards/{itemIndex}/hint</c>). The text
 /// itself never travels with the card - only that request hands it out, so the server counts it, and a right answer
 /// after it pays half the coins.
+///
+/// <c>Steps</c> (B-1551) is the worked solution of an arithmetic problem, set only on its introduction card - a display card
+/// that shows the result in <c>Reveal</c> anyway. Never on a card that asks for the answer; free, unlike the hint.
 /// </summary>
 public record PracticeCard(int ItemIndex, int Stage, string Type, string? Prompt,
     bool HasHint, int? AnswerLength, string? Reveal, IReadOnlyList<string>? Choices, string? AudioUrl,
@@ -144,7 +147,7 @@ public record PracticeCard(int ItemIndex, int Stage, string Type, string? Prompt
     string? SpeechLang = null, string? DictationSpokenAnswer = null, string? DictationLang = null,
     bool LearnCard = false, string? RevealSpeechLang = null, string? RevealAudioUrl = null,
     bool CanEase = false, bool Eased = false, string? KeyboardLang = null, IReadOnlyList<SolvedGap>? SolvedGaps = null,
-    bool SetAnswer = false, int? AnswerFields = null, IReadOnlyList<string>? AnswerPatterns = null);
+    bool SetAnswer = false, int? AnswerFields = null, IReadOnlyList<string>? AnswerPatterns = null, string? Steps = null);
 
 /// <summary>
 /// The hint of a practice card (B-223), handed out on request. For the child the request is stamped on the card for the
@@ -221,9 +224,14 @@ public record CardShownDto(int ItemIndex);
 /// sent; <c>null</c> for a card of one field. <see cref="PartlyRight"/>: at least half of the parts were hit but not all -
 /// it counts half like <see cref="AccentSlip"/> (box holds, nothing paid, combo carries on).
 /// </para>
+/// <para>
+/// <see cref="Steps"/> (B-1551) is the worked solution of an arithmetic problem, handed out after a wrong checked answer in
+/// a learn round (never in info mode, whose review returns no outcome, and never in the test) - next to <see cref="Expected"/>, so the child sees how to
+/// get there. <c>null</c> on a right answer and for content without one; the test has no such field.
+/// </para>
 /// </summary>
 public record ReviewOutcome(bool WasCorrect, string? Expected, int Awarded, int Box,
     DateOnly? DueOn, int Combo, int ComboBonus, int SpeedBonus, PracticeCard? Next, bool Done, bool Misspelled = false,
     string? Explanation = null, bool RepeatsAtEnd = false, bool TaskDone = false,
     int CompletionBonus = 0, bool AccentSlip = false, KnowledgeJump? Knowledge = null,
-    IReadOnlyList<bool>? FieldResults = null, bool PartlyRight = false);
+    IReadOnlyList<bool>? FieldResults = null, bool PartlyRight = false, string? Steps = null);

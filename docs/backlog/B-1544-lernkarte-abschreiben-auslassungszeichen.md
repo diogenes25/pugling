@@ -12,6 +12,7 @@ quelle: docs/pm-sitzung-2026-12-04.md
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
+nachgeschaut: "2026-12-06"
 ---
 
 # B-1544 · Ein Wort mit „…“ lässt sich auf der Lernkarte nicht abschreiben und gilt ohne „…“ als falsch
@@ -187,3 +188,7 @@ Gegrillt mit dem Vater im Chat, 2026-12-04.
 - **2026-12-04** — E2E voll 225 grün + 1 übersprungen (Tageszeit-Wächter), neue Spec grün. Rollengang Sohn an der Kopie
   (Server nach der letzten Änderung, Theodor, Position 195): Ausweg gesperrt ohne Grund, Fokus im Feld, Grund beim Vater
   mit Wort der Karte; sein Eintrag ist genau die getestete Form. **abgenommen.**
+- **2026-12-06** — Nachschau (Nachtlauf a, Retro zu B-1551): Commit 6413d1d7 gelesen, Schwerpunkt `StageMechanics.FoldEllipsis`/
+  `DropEllipsis`, `AnswerVariants.WithoutEllipsis` und ihr Spiegel `answerNormalize.ts`. Beide Seiten fassen Leerraum
+  vor der Auslassungs-Regex zusammen und tragen dieselbe Regex; die gemeinsame Fallliste hält sie zusammen. Kein
+  entgangener Defekt.

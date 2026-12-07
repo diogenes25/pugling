@@ -335,3 +335,30 @@ describe("Gleichung lösen (B-710)", () => {
     expect(equationPreview({ a: "0,5", b: "", c: "-1,5", tolerance: "" })).toBe("0,5x² − 1,5 = 0");
   });
 });
+
+describe("Rechenaufgaben: Rechenweg (B-1551)", () => {
+  // AK 2: der Rechenweg geht hin und zurück, mehrzeilig. Rot, wenn `buildTypeConfig` ihn nicht schickt oder
+  // `configToEditorState` ihn nicht liest – Bearbeiten löschte ihn dann still.
+  it("Rundlauf mit und ohne Rechenweg", () => {
+    const { config, rows } = rundlauf("Arithmetic", [
+      { prompt: "2 · 3²", answer: "18", tolerance: "0", steps: "3² = 9\n2 · 9 = 18" },
+      { prompt: "7 × 6", answer: "42", tolerance: "0", steps: "" },
+    ]);
+    const problems = (config as { problems: { steps: string | null }[] }).problems;
+    expect(problems.map((p) => p.steps)).toEqual(["3² = 9\n2 · 9 = 18", null]);
+    expect(rows.map((r) => r.steps)).toEqual(["3² = 9\n2 · 9 = 18", ""]);
+  });
+
+  // Nur Leerzeichen ist kein Rechenweg (Entscheidung 5): Rot, wenn „  “ als Rechenweg gespeichert würde.
+  it("schickt einen leeren Rechenweg als null", () => {
+    const config = buildTypeConfig("Arithmetic", [{ prompt: "1 + 1", answer: "2", tolerance: "0", steps: "   " }], {}) as
+      { problems: { steps: string | null }[] };
+    expect(config.problems[0].steps).toBeNull();
+    expect(emptyRow("Arithmetic")).toEqual({ prompt: "", answer: "", tolerance: "0", steps: "" });
+  });
+
+  // Bestandsübungen ohne Feld laden mit leerem Rechenweg. Rot, wenn `undefined` in die Zeile wandert.
+  it("liest eine Aufgabe ohne Rechenweg als leer", () => {
+    expect(configToEditorState("Arithmetic", { problems: [{ prompt: "7 × 6", answer: 42, tolerance: 0 }] }).rows[0].steps).toBe("");
+  });
+});

@@ -379,6 +379,16 @@ export const FIELD_HELP = {
       + "erscheint er nie, weil dort das Fremdwort die Antwort ist. Bei „Deutsch → Fremdwort“ erscheint er auf keiner Stufe.",
   },
 
+  // B-1551: wo der Rechenweg erscheint und wo nie – damit niemand die Lösung „versteckt“ hineinschreibt, die das Kind im
+  // Test bräuchte, und niemand eine Aufgabe ohne Rechenweg für kaputt hält.
+  arithmeticSteps: {
+    title: "Rechenweg",
+    text: "Wie man die Aufgabe löst, Schritt für Schritt bis zum Ergebnis; eine Zeile je Schritt, Formeln zwischen $…$ (eine Formel endet in ihrer Zeile). "
+      + "Das Kind sieht ihn beim ersten Mal in der Lern-Runde auf einer Einführungskarte (Aufgabe, Rechenweg, Ergebnis) und "
+      + "wieder nach einer falschen Antwort, beides ohne Münzabzug. Im Abschlusstest erscheint er nie. Ohne Rechenweg wird "
+      + "die Aufgabe gleich beim ersten Mal abgefragt.",
+  },
+
   // ---- Vokabel-Store ----
   vocabListPaste: {
     title: "Vokabelliste einfügen",

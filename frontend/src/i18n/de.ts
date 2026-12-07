@@ -631,6 +631,8 @@ export const de = {
       comboBonus: "+{{bonus}} 🪙 Bonus",
       solution: "Lösung: {{expected}}",
       solutionLabel: "Lösung:",
+      stepsLabel: "Rechenweg:",
+      stepsIntro: "So geht's:",
       wrong: "Leider nicht.",
       cardOf: "Karte {{n}} / {{total}}",
       easier: "Mach's mir leichter",
