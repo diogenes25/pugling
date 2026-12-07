@@ -646,6 +646,7 @@ export const de = {
       hint: "💡 Tipp",
       hintCost: "Kostet die Hälfte der Münzen",
       hintFailed: "Für diese Karte gibt es gerade keinen Tipp.",
+      giveUp: "Ich komme nicht weiter",
       choices: "Antwortmöglichkeiten",
       yourAnswer: "Deine Antwort",
       answerPlaceholder: "Antwort…",

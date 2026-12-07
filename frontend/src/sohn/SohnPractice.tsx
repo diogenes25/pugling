@@ -527,6 +527,9 @@ export function SohnPractice() {
   // Steht die Meldung (B-532), schickt Enter im Feld nichts: was noch einmal geht, entscheiden die beiden Knöpfe darunter.
   // B-625: bei mehreren Feldern gehen die Teile einzeln und verbunden zum Server.
   const submitTyped = (antwort: GetippteAntwort) => { if (!failed) judge(card, antwort); };
+  // B-1561: erst die Hilfe davor, dann die Auflösung – hat die Karte einen Tipp, erscheint „Ich komme nicht weiter“ erst,
+  // wenn er aufgedeckt ist. Ob die Karte das Aufgeben kennt, sagt der Server (`canGiveUp`).
+  const kannAufgeben = !!card.canGiveUp && (!card.hasHint || hintText !== null);
 
   /*
    * B-223: der Tipp kommt vom Server und kostet beim Kind die Hälfte der Münzen dieser Karte – der Server zählt ihn, nicht
@@ -669,12 +672,22 @@ export function SohnPractice() {
                 {/* B-635: nur wo der Server es anbietet (Nacharbeit, noch nicht die leichteste Form) – die Stufe wählt er.
                     Hinter der Antwortfläche, damit der Fokus nach „Weiter" im Feld landet und nicht hier; dieselbe Ruhe
                     nach dem Blatt wie bei „Aufdecken": ein gehaltenes Enter schaltet keine ungelesene Karte leichter. */}
-                {card.canEase && !failed && (
+                {(card.canEase || kannAufgeben) && !failed && (
                   <div className="lektion-fuss">
-                    <button type="button" className="btn ghost small" disabled={action.busy}
-                      onClick={() => { if (!zuFrueh()) easier(card); }}>
-                      {t("practice.easier")}
-                    </button>
+                    {card.canEase && (
+                      <button type="button" className="btn ghost small" disabled={action.busy}
+                        onClick={() => { if (!zuFrueh()) easier(card); }}>
+                        {t("practice.easier")}
+                      </button>
+                    )}
+                    {/* B-1561: die letzte Hilfe – der Server zeigt Lösung und Erklärung, zahlt nichts und bringt die Karte
+                        am Rundenende wieder. Das Getippte zählt dabei nicht. */}
+                    {kannAufgeben && (
+                      <button type="button" className="btn ghost small" disabled={action.busy}
+                        onClick={() => { if (!zuFrueh()) judge(card, { givenAnswer: null, gaveUp: true }); }}>
+                        {t("practice.giveUp")}
+                      </button>
+                    )}
                   </div>
                 )}
               </>

@@ -613,6 +613,7 @@ export const en = {
       hint: "💡 Hint",
       hintCost: "Costs half the coins",
       hintFailed: "There is no hint for this card right now.",
+      giveUp: "I'm stuck",
       choices: "Answer options",
       yourAnswer: "Your answer",
       answerPlaceholder: "Answer…",

@@ -137,6 +137,10 @@ public record HeartbeatDto(int Seconds, bool Active);
 ///
 /// <c>Steps</c> (B-1551) is the worked solution of an arithmetic problem, set only on its introduction card - a display card
 /// that shows the result in <c>Reveal</c> anyway. Never on a card that asks for the answer; free, unlike the hint.
+///
+/// <c>CanGiveUp</c> (B-1561): the child may give up this card (<c>GaveUp</c> in the review) and is shown the solution with
+/// its explanation. Set on every checked card of a learn round that asks for one atom; not on the learn card, which
+/// has its own way out, and not on a set-graded list.
 /// </summary>
 public record PracticeCard(int ItemIndex, int Stage, string Type, string? Prompt,
     bool HasHint, int? AnswerLength, string? Reveal, IReadOnlyList<string>? Choices, string? AudioUrl,
@@ -147,7 +151,8 @@ public record PracticeCard(int ItemIndex, int Stage, string Type, string? Prompt
     string? SpeechLang = null, string? DictationSpokenAnswer = null, string? DictationLang = null,
     bool LearnCard = false, string? RevealSpeechLang = null, string? RevealAudioUrl = null,
     bool CanEase = false, bool Eased = false, string? KeyboardLang = null, IReadOnlyList<SolvedGap>? SolvedGaps = null,
-    bool SetAnswer = false, int? AnswerFields = null, IReadOnlyList<string>? AnswerPatterns = null, string? Steps = null);
+    bool SetAnswer = false, int? AnswerFields = null, IReadOnlyList<string>? AnswerPatterns = null, string? Steps = null,
+    bool CanGiveUp = false);
 
 /// <summary>
 /// The hint of a practice card (B-223), handed out on request. For the child the request is stamped on the card for the
@@ -165,8 +170,9 @@ public record NextResponse(PracticeCard? Card, bool Done, int Cursor, int Total)
 /// The child's answer to a practice card. <paramref name="ItemIndex"/> addresses the content atom in the exercise.
 /// Typed stages supply <paramref name="GivenAnswer"/>, display/self-assessment stages supply <paramref
 /// name="WasKnown"/>. The server enforces the stage; it grades – never the frontend. <paramref name="GaveUp"/> (B-686)
-/// is read on the learn card only: the child gave up the recall. It tells that verdict apart from an answer carrying
-/// nothing at all, which is no verdict (B-433).
+/// says the child gave up: on the learn card the recall (it tells that verdict apart from an answer carrying nothing at
+/// all, which is no verdict, B-433), and on a card with <c>CanGiveUp</c> the task itself (B-1561) - a miss that pays
+/// nothing, shows the solution and brings the card back at the end of the round. Ignored on any other card.
 /// <paramref name="GivenParts"/> (B-625) are the fields of a card with <c>AnswerFields</c>, one entry per field in the
 /// order shown; when sent they replace <paramref name="GivenAnswer"/>, which the server then stores as the fields joined by
 /// <c>" / "</c>.
@@ -210,7 +216,8 @@ public record CardShownDto(int ItemIndex);
 /// <c>null</c> where no atom was hit; <c>null</c> for content that has no explanation.
 /// </para>
 /// <para>
-/// <see cref="RepeatsAtEnd"/> (B-598): a learn card given up or recalled wrong comes back once at the end of this round.
+/// <see cref="RepeatsAtEnd"/> (B-598): a learn card given up or recalled wrong comes back at the end of this round; so
+/// does a checked card the child gave up (B-1561).
 /// </para>
 /// <para>
 /// <see cref="TaskDone"/> (B-635): this answer finished a remediation task - typed freely right, without easing.

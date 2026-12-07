@@ -1,0 +1,113 @@
+---
+tags: [typ/story, status/in-arbeit, bereich/training, bereich/backend, rolle/student]
+aliases: [Hilfe-Leiter, Hilfe bis zur Auflösung, Erleichterung für jede Aufgabe, Ich komme nicht weiter]
+status: in-arbeit
+prio: P1
+art: Wunsch
+groesse: ""
+wo: beides
+migration: ""
+vertragsbruch: ""
+quelle: Rückmeldung von Friedrich an den Vater, 2026-12-07 (Französisch, Grammatik- und Satzaufgaben)
+unverifiziert: false
+grund: ""
+ersetzt_durch: []
+wartet_auf: "Vater: Probe an der Arcade nach dem Heimnetz-Neustart; Etappen 2–5 offen"
+---
+
+# B-1561 · Hilfe-Leiter für jede Aufgabe: Hilfe, noch eine Hilfe, Auflösung, weiter
+
+Friedrich kommt bei Grammatik- und Satzaufgaben nicht weiter. Bei Vokabeln kann er sich die Aufgabe leichter
+schalten (Buchstabenkästchen, Buchstaben sortieren, Auswahl); bei den anderen Aufgaben gibt es das nicht. Der Vater
+will, dass er sich jede Aufgabe erarbeiten kann: Hilfe, noch eine Hilfe, am Ende die Auflösung mit Erklärung, dann die
+nächste Aufgabe. Dasselbe Konzept soll für Mathematik gelten.
+
+## Ist-Stand am Code
+
+Gelesen am 2026-12-07 an `main` (`32a9e99e`).
+
+| Übungstyp | Leichter schalten | Tipp vor der Antwort | Erklärung nach der Antwort | Aufgeben mit Auflösung |
+|---|---|---|---|---|
+| Vokabeln | ja, auf der Lernkarte: getippt → Kästchen → Buchstaben sortieren → Auswahl (`VocabularyExerciseType.cs:85`) | ja, kostet die halbe Basis (B-223) | wenn der Autor sie gepflegt hat | ja, nur auf der Lernkarte (`GaveUp`) |
+| Lückentext | Leiter vorhanden (`BuiltInExerciseTypes.cs:199`), aber **nur in der Nacharbeit** (`EaseFrom`, `PositionPracticeController.cs:243`) | Übersetzung als bezahlter Tipp (B-1540 offen) | nein | nein |
+| Regelaufgaben (Grammatik) | **nein** | nur wenn der Autor einen `RuleHint` gepflegt hat; kostet | derselbe `RuleHint` | **nein** |
+| Übersetzung (ganze Sätze) | **nein** | **nein** – der Typ hat kein Feld dafür (`BuiltInExerciseTypes.cs:138`) | **nein** | **nein** |
+| Rechenaufgaben | **nein** | nein | Rechenweg `Steps` nach einer falschen Antwort, wenn gepflegt (B-1551) | **nein** |
+| Rechen-Drill, quadratische Gleichung, Lesen, Hören, Zuordnen, Liste | nicht im Einzelnen geprüft; keiner der Typen trägt eine Leiter (`EaseLadder` ist nur an Vokabeln und Lückentext überschrieben) | – | – | – |
+
+Dazu drei Befunde:
+
+- Der Knopf „Leichter“ erscheint nur, wo der Server `canEase` setzt (`SohnPractice.tsx:672`), also auf der
+  Vokabel-Lernkarte und in einer Nacharbeit-Runde. In einer gewöhnlichen Lernrunde eines Lückentexts fehlt er.
+- Einen Weg „ich weiß es nicht“ gibt es außerhalb der Lernkarte nicht. Das Kind muss etwas Falsches abschicken, um die
+  Lösung zu sehen. Die Karte gilt dann als falsch und kommt in der Runde nicht wieder.
+- Tipp und Erklärung hängen an Feldern, die der Autor füllen muss. Die Übungen aus dem Wochenendplan zum Contrôle
+  tragen sie nur zum Teil; ob Friedrichs konkrete Aufgaben einen Tipp hatten, ist nicht geprüft.
+
+## Die echte Lücke
+
+Die Hilfe ist heute eine Eigenschaft einzelner Typen und einzelner Runden. Es fehlt eine Regel, die für **jede
+geprüfte Karte** gilt: Es gibt immer eine nächste Hilfe, und die letzte Hilfe ist die Auflösung.
+
+## Zielbild
+
+Eine Leiter je Karte, vom Server geführt und gezählt, mit einem Knopf „Hilfe“ in der Arcade:
+
+1. **Denkanstoß** – Regel oder Tipp in Worten (heutiger `Hint`/`RuleHint`).
+2. **Leichtere Form** – dieselbe Aufgabe mit Stütze: Wortanfang und Länge, Buchstabenkästchen, bei Sätzen die Wörter
+   zum Sortieren, zuletzt die Auswahl. Der Server leitet das aus der Lösung ab, der Autor muss nichts pflegen.
+3. **Auflösung mit Erklärung** – die Lösung wird gezeigt, dazu das Warum (Regel, Rechenweg). Das Kind schreibt sie
+   einmal ab, dann geht es weiter. Die Karte zählt nicht als gewusst und kommt am Ende der Runde noch einmal.
+
+Für Mathematik heißt Stufe 2: der Rechenweg Schritt für Schritt (`Steps` zeilenweise aufgedeckt), Stufe 3 das Ergebnis.
+
+Grenzen, die bleiben: Im Abschlusstest und in den Probeklausuren gibt es keine Hilfe (Entscheidung vom 2026-11-05,
+B-544). Die Lösung verlässt den Server erst auf Anfrage, und jede Anfrage wird gestempelt (Muster `HintedOn`, B-223).
+
+## Vorschlag für den Schnitt
+
+| Etappe | Inhalt | Größe (grob) |
+|---|---|---|
+| 1 | **Auflösung als letzte Stufe für alle geprüften Karten:** Knopf „Ich komme nicht weiter“ → Lösung + Erklärung, abschreiben, Karte kommt am Rundenende wieder, keine Münzen, kein Kasten-Abstieg über „falsch“ hinaus. Verallgemeinert das `GaveUp` der Lernkarte. | M |
+| 2 | **Leichter schalten in jeder Lernrunde des Lückentexts**, nicht nur in der Nacharbeit (`EaseFrom` öffnen). | S |
+| 3 | **Leiter für Regelaufgaben und Übersetzung:** Wortanfang + Länge, Kästchen, bei Sätzen Wörter sortieren. Braucht je Typ eine `EaseLadder` und die Facetten dazu; Antworten mit mehreren Wörtern sind der schwierige Teil (heute gilt die Sortier-Stufe nur für Wörter mit 2–12 Buchstaben, B-634). | L |
+| 4 | **Mathematik:** Rechenweg schrittweise vor der Antwort, dann Ergebnis. | M |
+| 5 | **Inhalt nachziehen:** Erklärungen und Rechenwege für die Übungen, die die Söhne gerade spielen (KI-Creator oder von Hand); ein Feld `Explanation` an der Übersetzungs-Aufgabe. | M |
+
+Etappe 1 allein löst „kann ich nicht“ für alle Typen und ist die kleinste Scheibe mit Wirkung. Etappe 2 ist fast
+geschenkt, weil die Leiter schon gebaut ist.
+
+## Fragen an den Vater
+
+1. **Was kostet die Hilfe?** Heute halbiert der Tipp die Münzen der Karte. Vorschlag: Stufe 1 und 2 kosten wie heute
+   die Hälfte, die Auflösung zahlt nichts. Oder soll die Hilfe ganz frei sein, damit er sie auch nimmt?
+2. **Zählt eine Karte mit Auflösung für die Tagespflicht?** Vorschlag: ja, sobald sie beim Wiederkommen am Rundenende
+   ohne Auflösung richtig ist; sonst bleibt sie für morgen offen, ohne Malus allein aus diesem Grund.
+3. **Darf er sofort zur Auflösung springen, oder erst nach einem eigenen Versuch bzw. nach den Hilfen davor?**
+   Vorschlag: erst nach Stufe 1 und 2 oder nach einem falschen Versuch.
+4. **Reihenfolge:** erst Französisch (Etappen 1–3), dann Mathematik (4)? Die Mathearbeit ist am 16.12.
+
+## Verlauf
+
+- **2026-12-07** — angelegt aus der Rückmeldung von Friedrich; Ist-Stand am Code gelesen, Schnitt vorgeschlagen.
+- **2026-12-07** — Freigabe des Vaters im Dialog: „Ja, Etappe 1“ nach den Vorschlägen zu den vier Fragen. `in-arbeit`.
+  **Etappe 1 gebaut** (keine Migration, Vertrag additiv):
+  - `PracticeCard.CanGiveUp`: jede geprüfte Karte einer Lernrunde, die nach einem Atom fragt – nicht die Lernkarte
+    (eigener Ausweg), nicht die Mengen-Liste, nicht der Info-Modus (`PositionPracticeController.CanGiveUp`).
+  - `ReviewDto.GaveUp` gilt jetzt auch dort: Fehlversuch ohne Text (Mitgeschicktes wird verworfen), Lösung und
+    Erklärung bzw. Rechenweg im Ergebnis, keine Münzen, die Karte wird heute nicht mehr gewertet (`LastReviewedAt`)
+    und hängt ans Rundenende (`RepeatsAtEnd`).
+  - Arcade: Knopf „Ich komme nicht weiter“ unter der Antwortfläche; hat die Karte einen Tipp, erscheint er erst nach
+    dem Tipp (Frage 3 – nur in der Oberfläche durchgesetzt, der Server verlangt die Reihenfolge nicht, weil das Aufgeben
+    nichts zahlt).
+  - Tests: `AufgebenTests.cs` (5 Fälle, fünf Mutanten je am eigenen Fall rot gemessen, Debug),
+    `SohnPractice.test.tsx` „Aufgeben mit Auflösung“ (3 Fälle).
+  **Abweichungen vom Vorschlag:**
+  - *Abschreiben:* kein eigener Abschreib-Schritt im Blatt; die Karte kommt am Rundenende wieder und wird dort
+    selbst geschrieben.
+  - *Vokabeln:* das Aufgeben gibt es, aber ohne Wiederholung in der Runde – eine Wiederholung wäre dort eine Lernkarte
+    (`StageAt`), die Runde im Client aber die getippte Karte. Der Karteikasten bringt das Wort wieder.
+  - *Tagespflicht (Frage 2):* unverändert – die Pflicht einer Übung ohne Test misst die durchgespielte Runde
+    (`PlayedRoundMeetsGoalAsync`); die angehängte Karte gehört jetzt zur Runde und muss mitgespielt werden.
+  - *Nacharbeit:* Aufgeben möglich, aber ohne Anhängen – die nächste Runde ist ohnehin die Liste der offenen Aufgaben.
+  **Offen:** Rollengang an der laufenden Arcade (live erst nach dem nächsten Heimnetz-Start mit diesem Stand), E2E-Spec, Etappen 2–5.

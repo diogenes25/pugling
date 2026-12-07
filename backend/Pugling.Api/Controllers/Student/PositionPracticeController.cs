@@ -247,6 +247,16 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         return type.IsLearnCardStage(stage) ? type.EaseLadder[0] : stage;
     }
 
+    /// <summary>
+    /// B-1561: may the child give up this card and be shown its solution? Every checked card of a learn round that is asked
+    /// for one atom - not the learn card (it has its own way out, B-686), not a set-graded list (a miss names no entry),
+    /// and not info mode, whose review returns no outcome. Shared by the card's flag and Review, so the button the child
+    /// sees and the answer the server accepts cannot disagree.
+    /// </summary>
+    private static bool CanGiveUp(IExerciseType type, string configJson, PracticeSession session, int stage) =>
+        session.Mode == PlayMode.Lern && type.IsTypedStage(stage) && !type.IsLearnCardStage(stage)
+        && !type.GradesAsSet(configJson);
+
     /// <summary>A practice session of the position.</summary>
     [HttpGet("{sessionId:int}")]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -347,7 +357,8 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             canEase, session.EasedStages?.ContainsKey(position) == true, PositionPlayService.KeyboardLangOf(exercise),
             SolvedGapsOf(pos, type, session, introduced, items, index, f.GapIndex), f.SetAnswer, f.AnswerFields, f.AnswerPatterns,
             // B-1551: the worked solution only where the card shows its result anyway - never on a card that asks for it.
-            type.IsDisplayOnlyStage(stage) ? item.Steps : null),
+            type.IsDisplayOnlyStage(stage) ? item.Steps : null,
+            CanGiveUp(type, PositionPlayService.ConfigOf(exercise), session, stage)),
             f.Hint);
     }
 
@@ -726,6 +737,10 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         var typed = type.IsTypedStage(stage);
         var displayOnly = type.IsDisplayOnlyStage(stage);
         var selfClaimRung = IsSelfClaimRung(type, dayStage, stage);
+        // B-1561: giving up a checked card is a miss with nothing written - whatever text came along is dropped, so a
+        // client cannot turn "show me the solution" into a graded answer. Anywhere else the flag is not read.
+        var gaveUp = dto.GaveUp && CanGiveUp(type, PositionPlayService.ConfigOf(played), session, stage);
+        if (gaveUp) dto = dto with { GivenAnswer = null };
         // B-635: a card the child made easier is answered with help - it shows right or wrong and the solution, and it
         // neither pays nor finishes the task.
         var eased = position >= 0 && session.EasedStages?.ContainsKey(position) == true;
@@ -771,7 +786,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         // (a second tab), so the server now sees an asked card. Judging the empty "next" as wrong would be unfair and
         // invisible to the child. Narrow on purpose: a word introduced today sits in box 1 anyway, so nothing is lost by
         // not demoting it. Read before the first-contact stamp below, which would make every new atom look like this.
-        var noVerdict = !setMode && !displayOnly && dto.WasKnown is null && string.IsNullOrEmpty(dto.GivenAnswer)
+        var noVerdict = !setMode && !displayOnly && !gaveUp && dto.WasKnown is null && string.IsNullOrEmpty(dto.GivenAnswer)
             && type.IntroductionStageFor(item) is not null
             && prog is { ReviewCount: 0 } && prog.IntroducedAt == session.Day;
         // First contact counts as the introduction - otherwise IntroducedAt/DueOn would stand still for purely
@@ -925,6 +940,17 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             }
         }
 
+        // B-1561: the solution is on the screen now, so the card pays nothing more today - on a position without a box
+        // no miss leaves a stamp, and the repeat below would pay in full for copying it. And it comes back at the end of
+        // the round, as often as it takes; only the card at the cursor grows the round (as the learn card, B-643). A
+        // remediation round is the list of open tasks read again, so it needs no repeat. Nor does a type whose repeats are
+        // learn cards (StageAt): the round would bring back a card of another form than the one given up, and its box
+        // brings the word back anyway.
+        if (gaveUp && prog is not null && User.IsStudent()) prog.LastReviewedAt = now;
+        var repeatsAsLearnCard = type.IntroductionStage is { } learnStage && type.IsLearnCardStage(learnStage);
+        var repeats = gaveUp && position == session.Cursor && !IsRemediationRound(pos, session, type) && !repeatsAsLearnCard;
+        if (repeats) session.Order = [.. session.Order, dto.ItemIndex];
+
         // B-635: a remediation task counts its solutions per stage, and it is done only by a free answer that was right -
         // the stage comes from the session (`eased`), never from what the client sent. Only the child's own answer counts,
         // as only its own encounter introduces (B-433).
@@ -967,7 +993,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         // and give away an entry that is still to be asked for.
         return new ReviewOutcome(wasCorrect, creditedIndex is { } shown ? staged[shown].Answer : null,
             awarded, prog?.Box ?? 0, prog?.DueOn, combo, comboBonus, speedBonus, next, done, misspelled,
-            creditedIndex is { } explained ? staged[explained].Explanation : null, TaskDone: taskDone,
+            creditedIndex is { } explained ? staged[explained].Explanation : null, RepeatsAtEnd: repeats, TaskDone: taskDone,
             CompletionBonus: completionBonus, AccentSlip: accentSlip, Knowledge: knowledge, FieldResults: grade?.Fields,
             PartlyRight: partlyRight,
             // B-1551: how to get there, after a checked miss - free, unlike the hint; a right answer needs no worked solution.

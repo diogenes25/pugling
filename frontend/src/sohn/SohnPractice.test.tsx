@@ -1135,6 +1135,51 @@ describe("SohnPractice nach dem Test", () => {
   });
 });
 
+/** B-1561: jede geprüfte Karte lässt sich aufgeben – die Auflösung ist die letzte Hilfe. */
+describe("SohnPractice, Aufgeben mit Auflösung", () => {
+  beforeEach(async () => { await setLanguage("de"); });
+
+  // Rot, wenn der Knopf das Getippte als Antwort schickte (der Server wertete es) oder `gaveUp` vergäße (ein leerer
+  // Fehlversuch ohne Wiederholung), und wenn die Runde die wiederkehrende Karte nicht anhängte.
+  it("schickt das Aufgeben, zeigt Lösung und Regel und hängt die Karte an", async () => {
+    cards.mockImplementation(() => Promise.resolve([{ ...card(0, "eins"), canGiveUp: true }]));
+    review.mockResolvedValueOnce({ ...outcome(false, "one"), explanation: "Zahlwort", repeatsAtEnd: true });
+    renderPractice();
+    fireEvent.change(await screen.findByRole("textbox"), { target: { value: "on" } });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: de.sohn.practice.giveUp })); });
+
+    expect(review).toHaveBeenCalledWith(expect.anything(), expect.anything(), expect.anything(),
+      { itemIndex: 0, givenAnswer: null, gaveUp: true });
+    const blatt = document.querySelector(".lektion-blatt")!;
+    expect(blatt.textContent).toContain("one");
+    expect(blatt.textContent).toContain("Zahlwort");
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: de.sohn.practice.next })); });
+    expect(screen.getByText(/Karte 2 \/ 2/)).toBeTruthy();
+  });
+
+  // Rot, wenn der Knopf an jeder getippten Karte hinge: der Server läse das Flag dort nicht, und der Knopf täte nichts.
+  it("zeigt den Knopf nur, wo der Server das Aufgeben anbietet", async () => {
+    cards.mockImplementation(() => Promise.resolve([card(0, "eins")]));
+    renderPractice();
+    await screen.findByRole("textbox");
+
+    expect(screen.queryByRole("button", { name: de.sohn.practice.giveUp })).toBeNull();
+  });
+
+  // Erst die Hilfe davor: rot, wenn die Auflösung schon neben einem noch verdeckten Tipp stünde.
+  it("bietet das Aufgeben bei einer Karte mit Tipp erst nach dem Tipp an", async () => {
+    cards.mockImplementation(() => Promise.resolve([{ ...card(0, "eins"), hasHint: true, canGiveUp: true }]));
+    hint.mockResolvedValue({ hint: "beginnt mit o" });
+    renderPractice();
+    const tipp = await screen.findByRole("button", { name: de.sohn.practice.hint });
+    expect(screen.queryByRole("button", { name: de.sohn.practice.giveUp })).toBeNull();
+
+    fireEvent.click(tipp);
+
+    expect(await screen.findByRole("button", { name: de.sohn.practice.giveUp })).toBeTruthy();
+  });
+});
+
 /** B-598: eine aufgegebene Lernkarte kommt einmal ans Ende der Runde. */
 describe("SohnPractice, Lernkarte am Rundenende", () => {
   beforeEach(async () => { await setLanguage("de"); });
