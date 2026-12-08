@@ -630,6 +630,7 @@ export const de = {
       againLockedNoCoins_other: "Noch {{count}} Tagesziele schaffen – danach kannst du Übungen im Bonus-Training wiederholen.",
       againLockedWeekNoCoins_one: "Noch {{count}} Wochenziel offen – danach kannst du Übungen im Bonus-Training wiederholen.",
       againLockedWeekNoCoins_other: "Noch {{count}} Wochenziele offen – danach kannst du Übungen im Bonus-Training wiederholen.",
+      againOwnGoalFirst: "Diese Übung kommt ins Bonus-Training, sobald ihr eigenes Ziel geschafft ist.",
       roundDone: "RUNDE FERTIG!",
       cards_one: "{{count}} Karte",
       cards_other: "{{count}} Karten",

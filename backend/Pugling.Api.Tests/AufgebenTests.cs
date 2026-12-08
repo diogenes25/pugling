@@ -21,7 +21,7 @@ public class AufgebenTests(PuglingWebAppFactory factory) : IClassFixture<Pugling
     /// <paramref name="selfAssessed"/>, two words on the self-assessment stage (rule tasks have no stage to choose); <paramref name="vocabulary"/> types
     /// those two words as free text.
     /// </summary>
-    private async Task<Round> RoundAsync(bool useLeitner, bool selfAssessed = false, bool vocabulary = false)
+    private async Task<Round> RoundAsync(bool useLeitner, bool selfAssessed = false, bool vocabulary = false, bool asSupervisor = false)
     {
         var father = await TestApi.AdultAsync(factory);
         var subjectId = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/creator/subjects",
@@ -59,7 +59,8 @@ public class AufgebenTests(PuglingWebAppFactory factory) : IClassFixture<Pugling
             }));
         var stage = (int)(selfAssessed ? TestStage.SelfAssess : TestStage.FreeText);
         var (planId, positionId) = TestApi.SeedLeitnerPosition(factory, exerciseId, stage, useLeitner: useLeitner);
-        var child = await TestApi.ChildAsync(factory);
+        // The supervisor's catch-up (B-542) plays the same child's round; adult 1 looks after child 1.
+        var child = asSupervisor ? await TestApi.AdultAsync(factory) : await TestApi.ChildAsync(factory);
         var sessionId = await TestApi.StartPositionSessionAsync(child, planId, positionId);
         return new Round(child, planId, positionId, sessionId);
     }
@@ -126,6 +127,28 @@ public class AufgebenTests(PuglingWebAppFactory factory) : IClassFixture<Pugling
         Assert.Equal(0, copied.GetProperty("awarded").GetInt32());
         JsonAssert.False(copied, "repeatsAtEnd");
         JsonAssert.True(copied, "done");
+    }
+
+    /// <summary>
+    /// The same in a supervisor's catch-up: the copied solution pays the child nothing. Red when giving up stamps the card
+    /// for the child's own answer only - the father's repeat would then book coins to the child.
+    /// </summary>
+    [Fact]
+    public async Task Abgeschriebene_Loesung_Im_Nachtrag_Des_Vaters_Zahlt_Nichts()
+    {
+        var r = await RoundAsync(useLeitner: false, asSupervisor: true);
+        var index = (await CurrentCardAsync(r)).GetProperty("itemIndex").GetInt32();
+
+        var gaveUp = await ReviewAsync(r, index, gaveUp: true);
+        JsonAssert.True(gaveUp, "repeatsAtEnd");
+        var other = gaveUp.GetProperty("next").GetProperty("itemIndex").GetInt32();
+        var known = await ReviewAsync(r, other, Answers[other]);
+        var copied = await ReviewAsync(r, index, Answers[index]);
+
+        // The control: the catch-up pays for a card answered without help, so the 0 below is the rule.
+        Assert.True(known.GetProperty("awarded").GetInt32() > 0);
+        JsonAssert.True(copied, "wasCorrect");
+        Assert.Equal(0, copied.GetProperty("awarded").GetInt32());
     }
 
     /// <summary>

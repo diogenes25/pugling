@@ -372,4 +372,24 @@ public class TageskappeTests : IClassFixture<BerlinWebAppFactory>
 
         Assert.Equal(expectedNew, order.Count(i => i >= Words - 5));
     }
+
+    /// <summary>
+    /// A card a supervisor reviewed in a catch-up keeps <c>IntroducedAt</c> empty (B-433) but has a box and a due date: it is
+    /// a review, not a new word. Here it is the longest due card (index 44) and belongs to the 20. Red when the cut sorts by
+    /// <c>IntroducedAt</c> alone - the card then goes behind every learnt card and drops out (24..43 instead of 25..44).
+    /// </summary>
+    [Fact]
+    public async Task Vom_Vater_Wiederholte_Karte_Zaehlt_Als_Wiederholung()
+    {
+        var s = await SetupAsync();
+        Write(db =>
+        {
+            var card = db.PositionItemProgress.Single(p => p.PlanPositionId == s.PositionId && p.ItemIndex == Words - 1);
+            card.IntroducedAt = null;
+            card.ImprintedAt = null;
+            card.ReviewCount = 1;
+        });
+
+        Assert.Equal(Enumerable.Range(25, 20).ToList(), await ServiceRoundAsync(s, Today));
+    }
 }

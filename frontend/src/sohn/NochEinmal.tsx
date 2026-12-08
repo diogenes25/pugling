@@ -18,6 +18,15 @@ import type { ExtraTrainingOverview, OverviewResponse } from "../lib/types";
  * einem Fehlerkasten zu belegen. Ein Tippen startet nie ungefragt eine bezahlte Runde (Entscheidung 2) – der Knopf führt
  * in die Runde, die dort erst startet.
  */
+/**
+ * Zählt das Ziel einer Position zu denen, an denen die Sperre hängt? Dieselbe Auswahl wie `RewardObligations` des Servers:
+ * Tagesziele (auch „bis erledigt“), sobald es welche gibt, sonst jedes Ziel.
+ */
+function zaehltZurSperre(cadence: string, rewardCadence: string): boolean {
+  if (cadence === "None") return false;
+  return rewardCadence === "Weekly" || cadence !== "Weekly";
+}
+
 export function NochEinmal({ planId, positionId }: { planId: number; positionId: number }) {
   const { t } = useTranslation();
   const { childId } = useSohn();
@@ -28,7 +37,8 @@ export function NochEinmal({ planId, positionId }: { planId: number; positionId:
   const o = overview.data;
   const b = bonus.data;
   if (!o || !b) return null;
-  const exerciseId = o.today.positions.find((p) => p.positionId === positionId)?.exerciseId;
+  const position = o.today.positions.find((p) => p.positionId === positionId);
+  const exerciseId = position?.exerciseId;
   // Der Server liefert den Pool auch bei geschlossener Sperre. Liegt die Übung nicht darin (Nicht-Vokabel-Pflicht, B-533
   // Entscheidung 6), versprächen beide Lagen etwas, das nie kommt – also erst der Pool, dann die Sperre.
   const e = b.exercises.find((x) => x.exerciseId === exerciseId);
@@ -44,11 +54,15 @@ export function NochEinmal({ planId, positionId }: { planId: number; positionId:
     const key = b.dailyCoinCap === 0
       ? (woche ? "practice.againLockedWeekNoCoins" : "practice.againLockedNoCoins")
       : (woche ? "practice.againLockedWeek" : "practice.againLocked");
+    // B-1562: ist das Ziel dieser Position selbst noch offen, hält der Server ihre Übung auch nach dem Öffnen aus dem Pool
+    // (sie zahlte sonst die Pflicht-Arbeit) – der Satz sagt das, statt die Übung nach N beliebigen Zielen zu versprechen.
+    const eigenesZielOffen = !!position && zaehltZurSperre(position.cadence, b.rewardCadence) && position.goalMet === false;
     return (
-      <p className="sub" data-testid="noch-einmal">
+      <div data-testid="noch-einmal">
         {/* B-1562: nicht die offenen Ziele, sondern wie viele davon noch fehlen – jedes offene zählt. */}
-        {t(key, { count: b.goalsMissing })}
-      </p>
+        <p className="sub">{t(key, { count: b.goalsMissing })}</p>
+        {eigenesZielOffen && <p className="sub">{t("practice.againOwnGoalFirst")}</p>}
+      </div>
     );
   }
 

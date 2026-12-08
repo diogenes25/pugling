@@ -265,16 +265,24 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
     /// <summary>
     /// B-1561: the steps of the worked solution this card may uncover and how many it has - <c>null</c> steps where the
     /// card has none to give: outside a learn round, on a card that is not asked, or for a type without steps. Shared by
-    /// the card and the "step" call, so the button the child sees and the call it makes cannot disagree.
+    /// the card and the "step" call, so the button the child sees and the call it makes cannot disagree. A card made
+    /// easier has none either: its place holds the eased stage, and a step count written over it would undo the easing.
     /// </summary>
     private static (IReadOnlyList<string>? Steps, int Shown) HelpStepsOf(IExerciseType type, PracticeSession session,
         ContentItem item, int stage, int position)
     {
         if (session.Mode != PlayMode.Lern || !type.IsTypedStage(stage) || type.IsLearnCardStage(stage)
             || type.HelpSteps(item) is not { } steps) return (null, 0);
-        var shown = session.EasedStages?.TryGetValue(position, out var entry) == true && entry < 0 ? -entry : 0;
-        return (steps, Math.Min(shown, steps.Count));
+        if (session.EasedStages?.TryGetValue(position, out var entry) != true) return (steps, 0);
+        return entry < 0 ? (steps, Math.Min(-entry, steps.Count)) : (null, 0);
     }
+
+    /// <summary>
+    /// B-1561: has the child uncovered steps of the worked solution at this place? Such a card is not made easier as well:
+    /// the eased stage would take the place that counts the steps, and the steps would be covered again.
+    /// </summary>
+    private static bool StepsShownAt(PracticeSession session, int position) =>
+        session.EasedStages?.TryGetValue(position, out var entry) == true && entry < 0;
 
     /// <summary>A practice session of the position.</summary>
     [HttpGet("{sessionId:int}")]
@@ -360,7 +368,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         var item = staged[index];
         var f = PositionPlayService.CardFacets(PositionPlayService.ConfigOf(exercise), staged, item, type, stage,
             type.IsTypedStage(stage), session.Id);
-        var canEase = EaseFrom(pos, session, type, baseStage, stage) is { } from
+        var canEase = !StepsShownAt(session, position) && EaseFrom(pos, session, type, baseStage, stage) is { } from
             && PositionPlayService.EasierStage(type, PositionPlayService.ConfigOf(exercise), staged, item, from) is not null;
         var (helpSteps, stepsShown) = HelpStepsOf(type, session, item, stage, position);
         return (new PracticeCard(index, stage, type.Key, f.Prompt,
@@ -660,7 +668,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         var stage = StageAt(type, pos, dayStage, session, introduced, items, position);
         var baseStage = StageAt(type, pos, dayStage, session, introduced, items, position, ignoreEased: true);
         // A remediation task, a learn card's recall (B-643), or a card of a learn round on a type with a ladder (B-1561).
-        if (EaseFrom(pos, session, type, baseStage, stage) is not { } from)
+        if (StepsShownAt(session, position) || EaseFrom(pos, session, type, baseStage, stage) is not { } from)
             return this.ProblemWithCode(ApiErrors.CannotEase, "This card cannot be made easier in this round.");
         var staged = PositionPlayService.AtStage(type, items, type.IsLearnCardStage(baseStage) ? baseStage : stage);
         if (PositionPlayService.EasierStage(type, PositionPlayService.ConfigOf(played), staged, staged[dto.ItemIndex],
@@ -1012,8 +1020,9 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         // the round, as often as it takes; only the card at the cursor grows the round (as the learn card, B-643). A
         // remediation round is the list of open tasks read again, so it needs no repeat. Nor does a type whose repeats are
         // learn cards (StageAt): the round would bring back a card of another form than the one given up, and its box
-        // brings the word back anyway.
-        if (gaveUp && prog is not null && User.IsStudent()) prog.LastReviewedAt = now;
+        // brings the word back anyway. The stamp goes on in a supervisor's catch-up too: a graded hit there stamps the
+        // child's card as well (B-542), and without it the father's copied solution would pay the child in full.
+        if (gaveUp && prog is not null) prog.LastReviewedAt = now;
         var repeatsAsLearnCard = type.IntroductionStage is { } learnStage && type.IsLearnCardStage(learnStage);
         var repeats = gaveUp && position == session.Cursor && !IsRemediationRound(pos, session, type) && !repeatsAsLearnCard;
         if (repeats) session.Order = [.. session.Order, dto.ItemIndex];

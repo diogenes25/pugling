@@ -768,7 +768,7 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
     {
         var room = Math.Max(0, DailyCardCap - reviewedToday);
         var result = new List<(int Index, PositionItemProgress? Prog)>();
-        foreach (var x in due.OrderBy(x => (x.Prog?.IntroducedAt is null) != newFirst)
+        foreach (var x in due.OrderBy(x => NewForCap(x.Prog) != newFirst)
                      .ThenBy(x => x.Prog?.DueOn ?? DateOnly.MinValue).ThenBy(x => x.Index))
         {
             if (x.Prog is { } prog && ReviewedOn(prog, day)) result.Add(x);
@@ -776,6 +776,11 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
         }
         return result;
     }
+
+    // New for the cap: never reviewed. A card a supervisor reviewed in a catch-up keeps IntroducedAt empty (B-433) but has a
+    // box and a due date - it is a review, and sorting it with the new words would hold an overdue card back.
+    private static bool NewForCap(PositionItemProgress? prog) =>
+        prog is null || (prog.IntroducedAt is null && prog.ReviewCount == 0);
 
     /// <summary>
     /// Whether the position's new contents go before its reviews on <paramref name="day"/> (B-1563, decision 2026-12-08):

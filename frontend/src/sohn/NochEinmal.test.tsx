@@ -174,6 +174,26 @@ describe("NochEinmal, Sperre zu", () => {
     expect(screen.getByText(/danach kannst du Übungen im Bonus-Training für Münzen wiederholen/)).toBeTruthy();
   });
 
+  // B-1562: öffnet die Sperre an der Schwelle, bleibt die Übung eines noch offenen Ziels draußen – der Satz sagt das dazu. Rot,
+  // wenn der Hinweis fehlt (Fall 1), bei erfülltem eigenem Ziel trotzdem kommt (Fall 2) oder ein Wochenziel neben Tageszielen
+  // mitzählt, das die Sperre gar nicht trägt (Fall 3).
+  it.each([
+    ["Daily", "Daily", false, true],
+    ["Daily", "Daily", true, false],
+    ["Weekly", "Daily", false, false],
+    ["Weekly", "Weekly", false, true],
+  ])("sagt bei offenem eigenem Ziel, dass die Übung erst danach kommt (%s-Ziel, Sperre %s, erfüllt %s)",
+    async (cadence, rewardCadence, goalMet, hinweis) => {
+      overview.mockResolvedValue({ currentStreak: 0, today: { positions: [
+        { positionId: 6, exerciseId: 99, cadence: "Daily", goalMet: false },
+        { positionId: 5, exerciseId: 42, cadence, goalMet },
+      ] } });
+      extraTraining.mockResolvedValue({ unlocked: false, outstanding: ["A", "B"], goalsMissing: 1, rewardCadence, exercises: [exercise(42, 100)] });
+      await zeige();
+
+      expect(screen.queryByText(/sobald ihr eigenes Ziel geschafft ist/) !== null).toBe(hinweis);
+    });
+
   // Rot, wenn der Block ohne offene Ziele trotzdem „noch 0 offen“ verspricht.
   it("bleibt leer, wenn die Sperre keine offenen Ziele nennt", async () => {
     extraTraining.mockResolvedValue({ unlocked: false, outstanding: [], goalsMissing: 0, rewardCadence: "None", exercises: [exercise(42, 100)] });

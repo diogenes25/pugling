@@ -596,6 +596,7 @@ export const en = {
       againLockedNoCoins_other: "{{count}} more daily goals – after that you can repeat exercises in bonus training.",
       againLockedWeekNoCoins_one: "{{count}} weekly goal still open – after that you can repeat exercises in bonus training.",
       againLockedWeekNoCoins_other: "{{count}} weekly goals still open – after that you can repeat exercises in bonus training.",
+      againOwnGoalFirst: "This exercise joins the bonus training once its own goal is done.",
       roundDone: "ROUND DONE!",
       cards_one: "{{count}} card",
       cards_other: "{{count}} cards",

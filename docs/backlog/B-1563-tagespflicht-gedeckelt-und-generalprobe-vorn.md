@@ -110,3 +110,4 @@ Angriffsplan: Kappe als eine Stelle, die Tagesliste und Lernrunde gleich berechn
 | V8 | backend/Pugling.Api/Controllers/Student/PositionTestsController.cs:200 (Endpunkt reicht Schalter nicht durch) | red | red | erst nach dem API-Test rot |
 
 Gemessen in Debug an `e6526b9a + Arbeitsbaum geändert`, 2026-12-08 16:04 (V8 nachgemessen); Grundlinie danach grün.
+- **2026-12-08** — Code-Review nachgearbeitet: der Schnitt der Kappe hielt eine vom Vater im Nachtrag wiederholte Karte für ein neues Wort (`IntroducedAt` bleibt dort leer, B-433) und stellte sie hinter alle gelernten, obwohl sie überfällig war. Neu gilt als „neu“ nur eine nie wiederholte Karte (`PositionPlayService.NewForCap`: ohne Zeile oder ohne Einführung und ohne Wiederholung). Beleg → `backend/Pugling.Api.Tests/TageskappeTests.cs:382`, rote Probe (Sortierung wieder nach `IntroducedAt`) rot. Die Tagesdosis zählt solche Karten weiter als neu – unverändert, nicht Teil dieser Story.
