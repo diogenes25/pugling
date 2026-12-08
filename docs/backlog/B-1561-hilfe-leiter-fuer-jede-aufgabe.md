@@ -12,7 +12,7 @@ quelle: Rückmeldung von Friedrich an den Vater, 2026-12-07 (Französisch, Gramm
 unverifiziert: false
 grund: ""
 ersetzt_durch: []
-wartet_auf: "Vater: Probe an der Arcade nach dem Heimnetz-Neustart; nach dem Neustart drei Skripte mit PIN einspielen (Regelhinweise und Satz-Erklärungen Französisch, Rechenwege Kapitel III)"
+wartet_auf: "Vater: Probe an der Arcade nach dem Heimnetz-Neustart; Heimnetz-Neustart, dann fünf Skript-Läufe mit PIN (Regelhinweise und Satz-Erklärungen je zwei Datendateien, Rechenwege Kapitel III)"
 ---
 
 # B-1561 · Hilfe-Leiter für jede Aufgabe: Hilfe, noch eine Hilfe, Auflösung, weiter
@@ -219,3 +219,13 @@ geschenkt, weil die Leiter schon gebaut ist.
   bricht dann ohne Änderung ab), dann das Skript mit der PIN des Vaters.
   **Offen in Etappe 5:** Hinweise für Theodors Latein (41 Aufgaben) und Englisch (Übung 22, 16 Aufgaben; 9 Sätze in
   seiner Übersetzung), Friedrichs Englisch-Übung 161 (6 Aufgaben).
+- **2026-12-08 – Etappe 5, Latein und Englisch (vorbereitet, nicht eingespielt):** 63 Regelhinweise in
+  `scripts/regelhinweise-latein-englisch-2026-12-08.json` (Theodor: Latein-Übungen 72–77, 116, 118, 120 mit 41 Aufgaben,
+  Englisch-Übung 22 mit 16; Friedrich: Englisch-Übung 161 mit 6) und 9 Satz-Erklärungen in
+  `scripts/satz-erklaerungen-englisch-2026-12-08.json` (Theodors Übung 23). Die beiden Ladeskripte nehmen dafür
+  `-DataFile`; die Reihe steht jetzt je Übung in der Datendatei, die Sicherung trägt den Namen der Datei.
+  **Probe an einer Kopie der echten Datenbank**, alle vier Datendateien, je zweimal: danach trägt jede Regelaufgabe der
+  aktiven Pläne beider Söhne einen Hinweis (235/235, 22/22, 16/16, 88/88) und jeder der 90 Übersetzungssätze eine
+  Erklärung; der zweite Lauf ändert nichts; Lernstand und Vokabelspeicher unverändert.
+  **Damit ist Etappe 5 inhaltlich fertig vorbereitet.** Offen bleibt nur das Einspielen (fünf Läufe mit der PIN des
+  Vaters, die Satz-Erklärungen und die Rechenwege erst nach dem Heimnetz-Neustart) und die Probe an der Arcade.

@@ -23,19 +23,23 @@
 .PARAMETER BaseUrl
     Vorgabe ist der Heimnetz-Server. Für eine Probe gegen eine Kopie: -BaseUrl http://127.0.0.1:<port>.
 
+.PARAMETER DataFile
+    Andere Datendatei gleicher Form (Vorgabe: die Französisch-Datei neben dem Skript). Die Sicherung trägt ihren Namen.
+
 .PARAMETER Pin
     Nur für die Probe gegen eine Kopie mit Test-PIN. Am echten Server weglassen – dann fragt das Skript verdeckt.
 #>
 param(
     [string]$BaseUrl = 'http://127.0.0.1:5200',
-    [string]$Pin
+    [string]$Pin,
+    [string]$DataFile
 )
 
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\_plan-api.ps1"
 
-$data = Get-Content -Raw -Encoding utf8 "$PSScriptRoot\satz-erklaerungen-franzoesisch-2026-12-08.json" | ConvertFrom-Json
-$seriesId = $data.seriesId
+if (-not $DataFile) { $DataFile = "$PSScriptRoot\satz-erklaerungen-franzoesisch-2026-12-08.json" }
+$data = Get-Content -Raw -Encoding utf8 $DataFile | ConvertFrom-Json
 
 Connect-PuglingApi $BaseUrl $Pin
 
@@ -59,7 +63,7 @@ foreach ($x in $data.exercises) {
 }
 Write-Host "Vorprüfung ok: $($data.exercises.Count) Übungen, $(($data.exercises | ForEach-Object { $_.items.Count } | Measure-Object -Sum).Sum) Sätze."
 
-Backup-RealDatabase $BaseUrl 'satz-erklaerungen-franzoesisch'
+Backup-RealDatabase $BaseUrl ([System.IO.Path]::GetFileNameWithoutExtension($DataFile) -replace '-\d{4}-\d{2}-\d{2}$', '')
 
 # --- Schreiben ------------------------------------------------------------------------------------------------------
 foreach ($x in $data.exercises) {
@@ -86,7 +90,7 @@ foreach ($x in $data.exercises) {
         interestTagIds = @($e.interestTagIds); grammarTopicIds = @($e.grammarTopicIds)
         bookPages = $e.bookPages; buildLevel = $e.buildLevel; buildTargetExerciseId = $e.buildTargetExerciseId
     }
-    $null = Invoke-Api PUT "creator/textbook-series/$seriesId/units/$($x.unitId)/translation/$($x.id)" $body
+    $null = Invoke-Api PUT "creator/textbook-series/$($x.seriesId ?? $data.seriesId)/units/$($x.unitId)/translation/$($x.id)" $body
     Write-Host "Übung $($x.id): $changed Erklärungen geschrieben."
 }
 
@@ -109,4 +113,4 @@ foreach ($x in $data.exercises) {
         throw "Übung $($x.id): Metadaten haben sich verändert."
     }
 }
-Write-Host 'Fertig: jeder Satz der fünf Französisch-Übersetzungen trägt eine Erklärung.'
+Write-Host "Fertig: jeder Satz der $($data.exercises.Count) Übersetzungs-Übungen trägt eine Erklärung."

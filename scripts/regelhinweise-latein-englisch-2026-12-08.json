@@ -1,0 +1,409 @@
+{
+ "exercises": [
+  {
+   "id": 22,
+   "seriesId": 5,
+   "unitId": 7,
+   "title": "Unit 1 · Unregelmäßige Verben im simple past",
+   "taskCount": 16,
+   "hints": [
+    {
+     "index": 0,
+     "prompt": "go",
+     "ruleHint": "Völlig unregelmäßig: ein ganz anderes Wort, es beginnt mit w."
+    },
+    {
+     "index": 1,
+     "prompt": "see",
+     "ruleHint": "Der Vokal wechselt: ee wird zu aw."
+    },
+    {
+     "index": 2,
+     "prompt": "take",
+     "ruleHint": "Der Vokal wechselt zu oo, das e am Ende fällt weg (wie shake → shook)."
+    },
+    {
+     "index": 3,
+     "prompt": "meet",
+     "ruleHint": "ee wird zu einem kurzen e (wie feed → fed)."
+    },
+    {
+     "index": 4,
+     "prompt": "tell",
+     "ruleHint": "Wie sell → sold: e wird zu o, am Ende steht -d."
+    },
+    {
+     "index": 5,
+     "prompt": "know",
+     "ruleHint": "ow wird zu ew (wie grow → grew)."
+    },
+    {
+     "index": 6,
+     "prompt": "think",
+     "ruleHint": "Endet auf -ought (wie bring → brought)."
+    },
+    {
+     "index": 7,
+     "prompt": "buy",
+     "ruleHint": "Endet auf -ought (wie think → thought)."
+    },
+    {
+     "index": 8,
+     "prompt": "catch",
+     "ruleHint": "Endet auf -aught (wie teach → taught)."
+    },
+    {
+     "index": 9,
+     "prompt": "fall",
+     "ruleHint": "a wird zu e, das doppelte l bleibt."
+    },
+    {
+     "index": 10,
+     "prompt": "break",
+     "ruleHint": "ea wird zu o, am Ende steht -e (wie speak → spoke)."
+    },
+    {
+     "index": 11,
+     "prompt": "hold",
+     "ruleHint": "o wird zu e."
+    },
+    {
+     "index": 12,
+     "prompt": "blow",
+     "ruleHint": "ow wird zu ew (wie know → knew)."
+    },
+    {
+     "index": 13,
+     "prompt": "bend",
+     "ruleHint": "Das d am Ende wird zu t (wie send → sent)."
+    },
+    {
+     "index": 14,
+     "prompt": "leave",
+     "ruleHint": "Kurzes e und -ft am Ende; ea und -ve fallen weg."
+    },
+    {
+     "index": 15,
+     "prompt": "come",
+     "ruleHint": "o wird zu a (wie become → became)."
+    }
+   ]
+  },
+  {
+   "id": 72,
+   "seriesId": 7,
+   "unitId": 21,
+   "title": "Lektion 1 · 3. Person Präsens",
+   "taskCount": 12,
+   "hints": [
+    {
+     "index": 2,
+     "prompt": "exspectare – sie (Plural)",
+     "ruleHint": "a-Konjugation: Stamm + nt"
+    },
+    {
+     "index": 4,
+     "prompt": "parere – sie (Plural)",
+     "ruleHint": "e-Konjugation: Stamm (pare-) + nt"
+    },
+    {
+     "index": 5,
+     "prompt": "debere – er/sie/es",
+     "ruleHint": "e-Konjugation: Stamm (debe-) + t"
+    },
+    {
+     "index": 11,
+     "prompt": "spectare – er/sie/es",
+     "ruleHint": "a-Konjugation: Stamm + t"
+    }
+   ]
+  },
+  {
+   "id": 73,
+   "seriesId": 7,
+   "unitId": 21,
+   "title": "Lektion 1 · Nominativ Plural",
+   "taskCount": 8,
+   "hints": [
+    {
+     "index": 1,
+     "prompt": "filia",
+     "ruleHint": "a-Deklination: -a → -ae"
+    },
+    {
+     "index": 3,
+     "prompt": "dominus",
+     "ruleHint": "o-Deklination: -us → -i"
+    },
+    {
+     "index": 4,
+     "prompt": "filius",
+     "ruleHint": "o-Deklination: -us → -i. Das i des Stamms bleibt, darum zwei i."
+    },
+    {
+     "index": 5,
+     "prompt": "avus",
+     "ruleHint": "o-Deklination: -us → -i"
+    }
+   ]
+  },
+  {
+   "id": 74,
+   "seriesId": 7,
+   "unitId": 22,
+   "title": "Lektion 2 · Akkusativ",
+   "taskCount": 10,
+   "hints": [
+    {
+     "index": 2,
+     "prompt": "herba – Akkusativ Singular",
+     "ruleHint": "a-Deklination: -am"
+    },
+    {
+     "index": 3,
+     "prompt": "cibus – Akkusativ Singular",
+     "ruleHint": "o-Deklination: -um"
+    },
+    {
+     "index": 8,
+     "prompt": "filia – Akkusativ Plural",
+     "ruleHint": "a-Deklination: Akkusativ Plural auf -as"
+    }
+   ]
+  },
+  {
+   "id": 75,
+   "seriesId": 7,
+   "unitId": 22,
+   "title": "Lektion 2 · Konsonantische Konjugation",
+   "taskCount": 10,
+   "hints": [
+    {
+     "index": 2,
+     "prompt": "trahere – er/sie/es",
+     "ruleHint": "Stamm trah- + Sprechvokal i + t"
+    },
+    {
+     "index": 3,
+     "prompt": "dicere – sie (Plural)",
+     "ruleHint": "Stamm dic- + u + nt"
+    },
+    {
+     "index": 4,
+     "prompt": "vertere – er/sie/es",
+     "ruleHint": "Stamm vert- + Sprechvokal i + t"
+    },
+    {
+     "index": 5,
+     "prompt": "relinquere – sie (Plural)",
+     "ruleHint": "Stamm relinqu- + u + nt (darum zwei u)"
+    }
+   ]
+  },
+  {
+   "id": 77,
+   "seriesId": 7,
+   "unitId": 23,
+   "title": "Lektion 3 · Vokativ und Imperativ",
+   "taskCount": 12,
+   "hints": [
+    {
+     "index": 1,
+     "prompt": "servus – Vokativ",
+     "ruleHint": "-us wird zu -e"
+    },
+    {
+     "index": 2,
+     "prompt": "dominus – Vokativ",
+     "ruleHint": "-us wird zu -e"
+    },
+    {
+     "index": 6,
+     "prompt": "tacere – Imperativ Singular",
+     "ruleHint": "Imperativ Singular: der bloße Stamm (Infinitiv ohne -re)."
+    },
+    {
+     "index": 7,
+     "prompt": "audire – Imperativ Plural",
+     "ruleHint": "Imperativ Plural: Stamm + te"
+    },
+    {
+     "index": 8,
+     "prompt": "venire – Imperativ Singular",
+     "ruleHint": "Imperativ Singular: der bloße Stamm (Infinitiv ohne -re)."
+    },
+    {
+     "index": 11,
+     "prompt": "vendere – Imperativ Plural",
+     "ruleHint": "Konsonantische Konjugation, Imperativ Plural: Stamm + Sprechvokal i + te"
+    }
+   ]
+  },
+  {
+   "id": 116,
+   "seriesId": 7,
+   "unitId": 28,
+   "title": "Lektion 4 · 3. Deklination: Nominativ und Akkusativ",
+   "taskCount": 11,
+   "hints": [
+    {
+     "index": 4,
+     "prompt": "imperator – Akkusativ Singular",
+     "ruleHint": "m./f.: Akkusativ Singular auf -em"
+    },
+    {
+     "index": 7,
+     "prompt": "frater – Nominativ Plural",
+     "ruleHint": "Nominativ Plural auf -es. Im Stamm fällt das e weg: fratr-"
+    },
+    {
+     "index": 8,
+     "prompt": "soror – Akkusativ Singular",
+     "ruleHint": "m./f.: Akkusativ Singular auf -em"
+    },
+    {
+     "index": 9,
+     "prompt": "pater – Akkusativ Singular",
+     "ruleHint": "Akkusativ Singular auf -em. Im Stamm fällt das e weg: patr-"
+    },
+    {
+     "index": 10,
+     "prompt": "mater – Akkusativ Plural",
+     "ruleHint": "Akkusativ Plural auf -es, wie der Nominativ Plural. Im Stamm fällt das e weg: matr-"
+    }
+   ]
+  },
+  {
+   "id": 118,
+   "seriesId": 7,
+   "unitId": 29,
+   "title": "Lektion 5 · Ablativ",
+   "taskCount": 12,
+   "hints": [
+    {
+     "index": 2,
+     "prompt": "filia – Ablativ Plural",
+     "ruleHint": "a- und o-Deklination: Ablativ Plural auf -is. Das i des Stamms bleibt, darum zwei i."
+    },
+    {
+     "index": 3,
+     "prompt": "donum – Ablativ Singular",
+     "ruleHint": "o-Deklination (auch Neutrum): Ablativ Singular auf -o"
+    },
+    {
+     "index": 4,
+     "prompt": "gladius – Ablativ Plural",
+     "ruleHint": "a- und o-Deklination: Ablativ Plural auf -is. Das i des Stamms bleibt, darum zwei i."
+    },
+    {
+     "index": 7,
+     "prompt": "sacerdos – Ablativ Singular",
+     "ruleHint": "3. Deklination: Ablativ Singular auf -e. Stamm sacerdot-"
+    },
+    {
+     "index": 8,
+     "prompt": "carmen – Ablativ Plural",
+     "ruleHint": "3. Deklination: Ablativ Plural auf -ibus. Stamm carmin-"
+    },
+    {
+     "index": 9,
+     "prompt": "homo – Ablativ Plural",
+     "ruleHint": "3. Deklination: Ablativ Plural auf -ibus. Stamm homin-"
+    },
+    {
+     "index": 11,
+     "prompt": "pax – Ablativ Singular",
+     "ruleHint": "3. Deklination: Ablativ Singular auf -e. Stamm pac-"
+    }
+   ]
+  },
+  {
+   "id": 120,
+   "seriesId": 7,
+   "unitId": 30,
+   "title": "Lektion 6 · Präsens aller Personen und esse",
+   "taskCount": 13,
+   "hints": [
+    {
+     "index": 1,
+     "prompt": "videre – du",
+     "ruleHint": "e-Konjugation: Stamm (vide-) + s"
+    },
+    {
+     "index": 2,
+     "prompt": "audire – ihr",
+     "ruleHint": "i-Konjugation: Stamm (audi-) + tis"
+    },
+    {
+     "index": 3,
+     "prompt": "cantare – du",
+     "ruleHint": "a-Konjugation: Stamm (canta-) + s"
+    },
+    {
+     "index": 4,
+     "prompt": "timere – ihr",
+     "ruleHint": "e-Konjugation: Stamm (time-) + tis"
+    },
+    {
+     "index": 5,
+     "prompt": "dare – wir",
+     "ruleHint": "a-Konjugation: Stamm (da-) + mus"
+    },
+    {
+     "index": 10,
+     "prompt": "esse – du",
+     "ruleHint": "esse ist unregelmäßig. Die 2. Person Singular hat nur zwei Buchstaben – der Anfang von est."
+    },
+    {
+     "index": 11,
+     "prompt": "esse – wir",
+     "ruleHint": "esse ist unregelmäßig. Die Formen mit su-: sum, …, sunt – hier mit der Endung -mus."
+    },
+    {
+     "index": 12,
+     "prompt": "esse – ihr",
+     "ruleHint": "esse ist unregelmäßig. Die Formen mit es-: es, est, … – hier mit der Endung -tis."
+    }
+   ]
+  },
+  {
+   "id": 161,
+   "seriesId": 8,
+   "unitId": 24,
+   "title": "Unit 1 · Zahlen: -teen oder -ty?",
+   "taskCount": 11,
+   "hints": [
+    {
+     "index": 2,
+     "prompt": "14",
+     "ruleHint": "-teen: die Endung ist betont (fourTEEN). four bleibt vollständig."
+    },
+    {
+     "index": 4,
+     "prompt": "15",
+     "ruleHint": "-teen: die Endung ist betont. five wird zu fif-."
+    },
+    {
+     "index": 5,
+     "prompt": "50",
+     "ruleHint": "-ty: die erste Silbe ist betont. five wird zu fif-."
+    },
+    {
+     "index": 6,
+     "prompt": "16",
+     "ruleHint": "-teen: die Endung ist betont (sixTEEN)"
+    },
+    {
+     "index": 7,
+     "prompt": "60",
+     "ruleHint": "-ty: die erste Silbe ist betont (SIXty)"
+    },
+    {
+     "index": 8,
+     "prompt": "18",
+     "ruleHint": "-teen: die Endung ist betont. eight + een – nur ein t."
+    }
+   ]
+  }
+ ]
+}

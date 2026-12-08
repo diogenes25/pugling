@@ -1,0 +1,57 @@
+{
+ "exercises": [
+  {
+   "id": 23,
+   "seriesId": 5,
+   "unitId": 7,
+   "title": "Unit 1 · Small Talk und Wegbeschreibung",
+   "items": [
+    {
+     "source": "Entschuldigung, wie komme ich zum Bahnhof?",
+     "target": "Excuse me, how can I get to the station?",
+     "explanation": "Wie komme ich zu …? = How can I get to …? (get to = hinkommen). Höflich beginnt man mit Excuse me."
+    },
+    {
+     "source": "Geh die Straße entlang und bieg dann links ab.",
+     "target": "Go along the street and then turn left.",
+     "explanation": "go along = entlanggehen; turn left / right = links / rechts abbiegen. Die Befehlsform ist die Grundform des Verbs."
+    },
+    {
+     "source": "Das Museum ist an der Ecke.",
+     "target": "The museum is on the corner.",
+     "explanation": "an der Ecke = on the corner – mit on, nicht at oder in."
+    },
+    {
+     "source": "Nimm die Central Line Richtung Osten.",
+     "target": "Take the Central line eastbound.",
+     "explanation": "Eine U-Bahn-Linie nehmen = take the … line. Richtung Osten = eastbound (auch westbound, northbound, southbound)."
+    },
+    {
+     "source": "Bist du schon einmal hier gewesen?",
+     "target": "Have you been here before?",
+     "explanation": "Erfahrung bis jetzt steht im present perfect: Have you been …? schon einmal = before, am Satzende."
+    },
+    {
+     "source": "Wie lange bleibst du?",
+     "target": "How long are you staying?",
+     "explanation": "Ein geplanter Aufenthalt steht im present progressive: How long are you staying?"
+    },
+    {
+     "source": "Es war schön, mit dir zu reden.",
+     "target": "It was nice to talk to you.",
+     "explanation": "It was nice to + Grundform. reden mit = talk to."
+    },
+    {
+     "source": "Übrigens, ich heiße Lena.",
+     "target": "By the way, my name is Lena.",
+     "explanation": "übrigens = by the way. Ich heiße = my name is (nicht: I call)."
+    },
+    {
+     "source": "Ich würde wirklich gern das London Eye sehen.",
+     "target": "I'd really like to see the London Eye.",
+     "explanation": "Ich würde gern = I'd like to + Grundform (I'd = I would). really steht vor like."
+    }
+   ]
+  }
+ ]
+}
