@@ -12,7 +12,7 @@ quelle: Rückmeldung von Friedrich an den Vater, 2026-12-07 (Französisch, Gramm
 unverifiziert: false
 grund: ""
 ersetzt_durch: []
-wartet_auf: "Vater: Probe an der Arcade nach dem Heimnetz-Neustart; Umfang von Etappe 5 (Bestand geprüft 2026-12-08)"
+wartet_auf: "Vater: Probe an der Arcade nach dem Heimnetz-Neustart; zwei Skripte mit PIN einspielen (Regelhinweise Französisch, Rechenwege Kapitel III)"
 ---
 
 # B-1561 · Hilfe-Leiter für jede Aufgabe: Hilfe, noch eine Hilfe, Auflösung, weiter
@@ -189,3 +189,15 @@ geschenkt, weil die Leiter schon gebaut ist.
     Wortanfänge und Wort-Kacheln (Etappe 3) wirken dort trotzdem.
   - **Lückentext** braucht keinen gepflegten Inhalt: die leichteren Formen (Etappe 2) kommen aus der Lösung selbst.
   - Die leichteren Formen und „Auflösen“ gelten überall; es fehlt nur der erklärende Text bzw. der Weg.
+- **2026-12-08 – Etappe 5, Teil Französisch (vorbereitet, nicht eingespielt):** Für die 102 Regelaufgaben ohne Hinweis
+  in Plan 15 (Übungen 39, 44, 45, 47, 55, 56, 148, 149 ganz; 165, 166, 180, 181 zum Teil) steht je ein Regelhinweis in
+  `scripts/regelhinweise-franzoesisch-2026-12-08.json`; `scripts/regelhinweise-franzoesisch-2026-12-08.ps1` spielt sie
+  über die API ein (Vorprüfung am Wortlaut, Sicherung, Vollersatz, Nachprüfung). Der Hinweis nennt die Regel, nicht die
+  Lösung – er ist auch der Tipp **vor** der Antwort.
+  **Probe an einer Kopie der echten Datenbank** (Port 5391, Test-PIN nur in der Kopie): 133 → 235 von 235 Aufgaben mit
+  Hinweis, zweiter Lauf ändert nichts, `PositionItemProgress` Zeile für Zeile gleich (926 Zeilen). Die echte Datenbank
+  ist unberührt; das Einspielen braucht die PIN des Vaters und keinen Heimnetz-Neustart (das Feld ist alt).
+  **Nebenbefund Mathe:** Die Rechenwege für die Übungen 142–145 liegen seit B-1551 fertig in
+  `scripts/rechenweg-kapitel3-2026-12-06.ps1` – das Skript ist an der echten Datenbank nur noch nicht gelaufen.
+  **Offen in Etappe 5:** Feld `Explanation` an der Übersetzungs-Aufgabe (90 Sätze), Hinweise für Theodors Latein
+  (41 Aufgaben) und Englisch (Übung 22, 16 Aufgaben; Friedrichs Übung 161, 6 Aufgaben).

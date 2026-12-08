@@ -1,0 +1,611 @@
+{
+ "seriesId": 6,
+ "exercises": [
+  {
+   "id": 39,
+   "unitId": 12,
+   "title": "Au début · Verben mit Besonderheit",
+   "taskCount": 8,
+   "hints": [
+    {
+     "index": 0,
+     "prompt": "plonger (nous)",
+     "ruleHint": "Verben auf -ger: vor -ons bleibt ein e stehen, damit das g weich klingt (nous mangeons)."
+    },
+    {
+     "index": 1,
+     "prompt": "nager (nous)",
+     "ruleHint": "Verben auf -ger: vor -ons bleibt ein e stehen, damit das g weich klingt (nous mangeons)."
+    },
+    {
+     "index": 2,
+     "prompt": "préférer (je)",
+     "ruleHint": "préférer: vor einer stummen Endung (je, tu, il, ils) wird das zweite é zu è."
+    },
+    {
+     "index": 3,
+     "prompt": "préférer (nous)",
+     "ruleHint": "préférer: bei nous und vous bleibt é, weil die Endung gesprochen wird."
+    },
+    {
+     "index": 4,
+     "prompt": "préférer (ils)",
+     "ruleHint": "préférer: vor der stummen Endung -ent wird das zweite é zu è."
+    },
+    {
+     "index": 5,
+     "prompt": "apprendre (je)",
+     "ruleHint": "Wie prendre: je endet auf -ds. Vor einem Vokal wird je zu j'."
+    },
+    {
+     "index": 6,
+     "prompt": "apprendre (nous)",
+     "ruleHint": "Wie prendre: im Plural fällt das d weg (nous prenons)."
+    },
+    {
+     "index": 7,
+     "prompt": "apprendre (elles)",
+     "ruleHint": "Wie prendre: bei ils/elles steht ein doppeltes n (ils prennent)."
+    }
+   ]
+  },
+  {
+   "id": 44,
+   "unitId": 13,
+   "title": "Unité 1 · quel, quelle, quels, quelles",
+   "taskCount": 6,
+   "hints": [
+    {
+     "index": 0,
+     "prompt": "___ sport est-ce que tu fais?",
+     "ruleHint": "quel richtet sich nach dem Nomen: quel (m.), quelle (f.), quels (m. Mehrzahl), quelles (f. Mehrzahl). sport ist männlich, Einzahl."
+    },
+    {
+     "index": 1,
+     "prompt": "Tu es dans ___ classe?",
+     "ruleHint": "quel richtet sich nach dem Nomen: quel (m.), quelle (f.), quels (m. Mehrzahl), quelles (f. Mehrzahl). la classe: weiblich, Einzahl."
+    },
+    {
+     "index": 2,
+     "prompt": "___ films est-ce que tu aimes?",
+     "ruleHint": "quel richtet sich nach dem Nomen: quel (m.), quelle (f.), quels (m. Mehrzahl), quelles (f. Mehrzahl). les films: männlich, Mehrzahl."
+    },
+    {
+     "index": 3,
+     "prompt": "___ matières est-ce que tu préfères?",
+     "ruleHint": "quel richtet sich nach dem Nomen: quel (m.), quelle (f.), quels (m. Mehrzahl), quelles (f. Mehrzahl). les matières: weiblich, Mehrzahl."
+    },
+    {
+     "index": 4,
+     "prompt": "Il est ___ heure?",
+     "ruleHint": "quel richtet sich nach dem Nomen: quel (m.), quelle (f.), quels (m. Mehrzahl), quelles (f. Mehrzahl). une heure: weiblich, Einzahl."
+    },
+    {
+     "index": 5,
+     "prompt": "Tu as ___ âge?",
+     "ruleHint": "quel richtet sich nach dem Nomen: quel (m.), quelle (f.), quels (m. Mehrzahl), quelles (f. Mehrzahl). un âge: männlich, Einzahl."
+    }
+   ]
+  },
+  {
+   "id": 45,
+   "unitId": 14,
+   "title": "Unité 2 · Participes passés",
+   "taskCount": 13,
+   "hints": [
+    {
+     "index": 0,
+     "prompt": "être",
+     "ruleHint": "Unregelmäßig: drei Buchstaben, vorn und hinten ein é (j'ai … = ich bin gewesen)."
+    },
+    {
+     "index": 1,
+     "prompt": "avoir",
+     "ruleHint": "Unregelmäßig und sehr kurz: nur zwei Buchstaben, gesprochen wie „ü“."
+    },
+    {
+     "index": 2,
+     "prompt": "voir",
+     "ruleHint": "Unregelmäßig auf -u: vom Verb bleibt nur das v."
+    },
+    {
+     "index": 3,
+     "prompt": "faire",
+     "ruleHint": "Unregelmäßig: sieht aus wie die Präsensform bei il (il …)."
+    },
+    {
+     "index": 4,
+     "prompt": "prendre",
+     "ruleHint": "Unregelmäßig auf -is – nicht auf -u wie attendre."
+    },
+    {
+     "index": 5,
+     "prompt": "comprendre",
+     "ruleHint": "Wie prendre: Endung -is."
+    },
+    {
+     "index": 6,
+     "prompt": "mettre",
+     "ruleHint": "Unregelmäßig auf -is: vom Verb bleibt nur das m."
+    },
+    {
+     "index": 7,
+     "prompt": "lire",
+     "ruleHint": "Unregelmäßig auf -u: vom Verb bleibt nur das l."
+    },
+    {
+     "index": 8,
+     "prompt": "écrire",
+     "ruleHint": "Unregelmäßig auf -it: sieht aus wie die Präsensform bei il (il …)."
+    },
+    {
+     "index": 9,
+     "prompt": "savoir",
+     "ruleHint": "Unregelmäßig auf -u: vom Verb bleibt nur das s."
+    },
+    {
+     "index": 10,
+     "prompt": "connaître",
+     "ruleHint": "Unregelmäßig auf -u: conn + u."
+    },
+    {
+     "index": 11,
+     "prompt": "ouvrir",
+     "ruleHint": "Unregelmäßig auf -ert (wie offrir → offert)."
+    },
+    {
+     "index": 12,
+     "prompt": "répondre",
+     "ruleHint": "Regelmäßig: bei Verben auf -dre wird -re zu -u (vendre → vendu)."
+    }
+   ]
+  },
+  {
+   "id": 47,
+   "unitId": 14,
+   "title": "Unité 2 · Verben auf -dre und voir",
+   "taskCount": 8,
+   "hints": [
+    {
+     "index": 0,
+     "prompt": "répondre (je)",
+     "ruleHint": "Verben auf -dre: je/tu -ds, il/elle -d (keine Endung), nous -dons, vous -dez, ils/elles -dent."
+    },
+    {
+     "index": 1,
+     "prompt": "attendre (il)",
+     "ruleHint": "Verben auf -dre: je/tu -ds, il/elle -d (keine Endung), nous -dons, vous -dez, ils/elles -dent."
+    },
+    {
+     "index": 2,
+     "prompt": "entendre (nous)",
+     "ruleHint": "Verben auf -dre: je/tu -ds, il/elle -d (keine Endung), nous -dons, vous -dez, ils/elles -dent."
+    },
+    {
+     "index": 3,
+     "prompt": "descendre (vous)",
+     "ruleHint": "Verben auf -dre: je/tu -ds, il/elle -d (keine Endung), nous -dons, vous -dez, ils/elles -dent."
+    },
+    {
+     "index": 4,
+     "prompt": "répondre (elles)",
+     "ruleHint": "Verben auf -dre: je/tu -ds, il/elle -d (keine Endung), nous -dons, vous -dez, ils/elles -dent."
+    },
+    {
+     "index": 5,
+     "prompt": "voir (tu)",
+     "ruleHint": "voir: je und tu enden auf -s, il auf -t."
+    },
+    {
+     "index": 6,
+     "prompt": "voir (nous)",
+     "ruleHint": "voir: bei nous und vous wird das i zu y."
+    },
+    {
+     "index": 7,
+     "prompt": "voir (ils)",
+     "ruleHint": "voir: bei ils bleibt das i, Endung -ent."
+    }
+   ]
+  },
+  {
+   "id": 55,
+   "unitId": 17,
+   "title": "Unité 5 · Indirekte Rede und Frage",
+   "taskCount": 6,
+   "hints": [
+    {
+     "index": 0,
+     "prompt": "Léa dit ___ la plage est super.",
+     "ruleHint": "Aussage (dit) → que. Vor einem Konsonanten ohne Apostroph."
+    },
+    {
+     "index": 1,
+     "prompt": "Papa demande ___ on veut une glace.",
+     "ruleHint": "Frage ohne Fragewort (demande) → si = ob."
+    },
+    {
+     "index": 2,
+     "prompt": "Tom dit ___il a faim.",
+     "ruleHint": "Aussage (dit) → que; vor einem Vokal (il) mit Apostroph."
+    },
+    {
+     "index": 3,
+     "prompt": "Maman demande ___il fait froid dehors.",
+     "ruleHint": "Frage (demande) → si; nur vor il und ils wird si verkürzt."
+    },
+    {
+     "index": 4,
+     "prompt": "Je demande ___ elle vient avec nous.",
+     "ruleHint": "Frage (demande) → si. Vor elle wird si nicht verkürzt."
+    },
+    {
+     "index": 5,
+     "prompt": "Ils disent ___ils arrivent demain.",
+     "ruleHint": "Aussage (disent) → que; vor ils mit Apostroph."
+    }
+   ]
+  },
+  {
+   "id": 56,
+   "unitId": 17,
+   "title": "Unité 5 · dire",
+   "taskCount": 6,
+   "hints": [
+    {
+     "index": 0,
+     "prompt": "dire (je)",
+     "ruleHint": "dire: je und tu enden auf -s."
+    },
+    {
+     "index": 1,
+     "prompt": "dire (elle)",
+     "ruleHint": "dire: il/elle endet auf -t."
+    },
+    {
+     "index": 2,
+     "prompt": "dire (nous)",
+     "ruleHint": "dire: im Plural kommt ein s in den Stamm: dis- + -ons."
+    },
+    {
+     "index": 3,
+     "prompt": "dire (vous)",
+     "ruleHint": "Ausnahme: nicht -ez, sondern wie vous faites."
+    },
+    {
+     "index": 4,
+     "prompt": "dire (ils)",
+     "ruleHint": "dire: Stamm dis- + -ent."
+    },
+    {
+     "index": 5,
+     "prompt": "dire (je, passé composé)",
+     "ruleHint": "passé composé mit avoir. Das Partizip von dire sieht aus wie die Präsensform bei il. je wird vor ai zu j'."
+    }
+   ]
+  },
+  {
+   "id": 148,
+   "unitId": 17,
+   "title": "Unité 5 · me, te, nous, vous",
+   "taskCount": 14,
+   "hints": [
+    {
+     "index": 0,
+     "prompt": "Tu ___ vois ? (Siehst du mich?)",
+     "ruleHint": "mich/mir → me, dich/dir → te, uns → nous, euch/Sie → vous. Vor Vokal: m' und t'."
+    },
+    {
+     "index": 1,
+     "prompt": "Ça ___ plaît ? (Gefällt dir das?)",
+     "ruleHint": "mich/mir → me, dich/dir → te, uns → nous, euch/Sie → vous. Vor Vokal: m' und t'."
+    },
+    {
+     "index": 2,
+     "prompt": "Je ___invite. (Ich lade dich ein.)",
+     "ruleHint": "mich/mir → me, dich/dir → te, uns → nous, euch/Sie → vous. Vor Vokal: m' und t'. invite beginnt mit einem Vokal."
+    },
+    {
+     "index": 3,
+     "prompt": "Tu ___aimes ? (Liebst du mich?)",
+     "ruleHint": "mich/mir → me, dich/dir → te, uns → nous, euch/Sie → vous. Vor Vokal: m' und t'. aimes beginnt mit einem Vokal."
+    },
+    {
+     "index": 4,
+     "prompt": "Ça ___ plaît ? (Gefällt euch das?)",
+     "ruleHint": "mich/mir → me, dich/dir → te, uns → nous, euch/Sie → vous. Vor Vokal: m' und t'."
+    },
+    {
+     "index": 5,
+     "prompt": "Tu ___ vois ? (Siehst du uns?)",
+     "ruleHint": "mich/mir → me, dich/dir → te, uns → nous, euch/Sie → vous. Vor Vokal: m' und t'."
+    },
+    {
+     "index": 6,
+     "prompt": "Je ne ___ connais pas, Monsieur Roux. (Ich kenne Sie nicht.)",
+     "ruleHint": "mich/mir → me, dich/dir → te, uns → nous, euch/Sie → vous. Vor Vokal: m' und t'. „Sie“ in der Höflichkeitsform ist vous."
+    },
+    {
+     "index": 7,
+     "prompt": "Ils ___ aident. (Sie helfen uns.)",
+     "ruleHint": "mich/mir → me, dich/dir → te, uns → nous, euch/Sie → vous. Vor Vokal: m' und t'."
+    },
+    {
+     "index": 8,
+     "prompt": "Je veux ___ voir. (Ich will dich sehen.)",
+     "ruleHint": "mich/mir → me, dich/dir → te, uns → nous, euch/Sie → vous. Vor Vokal: m' und t'. Mit Infinitiv steht das Pronomen direkt vor dem Infinitiv."
+    },
+    {
+     "index": 9,
+     "prompt": "Je ne veux pas ___ voir. (Ich will euch nicht sehen.)",
+     "ruleHint": "mich/mir → me, dich/dir → te, uns → nous, euch/Sie → vous. Vor Vokal: m' und t'. Mit Infinitiv steht das Pronomen direkt vor dem Infinitiv."
+    },
+    {
+     "index": 10,
+     "prompt": "Elle ne ___écrit pas. (Sie schreibt mir nicht.)",
+     "ruleHint": "mich/mir → me, dich/dir → te, uns → nous, euch/Sie → vous. Vor Vokal: m' und t'. écrit beginnt mit einem Vokal."
+    },
+    {
+     "index": 11,
+     "prompt": "Papa ___ envoie un message. (Papa schickt uns eine Nachricht.)",
+     "ruleHint": "mich/mir → me, dich/dir → te, uns → nous, euch/Sie → vous. Vor Vokal: m' und t'."
+    },
+    {
+     "index": 12,
+     "prompt": "Je ne ___ vois pas. (Ich sehe dich nicht.)",
+     "ruleHint": "mich/mir → me, dich/dir → te, uns → nous, euch/Sie → vous. Vor Vokal: m' und t'."
+    },
+    {
+     "index": 13,
+     "prompt": "Il ___ téléphone demain. (Er ruft dich morgen an.)",
+     "ruleHint": "mich/mir → me, dich/dir → te, uns → nous, euch/Sie → vous. Vor Vokal: m' und t'."
+    }
+   ]
+  },
+  {
+   "id": 149,
+   "unitId": 17,
+   "title": "Unité 5 · dire und die indirekte Rede",
+   "taskCount": 15,
+   "hints": [
+    {
+     "index": 0,
+     "prompt": "je ___ (dire)",
+     "ruleHint": "dire: je und tu enden auf -s."
+    },
+    {
+     "index": 1,
+     "prompt": "tu ___ (dire)",
+     "ruleHint": "dire: je und tu enden auf -s."
+    },
+    {
+     "index": 2,
+     "prompt": "il ___ (dire)",
+     "ruleHint": "dire: il/elle endet auf -t."
+    },
+    {
+     "index": 3,
+     "prompt": "nous ___ (dire)",
+     "ruleHint": "dire: im Plural kommt ein s in den Stamm: dis- + -ons."
+    },
+    {
+     "index": 4,
+     "prompt": "vous ___ (dire)",
+     "ruleHint": "Ausnahme: nicht -ez, sondern wie vous faites."
+    },
+    {
+     "index": 5,
+     "prompt": "ils ___ (dire)",
+     "ruleHint": "dire: Stamm dis- + -ent."
+    },
+    {
+     "index": 6,
+     "prompt": "Qu'est-ce que vous ___ ? (dire)",
+     "ruleHint": "vous + dire ist eine Ausnahme: nicht -ez, sondern wie vous faites."
+    },
+    {
+     "index": 7,
+     "prompt": "Hier, j'ai ___ une erreur. (dire, participe passé)",
+     "ruleHint": "Das Partizip von dire sieht aus wie die Präsensform bei il."
+    },
+    {
+     "index": 8,
+     "prompt": "Léa demande : « Tu viens ? » → Léa demande ___ tu viens.",
+     "ruleHint": "Frage ohne Fragewort → si = ob."
+    },
+    {
+     "index": 9,
+     "prompt": "Il demande : « Il a faim ? » → Il demande ___il a faim.",
+     "ruleHint": "Frage ohne Fragewort → si; vor il und ils mit Apostroph."
+    },
+    {
+     "index": 10,
+     "prompt": "Elle demande : « Elle peut venir ? » → Elle demande ___ elle peut venir.",
+     "ruleHint": "Frage ohne Fragewort → si. Vor elle wird si nicht verkürzt."
+    },
+    {
+     "index": 11,
+     "prompt": "Max dit : « Il pleut. » → Max dit ___il pleut.",
+     "ruleHint": "Aussage → que; vor einem Vokal (il) mit Apostroph."
+    },
+    {
+     "index": 12,
+     "prompt": "Max dit : « Ça va. » → Max dit ___ ça va.",
+     "ruleHint": "Aussage → que; vor einem Konsonanten ohne Apostroph."
+    },
+    {
+     "index": 13,
+     "prompt": "Il veut savoir : « Où est l'aire de repos ? » → Il veut savoir ___ est l'aire de repos.",
+     "ruleHint": "Frage mit Fragewort: das Fragewort bleibt einfach stehen."
+    },
+    {
+     "index": 14,
+     "prompt": "Elle demande : « Tu es là ? » → Elle demande ___ tu es là.",
+     "ruleHint": "Frage ohne Fragewort → si; vor tu unverkürzt."
+    }
+   ]
+  },
+  {
+   "id": 165,
+   "unitId": 17,
+   "title": "Unité 5 · Verben auf -dre: participe passé",
+   "taskCount": 6,
+   "hints": [
+    {
+     "index": 0,
+     "prompt": "attendre → j'ai ___",
+     "ruleHint": "Regelmäßig: bei Verben auf -dre wird -re zu -u (vendre → vendu)."
+    },
+    {
+     "index": 1,
+     "prompt": "entendre → j'ai ___",
+     "ruleHint": "Regelmäßig: bei Verben auf -dre wird -re zu -u (vendre → vendu)."
+    },
+    {
+     "index": 2,
+     "prompt": "perdre → j'ai ___",
+     "ruleHint": "Regelmäßig: bei Verben auf -dre wird -re zu -u (vendre → vendu)."
+    },
+    {
+     "index": 3,
+     "prompt": "répondre → j'ai ___",
+     "ruleHint": "Regelmäßig: bei Verben auf -dre wird -re zu -u (vendre → vendu)."
+    }
+   ]
+  },
+  {
+   "id": 166,
+   "unitId": 17,
+   "title": "Unité 5 · Fehlerjagd: envoyer, plaire, Plural, Adjektiv",
+   "taskCount": 9,
+   "hints": [
+    {
+     "index": 1,
+     "prompt": "Nous ___ une carte postale. (envoyer)",
+     "ruleHint": "envoyer: bei nous und vous bleibt das y."
+    },
+    {
+     "index": 2,
+     "prompt": "Ils ___ des photos. (envoyer)",
+     "ruleHint": "envoyer: vor der stummen Endung -ent wird y zu i."
+    },
+    {
+     "index": 4,
+     "prompt": "Ces chansons me ___ beaucoup. (plaire)",
+     "ruleHint": "plaire in der Mehrzahl (ces chansons): Stamm plais- + -ent, ohne Zirkumflex."
+    },
+    {
+     "index": 6,
+     "prompt": "Notre gîte est très ___. (schön: joli)",
+     "ruleHint": "le gîte ist männlich, Einzahl: das Adjektiv bekommt kein zusätzliches -e und kein -s."
+    }
+   ]
+  },
+  {
+   "id": 180,
+   "unitId": 17,
+   "title": "Unité 5 · Probeklausur 1 – Grammatik",
+   "taskCount": 30,
+   "hints": [
+    {
+     "index": 21,
+     "prompt": "Nous ___ (espérer) qu'il fait beau demain.",
+     "ruleHint": "espérer: bei nous bleibt é, weil die Endung gesprochen wird."
+    },
+    {
+     "index": 22,
+     "prompt": "Ils ___ (envoyer) une carte postale.",
+     "ruleHint": "envoyer: vor der stummen Endung -ent wird y zu i."
+    },
+    {
+     "index": 23,
+     "prompt": "Tu ___ (préférer) la mer ou la montagne ?",
+     "ruleHint": "préférer: vor der stummen Endung -es wird das zweite é zu è."
+    },
+    {
+     "index": 24,
+     "prompt": "Vous ___ (envoyer) un message à Eva ?",
+     "ruleHint": "envoyer: bei vous bleibt das y, Endung -ez."
+    },
+    {
+     "index": 25,
+     "prompt": "J'___ (espérer) que tu viens.",
+     "ruleHint": "espérer: vor der stummen Endung -e wird das zweite é zu è."
+    },
+    {
+     "index": 26,
+     "prompt": "Max, je ___ (dich/aimer) bien.",
+     "ruleHint": "dich = te, vor Vokal t'. Das Pronomen steht vor dem Verb; aimer endet bei je auf -e."
+    },
+    {
+     "index": 27,
+     "prompt": "Papa, tu ___ (uns/voir) ?",
+     "ruleHint": "uns = nous. Das Pronomen steht vor dem Verb; voir endet bei tu auf -s."
+    },
+    {
+     "index": 28,
+     "prompt": "Ça ne ___ plaît pas. (euch)",
+     "ruleHint": "euch = vous. Das Pronomen steht vor dem Verb, hier gleich hinter ne."
+    },
+    {
+     "index": 29,
+     "prompt": "Vous ___ (dire) toujours la vérité ?",
+     "ruleHint": "vous + dire ist eine Ausnahme: nicht -ez, sondern wie vous faites."
+    }
+   ]
+  },
+  {
+   "id": 181,
+   "unitId": 17,
+   "title": "Unité 5 · Probeklausur 2 – Grammatik",
+   "taskCount": 30,
+   "hints": [
+    {
+     "index": 21,
+     "prompt": "Elles ___ (espérer) gagner le match.",
+     "ruleHint": "espérer: vor der stummen Endung -ent wird das zweite é zu è."
+    },
+    {
+     "index": 22,
+     "prompt": "Nous ___ (envoyer) un message à Paul.",
+     "ruleHint": "envoyer: bei nous bleibt das y, Endung -ons."
+    },
+    {
+     "index": 23,
+     "prompt": "Vous ___ (préférer) le thé ou le café ?",
+     "ruleHint": "préférer: bei vous bleibt é, Endung -ez."
+    },
+    {
+     "index": 24,
+     "prompt": "Elle ___ (envoyer) une photo à sa copine.",
+     "ruleHint": "envoyer: vor der stummen Endung -e wird y zu i."
+    },
+    {
+     "index": 25,
+     "prompt": "Tu ___ (espérer) que je viens ?",
+     "ruleHint": "espérer: vor der stummen Endung -es wird das zweite é zu è."
+    },
+    {
+     "index": 26,
+     "prompt": "Julie, je ___ (dich/inviter) à la fête.",
+     "ruleHint": "dich = te, vor Vokal t'. Das Pronomen steht vor dem Verb; inviter endet bei je auf -e."
+    },
+    {
+     "index": 27,
+     "prompt": "Maman, tu ___ (mich/entendre) ?",
+     "ruleHint": "mich = me, vor Vokal m'. Das Pronomen steht vor dem Verb; entendre endet bei tu auf -ds."
+    },
+    {
+     "index": 28,
+     "prompt": "Le gîte ne ___ plaît pas. (uns)",
+     "ruleHint": "uns = nous. Das Pronomen steht vor dem Verb, hier gleich hinter ne."
+    },
+    {
+     "index": 29,
+     "prompt": "Ils ___ (dire) qu'ils ont faim.",
+     "ruleHint": "dire: Stamm dis- + -ent."
+    }
+   ]
+  }
+ ]
+}
