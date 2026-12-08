@@ -28,7 +28,7 @@ public class TageskappeTests : IClassFixture<BerlinWebAppFactory>
         factory.Clock.FreezeAt(new DateTimeOffset(2026, 11, 30, 12, 0, 0, TimeSpan.Zero));
     }
 
-    private sealed record Setup(HttpClient Child, int ChildId, int PlanId, int PositionId);
+    private sealed record Setup(HttpClient Child, int ChildId, int PlanId, int PositionId, int ExerciseId);
 
     // `newWords`: the highest indices get no progress row - never shown.
     private async Task<Setup> SetupAsync(int newWords = 0)
@@ -59,7 +59,7 @@ public class TageskappeTests : IClassFixture<BerlinWebAppFactory>
                     ImprintedAt = Today.AddDays(-50),
                 });
         });
-        return new Setup(await TestApi.ChildAsync(factory, childId, ChildPin), childId, planId, positionId);
+        return new Setup(await TestApi.ChildAsync(factory, childId, ChildPin), childId, planId, positionId, exerciseId);
     }
 
     private static string Letters(int i) => $"{(char)('a' + i / 26)}{(char)('a' + i % 26)}";
@@ -275,5 +275,101 @@ public class TageskappeTests : IClassFixture<BerlinWebAppFactory>
 
         Assert.Equal(due + expectedNew, portion.Count);
         Assert.Equal(expectedNew, portion.Count(i => i >= due));
+    }
+
+    // A planned class test in the plan's subject `inDays` from today; `withExercise` puts the position's exercise in its bundle.
+    private void ClassTest(Setup s, int inDays, bool withExercise = true, int? window = null) => Write(db =>
+    {
+        var subjectId = db.StudyPlans.Single(p => p.Id == s.PlanId).SubjectId;
+        var test = new Klassenarbeit
+        {
+            ChildId = s.ChildId,
+            SubjectId = subjectId,
+            Title = "Vokabeltest",
+            ScheduledDate = Today.AddDays(inDays),
+            PrepWindowDays = window,
+        };
+        db.Klassenarbeiten.Add(test);
+        db.SaveChanges();
+        if (withExercise)
+            db.KlassenarbeitExercises.Add(new KlassenarbeitExercise { KlassenarbeitId = test.Id, ExerciseId = s.ExerciseId });
+    });
+
+    /// <summary>
+    /// Class-test material comes first in the preparation window: 40 known words due and 5 never shown, the test in three
+    /// days - the round plays the 5 new words and fills the cap with the 15 longest due known ones. Red when the window
+    /// does not switch the order (20..39, no new word) or when the switch lifts the cap (25 cards).
+    /// </summary>
+    [Fact]
+    public async Task Klausurstoff_Im_Fenster_Bringt_Neue_Woerter_Zuerst()
+    {
+        var s = await SetupAsync(newWords: 5);
+        ClassTest(s, inDays: 3);
+
+        Assert.Equal(Enumerable.Range(25, 20).ToList(), await ServiceRoundAsync(s, Today));
+        Assert.Equal(20, await DueCountAsync(s));
+    }
+
+    /// <summary>
+    /// The switch holds only where the rule says: a test whose bundle lacks the exercise, a test outside its window
+    /// (10 days ahead, 7-day default) and a test written today leave reviews first. Red when any planned test in the
+    /// subject switches the order, when the window is ignored, or when the test day itself still counts as preparation.
+    /// </summary>
+    [Theory]
+    [InlineData(3, false, null)]
+    [InlineData(10, true, null)]
+    [InlineData(0, true, null)]
+    [InlineData(3, true, 2)]
+    public async Task Ausserhalb_Von_Fenster_Oder_Buendel_Bleibt_Wiederholung_Zuerst(int inDays, bool withExercise, int? window)
+    {
+        var s = await SetupAsync(newWords: 5);
+        ClassTest(s, inDays, withExercise, window);
+
+        Assert.Equal(Enumerable.Range(20, 20).ToList(), await ServiceRoundAsync(s, Today));
+    }
+
+    /// <summary>
+    /// The day's test follows the round: in the window it asks the dose of new words cold beside the 25 known ones due,
+    /// capped at 20 new. Red when the test portion ignores the switch (no new word with 25 due).
+    /// </summary>
+    [Fact]
+    public void Tagestest_Fragt_Im_Fenster_Neue_Trotz_Rueckstand()
+    {
+        var progress = Enumerable.Range(0, 25).Select(i => new PositionItemProgress
+        {
+            ItemIndex = i,
+            Box = 3,
+            DueOn = Today.AddDays(-1),
+            IntroducedAt = Today.AddDays(-30),
+        }).ToList();
+
+        var portion = PositionPlayService.DailyTestPortion(8, 60, progress, Today, TestLearningDay.Berlin, newFirst: true);
+
+        Assert.Equal(8, portion.Count(i => i >= 25));
+    }
+
+    /// <summary>
+    /// The test endpoint reads the switch too: dose 8, 40 known words due and 5 never shown - with the class test three days
+    /// ahead the day's test asks the 5 new words cold, ten days ahead none. Red when the endpoint does not pass the switch
+    /// to the test portion (no new word in the window).
+    /// </summary>
+    [Theory]
+    [InlineData(3, 5)]
+    [InlineData(10, 0)]
+    public async Task Tagestest_Der_Api_Folgt_Dem_Fenster(int inDays, int expectedNew)
+    {
+        var s = await SetupAsync(newWords: 5);
+        Write(db => db.PlanPositions.Single(p => p.Id == s.PositionId).NewItemsPerDay = 8);
+        ClassTest(s, inDays);
+
+        var res = await s.Child.PostAsJsonAsync(
+            $"/api/v1/student/study-plans/{s.PlanId}/positions/{s.PositionId}/tests", new { });
+        Assert.Equal(HttpStatusCode.Created, res.StatusCode);
+        var id = (await res.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("attemptId").GetInt32();
+        using var scope = factory.Services.CreateScope();
+        var order = scope.ServiceProvider.GetRequiredService<PuglingDbContext>().TestAttempts.AsNoTracking()
+            .Single(x => x.Id == id).Order;
+
+        Assert.Equal(expectedNew, order.Count(i => i >= Words - 5));
     }
 }

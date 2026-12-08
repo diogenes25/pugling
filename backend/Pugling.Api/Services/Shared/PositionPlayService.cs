@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Pugling.Api.Auth;
 using Pugling.Api.Data;
 using Pugling.Api.Errors;
@@ -16,7 +17,7 @@ namespace Pugling.Api.Services.Shared;
 /// instead of per plan – goals and points now hang off the position.
 /// </summary>
 public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver content, ExerciseTypeRegistry registry,
-    IHttpContextAccessor http, LearningDay learningDay)
+    IHttpContextAccessor http, LearningDay learningDay, IOptions<ClassTestPrepOptions> classTestPrep)
 {
     /// <summary>
     /// Cards a Leitner position plays per day at most (B-1563): a backlog of due cards is worked off over days instead of
@@ -651,7 +652,12 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
         // B-1563: the cap sits here, after scope and dose, so the day's list (DueCount), the learn round and the overdue count
         // read one and the same set. Free practice (info) is not played for the record and stays uncapped.
         if (dueOnly && pos.UseLeitner)
-            due = WithinDailyCardCap(due, progress.Values.Count(p => ReviewedOn(p, day)), day);
+        {
+            var reviewedToday = progress.Values.Count(p => ReviewedOn(p, day));
+            // The class-test lookup only matters where the cap cuts - most positions stay below it.
+            var cuts = due.Count(x => x.Prog is not { } p || !ReviewedOn(p, day)) > DailyCardCap - reviewedToday;
+            due = WithinDailyCardCap(due, reviewedToday, day, cuts && await NewContentFirstAsync(pos, day, ct));
+        }
 
         return OrderIndices(due, strategy);
     }
@@ -753,21 +759,44 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
     /// Applies the daily card cap (B-1563): at most <see cref="DailyCardCap"/> cards a day, new ones included. A card already
     /// reviewed today passes - it is a repeat of today's work and already counted - and of the rest only as many as the day
     /// still has room for: learnt cards first, the longest due first, so a backlog is worked off oldest first; new contents
-    /// (already within the dose) fill what is left in the order of the book. Independent of the round's order strategy, so
-    /// every caller cuts the same cards.
+    /// (already within the dose) fill what is left in the order of the book. With <paramref name="newFirst"/> (the content
+    /// of an upcoming class test, <see cref="NewContentFirstAsync"/>) the new contents come first and reviews fill the
+    /// rest. Independent of the round's order strategy, so every caller cuts the same cards.
     /// </summary>
     private List<(int Index, PositionItemProgress? Prog)> WithinDailyCardCap(
-        IEnumerable<(int Index, PositionItemProgress? Prog)> due, int reviewedToday, DateOnly day)
+        IEnumerable<(int Index, PositionItemProgress? Prog)> due, int reviewedToday, DateOnly day, bool newFirst)
     {
         var room = Math.Max(0, DailyCardCap - reviewedToday);
         var result = new List<(int Index, PositionItemProgress? Prog)>();
-        foreach (var x in due.OrderBy(x => x.Prog?.IntroducedAt is null)
+        foreach (var x in due.OrderBy(x => (x.Prog?.IntroducedAt is null) != newFirst)
                      .ThenBy(x => x.Prog?.DueOn ?? DateOnly.MinValue).ThenBy(x => x.Index))
         {
             if (x.Prog is { } prog && ReviewedOn(prog, day)) result.Add(x);
             else if (room-- > 0) result.Add(x);
         }
         return result;
+    }
+
+    /// <summary>
+    /// Whether the position's new contents go before its reviews on <paramref name="day"/> (B-1563, decision 2026-12-08):
+    /// its exercise belongs to a planned class test of the child in the plan's subject whose preparation window is open
+    /// (<see cref="ClassTestPrepService.InWindow(Klassenarbeit, DateOnly, int)"/>). Before a test the words still unseen
+    /// are the gap that costs marks; a review backlog must not hold them back until after the test.
+    /// </summary>
+    public async Task<bool> NewContentFirstAsync(PlanPosition pos, DateOnly day, CancellationToken ct)
+    {
+        var plan = await db.StudyPlans.AsNoTracking().Where(s => s.Id == pos.StudyPlanId)
+            .Select(s => new { s.ChildId, s.SubjectId }).FirstOrDefaultAsync(ct);
+        if (plan?.SubjectId is not { } subjectId) return false;
+        var tests = await db.Klassenarbeiten.AsNoTracking()
+            .Where(k => k.ChildId == plan.ChildId && k.SubjectId == subjectId && k.Status == KlassenarbeitStatus.Planned
+                && k.ScheduledDate > day)
+            .ToListAsync(ct);
+        var open = tests.Where(k => ClassTestPrepService.InWindow(k, day, classTestPrep.Value.DefaultWindowDays))
+            .Select(k => k.Id).ToList();
+        if (open.Count == 0) return false;
+        var bundle = await ClassTestBundle.ExerciseIdsAsync(db, open, ct);
+        return bundle.Contains(pos.ExerciseId) || bundle.Contains(PlayedExerciseId(pos, day));
     }
 
     // Reviewed on the learning day (German time, B-730): the stored instant is UTC.
@@ -792,9 +821,14 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
     /// <para>
     /// The optional set of words met at another position goes last among the new ones (<see cref="TaskDoseAsync"/>).
     /// </para>
+    /// <para>
+    /// <paramref name="newFirst"/>: the position prepares a class test (<see cref="NewContentFirstAsync"/>) - its new
+    /// contents are not held back by the reviews.
+    /// </para>
     /// </summary>
     public static IReadOnlyList<int> DailyTestPortion(int newItemsPerDay, int poolSize,
-        IEnumerable<PositionItemProgress> progress, DateOnly day, LearningDay learningDay, IReadOnlySet<int>? metElsewhere = null)
+        IEnumerable<PositionItemProgress> progress, DateOnly day, LearningDay learningDay, IReadOnlySet<int>? metElsewhere = null,
+        bool newFirst = false)
     {
         var introduced = progress.Where(p => p.IntroducedAt is not null && p.ItemIndex < poolSize).ToList();
         var known = introduced.Select(p => p.ItemIndex).ToHashSet();
@@ -809,7 +843,8 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
             .ToList();
         // B-1563: reviews first - the test asks new words cold only as far as the day's card cap leaves room after the
         // known ones, the same room the learn round has; it must not introduce the words the round held back.
-        room = Math.Min(room, Math.Max(0, DailyCardCap - met.Count));
+        // Before a class test (newFirst) the round plays the new contents first, so the test may ask them all.
+        room = Math.Min(room, newFirst ? DailyCardCap : Math.Max(0, DailyCardCap - met.Count));
         var portion = met
             .Concat(Enumerable.Range(0, poolSize).Where(i => !known.Contains(i))
                 .OrderBy(i => metElsewhere?.Contains(i) == true).ThenBy(i => i).Take(room))

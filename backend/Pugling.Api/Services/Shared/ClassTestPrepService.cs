@@ -64,9 +64,18 @@ public class ClassTestPrepService(PuglingDbContext db, ExerciseContentResolver c
     /// Is <paramref name="today"/> in the test's preparation window? Planned, a window above 0, the test still to come
     /// (on its day nothing is owed any more) and the window begun.
     /// </summary>
-    public bool InWindow(Klassenarbeit k, DateOnly today) =>
-        k.Status == KlassenarbeitStatus.Planned && WindowOf(k) > 0
-        && today < k.ScheduledDate && today >= k.ScheduledDate.AddDays(-WindowOf(k));
+    public bool InWindow(Klassenarbeit k, DateOnly today) => InWindow(k, today, Options.DefaultWindowDays);
+
+    /// <summary>
+    /// The window rule of <see cref="InWindow(Klassenarbeit, DateOnly)"/> for a caller that holds only the configured
+    /// default - the learn engine, which cannot depend on this service (B-1563: new contents of the test first).
+    /// </summary>
+    public static bool InWindow(Klassenarbeit k, DateOnly today, int defaultWindowDays)
+    {
+        var window = k.PrepWindowDays ?? defaultWindowDays;
+        return k.Status == KlassenarbeitStatus.Planned && window > 0
+            && today < k.ScheduledDate && today >= k.ScheduledDate.AddDays(-window);
+    }
 
     /// <summary>The child's active plan in the test's subject, or null (no subject, no active plan in it).</summary>
     private Task<StudyPlan?> PlanForAsync(Klassenarbeit k, CancellationToken ct) =>

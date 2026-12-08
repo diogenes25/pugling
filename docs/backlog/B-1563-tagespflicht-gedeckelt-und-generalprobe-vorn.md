@@ -92,3 +92,21 @@ Angriffsplan: Kappe als eine Stelle, die Tagesliste und Lernrunde gleich berechn
 | K9 | PositionPlayService.cs:768 (neue Wörter an der Kappe vorbei) | red | red |  |
 - **2026-12-08** — Rundgang als Friedrich (Kopie, Stand nach allen Edits): Startseite zeigt je Wortliste höchstens „20 Karten fällig“; Position 202 (24 fällige gelernte + Dosis 16 neue) startet mit „noch 20 Karten“, Sitzung `Order` 20. Nach der Zurücknahme gemessen; vorher zeigte dieselbe Position 36.
 - **2026-12-08** — **Entscheidung (Nutzer): „Wiederholung zuerst“.** Höchstens 20 Karten je Position und Tag, gelernte zuerst, neue füllen den Rest; die Tagesdosis gilt nur, soweit Platz ist. Damit ist Zusatzentscheidung (1) bestätigt. Folgen: `VierWochenTests.cs:147` bewusst angepasst (neue Wörter fallen nur an Tagen mit voller Runde unter die Dosis); der Tagestest fragt neue Wörter nur im Platz der Kappe ab (`PositionPlayService.DailyTestPortion`), sonst hätte er die zurückgehaltenen Wörter eingeführt (zweites Backend-Review) → `TageskappeTests.cs:264`, Mutante K10 rot. Weiter offen: die *bekannten* fälligen Karten fragt der Tagestest ungekappt ab (Zusatzentscheidung 3).
+- **2026-12-08** — **Entscheidung (Nutzer): Vorrang-Regel für Klausurstoff.** Im Vorbereitungsfenster einer geplanten Klassenarbeit (B-752: `PrepWindowDays` oder Vorgabe 7 Tage, der Klausurtag selbst zählt nicht) spielt eine Position, deren Übung im Klausur-Bündel liegt (direkt oder über Tags, `ClassTestBundle`), ihre **neuen Wörter zuerst**; Wiederholungen füllen den Rest. Die Kappe von 20 bleibt. Der Tagestest folgt derselben Regel und fragt im Fenster die Dosis neuer Wörter neben dem Rückstau ab. Gebaut in `PositionPlayService.NewContentFirstAsync` (Fensterregel als statische Überladung `ClassTestPrepService.InWindow`, keine neue Abhängigkeit, keine Migration); die Klausur-Abfrage läuft nur, wo die Kappe überhaupt schneidet. Belege:
+  - Im Fenster neue zuerst, Kappe bleibt → `backend/Pugling.Api.Tests/TageskappeTests.cs:304` – V1, V2, V3.
+  - Übung nicht im Bündel / außerhalb des Fensters / Klausurtag / eigenes Fenster 2 Tage → `TageskappeTests.cs:323` – V4, V6, V7.
+  - Tagestest-Anteil im Fenster → `TageskappeTests.cs:336` – V5; Endpunkt reicht den Schalter durch → `:359` – V8.
+  - Auf der Kopie nicht vorführbar: Friedrichs Contrôle ist heute (8.12.), der Tag selbst liegt nicht im Fenster.
+
+| Mutante | Stelle | erwartet | gemessen | Anmerkung |
+|---|---|---|---|---|
+| V1 | backend/Pugling.Api/Services/Shared/PositionPlayService.cs:771 (Reihenfolge ohne Schalter) | red | red |  |
+| V2 | PositionPlayService.cs:659 (Schalter nie gesetzt) | red | red |  |
+| V3 | PositionPlayService.cs:658 („Kappe schneidet“ nie wahr) | red | red |  |
+| V4 | PositionPlayService.cs:799 (jede Klausur im Fach zählt) | red | red |  |
+| V5 | PositionPlayService.cs:847 (Tagestest ohne Schalter) | red | red |  |
+| V6 | backend/Pugling.Api/Services/Shared/ClassTestPrepService.cs:75 (Vorgabefenster +30) | red | red |  |
+| V7 | ClassTestPrepService.cs:77 (eigenes Fenster ignoriert) | red | red |  |
+| V8 | backend/Pugling.Api/Controllers/Student/PositionTestsController.cs:200 (Endpunkt reicht Schalter nicht durch) | red | red | erst nach dem API-Test rot |
+
+Gemessen in Debug an `e6526b9a + Arbeitsbaum geändert`, 2026-12-08 16:04 (V8 nachgemessen); Grundlinie danach grün.
