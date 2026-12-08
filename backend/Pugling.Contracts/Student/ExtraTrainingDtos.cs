@@ -20,7 +20,7 @@ public enum ExtraForm
 
 /// <summary>
 /// The bonus training of a child for today. <paramref name="Unlocked"/> is false until enough of today's daily goals of all
-/// active plans are met - three, all on a day with fewer, or every goal when no plan has a daily one (B-535/B-611/B-1562; not
+/// active plans are met - three, all on a day with fewer, and at least one in every plan that has one, or every goal when no plan has a daily one (B-535/B-611/B-1562; not
 /// <c>DutyDone</c>, which also counts weekly goals). <paramref name="GoalsMissing"/> says how many more goals open it
 /// (0 when open and with <c>no_plan</c>, where no goal opens it): with the threshold that is fewer than the open goals in <paramref name="Outstanding"/>, any of which counts. <paramref name="LockReason"/>: <c>no_plan</c> or <c>duty_open</c>, with the goals still open in <paramref
 /// name="Outstanding"/> and their kind in <paramref name="RewardCadence"/> (<c>Daily</c>, <c>Weekly</c>, or <c>None</c>

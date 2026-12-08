@@ -516,28 +516,48 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
     }
 
     /// <summary>
-    /// Met daily goals that open the day's rewards (B-1562, replaces "every daily goal" of B-611): a child stuck on a hard
+    /// Met daily goals that open the day's rewards (B-1562, replaces "every daily goal" of B-611; one per plan still counts, <see cref="RewardGoalsMissing"/>): a child stuck on a hard
     /// day still earns the chest with a real share of the work. One chest per day stays the only payout - the goals
     /// themselves pay nothing extra, so meeting them one by one cannot be farmed.
     /// </summary>
     public const int RewardDailyGoalsThreshold = 3;
 
-    /// <summary>
-    /// How many of <paramref name="rewardGoals"/> must be met before the rewards open (B-1562): for daily goals the
-    /// threshold, or all of them on a day with fewer (else such a day could never earn the chest); weekly goals alone keep
-    /// the old rule "all", they are a week's result and not a day's share.
-    /// </summary>
-    public static int RewardGoalsNeeded(IReadOnlyList<PositionStatus> rewardGoals) =>
+    // The share of the threshold rule (B-1562): for daily goals the threshold, or all of them on a day with fewer (else such
+    // a day could never earn the chest); weekly goals alone keep the old rule "all", they are a week's result and not a day's share.
+    private static int ShareNeeded(IReadOnlyList<PositionStatus> rewardGoals) =>
         RewardCadence(rewardGoals) == GoalCadence.Daily
             ? Math.Min(RewardDailyGoalsThreshold, rewardGoals.Count)
             : rewardGoals.Count;
+
+    /// <summary>
+    /// How many more of <paramref name="rewardGoals"/> must be met before the rewards open: the gap to the threshold
+    /// (B-1562), but at least one met daily goal in every plan that has one (B-611, decision 2026-12-08) - otherwise the
+    /// chest would reward the easiest subject while another is not touched at all.
+    /// </summary>
+    public static int RewardGoalsMissing(IReadOnlyList<PositionStatus> rewardGoals)
+    {
+        var byShare = Math.Max(0, ShareNeeded(rewardGoals) - rewardGoals.Count(s => s.GoalMet));
+        if (RewardCadence(rewardGoals) != GoalCadence.Daily) return byShare;
+        var plansUntouched = rewardGoals.GroupBy(s => s.PlanId).Count(g => !g.Any(s => s.GoalMet));
+        return Math.Max(byShare, plansUntouched);
+    }
+
+    /// <summary>
+    /// How many of <paramref name="rewardGoals"/> the rewards need met, read from today's state: the threshold once it
+    /// is reached, else the goals met plus <see cref="RewardGoalsMissing"/> - with a plan still untouched that can exceed
+    /// the threshold (three met in one subject, one missing in the other: four).
+    /// </summary>
+    public static int RewardGoalsNeeded(IReadOnlyList<PositionStatus> rewardGoals) =>
+        RewardGoalsMissing(rewardGoals) is var missing && missing == 0
+            ? ShareNeeded(rewardGoals)
+            : rewardGoals.Count(s => s.GoalMet) + missing;
 
     /// <summary>
     /// Are the day's rewards open (B-1562)? The one place the rule lives: the child's day, a plan's overview and through
     /// them the daily chest and the bonus training read it. A day without reward goals opens nothing.
     /// </summary>
     public static bool RewardsUnlockedBy(IReadOnlyList<PositionStatus> rewardGoals) =>
-        rewardGoals.Count > 0 && rewardGoals.Count(s => s.GoalMet) >= RewardGoalsNeeded(rewardGoals);
+        rewardGoals.Count > 0 && RewardGoalsMissing(rewardGoals) == 0;
 
     /// <summary>
     /// The kind of the reward goals (B-612): <see cref="GoalCadence.Daily"/> when they are the daily goals (a remediation

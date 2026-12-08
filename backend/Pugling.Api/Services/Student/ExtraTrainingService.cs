@@ -12,7 +12,7 @@ namespace Pugling.Api.Services.Student;
 /// The bonus training: extra exercises on the child's current topic that pay coins beyond the day's duty.
 /// <para>
 /// Three rules keep it from becoming a coin farm. It opens only once enough of today's daily goals are met (B-535/B-1562:
-/// three, all on a day with fewer; all goals in a plan without daily ones) - the path comes first, and the exercise of a
+/// three, all on a day with fewer, at least one per plan with daily goals; all goals in a plan without daily ones) - the path comes first, and the exercise of a
 /// daily goal still open stays out of the pool.
 /// Every right card pays - a claimed self-assessment a token 1, choice 1, typed 3 (B-657) - capped per day. And every
 /// further completed run of the same exercise on the same day halves its worth - 100, 50, 25, then 0 % (B-538); the next
@@ -71,7 +71,7 @@ public class ExtraTrainingService(PuglingDbContext db, PositionProgressService p
         var gate = await GateAsync(childId, today, ct);
         if (!gate.Unlocked)
             return Outcome<ExtraRunResponse>.Fail(ApiErrors.ExtraTrainingLocked,
-                "The bonus training opens once the goals it waits for are done: three of today's daily goals (all on a day with fewer), or the weekly goals when no plan has a daily one.");
+                "The bonus training opens once the goals it waits for are done: three of today's daily goals (all on a day with fewer, and at least one in every plan that has one), or the weekly goals when no plan has a daily one.");
 
         var pool = await PoolAsync(childId, gate, ct);
         if (pool.FirstOrDefault(p => p.Row.ExerciseId == exerciseId) is not { } entry)
@@ -178,7 +178,7 @@ public class ExtraTrainingService(PuglingDbContext db, PositionProgressService p
         var gate = await GateAsync(childId, today, ct);
         if (!gate.Unlocked)
             return Outcome<ExtraRunResult>.Fail(ApiErrors.ExtraTrainingLocked,
-                "The bonus training opens once the goals it waits for are done: three of today's daily goals (all on a day with fewer), or the weekly goals when no plan has a daily one.");
+                "The bonus training opens once the goals it waits for are done: three of today's daily goals (all on a day with fewer, and at least one in every plan that has one), or the weekly goals when no plan has a daily one.");
         // B-1562: a run started on another day may belong to an exercise that is an open reward goal today - the pool no
         // longer offers it, and handing it in must not pay the duty's work either.
         if (gate.OpenGoalExercises.Contains(run.ExerciseId))

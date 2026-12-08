@@ -25,7 +25,7 @@ public sealed record ChildPlanDay(StudyPlan Plan, DayOverview Overview);
 /// <param name="RewardGoalsTotal">How many reward goals the day has (the list behind <paramref name="RewardsUnlocked"/>).</param>
 /// <param name="RewardGoalsMet">Of those, the goals met.</param>
 /// <param name="RewardCadence">Their kind (<see cref="PositionProgressService.RewardCadence"/>).</param>
-/// <param name="RewardGoalsNeeded">How many of them must be met to unlock the rewards (<see cref="PositionProgressService.RewardGoalsNeeded"/>).</param>
+/// <param name="RewardGoalsNeeded">How many of them must be met to unlock the rewards, from today's state (<see cref="PositionProgressService.RewardGoalsNeeded"/>).</param>
 public sealed record ChildDayRollup(
     DateOnly Day, IReadOnlyList<ChildPlanDay> Plans, bool DutyDone, int GoalsTotal, int GoalsMet,
     IReadOnlyList<string> Outstanding, IReadOnlyList<string> RewardOutstanding, bool RewardsUnlocked,

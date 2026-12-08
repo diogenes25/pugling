@@ -22,7 +22,7 @@ public record OverviewResponse(int PlanId, string Title, DateOnly StartDate, Dat
 /// <param name="Outstanding">The child-facing lines of the open goals, plan by plan.</param>
 /// <param name="RewardsUnlocked">Enough of the day's reward goals are met: the daily chest and the bonus training open. Reward
 /// goals are the daily goals of all active plans, or every goal when no plan has a daily one; of daily goals three must be met
-/// (all on a day with fewer), of weekly goals alone all (B-1562).</param>
+/// (all on a day with fewer) and at least one in every plan that has one, of weekly goals alone all (B-1562).</param>
 /// <param name="CurrentStreak">Consecutive complete days up to today over all plans (the child's streak).</param>
 /// <param name="Positions">The positions of all active plans, each carrying its plan and subject.</param>
 /// <param name="DailyBox">Today's reward chest.</param>
@@ -30,7 +30,8 @@ public record OverviewResponse(int PlanId, string Title, DateOnly StartDate, Dat
 /// <param name="RewardGoalsMet">Of those, the goals met; the chest's progress bar.</param>
 /// <param name="RewardCadence"><c>Daily</c> when the reward goals are the daily goals, <c>Weekly</c> when there are only
 /// weekly ones, <c>None</c> without any goal - what the child is told still stands before the chest.</param>
-/// <param name="RewardGoalsNeeded">How many reward goals must be met to unlock the rewards (B-1562); the child is told
+/// <param name="RewardGoalsNeeded">How many reward goals must be met to unlock the rewards, read from today's state (B-1562): the
+/// threshold, or more while a plan with daily goals has none met yet (three met in one subject, the other untouched: four). The child is told
 /// "still N goals" as this minus <paramref name="RewardGoalsMet"/>, so no client keeps its own copy of the threshold.</param>
 public record TodayResponse(int ChildId, DateOnly Day, bool DutyDone, int GoalsTotal, int GoalsMet,
     IReadOnlyList<string> Outstanding, bool RewardsUnlocked, int CurrentStreak, IReadOnlyList<PositionStatus> Positions,

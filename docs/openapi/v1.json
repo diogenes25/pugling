@@ -48168,7 +48168,7 @@
             "format": "int32"
           }
         },
-        "description": "The bonus training of a child for today. Unlocked is false until enough of today\u0027s daily goals of all\nactive plans are met - three, all on a day with fewer, or every goal when no plan has a daily one (B-535/B-611/B-1562; not\n\u0060DutyDone\u0060, which also counts weekly goals). GoalsMissing says how many more goals open it\n(0 when open and with \u0060no_plan\u0060, where no goal opens it): with the threshold that is fewer than the open goals in Outstanding, any of which counts. LockReason: \u0060no_plan\u0060 or \u0060duty_open\u0060, with the goals still open in Outstanding and their kind in RewardCadence (\u0060Daily\u0060, \u0060Weekly\u0060, or \u0060None\u0060\nwithout any goal - B-612). CoinsToday counts bonus runs and mixed review rounds together, which share\nDailyCoinCap (B-765); the cap is \u0060null\u0060 when there is none."
+        "description": "The bonus training of a child for today. Unlocked is false until enough of today\u0027s daily goals of all\nactive plans are met - three, all on a day with fewer, and at least one in every plan that has one, or every goal when no plan has a daily one (B-535/B-611/B-1562; not\n\u0060DutyDone\u0060, which also counts weekly goals). GoalsMissing says how many more goals open it\n(0 when open and with \u0060no_plan\u0060, where no goal opens it): with the threshold that is fewer than the open goals in Outstanding, any of which counts. LockReason: \u0060no_plan\u0060 or \u0060duty_open\u0060, with the goals still open in Outstanding and their kind in RewardCadence (\u0060Daily\u0060, \u0060Weekly\u0060, or \u0060None\u0060\nwithout any goal - B-612). CoinsToday counts bonus runs and mixed review rounds together, which share\nDailyCoinCap (B-765); the cap is \u0060null\u0060 when there is none."
       },
       "FeedbackCardCount": {
         "required": [
@@ -58305,7 +58305,7 @@
           },
           "rewardsUnlocked": {
             "type": "boolean",
-            "description": "Enough of the day\u0027s reward goals are met: the daily chest and the bonus training open. Reward\ngoals are the daily goals of all active plans, or every goal when no plan has a daily one; of daily goals three must be met\n(all on a day with fewer), of weekly goals alone all (B-1562)."
+            "description": "Enough of the day\u0027s reward goals are met: the daily chest and the bonus training open. Reward\ngoals are the daily goals of all active plans, or every goal when no plan has a daily one; of daily goals three must be met\n(all on a day with fewer) and at least one in every plan that has one, of weekly goals alone all (B-1562)."
           },
           "currentStreak": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -58355,7 +58355,7 @@
               "integer",
               "string"
             ],
-            "description": "How many reward goals must be met to unlock the rewards (B-1562); the child is told\n\u0022still N goals\u0022 as this minus RewardGoalsMet, so no client keeps its own copy of the threshold.",
+            "description": "How many reward goals must be met to unlock the rewards, read from today\u0027s state (B-1562): the\nthreshold, or more while a plan with daily goals has none met yet (three met in one subject, the other untouched: four). The child is told\n\u0022still N goals\u0022 as this minus RewardGoalsMet, so no client keeps its own copy of the threshold.",
             "format": "int32"
           }
         },

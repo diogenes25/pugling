@@ -393,7 +393,7 @@ export function BonusSection({ child, onSaved }: { child: ChildResponse; onSaved
     <section>
       <h3 className="h-section">Bonus-Training</h3>
       <p className="sub">
-        Sobald genug Tagesziele erfüllt sind (drei, bei weniger Tageszielen alle; Wochenziele zählen dafür nicht – ohne Tagesziele zählen alle Ziele), kann {child.name} Extra-Übungen zum
+        Sobald genug Tagesziele erfüllt sind (drei, bei weniger Tageszielen alle, und in jedem Fach mindestens eins; Wochenziele zählen dafür nicht – ohne Tagesziele zählen alle Ziele), kann {child.name} Extra-Übungen zum
         aktuellen Thema spielen. Münzen gibt es nur für geprüfte Antworten (Tippen bringt mehr als Auswahl); jede weitere
         Runde derselben Übung am selben Tag zahlt die Hälfte der vorigen, die vierte nichts mehr. Vokabeln werden mit jeder
         Runde schwerer.

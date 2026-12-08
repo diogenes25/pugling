@@ -292,4 +292,38 @@ public class BelohnungUeberPlaeneTests(PuglingWebAppFactory factory) : IClassFix
         JsonAssert.False(bonus, "unlocked");
         Assert.Equal("Weekly", bonus.GetProperty("rewardCadence").GetString());
     }
+
+    /// <summary>
+    /// B-1562 with B-611 (decision 2026-12-08): the threshold of three does not let one subject carry the day. Plan A has
+    /// four daily goals, plan B one; three met in A keep chest and bonus shut, name four goals needed and one missing, and
+    /// book no chest. B's goal opens both. Red when the per-plan share is dropped (open at three in A, chest booked) or when
+    /// <c>rewardGoalsNeeded</c> stays the bare threshold (3 instead of 4, the child would read "0 missing" while locked).
+    /// </summary>
+    [Fact]
+    public async Task Drei_Ziele_In_Einem_Fach_Oeffnen_Nicht_Ohne_Das_Andere()
+    {
+        var k = await KidAsync();
+        var (planA, a1) = Plan(k, GoalCadence.Daily);
+        var a2 = AddPosition(planA, GoalCadence.Daily);
+        var a3 = AddPosition(planA, GoalCadence.Daily);
+        AddPosition(planA, GoalCadence.Daily);
+        var (planB, b1) = Plan(k, GoalCadence.Daily);
+
+        foreach (var id in new[] { a1, a2, a3 }) await PassTestAsync(k, planA, id);
+
+        var locked = await TodayAsync(k);
+        JsonAssert.False(locked, "rewardsUnlocked");
+        Assert.Equal(3, locked.GetProperty("rewardGoalsMet").GetInt32());
+        Assert.Equal(4, locked.GetProperty("rewardGoalsNeeded").GetInt32());
+        Assert.Equal(0, ClaimCount(k.ChildId));
+        var lockedBonus = await BonusAsync(k);
+        JsonAssert.False(lockedBonus, "unlocked");
+        Assert.Equal(1, lockedBonus.GetProperty("goalsMissing").GetInt32());
+
+        await PassTestAsync(k, planB, b1);
+
+        JsonAssert.True(await TodayAsync(k), "rewardsUnlocked");
+        JsonAssert.True(await BonusAsync(k), "unlocked");
+        Assert.Equal(1, ClaimCount(k.ChildId));
+    }
 }
