@@ -12,7 +12,7 @@ quelle: Rückmeldung von Friedrich an den Vater, 2026-12-07 (Französisch, Gramm
 unverifiziert: false
 grund: ""
 ersetzt_durch: []
-wartet_auf: "Vater: Probe an der Arcade nach dem Heimnetz-Neustart; Etappen 3–5 offen"
+wartet_auf: "Vater: Probe an der Arcade nach dem Heimnetz-Neustart; Etappen 4–5 offen"
 ---
 
 # B-1561 · Hilfe-Leiter für jede Aufgabe: Hilfe, noch eine Hilfe, Auflösung, weiter
@@ -126,3 +126,27 @@ geschenkt, weil die Leiter schon gebaut ist.
   - Tests: `RemediationPositionTests.cs` – drei Fälle neu bzw. umgeschrieben (Wortkasten-Wächter, Freitext wird
     leichter, Hilfe zahlt nichts; drei Mutanten rot gemessen, Release), `SohnPractice.test.tsx` „mit Hilfe gelöst“.
   **Nicht in dieser Etappe:** Vokabelkarten außerhalb der Lernkarte, Regelaufgaben und Übersetzung (Etappe 3).
+- **2026-12-08** — **Etappe 3 gebaut** auf Zuruf des Vaters („Ja, Etappe 3“), keine Migration, Vertrag additiv
+  (`PracticeCard.WordTiles`):
+  - Regelaufgaben und Übersetzung tragen eine Leiter (`HelpLadderExerciseType`, Stufen `HelpStage`): frei getippt →
+    **Wortanfänge** (Kästchen mit der Länge jedes Worts, der erste Buchstabe jedes Worts ab zwei Buchstaben steht da)
+    → **Sortieren**. Sortiert werden bei einem Satz ab drei Wörtern die Wörter (neue Kacheln `WordTiles`), bei ein
+    oder zwei kurzen Wörtern die Buchstaben (die vorhandenen Kacheln). Eine Antwort, die sich nicht sortieren lässt
+    („l'école“), endet bei den Wortanfängen.
+  - Die Hilfe kommt allein aus der Lösung; der Autor pflegt nichts. Sie zahlt nichts und bewegt keinen Kasten (Regel
+    aus Etappe 2), das Blatt sagt „Mit Hilfe gelöst“.
+  - `EaseFrom` gilt jetzt für jeden Typ mit Leiter außer dem mit Lernkarte (Vokabeln behalten ihre Leiter für die
+    Lernkarte).
+  - Eine Hilfe-Form lässt sich nicht als Stufe einer Position oder Übung setzen (`StageValidation`) – dort zahlte sie
+    voll.
+  - Arcade: `WordTiles.tsx` (antippen, Zurück, Neu anfangen), Arbeitsanweisung „Bring die Wörter in die richtige
+    Reihenfolge“.
+  - Tests: `HilfeLeiterTests.cs` (11 Fälle), Wächter in `AufgebenTests.cs` (Vokabelkarte bleibt ohne „leichter“),
+    `WordTiles.test.tsx` (5 Fälle), `aufgabenform.test.ts`.
+  **Abweichungen vom Vorschlag:**
+  - *Keine Auswahl-Stufe:* für eine Regelaufgabe oder einen Satz gibt es keine gepflegten falschen Antworten; die
+    anderen Aufgaben der Übung als Auswahl wären bei Sätzen keine echte Frage.
+  - *Erstes Wort und Satzzeichen bleiben an den Wort-Kacheln sichtbar* (Großbuchstabe, Punkt). Das verrät Anfang und
+    Ende des Satzes; auf der leichtesten Stufe, die nichts zahlt, ist das gewollt.
+  - *Nur das Üben:* Test, Bonus-Training und Mischrunde kennen die Hilfe-Formen nicht (Entscheidung B-544 bleibt).
+  **Offen:** Rollengang an der laufenden Arcade, E2E-Spec, Etappen 4–5.

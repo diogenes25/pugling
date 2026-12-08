@@ -17,6 +17,8 @@ describe("Antwortart und Arbeitsanweisung", () => {
       [{ choices: ["a", "b"] }, "auswahl", "lektion.choose"],
       [{ letterTiles: ["g", "a", "r", "e"] }, "ordnen", "lektion.order"],
       [{ answerLength: 4 }, "kaestchen", "lektion.boxes"],
+      // B-1561: Wort-Kacheln sind eine eigene Form – „Ordne die Buchstaben“ stünde sonst über ganzen Wörtern.
+      [{ wordTiles: ["suis", "Je", "fatigué."] }, "woerter", "lektion.orderWords"],
       [{}, "freitext", "lektion.write"],
       [{ reveal: "der Bahnhof" }, "selbst", "lektion.self"],
       [{ reveal: "der Bahnhof", displayOnly: true }, "kennenlernen", "lektion.intro"],

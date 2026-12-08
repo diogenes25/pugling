@@ -99,7 +99,7 @@ public sealed class EssayExerciseType : ExerciseTypeBase
 }
 
 /// <summary>Grammar: transformation/rule tasks.</summary>
-public sealed class GrammarExerciseType : ExerciseTypeBase
+public sealed class GrammarExerciseType : HelpLadderExerciseType
 {
     /// <inheritdoc/>
     public override string Key => ExerciseTypeKeys.Grammar;
@@ -123,7 +123,7 @@ public sealed class GrammarExerciseType : ExerciseTypeBase
 }
 
 /// <summary>Translation: sentences with an expected translation (+ alternatives).</summary>
-public sealed class TranslationExerciseType : ExerciseTypeBase
+public sealed class TranslationExerciseType : HelpLadderExerciseType
 {
     /// <inheritdoc/>
     public override string Key => ExerciseTypeKeys.Translation;

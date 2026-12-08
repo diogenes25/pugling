@@ -756,6 +756,10 @@ th.sortable[aria-sort="ascending"] .th-sort, th.sortable[aria-sort="descending"]
 .lettertiles-word, .lettertiles-pool { column-gap: 18px; }
 .lettertiles-wort { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
 .lettertiles-tile { width: 44px; min-width: 44px; height: 46px; padding: 0; font-size: 20px; text-transform: none; }
+/* Wörter ordnen (B-1561): oben der gelegte Satz als Text, darunter die Wort-Kacheln in ihrer eigenen Breite. */
+.wordtiles-satz { min-height: 46px; margin: 0; padding: 8px 14px; font-size: 20px; text-align: center; align-self: stretch;
+  background: #0c0e2c; border: 1.5px solid var(--stroke); border-radius: 10px; color: var(--ink); }
+.wordtiles-tile { min-height: 46px; padding: 0 14px; font-size: 18px; text-transform: none; }
 /* B-66: feste Stellen der Maske (Leer-/Satzzeichen) - reiner Text statt Eingabefeld, optisch aber dieselbe
    Kästchen-Reihe (blasser, kein Rahmen, damit sie sich sichtbar von den tippbaren Feldern unterscheiden). */
 .lbox-fixed { display: flex; align-items: center; justify-content: center; border: none; background: transparent; color: var(--muted); }

@@ -171,6 +171,8 @@ public class AufgebenTests(PuglingWebAppFactory factory) : IClassFixture<Pugling
         var r = await RoundAsync(useLeitner: true, vocabulary: true);
         var card = await CurrentCardAsync(r);
         JsonAssert.True(card, "canGiveUp");
+        // Stage 3 guard: the vocabulary ladder stays with the learn card. Red if every type with a ladder eases every card.
+        JsonAssert.False(card, "canEase");
 
         var outcome = await ReviewAsync(r, card.GetProperty("itemIndex").GetInt32(), gaveUp: true);
 

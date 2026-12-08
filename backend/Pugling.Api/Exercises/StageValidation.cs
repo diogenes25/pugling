@@ -32,9 +32,14 @@ public static class StageValidation
         // B-1551: without a selection a value has no effect - except a display stage, which only the introduction rule may
         // pick (arithmetic). As a day's stage it would show every solution and never ask.
         if (type.StageOptions.Count == 0)
+        {
+            // B-1561: a help form is the child's choice per card and pays nothing; as a day's stage it would pay in full.
+            if (stages.FirstOrDefault(s => s is { } v && type.EaseLadder.Contains(v)) is { } help)
+                return $"Stage {help} is a help form of exercise type '{type.Key}' and cannot be set; leave the stage empty.";
             return stages.FirstOrDefault(s => s is { } v && type.IsDisplayOnlyStage(v)) is { } shown
                 ? $"Stage {shown} is the introduction card of exercise type '{type.Key}' and cannot be set; leave the stage empty."
                 : null;
+        }
 
         foreach (var stage in stages)
         {

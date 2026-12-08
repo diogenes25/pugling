@@ -111,7 +111,7 @@ public record HeartbeatDto(int Seconds, bool Active);
 /// shown anyway, and only while it is shown.
 ///
 /// <c>CanEase</c> (B-635) says the child may make this card easier (<c>POST …/easier</c>): a remediation task, a learn
-/// card's recall, or (B-1561) a cloze card of any learn round, not yet at the easiest form. <c>Eased</c> marks a card
+/// card's recall, or (B-1561) a cloze, rule-task or translation card of any learn round, not yet at the easiest form. <c>Eased</c> marks a card
 /// made easier in this round: an answer to it shows right or wrong and the solution, but it pays nothing, moves no box
 /// and never marks a task done.
 ///
@@ -142,6 +142,11 @@ public record HeartbeatDto(int Seconds, bool Active);
 /// <c>CanGiveUp</c> (B-1561): the child may give up this card (<c>GaveUp</c> in the review) and is shown the solution with
 /// its explanation. Set on every checked card of a learn round that asks for one atom; not on the learn card, which
 /// has its own way out, and not on a set-graded list.
+///
+/// <c>WordTiles</c> (B-1561) are the words of the answer in a shuffled order, on a rule task or translation the child
+/// made easier down to sorting; the child sends the sentence it builds, the words joined by single spaces, as
+/// <c>GivenAnswer</c>. <c>null</c> on every other card. On the rung before, <c>AnswerPattern</c> keeps the first letter
+/// of each word readable.
 /// </summary>
 public record PracticeCard(int ItemIndex, int Stage, string Type, string? Prompt,
     bool HasHint, int? AnswerLength, string? Reveal, IReadOnlyList<string>? Choices, string? AudioUrl,
@@ -153,7 +158,7 @@ public record PracticeCard(int ItemIndex, int Stage, string Type, string? Prompt
     bool LearnCard = false, string? RevealSpeechLang = null, string? RevealAudioUrl = null,
     bool CanEase = false, bool Eased = false, string? KeyboardLang = null, IReadOnlyList<SolvedGap>? SolvedGaps = null,
     bool SetAnswer = false, int? AnswerFields = null, IReadOnlyList<string>? AnswerPatterns = null, string? Steps = null,
-    bool CanGiveUp = false);
+    bool CanGiveUp = false, IReadOnlyList<string>? WordTiles = null);
 
 /// <summary>
 /// The hint of a practice card (B-223), handed out on request. For the child the request is stamped on the card for the

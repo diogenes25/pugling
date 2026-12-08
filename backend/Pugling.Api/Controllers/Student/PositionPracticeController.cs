@@ -238,7 +238,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
     /// <summary>
     /// B-643: the stage a card can be made easier from, or <c>null</c> when it cannot - a remediation task at its stage, or a
     /// learn card in its recall: not eased yet, the recall is the ladder's free-text rung. B-1561: and every card of a learn
-    /// round on a type that plays remediation (the cloze) at its own stage - whether that stage has an easier form is
+    /// round on any other type with a ladder (cloze, rule tasks, translation) at its own stage - whether that stage has an easier form is
     /// <see cref="PositionPlayService.EasierStage"/>'s to say. Shared by the card's flag and the "easier" call, so the
     /// button the child sees and the call it makes cannot disagree.
     /// </summary>
@@ -247,7 +247,8 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         if (IsRemediationRound(pos, session, type)) return stage;
         if (session.Mode != PlayMode.Lern || type.EaseLadder.Count == 0) return null;
         if (type.IsLearnCardStage(baseStage)) return type.IsLearnCardStage(stage) ? type.EaseLadder[0] : stage;
-        return type.SupportsRemediation ? stage : null;
+        // A type with a learn card (vocabulary) keeps its ladder for that card; its checked cards have no easier form.
+        return type.IntroductionStage is { } learn && type.IsLearnCardStage(learn) ? null : stage;
     }
 
     /// <summary>
@@ -361,7 +362,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             SolvedGapsOf(pos, type, session, introduced, items, index, f.GapIndex), f.SetAnswer, f.AnswerFields, f.AnswerPatterns,
             // B-1551: the worked solution only where the card shows its result anyway - never on a card that asks for it.
             type.IsDisplayOnlyStage(stage) ? item.Steps : null,
-            CanGiveUp(type, PositionPlayService.ConfigOf(exercise), session, stage)),
+            CanGiveUp(type, PositionPlayService.ConfigOf(exercise), session, stage), f.WordTiles),
             f.Hint);
     }
 

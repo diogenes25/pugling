@@ -11,13 +11,13 @@ import type { PracticeCard } from "../lib/types";
 /** Die Felder, an denen sich die Form entscheidet. Übungs- und Testkarte tragen sie beide. */
 export type FormKarte = Pick<PracticeCard, "reveal" | "choices" | "letterTiles" | "answerLength" | "audioUrl" | "prompt"
   | "passage" | "decoding" | "cueBox"> & { displayOnly?: boolean; introduction?: boolean; imageUrl?: string | null }
-  & Partial<Pick<PracticeCard, "dictationSpokenAnswer" | "learnCard">>;
+  & Partial<Pick<PracticeCard, "dictationSpokenAnswer" | "learnCard" | "wordTiles">>;
 
-export type Antwortart = "auswahl" | "ordnen" | "kaestchen" | "freitext" | "selbst" | "kennenlernen" | "lernkarte";
+export type Antwortart = "auswahl" | "ordnen" | "woerter" | "kaestchen" | "freitext" | "selbst" | "kennenlernen" | "lernkarte";
 
 /** Schlüssel der Arbeitsanweisung unter `lektion.*`. */
 export type AnweisungKey =
-  | "lektion.choose" | "lektion.order" | "lektion.boxes" | "lektion.cueBox" | "lektion.listen" | "lektion.write"
+  | "lektion.choose" | "lektion.order" | "lektion.orderWords" | "lektion.boxes" | "lektion.cueBox" | "lektion.listen" | "lektion.write"
   | "lektion.self" | "lektion.intro" | "lektion.look" | "lektion.learn";
 
 export interface Aufgabenform {
@@ -44,6 +44,8 @@ function antwortart(karte: FormKarte): Antwortart {
   if (karte.learnCard) return "lernkarte";
   if (karte.reveal != null) return karte.displayOnly ? "kennenlernen" : "selbst";
   if (karte.choices) return "auswahl";
+  // B-1561: die Wörter eines Satzes zum Ordnen – nur auf einer Karte, die das Kind leichter geschaltet hat.
+  if (karte.wordTiles) return "woerter";
   if (karte.letterTiles) return "ordnen";
   if (karte.answerLength) return "kaestchen";
   return "freitext";
@@ -57,6 +59,7 @@ function anweisung(karte: FormKarte, antwort: Antwortart): AnweisungKey {
     case "lernkarte": return "lektion.learn";
     case "auswahl": return "lektion.choose";
     case "ordnen": return "lektion.order";
+    case "woerter": return "lektion.orderWords";
     default:
       // Der Wortkasten und die reine Höraufgabe sagen mehr über die Aufgabe als die Form des Eingabefelds.
       if (hat(karte.cueBox)) return "lektion.cueBox";

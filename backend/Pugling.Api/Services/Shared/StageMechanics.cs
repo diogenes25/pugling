@@ -157,6 +157,33 @@ public static partial class StageMechanics
         return new([.. entry.Select((c, i) => char.IsLetterOrDigit(c) && !accessory[i] ? '_' : c)]);
     }
 
+    /// <summary>
+    /// The letter-box mask with word starts (B-1561): like <see cref="LetterBoxPattern"/>, but the first letter of every
+    /// word of two letters or more stays readable. A word of one letter keeps its box, so the mask always asks something.
+    /// </summary>
+    public static string WordStartPattern(string answer)
+    {
+        var mask = answer.ToCharArray();
+        for (var i = 0; i < mask.Length; i++)
+        {
+            if (!char.IsLetterOrDigit(answer[i])) continue;
+            var start = i == 0 || !char.IsLetterOrDigit(answer[i - 1]);
+            var alone = start && (i + 1 == answer.Length || !char.IsLetterOrDigit(answer[i + 1]));
+            if (!start || alone) mask[i] = '_';
+        }
+        return new(mask);
+    }
+
+    /// <summary>
+    /// The words of an answer in a shuffled order (B-1561), deterministic for one <paramref name="seed"/>. Never the
+    /// answer's own order while another one exists: tiles already in order would ask nothing.
+    /// </summary>
+    public static IReadOnlyList<string> ScrambleWords(IReadOnlyList<string> words, int seed)
+    {
+        var shuffled = ShuffleOptions(words, seed);
+        return shuffled.SequenceEqual(words) && words.Distinct().Count() > 1 ? [.. words.Skip(1), words[0]] : shuffled;
+    }
+
     /// <summary>The longest answer still played as letter tiles (B-05); a longer one becomes letter boxes.</summary>
     public const int MaxScrambleLength = 12;
 

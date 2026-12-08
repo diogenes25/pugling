@@ -184,6 +184,12 @@ public interface IExerciseType
     string? LetterTileSource(ContentItem item, int stage);
 
     /// <summary>
+    /// The words of the answer this stage hands out as tiles to put in order (B-1561), in the answer's own order, or
+    /// <c>null</c>. Like <see cref="LetterTileSource"/> only the source: the shuffle needs the session's seed.
+    /// </summary>
+    IReadOnlyList<string>? WordTiles(ContentItem item, int stage);
+
+    /// <summary>
     /// Does the recording <b>replace</b> the prompt at this stage, instead of accompanying it? Only the type
     /// can answer that, and it cannot be derived from the card: at the vocabulary listening stage showing the
     /// word alongside would turn "listen, then type" into a reading task, while a listening comprehension

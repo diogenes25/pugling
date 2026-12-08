@@ -696,7 +696,8 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
         int stage)
     {
         var f = CardFacets(configJson, items, item, type, stage, type.IsTypedStage(stage), seed: 0);
-        return f.Choices is not null ? "choice" : f.LetterTiles is not null ? "tiles" : f.AnswerLength is not null ? "boxes" : "free";
+        return f.Choices is not null ? "choice" : f.WordTiles is not null ? "words" : f.LetterTiles is not null ? "tiles"
+            : f.AnswerLength is not null ? "boxes" : "free";
     }
 
     /// <summary>
@@ -852,7 +853,7 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
         bool AnyOrder, IReadOnlyList<string>? RevealAlternatives, IReadOnlyList<WordPair>? Decoding,
         string? AnswerPattern, IReadOnlyList<string>? LetterTiles, IReadOnlyList<string>? CueBox,
         string? DictationSpokenAnswer, string? DictationLang, bool SetAnswer, int? AnswerFields,
-        IReadOnlyList<string>? AnswerPatterns)
+        IReadOnlyList<string>? AnswerPatterns, IReadOnlyList<string>? WordTiles)
         CardFacets(string configJson, IReadOnlyList<ContentItem> items, ContentItem item, IExerciseType type,
             int stage, bool typed, int seed)
     {
@@ -930,7 +931,11 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
             // secret - only where the child types (a choice stage answers with a button).
             typed && choices is null && item.NumericSet is not null,
             fields is null ? null : fields.Count,
-            fields is null || answerPattern is null ? null : [.. fields.Select(StageMechanics.EntryLetterBoxPattern)]);
+            fields is null || answerPattern is null ? null : [.. fields.Select(StageMechanics.EntryLetterBoxPattern)],
+            // B-1561: the answer's words to put in order - shuffled per session and card like the letter tiles.
+            typed && type.WordTiles(item, stage) is { } words
+                ? StageMechanics.ScrambleWords(words, unchecked((seed * 397) ^ item.Index))
+                : null);
     }
 
     /// <summary>
@@ -943,7 +948,7 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
         IExerciseType type, int stage)
     {
         if (!type.IsTypedStage(stage) || type.LetterTileSource(item, stage) is not null
-            || type.Choices(configJson, items, item, stage) is not null || type.GradesAsSet(configJson)) return null;
+            || type.WordTiles(item, stage) is not null || type.Choices(configJson, items, item, stage) is not null || type.GradesAsSet(configJson)) return null;
         var parts = item.TypedParts();
         return parts.Count > 1 ? parts : null;
     }

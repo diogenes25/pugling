@@ -284,7 +284,8 @@ Response — `HTTP 200`:
     "answerFields": null,
     "answerPatterns": null,
     "steps": null,
-    "canGiveUp": false
+    "canGiveUp": false,
+    "wordTiles": null
   },
   "done": false,
   "cursor": 0,
@@ -355,7 +356,8 @@ Response — `HTTP 200`:
     "answerFields": null,
     "answerPatterns": null,
     "steps": null,
-    "canGiveUp": false
+    "canGiveUp": false,
+    "wordTiles": null
   },
   "done": false,
   "misspelled": true,
@@ -455,7 +457,8 @@ Response — `HTTP 200`:
     "answerFields": null,
     "answerPatterns": null,
     "steps": null,
-    "canGiveUp": false
+    "canGiveUp": false,
+    "wordTiles": null
   },
   {
     "itemIndex": 1,
@@ -482,8 +485,7 @@ Response — `HTTP 200`:
     "speechLang": null,
     "dictationSpokenAnswer": null,
     "dictationLang": null,
-    "learnCard": false,
-    "revealSpeechL
+    "learnCard": fa
 … (gekürzt)
 ```
 

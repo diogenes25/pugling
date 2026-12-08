@@ -4,6 +4,7 @@ import { Mascot } from "../components/Mascot";
 import { LearningDad } from "../components/LearningDad";
 import { LetterBoxes } from "../components/LetterBoxes";
 import { LetterTiles } from "../components/LetterTiles";
+import { WordTiles } from "../components/WordTiles";
 import { Mengeneingabe } from "./Mengeneingabe";
 import { Antwortfelder } from "./Antwortfelder";
 import { feldAnzahl, hatEingabe, antwortNutzlast, type GetippteAntwort } from "../lib/antwortfelder";
@@ -40,7 +41,7 @@ export type LektionsKarte = Pick<PracticeCard, "itemIndex" | "prompt" | "gapInde
   | "answerFields" | "answerPatterns">
   // Die Testkarte nennt ihren Typ nur optional – und trägt keine Vorlese-Sprache (B-252: nur die Übungskarte).
   & { type?: string | null } & Partial<Pick<PracticeCard, "speechLang" | "dictationSpokenAnswer" | "dictationLang" | "keyboardLang"
-    | "solvedGaps" | "setAnswer">>;
+    | "solvedGaps" | "setAnswer" | "wordTiles">>;
 
 /**
  * Die in der Nacharbeit schon gelösten Lücken, ins Format von `ClozePrompt.filled`. Ohne sie stehen sie als „…“ da, und
@@ -206,6 +207,9 @@ export function Antwortflaeche({ karte, kartenId, wert, onWert, gesperrt, knopf,
         // B-625: je Form ein Feld – Kästchenreihen, wo der Server je Teil eine Maske schickt, sonst Textfelder.
         <Antwortfelder anzahl={felder} masken={karte.answerPatterns?.length === felder ? karte.answerPatterns : null}
           wert={wert} onWert={onWert} onAbschicken={abschicken} gesperrt={gesperrt} feldName={feldName} zeichen={zeichen} />
+      ) : karte.wordTiles ? (
+        // B-1561: die Wörter der Lösung zum Ordnen – die leichteste Form einer Satzaufgabe.
+        <WordTiles tiles={karte.wordTiles} value={wert} onChange={onWert} gesperrt={gesperrt} />
       ) : karte.letterTiles ? (
         <LetterTiles tiles={karte.letterTiles} value={wert} onChange={onWert} onSubmit={abschicken} gesperrt={gesperrt}
           pattern={karte.answerPattern} />
