@@ -12,7 +12,7 @@ quelle: Rückmeldung von Friedrich an den Vater, 2026-12-07 (Französisch, Gramm
 unverifiziert: false
 grund: ""
 ersetzt_durch: []
-wartet_auf: "Vater: Probe an der Arcade nach dem Heimnetz-Neustart; Etappe 5 offen"
+wartet_auf: "Vater: Probe an der Arcade nach dem Heimnetz-Neustart; Umfang von Etappe 5 (Bestand geprüft 2026-12-08)"
 ---
 
 # B-1561 · Hilfe-Leiter für jede Aufgabe: Hilfe, noch eine Hilfe, Auflösung, weiter
@@ -168,3 +168,24 @@ geschenkt, weil die Leiter schon gebaut ist.
   - Die Hilfe ist so gut wie der gepflegte Rechenweg: eine Aufgabe ohne `Steps` bekommt nur die Auflösung. Welche der
     Mathe-Übungen der Söhne einen mehrzeiligen Rechenweg tragen, ist nicht geprüft (Etappe 5).
   **Offen:** Rollengang an der laufenden Arcade, E2E-Spec, Etappe 5.
+- **2026-12-08 – Bestandsprüfung für Etappe 5** (echte `pugling.db`, nur lesend; aktive Pläne von Friedrich und Theodor):
+
+  | Kind · Plan | Typ | Übungen | Aufgaben | davon mit Hilfe-Inhalt |
+  |---|---|---|---|---|
+  | Friedrich · 15 Französisch | Regelaufgaben | 18 | 235 | 133 mit Regelhinweis (6 Übungen vollständig) |
+  | Friedrich · 15 Französisch | Übersetzung | 5 | 81 | 0 – der Typ hat kein Erklärungsfeld |
+  | Friedrich · 16 Englisch | Regelaufgaben | 3 | 22 | 16 (2 Übungen vollständig) |
+  | Friedrich · 19 Mathe | Rechenaufgaben | 4 | 50 | 0 – keine einzige trägt einen Rechenweg |
+  | Theodor · 13 Englisch | Regelaufgaben | 1 | 16 | 0 |
+  | Theodor · 13 Englisch | Übersetzung | 1 | 9 | 0 – kein Feld |
+  | Theodor · 14 Latein | Regelaufgaben | 8 | 88 | 47 (keine Übung vollständig) |
+
+  Lesart:
+  - **Mathe:** Etappe 4 greift bei Friedrich heute nirgends – alle 50 Aufgaben (Übungen 142–145) sind ohne `Steps`.
+    Er bekommt dort nur „Auflösen“. Das ist die größte Lücke.
+  - **Französisch-Regelaufgaben:** ganz ohne Hinweis sind die acht älteren Übungen 39, 44, 45, 47, 55, 56, 148, 149
+    (76 Aufgaben); die Révision-/Leicht-Übungen der Unité 5 sind vollständig, die beiden Probeklausuren je 21 von 30.
+  - **Übersetzung:** 90 Sätze ohne Erklärung; dafür fehlt erst das Feld (`Explanation` an `TranslationItem`).
+    Wortanfänge und Wort-Kacheln (Etappe 3) wirken dort trotzdem.
+  - **Lückentext** braucht keinen gepflegten Inhalt: die leichteren Formen (Etappe 2) kommen aus der Lösung selbst.
+  - Die leichteren Formen und „Auflösen“ gelten überall; es fehlt nur der erklärende Text bzw. der Weg.
