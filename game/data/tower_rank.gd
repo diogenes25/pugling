@@ -25,8 +25,12 @@ extends Resource
 ## Seconds between two shots.
 @export var shot_interval: float = 0.8
 
-## Height the projectile leaves the tower at.
+## Height the projectile leaves the tower at, when the rank has no [member weapon] (a weapon has its own muzzle).
 @export var muzzle_height: float = 3.6
+
+## The weapon on the tower's top that turns to the target and plays the shot: "ballista", "cannon" or "" for none
+## (see [TowerWeapon]). The model's roof gives way to a wooden platform for it.
+@export var weapon: String = ""
 
 ## A shot comes with a muzzle flash, smoke and a recoil of the model (see level/feedback.gd).
 @export var blast: bool = false

@@ -40,8 +40,8 @@ func fire(kind: ProjectileKind, shooter: Projectile.Shooter, from: Vector3, targ
 	projectile.node.position = from
 	projectile.node.scale = Vector3.ONE * kind.size
 	add_child(projectile.node)
-	if kind.burning:
-		projectile.node.add_child(Fx.trail(kind.color))
+	_point(projectile.node, target.node.position + Vector3(0, 1, 0) - from)
+	_add_trails(projectile.node, kind)
 	_flying.append(projectile)
 	return projectile
 
@@ -62,8 +62,7 @@ func fire_aimed(kind: ProjectileKind, shooter: Projectile.Shooter, from: Vector3
 	projectile.node.scale = Vector3.ONE * kind.size
 	add_child(projectile.node)
 	_point(projectile.node, projectile.aim)
-	if kind.burning:
-		projectile.node.add_child(Fx.trail(kind.color))
+	_add_trails(projectile.node, kind)
 	_flying.append(projectile)
 	return projectile
 
@@ -131,6 +130,14 @@ func _fly_aimed(projectile: Projectile, dt: float, enemies: Array[Enemy]) -> Hit
 				hit.at = enemy.node.position + Vector3(0, 1, 0)
 				return hit
 	return null
+
+
+## Hangs the sparks of a burning projectile and the kind's trail on its node.
+static func _add_trails(node: Node3D, kind: ProjectileKind) -> void:
+	if kind.burning:
+		node.add_child(Fx.trail(kind.color))
+	if kind.trail.a > 0.0:
+		node.add_child(Fx.streak(kind.trail))
 
 
 ## Turns a projectile's node so its nose points along [param direction].

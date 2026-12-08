@@ -192,7 +192,8 @@ func _draw_tower(tower: Tower, screen: Vector2) -> void:
 	var near := tower.pos.distance_to(_hero.ground) <= Balance.TOWER_REACH * 1.5
 	if asking:
 		label = tower.target.prompt if is_chosen or near else short_label(tower.target.prompt)
-	var at := _project(Geo.to3(tower.pos, 4.6), screen)
+	# Above the weapon on the tower's top, so the panel does not hide it turning and shooting.
+	var at := _project(Geo.to3(tower.pos, 5.4), screen)
 	if _inside(at, screen, 40.0):
 		var font_size := 26 if is_chosen or near else 22
 		var width := maxf(130, _font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 34)

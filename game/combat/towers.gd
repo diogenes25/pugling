@@ -18,6 +18,12 @@ class Shot:
 ## The towers, in the order of the map's tower spots, and the castle last.
 var all: Array[Tower] = []
 
+## Height of the walls of the pack's tower models without their roof, in model units: the weapon stands there.
+const WALL_TOP: float = 1.5
+
+## The weapon is drawn larger than the tower would carry it, so it reads from the camera high above.
+const WEAPON_SCALE: float = 1.5
+
 ## The castle as a tower, or null.
 var castle: Tower
 
@@ -55,12 +61,16 @@ func setup(def: LevelDef, map: MapInfo, kind: TowerKind, next_target: Callable, 
 func shoot(dt: float, enemies: Enemies, projectiles: Projectiles, wave: int = 0) -> Array[Shot]:
 	var shots: Array[Shot] = []
 	for tower: Tower in all:
-		if not tower.reload.tick(dt) or tower.ammo.empty():
+		var loaded := tower.reload.tick(dt)
+		var enemy := enemies.foremost(tower.pos, tower.kind.attack_range)
+		# The weapon follows its skeleton while it reloads, so the turn is seen before the shot.
+		if tower.weapon != null:
+			if enemy != null:
+				tower.weapon.aim(enemy.node.position)
+			tower.weapon.turn(dt)
+		if not loaded or tower.ammo.empty() or enemy == null:
 			continue
 		if tower == castle and wave < castle_from_wave:
-			continue
-		var enemy := enemies.foremost(tower.pos, tower.kind.attack_range)
-		if enemy == null:
 			continue
 		var rank := tower.current()
 		tower.reload.start(rank.shot_interval)
@@ -70,11 +80,14 @@ func shoot(dt: float, enemies: Enemies, projectiles: Projectiles, wave: int = 0)
 		for i: int in rank.volley - 1:
 			var next := enemies.foremost(tower.pos, tower.kind.attack_range, aimed)
 			aimed.append(next if next != null else enemy)
+		var muzzle := Geo.to3(tower.pos, rank.muzzle_height)
+		if tower.weapon != null:
+			tower.weapon.fire(rank.shot_interval)
+			muzzle = tower.weapon.muzzle()
 		for target: Enemy in aimed:
 			var shot := Shot.new()
 			shot.tower = tower
-			shot.projectile = projectiles.fire(rank.shot, Projectile.Shooter.TOWER, Geo.to3(tower.pos, rank.muzzle_height), target,
-					tower.level.damage_bonus())
+			shot.projectile = projectiles.fire(rank.shot, Projectile.Shooter.TOWER, muzzle, target, tower.level.damage_bonus())
 			shot.projectile.tower = tower
 			shots.append(shot)
 	return shots
@@ -133,6 +146,22 @@ func _dress(tower: Tower) -> void:
 	tower.model.position = Geo.to3(tower.pos)
 	tower.model.scale = Vector3.ONE * rank.model_scale
 	add_child(tower.model)
+	tower.weapon = _arm(tower.model, rank.weapon)
 	if rank.glow and tower.glow == null:
 		tower.glow = Fx.ring(Geo.to3(tower.pos, 0.1), 1.8, Color(UiKit.GOLD, 0.8))
 		add_child(tower.glow)
+
+
+## Puts the rank's weapon on the model's top, on a wooden platform where the roof was; returns it, or null when the
+## rank has none.
+static func _arm(model: Node3D, weapon: String) -> TowerWeapon:
+	var armed := TowerWeapon.build(weapon)
+	if armed == null:
+		return null
+	for part: Node in model.find_children("*_top_*", "MeshInstance3D", true, false):
+		(part as MeshInstance3D).visible = false
+	TowerWeapon.cylinder(model, 0.5, 0.5, 0.08, Vector3(0, WALL_TOP, 0), TowerWeapon.DARK_WOOD)
+	armed.position = Vector3(0, WALL_TOP + 0.04, 0)
+	armed.scale = Vector3.ONE * WEAPON_SCALE
+	model.add_child(armed)
+	return armed

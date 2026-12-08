@@ -29,6 +29,8 @@ var _blasts: int = 0
 var _pauses: Array[bool] = []
 var _min_book_gap: float = INF
 var _highest_boulder: float = 0.0
+## Where the first stone of a scenario left its tower.
+var _boulder_start: float = INF
 var _blinked: bool = false
 var _boulders_landed: int = 0
 var _fired: Dictionary[Tower, int] = {}
@@ -64,6 +66,7 @@ func _ready() -> void:
 	await _word_cap()
 	await _store()
 	await _tower_ranks()
+	await _tower_weapons()
 	await _castle_tower()
 	await _special_enemies()
 	await _hero_level_and_skin()
@@ -785,8 +788,9 @@ func _tower_ranks() -> void:
 		_level.tally.lives = 10
 		waited += get_process_delta_time()
 		await get_tree().process_frame
-	_check("Steinturm: wirft im Bogen (höchster Punkt %.1f über Mündung %.1f)" % [_highest_boulder, tower.current().muzzle_height],
-			_highest_boulder > tower.current().muzzle_height + 1.0 and _shots.has("boulder"))
+	# The cannon shoots flatter than the catapults, but still in a bow (red if the ball flew a straight line down).
+	_check("Steinturm: feuert die Kugel im flachen Bogen (höchster Punkt %.1f über Mündung %.1f)" % [_highest_boulder,
+			_boulder_start], _highest_boulder > _boulder_start + 0.3 and _shots.has("boulder"))
 	tower.level.upgraded(5)
 	for i: int in 3:
 		tower.level.add(1)
@@ -838,6 +842,89 @@ func _tower_ranks() -> void:
 	UiDriver.press(_level, "Aufhören")
 	await _until_finished()
 	await _stop()
+
+
+## The first two ranks carry a weapon on top that turns to its skeleton and plays the shot: the ballista lets its
+## string snap and draws it again before the next shot, the cannon kicks back with fire and smoke at its mouth. The
+## shot leaves from the weapon's muzzle, the way it points.
+func _tower_weapons() -> void:
+	await _start(Catalog.LEVELS[0])
+	var towers := _level.towers
+	var tower := towers.all[1]
+	for other: Tower in towers.all:
+		other.ammo.count = 0
+	tower.ammo.count = 500
+	await _stand_at(tower.pos + Vector2(0, 3.5))
+	var ballista := tower.weapon as Ballista
+	_check("Waffen: der Holzturm trägt eine gespannte Armbrust", ballista != null and ballista.loaded())
+	var fired: Array[Projectile] = []
+	var start: Array[Vector3] = []
+	var muzzle: Array[Vector3] = []
+	var facing: Array[float] = []
+	_level.events.shot_fired.connect(func(projectile: Projectile) -> void:
+		if projectile.tower != tower:
+			return
+		fired.append(projectile)
+		start.append(projectile.node.position)
+		muzzle.append(tower.weapon.muzzle())
+		var to := projectile.target.node.position - tower.weapon.global_position
+		facing.append(Vector2(tower.weapon.forward().x, tower.weapon.forward().z).angle_to(Vector2(to.x, to.z))))
+	await UiDriver.shot(get_tree(), "turm-armbrust-gespannt")
+	await _until_shots(fired, 1)
+	var loose := not ballista.loaded()
+	await UiDriver.shot(get_tree(), "turm-armbrust-schuss")
+	_check("Waffen: nach dem Schuss ist die Armbrust leer, der Pfeil kommt aus ihrer Mündung und fliegt, wohin sie zeigt (%.2f rad)"
+			% (absf(facing[0]) if not facing.is_empty() else -1.0), loose and not fired.is_empty() and start[0].distance_to(muzzle[0]) < 0.01
+			and absf(facing[0]) < 0.05)
+	var reloaded: Array[bool] = []
+	_level.events.shot_fired.connect(func(projectile: Projectile) -> void:
+		if projectile.tower == tower and is_instance_valid(ballista):
+			reloaded.append(ballista.shot_drawn), CONNECT_ONE_SHOT)
+	await _until_shots(fired, 2)
+	_check("Waffen: vor dem nächsten Schuss ist die Armbrust wieder gespannt und geladen", reloaded.size() == 1 and reloaded[0])
+	tower.level.upgraded(3)
+	tower.level.add(1)
+	tower.level.add(1)
+	var promoted := towers.promote(tower)
+	await _frames(1)
+	var cannon := tower.weapon as Cannon
+	_check("Waffen: der Steinturm trägt eine Kanone, die Armbrust ist mit dem Holzturm fort",
+			promoted and cannon != null and not is_instance_valid(ballista))
+	var kicked: Array[float] = []
+	var lights: Array[int] = []
+	_level.events.tower_fired.connect(func(shot: Towers.Shot) -> void:
+		if shot.tower == tower and kicked.is_empty():
+			lights.append(_level.find_children("*", "OmniLight3D", false, false).size()))
+	var count := fired.size()
+	await _until_shots(fired, count + 1)
+	# The kick is over in a fraction of a second, a few sped-up frames: the farthest it got back counts.
+	kicked.append(0.0)
+	for i: int in 4:
+		await _frames(1)
+		kicked[0] = maxf(kicked[0], cannon.kicked())
+	await UiDriver.shot(get_tree(), "turm-kanone-schuss")
+	_check("Waffen: die Kanone springt beim Schuss zurück, mit Feuerblitz an der Mündung (Rückstoß %.2f)" % kicked[0],
+			kicked[0] > 0.02 and not lights.is_empty() and lights[0] > 0 and fired[count].kind.id == "boulder"
+			and start[count].distance_to(muzzle[count]) < 0.01)
+	tower.ammo.count = 0
+	await _seconds(0.5)
+	await UiDriver.shot(get_tree(), "turm-kanone-rauch")
+	await _seconds(1.0)
+	_check("Waffen: das Kanonenrohr rollt wieder an seinen Platz (%.2f)" % cannon.kicked(), absf(cannon.kicked()) < 0.01)
+	_level.toggle_pause()
+	await _frames(2)
+	UiDriver.press(_level, "Aufhören")
+	await _until_finished()
+	await _stop()
+
+
+## Waits until [param fired] holds [param count] shots, keeping the castle alive; gives up after 30 game seconds.
+func _until_shots(fired: Array[Projectile], count: int) -> void:
+	var waited := 0.0
+	while fired.size() < count and not _ended and waited < 30.0:
+		_level.tally.lives = 10
+		waited += get_process_delta_time()
+		await get_tree().process_frame
 
 
 ## Well stocked towers clear the first wave without a breach: banner, jingle, bonus, repair, then the second wave
@@ -1099,7 +1186,7 @@ func _upgrade_at_tower() -> void:
 	_note_feedback()
 	_check("Verbessern: die zweite Runde macht Stufe 3 und den Steinturm, groß angekündigt (Stufe %d, %s)" % [tower.level.level,
 			tower.current().title], tower.level.level == 3 and tower.current().title == "Steinturm" and _banners.has("Steinturm!")
-			and _messages.has("Der Turm wirft jetzt Steine!"))
+			and _messages.has("Der Turm feuert jetzt Kanonenkugeln!"))
 	await _stop()
 
 
@@ -1325,6 +1412,7 @@ func _start(def: LevelDef, prepare: Callable = Callable()) -> void:
 	_blasts = 0
 	_min_book_gap = INF
 	_highest_boulder = 0.0
+	_boulder_start = INF
 	_blinked = false
 	_boulders_landed = 0
 	_fired.clear()
@@ -1373,6 +1461,8 @@ func _check_sound_matches(projectile: Projectile) -> void:
 
 
 func _follow_boulder(projectile: Projectile) -> void:
+	if _boulder_start == INF:
+		_boulder_start = projectile.node.position.y
 	while is_instance_valid(projectile.node):
 		_highest_boulder = maxf(_highest_boulder, projectile.node.position.y)
 		await get_tree().process_frame

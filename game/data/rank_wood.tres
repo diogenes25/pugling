@@ -13,6 +13,7 @@ model_scale = 1.6
 shot = ExtResource("2")
 shot_interval = 0.8
 muzzle_height = 3.6
+weapon = "ballista"
 blast = false
 glow = false
 news = "Der Turm schießt Pfeile."

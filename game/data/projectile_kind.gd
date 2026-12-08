@@ -30,5 +30,8 @@ extends Resource
 ## Leaves a trail of sparks while it flies.
 @export var burning: bool = false
 
+## A thin trail it leaves in the air, so a fast shot can be followed with the eye; alpha 0 leaves none.
+@export var trail: Color = Color(1, 1, 1, 0)
+
 ## Enemies within this radius of the hit take one point too (the master catapult's fire); 0 hits only the target.
 @export var splash: float = 0.0

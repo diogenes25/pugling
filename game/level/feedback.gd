@@ -56,6 +56,9 @@ func _on_projectile_hit(projectile: Projectile, at: Vector3) -> void:
 
 func _on_tower_fired(shot: Towers.Shot) -> void:
 	var tower := shot.tower
+	if tower.weapon is Cannon:
+		Fx.muzzle_blast(_scene, tower.weapon.muzzle(), tower.weapon.forward())
+		return
 	if not tower.current().blast:
 		return
 	Fx.blast(_scene, Geo.to3(tower.pos, tower.current().muzzle_height))

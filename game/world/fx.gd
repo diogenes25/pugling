@@ -49,6 +49,106 @@ static func trail(color: Color) -> CPUParticles3D:
 	return particles
 
 
+## A thin fading trail behind whatever it is added to (a bolt, a cannonball), so the eye can follow a fast shot.
+static func streak(color: Color) -> CPUParticles3D:
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.vertex_color_use_as_albedo = true
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var fade := Gradient.new()
+	fade.colors = PackedColorArray([color, Color(color, 0.0)])
+	var particles := CPUParticles3D.new()
+	particles.emitting = true
+	particles.amount = 40
+	particles.lifetime = 0.35
+	particles.local_coords = false
+	particles.mesh = _sphere(0.09, 6, 3)
+	particles.material_override = material
+	particles.color_ramp = fade
+	particles.spread = 0.0
+	particles.initial_velocity_min = 0.0
+	particles.initial_velocity_max = 0.0
+	particles.gravity = Vector3.ZERO
+	particles.scale_amount_min = 0.8
+	particles.scale_amount_max = 1.0
+	particles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return particles
+
+
+## A cannon's shot: a ball of fire bursts from the mouth, sparks fly forward, a flash lights the ground and a thick
+## puff of smoke rolls out of the barrel and rises slowly.
+static func muzzle_blast(parent: Node3D, at: Vector3, direction: Vector3) -> void:
+	var flash := MeshInstance3D.new()
+	flash.mesh = _sphere(0.35, 10, 5)
+	var hot := unshaded(Color(1.0, 0.85, 0.35))
+	hot.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	flash.material_override = hot
+	flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	flash.position = at + direction * 0.35
+	flash.scale = Vector3.ONE * 0.4
+	parent.add_child(flash)
+	var grow := flash.create_tween().set_parallel()
+	grow.tween_property(flash, "scale", Vector3(1.6, 1.6, 1.6), 0.12).set_ease(Tween.EASE_OUT)
+	grow.tween_property(hot, "albedo_color", Color(1.0, 0.35, 0.05, 0.0), 0.18).set_delay(0.04)
+	grow.chain().tween_callback(flash.queue_free)
+	var light := OmniLight3D.new()
+	light.light_color = Color(1.0, 0.7, 0.3)
+	light.light_energy = 6.0
+	light.omni_range = 5.0
+	light.position = at
+	parent.add_child(light)
+	var dim := light.create_tween()
+	dim.tween_property(light, "light_energy", 0.0, 0.2)
+	dim.tween_callback(light.queue_free)
+	var sparks := CPUParticles3D.new()
+	sparks.emitting = true
+	sparks.one_shot = true
+	sparks.explosiveness = 1.0
+	sparks.amount = 16
+	sparks.lifetime = 0.4
+	sparks.mesh = _sphere(0.06, 6, 3)
+	sparks.material_override = unshaded(Color(1.0, 0.6, 0.15))
+	sparks.direction = direction
+	sparks.spread = 18.0
+	sparks.initial_velocity_min = 6.0
+	sparks.initial_velocity_max = 11.0
+	sparks.gravity = Vector3(0, -6, 0)
+	sparks.position = at
+	sparks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(sparks)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.vertex_color_use_as_albedo = true
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var fade := Gradient.new()
+	fade.offsets = PackedFloat32Array([0.0, 0.15, 1.0])
+	fade.colors = PackedColorArray([Color(1.0, 0.6, 0.2, 0.9), Color(0.8, 0.78, 0.75, 0.85), Color(0.6, 0.6, 0.6, 0.0)])
+	var smoke := CPUParticles3D.new()
+	smoke.emitting = true
+	smoke.one_shot = true
+	smoke.explosiveness = 0.9
+	smoke.amount = 18
+	smoke.lifetime = 1.8
+	smoke.mesh = _sphere(0.3, 8, 4)
+	smoke.material_override = material
+	smoke.color_ramp = fade
+	smoke.direction = direction
+	smoke.spread = 25.0
+	smoke.initial_velocity_min = 1.5
+	smoke.initial_velocity_max = 3.5
+	smoke.damping_min = 2.0
+	smoke.damping_max = 3.0
+	smoke.gravity = Vector3(0, 0.7, 0)
+	smoke.scale_amount_min = 0.8
+	smoke.scale_amount_max = 1.8
+	smoke.position = at
+	smoke.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(smoke)
+	var timer := parent.get_tree().create_timer(2.2)
+	timer.timeout.connect(sparks.queue_free)
+	timer.timeout.connect(smoke.queue_free)
+
+
 ## A catapult's launch: a flash of fire and a puff of grey smoke that rises and thins out.
 static func blast(parent: Node3D, at: Vector3) -> void:
 	burst(parent, at, Color(1.0, 0.75, 0.2), 18, 0.7)

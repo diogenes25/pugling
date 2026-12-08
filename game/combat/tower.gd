@@ -33,3 +33,6 @@ var reload: Cooldown = Cooldown.new()
 
 ## The tower's model in the scene (launch effects move it).
 var model: Node3D
+
+## The weapon on its top, or null for a rank without one (it goes with the model).
+var weapon: TowerWeapon
