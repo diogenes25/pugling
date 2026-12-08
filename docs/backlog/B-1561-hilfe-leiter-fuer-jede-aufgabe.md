@@ -12,7 +12,7 @@ quelle: Rückmeldung von Friedrich an den Vater, 2026-12-07 (Französisch, Gramm
 unverifiziert: false
 grund: ""
 ersetzt_durch: []
-wartet_auf: "Vater: Probe an der Arcade nach dem Heimnetz-Neustart; zwei Skripte mit PIN einspielen (Regelhinweise Französisch, Rechenwege Kapitel III)"
+wartet_auf: "Vater: Probe an der Arcade nach dem Heimnetz-Neustart; nach dem Neustart drei Skripte mit PIN einspielen (Regelhinweise und Satz-Erklärungen Französisch, Rechenwege Kapitel III)"
 ---
 
 # B-1561 · Hilfe-Leiter für jede Aufgabe: Hilfe, noch eine Hilfe, Auflösung, weiter
@@ -209,3 +209,13 @@ geschenkt, weil die Leiter schon gebaut ist.
   als Tipp), Editor-Rundlauf in `exerciseConfig.test.ts`.
   **Grenze:** Das Feld ist leer, bis jemand Erklärungen schreibt – die 90 Sätze der Söhne haben noch keine, und der
   KI-Creator erzeugt keine. Live erst nach dem Heimnetz-Neustart.
+- **2026-12-08 – Etappe 5, Erklärungen für Friedrichs Übersetzungssätze (vorbereitet, nicht eingespielt):** Für alle
+  81 Sätze der Übungen 146, 167, 179, 182, 183 (Plan 15) steht je eine Erklärung in
+  `scripts/satz-erklaerungen-franzoesisch-2026-12-08.json`; `scripts/satz-erklaerungen-franzoesisch-2026-12-08.ps1`
+  spielt sie ein (Vorprüfung an Satz und Übersetzung, Sicherung, Vollersatz, Nachprüfung).
+  **Probe an einer Kopie der echten Datenbank:** 0 → 81 von 81 Sätzen mit Erklärung, zweiter Lauf ändert nichts,
+  Vokabel-Bindungen und Vokabelspeicher unverändert (1754 Einträge), `PositionItemProgress` Zeile für Zeile gleich.
+  **Reihenfolge am echten Server:** erst Heimnetz-Neustart (der alte Stand lehnt `explanation` mit 400 ab, das Skript
+  bricht dann ohne Änderung ab), dann das Skript mit der PIN des Vaters.
+  **Offen in Etappe 5:** Hinweise für Theodors Latein (41 Aufgaben) und Englisch (Übung 22, 16 Aufgaben; 9 Sätze in
+  seiner Übersetzung), Friedrichs Englisch-Übung 161 (6 Aufgaben).

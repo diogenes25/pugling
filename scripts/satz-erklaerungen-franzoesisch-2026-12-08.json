@@ -1,0 +1,445 @@
+{
+ "seriesId": 6,
+ "exercises": [
+  {
+   "id": 146,
+   "unitId": 17,
+   "title": "Unité 5 · Testsätze Deutsch → Französisch",
+   "items": [
+    {
+     "source": "Es sind Frühlingsferien.",
+     "target": "C'est les vacances de printemps.",
+     "explanation": "les vacances steht immer in der Mehrzahl. „Frühlingsferien“ = vacances de printemps, ohne Artikel nach de."
+    },
+    {
+     "source": "Das Fenster liegt zum Garten hin.",
+     "target": "La fenêtre donne sur le jardin.",
+     "explanation": "donner sur = „hinausgehen auf, liegen zu … hin“. sur + Artikel + Ort."
+    },
+    {
+     "source": "Ich mag Tiere.",
+     "target": "J'aime les animaux.",
+     "explanation": "Wer etwas allgemein mag, braucht den bestimmten Artikel: aimer les animaux. Vor Vokal wird je zu j'."
+    },
+    {
+     "source": "Das gefällt mir nicht so besonders.",
+     "target": "Ça ne me plaît pas trop.",
+     "explanation": "plaire à qn: Die Sache ist das Subjekt (plaît, Zirkumflex auf dem î), die Person steht als Pronomen vor dem Verb. ne … pas umschließt Pronomen und Verb zusammen: ne + Pronomen + Verb + pas. pas trop = nicht so besonders."
+    },
+    {
+     "source": "Ich schicke Marie eine Nachricht.",
+     "target": "J'envoie un message à Marie.",
+     "explanation": "envoyer qc à qn: die Person folgt mit à. envoyer: vor stummer Endung wird y zu i (j'envoie, tu envoies, il envoie); das Pronomen steht vor dem Verb."
+    },
+    {
+     "source": "Machen wir an der Autobahnraststätte eine Pause?",
+     "target": "On va faire une pause sur l'aire de repos ?",
+     "explanation": "l'aire de repos = die Raststätte; man sagt sur l'aire de repos. faire une pause = eine Pause machen. on va faire = nahe Zukunft (aller + Infinitiv)."
+    },
+    {
+     "source": "Was sagst du?",
+     "target": "Qu'est-ce que tu dis ?",
+     "explanation": "Was …? = Qu'est-ce que + Subjekt + Verb. dire: tu dis."
+    },
+    {
+     "source": "Sie fragt, ob sie mit uns mitkommen kann.",
+     "target": "Elle demande si elle peut venir avec nous.",
+     "explanation": "Indirekte Frage ohne Fragewort → si = ob. Nur vor il/ils wird si zu s'. Vor elle bleibt si unverkürzt."
+    },
+    {
+     "source": "Unsere Ferienunterkunft ist sehr schön.",
+     "target": "Notre gîte est très joli.",
+     "explanation": "notre = unser/unsere (ein Besitz). le gîte ist männlich, darum joli ohne -e."
+    },
+    {
+     "source": "Ich muss noch meinen Koffer packen.",
+     "target": "Il me faut encore faire ma valise.",
+     "explanation": "Ich brauche / ich muss = il me faut + Infinitiv (oder je dois). den Koffer packen = faire sa valise (wörtlich: seinen Koffer machen)."
+    },
+    {
+     "source": "Wir fahren im Frühling nach Arcachon.",
+     "target": "Nous allons à Arcachon au printemps.",
+     "explanation": "In eine Stadt fahren = aller à + Stadt. Jahreszeiten: au printemps, aber en été, en automne, en hiver."
+    },
+    {
+     "source": "Arcachon liegt an der Atlantikküste im Südwesten.",
+     "target": "Arcachon est sur la côte atlantique dans le sud-ouest.",
+     "explanation": "la côte atlantique: das Adjektiv steht hinter dem Nomen. Himmelsrichtung: dans le sud-ouest."
+    },
+    {
+     "source": "Hier ist die Düne von Pilat.",
+     "target": "Voici la dune du Pilat.",
+     "explanation": "voici = hier ist. Es heißt la dune du Pilat (de + le = du)."
+    },
+    {
+     "source": "Das Zimmer geht zum Garten hin.",
+     "target": "La chambre donne sur le jardin.",
+     "explanation": "donner sur = „hinausgehen auf, liegen zu … hin“. sur + Artikel + Ort."
+    },
+    {
+     "source": "Das interessiert mich.",
+     "target": "Ça m'intéresse.",
+     "explanation": "intéresser qn: das Pronomen steht vor dem Verb, vor Vokal m'. Ça = das."
+    },
+    {
+     "source": "Schickst du mir eine MMS?",
+     "target": "Tu m'envoies un MMS ?",
+     "explanation": "envoyer: vor stummer Endung wird y zu i (j'envoie, tu envoies, il envoie); das Pronomen steht vor dem Verb. mir vor Vokal = m'. Die Frage steht nur durch das Fragezeichen."
+    },
+    {
+     "source": "Ich schicke dir ein Foto.",
+     "target": "Je t'envoie une photo.",
+     "explanation": "envoyer: vor stummer Endung wird y zu i (j'envoie, tu envoies, il envoie); das Pronomen steht vor dem Verb. dir vor Vokal = t'."
+    },
+    {
+     "source": "Gefällt euch das nicht?",
+     "target": "Ça ne vous plaît pas ?",
+     "explanation": "plaire à qn: Die Sache ist das Subjekt (plaît, Zirkumflex auf dem î), die Person steht als Pronomen vor dem Verb. ne … pas umschließt Pronomen und Verb zusammen: ne + Pronomen + Verb + pas."
+    },
+    {
+     "source": "Der Leuchtturm gefällt mir.",
+     "target": "Le phare me plaît.",
+     "explanation": "plaire à qn: Die Sache ist das Subjekt (plaît, Zirkumflex auf dem î), die Person steht als Pronomen vor dem Verb."
+    },
+    {
+     "source": "Sie sagen, dass es einen Stau gibt.",
+     "target": "Ils disent qu'il y a un bouchon.",
+     "explanation": "Indirekte Rede: Aussage → que. Vor einem Vokal wird que zu qu'. es gibt = il y a."
+    },
+    {
+     "source": "Er sagt, dass er den Koffer zurückgelassen hat.",
+     "target": "Il dit qu'il a laissé sa valise.",
+     "explanation": "Indirekte Rede: Aussage → que. Vor einem Vokal wird que zu qu'. Passé composé: il a laissé. „Den Koffer“ wird im Französischen zu sa valise (sein Koffer)."
+    },
+    {
+     "source": "Wir sagen, dass das normal ist.",
+     "target": "Nous disons que c'est normal.",
+     "explanation": "Indirekte Rede: Aussage → que. Vor einem Vokal wird que zu qu'. dire: nous disons. Vor c'est bleibt que unverkürzt."
+    },
+    {
+     "source": "Er fragt, ob man die Tiere im Auto lässt.",
+     "target": "Il demande si on laisse les animaux dans la voiture.",
+     "explanation": "Indirekte Frage ohne Fragewort → si = ob. Nur vor il/ils wird si zu s'. man = on, Verbform wie bei il."
+    },
+    {
+     "source": "Auf der Autobahn gibt es einen Stau und eine Mautstelle.",
+     "target": "Sur l'autoroute, il y a un bouchon et un péage.",
+     "explanation": "es gibt = il y a. sur l'autoroute; le bouchon = der Stau, le péage = die Mautstelle."
+    },
+    {
+     "source": "Er will wissen, wo der Rastplatz ist.",
+     "target": "Il veut savoir où est l'aire de repos.",
+     "explanation": "Indirekte Frage mit Fragewort: das Fragewort (où) bleibt stehen, kein si und kein est-ce que."
+    },
+    {
+     "source": "Wir sehen euch am Sonntag.",
+     "target": "Nous vous voyons dimanche.",
+     "explanation": "voir: nous voyons (y bei nous/vous). Die Pronomen me, te, nous, vous stehen vor dem Verb; vor Vokal m' und t'. Wochentag ohne Artikel und ohne Präposition: dimanche."
+    },
+    {
+     "source": "Er kennt uns nicht.",
+     "target": "Il ne nous connaît pas.",
+     "explanation": "ne … pas umschließt Pronomen und Verb zusammen: ne + Pronomen + Verb + pas. connaître: il connaît mit Zirkumflex."
+    },
+    {
+     "source": "Ich lade dich ein.",
+     "target": "Je t'invite.",
+     "explanation": "Die Pronomen me, te, nous, vous stehen vor dem Verb; vor Vokal m' und t'. inviter beginnt mit einem Vokal, darum t'."
+    },
+    {
+     "source": "Das ist ein Irrtum.",
+     "target": "C'est une erreur.",
+     "explanation": "une erreur ist weiblich. C'est + un/une + Nomen."
+    },
+    {
+     "source": "Ihr sagt, dass ihr nicht wollt.",
+     "target": "Vous dites que vous ne voulez pas.",
+     "explanation": "Indirekte Rede: Aussage → que. Vor einem Vokal wird que zu qu'. dire: vous dites (Ausnahme, nicht -ez). vouloir: vous voulez; ne … pas um das Verb."
+    },
+    {
+     "source": "Ich frage, ob du mich siehst.",
+     "target": "Je demande si tu me vois.",
+     "explanation": "Indirekte Frage ohne Fragewort → si = ob. Nur vor il/ils wird si zu s'. voir: tu vois. Die Pronomen me, te, nous, vous stehen vor dem Verb; vor Vokal m' und t'."
+    }
+   ]
+  },
+  {
+   "id": 167,
+   "unitId": 17,
+   "title": "Unité 5 · Contrôle-Mix Deutsch → Französisch",
+   "items": [
+    {
+     "source": "Sie sagt, dass sie müde ist.",
+     "target": "Elle dit qu'elle est fatiguée.",
+     "explanation": "Indirekte Rede: Aussage → que. Vor einem Vokal wird que zu qu'. fatiguée mit -e, weil elle weiblich ist."
+    },
+    {
+     "source": "Ich frage ihn, ob er mitkommt.",
+     "target": "Je lui demande s'il vient avec nous.",
+     "explanation": "jemanden fragen = demander à qn, darum lui (ihm/ihr). Indirekte Frage ohne Fragewort → si = ob. Nur vor il/ils wird si zu s'."
+    },
+    {
+     "source": "Er fragt, wo die Autobahnraststätte ist.",
+     "target": "Il demande où est l'aire de repos.",
+     "explanation": "Indirekte Frage mit Fragewort: das Fragewort (où) bleibt stehen, kein si und kein est-ce que."
+    },
+    {
+     "source": "Meine Fotos? Ich habe sie gestern gemacht.",
+     "target": "Mes photos ? Je les ai faites hier.",
+     "explanation": "Steht das direkte Objekt als Pronomen (le, la, l', les) vor avoir, richtet sich das Partizip danach: -e für weiblich, -s für Mehrzahl. les photos (weiblich, Mehrzahl) → faites."
+    },
+    {
+     "source": "Wir haben ihn noch nicht gesehen.",
+     "target": "Nous ne l'avons pas encore vu.",
+     "explanation": "ne … pas encore = noch nicht. Im Passé composé umschließt ne … pas das Pronomen und die Form von avoir: ne l'avons pas … vu."
+    },
+    {
+     "source": "Gefällt dir das Ferienhaus?",
+     "target": "Le gîte te plaît ?",
+     "explanation": "plaire à qn: Die Sache ist das Subjekt (plaît, Zirkumflex auf dem î), die Person steht als Pronomen vor dem Verb."
+    },
+    {
+     "source": "Ich schicke euch ein Foto.",
+     "target": "Je vous envoie une photo.",
+     "explanation": "envoyer: vor stummer Endung wird y zu i (j'envoie, tu envoies, il envoie); das Pronomen steht vor dem Verb. euch = vous."
+    },
+    {
+     "source": "Er sagt uns die Wahrheit.",
+     "target": "Il nous dit la vérité.",
+     "explanation": "dire: il dit. uns = nous, es steht vor dem Verb. la vérité = die Wahrheit."
+    },
+    {
+     "source": "Unser Fenster geht zum Garten hin.",
+     "target": "Notre fenêtre donne sur le jardin.",
+     "explanation": "donner sur = „hinausgehen auf, liegen zu … hin“. sur + Artikel + Ort. notre = unser."
+    },
+    {
+     "source": "Wir machen eine Pause auf dem Rastplatz.",
+     "target": "Nous faisons une pause sur l'aire de repos.",
+     "explanation": "l'aire de repos = die Raststätte; man sagt sur l'aire de repos. faire une pause = eine Pause machen. faire: nous faisons."
+    }
+   ]
+  },
+  {
+   "id": 179,
+   "unitId": 17,
+   "title": "Unité 5 · Révision: Bildergeschichte – Sätze",
+   "items": [
+    {
+     "source": "Hier ist schönes Wetter.",
+     "target": "Ici, il fait beau.",
+     "explanation": "Wetter immer mit il fait: il fait beau, il fait froid."
+    },
+    {
+     "source": "Wir sind heute zum Strand gegangen.",
+     "target": "Nous sommes allés à la plage aujourd'hui.",
+     "explanation": "aller bildet das Passé composé mit être; das Partizip richtet sich nach dem Subjekt: nous sommes allés (nur Mädchen: allées)."
+    },
+    {
+     "source": "Mein Bruder wollte surfen, aber er ist ins Wasser gefallen.",
+     "target": "Mon frère a voulu faire du surf, mais il est tombé dans l'eau.",
+     "explanation": "vouloir mit avoir: a voulu. tomber mit être: il est tombé. Sport treiben = faire du / de la + Sportart."
+    },
+    {
+     "source": "Wir haben eine Sandburg gebaut.",
+     "target": "Nous avons construit un château de sable.",
+     "explanation": "construire → Partizip construit. un château de sable = eine Sandburg (de ohne Artikel)."
+    },
+    {
+     "source": "Meine kleine Schwester ist nicht mehr da.",
+     "target": "Ma petite sœur n'est plus là.",
+     "explanation": "ne … plus = nicht mehr. Vor Vokal wird ne zu n'. petite und sœur sind weiblich."
+    },
+    {
+     "source": "Wir haben sie überall gesucht.",
+     "target": "Nous l'avons cherchée partout.",
+     "explanation": "Steht das direkte Objekt als Pronomen (le, la, l', les) vor avoir, richtet sich das Partizip danach: -e für weiblich, -s für Mehrzahl. l' steht für die Schwester → cherchée."
+    },
+    {
+     "source": "Wir haben große Angst gehabt.",
+     "target": "Nous avons eu très peur.",
+     "explanation": "Angst haben = avoir peur. Partizip von avoir: eu. „Große Angst“ = très peur."
+    },
+    {
+     "source": "Endlich haben wir sie wiedergefunden.",
+     "target": "Enfin, nous l'avons retrouvée.",
+     "explanation": "Steht das direkte Objekt als Pronomen (le, la, l', les) vor avoir, richtet sich das Partizip danach: -e für weiblich, -s für Mehrzahl. l' steht für die Schwester → retrouvée. enfin = endlich."
+    },
+    {
+     "source": "Mama hat sie in die Arme genommen.",
+     "target": "Maman l'a serrée dans ses bras.",
+     "explanation": "Steht das direkte Objekt als Pronomen (le, la, l', les) vor avoir, richtet sich das Partizip danach: -e für weiblich, -s für Mehrzahl. l' steht für die Schwester → serrée. „In die Arme“ = dans ses bras."
+    },
+    {
+     "source": "Léa schreibt ihrer Freundin eine Nachricht.",
+     "target": "Léa écrit un message à son amie.",
+     "explanation": "écrire qc à qn. Vor einem weiblichen Nomen mit Vokal steht son statt sa: son amie."
+    }
+   ]
+  },
+  {
+   "id": 182,
+   "unitId": 17,
+   "title": "Unité 5 · Probeklausur 1 – Wortschatz",
+   "items": [
+    {
+     "source": "Wir mieten eine Ferienunterkunft.",
+     "target": "Nous louons un gîte.",
+     "explanation": "louer = mieten: nous louons. „Wir“ ist nous + -ons oder on + Form wie bei il."
+    },
+    {
+     "source": "Die Düne von Pilat ist sehr groß.",
+     "target": "La dune du Pilat est très grande.",
+     "explanation": "la dune du Pilat (de + le = du). la dune ist weiblich, darum grande."
+    },
+    {
+     "source": "Ich packe meinen Koffer.",
+     "target": "Je fais ma valise.",
+     "explanation": "den Koffer packen = faire sa valise (wörtlich: seinen Koffer machen)."
+    },
+    {
+     "source": "Wir machen eine Pause auf der Raststätte.",
+     "target": "Nous faisons une pause sur l'aire de repos.",
+     "explanation": "l'aire de repos = die Raststätte; man sagt sur l'aire de repos. faire une pause = eine Pause machen. faire: nous faisons."
+    },
+    {
+     "source": "Auf der Autobahn gibt es einen Stau.",
+     "target": "Il y a un bouchon sur l'autoroute.",
+     "explanation": "es gibt = il y a. le bouchon = der Stau; sur l'autoroute."
+    },
+    {
+     "source": "Im Sommer geht sie gern segeln.",
+     "target": "En été, elle aime faire de la voile.",
+     "explanation": "Jahreszeiten: au printemps, aber en été, en automne, en hiver. Sport treiben = faire de la voile. gern = aimer + Infinitiv."
+    },
+    {
+     "source": "Er schickt mir eine Nachricht.",
+     "target": "Il m'envoie un message.",
+     "explanation": "envoyer: vor stummer Endung wird y zu i (j'envoie, tu envoies, il envoie); das Pronomen steht vor dem Verb. mir vor Vokal = m'."
+    },
+    {
+     "source": "Der Leuchtturm gefällt mir.",
+     "target": "Le phare me plaît.",
+     "explanation": "plaire à qn: Die Sache ist das Subjekt (plaît, Zirkumflex auf dem î), die Person steht als Pronomen vor dem Verb."
+    },
+    {
+     "source": "Wir sind in Bayern auf einem Campingplatz.",
+     "target": "Nous sommes dans un camping en Bavière.",
+     "explanation": "Bundesländer und Länder auf -e sind weiblich: en Bavière. dans un camping."
+    },
+    {
+     "source": "Im Herbst regnet es oft.",
+     "target": "En automne, il pleut souvent.",
+     "explanation": "Jahreszeiten: au printemps, aber en été, en automne, en hiver. es regnet = il pleut. souvent steht hinter dem Verb."
+    },
+    {
+     "source": "Der Ball liegt im Sand.",
+     "target": "Le ballon est dans le sable.",
+     "explanation": "„Liegen“ ist hier einfach être. le sable = der Sand."
+    },
+    {
+     "source": "Ich sage, dass ich das Surfen mag.",
+     "target": "Je dis que j'aime le surf.",
+     "explanation": "Indirekte Rede: Aussage → que. Vor einem Vokal wird que zu qu'. Vor j'aime bleibt que unverkürzt. Allgemein mögen: mit bestimmtem Artikel (le surf)."
+    },
+    {
+     "source": "Im Winter fahren wir ins Ausland.",
+     "target": "En hiver, nous allons à l'étranger.",
+     "explanation": "Jahreszeiten: au printemps, aber en été, en automne, en hiver. ins Ausland = à l'étranger."
+    },
+    {
+     "source": "Ich nehme ein Eis mit.",
+     "target": "J'emporte une glace.",
+     "explanation": "mitnehmen = emporter (Sachen). Vor Vokal wird je zu j'. une glace = ein Eis."
+    },
+    {
+     "source": "Wir fahren sofort ab.",
+     "target": "Nous partons tout de suite.",
+     "explanation": "abfahren = partir: nous partons. sofort = tout de suite."
+    }
+   ]
+  },
+  {
+   "id": 183,
+   "unitId": 17,
+   "title": "Unité 5 · Probeklausur 2 – Wortschatz",
+   "items": [
+    {
+     "source": "Wir haben eine Ferienunterkunft gemietet.",
+     "target": "Nous avons loué un gîte.",
+     "explanation": "Passé composé mit avoir: nous avons loué (louer = mieten)."
+    },
+    {
+     "source": "Das Fenster geht zum Garten hin.",
+     "target": "La fenêtre donne sur le jardin.",
+     "explanation": "donner sur = „hinausgehen auf, liegen zu … hin“. sur + Artikel + Ort."
+    },
+    {
+     "source": "Mein Koffer ist schwer.",
+     "target": "Ma valise est lourde.",
+     "explanation": "la valise ist weiblich: ma valise, lourde mit -e."
+    },
+    {
+     "source": "Wir fahren im Frühling an die Küste.",
+     "target": "Nous allons sur la côte au printemps.",
+     "explanation": "an die Küste = sur la côte. Jahreszeiten: au printemps, aber en été, en automne, en hiver."
+    },
+    {
+     "source": "An der Mautstelle ist ein Stau.",
+     "target": "Il y a un bouchon au péage.",
+     "explanation": "es gibt = il y a. an der Mautstelle = au péage (à + le = au)."
+    },
+    {
+     "source": "Er macht gern Windsurfen.",
+     "target": "Il aime faire de la planche à voile.",
+     "explanation": "Sport treiben = faire de la planche à voile (Windsurfen). gern = aimer + Infinitiv."
+    },
+    {
+     "source": "Sie schickt uns ein Foto.",
+     "target": "Elle nous envoie une photo.",
+     "explanation": "envoyer: vor stummer Endung wird y zu i (j'envoie, tu envoies, il envoie); das Pronomen steht vor dem Verb. uns = nous."
+    },
+    {
+     "source": "Die Küste gefällt mir.",
+     "target": "La côte me plaît.",
+     "explanation": "plaire à qn: Die Sache ist das Subjekt (plaît, Zirkumflex auf dem î), die Person steht als Pronomen vor dem Verb. la côte mit Zirkumflex."
+    },
+    {
+     "source": "Wir sind in den Bergen.",
+     "target": "Nous sommes à la montagne.",
+     "explanation": "in den Bergen = à la montagne (Einzahl!)."
+    },
+    {
+     "source": "Im Winter ist es kalt.",
+     "target": "En hiver, il fait froid.",
+     "explanation": "Jahreszeiten: au printemps, aber en été, en automne, en hiver. Wetter mit il fait: il fait froid."
+    },
+    {
+     "source": "Er wirft den Ball.",
+     "target": "Il lance le ballon.",
+     "explanation": "lancer = werfen: il lance. le ballon = der (große) Ball."
+    },
+    {
+     "source": "Sie sagt, dass sie Tiere mag.",
+     "target": "Elle dit qu'elle aime les animaux.",
+     "explanation": "Indirekte Rede: Aussage → que. Vor einem Vokal wird que zu qu'. Vor elle wird que zu qu'. Allgemein mögen: aimer les animaux."
+    },
+    {
+     "source": "Der See ist sehr schön.",
+     "target": "Le lac est très beau.",
+     "explanation": "le lac ist männlich: beau (oder joli). très steht vor dem Adjektiv."
+    },
+    {
+     "source": "Wir verlängern die Ferien.",
+     "target": "Nous prolongeons les vacances.",
+     "explanation": "prolonger: nous prolongeons – nach g bleibt vor -ons ein e, damit das g weich klingt."
+    },
+    {
+     "source": "Ich nehme ein Sandwich.",
+     "target": "Je prends un sandwich.",
+     "explanation": "prendre: je prends (mit stummem -ds). un sandwich ist männlich."
+    }
+   ]
+  }
+ ]
+}
