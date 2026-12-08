@@ -201,3 +201,11 @@ geschenkt, weil die Leiter schon gebaut ist.
   `scripts/rechenweg-kapitel3-2026-12-06.ps1` – das Skript ist an der echten Datenbank nur noch nicht gelaufen.
   **Offen in Etappe 5:** Feld `Explanation` an der Übersetzungs-Aufgabe (90 Sätze), Hinweise für Theodors Latein
   (41 Aufgaben) und Englisch (Übung 22, 16 Aufgaben; Friedrichs Übung 161, 6 Aufgaben).
+- **2026-12-08 – Etappe 5, Erklärung am Übersetzungs-Satz:** `TranslationItem` trägt ein optionales `Explanation`.
+  Das Kind sieht es **nach** der Antwort (richtig, falsch oder aufgelöst), nie davor – anders als der Regelhinweis darf
+  eine Satz-Erklärung Wörter der Lösung nennen, darum ist sie kein Tipp (`hasHint` bleibt `false`). Kein Schema, keine
+  Migration: das Feld liegt in der Config. Der Vater-Editor hat je Satz das Feld „Erklärung“, hin und zurück.
+  Tests: `Uebersetzung_Erklaert_Nach_Der_Antwort_Und_Nie_Davor` (zwei Mutanten rot: Erklärung fällt weg; Erklärung auch
+  als Tipp), Editor-Rundlauf in `exerciseConfig.test.ts`.
+  **Grenze:** Das Feld ist leer, bis jemand Erklärungen schreibt – die 90 Sätze der Söhne haben noch keine, und der
+  KI-Creator erzeugt keine. Live erst nach dem Heimnetz-Neustart.

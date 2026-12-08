@@ -119,12 +119,24 @@ describe("Rundlauf über die umgestellten Listenfelder", () => {
   it("Übersetzung: Alternativen bleiben Listen und die Store-Bindung bleibt erhalten", () => {
     const { rows } = rundlauf("Translation",
       [{ source: "Where do you live?", target: "Wo wohnst du?", alternatives: ["Wo lebst du?", MIT_KOMMA],
-        vocabularyId: 7, origSource: "Where do you live?", origTarget: "Wo wohnst du?",
+        vocabularyId: 7, explanation: "", origSource: "Where do you live?", origTarget: "Wo wohnst du?",
         origSourceLang: "en", origTargetLang: "de" }],
       { sourceLang: "en", targetLang: "de" });
 
     expect(rows[0].alternatives).toEqual(["Wo lebst du?", MIT_KOMMA]);
     expect(rows[0].vocabularyId).toBe(7);
+  });
+
+  // B-1561: rot, wenn der Hinweg (buildTypeConfig) oder der Rückweg (configToEditorState) die Erklärung fallen lässt.
+  it("Übersetzung: die Erklärung übersteht Speichern und Laden, eine leere geht als null", () => {
+    const zeile = { source: "Ich sehe dich nicht.", target: "Je ne te vois pas.", alternatives: [], vocabularyId: null };
+    const config = buildTypeConfig("Translation",
+      [{ ...zeile, explanation: " ne … pas umschließt Pronomen und Verb " }, { ...zeile, source: "Es regnet.", target: "Il pleut.", explanation: "  " }],
+      { sourceLang: "de", targetLang: "fr" }) as { items: { explanation: string | null }[] };
+
+    expect(config.items.map((i) => i.explanation)).toEqual(["ne … pas umschließt Pronomen und Verb", null]);
+    const geladen = configToEditorState("Translation", config);
+    expect((geladen.rows as { explanation: string }[]).map((r) => r.explanation)).toEqual(["ne … pas umschließt Pronomen und Verb", ""]);
   });
 
   /*

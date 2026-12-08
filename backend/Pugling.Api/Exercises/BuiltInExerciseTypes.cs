@@ -135,7 +135,9 @@ public sealed class TranslationExerciseType : HelpLadderExerciseType
     public override IReadOnlyList<ContentItem> ItemsOf(string configJson)
     {
         var c = Deserialize<TranslationConfig>(configJson);
-        return [.. c.Items.Select((t, i) => new ContentItem(i, t.Source, t.Target, Accepted(t.Target, t.Alternatives)))];
+        return [.. c.Items.Select((t, i) => new ContentItem(i, t.Source, t.Target, Accepted(t.Target, t.Alternatives),
+            // Only the explanation, not the tip: unlike a rule hint it may quote the solution (B-1561).
+            Explanation: AnswerChecking.Blank(t.Explanation)))];
     }
 }
 

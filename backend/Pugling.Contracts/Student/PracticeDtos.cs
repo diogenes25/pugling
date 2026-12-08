@@ -224,7 +224,7 @@ public record CardShownDto(int ItemIndex);
 /// recorded (no credited atom, content without a store word).
 /// </para>
 /// <para>
-/// <see cref="Explanation"/> (B-529) says why the answer is right or wrong - the rule hint of a rule task or the explanation of a vocabulary item (B-583);
+/// <see cref="Explanation"/> (B-529) says why the answer is right or wrong - the rule hint of a rule task or the explanation of a vocabulary item (B-583) or of a translation sentence (B-1561);
 /// <c>null</c> where no atom was hit; <c>null</c> for content that has no explanation.
 /// </para>
 /// <para>

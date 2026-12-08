@@ -207,9 +207,11 @@ public class TranslationConfig
 /// <summary>
 /// A translation pair. <paramref name="VocabularyId"/> refers to the associated store entry
 /// (automatically created on save); <paramref name="Self"/> is the derived, read-only populated link.
+/// <paramref name="Explanation"/> says why the translation reads as it does (B-1561); the child sees it only after the answer,
+/// never before - it usually names words of the solution.
 /// </summary>
 public record TranslationItem(string Source, string Target, List<string>? Alternatives = null,
-    int? VocabularyId = null, [property: JsonPropertyName("_self")] string? Self = null);
+    int? VocabularyId = null, [property: JsonPropertyName("_self")] string? Self = null, string? Explanation = null);
 
 /// <summary>Fixed arithmetic problems: manually maintained list of expression and expected solution.</summary>
 public class ArithmeticConfig

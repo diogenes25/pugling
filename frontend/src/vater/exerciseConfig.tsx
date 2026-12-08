@@ -76,7 +76,7 @@ interface GrammarRow { prompt: string; answer: string; ruleHint: string }
 interface GrammarExtra { instruction: string }
 
 interface TranslationRow {
-  source: string; target: string; alternatives: string[]; vocabularyId: number | null;
+  source: string; target: string; alternatives: string[]; vocabularyId: number | null; explanation: string;
   /** Only present once loaded back from a saved config - see `configToEditorState`. */
   origSource?: string; origTarget?: string;
   /** The language pair the binding was loaded under (B-396) - a pair change unbinds like a text change. */
@@ -210,7 +210,7 @@ export function emptyRow(type: ExerciseTypeKey): Row {
     case "Listening": return { prompt: "", choices: [], answer: "" } satisfies QuestionRow;
     case "Essay": return { criterion: "", maxScore: "5" } satisfies EssayRow;
     case "Grammar": return { prompt: "", answer: "", ruleHint: "" } satisfies GrammarRow;
-    case "Translation": return { source: "", target: "", alternatives: [], vocabularyId: null } satisfies TranslationRow;
+    case "Translation": return { source: "", target: "", alternatives: [], vocabularyId: null, explanation: "" } satisfies TranslationRow;
   }
 }
 
@@ -360,6 +360,7 @@ export function buildTypeConfig(
         sourceLang: cfg.sourceLang || "", targetLang: cfg.targetLang || "",
         items: items.map((r) => ({
           source: r.source, target: r.target, alternatives: nonEmpty(strList(r.alternatives)),
+          explanation: r.explanation?.trim() || null,
           /*
            * Die Store-Bindung nur behalten, solange Text UND Sprachpaar unverändert sind. Wurde eins davon
            * bearbeitet, meint das Paar ein anderes Wort – dann muss der Server neu auflösen (er legt es an
@@ -477,7 +478,7 @@ export function configToEditorState(type: ExerciseTypeKey, config: unknown): { r
         // darf die Store-Bindung (vocabularyId) mitwandern.
         list(c.items).map((i): TranslationRow => ({
           source: i.source ?? "", target: i.target ?? "", alternatives: strList(i.alternatives),
-          vocabularyId: i.vocabularyId ?? null, origSource: i.source ?? "", origTarget: i.target ?? "",
+          vocabularyId: i.vocabularyId ?? null, explanation: i.explanation ?? "", origSource: i.source ?? "", origTarget: i.target ?? "",
           origSourceLang: str(c.sourceLang) || "en", origTargetLang: str(c.targetLang) || "de",
         })),
         { sourceLang: str(c.sourceLang) || "en", targetLang: str(c.targetLang) || "de" } satisfies TranslationExtra);
@@ -819,6 +820,8 @@ export function ConfigEditor({ type, rows, extra, setExtra, patchRow, addRow, re
             <RowRepeatedField label="Auch richtig" values={r.alternatives} scope={`Zeile ${i + 1}`}
               placeholder="zählt auch als richtig" optional topic={i === 0 ? "alsoCorrect" : undefined}
               onChange={(v) => patchRow(i, { alternatives: v })} />
+            <RowField label="Erklärung" value={r.explanation} onChange={(v) => patchRow(i, { explanation: v })}
+              placeholder="erscheint nach der Antwort" optional />
           </>}
           {type === "Birkenbihl" && <>
             <RowField label="Satz (Lernsprache)" value={r.text} onChange={(v) => patchRow(i, { text: v })} formel={false} />

@@ -72,7 +72,7 @@ FIELDS = {
     "grammar": {"": ["instruction", "tasks"], "tasks": ["prompt", "answer", "ruleHint"]},
     "matching": {"": ["instruction", "pairs"], "pairs": ["left", "right"]},
     "translation": {"": ["sourceLang", "targetLang", "items"],
-                    "items": ["source", "target", "alternatives", "vocabularyId"]},
+                    "items": ["source", "target", "alternatives", "vocabularyId", "explanation"]},
     "reading": {"": ["text", "questions"], "questions": ["prompt", "choices", "answer"]},
     "list": {"": ["instruction", "ordered", "items"], "items": ["value", "alternatives"]},
     "birkenbihl": {"": ["learningLang", "nativeLang", "nextSentenceId", "nextWordId", "sentences"],

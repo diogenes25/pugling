@@ -501,6 +501,64 @@ public class PositionPracticeFlowTests(PuglingWebAppFactory factory) : IClassFix
     }
 
     /// <summary>
+    /// B-1561: a translation sentence may carry an explanation. It comes back with the review of a wrong and of a right
+    /// answer, survives the round trip through the creator API, and is no tip before the answer (it may quote the solution).
+    /// Red when the type drops the field (the first two reviews) or also hands it out as the hint (hasHint); the GET
+    /// goes red when the contract loses the field (400 unknown_field on save).
+    /// </summary>
+    [Fact]
+    public async Task Uebersetzung_Erklaert_Nach_Der_Antwort_Und_Nie_Davor()
+    {
+        var father = await TestApi.AdultAsync(_factory);
+        var subjectId = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/creator/subjects", new { name = TestApi.UniqueName("Satz-Fach") }));
+        var (seriesId, seriesUnitId) = await TestApi.CreateSeriesAndUnitAsync(father, subjectId);
+        var exerciseId = await TestApi.IdAsync(await father.PostAsJsonAsync(
+            $"/api/v1/creator/textbook-series/{seriesId}/units/{seriesUnitId}/translation", new
+            {
+                title = TestApi.UniqueName("Sätze"),
+                orderIndex = 1,
+                rewardPoints = 5,
+                config = new
+                {
+                    sourceLang = "de",
+                    targetLang = "fr",
+                    items = new[]
+                    {
+                        new { source = "Ich sehe dich nicht.", target = "Je ne te vois pas.", explanation = (string?)"ne … pas umschließt Pronomen und Verb" },
+                        new { source = "Er sagt, dass es regnet.", target = "Il dit qu'il pleut.", explanation = (string?)"que wird vor il zu qu'" },
+                        new { source = "Es regnet.", target = "Il pleut.", explanation = (string?)null },
+                    },
+                },
+            }));
+
+        var saved = await father.GetFromJsonAsync<JsonElement>($"/api/v1/creator/exercises/{exerciseId}");
+        var items = saved.GetProperty("config").GetProperty("items");
+        Assert.Equal("ne … pas umschließt Pronomen und Verb", items[0].GetProperty("explanation").GetString());
+        Assert.Equal(JsonValueKind.Null, items[2].GetProperty("explanation").ValueKind);
+
+        var (planId, positionId) = TestApi.SeedLeitnerPosition(_factory, exerciseId, (int)Exercises.HelpStage.FreeText);
+        var child = await TestApi.ChildAsync(_factory);
+        var sessionId = await TestApi.StartPositionSessionAsync(child, planId, positionId);
+        var next = await child.GetFromJsonAsync<JsonElement>($"{TestApi.PracticeBase(planId, positionId)}/{sessionId}/next");
+        Assert.Equal(0, next.GetProperty("card").GetProperty("itemIndex").GetInt32());
+        JsonAssert.False(next.GetProperty("card"), "hasHint");
+
+        var wrong = await (await TestApi.PositionReviewAsync(child, planId, positionId, sessionId, 0, givenAnswer: "Je te vois pas."))
+            .Content.ReadFromJsonAsync<JsonElement>();
+        JsonAssert.False(wrong, "wasCorrect");
+        Assert.Equal("ne … pas umschließt Pronomen und Verb", wrong.GetProperty("explanation").GetString());
+
+        var right = await (await TestApi.PositionReviewAsync(child, planId, positionId, sessionId, 1, givenAnswer: "Il dit qu'il pleut."))
+            .Content.ReadFromJsonAsync<JsonElement>();
+        JsonAssert.True(right, "wasCorrect");
+        Assert.Equal("que wird vor il zu qu'", right.GetProperty("explanation").GetString());
+
+        var plain = await (await TestApi.PositionReviewAsync(child, planId, positionId, sessionId, 2, givenAnswer: "Il pleut."))
+            .Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(JsonValueKind.Null, plain.GetProperty("explanation").ValueKind);
+    }
+
+    /// <summary>
     /// B-529 AK 3: a vocabulary hint is help before the answer ("beginnt mit h"), not an explanation, so the review
     /// of a vocabulary card names none. Red when the outcome hands out <c>ContentItem.Hint</c> instead of
     /// <c>Explanation</c>.
