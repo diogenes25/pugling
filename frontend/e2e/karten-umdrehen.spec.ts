@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { createChild, introduceAndQuiz, sohnLogin, vaterLogin, pfadStart } from "./helpers";
+import { createChild, introduceAndQuiz, sohnLogin, vaterLogin, pfadStart, lernZaehler, nochKarten, kartenAmStart } from "./helpers";
 
 // B-35: beim Aufdecken dreht sich die Karte um – in der Übung und in der Klausur (beide „Aufdecken").
 // Eine eigene Spec statt eines Blocks im Durchstich (frontend/CLAUDE.md, „Eine Fläche je E2E-Spec"): eine
@@ -40,15 +40,15 @@ test("Die Karte dreht sich beim Aufdecken um – beim Üben und in der Klausur",
   const sohn = await (await browser.newContext()).newPage();
   await sohnLogin(sohn, { id: childId, pin: CHILD.pin });
   await pfadStart(sohn, "practice");
-  const counter = sohn.locator(".pill.cyan", { hasText: /Karte \d+ \/ \d+/ });
+  const counter = lernZaehler(sohn);
   await expect(counter).toBeVisible();
-  const total = Number((await counter.textContent())!.match(/\/ (\d+)/)![1]);
+  const total = await kartenAmStart(counter);
   expect(total, "zwei Karten: eine mit, eine ohne Bewegung").toBeGreaterThanOrEqual(2);
   // B-419: der Plan ist neu – erst das Kennenlernen (ohne Aufdecken), dann dreht die Abfrage-Runde die Karten.
   await introduceAndQuiz(sohn, total);
 
   for (let i = 0; i < total; i++) {
-    await expect(counter).toHaveText(new RegExp(`Karte ${i + 1} / `));
+    await expect(counter).toHaveText(nochKarten(total - i));
     // AK 3: bei „Bewegung reduzieren" dreht sich nichts – das globale Gate in index.css nimmt die Animation.
     if (i === 1) await sohn.emulateMedia({ reducedMotion: "reduce" });
     await expect(sohn.locator(".fcard")).not.toHaveClass(/\bflipped\b/);

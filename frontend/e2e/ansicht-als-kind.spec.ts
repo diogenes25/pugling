@@ -1,5 +1,5 @@
 import { test, expect, type APIRequestContext } from "@playwright/test";
-import { introduceAndQuiz, pfadStart, vaterLogin } from "./helpers";
+import { introduceAndQuiz, pfadStart, vaterLogin, lernZaehler, nochKarten, kartenAmStart } from "./helpers";
 
 /*
  * B-1442, AK 10 – der Rollengang zur „Ansicht als Kind": der Vater öffnet auf der Kind-Seite die Arcade mit dem Stand
@@ -67,12 +67,12 @@ test("Vater sieht als Kind, spielt eine Runde und beendet – beim Kind zählt n
 
   // Eine Runde wie das Kind: neue Wörter auf Lernkarten kennenlernen, dann die Abfrage mit „Gewusst!" je Karte.
   await pfadStart(page, "practice");
-  const counter = page.locator(".pill.cyan", { hasText: /Karte \d+ \/ \d+/ });
+  const counter = lernZaehler(page);
   await expect(counter).toBeVisible();
-  const total = Number((await counter.textContent())!.match(/\/ (\d+)/)![1]);
+  const total = await kartenAmStart(counter);
   await introduceAndQuiz(page, total);
   for (let i = 0; i < total; i++) {
-    await expect(counter).toHaveText(new RegExp(`Karte ${i + 1} / `));
+    await expect(counter).toHaveText(nochKarten(total - i));
     await page.getByRole("button", { name: "Aufdecken 🔄" }).click();
     await page.getByRole("button", { name: "Gewusst!" }).click();
   }

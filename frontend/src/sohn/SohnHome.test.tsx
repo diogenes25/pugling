@@ -190,9 +190,9 @@ const status = (over: Partial<DailyBoxStatus>): DailyBoxStatus => ({
 });
 const HEUTE = "2026-11-14";
 const zeigeTruhe = (box: DailyBoxStatus,
-  over: { ziele?: TruhenZiele; freigeschaltet?: boolean; onVeraltet?: () => void } = {}) =>
+  over: { ziele?: TruhenZiele; freigeschaltet?: boolean; fehlend?: number; onVeraltet?: () => void } = {}) =>
   render(<Truhe box={box} heute={HEUTE} ziele={over.ziele ?? "tag"} freigeschaltet={over.freigeschaltet ?? false}
-    onVeraltet={over.onVeraltet ?? (() => {})} />);
+    fehlend={over.fehlend ?? 0} onVeraltet={over.onVeraltet ?? (() => {})} />);
 const truhe = () => screen.getByRole("region", { name: "Tagestruhe" });
 const geoeffnet = (over: Partial<DailyBoxOpened>): DailyBoxOpened =>
   ({ coins: 25, gems: 1, streakAtClaim: 2, day: HEUTE, waitingAfter: 0, ...over });
@@ -209,6 +209,19 @@ describe("Die Tagestruhe", () => {
     expect(within(truhe()).queryByRole("button")).toBeNull();
     expect(truhe().textContent).toContain("Schaffe deine Tagesziele");
     expect(truhe().className).toContain("zu");
+  });
+
+  it("nennt im Zustand zu, wie viele Tagesziele noch fehlen (B-1562)", () => {
+    // Rot, wenn die Truhe die fehlende Zahl nicht liest (wieder „Schaffe deine Tagesziele“) oder sie bei Wochenzielen
+    // nennt – dort gilt weiter „alle“, und die Zahl stünde für Ziele, die es nicht gibt.
+    const { unmount } = zeigeTruhe(status({}), { fehlend: 2 });
+    expect(truhe().textContent).toContain("Noch 2 Tagesziele, dann öffnet sich die Truhe.");
+    unmount();
+    const zwei = zeigeTruhe(status({}), { fehlend: 1 });
+    expect(truhe().textContent).toContain("Noch 1 Tagesziel, dann");
+    zwei.unmount();
+    zeigeTruhe(status({}), { ziele: "woche", fehlend: 2 });
+    expect(truhe().textContent).toContain("Schaffe deine Wochenziele");
   });
 
   it("nennt im Zustand zu die Ziele, die der Plan wirklich hat", () => {
@@ -353,6 +366,15 @@ describe("Belohnungen – dieselben Ziele wie der Server", () => {
     unmount();
     render(<MemoryRouter><BonusEinstieg offen={false} ziele="tag" /></MemoryRouter>);
     expect(screen.getByText("🔒 Erst die Tagesziele – dann öffnet das Bonus-Training.")).toBeTruthy();
+  });
+
+  // B-1562: Rot, wenn der Einstieg die fehlende Zahl übergeht oder sie bei Wochenzielen nennt.
+  it("nennt im Bonus-Einstieg, wie viele Tagesziele noch fehlen (B-1562)", () => {
+    const { unmount } = render(<MemoryRouter><BonusEinstieg offen={false} ziele="tag" fehlend={1} /></MemoryRouter>);
+    expect(screen.getByText("🔒 Noch 1 Tagesziel – dann öffnet das Bonus-Training.")).toBeTruthy();
+    unmount();
+    render(<MemoryRouter><BonusEinstieg offen={false} ziele="woche" fehlend={2} /></MemoryRouter>);
+    expect(screen.getByText("🔒 Erst die Wochenziele – dann öffnet das Bonus-Training.")).toBeTruthy();
   });
 
   // Rot, wenn ein gescheitertes Neuladen unsichtbar bleibt oder der Kasten beim Wiederholen aushängt (B-216).

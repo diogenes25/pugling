@@ -73,7 +73,7 @@ test("Nichts fällig führt weiter: nach erfüllter Pflicht geht es aus dem Übe
   await sohnLogin(page, { id: String(childId), pin });
   await pfadStart(page, "practice", VOKABELN);
   await expect(page.getByText("Nichts fällig 🎉")).toBeVisible();
-  await expect(page.getByText("Noch 2 Tagesziele offen – danach kannst du Übungen im Bonus-Training für Münzen wiederholen.")).toBeVisible();
+  await expect(page.getByText("Noch 2 Tagesziele schaffen – danach kannst du Übungen im Bonus-Training für Münzen wiederholen.")).toBeVisible();
   await expect(page.getByRole("link", { name: "🔁 Noch einmal im Bonus-Training" })).toHaveCount(0);
 
   // Die Pflichten über die API erfüllen: je Position ein bestandener Test.

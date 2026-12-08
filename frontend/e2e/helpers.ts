@@ -4,6 +4,20 @@ import { expect, type Locator, type Page } from "@playwright/test";
  * Types into an arcade field the way a child does: one key at a time. `fill()` sends the whole text as ONE multi-character
  * `insertText`, which the arcade's copy-paste lock (kopierSperre.ts) drops as a clipboard insert from the keyboard strip.
  */
+/**
+ * The learn round's counter (B-1567): "noch N Karten", the current card included - it does not shrink when a card comes back
+ * at the end of the round. The bonus and mixed rounds keep "Karte x / y".
+ */
+export const lernZaehler = (page: Page) => page.locator(".pill.cyan", { hasText: /^noch \d+ Karten?$/ });
+
+/** The counter text for <paramref name="n"/> cards still to come. */
+export const nochKarten = (n: number) => (n === 1 ? "noch 1 Karte" : `noch ${n} Karten`);
+
+/** The round's size as the counter states it at the first card. */
+export async function kartenAmStart(counter: Locator) {
+  return Number((await counter.textContent())!.match(/noch (\d+)/)![1]);
+}
+
 export async function tippen(feld: Locator, text: string) {
   await feld.fill("");
   await feld.pressSequentially(text);
@@ -127,14 +141,14 @@ export async function lernkarteDurchspielen(page: Page, aufgeben = false, t: Ler
  * the introduction does not have to be restated in each of them. Expects to be on the practice screen.
  */
 export async function introduceAndQuiz(page: Page, total: number) {
-  const counter = page.locator(".pill.cyan", { hasText: /Karte \d+ \/ \d+/ });
+  const counter = lernZaehler(page);
   for (let i = 0; i < total; i++) {
-    await expect(counter).toHaveText(`Karte ${i + 1} / ${total}`);
+    await expect(counter).toHaveText(nochKarten(total - i));
     // Since B-598 the first encounter is a learn card.
     await lernkarteDurchspielen(page);
   }
   await page.getByRole("button", { name: /Jetzt abfragen/ }).click();
-  await expect(counter).toHaveText(`Karte 1 / ${total}`);
+  await expect(counter).toHaveText(nochKarten(total));
 }
 
 /**

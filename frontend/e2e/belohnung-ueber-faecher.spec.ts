@@ -51,8 +51,8 @@ test("Tagesziel in Französisch geschafft, Wochenziel in Mathe offen: Truhe verd
   await fachPlan("Mathe", "Weekly");
 
   await sohnLogin(page, { id: String(childId), pin });
-  await expect(page.getByText("Schaffe deine Tagesziele, dann öffnet sich die Truhe.")).toBeVisible();
-  await expect(page.getByText("🔒 Erst die Tagesziele – dann öffnet das Bonus-Training.")).toBeVisible();
+  await expect(page.getByText("Noch 1 Tagesziel, dann öffnet sich die Truhe.")).toBeVisible();
+  await expect(page.getByText("🔒 Noch 1 Tagesziel – dann öffnet das Bonus-Training.")).toBeVisible();
 
   // Nur das Französisch-Tagesziel erfüllen: ein bestandener Test. Das Mathe-Wochenziel bleibt offen.
   const kindLogin = await request.post("/api/v1/auth/child", { data: { childId, pin } });
@@ -76,7 +76,7 @@ test("Tagesziel in Französisch geschafft, Wochenziel in Mathe offen: Truhe verd
   // Die Truhe wartet und der Bonus ist offen – kein „erst die Tagesziele“ mehr, obwohl Mathe offen ist.
   await expect(page.getByRole("button", { name: "Truhe öffnen" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Zum Bonus-Training" })).toBeVisible();
-  await expect(page.getByText("Schaffe deine Tagesziele, dann öffnet sich die Truhe.")).toHaveCount(0);
+  await expect(page.getByText("Noch 1 Tagesziel, dann öffnet sich die Truhe.")).toHaveCount(0);
   // Der Balken zählt die Belohnungsziele (1/1) – rot, wenn er alle Pflichtziele mischt (dann 50 %); dass er sie vom
   // Server statt aus den Positionen nimmt, hält der Vitest in tagessichtWeg.test.tsx. Die Zeilen zählen je Takt.
   await expect(page.locator(".bar.lime i").first()).toHaveAttribute("style", /width: 100%/);

@@ -1,0 +1,94 @@
+---
+tags: [typ/story, status/in-arbeit, bereich/training, rolle/student]
+aliases: []
+status: in-arbeit
+prio: P1
+art: Wunsch
+groesse: "M"
+wo: "backend"
+migration: "nein"
+vertragsbruch: "nein"
+quelle: "Friedrich-Testdurchlauf 2026-12-08 (Kopie der DB, API-Seite)"
+unverifiziert: false
+grund: ""
+ersetzt_durch: []
+---
+
+# B-1563 · Tagespflicht je Tag deckeln; vor einer Klassenarbeit die Generalprobe nach oben
+
+Heute sind 7 Französisch-Pflichten offen und 164 fällige Karten liegen in vier Positionen (Pos. 166: 58, Pos. 202: 40, Englisch Pos. 133: 46, Pos. 165: 20). Der Contrôle ist am selben Tag, die Generalprobe steht nicht vorn.
+
+## User Story
+
+Als Vater möchte ich, dass Friedrich pro Tag eine machbare Menge bekommt und vor einer Klassenarbeit zuerst die Generalprobe übt.
+
+## Ist-Stand am Code
+
+- Neue Wörter sind pro Position gedeckelt: `backend/Pugling.Api/Services/Shared/PositionPlayService.cs:306` (`pos.NewItemsPerDay`).
+- Fällige Karten sind **nicht** gedeckelt: die Menge kommt aus `DueItemIndicesAsync`, `PositionPlayService.cs:610`.
+- Die Tagesliste zeigt `DueCount` je Position ungekürzt (`Services/Shared/ChildDayRollup.cs:28–29`).
+- Eine Vorlaufregel vor Klassenarbeiten gibt es nicht. Die Termine stehen in der Tabelle `Klassenarbeiten`, werden aber für die Planung nicht gelesen.
+
+## Die echte Lücke
+
+Es gibt keine Tageskappe für fällige Karten, und Klassenarbeiten steuern den Plan nicht. Der Rückstand wächst, bis er die Tagesliste erschlägt.
+
+## Offene Punkte
+
+1. **Entscheidung nötig:** Wie viele fällige Karten zeigt die Tagesliste höchstens? Vorschlag: 20, der Rest rutscht auf den Folgetag.
+2. **Entscheidung nötig:** Wie viele Tage vor einer Klassenarbeit wird die Generalprobe Pflicht? Vorschlag: 3.
+3. Bleiben Karten, die auf den Folgetag rutschen, fällig? Empfehlung: ja, nichts geht verloren.
+4. Woher kommt der Termin? Vorerst die bestehende Klassenarbeit-Zuordnung; WebUntis-Import ist nicht Teil dieser Story.
+
+## Entscheidungen
+
+1. **Kappe: 20 fällige Karten je Position und Tag.** Begründung: 20 ist für Friedrich an einem Tag machbar und trägt den Rückstand über Tage. Kosten: die Zahl `DueCount` in der Tagesliste wird kleiner als die echte Fälligkeit; der Rest steht am Folgetag.
+2. **Vorlauf: 3 Tage vor einer Klassenarbeit wird die Generalprobe Pflicht.** Kosten: die Generalprobe läuft drei Tage länger als Pflicht.
+3. **Nicht gespielte Karten bleiben fällig.** Begründung: nichts geht verloren, der Leitner-Stand bleibt richtig. Kosten: der Rückstand wächst, wenn man nie aufholt; das zeigt die Tagesliste offen.
+4. **Termin: bestehende Klassenarbeit-Zuordnung, kein WebUntis-Import.** Begründung: die Zuordnung existiert bereits; ein Import ist eine eigene Story. Kosten: ein Termin muss manuell gepflegt werden.
+
+## Akzeptanzkriterien (Entwurf)
+
+1. Die Tagesliste zeigt je Position höchstens die vereinbarte Kartenzahl; der Rest ist am Folgetag fällig, nicht verloren.
+2. Drei Tage vor einer hinterlegten Klassenarbeit ist die zugehörige Generalprobe als Pflicht gelistet und steht oben.
+3. Ohne Klassenarbeit ändert sich die Liste nicht.
+
+## Schätzung
+
+Größe: M. Wo: backend (Kappe in der Tagesberechnung und in der Lernrunde über `DueItemIndicesAsync`, `PositionPlayService.cs:610`; Vorlauf über `Klassenarbeiten`). Keine Migration. Vertragsbruch: nein; die Tageszahlen ändern sich im bestehenden Feld `DueCount`.
+
+Angriffsplan: Kappe als eine Stelle, die Tagesliste und Lernrunde gleich berechnen (sonst zeigt die Liste 20 und die Runde spielt 40); danach Vorlauf. Risiko: Tagesliste und Runde laufen auseinander. Testweg: Integrationstest mit 45 fälligen Karten (Liste 20, Runde 20, Rest am Folgetag fällig), Klassenarbeit in 3 Tagen (Generalprobe oben), ohne Klassenarbeit unverändert.
+
+## Verlauf
+
+- **2026-12-08** — angelegt (Quelle: Friedrich-Testdurchlauf auf einer Kopie der DB, Französisch, siehe Sitzung vom 2026-12-08).
+- **2026-12-08** — ausformuliert: Ist-Stand mit Datei:Zeile belegt. Offen: Kartenzahl und Vorlauf (Entscheidungen).
+- **2026-12-08** — Entscheidung (Nutzer): Kartenkappe 20 je Position, Vorlauf der Generalprobe 3 Tage. Die Empfehlungen zu verbleibenden Karten und Terminquelle sind noch nicht bestätigt.
+- **2026-12-08** — Entscheidungen 1–4 vom Nutzer bestätigt (Empfehlungen übernommen). Gegrillt, geschätzt.
+- **2026-12-08** — Teil 1 (Kappe) gebaut: eine Stelle für Tagesliste, Lernrunde und Überfällig-Zählung – `PositionPlayService.WithinDailyCardCap` in `DueItemIndicesAsync` (nach Umfang und Tagesdosis, nur `dueOnly` und Leitner). Aufrufer einzeln gelesen: Rundenstart (`PositionPracticeController.cs:149`, Lern- und Klausurmodus gedeckelt, freies Üben „Info“ bewusst nicht – es zählt für nichts), `DueCount` (`PositionProgressService.ComputeDayAsync`), `OverdueCardsAsync` (zählt laut eigener Regel nur Karten, die die Runde spielt – folgt damit der Kappe). Je Tag, nicht je Runde: heute schon gespielte Karten zählen gegen die 20, eine heute falsch beantwortete und wieder fällige kommt trotzdem. Reihenfolge des Schnitts: gelernte Karten, die am längsten fällige zuerst, dann neue in Buchreihenfolge – unabhängig von der Sortierung der Runde, damit alle Aufrufer dieselben Karten schneiden. **Bewusst nicht gedeckelt:** der Positions-Test (`DailyTestPortion` fragt weiter alles Fällige ab) – nicht Teil der AKs, wird als eigene Frage notiert, falls der Test lang wird.
+- **2026-12-08** — **Befund gegen die Story (Teil 2, Vorlauf der Generalprobe): Prämisse falsch, nicht gebaut.** Die Story sagt „Eine Vorlaufregel vor Klassenarbeiten gibt es nicht“. Am Code: es gibt sie seit B-752 – `ClassTestPrepService` macht im Fenster vor einer geplanten Klassenarbeit jede Übung ihres Bündels (`KlassenarbeitExercises`) zur Tagespflicht im aktiven Plan des Fachs, Fenster `PrepWindowDays` je Klassenarbeit, Vorgabe `ClassTestPrep:DefaultWindowDays = 7`. Auf der Kopie: Friedrichs Contrôle (Klassenarbeit 5, 8.12.) hat sechs Bündel-Übungen, die Vorbereitung lief seit 2.12. Eine Übung oder Position namens „Generalprobe“ gibt es in Friedrichs Daten nicht. Entscheidung 2 („3 Tage“) und AK 2 („die zugehörige Generalprobe … steht oben“) lassen sich ohne Rückfrage nicht abbilden, ohne einen zweiten Vorlauf neben B-752 zu bauen (Parallel-Stack). Offen beim Nutzer: (a) „Generalprobe“ = die B-752-Vorbereitungspositionen; dann nur Sortierung „oben“ bauen, Fenster bleibt 7 oder wird für Friedrich auf 3 gestellt (Daten, kein Code); (b) eine eigene Generalprobe-Position je Klassenarbeit (neue Regel, eigene Story); (c) Teil 2 abtrennen. Status bleibt `in-arbeit`.
+- **2026-12-08** — Review-Fund „Kappe hält neue Wörter auf“ zuerst so eingearbeitet, dass die Kappe nur gelernte Karten zählt. **Zurückgenommen** nach dem Rundgang auf der Kopie: Friedrichs Position 202 zeigte dann 36 Karten (20 gelernte + 16 neue aus der Tagesdosis) – das bricht AK 1 („höchstens die vereinbarte Kartenzahl je Position“). Gilt jetzt wörtlich: höchstens 20 Karten je Position und Tag, neue eingeschlossen; gelernte zuerst (am längsten fällig), neue füllen den Rest in Buchreihenfolge. Der Tag einer Wiederholung ist der deutsche Lerntag (B-730).
+- **2026-12-08** — Abnahme-Belege je Fall (Teil 1):
+  - AK 1 (Tagesliste und Runde zeigen höchstens 20, dieselben) → `backend/Pugling.Api.Tests/TageskappeTests.cs:130` – Mutanten K1, K2, K4.
+  - AK 1 (neue Wörter zählen mit) → `TageskappeTests.cs:192` (K5, K9) und `:205` (Rest füllen); heutige Wiederholungen zählen mit → `:224` (K8).
+  - AK 1 (Rest am Folgetag fällig, nicht verloren) → `TageskappeTests.cs:174`.
+  - Je Tag, nicht je Runde; heute falsch beantwortete Karte kommt wieder → `TageskappeTests.cs:157` – K6.
+  - Tagesgrenze in deutscher Zeit → `TageskappeTests.cs:248` – K7.
+  - Freies Üben ungedeckelt → `TageskappeTests.cs:144` – K3.
+  - AK 2 und AK 3 (Generalprobe) → nicht gebaut, siehe Befund oben; offen beim Nutzer.
+- **2026-12-08** — Zusatzentscheidungen beim Bau (vom Nutzer zu bestätigen): (1) Schnittreihenfolge: gelernte zuerst, am längsten fällig zuerst, dann neue. Folge: solange der Rückstau ≥ 20 ist, kommen keine neuen Wörter (Friedrich: Position 202 hat 24 fällige gelernte – zwei Tage ohne neue Wörter). (2) Freies Üben (Info) ungedeckelt. (3) Der Positions-Test bleibt ungedeckelt. (4) `dueCount` nennt nur die heutigen Karten; den Rückstau über 20 sieht der Vater nicht mehr als Zahl – falls gewünscht, eigene Story (z. B. Feld `dueTotal`).
+- **2026-12-08** — Mutanten-Probe (Debug, `.claude/scripts/mutant-probe.py`, gemessen an `d0908fc0 + Arbeitsbaum geändert`, 13:07; Grundlinie danach grün):
+
+| Mutante | Stelle | erwartet | gemessen | Anmerkung |
+|---|---|---|---|---|
+| K1 | backend/Pugling.Api/Services/Shared/PositionPlayService.cs:25 (Kappe 20→45) | red | red |  |
+| K2 | PositionPlayService.cs:653 (Kappe aus) | red | red |  |
+| K3 | PositionPlayService.cs:653 (auch freies Üben gedeckelt) | red | red |  |
+| K4 | PositionPlayService.cs:765 (Schnitt nach Index statt Fälligkeit) | red | red |  |
+| K5 | PositionPlayService.cs:764 (neue vor gelernten) | red | red |  |
+| K6 | PositionPlayService.cs:767 (heute wiederholte nicht durchlassen) | red | red |  |
+| K7 | PositionPlayService.cs:775 (Tag nach UTC) | red | red |  |
+| K8 | PositionPlayService.cs:654 (heutige Wiederholungen zählen nicht) | red | red |  |
+| K9 | PositionPlayService.cs:768 (neue Wörter an der Kappe vorbei) | red | red |  |
+- **2026-12-08** — Rundgang als Friedrich (Kopie, Stand nach allen Edits): Startseite zeigt je Wortliste höchstens „20 Karten fällig“; Position 202 (24 fällige gelernte + Dosis 16 neue) startet mit „noch 20 Karten“, Sitzung `Order` 20. Nach der Zurücknahme gemessen; vorher zeigte dieselbe Position 36.
+- **2026-12-08** — **Entscheidung (Nutzer): „Wiederholung zuerst“.** Höchstens 20 Karten je Position und Tag, gelernte zuerst, neue füllen den Rest; die Tagesdosis gilt nur, soweit Platz ist. Damit ist Zusatzentscheidung (1) bestätigt. Folgen: `VierWochenTests.cs:147` bewusst angepasst (neue Wörter fallen nur an Tagen mit voller Runde unter die Dosis); der Tagestest fragt neue Wörter nur im Platz der Kappe ab (`PositionPlayService.DailyTestPortion`), sonst hätte er die zurückgehaltenen Wörter eingeführt (zweites Backend-Review) → `TageskappeTests.cs:264`, Mutante K10 rot. Weiter offen: die *bekannten* fälligen Karten fragt der Tagestest ungekappt ab (Zusatzentscheidung 3).

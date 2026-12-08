@@ -1,5 +1,5 @@
 import { test, expect, type APIRequestContext } from "@playwright/test";
-import { lernkarteDurchspielen, pfadStart, sohnLogin, tippen } from "./helpers";
+import { lernkarteDurchspielen, pfadStart, sohnLogin, tippen, lernZaehler, nochKarten } from "./helpers";
 
 /*
  * B-1158 – der Wissensgrad aus dem Sohn-Sitz (Rollengang). Eine Fläche, ein Weg: Der Sohn lernt zwei neue Wörter auf der
@@ -48,16 +48,16 @@ test("Sohn liest nach jeder Antwort den Sprung des Wissensgrads und sieht die W�
 
   await sohnLogin(page, { id: String(childId), pin: childPin });
   await pfadStart(page, "practice");
-  const counter = page.locator(".pill.cyan", { hasText: /Karte \d+ \/ \d+/ });
+  const counter = lernZaehler(page);
 
   // Kennenlernen: das erste richtige Aufschreiben aus dem Kopf zählt 60 % (das Blatt der Lernkarte zeigt es als 0 % → 60 %;
   // hier geht es um die Abfrage danach).
   for (const [i] of WORDS.entries()) {
-    await expect(counter).toHaveText(`Karte ${i + 1} / 2`);
+    await expect(counter).toHaveText(nochKarten(2 - i));
     await lernkarteDurchspielen(page);
   }
   await page.getByRole("button", { name: /Jetzt abfragen/ }).click();
-  await expect(counter).toHaveText("Karte 1 / 2");
+  await expect(counter).toHaveText(nochKarten(2));
 
   // Abfrage, richtig: frei getippt zählt 100 %, vorher stand das Wort bei 60 % von der Lernkarte.
   const answer = page.getByRole("textbox", { name: "Deine Antwort" });
@@ -69,7 +69,7 @@ test("Sohn liest nach jeder Antwort den Sprung des Wissensgrads und sieht die W�
   await page.getByRole("button", { name: "Weiter →" }).click();
 
   // Abfrage, falsch: der Fehler nimmt die Hälfte, und das Blatt sagt es ohne Tadel.
-  await expect(counter).toHaveText("Karte 2 / 2");
+  await expect(counter).toHaveText(nochKarten(1));
   await tippen(answer, "la ru");
   await answer.press("Enter");
   const falsch = page.locator(".lektion-blatt.falsch");

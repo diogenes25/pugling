@@ -38,7 +38,7 @@ vi.mock("../lib/api", async (importOriginal) => {
 });
 
 const { FachKarte, Pfad, SohnHome } = await import("./SohnHome");
-type Belohnung = Pick<TodayResponse, "rewardGoalsTotal" | "rewardGoalsMet" | "rewardCadence" | "rewardsUnlocked">;
+type Belohnung = Pick<TodayResponse, "rewardGoalsTotal" | "rewardGoalsMet" | "rewardGoalsNeeded" | "rewardCadence" | "rewardsUnlocked">;
 
 const position = (over: Partial<PositionStatus>): PositionStatus => ({
   positionId: 1, exerciseId: 1, exerciseTitle: "Wörter", exerciseType: "Vocabulary", renderer: "flashcards",
@@ -75,7 +75,7 @@ describe("Startseite über zwei Pläne", () => {
     childId: 7, day: "2026-11-17", dutyDone: false, goalsTotal: positions.length, goalsMet: 0, outstanding: [],
     rewardsUnlocked: false, currentStreak: 0, positions,
     dailyBox: { claimedToday: false, openedToday: false, waiting: 0, coinsAwarded: null, gemsAwarded: null, streakAtClaim: 0 },
-    rewardGoalsTotal: positions.length, rewardGoalsMet: 0, rewardCadence: "Daily", ...belohnung,
+    rewardGoalsTotal: positions.length, rewardGoalsMet: 0, rewardGoalsNeeded: Math.min(3, positions.length), rewardCadence: "Daily", ...belohnung,
   });
 
   /*
@@ -87,7 +87,7 @@ describe("Startseite über zwei Pläne", () => {
     today.mockResolvedValue(sicht([
       position({ positionId: 1, goalMet: true, exerciseTitle: "Eins" }),
       position({ positionId: 2, goalMet: true, exerciseTitle: "Zwei" }),
-    ], { rewardGoalsTotal: 1, rewardGoalsMet: 0, rewardCadence: "Weekly", rewardsUnlocked: false }));
+    ], { rewardGoalsTotal: 1, rewardGoalsMet: 0, rewardGoalsNeeded: 1, rewardCadence: "Weekly", rewardsUnlocked: false }));
     const { container } = render(<MemoryRouter><SohnHome /></MemoryRouter>);
 
     // Rot, solange der Balken aus `today.positions` rechnet: dann 100 % statt 0 %.
@@ -196,7 +196,7 @@ describe("Warteschlange auf der Startseite", () => {
     childId: 7, day: "2026-11-17", dutyDone: false, goalsTotal: 1, goalsMet: 0, outstanding: [], rewardsUnlocked: false,
     currentStreak: 0, positions: [position({ positionId: 4, exerciseTitle: "Pfad-Knoten" })],
     dailyBox: { claimedToday: false, openedToday: false, waiting: 0, coinsAwarded: null, gemsAwarded: null, streakAtClaim: 0 },
-    rewardGoalsTotal: 1, rewardGoalsMet: 0, rewardCadence: "Daily",
+    rewardGoalsTotal: 1, rewardGoalsMet: 0, rewardGoalsNeeded: 1, rewardCadence: "Daily",
   });
 
   it("zeigt den Block mit dem Eintrag des Servers", async () => {

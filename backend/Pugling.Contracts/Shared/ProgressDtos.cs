@@ -43,6 +43,10 @@ namespace Pugling.Contracts.Shared;
 /// played; a goal measured by a passed test is 0 until the test is passed, because a failed attempt is no part of it.
 /// </para>
 /// <para>
+/// <c>DueCount</c> is what today's round plays for the record: within the daily dose and the daily cap of 20 cards
+/// (B-1563, new ones included) - a backlog beyond it stays due and shows up on the following days, not in this number.
+/// </para>
+/// <para>
 /// <c>ImprintedCount</c> (B-643) counts the contents written from memory once, right and without help, on their learn card
 /// ("eingeprägt") - the golden ring. For contents without a learn card (recognition cards, other types) the server counts
 /// them once introduced, so the client needs no rule of its own.
@@ -84,7 +88,9 @@ public record BuildPath(int Level, int Of, int PlayedExerciseId, string PlayedTi
 /// Daily rollup of a study plan across its positions. <see cref="DutyDone"/> counts every goal (daily and weekly) and
 /// drives streak and evaluation; <see cref="RewardsUnlocked"/> counts only the daily goals - or every goal when the
 /// plan has no daily one - and gates the daily box and the bonus training (B-535): a week of hard grammar must not
-/// lock seven days of rewards.
+/// lock seven days of rewards. Three met daily goals open it, all on a day with fewer (B-1562). Per plan only: the child's
+/// box and bonus read the threshold over all active plans (B-611), so three plans with one met goal each are open together
+/// while each plan alone says false.
 /// </summary>
 public record DayOverview(
     DateOnly Day, bool DutyDone, int GoalsTotal, int GoalsMet, int PointsAwarded,

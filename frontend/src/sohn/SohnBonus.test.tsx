@@ -45,9 +45,9 @@ const uebung = (over: Partial<ExtraExercise>): ExtraExercise => ({
  * bei reinen Wochenzielen „Erst die Tagesziele“.
  */
 describe("Bonus-Sperre – Zielart (B-612)", () => {
-  const gesperrt = async (rewardCadence: ExtraTrainingOverview["rewardCadence"]) => {
+  const gesperrt = async (rewardCadence: ExtraTrainingOverview["rewardCadence"], goalsMissing = 0) => {
     extraTraining.mockResolvedValue({
-      unlocked: false, lockReason: "duty_open", outstanding: ["Wörter (Wochenziel) offen"], coinsToday: 0,
+      unlocked: false, lockReason: "duty_open", outstanding: ["Wörter (Wochenziel) offen"], goalsMissing, coinsToday: 0,
       dailyCoinCap: null, exercises: [], rewardCadence,
     } as ExtraTrainingOverview);
     render(<MemoryRouter><SohnBonus /></MemoryRouter>);
@@ -55,7 +55,7 @@ describe("Bonus-Sperre – Zielart (B-612)", () => {
   };
 
   it("sagt bei Wochenzielen „Erst die Wochenziele“", async () => {
-    await gesperrt("Weekly");
+    await gesperrt("Weekly", 1);
     expect(screen.getByText("Erst die Wochenziele – dann öffnet das Bonus-Training.")).toBeTruthy();
   });
 
@@ -63,11 +63,18 @@ describe("Bonus-Sperre – Zielart (B-612)", () => {
     await gesperrt("Daily");
     expect(screen.getByText("Erst die Tagesziele – dann öffnet das Bonus-Training.")).toBeTruthy();
   });
+
+  // B-1562: Tagesziele öffnen ab der Schwelle. Rot, wenn die Sperre `goalsMissing` übergeht (dann „Erst die Tagesziele“,
+  // obwohl zwei reichen) oder ihn bei Wochenzielen nennt (oben: Wochen-Fall mit goalsMissing 1).
+  it("nennt bei Tageszielen, wie viele bis zur Schwelle fehlen (B-1562)", async () => {
+    await gesperrt("Daily", 2);
+    expect(screen.getByText("Noch 2 Tagesziele – dann öffnet das Bonus-Training.")).toBeTruthy();
+  });
 });
 
 const zeige = async (coinsToday: number, dailyCoinCap: number | null) => {
   extraTraining.mockResolvedValue({
-    unlocked: true, lockReason: null, outstanding: [], rewardCadence: "Daily", coinsToday, dailyCoinCap,
+    unlocked: true, lockReason: null, outstanding: [], goalsMissing: 0, rewardCadence: "Daily", coinsToday, dailyCoinCap,
     exercises: [
       uebung({ exerciseId: 1, title: "Tiere" }),
       uebung({ exerciseId: 2, title: "Rechnen", type: "Arithmetic", repeatable: false }),
@@ -87,7 +94,7 @@ describe("Bonus-Übersicht – Wert des nächsten Laufs (B-538)", () => {
     // Rot, wenn die Zeile `nextRunPercent` nicht zeigt (dann fehlte „heute noch 50 % wert“), ihn auch bei 100 % zeigte,
     // oder wenn eine erledigte Übung weiter einen Link hätte.
     extraTraining.mockResolvedValue({
-      unlocked: true, lockReason: null, outstanding: [], rewardCadence: "Daily", coinsToday: 9, dailyCoinCap: 90,
+      unlocked: true, lockReason: null, outstanding: [], goalsMissing: 0, rewardCadence: "Daily", coinsToday: 9, dailyCoinCap: 90,
       exercises: [
         uebung({ exerciseId: 1, title: "Tiere" }),
         uebung({ exerciseId: 2, title: "Rechnen", type: "Arithmetic", repeatable: false, nextRunPercent: 50 }),
@@ -108,7 +115,7 @@ describe("Bonus-Übersicht – Wert des nächsten Laufs (B-538)", () => {
   // Münzen weiterspielen), oder wenn am vollen Deckel noch ein Prozentwert steht, der dort nichts mehr bedeutet.
   it("lässt Vokabeln bei 0 % weiterspielen und nennt am vollen Deckel keinen Prozentwert", async () => {
     extraTraining.mockResolvedValue({
-      unlocked: true, lockReason: null, outstanding: [], rewardCadence: "Daily", coinsToday: 90, dailyCoinCap: 90,
+      unlocked: true, lockReason: null, outstanding: [], goalsMissing: 0, rewardCadence: "Daily", coinsToday: 90, dailyCoinCap: 90,
       exercises: [
         uebung({ exerciseId: 1, title: "Tiere", nextRunPercent: 0, done: true, completedRuns: 3 }),
         uebung({ exerciseId: 2, title: "Wörter", nextRunPercent: 50 }),
@@ -345,7 +352,7 @@ describe("Bonus-Auswertung – Frage, Antwort, Lösung", () => {
         { itemIndex: 1, prompt: text, expected: "are we?", givenAnswer: "aren't we?", wasCorrect: false, gapIndex: 2 },
       ],
     } as ExtraRunResult);
-    extraTraining.mockResolvedValue({ unlocked: true, lockReason: null, outstanding: [], rewardCadence: "Daily", coinsToday: 3, dailyCoinCap: null, exercises: [] } as ExtraTrainingOverview);
+    extraTraining.mockResolvedValue({ unlocked: true, lockReason: null, outstanding: [], goalsMissing: 0, rewardCadence: "Daily", coinsToday: 3, dailyCoinCap: null, exercises: [] } as ExtraTrainingOverview);
     sessionStorage.setItem("pugling.bonus.run.300", JSON.stringify([
       { itemIndex: 0, givenAnswer: "doesn't she?" }, { itemIndex: 1, givenAnswer: "aren't we?" }]));
     render(
@@ -388,7 +395,7 @@ describe("Bonus-Auswertung – Frage, Antwort, Lösung", () => {
         { itemIndex: 1, prompt: "gehen", expected: "walk", givenAnswer: "walk", wasCorrect: true, gapIndex: null },
       ],
     } as ExtraRunResult);
-    extraTraining.mockResolvedValue({ unlocked: true, lockReason: null, outstanding: [], rewardCadence: "Daily", coinsToday: 4, dailyCoinCap: null, exercises: [] } as ExtraTrainingOverview);
+    extraTraining.mockResolvedValue({ unlocked: true, lockReason: null, outstanding: [], goalsMissing: 0, rewardCadence: "Daily", coinsToday: 4, dailyCoinCap: null, exercises: [] } as ExtraTrainingOverview);
     sessionStorage.setItem("pugling.bonus.run.301", JSON.stringify([
       { itemIndex: 0, givenAnswer: "gehen" }, { itemIndex: 1, givenAnswer: "walk" }]));
     render(
@@ -440,7 +447,7 @@ describe("Bonus-Runde – Satz je Karte (B-608)", () => {
 describe("Bonus-Übersicht – gemischte Sätze (B-608)", () => {
   it("nennt bei gemischten Karten „bis zu“, sonst den Satz", async () => {
     extraTraining.mockResolvedValue({
-      unlocked: true, lockReason: null, outstanding: [], rewardCadence: "Daily", coinsToday: 0, dailyCoinCap: null,
+      unlocked: true, lockReason: null, outstanding: [], goalsMissing: 0, rewardCadence: "Daily", coinsToday: 0, dailyCoinCap: null,
       exercises: [
         uebung({ exerciseId: 1, title: "Beides", mixedRates: true }),
         uebung({ exerciseId: 2, title: "Nur Tippen" }),
@@ -536,7 +543,7 @@ describe("Bonus-Runde – Fokus nach Aufdecken und am Ergebnis (B-778)", () => {
       coinsPerHit: 1, runPercent: 100, coinsEarned: 1, coinsForHits: 1,
       items: [{ itemIndex: 0, prompt: "la maison", expected: "das Haus", givenAnswer: "das Haus", wasCorrect: true, gapIndex: null }],
     } as ExtraRunResult);
-    extraTraining.mockResolvedValue({ unlocked: true, lockReason: null, outstanding: [], rewardCadence: "Daily", coinsToday: 1, dailyCoinCap: null, exercises: [] } as ExtraTrainingOverview);
+    extraTraining.mockResolvedValue({ unlocked: true, lockReason: null, outstanding: [], goalsMissing: 0, rewardCadence: "Daily", coinsToday: 1, dailyCoinCap: null, exercises: [] } as ExtraTrainingOverview);
     render(
       <MemoryRouter initialEntries={["/sohn/bonus/8"]}>
         <Routes><Route path="/sohn/bonus/:exerciseId" element={<SohnBonusRun />} /></Routes>
@@ -628,7 +635,7 @@ describe("Bonus-Versprechen am leeren Deckel (B-862)", () => {
     [0, 30, /^Extra-Münzen für extra Übung/],
   ])("Startseiten-Teaser bei %s von %s Münzen", async (coinsToday, dailyCoinCap, satz) => {
     extraTraining.mockResolvedValue({
-      unlocked: true, lockReason: null, outstanding: [], rewardCadence: "Daily", coinsToday, dailyCoinCap, exercises: [],
+      unlocked: true, lockReason: null, outstanding: [], goalsMissing: 0, rewardCadence: "Daily", coinsToday, dailyCoinCap, exercises: [],
     } as unknown as ExtraTrainingOverview);
     render(<MemoryRouter><BonusEinstieg offen /></MemoryRouter>);
     // Erst nach der Antwort: vorher steht bewusst kein Satz da, der Gegenfall prüfte sonst nur den Ladezustand.
@@ -663,7 +670,7 @@ describe("Bonus-Versprechen am leeren Deckel (B-862)", () => {
       items: [{ itemIndex: 0, prompt: "la maison", expected: "das Haus", givenAnswer: "das Haus", wasCorrect: true, gapIndex: null }],
     } as ExtraRunResult);
     extraTraining.mockResolvedValue({
-      unlocked: true, lockReason: null, outstanding: [], rewardCadence: "Daily", coinsToday: 30, dailyCoinCap,
+      unlocked: true, lockReason: null, outstanding: [], goalsMissing: 0, rewardCadence: "Daily", coinsToday: 30, dailyCoinCap,
       exercises: [uebung({ exerciseId: 8, title: "Wörter", nextForm: "Typed", coinsPerHit: 3, completedRuns: 1 })],
     } as ExtraTrainingOverview);
     render(

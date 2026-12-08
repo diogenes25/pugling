@@ -140,8 +140,12 @@ public class VierWochenTests(PuglingWebAppFactory factory) : IClassFixture<Pugli
             var second = await PlayRoundAsync(child, s, typedOnce);
             var third = await PlayRoundAsync(child, s, typedOnce);
 
+            // B-1563 (decision 2026-12-08, "reviews first"): the dose holds as far as the daily cap of 20 cards leaves room -
+            // new words fall short only on a day whose first round is full of due reviews.
             var expectedNew = Math.Min(Dose, PoolSize - introducedTotal);
-            Assert.Equal(expectedNew, first.Introduced);
+            Assert.True(first.Introduced <= expectedNew, $"Tag {day}: {first.Introduced} neue Wörter über der Dosis.");
+            if (first.Introduced < expectedNew)
+                Assert.Equal(PositionPlayService.DailyCardCap, first.Introduced + first.Asked);
             // The dose holds for the whole day, not per round.
             Assert.Equal(0, second.Introduced + third.Introduced);
             introducedTotal += first.Introduced;

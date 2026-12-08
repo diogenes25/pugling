@@ -110,6 +110,8 @@ export function SohnPractice() {
   const vorDemSchalten = useRef(new Map<number, PracticeCard>());
   // B-635: der Stand einer Nacharbeit (Runde, erledigt, gesamt) – vom Server beim Start, „erledigt“ wächst je Antwort.
   const [nacharbeit, setNacharbeit] = useState<{ round: number; done: number; total: number } | null>(null);
+  // B-1567: ist in dieser Runde schon eine Karte ans Ende zurückgekommen? Der Hinweis dazu steht einmal je Runde, nicht je Karte.
+  const [wiederholt, setWiederholt] = useState(false);
   const { buchbezug, stufe } = useRundenKopf(planId, positionId);
   // B-223: der Tipp der aktuellen Karte, erst auf Anfrage vom Server (`null` = nicht geholt); Tempo-Modus (persistiert)
   // blendet eine Countdown-Leiste ein.
@@ -252,6 +254,7 @@ export function SohnPractice() {
     setEarned(0);
     setCombo(0);
     setGeprueft({ richtig: 0, gesamt: 0 });
+    setWiederholt(false);
     // Die Sperre nach dem letzten Blatt gilt der alten Runde: sonst schluckte sie den ersten Tipp der neuen (B-598 – seit
     // die Lernkarte ein Blatt zeigt, endet eine Kennenlern-Runde auf einem).
     ruheBis.current = 0;
@@ -283,7 +286,10 @@ export function SohnPractice() {
         // Folge; die Runde hier hat ihre Karten schon geladen und hängt dieselbe Karte an – als Wiederholung, nicht als neu.
         // B-643: eine leichter geschaltete Lernkarte kommt als GANZE Lernkarte wieder – also in ihrer Form vor dem Schalten.
         const urKarte = vorDemSchalten.current.get(idx) ?? card;
-        if (outcome?.repeatsAtEnd) setCards((prev) => [...prev, { ...urKarte, introduction: false }]);
+        if (outcome?.repeatsAtEnd) {
+          setCards((prev) => [...prev, { ...urKarte, introduction: false }]);
+          setWiederholt(true);
+        }
         // B-635: frei getippt richtig – die Aufgabe ist erledigt. Alles andere kommt in der nächsten Runde wieder.
         if (outcome?.taskDone) setNacharbeit((n) => (n ? { ...n, done: n.done + 1 } : n));
         // B-636: die letzte Aufgabe ist erledigt – die Nacharbeit endet mit ihrem Abschlussbonus. Er steht dauerhaft im Blatt,
@@ -587,7 +593,10 @@ export function SohnPractice() {
         die Pflicht EINE Sitzung gegen die Schwelle, und die nächste Runde beginnt wieder bei null.
       */
       schliessenName={t("practice.endRound")} onSchliessen={() => nav("/sohn")}
-      zaehler={t("practice.cardOf", { n: idx + 1, total: cards.length })} anteil={idx / cards.length}
+      // B-1567: was noch kommt, die aktuelle Karte eingeschlossen – dieselbe Zahl wie `Total − Cursor` der Sitzung, denn die
+      // Runde hängt eine zurückkommende Karte an, wie der Server sie an seine Folge hängt.
+      // Einzige Abweichung: überspringt das Kind eine nicht angekommene Antwort (B-532), zählt es hier weiter, der Cursor nicht.
+      zaehler={t("practice.cardsLeft", { count: cards.length - idx })} anteil={idx / cards.length}
       unterKopf={
         <>
           {/* Combo und Tempo in einer eigenen Zeile: im Kopf neben Balken und Zähler stünde er bei 360 Pixeln über. */}
@@ -602,6 +611,9 @@ export function SohnPractice() {
           </div>
           {/* Tempo-Modus: Countdown-Leiste je Karte (rein visueller Ansporn; der Schnell-Bonus zählt serverseitig). */}
           {tempo && typed && phase === "front" && <div className="tempo-bar" key={idx}><i /></div>}
+          {/* B-1567: einmal je Runde, ab der ersten zurückkommenden Karte – das Blatt nennt das Wort, dies den Grund, warum
+              „noch N“ nicht sinkt. Die Live-Region steht immer da und trägt den Text nur bedingt (B-134). */}
+          <div className="sub" role="status" data-testid="wiederholung-hinweis">{wiederholt ? t("practice.repeatsHint") : null}</div>
         </>
       }
       anweisung={t(form.anweisung)}

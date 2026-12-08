@@ -34,7 +34,7 @@ public class MixedReviewService(PuglingDbContext db, PositionProgressService pro
     }
 
     private const string LockedDetail =
-        "The mixed review opens once the goals it waits for are done: today's daily goals, or the weekly goals when no plan has a daily one.";
+        "The mixed review opens once the goals it waits for are done: three of today's daily goals (all on a day with fewer), or the weekly goals when no plan has a daily one.";
 
     /// <summary>Today's mixed review: the bonus lock, how many cards are due for it, an open round and the shared coins.</summary>
     public async Task<MixedReviewOverview> OverviewAsync(int childId, CancellationToken ct)

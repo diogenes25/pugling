@@ -1,5 +1,5 @@
 import { test, expect, type APIRequestContext } from "@playwright/test";
-import { LERNKARTE_DE, pfadStart, sohnLogin, tippen } from "./helpers";
+import { LERNKARTE_DE, pfadStart, sohnLogin, tippen, lernZaehler, nochKarten } from "./helpers";
 
 /*
  * B-1544 – ein Wort mit „…“ auf der Lernkarte, aus dem Sohn-Sitz (zugleich der Rollengang Sohn von Sprint 1 der
@@ -52,7 +52,7 @@ test("Lernkarte: ein Wort mit „…“ lässt sich abschreiben und ohne „…�
 
   await sohnLogin(page, { id: String(childId), pin: childPin });
   await pfadStart(page, "practice");
-  const zaehler = page.locator(".pill.cyan", { hasText: /Karte \d+ \/ \d+/ });
+  const zaehler = lernZaehler(page);
   const t = LERNKARTE_DE;
   const wortFeld = page.locator(".lernkarte-wort .rev");
   const aufdecken = async () => {
@@ -63,7 +63,7 @@ test("Lernkarte: ein Wort mit „…“ lässt sich abschreiben und ohne „…�
   };
 
   // Karte 1: abschreiben wie am Handy, aus dem Kopf ohne „…“.
-  await expect(zaehler).toHaveText("Karte 1 / 2");
+  await expect(zaehler).toHaveText("noch 2 Karten");
   await aufdecken();
   await expect(wortFeld).toContainText("non solum …, sed etiam");
   const kopie = page.getByLabel(t.abschreiben, { exact: true });
@@ -80,7 +80,7 @@ test("Lernkarte: ein Wort mit „…“ lässt sich abschreiben und ohne „…�
   await page.getByRole("button", { name: t.weiter, exact: true }).click();
 
   // Karte 2: der Ausweg mit Pflicht-Grund.
-  await expect(zaehler).toHaveText("Karte 2 / 2");
+  await expect(zaehler).toHaveText("noch 1 Karte");
   await aufdecken();
   await page.getByRole("button", { name: "Klappt nicht?" }).click();
   const senden = page.getByRole("button", { name: "Senden und weiter" });

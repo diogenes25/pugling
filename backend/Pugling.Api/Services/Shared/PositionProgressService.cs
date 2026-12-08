@@ -482,7 +482,7 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
 
         return new DayOverview(day, dutyDone, obligations.Count, met,
             await PointsAwardedAsync(plan.Id, day, ct), outstanding, statuses,
-            rewardObligations.Count > 0 && rewardObligations.All(s => s.GoalMet));
+            RewardsUnlockedBy(rewardObligations));
     }
 
     /// <summary>
@@ -514,6 +514,30 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
         var daily = obligations.Where(s => IsDailyDuty(s.Cadence)).ToList();
         return daily.Count > 0 ? daily : obligations;
     }
+
+    /// <summary>
+    /// Met daily goals that open the day's rewards (B-1562, replaces "every daily goal" of B-611): a child stuck on a hard
+    /// day still earns the chest with a real share of the work. One chest per day stays the only payout - the goals
+    /// themselves pay nothing extra, so meeting them one by one cannot be farmed.
+    /// </summary>
+    public const int RewardDailyGoalsThreshold = 3;
+
+    /// <summary>
+    /// How many of <paramref name="rewardGoals"/> must be met before the rewards open (B-1562): for daily goals the
+    /// threshold, or all of them on a day with fewer (else such a day could never earn the chest); weekly goals alone keep
+    /// the old rule "all", they are a week's result and not a day's share.
+    /// </summary>
+    public static int RewardGoalsNeeded(IReadOnlyList<PositionStatus> rewardGoals) =>
+        RewardCadence(rewardGoals) == GoalCadence.Daily
+            ? Math.Min(RewardDailyGoalsThreshold, rewardGoals.Count)
+            : rewardGoals.Count;
+
+    /// <summary>
+    /// Are the day's rewards open (B-1562)? The one place the rule lives: the child's day, a plan's overview and through
+    /// them the daily chest and the bonus training read it. A day without reward goals opens nothing.
+    /// </summary>
+    public static bool RewardsUnlockedBy(IReadOnlyList<PositionStatus> rewardGoals) =>
+        rewardGoals.Count > 0 && rewardGoals.Count(s => s.GoalMet) >= RewardGoalsNeeded(rewardGoals);
 
     /// <summary>
     /// The kind of the reward goals (B-612): <see cref="GoalCadence.Daily"/> when they are the daily goals (a remediation
@@ -573,15 +597,17 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
         var goalsMet = planDays.Sum(p => p.Overview.GoalsMet);
         var positions = planDays.SelectMany(p => p.Overview.Positions).ToList();
         var rewardGoals = RewardObligations(positions);
-        var rewardOutstanding = rewardGoals.Where(s => !s.GoalMet).Select(OutstandingLabel).ToList();
+        var rewardsUnlocked = RewardsUnlockedBy(rewardGoals);
+        // Once the threshold is reached nothing stands before the chest any more (B-1562): the bonus lock reads this list.
+        var rewardOutstanding = rewardsUnlocked ? [] : rewardGoals.Where(s => !s.GoalMet).Select(OutstandingLabel).ToList();
 
         return new ChildDayRollup(day, planDays,
             goalsTotal > 0 && goalsMet == goalsTotal, goalsTotal, goalsMet,
             planDays.SelectMany(p => p.Overview.Outstanding).ToList(),
             rewardOutstanding,
-            rewardGoals.Count > 0 && rewardOutstanding.Count == 0,
+            rewardsUnlocked,
             positions,
-            rewardGoals.Count, rewardGoals.Count(s => s.GoalMet), RewardCadence(rewardGoals));
+            rewardGoals.Count, rewardGoals.Count(s => s.GoalMet), RewardCadence(rewardGoals), RewardGoalsNeeded(rewardGoals));
     }
 
     /// <summary>

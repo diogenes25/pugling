@@ -60,7 +60,7 @@ export function LektionsRahmen({ test = false, schliessenName, onSchliessen, zae
   test?: boolean;
   schliessenName: string;
   onSchliessen: () => void;
-  /** „Karte 3 / 8“ – bleibt als Text am Balken: das Kind, der Screenreader und die Specs lesen ihn. */
+  /** „noch 3 Karten“ (Üben) oder „Frage 3 / 8“ (Test) – bleibt als Text am Balken: das Kind, der Screenreader und die Specs lesen ihn. */
   zaehler: string;
   /** Fortschritt 0…1 für den Balken. */
   anteil: number;

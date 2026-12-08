@@ -179,6 +179,24 @@
       "port": 5197
     },
     {
+      "name": "kopie-web-5202",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "frontend",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5198",
+        "--strictPort"
+      ],
+      "env": {
+        "PUGLING_API_URL": "http://127.0.0.1:5202"
+      },
+      "port": 5198
+    },
+    {
       "name": "b524-web",
       "runtimeExecutable": "npm",
       "runtimeArgs": [

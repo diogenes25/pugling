@@ -16,8 +16,14 @@ namespace Pugling.Api.Services.Shared;
 /// instead of per plan – goals and points now hang off the position.
 /// </summary>
 public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver content, ExerciseTypeRegistry registry,
-    IHttpContextAccessor http)
+    IHttpContextAccessor http, LearningDay learningDay)
 {
+    /// <summary>
+    /// Cards a Leitner position plays per day at most (B-1563): a backlog of due cards is worked off over days instead of
+    /// burying one day. Cards left out stay due and come first the next day - nothing is lost, the Leitner state is untouched.
+    /// </summary>
+    public const int DailyCardCap = 20;
+
     /// <summary>The view's introductions per position and day, read once per request.</summary>
     private readonly Dictionary<(int PositionId, DateOnly Day), Dictionary<int, bool>> viewIntroductions = [];
 
@@ -642,6 +648,11 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
             due = WithinDailyDose(due, dose, progress.Values.Count(p => p.IntroducedAt == day)
                 + OpenLearnCards(pos, items, due.Select(x => x.Prog), day), metElsewhere);
 
+        // B-1563: the cap sits here, after scope and dose, so the day's list (DueCount), the learn round and the overdue count
+        // read one and the same set. Free practice (info) is not played for the record and stays uncapped.
+        if (dueOnly && pos.UseLeitner)
+            due = WithinDailyCardCap(due, progress.Values.Count(p => ReviewedOn(p, day)), day);
+
         return OrderIndices(due, strategy);
     }
 
@@ -739,8 +750,34 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
     }
 
     /// <summary>
+    /// Applies the daily card cap (B-1563): at most <see cref="DailyCardCap"/> cards a day, new ones included. A card already
+    /// reviewed today passes - it is a repeat of today's work and already counted - and of the rest only as many as the day
+    /// still has room for: learnt cards first, the longest due first, so a backlog is worked off oldest first; new contents
+    /// (already within the dose) fill what is left in the order of the book. Independent of the round's order strategy, so
+    /// every caller cuts the same cards.
+    /// </summary>
+    private List<(int Index, PositionItemProgress? Prog)> WithinDailyCardCap(
+        IEnumerable<(int Index, PositionItemProgress? Prog)> due, int reviewedToday, DateOnly day)
+    {
+        var room = Math.Max(0, DailyCardCap - reviewedToday);
+        var result = new List<(int Index, PositionItemProgress? Prog)>();
+        foreach (var x in due.OrderBy(x => x.Prog?.IntroducedAt is null)
+                     .ThenBy(x => x.Prog?.DueOn ?? DateOnly.MinValue).ThenBy(x => x.Index))
+        {
+            if (x.Prog is { } prog && ReviewedOn(prog, day)) result.Add(x);
+            else if (room-- > 0) result.Add(x);
+        }
+        return result;
+    }
+
+    // Reviewed on the learning day (German time, B-730): the stored instant is UTC.
+    private bool ReviewedOn(PositionItemProgress prog, DateOnly day) =>
+        prog.LastReviewedAt is { } at && learningDay.DayOf(at) == day;
+
+    /// <summary>
     /// The contents a test checks on <paramref name="day"/> when the position carries a daily dose (B-04): what the
-    /// child met today - introduced, reviewed or due - plus the new contents the day's dose still has room for. A
+    /// child met today - introduced, reviewed or due - plus the new contents the day's dose and the daily card cap
+    /// (B-1563) still have room for. A
     /// test over everything introduced would grow with every day of the plan until the duty cannot be met in one
     /// sitting.
     /// <para>
@@ -765,10 +802,15 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
         // words met cold here come back as learn cards the next day, where they take their places of the dose.
         var room = Math.Max(0, newItemsPerDay - introduced.Count(p => p.IntroducedAt == day));
 
-        var portion = introduced
+        var met = introduced
             .Where(p => p.IntroducedAt == day || IsDue(p, day)
                 || (p.LastReviewedAt is { } at && learningDay.DayOf(at) == day))
             .Select(p => p.ItemIndex)
+            .ToList();
+        // B-1563: reviews first - the test asks new words cold only as far as the day's card cap leaves room after the
+        // known ones, the same room the learn round has; it must not introduce the words the round held back.
+        room = Math.Min(room, Math.Max(0, DailyCardCap - met.Count));
+        var portion = met
             .Concat(Enumerable.Range(0, poolSize).Where(i => !known.Contains(i))
                 .OrderBy(i => metElsewhere?.Contains(i) == true).ThenBy(i => i).Take(room))
             .ToList();

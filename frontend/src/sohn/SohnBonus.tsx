@@ -65,7 +65,8 @@ function clearAnswers(runId: number) {
 }
 
 /** Der Einstieg auf dem Pfad: gesperrt, bis die Belohnungsziele (Tag oder Woche) erfüllt sind – die Sperre hält der Server. */
-export function BonusEinstieg({ offen, ziele = "tag" }: { offen: boolean; ziele?: TruhenZiele }) {
+// B-1562: fehlend counts the daily goals still missing to the threshold; 0 falls back to the general sentence.
+export function BonusEinstieg({ offen, ziele = "tag", fehlend = 0 }: { offen: boolean; ziele?: TruhenZiele; fehlend?: number }) {
   const { t } = useTranslation();
   const { childId } = useSohn();
   // B-862: offen verspricht der Teaser „Extra-Münzen“ – bei Deckel 0 oder vollem Deckel sagt er stattdessen, was gilt.
@@ -85,7 +86,8 @@ export function BonusEinstieg({ offen, ziele = "tag" }: { offen: boolean; ziele?
         <span style={{ fontSize: 26 }} aria-hidden="true">{offen ? "⭐" : "🔒"}</span>
         <b>{t("bonus.title")}</b>
       </div>
-      <p className="sub" style={{ margin: "6px 0" }}>{offen ? offenText : ziele === "woche" ? t("bonus.teaserLockedWeek") : t("bonus.teaserLocked")}</p>
+      <p className="sub" style={{ margin: "6px 0" }}>{offen ? offenText : ziele === "woche" ? t("bonus.teaserLockedWeek")
+        : fehlend > 0 ? t("bonus.teaserLockedMissing", { count: fehlend }) : t("bonus.teaserLocked")}</p>
       {offen && (
         <Link to="/sohn/bonus" className="btn gold small" style={{ textDecoration: "none", textAlign: "center" }}>{t("bonus.enter")}</Link>
       )}
@@ -124,7 +126,9 @@ export function SohnBonus() {
         <div className="card">
           <p className="sub" style={{ marginTop: 0 }}>{o.lockReason === "no_plan" ? t("bonus.lockedNoPlan")
             // B-612: die Sperre nennt die Zielart, an der sie hängt – auch bei einem Plan nur mit Wochenzielen.
-            : truhenZiele(o.rewardCadence) === "woche" ? t("bonus.lockedDutyWeek") : t("bonus.lockedDuty")}</p>
+            : truhenZiele(o.rewardCadence) === "woche" ? t("bonus.lockedDutyWeek")
+            // B-1562: daily goals open at a threshold – name how many are still missing.
+            : o.goalsMissing > 0 ? t("bonus.lockedDutyMissing", { count: o.goalsMissing }) : t("bonus.lockedDuty")}</p>
           {o.outstanding.length > 0 && (
             <>
               <b style={{ fontSize: 13 }}>{t("bonus.stillOpen")}</b>

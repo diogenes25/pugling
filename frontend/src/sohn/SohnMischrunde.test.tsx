@@ -36,7 +36,7 @@ afterEach(() => { vi.clearAllMocks(); sessionStorage.clear(); });
 
 const bonus = (unlocked: boolean): ExtraTrainingOverview => ({
   unlocked, lockReason: unlocked ? null : "duty_open", outstanding: unlocked ? [] : ["Wörter (Tagesziel) offen"],
-  coinsToday: 0, dailyCoinCap: 90, exercises: [], rewardCadence: "Daily",
+  coinsToday: 0, dailyCoinCap: 90, exercises: [], rewardCadence: "Daily", goalsMissing: unlocked ? 0 : 1,
 } as ExtraTrainingOverview);
 
 const misch = (over: Partial<MixedReviewOverview>): MixedReviewOverview => ({
@@ -72,7 +72,7 @@ describe("Mischrunde – Einstieg im Bonus-Training (B-766 AK 1)", () => {
     extraTraining.mockResolvedValue(bonus(false));
     mixedReview.mockResolvedValue(misch({ unlocked: false, lockReason: "duty_open", dueCards: 3 }));
     render(<MemoryRouter><SohnBonus /></MemoryRouter>);
-    expect(await screen.findByText("Erst die Tagesziele – dann öffnet das Bonus-Training.")).toBeTruthy();
+    expect(await screen.findByText("Noch 1 Tagesziel – dann öffnet das Bonus-Training.")).toBeTruthy();
     await act(async () => {});
     expect(screen.queryByRole("button", { name: START })).toBeNull();
   });

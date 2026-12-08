@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { createChild, lernkarteDurchspielen, pfadStart, alsVaterStarten } from "./helpers";
+import { createChild, lernkarteDurchspielen, lernZaehler, pfadStart, alsVaterStarten } from "./helpers";
 
 // End-to-End der individualisierten Bebilderung:
 //   Vater legt zwei Darstellungen desselben Motivs an  →  ordnet beide der Vokabel „la ville" zu
@@ -195,13 +195,13 @@ test("Vater bebildert eine Vokabel, der Sohn sieht sein Bild und kann es wechsel
   const sohn = await sohnCtx.newPage();
   await sohnLogin(sohn, childId);
   await pfadStart(sohn, "practice");
-  await expect(sohn.locator(".pill.cyan", { hasText: /Karte \d+ \/ \d+/ })).toBeVisible();
+  await expect(lernZaehler(sohn)).toBeVisible();
 
   // Die bebilderte Vokabel suchen: der Kartensatz ist eingefroren, „la ville" kann irgendwo stehen. Die Position ist
   // frisch, also ist jede Karte eine Lernkarte (B-419, B-598) – weiter geht es über ihre vier Schritte. Die Lernkarte ist
   // nicht getippt, sie zeigt ihr Bild; der Bildwechsel unten wird damit auf einer Lernkarte geprüft (B-439).
   const image = sohn.locator(".fcard img");
-  const counter = sohn.locator(".pill.cyan", { hasText: /Karte \d+ \/ \d+/ });
+  const counter = lernZaehler(sohn);
   for (let i = 0; i < 12 && !(await image.count()); i++) {
     const before = await counter.textContent();
     await lernkarteDurchspielen(sohn);

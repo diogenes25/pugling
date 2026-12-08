@@ -1,5 +1,5 @@
 import { test, expect, type APIRequestContext, type Page } from "@playwright/test";
-import { LERNKARTE_DE, lernkarteDurchspielen, pfadStart, sohnLogin, tippen } from "./helpers";
+import { LERNKARTE_DE, lernkarteDurchspielen, pfadStart, sohnLogin, tippen, nochKarten } from "./helpers";
 
 /*
  * Sprint 82 „Schreiben in der Lernsprache“ – maschineller Rollengang des Sohns an der laufenden App.
@@ -55,7 +55,8 @@ async function kindMitPlan(request: APIRequestContext, vater: Record<string, str
   return { childId, positions: `/api/v1/supervisor/study-plans/${planId}/positions` };
 }
 
-const zaehler = (page: Page) => page.locator(".pill.cyan", { hasText: /(Frage|Karte) \d+ \/ \d+/ });
+// B-1567: die Lernrunde zählt „noch N Karten“, der Test weiter „Frage x / y“.
+const zaehler = (page: Page) => page.locator(".pill.cyan", { hasText: /^noch \d+ Karten?$|Frage \d+ \/ \d+/ });
 const hauptknopf = (page: Page) => page.locator(".lektion-fuss button.lime");
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -202,13 +203,13 @@ test("B-598: eine frische Station lehrt jedes Wort auf der Lernkarte – Aufgebe
   const t = LERNKARTE_DE;
 
   // Karte 1: gesehen (Deutsch), aufgedeckt, abgeschrieben, aus dem Kopf geschrieben.
-  await expect(zaehler(page)).toHaveText("Karte 1 / 2");
+  await expect(zaehler(page)).toHaveText("noch 2 Karten");
   await expect(page.getByRole("heading", { name: "Neues Wort – lerne es" })).toBeVisible();
   await expect(page.getByText(paare[0][1], { exact: true })).toBeVisible();
   expect(await lernkarteDurchspielen(page)).toBe(paare[0][0]);
 
   // Karte 2: im vierten Schritt „Später nochmal“ – das Blatt sagt, dass das Wort wiederkommt, und die Runde wächst.
-  await expect(zaehler(page)).toHaveText("Karte 2 / 2");
+  await expect(zaehler(page)).toHaveText(nochKarten(1));
   const wortFeld = page.locator(".lernkarte-wort .rev");
   await expect(async () => {
     await page.getByRole("button", { name: t.aufdecken, exact: true }).click({ timeout: 2000 });
@@ -229,14 +230,14 @@ test("B-598: eine frische Station lehrt jedes Wort auf der Lernkarte – Aufgebe
   await page.getByRole("button", { name: t.weiter, exact: true }).click();
 
   // Karte 3: dieselbe Lernkarte noch einmal – diesmal gewusst. Danach kein zweites Anhängen.
-  await expect(zaehler(page)).toHaveText("Karte 3 / 3");
+  await expect(zaehler(page)).toHaveText(nochKarten(1));
   await expect(page.getByText(paare[1][1], { exact: true })).toBeVisible();
   expect(await lernkarteDurchspielen(page)).toBe(paare[1][0]);
 
   // Die Abfrage danach: Deutsch gezeigt, Englisch getippt, vom Server als richtig gewertet.
   await page.getByRole("button", { name: /Jetzt abfragen/ }).click();
   for (const [i, [en, de]] of paare.entries()) {
-    await expect(zaehler(page)).toHaveText(`Karte ${i + 1} / ${paare.length}`);
+    await expect(zaehler(page)).toHaveText(nochKarten(paare.length - i));
     await expect(page.getByText(de, { exact: true })).toBeVisible();
     await tippen(page.locator(".lektion-feld"), en);
     const [res] = await Promise.all([

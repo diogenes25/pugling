@@ -45,7 +45,7 @@ test("Tagesziel geschafft: das Kind öffnet die Truhe auf dem Pfad, die Münzen 
   await sohnLogin(page, { id: String(childId), pin });
   const truhe = page.getByRole("region", { name: "Tagestruhe" });
   // Zu: nur der Hinweis, kein Knopf.
-  await expect(truhe).toContainText("Schaffe deine Tagesziele");
+  await expect(truhe).toContainText("Noch 1 Tagesziel, dann öffnet sich die Truhe.");
   await expect(truhe.getByRole("button")).toHaveCount(0);
 
   // Das Tagesziel erfüllen: ein bestandener Test der Position.

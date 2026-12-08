@@ -1,5 +1,5 @@
 import { test, expect, type APIRequestContext } from "@playwright/test";
-import { sohnLogin, pfadStart, tippen } from "./helpers";
+import { sohnLogin, pfadStart, tippen, lernZaehler, nochKarten } from "./helpers";
 
 /*
  * B-635 – die Nacharbeit eines verpatzten Tests, aus dem Sohn-Sitz (zugleich der Rollengang Sohn von Sprint 85). Der Stoff
@@ -11,7 +11,7 @@ import { sohnLogin, pfadStart, tippen } from "./helpers";
  * 2. „Mach's mir leichter“ macht aus dem Feld Kästchen → rot ohne den Knopf oder ohne `easier`.
  * 3. Richtig mit Hilfe sagt „noch nicht erledigt“, der Zähler bleibt → rot, wenn die leichtere Stufe erledigt.
  * 4. Frei getippt richtig erledigt, der Zähler zählt mit; die Mehrwort-Lösung „as soon as“ zählt wie eine.
- * 5. Die nächste Runde bringt nur die offene Aufgabe (Karte 1 / 1) → rot, wenn die Runde wieder alles bringt.
+ * 5. Die nächste Runde bringt nur die offene Aufgabe („noch 1 Karte“) → rot, wenn die Runde wieder alles bringt.
  *
  * Eigenes Kind: je Kind und Fach ist genau ein aktiver Plan spielbar.
  */
@@ -55,12 +55,12 @@ test("Nacharbeit: leichter schalten erledigt nicht, frei getippt schon, die näc
 
   await sohnLogin(page, { id: String(childId), pin: childPin });
   await pfadStart(page, "practice");
-  const zaehler = page.locator(".pill.cyan", { hasText: /Karte \d+ \/ \d+/ });
+  const zaehler = lernZaehler(page);
   const stand = page.locator(".pill.cyan", { hasText: /^Runde/ });
   const feld = page.getByRole("textbox", { name: "Deine Antwort" });
 
   // Aufgabe 1: festgehangen – einmal leichter, dann richtig in den Kästchen. Richtig, aber nicht erledigt.
-  await expect(zaehler).toHaveText("Karte 1 / 3");
+  await expect(zaehler).toHaveText("noch 3 Karten");
   await expect(stand).toHaveText("Runde 1 · 0 von 3 erledigt");
   await expect(page.getByRole("group", { name: "Text zur Aufgabe" })).toHaveText(`Richtung Osten ${RUN}`);
   await expect(feld).toBeVisible();
@@ -79,7 +79,7 @@ test("Nacharbeit: leichter schalten erledigt nicht, frei getippt schon, die näc
   // Aufgaben 2 und 3: frei getippt – erledigt, der Zähler wächst. Nach „Weiter“ steht der Fokus im Antwortfeld, nicht auf
   // „Mach's mir leichter“ (Review Sprint 85, Fund 1): getippt wird ohne erneutes Anklicken.
   for (const [n, antwort] of [[2, "asleep"], [3, "as soon as"]] as const) {
-    await expect(zaehler).toHaveText(`Karte ${n} / 3`);
+    await expect(zaehler).toHaveText(nochKarten(4 - n));
     await expect(feld).toBeFocused();
     await page.keyboard.type(antwort);
     await page.keyboard.press("Enter");
@@ -93,7 +93,7 @@ test("Nacharbeit: leichter schalten erledigt nicht, frei getippt schon, die näc
   // Die nächste Runde: nur die Aufgabe, die noch offen ist.
   await page.goto("/sohn");
   await pfadStart(page, "practice");
-  await expect(zaehler).toHaveText("Karte 1 / 1");
+  await expect(zaehler).toHaveText("noch 1 Karte");
   await expect(stand).toHaveText("Runde 2 · 2 von 3 erledigt");
   await expect(page.getByRole("group", { name: "Text zur Aufgabe" })).toHaveText(`Richtung Osten ${RUN}`);
   await tippen(feld, "eastwards");

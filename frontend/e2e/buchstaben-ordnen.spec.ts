@@ -1,5 +1,5 @@
 import { test, expect, type APIRequestContext } from "@playwright/test";
-import { introduceAndQuiz, sohnLogin, pfadStart } from "./helpers";
+import { introduceAndQuiz, sohnLogin, pfadStart, lernZaehler, nochKarten } from "./helpers";
 
 /*
  * B-05 – Buchstaben ordnen, aus dem Sohn-Sitz. Der Stoff entsteht über die API (Gegenstand ist das Spielen, nicht das
@@ -64,7 +64,7 @@ test("Sohn ordnet Buchstaben per Tastatur und per Klick, der Fokus folgt jeder K
 
   await sohnLogin(page, { id: String(childId), pin: childPin });
   await pfadStart(page, "practice");
-  const counter = page.locator(".pill.cyan", { hasText: /Karte \d+ \/ \d+/ });
+  const counter = lernZaehler(page);
   // B-419: neue Wörter kommen zuerst zum Kennenlernen; die Buchstaben ordnet erst die Abfrage-Runde.
   await introduceAndQuiz(page, CARDS.length);
 
@@ -82,7 +82,7 @@ test("Sohn ordnet Buchstaben per Tastatur und per Klick, der Fokus folgt jeder K
   }
 
   for (const [i, [prompt, answer, bedienung]] of CARDS.entries()) {
-    await expect(counter).toHaveText(new RegExp(`Karte ${i + 1} / ${CARDS.length}`));
+    await expect(counter).toHaveText(nochKarten(CARDS.length - i));
     await expect(page.getByText(prompt, { exact: true })).toBeVisible();
     const pool = page.getByRole("group", { name: "Buchstaben zum Ordnen" });
 

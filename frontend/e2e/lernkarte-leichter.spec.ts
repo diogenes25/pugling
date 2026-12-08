@@ -1,5 +1,5 @@
 import { test, expect, type APIRequestContext } from "@playwright/test";
-import { lernkarteDurchspielen, LERNKARTE_DE, pfadStart, sohnLogin, tippen } from "./helpers";
+import { lernkarteDurchspielen, LERNKARTE_DE, pfadStart, sohnLogin, tippen, lernZaehler, nochKarten } from "./helpers";
 
 /*
  * B-643 – die Lernkarte mit „Mach's mir leichter“, aus dem Sohn-Sitz (zugleich der Rollengang Sohn von Sprint 92). Der Stoff
@@ -51,11 +51,11 @@ test("Lernkarte: leichter schalten bis zur Auswahl, das Wort kommt als ganze Ler
 
   await sohnLogin(page, { id: String(childId), pin: childPin });
   await pfadStart(page, "practice");
-  const zaehler = page.locator(".pill.cyan", { hasText: /Karte \d+ \/ \d+/ });
+  const zaehler = lernZaehler(page);
   const t = LERNKARTE_DE;
 
   // Karte 1: sehen, „neu“, abschreiben – dann im vierten Schritt dreimal leichter.
-  await expect(zaehler).toHaveText("Karte 1 / 2");
+  await expect(zaehler).toHaveText("noch 2 Karten");
   const wortFeld = page.locator(".lernkarte-wort .rev");
   await expect(async () => {
     await page.getByRole("button", { name: t.aufdecken, exact: true }).click({ timeout: 2000 });
@@ -87,15 +87,21 @@ test("Lernkarte: leichter schalten bis zur Auswahl, das Wort kommt als ganze Ler
   expect(outcome.repeatsAtEnd, "mit Hilfe ist nicht eingeprägt").toBe(true);
   await expect(page.getByText("Das Wort kommt am Ende der Runde noch einmal.")).toBeVisible();
   await page.getByRole("button", { name: t.weiter, exact: true }).click();
+  // B-1567: der einmalige Hinweis der Runde, warum „noch N“ eben nicht gesunken ist.
+  await expect(page.getByTestId("wiederholung-hinweis")).toHaveText(/kommen am Ende der Runde noch einmal/);
 
   // Karte 2: frei erinnert.
-  await expect(zaehler).toHaveText("Karte 2 / 3");
+  await expect(zaehler).toHaveText("noch 2 Karten");
   expect(await lernkarteDurchspielen(page)).toBe("train");
 
   // Karte 3: das erste Wort als ganze Lernkarte – wieder mit Aufdecken und Abschreiben, diesmal frei erinnert.
-  await expect(zaehler).toHaveText("Karte 3 / 3");
+  await expect(zaehler).toHaveText("noch 1 Karte");
   expect(await lernkarteDurchspielen(page)).toBe("station");
   await expect(page.getByRole("button", { name: /Jetzt abfragen/ })).toBeVisible();
+  // B-1567: der Hinweis gilt je Runde – die nächste Runde beginnt ohne ihn (Rot, wenn `startNextRound` ihn stehen lässt).
+  await page.getByRole("button", { name: /Jetzt abfragen/ }).click();
+  await expect(zaehler).toHaveText(/^noch \d+ Karten?$/);
+  await expect(page.getByTestId("wiederholung-hinweis")).toHaveText("");
 
   // Der goldene Ring zählt eingeprägte Wörter.
   await page.goto("/sohn");

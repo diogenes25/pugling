@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { lernkarteDurchspielen, vaterLogin, sohnLogin, pfadStart } from "./helpers";
+import { lernkarteDurchspielen, vaterLogin, sohnLogin, pfadStart, lernZaehler, nochKarten, kartenAmStart } from "./helpers";
 
 // End-to-End des vertikalen Durchstichs im Positions-Modell:
 //   Vater legt (Web) einen Lehrplan-Container an und hängt eine Katalog-Übung als Position hinein
@@ -62,21 +62,21 @@ test("Vater erstellt Plan mit Position, Sohn arbeitet ihn ab, Punkte fließen", 
 
   // Übung starten und alle fälligen Karten "gewusst": Knoten auf dem Pfad antippen (startet direkt, B-686).
   await pfadStart(sohn, "practice");
-  const counter = sohn.locator(".pill.cyan", { hasText: /Karte \d+ \/ \d+/ });
+  const counter = lernZaehler(sohn);
   await expect(counter).toBeVisible();
   // Aus einer laufenden Runde muss ein Ausweg auf dem Schirm stehen (nicht nur Browser-Zurück).
   // Nur Sichtprüfung: ein Klick würde die Runde beenden und den restlichen Durchstich abschneiden.
   await expect(sohn.getByRole("button", { name: "Runde beenden" })).toBeVisible();
-  const total = Number((await counter.textContent())!.match(/\/ (\d+)/)![1]);
+  const total = await kartenAmStart(counter);
   // B-419/B-598: die Position ist neu, also lernt der Sohn die Wörter zuerst auf der Lernkarte – sehen, abschreiben,
   // erinnern; das erste Erinnern aus dem Gedächtnis bringt die Neu-Punkte (B-657).
   for (let i = 0; i < total; i++) {
-    await expect(counter).toHaveText(`Karte ${i + 1} / ${total}`);
+    await expect(counter).toHaveText(nochKarten(total - i));
     await lernkarteDurchspielen(sohn);
   }
   await expect(sohn.getByText(`${total} neue Wörter kennengelernt`)).toBeVisible();
   await sohn.getByRole("button", { name: /Jetzt abfragen/ }).click();
-  await expect(counter).toHaveText(`Karte 1 / ${total}`);
+  await expect(counter).toHaveText(nochKarten(total));
   // Genug Karten, damit der Combo-Meilenstein ×5 sicher fällt (bewusste Coverage, kein stiller Skip).
   expect(total).toBeGreaterThanOrEqual(5);
   for (let i = 0; i < total; i++) {
@@ -89,7 +89,7 @@ test("Vater erstellt Plan mit Position, Sohn arbeitet ihn ab, Punkte fließen", 
         if (r.method() === "POST" && /\/practice-sessions\/\d+\/review$/.test(r.url())) reviewPosts.push(r.url());
       });
       await sohn.getByRole("button", { name: "Gewusst!" }).dblclick();
-      await expect(sohn.locator(".pill.cyan", { hasText: /Karte 2 \/ / })).toBeVisible();
+      await expect(counter).toHaveText(nochKarten(total - 1));
       expect(reviewPosts, "Ein Doppelklick darf genau eine Bewertung auslösen").toHaveLength(1);
     } else {
       await sohn.getByRole("button", { name: "Gewusst!" }).click();

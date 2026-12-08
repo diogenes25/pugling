@@ -113,10 +113,13 @@ test("Der Sohn spielt eine Übungsrunde in der englischen Arcade", async ({ brow
   // Der Knoten startet die Runde direkt (B-686). (AK 2 – Nutzerdaten bleiben – belegt `arcadeSpielweg.test.tsx` mit
   // Schlüsseln als Daten; hier wäre es nicht messbar, `t` gäbe „Vokabeln: En ville“ fast unverändert zurück.)
   await page.locator(".pfad-zeile", { hasText: EXERCISE }).locator(".pfad-knoten").click();
-  await expect(page.locator(".pill.cyan", { hasText: /^Card \d+ \/ \d+$/ })).toBeVisible();
+  // B-1567: auch auf Englisch zählt die Lernrunde, was noch kommt („3 cards left“).
+  const counter = page.locator(".pill.cyan", { hasText: /^\d+ cards? left$/ });
+  await expect(counter).toBeVisible();
+  const start = Number((await counter.textContent())!.match(/^(\d+)/)![1]);
   // Die Arbeitsanweisung ist Chrome: die erste Karte eines neuen Plans ist eine Lernkarte (B-598).
   await expect(page.getByRole("heading", { name: "New word – learn it" })).toBeVisible();
-  await expect(page.getByText(/^(Karte \d|Aufgabe|Runde beenden|Weiter|Aufdecken)/)).toHaveCount(0);
+  await expect(page.getByText(/^(Karte \d|noch \d|Aufgabe|Runde beenden|Weiter|Aufdecken)/)).toHaveCount(0);
 
   // Ihre Schritte sprechen ebenfalls Englisch.
   await lernkarteDurchspielen(page, false, {
@@ -126,7 +129,7 @@ test("Der Sohn spielt eine Übungsrunde in der englischen Arcade", async ({ brow
 
   // Nach der ersten Karte die zweite: die Seed-Übung hat mehrere Einträge. Ein Zweig „oder schon ROUND DONE!“ lief hier
   // nie und sah nur wie ein Beleg für das Rundenende aus (B-319).
-  await expect(page.locator(".pill.cyan", { hasText: /^Card 2 \// })).toBeVisible();
+  await expect(counter).toHaveText(start - 1 === 1 ? "1 card left" : `${start - 1} cards left`);
   await page.goto("/sohn");
   await expect(page.locator(".sohn-nav").getByRole("link", { name: "Path" })).toBeVisible();
   await sohnCtx.close();

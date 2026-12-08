@@ -11,8 +11,9 @@ namespace Pugling.Api.Services.Student;
 /// <summary>
 /// The bonus training: extra exercises on the child's current topic that pay coins beyond the day's duty.
 /// <para>
-/// Three rules keep it from becoming a coin farm. It opens only once today's daily goals are met (B-535; all goals in a
-/// plan without daily ones) - the path comes first.
+/// Three rules keep it from becoming a coin farm. It opens only once enough of today's daily goals are met (B-535/B-1562:
+/// three, all on a day with fewer; all goals in a plan without daily ones) - the path comes first, and the exercise of a
+/// daily goal still open stays out of the pool.
 /// Every right card pays - a claimed self-assessment a token 1, choice 1, typed 3 (B-657) - capped per day. And every
 /// further completed run of the same exercise on the same day halves its worth - 100, 50, 25, then 0 % (B-538); the next
 /// day it pays in full again, because daily repetition is the core of learning words. A vocabulary exercise also asks
@@ -36,7 +37,7 @@ public class ExtraTrainingService(PuglingDbContext db, PositionProgressService p
 
     /// <summary>Lock reason: the child has no playable plan, so there is neither a duty nor a topic.</summary>
     public const string LockNoPlan = "no_plan";
-    /// <summary>Lock reason: today's daily goals (or, when no active plan has daily goals, all goals) are not met yet.</summary>
+    /// <summary>Lock reason: too few of today's daily goals (or, when no active plan has daily goals, not all goals) are met yet.</summary>
     public const string LockDutyOpen = "duty_open";
 
     /// <summary>Outcome of a start or submit: either the value or the error to answer with.</summary>
@@ -55,9 +56,9 @@ public class ExtraTrainingService(PuglingDbContext db, PositionProgressService p
         var gate = await GateAsync(childId, today, ct);
         var coinsToday = await CoinsTodayAsync(childId, today, ct);
         var cap = CapOf(await db.Children.AsNoTracking().Where(c => c.Id == childId).Select(c => c.BonusDailyCoinCap).FirstAsync(ct));
-        var pool = gate.Plans.Count == 0 ? [] : await PoolAsync(childId, gate.Plans, ct);
+        var pool = gate.Plans.Count == 0 ? [] : await PoolAsync(childId, gate, ct);
         return new ExtraTrainingOverview(gate.Unlocked, gate.LockReason, gate.Outstanding, coinsToday, cap,
-            [.. pool.Select(p => p.Row)], gate.RewardCadence);
+            [.. pool.Select(p => p.Row)], gate.RewardCadence, gate.GoalsMissing);
     }
 
     /// <summary>
@@ -70,9 +71,9 @@ public class ExtraTrainingService(PuglingDbContext db, PositionProgressService p
         var gate = await GateAsync(childId, today, ct);
         if (!gate.Unlocked)
             return Outcome<ExtraRunResponse>.Fail(ApiErrors.ExtraTrainingLocked,
-                "The bonus training opens once the goals it waits for are done: today's daily goals, or the weekly goals when no plan has a daily one.");
+                "The bonus training opens once the goals it waits for are done: three of today's daily goals (all on a day with fewer), or the weekly goals when no plan has a daily one.");
 
-        var pool = await PoolAsync(childId, gate.Plans, ct);
+        var pool = await PoolAsync(childId, gate, ct);
         if (pool.FirstOrDefault(p => p.Row.ExerciseId == exerciseId) is not { } entry)
             return Outcome<ExtraRunResponse>.Fail(ApiErrors.NotFound, "The exercise is not part of the bonus training.");
 
@@ -137,7 +138,7 @@ public class ExtraTrainingService(PuglingDbContext db, PositionProgressService p
 
     /// <summary>
     /// Grades a run and books its coins: per checked hit, never above what is left of today's cap. A run is graded
-    /// once, and only while today's daily goals are met - a run started on an open day and kept back must not pay out on a
+    /// once, and only while the bonus is open (enough daily goals met, B-1562) - a run started on an open day and kept back must not pay out on a
     /// day they were skipped. The child's concurrency stamp serializes the submit against every other one.
     /// </summary>
     public async Task<Outcome<ExtraRunResult>> SubmitAsync(int childId, int runId, IReadOnlyList<ExtraAnswer> answers,
@@ -174,9 +175,15 @@ public class ExtraTrainingService(PuglingDbContext db, PositionProgressService p
         }
 
         var today = Today;
-        if (!(await GateAsync(childId, today, ct)).Unlocked)
+        var gate = await GateAsync(childId, today, ct);
+        if (!gate.Unlocked)
             return Outcome<ExtraRunResult>.Fail(ApiErrors.ExtraTrainingLocked,
-                "The bonus training opens once the goals it waits for are done: today's daily goals, or the weekly goals when no plan has a daily one.");
+                "The bonus training opens once the goals it waits for are done: three of today's daily goals (all on a day with fewer), or the weekly goals when no plan has a daily one.");
+        // B-1562: a run started on another day may belong to an exercise that is an open reward goal today - the pool no
+        // longer offers it, and handing it in must not pay the duty's work either.
+        if (gate.OpenGoalExercises.Contains(run.ExerciseId))
+            return Outcome<ExtraRunResult>.Fail(ApiErrors.ExtraTrainingLocked,
+                "This exercise is one of today's open goals; meet the goal first, then it pays in the bonus training again.");
 
         var coinsBefore = await CoinsTodayAsync(childId, today, ct);
         var dailyCap = CapOf(child.BonusDailyCoinCap);
@@ -255,15 +262,26 @@ public class ExtraTrainingService(PuglingDbContext db, PositionProgressService p
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text.ToString())));
     }
 
-    /// <summary>The bonus lock of a day: open or why not, and the playable plans the pool draws from.</summary>
+    /// <summary>
+    /// The bonus lock of a day: open or why not, the playable plans the pool draws from, and the exercises whose reward goal
+    /// is still open (<see cref="OpenGoalExercises"/>, B-1562).
+    /// </summary>
     internal record Gate(bool Unlocked, string? LockReason, IReadOnlyList<string> Outstanding, IReadOnlyList<StudyPlan> Plans,
-        GoalCadence RewardCadence);
+        GoalCadence RewardCadence, int GoalsMissing = 0)
+    {
+        /// <summary>
+        /// Exercises of a reward goal not yet met. Since the threshold opens the bonus before every daily goal is done
+        /// (B-1562), such an exercise stays out of the pool: played there for bonus coins, it would pay the duty's own work
+        /// while the duty stays open.
+        /// </summary>
+        public IReadOnlySet<int> OpenGoalExercises { get; init; } = new HashSet<int>();
+    }
 
     private async Task<Gate> GateAsync(int childId, DateOnly today, CancellationToken ct) =>
         GateOf(await progress.ComputeChildDayAsync(childId, today, ct));
 
     /// <summary>
-    /// Open once the reward goals of the child's day are met (the daily goals of all plans, B-535/B-611) - read from the
+    /// Open once the child's day unlocks its rewards (B-535/B-611/B-1562: its outstanding list is empty then) - read from the
     /// child's one day view (B-606), the same that earns the daily box. A plan without any duty has nothing to come first,
     /// so it neither locks nor needs the box rule's "at least one goal". The one lock of the bonus training and the mixed
     /// review (B-764) alike.
@@ -273,9 +291,15 @@ public class ExtraTrainingService(PuglingDbContext db, PositionProgressService p
         var plans = day.Plans.Select(p => p.Plan).ToList();
         if (plans.Count == 0) return new Gate(false, LockNoPlan, [], plans, GoalCadence.None);
 
+        // The same goals the threshold counts, remediation "until done" included (it is a daily duty, B-635).
+        var openGoals = PositionProgressService.RewardObligations(day.Positions)
+            .Where(s => !s.GoalMet).Select(s => s.ExerciseId).ToHashSet();
         return day.RewardOutstanding.Count == 0
-            ? new Gate(true, null, [], plans, day.RewardCadence)
-            : new Gate(false, LockDutyOpen, day.RewardOutstanding, plans, day.RewardCadence);
+            ? new Gate(true, null, [], plans, day.RewardCadence) { OpenGoalExercises = openGoals }
+            : new Gate(false, LockDutyOpen, day.RewardOutstanding, plans, day.RewardCadence,
+                // B-1562: what still separates the child from the rewards - fewer than the open goals once the threshold applies.
+                Math.Max(0, day.RewardGoalsNeeded - day.RewardGoalsMet))
+            { OpenGoalExercises = openGoals };
     }
 
     // The supervisor's cap for this child wins over the server default.
@@ -317,9 +341,9 @@ public class ExtraTrainingService(PuglingDbContext db, PositionProgressService p
     private record PoolEntry(ExtraExercise Row, Exercise Exercise, IExerciseType Type, int Stage, IReadOnlyList<ContentItem> Items);
 
     // The exercises of the current topic the child can play for a bonus, each with the form of its next run.
-    private async Task<List<PoolEntry>> PoolAsync(int childId, IReadOnlyList<StudyPlan> plans, CancellationToken ct)
+    private async Task<List<PoolEntry>> PoolAsync(int childId, Gate gate, CancellationToken ct)
     {
-        var planIds = plans.Select(p => p.Id).ToList();
+        var planIds = gate.Plans.Select(p => p.Id).ToList();
         var positionExercises = await db.PlanPositions.AsNoTracking()
             .Where(p => planIds.Contains(p.StudyPlanId))
             .Select(p => new { p.ExerciseId, p.Exercise!.SeriesUnitId })
@@ -357,6 +381,9 @@ public class ExtraTrainingService(PuglingDbContext db, PositionProgressService p
         foreach (var exercise in exercises)
         {
             if (registry.ByKey(exercise.Type) is not { } type) continue;
+            // Only an open bonus hides them: the locked overview is a preview of what opens, and "Noch einmal" promises an
+            // exercise once its own goal is met.
+            if (gate.Unlocked && gate.OpenGoalExercises.Contains(exercise.Id)) continue;
             var climbs = !IsFixedForm(exercise);
             if (!climbs && knownFromPath.Contains(exercise.Id)) continue;
 

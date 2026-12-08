@@ -81,7 +81,7 @@ test("Ein Plan je Fach: zwei Fächer bleiben aktiv, der Sohn sieht beide, die Tr
   await franz.getByRole("button", { expanded: false }).click();
   await expect(franz.locator(".pfad-knoten")).toHaveCount(1);
   const truhe = page.getByRole("region", { name: "Tagestruhe" });
-  await expect(truhe).toContainText("Schaffe deine Tagesziele");
+  await expect(truhe).toContainText("Noch 2 Tagesziele, dann öffnet sich die Truhe.");
 
   // Eine Pflicht erfüllt (bestandener Test im Englisch-Plan): die Truhe bleibt zu – das leichtere Fach allein zählt nicht.
   const kindLogin = await request.post("/api/v1/auth/child", { data: { childId: Number(childId), pin: PIN } });
@@ -96,7 +96,7 @@ test("Ein Plan je Fach: zwei Fächer bleiben aktiv, der Sohn sieht beide, die Tr
   };
   await bestehen(planEn, posEn, en.front);
   await page.reload();
-  await expect(truhe).toContainText("Schaffe deine Tagesziele");
+  await expect(truhe).toContainText("Noch 1 Tagesziel, dann öffnet sich die Truhe.");
   await expect(truhe.getByRole("button")).toHaveCount(0);
 
   // Beide erfüllt: jetzt leuchtet die Truhe.

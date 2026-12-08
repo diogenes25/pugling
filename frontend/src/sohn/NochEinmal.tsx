@@ -35,9 +35,9 @@ export function NochEinmal({ planId, positionId }: { planId: number; positionId:
   if (!e) return null;
 
   if (!b.unlocked) {
-    // Die Sperre zählt die Ziele, die der Server als offen meldet; ohne offene Ziele (kein Plan, gesperrter Tag) gibt es
-    // hier nichts zu versprechen.
-    if (b.outstanding.length === 0) return null;
+    // Die Sperre hängt an den Zielen, die bis zur Schwelle noch fehlen (B-1562: `goalsMissing`); fehlt keines (kein Plan,
+    // gesperrter Tag), gibt es hier nichts zu versprechen.
+    if (b.outstanding.length === 0 || b.goalsMissing === 0) return null;
     // Ein Deckel von 0 zahlt nie (B-845, Muster `capZero` in `SohnBonus.tsx`) – dann verspricht der Satz keine Münzen.
     // `null` heißt „kein Deckel“ und zahlt.
     const woche = truhenZiele(b.rewardCadence) === "woche";
@@ -46,7 +46,8 @@ export function NochEinmal({ planId, positionId }: { planId: number; positionId:
       : (woche ? "practice.againLockedWeek" : "practice.againLocked");
     return (
       <p className="sub" data-testid="noch-einmal">
-        {t(key, { count: b.outstanding.length })}
+        {/* B-1562: nicht die offenen Ziele, sondern wie viele davon noch fehlen – jedes offene zählt. */}
+        {t(key, { count: b.goalsMissing })}
       </p>
     );
   }

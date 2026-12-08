@@ -104,7 +104,8 @@ export function SohnHome() {
   const mood = today.dutyDone ? "hyped" : today.goalsMet > 0 ? "happy" : "sleepy";
   const { tag, woche } = zielZaehler(today.positions);
   // Der Balken zählt dieselben Ziele wie Truhe und Bonus (B-612): der Server liefert sie aus derselben Auswahl wie
-  // `rewardsUnlocked` – über alle Pläne gewählt (B-611); nachgerechnet liefe sie bei mehreren Plänen auseinander.
+  // `rewardsUnlocked` – über alle Pläne gewählt (B-611); nachgerechnet liefe sie bei mehreren Plänen auseinander. Voll
+  // muss er für die Truhe nicht sein: Tagesziele öffnen schon bei `rewardGoalsNeeded` (B-1562).
   const zielArt = truhenZiele(today.rewardCadence);
   const goalPct = today.rewardGoalsTotal > 0 ? Math.round((today.rewardGoalsMet / today.rewardGoalsTotal) * 100) : 0;
 
@@ -183,13 +184,16 @@ export function SohnHome() {
       ))}
 
       {/* Der letzte Knoten des Pfads (B-527): erst die Pflicht, dann die Truhe, dann die Kür. */}
+      {/* B-1562: wie viele Ziele noch fehlen, rechnet der Server mit (`rewardGoalsNeeded`) – die Schwelle hat keine Kopie hier. */}
       <Truhe box={today.dailyBox} heute={today.day} ziele={zielArt} freigeschaltet={today.rewardsUnlocked}
+        fehlend={Math.max(0, today.rewardGoalsNeeded - today.rewardGoalsMet)}
         onVeraltet={sicht.reload} />
 
       {/* Nach dem Pfad, nicht davor: erst die Pflicht, dann die Kür. Offen liest der Server (`rewardsUnlocked`: die
           Belohnungsziele über alle Pläne, Tag oder Woche – B-535/B-611) statt es nachzurechnen; ein Plan ohne Pflicht hat
           nichts davor. Die Sperre hält der Server. */}
-      <BonusEinstieg offen={today.rewardsUnlocked || today.goalsTotal === 0} ziele={zielArt} />
+      <BonusEinstieg offen={today.rewardsUnlocked || today.goalsTotal === 0} ziele={zielArt}
+        fehlend={Math.max(0, today.rewardGoalsNeeded - today.rewardGoalsMet)} />
     </div>
   );
 }
@@ -485,9 +489,10 @@ const ZU_TEXT = { tag: "truhe.closed", woche: "truhe.closedWeek", keine: "truhe.
  * noch nicht verdient sagt die Truhe darum genau das, statt „Schaffe deine Tagesziele“ neben erfüllten Zielen.
  * Eine ältere Truhe zeigt nach dem Öffnen ihren Inhalt, gilt aber nicht als „heute“. Den Inhalt
  * nennt der Server erst nach dem Öffnen – die Truhe kann ihn vorher gar nicht verraten.
+ * `fehlend` (B-1562): so viele Tagesziele fehlen noch bis zur Truhe – sie öffnet schon vor dem letzten Ziel.
  */
-export function Truhe({ box, heute, ziele, freigeschaltet, onVeraltet }: {
-  box: DailyBoxStatus; heute: string; ziele: TruhenZiele; freigeschaltet: boolean; onVeraltet: () => void;
+export function Truhe({ box, heute, ziele, freigeschaltet, fehlend, onVeraltet }: {
+  box: DailyBoxStatus; heute: string; ziele: TruhenZiele; freigeschaltet: boolean; fehlend: number; onVeraltet: () => void;
 }) {
   const { t } = useTranslation();
   const { childId, refreshWallet } = useSohn();
@@ -540,7 +545,8 @@ export function Truhe({ box, heute, ziele, freigeschaltet, onVeraltet }: {
       <div className="truhe-inhalt" role="status">
         {inhalt ? (inhalt.gems > 0 ? t("truhe.content", inhalt) : t("truhe.contentCoins", inhalt)) : null}
       </div>
-      {zustand === "zu" && <p className="sub">{freigeschaltet ? t("truhe.comesNext") : t(ZU_TEXT[ziele])}</p>}
+      {zustand === "zu" && <p className="sub">{freigeschaltet ? t("truhe.comesNext")
+        : ziele === "tag" && fehlend > 0 ? t("truhe.closedMissing", { count: fehlend }) : t(ZU_TEXT[ziele])}</p>}
       {zustand === "offen" && <span className="pill lime">{t("truhe.opened")}</span>}
       {zustand === "bereit" && (
         <>

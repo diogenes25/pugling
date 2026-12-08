@@ -1,5 +1,5 @@
 import { test, expect, type APIRequestContext } from "@playwright/test";
-import { sohnLogin, vaterLogin } from "./helpers";
+import { lernZaehler, sohnLogin, vaterLogin } from "./helpers";
 
 /*
  * Sprint 81 – maschineller Rollengang an der laufenden App für zwei Stories.
@@ -134,7 +134,7 @@ test("B-588: der Creator trägt die Buchseite ein, der Sohn sieht Reihe, Unit un
   // Sohn: der Kopf der Übungsrunde nennt, wo die Übung im Buch steht (B-686: dort statt im weggefallenen Blatt).
   await sohnLogin(page, { id: String(childId), pin });
   const knoten = (titel: string) => page.locator(".pfad-zeile", { hasText: titel }).locator(".pfad-knoten");
-  const zaehler = page.locator(".pill.cyan", { hasText: /^Karte \d+ \/ \d+$/ });
+  const zaehler = lernZaehler(page);
   await knoten(MIT).click();
   await expect(page.locator(".pfad-buchbezug")).toHaveText(`${REIHE} · ${UNIT} · S. 42–43`);
   // … und ebenso im Kopf des Tests: führt der Knoten direkt dorthin, sähe das Kind die Seite sonst nirgends.

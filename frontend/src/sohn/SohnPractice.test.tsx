@@ -1158,7 +1158,7 @@ describe("SohnPractice, Aufgeben mit Auflösung", () => {
     expect(blatt.textContent).toContain("one");
     expect(blatt.textContent).toContain("Zahlwort");
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: de.sohn.practice.next })); });
-    expect(screen.getByText(/Karte 2 \/ 2/)).toBeTruthy();
+    expect(screen.getByText("noch 1 Karte")).toBeTruthy();
   });
 
   // Rot, wenn der Knopf an jeder getippten Karte hinge: der Server läse das Flag dort nicht, und der Knopf täte nichts.
@@ -1251,7 +1251,7 @@ describe("SohnPractice, Lernkarte am Rundenende", () => {
     expect(screen.getByText(de.sohn.lektion.learnAgain)).toBeTruthy();
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: de.sohn.practice.next })); });
 
-    expect(screen.getByText(/Karte 2 \/ 2/)).toBeTruthy();
+    expect(screen.getByText("noch 1 Karte")).toBeTruthy();
     expect(screen.getByRole("button", { name: de.sohn.lernkarte.uncover })).toBeTruthy();
   });
 });
@@ -1279,7 +1279,7 @@ describe("SohnPractice, Buchbezug im Kopf", () => {
   it("zeigt ohne Seite keine Pille", async () => {
     mitPosition(null);
     renderPractice();
-    await screen.findByText(/Karte 1 \/ 3/);
+    await screen.findByText("noch 3 Karten");
     await act(async () => { await overview.mock.results[0]?.value; });
     expect(overview).toHaveBeenCalledWith(3);
     expect(document.querySelector(".pfad-buchbezug")).toBeNull();
@@ -1309,5 +1309,64 @@ describe("SohnPractice, Stufenband im Kopf", () => {
     renderPractice();
     await screen.findByText("Access 3 · Unit 2 · S. 42");
     expect(document.querySelector(".pfad-stufe")).toBeNull();
+  });
+});
+
+/*
+ * B-1567: die Runde sagt „noch N Karten“ statt „Karte x / y“ – y wächst, wenn ein Wort ans Ende zurückkommt – und einmal je
+ * Runde, warum das so ist.
+ */
+describe("SohnPractice, Zähler und Wiederholung", () => {
+  beforeEach(async () => { await setLanguage("de"); });
+
+  const zaehler = () => screen.getByText(/^noch \d+ Karten?$/).textContent;
+  const hinweis = () => screen.getByTestId("wiederholung-hinweis").textContent;
+  const weiter = async () => {
+    fireEvent.click(screen.getByRole("button", { name: de.sohn.practice.next }));
+    await act(async () => {});
+  };
+
+  // AK 1 und AK 3. Rot, wenn der Zähler wieder „Karte x / y“ zeigt, nicht mit jeder Antwort sinkt, die aktuelle Karte nicht
+  // mitzählt (dann „noch 2“ am Start) oder an der letzten Karte die Einzahl verfehlt.
+  it("zählt die Karten, die noch kommen, und sinkt mit jeder Antwort", async () => {
+    review.mockResolvedValue(outcome(true, "x"));
+    renderPractice();
+    await screen.findByRole("textbox");
+    expect(zaehler()).toBe("noch 3 Karten");
+
+    await answerTyped("x");
+    await weiter();
+    expect(zaehler()).toBe("noch 2 Karten");
+
+    await answerTyped("x");
+    await weiter();
+    expect(zaehler()).toBe("noch 1 Karte");
+  });
+
+  // AK 2 und AK 3. Eine Karte kommt ans Ende zurück: „noch N“ sinkt bei dieser Antwort nicht (die Runde ist eine Karte
+  // länger, wie `Total` des Servers), und der Hinweis erscheint. Rot, wenn der Hinweis fehlt, schon vor der ersten
+  // Wiederholung dasteht, oder wenn die zurückkommende Karte nicht mitgezählt wird (dann „noch 2“).
+  it("nennt einmal je Runde, dass Karten zurückkommen", async () => {
+    review.mockResolvedValueOnce(outcome(true, "x"))
+      .mockResolvedValueOnce({ ...outcome(false, "y"), repeatsAtEnd: true } as ReviewOutcome)
+      .mockResolvedValueOnce({ ...outcome(false, "z"), repeatsAtEnd: true } as ReviewOutcome);
+    renderPractice();
+    await screen.findByRole("textbox");
+
+    await answerTyped("x");
+    expect(hinweis()).toBe("");
+    await weiter();
+
+    await answerTyped("falsch");
+    expect(hinweis()).toBe(de.sohn.practice.repeatsHint);
+    await weiter();
+    expect(zaehler()).toBe("noch 2 Karten");
+
+    await answerTyped("falsch");
+    await weiter();
+    expect(zaehler()).toBe("noch 2 Karten");
+    // Absichtserklärung, kein Beleg: die Region ist ein einziges Element mit bedingtem Text, zweimal kann der Satz dort
+    // nicht stehen. „Einmal je Runde“ trägt der Schalter `wiederholt`; das Zurücksetzen belegt `lernkarte-leichter.spec.ts`.
+    expect(screen.getAllByText(de.sohn.practice.repeatsHint)).toHaveLength(1);
   });
 });

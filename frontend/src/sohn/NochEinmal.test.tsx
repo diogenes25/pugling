@@ -32,7 +32,7 @@ const POSITIONS = [{ positionId: 6, exerciseId: 99 }, { positionId: 5, exerciseI
 const exercise = (exerciseId: number, nextRunPercent: number, extra: Partial<{ done: boolean; repeatable: boolean }> = {}) =>
   ({ exerciseId, nextRunPercent, done: false, repeatable: true, ...extra });
 const offen = (exercises: unknown[], deckel: { coinsToday: number; dailyCoinCap: number | null } = { coinsToday: 0, dailyCoinCap: 90 }) =>
-  ({ unlocked: true, outstanding: [], rewardCadence: "Daily", exercises, ...deckel });
+  ({ unlocked: true, outstanding: [], goalsMissing: 0, rewardCadence: "Daily", exercises, ...deckel });
 
 beforeEach(async () => {
   await setLanguage("de");
@@ -115,16 +115,25 @@ describe("NochEinmal, Sperre offen", () => {
 describe("NochEinmal, Sperre zu", () => {
   // AK 1, geschlossene Sperre: wie viele Ziele fehlen. Rot, wenn der Satz fehlt oder nicht zählt.
   it("nennt, wie viele Tagesziele noch fehlen", async () => {
-    extraTraining.mockResolvedValue({ unlocked: false, outstanding: ["A", "B"], rewardCadence: "Daily", exercises: [exercise(42, 100)] });
+    extraTraining.mockResolvedValue({ unlocked: false, outstanding: ["A", "B"], goalsMissing: 2, rewardCadence: "Daily", exercises: [exercise(42, 100)] });
     await zeige();
 
-    expect(screen.getByText(/Noch 2 Tagesziele offen/)).toBeTruthy();
+    expect(screen.getByText(/Noch 2 Tagesziele schaffen/)).toBeTruthy();
     expect(screen.queryByRole("link")).toBeNull();
+  });
+
+  // B-1562: die Truhe öffnet bei drei von sieben – der Satz zählt, was bis dahin fehlt, nicht alle offenen Ziele. Rot, wenn er
+  // wieder `outstanding.length` zählt („Noch 5“).
+  it("zählt nur die Ziele, die bis zur Schwelle fehlen", async () => {
+    extraTraining.mockResolvedValue({ unlocked: false, outstanding: ["A", "B", "C", "D", "E"], goalsMissing: 1, rewardCadence: "Daily", exercises: [exercise(42, 100)] });
+    await zeige();
+
+    expect(screen.getByText(/Noch 1 Tagesziel schaffen/)).toBeTruthy();
   });
 
   // Rot, wenn eine Woche ohne Tagesziele als Tagesziele angesagt wird (der Server sperrt dann über die Wochenziele).
   it("spricht bei reinen Wochenzielen von Wochenzielen", async () => {
-    extraTraining.mockResolvedValue({ unlocked: false, outstanding: ["A"], rewardCadence: "Weekly", exercises: [exercise(42, 100)] });
+    extraTraining.mockResolvedValue({ unlocked: false, outstanding: ["A"], goalsMissing: 1, rewardCadence: "Weekly", exercises: [exercise(42, 100)] });
     await zeige();
 
     expect(screen.getByText(/Noch 1 Wochenziel offen/)).toBeTruthy();
@@ -133,7 +142,7 @@ describe("NochEinmal, Sperre zu", () => {
   // Review B-660: der Server liefert den Pool auch bei Sperre. Eine Übung, die nie darin liegt, bekommt keinen Satz, der nach
   // der Sperre eine bezahlte Wiederholung verspricht. Rot, wenn die Sperre vor dem Pool geprüft wird.
   it("verspricht bei Sperre nichts für eine Übung außerhalb des Pools", async () => {
-    extraTraining.mockResolvedValue({ unlocked: false, outstanding: ["A"], rewardCadence: "Daily", exercises: [exercise(99, 100)] });
+    extraTraining.mockResolvedValue({ unlocked: false, outstanding: ["A"], goalsMissing: 1, rewardCadence: "Daily", exercises: [exercise(99, 100)] });
     const { container } = await zeige();
 
     expect(container.textContent).toBe("");
@@ -142,11 +151,11 @@ describe("NochEinmal, Sperre zu", () => {
   // B-845 AK 1/2: hat der Vater den Bonus-Deckel auf 0 gesetzt, gibt es nach der Sperre nie Münzen – der Satz verspricht
   // sie dann nicht, ob Tages- oder Wochenziel. Rot ohne die Abfrage des Deckels oder wenn nur der Tagessatz sie bekommt.
   it.each([
-    ["Daily", "Noch 1 Tagesziel offen – danach kannst du Übungen im Bonus-Training wiederholen."],
+    ["Daily", "Noch 1 Tagesziel schaffen – danach kannst du Übungen im Bonus-Training wiederholen."],
     ["Weekly", "Noch 1 Wochenziel offen – danach kannst du Übungen im Bonus-Training wiederholen."],
   ])("verspricht bei Deckel 0 keine Münzen (%s)", async (rewardCadence, satz) => {
     extraTraining.mockResolvedValue({
-      unlocked: false, outstanding: ["A"], rewardCadence, exercises: [exercise(42, 100)], coinsToday: 0, dailyCoinCap: 0,
+      unlocked: false, outstanding: ["A"], goalsMissing: 1, rewardCadence, exercises: [exercise(42, 100)], coinsToday: 0, dailyCoinCap: 0,
     });
     await zeige();
 
@@ -158,7 +167,7 @@ describe("NochEinmal, Sperre zu", () => {
   // liest (fängt null mit) oder den Satz dauerhaft umstellt.
   it.each([[null], [90]])("verspricht bei Deckel %s weiter Münzen", async (dailyCoinCap) => {
     extraTraining.mockResolvedValue({
-      unlocked: false, outstanding: ["A"], rewardCadence: "Daily", exercises: [exercise(42, 100)], coinsToday: 0, dailyCoinCap,
+      unlocked: false, outstanding: ["A"], goalsMissing: 1, rewardCadence: "Daily", exercises: [exercise(42, 100)], coinsToday: 0, dailyCoinCap,
     });
     await zeige();
 
@@ -167,7 +176,7 @@ describe("NochEinmal, Sperre zu", () => {
 
   // Rot, wenn der Block ohne offene Ziele trotzdem „noch 0 offen“ verspricht.
   it("bleibt leer, wenn die Sperre keine offenen Ziele nennt", async () => {
-    extraTraining.mockResolvedValue({ unlocked: false, outstanding: [], rewardCadence: "None", exercises: [exercise(42, 100)] });
+    extraTraining.mockResolvedValue({ unlocked: false, outstanding: [], goalsMissing: 0, rewardCadence: "None", exercises: [exercise(42, 100)] });
     const { container } = await zeige();
 
     expect(container.textContent).toBe("");

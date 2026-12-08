@@ -19,15 +19,16 @@ public enum ExtraForm
 }
 
 /// <summary>
-/// The bonus training of a child for today. <paramref name="Unlocked"/> is false until today's daily goals of all active
-/// plans are met - every goal when no plan has a daily one (B-535/B-611; not <c>DutyDone</c>, which also counts weekly
-/// goals). <paramref name="LockReason"/>: <c>no_plan</c> or <c>duty_open</c>, with the goals still open in <paramref
+/// The bonus training of a child for today. <paramref name="Unlocked"/> is false until enough of today's daily goals of all
+/// active plans are met - three, all on a day with fewer, or every goal when no plan has a daily one (B-535/B-611/B-1562; not
+/// <c>DutyDone</c>, which also counts weekly goals). <paramref name="GoalsMissing"/> says how many more goals open it
+/// (0 when open and with <c>no_plan</c>, where no goal opens it): with the threshold that is fewer than the open goals in <paramref name="Outstanding"/>, any of which counts. <paramref name="LockReason"/>: <c>no_plan</c> or <c>duty_open</c>, with the goals still open in <paramref
 /// name="Outstanding"/> and their kind in <paramref name="RewardCadence"/> (<c>Daily</c>, <c>Weekly</c>, or <c>None</c>
 /// without any goal - B-612). <paramref name="CoinsToday"/> counts bonus runs and mixed review rounds together, which share
 /// <paramref name="DailyCoinCap"/> (B-765); the cap is <c>null</c> when there is none.
 /// </summary>
 public record ExtraTrainingOverview(bool Unlocked, string? LockReason, IReadOnlyList<string> Outstanding,
-    int CoinsToday, int? DailyCoinCap, IReadOnlyList<ExtraExercise> Exercises, GoalCadence RewardCadence);
+    int CoinsToday, int? DailyCoinCap, IReadOnlyList<ExtraExercise> Exercises, GoalCadence RewardCadence, int GoalsMissing);
 
 /// <summary>
 /// One exercise of the bonus pool. Every exercise may be played again (B-538). <paramref name="Repeatable"/> marks the

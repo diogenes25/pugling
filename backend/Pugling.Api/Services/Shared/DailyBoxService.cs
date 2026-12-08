@@ -9,8 +9,8 @@ namespace Pugling.Api.Services.Shared;
 /// <summary>
 /// Grants the daily reward box (a chest the child opens, B-527) - the positive counterpart to
 /// <see cref="PositionProgressService.SettleClosedPeriodsAsync"/> (the "stick"). Awarded once per
-/// (child, day) when the day's reward goals of all active plans are met (<see cref="ChildDayRollup.RewardsUnlocked"/>,
-/// B-535, B-606), with a random coins/gems draw that scales with the child's current streak
+/// (child, day) when enough reward goals of all active plans are met (<see cref="ChildDayRollup.RewardsUnlocked"/>,
+/// B-535, B-606, B-1562), with a random coins/gems draw that scales with the child's current streak
 /// (<see cref="PositionProgressService.ChildStreakAsync"/>, reused rather than a separate login counter - see B-105,
 /// decision 2).
 /// <para>
@@ -26,9 +26,8 @@ public class DailyBoxService(PuglingDbContext db, PositionProgressService progre
 
     /// <summary>
     /// Earns the box for <paramref name="day"/> (draw fixed, nothing booked yet) once the reward goals of the child's day
-    /// are met (<see cref="ChildDayRollup.RewardsUnlocked"/>, B-606/B-611: the daily goals of all active plans, or every goal
-    /// when no plan has a daily one) and no box has been claimed yet that day - one plan's daily goals done while another
-    /// plan's are open earns nothing, or the box would reward the easiest subject.
+    /// are met (<see cref="ChildDayRollup.RewardsUnlocked"/>, B-606/B-611/B-1562: three daily goals over all active plans,
+    /// all on a day with fewer, or every goal when no plan has a daily one) and no box has been claimed yet that day.
     /// The idempotency pre-check (a single indexed lookup) runs BEFORE the day rollup over all plans and the streak, so
     /// those run only until the day's box is earned, not on every later practice/test completion.
     /// </summary>

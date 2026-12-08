@@ -1,5 +1,6 @@
 import { test, expect, type APIRequestContext, type Page } from "@playwright/test";
-import { lernkarteDurchspielen, sohnLogin, pfadStart, tippen } from "./helpers";
+import { lernkarteDurchspielen, sohnLogin, pfadStart, tippen, lernZaehler, nochKarten } from "./helpers";
+
 
 /*
  * NP-24 „Erst lesen, dann prüfen" als Rollengang des Sohnes – mit einem FRISCHEN Plan, denn nur dort gibt es Wörter, die
@@ -55,11 +56,11 @@ async function setUp(request: APIRequestContext, page: Page, tag: string, useLei
 
   await sohnLogin(page, { id: String(childId), pin: childPin });
   await pfadStart(page, "practice");
-  const counter = page.locator(".pill.cyan", { hasText: /Karte \d+ \/ \d+/ });
+  const counter = lernZaehler(page);
 
   // ---------- B-419/B-598: Runde 1 lernt jedes neue Wort auf der Lernkarte, statt es abzufragen ----------
   for (const [i, [front, back]] of WORDS.entries()) {
-    await expect(counter).toHaveText(`Karte ${i + 1} / 3`);
+    await expect(counter).toHaveText(nochKarten(3 - i));
     // Deutsch steht da, das Fremdwort erst nach dem Aufdecken.
     await expect(page.getByText(back, { exact: true })).toBeVisible();
     await expect(page.getByText(`→ ${front}`)).toHaveCount(0);
@@ -68,7 +69,7 @@ async function setUp(request: APIRequestContext, page: Page, tag: string, useLei
   }
   await expect(page.getByText("3 neue Wörter kennengelernt")).toBeVisible();
   await page.getByRole("button", { name: /Jetzt abfragen/ }).click();
-  await expect(counter).toHaveText("Karte 1 / 3");
+  await expect(counter).toHaveText(nochKarten(3));
   return counter;
 }
 
@@ -77,7 +78,7 @@ test("Sohn lernt neue Wörter erst kennen und dreht sie dann als Karteikarte um"
 
   // ---------- B-476: Runde 2 ist die Karteikarte ----------
   for (const [i, [front, back]] of WORDS.entries()) {
-    await expect(counter).toHaveText(`Karte ${i + 1} / 3`);
+    await expect(counter).toHaveText(nochKarten(3 - i));
     await expect(page.getByText(front, { exact: true })).toBeVisible();
     // Kein Antwortfeld und keine Lösung, bevor das Kind umdreht.
     await expect(page.getByRole("textbox")).toHaveCount(0);
@@ -106,7 +107,7 @@ test("Ohne Leitner tippt der Sohn gleich nach dem Kennenlernen und liest seine F
   await page.keyboard.press("Enter");
 
   // ---------- B-420: ein Fehler hält die Karte an ----------
-  await expect(counter).toHaveText("Karte 2 / 3");
+  await expect(counter).toHaveText(nochKarten(2));
   await tippen(answer, "la ru");
   await answer.press("Enter");
   // B-439: im roten Blatt, neben der eigenen Antwort – nicht in der 1×1-px-Ansage-Region (sr-only), die Playwright
@@ -116,11 +117,11 @@ test("Ohne Leitner tippt der Sohn gleich nach dem Kennenlernen und liest seine F
   await expect(held.getByText("Deine Antwort: la ru", { exact: true })).toBeVisible();
   // Die nächste Karte kommt NICHT von selbst – auch nach der Zeit, die der alte Toast stand (1,6 s).
   await page.waitForTimeout(2000);
-  await expect(counter).toHaveText("Karte 2 / 3");
+  await expect(counter).toHaveText(nochKarten(2));
   // Der Fokus steht auf „Weiter": Enter trägt weiter, ohne dass das Kind zielen muss.
   await expect(page.getByRole("button", { name: "Weiter →" })).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(counter).toHaveText("Karte 3 / 3");
+  await expect(counter).toHaveText(nochKarten(1));
   // Und zurück ins Antwortfeld: das Kind tippt weiter, ohne erst hineinzuklicken (Review-Fund).
   await expect(answer).toBeFocused();
   await tippen(answer, WORDS[2][0]);
