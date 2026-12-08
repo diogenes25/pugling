@@ -190,6 +190,12 @@ public interface IExerciseType
     IReadOnlyList<string>? WordTiles(ContentItem item, int stage);
 
     /// <summary>
+    /// The steps of the worked solution a child may uncover one by one before answering (B-1561), or <c>null</c>. Never
+    /// the step that states the result: the last help before the answer must still leave the answer to the child.
+    /// </summary>
+    IReadOnlyList<string>? HelpSteps(ContentItem item);
+
+    /// <summary>
     /// Does the recording <b>replace</b> the prompt at this stage, instead of accompanying it? Only the type
     /// can answer that, and it cannot be derived from the card: at the vocabulary listening stage showing the
     /// word alongside would turn "listen, then type" into a reading task, while a listening comprehension

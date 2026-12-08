@@ -493,6 +493,16 @@ public sealed class ArithmeticExerciseType : ExerciseTypeBase
     /// </summary>
     public override int? IntroductionStageFor(ContentItem item) => item.Steps is null ? null : (int)ArithmeticStage.Steps;
 
+    /// <summary>
+    /// B-1561: the lines of the worked solution but the last - by contract the solution ends in its result
+    /// (<see cref="ArithmeticProblem"/>), and that line is the answer. A solution of one line has no step to give.
+    /// </summary>
+    public override IReadOnlyList<string>? HelpSteps(ContentItem item)
+    {
+        var lines = (item.Steps ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        return lines.Length > 1 ? lines[..^1] : null;
+    }
+
     /// <summary>The problems as atoms; a blank worked solution counts as none (decision 5), here where every reader passes.</summary>
     public override IReadOnlyList<ContentItem> ItemsOf(string configJson)
     {

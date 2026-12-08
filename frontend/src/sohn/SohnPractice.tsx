@@ -368,16 +368,18 @@ export function SohnPractice() {
    * Form; sie ersetzt die Karte an ihrer Stelle. Das Getippte gehört zur alten Form und wird verworfen. Dieselbe Sperre wie
    * die Bewertung: beides ändert dieselbe Karte.
    */
-  async function easier(card: PracticeCard) {
+  async function easier(card: PracticeCard, schritt = false) {
     if (!planId || !session.current) return;
     await action.run(async () => {
       // Die Arcade zeigt `action.message` nicht – ein Fehlschlag (`cannot_ease`, Netz) geht darum in die Ansage-Region,
       // wie beim Bildwechsel; sonst täte der Knopf sichtbar nichts.
       try {
-        const eased = await api.easier(planId, positionId, session.current!.id, card.itemIndex);
+        // B-1561: ein Schritt des Rechenwegs lässt die Form der Karte, wie sie ist – das Getippte und der Tipp bleiben.
+        const eased = await (schritt ? api.step : api.easier)(planId, positionId, session.current!.id, card.itemIndex);
         if (!vorDemSchalten.current.has(idx)) vorDemSchalten.current.set(idx, card);
         fokusNachLeichter.current = true;
         setCards((prev) => prev.map((c, i) => (i === idx ? eased : c)));
+        if (schritt) return;
         setTypedAnswer("");
         // B-223: der Tipp hing an der alten Form; die neue holt ihren eigenen (der Server stempelt nur einmal je Tag).
         setHintText(null);
@@ -530,8 +532,9 @@ export function SohnPractice() {
   // B-625: bei mehreren Feldern gehen die Teile einzeln und verbunden zum Server.
   const submitTyped = (antwort: GetippteAntwort) => { if (!failed) judge(card, antwort); };
   // B-1561: erst die Hilfe davor, dann die Auflösung – hat die Karte einen Tipp, erscheint „Ich komme nicht weiter“ erst,
-  // wenn er aufgedeckt ist. Ob die Karte das Aufgeben kennt, sagt der Server (`canGiveUp`).
-  const kannAufgeben = !!card.canGiveUp && (!card.hasHint || hintText !== null);
+  // wenn er aufgedeckt ist; hat sie noch einen Schritt des Rechenwegs, erst nach dem letzten. Ob die Karte das Aufgeben
+  // kennt, sagt der Server (`canGiveUp`).
+  const kannAufgeben = !!card.canGiveUp && (!card.hasHint || hintText !== null) && !card.canShowStep;
 
   /*
    * B-223: der Tipp kommt vom Server und kostet beim Kind die Hälfte der Münzen dieser Karte – der Server zählt ihn, nicht
@@ -666,6 +669,8 @@ export function SohnPractice() {
               // gewählte Option verlöre ihre Markierung. Steht die Meldung, ist das Feld nur noch lesbar – „Noch einmal
               // senden" schickt, was nicht ankam, nicht, was danach im Feld stünde.
               <>
+                {/* B-1561: die aufgedeckten Schritte des Rechenwegs – nie die Zeile mit dem Ergebnis. */}
+                {card.shownSteps && <Rechenweg text={card.shownSteps.join("\n")} titel={t("practice.stepsSoFar")} />}
                 <Antwortflaeche
                   kartenId={`${round}-${idx}-${card.stage}`} karte={card} wert={typedAnswer} onWert={setTypedAnswer} gesperrt={action.busy || !!failed}
                   knopf={t("practice.check")} feldName={t("practice.yourAnswer")} platzhalter={t("practice.answerPlaceholder")}
@@ -674,12 +679,18 @@ export function SohnPractice() {
                 {/* B-635/B-1561: nur wo der Server es anbietet (Nacharbeit oder Lückentext, noch nicht die leichteste Form) – die Stufe wählt er.
                     Hinter der Antwortfläche, damit der Fokus nach „Weiter" im Feld landet und nicht hier; dieselbe Ruhe
                     nach dem Blatt wie bei „Aufdecken": ein gehaltenes Enter schaltet keine ungelesene Karte leichter. */}
-                {(card.canEase || kannAufgeben) && !failed && (
+                {(card.canEase || card.canShowStep || kannAufgeben) && !failed && (
                   <div className="lektion-fuss">
                     {card.canEase && (
                       <button type="button" className="btn ghost small" disabled={action.busy}
                         onClick={() => { if (!zuFrueh()) easier(card); }}>
                         {t("practice.easier")}
+                      </button>
+                    )}
+                    {card.canShowStep && (
+                      <button type="button" className="btn ghost small" disabled={action.busy}
+                        onClick={() => { if (!zuFrueh()) easier(card, true); }}>
+                        {t("practice.nextStep")}
                       </button>
                     )}
                     {/* B-1561: die letzte Hilfe – der Server zeigt Lösung und Erklärung, zahlt nichts und bringt die Karte

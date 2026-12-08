@@ -223,7 +223,8 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         // B-635: a card the child made easier keeps that stage for this place in the round; a remediation task starts at
         // the free-text rung of the ladder whatever the day says. Read from the session, never from the client.
         // `ignoreEased` asks for the card's own stage before any easing - a learn card eased in its recall (B-643).
-        if (!ignoreEased && session.EasedStages?.TryGetValue(position, out var eased) == true) return eased;
+        // A negative entry counts uncovered steps (B-1561) and leaves the stage alone.
+        if (!ignoreEased && session.EasedStages?.TryGetValue(position, out var eased) == true && eased >= 0) return eased;
         if (IsRemediationRound(pos, session, type)) return type.EaseLadder[0];
         if (IsRepeat(session, position) && type.IntroductionStage is { } learn && type.IsLearnCardStage(learn))
             return type.CardCeiling(items[index], learn);
@@ -260,6 +261,20 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
     private static bool CanGiveUp(IExerciseType type, string configJson, PracticeSession session, int stage) =>
         session.Mode == PlayMode.Lern && type.IsTypedStage(stage) && !type.IsLearnCardStage(stage)
         && !type.GradesAsSet(configJson);
+
+    /// <summary>
+    /// B-1561: the steps of the worked solution this card may uncover and how many it has - <c>null</c> steps where the
+    /// card has none to give: outside a learn round, on a card that is not asked, or for a type without steps. Shared by
+    /// the card and the "step" call, so the button the child sees and the call it makes cannot disagree.
+    /// </summary>
+    private static (IReadOnlyList<string>? Steps, int Shown) HelpStepsOf(IExerciseType type, PracticeSession session,
+        ContentItem item, int stage, int position)
+    {
+        if (session.Mode != PlayMode.Lern || !type.IsTypedStage(stage) || type.IsLearnCardStage(stage)
+            || type.HelpSteps(item) is not { } steps) return (null, 0);
+        var shown = session.EasedStages?.TryGetValue(position, out var entry) == true && entry < 0 ? -entry : 0;
+        return (steps, Math.Min(shown, steps.Count));
+    }
 
     /// <summary>A practice session of the position.</summary>
     [HttpGet("{sessionId:int}")]
@@ -347,6 +362,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             type.IsTypedStage(stage), session.Id);
         var canEase = EaseFrom(pos, session, type, baseStage, stage) is { } from
             && PositionPlayService.EasierStage(type, PositionPlayService.ConfigOf(exercise), staged, item, from) is not null;
+        var (helpSteps, stepsShown) = HelpStepsOf(type, session, item, stage, position);
         return (new PracticeCard(index, stage, type.Key, f.Prompt,
             f.Hint is not null, f.AnswerLength, f.Reveal, f.Choices, f.AudioUrl, f.ImageUrl, f.ImageAlt, f.GapIndex, f.Passage,
             f.AnyOrder, f.RevealAlternatives, f.Decoding, type.IsDisplayOnlyStage(stage), f.AnswerPattern, f.LetterTiles,
@@ -362,7 +378,8 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             SolvedGapsOf(pos, type, session, introduced, items, index, f.GapIndex), f.SetAnswer, f.AnswerFields, f.AnswerPatterns,
             // B-1551: the worked solution only where the card shows its result anyway - never on a card that asks for it.
             type.IsDisplayOnlyStage(stage) ? item.Steps : null,
-            CanGiveUp(type, PositionPlayService.ConfigOf(exercise), session, stage), f.WordTiles),
+            CanGiveUp(type, PositionPlayService.ConfigOf(exercise), session, stage), f.WordTiles,
+            stepsShown > 0 ? [.. helpSteps!.Take(stepsShown)] : null, helpSteps is not null && stepsShown < helpSteps.Count),
             f.Hint);
     }
 
@@ -651,6 +668,51 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             return this.ProblemWithCode(ApiErrors.CannotEase, "This card is at its easiest form already.");
 
         session.EasedStages = new Dictionary<int, int>(session.EasedStages ?? []) { [position] = easier };
+        await db.SaveChangesAsync(ct);
+        return BuildCard(pos, type, dayStage, session, introduced, items, position);
+    }
+
+    /// <summary>
+    /// Uncovers the next step of the worked solution on the round's current card (B-1561): one step per call, never the
+    /// step that states the result. Free of charge like "easier", and at the same cost: the card then pays nothing and
+    /// its box stays where it is. The count is kept on the session for this place of the round. Returns the card with
+    /// the steps uncovered so far.
+    /// </summary>
+    /// <remarks>
+    /// <c>409 cannot_ease</c> when the card is not the current one or has no further step to show (no worked solution, all
+    /// steps shown, info mode, a card that is not asked).
+    /// </remarks>
+    [HttpPost("{sessionId:int}/step")]
+    [AdmitsImpersonation]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<PracticeCard>> Step(int planId, int positionId, int sessionId, EaseCardDto dto,
+        CancellationToken ct = default)
+    {
+        var session = await GetSession(planId, positionId, sessionId, ct);
+        if (session is null) return NotFound();
+        var plan = (await GetPlan(planId, ct))!;
+        if (User.IsStudent() && !PositionPlayService.PlanPlayableForChild(plan, learningDay.Today))
+            return this.ProblemWithCode(ApiErrors.PlanInactive, "This study plan is not currently active. Ask your parent.");
+        var pos = await GetPosition(planId, positionId, ct);
+        if (pos is null || PositionPlayService.PlayedExercise(pos, session.Day) is not { } played) return NotFound();
+        if (PositionPlayService.IsOvertaken(pos, session.BuildLevel, session.Day)) return OvertakenRound();
+        if (play.TypeOf(played) is not { } type)
+            return this.ProblemWithCode(ApiErrors.UnknownExerciseType, "The exercise has an unknown type.");
+        var position = session.Cursor;
+        if (position >= session.Order.Count || session.Order[position] != dto.ItemIndex)
+            return this.ProblemWithCode(ApiErrors.CannotEase, "Only the current card of the round can show a step.");
+
+        var items = await play.ItemsOfAsync(pos, session.Day, pos.StudyPlan?.ChildId, ct);
+        if (dto.ItemIndex < 0 || dto.ItemIndex >= items.Count) return NotFound();
+        var dayStage = PositionPlayService.StageForDay(pos, plan, session.Day, type);
+        var introduced = await play.IntroducedCardsAsync(pos, session.Day, ct);
+        var stage = StageAt(type, pos, dayStage, session, introduced, items, position);
+        var (steps, shown) = HelpStepsOf(type, session, PositionPlayService.AtStage(type, items, stage)[dto.ItemIndex], stage, position);
+        if (steps is null || shown >= steps.Count)
+            return this.ProblemWithCode(ApiErrors.CannotEase, "This card has no further step to show.");
+
+        session.EasedStages = new Dictionary<int, int>(session.EasedStages ?? []) { [position] = -(shown + 1) };
         await db.SaveChangesAsync(ct);
         return BuildCard(pos, type, dayStage, session, introduced, items, position);
     }

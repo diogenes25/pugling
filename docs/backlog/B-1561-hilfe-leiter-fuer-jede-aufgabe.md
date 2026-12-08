@@ -12,7 +12,7 @@ quelle: Rückmeldung von Friedrich an den Vater, 2026-12-07 (Französisch, Gramm
 unverifiziert: false
 grund: ""
 ersetzt_durch: []
-wartet_auf: "Vater: Probe an der Arcade nach dem Heimnetz-Neustart; Etappen 4–5 offen"
+wartet_auf: "Vater: Probe an der Arcade nach dem Heimnetz-Neustart; Etappe 5 offen"
 ---
 
 # B-1561 · Hilfe-Leiter für jede Aufgabe: Hilfe, noch eine Hilfe, Auflösung, weiter
@@ -150,3 +150,21 @@ geschenkt, weil die Leiter schon gebaut ist.
     Ende des Satzes; auf der leichtesten Stufe, die nichts zahlt, ist das gewollt.
   - *Nur das Üben:* Test, Bonus-Training und Mischrunde kennen die Hilfe-Formen nicht (Entscheidung B-544 bleibt).
   **Offen:** Rollengang an der laufenden Arcade, E2E-Spec, Etappen 4–5.
+- **2026-12-08** — **Etappe 4 gebaut** auf Zuruf des Vaters („Ja, Etappe 4“), keine Migration, Vertrag additiv
+  (`PracticeCard.CanShowStep`/`ShownSteps`, `POST …/practice-sessions/{id}/step`):
+  - Auf einer abgefragten Rechenaufgabe mit Rechenweg deckt „Zeig mir einen Schritt“ je Druck eine Zeile des
+    Rechenwegs auf. Die letzte Zeile – nach dem Vertrag das Ergebnis – verlässt den Server vor der Antwort nie; ein
+    Rechenweg aus einer Zeile hat darum keinen Schritt. Danach bleibt „Ich komme nicht weiter“ (Etappe 1), das
+    Ergebnis und ganzen Rechenweg zeigt; der Knopf erscheint erst, wenn kein Schritt mehr offen ist.
+  - Wie viele Schritte offen liegen, zählt der Server je Platz der Runde (`PracticeSession.EasedStages`, negativer
+    Wert = Zahl der Schritte, keine Stufe). Damit gilt die Regel der leichter geschalteten Karte unverändert: keine
+    Münzen, kein Kasten, „Mit Hilfe gelöst“.
+  - Nur die aktuelle Karte, nur in der Lernrunde; Test, Info-Modus, Bonus-Training und Mischrunde kennen den Schritt
+    nicht.
+  - Tests: `RechenwegSchritteTests.cs` (7 Fälle), `SohnPractice.test.tsx` „Rechenweg Schritt für Schritt“.
+  **Grenzen:**
+  - Nur der Typ „Rechenaufgaben“ trägt einen Rechenweg. Rechen-Drill (erzeugte Aufgaben) und quadratische Gleichung
+    haben keinen, also auch keine Schritte.
+  - Die Hilfe ist so gut wie der gepflegte Rechenweg: eine Aufgabe ohne `Steps` bekommt nur die Auflösung. Welche der
+    Mathe-Übungen der Söhne einen mehrzeiligen Rechenweg tragen, ist nicht geprüft (Etappe 5).
+  **Offen:** Rollengang an der laufenden Arcade, E2E-Spec, Etappe 5.

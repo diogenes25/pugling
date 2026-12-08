@@ -954,6 +954,10 @@ export const api = {
   easier: (planId: number, positionId: number, sessionId: number, itemIndex: number) =>
     http<PracticeCard>(`${V1}/student/study-plans/${planId}/positions/${positionId}/practice-sessions/${sessionId}/easier`,
       "POST", { itemIndex }),
+  // B-1561: der nächste Schritt des Rechenwegs auf der aktuellen Karte – der Server zählt mit und nennt nie das Ergebnis.
+  step: (planId: number, positionId: number, sessionId: number, itemIndex: number) =>
+    http<PracticeCard>(`${V1}/student/study-plans/${planId}/positions/${positionId}/practice-sessions/${sessionId}/step`,
+      "POST", { itemIndex }),
   // B-223: der Tipp kommt nicht mit der Karte, sondern auf Anfrage – der Server zählt ihn (beim Kind halbe Münzen für die Karte).
   hint: (planId: number, positionId: number, sessionId: number, itemIndex: number) =>
     http<HintResponse>(

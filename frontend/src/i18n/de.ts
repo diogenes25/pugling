@@ -636,6 +636,8 @@ export const de = {
       solutionLabel: "Lösung:",
       stepsLabel: "Rechenweg:",
       stepsIntro: "So geht's:",
+      stepsSoFar: "Der Weg bis hierher:",
+      nextStep: "Zeig mir einen Schritt",
       wrong: "Leider nicht.",
       cardOf: "Karte {{n}} / {{total}}",
       easier: "Mach's mir leichter",

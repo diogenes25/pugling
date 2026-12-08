@@ -167,6 +167,10 @@ public class PracticeSession
     /// a card that comes back later in the round starts over. Only the server writes it (the "easier" call, one rung at a
     /// time); grading reads it, so a client cannot claim the free-text stage for an eased card. <c>null</c> = none eased.
     /// Reassign, do not mutate in place.
+    /// <para>
+    /// B-1561: a negative value is no stage but a count - <c>-n</c> says the child uncovered <c>n</c> steps of the worked
+    /// solution at this place. The card keeps its own stage; like an eased one it pays nothing and moves no box.
+    /// </para>
     /// </summary>
     public Dictionary<int, int>? EasedStages { get; set; }
 

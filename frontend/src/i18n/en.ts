@@ -603,6 +603,8 @@ export const en = {
       solutionLabel: "Answer:",
       stepsLabel: "Worked solution:",
       stepsIntro: "Here's how:",
+      stepsSoFar: "The way so far:",
+      nextStep: "Show me a step",
       wrong: "Not quite.",
       cardOf: "Card {{n}} / {{total}}",
       easier: "Make it easier",

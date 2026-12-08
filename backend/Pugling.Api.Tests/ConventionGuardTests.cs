@@ -587,7 +587,7 @@ public class ConventionGuardTests
         var pinned = new[]
         {
             "PositionPracticeController.Start", "PositionPracticeController.Shown", "PositionPracticeController.Heartbeat",
-            "PositionPracticeController.Easier", "PositionPracticeController.Hint", "PositionPracticeController.Review", "PositionPracticeController.End",
+            "PositionPracticeController.Easier", "PositionPracticeController.Step", "PositionPracticeController.Hint", "PositionPracticeController.Review", "PositionPracticeController.End",
             "PositionTestsController.Start", "PositionTestsController.Answer", "PositionTestsController.Submit",
         };
 

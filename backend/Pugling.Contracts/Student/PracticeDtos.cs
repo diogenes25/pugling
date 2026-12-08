@@ -147,6 +147,11 @@ public record HeartbeatDto(int Seconds, bool Active);
 /// made easier down to sorting; the child sends the sentence it builds, the words joined by single spaces, as
 /// <c>GivenAnswer</c>. <c>null</c> on every other card. On the rung before, <c>AnswerPattern</c> keeps the first letter
 /// of each word readable.
+///
+/// <c>CanShowStep</c> (B-1561) says the child may uncover one more step of the worked solution on this card
+/// (<c>POST …/step</c>): an asked card of a learn round whose problem has a worked solution of two lines or more, while
+/// a step before the result is still covered. <c>ShownSteps</c> are the steps uncovered so far, in order; never the line
+/// that states the result. A card with a step uncovered is <c>Eased</c>.
 /// </summary>
 public record PracticeCard(int ItemIndex, int Stage, string Type, string? Prompt,
     bool HasHint, int? AnswerLength, string? Reveal, IReadOnlyList<string>? Choices, string? AudioUrl,
@@ -158,7 +163,8 @@ public record PracticeCard(int ItemIndex, int Stage, string Type, string? Prompt
     bool LearnCard = false, string? RevealSpeechLang = null, string? RevealAudioUrl = null,
     bool CanEase = false, bool Eased = false, string? KeyboardLang = null, IReadOnlyList<SolvedGap>? SolvedGaps = null,
     bool SetAnswer = false, int? AnswerFields = null, IReadOnlyList<string>? AnswerPatterns = null, string? Steps = null,
-    bool CanGiveUp = false, IReadOnlyList<string>? WordTiles = null);
+    bool CanGiveUp = false, IReadOnlyList<string>? WordTiles = null, IReadOnlyList<string>? ShownSteps = null,
+    bool CanShowStep = false);
 
 /// <summary>
 /// The hint of a practice card (B-223), handed out on request. For the child the request is stamped on the card for the

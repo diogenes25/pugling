@@ -21,6 +21,8 @@ const overview = vi.fn();
 const extraTraining = vi.fn();
 // B-223: der Tipp kommt auf Anfrage.
 const hint = vi.fn();
+// B-1561: der nächste Schritt des Rechenwegs.
+const step = vi.fn();
 
 /**
  * Wartet, bis der Fokus-Effekt gelaufen ist (B-603). `findBy…` meldet den Fund, sobald das Element im DOM steht – außerhalb
@@ -52,6 +54,7 @@ vi.mock("../lib/api", async (importOriginal) => {
       overview: (...a: unknown[]) => overview(...a),
       extraTraining: (...a: unknown[]) => extraTraining(...a),
       hint: (...a: unknown[]) => hint(...a),
+      step: (...a: unknown[]) => step(...a),
     },
   };
 });
@@ -72,6 +75,7 @@ beforeEach(() => {
   overview.mockReset().mockResolvedValue({ currentStreak: 0, today: { positions: [] } });
   extraTraining.mockReset().mockResolvedValue({ unlocked: false, outstanding: [], exercises: [], rewardCadence: "Daily" });
   hint.mockReset();
+  step.mockReset();
   cards.mockReset().mockImplementation(() => Promise.resolve(["eins", "zwei", "drei"].map((prompt, i) => card(i, prompt))));
 });
 
@@ -1197,6 +1201,30 @@ describe("SohnPractice, mit Hilfe gelöst", () => {
 
     expect(document.querySelector(".lektion-blatt")).toBeTruthy();
     expect(screen.queryByText(de.sohn.lektion.withHelp)).toBeNull();
+  });
+});
+
+describe("SohnPractice, Rechenweg Schritt für Schritt", () => {
+  beforeEach(async () => { await setLanguage("de"); });
+
+  // Rot, wenn der Knopf die Stufe wechselte (`easier` statt `step`), die Schritte nicht zeigte oder das Getippte verwürfe:
+  // ein Schritt lässt die Form der Karte, wie sie ist.
+  it("holt einen Schritt, zeigt ihn über dem Feld und lässt das Getippte stehen", async () => {
+    const aufgabe = { ...card(0, "2 · 3²"), canShowStep: true, canGiveUp: true };
+    cards.mockImplementation(() => Promise.resolve([aufgabe]));
+    step.mockResolvedValueOnce({ ...aufgabe, canShowStep: false, eased: true, shownSteps: ["Erst die Potenz"] });
+    renderPractice();
+    fireEvent.change(await screen.findByRole("textbox"), { target: { value: "1" } });
+    // Erst die Hilfe davor: solange ein Schritt offen ist, steht die Auflösung nicht daneben.
+    expect(screen.queryByRole("button", { name: de.sohn.practice.giveUp })).toBeNull();
+
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: de.sohn.practice.nextStep })); });
+
+    expect(step).toHaveBeenCalledWith(3, 5, 11, 0);
+    expect(screen.getByText("Erst die Potenz")).toBeTruthy();
+    expect((screen.getByRole("textbox") as HTMLInputElement).value).toBe("1");
+    expect(screen.queryByRole("button", { name: de.sohn.practice.nextStep })).toBeNull();
+    expect(screen.getByRole("button", { name: de.sohn.practice.giveUp })).toBeTruthy();
   });
 });
 

@@ -89,6 +89,9 @@ public abstract class ExerciseTypeBase : IExerciseType
     public virtual IReadOnlyList<string>? WordTiles(ContentItem item, int stage) => null;
 
     /// <inheritdoc/>
+    public virtual IReadOnlyList<string>? HelpSteps(ContentItem item) => null;
+
+    /// <inheritdoc/>
     public virtual bool AudioReplacesPrompt(int stage) => false;
 
     /// <inheritdoc/>
