@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/training, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/training, rolle/student]
 aliases: []
-status: in-arbeit
+status: abgenommen
 prio: P1
 art: Wunsch
 groesse: "M"
@@ -12,6 +12,7 @@ quelle: "Friedrich-Testdurchlauf 2026-12-08 (Kopie der DB, API-Seite)"
 unverifiziert: false
 grund: ""
 ersetzt_durch: []
+nachgeschaut: ""
 ---
 
 # B-1562 · Tagesbox öffnet sich schon nach Teilfortschritt, nicht erst bei 7 von 7 Zielen
@@ -88,3 +89,15 @@ Das Problem ist die Regel „alles oder nichts“ bei sieben Pflichten, nicht de
 - **2026-12-08** — Zweites Backend-Review eingearbeitet: (a) der Pool-Filter nimmt dieselben Ziele wie die Schwelle (`RewardObligations`), also auch offene Nacharbeit „bis erledigt“; (b) er greift nur bei offenem Bonus – die gesperrte Übersicht ist eine Vorschau, und „Noch einmal“ verspricht die Übung, sobald ihr eigenes Ziel erfüllt ist (E2E `nochmal-nach-pflicht.spec.ts` fiel sonst); (c) `Submit` zahlt keinen alten Lauf auf eine heute offene Pflicht-Übung (409 `extra_training_locked`) → `TagesboxSchwelleTests.cs:215`, Mutante S9 rot (Probe 2026-12-08, Grundlinie grün); S7 nach dem Umbau erneut rot. **Ohne Test:** die offene Nacharbeit im Pool-Filter (a). E2E-Texte auf die Schwelle umgestellt (`truhe`, `zwei-faecher`, `bonus`, `belohnung-trotz-wochenziel`, `belohnung-ueber-faecher`, `nochmal-nach-pflicht`).
 - **2026-12-08** — **Entscheidung (Nutzer) nach Code-Review: mindestens ein Ziel je Fach.** Der Review-Fund: die Schwelle zählte über alle Pläne zusammen und hob damit die B-611-Regel auf („sonst belohnt die Truhe das leichteste Fach“) – drei Englisch-Ziele öffneten die Truhe, während Französisch unberührt blieb. Jetzt: drei erfüllte Tagesziele **und** in jedem Plan mit Tageszielen mindestens eins (`PositionProgressService.RewardGoalsMissing`; Wochenziele allein unverändert „alle“). `rewardGoalsNeeded` liest den heutigen Stand: die Schwelle, oder mehr, solange ein Plan ohne erfülltes Ziel ist (3 in Englisch, Französisch offen → 4); `goalsMissing` und „Noch N Tagesziele“ folgen ohne Frontend-Änderung. Beleg → `backend/Pugling.Api.Tests/BelohnungUeberPlaeneTests.cs:303`; rote Probe von Hand (Release, Grundlinie grün): Je-Plan-Anteil weg (`PositionProgressService.cs:542`) → rot an `rewardsUnlocked`; `rewardGoalsNeeded` als nackte Schwelle (`:553`) → rot an 4 ≠ 3. Folge: bei vier Plänen mit je einem Tagesziel braucht die Truhe vier.
 - **2026-12-08** — Code-Review nachgearbeitet: „Noch einmal“ versprach bei Sperre die Übung nach N beliebigen Zielen, doch ab der Schwelle hält der Server die Übung eines noch offenen Ziels aus dem Pool. Ist das Ziel der Position selbst offen, steht jetzt ein zweiter Satz darunter: „Diese Übung kommt ins Bonus-Training, sobald ihr eigenes Ziel geschafft ist.“ Welche Ziele zählen, folgt `RewardObligations` (Tagesziele samt „bis erledigt“, ohne Tagesziele jedes). Beleg → `frontend/src/sohn/NochEinmal.test.tsx` („sagt bei offenem eigenem Ziel …“, vier Fälle); drei Mutanten (Hinweis aus, `goalMet` ignoriert, Wochenziel zählt immer) je rot. Der erste Satz bleibt wörtlich, die E2E `nochmal-nach-pflicht.spec.ts` liest ihn weiter.
+- **2026-12-09** — Rollengang an der Kopie der echten DB (API `:5221`, Vite `:5191`, Friedrich, Kind 3), nachgeholt:
+  0 von 11 Belohnungszielen über drei Pläne (Französisch 15, Englisch 16, Mathe 19), `rewardGoalsNeeded` 3. Zwei
+  Englisch-Ziele per Test bestanden → `rewardGoalsMet` 2, `rewardGoalsNeeded` **4** (Französisch und Mathe unberührt –
+  die Je-Fach-Regel greift an echten Daten). Französisch Pos. 202 dazu → 3 erfüllt, weiter **zu** (`rewardsUnlocked`
+  false, Mathe fehlt). Mathe Pos. 211 → `rewardsUnlocked` true, Truhe gebucht (`waiting` 1). Im Browser als Friedrich:
+  „Deine Truhe wartet!“, Klick „Truhe öffnen“ → „+10 Münzen, +1 Gems – HEUTE GEÖFFNET“; Wallet 1068 → 1078 🪙,
+  276 → 277 💎. Zweites `POST …/daily-box/open` → 409 `daily_box_none`, Wallet unverändert (AK 3). Mathe zeigt
+  „✓ Pflicht geschafft“, Bonus-Training offen.
+- **2026-12-09** — Reviews über das Sprint-Inkrement (`d0908fc0..HEAD`): `pugling-reviewer` ohne Fund für B-1562;
+  `frontend-reviewer` ohne Defekt (Hinweise 🟢 gesammelt in [B-1570](B-1570-friedrich-sprint-restpunkte-aus-den-reviews.md)).
+  Mutanten am HEAD wiederholt: S1 (Schwelle 3→4) rot, S2 (Je-Plan-Anteil weg) rot – Tabelle im Protokoll.
+  Suite `dotnet test Pugling.sln -c Release` 3446 grün (exit 0, an `5e6c952d`), Vitest 1885 grün (166 Dateien), `tsc -b` sauber, E2E `lernkarte-leichter`, `truhe`, `zwei-faecher` 3 passed. Commits `e6526b9a`, `59724238`, `f7c5b5b9`. **Abgenommen.** Protokoll [pm-sitzung-2026-12-09-a.md](../pm-sitzung-2026-12-09-a.md).

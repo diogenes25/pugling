@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/training, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/training, rolle/student]
 aliases: []
-status: in-arbeit
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: "S"
@@ -12,6 +12,7 @@ quelle: "Friedrich-Testdurchlauf 2026-12-08 (Kopie der DB, API-Seite)"
 unverifiziert: false
 grund: ""
 ersetzt_durch: []
+nachgeschaut: ""
 ---
 
 # B-1567 · Sitzung zeigt, wie viele Karten noch kommen, und dass falsche Karten wiederkommen
@@ -72,3 +73,12 @@ Angriffsplan: nur Frontend-Anzeige; falls `Total` nicht reicht, ist das eine Bac
 | Z1 | frontend/src/sohn/SohnPractice.tsx:599 (Zähler ohne `- idx`) | red | red |  |
 | Z2 | SohnPractice.tsx:291 (Hinweis nie gesetzt) | red | red |  |
 - **2026-12-08** — Rundgang als Friedrich (Kopie, Position 202): Start „noch 20 Karten“, nach einer „Nochmal“-Karte „noch 19 Karten“ – Sitzung `Total` 20, `Cursor` 1. Hinweis-Region leer, weil eine Selbsteinschätzungs-Karte nicht ans Rundenende kommt (`repeatsAtEnd` false); den Hinweis selbst zeigt die E2E-Spec `lernkarte-leichter.spec.ts` (Lernkarte mit Hilfe). Auf der Kopie nicht gesehen.
+- **2026-12-09** — Rollengang an der Kopie (Browser als Friedrich, Vorbereitungs-Position 270 „Unité 6 · Wörter
+  Découvertes“): Start „NOCH 10 KARTEN“, nach der Einprägekarte „noch 9“, Abruf „aus dem Kopf“ absichtlich falsch →
+  „Falsch geschrieben … Das Wort kommt am Ende der Runde noch einmal“, Hinweis-Region „Karten, die noch nicht sitzen,
+  kommen am Ende der Runde noch einmal – darum wird die Runde länger.“, Zähler „noch 10“; nach „Weiter“ „noch 9“ =
+  Server-Sitzung 385 `Order` 11, `Cursor` 2 (AK 1–3 an echten Daten; der Hinweis fehlte am 2026-12-08 auf der Kopie).
+- **2026-12-09** — `frontend-reviewer`: kein Defekt. Eingearbeitet (`5e6c952d`): leere Live-Region `sr-only` (kostete jede
+  Karte eine Spaltenlücke), Testfall „falsche Antwort ohne Wiederholung schweigt“ (Mutante Z3 „Hinweis an jeder falschen
+  Antwort“ vorher grün, jetzt rot), JSDoc in `e2e/helpers.ts`. Übrige Hinweise → [B-1570](B-1570-friedrich-sprint-restpunkte-aus-den-reviews.md).
+  Mutanten Z1, Z2, Z3 rot. Suite `dotnet test Pugling.sln -c Release` 3446 grün (exit 0, an `5e6c952d`), Vitest 1885 grün (166 Dateien), `tsc -b` sauber, E2E `lernkarte-leichter`, `truhe`, `zwei-faecher` 3 passed. Commits `e6526b9a`, `5e6c952d`. **Abgenommen.** Protokoll [pm-sitzung-2026-12-09-a.md](../pm-sitzung-2026-12-09-a.md).
