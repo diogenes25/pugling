@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/katalog, rolle/creator]
+tags: [typ/story, status/abgenommen, bereich/katalog, rolle/creator]
 aliases: [Ziel löschen gegen Vorstufe anlegen]
-status: geschaetzt
+status: abgenommen
 prio: P3
 art: Defekt
 groesse: S
@@ -11,7 +11,7 @@ vertragsbruch: nein
 quelle: docs/pm-sitzung-2026-12-04-l.md
 grund: ""
 ersetzt_durch: []
-entgangen_bei: []
+entgangen_bei: [B-700]
 wartet_auf: ""
 ---
 
@@ -63,3 +63,9 @@ Als **Creator** möchte ich beim Löschen einer Übung, die gerade jemand als Zi
 - **2026-12-03** — angelegt im Nachtlauf l ([Protokoll](../pm-sitzung-2026-12-04-l.md)), aus dem Brief zu B-860.
 - **2026-12-09** — Spur d ([Protokoll](../pm-sitzung-2026-12-09-d.md)): mit einem Wettlauf-Test rot nachgestellt (500),
   allein gegrillt (Defekt) und geschätzt.
+- **2026-12-10** — gebaut (Spur d). AK 1 → `ZielLoeschenWettlaufTests.Ziel_Loeschen_Neben_Vorstufe_Anlegen_Endet_Nie_Im_500`,
+  Mutante „ohne Sperre“ (`ExerciseControllerBase.cs:644`) → rot. AK 2 → `Geloeschte_Uebung_Bleibt_Geloescht`, Mutante „ohne
+  Commit“ (`:652`) → rot. Mutanten-Probe (`.claude/scripts/mutant-probe.py`, Debug, nach dem letzten Code-Edit, Stand `7e28f7d6` + Arbeitsbaum, 2026-12-10 00:21; Zurückspielen grün). Suite `dotnet test Pugling.sln -c Release` 3446/3446 grün (`exit=0`; danach nur Kommentare geändert, Debug-Build der Probe grün), Vitest 1893/1893, E2E 8/8 (`formel`, `lueckentext-am-handy`, `nacharbeit`, `nacharbeit-bis-erledigt`, `uebungstypen`, Ports 5234/5184). `pugling-reviewer`: kein 🔴; Kommentar zur Verwendungsprüfung außerhalb der
+  Sperre nachgezogen (→ B-1602). Rollengang Creator: ein Wettlauf ist nicht klickbar – der Integrationstest fährt beide
+  Anfragen gegen den echten Server in 20 Runden; Regressionszeuge `uebungstypen.spec` (Anlegen aller Typen) grün.
+- **2026-12-10** — `entgangen_bei: [B-700]` nach dem Nachstellen: `Delete` mit der Vorstufen-Prüfung kam mit B-700, ohne Sperre.
