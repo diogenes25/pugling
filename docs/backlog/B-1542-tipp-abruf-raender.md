@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/training, bereich/backend, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/training, bereich/backend, rolle/student]
 aliases: [Tipp-Abruf Ränder]
-status: geschaetzt
+status: abgenommen
 prio: P3
 art: Defekt
 groesse: S
@@ -11,7 +11,7 @@ vertragsbruch: nein
 quelle: docs/pm-sitzung-2026-12-04-ijkl-merge.md
 grund: ""
 ersetzt_durch: []
-entgangen_bei: []
+entgangen_bei: [B-223]
 wartet_auf: ""
 ---
 
@@ -56,8 +56,8 @@ Nur Punkt 1: ein 500 im Spielweg des Sohns, wenn auch selten.
 ## Akzeptanzkriterien
 
 1. Zwei gleichzeitige Tipp-Abrufe auf einer Karte ohne Fortschrittszeile antworten beide `200` mit dem Tipp; danach steht
-   genau eine Zeile, gestempelt. *Rot, wenn:* der Verlierer nicht abgefangen wird (500) oder der Wiederholungsweg nicht
-   stempelt.
+   genau eine Zeile. *Rot, wenn:* der Verlierer nicht abgefangen wird (500). Dass der Wiederholungsweg selbst stempelt, trägt
+   kein Test: der Gewinner hat denselben Tag schon gestempelt, ein fehlender zweiter Stempel ist nicht beobachtbar.
 2. Der einzelne Abruf stempelt weiter wie bisher (`TippKostetTests`). *Rot, wenn:* der Umzug in den Dienst den Stempel
    verliert.
 
@@ -76,3 +76,9 @@ Nur Punkt 1: ein 500 im Spielweg des Sohns, wenn auch selten.
   reproduzieren.
 - **2026-12-09** — Spur d ([Protokoll](../pm-sitzung-2026-12-09-d.md)): am Code reproduziert (Punkt 1 rot mit 500, Punkt 2
   nicht im echten Weg), allein gegrillt (Defekt) und geschätzt.
+- **2026-12-10** — gebaut (Spur d). AK 1 → `TippAbrufWettlaufTests.Doppelter_Tippabruf_Auf_Frischer_Karte_Endet_Nie_Im_500`,
+  Mutante „catch wirft weiter“ (`PositionPlayService.cs:1160`, `if (itemIndex != 12345) throw;`) → rot (die erste Fassung
+  `throw;` war `ungemessen`, CS0162). AK 2 → `TippKostetTests`, Mutante „falscher Tag“ (`:1169`) → rot. Mutanten-Probe (`.claude/scripts/mutant-probe.py`, Debug, nach dem letzten Code-Edit, Stand `7e28f7d6` + Arbeitsbaum, 2026-12-10 00:21; Zurückspielen grün). Suite `dotnet test Pugling.sln -c Release` 3446/3446 grün (`exit=0`; danach nur Kommentare geändert, Debug-Build der Probe grün), Vitest 1893/1893, E2E 8/8 (`formel`, `lueckentext-am-handy`, `nacharbeit`, `nacharbeit-bis-erledigt`, `uebungstypen`, Ports 5234/5184).
+  `pugling-reviewer`: kein 🔴; Vorbehalt zum `ChangeTracker.Clear()` in Summary und Kommentar nachgezogen. Rollengang Sohn:
+  der Doppelabruf ist nicht klickbar (der Client sperrt per `useAction`) – der Integrationstest ist der Gang; Regressionszeugen
+  `formel.spec` (Sohn spielt Formel-Karte), `nacharbeit*.spec` grün.

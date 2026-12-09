@@ -616,15 +616,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         if (BuildCardWithHint(pos, type, dayStage, session, introduced, items, position).Hint is not { } hint)
             return this.ProblemWithCode(ApiErrors.NotFound, "This card has no hint.");
 
-        if (User.IsStudent())
-        {
-            var prog = await play.ProgressForAsync(pos, session.Day, itemIndex, ct);
-            if (prog.HintedOn != session.Day)
-            {
-                prog.HintedOn = session.Day;
-                await db.SaveChangesAsync(ct);
-            }
-        }
+        if (User.IsStudent()) await play.StampHintAsync(pos, session.Day, itemIndex, ct);
         return new HintResponse(hint);
     }
 
