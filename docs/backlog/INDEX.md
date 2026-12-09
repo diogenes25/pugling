@@ -12,7 +12,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 <!-- backlog-index:start -->
 <!-- Erzeugt von .claude/scripts/backlog-index.sh — nicht von Hand pflegen. -->
 
-### Offen (109)
+### Offen (106)
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -56,20 +56,17 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1155](B-1155-lautes-feedback-bei-richtigen-antworten.md) | Lautes Sofort-Feedback bei richtigen Antworten | Wunsch | `idee` | P2 | — | frontend | — |
 | [B-1157](B-1157-sammelkarten-aus-gemeisterten-vokabeln.md) | Sammelkarten: jede gemeisterte Vokabel wird eine Karte | Wunsch | `idee` | P2 | — | beides | — |
 | [B-1546](B-1546-creator-sammelsicht-offener-rueckmeldungen.md) | Der Creator sieht offene Rückmeldungen nur Übung für Übung | Wunsch | `idee` | P2 | — | beides | — |
-| [B-1549](B-1549-aktive-lernzeit-timer-mit-mindestzeit.md) | Aktive Lernzeit als Timer sichtbar machen – und das Tempo daneben, damit niemand Zeit absitzt | Wunsch | `idee` | P2 | — | — | — |
-| [B-1553](B-1553-soll-stand-aus-hausaufgaben-und-unterrichtsstoff.md) | Der Stand zum Soll: die 100-%-Basis aus dem Unterrichtsstoff ermitteln, den die Hausaufgaben verraten | Wunsch | `idee` | P2 | — | — | — |
-| [B-1564](B-1564-luecketext-gesamttext-nur-einmal.md) | Lückentext: den Gesamttext pro Gruppe zeigen, nicht bei jeder Lücke neu | Wunsch | `idee` | P2 | — | — | — |
-| [B-1565](B-1565-vokabel-fehler-mit-beispielsatz.md) | Vokabel-Fehler zeigen mehr als das richtige Wort: Wortart und Beispielsatz | Wunsch | `idee` | P2 | — | — | — |
-| [B-1566](B-1566-grammatik-erklaerung-je-aufgabe.md) | Grammatik-Erklärung je Aufgabe mit eigenem Beispiel statt derselben Regelzeile | Wunsch | `idee` | P2 | — | — | — |
 | [B-773](B-773-dad-sequenz-vortag-verfehlt.md) | Learning Dad reagiert auf verfehlte Tagesziele vom Vortag (wütend → Monster → Kampfansage) | Wunsch | `idee` | P2 | — | — | — |
 | [B-779](B-779-mehr-zufall-und-arcade-mechaniken.md) | Mehr Arcade: Zufallsboxen und Bindungs-Mechaniken über die eine Tagestruhe hinaus | Wunsch | `idee` | P2 | — | — | — |
 | [B-781](B-781-lernzeit-anzeige-mit-aktivitaetsnachweis.md) | Lernzeit-Anzeige: wie viele Minuten das Kind heute aktiv geübt hat – ohne dass sich Zeit absitzen lässt | Wunsch | `idee` | P2 | — | — | — |
 | [B-821](B-821-freies-ueben-info-modus-in-der-sohn-app.md) | Freies Üben ohne Münzen nach einer erledigten Aufgabe | Wunsch | `idee` | P2 | — | frontend | — |
 | [B-882](B-882-stufe-im-positions-bearbeiten.md) | Die Stufe einer bestehenden Position ändern und einen wartenden Aufstieg sehen | Wunsch | `idee` | P2 | — | beides | — |
 | [B-1312](B-1312-landeskunde-zuordnungen-auf-vokabeln.md) | Die sechs Landeskunde-Zuordnungen fragen Vokabeln statt Sachwissen ab | Aufräumen | `ausformuliert` | P2 | — | daten | — |
-| [B-1510](B-1510-gefuellte-luecke-zeigt-formel-roh.md) | Eine gefüllte Lücke zeigt und liest eine gewählte Formel roh | Defekt | `idee` | P3 | — | frontend | — |
-| [B-1530](B-1530-ziel-loeschen-gegen-vorstufe-anlegen.md) | Ein Ziel löschen, während jemand eine Vorstufe darauf anlegt, endet vermutlich in einem 500 | Defekt | `idee` | P3 | — | backend | — |
-| [B-1542](B-1542-tipp-abruf-raender.md) | Tipp-Abruf: zwei seltene Ränder (Doppelabruf auf frischer Karte, Karte zweimal in der Runde) | Defekt | `idee` | P3 | S | backend | — |
+| [B-1510](B-1510-gefuellte-luecke-zeigt-formel-roh.md) | Eine gefüllte Lücke zeigt und liest eine gewählte Formel roh | Defekt | `geschaetzt` | P3 | XS | frontend | — |
+| [B-1530](B-1530-ziel-loeschen-gegen-vorstufe-anlegen.md) | Ein Ziel löschen, während jemand eine Vorstufe darauf anlegt, endet in einem 500 | Defekt | `geschaetzt` | P3 | S | backend | — |
+| [B-1542](B-1542-tipp-abruf-raender.md) | Tipp-Abruf: zwei seltene Ränder (Doppelabruf auf frischer Karte, Karte zweimal in der Runde) | Defekt | `geschaetzt` | P3 | S | backend | — |
+| [B-1601](B-1601-review-doppelt-auf-frischer-karte.md) | Zwei gleichzeitige erste Antworten auf eine Karte ohne Fortschrittszeile enden vermutlich in einem 500 | Defekt | `idee` | P3 | — | backend | — |
+| [B-1602](B-1602-uebung-loeschen-gegen-position-anlegen.md) | Eine Übung löschen, während der Vater sie in einen Plan legt, endet vermutlich in einem 500 | Defekt | `idee` | P3 | — | backend | — |
 | [B-1152](B-1152-platzhalter-art-franzoesisch-deutsch.md) | Gilt die falsche Platzhalter-Art auch im Französischen und Deutschen nicht als Schreibfehler? | Frage | `idee` | P3 | — | backend | — |
 | [B-1240](B-1240-gestrichen-von-dir-bei-mehreren-betreuern.md) | „von dir gestrichen“ stimmt bei mehreren Betreuern nicht | Frage | `idee` | P3 | — | beides | — |
 | [B-1481](B-1481-zielbonus-gesamt-und-punkte-im-plan.md) | Dieselbe Zahl, zwei Worte: „Zielbonus gesamt“ beim Vater, „Punkte im Plan“ beim Sohn | Frage | `idee` | P3 | — | frontend | — |
@@ -112,6 +109,8 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-980](B-980-prognose-vor-dem-klausurtag-wortlaut.md) | „keine Prognose“ steht auch an jeder Arbeit, deren Tag noch nicht da ist | Wunsch | `idee` | P3 | — | frontend | — |
 | [B-991](B-991-besitz-platzhalter-sb-s-jds.md) | Der Besitz-Platzhalter „sb.'s“ / „jds.“ ist kein Platzhalter | Wunsch | `idee` | P3 | — | backend | — |
 | [B-992](B-992-buchstabensalat-legt-platzhalter.md) | Der Buchstabensalat legt die Buchstaben eines Platzhalters mit | Wunsch | `idee` | P3 | — | backend | — |
+| [B-1541](B-1541-fachzuordnung-reihenfolge-einheitlich.md) | Hausaufgabe und Stundenplan ordnen ein WebUntis-Fach in verschiedener Reihenfolge zu | Aufräumen | `geschaetzt` | P3 | S | backend | — |
+| [B-1543](B-1543-tipp-und-formel-feinschliff-frontend.md) | Feinschliff an der Formel-Vorschau im Editor (Review-🟢) | Aufräumen | `geschaetzt` | P3 | S | frontend | — |
 | [B-649](B-649-uebersetzungssaetze-im-vokabelspeicher.md) | Übersetzungssätze im Vokabelspeicher | Aufräumen | `ausformuliert` | P3 | — | — | — |
 | [B-1321](B-1321-foto-abgabe-anfragegrenze-und-parallele-abgabe.md) | Foto-Abgabe: Anfragegrenze aus der Konfiguration, Fünfer-Grenze auch bei paralleler Abgabe | Aufräumen | `idee` | P3 | S | backend | — |
 | [B-1323](B-1323-hausaufgaben-frontend-feinschliff.md) | Hausaufgaben-Frontend: die 🟢 aus den beiden Reviews | Aufräumen | `idee` | P3 | S | frontend | — |
@@ -120,11 +119,9 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1441](B-1441-waechter-jahreszahl-in-arcade-tests.md) | Ein Wächter gegen Jahreszahlen als Literal in Arcade-Komponententests | Aufräumen | `idee` | P3 | — | frontend | — |
 | [B-1480](B-1480-vater-lernstand-einzelheiten-knopfname.md) | Vater-Lernstand: „Einzelheiten“ nennt das Wort nicht | Aufräumen | `idee` | P3 | — | frontend | — |
 | [B-1494](B-1494-wortgrenze-tests-ohne-rollenfall.md) | Die Tests der Wortgrenze prüfen keinen Rollen- oder Eigentumsfall | Aufräumen | `idee` | P3 | — | backend | — |
-| [B-1541](B-1541-fachzuordnung-reihenfolge-einheitlich.md) | Hausaufgabe und Stundenplan ordnen ein WebUntis-Fach in verschiedener Reihenfolge zu | Aufräumen | `idee` | P3 | S | backend | — |
-| [B-1543](B-1543-tipp-und-formel-feinschliff-frontend.md) | Feinschliff an Tipp-Knopf und Formel-Vorschau (Review-🟢) | Aufräumen | `idee` | P3 | S | frontend | — |
+| [B-1600](B-1600-tipp-knopf-kosten-und-fokus.md) | Tipp-Knopf: Kosten vorher nennen, Fokus nach einem Fehlschlag zurück | Aufräumen | `idee` | P3 | XS | frontend | — |
 | [B-944](B-944-vorbereitungs-pflicht-restpunkte.md) | Vorbereitungs-Pflicht: Restpunkte aus dem Review von B-752 und B-757 | Aufräumen | `idee` | P3 | — | beides | — |
 | [B-1153](B-1153-pflichtkalender-liest-ganze-malus-historie.md) | `DutyCalendar.ForChildAsync` liest die ganze Malus- und Tagesplan-Historie des Kindes | Verbesserung | `idee` | P3 | — | backend | — |
-| [B-1550](B-1550-nicht-jede-uebung-gibt-muenzen.md) | Nicht für alle Übungen gibt es Münzen | Befund | `idee` | P3 | — | — | — |
 
 <details>
 <summary>Abgenommen (730)</summary>
@@ -864,7 +861,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 
 </details>
 
-### Wartet auf Zutun von außen (15)
+### Wartet auf Zutun von außen (16)
 
 Diese Stories kommen **im Repo nicht weiter** — es fehlt ein Schritt, den nur ein Mensch
 oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird gerade gebaut".
@@ -882,6 +879,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-1447](B-1447-tagesvorschau-morgen-je-kind.md) | Tagesvorschau „morgen“ je Kind | `in-arbeit` | Mensch: Klick-Rollengang Vater-Web („Morgen in der Schule“ im Stundenplan) und Sohn-App (Karte auf der Startseite) |
 | [B-1540](B-1540-lueckentext-uebersetzung-als-bezahlter-tipp.md) | Lückentext: die Übersetzung der Stufe „Übersetzung + …“ ist jetzt ein bezahlter Tipp | `idee` | Vater: Übersetzung auf „Übersetzung + …“-Stufen als Material zeigen oder als bezahlten Tipp lassen? |
 | [B-1561](B-1561-hilfe-leiter-fuer-jede-aufgabe.md) | Hilfe-Leiter für jede Aufgabe: Hilfe, noch eine Hilfe, Auflösung, weiter | `in-arbeit` | Vater: Probe an der Arcade nach dem Heimnetz-Neustart; Heimnetz-Neustart, dann fünf Skript-Läufe mit PIN (Regelhinweise und Satz-Erklärungen je zwei Datendateien, Rechenwege Kapitel III) |
+| [B-1600](B-1600-tipp-knopf-kosten-und-fokus.md) | Tipp-Knopf: Kosten vorher nennen, Fokus nach einem Fehlschlag zurück | `idee` | Merge der Spur a vom 2026-12-09 (SohnPractice.tsx) |
 | [B-31](B-31-geraete-vorbehalt-klang.md) | Geräte-Vorbehalt: Klang und Haptik am echten Handy gegenhören | `geschaetzt` | ein echtes Handy — Klang und Haptik sind nicht maschinell zu beurteilen |
 | [B-648](B-648-birkenbihl-jedes-wort-eine-vokabel.md) | Birkenbihl: jedes Wort eines Textes hat eine Vokabel | `in-arbeit` | "Vater: Freigabe für den Datenlauf AK 6 (Übung |
 | [B-703](B-703-ki-creator-erzeugt-vorstufen.md) | Der KI-Creator erzeugt zu einer Ziel-Übung leichtere Vorstufen | `geschaetzt` | Vater: Typ-Rangfolge build --existing; zweiter Lauf abbrechen oder ergänzen |
@@ -1317,13 +1315,8 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1520](B-1520-mischrunde-liefert-den-tipp-kostenlos.md) | `idee` | `unverifiziert: true` |
 | [B-153](B-153-bilder-spec-flackert-im-vollen-lauf.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-1540](B-1540-lueckentext-uebersetzung-als-bezahlter-tipp.md) | `idee` | `unverifiziert: true` |
-| [B-1541](B-1541-fachzuordnung-reihenfolge-einheitlich.md) | `idee` | `unverifiziert: true` |
-| [B-1542](B-1542-tipp-abruf-raender.md) | `idee` | `unverifiziert: true` |
-| [B-1543](B-1543-tipp-und-formel-feinschliff-frontend.md) | `idee` | `unverifiziert: true` |
 | [B-1545](B-1545-klassenarbeitstag-ohne-planer.md) | `idee` | `unverifiziert: true` |
 | [B-1547](B-1547-hausaufgabenkarte-zwei-faelligkeiten.md) | `idee` | `unverifiziert: true` |
-| [B-1550](B-1550-nicht-jede-uebung-gibt-muenzen.md) | `idee` | `art` ist kein bekannter Wert |
-| [B-1553](B-1553-soll-stand-aus-hausaufgaben-und-unterrichtsstoff.md) | `idee` | `unverifiziert: true`, Abschnitt „Verlauf" |
 | [B-1560](B-1560-rechenweg-muenzen-am-einfuehrungstag.md) | `idee` | `unverifiziert: true` |
 | [B-1561](B-1561-hilfe-leiter-fuer-jede-aufgabe.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung", Feld `groesse`, Feld `migration`, Feld `vertragsbruch` |
 | [B-1562](B-1562-tagesbox-oeffnet-mit-teilfortschritt.md) | `in-arbeit` | Abschnitt „Schätzung" |

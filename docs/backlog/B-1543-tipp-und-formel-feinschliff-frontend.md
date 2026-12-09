@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/frontend, rolle/student, rolle/supervisor]
+tags: [typ/story, status/geschaetzt, bereich/frontend, rolle/creator, rolle/supervisor]
 aliases: [Tipp und Formel Feinschliff]
-status: idee
+status: geschaetzt
 prio: P3
 art: Aufräumen
 groesse: S
@@ -11,21 +11,56 @@ vertragsbruch: nein
 quelle: docs/pm-sitzung-2026-12-04-ijkl-merge.md
 grund: ""
 ersetzt_durch: []
+wartet_auf: ""
 ---
 
-# B-1543 · Feinschliff an Tipp-Knopf und Formel-Vorschau (Review-🟢)
+# B-1543 · Feinschliff an der Formel-Vorschau im Editor (Review-🟢)
 
 Gefunden im Merge-Review der Nachtläufe i–l (2026-12-04, `frontend-reviewer`), an
 [B-223](B-223-gestufte-hinweise-vor-der-antwort.md) und [B-1461](B-1461-formeln-im-vater-web.md).
 
-1. Der Tipp-Knopf nennt die Kosten erst nach dem Abruf (`SohnPractice.tsx`). AK 8 von B-223 verlangt genau das; ein
-   `aria-describedby` oder `title` mit `practice.hintCost` würde sie vorher nennen.
-2. Scheitert der Abruf, fällt der Fokus auf `<body>` (der Knopf war `disabled`). Im `catch` den Fokus zurücksetzen.
-3. `FormelVorschau` ohne `aria-describedby` an Lückentext, Anweisung, Lesetext und Schreibaufgabe
-   (`vater/exerciseConfig.tsx:563-619`), anders als in `RowField`/`RepeatedTextFields`.
-4. Die Lückentext-Vorschau „So sieht es das Kind:“ zeigt `{{1}}` roh, das Kind sieht die Lücken gesetzt.
-5. `frontend/package.json` ohne `engines` (`node >= 22.12.0`, Grund B-1496), nur CI pinnt die Version.
+Verengt am 2026-12-09: die Punkte 1 und 2 (Tipp-Knopf in `SohnPractice.tsx`) liegen im Revier der parallelen Spur a und
+stehen jetzt in [B-1600](B-1600-tipp-knopf-kosten-und-fokus.md).
+
+## User Story
+
+Als **Creator/Vater** möchte ich im Editor jede Formel-Vorschau vom Screenreader am Feld vorgelesen bekommen und im
+Lückentext die Lücken so sehen wie das Kind, damit die Vorschau überall dasselbe zeigt.
+
+## Ist-Stand am Code (geprüft 2026-12-09, Spur d)
+
+3. `FormelVorschau` steht ohne `aria-describedby` an Lückentext (`frontend/src/vater/exerciseConfig.tsx:570-572`), Anweisung
+   (`:589-592`), Lesetext (`:597-602`) und Schreibauftrag (`:619-624`); `RowField`/`RepeatedTextFields` verbinden sie über
+   `vorschauFuer` (`components/FormelVorschau.tsx:37-39`).
+4. Die Lückentext-Vorschau setzt den ganzen Text mit `MathText` (`FormelVorschau.tsx:27`) – `{{1}}` bleibt roh; das Kind
+   sieht die Lücken gesetzt (`ClozePrompt.tsx`).
+5. `frontend/package.json` hat kein `engines`; nur CI pinnt Node (`.github/workflows/ci.yml:40-41`, Grund B-1496).
+
+## Entscheidungen
+
+1. **Punkt 3:** die vier Felder bekommen `aria-describedby={vorschauFuer(text, id)}`, die Vorschau die `id` – das Muster
+   aus `RowField`. Kosten: keine.
+2. **Punkt 4:** `FormelVorschau` bekommt `luecken`; dann zerlegt sie mit `clozeParts` und zeichnet jede Lücke als die
+   neutrale Lücke des Kindes („…“, Name „Lücke n“). Begründung: das Kind sieht auf jeder Karte die anderen Lücken als „…“;
+   welche gefragt ist, wechselt je Karte – die Vorschau zeigt den Text, nicht eine Karte. Kosten: eine Prop.
+3. **Punkt 5:** `"engines": { "node": ">=22.12.0" }` in `package.json` und im Wurzeleintrag des Lockfiles. Ohne
+   `engine-strict` warnt npm nur. Kosten: keine.
+
+## Akzeptanzkriterien
+
+1. Jedes der vier Felder mit `$…$` nennt die Vorschau in `aria-describedby`; ohne `$` keine. *Rot, wenn:* ein Feld die
+   Verbindung nicht trägt.
+2. Die Lückentext-Vorschau zeigt keine `{{n}}`, sondern je Lücke einen Platzhalter mit Namen „Lücke n“, und die Formel
+   daneben gesetzt. *Rot, wenn:* der Text unzerlegt gesetzt wird.
+3. `package.json` und `package-lock.json` tragen `engines.node >=22.12.0`. Absichtserklärung ohne Test (kein Code liest es).
+
+## Schätzung
+
+- **Größe S**, `wo: frontend`, keine Migration, kein Vertragsbruch.
+- **Testweg:** Vitest an `FormelVorschau` und `ConfigEditor`; Mutanten je Feld und für die Zerlegung.
 
 ## Verlauf
 
 - **2026-12-04** — angelegt aus dem Merge-Review der Nachtläufe i–l (`frontend-reviewer`, 🟢 ×5).
+- **2026-12-09** — Spur d ([Protokoll](../pm-sitzung-2026-12-09-d.md)): Punkte 3–5 am Code bestätigt, 1–2 nach B-1600
+  abgetrennt (Revier Spur a); allein gegrillt (Aufräumen), geschätzt.
