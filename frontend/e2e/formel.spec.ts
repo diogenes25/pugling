@@ -88,6 +88,8 @@ test("Formel: gesetzt auf der Karte, als „Formel“ angesagt", async ({ page, 
  *    den Quelltext zeigt. (Die Formel im Text setzt `ClozePrompt` schon seit B-638; die übrigen neuen Stellen des
  *    Testmodus hält `ExercisePreviewModal.test.tsx`.)
  * 4. Der Sohn sieht dieselbe Formel auf seiner Karte – rot, wenn der Editor die Formel beim Speichern verändert.
+ * B-1543 (in 1): die Vorschau des Lückentexts zeigt die Lücke als „…“ statt `{{1}}` und beschreibt das Textfeld.
+ * B-1510 (in 3): eine in der Wortbank gewählte Formel steht gesetzt in ihrer Lücke im Text.
  */
 test("Formel: der Vater sieht sie im Editor und im Testmodus, der Sohn auf der Karte", async ({ page, request }) => {
   const fehler: string[] = [];
@@ -120,6 +122,11 @@ test("Formel: der Vater sieht sie im Editor und im Testmodus, der Sohn auf der K
   await expect(feld.locator(".formel-vorschau .katex")).toBeVisible();
   await expect(feld.locator(".formel-vorschau")).toContainText("So sieht es das Kind:");
   await expect(feld.locator(".formel-vorschau annotation")).toHaveText("x^2 - 6x + 8 = 0");
+  // B-1543: die Vorschau zeigt die Lücke wie beim Kind, nicht `{{1}}`, und das Feld nennt sie für die Hilfstechnik.
+  await expect(feld.locator(".formel-vorschau")).not.toContainText("{{");
+  await expect(feld.locator(".formel-vorschau").getByRole("img", { name: "Lücke 1" })).toHaveText("…");
+  const vorschauId = await feld.locator(".formel-vorschau").getAttribute("id");
+  await expect(text).toHaveAttribute("aria-describedby", vorschauId!);
 
   // 2. Die Lösung „2“ trägt keine Formel – und darum keine Zeile.
   await page.getByLabel("Lösung", { exact: true }).fill("2");
@@ -148,6 +155,12 @@ test("Formel: der Vater sieht sie im Editor und im Testmodus, der Sohn auf der K
   const auswahl = dialog.getByRole("group", { name: "Antwortmöglichkeiten" });
   await expect(auswahl.locator(".katex annotation")).toHaveText("\\frac{1}{2}");
   await expect(auswahl).not.toContainText("$");
+  // B-1510: die gewählte Formel steht gesetzt in ihrer Lücke und heißt „Formel“ – rot, wenn die Lücke `$\frac{1}{2}$` roh zeigt.
+  await auswahl.getByRole("button").filter({ has: page.locator(".katex") }).click();
+  // Der Text hat eine Lücke: sie bleibt nach der Wahl die gefragte und heißt darum „gesuchte Lücke“.
+  const luecke = dialog.getByRole("button", { name: "gesuchte Lücke: Formel", exact: true });
+  await expect(luecke.locator(".katex annotation")).toHaveText("\\frac{1}{2}");
+  await expect(luecke).not.toContainText("$");
   await page.keyboard.press("Escape");
 
   // 4. Der Sohn sieht dieselbe Formel.

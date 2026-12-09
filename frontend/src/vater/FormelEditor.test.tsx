@@ -139,4 +139,46 @@ describe("Vorschauzeile im Übungseditor", () => {
     fireEvent.change(feld, { target: { value: "$3^2 = 9$\n$2 \\cdot 9 = 18$" } });
     await waitFor(() => expect(document.querySelectorAll(".formel-vorschau ol > li .katex annotation")).toHaveLength(2));
   });
+
+  // B-1543 Punkt 3: die vier frei stehenden Vorschauzeilen (Lückentext, Anweisung, Lesetext, Schreibauftrag) beschreiben ihr
+  // Feld wie `RowField`. Rot je Fall, wenn das Feld kein `aria-describedby` trägt oder die Vorschau die Id nicht.
+  it.each<[string | RegExp, ExerciseTypeKey, Row]>([
+    [/^Text \(Lücken/, "Cloze", { text: "Löse {{1}} mit $a_1$" }],
+    ["Anweisung", "Grammar", { instruction: "Setze $a_1$ ein." }],
+    ["Lesetext", "Reading", { text: "Die Fläche $a_1$" }],
+    ["Schreibauftrag", "Essay", { prompt: "Erkläre $a_1$." }],
+  ])("beschreibt das Feld „%s“ mit seiner frei stehenden Vorschau", async (name, type, extra) => {
+    render(<Editor type={type} extra={extra} />);
+    await vorschauen(1);
+    const id = screen.getByLabelText(name, { exact: true }).getAttribute("aria-describedby");
+    expect(id).toBeTruthy();
+    expect(document.getElementById(id!)?.classList.contains("formel-vorschau")).toBe(true);
+  });
+
+  // B-1543 Punkt 4 am Editor: rot, wenn das Lückentext-Feld seine Vorschau ohne `luecken` zeichnet (rohe `{{n}}`).
+  it("zeigt im Lückentext-Feld die Lücken statt der Platzhalter", async () => {
+    render(<Editor type="Cloze" extra={{ text: "Löse {{1}} mit $a_1$" }} />);
+    await vorschauen(1);
+    expect(document.querySelector(".formel-vorschau")!.textContent).not.toContain("{{");
+    expect(screen.getByRole("img", { name: "Lücke 1" })).toBeTruthy();
+  });
+
+  // B-1543 Punkt 3, ohne Formel: rot, wenn das Feld auf eine Vorschau zeigt, die nicht steht.
+  it("zeigt ohne Formel auf keine Vorschau", () => {
+    render(<Editor type="Cloze" extra={{ text: "Je {{1}} du pain." }} />);
+    expect(screen.getByLabelText(/^Text \(Lücken/).getAttribute("aria-describedby")).toBeNull();
+  });
+});
+
+describe("Lückentext-Vorschau", () => {
+  // B-1543 Punkt 4: rot, wenn die Vorschau den Text unzerlegt setzt (rohe `{{n}}`), eine Lücke ohne Namen zeichnet oder die
+  // Formel neben der Lücke nicht mehr setzt.
+  it("zeichnet die Lücken wie beim Kind und setzt die Formel daneben", async () => {
+    const { container } = render(<FormelVorschau text="Für {{1}} gilt $a^2$ und {{2}}." luecken />);
+
+    expect(container.textContent).not.toContain("{{");
+    expect(screen.getByRole("img", { name: "Lücke 1" }).textContent).toBe("…");
+    expect(screen.getByRole("img", { name: "Lücke 2" }).classList.contains("cloze-gap")).toBe(true);
+    await waitFor(() => expect(container.querySelector(".katex")).not.toBeNull());
+  });
 });

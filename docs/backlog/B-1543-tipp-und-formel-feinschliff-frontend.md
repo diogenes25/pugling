@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/frontend, rolle/creator, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/frontend, rolle/creator, rolle/supervisor]
 aliases: [Tipp und Formel Feinschliff]
-status: geschaetzt
+status: abgenommen
 prio: P3
 art: Aufräumen
 groesse: S
@@ -64,3 +64,9 @@ Lückentext die Lücken so sehen wie das Kind, damit die Vorschau überall dasse
 - **2026-12-04** — angelegt aus dem Merge-Review der Nachtläufe i–l (`frontend-reviewer`, 🟢 ×5).
 - **2026-12-09** — Spur d ([Protokoll](../pm-sitzung-2026-12-09-d.md)): Punkte 3–5 am Code bestätigt, 1–2 nach B-1600
   abgetrennt (Revier Spur a); allein gegrillt (Aufräumen), geschätzt.
+- **2026-12-10** — gebaut (Spur d). AK 1 → `FormelEditor.test.tsx` „beschreibt das Feld …“ (vier Fälle) + „zeigt ohne Formel auf
+  keine Vorschau“, Mutanten je Feld (`exerciseConfig.tsx:578/599/610/635`) → alle rot. AK 2 → „zeichnet die Lücken wie beim
+  Kind …“ und „zeigt im Lückentext-Feld die Lücken …“, Mutanten Zerlegung (`FormelVorschau.tsx:34`), Name (`:37`), Prop am
+  Feld (`exerciseConfig.tsx:579`) → rot. AK 3 ohne Test (Absichtserklärung). Mutanten-Probe (`.claude/scripts/mutant-probe.py`, Debug, nach dem letzten Code-Edit, Stand `7e28f7d6` + Arbeitsbaum, 2026-12-10 00:21; Zurückspielen grün). Suite `dotnet test Pugling.sln -c Release` 3446/3446 grün (`exit=0`; danach nur Kommentare geändert, Debug-Build der Probe grün), Vitest 1893/1893, E2E 8/8 (`formel`, `lueckentext-am-handy`, `nacharbeit`, `nacharbeit-bis-erledigt`, `uebungstypen`, Ports 5234/5184). `frontend-reviewer`: 🟢 Lückenname
+  aus `t("play.gap")` übernommen. Rollengang Vater/Creator = `formel.spec` Schritt 1: Vorschau ohne `{{1}}`, „Lücke 1“ als „…“,
+  Textfeld beschreibt sie.
