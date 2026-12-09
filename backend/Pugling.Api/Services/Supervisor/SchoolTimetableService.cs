@@ -22,7 +22,7 @@ public class SchoolTimetableService(PuglingDbContext db, SchoolHomeworkService s
 
     /// <summary>
     /// Reads the next <see cref="ImportDays"/> days of the child's timetable and writes one entry per weekday and matched
-    /// subject. A lesson whose subject matches no Pugling subject (by long or short name, case ignored) is reported, not
+    /// subject. A lesson whose subject matches no Pugling subject (short name first, then long name, case ignored - <see cref="SchoolHomeworkService.SubjectIdFor"/>) is reported, not
     /// guessed. On any failure of the fetch the timetable stays untouched; a parallel write to the same slots ends as
     /// <c>concurrency_conflict</c>, not as a half-saved timetable.
     /// </summary>
@@ -42,9 +42,8 @@ public class SchoolTimetableService(PuglingDbContext db, SchoolHomeworkService s
         var unmatched = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var lesson in lessons.OrderBy(l => l.Day))
         {
-            int? subjectId = lesson.SubjectLong is { } longName && subjects.TryGetValue(longName.Trim(), out var byLong) ? byLong
-                : subjects.TryGetValue(lesson.Subject.Trim(), out var byShort) ? byShort
-                : null;
+            var subjectId = SchoolHomeworkService.SubjectIdFor(lesson.Subject,
+                lesson.SubjectLong is { } longName ? [longName] : [], subjects);
             if (subjectId is null)
             {
                 unmatched.Add(lesson.SubjectLong ?? lesson.Subject);

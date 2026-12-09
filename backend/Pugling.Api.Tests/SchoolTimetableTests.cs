@@ -91,6 +91,36 @@ public class SchoolTimetableTests(SchoolWebAppFactory host) : IClassFixture<Scho
         Assert.Equal(rows.OrderBy(r => r.Day).ThenBy(r => r.Subject), Rows(await JsonAsync(await father.GetAsync(Timetable(childId)))));
     }
 
+    /// <summary>
+    /// B-1541: one hour whose short name hits one Pugling subject and whose long name hits another lands on the same subject
+    /// in the homework list and in the timetable - the short name's, as decided for homework in B-1444. Red when the
+    /// timetable asks the long name first; the second lesson (short name unknown) is red when it stops asking the long name.
+    /// </summary>
+    [Fact]
+    public async Task Hausaufgabe_Und_Stundenplan_Ordnen_Dieselbe_Stunde_Demselben_Fach_Zu()
+    {
+        var (father, childId) = await ChildWithAccessAsync();
+        var shortHit = await SubjectAsync(father, "Kuerzelfach");
+        var longHit = await SubjectAsync(father, "Langfach");
+        var other = await SubjectAsync(father, "Nur-Lang");
+        _fake.Next = (_, _, _) =>
+            [new(31, shortHit.Name, "Frau Muster", Today, Today.AddDays(1), "Aufgabe 31", null, false, [StudentId])
+                { LongNames = [longHit.Name] }];
+        _fake.NextTimetable = (_, _, _, _) =>
+        [
+            new(Next(DayOfWeek.Monday), shortHit.Name, longHit.Name, null),
+            new(Next(DayOfWeek.Tuesday), "NL", other.Name, null),
+        ];
+
+        var homework = await JsonAsync(await father.GetAsync($"/api/v1/supervisor/children/{childId}/school-homework"));
+        var rows = Rows((await JsonAsync(await father.PostAsync(Import(childId), null))).GetProperty("entries"));
+
+        Assert.Equal(shortHit.Id, homework.EnumerateArray().Single(h => h.GetProperty("id").GetInt64() == 31).GetProperty("subjectId").GetInt32());
+        Assert.Contains((shortHit.Name, DayOfWeek.Monday, "WebUntis", (string?)null), rows);
+        Assert.Contains((other.Name, DayOfWeek.Tuesday, "WebUntis", (string?)null), rows);
+        Assert.Equal(2, rows.Count);
+    }
+
     [Fact]
     public async Task Zweiter_Import_Ersetzt_Nur_Die_Eigenen_Eintraege_Und_Verdoppelt_Nichts()
     {

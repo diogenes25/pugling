@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/schule, bereich/backend, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/schule, bereich/backend, rolle/supervisor]
 aliases: [Fachzuordnung einheitlich]
-status: geschaetzt
+status: abgenommen
 prio: P3
 art: Aufräumen
 groesse: S
@@ -60,3 +60,9 @@ Planer nicht zwei Fächer für eine Stunde sieht.
 - **2026-12-04** — angelegt aus dem Merge-Review der Nachtläufe i–l (`pugling-reviewer`, 🟢).
 - **2026-12-09** — Spur d ([Protokoll](../pm-sitzung-2026-12-09-d.md)): am Code bestätigt, allein gegrillt (Aufräumen),
   geschätzt.
+- **2026-12-10** — gebaut (Spur d). AK 1 → `SchoolTimetableTests.Hausaufgabe_Und_Stundenplan_Ordnen_Dieselbe_Stunde_Demselben_Fach_Zu`
+  (Montag), Mutante „Langname zuerst“ (`SchoolTimetableService.cs:45`) → rot. AK 2 → derselbe Test (Dienstag), Mutante
+  „Langnamen nie“ (`SchoolHomeworkService.cs:248`) → rot. AK 3 → `SchoolHomeworkTests` grün in der Suite. Mutanten-Probe (`.claude/scripts/mutant-probe.py`, Debug, nach dem letzten Code-Edit, Stand `7e28f7d6` + Arbeitsbaum, 2026-12-10 00:21; Zurückspielen grün). Suite `dotnet test Pugling.sln -c Release` 3446/3446 grün (`exit=0`; danach nur Kommentare geändert, Debug-Build der Probe grün), Vitest 1893/1893, E2E 8/8 (`formel`, `lueckentext-am-handy`, `nacharbeit`, `nacharbeit-bis-erledigt`, `uebungstypen`, Ports 5234/5184).
+  `pugling-reviewer`: kein 🔴, Verhalten der Hausaufgabe unverändert bestätigt. Rollengang Vater: WebUntis gibt es nur als
+  `FakeWebUntisConnector` im Test, die Kopie hat keinen Schulzugang – der Integrationstest fährt beide Importe über die
+  echte API; ein Klick des Vaters am echten Schulzugang steht aus (Fall kommt bei den echten Schulen nicht vor).
