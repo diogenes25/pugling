@@ -592,20 +592,39 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
     /// <summary>
     /// Puts the positions that prepare a still-planned class test first, keeping the server's order within both groups
     /// (B-1563): the rehearsal stands on top of the day, and the child's "next" duty is the first open one of this list.
-    /// The preparation service (B-752) creates these positions only inside a test's window, so the rule here is just "its
-    /// source test is planned and still ahead" - it does not re-check the window, and a day without a class test is
-    /// returned unchanged.
+    /// A position prepares a test when the preparation service (B-752) made it for one that is planned and still ahead,
+    /// or - the bundle was already in the plan, so B-752 made nothing and lets those positions carry the duty - when it
+    /// owes a daily duty today and its exercise is in the bundle of a test of its plan's subject whose window is open
+    /// (<see cref="PositionPlayService.ClassTestBundlesInWindowAsync"/>, the same reading as the learn engine's "new
+    /// contents first"). Free and weekly positions are not lifted. A day without a class test is returned unchanged.
     /// </summary>
-    private async Task<List<PositionStatus>> PreparationFirstAsync(List<PositionStatus> positions, DateOnly day, CancellationToken ct)
+    private async Task<List<PositionStatus>> PreparationFirstAsync(int childId, IReadOnlyList<ChildPlanDay> planDays,
+        List<PositionStatus> positions, DateOnly day, CancellationToken ct)
     {
         if (positions.Count == 0) return positions;
         var ids = positions.Select(p => p.PositionId).ToList();
-        var preparing = (await db.PlanPositions.AsNoTracking()
+        var made = (await db.PlanPositions.AsNoTracking()
             .Where(p => ids.Contains(p.Id) && p.SourceKlassenarbeitId != null)
             .Join(db.Klassenarbeiten, p => p.SourceKlassenarbeitId, k => k.Id, (p, k) => new { p.Id, k.Status, k.ScheduledDate })
             .Where(x => x.Status == KlassenarbeitStatus.Planned && x.ScheduledDate > day)
             .Select(x => x.Id)
             .ToListAsync(ct)).ToHashSet();
+
+        var bundles = await play.ClassTestBundlesInWindowAsync(childId, day, ct);
+        var preparing = new HashSet<int>(made);
+        if (bundles.Count > 0)
+        {
+            var subjectOfPlan = planDays.ToDictionary(p => p.Plan.Id, p => p.Plan.SubjectId);
+            var owing = positions.Where(p => p.OwesDuty && IsDailyDuty(p.Cadence)).ToList();
+            var owingIds = owing.Select(p => p.PositionId).ToList();
+            // The played exercise can be a prerequisite on a build path (B-848); the bundle names the target as well.
+            var target = await db.PlanPositions.AsNoTracking().Where(p => owingIds.Contains(p.Id))
+                .ToDictionaryAsync(p => p.Id, p => p.ExerciseId, ct);
+            foreach (var p in owing)
+                if (subjectOfPlan.GetValueOrDefault(p.PlanId) is { } subjectId && bundles.TryGetValue(subjectId, out var bundle)
+                    && (bundle.Contains(p.ExerciseId) || (target.TryGetValue(p.PositionId, out var t) && bundle.Contains(t))))
+                    preparing.Add(p.PositionId);
+        }
         return preparing.Count == 0 ? positions : positions.OrderBy(p => preparing.Contains(p.PositionId) ? 0 : 1).ToList();
     }
 
@@ -635,7 +654,7 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
 
         var goalsTotal = planDays.Sum(p => p.Overview.GoalsTotal);
         var goalsMet = planDays.Sum(p => p.Overview.GoalsMet);
-        var positions = await PreparationFirstAsync(planDays.SelectMany(p => p.Overview.Positions).ToList(), day, ct);
+        var positions = await PreparationFirstAsync(childId, planDays, planDays.SelectMany(p => p.Overview.Positions).ToList(), day, ct);
         var rewardGoals = RewardObligations(positions);
         var rewardsUnlocked = RewardsUnlockedBy(rewardGoals);
         // Once the threshold is reached nothing stands before the chest any more (B-1562): the bonus lock reads this list.
