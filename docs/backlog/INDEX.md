@@ -12,7 +12,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 <!-- backlog-index:start -->
 <!-- Erzeugt von .claude/scripts/backlog-index.sh — nicht von Hand pflegen. -->
 
-### Offen (106)
+### Offen (102)
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -62,11 +62,9 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-821](B-821-freies-ueben-info-modus-in-der-sohn-app.md) | Freies Üben ohne Münzen nach einer erledigten Aufgabe | Wunsch | `idee` | P2 | — | frontend | — |
 | [B-882](B-882-stufe-im-positions-bearbeiten.md) | Die Stufe einer bestehenden Position ändern und einen wartenden Aufstieg sehen | Wunsch | `idee` | P2 | — | beides | — |
 | [B-1312](B-1312-landeskunde-zuordnungen-auf-vokabeln.md) | Die sechs Landeskunde-Zuordnungen fragen Vokabeln statt Sachwissen ab | Aufräumen | `ausformuliert` | P2 | — | daten | — |
-| [B-1510](B-1510-gefuellte-luecke-zeigt-formel-roh.md) | Eine gefüllte Lücke zeigt und liest eine gewählte Formel roh | Defekt | `geschaetzt` | P3 | XS | frontend | — |
-| [B-1530](B-1530-ziel-loeschen-gegen-vorstufe-anlegen.md) | Ein Ziel löschen, während jemand eine Vorstufe darauf anlegt, endet in einem 500 | Defekt | `geschaetzt` | P3 | S | backend | — |
-| [B-1542](B-1542-tipp-abruf-raender.md) | Tipp-Abruf: zwei seltene Ränder (Doppelabruf auf frischer Karte, Karte zweimal in der Runde) | Defekt | `geschaetzt` | P3 | S | backend | — |
 | [B-1601](B-1601-review-doppelt-auf-frischer-karte.md) | Zwei gleichzeitige erste Antworten auf eine Karte ohne Fortschrittszeile enden vermutlich in einem 500 | Defekt | `idee` | P3 | — | backend | — |
 | [B-1602](B-1602-uebung-loeschen-gegen-position-anlegen.md) | Eine Übung löschen, während der Vater sie in einen Plan legt, endet vermutlich in einem 500 | Defekt | `idee` | P3 | — | backend | — |
+| [B-1603](B-1603-lernstand-verlauf-zeigt-formel-roh.md) | Der Antwort-Verlauf im Lernstand des Vaters zeigt eine Formel-Antwort roh | Defekt | `idee` | P3 | XS | frontend | — |
 | [B-1152](B-1152-platzhalter-art-franzoesisch-deutsch.md) | Gilt die falsche Platzhalter-Art auch im Französischen und Deutschen nicht als Schreibfehler? | Frage | `idee` | P3 | — | backend | — |
 | [B-1240](B-1240-gestrichen-von-dir-bei-mehreren-betreuern.md) | „von dir gestrichen“ stimmt bei mehreren Betreuern nicht | Frage | `idee` | P3 | — | beides | — |
 | [B-1481](B-1481-zielbonus-gesamt-und-punkte-im-plan.md) | Dieselbe Zahl, zwei Worte: „Zielbonus gesamt“ beim Vater, „Punkte im Plan“ beim Sohn | Frage | `idee` | P3 | — | frontend | — |
@@ -109,8 +107,6 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-980](B-980-prognose-vor-dem-klausurtag-wortlaut.md) | „keine Prognose“ steht auch an jeder Arbeit, deren Tag noch nicht da ist | Wunsch | `idee` | P3 | — | frontend | — |
 | [B-991](B-991-besitz-platzhalter-sb-s-jds.md) | Der Besitz-Platzhalter „sb.'s“ / „jds.“ ist kein Platzhalter | Wunsch | `idee` | P3 | — | backend | — |
 | [B-992](B-992-buchstabensalat-legt-platzhalter.md) | Der Buchstabensalat legt die Buchstaben eines Platzhalters mit | Wunsch | `idee` | P3 | — | backend | — |
-| [B-1541](B-1541-fachzuordnung-reihenfolge-einheitlich.md) | Hausaufgabe und Stundenplan ordnen ein WebUntis-Fach in verschiedener Reihenfolge zu | Aufräumen | `geschaetzt` | P3 | S | backend | — |
-| [B-1543](B-1543-tipp-und-formel-feinschliff-frontend.md) | Feinschliff an der Formel-Vorschau im Editor (Review-🟢) | Aufräumen | `geschaetzt` | P3 | S | frontend | — |
 | [B-649](B-649-uebersetzungssaetze-im-vokabelspeicher.md) | Übersetzungssätze im Vokabelspeicher | Aufräumen | `ausformuliert` | P3 | — | — | — |
 | [B-1321](B-1321-foto-abgabe-anfragegrenze-und-parallele-abgabe.md) | Foto-Abgabe: Anfragegrenze aus der Konfiguration, Fünfer-Grenze auch bei paralleler Abgabe | Aufräumen | `idee` | P3 | S | backend | — |
 | [B-1323](B-1323-hausaufgaben-frontend-feinschliff.md) | Hausaufgaben-Frontend: die 🟢 aus den beiden Reviews | Aufräumen | `idee` | P3 | S | frontend | — |
@@ -124,7 +120,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1153](B-1153-pflichtkalender-liest-ganze-malus-historie.md) | `DutyCalendar.ForChildAsync` liest die ganze Malus- und Tagesplan-Historie des Kindes | Verbesserung | `idee` | P3 | — | backend | — |
 
 <details>
-<summary>Abgenommen (730)</summary>
+<summary>Abgenommen (735)</summary>
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -259,9 +255,14 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-15](B-15-testmodus-weitere-typen.md) | Vorschau für die nicht-prüfbaren Übungstypen | Wunsch | `abgenommen` | P3 | S | beides | — |
 | [B-150](B-150-verlagssperre-unsichtbar-dialog-verspricht-gegenteil.md) | Die Verlags-Löschsperre war für den Vater unsichtbar — der Dialog versprach das Gegenteil | Defekt | `abgenommen` | P2 | S | beides | — |
 | [B-151](B-151-gespeichert-banner-verschwindet-mit-dem-formular.md) | „Gespeichert." ist im Lehrbuch- und Fachlehrer-Formular nie zu sehen | Defekt | `abgenommen` | P3 | S | frontend | — |
+| [B-1510](B-1510-gefuellte-luecke-zeigt-formel-roh.md) | Eine gefüllte Lücke zeigt und liest eine gewählte Formel roh | Defekt | `abgenommen` | P3 | XS | frontend | — |
 | [B-152](B-152-schoolTypes-filter-und-attribut.md) | `SchoolTypes` ist Filter und Attribut zugleich — vier Stellen leiten daraus drei Antworten ab | Frage | `abgenommen` | P3 | XS | backend | — |
 | [B-153](B-153-bilder-spec-flackert-im-vollen-lauf.md) | `bilder.spec.ts` fällt im vollen Lauf gelegentlich aus, allein ist sie grün | Defekt | `abgenommen` | P2 | XS | frontend | — |
+| [B-1530](B-1530-ziel-loeschen-gegen-vorstufe-anlegen.md) | Ein Ziel löschen, während jemand eine Vorstufe darauf anlegt, endet in einem 500 | Defekt | `abgenommen` | P3 | S | backend | — |
 | [B-154](B-154-katalogseite-bietet-fremde-faecher-zum-umbenennen.md) | Die Katalogseite bietet „Umbenennen" und „Löschen" an jedem Fach an — auch an fremden | Defekt | `abgenommen` | P2 | S | frontend | — |
+| [B-1541](B-1541-fachzuordnung-reihenfolge-einheitlich.md) | Hausaufgabe und Stundenplan ordnen ein WebUntis-Fach in verschiedener Reihenfolge zu | Aufräumen | `abgenommen` | P3 | S | backend | — |
+| [B-1542](B-1542-tipp-abruf-raender.md) | Tipp-Abruf: zwei seltene Ränder (Doppelabruf auf frischer Karte, Karte zweimal in der Runde) | Defekt | `abgenommen` | P3 | S | backend | — |
+| [B-1543](B-1543-tipp-und-formel-feinschliff-frontend.md) | Feinschliff an der Formel-Vorschau im Editor (Review-🟢) | Aufräumen | `abgenommen` | P3 | S | frontend | — |
 | [B-1544](B-1544-lernkarte-abschreiben-auslassungszeichen.md) | Ein Wort mit „…“ lässt sich auf der Lernkarte nicht abschreiben und gilt ohne „…“ als falsch | Defekt | `abgenommen` | P1 | S | beides | — |
 | [B-155](B-155-grammatik-themen-als-tags.md) | Grammatik als Thema, nicht als Freitext | Wunsch | `abgenommen` | P3 | L | beides | Migration |
 | [B-1551](B-1551-rechenaufgaben-mit-rechenweg-einfuehren.md) | Rechenaufgaben führen mit Rechenweg ein – im Editor, in Friedrichs Lern-Runde und für Kapitel III | Wunsch | `abgenommen` | P2 | M | beides | — |
@@ -885,9 +886,9 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-703](B-703-ki-creator-erzeugt-vorstufen.md) | Der KI-Creator erzeugt zu einer Ziel-Übung leichtere Vorstufen | `geschaetzt` | Vater: Typ-Rangfolge build --existing; zweiter Lauf abbrechen oder ergänzen |
 | [B-763](B-763-hausaufgaben-sohn-app-karte-und-foto-abgabe.md) | Hausaufgaben in der Sohn-App: Karte mit Frist, Foto aufnehmen und abgeben, Nacharbeit lesen | `in-arbeit` | Handy-Probe Kamera (Mensch) |
 
-### Nach der Abnahme entgangen (234)
+### Nach der Abnahme entgangen (238)
 
-**Nachgeschaut: 635 von 730 abgenommenen** — und in 205 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 95 sind **unbeobachtet**, nicht sauber.
+**Nachgeschaut: 638 von 735 abgenommenen** — und in 207 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 97 sind **unbeobachtet**, nicht sauber.
 
 | Defekt | Titel | Entgangen bei | Stufe |
 | --- | --- | --- | --- |
@@ -915,7 +916,11 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-139](B-139-e2e-nachtlauf-login-bricht-ab-test-2.md) | Der Aufräum-Sweep der E2E löschte das Journal seiner eigenen Datenbank | [B-55] | `abgenommen` |
 | [B-1470](B-1470-e2e-specs-zaehlen-den-tag-in-utc.md) | E2E-Specs zählen „heute“ in UTC und scheitern zwischen 0 und 1 Uhr deutscher Zeit | [B-730] | `abgenommen` |
 | [B-150](B-150-verlagssperre-unsichtbar-dialog-verspricht-gegenteil.md) | Die Verlags-Löschsperre war für den Vater unsichtbar — der Dialog versprach das Gegenteil | [B-127] | `abgenommen` |
+| [B-1510](B-1510-gefuellte-luecke-zeigt-formel-roh.md) | Eine gefüllte Lücke zeigt und liest eine gewählte Formel roh | [B-638] | `abgenommen` |
+| [B-1530](B-1530-ziel-loeschen-gegen-vorstufe-anlegen.md) | Ein Ziel löschen, während jemand eine Vorstufe darauf anlegt, endet in einem 500 | [B-700] | `abgenommen` |
+| [B-1542](B-1542-tipp-abruf-raender.md) | Tipp-Abruf: zwei seltene Ränder (Doppelabruf auf frischer Karte, Karte zweimal in der Runde) | [B-223] | `abgenommen` |
 | [B-160](B-160-gesperrter-knopf-nennt-den-grund-nie.md) | Der gesperrte Löschen-Knopf nennt seinen Grund nie — der `title` erscheint nicht | [B-150] | `abgenommen` |
+| [B-1603](B-1603-lernstand-verlauf-zeigt-formel-roh.md) | Der Antwort-Verlauf im Lernstand des Vaters zeigt eine Formel-Antwort roh | [B-638] | `idee` |
 | [B-161](B-161-alle-waehlen-macht-die-auswahl-unsichtbar.md) | „Alle wählen" wählt bis zu 400 Übungen, die der Vater nie sieht und nicht abwählen kann | [B-18] | `abgenommen` |
 | [B-168](B-168-eigentuemer-zusicherung-prueft-eine-konstante.md) | „Anlegen macht den Aufrufer zum Eigentümer" prüft eine Konstante, keine Identität | [B-13] | `abgenommen` |
 | [B-169](B-169-ladefenster-macht-die-alten-zeilen-anklickbar.md) | Im Ladefenster sind die alten Zeilen anklickbar — und die Auswahl überlebt | [B-161] | `abgenommen` |
@@ -1127,7 +1132,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-993](B-993-leerzeichen-um-den-schraegstrich.md) | Ein Leerzeichen am Schrägstrich kostet die Karte | [B-626] | `abgenommen` |
 
 <details>
-<summary>Nie nachgeschaut (95) — Arbeitsvorrat der Nachschau</summary>
+<summary>Nie nachgeschaut (97) — Arbeitsvorrat der Nachschau</summary>
 
 Abgenommen, aber nach der Abnahme nie wieder angesehen. Wer hier einen Blick tut, setzt
 danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst zählt der Blick nicht.
@@ -1175,13 +1180,16 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-1452](B-1452-b596-feinschliff.md) | Feinschliff an B-596: Rückfrage nur bei „zu kurz“, Ausweg bei Tags, Testnaht |
 | [B-1453](B-1453-assistent-kurze-vokabelliste.md) | Der Plan-Assistent bricht an einer Vokabelliste unter fünf Wörtern ab – ohne Rückfrage |
 | [B-1460](B-1460-akzent-toleranz-je-feld.md) | Zählt ein Akzentfehler in einem von mehreren Feldern halb? |
-| [B-1461](B-1461-formeln-im-vater-web.md) | Formeln in der Vater-Vorschau und im Editor |
 | [B-1495](B-1495-meine-woerter-ohne-formel.md) | „Meine Wörter“ zeigt und liest Formeln als LaTeX |
 | [B-1496](B-1496-katex-cli-verlangt-node-22.md) | Die KaTeX-Abhängigkeit verlangt Node ≥ 22.12, CI fährt Node 20 |
+| [B-1510](B-1510-gefuellte-luecke-zeigt-formel-roh.md) | Eine gefüllte Lücke zeigt und liest eine gewählte Formel roh |
+| [B-1530](B-1530-ziel-loeschen-gegen-vorstufe-anlegen.md) | Ein Ziel löschen, während jemand eine Vorstufe darauf anlegt, endet in einem 500 |
+| [B-1541](B-1541-fachzuordnung-reihenfolge-einheitlich.md) | Hausaufgabe und Stundenplan ordnen ein WebUntis-Fach in verschiedener Reihenfolge zu |
+| [B-1542](B-1542-tipp-abruf-raender.md) | Tipp-Abruf: zwei seltene Ränder (Doppelabruf auf frischer Karte, Karte zweimal in der Runde) |
+| [B-1543](B-1543-tipp-und-formel-feinschliff-frontend.md) | Feinschliff an der Formel-Vorschau im Editor (Review-🟢) |
 | [B-1551](B-1551-rechenaufgaben-mit-rechenweg-einfuehren.md) | Rechenaufgaben führen mit Rechenweg ein – im Editor, in Friedrichs Lern-Runde und für Kapitel III |
 | [B-207](B-207-kind-auswahlliste-ist-unkuratiert.md) | Die Auswahlliste des Kindes zeigt jedes Schlagwort, das je irgendwer getippt hat |
 | [B-220](B-220-learning-queue-im-sohn-dashboard.md) | Eine Learning Queue in der Sohn-Arcade: heute, diese Woche, überfällig |
-| [B-223](B-223-gestufte-hinweise-vor-der-antwort.md) | Gestufte Hinweise vor der Antwort, die Punkte kosten |
 | [B-375](B-375-heftseite-wird-uebungsentwurf.md) | Fotografierte Buchseiten werden zu Stoffnotizen einer Unit, aus denen eigene Übungen entstehen |
 | [B-430](B-430-nach-test-diese-woerter-ueben.md) | Nach einem nicht bestandenen Test gibt es nur „Nochmal versuchen" – keinen Weg zum Üben |
 | [B-442](B-442-capture-wochenmission-haengt-am-wochentag.md) | Die Doku-Capture der Wochenmission hängt am Wochentag |
@@ -1208,7 +1216,6 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-610](B-610-ki-assign-waehlt-plan-ohne-fach.md) | `ki-creator assign` legt Übungen in den ersten spielbaren Plan – mit einem Plan je Fach womöglich ins falsche Fach |
 | [B-620](B-620-friedrich-englisch-lehrwerk-und-plan.md) | Friedrich bekommt Englisch als zweites Fach: Lehrwerk laden und Plan neben Plan 8 |
 | [B-625](B-625-ein-eingabefeld-je-bedeutung.md) | Ein Eintrag mit mehreren Formen oder Bedeutungen bekommt je Teil ein eigenes Eingabefeld |
-| [B-638](B-638-formeln-in-aufgabentext-anzeigen.md) | Formeln in Aufgabentext und Auswahl anzeigen |
 | [B-650](B-650-vokabel-im-satz-birkenbihl-karte.md) | Vokabel im Satz: Karte mit Birkenbihl-Zeile, nur die Zielvokabel ist offen |
 | [B-652](B-652-abschlussbonus-feld-nachschliff.md) | Das Abschlussbonus-Feld und die beendete Nacharbeit glätten |
 | [B-655](B-655-webuntis-hausaufgaben-vater-web.md) | Vater-Web: WebUntis-Zugang je Kind einrichten, Hausaufgaben ansehen, Übung daraus erstellen |
