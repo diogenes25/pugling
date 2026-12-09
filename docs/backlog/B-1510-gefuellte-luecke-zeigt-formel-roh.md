@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/training, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/training, rolle/student]
 aliases: []
-status: geschaetzt
+status: abgenommen
 prio: P3
 art: Defekt
 groesse: XS
@@ -11,7 +11,7 @@ vertragsbruch: nein
 quelle: docs/pm-sitzung-2026-12-04-j.md
 grund: ""
 ersetzt_durch: []
-entgangen_bei: []
+entgangen_bei: [B-638]
 wartet_auf: ""
 ---
 
@@ -19,14 +19,16 @@ wartet_auf: ""
 
 ## User Story
 
-Als **Vater im Testmodus** (und Kind, wo eine gelöste Lücke im Text steht) möchte ich eine Formel, die in einer Lücke
-steht, gesetzt sehen und als „Formel“ vorgelesen bekommen, damit die Lücke aussieht wie der Knopf, den ich gewählt habe.
+Als **Vater im Testmodus** (und Sohn in einer Nacharbeitsrunde) möchte ich eine Formel, die in einer gelösten Lücke steht,
+gesetzt sehen und als „Formel“ vorgelesen bekommen, damit die Lücke aussieht wie der Knopf, den ich gewählt habe.
 
 ## Ist-Stand am Code (geprüft 2026-12-09, Spur d)
 
 `frontend/src/components/ClozePrompt.tsx:66-79`: die gefüllte Lücke rendert `{answer ?? …}` und benennt sich
-`${label}: ${answer}` – beides roh. Gefüllt wird über `filled` nur aus `sohn/Lektion.tsx:127`
-(`geloesteLuecken(karte.solvedGaps)`), also im Testmodus des Vaters und in der Lektion des Kindes. Der Wortbank-Knopf
+`${label}: ${answer}` – beides roh. Gefüllt wird an zwei Stellen: im Testmodus des Vaters
+(`vater/ExercisePreviewModal.tsx:183`, `filled={filledGaps} onGap={goToGap}`, die Knopf-Form) und in der Lektion des Kindes
+(`sohn/Lektion.tsx:128`, `geloesteLuecken(karte.solvedGaps)`, die `span`-Form; der Server füllt `solvedGaps` nur in einer
+Nacharbeitsrunde, `PositionPracticeController.cs:394-405`). Der Wortbank-Knopf
 darüber ist seit B-638/B-1461 gesetzt (`Lektion.tsx:200`), der Textteil daneben ebenso (`ClozePrompt.tsx:60`); die Ansage
 `TaskAnnouncer` liest Formeln schon als „Formel“ (`ClozePrompt.tsx:105-112`).
 
@@ -54,3 +56,9 @@ darüber ist seit B-638/B-1461 gesetzt (`Lektion.tsx:200`), der Textteil daneben
 - **2026-12-04** — angelegt im Nachtlauf j (🟢-Hinweis des `frontend-reviewer` zu B-1461, außerhalb des Diffs:
   Bestandsverhalten seit B-638, auch in `Lektion.tsx:127`).
 - **2026-12-09** — Spur d ([Protokoll](../pm-sitzung-2026-12-09-d.md)): am Code bestätigt, allein gegrillt (Defekt), geschätzt.
+- **2026-12-10** — gebaut (Spur d). AK 1 (span) → `ClozePrompt.test.tsx` „setzt eine gewählte Formel in ihrer Lücke …“,
+  Mutante `ClozePrompt.tsx:86` → rot. AK 2 → derselbe Fall, Mutante Name roh (`:69`) → rot. AK 3 (Knopf) → „… auch im
+  antippbaren Knopf“, Mutante `:76` → rot. AK 4 → bestehende Fälle grün. Mutanten-Probe (`.claude/scripts/mutant-probe.py`, Debug, nach dem letzten Code-Edit, Stand `7e28f7d6` + Arbeitsbaum, 2026-12-10 00:21; Zurückspielen grün). Suite `dotnet test Pugling.sln -c Release` 3446/3446 grün (`exit=0`; danach nur Kommentare geändert, Debug-Build der Probe grün), Vitest 1893/1893, E2E 8/8 (`formel`, `lueckentext-am-handy`, `nacharbeit`, `nacharbeit-bis-erledigt`, `uebungstypen`, Ports 5234/5184). `frontend-reviewer`: 🔴 nur im
+  neuen E2E-Schritt (Name der gefragten Lücke) – behoben, bevor er lief; 🟡 MathML im `role="img"`/`button` bewusst verborgen,
+  am Code begründet. Rollengang Vater = `formel.spec` Schritt 3: im Testmodus ½ gewählt → die Lücke zeigt KaTeX und heißt
+  „gesuchte Lücke: Formel“. Die `span`-Form beim Sohn (Nacharbeitsrunde mit Formel-Lücke) ist nur per Vitest belegt.

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ClozePrompt, TaskAnnouncer } from "./ClozePrompt";
 import { clozeParts } from "../lib/cloze";
@@ -95,6 +95,25 @@ describe("ClozePrompt", () => {
     expect(hits).toEqual([1]);
     // Die gefragte trägt `aria-current`, sonst sagt der Knopf nur „gesuchte Lücke" ohne Zustand.
     expect(screen.getByRole("button", { name: "gesuchte Lücke" }).getAttribute("aria-current")).toBe("true");
+  });
+
+  // B-1510, Lücke ohne `onGap` (Kind): rot, wenn die gewählte Formel roh in der Lücke steht oder ihr Name LaTeX trägt.
+  it("setzt eine gewählte Formel in ihrer Lücke und nennt sie Formel", async () => {
+    const { container } = render(<ClozePrompt text={text} gapIndex={2} filled={{ 1: "$\\frac{1}{2}$" }} />);
+
+    const gap = screen.getByRole("img", { name: "Lücke 1: Formel" });
+    await waitFor(() => expect(gap.querySelector(".katex")).not.toBeNull());
+    expect(gap.textContent).not.toContain("$");
+    expect(container.innerHTML).not.toContain("Lücke 1: $");
+  });
+
+  // B-1510, Lücke mit `onGap` (Testmodus des Vaters): dieselben zwei Zusagen am Knopf.
+  it("setzt eine gewählte Formel auch im antippbaren Knopf", async () => {
+    render(<ClozePrompt text={text} gapIndex={2} filled={{ 1: "$\\frac{1}{2}$" }} onGap={() => {}} />);
+
+    const gap = screen.getByRole("button", { name: "Lücke 1: Formel" });
+    await waitFor(() => expect(gap.querySelector(".katex")).not.toBeNull());
+    expect(gap.textContent).not.toContain("$");
   });
 
   // Rot, wenn die Kind-Ansicht (ohne `onGap`) plötzlich Knöpfe bekäme – dort gibt es kein Ziel zum Hinspringen.

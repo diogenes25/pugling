@@ -62,12 +62,18 @@ export function ClozePrompt({ text, gapIndex, className = "word", filled, onGap,
         const label = asked ? t("play.gapAsked") : t("play.gap", { n: part.gap });
         const answer = filled?.[part.gap] || null;
         const cls = `cloze-gap${asked ? " asked" : ""}${answer ? " filled" : ""}`;
+        // B-1510: a chosen formula stands set in its gap, like the word-bank button it came from, and is read as
+        // "formula" - the same building blocks as the text pieces and the announcer, never raw LaTeX. Both containers
+        // (button, role="img") hide their children from assistive technology, so the KaTeX MathML is not browsable here:
+        // deliberately, the gap's name says that a formula stands there, the word bank and the result list name which.
+        const name = answer ? `${label}: ${spokenMath(answer, t("play.formula"))}` : label;
+        const shown = answer ? <MathText text={answer} /> : (asked ? "?" : "…");
         // Antippbar nur, wo ein Ziel existiert: ein <button> ohne Wirkung wäre ein Fokus-Halt ins Leere.
         if (onGap) {
           return (
             <button key={i} type="button" className={cls} aria-current={asked ? "true" : undefined}
-              aria-label={answer ? `${label}: ${answer}` : label} onClick={() => onGap(part.gap)}>
-              {answer ?? (asked ? "?" : "…")}
+              aria-label={name} onClick={() => onGap(part.gap)}>
+              {shown}
             </button>
           );
         }
@@ -76,8 +82,8 @@ export function ClozePrompt({ text, gapIndex, className = "word", filled, onGap,
           // unzulässig und wird von Screenreadern verworfen – das Zeichen selbst ("?" bzw. "…") lesen die
           // meisten bei Standard-Ausführlichkeit gar nicht vor. Die Rolle macht den Namen zum Inhalt.
           // Sichtbar unterscheidet die Form, nicht nur die Farbe.
-          <span key={i} role="img" className={cls} aria-label={answer ? `${label}: ${answer}` : label}>
-            {answer ?? (asked ? "?" : "…")}
+          <span key={i} role="img" className={cls} aria-label={name}>
+            {shown}
           </span>
         );
       })}
