@@ -590,6 +590,26 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
     // ---- The child's day across all plans (B-606) ---- ----
 
     /// <summary>
+    /// Puts the positions that prepare a still-planned class test first, keeping the server's order within both groups
+    /// (B-1563): the rehearsal stands on top of the day, and the child's "next" duty is the first open one of this list.
+    /// The preparation service (B-752) creates these positions only inside a test's window, so the rule here is just "its
+    /// source test is planned and still ahead" - it does not re-check the window, and a day without a class test is
+    /// returned unchanged.
+    /// </summary>
+    private async Task<List<PositionStatus>> PreparationFirstAsync(List<PositionStatus> positions, DateOnly day, CancellationToken ct)
+    {
+        if (positions.Count == 0) return positions;
+        var ids = positions.Select(p => p.PositionId).ToList();
+        var preparing = (await db.PlanPositions.AsNoTracking()
+            .Where(p => ids.Contains(p.Id) && p.SourceKlassenarbeitId != null)
+            .Join(db.Klassenarbeiten, p => p.SourceKlassenarbeitId, k => k.Id, (p, k) => new { p.Id, k.Status, k.ScheduledDate })
+            .Where(x => x.Status == KlassenarbeitStatus.Planned && x.ScheduledDate > day)
+            .Select(x => x.Id)
+            .ToListAsync(ct)).ToHashSet();
+        return preparing.Count == 0 ? positions : positions.OrderBy(p => preparing.Contains(p.PositionId) ? 0 : 1).ToList();
+    }
+
+    /// <summary>
     /// The child's day across every plan that is active and running on <paramref name="day"/> - the one source for the
     /// day's duty, the reward lock (daily chest, bonus training) and the child-facing day view (B-606, decision 6).
     /// <para>
@@ -615,7 +635,7 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
 
         var goalsTotal = planDays.Sum(p => p.Overview.GoalsTotal);
         var goalsMet = planDays.Sum(p => p.Overview.GoalsMet);
-        var positions = planDays.SelectMany(p => p.Overview.Positions).ToList();
+        var positions = await PreparationFirstAsync(planDays.SelectMany(p => p.Overview.Positions).ToList(), day, ct);
         var rewardGoals = RewardObligations(positions);
         var rewardsUnlocked = RewardsUnlockedBy(rewardGoals);
         // Once the threshold is reached nothing stands before the chest any more (B-1562): the bonus lock reads this list.
