@@ -12,7 +12,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 <!-- backlog-index:start -->
 <!-- Erzeugt von .claude/scripts/backlog-index.sh — nicht von Hand pflegen. -->
 
-### Offen (100)
+### Offen (106)
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -58,6 +58,9 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-821](B-821-freies-ueben-info-modus-in-der-sohn-app.md) | Freies Üben ohne Münzen nach einer erledigten Aufgabe | Wunsch | `idee` | P2 | — | frontend | — |
 | [B-882](B-882-stufe-im-positions-bearbeiten.md) | Die Stufe einer bestehenden Position ändern und einen wartenden Aufstieg sehen | Wunsch | `idee` | P2 | — | beides | — |
 | [B-1312](B-1312-landeskunde-zuordnungen-auf-vokabeln.md) | Die sechs Landeskunde-Zuordnungen fragen Vokabeln statt Sachwissen ab | Aufräumen | `ausformuliert` | P2 | — | daten | — |
+| [B-1571](B-1571-vorschau-und-start-der-vorbereitung-rechnen-verschieden.md) | Vorschau und Start der Vorbereitung rechnen die Tagesdosis verschieden | Defekt | `ausformuliert` | P3 | — | backend | — |
+| [B-1572](B-1572-vorbereitungs-pflicht-nach-loeschen-oder-fachwechsel-verwaist.md) | Vorbereitungs-Pflicht verwaist nach Löschen oder Fachwechsel der Arbeit | Defekt | `ausformuliert` | P3 | — | backend | — |
+| [B-1573](B-1573-kaputte-uebungs-konfiguration-blockiert-den-login.md) | Eine kaputte Übungs-Konfiguration im Bündel blockiert den Login des Kindes | Defekt | `ausformuliert` | P3 | — | backend | — |
 | [B-1510](B-1510-gefuellte-luecke-zeigt-formel-roh.md) | Eine gefüllte Lücke zeigt und liest eine gewählte Formel roh | Defekt | `idee` | P3 | — | frontend | — |
 | [B-1530](B-1530-ziel-loeschen-gegen-vorstufe-anlegen.md) | Ein Ziel löschen, während jemand eine Vorstufe darauf anlegt, endet vermutlich in einem 500 | Defekt | `idee` | P3 | — | backend | — |
 | [B-1542](B-1542-tipp-abruf-raender.md) | Tipp-Abruf: zwei seltene Ränder (Doppelabruf auf frischer Karte, Karte zweimal in der Runde) | Defekt | `idee` | P3 | S | backend | — |
@@ -84,6 +87,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1433](B-1433-naechtliche-aufgabenplanung-ki-creator.md) | Die Windows-Aufgabenplanung startet nachts Förder-Übung und Zusammenfassung je Kind | Wunsch | `idee` | P3 | — | betrieb | — |
 | [B-1443](B-1443-ansicht-als-kind-bonusbereich.md) | In der Ansicht als Kind lässt sich auch der Bonusbereich folgenlos spielen | Wunsch | `idee` | P3 | — | — | — |
 | [B-1547](B-1547-hausaufgabenkarte-zwei-faelligkeiten.md) | Die Hausaufgaben-Karte nennt zwei Fälligkeiten nebeneinander | Wunsch | `idee` | P3 | XS | frontend | — |
+| [B-1577](B-1577-klassenarbeit-ohne-uebungen-und-fenster-live.md) | Klassenarbeit ohne Übungen: ein Grund statt „etwa 0 Karten je Tag“; Fenster-Wert live | Wunsch | `idee` | P3 | — | beides | — |
 | [B-221](B-221-level-leiter-fuer-auszeichnungen.md) | Eine Level-Leiter für Auszeichnungen statt einzelner Badges | Wunsch | `idee` | P3 | — | — | — |
 | [B-369](B-369-lesefehler-in-ternaer-form.md) | Lesefehler in Ternär-Form und unter nacktem Namen bieten noch keinen erneuten Versuch | Wunsch | `idee` | P3 | — | frontend | — |
 | [B-587](B-587-einstufungstest-vor-der-vokabel-position.md) | Ein Einstufungstest vor einer Vokabel-Position lässt sicher gewusste Wörter die Einführung überspringen | Wunsch | `idee` | P3 | — | — | — |
@@ -103,6 +107,9 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-980](B-980-prognose-vor-dem-klausurtag-wortlaut.md) | „keine Prognose“ steht auch an jeder Arbeit, deren Tag noch nicht da ist | Wunsch | `idee` | P3 | — | frontend | — |
 | [B-991](B-991-besitz-platzhalter-sb-s-jds.md) | Der Besitz-Platzhalter „sb.'s“ / „jds.“ ist kein Platzhalter | Wunsch | `idee` | P3 | — | backend | — |
 | [B-992](B-992-buchstabensalat-legt-platzhalter.md) | Der Buchstabensalat legt die Buchstaben eines Platzhalters mit | Wunsch | `idee` | P3 | — | backend | — |
+| [B-1574](B-1574-vorbereitungsfenster-testluecken.md) | Vorbereitungsfenster: Testlücken bei Grenzen, PATCH, Rolle und gleichzeitigem Abgleich | Aufräumen | `ausformuliert` | P3 | — | backend | — |
+| [B-1575](B-1575-klassenarbeits-liste-und-abgleich-abfragen-sparen.md) | Klassenarbeits-Liste und Login-Abgleich: Abfragen sparen | Aufräumen | `ausformuliert` | P3 | — | backend | — |
+| [B-1576](B-1576-klassenarbeits-vorbereitung-oberflaeche-aufraeumen.md) | Klassenarbeits-Vorbereitung: Oberfläche und E2E aufräumen | Aufräumen | `ausformuliert` | P3 | — | frontend | — |
 | [B-649](B-649-uebersetzungssaetze-im-vokabelspeicher.md) | Übersetzungssätze im Vokabelspeicher | Aufräumen | `ausformuliert` | P3 | — | — | — |
 | [B-1321](B-1321-foto-abgabe-anfragegrenze-und-parallele-abgabe.md) | Foto-Abgabe: Anfragegrenze aus der Konfiguration, Fünfer-Grenze auch bei paralleler Abgabe | Aufräumen | `idee` | P3 | S | backend | — |
 | [B-1323](B-1323-hausaufgaben-frontend-feinschliff.md) | Hausaufgaben-Frontend: die 🟢 aus den beiden Reviews | Aufräumen | `idee` | P3 | S | frontend | — |
@@ -114,7 +121,6 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1541](B-1541-fachzuordnung-reihenfolge-einheitlich.md) | Hausaufgabe und Stundenplan ordnen ein WebUntis-Fach in verschiedener Reihenfolge zu | Aufräumen | `idee` | P3 | S | backend | — |
 | [B-1543](B-1543-tipp-und-formel-feinschliff-frontend.md) | Feinschliff an Tipp-Knopf und Formel-Vorschau (Review-🟢) | Aufräumen | `idee` | P3 | S | frontend | — |
 | [B-1570](B-1570-friedrich-sprint-restpunkte-aus-den-reviews.md) | Friedrich-Sprint: Restpunkte aus den Reviews von B-1562, B-1563 und B-1567 | Aufräumen | `idee` | P3 | — | beides | — |
-| [B-944](B-944-vorbereitungs-pflicht-restpunkte.md) | Vorbereitungs-Pflicht: Restpunkte aus dem Review von B-752 und B-757 | Aufräumen | `idee` | P3 | — | beides | — |
 | [B-1153](B-1153-pflichtkalender-liest-ganze-malus-historie.md) | `DutyCalendar.ForChildAsync` liest die ganze Malus- und Tagesplan-Historie des Kindes | Verbesserung | `idee` | P3 | — | backend | — |
 
 <details>
@@ -1323,6 +1329,12 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1560](B-1560-rechenweg-muenzen-am-einfuehrungstag.md) | `idee` | `unverifiziert: true` |
 | [B-1561](B-1561-hilfe-leiter-fuer-jede-aufgabe.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung", Feld `groesse`, Feld `migration`, Feld `vertragsbruch` |
 | [B-1562](B-1562-tagesbox-oeffnet-mit-teilfortschritt.md) | `abgenommen` | Abschnitt „Schätzung" |
+| [B-1571](B-1571-vorschau-und-start-der-vorbereitung-rechnen-verschieden.md) | `ausformuliert` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien" |
+| [B-1572](B-1572-vorbereitungs-pflicht-nach-loeschen-oder-fachwechsel-verwaist.md) | `ausformuliert` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien" |
+| [B-1573](B-1573-kaputte-uebungs-konfiguration-blockiert-den-login.md) | `ausformuliert` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien" |
+| [B-1574](B-1574-vorbereitungsfenster-testluecken.md) | `ausformuliert` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien" |
+| [B-1575](B-1575-klassenarbeits-liste-und-abgleich-abfragen-sparen.md) | `ausformuliert` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien" |
+| [B-1576](B-1576-klassenarbeits-vorbereitung-oberflaeche-aufraeumen.md) | `ausformuliert` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien" |
 | [B-160](B-160-gesperrter-knopf-nennt-den-grund-nie.md) | `abgenommen` | Abschnitt „Schätzung" |
 | [B-165](B-165-backend-suite-flackert.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…" |
 | [B-168](B-168-eigentuemer-zusicherung-prueft-eine-konstante.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Schätzung" |
@@ -1493,7 +1505,7 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-992](B-992-buchstabensalat-legt-platzhalter.md) | `idee` | `unverifiziert: true` |
 
 <details>
-<summary>Verworfen (79)</summary>
+<summary>Verworfen (80)</summary>
 
 | Id | Story | Grund |
 | --- | --- | --- |
@@ -1576,6 +1588,7 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-90](B-90-server-sprachfeld.md) | Server-Sprachfeld an `Adult`/`Child` | Entscheidung des Nutzers am 2026-10-23 (G-9): Mehrsprachigkeit ist über die Sohn-Arcade auf Englisch (B-85) hinaus kein Ziel; ein Server-Sprachfeld hat keinen Konsumenten |
 | [B-91](B-91-vater-web-extraktion-englisch.md) | Vater-Web-Textkorpus auf Übersetzungsschlüssel umstellen (Englisch) | Entscheidung des Nutzers am 2026-10-23 (G-9): Mehrsprachigkeit ist über die Sohn-Arcade auf Englisch (B-85) hinaus kein Ziel; das Vater-Web bleibt deutsch |
 | [B-92](B-92-franzoesisch-zweite-zielsprache.md) | Französisch als zweite Zielsprache (Sohn-Arcade + Vater-Web) | Entscheidung des Nutzers am 2026-10-23 (G-9): Mehrsprachigkeit ist über die Sohn-Arcade auf Englisch (B-85) hinaus kein Ziel; keine zweite Zielsprache |
+| [B-944](B-944-vorbereitungs-pflicht-restpunkte.md) | Vorbereitungs-Pflicht: Restpunkte aus dem Review von B-752 und B-757 | geteilt → [B-946, B-1571, B-1572, B-1573, B-1574, B-1575, B-1576, B-1577] |
 
 </details>
 

@@ -150,3 +150,37 @@ Einführungskarte habe ich nicht im Browser geöffnet. Kein Fund; `nachgeschaut:
    falls gewünscht. Heute läuft die Mathe-Vorbereitung seit 9.12. (Vorgabe 7).
 3. Noch offen aus B-1563 (vom 2026-12-08, „vom Nutzer zu bestätigen“): `dueCount` nennt nur die heutigen 20, den Rückstau
    darüber sieht der Vater nicht als Zahl; der Tagestest fragt bekannte fällige Karten ungekappt ab.
+4. **B-1572 (Fachwechsel einer Klassenarbeit):** soll die Vorbereitung im neuen Fach neu starten oder nur die alte Pflicht
+   enden? Und **B-1577** (zwei Wünsche zur Klassenarbeits-Seite) braucht eine Entscheidung im Dialog.
+
+## Runde 3 — B-944 (Aufräumen) geteilt
+
+Ein Explore-Agent hat alle Punkte (1)–(10) und (a)–(c) am Code des Branches geprüft; Stichproben an
+`ClassTestPrepService.cs:150-162`, `:310-322`, `:352-375` selbst nachgelesen. (1) ist durch B-946 erledigt, alles andere
+trifft zu – B-947 bis B-949 haben die Restpunkte nicht berührt. Autonom gegrillt (`art: Aufräumen`) und **geteilt**, weil
+der Sammelzettel Defekte, Testlücken, Leistung, Frontend und Wünsche mischt:
+
+| Neu | Art | Inhalt | Stufe |
+| --- | --- | --- | --- |
+| B-1571 | Defekt | Vorschau teilt durchs Fenster, Start durch die Resttage (2) | ausformuliert |
+| B-1572 | Defekt | Pflicht verwaist nach Löschen (5) oder Fachwechsel (6) der Arbeit | ausformuliert |
+| B-1573 | Defekt | kaputte Übungs-Konfiguration im Bündel lässt den Login scheitern (7) | ausformuliert |
+| B-1574 | Aufräumen | Testlücken: Grenze 61, PATCH, Kind-Rolle, gleichzeitiger Abgleich (8)+(9) | ausformuliert |
+| B-1575 | Aufräumen | Abfragen der Liste und des Login-Abgleichs (3)+(4)+(c), Klassenkommentar | ausformuliert |
+| B-1576 | Aufräumen | Oberfläche/E2E der Vorbereitung (10 ohne „0 Karten“, b) | ausformuliert |
+| B-1577 | Wunsch | Grund statt „etwa 0 Karten“; Fenster-Wert live (a) | idee (Dialog) |
+
+B-944 steht auf `verworfen`, `grund: geteilt`. Gebaut wurde in dieser Runde nichts: drei Defekte hätten einen zweiten
+Sprint mit Rollengang gebraucht, und B-1572 hängt an einer Produktfrage (Frage 4).
+
+## Abschlussbericht
+
+- **Abgenommen:** B-1568, B-1562, B-1567, B-1563 (Friedrich-Sprint). **Geteilt:** B-944 → B-1571..B-1577. **Neu:** B-1570
+  (Review-Restpunkte). Nachschau: B-1551.
+- **Branch:** `claude/nachtlauf-2026-12-09-a-a1db3e` – ungepusht, nicht nach `main` gemergt.
+- **Commits:** `a1f3c5c0` (B-1563 Nacharbeit), `5e6c952d` (B-1567 Nacharbeit), `86b7edca` (Abnahmen + Protokoll), dazu der
+  Commit dieser Runde (B-944 geteilt).
+- **Tests:** Suite 3446 grün (Release, Exit 0, vorher 3442); Vitest 1885 grün; `tsc -b` 0; E2E lernkarte-leichter, truhe,
+  zwei-faecher: 3 passed (gezählt, nicht am Exit-Code).
+- **Migrationen:** keine.
+- **Offene Fragen an den Vater:** oben, Punkte 1–4.
