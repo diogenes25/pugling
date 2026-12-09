@@ -1369,4 +1369,19 @@ describe("SohnPractice, Zähler und Wiederholung", () => {
     // nicht stehen. „Einmal je Runde“ trägt der Schalter `wiederholt`; das Zurücksetzen belegt `lernkarte-leichter.spec.ts`.
     expect(screen.getAllByText(de.sohn.practice.repeatsHint)).toHaveLength(1);
   });
+
+  // AK 2. Der Hinweis hängt an `repeatsAtEnd`, nicht an „falsch“: eine falsche Antwort, deren Karte nicht zurückkommt
+  // (Selbsteinschätzung, Nacharbeit), darf nichts von einer Wiederholung behaupten. Rot, wenn der Hinweis an jeder falschen
+  // Antwort hängt (Review 2026-12-09).
+  it("schweigt bei einer falschen Antwort, deren Karte nicht zurückkommt", async () => {
+    review.mockResolvedValue(outcome(false, "y"));
+    renderPractice();
+    await screen.findByRole("textbox");
+
+    await answerTyped("falsch");
+    expect(hinweis()).toBe("");
+    await weiter();
+    expect(zaehler()).toBe("noch 2 Karten");
+    expect(hinweis()).toBe("");
+  });
 });

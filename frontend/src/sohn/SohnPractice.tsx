@@ -612,8 +612,9 @@ export function SohnPractice() {
           {/* Tempo-Modus: Countdown-Leiste je Karte (rein visueller Ansporn; der Schnell-Bonus zählt serverseitig). */}
           {tempo && typed && phase === "front" && <div className="tempo-bar" key={idx}><i /></div>}
           {/* B-1567: einmal je Runde, ab der ersten zurückkommenden Karte – das Blatt nennt das Wort, dies den Grund, warum
-              „noch N“ nicht sinkt. Die Live-Region steht immer da und trägt den Text nur bedingt (B-134). */}
-          <div className="sub" role="status" data-testid="wiederholung-hinweis">{wiederholt ? t("practice.repeatsHint") : null}</div>
+              „noch N“ nicht sinkt. Die Live-Region steht immer da und trägt den Text nur bedingt (B-134); leer ist sie
+              `sr-only`, sonst kostet sie jede Karte einen Abstand der Spalte. */}
+          <div className={wiederholt ? "sub" : "sr-only"} role="status" data-testid="wiederholung-hinweis">{wiederholt ? t("practice.repeatsHint") : null}</div>
         </>
       }
       anweisung={t(form.anweisung)}
