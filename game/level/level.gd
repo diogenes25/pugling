@@ -225,8 +225,14 @@ func _input(event: InputEvent) -> void:
 	if _paused or _over:
 		return
 	var width := get_viewport().get_visible_rect().size.x
-	_stick.handle(event, width)
-	_aim.handle(event, width, controls.covers)
+	var walking := _stick.handle(event, width)
+	var turned_away := _aim.handle(event, width, controls.covers)
+	# A thumb the aim stick turns away is invisible to the child (no ring, no shot), so the log names every one
+	# (B-1620); the left half is no news while the walking stick took the finger.
+	if turned_away != "" and not (turned_away == "Zone" and walking):
+		var touch := event as InputEventScreenTouch
+		Log.line("zielstick Finger %d bei %d,%d: %s" % [touch.index, roundi(touch.position.x), roundi(touch.position.y),
+				turned_away])
 	# Space fires at the nearest skeleton: the desktop fallback for a tap of the right thumb.
 	var key := event as InputEventKey
 	if key != null and key.pressed and not key.echo and key.keycode == KEY_SPACE:

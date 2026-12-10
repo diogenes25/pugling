@@ -11,6 +11,9 @@ const REACH: float = 90.0
 ## The share of the screen width on the left that belongs to the walking stick.
 const RIGHT_FROM: float = 0.5
 
+## Width of the bottom right corner kept free for the aim stick.
+const CORNER: float = 330.0
+
 ## A drag shorter than this share of [constant REACH] counts as a tap.
 const TAP_SHARE: float = 0.25
 
@@ -37,17 +40,27 @@ func aiming() -> bool:
 
 
 ## Feeds a touch event; only a finger landing on the right part of the screen outside [param blocked] aims.
-## [param blocked] says whether a screen point lies on a button.
-func handle(event: InputEvent, screen_width: float, blocked: Callable) -> void:
+## [param blocked] says whether a screen point lies on a button. Returns why a landing finger was turned away
+## ("Zone", "Knopf"), "belegt, übernommen" when it took over a finger still held, and "" otherwise - the level logs it.
+func handle(event: InputEvent, screen_width: float, blocked: Callable) -> String:
 	var touch := event as InputEventScreenTouch
 	var drag := event as InputEventScreenDrag
 	if touch != null:
-		if touch.pressed and _finger < 0 and touch.position.x >= screen_width * RIGHT_FROM and not blocked.call(touch.position):
+		if touch.pressed:
+			if touch.position.x < screen_width * RIGHT_FROM:
+				return "Zone"
+			if blocked.call(touch.position):
+				return "Knopf"
+			# A child has one thumb on the right: a second landing means the first one's release got lost (the level
+			# drops events while paused, Android cancels touches on system gestures), so the new finger takes over
+			# and the old aim is dropped without a shot.
+			var took_over := _finger >= 0
 			_finger = touch.index
 			center = touch.position
 			vector = Vector2.ZERO
 			_was_aiming = false
-		elif not touch.pressed and touch.index == _finger:
+			return "belegt, übernommen" if took_over else ""
+		elif touch.index == _finger:
 			# A tap fires at the nearest skeleton: the level reads the zero vector as "aim for me".
 			if vector.length() >= TAP_SHARE:
 				_released.append(vector)
@@ -57,6 +70,22 @@ func handle(event: InputEvent, screen_width: float, blocked: Callable) -> void:
 	elif drag != null and drag.index == _finger:
 		vector = (drag.position - center).limit_length(REACH) / REACH
 		_was_aiming = _was_aiming or vector.length() >= TAP_SHARE
+	return ""
+
+
+## Whether [param point] lies on one of the [param buttons]. Only the visible face counts: a margin around them
+## turned away thumbs that landed beside "geben" just when the hero carried a word (B-1620).
+static func on_button(buttons: Array[Rect2], point: Vector2) -> bool:
+	for button: Rect2 in buttons:
+		if button.has_point(point):
+			return true
+	return false
+
+
+## The right edge of the buttons at the bottom of a screen [param screen_width] wide: one [param button_width] left
+## of the aim corner, because the buttons appear exactly when the right thumb aims most (B-1620).
+static func buttons_right(screen_width: float, button_width: float) -> float:
+	return screen_width - CORNER - button_width
 
 
 ## The shots released since the last call, oldest first: a direction, or zero for a tap.

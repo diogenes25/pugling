@@ -6,7 +6,9 @@ extends RefCounted
 ## Pixels the knob travels for full speed.
 const REACH: float = 90.0
 
-const LEFT_SHARE: float = 0.45
+## The share of the screen width on the left that belongs to this stick; the aim stick takes the rest, so no strip
+## between them belongs to neither (B-1620).
+const LEFT_SHARE: float = AimStick.RIGHT_FROM
 const DEAD_ZONE: float = 10.0
 
 ## Where the thumb landed.
@@ -23,8 +25,9 @@ func held() -> bool:
 	return _finger >= 0
 
 
-## Feeds a touch event; only the first finger on the left part of the screen steers.
-func handle(event: InputEvent, screen_width: float) -> void:
+## Feeds a touch event; only the first finger on the left part of the screen steers. Returns whether a landing
+## finger started steering.
+func handle(event: InputEvent, screen_width: float) -> bool:
 	var touch := event as InputEventScreenTouch
 	var drag := event as InputEventScreenDrag
 	if touch != null:
@@ -32,11 +35,13 @@ func handle(event: InputEvent, screen_width: float) -> void:
 			_finger = touch.index
 			center = touch.position
 			vector = Vector2.ZERO
+			return true
 		elif not touch.pressed and touch.index == _finger:
 			release()
 	elif drag != null and drag.index == _finger:
 		var offset := drag.position - center
 		vector = Vector2.ZERO if offset.length() < DEAD_ZONE else offset.limit_length(REACH) / REACH
+	return false
 
 
 ## Lets go of the stick (the level paused or ended).

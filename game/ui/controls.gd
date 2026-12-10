@@ -22,7 +22,7 @@ signal give_up_pressed
 signal book_picked(book: WordBook)
 
 ## Width of the bottom right corner kept free for the aim stick.
-const AIM_CORNER: float = 330.0
+const AIM_CORNER: float = AimStick.CORNER
 
 const PAUSE_MENU: PackedScene = preload("res://ui/pause_menu.tscn")
 
@@ -194,18 +194,21 @@ func banner() -> String:
 
 ## Whether a screen point lies on one of the buttons, so the aim stick leaves that touch to the button.
 func covers(point: Vector2) -> bool:
+	if _pause_menu.visible:
+		return true
+	var shown: Array[Rect2] = []
 	for control: Control in [_give, _upgrade, _drop, _pause, _pick_panel] as Array[Control]:
-		if control.visible and control.get_global_rect().grow(8).has_point(point):
-			return true
-	return _pause_menu.visible
+		if control.visible:
+			shown.append(control.get_global_rect())
+	return AimStick.on_button(shown, point)
 
 
 ## Places the controls for the current screen size; call every frame.
 func layout(screen: Vector2) -> void:
 	_pick_panel.position = Vector2(screen.x - _pick_panel.size.x - 28, 110)
 	# The bottom right corner belongs to the aim stick - shooting is what the right thumb does most (wish of the
-	# father, 2026-11-28); giving and laying down sit left of it.
-	var right := screen.x - AIM_CORNER
+	# father, 2026-11-28); giving and laying down sit one button width left of it (B-1620).
+	var right := AimStick.buttons_right(screen.x, _give.size.x)
 	_give.position = Vector2(right - _give.size.x, screen.y - _give.size.y - 28)
 	_drop.position = Vector2(right - _drop.size.x, (_give.position.y if _give.visible else screen.y) - _drop.size.y - 18)
 	# "Verbessern" stands left of "geben", on the same line: both belong to the tower the hero stands at.

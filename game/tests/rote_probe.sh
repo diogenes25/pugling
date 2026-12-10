@@ -86,6 +86,11 @@ test_a_plan_without_special_kinds_sends_none|core/wave_plan.gd|s/if runner != nu
 test_the_special_enemies_do_not_starve_a_fed_run|data/shield.tres|s/^armor = 1/armor = 9/
 test_a_started_cooldown_holds_until_its_time_has_passed|core/cooldown.gd|s/_left = seconds/_left = seconds * 0.0/
 test_no_exported_packed_array_defaults_to_an_array_literal|data/level_def.gd|s/tower_spots: PackedVector2Array = PackedVector2Array()/tower_spots: PackedVector2Array = []/
+test_every_point_across_the_screen_belongs_to_exactly_one_stick|ui/touch_stick.gd|s/const LEFT_SHARE: float = AimStick.RIGHT_FROM/const LEFT_SHARE: float = 0.45/
+test_a_new_finger_on_the_right_takes_over_a_hanging_one|ui/aim_stick.gd|s/^\t\t\tvar took_over := _finger >= 0$/\t\t\tif _finger >= 0:\n\t\t\t\treturn "belegt"\n\t\t\tvar took_over := false/
+test_a_thumb_just_beside_a_button_aims|ui/aim_stick.gd|s/if button.has_point(point):/if button.grow(8).has_point(point):/
+test_the_bottom_buttons_leave_one_button_width_free_beside_the_aim_corner|ui/aim_stick.gd|s/return screen_width - CORNER - button_width/return screen_width - CORNER - button_width * 0/
+test_a_turned_away_finger_names_its_reason|ui/aim_stick.gd|s/return "Knopf"/return "Taste"/
 '
 
 run_tests() {
