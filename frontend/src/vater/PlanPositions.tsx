@@ -10,6 +10,7 @@ import { useExerciseTypes } from "../lib/exerciseTypes";
 import { useGemerkterFehler } from "../lib/useGemerkterFehler";
 import { TruncationHint } from "../components/ListControls";
 import { MasteryPill } from "../components/MasteryPill";
+import { MathText } from "../components/MathText";
 import { FieldLabel, InfoHint } from "../components/InfoHint";
 import { auswahlNachFilterwechsel, auswahlNachUmsortieren, NICHT_ZUWEISBAR_GRUND } from "./wizardSearch";
 import type {
@@ -1140,7 +1141,7 @@ export function schreibweise(it: Pick<ItemReport, "prompt" | "answer" | "turnedW
 }
 
 /** Lern-Report der Position: je Inhalt „sitzt/sitzt nicht" (Box/Beherrschung) + Test-Trefferquote. */
-function PositionReportPanel({ planId, positionId, stufenName }: {
+export function PositionReportPanel({ planId, positionId, stufenName }: {
   planId: number; positionId: number; stufenName: (stage: number) => string;
 }) {
   const report = useAsync<PositionReport>(() => api.positionReport(planId, positionId), [planId, positionId]);
@@ -1168,8 +1169,9 @@ function PositionReportPanel({ planId, positionId, stufenName }: {
           <tbody>
             {r.items.map((it) => { const sw = schreibweise(it); return (
               <tr key={it.itemIndex}>
-                <td>{it.prompt}{sw && <div className="muted" style={{ fontSize: 12 }}>{sw}</div>}</td>
-                <td className="muted">{it.answer}</td>
+                {/* B-1670: eine Mathe-Karte so, wie das Kind sie sieht – Formeln gesetzt, auch in der Schreibweise-Zeile. */}
+                <td><MathText text={it.prompt} />{sw && <div className="muted" style={{ fontSize: 12 }}><MathText text={sw} /></div>}</td>
+                <td className="muted"><MathText text={it.answer} /></td>
                 <td><MasteryPill it={it} maxBox={r.maxBox} /></td>
                 <td className="num">{it.testsSeen === 0 ? "—" : `${it.testsCorrect}/${it.testsSeen}`}</td>
                 <td className="num">{it.accentSlips ? it.accentSlips : "—"}</td>
@@ -1211,8 +1213,8 @@ export function NacharbeitReport({ report, stufenName }: { report: PositionRepor
           <tbody>
             {aufgaben.map((it) => (
               <tr key={it.itemIndex}>
-                <td>{it.remediation?.cue ?? <span className="muted">—</span>}</td>
-                <td className="muted">{it.answer}</td>
+                <td>{it.remediation?.cue != null ? <MathText text={it.remediation.cue} /> : <span className="muted">—</span>}</td>
+                <td className="muted"><MathText text={it.answer} /></td>
                 <td>{it.remediation?.doneAt
                   ? <span className="pill lime">erledigt {formatDate(it.remediation.doneAt)}</span>
                   : <span className="pill amber">offen</span>}</td>
