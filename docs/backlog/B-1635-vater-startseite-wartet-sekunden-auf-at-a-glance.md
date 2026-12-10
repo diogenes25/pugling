@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/supervisor, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/supervisor, rolle/supervisor]
 aliases: []
-status: in-arbeit
+status: abgenommen
 prio: P1
 art: Defekt
 groesse: M
@@ -141,3 +141,8 @@ Der Vater („was er im UI nicht sieht, gibt es für ihn nicht“) öffnet die S
     | M6 Rückschau ignoriert Punkte | ChildrenDashboardService.cs:163 | rot | rot (Rueckschau…) |
 
     Grundlinie nach dem Zurückspielen grün.
+- **2026-12-10** — Review (`pugling-reviewer`): keine Blocker; Fund zur Serie (`DutyStateAsync` ohne `InDayView`) als
+  B-1639 abgelegt. Commit 977fb82a. Nachmessung mit B-1636 an frischer Kopie ohne Fremdlast: `at-a-glance` allein
+  Median **0,57 s** (max 0,69), zu zweit 0,60 s (max 0,64).
+- **2026-12-10** — **abgenommen** (Rollengang Vater an der DB-Kopie, :5197 → :5201): die Startseite zeigt je Kind den
+  Blick (Kurs, Hausaufgaben, Klassenarbeit) ohne sichtbares „Lade…“; Suite 3479/3479 grün (Release).

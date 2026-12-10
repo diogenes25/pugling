@@ -17,7 +17,7 @@ import { prefersReducedMotion } from "../lib/ui";
 import { InterestIntroCard } from "./SohnInterests";
 import { BonusEinstieg } from "./SohnBonus";
 import {
-  abschnitte, frist, hauptweg, istTagespflicht, kennenlernAnteil, naechstePositionId, pflichtErfuellt, spielPfad, truhenZiele,
+  abschnitte, frist, hauptweg, kennenlernAnteil, naechstePositionId, pflichtErfuellt, spielPfad, truhenZiele,
   zielAnteil,
   type Frist,
 } from "./pfad";
@@ -102,7 +102,9 @@ export function SohnHome() {
   }
 
   const mood = today.dutyDone ? "hyped" : today.goalsMet > 0 ? "happy" : "sleepy";
-  const { tag, woche } = zielZaehler(today.positions);
+  // „Ziele heute“ und „Ziele diese Woche“ zählt der Server (B-1636) – dieselben Zahlen liest der Vater auf seiner Startseite.
+  const tag = { met: today.dailyGoalsMet, total: today.dailyGoalsTotal };
+  const woche = { met: today.weeklyGoalsMet, total: today.weeklyGoalsTotal };
   // Der Balken zählt dieselben Ziele wie Truhe und Bonus (B-612): der Server liefert sie aus derselben Auswahl wie
   // `rewardsUnlocked` – über alle Pläne gewählt (B-611); nachgerechnet liefe sie bei mehreren Plänen auseinander. Voll
   // muss er für die Truhe nicht sein: Tagesziele öffnen schon bei `rewardGoalsNeeded` (B-1562).
@@ -439,19 +441,6 @@ function Knoten({ pos, naechste, jetzt }: { pos: PositionStatus; naechste: boole
       <FristZeile pos={pos} jetzt={jetzt} versteckt />
     </>
   );
-}
-
-/**
- * „Ziele heute“ und „Ziele diese Woche“ (B-535): getrennt gezählt – gemischt stünde „1 / 2“ neben einem offenen
- * Bonus-Training, obwohl alles von heute geschafft ist. Die Nacharbeit „bis erledigt“ ist jeden Tag fällig und zählt
- * darum zu heute (B-636).
- */
-export function zielZaehler(positions: readonly PositionStatus[]) {
-  const zaehle = (gilt: (p: PositionStatus) => boolean) => {
-    const ziele = positions.filter(gilt);
-    return { met: ziele.filter((p) => p.goalMet).length, total: ziele.length };
-  };
-  return { tag: zaehle((p) => istTagespflicht(p.cadence)), woche: zaehle((p) => p.cadence === "Weekly") };
 }
 
 export type { TruhenZiele } from "./pfad";

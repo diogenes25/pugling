@@ -39,6 +39,7 @@ vi.mock("../lib/api", async (importOriginal) => {
 
 const { FachKarte, Pfad, SohnHome } = await import("./SohnHome");
 type Belohnung = Pick<TodayResponse, "rewardGoalsTotal" | "rewardGoalsMet" | "rewardGoalsNeeded" | "rewardCadence" | "rewardsUnlocked">;
+type Ziele = Pick<TodayResponse, "dailyGoalsTotal" | "dailyGoalsMet" | "weeklyGoalsTotal" | "weeklyGoalsMet">;
 
 const position = (over: Partial<PositionStatus>): PositionStatus => ({
   positionId: 1, exerciseId: 1, exerciseTitle: "Wörter", exerciseType: "Vocabulary", renderer: "flashcards",
@@ -71,11 +72,17 @@ describe("Weg von der Kind-Tagessicht", () => {
  * zeigt einen einzigen START und führt jede Position in den Weg ihres Plans.
  */
 describe("Startseite über zwei Pläne", () => {
-  const sicht = (positions: PositionStatus[], belohnung?: Belohnung): TodayResponse => ({
+  // Heute/Woche zählt der Server (B-1636); die Vorgabe hier zählt die Positionen je Takt wie er, ein Fall darf sie überschreiben.
+  const takt = (positions: PositionStatus[], gilt: (p: PositionStatus) => boolean) => positions.filter(gilt);
+  const sicht = (positions: PositionStatus[], belohnung?: Belohnung, ziele?: Ziele): TodayResponse => ({
     childId: 7, day: "2026-11-17", dutyDone: false, goalsTotal: positions.length, goalsMet: 0, outstanding: [],
     rewardsUnlocked: false, currentStreak: 0, positions,
     dailyBox: { claimedToday: false, openedToday: false, waiting: 0, coinsAwarded: null, gemsAwarded: null, streakAtClaim: 0 },
     rewardGoalsTotal: positions.length, rewardGoalsMet: 0, rewardGoalsNeeded: Math.min(3, positions.length), rewardCadence: "Daily", ...belohnung,
+    dailyGoalsTotal: takt(positions, (p) => p.cadence === "Daily" || p.cadence === "UntilDone").length,
+    dailyGoalsMet: takt(positions, (p) => (p.cadence === "Daily" || p.cadence === "UntilDone") && p.goalMet).length,
+    weeklyGoalsTotal: takt(positions, (p) => p.cadence === "Weekly").length,
+    weeklyGoalsMet: takt(positions, (p) => p.cadence === "Weekly" && p.goalMet).length, ...ziele,
   });
 
   /*
@@ -98,6 +105,24 @@ describe("Startseite über zwei Pläne", () => {
     // AK 3 – rot, wenn die Zeile „Ziele heute“ durch die Belohnungszahlen ersetzt wird (dann 0 / 1).
     const heute = screen.getByText("🎯 Ziele heute").closest(".row") as HTMLElement;
     expect(heute.textContent).toContain("2 / 2");
+  });
+
+  /*
+   * B-1636 AK 4: „Ziele heute“ und „Ziele diese Woche“ kommen aus den Feldern des Servers, die auch der Vater liest. Die
+   * Positionen sagen hier etwas anderes (zwei Tagesziele, beide erfüllt) – Friedrichs echter Stand war 0 / 11 und 0 / 4.
+   * Rot, sobald die Startseite wieder selbst aus `positions` zählt (dann 2 / 2 und keine Wochenzeile).
+   */
+  it("zeigt heute und Woche mit den Zahlen des Servers", async () => {
+    today.mockResolvedValue(sicht([
+      position({ positionId: 1, goalMet: true, exerciseTitle: "Eins" }),
+      position({ positionId: 2, goalMet: true, exerciseTitle: "Zwei" }),
+    ], undefined, { dailyGoalsTotal: 11, dailyGoalsMet: 0, weeklyGoalsTotal: 4, weeklyGoalsMet: 0 }));
+    render(<MemoryRouter><SohnHome /></MemoryRouter>);
+
+    const heute = (await screen.findByText("🎯 Ziele heute")).closest(".row") as HTMLElement;
+    expect(heute.textContent).toContain("0 / 11");
+    const woche = screen.getByText("📅 Ziele diese Woche").closest(".row") as HTMLElement;
+    expect(woche.textContent).toContain("0 / 4");
   });
 
   it("zeigt je Fach einen Abschnitt, einen START über beide und führt in den Plan der Position", async () => {
@@ -197,6 +222,7 @@ describe("Warteschlange auf der Startseite", () => {
     currentStreak: 0, positions: [position({ positionId: 4, exerciseTitle: "Pfad-Knoten" })],
     dailyBox: { claimedToday: false, openedToday: false, waiting: 0, coinsAwarded: null, gemsAwarded: null, streakAtClaim: 0 },
     rewardGoalsTotal: 1, rewardGoalsMet: 0, rewardGoalsNeeded: 1, rewardCadence: "Daily",
+    dailyGoalsTotal: 1, dailyGoalsMet: 0, weeklyGoalsTotal: 0, weeklyGoalsMet: 0,
   });
 
   it("zeigt den Block mit dem Eintrag des Servers", async () => {

@@ -14,8 +14,10 @@ import { useOffeneEinloesungenZahl } from "./einloesungen";
 const tag = {
   date: "2026-11-20",
   children: [
-    { childId: 1, name: "Friedrich", activePlans: 2, goalsTotal: 4, goalsMet: 3, coinsToday: 40, dutyDone: false, practiced: true, answersToday: 37 },
-    { childId: 3, name: "Theodor", activePlans: 1, goalsTotal: 2, goalsMet: 2, coinsToday: 25, dutyDone: true, practiced: true, answersToday: 1 },
+    { childId: 1, name: "Friedrich", activePlans: 2, goalsTotal: 4, goalsMet: 3, coinsToday: 40, dutyDone: false, practiced: true, answersToday: 37,
+      dailyGoalsTotal: 3, dailyGoalsMet: 2, weeklyGoalsTotal: 1, weeklyGoalsMet: 1 },
+    { childId: 3, name: "Theodor", activePlans: 1, goalsTotal: 2, goalsMet: 2, coinsToday: 25, dutyDone: true, practiced: true, answersToday: 1,
+      dailyGoalsTotal: 2, dailyGoalsMet: 2, weeklyGoalsTotal: 0, weeklyGoalsMet: 0 },
   ],
 } as unknown as ChildrenDashboard;
 
@@ -60,8 +62,45 @@ const zeige = async () => {
   await act(async () => {});
 };
 
+/*
+ * B-1636 AK 2 und 3: ein Kind nur mit Wochenzielen hat kein „kein Tagesziel“, sondern seine Woche; ein Kind ohne Ziel
+ * behält „kein Tagesziel“. Rot, wenn die Pille an den Tageszielen statt an allen Zielen hängt, wenn die Zeile die Woche
+ * verschweigt oder einen leeren Teil „heute 0/0“ nennt.
+ */
+describe("Ziele heute und diese Woche (B-1636)", () => {
+  const zeile = (over: Partial<ChildrenDashboard["children"][number]>) => ({
+    childId: 5, name: "Wochenkind", activePlans: 1, goalsTotal: 1, goalsMet: 0, coinsToday: 0, dutyDone: false,
+    practiced: false, answersToday: 0, dailyGoalsTotal: 0, dailyGoalsMet: 0, weeklyGoalsTotal: 1, weeklyGoalsMet: 0, ...over,
+  });
+
+  it("zeigt bei nur Wochenzielen die Woche und kein „kein Tagesziel“", async () => {
+    vi.spyOn(api, "allActivations").mockResolvedValue({ items: [], total: 0 });
+    vi.spyOn(api, "childrenDaily").mockResolvedValue({ date: "2026-11-20", children: [zeile({})] } as unknown as ChildrenDashboard);
+    vi.spyOn(api, "childrenGlance").mockResolvedValue({ date: "2026-11-20", children: [] } as unknown as ChildrenGlance);
+    await zeige();
+
+    const kind = within(screen.getByRole("list", { name: "Kinder heute" })).getAllByRole("listitem")[0];
+    expect(kind.textContent).toContain("Ziele Woche 0/1");
+    expect(kind.textContent).not.toContain("kein Tagesziel");
+    expect(kind.textContent).not.toContain("heute 0/0");
+  });
+
+  it("behält „kein Tagesziel“ für ein Kind ganz ohne Ziel", async () => {
+    vi.spyOn(api, "allActivations").mockResolvedValue({ items: [], total: 0 });
+    vi.spyOn(api, "childrenDaily").mockResolvedValue({ date: "2026-11-20", children: [
+      zeile({ goalsTotal: 0, weeklyGoalsTotal: 0 }),
+    ] } as unknown as ChildrenDashboard);
+    vi.spyOn(api, "childrenGlance").mockResolvedValue({ date: "2026-11-20", children: [] } as unknown as ChildrenGlance);
+    await zeige();
+
+    const kind = within(screen.getByRole("list", { name: "Kinder heute" })).getAllByRole("listitem")[0];
+    expect(kind.textContent).toContain("kein Tagesziel");
+    expect(kind.textContent).toContain("Ziele –");
+  });
+});
+
 describe("Vater-Startseite (B-749)", () => {
-  // AK 1. Rot, wenn die Antwortzahl fehlt oder aus den Münzen kommt (37 ≠ 40), das Tagesziel nicht „n von m" sagt,
+  // AK 1. Rot, wenn die Antwortzahl fehlt oder aus den Münzen kommt (37 ≠ 40), die Ziele nicht heute und Woche trennen (B-1636),
   // oder Tabelle, Anlegeformular bzw. Pläne-Karte zurück auf die Startseite wandern.
   it("zeigt je Kind Antworten, Tagesziel und Münzen – ohne Verwaltung", async () => {
     vi.spyOn(api, "allActivations").mockResolvedValue({ items: [], total: 0 });
@@ -69,7 +108,8 @@ describe("Vater-Startseite (B-749)", () => {
 
     const friedrich = within(screen.getByRole("list", { name: "Kinder heute" })).getAllByRole("listitem")[0];
     expect(friedrich.textContent).toContain("37 Antworten");
-    expect(friedrich.textContent).toContain("Tagesziel 3 von 4");
+    // B-1636 AK 1: rot, wenn die Summe wieder als „Tagesziel 3 von 4“ steht.
+    expect(friedrich.textContent).toContain("Ziele heute 2/3 · Woche 1/1");
     // B-954: die Münzen des Tages kommen aus `coinsToday`. Rot, wenn die Beschriftung zurück zu „Punkte“ wandert.
     expect(friedrich.textContent).toContain("Münzen heute: 40");
     expect(friedrich.textContent).not.toContain("Punkte");

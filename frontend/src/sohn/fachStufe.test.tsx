@@ -46,6 +46,7 @@ const sicht = (positions: PositionStatus[]): TodayResponse => ({
   rewardsUnlocked: false, currentStreak: 0, positions,
   dailyBox: { claimedToday: false, openedToday: false, waiting: 0, coinsAwarded: null, gemsAwarded: null, streakAtClaim: 0 },
   rewardGoalsTotal: positions.length, rewardGoalsMet: 0, rewardGoalsNeeded: Math.min(3, positions.length), rewardCadence: "Daily",
+  dailyGoalsTotal: positions.length, dailyGoalsMet: 0, weeklyGoalsTotal: 0, weeklyGoalsMet: 0,
 } as TodayResponse);
 
 const zweiFaecher = sicht([

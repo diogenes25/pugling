@@ -27,8 +27,12 @@ public sealed record ChildPlanDay(StudyPlan Plan, DayOverview Overview);
 /// <param name="RewardGoalsMet">Of those, the goals met.</param>
 /// <param name="RewardCadence">Their kind (<see cref="PositionProgressService.RewardCadence"/>).</param>
 /// <param name="RewardGoalsNeeded">How many of them must be met to unlock the rewards, from today's state (<see cref="PositionProgressService.RewardGoalsNeeded"/>).</param>
+/// <param name="DailyGoalsTotal">Of <paramref name="GoalsTotal"/>, the goals due today (<see cref="PositionProgressService.IsDailyDuty"/>, B-1636).</param>
+/// <param name="DailyGoalsMet">Of those, the goals met.</param>
+/// <param name="WeeklyGoalsTotal">Of <paramref name="GoalsTotal"/>, the goals due this week; with the daily ones they make up the total.</param>
+/// <param name="WeeklyGoalsMet">Of those, the goals met.</param>
 public sealed record ChildDayRollup(
     DateOnly Day, IReadOnlyList<ChildPlanDay> Plans, bool DutyDone, int GoalsTotal, int GoalsMet,
     IReadOnlyList<string> Outstanding, IReadOnlyList<string> RewardOutstanding, bool RewardsUnlocked,
     IReadOnlyList<PositionStatus> Positions, int RewardGoalsTotal, int RewardGoalsMet, GoalCadence RewardCadence,
-    int RewardGoalsNeeded);
+    int RewardGoalsNeeded, int DailyGoalsTotal, int DailyGoalsMet, int WeeklyGoalsTotal, int WeeklyGoalsMet);

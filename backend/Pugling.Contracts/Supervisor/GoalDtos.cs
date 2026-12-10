@@ -39,9 +39,13 @@ public record UpdateKeyResultRequest(KeyResultMetric? Metric, int? TargetValue, 
 /// earned coin kinds, the number the child reads as its week - no gems, fines, purchases or gifts (B-954).
 /// <c>Practiced</c> is true once <c>AnswersToday</c> is above 0 or a goal was met that day (B-777) - not on coins alone:
 /// a chest opened that morning earns coins without learning.
+/// <c>DailyGoalsTotal</c>/<c>DailyGoalsMet</c> are the goals due today (daily and "daily until done"),
+/// <c>WeeklyGoalsTotal</c>/<c>WeeklyGoalsMet</c> those due this week; together they make up <c>GoalsTotal</c>/<c>GoalsMet</c>.
+/// The same split as the child's <c>TodayResponse</c>, so father and child read the same figures (B-1636).
 /// </summary>
 public record ChildDay(int ChildId, string Name, int ActivePlans, int GoalsTotal, int GoalsMet,
-    int CoinsToday, bool DutyDone, bool Practiced, int AnswersToday);
+    int CoinsToday, bool DutyDone, bool Practiced, int AnswersToday,
+    int DailyGoalsTotal, int DailyGoalsMet, int WeeklyGoalsTotal, int WeeklyGoalsMet);
 
 /// <summary>The daily overview across all children of a supervisor.</summary>
 public record Dashboard(DateOnly Date, IReadOnlyList<ChildDay> Children);

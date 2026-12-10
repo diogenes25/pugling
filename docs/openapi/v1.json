@@ -37574,11 +37574,15 @@
           "answersToday",
           "childId",
           "coinsToday",
+          "dailyGoalsMet",
+          "dailyGoalsTotal",
           "dutyDone",
           "goalsMet",
           "goalsTotal",
           "name",
-          "practiced"
+          "practiced",
+          "weeklyGoalsMet",
+          "weeklyGoalsTotal"
         ],
         "type": "object",
         "properties": {
@@ -37638,9 +37642,41 @@
               "string"
             ],
             "format": "int32"
+          },
+          "dailyGoalsTotal": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "dailyGoalsMet": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "weeklyGoalsTotal": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "weeklyGoalsMet": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         },
-        "description": "Daily state of a child, aggregated across its active study plans. \u0060AnswersToday\u0060 counts the answers the child\ngave that day across all of its plans (practice cards plus test answers) - how much was done, independent of\ncoins (B-770). \u0060CoinsToday\u0060 is what the child earned that learning day: the positive ledger entries of the\nearned coin kinds, the number the child reads as its week - no gems, fines, purchases or gifts (B-954).\n\u0060Practiced\u0060 is true once \u0060AnswersToday\u0060 is above 0 or a goal was met that day (B-777) - not on coins alone:\na chest opened that morning earns coins without learning."
+        "description": "Daily state of a child, aggregated across its active study plans. \u0060AnswersToday\u0060 counts the answers the child\ngave that day across all of its plans (practice cards plus test answers) - how much was done, independent of\ncoins (B-770). \u0060CoinsToday\u0060 is what the child earned that learning day: the positive ledger entries of the\nearned coin kinds, the number the child reads as its week - no gems, fines, purchases or gifts (B-954).\n\u0060Practiced\u0060 is true once \u0060AnswersToday\u0060 is above 0 or a goal was met that day (B-777) - not on coins alone:\na chest opened that morning earns coins without learning.\n\u0060DailyGoalsTotal\u0060/\u0060DailyGoalsMet\u0060 are the goals due today (daily and \u0022daily until done\u0022),\n\u0060WeeklyGoalsTotal\u0060/\u0060WeeklyGoalsMet\u0060 those due this week; together they make up \u0060GoalsTotal\u0060/\u0060GoalsMet\u0060.\nThe same split as the child\u0027s \u0060TodayResponse\u0060, so father and child read the same figures (B-1636)."
       },
       "ChildGlance": {
         "required": [
@@ -58327,6 +58363,8 @@
           "childId",
           "currentStreak",
           "dailyBox",
+          "dailyGoalsMet",
+          "dailyGoalsTotal",
           "day",
           "dutyDone",
           "goalsMet",
@@ -58337,7 +58375,9 @@
           "rewardGoalsMet",
           "rewardGoalsNeeded",
           "rewardGoalsTotal",
-          "rewardsUnlocked"
+          "rewardsUnlocked",
+          "weeklyGoalsMet",
+          "weeklyGoalsTotal"
         ],
         "type": "object",
         "properties": {
@@ -58437,6 +58477,42 @@
               "string"
             ],
             "description": "How many reward goals must be met to unlock the rewards, read from today\u0027s state (B-1562): the\nthreshold, or more while a plan with daily goals has none met yet (three met in one subject, the other untouched: four). The child is told\n\u0022still N goals\u0022 as this minus RewardGoalsMet, so no client keeps its own copy of the threshold.",
+            "format": "int32"
+          },
+          "dailyGoalsTotal": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Of GoalsTotal, the goals due today - daily ones and a remediation \u0022until done\u0022\n(B-1636). The child\u0027s \u0022goals today\u0022; the father\u0027s daily overview carries the same figure.",
+            "format": "int32"
+          },
+          "dailyGoalsMet": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Of those, the goals met.",
+            "format": "int32"
+          },
+          "weeklyGoalsTotal": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Of GoalsTotal, the goals due this week; with the daily ones they make up the total.",
+            "format": "int32"
+          },
+          "weeklyGoalsMet": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Of those, the goals met.",
             "format": "int32"
           }
         },

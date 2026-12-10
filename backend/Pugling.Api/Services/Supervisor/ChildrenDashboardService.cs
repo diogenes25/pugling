@@ -32,7 +32,8 @@ public class ChildrenDashboardService(PuglingDbContext db, PositionProgressServi
             // B-777: an answer is practice even when no goal is met. Coins are not: a chest opened or an objective
             // settled at login books earned coins without any learning that day (B-954).
             rows.Add(new ChildDay(child.Id, child.Name, day.Plans.Count, day.GoalsTotal, day.GoalsMet, coins,
-                day.DutyDone, day.GoalsMet > 0 || answers > 0, answers));
+                day.DutyDone, day.GoalsMet > 0 || answers > 0, answers,
+                day.DailyGoalsTotal, day.DailyGoalsMet, day.WeeklyGoalsTotal, day.WeeklyGoalsMet));
         }
 
         return new Dashboard(date, rows);

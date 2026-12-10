@@ -673,6 +673,11 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
         var rewardsUnlocked = RewardsUnlockedBy(rewardGoals);
         // Once the threshold is reached nothing stands before the chest any more (B-1562): the bonus lock reads this list.
         var rewardOutstanding = rewardsUnlocked ? [] : rewardGoals.Where(s => !s.GoalMet).Select(OutstandingLabel).ToList();
+        // Today and this week apart (B-1636): the sum alone read as "daily goal 0 of 15" to the father while his son saw
+        // 0 of 11 today and 0 of 4 this week. Counted here once, so neither side recounts. "This week" is every other goal,
+        // so both parts add up to the goals of the day by construction, whatever cadence comes next.
+        var daily = positions.Where(s => IsDailyDuty(s.Cadence)).ToList();
+        var weekly = positions.Where(s => s.Cadence != GoalCadence.None && !IsDailyDuty(s.Cadence)).ToList();
 
         return new ChildDayRollup(day, planDays,
             goalsTotal > 0 && goalsMet == goalsTotal, goalsTotal, goalsMet,
@@ -680,7 +685,8 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
             rewardOutstanding,
             rewardsUnlocked,
             positions,
-            rewardGoals.Count, rewardGoals.Count(s => s.GoalMet), RewardCadence(rewardGoals), RewardGoalsNeeded(rewardGoals));
+            rewardGoals.Count, rewardGoals.Count(s => s.GoalMet), RewardCadence(rewardGoals), RewardGoalsNeeded(rewardGoals),
+            daily.Count, daily.Count(s => s.GoalMet), weekly.Count, weekly.Count(s => s.GoalMet));
     }
 
     /// <summary>

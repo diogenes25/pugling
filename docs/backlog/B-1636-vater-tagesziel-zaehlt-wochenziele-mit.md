@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/supervisor, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/supervisor, rolle/supervisor]
 aliases: []
-status: geschaetzt
+status: abgenommen
 prio: P2
 art: Defekt
 groesse: M
@@ -104,3 +104,32 @@ der Vater hält die Tageslast für größer, als sie ist. Dieselbe Klasse Fehler
 - **2026-12-10** — angelegt (PM-Sitzung 2026-12-10, Rollengang Vater/Sohn an der DB-Kopie).
 - **2026-12-10** — ausformuliert (Ist-Stand am Code, offene Punkte für den Vater).
 - **2026-12-10** — gegrillt (Entscheidungen 1–2 mit dem Nutzer) und geschätzt (M, beides, keine Migration).
+- **2026-12-10** — in Arbeit (Sprint 204). Gebaut: `ChildDayRollup` zählt heute (`IsDailyDuty`: täglich und „bis
+  erledigt“) und Woche getrennt aus derselben Positionsliste wie `GoalsTotal`; additiv in `ChildDay`
+  (`daily-overview`) und `TodayResponse` (`dailyGoalsTotal/-Met`, `weeklyGoalsTotal/-Met`). Sohn-Startseite liest die
+  Felder statt `zielZaehler` (entfernt); Vater-Zeile „Ziele heute n/m · Woche n/m“ (`zieleText`), leerer Teil fällt weg,
+  ohne Ziel „Ziele –“; Pille „kein Tagesziel“ hängt weiter an `goalsTotal`.
+  - Tests: `ZieleHeuteUndWocheTests` (rot vor dem Bau: Felder fehlten, `KeyNotFoundException`; danach 2/2 grün),
+    Vitest `tagessichtWeg` (AK 4, Serverzahlen gegen widersprechende Positionen), `VaterDashboard` (AK 1–3).
+  - Mutantenprobe (`mutant-probe.py`, an 977fb82a + Arbeitsbaum):
+
+    | Mutante | Stelle | erwartet | gemessen |
+    |---|---|---|---|
+    | M7 „bis erledigt“ zählt nicht als heute | PositionProgressService.cs:678 | rot | rot |
+    | M8 Wochenziel zählt als heute | PositionProgressService.cs:678 | rot | rot |
+    | M9 Vater-Zeile vertauscht heute und Woche | ChildrenDashboardService.cs:36 | rot | rot |
+    | M10 Pille hängt an Tageszielen | VaterDashboard.tsx:168 | rot | rot |
+    | M11 Vater-Zeile verschweigt die Woche | VaterDashboard.tsx:154 | rot | rot |
+    | M12 Vater nennt leeres „heute 0/0“ | VaterDashboard.tsx:153 | rot | rot |
+    | M13 Sohn zählt heute selbst | SohnHome.tsx:106 | rot | rot |
+
+    Grundlinie nach dem Zurückspielen grün.
+- **2026-12-10** — Reviews (`pugling-reviewer`, `frontend-reviewer`): keine Blocker. Übernommen: Woche als Gegenstück
+  zu heute hergeleitet (Summe stimmt per Konstruktion), zweiter Test prüft ein erfülltes Wochenziel (0,0,1,1,1),
+  `zieleText`-Doku vor `HeuteKind`, Kommentar an `fachStand` (letzte Kopie der Regel im Client). Fund Kind-Hub
+  („Tagesziel heute“ aus `at-a-glance` zählt die Woche mit) als B-1640 abgelegt.
+- **2026-12-10** — **abgenommen** (Rollengang an der DB-Kopie): Vater-Startseite „Ziele heute 0/11 · Woche 0/4“
+  (Friedrich), „0/5 · 0/4“ (Testjunge), „1/4 · 0/11“ (Theodor); Friedrich an der Arcade „Ziele heute 0 / 11“, „Ziele
+  diese Woche 0 / 4“; `today` aller drei Kinder gleich `daily-overview`. Suite 3479/3479 grün (Release, vor den
+  Review-Nacharbeiten), danach gezielt 22/22; Vitest 1914/1916 – die zwei roten (`MathText`, `ExerciseEditStufe`,
+  nicht berührt) allein 7/7 grün, Last durch eine parallele Sitzung.

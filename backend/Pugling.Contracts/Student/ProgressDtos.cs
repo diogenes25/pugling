@@ -33,9 +33,15 @@ public record OverviewResponse(int PlanId, string Title, DateOnly StartDate, Dat
 /// <param name="RewardGoalsNeeded">How many reward goals must be met to unlock the rewards, read from today's state (B-1562): the
 /// threshold, or more while a plan with daily goals has none met yet (three met in one subject, the other untouched: four). The child is told
 /// "still N goals" as this minus <paramref name="RewardGoalsMet"/>, so no client keeps its own copy of the threshold.</param>
+/// <param name="DailyGoalsTotal">Of <paramref name="GoalsTotal"/>, the goals due today - daily ones and a remediation "until done"
+/// (B-1636). The child's "goals today"; the father's daily overview carries the same figure.</param>
+/// <param name="DailyGoalsMet">Of those, the goals met.</param>
+/// <param name="WeeklyGoalsTotal">Of <paramref name="GoalsTotal"/>, the goals due this week; with the daily ones they make up the total.</param>
+/// <param name="WeeklyGoalsMet">Of those, the goals met.</param>
 public record TodayResponse(int ChildId, DateOnly Day, bool DutyDone, int GoalsTotal, int GoalsMet,
     IReadOnlyList<string> Outstanding, bool RewardsUnlocked, int CurrentStreak, IReadOnlyList<PositionStatus> Positions,
-    DailyBoxStatus DailyBox, int RewardGoalsTotal, int RewardGoalsMet, GoalCadence RewardCadence, int RewardGoalsNeeded);
+    DailyBoxStatus DailyBox, int RewardGoalsTotal, int RewardGoalsMet, GoalCadence RewardCadence, int RewardGoalsNeeded,
+    int DailyGoalsTotal, int DailyGoalsMet, int WeeklyGoalsTotal, int WeeklyGoalsMet);
 
 /// <summary>
 /// The child's learning queue (B-220): what is due today, later this week and already overdue, each group ordered by what

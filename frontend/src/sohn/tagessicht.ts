@@ -45,9 +45,10 @@ export interface FachStand {
 }
 
 /**
- * Der Stand eines Fachs für den aufklappbaren Reiter der Startseite: dieselbe Zählung wie „Ziele heute“ oben
- * (`istTagespflicht`, die Nacharbeit zählt zu heute), nur auf ein Fach beschränkt. Gelesen, nicht gerechnet: ob ein
- * Ziel erfüllt ist, sagt `goalMet` vom Server.
+ * Der Stand eines Fachs für den aufklappbaren Reiter der Startseite: dieselbe Regel wie der Server für „Ziele heute“
+ * (`istTagespflicht` spiegelt `PositionProgressService.IsDailyDuty`, die Nacharbeit zählt zu heute), nur auf ein Fach
+ * beschränkt. Die letzte Kopie der Regel im Client – je Fach liefert der Server noch keine Zahlen (in B-1636 bewusst
+ * zurückgestellt); ändert sich die Regel dort, muss sie hier mit. Ob ein Ziel erfüllt ist, sagt `goalMet` vom Server.
  */
 export function fachStand(positions: readonly PositionStatus[]): FachStand {
   const pflicht = positions.filter(hatPflicht);

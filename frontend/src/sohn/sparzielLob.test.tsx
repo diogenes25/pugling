@@ -48,6 +48,7 @@ const sicht: TodayResponse = {
   rewardsUnlocked: false, currentStreak: 0, positions: [position],
   dailyBox: { claimedToday: false, openedToday: false, waiting: 0, coinsAwarded: null, gemsAwarded: null, streakAtClaim: 0 },
   rewardGoalsTotal: 1, rewardGoalsMet: 0, rewardGoalsNeeded: 1, rewardCadence: "Daily",
+  dailyGoalsTotal: 1, dailyGoalsMet: 0, weeklyGoalsTotal: 0, weeklyGoalsMet: 0,
 } as TodayResponse;
 
 const ziel = (over: Partial<SavingsGoal> = {}): SavingsGoal => ({

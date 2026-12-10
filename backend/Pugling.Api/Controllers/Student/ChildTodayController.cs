@@ -41,6 +41,6 @@ public class ChildTodayController(PositionProgressService progress, DailyBoxServ
             .Select(p => reasons.TryGetValue(p.PositionId, out var reason) ? p with { TaskReason = reason } : p).ToList();
         return new TodayResponse(childId, today, day.DutyDone, day.GoalsTotal, day.GoalsMet, day.Outstanding,
             day.RewardsUnlocked, streak, positions, box, day.RewardGoalsTotal, day.RewardGoalsMet, day.RewardCadence,
-            day.RewardGoalsNeeded);
+            day.RewardGoalsNeeded, day.DailyGoalsTotal, day.DailyGoalsMet, day.WeeklyGoalsTotal, day.WeeklyGoalsMet);
     }
 }

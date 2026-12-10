@@ -98,7 +98,43 @@ für heute, die sein Sohn sieht.
 - **Migration:** keine.
 - **Testweg:** je Story im Abschnitt „Schätzung“; Messung und Rollengang an `kopie-server.sh` (:5201), nie gegen :5200.
 
+## Iteration 204 — umgesetzt
+
+- **B-1635** (977fb82a): Rückschau und heutiger Blick zählen über `DayGoalsAsync` statt der vollen Tagessicht – dieselben
+  Regeln (`InDayView`, `CadenceOn`, `IsGoalMetInAsync`), Positionen je Plan einmal, Ziel-Punkte in einer Abfrage. An der
+  DB-Kopie alter gegen neuen Stand byte-gleich (`at-a-glance`, Verlauf je Tag und je Woche). `at-a-glance` 6–8 s → 0,57 s
+  (zu zweit 0,60 s), Verlauf sechs Wochen 18–26 s → 1,5 s. Sechs Mutanten rot.
+- **B-1636**: `ChildDayRollup` zählt heute (täglich + „bis erledigt“) und Woche getrennt; additiv in `ChildDay` und
+  `TodayResponse`. Sohn-Startseite liest die Felder (eigener `zielZaehler` entfernt), Vater-Zeile „Ziele heute n/m ·
+  Woche n/m“. Sieben Mutanten rot (drei Backend, vier Frontend).
+- **Verifikation:** Suite 3479/3479 (Release, 31 min unter Fremdlast), Build und Vitest grün bis auf zwei fremde Dateien
+  unter Last (allein grün). `dotnet format --verify-no-changes` meldet `ExtraTrainingService.cs:299-300` – auf HEAD schon
+  so (59724238), nicht Teil dieses Sprints.
+- **Neu im Backlog:** B-1639 (Serie und Planertag, Review B-1635), B-1640 (Kind-Hub „Tagesziel heute“, Review B-1636).
+
+## Runde 204 — Re-Review / Abnahme
+
+- **Vater:** „Die Startseite ist sofort da, und ich lese bei Friedrich heute 0 von 11 und Woche 0 von 4 – dasselbe, was
+  er sieht. Im Kind-Hub steht unter ‚Tagesziel heute‘ noch die Summe; das ist B-1640.“ Sprint-Ziel erfüllt (gemessen
+  0,57 s, Zahlen gleich), am Kind-Hub nicht – bewusst außerhalb des Umfangs.
+- **Sohn:** an der Arcade unverändert „Ziele heute 0 / 11“, „Ziele diese Woche 0 / 4“ – jetzt vom Server gezählt.
+- **Creator:** nicht berührt, kein Rollengang.
+
+## Retrospektive
+
+**Nachschau:** Der Vorsprint 203 (Turmspiel) gehört der parallelen Turmspiel-Sitzung und bleibt auf Wunsch des Nutzers
+außen vor; keine Story dieses Laufs nachgesehen. Index: Nachgeschaut 642 von 743.
+
+- **Durchgelassen:** Der Brief nannte als Leser der Zielzahl nur die Felder der Story (`goalsTotal`, `zielZaehler`) – die
+  gleiche Summe unter anderem Namen (`goalsTotalToday` im Blick, Kind-Hub) fanden erst beide Reviewer. Zweitens wurden die
+  ersten Zeitmessungen unter Fremdlast genommen (paralleler Testlauf, Compiler) und streuten bis 3 s; erst der Median über
+  zehn Proben bei ruhiger Maschine war belastbar.
+- **Mechanismus:** Regel im Skill `pm-loop` (Entwickler-Brief): eine Story, die die Bedeutung einer Zahl korrigiert,
+  listet jeden Leser derselben Zahl unter anderem Feldnamen – nach Beschriftung und erzeugendem Service greppen. Prosa,
+  kein Tor: welche Felder „dieselbe Zahl“ tragen, kann kein Guard wissen.
+- **Ungedeckt:** Zeitmessungen an der Kopie haben kein Tor gegen Fremdlast; bleibt Disziplin (Median, Prozessliste vorher).
+
 ## Offene Roadmap (priorisiert)
 
-Siehe `docs/backlog/`. Sprint 204 (B-1635, B-1636) ist baureif. Daneben wartet B-1638 auf den Vater: seine Antwort
+Siehe `docs/backlog/`. Sprint 204 (B-1635, B-1636) ist abgenommen; als Nächstes liegt B-1640 nahe (dieselbe Zahl im Kind-Hub). Daneben wartet B-1638 auf den Vater: seine Antwort
 entscheidet, ob B-1637 und weitere Sohn-Arbeit überhaupt lohnt.

@@ -110,6 +110,9 @@ empty fetch, a gap and a stale row first (B-1445/B-1447).
 that already **withholds** something at the same output (Wortkasten B-524 and Löschsperre B-387 at the word-by-word
 line, B-650); and for an effect keyed on an event whose precondition is built **lazily** (snapshot at the day's
 first access), one test per order – precondition before the event, event before the precondition (B-745).
+A story that fixes **what a figure means** (a sum shown as "daily goal") also lists every other **reader of the same
+figure under another field name** – grep the label and the producing service, not only the field the story names
+(`goalsTotalToday` in the glance repeated the B-1636 sum one screen deeper; reviewers found it, the brief did not, B-1640).
 Write the brief into the session log before the first edit, with the guard checklist (retro 2026-12-03, run d):
 new error code → `GERMAN_PROBLEM_TEXT` or `ProblemTextGuardTests.Exceptions`; new route → `EndpointCoverageGuard`
 ratchet; new route-parameter type → `OwnershipMatrixTests.RouteWerte`; a date in a message → `{x:O}`. Lines the
