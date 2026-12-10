@@ -75,6 +75,11 @@ func _draw() -> void:
 	for tower: Tower in _towers.all:
 		_draw_tower(tower, screen)
 
+	# How full the store is, on a sign over its tent (B-1621 AK 5); the HUD line repeats it while the tent is off screen.
+	var sign := store_sign()
+	if _inside(sign, screen, 0.0):
+		_pill(sign, _words.store.label(), 20, UiKit.NIGHT, Color(0.95, 0.9, 0.75))
+
 	# Every word in hand over his head, the newest on top (B-1623).
 	var head := _project(_hero.position + Vector3(0, 3.4, 0), screen)
 	if _inside(head, screen, 0.0):
@@ -266,6 +271,11 @@ static func _ammo_color(ammo: int) -> Color:
 	if ammo <= Balance.WRONG_PENALTY:
 		return Color(1.0, 0.35, 0.3)
 	return Color(1.0, 0.8, 0.3) if ammo <= 6 else Color(0.45, 0.95, 0.45)
+
+
+## Where the store's sign stands on the screen: over the tent, above the labels of the words around it.
+func store_sign() -> Vector2:
+	return _project(Geo.to3(_words.store.center, 2.6), get_viewport_rect().size)
 
 
 ## Where a world point lands on the screen; a point behind the camera is mirrored so its direction stays right.

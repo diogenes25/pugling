@@ -747,6 +747,11 @@ func _store() -> void:
 	_check("Lager: das Wort steht eingelagert auf Platz 1, das Lager zeigt 1/%d" % places,
 			first != null and first.keep == WordBook.Keep.STORED and first.slot == 0 and first.pos == words.slot_position(0)
 			and words.stored() == 1 and words.store.label() == "Lager 1/%d" % places)
+	# AK 5 asks for the count at the store itself: the sign stands on screen just over the tent, not in a corner.
+	var sign := (_level.get("_overlay") as Overlay).store_sign()
+	var tent := (_level.get("_camera") as Camera3D).unproject_position(Geo.to3(words.store.center, 0.0))
+	_check("Lager: das Schild über dem Zelt zeigt die Belegung (Schild %d,%d, Zelt %d,%d)" % [sign.x, sign.y, tent.x, tent.y],
+			get_viewport().get_visible_rect().has_point(sign) and sign.y < tent.y and sign.distance_to(tent) < 200.0)
 	for i: int in range(1, places):
 		hero.carry(tokens[i])
 		_level.controls.drop_pressed.emit()
