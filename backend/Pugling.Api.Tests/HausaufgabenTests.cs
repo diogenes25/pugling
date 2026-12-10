@@ -154,6 +154,37 @@ public class HausaufgabenTests(PuglingWebAppFactory factory) : IClassFixture<Pug
     }
 
     /// <summary>
+    /// B-763 decision 5: the card does not threaten a penalty for a homework due in a pause - <c>penaltyWaived</c> carries the
+    /// settlement's pause rule to the reader. Due inside the pause → waived; due the day after → not; a penalty already
+    /// booked before the pause was entered → not waived (it was charged). Red when the field ignores the pause, waives beyond
+    /// it, or hides a booked penalty.
+    /// </summary>
+    [Fact]
+    public async Task Malus_Faellt_Aus_Steht_An_Der_Hausaufgabe()
+    {
+        var (father, childId) = await FreshChildAsync("7641", new { homeworkPenaltyCoins = 5 });
+        var charged = await HomeworkAsync(father, childId, Today.AddDays(-1), createdOn: Today.AddDays(-3), text: "gebucht");
+        await TestApi.ChildAsync(factory, childId, "7641"); // books the penalty of the missed one
+        var inPause = await HomeworkAsync(father, childId, Today.AddDays(1), text: "in der Pause");
+        var afterPause = await HomeworkAsync(father, childId, Today.AddDays(3), text: "danach");
+        var pause = await father.PostAsJsonAsync($"/api/v1/supervisor/children/{childId}/pauses",
+            new { from = Today.AddDays(-1), until = Today.AddDays(2), note = "Ferien" });
+        Assert.Equal(HttpStatusCode.Created, pause.StatusCode);
+
+        var child = await TestApi.ChildAsync(factory, childId, "7641");
+        var list = (await JsonAsync(await child.GetAsync("/api/v1/student/homework"))).EnumerateArray()
+            .ToDictionary(h => h.GetProperty("id").GetInt32());
+
+        Assert.True(list[inPause].GetProperty("penaltyWaived").GetBoolean());
+        Assert.False(list[afterPause].GetProperty("penaltyWaived").GetBoolean());
+        Assert.True(list[charged].GetProperty("penaltyCharged").GetBoolean());
+        Assert.False(list[charged].GetProperty("penaltyWaived").GetBoolean());
+        // The single-homework answer (create, hand-in, review) reads the pauses too.
+        var created = await JsonAsync(await father.PostAsJsonAsync(Url(childId), new { text = "neu in der Pause", dueOn = Today.AddDays(2) }));
+        Assert.True(created.GetProperty("penaltyWaived").GetBoolean());
+    }
+
+    /// <summary>
     /// AK 2, second half: a hand-in by the end of the due day averts the penalty, also when the supervisor gave it back for
     /// rework. Red when a rework note brings the penalty back or the settlement ignores hand-ins.
     /// </summary>

@@ -1,9 +1,11 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { StatusBanner } from "../components/StatusBanner";
 import { api } from "../lib/api";
 import { useErrorMessage } from "../lib/chromeText";
 import { arcadeDatum, heuteImLerntag } from "../lib/datum";
+import { hausaufgabeName } from "../lib/hausaufgabe";
 import type { Homework } from "../lib/types";
 import { useAction } from "../lib/useAction";
 import { useAsync } from "../lib/useAsync";
@@ -74,6 +76,19 @@ export function HausaufgabenAnzeige({ rows, onDone }: { rows: readonly Homework[
   );
 }
 
+/**
+ * Wie eine Zeile ihre Knöpfe nennt: Fach (ohne Fach die erste Textzeile) und Frist hängen an jedem Knopfnamen, sonst
+ * trügen bei zwei Fächern zwei Knöpfe denselben Namen (B-761). Der sichtbare Text steht vorn, damit Sprachsteuerung ihn trifft.
+ */
+export function zeilenName(h: Homework, t: TFunction, sprache: string): string {
+  return `${hausaufgabeName(h) ?? t("homework.noSubject")}, ${t("homework.due", { date: arcadeDatum(h.dueOn, sprache) })}`;
+}
+
+/** Eine Malus-Drohung nur, wenn er noch kommen kann: nicht gebucht, nicht erlassen (Pause, B-763 Entscheidung 5), nicht 0. */
+export function drohtMalus(h: Homework): boolean {
+  return !h.penaltyCharged && !h.penaltyWaived && h.penaltyCoins > 0;
+}
+
 function Zustand({ h, gesperrt, onDone }: { h: Homework; gesperrt: boolean; onDone: () => void }) {
   const { t } = useTranslation();
   if (h.status === "Accepted") return <p className="sub">{t("homework.accepted")}</p>;
@@ -88,8 +103,9 @@ function Zustand({ h, gesperrt, onDone }: { h: Homework; gesperrt: boolean; onDo
  * kein Foto, sofort erledigt, ohne Papas Annahme und ohne Münzen. Je Hausaufgabe eine eigene Sperre.
  */
 function JaErledigt({ h, ansicht, onDone }: { h: Homework; ansicht: boolean; onDone: () => void }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const action = useAction(useErrorMessage());
+  const text = action.busy ? t("homework.sending") : t("homework.yes");
 
   async function ja() {
     if (await action.run(() => api.confirmMyHomework(h.id))) onDone();
@@ -99,10 +115,10 @@ function JaErledigt({ h, ansicht, onDone }: { h: Homework; ansicht: boolean; onD
     <div style={{ marginTop: 6 }}>
       <div className="row" style={{ gap: 10, alignItems: "center", flexWrap: "wrap" }}>
         <button type="button" className="btn inline-btn" style={{ width: "auto" }} disabled={action.busy || ansicht}
-          onClick={ja}>
-          {action.busy ? t("homework.sending") : t("homework.yes")}
+          onClick={ja} aria-label={t("homework.forRow", { action: text, name: zeilenName(h, t, i18n.language) })}>
+          {text}
         </button>
-        {!h.penaltyCharged && h.penaltyCoins > 0 && (
+        {drohtMalus(h) && (
           <span className="sub">{t("homework.penalty", { count: h.penaltyCoins })}</span>
         )}
       </div>
@@ -118,10 +134,25 @@ function JaErledigt({ h, ansicht, onDone }: { h: Homework; ansicht: boolean; onD
  * Bild, zu viele), steht seine Meldung hier und die Auswahl bleibt, damit das Kind ein Foto tauschen kann.
  */
 function FotoAbgabe({ h, ansicht, onDone }: { h: Homework; ansicht: boolean; onDone: () => void }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const action = useAction(useErrorMessage());
   const [fotos, setFotos] = useState<File[]>([]);
   const feldId = useId();
+  const feld = useRef<HTMLInputElement>(null);
+  const fotoListe = useRef<HTMLDivElement>(null);
+  // Nach ✕ verschwindet der Knopf mit dem Fokus: der Fokus geht an den Nachbarn an derselben Stelle, nach dem letzten Foto
+  // an das Foto-Feld – sonst fiele er an <body> (B-1323).
+  const [fokusNach, setFokusNach] = useState<number | null>(null);
+  useEffect(() => {
+    if (fokusNach === null) return;
+    const knoepfe = fotoListe.current?.querySelectorAll<HTMLButtonElement>("button[data-foto]");
+    if (knoepfe && knoepfe.length > 0) knoepfe[Math.min(fokusNach, knoepfe.length - 1)].focus();
+    else feld.current?.focus();
+    setFokusNach(null);
+  }, [fokusNach, fotos]);
+  const name = zeilenName(h, t, i18n.language);
+  const fotoText = fotos.length === 0 ? t("homework.takePhoto") : t("homework.morePhotos");
+  const abgebenText = action.busy ? t("homework.sending") : t("homework.submit");
   const zuViele = fotos.length > MAX_FOTOS;
   const zuGrossIst = (f: File) => f.size > MAX_FOTO_MB * 1024 * 1024;
   const zuGross = fotos.some(zuGrossIst);
@@ -140,8 +171,8 @@ function FotoAbgabe({ h, ansicht, onDone }: { h: Homework; ansicht: boolean; onD
       <div className="row" style={{ gap: 10, alignItems: "center", flexWrap: "wrap" }}>
         {/* Das Label ist der sichtbare Knopf; das Feld selbst bleibt für Tastatur und Vorleser erreichbar. Es steht vor
             dem Label, damit `.foto-feld:focus-visible + label` den Tastaturfokus am Knopf zeigt (index.css). */}
-        <input id={feldId} type="file" accept="image/*" capture="environment" multiple className="sr-only foto-feld"
-          data-einfuegen-erlaubt disabled={action.busy || ansicht}
+        <input id={feldId} ref={feld} type="file" accept="image/*" capture="environment" multiple className="sr-only foto-feld"
+          data-einfuegen-erlaubt disabled={action.busy || ansicht} aria-label={t("homework.forRow", { action: fotoText, name })}
           onChange={(e) => {
             const neu = Array.from(e.target.files ?? []);
             setFotos((alt) => [...alt, ...neu]);
@@ -149,24 +180,24 @@ function FotoAbgabe({ h, ansicht, onDone }: { h: Homework; ansicht: boolean; onD
             e.target.value = "";
           }} />
         <label htmlFor={feldId} className="btn ghost inline-btn" style={{ width: "auto", cursor: "pointer" }}>
-          📷 {fotos.length === 0 ? t("homework.takePhoto") : t("homework.morePhotos")}
+          📷 {fotoText}
         </label>
         <button type="button" className="btn inline-btn" style={{ width: "auto" }}
-          disabled={action.busy || gesperrt} onClick={abgeben}>
-          {action.busy ? t("homework.sending") : t("homework.submit")}
+          disabled={action.busy || gesperrt} onClick={abgeben} aria-label={t("homework.forRow", { action: abgebenText, name })}>
+          {abgebenText}
         </button>
-        {!h.penaltyCharged && h.penaltyCoins > 0 && (
+        {drohtMalus(h) && (
           <span className="sub">{t("homework.penalty", { count: h.penaltyCoins })}</span>
         )}
       </div>
       {fotos.length > 0 && (
-        <div className="row" style={{ gap: 6, marginTop: 6, flexWrap: "wrap", alignItems: "center" }}>
+        <div ref={fotoListe} className="row" style={{ gap: 6, marginTop: 6, flexWrap: "wrap", alignItems: "center" }}>
           <span className="sub" aria-live="polite">{t("homework.photos", { count: fotos.length })}</span>
           {/* Das zu große Foto trägt es im Namen – sonst müsste das Kind raten, welches es herausnimmt. */}
           {fotos.map((f, i) => (
-            <button key={i} type="button" className="btn ghost small" style={{ width: "auto" }} disabled={action.busy}
+            <button key={i} type="button" className="btn ghost small" style={{ width: "auto" }} disabled={action.busy} data-foto
               aria-label={t(zuGrossIst(f) ? "homework.removePhotoTooLarge" : "homework.removePhoto", { n: i + 1 })}
-              onClick={() => setFotos((alt) => alt.filter((_, j) => j !== i))}>
+              onClick={() => { setFotos((alt) => alt.filter((_, j) => j !== i)); setFokusNach(i); }}>
               {t(zuGrossIst(f) ? "homework.photoNTooLarge" : "homework.photoN", { n: i + 1 })} ✕
             </button>
           ))}

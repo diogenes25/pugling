@@ -36,12 +36,12 @@ public class MyHomeworkController(HomeworkService homework, MediaImageProcessor 
     /// counts only with a photo. Each file is decoded and re-encoded (metadata such as the location is dropped) and must stay
     /// under the media upload limit. Another hand-in after a rework note is the way back; after acceptance there is nothing to
     /// hand in. Homework from school (<c>fromSchool</c>) takes no photo - it is confirmed (<c>…/confirmation</c>). Somebody
-    /// else's homework answers like an unknown one.
+    /// else's homework answers like an unknown one. A hand-in that loses against a parallel write to the child (another
+    /// hand-in, a purchase) answers <c>409 concurrency_conflict</c> and keeps nothing - send it again.
     /// </summary>
     [HttpPost("{homeworkId:int}/submissions")]
     [Consumes("multipart/form-data")]
-    [RequestSizeLimit(MaxRequestBytes)]
-    [RequestFormLimits(MultipartBodyLengthLimit = MaxRequestBytes)]
+    [HomeworkUploadLimit]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -53,7 +53,7 @@ public class MyHomeworkController(HomeworkService homework, MediaImageProcessor 
         if (!User.IsStudent() || User.ChildId() is not { } childId)
             return this.ProblemWithCode(ApiErrors.Forbidden, "Only the child hands in its homework.");
         var files = form.Photos ?? [];
-        // An early way out before decoding up to 50 MB; the rule itself (also across calls) holds in SubmitAsync.
+        // An early way out before decoding five files at the upload limit; the rule itself (also across calls) holds in SubmitAsync.
         if (files.Count > HomeworkService.MaxPhotosPerHandIn)
             return this.ProblemWithCode(ApiErrors.HomeworkPhotoLimit, $"At most {HomeworkService.MaxPhotosPerHandIn} photos per hand-in.");
 
@@ -114,7 +114,4 @@ public class MyHomeworkController(HomeworkService homework, MediaImageProcessor 
             return this.ProblemWithCode(ApiErrors.Forbidden, "Only the child reads its homework here.");
         return this.HomeworkPhoto(await homework.ReadPhotoAsync(childId, homeworkId, photoId, ct));
     }
-
-    /// <summary>Five photos at the media limit, plus room for the multipart framing.</summary>
-    private const long MaxRequestBytes = HomeworkService.MaxPhotosPerHandIn * 10L * 1024 * 1024 + 1024 * 1024;
 }

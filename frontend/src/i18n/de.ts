@@ -151,6 +151,8 @@ export const de = {
       accepted: "✓ von Papa angenommen",
       rework: "Nochmal ran: {{note}}",
       noSubject: "Hausaufgabe",
+      // Knopfname je Zeile: sichtbarer Text vorn, dann Fach und Frist – zwei Fächer tragen sonst denselben Namen (B-761).
+      forRow: "{{action}}: {{name}}",
       penalty_one: "Sonst −{{count}} Münze",
       penalty_other: "Sonst −{{count}} Münzen",
     },

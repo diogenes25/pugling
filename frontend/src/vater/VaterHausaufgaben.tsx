@@ -5,9 +5,10 @@ import { Pflicht } from "../components/Pflicht";
 import { StatusBanner } from "../components/StatusBanner";
 import { api } from "../lib/api";
 import { formatDate, formatDateTime, heuteImLerntag } from "../lib/datum";
+import { hausaufgabeName } from "../lib/hausaufgabe";
 import type { Homework, HomeworkPhoto, SubjectResponse } from "../lib/types";
 import { confirmAction } from "../lib/ui";
-import { useAction } from "../lib/useAction";
+import { useAction, type ActionMessage } from "../lib/useAction";
 import { useAsync } from "../lib/useAsync";
 
 /** So viele Hausaufgaben zeigt die Liste – etwa zwei Schulwochen mit allen Fächern. */
@@ -45,6 +46,9 @@ export function VaterHausaufgaben({ childId, subjects, aktiv = true }: {
   }, [aktiv, reload]);
   // Die Zeilen tragen ihr Kind: im Ladefenster nach einem Kindwechsel gehörten sie sonst zum vorigen (B-170).
   const rows = (liste.data ?? []).filter((h) => h.childId === childId);
+  // „Gelöscht“ steht über der Liste: die Zeile geht samt ihrer eigenen Meldung (B-1323). Sie trägt ihr Kind wie die Zeilen
+  // und weicht der nächsten Änderung an einer Zeile, die ihre eigene Meldung bringt.
+  const [geloescht, setGeloescht] = useState<{ childId: number; message: ActionMessage } | null>(null);
 
   return (
     <section>
@@ -61,12 +65,15 @@ export function VaterHausaufgaben({ childId, subjects, aktiv = true }: {
         <AnlegeFormular childId={childId} subjects={subjects} onCreated={liste.reload} />
       </AddPanel>
 
+      <StatusBanner message={geloescht?.childId === childId ? geloescht.message : null} />
       <ListenAusfall was="Die Hausaufgaben" fehler={liste.error} laedt={liste.loading} onRetry={liste.reload} schluessel={childId} />
       {liste.loading && liste.data === null && <p className="muted">Lade…</p>}
       {liste.data !== null && rows.length === 0 && <p className="muted">Noch keine Hausaufgaben.</p>}
       {rows.length > 0 && (
         <ul className="list" aria-label="Hausaufgaben">
-          {rows.map((h) => <HausaufgabeZeile key={h.id} h={h} childId={childId} fotos={aktiv} onChanged={liste.reload} />)}
+          {rows.map((h) => <HausaufgabeZeile key={h.id} h={h} childId={childId} fotos={aktiv}
+            onChanged={() => { setGeloescht(null); liste.reload(); }}
+            onDeleted={(name) => { setGeloescht({ childId, message: { ok: true, text: `${name} gelöscht.` } }); liste.reload(); }} />)}
         </ul>
       )}
     </section>
@@ -117,8 +124,8 @@ function AnlegeFormular({ childId, subjects, onCreated }: {
   );
 }
 
-function HausaufgabeZeile({ h, childId, fotos, onChanged }: {
-  h: Homework; childId: number; fotos: boolean; onChanged: () => void;
+function HausaufgabeZeile({ h, childId, fotos, onChanged, onDeleted }: {
+  h: Homework; childId: number; fotos: boolean; onChanged: () => void; onDeleted: (name: string) => void;
 }) {
   const accept = useAction();
   const rework = useAction();
@@ -126,7 +133,8 @@ function HausaufgabeZeile({ h, childId, fotos, onChanged }: {
   const [note, setNote] = useState("");
   const [nacharbeit, setNacharbeit] = useState(false);
   const busy = accept.busy || rework.busy || remove.busy;
-  const name = `${h.subjectName ?? "Hausaufgabe"} vom ${formatDate(h.dueOn)}`;
+  // Ohne Fach die erste Textzeile: fachlose WebUntis-Importe eines Tages hießen sonst alle gleich (B-761).
+  const name = `${hausaufgabeName(h) ?? "Hausaufgabe"} vom ${formatDate(h.dueOn)}`;
 
   async function annehmen() {
     if (await accept.run(() => api.acceptChildHomework(childId, h.id), "Angenommen, Münzen gebucht.")) onChanged();
@@ -145,7 +153,7 @@ function HausaufgabeZeile({ h, childId, fotos, onChanged }: {
   // Eine vertippte Aufgabe kostete das Kind sonst den Malus; Gebuchtes bleibt im Ledger (Server, DELETE).
   async function loeschen() {
     if (!confirmAction(`${name} löschen? Die Fotos gehen mit; schon gebuchte Münzen oder ein Malus bleiben.`)) return;
-    if (await remove.run(() => api.deleteChildHomework(childId, h.id))) onChanged();
+    if (await remove.run(() => api.deleteChildHomework(childId, h.id))) onDeleted(name);
   }
 
   return (
@@ -214,13 +222,17 @@ function HausaufgabeZeile({ h, childId, fotos, onChanged }: {
 
 /**
  * Ein Abgabe-Foto, geholt mit dem Token (nie über eine öffentliche Adresse, B-761). Ein Klick öffnet es groß im selben
- * Fenster; die Upload-Zeit steht darunter. Ein gelöschtes Foto sagt, warum es fehlt.
+ * Fenster; die Upload-Zeit steht darunter. Ein gelöschtes Foto sagt, warum es fehlt; eines, das sich nicht laden ließ, bietet
+ * „Nochmal laden“ (B-1323).
  */
 export function AbgabeFoto({ childId, homeworkId, photo, alt }: {
   childId: number; homeworkId: number; photo: HomeworkPhoto; alt: string;
 }) {
-  const [url, setUrl] = useState<string | null>(null);
-  const [fehler, setFehler] = useState(false);
+  const [versuch, setVersuch] = useState(0);
+  // Das Ergebnis trägt seinen Schlüssel: nach einem Wechsel des Fotos (oder einem neuen Versuch) gilt es nicht mehr, und
+  // weder das alte Bild noch der alte Fehler bleiben stehen (B-1323).
+  const schluessel = `${childId}/${homeworkId}/${photo.id}/${versuch}`;
+  const [stand, setStand] = useState<{ schluessel: string; url: string | null; fehler: boolean } | null>(null);
   const [gross, setGross] = useState(false);
   const geloescht = photo.deletedAt != null;
 
@@ -229,15 +241,27 @@ export function AbgabeFoto({ childId, homeworkId, photo, alt }: {
     let alive = true;
     let objectUrl: string | null = null;
     api.childHomeworkPhoto(childId, homeworkId, photo.id).then(
-      (u) => { if (alive) { objectUrl = u; setUrl(u); } else URL.revokeObjectURL(u); },
-      () => { if (alive) setFehler(true); },
+      (u) => { if (alive) { objectUrl = u; setStand({ schluessel, url: u, fehler: false }); } else URL.revokeObjectURL(u); },
+      () => { if (alive) setStand({ schluessel, url: null, fehler: true }); },
     );
     return () => { alive = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
-  }, [childId, homeworkId, photo.id, geloescht]);
+  }, [childId, homeworkId, photo.id, geloescht, schluessel]);
 
+  const aktuell = stand?.schluessel === schluessel ? stand : null;
   const zeit = <span className="sub">hochgeladen {formatDateTime(photo.uploadedAt)}</span>;
   if (geloescht) return <span className="sub">Foto gelöscht am {formatDate(photo.deletedAt!)} (30 Tage nach der Annahme)</span>;
-  if (fehler) return <span className="sub">Foto ließ sich nicht laden · {zeit}</span>;
+  if (aktuell?.fehler) {
+    return (
+      <span className="sub">
+        Foto ließ sich nicht laden · {zeit}{" "}
+        <button type="button" className="btn ghost small" style={{ width: "auto" }} onClick={() => setVersuch((v) => v + 1)}
+          aria-label={`${alt} nochmal laden`}>
+          Nochmal laden
+        </button>
+      </span>
+    );
+  }
+  const url = aktuell?.url ?? null;
   return (
     <figure style={{ margin: 0 }}>
       {url ? (

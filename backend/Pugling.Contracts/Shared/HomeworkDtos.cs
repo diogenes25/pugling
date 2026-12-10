@@ -21,9 +21,13 @@ namespace Pugling.Contracts.Shared;
 /// <param name="Submissions">The hand-ins, oldest first.</param>
 /// <param name="FromSchool">Taken over from school (WebUntis): the child confirms it without a photo, and that finishes it
 /// as <see cref="HomeworkStatus.Done"/> - no review, no coins (B-761 decision 9).</param>
+/// <param name="PenaltyWaived">The due day lies in one of the child's pauses, so missing it costs nothing (B-1023) and the
+/// child is not warned of <see cref="PenaltyCoins"/>; read at the time of the request, so a pause entered later counts.
+/// Never true once <see cref="PenaltyCharged"/> is.</param>
 public record HomeworkResponse(int Id, int ChildId, int? SubjectId, string? SubjectName, string Text, DateOnly DueOn,
     DateTime CreatedAt, HomeworkStatus Status, string? ReworkNote, DateTime? ReviewedAt, int RewardCoins, int PenaltyCoins,
-    bool PenaltyCharged, IReadOnlyList<HomeworkSubmissionResponse> Submissions, bool FromSchool);
+    bool PenaltyCharged, IReadOnlyList<HomeworkSubmissionResponse> Submissions, bool FromSchool,
+    bool PenaltyWaived);
 
 /// <summary>One hand-in of a homework.</summary>
 /// <param name="Id">The hand-in.</param>

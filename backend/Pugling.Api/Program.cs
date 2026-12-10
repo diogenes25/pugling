@@ -788,6 +788,13 @@ using (var scope = app.Services.CreateScope())
                 scope.ServiceProvider.GetRequiredService<LearningDay>(),
                 scope.ServiceProvider.GetRequiredService<DailyPlanner>(),
                 CancellationToken.None);
+        // B-761: the browser tests' child with homework from school - off unless the Playwright configuration switches it on.
+        if (app.Configuration.GetValue("Seed:SchoolHomeworkChild", false))
+            await SchoolHomeworkSeed.RunAsync(db,
+                scope.ServiceProvider.GetRequiredService<AccountService>(),
+                scope.ServiceProvider.GetRequiredService<LearningDay>(),
+                scope.ServiceProvider.GetRequiredService<TimeProvider>(),
+                CancellationToken.None);
     }
 }
 
