@@ -122,7 +122,10 @@ test("Rückmeldung: Sohn meldet eine Karte, Vater erledigt, Ersteller zählt, So
   // Der Vater antwortet, während der Test offen steht: die Antwort wartet bis zur Abgabe (B-586 Entscheidung 4).
   const offeneRes = await request.get(`/api/v1/supervisor/feedback?childId=${childId}&status=Open`, { headers });
   expect(offeneRes.ok(), await offeneRes.text()).toBeTruthy();
-  const frageId = (await offeneRes.json())[0].id as number;
+  const frage = ((await offeneRes.json()) as { id: number; exerciseTitle: string; status: string }[])
+    .find((f) => f.exerciseTitle === exerciseTitle && f.status === "Open");
+  expect(frage, "offene Meldung zur eigenen Übung").toBeTruthy();
+  const frageId = frage!.id;
   const antwort = await request.patch(`/api/v1/supervisor/feedback/${frageId}`,
     { headers, data: { status: "Done", replyText: `Geheimtipp ${RUN}` } });
   expect(antwort.ok(), await antwort.text()).toBeTruthy();

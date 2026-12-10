@@ -224,7 +224,7 @@ describe("VaterRueckmeldungen", () => {
     expect(update).toHaveBeenCalledWith(11, "Done", undefined, "Reise, mit s.");
 
     expect(within(zeilen[1]).getByText(/vom Kind gelesen/)).toBeTruthy();
-    expect(within(zeilen[1]).queryByLabelText("Antwort an Theo")).toBeNull();
+    expect(within(zeilen[1]).queryByLabelText(/^Antwort an Theo/)).toBeNull();
     expect(within(zeilen[1]).queryByRole("button", { name: "Antwort senden" })).toBeNull();
     expect(within(zeilen[2]).getByText(/Mama · noch nicht gelesen/)).toBeTruthy();
     expect(within(zeilen[2]).queryByLabelText(/^Antwort an Theo/)).toBeNull();

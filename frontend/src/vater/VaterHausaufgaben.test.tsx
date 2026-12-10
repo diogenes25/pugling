@@ -221,6 +221,27 @@ describe("Hausaufgaben des Vaters", () => {
     expect(screen.queryByText("Englisch vom 03.12.2026 gelöscht.")).toBeNull();
   });
 
+  it("Merge-Review 2026-12-10: die Lösch-Meldung weicht auch einer neu angelegten Hausaufgabe", async () => {
+    // Rot, wenn „gelöscht“ nach dem Anlegen neben der Meldung des Formulars stehen bleibt.
+    vi.spyOn(api, "childHomework").mockResolvedValueOnce([hw({})]).mockResolvedValue([]);
+    vi.spyOn(api, "deleteChildHomework").mockResolvedValue(undefined);
+    vi.spyOn(api, "createChildHomework").mockResolvedValue(hw({ id: 9 }));
+    vi.stubGlobal("confirm", vi.fn().mockReturnValue(true));
+    zeige();
+    await act(async () => {});
+    fireEvent.click(screen.getByRole("button", { name: /löschen$/ }));
+    await act(async () => {});
+    expect(screen.getByText("Englisch vom 03.12.2026 gelöscht.")).toBeTruthy();
+    const klapp = screen.getByRole("button", { name: /Neue Hausaufgabe/ });
+    if (klapp.getAttribute("aria-expanded") === "false") fireEvent.click(klapp);
+    fireEvent.change(screen.getByLabelText("Fach"), { target: { value: "3" } });
+    fireEvent.change(screen.getByLabelText(/Aufgabe/), { target: { value: "S. 12 Nr. 3" } });
+    fireEvent.change(screen.getByLabelText(/Fällig am/), { target: { value: "2026-12-04" } });
+    fireEvent.click(screen.getByRole("button", { name: "Anlegen" }));
+    await act(async () => {});
+    expect(screen.queryByText("Englisch vom 03.12.2026 gelöscht.")).toBeNull();
+  });
+
   it("B-761: fachlose Hausaufgaben aus der Schule heißen nach ihrer ersten Textzeile", async () => {
     // Rot, wenn zwei fachlose Importe desselben Tages gleichnamige Knöpfe tragen (so liegen sie in der echten DB).
     vi.spyOn(api, "childHomework").mockResolvedValue([

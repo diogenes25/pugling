@@ -62,7 +62,7 @@ export function VaterHausaufgaben({ childId, subjects, aktiv = true }: {
       {/* Leerfall offen (B-534). `key`: `defaultOpen` gilt nur beim Einhängen – vor dem ersten Laden wüsste es nichts. */}
       <AddPanel key={liste.data === null ? "laedt" : "geladen"} label="Neue Hausaufgabe"
         defaultOpen={liste.data !== null && rows.length === 0}>
-        <AnlegeFormular childId={childId} subjects={subjects} onCreated={liste.reload} />
+        <AnlegeFormular childId={childId} subjects={subjects} onCreated={() => { setGeloescht(null); liste.reload(); }} />
       </AddPanel>
 
       <StatusBanner message={geloescht?.childId === childId ? geloescht.message : null} />
