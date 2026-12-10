@@ -134,7 +134,21 @@ außen vor; keine Story dieses Laufs nachgesehen. Index: Nachgeschaut 642 von 74
   kein Tor: welche Felder „dieselbe Zahl“ tragen, kann kein Guard wissen.
 - **Ungedeckt:** Zeitmessungen an der Kopie haben kein Tor gegen Fremdlast; bleibt Disziplin (Median, Prozessliste vorher).
 
+## Nachzug B-1640 — Kind-Hub
+
+Auf „Ja, B-1640 bauen“ des Vaters direkt nach Sprint 204 (Größe S, kein eigener Sprint). Der Blick (`at-a-glance`) trägt
+heute und Woche getrennt, der Kind-Hub zeigt „Ziele heute n/m · Woche n/m“ mit derselben Funktion wie die Startseite.
+Abgenommen; Belege in der Story.
+
+- **Vater:** „Im Kind-Hub steht bei Friedrich jetzt dasselbe wie auf der Startseite: heute 0/11, Woche 0/4.“
+- **Sohn, Creator:** nicht berührt.
+
+**Retro:** Durchgelassen hat der Bau einen Widerspruch für den Screenreader – Textzeile „1/3“, Balken-Label „1 / 2“
+(erledigt / offen) direkt darunter; erst der Frontend-Review fand ihn. Mechanismus: Regel in `frontend/CLAUDE.md` („Eine
+Zahl, zweimal gezeigt, spricht einmal“), Prosa – ob Text und Grafik dieselbe Zahl tragen, sieht kein Tor. Ungedeckt: eine
+Probe mit falschem Testfilter (null Tests) brach ab statt zu messen – das Skript hielt, nichts zu ändern.
+
 ## Offene Roadmap (priorisiert)
 
-Siehe `docs/backlog/`. Sprint 204 (B-1635, B-1636) ist abgenommen; als Nächstes liegt B-1640 nahe (dieselbe Zahl im Kind-Hub). Daneben wartet B-1638 auf den Vater: seine Antwort
+Siehe `docs/backlog/`. Sprint 204 (B-1635, B-1636) und B-1640 sind abgenommen. Daneben wartet B-1638 auf den Vater: seine Antwort
 entscheidet, ob B-1637 und weitere Sohn-Arbeit überhaupt lohnt.

@@ -5,7 +5,7 @@ import { useAsync } from "../lib/useAsync";
 import type { ChildGlance, ChildResponse, ChildrenGlance, FeedbackEntry, SubjectProgress } from "../lib/types";
 import { SECTION_PARAM } from "../components/SectionTabs";
 import { AnsichtAlsKindKnopf, VaterKind } from "./VaterKind";
-import { AMPEL, hausaufgabenText, hausaufgabenWarnung, klassenarbeitText, kursText } from "./blick";
+import { AMPEL, hausaufgabenText, hausaufgabenWarnung, klassenarbeitText, kursText, zieleText } from "./blick";
 
 const GRID: React.CSSProperties = { display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))" };
 
@@ -59,8 +59,13 @@ export function VaterKindUebersicht() {
               <p data-ton={AMPEL[g.duty.track].ton}>
                 {AMPEL[g.duty.track].symbol} <Link to={`/vater/kind/${childId}/auswertung`}>{kursText(g.duty)}</Link>
               </p>
-              <Balken label="Tagesziel heute" teile={[{ wert: g.duty.goalsMetToday, ton: "gut" },
-                { wert: Math.max(0, g.duty.goalsTotalToday - g.duty.goalsMetToday), ton: "offen" }]} />
+              {/* Heute und Woche getrennt wie auf der Startseite und beim Sohn (B-1640); die Summe hieß hier „Tagesziel heute". */}
+              <p className="sub">{zieleText({ total: g.duty.goalsTotalToday, dailyTotal: g.duty.dailyGoalsTotalToday,
+                dailyMet: g.duty.dailyGoalsMetToday, weeklyTotal: g.duty.weeklyGoalsTotalToday, weeklyMet: g.duty.weeklyGoalsMetToday })}</p>
+              <Balken label="Ziele heute" teile={[{ wert: g.duty.dailyGoalsMetToday, ton: "gut" },
+                { wert: Math.max(0, g.duty.dailyGoalsTotalToday - g.duty.dailyGoalsMetToday), ton: "offen" }]} schmuck />
+              <Balken label="Ziele diese Woche" teile={[{ wert: g.duty.weeklyGoalsMetToday, ton: "gut" },
+                { wert: Math.max(0, g.duty.weeklyGoalsTotalToday - g.duty.weeklyGoalsMetToday), ton: "offen" }]} schmuck />
             </>
           )}
           <p className="sub"><Link to={`/vater/plaene?childId=${childId}`}>🗂️ Lehrpläne →</Link></p>
@@ -130,12 +135,16 @@ export function VaterKindUebersicht() {
 
 const FARBE = { gut: "var(--lime, #7bd34a)", mittel: "#e0b43c", schlecht: "var(--mag, #c0392b)", offen: "rgba(128,128,128,.28)" } as const;
 
-/** A stacked horizontal bar; the numbers stay readable for screen readers via the label. */
-function Balken({ label, teile }: { label: string; teile: { wert: number; ton: keyof typeof FARBE }[] }) {
+/**
+ * A stacked horizontal bar; the numbers stay readable for screen readers via the label. `schmuck` hides it from them where a
+ * text line right above already says the numbers – the label lists parts ("1 / 2" = done / open), the line "1/3" = done of all,
+ * and read one after the other the two would contradict each other (B-1640).
+ */
+function Balken({ label, teile, schmuck = false }: { label: string; teile: { wert: number; ton: keyof typeof FARBE }[]; schmuck?: boolean }) {
   const summe = teile.reduce((a, t) => a + t.wert, 0);
   if (summe === 0) return null;
   return (
-    <div role="img" aria-label={`${label}: ${teile.filter((t) => t.wert > 0).map((t) => t.wert).join(" / ")}`}
+    <div role="img" aria-hidden={schmuck || undefined} aria-label={`${label}: ${teile.filter((t) => t.wert > 0).map((t) => t.wert).join(" / ")}`}
       style={{ display: "flex", height: 12, borderRadius: 6, overflow: "hidden", marginTop: 6 }}>
       {teile.filter((t) => t.wert > 0).map((t, i) => <div key={i} style={{ flex: t.wert, background: FARBE[t.ton] }} />)}
     </div>

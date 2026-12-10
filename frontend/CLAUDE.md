@@ -46,6 +46,9 @@ den Rückruf, der an einen alten Zeilenplatz schreibt (B-650).
 **Neuer Block neben einem Nachbarn derselben Seite: vor dem Review gegen ihn abgleichen** – trägt der Link ein
 `aria-label` wie dort, nutzt der Fehlerkasten `useGemerkterFehler` wie `NeuLadenFehler`, hat die Zeile ein
 `:focus-visible`-Outline wie `.pfad-knoten`? (B-220: acht Funde, fast alle Abweichungen vom Nachbarn.)
+**Eine Zahl, zweimal gezeigt, spricht einmal:** steht sie als Text und daneben als Grafik mit Label, liest der Screenreader
+beide – „1/3" (erledigt von allen) und gleich danach „1 / 2" (erledigt / offen) widersprechen sich. Die Grafik wird dann
+`aria-hidden` (Muster `Balken … schmuck` im Kind-Hub, B-1640).
 
 **Arcade-Felder per `tippen()` statt `fill()`** (`e2e/helpers.ts`): Die Kopier-/Einfügesperre der Arcade
 ([src/sohn/kopierSperre.ts](src/sohn/kopierSperre.ts), Anti-Cheat) verwirft ein `insertText` mit mehr als einem Zeichen –

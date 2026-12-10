@@ -767,8 +767,11 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
         return new PlanDutyState(active, true, true);
     }
 
-    /// <summary>One plan's goal counts on one day, as far as the timeline needs them (B-1635).</summary>
-    internal readonly record struct PlanDayGoals(int GoalsTotal, int GoalsMet, bool DutyDone);
+    /// <summary>
+    /// One plan's goal counts on one day, as far as the timeline needs them (B-1635). <c>DailyTotal</c>/<c>DailyMet</c> are the
+    /// part due today (<see cref="IsDailyDuty"/>); the rest of <c>GoalsTotal</c>/<c>GoalsMet</c> is this week's (B-1640).
+    /// </summary>
+    internal readonly record struct PlanDayGoals(int GoalsTotal, int GoalsMet, bool DutyDone, int DailyTotal, int DailyMet);
 
     /// <summary>
     /// The counts of <see cref="ComputeDayAsync(StudyPlan, DateOnly, ChildDutyDays, CancellationToken)"/> alone
@@ -780,15 +783,19 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
     internal async Task<PlanDayGoals> DayGoalsAsync(StudyPlan plan, IReadOnlyList<PlanPosition> positions, DateOnly day,
         ChildDutyDays dutyDays, CancellationToken ct)
     {
-        int total = 0, met = 0;
+        int total = 0, met = 0, dailyTotal = 0, dailyMet = 0;
         foreach (var pos in positions.Where(p => InDayView(p, day)))
         {
             var cadence = CadenceOn(pos, day, dutyDays);
             if (cadence == GoalCadence.None) continue;
+            var isMet = await IsGoalMetInAsync(pos, plan, day, cadence, ct);
             total++;
-            if (await IsGoalMetInAsync(pos, plan, day, cadence, ct)) met++;
+            if (isMet) met++;
+            if (!IsDailyDuty(cadence)) continue;
+            dailyTotal++;
+            if (isMet) dailyMet++;
         }
-        return new PlanDayGoals(total, met, total > 0 && met == total);
+        return new PlanDayGoals(total, met, total > 0 && met == total, dailyTotal, dailyMet);
     }
 
     /// <summary>

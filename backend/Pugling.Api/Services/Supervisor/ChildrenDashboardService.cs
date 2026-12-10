@@ -47,8 +47,18 @@ public class ChildrenDashboardService(PuglingDbContext db, PositionProgressServi
             .Select(c => new { c.Id, c.Name })
             .ToListAsync(ct)).Select(c => (c.Id, c.Name))];
 
-    /// <summary>One child's day as the at-a-glance view reads it (B-1635).</summary>
-    public readonly record struct GlanceDay(int GoalsTotal, int GoalsMet, bool DutyDone, int Answers);
+    /// <summary>
+    /// One child's day as the at-a-glance view reads it (B-1635), with the goals due today apart from this week's (B-1640):
+    /// the weekly part is <c>GoalsTotal - DailyTotal</c>, so both parts always add up to the whole.
+    /// </summary>
+    public readonly record struct GlanceDay(int GoalsTotal, int GoalsMet, bool DutyDone, int Answers, int DailyTotal, int DailyMet)
+    {
+        /// <summary>This week's goals: every goal with a cadence that is not due daily.</summary>
+        public int WeeklyTotal => GoalsTotal - DailyTotal;
+
+        /// <summary>This week's goals met so far.</summary>
+        public int WeeklyMet => GoalsMet - DailyMet;
+    }
 
     /// <summary>
     /// The goal figures of <see cref="PositionProgressService.ComputeChildDayAsync"/> - the same plans (active and running on
@@ -59,14 +69,16 @@ public class ChildrenDashboardService(PuglingDbContext db, PositionProgressServi
     {
         var plans = await db.StudyPlans.AsNoTracking().Where(PositionProgressService.ActiveAndRunning(childId, date)).ToListAsync(ct);
         var dutyDays = await calendar.ForChildAsync(childId, ct);
-        int total = 0, met = 0;
+        int total = 0, met = 0, dailyTotal = 0, dailyMet = 0;
         foreach (var plan in plans)
         {
             var d = await progress.DayGoalsAsync(plan, await progress.LoadPositionsAsync(plan.Id, ct), date, dutyDays, ct);
             total += d.GoalsTotal;
             met += d.GoalsMet;
+            dailyTotal += d.DailyTotal;
+            dailyMet += d.DailyMet;
         }
-        return new GlanceDay(total, met, total > 0 && met == total, await CountAnswersAsync(childId, date, ct));
+        return new GlanceDay(total, met, total > 0 && met == total, await CountAnswersAsync(childId, date, ct), dailyTotal, dailyMet);
     }
 
     /// <summary>

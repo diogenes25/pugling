@@ -1,10 +1,20 @@
 import { describe, expect, it } from "vitest";
 import type { ChildGlance } from "../lib/types";
-import { hausaufgabenText, hausaufgabenWarnung, klassenarbeitText, kursText, terminText } from "./blick";
+import { hausaufgabenText, hausaufgabenWarnung, klassenarbeitText, kursText, terminText, zieleText } from "./blick";
 
 const duty = (d: Partial<ChildGlance["duty"]>): ChildGlance["duty"] => ({
   track: "OnTrack", dutyDaysLastWeek: 6, missedDaysLastWeek: 0, goalsMetLastWeek: 20, goalsTotalLastWeek: 24, goalsTotalToday: 4, goalsMetToday: 1, dutyDoneToday: false,
-  answersToday: 0, ...d,
+  answersToday: 0, dailyGoalsTotalToday: 3, dailyGoalsMetToday: 1, weeklyGoalsTotalToday: 1, weeklyGoalsMetToday: 0, ...d,
+});
+
+describe("Ziele heute und Woche: eine Regel für Startseite und Kind-Hub (B-1636, B-1640)", () => {
+  // Rot, wenn ein leerer Teil als „heute 0/0" erscheint, die Woche fehlt oder ein Tag ohne Ziel eine Zahl nennt.
+  it("nennt nur die Teile mit Zielen", () => {
+    expect(zieleText({ total: 15, dailyTotal: 11, dailyMet: 0, weeklyTotal: 4, weeklyMet: 0 })).toBe("Ziele heute 0/11 · Woche 0/4");
+    expect(zieleText({ total: 1, dailyTotal: 0, dailyMet: 0, weeklyTotal: 1, weeklyMet: 1 })).toBe("Ziele Woche 1/1");
+    expect(zieleText({ total: 2, dailyTotal: 2, dailyMet: 2, weeklyTotal: 0, weeklyMet: 0 })).toBe("Ziele heute 2/2");
+    expect(zieleText({ total: 0, dailyTotal: 0, dailyMet: 0, weeklyTotal: 0, weeklyMet: 0 })).toBe("Ziele –");
+  });
 });
 
 describe("Vater-Startseite: die drei Zeilen je Kind", () => {

@@ -14,6 +14,22 @@ export const AMPEL: Record<GlanceTrack, { symbol: string; ton: "gruen" | "gelb" 
   NoDuty: { symbol: "⚪", ton: "neutral" },
 };
 
+/** Die Ziele eines Tages, aufgeteilt vom Server: `total` ist die Summe, heute und Woche sind ihre Teile. */
+export type ZielZahlen = { total: number; dailyTotal: number; dailyMet: number; weeklyTotal: number; weeklyMet: number };
+
+/**
+ * Die Ziele des Tages, getrennt nach heute und Woche – mit denselben Zahlen, die der Sohn auf seiner Startseite liest (B-1636).
+ * Vorher stand die Summe als „Tagesziel 0 von 15“, der Sohn sah 0/11 heute und 0/4 diese Woche. Ein Teil ohne Ziel fällt weg.
+ * Startseite und Kind-Hub (B-1640) lesen beide diese eine Regel.
+ */
+export function zieleText(z: ZielZahlen): string {
+  if (z.total === 0) return "Ziele –";
+  const teile: string[] = [];
+  if (z.dailyTotal > 0) teile.push(`heute ${z.dailyMet}/${z.dailyTotal}`);
+  if (z.weeklyTotal > 0) teile.push(`Woche ${z.weeklyMet}/${z.weeklyTotal}`);
+  return `Ziele ${teile.join(" · ")}`;
+}
+
 /**
  * Die Kurs-Zeile: „Auf Kurs · 6 von 6 Tagen geschafft", „2 von 6 Tagen verpasst · 75 % der Ziele" oder „Keine Pflicht".
  * Die Pflicht ist alles oder nichts – erst der Anteil der Ziele zeigt, ob eine verpasste Woche knapp war.

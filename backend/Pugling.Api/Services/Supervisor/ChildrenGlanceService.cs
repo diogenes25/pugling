@@ -39,7 +39,8 @@ public class ChildrenGlanceService(PuglingDbContext db, ChildrenDashboardService
             : missed == 0 ? GlanceTrack.OnTrack
             : missed == 1 ? GlanceTrack.Slipping
             : GlanceTrack.Behind;
-        return new GlanceDuty(track, dutyDays, missed, days.Sum(d => d.GoalsMet), days.Sum(d => d.GoalsTotal), today.GoalsTotal, today.GoalsMet, today.DutyDone, today.Answers);
+        return new GlanceDuty(track, dutyDays, missed, days.Sum(d => d.GoalsMet), days.Sum(d => d.GoalsTotal), today.GoalsTotal, today.GoalsMet, today.DutyDone, today.Answers,
+            today.DailyTotal, today.DailyMet, today.WeeklyTotal, today.WeeklyMet);
     }
 
     private async Task<GlanceHomework> HomeworkAsync(int childId, DateOnly today, CancellationToken ct)

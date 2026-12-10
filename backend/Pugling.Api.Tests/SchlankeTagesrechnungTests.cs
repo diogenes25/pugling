@@ -141,9 +141,14 @@ public class SchlankeTagesrechnungTests(PuglingWebAppFactory factory) : IClassFi
                 {
                     var full = await progress.ComputeDayAsync(plan, day, calendars[c], CancellationToken.None);
                     var lean = await progress.DayGoalsAsync(plan, positions, day, calendars[c], CancellationToken.None);
-                    Assert.True((full.GoalsTotal, full.GoalsMet, full.DutyDone) == (lean.GoalsTotal, lean.GoalsMet, lean.DutyDone),
-                        $"plan {plan.Id}, {day:O}, calendar {c}: day view {full.GoalsTotal}/{full.GoalsMet}/{full.DutyDone}, " +
-                        $"lean {lean.GoalsTotal}/{lean.GoalsMet}/{lean.DutyDone}");
+                    // The part due today too (B-1640): a task day turns a weekly position daily, and the glance reads the split.
+                    var fullDaily = full.Positions.Where(p => PositionProgressService.IsDailyDuty(p.Cadence)).ToList();
+                    var (dailyTotal, dailyMet) = (fullDaily.Count, fullDaily.Count(p => p.GoalMet));
+                    Assert.True((full.GoalsTotal, full.GoalsMet, full.DutyDone, dailyTotal, dailyMet)
+                        == (lean.GoalsTotal, lean.GoalsMet, lean.DutyDone, lean.DailyTotal, lean.DailyMet),
+                        $"plan {plan.Id}, {day:O}, calendar {c}: day view {full.GoalsTotal}/{full.GoalsMet}/{full.DutyDone}" +
+                        $" daily {dailyTotal}/{dailyMet}, lean {lean.GoalsTotal}/{lean.GoalsMet}/{lean.DutyDone}" +
+                        $" daily {lean.DailyTotal}/{lean.DailyMet}");
                     compared.Add((plan.Id, day, c, full.GoalsTotal, full.GoalsMet, full.DutyDone));
                 }
             }

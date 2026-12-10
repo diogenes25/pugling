@@ -21,10 +21,13 @@ public enum GlanceTrack
 /// read as a miss; today stands next to it in <c>GoalsMetToday</c>/<c>GoalsTotalToday</c>/<c>DutyDoneToday</c>.
 /// A day without duty (Sunday, a pause) neither counts as met nor as missed. The duty is all or nothing, so
 /// <c>GoalsMetLastWeek</c> of <c>GoalsTotalLastWeek</c> (the same days, summed as the timeline sums them) shows how far a
-/// missed week fell short.
+/// missed week fell short. <c>GoalsTotalToday</c> counts every goal of the day, weekly ones included; split into the goals
+/// due today (<c>DailyGoals…Today</c>: daily and "daily until done") and this week's (<c>WeeklyGoals…Today</c>) it reads
+/// like <see cref="ChildDay"/> and the child's <c>today</c> (B-1640), and both parts add up to it.
 /// </summary>
 public record GlanceDuty(GlanceTrack Track, int DutyDaysLastWeek, int MissedDaysLastWeek, int GoalsMetLastWeek,
-    int GoalsTotalLastWeek, int GoalsTotalToday, int GoalsMetToday, bool DutyDoneToday, int AnswersToday);
+    int GoalsTotalLastWeek, int GoalsTotalToday, int GoalsMetToday, bool DutyDoneToday, int AnswersToday,
+    int DailyGoalsTotalToday, int DailyGoalsMetToday, int WeeklyGoalsTotalToday, int WeeklyGoalsMetToday);
 
 /// <summary>
 /// The child's homework at a glance. <c>Open</c>: due today or later and nothing handed in (or given back for rework).

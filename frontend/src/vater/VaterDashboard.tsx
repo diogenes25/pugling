@@ -12,7 +12,7 @@ import { LobPanel } from "./LobPanel";
 import { bestaetigeFreigabe, entscheideEinloesung } from "./einloesungen";
 import { useAuth } from "../lib/auth";
 import type { ActivationRequest, ChildDay, ChildGlance, ChildrenDashboard, ChildrenGlance, FeedbackEntry, Paged } from "../lib/types";
-import { AMPEL, hausaufgabenText, hausaufgabenWarnung, klassenarbeitText, kursText } from "./blick";
+import { AMPEL, hausaufgabenText, hausaufgabenWarnung, klassenarbeitText, kursText, zieleText } from "./blick";
 
 /*
  * Layout inline statt in index.css: kein Stilblock, den andere Seiten mitlesen, und eine Liste aus Karten statt einer
@@ -138,18 +138,6 @@ export function VaterDashboard() {
 }
 
 /**
- * Die Ziele des Tages, getrennt nach heute und Woche – mit denselben Zahlen, die der Sohn auf seiner Startseite liest (B-1636).
- * Vorher stand die Summe als „Tagesziel 0 von 15“, der Sohn sah 0/11 heute und 0/4 diese Woche. Ein Teil ohne Ziel fällt weg.
- */
-function zieleText(c: Pick<ChildDay, "goalsTotal" | "dailyGoalsTotal" | "dailyGoalsMet" | "weeklyGoalsTotal" | "weeklyGoalsMet">): string {
-  if (c.goalsTotal === 0) return "Ziele –";
-  const teile: string[] = [];
-  if (c.dailyGoalsTotal > 0) teile.push(`heute ${c.dailyGoalsMet}/${c.dailyGoalsTotal}`);
-  if (c.weeklyGoalsTotal > 0) teile.push(`Woche ${c.weeklyGoalsMet}/${c.weeklyGoalsTotal}`);
-  return `Ziele ${teile.join(" · ")}`;
-}
-
-/**
  * Ein Kind auf einen Blick. Kopf: Name, Tagesstatus und „Loben". Darunter die drei Fragen des Vaters – auf Kurs?
  * Hausaufgaben? Nächste Klassenarbeit? – je als Zeile mit Weg zur Seite dahinter, dann der heutige Tag in einer Zeile:
  * Antworten (B-770), die Ziele als „heute n/m · Woche n/m" wie beim Sohn (B-1636) und die verdienten Münzen (B-954). Fehlt der Blick
@@ -196,7 +184,8 @@ function HeuteKind({ c, blick }: { c: ChildDay; blick?: ChildGlance }) {
       <p className="muted vater-heute-zahlen" style={{ margin: "8px 0 0", fontSize: 14 }}>
         {/* „Münzen heute" heißt die Zahl auch im Kind-Hub (B-954): dasselbe Wort für dieselbe Zahl. */}
         Heute {c.answersToday} {c.answersToday === 1 ? "Antwort" : "Antworten"}
-        {" · "}{zieleText(c)}
+        {" · "}{zieleText({ total: c.goalsTotal, dailyTotal: c.dailyGoalsTotal, dailyMet: c.dailyGoalsMet,
+              weeklyTotal: c.weeklyGoalsTotal, weeklyMet: c.weeklyGoalsMet })}
         {" · "}Münzen heute: {c.coinsToday}
       </p>
       {loben && <LobPanel id={`lob-panel-${c.childId}`} childId={c.childId} name={c.name} />}

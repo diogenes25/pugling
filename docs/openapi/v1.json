@@ -48954,6 +48954,8 @@
       "GlanceDuty": {
         "required": [
           "answersToday",
+          "dailyGoalsMetToday",
+          "dailyGoalsTotalToday",
           "dutyDaysLastWeek",
           "dutyDoneToday",
           "goalsMetLastWeek",
@@ -48961,7 +48963,9 @@
           "goalsTotalLastWeek",
           "goalsTotalToday",
           "missedDaysLastWeek",
-          "track"
+          "track",
+          "weeklyGoalsMetToday",
+          "weeklyGoalsTotalToday"
         ],
         "type": "object",
         "properties": {
@@ -49026,9 +49030,41 @@
               "string"
             ],
             "format": "int32"
+          },
+          "dailyGoalsTotalToday": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "dailyGoalsMetToday": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "weeklyGoalsTotalToday": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "weeklyGoalsMetToday": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         },
-        "description": "The daily duty at a glance. \u0060Track\u0060 judges only finished days, today-7 to yesterday, so a morning look does not\nread as a miss; today stands next to it in \u0060GoalsMetToday\u0060/\u0060GoalsTotalToday\u0060/\u0060DutyDoneToday\u0060.\nA day without duty (Sunday, a pause) neither counts as met nor as missed. The duty is all or nothing, so\n\u0060GoalsMetLastWeek\u0060 of \u0060GoalsTotalLastWeek\u0060 (the same days, summed as the timeline sums them) shows how far a\nmissed week fell short."
+        "description": "The daily duty at a glance. \u0060Track\u0060 judges only finished days, today-7 to yesterday, so a morning look does not\nread as a miss; today stands next to it in \u0060GoalsMetToday\u0060/\u0060GoalsTotalToday\u0060/\u0060DutyDoneToday\u0060.\nA day without duty (Sunday, a pause) neither counts as met nor as missed. The duty is all or nothing, so\n\u0060GoalsMetLastWeek\u0060 of \u0060GoalsTotalLastWeek\u0060 (the same days, summed as the timeline sums them) shows how far a\nmissed week fell short. \u0060GoalsTotalToday\u0060 counts every goal of the day, weekly ones included; split into the goals\ndue today (\u0060DailyGoals\u2026Today\u0060: daily and \u0022daily until done\u0022) and this week\u0027s (\u0060WeeklyGoals\u2026Today\u0060) it reads\nlike ChildDay and the child\u0027s \u0060today\u0060 (B-1640), and both parts add up to it."
       },
       "GlanceHomework": {
         "required": [
