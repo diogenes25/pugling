@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/turmspiel, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/turmspiel, rolle/student]
 aliases: [Lagerhaus, Wort-Lebensdauer]
-status: geschaetzt
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: M
@@ -11,6 +11,7 @@ vertragsbruch: nein
 quelle: Chat mit dem Vater, 2026-12-10 (Turmspiel-Wünsche)
 grund: ""
 ersetzt_durch: []
+nachgeschaut: ""
 wartet_auf: ""
 ---
 
@@ -74,3 +75,23 @@ länger als fallen gelassene.
 - **2026-12-10** — angelegt; Entscheidungen 1, 2 und 4 vom Vater im Chat.
 - **2026-12-10** — `ausformuliert` → `gegrillt` → `geschaetzt`: Der Vater hat die Vorschläge zu den offenen Punkten
   übernommen (Entscheidungen 3, 5, 6); Sprint 203.
+- **2026-12-10** — `in-arbeit` → `abgenommen` (Sprint 203). Commits `df8df8c7` (Bau), `4d460be3` (Zelt unverdreht,
+  Ring-/Wegtests), `b39481da` (Smoke-Laufprobe sucht Feld rechts und oben – lief je nach Last ins Zelt),
+  `8e1bb81f` (AK 5: Schild über dem Zelt; vorher nur HUD-Zeile).
+  AK 1 → `test_every_map_has_its_store_on_the_free_spot_nearest_to_its_middle`, `test_a_store_spot_on_or_beside_a_road_is_not_free`
+  (Proben Lichtung/Schlucht verschoben, Wegabstand 0 → rot); Smoke `_check_store`: je Karte erreichbar aus ≥ 4 Richtungen
+  (gemessen 7/7/7/8). Plätze: Lichtung (22,5|15,5), Flussfurt (16|20,5), Burgberg (26,5|20), Schlucht (24|20,5).
+  AK 2 → `test_a_stored_word_never_expires_and_never_blinks` (Probe `INF`→300 → rot); Smoke: eingelagert, eine Stunde
+  vorgespult, Wort da. AK 3 → `test_a_full_store_takes_nothing_more_and_a_freed_place_takes_again` (2 Proben rot);
+  Smoke „volles Lager – daneben abgelegt“. AK 4 → `test_a_laid_word_lasts_sixty_seconds`, `test_a_dropped_word_lasts_thirty_seconds`
+  (Probe 90 → rot). AK 5 → Smoke „Schild über dem Zelt“ (Probe Schild in HUD-Ecke → rot genau dort).
+  Entscheidung 4/6 → `test_a_run_starts_with_four_store_places`, `test_the_places_stand_evenly_on_a_ring…` (Proben rot).
+  Regeltests 148/0 (`run_tests.gd`), `smoke_level` 0 Abweichungen und 0 Engine-Fehler, `smoke_screens` 0,
+  `smoke_writing` 0, `tests/smoke_export.sh` grün (alle drei exit 0) auf `8e1bb81f`. Reviewer: **frischer
+  Review-Agent über den Diff** (reine Spieländerung, kein `pugling-reviewer`); seine Funde sind in `4d460be3` behoben,
+  Rest als B-1625–B-1628 bzw. in B-1624 notiert.
+  **Rollengang** im Emulator: Lichtung – „quay“ aufgehoben, im Zelt „„quay“ einlagern“, Log `eingelagert 'quay'`,
+  „Lager 1/4“; später wieder herausgeholt. Flussfurt – Zelt am linken Ufer erreicht, „in my view“ eingelagert, über die Aufheben-Liste wieder
+  herausgenommen. Schild „Lager 0/4“ über dem Zelt auf `8e1bb81f` gesehen. Befunde:
+  [B-1626](B-1626-turmspiel-lagerschild-auf-tragkraft-leiste.md) (Wortschild auf der Tragkraft-Leiste),
+  [B-1628](B-1628-turmspiel-lager-flussfurt-dicht-am-turm.md) (Flussfurt: Lager dicht am Turm, Frage).

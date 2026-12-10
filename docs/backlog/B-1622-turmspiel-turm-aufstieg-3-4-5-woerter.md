@@ -11,7 +11,7 @@ vertragsbruch: nein
 quelle: Chat mit dem Vater, 2026-12-10 (Turmspiel-Wünsche)
 grund: ""
 ersetzt_durch: []
-wartet_auf: ""
+wartet_auf: "Vater"
 ---
 
 # B-1622 · Turmspiel: Türme steigen nach 3, dann 4, dann 5 … Wörtern auf
@@ -65,3 +65,10 @@ und jeder weitere Aufstieg soll ein Wort mehr kosten, damit es mit der Zeit ansp
 
 - **2026-12-10** — angelegt; Regel vom Vater im Chat, damit direkt `gegrillt`.
 - **2026-12-10** — `gegrillt` → `geschaetzt` (Entscheidung 3 als Vorschlag übernommen); Sprint 203.
+- **2026-12-10** — Sprint 203: **angehalten vor dem Bau**, nichts gebaut. Mit „Stufe + 2“ braucht ein Turm auf Stufe 1
+  drei Wörter, eine Runde gilt aber erst ab `UpgradePointsNeeded = 20` Punkten
+  (`backend/Pugling.Api/Services/Student/TowerGameService.Upgrade.cs:17`), und ein Wort aus dem Gedächtnis bringt 5 –
+  drei Wörter bringen höchstens 15. Der erste Aufstieg wäre damit unmöglich. Die Story sagt nichts zu den Punkten,
+  also keine Wahl ohne den Vater. **Frage an den Vater:** Soll die Punkte-Schwelle mit der Wortzahl mitwachsen
+  (z. B. 5 × Wörter, also 15/20/25), fest bei 20 bleiben (dann zählt erst das vierte Wort) oder anders?
+  Keine Suite, kein Reviewer, kein Format-Lauf, weil kein Code entstand.

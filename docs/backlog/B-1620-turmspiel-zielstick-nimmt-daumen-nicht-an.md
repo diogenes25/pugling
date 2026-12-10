@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/turmspiel, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/turmspiel, rolle/student]
 aliases: [Zielstick bleibt unten rechts]
-status: geschaetzt
+status: abgenommen
 prio: P1
 art: Defekt
 groesse: S
@@ -12,6 +12,7 @@ quelle: Chat mit dem Vater, 2026-12-10 (Turmspiel-Wünsche)
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
+nachgeschaut: ""
 wartet_auf: ""
 ---
 
@@ -88,3 +89,23 @@ Ein abgewiesener Daumen ist für das Kind unsichtbar: kein Ring, kein Schuss, ke
 - **2026-12-10** — angelegt nach Code-Sichtung; Symptom vom Vater bestätigt („Ring bleibt unten rechts“).
 - **2026-12-10** — `ausformuliert` → `gegrillt` → `geschaetzt`: Der Vater hat alle Vorschläge als Antwort übernommen
   (Entscheidungen 1–6); Sprint 203.
+- **2026-12-10** — `in-arbeit` → `abgenommen` (Sprint 203). Commits `88280147` (Bau), `4d460be3` (Review-Fixes:
+  abgebrochener Finger feuert nicht, Laufstick nimmt keinen Finger auf einem Knopf).
+  AK 1 → `test_a_thumb_just_beside_a_button_aims`, `test_a_touch_on_a_button_never_aims`; Probe `grow(8)` → rot.
+  AK 2 → `test_every_point_across_the_screen_belongs_to_exactly_one_stick`; Probe `LEFT_SHARE` verschoben → rot.
+  AK 3 → `test_a_new_finger_on_the_right_takes_over_a_hanging_one`, `…_leaves_the_walking_thumb_alone`,
+  `test_a_canceled_touch_fires_nothing_and_frees_the_stick`; Proben Übernahme raus / `canceled` raus → rot.
+  AK 4 → `test_a_turned_away_finger_names_its_reason`; Probe „Knopf“→„Taste“ → rot. Knopfzone links:
+  `test_a_tap_on_a_button_in_the_left_half_does_not_walk`, Probe → rot; Knopf-Lage
+  `test_the_bottom_buttons_leave_one_button_width_free_beside_the_aim_corner`, Probe → rot. Alle 7 Proben in
+  `game/tests/rote_probe.sh`.
+  Regeltests 148/0 (`run_tests.gd`), `smoke_level` 0 Abweichungen und 0 Engine-Fehler, `smoke_screens` 0,
+  `smoke_writing` 0, `tests/smoke_export.sh` grün (alle drei exit 0) auf `8e1bb81f`. Reviewer: **frischer
+  Review-Agent über den Diff** (reine Spieländerung, kein `pugling-reviewer`); seine Funde sind in `4d460be3` behoben,
+  Rest als B-1625–B-1628 bzw. in B-1624 notiert.
+  **Rollengang** im Emulator `pl-test` (1080×2400) gegen eine Wegwerf-API (:5281, Kopie von
+  `pugling.db.bak-auto-20261210-121849`): Wischer knapp rechts der Mitte (x 1240/2400), oben rechts und in der
+  Zielecke zeigen Ring und Ziellinie unter dem Finger; Tipp auf Pause und Aufheben-Liste loggt
+  `zielstick … Knopf`. Nicht am Gerät: die Übernahme durch einen zweiten Finger (`adb input` kann kein Multitouch) –
+  nur Regeltest; bleibt für die nächste Handy-Runde mit dem Vater. Befund: Knöpfe ragen bei 1600 Breite in die linke
+  Hälfte → [B-1625](B-1625-turmspiel-knoepfe-ragen-in-die-linke-haelfte.md) (Frage).
