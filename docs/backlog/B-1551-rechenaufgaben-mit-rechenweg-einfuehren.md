@@ -12,6 +12,7 @@ quelle: B-1548
 grund: ""
 wartet_auf: "Vater: Datenlauf Kapitel III an der echten DB – scripts/rechenweg-kapitel3-2026-12-06.ps1 nach dem Heimnetz-Neustart (AK 8)"
 ersetzt_durch: []
+nachgeschaut: "2026-12-09"
 ---
 
 # B-1551 · Rechenaufgaben führen mit Rechenweg ein – im Editor, in Friedrichs Lern-Runde und für Kapitel III
@@ -225,3 +226,7 @@ fünf Aufrufer und zwei Leser für Dosis und Planer hat, die je einzeln entschie
   - Vater: Regressionszeuge.
 
   **abgenommen.** Offen ist der Datenlauf an der echten DB, siehe `wartet_auf`.
+- **2026-12-09** — Nachschau (Retro Nachtlauf a, [pm-sitzung-2026-12-09-a.md](../pm-sitzung-2026-12-09-a.md)): an einer Kopie
+  der echten DB ist der Datenlauf angekommen – die Übungen 142–145 (Kapitel III) tragen in 50 von 50 Aufgaben einen
+  Rechenweg; Friedrichs Pos. 211 zeigt „0 von 13 eingeprägt“ (Einführungskarten stehen an), der Abschlusstest (Stufe 2,
+  4 Aufgaben) lief ohne Rechenweg und bestand. Eine Einführungskarte selbst habe ich nicht im Browser geöffnet. Kein Fund.

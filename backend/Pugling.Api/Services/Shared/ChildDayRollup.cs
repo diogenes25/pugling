@@ -21,7 +21,8 @@ public sealed record ChildPlanDay(StudyPlan Plan, DayOverview Overview);
 /// the rewards are unlocked.</param>
 /// <param name="RewardsUnlocked">Enough reward goals are met (<see cref="PositionProgressService.RewardsUnlockedBy"/>, B-1562):
 /// the daily chest may be earned.</param>
-/// <param name="Positions">The positions of all plans, plan by plan in the server's order.</param>
+/// <param name="Positions">The positions of all plans, plan by plan in the server's order - except that positions preparing a
+/// planned class test come first (B-1563).</param>
 /// <param name="RewardGoalsTotal">How many reward goals the day has (the list behind <paramref name="RewardsUnlocked"/>).</param>
 /// <param name="RewardGoalsMet">Of those, the goals met.</param>
 /// <param name="RewardCadence">Their kind (<see cref="PositionProgressService.RewardCadence"/>).</param>

@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/training, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/training, rolle/student]
 aliases: []
-status: in-arbeit
+status: abgenommen
 prio: P1
 art: Wunsch
 groesse: "M"
@@ -12,6 +12,7 @@ quelle: "Friedrich-Testdurchlauf 2026-12-08 (Kopie der DB, API-Seite)"
 unverifiziert: false
 grund: ""
 ersetzt_durch: []
+nachgeschaut: ""
 ---
 
 # B-1563 · Tagespflicht je Tag deckeln; vor einer Klassenarbeit die Generalprobe nach oben
@@ -119,3 +120,24 @@ Gemessen in Debug an `e6526b9a + Arbeitsbaum geändert`, 2026-12-08 16:04 (V8 na
   - Offen: Review (`pugling-reviewer`), Rollengang gegen die Kopie, Test-Tor über die ganze Suite.
 - **2026-12-09** — Review (`pugling-reviewer`): kein Blocker. Eingearbeitet: Doku nennt jetzt ehrlich „geplant und noch voraus“ (das Fenster prüft B-752 beim Anlegen der Positionen, nicht die Sortierung); zwei Grenzfälle ergänzt – Termin heute → `A_test_dated_today_is_no_longer_ahead_and_does_not_lift` (Mutante `>=` → red), abgesagte Arbeit → `A_cancelled_test_does_not_lift_its_position` (Mutante ohne Statusfilter → red, zusammen mit „Written“). Alle Leser von `ChildDayRollup.Positions` gelesen: ordnungsunabhängig (HashSets/Zählung); `ChildQueueService.Ordered` sortiert stabil, Vorbereitung rückt nur bei gleichem Preis und Fach nach vorn. Bewusst nicht gebaut: Fensterprüfung in der Sortierung, Test über Queue/Bonus-Pfade.
 - **2026-12-09** — Rollengang: nicht an der Kopie gelaufen. Friedrichs Contrôle war am 8.12.; heute hat die Kopie keine geplante Klassenarbeit mit Vorbereitung, die Liste bliebe ohnehin unverändert. Maschinell belegt nur durch die fünf Integrationstests; ein Mensch müsste vor der nächsten Klassenarbeit prüfen, dass die Vorbereitung oben steht.
+- **2026-12-09** — Rollengang an der Kopie: Friedrichs Mathe-Klassenarbeit (Nr. 6, 16.12., Bündel 142–145) startete
+  am 9.12., aber alle vier Übungen standen schon im Plan 19 – B-752 legte darum keine Vorbereitungs-Position an, und
+  `PreparationFirstAsync` hob nichts (Französisch führte den Tag). Gegenprobe mit einer Arbeit, deren Übung nicht im
+  Plan stand (Vater legt „Rollengang: Petit contrôle Unité 6“ für den 12.12. mit Fenster 3 an): Position 270 entsteht
+  (Tagespflicht bis 11.12., `SourceKlassenarbeitId` 8), steht in `today.positions` an erster Stelle und im Pfad als
+  „Abschnitt 1 … START“, Link „als Nächstes dran“.
+- **2026-12-09** — `pugling-reviewer` bestätigt den Befund als Lücke von AK 2 (zwei Lesarten von „Klausurstoff“: die
+  Kappe liest die Bündel-Mitgliedschaft samt Fenster, die Sortierung nur `SourceKlassenarbeitId`; B-752 selbst zählt
+  Bündel-Übungen im Plan zur Vorbereitung, `ClassTestPrepService.SummaryAsync`). Gezählter Review-Fund 1 dieses Sprints,
+  sofort behoben (`a1f3c5c0`): angehoben wird zusätzlich eine Position mit heutiger Tagespflicht, deren Übung (oder
+  Ziel-Übung eines Aufbaupfads) im Bündel einer geplanten Arbeit ihres Fachs mit offenem Fenster liegt; die Regel lebt
+  an einer Stelle (`PositionPlayService.ClassTestBundlesInWindowAsync`, auch von `NewContentFirstAsync` gelesen). Freie
+  und wöchentliche Positionen bleiben unten. Belege → `backend/Pugling.Api.Tests/VorbereitungObenTests.cs`
+  `A_daily_position_whose_exercise_is_in_an_open_bundle_stands_on_top` (M1), `A_bundle_position_without_a_daily_duty_is_not_lifted`
+  (M3), `A_bundle_test_of_another_subject_does_not_lift` (M4), `A_bundle_test_outside_its_window_does_not_lift` (M5) – alle
+  rot; Doku `ChildDayRollup.Positions` nachgezogen. Nach dem Fix an der Kopie (Neustart, Stand 10.12.): Mathe Pos. 211
+  steht in `today.positions` vorn, im Browser „Kapitel III · Scheitelpunktform …, als Nächstes dran“.
+- **2026-12-09** — Abnahme. Teil 2 wie vom Vater entschieden (Variante a, Fenster aus B-752: 7 Tage oder je Arbeit
+  einstellbar; die „3 Tage“ aus Entscheidung 2 sind Daten, nicht Code). Suite `dotnet test Pugling.sln -c Release` 3446 grün (exit 0, an `5e6c952d`), Vitest 1885 grün (166 Dateien), `tsc -b` sauber, E2E `lernkarte-leichter`, `truhe`, `zwei-faecher` 3 passed. Mutanten K1, M1, M3, M4, M5 rot.
+  Commits `f002c9c9`, `f7c5b5b9`, `cefb46a4`, `a1f3c5c0`. Offen bleibt nur Zusatzentscheidung 3 (Tagestest fragt
+  bekannte fällige Karten ungekappt) – bewusst, kein Teil der AKs. **Abgenommen.** Protokoll [pm-sitzung-2026-12-09-a.md](../pm-sitzung-2026-12-09-a.md).

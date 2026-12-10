@@ -793,15 +793,31 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
         var plan = await db.StudyPlans.AsNoTracking().Where(s => s.Id == pos.StudyPlanId)
             .Select(s => new { s.ChildId, s.SubjectId }).FirstOrDefaultAsync(ct);
         if (plan?.SubjectId is not { } subjectId) return false;
-        var tests = await db.Klassenarbeiten.AsNoTracking()
-            .Where(k => k.ChildId == plan.ChildId && k.SubjectId == subjectId && k.Status == KlassenarbeitStatus.Planned
-                && k.ScheduledDate > day)
-            .ToListAsync(ct);
-        var open = tests.Where(k => ClassTestPrepService.InWindow(k, day, classTestPrep.Value.DefaultWindowDays))
-            .Select(k => k.Id).ToList();
-        if (open.Count == 0) return false;
-        var bundle = await ClassTestBundle.ExerciseIdsAsync(db, open, ct);
-        return bundle.Contains(pos.ExerciseId) || bundle.Contains(PlayedExerciseId(pos, day));
+        var bundles = await ClassTestBundlesInWindowAsync(plan.ChildId, day, ct);
+        return bundles.TryGetValue(subjectId, out var bundle)
+            && (bundle.Contains(pos.ExerciseId) || bundle.Contains(PlayedExerciseId(pos, day)));
+    }
+
+    /// <summary>
+    /// The class-test material of the child on <paramref name="day"/>, by subject (B-1563): the bundle exercises (direct and
+    /// via tags, <see cref="ClassTestBundle"/>) of every planned test whose preparation window is open
+    /// (<see cref="ClassTestPrepService.InWindow(Klassenarbeit, DateOnly, int)"/>). The one reading of "this is what the
+    /// next test asks" for the learn engine (new contents first) and the child's day (preparation on top), so both judge
+    /// the same positions. Subjects without such a test are absent.
+    /// </summary>
+    public async Task<IReadOnlyDictionary<int, HashSet<int>>> ClassTestBundlesInWindowAsync(int childId, DateOnly day,
+        CancellationToken ct)
+    {
+        var tests = (await db.Klassenarbeiten.AsNoTracking()
+                .Where(k => k.ChildId == childId && k.SubjectId != null && k.Status == KlassenarbeitStatus.Planned
+                    && k.ScheduledDate > day)
+                .ToListAsync(ct))
+            .Where(k => ClassTestPrepService.InWindow(k, day, classTestPrep.Value.DefaultWindowDays))
+            .ToList();
+        var bundles = new Dictionary<int, HashSet<int>>();
+        foreach (var bySubject in tests.GroupBy(k => k.SubjectId!.Value))
+            bundles[bySubject.Key] = [.. await ClassTestBundle.ExerciseIdsAsync(db, bySubject.Select(k => k.Id).ToList(), ct)];
+        return bundles;
     }
 
     // Reviewed on the learning day (German time, B-730): the stored instant is UTC.

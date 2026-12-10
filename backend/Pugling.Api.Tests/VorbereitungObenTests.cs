@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,11 +11,12 @@ namespace Pugling.Api.Tests;
 /// is what "next" points at. The order is the server's (the client groups by subject and keeps it). Plan A is older and
 /// holds an ordinary position, plan B holds the preparation position: without the rule A's position would come first.
 /// </summary>
-public class VorbereitungObenTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
+public class VorbereitungObenTests(PuglingWebAppFactory factory) : IClassFixture<PuglingWebAppFactory>
 {
     private const string ChildPin = "5918";
 
-    private sealed record Setup(HttpClient Child, int ChildId, int OrdinaryPositionId, int PreparingPositionId, int PreparingPlanId);
+    private sealed record Setup(HttpClient Child, int ChildId, int OrdinaryPositionId, int PreparingPositionId, int PreparingPlanId,
+        int PreparingExerciseId);
 
     private async Task<Setup> SetupAsync()
     {
@@ -35,7 +35,7 @@ public class VorbereitungObenTests(WebApplicationFactory<Program> factory) : ICl
             // Plan A is the older one, so it leads the day when nothing prepares a test.
             a.StartDate = b.StartDate.AddDays(-1);
         });
-        return new Setup(await TestApi.ChildAsync(factory, childId, ChildPin), childId, posA, posB, planB);
+        return new Setup(await TestApi.ChildAsync(factory, childId, ChildPin), childId, posA, posB, planB, exerciseB);
     }
 
     private void AttachTest(Setup s, KlassenarbeitStatus status, int daysAhead)
@@ -55,6 +55,25 @@ public class VorbereitungObenTests(WebApplicationFactory<Program> factory) : ICl
             db.PlanPositions.Single(p => p.Id == s.PreparingPositionId).SourceKlassenarbeitId = k.Id;
         });
     }
+
+    // The bundle was already in the plan (B-752 makes no position then): a planned test of the plan's subject `daysAhead`
+    // from today whose bundle holds plan B's exercise, without any SourceKlassenarbeitId.
+    private void BundleTest(Setup s, int daysAhead, bool sameSubject = true) => Write(db =>
+    {
+        var today = factory.Services.GetRequiredService<LearningDay>().Today;
+        var planSubject = db.StudyPlans.Single(p => p.Id == s.PreparingPlanId).SubjectId;
+        var k = new Klassenarbeit
+        {
+            ChildId = s.ChildId,
+            Title = "Probe",
+            SubjectId = sameSubject ? planSubject : db.Subjects.First(x => x.Id != planSubject).Id,
+            ScheduledDate = today.AddDays(daysAhead),
+            Status = KlassenarbeitStatus.Planned,
+        };
+        db.Klassenarbeiten.Add(k);
+        db.SaveChanges();
+        db.KlassenarbeitExercises.Add(new KlassenarbeitExercise { KlassenarbeitId = k.Id, ExerciseId = s.PreparingExerciseId });
+    });
 
     private void Write(Action<PuglingDbContext> change)
     {
@@ -106,6 +125,40 @@ public class VorbereitungObenTests(WebApplicationFactory<Program> factory) : ICl
     {
         var s = await SetupAsync();
         AttachTest(s, KlassenarbeitStatus.Cancelled, 3);
+        Assert.Equal([s.OrdinaryPositionId, s.PreparingPositionId], await OrderAsync(s));
+    }
+
+    // Review finding 2026-12-09 (Friedrich's maths test: all bundle exercises were in the plan, nothing was lifted).
+    [Fact]
+    public async Task A_daily_position_whose_exercise_is_in_an_open_bundle_stands_on_top()
+    {
+        var s = await SetupAsync();
+        BundleTest(s, 3);
+        Assert.Equal([s.PreparingPositionId, s.OrdinaryPositionId], await OrderAsync(s));
+    }
+
+    [Fact]
+    public async Task A_bundle_position_without_a_daily_duty_is_not_lifted()
+    {
+        var s = await SetupAsync();
+        BundleTest(s, 3);
+        Write(db => db.PlanPositions.Single(p => p.Id == s.PreparingPositionId).Cadence = GoalCadence.None);
+        Assert.Equal([s.OrdinaryPositionId, s.PreparingPositionId], await OrderAsync(s));
+    }
+
+    [Fact]
+    public async Task A_bundle_test_outside_its_window_does_not_lift()
+    {
+        var s = await SetupAsync();
+        BundleTest(s, 30);
+        Assert.Equal([s.OrdinaryPositionId, s.PreparingPositionId], await OrderAsync(s));
+    }
+
+    [Fact]
+    public async Task A_bundle_test_of_another_subject_does_not_lift()
+    {
+        var s = await SetupAsync();
+        BundleTest(s, 3, sameSubject: false);
         Assert.Equal([s.OrdinaryPositionId, s.PreparingPositionId], await OrderAsync(s));
     }
 }
