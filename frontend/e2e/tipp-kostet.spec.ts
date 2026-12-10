@@ -62,6 +62,8 @@ test("Tipp kostet: der Sohn holt ihn, der Vater sieht die halbe Buchung", async 
 
   // 1. Knopf ja, Text nein.
   const knopf = sohn.getByRole("button", { name: "💡 Tipp", exact: true });
+  // B-1600: die Kosten beschreiben den Knopf schon vor dem Drücken.
+  await expect(knopf).toHaveAccessibleDescription("Kostet die Hälfte der Münzen");
   await expect(knopf).toBeVisible();
   await expect(sohn.getByText(bedeutung)).toHaveCount(0);
 

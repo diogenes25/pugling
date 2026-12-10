@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ApiError, api } from "../lib/api";
@@ -112,6 +112,9 @@ export function SohnPractice() {
   const [nacharbeit, setNacharbeit] = useState<{ round: number; done: number; total: number } | null>(null);
   // B-1567: ist in dieser Runde schon eine Karte ans Ende zurückgekommen? Der Hinweis dazu steht einmal je Runde, nicht je Karte.
   const [wiederholt, setWiederholt] = useState(false);
+  // B-1570: fiel der erste Hinweis mit einem Blatt zusammen, sagt ihn dessen Ansage mit – die Hinweis-Region schweigt dann,
+  // sonst füllten sich zwei `polite`-Regionen im selben Render, und Screenreader verlieren gelegentlich eine.
+  const [hinweisImToast, setHinweisImToast] = useState(false);
   const { buchbezug, stufe } = useRundenKopf(planId, positionId);
   // B-223: der Tipp der aktuellen Karte, erst auf Anfrage vom Server (`null` = nicht geholt); Tempo-Modus (persistiert)
   // blendet eine Countdown-Leiste ein.
@@ -255,6 +258,7 @@ export function SohnPractice() {
     setCombo(0);
     setGeprueft({ richtig: 0, gesamt: 0 });
     setWiederholt(false);
+    setHinweisImToast(false);
     // Die Sperre nach dem letzten Blatt gilt der alten Runde: sonst schluckte sie den ersten Tipp der neuen (B-598 – seit
     // die Lernkarte ein Blatt zeigt, endet eine Kennenlern-Runde auf einem).
     ruheBis.current = 0;
@@ -286,6 +290,7 @@ export function SohnPractice() {
         // Folge; die Runde hier hat ihre Karten schon geladen und hängt dieselbe Karte an – als Wiederholung, nicht als neu.
         // B-643: eine leichter geschaltete Lernkarte kommt als GANZE Lernkarte wieder – also in ihrer Form vor dem Schalten.
         const urKarte = vorDemSchalten.current.get(idx) ?? card;
+        const ersterHinweis = !!outcome?.repeatsAtEnd && !wiederholt;
         if (outcome?.repeatsAtEnd) {
           setCards((prev) => [...prev, { ...urKarte, introduction: false }]);
           setWiederholt(true);
@@ -353,6 +358,12 @@ export function SohnPractice() {
             : feedback.misspelled ? `${t("test.misspelled")}. ${absage}` : absage);
           setPhase("blatt");
         }
+        // B-1570: der erste Hinweis geht mit der Ansage des Blatts hinaus (siehe `hinweisImToast`); ohne Blatt sagt ihn seine
+        // eigene Region.
+        if (ersterHinweis && halted) {
+          setToast((cur) => (cur ? `${cur} ${t("practice.repeatsHint")}` : t("practice.repeatsHint")));
+          setHinweisImToast(true);
+        }
         // feedback.kind === "none": kein Outcome ODER eine Anzeigenurstufe (ShowBoth) - kein Urteil, kein Blatt.
       } catch (e) {
         if (e instanceof ApiError && e.code === "plan_inactive") {
@@ -412,6 +423,21 @@ export function SohnPractice() {
    * weitergetippte Buchstaben nicht ins Leere gehen.
    */
   const fokusNachTipp = useRef(false);
+  // B-1600: die Kosten beschreiben den Knopf, bevor das Kind ihn drückt (B-223 AK 8) – sichtbar stehen sie erst danach.
+  const tippKostenId = useId();
+  /*
+   * B-1600: scheitert der Abruf, bleibt der Knopf für einen zweiten Versuch stehen – aber er war gesperrt, und der Browser hat
+   * den Fokus auf <body> fallen lassen. Er kommt zurück, sobald die Sperre fällt.
+   */
+  const tippKnopf = useRef<HTMLButtonElement>(null);
+  const fokusNachFehlschlag = useRef(false);
+  useEffect(() => {
+    if (action.busy || !fokusNachFehlschlag.current) return;
+    fokusNachFehlschlag.current = false;
+    // Nur wenn der Fokus wirklich gefallen ist: wer inzwischen ins Antwortfeld getippt hat, bleibt dort.
+    const aktiv = document.activeElement;
+    if (aktiv === null || aktiv === document.body) tippKnopf.current?.focus();
+  }, [action.busy]);
   useEffect(() => {
     if (!fokusNachTipp.current || hintText === null) return;
     fokusNachTipp.current = false;
@@ -558,6 +584,7 @@ export function SohnPractice() {
         // Ein 404 heißt, Karte und Server sind sich über `hasHint` uneins – dafür ein Satz des Kindes statt des englischen
         // Serversatzes; alles andere (Netz, Plan beendet) sagt `errorMessage`.
         setToast(e instanceof ApiError && e.status === 404 ? t("practice.hintFailed") : errorMessage(e));
+        fokusNachFehlschlag.current = true;
       }
     });
   }
@@ -614,7 +641,8 @@ export function SohnPractice() {
           {/* B-1567: einmal je Runde, ab der ersten zurückkommenden Karte – das Blatt nennt das Wort, dies den Grund, warum
               „noch N“ nicht sinkt. Die Live-Region steht immer da und trägt den Text nur bedingt (B-134); leer ist sie
               `sr-only`, sonst kostet sie jede Karte einen Abstand der Spalte. */}
-          <div className={wiederholt ? "sub" : "sr-only"} role="status" data-testid="wiederholung-hinweis">{wiederholt ? t("practice.repeatsHint") : null}</div>
+          <div className={wiederholt ? "sub" : "sr-only"} role="status" aria-live={hinweisImToast ? "off" : "polite"}
+            data-testid="wiederholung-hinweis">{wiederholt ? t("practice.repeatsHint") : null}</div>
         </>
       }
       anweisung={t(form.anweisung)}
@@ -647,8 +675,11 @@ export function SohnPractice() {
               </>
             )
             : phase !== "blatt" && (
-              <button type="button" className="btn ghost small" style={{ marginTop: 6 }} disabled={action.busy}
-                onClick={() => holeTipp(card)}>{t("practice.hint")}</button>
+              <>
+                <button ref={tippKnopf} type="button" className="btn ghost small" style={{ marginTop: 6 }} disabled={action.busy}
+                  aria-describedby={tippKostenId} onClick={() => holeTipp(card)}>{t("practice.hint")}</button>
+                <span id={tippKostenId} hidden>{t("practice.hintCost")}{zaehltNicht}</span>
+              </>
             )
         )}
         /* ShowBoth (B-96): eine freie Anzeigestufe zeigt beide Seiten sofort – der Server meldet das über

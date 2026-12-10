@@ -110,7 +110,7 @@ Grund für eine längere Runde zusammen mit dem Blatt – und landet nach einem 
   (`VaterLernstand.tsx:245-246/492-493`) → behoben, rote Probe erwartet 2, gemessen 2 → **zählt (Sprint 1: 1)**. 🟡-Nebenfund
   außerhalb des Diffs (`VaterAuswertung.tsx:444-445`) → **B-1673** (`idee`, ohne Zählung). 🟢 Anführungszeichen behoben (ohne
   Zählung); 🟢 Titel roh nicht verfolgt (enthalten praktisch nie `$`).
-- **Verifikation:** Vitest 1929/1929 (vor dem Review-Fix; Nachlauf unten), `tsc -b` und ESLint sauber, E2E `rueckmeldung`,
+- **Verifikation:** Vitest 1929/1929 (vor dem Review-Fix; Nachlauf unten), `tsc -b` sauber (ESLint ist im Projekt nicht eingerichtet; die frühere Fassung dieser Zeile nannte es fälschlich), E2E `rueckmeldung`,
   `meldung-berechtigt`, `formel`, `nacharbeit-bis-erledigt`, `schwache-woerter-zuweisen`, `responsive-vater` 8/8 (Ports 5233/5183).
 
 **Fund-Zähler Sprint 1:** 1
@@ -140,3 +140,34 @@ die es nicht gibt.
 gemessen 4 rot, 2 grün. Übrige Suite 1940 grün.
 
 **Fund-Zähler Sprint 3:** 0
+
+## Iteration Sprint 1 — Abschluss
+
+- **Mutanten-Probe** (nach dem Review-Fix, 26 Mutanten, Vitest): 26/26 rot, Grundlinie nach dem Zurückspielen grün. Tabelle je
+  Story im Verlauf.
+- **Vitest** voll: 1940 grün, 4 rot – genau die vier roten Proben von Sprint 3 (B-1420, Fix noch nicht drin); `tsc -b` sauber.
+- **Rollengang maschinell** (Server von Playwright nach der letzten Änderung gestartet, Ports 5233/5183): `formel` (2),
+  `meldung-berechtigt`, `nacharbeit-bis-erledigt`, `responsive-vater` (2), `rueckmeldung`, `schwache-woerter-zuweisen` passed –
+  zusammen mit den Sprint-2-Specs 15 passed, namentlich gelesen.
+- **Abgenommen:** B-1670 (`c8468cd1`), B-1603 + B-1480 + B-1611 (`b8da1243`, ein Commit: dieselben Zeilen).
+
+**Fund-Zähler Sprint 1 (Ende):** 1
+
+## Iteration Sprint 2 — umgesetzt
+
+- **B-1600:** Kosten als Beschreibung (`aria-describedby` auf ein `hidden`-Element), Fokus nach einem Fehlschlag zurück auf
+  „Tipp“. **B-1570** (Punkte 2, 3): erster Wiederholungs-Hinweis reist mit der Toast-Ansage, die Hinweis-Region schweigt
+  solange; E2E warten nach „Weiter“ auf das Verschwinden des Blatts.
+- **Rote Probe:** erwartet 4 rot + 1 grün (Gegenfall „ohne Blatt“), gemessen 4 rot + 1 grün.
+- **Funde mit Zählung:** (1) der Fokus-Test war vor dem Fix grün (happy-dom nimmt dem gesperrten Knopf den Fokus nicht) →
+  umgeschrieben; (2) unvorhergesagter Bestandstest „räumt den Tipp beim Wechsel“ fand die neue Beschreibung → auf `div.sub`
+  eingeengt. `SohnPractice.test.tsx:530` war vorhergesagt (ohne Zählung).
+- **Review `frontend-reviewer`:** keine 🔴/🟡. 🟢 „Rückgabe zieht den Fokus auch von einem anderen Feld weg“ → behoben, nur bei
+  Fokus auf `<body>`, plus Gegenfall-Test (ohne Zählung); 🟢 Story-Text `sr-only` → `hidden` korrigiert; 🟢 StrictMode in den
+  neuen Fällen nicht übernommen (der Effekt startet mit `false`, ein doppelter Lauf ist ein No-op – nachgeprüft im Review).
+- **Mutanten-Probe** (9 Mutanten): 9/9 rot. T4 kam zuerst als „unklar“ (die Mutante ließ ein leeres `if` stehen, Syntaxfehler)
+  → als `void 0;` neu gemessen: rot. Grundlinie grün.
+- **Verifikation:** `SohnPractice.test.tsx` 81/81, `tsc -b` sauber; E2E `tipp-kostet`, `lernkarte-leichter` nach dem 🟢-Fix
+  passed, `sprint-82-rollengang` (5) davor passed (der Fix berührt nur den Fehlschlag-Pfad, den die Spec nicht fährt).
+
+**Fund-Zähler Sprint 2 (Ende):** 2
