@@ -172,6 +172,9 @@ This is the entry condition for `abgenommen`; autonomous mode does not relax it.
   nothing more. No invented O-Ton.
 - Prefer a machine walk where possible: a Playwright spec against the real UI and server is the walk,
   and it repeats. It cannot judge feel, and broken-server states belong at component level.
+- If the change shows rows that an import writes (WebUntis, seed), add one look at those rows on the
+  DB copy: test factories fill every field, imported rows often leave some empty (Nachtlauf c 2026-12-09:
+  every imported school homework had no subject, so two rows got the same button name).
 - If the walk cannot run (no server, no browser), record that: one `## Verlauf` line per affected story
   naming what was verified instead and what a human still has to click.
 

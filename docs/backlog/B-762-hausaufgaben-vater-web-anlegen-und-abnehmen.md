@@ -12,6 +12,7 @@ quelle: "B-687"
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
+nachgeschaut: 2026-12-10
 wartet_auf: ""
 ---
 
@@ -96,3 +97,5 @@ Die gesamte Oberfläche; das Backend (B-760, B-761) liefert die Wege.
   Rückfrage. Die Liste lädt beim Öffnen des Reiters neu, die Fotos werden nur bei offenem Reiter geholt. E2E `hausaufgabe.spec.ts`
   **1 passed** (anlegen, Abgabe mit zwei Fotos ansehen, zurückgeben, annehmen), Vitest 1646/1646. Die Vater-Fragen 3–5 betreffen
   die Sohn-Karte und die Foto-Grenze, nicht diese Seite. Nach `main` nur zusammen mit B-761/B-763 (Frage 2 im Protokoll).
+- **2026-12-10** — nachgeschaut im Nachtlauf c (Retro): die Dateien liefen erneut durch `frontend-reviewer`; kein neuer Fehler aus
+  dieser Abnahme – die gleichnamigen Knöpfe waren bei B-761 offen benannt, die 🟢 standen in B-1323 (jetzt gebaut).

@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/training, bereich/belohnung, rolle/student, rolle/supervisor, bereich/medien]
+tags: [typ/story, status/abgenommen, bereich/training, bereich/belohnung, rolle/student, rolle/supervisor, bereich/medien]
 aliases: [Foto-Ablage Hausaufgabe]
-status: in-arbeit
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: M
@@ -12,6 +12,7 @@ quelle: "B-687"
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
+nachgeschaut: ""
 wartet_auf: ""
 ---
 
@@ -234,3 +235,17 @@ Nachgesehen am 2026-11-20:
   Ownership-/Rollen-Test, Vater-Texte, „Sende…“, Notiz bei `Done` ausgeblendet. Offen gelassen: Alt-Zeilen einer
   Schul-Hausaufgabe mit Fotos oder in `Submitted` (Löschfrist, Wettlauf mit der Annahme) – die echte DB hat keine (6 Importe, alle
   `Open`, keine Abgabe); kein E2E für den Bestätigungs-Weg; gleichnamige Knöpfe bei zwei Fächern (wie „Abgeben“).
+- **2026-12-10** — Nachtlauf c (`pm-sitzung-2026-12-09-c.md`), Commit `8ee9d15a`. **Abgenommen.** Die drei offen gelassenen Punkte:
+  1. *Alt-Zeilen mit Fotos oder in `Submitted`:* ohne Code geschlossen. Die Kopie der echten DB hat 10 Schul-Hausaufgaben,
+     0 Fotos und keine in `Submitted`. `ImportAsync` schreibt Hausaufgabe und Import in einem `SaveChanges`, und `SubmitAsync`
+     weist eine Schul-Hausaufgabe ab. Kein Weg erzeugt den Zustand.
+  2. *E2E für den Bestätigungs-Weg:* Seed-Naht `SchoolHomeworkSeed` (Schalter `Seed:SchoolHomeworkChild`, nur Playwright) und
+     die neue `e2e/schul-hausaufgabe.spec.ts`: Das Kind bestätigt Mathe, Englisch bleibt offen. Der Vater sieht „vom Kind
+     erledigt“ und keinen Annehmen-Knopf.
+  3. *Gleichnamige Knöpfe:* Jeder Knopf heißt jetzt „<Text>: <Fach>, fällig <Datum>“. Die Kopie zeigte, dass jede importierte
+     Schul-Hausaufgabe ohne Fach kommt, darum nimmt `hausaufgabeName` ersatzweise die erste Textzeile.
+
+  Rollengang: Die E2E fährt den Weg des Sohns und des Vaters (3 passed, mit `hausaufgabe.spec.ts` und
+  `tagesplan-eingriff.spec.ts`). Der Creator ist Regressionszeuge: kein Pfad von ihm im Diff, Suite grün.
+  Mutanten (`mutant-probe.py`, gemessen an `cefb46a4 + Arbeitsbaum geändert`, 2026-12-10 00:41): **22 von 22 rot**, Grundlinie
+  davor und danach grün. Tabelle im Protokoll `pm-sitzung-2026-12-09-c.md`.
