@@ -1381,7 +1381,7 @@ func _camera_follows() -> bool:
 ## Keyboard, joystick and sliding along an obstacle.
 func _check_walking(def: LevelDef) -> void:
 	var hero := _level.hero
-	# The walk needs open ground to the right: on the Lichtung the store's tent stands 3.5 right of the start (B-1621).
+	# The walk needs open ground to the right and up: on the Lichtung the store's tent stands 3.5 right of the start (B-1621).
 	await _stand_at(_free_run(hero.ground, Balance.HERO_SPEED))
 	var start := hero.ground
 	var player := Models.animator(hero.look)
@@ -1420,7 +1420,8 @@ func _check_walking(def: LevelDef) -> void:
 	lifted.position = Vector2(300, 250)
 	_touch(lifted)
 	await _frames(2)
-	_check("Laufen: Joystick links (frei aufgesetzt) bewegt den Helden nach oben", hero.ground.y < from.y - 1.0)
+	_check("Laufen: Joystick links (frei aufgesetzt) bewegt den Helden nach oben (%.1f, %.1f → %.1f, %.1f)" % [from.x, from.y,
+			hero.ground.x, hero.ground.y], hero.ground.y < from.y - 1.0)
 	var rest := hero.ground
 	await _frames(5)
 	_check("Laufen: losgelassener Joystick hält an", hero.ground == rest)
@@ -1693,15 +1694,18 @@ func _stand_at(spot: Vector2) -> void:
 	_note_feedback()
 
 
-## A spot near [param from] with [param length] of open ground to its right.
+## A spot near [param from] with [param length] of open ground to its right and above it.
 func _free_run(from: Vector2, length: float) -> Vector2:
 	var map := _level.get("_map") as MapInfo
 	for ring: int in 12:
 		for k: int in maxi(1, ring * 8):
 			var at := from + Vector2.from_angle(TAU * k / maxf(1.0, ring * 8.0)) * ring
+			# The whole field right of and above the spot: the walk goes right, then the joystick drags the hero up from
+			# wherever the right walk ended, and both are timed, so how far each goes varies with the machine's load.
 			var open := true
 			for step: int in 9:
-				open = open and map.walkable(at + Vector2(length * step / 8.0, 0), Balance.HERO_RADIUS)
+				for up: int in 9:
+					open = open and map.walkable(at + Vector2(length * step / 8.0, -length * up / 8.0), Balance.HERO_RADIUS)
 			if open:
 				return at
 	return from
