@@ -51,7 +51,7 @@ Branch `sprint/203-turmspiel` (Worktree `sprint-203`), ungepusht, nicht gemergt.
 | Story | Stufe | Letzter Commit | Belege | Rollengang |
 |---|---|---|---|---|
 | B-1620 Zielstick | `abgenommen` | `4d460be3` | 7 Regeltests + 7 rote Proben | ja (Emulator; Zwei-Finger-Übernahme nur Regeltest) |
-| B-1622 Turm 3/4/5 | `geschaetzt`, **angehalten** | – | nichts gebaut | nein |
+| B-1622 Turm 3/4/5 | `in-arbeit`, wartet auf Handy-Runde | siehe unten | 2 Integrationstests + 2 Regeltests, 6 rote Proben | Server ja (HTTP), Spiel teilweise (Emulator) |
 | B-1621 Lagerhaus | `abgenommen` | `8e1bb81f` | 9 Regeltests + 10 rote Proben, Smoke-Proben | ja (Lichtung, Flussfurt) |
 | B-1623 Tragkraft | `abgenommen` | `4d460be3` | 4 Regeltests + 4 rote Proben, 3 Smoke-Proben | ja (Lichtung, Flussfurt) |
 
@@ -120,3 +120,13 @@ hier**, damit der Nutzer es zuerst sieht.
 **Bewusst ungedeckt:** `smoke_screens` (bestehende Meldung `Parameter "material" is null` – erst beheben, dann
 zählen: B-1627); Zeichnen selbst (der Smoke prüft, wo das Lagerschild steht, nicht dass es gemalt wird – gesehen im
 Emulator); Zwei-Finger-Gesten am Gerät.
+
+## Nachtrag 2026-12-10 — B-1622 nach der Entscheidung des Vaters
+
+Der Vater entschied „Punkte-Schwelle = 5 × Wörter“ (15/20/25 …). Gebaut auf demselben Branch: Server-Regel
+`level + 2` Wörter und `5 × Wörter` Punkte, eine Runde nach ihrer Startstufe bewertet; Spiel-Attrappe gleich. Volle
+Suite 3475/0, Solution-Build grün, Regeltests 150/0, alle drei Smokes 0, `pugling-reviewer` ohne Blocker (Swagger-Text
+nachgezogen). Rollengang: Kind über HTTP gegen die Wegwerf-API (2 Wörter abgelehnt „2 of 3“, 3 bereit, 15/15 bestanden,
+danach 4 nötig); im Emulator ein Wort an einen Turm, Server zählt 1/3 – der Aufstieg im Spiel blieb ungegangen,
+darum `in-arbeit` mit `wartet_auf: Handy-Runde`. Befund: die Wort-Schwellen der Turm-Ränge binden mit der neuen Regel
+nicht mehr (Rang folgt allein der Stufe).

@@ -203,10 +203,21 @@ func towers(_run_id: int) -> ApiResult:
 	return ApiResult.success({"items": items})
 
 
+## Words a tower on [param level] needs for its writing round, like the server: level + 2 (B-1622 decision 1).
+static func words_needed(level: int) -> int:
+	return level + 2
+
+
+## Points a round on [param level] needs: its needed words written from memory, five each (B-1622 decision 4).
+static func points_needed(level: int) -> int:
+	return words_needed(level) * 5
+
+
 func start_upgrade(_run_id: int, slot: int) -> ApiResult:
 	await _hop()
 	var count: int = slot_words.get(slot, 0)
-	if count < 4:
+	var level: int = 1 + slot_levels.get(slot, 0)
+	if count < words_needed(level):
 		return ApiResult.failure("Dieser Turm braucht erst noch mehr Wörter.")
 	if count <= slot_seen.get(slot, -1):
 		return ApiResult.failure("Dieser Turm hatte schon seinen Versuch – ein neues Wort für ihn schaltet den nächsten frei.")
@@ -214,7 +225,8 @@ func start_upgrade(_run_id: int, slot: int) -> ApiResult:
 	var words: Array[Array] = []
 	for i: int in count:
 		words.append(upgrade_words[i % upgrade_words.size()])
-	_round = {"slot": slot, "words": words, "eases": [], "next": 0, "points": 0, "succeeded": null, "used": 0}
+	_round = {"slot": slot, "words": words, "eases": [], "next": 0, "points": 0, "succeeded": null, "used": 0,
+			"points_needed": points_needed(level)}
 	for i: int in count:
 		(_round["eases"] as Array).append("Free")
 	return ApiResult.success(_round_state())
@@ -254,7 +266,7 @@ func answer_upgrade(_run_id: int, order: int, given: String) -> ApiResult:
 	var slot: int = _round["slot"]
 	# Every word is asked to the end (B-1245); a pass uses up only the words written from memory.
 	if left == 0:
-		_round["succeeded"] = int(_round["points"]) >= 20
+		_round["succeeded"] = int(_round["points"]) >= int(_round["points_needed"])
 		if _round["succeeded"]:
 			slot_levels[slot] = slot_levels.get(slot, 0) + 1
 			slot_words[slot] = slot_words.get(slot, 0) - int(_round["used"])
@@ -301,7 +313,7 @@ func _round_state() -> Dictionary:
 			letters = tiles
 		current = {"order": float(next), "prompt": pair[0], "ease": ease, "pattern": pattern, "letters": letters,
 			"scramblable": _scramblable(pair[1])}
-	return {"slot": float(_round["slot"]), "points": float(_round["points"]), "pointsNeeded": 20.0,
+	return {"slot": float(_round["slot"]), "points": float(_round["points"]), "pointsNeeded": float(_round["points_needed"]),
 		"wordsUsed": float(_round["used"]) if _round["succeeded"] == true else 0.0,
 		"wordsLeft": float(words.size() - next) if open else 0.0, "current": current, "succeeded": _round["succeeded"],
 		"tower": _tower(_round["slot"])}
@@ -310,8 +322,9 @@ func _round_state() -> Dictionary:
 func _tower(slot: int) -> Dictionary:
 	var words: int = slot_words.get(slot, 0)
 	var waits: bool = words <= slot_seen.get(slot, -1)
-	return {"slot": float(slot), "level": float(1 + slot_levels.get(slot, 0)), "words": float(words), "wordsNeeded": 4.0,
-		"upgradeReady": words >= 4 and not waits, "waitsForNewWord": waits}
+	var needed := words_needed(1 + slot_levels.get(slot, 0))
+	return {"slot": float(slot), "level": float(1 + slot_levels.get(slot, 0)), "words": float(words),
+		"wordsNeeded": float(needed), "upgradeReady": words >= needed and not waits, "waitsForNewWord": waits}
 
 
 static func _mask(word: String) -> String:

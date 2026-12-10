@@ -136,7 +136,9 @@ public record TowerUpgradePrompt(int Order, string Prompt, TowerUpgradeEase Ease
 /// asked now (<c>null</c> once the round is over). <paramref name="Succeeded"/> is <c>null</c> while the round runs, set
 /// after the last word: <c>true</c> with enough points (the tower rose one level and the <paramref name="WordsUsed"/>
 /// words written from memory are used up; helped and missed ones stay), <c>false</c> without them or once the round was
-/// left (the tower keeps every word). <paramref name="Tower"/> is the tower afterwards.
+/// left (the tower keeps every word). <paramref name="Tower"/> is the tower afterwards. <paramref name="PointsNeeded"/> is the
+/// bar of the level the round started on (five per needed word, B-1622) - a passed round keeps it, it does not follow the
+/// risen tower.
 /// </summary>
 public record TowerUpgradeState(int Slot, int Points, int PointsNeeded, int WordsLeft, TowerUpgradePrompt? Current,
     bool? Succeeded, TowerSlotState Tower, int WordsUsed = 0);

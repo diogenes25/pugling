@@ -9,6 +9,9 @@ cd "$(dirname "$0")/.."
 # case | file | sed expression that falsifies the rule. The falsified file must still compile: with warnings as
 # errors an unused variable stops the whole suite from loading, which is red in the wrong place.
 PROBES='
+test_the_game_double_asks_level_plus_two_words_and_five_points_for_each|autoload/fake_api.gd|s/^\treturn level + 2$/\treturn level * 0 + 4/
+test_every_rank_stays_reachable_when_each_rise_costs_a_word_more|autoload/fake_api.gd|s/^\treturn level + 2$/\treturn level * 0 + 1/
+test_the_game_double_asks_level_plus_two_words_and_five_points_for_each|autoload/fake_api.gd|s/^\treturn words_needed(level) \* 5$/\treturn words_needed(level) * 0 + 20/
 test_a_tower_starts_with_sixteen_shots_and_a_wrong_word_costs_three|data/balance.gd|s/START_AMMO: int = 16/START_AMMO: int = 15/
 test_a_correct_word_adds_eight_shots_plus_two_per_value_point|core/tower_ammo.gd|s/Balance.REFILL_PER_VALUE \* value/Balance.REFILL_PER_VALUE/
 test_a_run_fed_with_every_word_keeps_its_towers_stocked_for_twenty_waves|data/balance.gd|s/REFILL_AMMO: int = 8/REFILL_AMMO: int = 2/

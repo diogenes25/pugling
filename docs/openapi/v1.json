@@ -17500,7 +17500,7 @@
         "tags": [
           "Student \u2013 Tower Game"
         ],
-        "summary": "Starts a writing round that upgrades the tower at slot (B-1159): its words are asked one after\nthe other by their meaning, the learnt word is written. A round still open in the level is left.\n\u0060400 validation_error\u0060 for a place outside the field, \u0060409 tower_upgrade_not_ready\u0060 below four words,\n\u0060409 tower_upgrade_needs_new_word\u0060 until the tower received a word after its last round,\n\u0060409 tower_game_run_closed\u0060 once the level is over.",
+        "summary": "Starts a writing round that upgrades the tower at slot (B-1159): its words are asked one after\nthe other by their meaning, the learnt word is written. A round still open in the level is left.\n\u0060400 validation_error\u0060 for a place outside the field, \u0060409 tower_upgrade_not_ready\u0060 below the words of its level (level \u002B 2, B-1622),\n\u0060409 tower_upgrade_needs_new_word\u0060 until the tower received a word after its last round,\n\u0060409 tower_game_run_closed\u0060 once the level is over.",
         "parameters": [
           {
             "name": "childId",
@@ -59218,7 +59218,7 @@
             "default": 0
           }
         },
-        "description": "A writing round that upgrades a tower (B-1159, B-1245). Points of PointsNeeded\nare collected over all words; WordsLeft are still to come, Current is the word\nasked now (\u0060null\u0060 once the round is over). Succeeded is \u0060null\u0060 while the round runs, set\nafter the last word: \u0060true\u0060 with enough points (the tower rose one level and the WordsUsed\nwords written from memory are used up; helped and missed ones stay), \u0060false\u0060 without them or once the round was\nleft (the tower keeps every word). Tower is the tower afterwards."
+        "description": "A writing round that upgrades a tower (B-1159, B-1245). Points of PointsNeeded\nare collected over all words; WordsLeft are still to come, Current is the word\nasked now (\u0060null\u0060 once the round is over). Succeeded is \u0060null\u0060 while the round runs, set\nafter the last word: \u0060true\u0060 with enough points (the tower rose one level and the WordsUsed\nwords written from memory are used up; helped and missed ones stay), \u0060false\u0060 without them or once the round was\nleft (the tower keeps every word). Tower is the tower afterwards. PointsNeeded is the\nbar of the level the round started on (five per needed word, B-1622) - a passed round keeps it, it does not follow the\nrisen tower."
       },
       "TranslationConfig": {
         "required": [

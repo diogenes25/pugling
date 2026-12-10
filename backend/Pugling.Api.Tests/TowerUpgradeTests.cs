@@ -11,8 +11,8 @@ namespace Pugling.Api.Tests;
 
 /// <summary>
 /// B-1159: a tower rises only through a writing round. The words a tower received are kept per tower place on the
-/// server; from four words a round asks each once to the end (B-1245), grades every written answer with the exercise rule,
-/// pays 5/3/1 points by the help chosen before the answer and passes with 20 over all words (the tower rises, only the
+/// server; from level + 2 words (B-1622) a round asks each once to the end (B-1245), grades every written answer with the exercise rule,
+/// pays 5/3/1 points by the help chosen before the answer and passes with five points per needed word (the tower rises, only the
 /// words written from memory are used up). A failed or left round keeps every word, and after any round the tower waits
 /// for a new word. Written answers are booked as typed answers of the game.
 /// </summary>
@@ -132,23 +132,62 @@ public class TowerUpgradeTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         (await child.GetFromJsonAsync<List<TowerSlotState>>($"{Base()}/runs/{run.RunId}/towers"))![slot];
 
     [Fact]
-    public async Task Turm_MitDreiWoertern_LaesstSichNichtVerbessern_MitVierSchon()
+    public async Task Turm_AufStufeEins_BrauchtDreiWoerter_Und15Punkte()
     {
-        var (child, _, run) = await TowerWithWordsAsync(3);
+        var (child, _, run) = await TowerWithWordsAsync(2);
 
-        // Red if the threshold of four words were not checked (or were still five, see below).
-        await StartRefusedAsync(child, run, "tower_upgrade_not_ready");
+        // B-1622: level + 2 words. Red if two words already counted (a threshold below three).
+        var refused = await StartUpgradeAsync(child, run);
+        Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);
+        var body = await refused.Content.ReadAsStringAsync();
+        Assert.Contains("tower_upgrade_not_ready", body);
+        // The refusal names the threshold of this level, not a fixed one.
+        Assert.Contains("2 of 3 words", body);
 
-        var fourth = await GiveAsync(child, run, 3, 0);
-        // Red if four words were still too few: the game would not show "Verbesserung möglich".
-        Assert.Equal(new TowerSlotState(0, 1, 4, 4, true, false), fourth.Tower);
+        var third = await GiveAsync(child, run, 2, 0);
+        // Red if the old fixed four came back: three words would not be ready on level 1.
+        Assert.Equal(new TowerSlotState(0, 1, 3, 3, true, false), third.Tower);
 
         var state = await StartedAsync(child, run);
-        Assert.Equal(4, state.WordsLeft);
+        Assert.Equal(3, state.WordsLeft);
+        // Decision 4: five points per needed word. Red if the fixed 20 stayed - three words could never pass.
+        Assert.Equal(15, state.PointsNeeded);
+        Assert.Contains(state.Current!.Prompt, Words.Take(3).Select(w => w.Back));
+
+        for (var i = 0; i < 3; i++) state = (await AnswerRightAsync(child, run, state)).State;
+        Assert.True(state.Succeeded);
+        Assert.Equal(15, state.Points);
+        // The result keeps the threshold the round was played for, not the one of the risen tower.
+        Assert.Equal(15, state.PointsNeeded);
+        Assert.Equal(new TowerSlotState(0, 2, 0, 4, false, true), state.Tower);
+    }
+
+    [Fact]
+    public async Task Turm_AufStufeZwei_BrauchtVierWoerter_Und20Punkte()
+    {
+        var (child, _, run) = await TowerWithWordsAsync(3);
+        var state = await StartedAsync(child, run);
+        for (var i = 0; i < 3; i++) state = (await AnswerRightAsync(child, run, state)).State;
+        Assert.Equal(2, state.Tower!.Level);
+
+        // Three new words are enough on level 1 but not on level 2. Red if the threshold did not grow with the level.
+        await GiveManyAsync(child, run, 3, 3, 0);
+        Assert.Equal(new TowerSlotState(0, 2, 3, 4, false, false), await TowerAsync(child, run));
+        var refused = await StartUpgradeAsync(child, run);
+        Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);
+        Assert.Contains("3 of 4 words", await refused.Content.ReadAsStringAsync());
+
+        var fourth = await GiveAsync(child, run, 6, 0);
+        Assert.Equal(new TowerSlotState(0, 2, 4, 4, true, false), fourth.Tower);
+        state = await StartedAsync(child, run);
         Assert.Equal(20, state.PointsNeeded);
-        Assert.Null(state.Succeeded);
-        // Red if the round asked a word the tower never received.
-        Assert.Contains(state.Current!.Prompt, Words.Take(4).Select(w => w.Back));
+
+        // 3 * 5 = 15 would pass on level 1; on level 2 it fails. Red if the points did not grow with the words.
+        state = (await AnswerAsync(child, run, state, "zzz")).State;
+        for (var i = 0; i < 3; i++) state = (await AnswerRightAsync(child, run, state)).State;
+        Assert.Equal(15, state.Points);
+        Assert.False(state.Succeeded);
+        Assert.Equal(2, state.Tower!.Level);
     }
 
     [Fact]
@@ -284,27 +323,27 @@ public class TowerUpgradeTests(PuglingWebAppFactory factory) : IClassFixture<Pug
     }
 
     [Fact]
-    public async Task NeunzehnPunkte_ReichenNicht_UndDieRundeLaeuftTrotzdemBisZumEnde()
+    public async Task VierzehnPunkte_ReichenNicht_UndDieRundeLaeuftTrotzdemBisZumEnde()
     {
-        var (child, _, run) = await TowerWithWordsAsync(5);
+        var (child, _, run) = await TowerWithWordsAsync(4);
         var state = await StartedAsync(child, run);
         state = await EaseAsync(child, run, state, TowerUpgradeEase.LetterBoxes);
         state = (await AnswerRightAsync(child, run, state)).State;
         state = await EaseAsync(child, run, state, TowerUpgradeEase.LetterScramble);
         state = (await AnswerRightAsync(child, run, state)).State;
-        for (var i = 0; i < 2; i++) state = (await AnswerRightAsync(child, run, state)).State;
-        // 3 + 1 + 5 + 5 = 14 with one word left: 20 is out of reach. Red if the round still ended early (B-1159's rule).
+        state = (await AnswerRightAsync(child, run, state)).State;
+        // 3 + 1 + 5 = 9 with one word left: level 1's 15 is out of reach. Red if the round still ended early (B-1159's rule).
         Assert.Null(state.Succeeded);
         Assert.Equal(1, state.WordsLeft);
 
         var last = await AnswerRightAsync(child, run, state);
 
-        // 19: red if the goal were 19 or lower.
-        Assert.Equal(19, last.State.Points);
+        // 14: red if the goal were 14 or lower.
+        Assert.Equal(14, last.State.Points);
         Assert.False(last.State.Succeeded);
         Assert.Equal(0, last.State.WordsUsed);
         // Red if a failed round used words up.
-        Assert.Equal(5, UnusedWordsAt(run.RunId, 0));
+        Assert.Equal(4, UnusedWordsAt(run.RunId, 0));
     }
 
     [Fact]
@@ -364,11 +403,11 @@ public class TowerUpgradeTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         for (var i = 0; i < 4; i++) state = (await AnswerAsync(child, run, state, "zzz")).State;
         Assert.False(state.Succeeded);
         // Red if the failed round's state did not report the wait: the game would offer a round the server refuses.
-        Assert.Equal(new TowerSlotState(0, 1, 4, 4, false, true), state.Tower);
+        Assert.Equal(new TowerSlotState(0, 1, 4, 3, false, true), state.Tower);
 
         // Red without the wait: the same four words could be retried at once, without anything new learnt.
         await StartRefusedAsync(child, run, "tower_upgrade_needs_new_word");
-        Assert.Equal(new TowerSlotState(0, 1, 4, 4, false, true), await TowerAsync(child, run));
+        Assert.Equal(new TowerSlotState(0, 1, 4, 3, false, true), await TowerAsync(child, run));
 
         // A word for another tower does not lift this tower's wait.
         await GiveAsync(child, run, 4, 1);
@@ -376,7 +415,7 @@ public class TowerUpgradeTests(PuglingWebAppFactory factory) : IClassFixture<Pug
 
         var fresh = await GiveAsync(child, run, 5, 0);
         // Red if a new word did not lift the wait.
-        Assert.Equal(new TowerSlotState(0, 1, 5, 4, true, false), fresh.Tower);
+        Assert.Equal(new TowerSlotState(0, 1, 5, 3, true, false), fresh.Tower);
         Assert.Equal(5, (await StartedAsync(child, run)).WordsLeft);
         // Red if the wait read an older round than the newest: the open round holds the fifth word already.
         await StartRefusedAsync(child, run, "tower_upgrade_needs_new_word");

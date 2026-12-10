@@ -194,6 +194,34 @@ func test_the_note_counts_towards_the_round_or_calls_for_it() -> void:
 	equal("Turm kann verbessert werden!", level.upgrade_note())
 
 
+
+func test_the_game_double_asks_level_plus_two_words_and_five_points_for_each() -> void:
+	# B-1622: the fake server the smokes play against must count like the server, or the smokes test another game.
+	equal([3, 4, 5] as Array[int], [FakeApi.words_needed(1), FakeApi.words_needed(2), FakeApi.words_needed(3)] as Array[int])
+	equal([15, 20, 25] as Array[int], [FakeApi.points_needed(1), FakeApi.points_needed(2), FakeApi.points_needed(3)] as Array[int])
+	var fake := FakeApi.new()
+	fake.slot_words[0] = 3
+	var level := TowerLevel.new()
+	level.by_writing = true
+	level.count_from(fake._tower(0))
+	check(level.upgrade_ready, "three words to make a level-1 tower ready")
+	# One level up the same three words are one short, and the note shows the grown count.
+	fake.slot_levels[0] = 1
+	level.count_from(fake._tower(0))
+	check(not level.upgrade_ready, "three words not to make a level-2 tower ready")
+	equal("Wörter 3/4", level.upgrade_note())
+	fake.free()
+
+
+func test_every_rank_stays_reachable_when_each_rise_costs_a_word_more() -> void:
+	# B-1622 AK 4: the words a tower has received by the time it reaches a rank's level - the needed words of every
+	# rise before - must cover the rank's own word count, or the rank could never open.
+	for rank: TowerRank in Catalog.TOWER.ranks:
+		var received := 0
+		for from: int in range(1, rank.from_level):
+			received += FakeApi.words_needed(from)
+		check(received >= rank.min_words, "%s: %d words by level %d, needs %d" % [rank.title, received, rank.from_level, rank.min_words])
+
 func test_the_castle_shoots_arrows_then_fire_arrows_then_two_at_once() -> void:
 	var ranks := Catalog.CASTLE_TOWER.ranks
 	equal(["bolt", "fire-arrow", "fire-arrow"] as Array[String], ranks.map(func(r: TowerRank) -> String: return r.shot.id) as Array[String])
