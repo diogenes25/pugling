@@ -1,10 +1,10 @@
 ---
-tags: [typ/story, status/ausformuliert, bereich/turmspiel, rolle/student]
+tags: [typ/story, status/geschaetzt, bereich/turmspiel, rolle/student]
 aliases: [Lagerhaus, Wort-Lebensdauer]
-status: ausformuliert
+status: geschaetzt
 prio: P2
 art: Wunsch
-groesse: ""
+groesse: M
 wo: frontend
 migration: nein
 vertragsbruch: nein
@@ -29,30 +29,48 @@ länger als fallen gelassene.
   `burgberg/flussfurt/lichtung/schlucht.tres`), Radius 2,5, **8** Plätze (`balance.gd:93-96`), Plätze in zwei Spalten
   (`game/words/word_books.gd:50-53`). Das Zelt ist ein Hindernis in `MapInfo` (`game/world/map_info.gd:14`).
 - Ablaufen prüft `WordBook.expired()` (`game/words/word_book.gd:35-46`).
+- Eingelagerte Wörter zählen nicht gegen `MAX_LOOSE_WORDS` (`word_books.gd:39-42`).
 
 ## Entscheidungen des Vaters (2026-12-10)
 
 1. Das Lagerhaus steht in der **Kartenmitte**, abseits der Skelett-Wege; der Platz an der Burg entfällt.
-2. **4 Plätze**, Wörter darin **verschwinden nie** (bis der Ritter sie herausholt).
-3. Abgelegte Wörter: kürzer als 90 s, länger als 30 s.
-4. Die Platzzahl wird später ausbaubar ([B-1624](B-1624-turmspiel-lagerhaus-ausbauen.md)) – hier nur als Wert
-   vorbereitet, nicht fest verdrahtet.
+   *Kosten:* je Karte einen neuen `store_spot` suchen, Zelt-Hindernis und Wege prüfen.
+2. **4 Plätze**, Wörter darin **verschwinden nie** (bis der Ritter sie herausholt). *Kosten:* Heute sind es 8 Plätze à
+   300 s – das Kind kann weniger lagern, dafür sicher.
+3. Abgelegte Wörter liegen **60 s** (heute 90 s), fallen gelassene bleiben bei 30 s. *Grund:* Vorschlag übernommen,
+   die Mitte zwischen beiden. *Kosten:* keine.
+4. Die Platzzahl wird ein **Wert, den der spätere Ausbau hochsetzt** ([B-1624](B-1624-turmspiel-lagerhaus-ausbauen.md)),
+   nicht eine feste Konstante im Code verteilt. *Kosten:* `WordBooks` nimmt die Platzzahl beim Aufbau entgegen.
+5. Eingelagerte Wörter zählen **weiter nicht** gegen `MAX_LOOSE_WORDS`. *Grund:* Sonst füllt ein volles Lager das Feld
+   und die Träger würfen nur noch Funken. *Kosten:* keine, wie heute.
+6. **Anordnung der Plätze:** im Kreis um das Zelt, gleichmäßig verteilt – trägt 4 wie 8 Plätze ohne neue Regel.
+   *Kosten:* `slot_position` neu, Abstand so, dass die Wortschilder sich nicht überdecken.
 
-## Akzeptanzkriterien (Entwurf)
+## Akzeptanzkriterien
 
-1. Auf jeder der vier Karten steht das Lagerhaus mittig, nicht auf einem Weg, und der Ritter kommt von allen Seiten hin.
+1. Auf jeder der vier Karten steht das Lagerhaus mittig, nicht auf einem Weg, und der Ritter kommt von allen Seiten hin
+   (Gleiten aus B-1046 hält ihn nicht am Zelt fest).
 2. Eingelagerte Wörter laufen nie ab und blinken nicht.
 3. Ein volles Lagerhaus (4) nimmt nichts mehr; das Wort wird daneben abgelegt (wie heute).
-4. Abgelegte Wörter laufen nach dem neuen Wert ab; fallen gelassene bleiben bei 30 s.
+4. Abgelegte Wörter laufen nach 60 s ab; fallen gelassene bleiben bei 30 s.
 5. Die Anzeige am Lagerhaus zeigt „belegt/Plätze“.
-6. Level-Smoke: einlagern, lange warten, Wort ist noch da.
+6. Regeltest (`test_word_book.gd`): eingelagert läuft nie ab, abgelegt nach 60 s; Level-Smoke: einlagern, Zeit
+   vorspulen, Wort ist noch da.
 
-## Offene Punkte
+## Schätzung
 
-- Wert für „abgelegt“: Vorschlag **60 s**.
-- Zählen eingelagerte Wörter weiter **nicht** gegen `MAX_LOOSE_WORDS` (`word_books.gd:39-42`)? Vorschlag: ja, wie heute.
-- Die bisherige Plätze-Anordnung (zwei Spalten à 4) passt für 4 nicht mehr – Anordnung für 4…8 Plätze festlegen.
+- **Größe M**, nur Spiel (`balance.gd`, `word_book.gd`, `word_books.gd`, vier Karten-`.tres`, Anzeige im `overlay.gd`).
+  Keine Migration, kein Vertrag – das Lager kennt der Server nicht.
+- **Risiken:** (a) die Kartenmitte liegt auf einer Karte auf dem Weg – dann den nächsten freien Platz nehmen und im Verlauf
+  begründen; (b) `test_balance.gd` misst ggf. mit Lagerzeiten – prüfen; (c) Export-Falle: Werte in `.tres` am exportierten
+  Paket prüfen (`smoke_export.sh`).
+- **Angriffsplan:** 1. Lebensdauern und Regeltest. 2. Platzzahl als Wert, Anordnung im Kreis. 3. `store_spot` je Karte,
+  im Editor-Screenshot bzw. Smoke prüfen. 4. Anzeige. 5. Export-Smoke, APK.
+- **Testweg:** Regeltests, `smoke_level` (Szenario einlagern), `smoke_export.sh`; Rollengang = Handy-/Emulator-Runde
+  auf mindestens zwei Karten.
 
 ## Verlauf
 
-- **2026-12-10** — angelegt; Entscheidungen 1–4 vom Vater im Chat.
+- **2026-12-10** — angelegt; Entscheidungen 1, 2 und 4 vom Vater im Chat.
+- **2026-12-10** — `ausformuliert` → `gegrillt` → `geschaetzt`: Der Vater hat die Vorschläge zu den offenen Punkten
+  übernommen (Entscheidungen 3, 5, 6); Sprint 203.
