@@ -70,6 +70,9 @@ func test_the_places_stand_evenly_on_a_ring_around_the_tent_whatever_their_numbe
 					"places %d and %d of %d to keep %.1f apart" % [i, (i + 1) % places, places, WordBooks.GAP])
 		# The hero stands on the ring, clear of the tent (1.1) with his own radius.
 		check(radius >= 1.1 + Balance.HERO_RADIUS, "the ring of %d places clear of the tent, radius %.2f" % [places, radius])
+	# Today's four places lie inside the store's circle; eight would not (radius 3.14) - a matter for B-1624.
+	near(WordStore.RING_MIN, WordStore.new(Vector2.ZERO, Balance.STORE_SLOTS).position(0, WordBooks.GAP).length())
+	check(WordStore.ring_radius(Balance.STORE_SLOTS, WordBooks.GAP) <= Balance.STORE_RADIUS, "the places inside the store's circle")
 
 
 func test_every_map_has_its_store_on_the_free_spot_nearest_to_its_middle() -> void:
@@ -84,4 +87,7 @@ func test_a_store_spot_on_or_beside_a_road_is_not_free() -> void:
 	var def := Catalog.LEVELS[0]
 	var road := def.paths[0][1]
 	check(not StorePlace.is_free(def, road), "a spot on the road at %s not to be free" % road)
+	var beside := def.store_spot + Vector2(0, -0.5)
+	check(not StorePlace.is_free(def, beside), "a spot %.2f from the road (under %.1f) not to be free" % [
+			Geo.dist_to_polyline(beside, def.paths[0]), Balance.STORE_RADIUS + StorePlace.ROAD_CLEARANCE])
 	check(StorePlace.is_free(def, def.store_spot), "the map's own store spot to be free")

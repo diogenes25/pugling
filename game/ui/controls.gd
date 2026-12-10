@@ -27,9 +27,6 @@ signal choice_given(token: TowerToken)
 ## With several words in hand, the lay-down (or store) button of one of them was pressed (B-1623).
 signal choice_dropped(token: TowerToken)
 
-## Width of the bottom right corner kept free for the aim stick.
-const AIM_CORNER: float = AimStick.CORNER
-
 const PAUSE_MENU: PackedScene = preload("res://ui/pause_menu.tscn")
 
 var _pick_panel: VBoxContainer = VBoxContainer.new()
@@ -157,7 +154,9 @@ func show_choice(carried: Array[TowerToken], giving: bool, storing: bool) -> voi
 	if signature == _choice_signature:
 		return
 	_choice_signature = signature
+	# Removed at once, not only queued: the layout measures the panel in this frame and must not count the old rows.
 	for child: Node in _choice_panel.get_children():
+		_choice_panel.remove_child(child)
 		child.queue_free()
 	_choice_panel.visible = carried.size() > 1
 	if carried.size() <= 1:
@@ -171,8 +170,9 @@ func show_choice(carried: Array[TowerToken], giving: bool, storing: bool) -> voi
 			give.custom_minimum_size = Vector2(230, 72)
 			give.pressed.connect(choice_given.emit.bind(token))
 			row.add_child(give)
-		var drop := UiKit.button("einlagern" if storing else ("ablegen" if giving else "„%s“ ablegen" % Overlay.short_label(token.word)),
-				Color(0.3, 0.4, 0.6), 22)
+		# Beside a give button the word stands there already; alone the button names its word.
+		var verb := "einlagern" if storing else "ablegen"
+		var drop := UiKit.button(verb if giving else "„%s“ %s" % [Overlay.short_label(token.word), verb], Color(0.3, 0.4, 0.6), 22)
 		drop.custom_minimum_size = Vector2(150 if giving else 230, 72)
 		drop.pressed.connect(choice_dropped.emit.bind(token))
 		row.add_child(drop)
@@ -275,11 +275,12 @@ func layout(screen: Vector2) -> void:
 	# "Verbessern" stands left of "geben", on the same line: both belong to the tower the hero stands at.
 	_upgrade.position = Vector2((_give.position.x if _give.visible else right) - _upgrade.size.x - (18 if _give.visible else 0),
 			screen.y - _upgrade.size.y - 28)
-	# The word rows stand where the give button would, growing upwards; "Verbessern" moves left of them.
+	# The word rows stand where the give button would, growing upwards.
 	_choice_panel.reset_size()
 	_choice_panel.position = Vector2(right - _choice_panel.size.x, screen.y - _choice_panel.size.y - 28)
+	# Above the word rows, not beside them: beside them it would run off the left edge of the screen.
 	if _choice_panel.visible:
-		_upgrade.position.x = _choice_panel.position.x - _upgrade.size.x - 18
+		_upgrade.position = Vector2(right - _upgrade.size.x, _choice_panel.position.y - _upgrade.size.y - 18)
 	_pause.position = Vector2(screen.x - _pause.size.x - 20, 14)
 	_feedback.size = Vector2(screen.x, 60)
 	_feedback.position = Vector2(0, screen.y * 0.16)

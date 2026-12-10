@@ -25,13 +25,15 @@ func held() -> bool:
 	return _finger >= 0
 
 
-## Feeds a touch event; only the first finger on the left part of the screen steers. Returns whether a landing
-## finger started steering.
-func handle(event: InputEvent, screen_width: float) -> bool:
+## Feeds a touch event; only the first finger on the left part of the screen outside [param blocked] steers - since
+## B-1620 moved "geben" and "Verbessern" to the left, a tap on them must not walk the hero away from the tower. Returns
+## whether a landing finger started steering.
+func handle(event: InputEvent, screen_width: float, blocked: Callable = Callable()) -> bool:
 	var touch := event as InputEventScreenTouch
 	var drag := event as InputEventScreenDrag
 	if touch != null:
-		if touch.pressed and _finger < 0 and touch.position.x < screen_width * LEFT_SHARE:
+		if touch.pressed and _finger < 0 and touch.position.x < screen_width * LEFT_SHARE \
+				and not (blocked.is_valid() and blocked.call(touch.position)):
 			_finger = touch.index
 			center = touch.position
 			vector = Vector2.ZERO

@@ -107,6 +107,8 @@ func test_a_new_finger_on_the_right_takes_over_a_hanging_one() -> void:
 	equal(0, stick.take_released().size())
 
 
+# Statement of intent: the two sticks are separate objects, so the take-over cannot reach the walking stick today; the
+# case holds that a right-hand take-over never becomes a reason to share state between them.
 func test_taking_over_on_the_right_leaves_the_walking_thumb_alone() -> void:
 	var walk := TouchStick.new()
 	var aim := AimStick.new()
@@ -143,3 +145,23 @@ func test_a_turned_away_finger_names_its_reason() -> void:
 	equal("", stick.handle(_touch(1, true, Vector2(700, 400)), WIDTH, _free))
 	equal("belegt, übernommen", stick.handle(_touch(2, true, Vector2(800, 300)), WIDTH, _free))
 	equal("", stick.handle(_drag(2, Vector2(800, 250)), WIDTH, _free))
+
+
+# B-1620 review: Android cancels a touch on a system gesture; that must drop the aim, not fire it.
+func test_a_canceled_touch_fires_nothing_and_frees_the_stick() -> void:
+	var stick := AimStick.new()
+	stick.handle(_touch(1, true, Vector2(700, 400)), WIDTH, _free)
+	stick.handle(_drag(1, Vector2(790, 400)), WIDTH, _free)
+	var cancel := _touch(1, false, Vector2(790, 400))
+	cancel.canceled = true
+	stick.handle(cancel, WIDTH, _free)
+	equal(0, stick.take_released().size())
+	check(not stick.held(), "a canceled touch to free the stick")
+
+
+# B-1620 review: "geben" and "Verbessern" moved into the left half, so the walking stick must leave their touches alone.
+func test_a_tap_on_a_button_in_the_left_half_does_not_walk() -> void:
+	var walk := TouchStick.new()
+	var on_button := func(at: Vector2) -> bool: return Rect2(300, 600, 260, 110).has_point(at)
+	check(not walk.handle(_touch(0, true, Vector2(400, 650)), WIDTH, on_button), "a tap on the button not to start walking")
+	check(walk.handle(_touch(1, true, Vector2(200, 400)), WIDTH, on_button), "a thumb beside it to walk")

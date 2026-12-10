@@ -398,15 +398,18 @@ func _carry_two() -> void:
 	_check("Tragkraft: eigene Abschüsse (%d Punkte) heben sie auf 2, mit Banner" % killed,
 			hero.strength.words() == 2 and hero.strength.points == killed and killed >= 50 and _banners.has("Tragkraft 2!"))
 	var before := hero.strength.points
+	var tower_kill: Enemy = null
 	left = 30.0
 	while left > 0.0 and not _ended:
 		var living := _level.enemies.all.filter(func(e: Enemy) -> bool: return not e.dying)
 		if not living.is_empty():
-			_level.call("_on_hit", living[0], 999, Projectile.Shooter.TOWER, _level.towers.all[0])
+			tower_kill = living[0]
+			_level.call("_on_hit", tower_kill, 999, Projectile.Shooter.TOWER, _level.towers.all[0])
 			break
 		left -= get_process_delta_time()
 		await get_tree().process_frame
-	_check("Tragkraft: ein Turm-Abschuss zählt nicht (%d → %d)" % [before, hero.strength.points], hero.strength.points == before)
+	_check("Tragkraft: ein Turm-Abschuss zählt nicht (%d → %d)" % [before, hero.strength.points],
+			tower_kill != null and tower_kill.dying and hero.strength.points == before)
 
 	var a := await _wait_for_book()
 	await _stand_at(a.pos)
@@ -454,6 +457,26 @@ func _carry_two() -> void:
 	_check("Tragkraft: volle Hand – das älteste Wort liegt an der Stelle",
 			hero.carried == ([c.data, d.data] as Array[TowerToken]) and oldest != null and oldest.keep != WordBook.Keep.LOOSE
 			and oldest.pos.distance_to(spot) < 3.0)
+
+	# In the store the same rows store the word picked; each row names its word.
+	await _stand_at(_level.words.store.center + Vector2(1.8, 0.6))
+	var rows_in_store := _level.controls.choice_texts()
+	var giving_here := rows_in_store.has("„%s“ geben" % Overlay.short_label(d.data.word))
+	_check("Tragkraft: im Lager nennt jede Zeile ihr Wort (%s)" % ", ".join(rows_in_store),
+			rows_in_store.has("„%s“ einlagern" % Overlay.short_label(d.data.word))
+			or (giving_here and rows_in_store.has("einlagern")))
+	_level.controls.choice_dropped.emit(d.data)
+	await _frames(2)
+	var kept := _book_of(d.data)
+	_check("Tragkraft: Einlagern nimmt das gewählte Wort", kept != null and kept.keep == WordBook.Keep.STORED
+			and hero.carried == ([c.data] as Array[TowerToken]))
+	d = await _wait_for_book(kept)
+	while d != null and d.keep == WordBook.Keep.STORED and not _ended:
+		await get_tree().process_frame
+		d = await _wait_for_book(kept)
+	await _stand_at(d.pos)
+	_level.controls.book_picked.emit(d)
+	await _frames(2)
 
 	await _stand_at(_outside_store(_far_from_towers(hero.ground)))
 	_level.controls.choice_dropped.emit(d.data)
@@ -732,7 +755,7 @@ func _store() -> void:
 	await _frames(2)
 	_check("Lager: ein herausgenommenes Wort macht seinen Platz frei", words.stored() == places - 1
 			and words.can_store(hero.ground))
-	hero.release()
+	hero.take_out(hero.first())
 	hero.carry(tokens[places + 1])
 	await _stand_at(words.store.center + Vector2(Balance.STORE_RADIUS + 3.0, 0))
 	_check("Lager: außerhalb heißt der Knopf „ablegen“", UiDriver.find_button(_level, "„lager%d“ ablegen" % (places + 1)) != null)
@@ -769,18 +792,20 @@ func _check_store(def: LevelDef) -> void:
 	for path: PackedVector2Array in def.paths:
 		road = minf(road, Geo.dist_to_polyline(def.store_spot, path))
 	var stuck := PackedStringArray()
+	var tried := 0
 	for k: int in 8:
 		var from := store.center + Vector2.from_angle(TAU * k / 8.0) * (Balance.STORE_RADIUS + 3.0)
 		if not map.walkable(from, Balance.HERO_RADIUS):
 			continue
+		tried += 1
 		var at := from
 		for step: int in 200:
 			at = map.slide(at, (store.center - at).limit_length(0.1), Balance.HERO_RADIUS)
 		if at.distance_to(store.center) > Balance.STORE_RADIUS:
 			stuck.append("%d°" % (45 * k))
-	_check("%s: Lager bei %s, %.1f vom Weg, alle %d Plätze erreichbar, von allen Seiten hinein (fest: %s)" % [def.title,
-			def.store_spot, road, store.places, ", ".join(stuck)],
-			reachable and road >= Balance.STORE_RADIUS + 1.0 and stuck.is_empty())
+	_check("%s: Lager bei %s, %.1f vom Weg, alle %d Plätze erreichbar, aus %d Richtungen hinein (fest: %s)" % [def.title,
+			def.store_spot, road, store.places, tried, ", ".join(stuck)],
+			reachable and road >= Balance.STORE_RADIUS + 1.0 and stuck.is_empty() and tried >= 4)
 
 
 ## Six words lie on the field already: the next carrier drops golden sparks and points instead of a seventh word.

@@ -89,14 +89,6 @@ func take_out(token: TowerToken) -> bool:
 	return true
 
 
-## Empties the hands; returns the oldest word that was in them, or null.
-func release() -> TowerToken:
-	var token := first()
-	carried.clear()
-	_show_books()
-	return token
-
-
 func _show_books() -> void:
 	for i: int in _books.size():
 		_books[i].visible = i < carried.size()

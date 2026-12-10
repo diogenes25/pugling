@@ -175,7 +175,7 @@ static func short_label(text: String, limit: int = 16) -> String:
 
 ## Where the aim stick is hinted while the right thumb rests: the bottom right corner, where the thumb lies.
 static func aim_hint(screen: Vector2) -> Vector2:
-	return Vector2(screen.x - LevelControls.AIM_CORNER / 2, screen.y - 160)
+	return Vector2(screen.x - AimStick.CORNER / 2, screen.y - 160)
 
 
 ## The wave, the points, the castle's lives and the correct words.

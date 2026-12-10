@@ -151,7 +151,9 @@ static func _add_store(def: LevelDef, parent: Node3D, map: MapInfo, draft: Draft
 		if not off_road:
 			continue
 		var model := STORE_GOODS[offset]
-		draft.put(model, at, 1.6 if model == "tent" else 1.2, atan2(-offset.x, -offset.y))
+		# Goods face the middle; the tent stands in it and faces the camera (atan2 of a zero offset would turn it away).
+		var turn := 0.0 if offset == Vector2.ZERO else atan2(-offset.x, -offset.y)
+		draft.put(model, at, 1.6 if model == "tent" else 1.2, turn)
 		# Only the tent blocks: a sack or a barrel is too small to see in time, the hero just walks over it.
 		if model == "tent":
 			map.block(at, 1.1)

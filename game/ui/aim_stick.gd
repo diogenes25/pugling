@@ -51,15 +51,18 @@ func handle(event: InputEvent, screen_width: float, blocked: Callable) -> String
 				return "Zone"
 			if blocked.call(touch.position):
 				return "Knopf"
-			# A child has one thumb on the right: a second landing means the first one's release got lost (the level
-			# drops events while paused, Android cancels touches on system gestures), so the new finger takes over
-			# and the old aim is dropped without a shot.
+			# A child has one thumb on the right: a second landing means the first one's release never reached the
+			# stick (the cause was never measured, B-1620), so the new finger takes over and the old aim is dropped
+			# without a shot.
 			var took_over := _finger >= 0
 			_finger = touch.index
 			center = touch.position
 			vector = Vector2.ZERO
 			_was_aiming = false
 			return "belegt, übernommen" if took_over else ""
+		elif touch.index == _finger and touch.canceled:
+			# Android cancels a touch on a system gesture: that is no letting go, so nothing fires.
+			release()
 		elif touch.index == _finger:
 			# A tap fires at the nearest skeleton: the level reads the zero vector as "aim for me".
 			if vector.length() >= TAP_SHARE:
