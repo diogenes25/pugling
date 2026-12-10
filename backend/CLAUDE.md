@@ -40,6 +40,9 @@ anti-cheat-tragenden Regeln) steht in der [CLAUDE.md im Repo-Root](../CLAUDE.md)
   Fehler und unbehandelte 500 stempelt die `CodeStampingProblemDetailsFactory` mit einem Default-Code.
   Meldungstexte (`detail`) sind **englisch** (i18n); der `code` ist stabiler Vertragsbestandteil.
   Beispiele: [docs/api-examples/](../docs/api-examples/index.md) (verifiziert von `DocsCaptureTests`).
+- **Ein Echo des Clients ist Pflicht im Vergleich:** schickt der Client mit, *was er gezeigt bekam* (Stand, Zeitstempel),
+  heißt ein fehlender Wert „nichts gezeigt", nie „nicht prüfen" – sonst ist das Weglassen der Umweg um die Prüfung
+  (B-586: `seen` ohne `repliedAt` quittierte eine nie gezeigte Antwort; erst der Frontend-Review fand es).
 - **PATCH-Semantik**: `null` heißt „nicht angegeben" (der Wert bleibt), **nicht** „leeren". Ein Feld
   löschbar zu machen braucht darum einen ausdrücklichen `bool Clear<Feld>`-Schalter im Update-DTO (Muster:
   `UpdateChildDto.ClearBirthYear`). Im Controller **erst den Wert, dann den Schalter** anwenden, damit

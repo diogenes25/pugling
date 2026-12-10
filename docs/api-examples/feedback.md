@@ -234,7 +234,12 @@ Response — `HTTP 200`:
     "doneAt": null,
     "testItemResultId": null,
     "testAnswerCorrect": null,
-    "outcome": null
+    "outcome": null,
+    "replyText": null,
+    "repliedAt": null,
+    "repliedByName": null,
+    "replySeenAt": null,
+    "repliedByMe": false
   },
   {
     "id": 1,
@@ -258,7 +263,12 @@ Response — `HTTP 200`:
     "doneAt": null,
     "testItemResultId": null,
     "testAnswerCorrect": null,
-    "outcome": null
+    "outcome": null,
+    "replyText": null,
+    "repliedAt": null,
+    "repliedByName": null,
+    "replySeenAt": null,
+    "repliedByMe": false
   }
 ]
 ```
@@ -329,7 +339,12 @@ Response — `HTTP 200`:
   "doneAt": "<timestamp>",
   "testItemResultId": null,
   "testAnswerCorrect": null,
-  "outcome": null
+  "outcome": null,
+  "replyText": null,
+  "repliedAt": null,
+  "repliedByName": null,
+  "replySeenAt": null,
+  "repliedByMe": false
 }
 ```
 
@@ -395,7 +410,10 @@ Response — `HTTP 200`:
     "cue": "hello",
     "reason": "WrongTranslation",
     "doneAt": "<timestamp>",
-    "outcome": null
+    "outcome": null,
+    "replyText": null,
+    "repliedAt": null,
+    "replyWaiting": false
   }
 ]
 ```

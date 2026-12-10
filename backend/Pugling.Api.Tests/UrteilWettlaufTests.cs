@@ -83,10 +83,10 @@ public class UrteilWettlaufTests(PuglingWebAppFactory factory) : IClassFixture<P
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
         var entry = await db.ExerciseFeedbacks.SingleAsync(f => f.Id == feedbackId);
-        Assert.Null(ExerciseFeedbackService.CheckChange(entry, FeedbackStatus.Done, outcome));
+        Assert.Null(ExerciseFeedbackService.CheckChange(entry, FeedbackStatus.Done, outcome, null, 1));
         JudgedMeanwhile(feedbackId, meanwhile);
         return await Record.ExceptionAsync(() => scope.ServiceProvider.GetRequiredService<FeedbackCorrectionService>()
-            .JudgeAsync(entry, FeedbackStatus.Done, outcome, 1, CancellationToken.None));
+            .JudgeAsync(entry, FeedbackStatus.Done, outcome, null, 1, CancellationToken.None));
     }
 
     private ExerciseFeedback Row(int id) => WithDb(db => db.ExerciseFeedbacks.AsNoTracking().Single(f => f.Id == id));
@@ -150,7 +150,7 @@ public class UrteilWettlaufTests(PuglingWebAppFactory factory) : IClassFixture<P
             var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
             var entry = await db.ExerciseFeedbacks.SingleAsync(f => f.Id == id);
             await scope.ServiceProvider.GetRequiredService<FeedbackCorrectionService>()
-                .JudgeAsync(entry, FeedbackStatus.Done, FeedbackOutcome.Justified, 1, CancellationToken.None);
+                .JudgeAsync(entry, FeedbackStatus.Done, FeedbackOutcome.Justified, null, 1, CancellationToken.None);
         }
 
         Assert.Equal((FeedbackOutcome?)FeedbackOutcome.Justified, Row(id).Outcome);
@@ -178,7 +178,7 @@ public class UrteilWettlaufTests(PuglingWebAppFactory factory) : IClassFixture<P
             WithDb(other => other.ExerciseFeedbacks.Where(f => f.Id == id)
                 .ExecuteUpdate(s => s.SetProperty(f => f.Status, FeedbackStatus.Open)));
             thrown = await Record.ExceptionAsync(() => scope.ServiceProvider.GetRequiredService<FeedbackCorrectionService>()
-                .JudgeAsync(entry, FeedbackStatus.Done, FeedbackOutcome.Justified, 1, CancellationToken.None));
+                .JudgeAsync(entry, FeedbackStatus.Done, FeedbackOutcome.Justified, null, 1, CancellationToken.None));
         }
 
         Assert.IsType<DbUpdateConcurrencyException>(thrown);

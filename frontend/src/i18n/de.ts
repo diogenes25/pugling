@@ -608,6 +608,8 @@ export const de = {
       notice: "Deine Meldung zu „{{cue}}“ wurde erledigt ✔",
       noticeExercise: "Deine Meldung zu „{{title}}“ wurde erledigt ✔",
       noticeJustified: "Du hattest recht: der Test ist nachgerechnet. Kasten, Missionen und eine schon geöffnete Kiste bleiben, wie sie sind.",
+      noticeReply: "Die Antwort:",
+      noticeReplyWaiting: "Es gibt eine Antwort für dich – du liest sie, sobald du den Test zu dieser Übung abgegeben hast.",
       noticeOk: "Alles klar",
     },
     practice: {
@@ -729,6 +731,8 @@ export const de = {
       shop_insufficient_stock: "Davon ist gerade nichts mehr da.",
       media_no_alternative: "Mehr Bilder gibt es dafür nicht 🙂",
       media_not_on_card: "Zu dieser Karte gibt es kein Bild.",
+      feedback_reply_pending: "Die Antwort kommt, sobald du den Test zu dieser Übung abgegeben hast.",
+      feedback_reply_changed: "Die Antwort wurde gerade geändert – lies sie noch einmal.",
       cannot_ease: "Diese Karte lässt sich nicht noch leichter schalten.",
       interest_wish_limit_reached: "Deine Liste mit eigenen Interessen ist voll.",
       concurrency_conflict: "Das hat sich gerade mit einer anderen Änderung überschnitten und wurde nicht gespeichert. Versuch es noch einmal.",

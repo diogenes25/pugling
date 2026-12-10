@@ -247,6 +247,7 @@ public class SchemaGuardTests
             // A child's feedback (B-628): child and exercise bind it; position, card and handler may fade.
             ["ExerciseFeedback.ChildId"] = DeleteBehavior.Cascade, // -> Child
             ["ExerciseFeedback.DoneByAdultId"] = DeleteBehavior.SetNull, // -> Adult
+            ["ExerciseFeedback.RepliedByAdultId"] = DeleteBehavior.SetNull, // -> Adult (B-586)
             ["ExerciseFeedback.ExerciseId"] = DeleteBehavior.Cascade, // -> Exercise
             ["ExerciseFeedback.ExerciseItemId"] = DeleteBehavior.SetNull, // -> ExerciseItem
             ["ExerciseFeedback.ItemReviewEventId"] = DeleteBehavior.SetNull, // -> ItemReviewEvent

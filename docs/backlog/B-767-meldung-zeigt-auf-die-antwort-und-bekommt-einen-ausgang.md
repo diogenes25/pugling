@@ -12,6 +12,7 @@ quelle: "B-627"
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
+nachgeschaut: 2026-12-10
 ---
 
 # B-767 · Eine Meldung zeigt auf die beanstandete Test-Antwort, und der Vater erledigt sie mit „berechtigt“ oder „abgewiesen“ (Backend)
@@ -145,3 +146,4 @@ Nachgesehen am 2026-11-20:
   Verifikation: .NET 2356/2356 (Release), Vitest 1448/1448, `tsc` sauber, `dotnet format` gelaufen. Reviewer:
   `pugling-reviewer` und `frontend-reviewer`. Commit `fcb04f56`. **Abgenommen.** Die Entscheidungen bleiben „stellvertretend,
   unbestätigt“ (Vorbereitungslauf 2026-11-20) – zum Umstoßen im Protokoll.
+- **2026-12-10** — nachgeschaut (Nachtlauf Spur b, Retro zu B-586, das an `CheckChange`, `SetStatus` und `ClaimAsync` anbaut): `CheckChange`, `SetStatus`, `JudgeAsync`/`ClaimAsync` und `NoticesAsync` am Stand `cefb46a4` gelesen; kein neuer Defekt. Der Wettlauf zweier Urteile (B-971) war ein Review-Fund im selben Sprint, kein Entgehen; B-1029 ist bereits mit `entgangen_bei: [B-767]` abgelegt.

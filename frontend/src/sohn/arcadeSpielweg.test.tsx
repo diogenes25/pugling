@@ -176,7 +176,9 @@ describe("Fehlermeldungen der Arcade", () => {
     "extra_cap_reached", "extra_training_locked", "extra_exercise_done", "extra_run_completed",
     // B-545: die Übung änderte sich während der Runde. B-527: keine Truhe wartet (Doppeltipp, zweiter Tab) – rot, wenn
     // `daily_box_none` in `PROBLEM_KEYS` fehlt und das Kind den englischen Server-Satz liest.
-    "extra_run_stale", "daily_box_none"])(
+    "extra_run_stale", "daily_box_none",
+    // B-586: die Antwort des Vaters wartet auf den Test oder wurde ersetzt – rot, wenn ein Code in `PROBLEM_KEYS` fehlt.
+    "feedback_reply_pending", "feedback_reply_changed"])(
     "sagen dem Kind %s in beiden Sprachen mit einem eigenen Satz", async (code) => {
       const blocked = new ApiError(409, "Technical server line.", "trace-5", code);
       const { result } = renderHook(() => useErrorMessage());

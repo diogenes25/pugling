@@ -117,7 +117,7 @@ describe("MeldungsHinweis (B-629 AK 3)", () => {
   // Rot, wenn der Hinweis das Wort der Karte nicht nennt, nach „Alles klar“ stehen bleibt oder nicht quittiert wird.
   it("zeigt den erledigten Fall einmal und quittiert ihn", async () => {
     vi.spyOn(api, "feedbackNotices").mockResolvedValue([
-      { id: 5, exerciseId: 9, exerciseTitle: "Unité 5", itemIndex: 2, cue: "voyage", reason: "WrongTranslation", doneAt: "2026-11-18T20:00:00Z", outcome: null },
+      { id: 5, exerciseId: 9, exerciseTitle: "Unité 5", itemIndex: 2, cue: "voyage", reason: "WrongTranslation", doneAt: "2026-11-18T20:00:00Z", outcome: null, repliedAt: null, replyWaiting: false },
     ]);
     const ack = vi.spyOn(api, "ackFeedbackNotice").mockResolvedValue(undefined);
     render(<MeldungsHinweis childId={4} />);
@@ -127,7 +127,7 @@ describe("MeldungsHinweis (B-629 AK 3)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Alles klar" }));
     await act(async () => {});
 
-    expect(ack).toHaveBeenCalledWith(4, 5);
+    expect(ack).toHaveBeenCalledWith(4, 5, undefined);
     expect(screen.queryByText(/wurde erledigt/)).toBeNull();
   });
 
@@ -135,7 +135,7 @@ describe("MeldungsHinweis (B-629 AK 3)", () => {
   // Satz nicht da. Rot, wenn der Satz fehlt oder an jedem Hinweis steht.
   it("nennt nach berechtigt, was nicht nachgebucht wird", async () => {
     vi.spyOn(api, "feedbackNotices").mockResolvedValue([
-      { id: 6, exerciseId: 9, exerciseTitle: "Unité 5", itemIndex: 2, cue: "voyage", reason: "TooStrict", doneAt: "2026-11-18T20:00:00Z", outcome: "Justified" },
+      { id: 6, exerciseId: 9, exerciseTitle: "Unité 5", itemIndex: 2, cue: "voyage", reason: "TooStrict", doneAt: "2026-11-18T20:00:00Z", outcome: "Justified", repliedAt: null, replyWaiting: false },
     ]);
     const { unmount } = render(<MeldungsHinweis childId={4} />);
     await act(async () => {});
@@ -143,11 +143,68 @@ describe("MeldungsHinweis (B-629 AK 3)", () => {
     unmount();
 
     vi.spyOn(api, "feedbackNotices").mockResolvedValue([
-      { id: 7, exerciseId: 9, exerciseTitle: "Unité 5", itemIndex: 2, cue: "voyage", reason: "TooStrict", doneAt: "2026-11-18T20:00:00Z", outcome: "Rejected" },
+      { id: 7, exerciseId: 9, exerciseTitle: "Unité 5", itemIndex: 2, cue: "voyage", reason: "TooStrict", doneAt: "2026-11-18T20:00:00Z", outcome: "Rejected", repliedAt: null, replyWaiting: false },
     ]);
     render(<MeldungsHinweis childId={4} />);
     await act(async () => {});
     expect(screen.getByText("Deine Meldung zu „voyage“ wurde erledigt ✔")).toBeTruthy();
     expect(screen.queryByText(/Kasten, Missionen/)).toBeNull();
+  });
+
+  // B-586 AK 10: der Hinweis trägt die Antwort des Betreuers. Rot, wenn das Frontend `replyText` nicht darstellt.
+  it("zeigt die Antwort des Betreuers im Hinweis", async () => {
+    vi.spyOn(api, "feedbackNotices").mockResolvedValue([
+      { id: 8, exerciseId: 9, exerciseTitle: "Unité 5", itemIndex: 2, cue: "voyage", reason: null, doneAt: "2026-11-18T20:00:00Z",
+        outcome: null, replyText: "Voyage heißt Reise – mit s.", repliedAt: "2026-11-18T21:00:00", replyWaiting: false },
+    ]);
+    const ack = vi.spyOn(api, "ackFeedbackNotice").mockResolvedValue(undefined);
+    render(<MeldungsHinweis childId={4} />);
+    await act(async () => {});
+    expect(screen.getByText("Voyage heißt Reise – mit s.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Alles klar" }));
+    await act(async () => {});
+    // Die Quittung nennt die gezeigte Antwort (Review-Fund): sonst gälte eine inzwischen ersetzte als gelesen.
+    expect(ack).toHaveBeenCalledWith(4, 8, "2026-11-18T21:00:00");
+  });
+
+  // Review-Fund B-586: lehnt der Server die Quittung ab (die Antwort wurde inzwischen ersetzt), lädt der Hinweis neu und
+  // zeigt den neuen Text. Rot, wenn nach einer Ablehnung der alte Text stehen bleibt.
+  it("lädt nach einer abgelehnten Quittung neu und zeigt die ersetzte Antwort", async () => {
+    const alt = { id: 8, exerciseId: 9, exerciseTitle: "Unité 5", itemIndex: 2, cue: "voyage", reason: null,
+      doneAt: "2026-11-18T20:00:00Z", outcome: null, replyText: "Mit s.", repliedAt: "2026-11-18T21:00:00", replyWaiting: false };
+    const notices = vi.spyOn(api, "feedbackNotices")
+      .mockResolvedValueOnce([alt])
+      .mockResolvedValueOnce([{ ...alt, replyText: "Reise – mit s, nicht ß.", repliedAt: "2026-11-18T21:05:00" }]);
+    vi.spyOn(api, "ackFeedbackNotice").mockRejectedValue(new Error("feedback_reply_changed"));
+    render(<MeldungsHinweis childId={4} />);
+    await act(async () => {});
+    fireEvent.click(screen.getByRole("button", { name: "Alles klar" }));
+    await act(async () => {});
+
+    expect(notices).toHaveBeenCalledTimes(2);
+    expect(screen.getByText("Reise – mit s, nicht ß.")).toBeTruthy();
+  });
+
+  // B-586 Entscheidung 4: eine zurückgehaltene Antwort lässt sich nicht quittieren und steht hinter den übrigen Hinweisen;
+  // allein steht sie mit dem Satz „nach dem Test“ und ohne „Alles klar“. Rot, wenn der wartende Hinweis die übrigen
+  // versperrt oder einen Knopf trägt, den der Server mit 409 ablehnt.
+  it("stellt einen wartenden Hinweis hinten an und bietet kein Quittieren an", async () => {
+    const wartend = { id: 9, exerciseId: 9, exerciseTitle: "Unité 5", itemIndex: 3, cue: "train", reason: null,
+      doneAt: "2026-11-19T20:00:00Z", outcome: null, replyText: null, repliedAt: null, replyWaiting: true };
+    vi.spyOn(api, "feedbackNotices").mockResolvedValue([
+      wartend,
+      { id: 5, exerciseId: 9, exerciseTitle: "Unité 5", itemIndex: 2, cue: "voyage", reason: "WrongTranslation", doneAt: "2026-11-18T20:00:00Z", outcome: null, repliedAt: null, replyWaiting: false },
+    ]);
+    const ack = vi.spyOn(api, "ackFeedbackNotice").mockResolvedValue(undefined);
+    render(<MeldungsHinweis childId={4} />);
+    await act(async () => {});
+    expect(screen.getByText("Deine Meldung zu „voyage“ wurde erledigt ✔")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Alles klar" }));
+    await act(async () => {});
+    expect(ack).toHaveBeenCalledWith(4, 5, undefined);
+
+    expect(screen.getByText("Deine Meldung zu „train“ wurde erledigt ✔")).toBeTruthy();
+    expect(screen.getByText(/sobald du den Test zu dieser Übung abgegeben hast/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Alles klar" })).toBeNull();
   });
 });

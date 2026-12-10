@@ -55,6 +55,8 @@ const PROBLEM_KEYS = [
   "cannot_ease",
   // B-763: die Foto-Abgabe einer Hausaufgabe.
   "media_not_an_image", "media_upload_too_large", "homework_photo_limit", "homework_accepted", "homework_done",
+  // B-586: die Antwort des Vaters wartet auf den Test oder wurde ersetzt, während das Kind sie las.
+  "feedback_reply_pending", "feedback_reply_changed",
 ] as const;
 type ProblemKey = (typeof PROBLEM_KEYS)[number];
 const isProblemKey = (code: string): code is ProblemKey => (PROBLEM_KEYS as readonly string[]).includes(code);

@@ -3959,7 +3959,7 @@
         "tags": [
           "Supervisor \u2013 Feedback"
         ],
-        "summary": "Marks a feedback done - for every supervisor of the child, and the child gets a notice once - or open again. With\ndone comes an optional judgement (B-767): \u0060Justified\u0060 (only for a feedback about a test answer, final) or\n\u0060Rejected\u0060. \u0022Justified\u0022 corrects the reported test and books what the right grading would have (B-768).",
+        "summary": "Marks a feedback done - for every supervisor of the child, and the child gets a notice once - or open again. With\ndone comes an optional judgement (B-767): \u0060Justified\u0060 (only for a feedback about a test answer, final) or\n\u0060Rejected\u0060. \u0022Justified\u0022 corrects the reported test and books what the right grading would have (B-768).\nAlso with done: a short answer to the child (B-586) - the first one holds for every supervisor, only its author\nreplaces it before the child read it (\u0060feedback_replied\u0060 otherwise). The child reads it with the notice, not\nwhile a test of that exercise is running.",
         "parameters": [
           {
             "name": "feedbackId",
@@ -12459,7 +12459,7 @@
         "tags": [
           "Student \u2013 Feedback"
         ],
-        "summary": "The child\u0027s feedback that a supervisor marked done and the child has not acknowledged yet.",
+        "summary": "The child\u0027s feedback that a supervisor marked done and the child has not acknowledged yet, with the supervisor\u0027s\nanswer - held back (\u0060replyWaiting\u0060) while the child has a test of that exercise running, for every caller.",
         "parameters": [
           {
             "name": "childId",
@@ -12514,7 +12514,7 @@
         "tags": [
           "Student \u2013 Feedback"
         ],
-        "summary": "The child acknowledges a notice; it is shown once. Only the child itself - a supervisor reading the list must not\nswallow the notice before the child saw it.",
+        "summary": "The child acknowledges a notice; it is shown once. Only the child itself - a supervisor reading the list must not\nswallow the notice before the child saw it. A notice whose answer is held back cannot be acknowledged until the test\nis submitted (\u0060feedback_reply_pending\u0060): the child would never read the answer. \u0060repliedAt\u0060 is the answer\nthe notice showed (absent: none): written or replaced since, the acknowledgement is refused (\u0060feedback_reply_changed\u0060) - otherwise the new\nanswer would count as read without ever having been shown.",
         "parameters": [
           {
             "name": "childId",
@@ -12534,6 +12534,14 @@
               "pattern": "^-?(?:0|[1-9]\\d*)$",
               "type": "integer",
               "format": "int32"
+            }
+          },
+          {
+            "name": "repliedAt",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
             }
           }
         ],
@@ -12556,6 +12564,16 @@
           },
           "404": {
             "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
             "content": {
               "application/json": {
                 "schema": {
@@ -48201,7 +48219,8 @@
           "doneAt",
           "exerciseId",
           "exerciseTitle",
-          "id"
+          "id",
+          "replyWaiting"
         ],
         "type": "object",
         "properties": {
@@ -48270,6 +48289,25 @@
                 "$ref": "#/components/schemas/FeedbackOutcome"
               }
             ]
+          },
+          "replyText": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The supervisor\u0027s answer (B-586), or \u0060null\u0060: none was written, or it is held back while the child has a test of this\nexercise running (then ReplyWaiting is set)."
+          },
+          "repliedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the shown answer was written; the child passes it back when acknowledging, so an answer replaced meanwhile is not\nmarked read unseen. \u0060null\u0060 when ReplyText is.",
+            "format": "date-time"
+          },
+          "replyWaiting": {
+            "type": "boolean",
+            "description": "An answer exists but is held back until the child\u0027s running test of this exercise is submitted (B-586 decision 4); the\nnotice cannot be acknowledged until then, or the child would never read it."
           }
         },
         "description": "A feedback of the child that a supervisor has marked done and the child has not acknowledged yet (B-623, decision 8)."
@@ -48381,6 +48419,7 @@
           "exerciseTitle",
           "id",
           "lastReportedAt",
+          "repliedByMe",
           "status"
         ],
         "type": "object",
@@ -48558,6 +48597,40 @@
                 "$ref": "#/components/schemas/FeedbackOutcome"
               }
             ]
+          },
+          "replyText": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The answer to the child (B-586), or \u0060null\u0060 without one."
+          },
+          "repliedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the answer was written or last replaced, or \u0060null\u0060.",
+            "format": "date-time"
+          },
+          "repliedByName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Who answered, or \u0060null\u0060 (no answer, or that adult is gone)."
+          },
+          "replySeenAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the child read the answer (acknowledged the notice showing it); from then on it can no longer be replaced.",
+            "format": "date-time"
+          },
+          "repliedByMe": {
+            "type": "boolean",
+            "description": "Whether the reading supervisor wrote the answer - only its author may replace it, and only while it is unread."
           }
         },
         "description": "A child\u0027s feedback as the supervisor sees it."
@@ -53980,6 +54053,9 @@
               "extra_run_stale",
               "extra_training_locked",
               "feedback_justified",
+              "feedback_replied",
+              "feedback_reply_changed",
+              "feedback_reply_pending",
               "feedback_without_test_answer",
               "forbidden",
               "grammar_topic_in_use",
@@ -59816,6 +59892,13 @@
                 "$ref": "#/components/schemas/FeedbackOutcome"
               }
             ]
+          },
+          "replyText": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "An answer to the child (B-586), only with \u0060Done\u0060: plain text, not blank, at most 500 characters. The first answer holds\nfor every supervisor of the child; only its author may replace it, and only until the child has read it. \u0060null\u0060 keeps\nthe answer; opening the feedback again drops it."
           }
         },
         "description": "Changes the processing state of a feedback; done holds for all supervisors of the child."

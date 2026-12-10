@@ -574,6 +574,8 @@ export const en = {
       notice: "Your feedback on “{{cue}}” has been handled ✔",
       noticeExercise: "Your feedback on “{{title}}” has been handled ✔",
       noticeJustified: "You were right: the test has been recounted. Box, missions and a chest you already opened stay as they are.",
+      noticeReply: "The answer:",
+      noticeReplyWaiting: "There is an answer for you – you can read it once you have handed in the test for this exercise.",
       noticeOk: "Got it",
     },
     practice: {
@@ -692,6 +694,8 @@ export const en = {
       shop_insufficient_stock: "This is sold out right now.",
       media_no_alternative: "There are no more pictures for this 🙂",
       media_not_on_card: "This card has no picture.",
+      feedback_reply_pending: "The answer comes once you have handed in the test for this exercise.",
+      feedback_reply_changed: "The answer was just changed – read it again.",
       cannot_ease: "This card can't be made any easier.",
       interest_wish_limit_reached: "You can't add any more interests of your own.",
       concurrency_conflict: "That clashed with another change and wasn't saved. Try again.",

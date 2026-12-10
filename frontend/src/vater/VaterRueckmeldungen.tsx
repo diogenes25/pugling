@@ -10,6 +10,18 @@ import { useAsync } from "../lib/useAsync";
 import { confirmAction } from "../lib/ui";
 import type { ChildResponse, FeedbackEntry, FeedbackOutcome, FeedbackStatus } from "../lib/types";
 
+/** Höchstlänge einer Antwort – dieselbe Grenze wie die Meldung des Kindes (B-586 Entscheidung 5). */
+const ANTWORT_MAX = 500;
+
+/**
+ * Darf dieser Betreuer an der Meldung (noch) antworten? Ohne Antwort jeder; eine Antwort ersetzt nur ihr Autor, und nur bis
+ * das Kind sie gelesen hat (B-586 Entscheidung 3) – sonst böte die Seite ein Feld an, das der Server abweist.
+ */
+function antwortOffen(f: FeedbackEntry): boolean {
+  if (f.status === "Open" || f.replyText == null) return true;
+  return f.repliedByMe && !f.replySeenAt;
+}
+
 /** Der Status-Filter der Seite: offen (Vorgabe – das ist die Arbeit), erledigt oder alle. */
 type StatusFilter = FeedbackStatus | "alle";
 
@@ -20,6 +32,9 @@ type StatusFilter = FeedbackStatus | "alle";
  * (B-769): „Berechtigt“ rechnet den Test nach und bucht Pflicht, Belohnung und Malus nach (B-768) – endgültig, darum mit
  * Rückfrage und ohne „Wieder öffnen“ –, „Abgewiesen“ ändert nichts. Ein Fehler in der Karte wird an der Übung korrigiert – der Sprung führt zum Plan,
  * in dem das Kind sie spielt.
+ * Mit „erledigt“ kann eine kurze Antwort ans Kind gehen (B-586): die erste gilt für alle Betreuer, ersetzen darf nur ihr
+ * Autor und nur, bis das Kind sie gelesen hat – danach steht sie nur noch da. Das Kind liest sie auf seiner Startseite,
+ * nicht während eines Tests zu dieser Übung.
  */
 export function VaterRueckmeldungen() {
   const children = useAsync<ChildResponse[]>(() => api.children(), []);
@@ -45,6 +60,8 @@ export function VaterRueckmeldungen() {
     [childId, status, wartetAufKinder]);
   // Eine Instanz für die ganze Liste: eine laufende Änderung sperrt die übrigen Knöpfe sichtbar (`disabled={busy}`).
   const action = useAction();
+  // Die Antwort-Entwürfe je Meldung: ein Neuladen der Liste darf einen halb geschriebenen Satz nicht verwerfen.
+  const [entwuerfe, setEntwuerfe] = useState<Record<number, string>>({});
 
   // Nach einem Filterwechsel stehen bis zur Antwort noch die Zeilen des vorigen Filters da (`data` überlebt den Wechsel):
   // sperren, nicht ausblenden – sonst erledigte ein Klick im Ladefenster eine Meldung, die der Vater gar nicht mehr sieht.
@@ -54,12 +71,21 @@ export function VaterRueckmeldungen() {
     if (outcome === "Justified" && !confirmAction(
       "Berechtigt ist endgültig: der Test wird nachgerechnet, ein Malus zurückgenommen und eine fehlende Belohnung nachgebucht. Fortfahren?"))
       return;
+    // Wieder öffnen nimmt keine Antwort mit – der Server verwirft sie dann ohnehin.
+    const antwort = next === "Done" ? entwuerfe[entry.id]?.trim() || undefined : undefined;
+    const hinweis = antwort ? "das Kind bekommt einen Hinweis mit deiner Antwort." : "das Kind bekommt einen Hinweis.";
     const meldung = next === "Open" ? "Wieder geöffnet."
-      : outcome === "Justified" ? "Als berechtigt erledigt – der Test ist nachgerechnet, das Kind bekommt einen Hinweis."
-      : outcome === "Rejected" ? "Als abgewiesen erledigt – das Kind bekommt einen Hinweis."
-      : "Als erledigt markiert – das Kind bekommt einen Hinweis.";
-    if (await action.run(() => api.updateFeedback(entry.id, next, outcome), meldung))
+      : entry.status === "Done" ? "Antwort gesendet – das Kind liest sie auf seiner Startseite."
+      : outcome === "Justified" ? `Als berechtigt erledigt – der Test ist nachgerechnet, ${hinweis}`
+      : outcome === "Rejected" ? `Als abgewiesen erledigt – ${hinweis}`
+      : `Als erledigt markiert – ${hinweis}`;
+    if (await action.run(() => api.updateFeedback(entry.id, next, outcome, antwort), meldung)) {
+      setEntwuerfe((cur) => { const { [entry.id]: _weg, ...rest } = cur; return rest; });
       list.reload();
+    } else if (antwort) {
+      // Abgewiesen (schon gelesen, ein anderer Betreuer war schneller): der Entwurf bleibt, die Zeile zeigt den Stand.
+      list.reload();
+    }
   }
 
   const gesperrt = action.busy || veraltet;
@@ -96,7 +122,7 @@ export function VaterRueckmeldungen() {
           <div style={{ overflowX: "auto" }}>
             <table className="table" aria-busy={veraltet} style={veraltet ? { opacity: 0.5 } : undefined}>
               <thead>
-                <tr><th>Kind</th><th>Übung · Karte</th><th>Grund</th><th>Antwort des Kindes</th><th>Text</th><th>Zuletzt</th><th /></tr>
+                <tr><th>Kind</th><th>Übung · Karte</th><th>Grund</th><th>Antwort des Kindes</th><th>Text</th><th>Antwort an das Kind</th><th>Zuletzt</th><th /></tr>
               </thead>
               <tbody>
                 {list.data?.map((f) => (
@@ -115,6 +141,33 @@ export function VaterRueckmeldungen() {
                       {f.testAnswerCorrect === false && <div>im Test als falsch gewertet</div>}
                     </td>
                     <td style={{ whiteSpace: "pre-line" }}>{f.text ?? <span className="muted">—</span>}</td>
+                    <td style={{ minWidth: 220 }}>
+                      {f.replyText && (
+                        <div style={{ whiteSpace: "pre-line" }}>
+                          {f.replyText}
+                          <div className="muted">
+                            {f.repliedByName ?? "ein Betreuer"}
+                            {f.replySeenAt ? " · vom Kind gelesen" : " · noch nicht gelesen"}
+                          </div>
+                        </div>
+                      )}
+                      {antwortOffen(f) && (
+                        <>
+                          <label className="sr-only" htmlFor={`rm-antwort-${f.id}`}>
+                            Antwort an {f.childName} zu „{f.cue ?? f.exerciseTitle}“
+                          </label>
+                          <textarea id={`rm-antwort-${f.id}`} rows={2} maxLength={ANTWORT_MAX} disabled={gesperrt}
+                            placeholder={f.replyText ? "Antwort ersetzen…" : "Kurze Antwort (optional)…"}
+                            value={entwuerfe[f.id] ?? ""}
+                            onChange={(e) => setEntwuerfe((cur) => ({ ...cur, [f.id]: e.target.value }))} />
+                          {/* Eine erledigte Meldung bekommt ihre Antwort über einen eigenen Knopf; eine offene mit „Erledigt“. */}
+                          {f.status === "Done" && (
+                            <button type="button" className="btn small" disabled={gesperrt || !entwuerfe[f.id]?.trim()}
+                              onClick={() => setze(f, "Done")}>Antwort senden</button>
+                          )}
+                        </>
+                      )}
+                    </td>
                     <td className="muted">{formatDate(f.lastReportedAt)}</td>
                     <td>
                       {f.status === "Open"
@@ -141,7 +194,7 @@ export function VaterRueckmeldungen() {
                   </tr>
                 ))}
                 {list.data?.length === 0 && (
-                  <tr><td colSpan={7} className="muted">{status === "Open" ? "Keine offenen Rückmeldungen." : "Keine Rückmeldungen."}</td></tr>
+                  <tr><td colSpan={8} className="muted">{status === "Open" ? "Keine offenen Rückmeldungen." : "Keine Rückmeldungen."}</td></tr>
                 )}
               </tbody>
             </table>

@@ -83,6 +83,21 @@ public static class ApiErrors
     /// </summary>
     public static readonly ApiError FeedbackWithoutTestAnswer = new("feedback_without_test_answer", 409, "Feedback refers to no test answer.");
     /// <summary>
+    /// The feedback has an answer the caller may not replace (409, B-586 decision 3): another supervisor answered first, or
+    /// the child has already read it.
+    /// </summary>
+    public static readonly ApiError FeedbackReplied = new("feedback_replied", 409, "Feedback already answered.");
+    /// <summary>
+    /// The child acknowledges a notice whose answer is held back while it has a test of that exercise running (409, B-586
+    /// decision 4): acknowledging now would swallow an answer it has not seen.
+    /// </summary>
+    public static readonly ApiError FeedbackReplyPending = new("feedback_reply_pending", 409, "The answer is shown after the running test.");
+    /// <summary>
+    /// The child acknowledges a notice whose answer was replaced after it was shown (409, B-586 decision 3): acknowledging
+    /// would mark an answer read the child never saw.
+    /// </summary>
+    public static readonly ApiError FeedbackReplyChanged = new("feedback_reply_changed", 409, "The answer was replaced since it was shown.");
+    /// <summary>
     /// A summary for a day without stored figures (409, B-739): today (still running), a future day, a day outside the evaluated
     /// window or a gap day. The text belongs beside the day's figures, so where there are none it has no place.
     /// </summary>

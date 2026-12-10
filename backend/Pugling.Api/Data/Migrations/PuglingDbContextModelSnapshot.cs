@@ -1149,6 +1149,19 @@ namespace Pugling.Api.Data.Migrations
                     b.Property<string>("Reason")
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTime?>("RepliedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("RepliedByAdultId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("ReplySeenAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ReplyText")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime?>("SeenByChildAt")
                         .HasColumnType("TEXT");
 
@@ -1177,6 +1190,8 @@ namespace Pugling.Api.Data.Migrations
                     b.HasIndex("ItemReviewEventId");
 
                     b.HasIndex("PlanPositionId");
+
+                    b.HasIndex("RepliedByAdultId");
 
                     b.HasIndex("TestItemResultId");
 
@@ -4433,6 +4448,11 @@ namespace Pugling.Api.Data.Migrations
                         .HasForeignKey("PlanPositionId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("Pugling.Api.Models.Adult", "RepliedByAdult")
+                        .WithMany()
+                        .HasForeignKey("RepliedByAdultId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Pugling.Api.Models.TestItemResult", "TestItemResult")
                         .WithMany()
                         .HasForeignKey("TestItemResultId")
@@ -4449,6 +4469,8 @@ namespace Pugling.Api.Data.Migrations
                     b.Navigation("ItemReviewEvent");
 
                     b.Navigation("PlanPosition");
+
+                    b.Navigation("RepliedByAdult");
 
                     b.Navigation("TestItemResult");
                 });

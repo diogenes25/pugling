@@ -119,13 +119,15 @@ public class ExerciseFeedbackService(PuglingDbContext db, PositionPlayService pl
 
     /// <summary>
     /// The feedback of the given children for the supervisor, open first, newest report first, each with the card as it
-    /// is now and the child's last stored answer to it up to the latest report (B-1027).
+    /// is now and the child's last stored answer to it up to the latest report (B-1027). <paramref name="viewerAdultId"/> is
+    /// the reading supervisor: whether the answer is theirs decides if the UI offers to replace it (B-586).
     /// </summary>
     public async Task<IReadOnlyList<FeedbackResponse>> ListAsync(IReadOnlyCollection<int> childIds, FeedbackStatus? status,
-        int? take, CancellationToken ct)
+        int? take, int? viewerAdultId, CancellationToken ct)
     {
         var query = db.ExerciseFeedbacks.AsNoTracking()
             .Include(f => f.Child).Include(f => f.Exercise).Include(f => f.PlanPosition).Include(f => f.TestItemResult)
+            .Include(f => f.RepliedByAdult)
             .Where(f => childIds.Contains(f.ChildId) && (status == null || f.Status == status))
             // Open first as a comparison, not by the column: the status is stored as text, and "Done" sorts before
             // "Open" - with `take` the open reports would be the ones cut off.
@@ -148,7 +150,9 @@ public class ExerciseFeedbackService(PuglingDbContext db, PositionPlayService pl
                 f.PlanPositionId, f.ExerciseId, f.Exercise?.Title ?? "", f.ItemIndex, card?.Prompt, card?.Answer,
                 f.TestItemResult is { } answered ? answered.GivenAnswer : await ChildAnswerAsync(f, ct), f.Reason,
                 f.Reason is { } r ? FeedbackReasons.ReachOf(r) : null, f.Count, f.Text, f.Status, f.CreatedAt,
-                f.LastReportedAt, f.DoneAt, f.TestItemResultId, f.TestItemResult?.WasCorrect, f.Outcome));
+                f.LastReportedAt, f.DoneAt, f.TestItemResultId, f.TestItemResult?.WasCorrect, f.Outcome, f.ReplyText,
+                f.RepliedAt, f.RepliedByAdult?.Name, f.ReplySeenAt,
+                f.RepliedAt is not null && f.RepliedByAdultId == viewerAdultId));
         }
         return result;
     }
@@ -196,10 +200,13 @@ public class ExerciseFeedbackService(PuglingDbContext db, PositionPlayService pl
     /// <summary>
     /// Marks the entry done (for every supervisor) or open again; a new done - or a new judgement on a done entry - raises
     /// a fresh notice for the child. <paramref name="outcome"/> <c>null</c> keeps the judgement of a done entry (PATCH
-    /// semantics); opening the entry again drops it. The caller has checked the change (<see cref="CheckChange"/>) and
-    /// saves.
+    /// semantics); opening the entry again drops it. So with the answer (B-586): <paramref name="reply"/> <c>null</c> keeps
+    /// it, a new one raises a fresh notice even when the child already acknowledged "done", and opening drops it - a done
+    /// again would otherwise hand the child an answer it has read once more. The caller has checked the change
+    /// (<see cref="CheckChange"/>, the reply trimmed) and saves.
     /// </summary>
-    public void SetStatus(ExerciseFeedback entry, FeedbackStatus status, FeedbackOutcome? outcome, int? adultId)
+    public void SetStatus(ExerciseFeedback entry, FeedbackStatus status, FeedbackOutcome? outcome, string? reply,
+        int? adultId)
     {
         var done = status == FeedbackStatus.Done;
         var judgedAnew = done && outcome is not null && outcome != entry.Outcome;
@@ -211,6 +218,20 @@ public class ExerciseFeedbackService(PuglingDbContext db, PositionPlayService pl
             entry.SeenByChildAt = null;
         }
         entry.Outcome = done ? outcome ?? entry.Outcome : null;
+        if (!done)
+        {
+            entry.ReplyText = null;
+            entry.RepliedAt = null;
+            entry.RepliedByAdultId = null;
+            entry.ReplySeenAt = null;
+        }
+        else if (reply is not null)
+        {
+            entry.ReplyText = reply;
+            entry.RepliedAt = time.GetUtcNow().UtcDateTime;
+            entry.RepliedByAdultId = adultId;
+            entry.SeenByChildAt = null;
+        }
     }
 
     /// <summary>
@@ -219,11 +240,28 @@ public class ExerciseFeedbackService(PuglingDbContext db, PositionPlayService pl
     /// and no path books it back, so opening it again or judging it otherwise would leave the booking standing under
     /// another verdict.
     /// </summary>
+    /// <remarks>
+    /// The answer (B-586, decision 3): only with done, not blank, within <see cref="MaxTextLength"/>. The first answer holds
+    /// for every supervisor; only its author replaces it, and only until the child has read it.
+    /// </remarks>
     public static (ApiError Error, string Detail)? CheckChange(ExerciseFeedback entry, FeedbackStatus status,
-        FeedbackOutcome? outcome)
+        FeedbackOutcome? outcome, string? reply, int? adultId)
     {
         if (outcome is not null && status != FeedbackStatus.Done)
             return (ApiErrors.ValidationError, "An outcome is only given together with the status Done.");
+        if (reply is not null)
+        {
+            if (status != FeedbackStatus.Done)
+                return (ApiErrors.ValidationError, "An answer is only given together with the status Done.");
+            if (string.IsNullOrWhiteSpace(reply))
+                return (ApiErrors.ValidationError, "The answer must not be empty.");
+            if (reply.Length > MaxTextLength)
+                return (ApiErrors.ValidationError, $"The answer must not exceed {MaxTextLength} characters.");
+            if (entry.RepliedAt is not null && entry.RepliedByAdultId != adultId)
+                return (ApiErrors.FeedbackReplied, "Another supervisor has already answered this feedback.");
+            if (entry.ReplySeenAt is not null)
+                return (ApiErrors.FeedbackReplied, "The child has already read the answer, so it can no longer be replaced.");
+        }
         if (entry.Outcome == FeedbackOutcome.Justified
             && (status != FeedbackStatus.Done || outcome is not (null or FeedbackOutcome.Justified)))
             return (ApiErrors.FeedbackJustified,
@@ -262,9 +300,41 @@ public class ExerciseFeedbackService(PuglingDbContext db, PositionPlayService pl
             ]);
     }
 
-    /// <summary>The child's done, not yet acknowledged feedback (decision 8), newest first, with the card's prompt.</summary>
-    public async Task<IReadOnlyList<FeedbackNotice>> NoticesAsync(int childId, CancellationToken ct)
+    /// <summary>
+    /// The exercises the child has a test running on (B-586, decision 4): its own unsubmitted attempts of
+    /// <paramref name="today"/> - exactly the ones the test screen resumes (<c>PositionTestsController.Start</c>), so a test
+    /// left with "later" counts. A position on a build path counts with its target and every level, as its attempt may
+    /// examine any of them. Nothing is refused on this ground (B-685): it only holds an answer back.
+    /// </summary>
+    public async Task<HashSet<int>> ExercisesUnderTestAsync(int childId, DateOnly today, CancellationToken ct)
     {
+        var rows = await db.TestAttempts.AsNoTracking()
+            .Where(t => t.StudyPlan!.ChildId == childId && !t.BySupervisor && t.CompletedAt == null && t.Day == today
+                && t.PlanPosition != null)
+            .Select(t => new
+            {
+                t.PlanPosition!.ExerciseId,
+                Levels = t.PlanPosition.Exercise!.Prerequisites!.Select(e => e.Id).ToList(),
+            })
+            .ToListAsync(ct);
+        return [.. rows.SelectMany(r => r.Levels.Append(r.ExerciseId))];
+    }
+
+    /// <summary>
+    /// Whether the entry's answer is held back from the child now (B-586, decision 4): it has one and a test of its exercise
+    /// is running. The one rule behind both the notices and their acknowledgement.
+    /// </summary>
+    public static bool ReplyHeldBack(ExerciseFeedback entry, IReadOnlySet<int> exercisesUnderTest) =>
+        entry.ReplyText is not null && exercisesUnderTest.Contains(entry.ExerciseId);
+
+    /// <summary>
+    /// The child's done, not yet acknowledged feedback (decision 8), newest first, with the card's prompt and the
+    /// supervisor's answer - held back while a test of its exercise is running (B-586, decision 4): the text may hold the
+    /// solution, and the solution-field rule does not see it. The rule hangs on what the child is doing, not on the caller.
+    /// </summary>
+    public async Task<IReadOnlyList<FeedbackNotice>> NoticesAsync(int childId, DateOnly today, CancellationToken ct)
+    {
+        var underTest = await ExercisesUnderTestAsync(childId, today, ct);
         var rows = await db.ExerciseFeedbacks.AsNoTracking().Include(f => f.Exercise)
             .Where(f => f.ChildId == childId && f.Status == FeedbackStatus.Done && f.SeenByChildAt == null)
             .OrderByDescending(f => f.DoneAt).ThenByDescending(f => f.Id)
@@ -280,8 +350,9 @@ public class ExerciseFeedbackService(PuglingDbContext db, PositionPlayService pl
                     cards[exercise.Id] = items = await play.ItemsOfAsync(BareExercise(exercise), default, ct: ct);
                 cue = items.ElementAtOrDefault(index)?.Prompt;
             }
+            var heldBack = ReplyHeldBack(f, underTest);
             notices.Add(new FeedbackNotice(f.Id, f.ExerciseId, f.Exercise?.Title ?? "", f.ItemIndex, cue, f.Reason,
-                f.DoneAt!.Value, f.Outcome));
+                f.DoneAt!.Value, f.Outcome, heldBack ? null : f.ReplyText, heldBack ? null : f.RepliedAt, heldBack));
         }
         return notices;
     }

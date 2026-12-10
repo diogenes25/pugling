@@ -16,6 +16,10 @@ import { sohnLogin, pfadStart, vaterLogin, tippen } from "./helpers";
  *    der Weg des Sohnes) → rot, solange ein offener Test die Meldung mit `feedback_during_test` sperrt.
  * 6. Nach der letzten Antwort trägt das Ergebnisblatt den Knopf je Karte (B-685 AK 3) → rot, wenn `KartenMeldung` aus dem
  *    Ergebnisblatt fällt.
+ * B-586 (Antwort des Vaters): in 2. schreibt der Vater eine Antwort ins Feld, in 4. liest der Sohn sie im Hinweis → rot,
+ * wenn das Feld fehlt oder der Hinweis `replyText` nicht zeigt. In 5b antwortet der Vater, während der Test mit „Später“
+ * offen steht: der Hinweis sagt „nach dem Test“, zeigt den Text nicht und bietet kein „Alles klar“; nach der Abgabe (6.)
+ * steht der Text da → rot, wenn die Antwort im laufenden Test durchkommt oder danach fehlt.
  *
  * Eigenes Kind: je Kind und Fach ist genau ein aktiver Plan spielbar.
  */
@@ -76,8 +80,9 @@ test("Rückmeldung: Sohn meldet eine Karte, Vater erledigt, Ersteller zählt, So
   await expect(zeile).toContainText(exerciseTitle);
   await expect(zeile).toContainText("Falsch übersetzt");
   await expect(zeile).toContainText("eastwards");
+  await zeile.getByLabel(`Antwort an Melder ${RUN}`).fill(`Schau ins Buch ${RUN}`);
   await zeile.getByRole("button", { name: "Erledigt" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Als erledigt markiert" })).toHaveCount(1);
+  await expect(page.getByRole("status").filter({ hasText: "Hinweis mit deiner Antwort" })).toHaveCount(1);
   await expect(zeile).toHaveCount(0);
 
   // ---- 3. Ersteller: die Zählung an der eigenen Übung ----
@@ -90,6 +95,7 @@ test("Rückmeldung: Sohn meldet eine Karte, Vater erledigt, Ersteller zählt, So
   await sohnLogin(page, { id: String(childId), pin: childPin });
   const hinweis = page.getByRole("status").filter({ hasText: "wurde erledigt" });
   await expect(hinweis).toHaveCount(1);
+  await expect(hinweis).toContainText(`Schau ins Buch ${RUN}`);
   await page.getByRole("button", { name: "Alles klar" }).click();
   await expect(hinweis).toHaveCount(0);
   // Erst die Antwort der Hinweis-Abfrage abwarten: vorher ist die Liste leer, und „kein Hinweis“ hielte auch dann, wenn die
@@ -113,7 +119,18 @@ test("Rückmeldung: Sohn meldet eine Karte, Vater erledigt, Ersteller zählt, So
   await page.getByRole("button", { name: "Falsch übersetzt" }).click();
   await page.getByRole("button", { name: "Absenden" }).click();
   await expect(page.getByText("Danke, ist angekommen!")).toBeVisible();
+  // Der Vater antwortet, während der Test offen steht: die Antwort wartet bis zur Abgabe (B-586 Entscheidung 4).
+  const offeneRes = await request.get(`/api/v1/supervisor/feedback?childId=${childId}&status=Open`, { headers });
+  expect(offeneRes.ok(), await offeneRes.text()).toBeTruthy();
+  const frageId = (await offeneRes.json())[0].id as number;
+  const antwort = await request.patch(`/api/v1/supervisor/feedback/${frageId}`,
+    { headers, data: { status: "Done", replyText: `Geheimtipp ${RUN}` } });
+  expect(antwort.ok(), await antwort.text()).toBeTruthy();
   await page.goto("/sohn");
+  const wartend = page.getByRole("status").filter({ hasText: "sobald du den Test zu dieser Übung abgegeben hast" });
+  await expect(wartend).toHaveCount(1);
+  await expect(page.getByText(`Geheimtipp ${RUN}`)).toHaveCount(0);
+  await expect(wartend.getByRole("button", { name: "Alles klar" })).toHaveCount(0);
   await pfadStart(page, "test");
   await expect(page.getByRole("textbox", { name: "Lösung" })).toBeVisible();
 
@@ -121,4 +138,6 @@ test("Rückmeldung: Sohn meldet eine Karte, Vater erledigt, Ersteller zählt, So
   await tippen(page.getByRole("textbox", { name: "Lösung" }), "eastwards");
   await page.getByRole("textbox", { name: "Lösung" }).press("Enter");
   await expect(page.getByRole("button", { name: /Rückmeldung/ })).toHaveCount(1);
+  await page.goto("/sohn");
+  await expect(page.getByRole("status").filter({ hasText: `Geheimtipp ${RUN}` })).toHaveCount(1);
 });
