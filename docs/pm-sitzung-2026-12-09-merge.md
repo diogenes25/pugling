@@ -5,7 +5,7 @@ tags: [typ/protokoll, bereich/pm]
 # Merge der Nachtläufe a–d vom 2026-12-09
 
 **Datum:** 2026-12-09/10 · **Orchestrierung:** Haupt-Checkout, Merge im Worktree `pugling-merge-1209` (Branch `merge-1209`)
-**Basis:** `main` cefb46a4 · **Nichts gepusht, `main` nicht vorgezogen** (siehe „Offen").
+**Basis:** `main` cefb46a4 · **Nichts gepusht.** `main` am 2026-12-10 per `--ff-only` auf `merge-1209` vorgezogen.
 
 ## Branches
 
@@ -62,9 +62,10 @@ schreibt, einmal auf der DB-Kopie ansehen.
 
 ## Offen
 
-- **`main` vorziehen:** Der Haupt-Checkout trägt uncommittete Arbeit (Lernzeit-Timer B-1549, Stand 2026-12-08), die
-  fünf Dateien des Merges berührt (`SohnPractice.tsx`/`.test.tsx`, `i18n/de.ts`/`en.ts`, `docs/openapi/v1.json`).
-  `git merge --ff-only merge-1209` scheitert daran; Entscheidung beim Nutzer.
+- **Lernzeit-Arbeit (B-1549) ausgelagert:** Sie lag uncommittet im Haupt-Checkout (Stand 2026-12-08) und berührte fünf
+  Dateien des Merges. Auf Wunsch des Nutzers gesichert auf Branch `wip/b-1549-lernzeit` (c7f019d2, auf cefb46a4, 15
+  Dateien) und als Patch, dann im Haupt-Checkout zurückgesetzt und `main` vorgezogen. Wer weiterbaut, rebased den Branch
+  auf `main`; `i18n/de.ts`/`en.ts` sind dort als ganze Datei (Zeilenenden) umgeschrieben und brauchen einen Abgleich.
 - Fragen an den Vater: B-1580 (Wiederöffnen), B-1590 („kein Malus (Pause)“), die vier Fragen aus Spur a
   (`pm-sitzung-2026-12-09-a.md`), B-763 Handy-Probe der Kamera.
 - Worktrees der vier Läufe und `pugling-merge-1209` (mit `node_modules`-Junction) stehen noch; Aufräumen nach Bestätigung.
