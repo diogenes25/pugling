@@ -11,7 +11,7 @@ vertragsbruch: ja
 quelle: docs/khan-academy-vergleich-plan.md#wo-khan-weiter-ist
 grund: ""
 ersetzt_durch: []
-nachgeschaut: ""
+nachgeschaut: "2026-12-10"
 ---
 
 # B-223 · Gestufte Hinweise vor der Antwort, die Punkte kosten
@@ -157,3 +157,4 @@ lieferte und zeigte den Tipp (`TestItem.Hint`, `SohnTest.tsx:215`) entgegen der 
   Rollengang: Sohn + Vater über `frontend/e2e/tipp-kostet.spec.ts` (Tipp holen, Kosten lesen, Buchung „(mit Tipp, ½)"
   mit `+5 🪙` im Vater-Konto) und Live-Probe am Kopie-Server; Creator unverändert (Regressionszeuge: volle E2E 224
   passed). Seitentür Mischrunde/Bonus als [B-1520](B-1520-mischrunde-liefert-den-tipp-kostenlos.md) (Frage an den Vater).
+- **2026-12-10** — nachgeschaut (Retro Nachtlauf Spur d, [Protokoll](../pm-sitzung-2026-12-09-d.md)): der Stempel des Tipp-Abrufs legt die Fortschrittszeile ohne Schutz gegen den Doppelabruf an (500) → B-1542 (`entgangen_bei: [B-223]`); sonst sauber.

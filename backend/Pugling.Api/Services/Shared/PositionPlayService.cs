@@ -1158,6 +1158,35 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
     }
 
     /// <summary>
+    /// Stamps the child's hint request on the card's progress (B-223) for <paramref name="day"/> and saves. The first
+    /// request on a card without a progress row creates it; two such requests at once both add one and the unique index
+    /// lets one through (B-1542). The loser wanted the same stamp on the same row, so it re-reads the winner's row and
+    /// stamps that instead of failing. On that path the change tracker is cleared: call it with no other pending changes,
+    /// which would otherwise be saved by the first attempt or dropped by the second.
+    /// </summary>
+    public async Task StampHintAsync(PlanPosition pos, DateOnly day, int itemIndex, CancellationToken ct)
+    {
+        try
+        {
+            await StampHintOnceAsync(pos, day, itemIndex, ct);
+        }
+        catch (DbUpdateException)
+        {
+            // The parallel request inserted the row first; forget our unsaved copy and stamp the stored one.
+            db.ChangeTracker.Clear();
+            await StampHintOnceAsync(pos, day, itemIndex, ct);
+        }
+    }
+
+    private async Task StampHintOnceAsync(PlanPosition pos, DateOnly day, int itemIndex, CancellationToken ct)
+    {
+        var prog = await ProgressForAsync(pos, day, itemIndex, ct);
+        if (prog.HintedOn == day) return;
+        prog.HintedOn = day;
+        await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>
     /// Records a Leitner review on the progress: correct → one box higher (longer
     /// interval), incorrect → back to box 1 and due again immediately. With <see cref="PlanPosition.ForgivingDemotion"/>
     /// the first miss in a row only drops one box (B-219). Only a <c>verified</c> answer - one the server checked on a

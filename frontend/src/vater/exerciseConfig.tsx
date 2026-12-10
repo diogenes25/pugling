@@ -557,6 +557,12 @@ export function ConfigEditor({ type, rows, extra, setExtra, patchRow, addRow, re
   const ex = (patch: Row) => setExtra((e) => ({ ...e, ...patch }));
   // Name der Kästchen-Gruppe „Rechenarten" (B-236).
   const operationsId = useId();
+  // B-1543: the four free-standing preview lines describe their field, as `RowField` does - a keyboard user hears them.
+  const clozeTextId = useId();
+  const clozePreviewId = useId();
+  const instructionPreviewId = useId();
+  const readingPreviewId = useId();
+  const essayPreviewId = useId();
   // Once per exercise: a gap editor is rebuilt on every change of its gap number and must not take the choice with it.
   const [gapLangs, setGapLangs] = useState<GapLangs>(DEFAULT_GAP_LANGS);
   return (
@@ -567,9 +573,10 @@ export function ConfigEditor({ type, rows, extra, setExtra, patchRow, addRow, re
       )}
       {type === "Cloze" && (
         <>
-          <div className="field"><label>Text (Lücken als {"{{1}}"}, {"{{2}}"} …)</label>
-            <input value={extra.text ?? ""} onChange={(e) => ex({ text: e.target.value })} placeholder="Je {{1}} du pain à la {{2}}." />
-            <FormelVorschau text={extra.text} /></div>
+          <div className="field"><label htmlFor={clozeTextId}>Text (Lücken als {"{{1}}"}, {"{{2}}"} …)</label>
+            <input id={clozeTextId} value={extra.text ?? ""} onChange={(e) => ex({ text: e.target.value })}
+              aria-describedby={vorschauFuer(extra.text, clozePreviewId)} placeholder="Je {{1}} du pain à la {{2}}." />
+            <FormelVorschau text={extra.text} id={clozePreviewId} luecken /></div>
           <div className="field"><span className="label-row group-label">Wortpool <span className="muted">(optional)</span></span>
             <RepeatedTextFields label="Wort" placeholder="achète"
               values={Array.isArray(extra.wordBank) ? extra.wordBank : []}
@@ -589,8 +596,9 @@ export function ConfigEditor({ type, rows, extra, setExtra, patchRow, addRow, re
         // hier liefe der Vater erst nach sechzehn getippten Einträgen in eine englische Serverantwort.
         <div className="field"><label>Anweisung{type === "List" ? "" : " (optional)"}</label>
           <input aria-label="Anweisung" value={extra.instruction ?? ""} onChange={(e) => ex({ instruction: e.target.value })}
+            aria-describedby={vorschauFuer(extra.instruction, instructionPreviewId)}
             placeholder={type === "Grammar" ? "Setze ins Passiv." : type === "List" ? "Nenne alle …" : "Ordne zu."} />
-          <FormelVorschau text={extra.instruction} /></div>
+          <FormelVorschau text={extra.instruction} id={instructionPreviewId} /></div>
       )}
       {type === "List" && (
         <label className="checkline"><input type="checkbox" checked={!!extra.ordered} onChange={(e) => ex({ ordered: e.target.checked })} /> Reihenfolge zählt</label>
@@ -599,8 +607,9 @@ export function ConfigEditor({ type, rows, extra, setExtra, patchRow, addRow, re
         <div className="field">
           <label htmlFor="cfg-reading-text">Lesetext</label>
           <textarea id="cfg-reading-text" rows={6} value={extra.text ?? ""} onChange={(e) => ex({ text: e.target.value })}
+            aria-describedby={vorschauFuer(extra.text, readingPreviewId)}
             placeholder="Der Text, den das Kind liest. Die Fragen darunter beziehen sich darauf." />
-          <FormelVorschau text={extra.text} />
+          <FormelVorschau text={extra.text} id={readingPreviewId} />
         </div>
       )}
       {type === "Listening" && (
@@ -623,8 +632,9 @@ export function ConfigEditor({ type, rows, extra, setExtra, patchRow, addRow, re
           <div className="field">
             <label htmlFor="cfg-prompt">Schreibauftrag</label>
             <textarea id="cfg-prompt" rows={4} value={extra.prompt ?? ""} onChange={(e) => ex({ prompt: e.target.value })}
+              aria-describedby={vorschauFuer(extra.prompt, essayPreviewId)}
               placeholder="Schreibe einen Brief an deinen Austauschpartner über deine Hobbys." />
-            <FormelVorschau text={extra.prompt} />
+            <FormelVorschau text={extra.prompt} id={essayPreviewId} />
           </div>
           <div className="row" style={{ gap: 10, alignItems: "flex-end", flexWrap: "wrap" }}>
             <div className="field" style={{ maxWidth: 150 }}>

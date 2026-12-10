@@ -232,10 +232,20 @@ public class SchoolHomeworkService(PuglingDbContext db, IDataProtectionProvider 
         var longNames = homework.LongNames.Select(n => n.Trim()).Where(n => n.Length > 0)
             .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         var name = longNames.Count == 1 ? longNames[0] : raw;
-        if (subjects.TryGetValue(raw, out var byRaw)) return (name, byRaw);
+        return (name, SubjectIdFor(raw, longNames, subjects));
+    }
 
-        var byLong = longNames.Select(n => subjects.TryGetValue(n, out var id) ? id : (int?)null).OfType<int>().Distinct().ToList();
-        return (name, byLong.Count == 1 ? byLong[0] : null);
+    /// <summary>
+    /// The one rule that maps a WebUntis subject onto a Pugling subject, for homework and timetable alike (B-1541): the raw
+    /// or short name first (decision 1 of B-1444 - a school writing "Englisch"), else the long names the school lists for
+    /// it; long names hitting different Pugling subjects give none - no subject is better than a wrong one. Two rules would
+    /// put the homework and the lesson of one hour on different subjects when the short and the long name hit two.
+    /// </summary>
+    public static int? SubjectIdFor(string raw, IEnumerable<string> longNames, IReadOnlyDictionary<string, int> subjects)
+    {
+        if (subjects.TryGetValue(raw.Trim(), out var byRaw)) return byRaw;
+        var byLong = longNames.Select(n => subjects.TryGetValue(n.Trim(), out var id) ? id : (int?)null).OfType<int>().Distinct().ToList();
+        return byLong.Count == 1 ? byLong[0] : null;
     }
 
     /// <summary>Pugling subjects by name, case ignored; of two subjects with one name the older wins, as on every read.</summary>

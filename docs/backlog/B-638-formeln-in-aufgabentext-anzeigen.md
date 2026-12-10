@@ -12,6 +12,7 @@ quelle: "Chat mit dem Vater, 2026-11-17 (Mathe in die App; Material raw/Math/lam
 grund: ""
 ersetzt_durch: []
 wartet_auf: ""
+nachgeschaut: "2026-12-10"
 ---
 
 # B-638 · Formeln in Aufgabentext und Auswahl anzeigen
@@ -272,3 +273,4 @@ Umbau mit Datenrettung wie E6. Nicht XL, weil das Backend unberührt bleibt und 
   erwartet, Review + Re-Review `frontend-reviewer` ohne offenes 🔴/🟡. AK 9 Wirkung: `vite build` → `dist/sw.js` nennt
   19 `woff2` (u. a. `KaTeX_Main-Regular-*.woff2`), KaTeX als eigener Chunk 259 kB (78 kB gzip). Handy-Breite 360 px mit
   der pq-Formel ohne Überlauf. Neue Abhängigkeit `katex@0.19.1`; keine Migration, Backend unberührt.
+- **2026-12-10** — nachgeschaut (Retro Nachtlauf Spur d, [Protokoll](../pm-sitzung-2026-12-09-d.md)): die gefüllte Lücke (`ClozePrompt`, Form aus B-486) blieb roh → B-1510; der Antwort-Verlauf im Lernstand des Vaters bleibt roh → B-1603 (beide `entgangen_bei: [B-638]`).

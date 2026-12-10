@@ -292,7 +292,8 @@ public abstract class ExerciseControllerBase<TConfig>(PuglingDbContext db, Exerc
     /// <c>T → Y</c>) would otherwise both pass the check and store a chain. On SQLite the EF transaction begins
     /// IMMEDIATE, so it takes the write lock up front; the second edit waits at the begin and then checks against the
     /// first one's saved state. Only a write that sets a target takes it - a chain or a cycle needs two such writes, and
-    /// the lock puts them one after the other. <c>null</c> when nothing needs locking.
+    /// the lock puts them one after the other - plus every delete, which checks that no prerequisite points at the exercise
+    /// (B-1530). <c>null</c> when nothing needs locking.
     /// </summary>
     private async Task<IDbContextTransaction?> BuildPathLockAsync(int? targetId, CancellationToken ct) =>
         targetId is null ? null : await db.Database.BeginTransactionAsync(ct);
@@ -636,7 +637,11 @@ public abstract class ExerciseControllerBase<TConfig>(PuglingDbContext db, Exerc
         if (usage.Any)
             return this.ProblemWithCode(ApiErrors.ExerciseInUse, ExerciseUsageQueries.Explain(usage));
         // A target with prerequisites stays (B-700): deleting it would cut a learning path that may belong to other
-        // authors. The detail names the lock only; the way out depends on who owns each prerequisite.
+        // authors. The detail names the lock only; the way out depends on who owns each prerequisite. The check and the
+        // delete run under the build-path lock (B-1530): a create naming this exercise as target between the two would
+        // otherwise leave the delete to the NoAction foreign key - a 500 instead of this 409. The usage check above stays
+        // outside on purpose: position creation takes no lock, so moving it here would only move its race (B-1602).
+        await using var deleteBuildLock = await BuildPathLockAsync(exerciseId, ct);
         var prerequisiteIds = await db.Exercises.Where(e => e.BuildTargetExerciseId == exerciseId)
             .OrderBy(e => e.Id).Select(e => e.Id).ToListAsync(ct);
         if (prerequisiteIds.Count > 0)
@@ -644,6 +649,7 @@ public abstract class ExerciseControllerBase<TConfig>(PuglingDbContext db, Exerc
                 $"This exercise is the build target of prerequisite exercise(s) {string.Join(", ", prerequisiteIds)}.");
         db.Exercises.Remove(exercise);
         await db.SaveChangesAsync(ct);
+        if (deleteBuildLock is not null) await deleteBuildLock.CommitAsync(ct);
         return NoContent();
     }
 }

@@ -1,3 +1,5 @@
+import { useChromeT } from "../lib/chromeText";
+import { clozeParts } from "../lib/cloze";
 import { hasMath } from "../lib/mathText";
 import { MathText } from "./MathText";
 
@@ -11,10 +13,15 @@ import { MathText } from "./MathText";
  *
  * Mit `zeilenweise` (B-1551, Rechenweg) setzt sie jede Zeile für sich als nummerierten Schritt – so wie das Kind ihn sieht;
  * als ein Text fielen die Umbrüche zu Leerzeichen zusammen, und ein `$…$` über eine Zeilengrenze erschiene nur hier gesetzt.
+ *
+ * Mit `luecken` (B-1543, Lückentext) setzt sie jedes Textstück für sich und zeichnet jede `{{n}}` als die neutrale Lücke des
+ * Kindes („…“, Name „Lücke n“) – das Kind sieht nie ein rohes `{{n}}`. Welche Lücke gefragt ist, wechselt je Karte; die
+ * Vorschau zeigt den Text, nicht eine Karte.
  */
-export function FormelVorschau({ text, feld, id, zeilenweise }: {
-  text: unknown; feld?: string; id?: string; zeilenweise?: boolean;
+export function FormelVorschau({ text, feld, id, zeilenweise, luecken }: {
+  text: unknown; feld?: string; id?: string; zeilenweise?: boolean; luecken?: boolean;
 }) {
+  const t = useChromeT();
   if (vorschauFuer(text, "") === undefined) return null;
   // Eine Liste gehört nicht in ein `span`: zeilenweise ist der Rahmen ein Block.
   const Rahmen = zeilenweise ? "div" : "span";
@@ -24,7 +31,11 @@ export function FormelVorschau({ text, feld, id, zeilenweise }: {
       {zeilenweise
         ? <ol>{(text as string).split("\n").map((z) => z.trim()).filter((z) => z.length > 0)
             .map((z, i) => <li key={i}><MathText text={z} /></li>)}</ol>
-        : <MathText text={text as string} />}
+        : luecken
+          ? clozeParts(text as string).map((p, i) => ("text" in p
+              ? <MathText key={i} text={p.text} />
+              : <span key={i} role="img" className="cloze-gap" aria-label={t("play.gap", { n: p.gap })}>…</span>))
+          : <MathText text={text as string} />}
     </Rahmen>
   );
 }

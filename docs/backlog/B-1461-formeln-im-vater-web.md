@@ -12,6 +12,7 @@ quelle: "Teilung von B-638 im Nachtlauf f, 2026-12-03 (faktisch XL)"
 grund: ""
 ersetzt_durch: []
 wartet_auf: ""
+nachgeschaut: "2026-12-10"
 ---
 
 # B-1461 · Formeln in der Vater-Vorschau und im Editor
@@ -71,3 +72,4 @@ und die fünf Stellen in `ExercisePreviewModal`. Keine Migration, kein Vertragsb
 - **2026-12-04** — Re-Review der drei Fixes durch den `frontend-reviewer`: keine neuen 🔴/🟡. Ein 🟢 bleibt
   liegen, ohne Zählung (`aria-describedby` an den vier Einzelfeldern, deren Vorschau ohnehin direkt im DOM folgt).
   **abgenommen** (Commit 70ec84ad).
+- **2026-12-10** — nachgeschaut (Retro Nachtlauf Spur d, [Protokoll](../pm-sitzung-2026-12-09-d.md)): kein Defekt entkommen; die Review-🟢 dazu (Lücken-Vorschau `{{n}}`, `aria-describedby` an vier Feldern) liefen als Aufräumen B-1543.
