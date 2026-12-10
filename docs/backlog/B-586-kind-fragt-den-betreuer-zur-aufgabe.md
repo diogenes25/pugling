@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/training, rolle/student, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/training, rolle/student, rolle/supervisor]
 aliases: [Frage an den Betreuer, Hausaufgaben-Frage, Kind fragt]
-status: geschaetzt
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: M
@@ -263,3 +263,27 @@ gehören **nicht** in diesen Bau. Bis zur Bestätigung der Entscheidungen 1 bis 
   Vorbild für die Sperre des Antworttexts. Vor dem Bau gegen den Code neu lesen und die Prüfung „offener Versuch von heute“
   **nicht** zurückbringen: Genau sie war der Defekt aus B-685.
 - **2026-12-03** — Entscheidung des Nutzers (Chat 2026-12-03, eingetragen beim Merge der Nachtläufe i–l am 2026-12-04): Z3 entschieden: Es antwortet nur der Vater; ein Lehrer-Agent als Absender wäre eine eigene, spätere Story. Damit sind Z1 bis Z3 entschieden, `wartet_auf` (nannte nur Z3) geleert. Die Bau-Sperre „kein Lehrer-Konto als Absender“ gilt damit als Entscheidung, nicht mehr als Zurückstellung.
+- **2026-12-09** — in-arbeit (Nachtlauf Spur b, Sitzung [pm-sitzung-2026-12-09-b](../pm-sitzung-2026-12-09-b.md)): Ist-Stand neu gelesen; die Sperre des Antworttexts sitzt im Abruf und im Quittieren, `Create` bleibt ohne Sperre (B-685).
+- **2026-12-10** — gebaut (Migration `20261209233420_FeedbackReply`, Felder `ReplyText`/`RepliedAt`/`RepliedByAdultId`/`ReplySeenAt`; Codes `feedback_replied`, `feedback_reply_pending`, `feedback_reply_changed`). Je AK-Fall Test und Mutante (gemessen mit `.claude/scripts/mutant-probe.py` nach der letzten Änderung, Tabelle unten):
+  - AK 1, Antwort ohne laufenden Test → `backend/Pugling.Api.Tests/FeedbackReplyTests.cs:100`, M1 (Abruf liefert `null`), M2 (Betreuer-Liste ohne Text), M18 (nicht getrimmt) → rot.
+  - AK 2, Done ohne Text / leer / mit Open → `backend/Pugling.Api.Tests/FeedbackReplyTests.cs:119`, M3 (Open erlaubt), M4 (Leerzeichen gelten) → rot.
+  - AK 3, > 500 Zeichen → `backend/Pugling.Api.Tests/FeedbackReplyTests.cs:137`, M5 → rot.
+  - AK 4, fremder Betreuer → `backend/Pugling.Api.Tests/FeedbackReplyTests.cs:154`, M20 (Besitz übergangen) → rot.
+  - AK 5, Test derselben Übung offen → `backend/Pugling.Api.Tests/FeedbackReplyTests.cs:192`, M12 (`CompletedAt` fehlt), M16 (Quittieren ohne Sperre) → rot; „Später" verlassen → `backend/Pugling.Api.Tests/FeedbackReplyTests.cs:223`; nur heute / nur vom Kind / Stufenpfad / Meldung ohne Antwort → `backend/Pugling.Api.Tests/FeedbackReplyTests.cs:245`, M10 (Tag), M11 (`BySupervisor`), M14 (Vorstufen), M15 (Übung egal) → rot; fremdes Kind → `backend/Pugling.Api.Tests/FeedbackReplyTests.cs:290`, M13 → rot.
+  - AK 6, kein Hauptbuch/Malus → `backend/Pugling.Api.Tests/FeedbackReplyTests.cs:309`, M19 (bucht einen Eintrag) → rot.
+  - AK 7, einmal lesen, Antwort erneuert den Hinweis → `backend/Pugling.Api.Tests/FeedbackReplyTests.cs:330`, M8 (Hinweis nicht zurückgesetzt), M25 (Quittung ohne Antwort markiert „gelesen") → rot.
+  - AK 8, zweiter Betreuer 409, Autor ersetzt bis zum Lesen → `backend/Pugling.Api.Tests/FeedbackReplyTests.cs:351`, M6 (fremder Autor), M28 (`repliedByMe` je Leser) → rot; nach neuem Urteil bleibt „gelesen" → `backend/Pugling.Api.Tests/FeedbackReplyTests.cs:509`, M7 → rot; gleichzeitig zweite Antwort → `backend/Pugling.Api.Tests/FeedbackReplyTests.cs:407`, M17 → rot; gleichzeitig gelesen → `backend/Pugling.Api.Tests/FeedbackReplyTests.cs:433`, M21 → rot.
+  - Entscheidung „wieder öffnen verwirft" → `backend/Pugling.Api.Tests/FeedbackReplyTests.cs:382`, M9 (bleibt), M27 (bleibt „gelesen") → rot.
+  - Entscheidung 3, nur die gezeigte Antwort wird quittiert → `backend/Pugling.Api.Tests/FeedbackReplyTests.cs:459` (ersetzt), M23, M24 → rot; `backend/Pugling.Api.Tests/FeedbackReplyTests.cs:487` (ohne Antwort gezeigt), M22 → rot. Das bedingte Schreiben (`RepliedAt == answered`) deckt nur ein Rennen zwischen Lesen und Schreiben im selben Request; in-process nicht erzeugbar, bewusst ungemessen.
+  - Migration: Bestandszeile bleibt ohne Antwort → `backend/Pugling.Api.Tests/FeedbackReplyMigrationTests.cs:24`.
+  - AK 9, Vater-Web Feld + Sperre → `frontend/src/vater/VaterRueckmeldungen.test.tsx:180`, F4 (`disabled` am Feld), F5 (Text geht nicht mit) → rot; nur eigene, ungelesene ersetzbar → `:203`, F6, F6b, F7 → rot; Abweisung lädt neu → `:235`, F8 → rot.
+  - AK 10, Sohn sieht die Antwort → `frontend/src/sohn/KartenMeldung.test.tsx:155`, F1, F10 (Quittung ohne `repliedAt`) → rot; wartender Hinweis hinten, ohne Quittieren → `:191`, F2, F3 → rot; abgelehnte Quittung lädt neu → `:172`, F9 → rot; deutsche/englische Sätze für die Kind-Codes → `frontend/src/sohn/arcadeSpielweg.test.tsx:181`, F11 → rot.
+
+    | Mutante | gemessen |
+    |---|---|
+    | M1–M19, M21–M25, M28 | rot (alle 26, Lauf 2026-12-10 01:41) |
+    | M20 (kompilierende Form), M27 | rot (Nachmessung 01:44, nach dem Test zu M27) |
+    | F1–F11 (inkl. F6b) | rot (Lauf 01:41) |
+
+    Grundlinie nach dem Zurückspielen jeweils grün. Erste Messung von M27 war grün → Test `Wieder_oeffnen…` um „gelesen, wieder geöffnet, neu beantwortet" erweitert.
+- 2026-12-10 abgenommen: Rollengang an der Kopie (:5222, Migration FeedbackReply nach dem letzten Edit) – Vater beantwortet, ersetzt bis zum Lesen und sieht „gelesen“; Sohn sieht die Antwort erst nach abgegebenem Test, quittiert sie; Creator Regressionszeuge (Suite 3460 grün, Vitest 1892, E2E 226/1 übersprungen, Mutanten 41/41 rot). Reviews pugling-/frontend-reviewer eingearbeitet; B-1580 (Frage) und B-1581 (Defekt Spur a) ausgelagert.

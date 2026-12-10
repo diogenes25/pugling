@@ -30,11 +30,21 @@ namespace Pugling.Contracts.Supervisor;
 /// </param>
 /// <param name="TestAnswerCorrect">How the test graded that answer, or <c>null</c> without one.</param>
 /// <param name="Outcome">The supervisor's judgement, or <c>null</c> (open, or done without one).</param>
+/// <param name="ReplyText">The answer to the child (B-586), or <c>null</c> without one.</param>
+/// <param name="RepliedAt">When the answer was written or last replaced, or <c>null</c>.</param>
+/// <param name="RepliedByName">Who answered, or <c>null</c> (no answer, or that adult is gone).</param>
+/// <param name="ReplySeenAt">
+/// When the child read the answer (acknowledged the notice showing it); from then on it can no longer be replaced.
+/// </param>
+/// <param name="RepliedByMe">
+/// Whether the reading supervisor wrote the answer - only its author may replace it, and only while it is unread.
+/// </param>
 public record FeedbackResponse(int Id, int ChildId, string ChildName, int? StudyPlanId, int? PlanPositionId,
     int ExerciseId, string ExerciseTitle, int? ItemIndex, string? Cue, string? Solution, string? ChildAnswer,
     FeedbackReason? Reason, FeedbackReach? Reach, int Count, string? Text, FeedbackStatus Status,
     DateTime CreatedAt, DateTime LastReportedAt, DateTime? DoneAt, int? TestItemResultId, bool? TestAnswerCorrect,
-    FeedbackOutcome? Outcome);
+    FeedbackOutcome? Outcome, string? ReplyText, DateTime? RepliedAt, string? RepliedByName, DateTime? ReplySeenAt,
+    bool RepliedByMe);
 
 /// <summary>Changes the processing state of a feedback; done holds for all supervisors of the child.</summary>
 /// <param name="Status">The new state.</param>
@@ -42,4 +52,9 @@ public record FeedbackResponse(int Id, int ChildId, string ChildName, int? Study
 /// The judgement, only with <c>Done</c> (B-767): <c>Justified</c> needs a test answer and is final; <c>null</c> keeps the
 /// judgement of a done feedback; opening it again drops it.
 /// </param>
-public record UpdateFeedbackDto(FeedbackStatus Status, FeedbackOutcome? Outcome = null);
+/// <param name="ReplyText">
+/// An answer to the child (B-586), only with <c>Done</c>: plain text, not blank, at most 500 characters. The first answer holds
+/// for every supervisor of the child; only its author may replace it, and only until the child has read it. <c>null</c> keeps
+/// the answer; opening the feedback again drops it.
+/// </param>
+public record UpdateFeedbackDto(FeedbackStatus Status, FeedbackOutcome? Outcome = null, string? ReplyText = null);

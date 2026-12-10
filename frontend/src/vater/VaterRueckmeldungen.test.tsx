@@ -11,6 +11,8 @@ const offen: FeedbackEntry = {
   itemIndex: 0, cue: "voyage", solution: "Reise", childAnswer: "Reiße", reason: "WrongTranslation", reach: "Everyone",
   count: 1, text: "stimmt nicht", status: "Open", createdAt: "2026-11-18T20:00:00Z", lastReportedAt: "2026-11-18T20:00:00Z",
   doneAt: null, testItemResultId: null, testAnswerCorrect: null, outcome: null,
+  replyText: null, repliedAt: null, repliedByName: null, replySeenAt: null,
+  repliedByMe: false,
 };
 
 // B-767: eine Meldung, die auf eine im Test falsch gewertete Antwort zeigt.
@@ -133,7 +135,7 @@ describe("VaterRueckmeldungen", () => {
     fireEvent.click(berechtigt);
 
     expect(update).toHaveBeenCalledTimes(1);
-    expect(update).toHaveBeenCalledWith(12, "Done", "Justified");
+    expect(update).toHaveBeenCalledWith(12, "Done", "Justified", undefined);
     expect(berechtigt.disabled).toBe(true);
     expect((screen.getByRole("button", { name: "Abgewiesen" }) as HTMLButtonElement).disabled).toBe(true);
   });
@@ -171,5 +173,76 @@ describe("VaterRueckmeldungen", () => {
 
     expect(update).not.toHaveBeenCalled();
     expect(screen.queryByText(/Als berechtigt erledigt/)).toBeNull();
+  });
+
+  // B-586 AK 9: die Antwort geht mit „Erledigt“ mit, und während der Anfrage sind Feld und Knöpfe gesperrt. Rot, wenn das
+  // Feld fehlt, der Text nicht mitgeschickt wird oder `disabled={busy}` am Feld oder Knopf fehlt.
+  it("schickt die Antwort mit Erledigt und sperrt Feld und Knopf währenddessen", async () => {
+    vi.spyOn(api, "children").mockResolvedValue([]);
+    vi.spyOn(api, "listFeedback").mockResolvedValue([offen]);
+    const update = vi.spyOn(api, "updateFeedback").mockImplementation(() => new Promise(() => {}));
+    render(<AuthProvider><MemoryRouter><VaterRueckmeldungen /></MemoryRouter></AuthProvider>);
+    await act(async () => {});
+
+    const feld = screen.getByLabelText("Antwort an Theo zu „voyage“") as HTMLTextAreaElement;
+    fireEvent.change(feld, { target: { value: "  Reise mit einem s.  " } });
+    const erledigt = screen.getByRole("button", { name: "Erledigt" }) as HTMLButtonElement;
+    fireEvent.click(erledigt);
+    await act(async () => {});
+    fireEvent.click(erledigt);
+
+    expect(update).toHaveBeenCalledTimes(1);
+    expect(update).toHaveBeenCalledWith(11, "Done", undefined, "Reise mit einem s.");
+    expect(erledigt.disabled).toBe(true);
+    expect(feld.disabled).toBe(true);
+  });
+
+  // B-586 AK 9: eine erledigte Meldung zeigt ihre Antwort; solange das Kind sie nicht gelesen hat, lässt sie sich ersetzen
+  // („Antwort senden“, nur mit Text), danach steht sie nur noch da. Rot, wenn die Antwort fehlt, nach dem Lesen noch ein
+  // Feld steht oder ein leerer Entwurf gesendet werden kann.
+  it("zeigt die Antwort und lässt sie nur bis zum Lesen ersetzen", async () => {
+    vi.spyOn(api, "children").mockResolvedValue([]);
+    const beantwortet = { ...offen, status: "Done" as const, doneAt: "2026-11-19T08:00:00Z", replyText: "Mit s.",
+      repliedAt: "2026-11-19T08:00:00Z", repliedByName: "Papa", repliedByMe: true };
+    vi.spyOn(api, "listFeedback").mockResolvedValue([
+      beantwortet, { ...beantwortet, id: 14, replySeenAt: "2026-11-19T15:00:00Z" },
+      // Review-Fund: die ungelesene Antwort eines anderen Betreuers ersetzt nur ihr Autor – hier kein Feld.
+      { ...beantwortet, id: 15, repliedByName: "Mama", repliedByMe: false },
+    ]);
+    const update = vi.spyOn(api, "updateFeedback").mockResolvedValue(beantwortet);
+    render(<AuthProvider><MemoryRouter><VaterRueckmeldungen /></MemoryRouter></AuthProvider>);
+    await act(async () => {});
+
+    const zeilen = screen.getAllByRole("row").slice(1);
+    expect(within(zeilen[0]).getByText("Mit s.")).toBeTruthy();
+    expect(within(zeilen[0]).getByText(/Papa · noch nicht gelesen/)).toBeTruthy();
+    const senden = within(zeilen[0]).getByRole("button", { name: "Antwort senden" }) as HTMLButtonElement;
+    expect(senden.disabled).toBe(true);
+    fireEvent.change(within(zeilen[0]).getByLabelText("Antwort an Theo zu „voyage“"), { target: { value: "Reise, mit s." } });
+    fireEvent.click(senden);
+    await act(async () => {});
+    expect(update).toHaveBeenCalledWith(11, "Done", undefined, "Reise, mit s.");
+
+    expect(within(zeilen[1]).getByText(/vom Kind gelesen/)).toBeTruthy();
+    expect(within(zeilen[1]).queryByLabelText("Antwort an Theo")).toBeNull();
+    expect(within(zeilen[1]).queryByRole("button", { name: "Antwort senden" })).toBeNull();
+    expect(within(zeilen[2]).getByText(/Mama · noch nicht gelesen/)).toBeTruthy();
+    expect(within(zeilen[2]).queryByLabelText(/^Antwort an Theo/)).toBeNull();
+  });
+
+  // Review-Fund: weist der Server die Antwort ab (inzwischen gelesen, ein anderer Betreuer war schneller), lädt die Liste
+  // neu und der Entwurf bleibt. Rot, wenn nach dem Fehlschlag nicht neu geladen wird.
+  it("lädt nach einer abgewiesenen Antwort neu und behält den Entwurf", async () => {
+    vi.spyOn(api, "children").mockResolvedValue([]);
+    const list = vi.spyOn(api, "listFeedback").mockResolvedValue([offen]);
+    vi.spyOn(api, "updateFeedback").mockRejectedValue(new Error("feedback_replied"));
+    render(<AuthProvider><MemoryRouter><VaterRueckmeldungen /></MemoryRouter></AuthProvider>);
+    await act(async () => {});
+
+    fireEvent.change(screen.getByLabelText("Antwort an Theo zu „voyage“"), { target: { value: "Mit s." } });
+    fireEvent.click(screen.getByRole("button", { name: "Erledigt" }));
+    await act(async () => {});
+    expect(list).toHaveBeenCalledTimes(2);
+    expect((screen.getByLabelText("Antwort an Theo zu „voyage“") as HTMLTextAreaElement).value).toBe("Mit s.");
   });
 });

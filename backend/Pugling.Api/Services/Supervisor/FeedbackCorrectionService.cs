@@ -23,14 +23,14 @@ public class FeedbackCorrectionService(PuglingDbContext db, ExerciseFeedbackServ
     /// <exception cref="DbUpdateConcurrencyException">
     /// A parallel booking on the child's wallet won, or another judgement changed the entry since it was read (B-971); retry.
     /// </exception>
-    public async Task JudgeAsync(ExerciseFeedback entry, FeedbackStatus status, FeedbackOutcome? outcome, int? adultId,
-        CancellationToken ct)
+    public async Task JudgeAsync(ExerciseFeedback entry, FeedbackStatus status, FeedbackOutcome? outcome, string? reply,
+        int? adultId, CancellationToken ct)
     {
         // The state the caller checked the change against (CheckChange): the write below only lands where it still holds.
-        var (readStatus, readOutcome) = (entry.Status, entry.Outcome);
-        feedback.SetStatus(entry, status, outcome, adultId);
+        var read = new ReadState(entry.Status, entry.Outcome, reply is null ? null : (entry.RepliedAt, entry.ReplySeenAt));
+        feedback.SetStatus(entry, status, outcome, reply, adultId);
         await using var tx = await db.Database.BeginTransactionAsync(ct);
-        await ClaimAsync(entry, readStatus, readOutcome, ct);
+        await ClaimAsync(entry, read, ct);
         if (entry.Outcome != FeedbackOutcome.Justified || entry.TestItemResultId is not { } resultId)
         {
             await db.SaveChangesAsync(ct);
@@ -97,15 +97,28 @@ public class FeedbackCorrectionService(PuglingDbContext db, ExerciseFeedbackServ
     /// lock, so the condition and every booking after it see one state. Only this one place: a report merging into the
     /// entry or the child's "seen" must not fail because a judgement ran at the same time.
     /// </summary>
-    private async Task ClaimAsync(ExerciseFeedback entry, FeedbackStatus readStatus, FeedbackOutcome? readOutcome,
-        CancellationToken ct)
+    /// <remarks>
+    /// With an answer (B-586, risk 3) the row must also still have the answer and its "read" that were checked: two
+    /// supervisors answering at once both pass the check, and the later one would overwrite the first answer; and an answer
+    /// the child acknowledged after the check must not be replaced. The opposite order - the child acknowledging an answer
+    /// replaced since it was shown - is held by the acknowledgement itself (<c>FeedbackNoticesController.Seen</c>).
+    /// </remarks>
+    private async Task ClaimAsync(ExerciseFeedback entry, ReadState read, CancellationToken ct)
     {
+        var (readStatus, readOutcome) = (read.Status, read.Outcome);
+        var answering = read.Reply is not null;
+        var (readRepliedAt, readSeen) = read.Reply ?? default;
         var claimed = await db.ExerciseFeedbacks
             .Where(f => f.Id == entry.Id && f.Status == readStatus && f.Outcome == readOutcome)
+            .Where(f => !answering || (f.RepliedAt == readRepliedAt && f.ReplySeenAt == readSeen))
             .ExecuteUpdateAsync(s => s.SetProperty(f => f.Status, entry.Status).SetProperty(f => f.Outcome, entry.Outcome), ct);
         if (claimed == 0)
             throw new DbUpdateConcurrencyException($"Meldung {entry.Id} wurde seit dem Lesen von jemand anderem beurteilt.");
     }
+
+    // The entry as CheckChange saw it; the answer's part only when an answer is written.
+    private sealed record ReadState(FeedbackStatus Status, FeedbackOutcome? Outcome,
+        (DateTime? RepliedAt, DateTime? ReplySeenAt)? Reply);
 
     /// <summary>
     /// The attempt's wrongly graded answers confirmed as justified: by this feedback and by every other justified one -

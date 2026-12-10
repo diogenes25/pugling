@@ -1243,6 +1243,8 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
             e.HasOne(f => f.PlanPosition).WithMany().HasForeignKey(f => f.PlanPositionId).OnDelete(DeleteBehavior.SetNull);
             e.HasOne(f => f.ExerciseItem).WithMany().HasForeignKey(f => f.ExerciseItemId).OnDelete(DeleteBehavior.SetNull);
             e.HasOne(f => f.DoneByAdult).WithMany().HasForeignKey(f => f.DoneByAdultId).OnDelete(DeleteBehavior.SetNull);
+            // The supervisor who answered (B-586) may fade like the one who marked it done; the answer stays.
+            e.HasOne(f => f.RepliedByAdult).WithMany().HasForeignKey(f => f.RepliedByAdultId).OnDelete(DeleteBehavior.SetNull);
             // The answer reported on (B-767) may fade with its attempt; the report stays as an observation.
             e.HasOne(f => f.TestItemResult).WithMany().HasForeignKey(f => f.TestItemResultId).OnDelete(DeleteBehavior.SetNull);
             // So may the practice answer reported on (B-1029).

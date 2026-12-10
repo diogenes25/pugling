@@ -327,6 +327,11 @@ const GERMAN_PROBLEM_TEXT: Record<string, string> = {
   // B-767: ein zweiter Betreuer urteilt über eine Meldung, die schon als berechtigt gebucht ist – endgültig, kein Ausweg.
   feedback_justified: "Diese Meldung ist schon als berechtigt erledigt – das bleibt so.",
   feedback_without_test_answer: "Diese Meldung bezieht sich auf keine Test-Antwort – es gibt nichts nachzurechnen.",
+  // B-586: die erste Antwort gilt für alle Betreuer; ersetzen darf nur ihr Autor, und nur bis das Kind sie gelesen hat.
+  feedback_replied: "Auf diese Meldung ist schon geantwortet – von einem anderen Betreuer, oder das Kind hat die Antwort schon gelesen.",
+  // B-586 Entscheidung 4: die Antwort wartet, bis der laufende Test zu dieser Übung abgegeben ist.
+  feedback_reply_pending: "Die Antwort kommt, sobald du den Test zu dieser Übung abgegeben hast.",
+  feedback_reply_changed: "Die Antwort wurde gerade geändert – lies sie noch einmal.",
   // Trifft den Vater beim Stornieren, Genehmigen oder Ablehnen im Familien-Shop, wenn zwei Speichervorgänge sich kreuzen
   // (ShopService). Dieselbe Handlung noch einmal ist kein Weg über eine zweite Sperre.
   concurrency_conflict: "Das hat sich gerade mit einer anderen Änderung überschnitten und wurde nicht gespeichert. Versuch es noch einmal.",
@@ -713,8 +718,9 @@ export const api = {
   reportFeedback: (planId: number, positionId: number, dto: CreateFeedbackDto) =>
     http<FeedbackReceipt>(`${V1}/student/study-plans/${planId}/positions/${positionId}/feedback`, "POST", dto),
   feedbackNotices: (childId: number) => http<FeedbackNotice[]>(`${V1}/student/children/${childId}/feedback-notices`),
-  ackFeedbackNotice: (childId: number, feedbackId: number) =>
-    http<void>(`${V1}/student/children/${childId}/feedback-notices/${feedbackId}/seen`, "POST"),
+  ackFeedbackNotice: (childId: number, feedbackId: number, repliedAt?: string) =>
+    http<void>(`${V1}/student/children/${childId}/feedback-notices/${feedbackId}/seen${
+      repliedAt ? `?repliedAt=${encodeURIComponent(repliedAt)}` : ""}`, "POST"),
   /** B-628: die Rückmeldungen der eigenen Kinder, optional für ein Kind und einen Status. */
   listFeedback: (childId?: number, status?: FeedbackStatus) => {
     const q = new URLSearchParams();
@@ -724,8 +730,10 @@ export const api = {
     return http<FeedbackEntry[]>(`${V1}/supervisor/feedback${qs ? `?${qs}` : ""}`);
   },
   /** B-767: mit „erledigt“ optional ein Urteil – „berechtigt“ rechnet den Test nach (B-768) und ist endgültig. */
-  updateFeedback: (feedbackId: number, status: FeedbackStatus, outcome?: FeedbackOutcome) =>
-    http<FeedbackEntry>(`${V1}/supervisor/feedback/${feedbackId}`, "PATCH", outcome ? { status, outcome } : { status }),
+  // B-586: eine Antwort ans Kind geht nur mit „erledigt“; ohne Text bleibt eine vorhandene Antwort stehen.
+  updateFeedback: (feedbackId: number, status: FeedbackStatus, outcome?: FeedbackOutcome, replyText?: string) =>
+    http<FeedbackEntry>(`${V1}/supervisor/feedback/${feedbackId}`, "PATCH",
+      { status, ...(outcome ? { outcome } : {}), ...(replyText ? { replyText } : {}) }),
   exerciseRatings: (exerciseId: number) =>
     http<ExerciseRating[]>(`${V1}/creator/exercises/${exerciseId}/ratings`),
   rateExercise: (exerciseId: number, stars: number, comment: string | null) =>

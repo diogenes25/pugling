@@ -88,4 +88,28 @@ public class ExerciseFeedback
 
     /// <summary>When the child acknowledged the done notice; <c>null</c> = not yet seen (decision 8).</summary>
     public DateTime? SeenByChildAt { get; set; }
+
+    /// <summary>
+    /// The supervisor's answer to the child (B-586, decision 1): one plain text per feedback, given together with done.
+    /// <c>null</c> without one. The child reads it with the done notice, but never while it has a test of this exercise
+    /// running - the text may hold the solution (decision 4).
+    /// </summary>
+    public string? ReplyText { get; set; }
+
+    /// <summary>When the answer was written (or last replaced); <c>null</c> without one.</summary>
+    public DateTime? RepliedAt { get; set; }
+
+    /// <summary>
+    /// Who answered: the first answer holds for every supervisor of the child, only its author may replace it before the
+    /// child read it (decision 3). May fade.
+    /// </summary>
+    public int? RepliedByAdultId { get; set; }
+    public Adult? RepliedByAdult { get; set; }
+
+    /// <summary>
+    /// When the child acknowledged the notice that showed this answer; <c>null</c> = not read yet. Separate from
+    /// <see cref="SeenByChildAt"/>: a new judgement raises a fresh notice (that one resets), but an answer read once stays
+    /// read - its author may no longer replace it (decision 3).
+    /// </summary>
+    public DateTime? ReplySeenAt { get; set; }
 }

@@ -133,6 +133,9 @@ export function KartenMeldung({ planId, positionId, itemIndex }: {
  * Der Hinweis nach „erledigt“ (B-629, B-623 Entscheidung 8): hat ein Betreuer eine Meldung erledigt, sieht das Kind das
  * einmal – mit dem Wort der Karte, sonst dem Titel der Übung – und quittiert es. Ohne Hinweis steht nichts da. Ein
  * fehlgeschlagenes Laden bleibt stumm: der Hinweis ist eine Zugabe, kein Teil der Mission.
+ * Mit dem Hinweis kommt die Antwort des Betreuers (B-586). Solange ein Test zu der Übung läuft, hält der Server sie
+ * zurück (`replyWaiting`) und lässt das Quittieren nicht zu – darum steht ein solcher Hinweis hinter den übrigen und
+ * ohne „Alles klar“.
  */
 export function MeldungsHinweis({ childId }: { childId: number }) {
   const { t } = useTranslation();
@@ -140,18 +143,25 @@ export function MeldungsHinweis({ childId }: { childId: number }) {
   // In der Ansicht als Kind (B-1442) blendet „OK" den Hinweis nur aus: gelesen hat ihn das Kind nicht.
   const ansicht = useAnsichtAlsKind();
   const [hinweise, setHinweise] = useState<FeedbackNotice[]>([]);
+  // Zählt hoch, wenn die Hinweise neu zu laden sind: eine abgelehnte Quittung (B-586: die Antwort wurde inzwischen ersetzt)
+  // zeigt danach den neuen Stand statt des alten Texts.
+  const [stand, setStand] = useState(0);
 
   useEffect(() => {
     let aktiv = true;
     api.feedbackNotices(childId).then((n) => { if (aktiv) setHinweise(n); }, () => {});
     return () => { aktiv = false; };
-  }, [childId]);
+  }, [childId, stand]);
 
-  const erster = hinweise[0];
+  // Ein wartender Hinweis ließe sich nicht quittieren und versperrte sonst die übrigen.
+  const erster = hinweise.find((h) => !h.replyWaiting) ?? hinweise[0];
   async function gesehen() {
     if (!erster) return;
-    if (ansicht || await action.run(() => api.ackFeedbackNotice(childId, erster.id)))
+    // Die gezeigte Antwort geht mit: eine inzwischen ersetzte gilt sonst als gelesen, ohne je dazustehen (B-586).
+    if (ansicht || await action.run(() => api.ackFeedbackNotice(childId, erster.id, erster.repliedAt ?? undefined)))
       setHinweise((cur) => cur.filter((h) => h.id !== erster.id));
+    else
+      setStand((s) => s + 1);
   }
   // Die Region steht immer da (B-134): ein Hinweis, der erst mit seiner Region entsteht, wird nicht angesagt.
   return (
@@ -163,9 +173,18 @@ export function MeldungsHinweis({ childId }: { childId: number }) {
           </p>
           {/* B-769 Entscheidung 2: nach „berechtigt“ steht da, was nachgerechnet wurde und was nicht (B-627 Entscheidung 7). */}
           {erster.outcome === "Justified" && <p className="sub" style={{ margin: "6px 0 0" }}>{t("feedback.noticeJustified")}</p>}
-          <div className="lektion-fuss">
-            <button type="button" className="btn lime small" disabled={action.busy} onClick={gesehen}>{t("feedback.noticeOk")}</button>
-          </div>
+          {erster.replyText && (
+            <p style={{ margin: "6px 0 0", whiteSpace: "pre-line" }}>
+              <strong>{t("feedback.noticeReply")}</strong> {erster.replyText}
+            </p>
+          )}
+          {erster.replyWaiting
+            ? <p className="sub" style={{ margin: "6px 0 0" }}>{t("feedback.noticeReplyWaiting")}</p>
+            : (
+              <div className="lektion-fuss">
+                <button type="button" className="btn lime small" disabled={action.busy} onClick={gesehen}>{t("feedback.noticeOk")}</button>
+              </div>
+            )}
           <StatusBanner message={action.message} />
         </div>
       )}

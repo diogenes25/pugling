@@ -42,13 +42,16 @@ public class FeedbackController(PuglingDbContext db, ExerciseFeedbackService fee
             if (!children.Contains(only)) return this.ProblemWithCode(ApiErrors.NotFound, "Child not found.");
             children = [only];
         }
-        return Ok(await feedback.ListAsync(children, status, take, ct));
+        return Ok(await feedback.ListAsync(children, status, take, adultId, ct));
     }
 
     /// <summary>
     /// Marks a feedback done - for every supervisor of the child, and the child gets a notice once - or open again. With
     /// done comes an optional judgement (B-767): <c>Justified</c> (only for a feedback about a test answer, final) or
     /// <c>Rejected</c>. "Justified" corrects the reported test and books what the right grading would have (B-768).
+    /// Also with done: a short answer to the child (B-586) - the first one holds for every supervisor, only its author
+    /// replaces it before the child read it (<c>feedback_replied</c> otherwise). The child reads it with the notice, not
+    /// while a test of that exercise is running.
     /// </summary>
     [HttpPatch("{feedbackId:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -64,18 +67,20 @@ public class FeedbackController(PuglingDbContext db, ExerciseFeedbackService fee
         // Somebody else's child answers like an unknown id: the response must not tell which ids exist.
         if (entry is null || !await access.SupervisorOwnsChildAsync(User, entry.ChildId, ct))
             return this.ProblemWithCode(ApiErrors.NotFound, "Feedback not found.");
-        if (ExerciseFeedbackService.CheckChange(entry, dto.Status, dto.Outcome) is { } refused)
+        // The answer is stored trimmed; blank stays blank so the check refuses it instead of reading it as "not given".
+        var reply = dto.ReplyText is { } text && !string.IsNullOrWhiteSpace(text) ? text.Trim() : dto.ReplyText;
+        if (ExerciseFeedbackService.CheckChange(entry, dto.Status, dto.Outcome, reply, User.AdultId()) is { } refused)
             return this.ProblemWithCode(refused.Error, refused.Detail);
 
         try
         {
-            await correction.JudgeAsync(entry, dto.Status, dto.Outcome, User.AdultId(), ct);
+            await correction.JudgeAsync(entry, dto.Status, dto.Outcome, reply, User.AdultId(), ct);
         }
         catch (DbUpdateConcurrencyException)
         {
             return this.ProblemWithCode(ApiErrors.ConcurrencyConflict,
                 "This feedback or the child's coins were changed at the same time; please reload and try again.");
         }
-        return (await feedback.ListAsync([entry.ChildId], null, null, ct)).Single(f => f.Id == entry.Id);
+        return (await feedback.ListAsync([entry.ChildId], null, null, User.AdultId(), ct)).Single(f => f.Id == entry.Id);
     }
 }

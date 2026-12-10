@@ -33,5 +33,17 @@ public record FeedbackReasonInfo(FeedbackReason Reason, FeedbackReach Reach);
 /// <param name="Reason">The reported reason, or <c>null</c> for a text-only feedback.</param>
 /// <param name="DoneAt">When a supervisor marked it done.</param>
 /// <param name="Outcome">How the supervisor judged it (B-767), or <c>null</c> for done without a judgement.</param>
+/// <param name="ReplyText">
+/// The supervisor's answer (B-586), or <c>null</c>: none was written, or it is held back while the child has a test of this
+/// exercise running (then <paramref name="ReplyWaiting"/> is set).
+/// </param>
+/// <param name="RepliedAt">
+/// When the shown answer was written; the child passes it back when acknowledging, so an answer replaced meanwhile is not
+/// marked read unseen. <c>null</c> when <paramref name="ReplyText"/> is.
+/// </param>
+/// <param name="ReplyWaiting">
+/// An answer exists but is held back until the child's running test of this exercise is submitted (B-586 decision 4); the
+/// notice cannot be acknowledged until then, or the child would never read it.
+/// </param>
 public record FeedbackNotice(int Id, int ExerciseId, string ExerciseTitle, int? ItemIndex, string? Cue,
-    FeedbackReason? Reason, DateTime DoneAt, FeedbackOutcome? Outcome);
+    FeedbackReason? Reason, DateTime DoneAt, FeedbackOutcome? Outcome, string? ReplyText, DateTime? RepliedAt, bool ReplyWaiting);
