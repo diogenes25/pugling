@@ -12,14 +12,19 @@ namespace Pugling.Api.Tests;
 /// B-586: the migration <c>FeedbackReply</c> applied to a database that already holds a handled, acknowledged feedback. It
 /// gets no answer - nothing is backfilled, so no old notice comes back to the child - and the rebuilt table (SQLite adds a
 /// foreign key by rebuilding it) keeps the row with status, text and "seen". Same pattern as
-/// <see cref="MeldungBuchtNachMigrationTests"/>: fully migrated and seeded, taken back and forward.
+/// <see cref="MeldungBuchtNachMigrationTests"/>: fully migrated and seeded, taken back and forward. A refunded penalty
+/// points at the feedback (<c>RefundedByFeedbackId</c>, <c>SetNull</c>): the rebuild drops and recreates the table, so the
+/// test also pins that this link survives instead of being nulled by the foreign key.
 /// </summary>
 public sealed class FeedbackReplyMigrationTests
 {
     private const string Before = "20261203205843_TippAbruf";
     private const string Target = "20261209233420_FeedbackReply";
 
-    /// <summary>Red when the migration fills an answer for existing rows or loses the row or its "seen" in the rebuild.</summary>
+    /// <summary>
+    /// Red when the migration fills an answer for existing rows, loses the row or its "seen" in the rebuild, or nulls the
+    /// refund link a penalty holds to the feedback.
+    /// </summary>
     [Fact]
     public async Task Bestand_Bleibt_Ohne_Antwort_Und_Gesehen()
     {
@@ -30,6 +35,7 @@ public sealed class FeedbackReplyMigrationTests
             var options = new DbContextOptionsBuilder<PuglingDbContext>().UseSqlite(connectionString).Options;
             var seen = new DateTime(2026, 12, 1, 18, 0, 0, DateTimeKind.Utc);
             int feedbackId;
+            int penaltyId;
             await using (var db = new PuglingDbContext(options))
             {
                 await db.Database.MigrateAsync();
@@ -56,6 +62,26 @@ public sealed class FeedbackReplyMigrationTests
                 await db.SaveChangesAsync();
                 feedbackId = feedback.Id;
 
+                var day = DateOnly.FromDateTime(seen);
+                var plan = new StudyPlan { ChildId = child.Id, Title = "Bestand", StartDate = day, EndDate = day.AddDays(20) };
+                plan.Positions.Add(new PlanPosition { ExerciseId = exercise.Id, Cadence = GoalCadence.Daily, PenaltyCoins = 5 });
+                db.StudyPlans.Add(plan);
+                await db.SaveChangesAsync();
+                var penalty = new PositionGoalPenalty
+                {
+                    PlanPositionId = plan.Positions[0].Id,
+                    Cadence = GoalCadence.Daily,
+                    PeriodStart = day,
+                    Day = day,
+                    Points = 5,
+                    AppliedAt = seen,
+                    RefundedAt = seen,
+                    RefundedByFeedbackId = feedbackId,
+                };
+                db.Add(penalty);
+                await db.SaveChangesAsync();
+                penaltyId = penalty.Id;
+
                 var migrator = db.GetService<IMigrator>();
                 await migrator.MigrateAsync(Before);
                 await migrator.MigrateAsync(Target);
@@ -69,6 +95,10 @@ public sealed class FeedbackReplyMigrationTests
                     .SingleAsync();
                 Assert.Equal((FeedbackStatus.Done, "Warum zwei l?", (DateTime?)seen, (string?)null, (DateTime?)null, (int?)null, (DateTime?)null),
                     (row.Status, row.Text, row.SeenByChildAt, row.ReplyText, row.RepliedAt, row.RepliedByAdultId, row.ReplySeenAt));
+
+                var refundedBy = await db.Set<PositionGoalPenalty>().AsNoTracking().Where(p => p.Id == penaltyId)
+                    .Select(p => p.RefundedByFeedbackId).SingleAsync();
+                Assert.Equal(feedbackId, refundedBy);
             }
         }
         finally
