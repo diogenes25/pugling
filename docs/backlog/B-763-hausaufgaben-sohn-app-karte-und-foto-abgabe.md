@@ -117,3 +117,10 @@ Die gesamte Kind-Oberfläche; das Backend liefert die Wege.
   erledigt (aus der Schule, ohne Münzen)“. Tests `HausaufgabenKarte.test.tsx` (drei neue Fälle) und `VaterHausaufgaben.test.tsx`;
   Mutanten F1–F4 rot (Zweig `Done`, Zweig `fromSchool`, Vater-Text, Sperre der Ansicht). Offen wie zuvor: `PenaltyWaived`
   (Entscheidung 5) und die Kamera-Probe am Handy; dazu kein E2E für den Bestätigungs-Weg.
+- **2026-12-10** — Nachtlauf c, Commit `8ee9d15a`. Entscheidung 5 ist gebaut: `HomeworkResponse.penaltyWaived` verwendet dieselbe
+  Pausen-Bedingung wie `IsMissed` (`InPause(DueOn)`) und ist nie zusammen mit `penaltyCharged` gesetzt. Die Karte droht dann
+  keinen Malus. Die Knöpfe der Karte tragen Fach und Frist im Namen, und der Fokus bleibt nach ✕ an einem Foto oder am
+  Foto-Feld. Der E2E für die Bestätigung steht jetzt (`schul-hausaufgabe.spec.ts`). **Nicht abgenommen:** Die Kamera-Probe
+  am Handy fehlt noch (`wartet_auf`).
+  Mutanten (`mutant-probe.py`, gemessen an `cefb46a4 + Arbeitsbaum geändert`, 2026-12-10 00:41): **22 von 22 rot**, Grundlinie
+  davor und danach grün. Tabelle im Protokoll `pm-sitzung-2026-12-09-c.md`.

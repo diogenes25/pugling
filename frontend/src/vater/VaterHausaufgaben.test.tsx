@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../lib/api";
 import { AuthProvider } from "../lib/auth";
 import type { Homework, HomeworkPhoto } from "../lib/types";
-import { VaterHausaufgaben, zustandText } from "./VaterHausaufgaben";
+import { AbgabeFoto, VaterHausaufgaben, zustandText } from "./VaterHausaufgaben";
 
 const foto = (over: Partial<HomeworkPhoto> = {}): HomeworkPhoto => ({
   id: 70, uploadedAt: "2026-12-02T15:30:00Z", width: 1500, height: 2000, deletedAt: null, ...over,
@@ -11,7 +11,7 @@ const foto = (over: Partial<HomeworkPhoto> = {}): HomeworkPhoto => ({
 const hw = (over: Partial<Homework>): Homework => ({
   id: 1, childId: 4, subjectId: 3, subjectName: "Englisch", text: "S. 12 Nr. 3", dueOn: "2026-12-03",
   createdAt: "2026-12-02T13:00:00Z", status: "Open", reworkNote: null, reviewedAt: null, rewardCoins: 20, penaltyCoins: 2,
-  penaltyCharged: false, submissions: [], fromSchool: false, ...over,
+  penaltyCharged: false, submissions: [], fromSchool: false, penaltyWaived: false, ...over,
 });
 const abgegeben = (over: Partial<Homework> = {}) => hw({
   status: "Submitted",
@@ -188,5 +188,76 @@ describe("Hausaufgaben des Vaters", () => {
     await act(async () => {});
     expect(loeschen).toHaveBeenCalledWith(4, 1);
     expect(liste).toHaveBeenCalledTimes(2);
+  });
+
+  it("B-1323 Punkt 2: „gelöscht“ steht über der Liste und überlebt das Verschwinden der Zeile", async () => {
+    // Rot, wenn die Meldung an der Zeile hängt – sie ginge mit ihr, und der Vater sähe nur, dass etwas fehlt.
+    vi.spyOn(api, "childHomework").mockResolvedValueOnce([hw({})]).mockResolvedValue([]);
+    vi.spyOn(api, "deleteChildHomework").mockResolvedValue(undefined);
+    vi.stubGlobal("confirm", vi.fn().mockReturnValue(true));
+    zeige();
+    await act(async () => {});
+    fireEvent.click(screen.getByRole("button", { name: /löschen$/ }));
+    await act(async () => {});
+    expect(screen.queryByRole("list", { name: "Hausaufgaben" })).toBeNull();
+    expect(screen.getByText("Englisch vom 03.12.2026 gelöscht.")).toBeTruthy();
+  });
+
+  it("B-1323 Punkt 2: die Lösch-Meldung weicht der nächsten Änderung an einer Zeile", async () => {
+    // Rot, wenn „gelöscht“ neben der Meldung einer späteren Annahme stehen bleibt (Review-Hinweis, Nachtlauf c).
+    vi.spyOn(api, "childHomework").mockResolvedValueOnce([hw({}), abgegeben({ id: 2, subjectName: "Mathe" })])
+      .mockResolvedValue([abgegeben({ id: 2, subjectName: "Mathe" })]);
+    vi.spyOn(api, "childHomeworkPhoto").mockResolvedValue("blob:foto");
+    vi.spyOn(api, "deleteChildHomework").mockResolvedValue(undefined);
+    vi.spyOn(api, "acceptChildHomework").mockResolvedValue(abgegeben({ id: 2, status: "Accepted" }));
+    vi.stubGlobal("confirm", vi.fn().mockReturnValue(true));
+    zeige();
+    await act(async () => {});
+    fireEvent.click(screen.getByRole("button", { name: "Englisch vom 03.12.2026 löschen" }));
+    await act(async () => {});
+    expect(screen.getByText("Englisch vom 03.12.2026 gelöscht.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /annehmen$/ }));
+    await act(async () => {});
+    expect(screen.queryByText("Englisch vom 03.12.2026 gelöscht.")).toBeNull();
+  });
+
+  it("B-761: fachlose Hausaufgaben aus der Schule heißen nach ihrer ersten Textzeile", async () => {
+    // Rot, wenn zwei fachlose Importe desselben Tages gleichnamige Knöpfe tragen (so liegen sie in der echten DB).
+    vi.spyOn(api, "childHomework").mockResolvedValue([
+      hw({ id: 1, subjectName: null, fromSchool: true, text: "Mathematik:\nS. 86 Nr. 12" }),
+      hw({ id: 2, subjectName: null, fromSchool: true, text: "Deutsch:\nLesen" }),
+    ]);
+    zeige();
+    await act(async () => {});
+    expect(screen.getByRole("button", { name: "Mathematik vom 03.12.2026 löschen" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Deutsch vom 03.12.2026 löschen" })).toBeTruthy();
+  });
+
+  it("B-1323 Punkt 4d: ein Foto, das sich nicht laden ließ, lädt über „Nochmal laden“ neu", async () => {
+    // Rot ohne Knopf oder wenn der Knopf keinen neuen Abruf auslöst.
+    const holen = vi.spyOn(api, "childHomeworkPhoto").mockRejectedValueOnce(new Error("weg")).mockResolvedValue("blob:foto");
+    render(<AbgabeFoto childId={4} homeworkId={1} photo={foto()} alt="Foto 1" />);
+    await act(async () => {});
+    expect(screen.getByText(/ließ sich nicht laden/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Foto 1 nochmal laden" }));
+    await act(async () => {});
+    expect(holen).toHaveBeenCalledTimes(2);
+    expect((screen.getByRole("img") as HTMLImageElement).getAttribute("src")).toBe("blob:foto");
+  });
+
+  it("B-1323 Punkt 4a: ein anderes Foto zeigt weder das alte Bild noch den alten Fehler", async () => {
+    // Rot, wenn das Ergebnis des vorigen Fotos stehen bleibt, bis das neue geladen ist – oder für immer, wenn es scheiterte.
+    let fertig: (u: string) => void = () => {};
+    vi.spyOn(api, "childHomeworkPhoto").mockRejectedValueOnce(new Error("weg"))
+      .mockImplementationOnce(() => new Promise<string>((r) => { fertig = r; }));
+    const { rerender } = render(<AbgabeFoto childId={4} homeworkId={1} photo={foto()} alt="Foto 1" />);
+    await act(async () => {});
+    expect(screen.getByText(/ließ sich nicht laden/)).toBeTruthy();
+    rerender(<AbgabeFoto childId={4} homeworkId={1} photo={foto({ id: 71 })} alt="Foto 1" />);
+    await act(async () => {});
+    expect(screen.queryByText(/ließ sich nicht laden/)).toBeNull();
+    expect(screen.getByText("Lade Foto…")).toBeTruthy();
+    await act(async () => { fertig("blob:neu"); });
+    expect((screen.getByRole("img") as HTMLImageElement).getAttribute("src")).toBe("blob:neu");
   });
 });

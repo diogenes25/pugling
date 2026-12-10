@@ -137,6 +137,7 @@ export const en = {
       accepted: "✓ accepted by Dad",
       rework: "Once more: {{note}}",
       noSubject: "Homework",
+      forRow: "{{action}}: {{name}}",
       penalty_one: "Otherwise −{{count}} coin",
       penalty_other: "Otherwise −{{count}} coins",
     },

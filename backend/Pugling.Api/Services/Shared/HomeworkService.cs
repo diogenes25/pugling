@@ -64,7 +64,8 @@ public class HomeworkService(PuglingDbContext db, TimeProvider time, LearningDay
         var ids = rows.Select(h => h.Id).ToList();
         var charged = await ChargedAsync(ids, ct);
         var fromSchool = await FromSchoolAsync(ids, ct);
-        return [.. rows.Select(h => Project(h, child, charged, fromSchool))];
+        var dutyDays = await calendar.ForChildAsync(childId, ct);
+        return [.. rows.Select(h => Project(h, child, charged, fromSchool, dutyDays))];
     }
 
     /// <summary>Sets a new homework for the child. The caller has checked text and subject.</summary>
@@ -91,6 +92,10 @@ public class HomeworkService(PuglingDbContext db, TimeProvider time, LearningDay
     /// </summary>
     public async Task<Outcome> SubmitAsync(int childId, int homeworkId, IReadOnlyList<RenderedVariant> photos, CancellationToken ct)
     {
+        // The child's stamp serializes hand-ins (B-1321): read before the photos are counted, so a parallel hand-in that
+        // commits in between makes this save fail instead of both writing up to five photos.
+        var child = await db.Children.FirstOrDefaultAsync(c => c.Id == childId, ct);
+        if (child is null) return NotFound();
         var homework = await db.Homeworks.Include(h => h.Submissions).ThenInclude(s => s.Photos)
             .FirstOrDefaultAsync(h => h.Id == homeworkId && h.ChildId == childId, ct);
         if (homework is null) return NotFound();
@@ -122,14 +127,26 @@ public class HomeworkService(PuglingDbContext db, TimeProvider time, LearningDay
                 });
             db.HomeworkSubmissions.Add(submission);
             homework.Status = HomeworkStatus.Submitted;
+            child.ConcurrencyStamp = Guid.NewGuid();
             await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            DeleteWritten(childId, submission);
+            db.ChangeTracker.Clear();
+            return new Outcome(null, ApiErrors.ConcurrencyConflict, "Another hand-in arrived at the same time. Please try again.");
         }
         catch
         {
-            foreach (var written in submission.Photos) photoStore.Delete(childId, written.FileName);
+            DeleteWritten(childId, submission);
             throw;
         }
         return new Outcome(await OneAsync(childId, homeworkId, ct));
+    }
+
+    private void DeleteWritten(int childId, HomeworkSubmission submission)
+    {
+        foreach (var written in submission.Photos) photoStore.Delete(childId, written.FileName);
     }
 
     /// <summary>
@@ -372,7 +389,7 @@ public class HomeworkService(PuglingDbContext db, TimeProvider time, LearningDay
         var homework = await Query().FirstOrDefaultAsync(h => h.Id == homeworkId && h.ChildId == childId, ct);
         if (homework is null) return null;
         return Project(homework, await AmountsAsync(childId, ct), await ChargedAsync([homework.Id], ct),
-            await FromSchoolAsync([homework.Id], ct));
+            await FromSchoolAsync([homework.Id], ct), await calendar.ForChildAsync(childId, ct));
     }
 
     private async Task<(int? Coins, int? Penalty)> AmountsAsync(int childId, CancellationToken ct)
@@ -393,7 +410,7 @@ public class HomeworkService(PuglingDbContext db, TimeProvider time, LearningDay
             .Select(i => i.HomeworkId!.Value).Distinct().ToListAsync(ct)];
 
     private HomeworkResponse Project(Homework h, (int? Coins, int? Penalty) child, Dictionary<int, int> charged,
-        HashSet<int> fromSchool)
+        HashSet<int> fromSchool, ChildDutyDays dutyDays)
     {
         var isCharged = charged.TryGetValue(h.Id, out var booked);
         return new HomeworkResponse(h.Id, h.ChildId, h.SubjectId, h.Subject?.Name, h.Text, h.DueOn, h.CreatedAt, h.Status,
@@ -404,7 +421,9 @@ public class HomeworkService(PuglingDbContext db, TimeProvider time, LearningDay
             isCharged,
             [.. h.Submissions.Select(s => new HomeworkSubmissionResponse(s.Id, s.SubmittedAt, InTime(h, s),
                 [.. s.Photos.Select(p => new HomeworkPhotoResponse(p.Id, p.UploadedAt, p.Width, p.Height, p.DeletedAt))]))],
-            fromSchool.Contains(h.Id));
+            fromSchool.Contains(h.Id),
+            // The pause condition of IsMissed, so the card never threatens a penalty the settlement would not book.
+            !isCharged && dutyDays.InPause(h.DueOn));
     }
 
     private static Outcome NotFound() => new(null, ApiErrors.NotFound, "Homework not found.");

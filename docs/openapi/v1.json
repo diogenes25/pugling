@@ -14573,7 +14573,7 @@
         "tags": [
           "Student \u2013 Homework"
         ],
-        "summary": "Hands the homework in with one to five photos of the exercise book (multipart, field \u0060photos\u0060, B-761): a hand-in\ncounts only with a photo. Each file is decoded and re-encoded (metadata such as the location is dropped) and must stay\nunder the media upload limit. Another hand-in after a rework note is the way back; after acceptance there is nothing to\nhand in. Homework from school (\u0060fromSchool\u0060) takes no photo - it is confirmed (\u0060\u2026/confirmation\u0060). Somebody\nelse\u0027s homework answers like an unknown one.",
+        "summary": "Hands the homework in with one to five photos of the exercise book (multipart, field \u0060photos\u0060, B-761): a hand-in\ncounts only with a photo. Each file is decoded and re-encoded (metadata such as the location is dropped) and must stay\nunder the media upload limit. Another hand-in after a rework note is the way back; after acceptance there is nothing to\nhand in. Homework from school (\u0060fromSchool\u0060) takes no photo - it is confirmed (\u0060\u2026/confirmation\u0060). Somebody\nelse\u0027s homework answers like an unknown one. A hand-in that loses against a parallel write to the child (another\nhand-in, a purchase) answers \u0060409 concurrency_conflict\u0060 and keeps nothing - send it again.",
         "parameters": [
           {
             "name": "homeworkId",
@@ -49368,6 +49368,7 @@
           "id",
           "penaltyCharged",
           "penaltyCoins",
+          "penaltyWaived",
           "rewardCoins",
           "status",
           "submissions",
@@ -49475,6 +49476,10 @@
           "fromSchool": {
             "type": "boolean",
             "description": "Taken over from school (WebUntis): the child confirms it without a photo, and that finishes it\nas HomeworkStatus.Done - no review, no coins (B-761 decision 9)."
+          },
+          "penaltyWaived": {
+            "type": "boolean",
+            "description": "The due day lies in one of the child\u0027s pauses, so missing it costs nothing (B-1023) and the\nchild is not warned of int HomeworkResponse.PenaltyCoins; read at the time of the request, so a pause entered later counts.\nNever true once bool HomeworkResponse.PenaltyCharged is."
           }
         },
         "description": "A homework of a child with its hand-ins."

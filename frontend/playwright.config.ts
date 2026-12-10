@@ -105,6 +105,9 @@ export default defineConfig({
         // weil der Stichtag alle Pläne löscht, bevor er den heutigen baut. Eigene Familie – der Startzustand der übrigen Specs
         // bleibt, wie er war. Liest nur `tagesplan-eingriff.spec.ts`.
         Seed__PlannerChild: "true",
+        // Ein Kind mit zwei Hausaufgaben aus der Schule (B-761, `SchoolHomeworkSeed`): die kommen nur über den WebUntis-Abruf des
+        // Servers, den der Browser nicht stubben kann. Eigene Familie (Schul-Vater #5). Liest nur `schul-hausaufgabe.spec.ts`.
+        Seed__SchoolHomeworkChild: "true",
       },
     },
     {

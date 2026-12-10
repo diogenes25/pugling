@@ -1,8 +1,11 @@
+using System.Data.Common;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Pugling.Api.Data;
 
@@ -463,5 +466,70 @@ public class HausaufgabenFotoTests(PuglingWebAppFactory factory) : IClassFixture
 
         Assert.Equal(HttpStatusCode.NoContent, (await papa.DeleteAsync($"/api/v1/supervisor/adults/{adultId}")).StatusCode);
         Assert.Empty(FilesOf(childId));
+    }
+
+    /// <summary>
+    /// B-1321 AK 2: a second hand-in that commits right after this one counted the photos of the round makes this one lose -
+    /// <c>409 concurrency_conflict</c>, no row, and the files it had already written are gone. Red when the hand-in does not
+    /// bump the child's stamp (both write, up to ten photos per round), when it reads the child only after counting (the
+    /// winner's stamp would look like its own), or when the loser leaves its files behind.
+    /// </summary>
+    [Fact]
+    public async Task Parallele_Abgabe_Verliert_Und_Raeumt_Auf()
+    {
+        var (father, childId, child) = await FreshChildAsync("7632");
+        var homeworkId = await HomeworkAsync(father, childId);
+        string connectionString;
+        using (var scope = factory.Services.CreateScope())
+            connectionString = scope.ServiceProvider.GetRequiredService<PuglingDbContext>().Database.GetConnectionString()!;
+        var winner = new ParallelHandIn(connectionString, childId);
+        using var host = factory.WithWebHostBuilder(b =>
+            b.ConfigureServices(s => s.ConfigureDbContext<PuglingDbContext>(o => o.AddInterceptors(winner))));
+        var loser = host.CreateClient();
+        loser.DefaultRequestHeaders.Authorization = child.DefaultRequestHeaders.Authorization;
+        winner.Armed = true;
+
+        var res = await loser.PostAsync($"/api/v1/student/homework/{homeworkId}/submissions", TestApi.HomeworkPhotos(3));
+
+        Assert.True(winner.Fired, "the parallel hand-in must have committed inside the loser's request");
+        Assert.Equal(HttpStatusCode.Conflict, res.StatusCode);
+        Assert.Equal("concurrency_conflict", await CodeAsync(res));
+        Assert.Empty(FilesOf(childId));
+        Assert.Equal(0, WithDb(db => db.HomeworkSubmissions.Count(s => s.HomeworkId == homeworkId)));
+    }
+
+    // Plays the parallel hand-in: on the first command after the loser read the homework with its photos (so after it
+    // counted the round), another connection commits and bumps the child's stamp - all a winner leaves behind that the loser
+    // can see. Armed only for the loser's request, so the login and setup traffic of the host pass untouched.
+    private sealed class ParallelHandIn(string connectionString, int childId) : DbCommandInterceptor
+    {
+        private bool _sawHomework;
+
+        public bool Armed { get; set; }
+
+        public bool Fired { get; private set; }
+
+        public override async ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(DbCommand command,
+            CommandEventData eventData, InterceptionResult<DbDataReader> result, CancellationToken cancellationToken = default)
+        {
+            if (Armed && !Fired)
+            {
+                if (_sawHomework) await BumpAsync(cancellationToken);
+                else if (command.CommandText.Contains("FROM \"Homeworks\"", StringComparison.Ordinal)) _sawHomework = true;
+            }
+            return await base.ReaderExecutingAsync(command, eventData, result, cancellationToken);
+        }
+
+        private async Task BumpAsync(CancellationToken ct)
+        {
+            Fired = true;
+            await using var connection = new SqliteConnection(connectionString);
+            await connection.OpenAsync(ct);
+            await using var command = connection.CreateCommand();
+            command.CommandText = "UPDATE Children SET ConcurrencyStamp = $stamp WHERE Id = $child";
+            command.Parameters.AddWithValue("$stamp", Guid.NewGuid().ToString().ToUpperInvariant());
+            command.Parameters.AddWithValue("$child", childId);
+            await command.ExecuteNonQueryAsync(ct);
+        }
     }
 }

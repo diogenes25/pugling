@@ -12,6 +12,7 @@ quelle: docs/pm-sitzung-2026-12-02-nachtlauf.md
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
+nachgeschaut: 2026-12-10
 wartet_auf: ""
 ---
 
@@ -74,3 +75,5 @@ kodiert. Die Payloads sind untypisiert (B-24). Ein Ladefehler bietet keinen Retr
   - Re-Review des `frontend-reviewer`: alle acht behoben, ein neues 🟡 (welches Foto zu groß ist) behoben.
   - Zählende Funde des Sprints: `tsc` TS6133 beim Bauen, Wächter B-447 (`formatDate` statt `arcadeDatum` in der Arcade), das 🟡 aus dem Re-Review.
   - Die übrigen 🟢 sind zurückgestellt als [B-1323](B-1323-hausaufgaben-frontend-feinschliff.md).
+- **2026-12-10** — nachgeschaut im Nachtlauf c (Retro): die Dateien liefen erneut durch `frontend-reviewer`; kein neuer Fehler aus
+  dieser Abnahme – die gleichnamigen Knöpfe waren bei B-761 offen benannt, die 🟢 standen in B-1323 (jetzt gebaut).
