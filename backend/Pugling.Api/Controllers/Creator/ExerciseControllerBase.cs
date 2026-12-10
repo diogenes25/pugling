@@ -293,10 +293,11 @@ public abstract class ExerciseControllerBase<TConfig>(PuglingDbContext db, Exerc
     /// IMMEDIATE, so it takes the write lock up front; the second edit waits at the begin and then checks against the
     /// first one's saved state. Only a write that sets a target takes it - a chain or a cycle needs two such writes, and
     /// the lock puts them one after the other - plus every delete, which checks that no prerequisite points at the exercise
-    /// (B-1530). <c>null</c> when nothing needs locking.
+    /// (B-1530). <paramref name="lockFor"/> is the build target of a write or the exercise being deleted; <c>null</c>
+    /// (a write without a target) needs no lock and returns <c>null</c>.
     /// </summary>
-    private async Task<IDbContextTransaction?> BuildPathLockAsync(int? targetId, CancellationToken ct) =>
-        targetId is null ? null : await db.Database.BeginTransactionAsync(ct);
+    private async Task<IDbContextTransaction?> BuildPathLockAsync(int? lockFor, CancellationToken ct) =>
+        lockFor is null ? null : await db.Database.BeginTransactionAsync(ct);
 
     /// <summary>
     /// Validates the build path (B-700) and returns the problem, or <c>null</c>. <paramref name="selfId"/> is the

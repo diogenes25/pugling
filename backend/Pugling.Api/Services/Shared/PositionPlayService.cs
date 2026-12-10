@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Pugling.Api.Auth;
@@ -1170,9 +1171,10 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
         {
             await StampHintOnceAsync(pos, day, itemIndex, ct);
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException e) when (e.InnerException is SqliteException { SqliteErrorCode: 19 })
         {
-            // The parallel request inserted the row first; forget our unsaved copy and stamp the stored one.
+            // Only the constraint race is retried (SQLite code 19): the parallel request inserted the row first, so
+            // forget our unsaved copy and stamp the stored one. Any other save error propagates unchanged.
             db.ChangeTracker.Clear();
             await StampHintOnceAsync(pos, day, itemIndex, ct);
         }
