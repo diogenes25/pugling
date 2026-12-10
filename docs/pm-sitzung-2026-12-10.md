@@ -64,18 +64,41 @@ der richtigen Zahl sehen, wie es steht. Nur so kann er die Frage beantworten.
 
 Weiter offen und zitiert, nicht neu: B-1580 und B-1590 (Fragen an den Vater), B-1205 und B-703 (warten auf den Vater).
 
-## Sprint 204 — Vorschlag (noch nicht festgelegt)
+## Refinement (nicht Teil der Sprintgröße)
 
-Keine der neuen Stories steht auf `geschaetzt`. Ohne Freigabe für einen Backlog-Lauf verfeinert der PM nicht allein
-(README → „Der Backlog-Lauf“). Der Sprint ist darum ein Vorschlag an den Nutzer:
+Messung und Grill-Runde mit dem Nutzer am 2026-12-10, alle Entscheidungen nach Empfehlung:
+
+| Story | Stufe | Größe | Wo | Migration | Entscheidungen |
+|---|---|---|---|---|---|
+| [B-1635](backlog/B-1635-vater-startseite-wartet-sekunden-auf-at-a-glance.md) | `geschaetzt` | M | backend | nein | schlanke Tagesrechnung für die Rückschau; < 1 s warm, Verlauf mit |
+| [B-1636](backlog/B-1636-vater-tagesziel-zaehlt-wochenziele-mit.md) | `geschaetzt` | M | beides | nein | „heute n/m · Woche n/m“; Regel im Server, Vater und Sohn lesen dort |
+
+Die Messung hat die Lage verschoben: Allein braucht `at-a-glance` warm 1,8–2,5 s, davon ~90 % für die Sieben-Tage-Rückschau.
+Zwei gleichzeitige Abrufe (wie beim Seitenaufruf) kosten 10,6–19,3 s und ziehen die sonst schnelle Tagesübersicht
+(0,15 s) auf 1–4 s. Daher kommt das „Lade…“ unter „Heute“.
+
+## Sprint 204 — Ziel & Umfang
 
 **Sprint-Ziel (Vater-Sicht):** Der Vater öffnet die Startseite und sieht in unter einer Sekunde je Kind dieselben Zahlen
 für heute, die sein Sohn sieht.
 
-**Umfang:** B-1635, B-1636 (beide `art: Defekt`). Erst messen, welcher Teil von `ChildrenGlanceService` die Zeit frisst.
-Für B-1636 entscheidet der Vater, ob seine Startseite wie die des Sohns „heute n/m · Woche n/m“ zeigt.
+**Umfang:** B-1635, B-1636 (in dieser Reihenfolge).
+
+**Entwickler-Brief:**
+
+- **Quelle der Wahrheit:** `PositionProgressService` – die Regeln `CadenceOn`/`IsGoalMetInAsync` und der Positionsfilter von
+  `ComputeDayAsync` (`:438`) für B-1635, `ChildDayRollup` für die Aufteilung heute/Woche in B-1636. Der Client rechnet keine
+  Zielzahl mehr selbst (außer `fachStand`, bewusst zurückgestellt).
+- **Senken und Nachbarn:** B-1635 – Leser von `ChildDaysAsync` sind `ChildrenGlanceService.DutyAsync` und
+  `ChildrenDashboardService.TimelineAsync`; der schlanke Pfad steht neben `DutyStateAsync` (Serie), der dieselben Regeln
+  schon verkürzt nutzt. B-1636 – Leser der Zielzahlen: `VaterDashboard.tsx:156/187`, `SohnHome.tsx:105` (`zielZaehler`) und
+  `:195` (`goalsTotal === 0` am Bonus-Einstieg, bleibt), `fachStand` (`tagessicht.ts:52`).
+- **Reihenfolge:** B-1635 zuerst: der Gleichheitstest sichert `ChildDaysAsync` ab, bevor B-1636 am Rollup Felder ergänzt.
+- **Guards:** neue Vertragsfelder → `DocsCaptureTests`-Diff ansehen, `gen:contract`; keine neue Route, kein neuer Fehlercode.
+- **Migration:** keine.
+- **Testweg:** je Story im Abschnitt „Schätzung“; Messung und Rollengang an `kopie-server.sh` (:5201), nie gegen :5200.
 
 ## Offene Roadmap (priorisiert)
 
-Siehe `docs/backlog/`. Reihenfolge: zuerst die Antwort des Vaters zu B-1638 (sie entscheidet, ob B-1637 und weitere
-Sohn-Arbeit überhaupt lohnt), daneben Sprint 204 als reine Defektarbeit.
+Siehe `docs/backlog/`. Sprint 204 (B-1635, B-1636) ist baureif. Daneben wartet B-1638 auf den Vater: seine Antwort
+entscheidet, ob B-1637 und weitere Sohn-Arbeit überhaupt lohnt.
