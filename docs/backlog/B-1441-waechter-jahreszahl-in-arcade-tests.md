@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/frontend, bereich/test, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/frontend, bereich/test, rolle/student]
 aliases: [Jahreszahl-Wächter für Arcade-Tests]
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Aufräumen
 groesse: S
@@ -80,3 +80,11 @@ Nichts hält ein neues `toContain("3.2.2027")` in einem Arcade-Test auf; es ist 
   gelandet, Tor zurückgestellt, bis die Zählung vorliegt.
 - **2026-12-10** — Nachtlauf d: gemessen (s. Ist-Stand), ausformuliert, autonom gegrillt (Freigabe 1, Aufräumen), geschätzt
   (S), `in-arbeit` ([Protokoll](../pm-sitzung-2026-12-10-d.md)).
+- **2026-12-10** — gebaut in `4ffcbf9c` (`frontend/src/sohn/jahreszahl.test.ts`). Belege je AK (Probe wie B-1416, 18/18 rot):
+  - AK 1, angezeigtes Datum mit Jahr im echten Baum → `KlassenarbeitKarte.test.tsx:44` mit `"28.11.2026"` → **M3 rot**; escaped
+    (`1\.8\.2026`) → Fall „HistoryTab, escaped" → M16 rot; feste Uhr → „useFakeTimers mit now" → M14 rot; Uhr nur im Kommentar
+    (Review-Fund) → M15 rot.
+  - AK 2, ISO nicht gemeldet → Fälle „ISO-Eingabe" (trägt `[.\/]` als Trenner) und eine als Absichtserklärung beschriftete Zeile.
+  - AK 3 → „die Meldung nennt Datei und Zeile"; Kommentare entfernt → M17 rot. AK 4 → Ausnahmeliste leer. AK 5 → die fünf Zeilen vor
+    B-1417 als Einheitsfälle.
+  - Messung heute: 0 Funde. Vitest, `tsc`, Review und Rollengang wie B-1416. → `abgenommen`.

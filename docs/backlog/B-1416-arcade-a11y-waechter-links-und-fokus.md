@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/frontend, bereich/qualitaet, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/frontend, bereich/qualitaet, rolle/student]
 aliases: [A11y-Wächter Arcade-Links, Fokusrahmen-Wächter]
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Aufräumen
 groesse: S
@@ -87,3 +87,18 @@ gebaut worden, und erst der `frontend-reviewer` fand es.
   Orchestrierung nach dem Merge in `frontend/CLAUDE.md`).
 - **2026-12-10** — Nachtlauf d: gemessen (s. Ist-Stand), ausformuliert, autonom gegrillt (Freigabe 1, Aufräumen), geschätzt
   (S), `in-arbeit` ([Protokoll](../pm-sitzung-2026-12-10-d.md)).
+- **2026-12-10** — gebaut in `35b55bbf` (`frontend/src/sohn/arcadeA11y.test.ts`). Belege je AK, Fall → Test → Mutante (Probe am Endstand,
+  `dea48efb + Arbeitsbaum`, 23:37, 18/18 rot, Grundlinie danach grün):
+  - AK 1, freier Ausdruck (B-1412-Form) → Fall „freier Ausdruck (B-1412)" → M5 rot; echter Baum ohne Label → Wächter-Fall → **M1 rot**.
+  - AK 1, Elemente zwischen Übersetzungen → „zwei übersetzte Elemente" → M9 rot; `||`/`??`/freier Zweig → M5, M5b rot.
+  - AK 1, aria-label/aria-hidden → „mit aria-label" → M4 rot; „Symbol aria-hidden plus Übersetzung" → M6 rot.
+  - AK 1, nicht lesbares Tag / ohne Ende (Review-Fund) → M10, M11 rot.
+  - AK 2, nur Hintergrund (B-1411-Form) → echter Baum ohne Regel `index.css:957` → **M2 rot**; je Selektor → M7 rot; `outline-offset` → M8
+    rot; `outline: 0px` → M13 rot; `:not(:focus-visible)` kein Fehlalarm → M12 rot.
+  - AK 3 → Fall „die Meldung nennt Datei und Zeile" (Zeilen nach Blockkommentar). AK 4 → Ausnahmeliste leer, Selbstprüfung wie
+    `liveRegions.test.ts`. AK 5 → M1/M2.
+  - Messung heute: 0 Funde (rote Probe: erwartet 0, gemessen 0; mit M1/M2 erwartet rot, gemessen rot).
+  - Vitest **1976/1976** (170 Dateien) vor den letzten 🟢-Kosmetiken, Endstand 1977/1977; `tsc -b` exit 0.
+  - `frontend-reviewer` zwei Runden: 4 🟡 behoben, Nachprüfung ohne 🔴/🟡 ([Protokoll](../pm-sitzung-2026-12-10-d.md)).
+  - **Rollengang:** Wächter ändern kein Verhalten; Sohn als Regressionszeuge per E2E `pfad.spec.ts` + `warteschlange.spec.ts` gegen eigenen
+    frischen Server (5204/5177): 2 passed, exit 0. → `abgenommen`.
