@@ -16,9 +16,10 @@ const RIVER_HALF_CELLS: float = 2.2
 const TREES: Array[String] = ["trees_A_large", "trees_A_medium", "trees_B_large", "trees_B_medium", "tree_single_A", "tree_single_B"]
 const ROCKS: Array[String] = ["rock_single_A", "rock_single_B", "rock_single_C"]
 const MOUNTAINS: Array[String] = ["mountain_A_grass_trees", "mountain_B_grass_trees", "hills_A_trees"]
-## The store's tent and goods around its edge, as offsets from its spot (left out where a road runs).
+## The store's tent in its middle, with the places for the words on a ring around it (B-1621 decision 6), and goods
+## around its edge, as offsets from its spot (left out where a road runs).
 const STORE_GOODS: Dictionary[Vector2, String] = {
-	Vector2(0, -3.4): "tent",
+	Vector2(0, 0): "tent",
 	Vector2(3.2, 0.6): "crate_A_big",
 	Vector2(-3.2, 0.8): "sack",
 	Vector2(2.6, -2.2): "barrel",

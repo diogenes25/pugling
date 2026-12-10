@@ -52,11 +52,16 @@ test_without_a_waiting_word_of_the_asked_groups_the_drop_comes_from_the_front|co
 test_a_run_names_the_group_of_every_meaning|data/tower_run.gd|s|target.group = run.towers.size() / run.token_group|target.group = 0 * run.towers.size() / run.token_group|
 test_golden_sparks_pay_twenty_each_and_show_as_their_own_line|data/balance.gd|s/SPARK_POINTS: int = 20/SPARK_POINTS: int = 25/
 test_a_dropped_word_lasts_thirty_seconds|data/balance.gd|s/TOKEN_LIFETIME: float = 30.0/TOKEN_LIFETIME: float = 31.0/
-test_a_laid_word_lasts_ninety_seconds|data/balance.gd|s/LAID_LIFETIME: float = 90.0/LAID_LIFETIME: float = 60.0/
-test_a_stored_word_lasts_five_minutes|data/balance.gd|s/STORED_LIFETIME: float = 300.0/STORED_LIFETIME: float = 240.0/
-test_a_stored_word_lasts_five_minutes|words/word_book.gd|s/\t\tKeep.STORED:/\t\tKeep.LOOSE:/
-test_every_kind_blinks_during_its_last_five_seconds|words/word_book.gd|s/return age > lifetime_of(keep) - Balance.TOKEN_BLINK_WARNING/return age > Balance.TOKEN_LIFETIME - Balance.TOKEN_BLINK_WARNING/
-test_the_store_has_eight_places|data/balance.gd|s/STORE_SLOTS: int = 8/STORE_SLOTS: int = 6/
+test_a_laid_word_lasts_sixty_seconds|data/balance.gd|s/LAID_LIFETIME: float = 60.0/LAID_LIFETIME: float = 90.0/
+test_a_stored_word_never_expires_and_never_blinks|words/word_book.gd|s/\t\t\treturn INF/\t\t\treturn 300.0/
+test_dropped_and_laid_words_blink_during_their_last_five_seconds|words/word_book.gd|s/return age > lifetime_of(keep) - Balance.TOKEN_BLINK_WARNING/return age > Balance.TOKEN_LIFETIME - Balance.TOKEN_BLINK_WARNING/
+test_a_run_starts_with_four_store_places|data/balance.gd|s/STORE_SLOTS: int = 4/STORE_SLOTS: int = 8/
+test_a_full_store_takes_nothing_more_and_a_freed_place_takes_again|core/word_store.gd|s/return at.distance_to(center) <= Balance.STORE_RADIUS and _held.has(null)/return at.distance_to(center) <= Balance.STORE_RADIUS/
+test_a_full_store_takes_nothing_more_and_a_freed_place_takes_again|core/word_store.gd|s/_held\[book.slot\] = null/pass/
+test_the_places_stand_evenly_on_a_ring_around_the_tent_whatever_their_number|core/word_store.gd|s/return maxf(RING_MIN, gap \/ (2.0 \* sin(PI \/ slots)))/return RING_MIN + gap * 0.0/
+test_every_map_has_its_store_on_the_free_spot_nearest_to_its_middle|data/lichtung.tres|s/^store_spot = Vector2(22.5, 15.5)/store_spot = Vector2(20.5, 15.5)/
+test_every_map_has_its_store_on_the_free_spot_nearest_to_its_middle|data/schlucht.tres|s/^store_spot = Vector2(24, 20.5)/store_spot = Vector2(16.5, 25)/
+test_a_store_spot_on_or_beside_a_road_is_not_free|world/store_place.gd|s/< Balance.STORE_RADIUS + ROAD_CLEARANCE:/< 0.0:/
 test_five_kills_add_one_point_of_power|data/balance.gd|s/KILLS_PER_POWER: int = 5/KILLS_PER_POWER: int = 4/
 test_kills_alone_never_open_the_stone_tower|data/rank_stone.tres|s/^min_words = 2/min_words = 0/
 test_a_rank_needs_its_level_and_its_correct_words|data/tower_kind.gd|s/ and level.words >= ranks\[i\].min_words//

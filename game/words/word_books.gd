@@ -1,8 +1,8 @@
 class_name WordBooks
 extends Node3D
 ## The words of a run on the field: books drop where skeletons fall, the hero lays words down to sort them or stores
-## them in the store near the castle, and every book expires - a dropped one soon, a laid one later, a stored one
-## last (see [method WordBook.lifetime_of]). Which word is in the pool, out or used is the business of the
+## them in the store in the middle of the map; a dropped book expires soon, a laid one later, a stored one never (see
+## [method WordBook.lifetime_of]). Which word is in the pool, out or used is the business of the
 ## [TokenPool].
 
 ## Books lie at least this far apart, so their labels on screen do not cover each other.
@@ -14,21 +14,21 @@ var all: Array[WordBook] = []
 ## The run's token bookkeeping.
 var pool: TokenPool
 
-## The middle of the store.
-var store_spot: Vector2
+## The store and its places.
+var store: WordStore
 
 var _def: LevelDef
 var _map: MapInfo
 var _by_id: Dictionary[String, TowerToken] = {}
-var _slots: Array[WordBook] = []
 
 
-## Binds the books to a map and the run's words; [param group_size] is the server's token group (0: none known).
-func setup(def: LevelDef, map: MapInfo, tokens: Array[TowerToken], group_size: int = 0) -> void:
+## Binds the books to a map and the run's words; [param group_size] is the server's token group (0: none known),
+## [param store_places] the number of places in the store.
+func setup(def: LevelDef, map: MapInfo, tokens: Array[TowerToken], group_size: int = 0,
+		store_places: int = Balance.STORE_SLOTS) -> void:
 	_def = def
 	_map = map
-	store_spot = def.store_spot
-	_slots.resize(Balance.STORE_SLOTS)
+	store = WordStore.new(def.store_spot, store_places)
 	var ids: Array[String] = []
 	for token: TowerToken in tokens:
 		_by_id[token.token_id] = token
@@ -47,15 +47,14 @@ func stored() -> int:
 	return all.size() - loose()
 
 
-## Where the store's place [param index] is: two columns of four, wide enough apart for the words on them.
+## Where the store's place [param index] is: on a ring around the tent, the books [constant GAP] apart.
 func slot_position(index: int) -> Vector2:
-	@warning_ignore("integer_division")
-	return store_spot + Vector2(-1.2 if index % 2 == 0 else 1.2, -1.5 + index / 2)
+	return store.position(index, GAP)
 
 
 ## A word laid down at [param at] goes into the store: within its radius and with a free place.
 func can_store(at: Vector2) -> bool:
-	return at.distance_to(store_spot) <= Balance.STORE_RADIUS and _slots.has(null)
+	return store.takes(at)
 
 
 ## Drops a word of the pool beside the road at a path point, preferably one of the [param asked] token groups; null
@@ -72,10 +71,9 @@ func drop_beside(at: Vector2, dir: Vector2, asked: Array[int] = [], asked_target
 ## Puts a word down at a point: into the store when [method can_store] says so, otherwise laid down beside it.
 func put_down(token: TowerToken, at: Vector2) -> WordBook:
 	if can_store(at):
-		var index := _slots.find(null)
+		var index := store.free_place()
 		var book := _drop(token, slot_position(index), WordBook.Keep.STORED)
-		book.slot = index
-		_slots[index] = book
+		store.hold(book, index)
 		return book
 	return lay_down(token, at)
 
@@ -140,8 +138,7 @@ func _drop(data: TowerToken, at: Vector2, kind: WordBook.Keep) -> WordBook:
 
 func _remove(index: int) -> void:
 	var book := all[index]
-	if book.slot >= 0:
-		_slots[book.slot] = null
+	store.release(book)
 	all.remove_at(index)
 	book.node.queue_free()
 

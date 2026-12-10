@@ -172,12 +172,7 @@ func _draw_hud() -> void:
 	# What the store holds, below the HUD: the words the child collected for later.
 	var store := Rect2(hud.position.x, hud.end.y + 8, 150, 40)
 	_box(store, UiKit.NIGHT, Color(1, 1, 1, 0.25), 2, 14)
-	_text(store.get_center(), store_label(_words.stored()), 20, Color(0.95, 0.9, 0.75))
-
-
-## The store's line in the HUD.
-static func store_label(count: int) -> String:
-	return "Lager %d/%d" % [count, Balance.STORE_SLOTS]
+	_text(store.get_center(), _words.store.label(), 20, Color(0.95, 0.9, 0.75))
 
 
 func _draw_tower(tower: Tower, screen: Vector2) -> void:

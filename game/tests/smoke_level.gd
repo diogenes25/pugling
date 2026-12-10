@@ -136,7 +136,7 @@ func _play_to_goal(index: int) -> void:
 	var stray := 0
 	for obstacle: Vector3 in (_level.get("_map") as MapInfo).obstacles:
 		var at := Vector2(obstacle.x, obstacle.y)
-		var known := at.distance_to(def.castle()) < 0.1 or at.distance_to(def.store_spot + Vector2(0, -3.4)) < 0.1
+		var known := at.distance_to(def.castle()) < 0.1 or at.distance_to(def.store_spot) < 0.1
 		for spot: Vector2 in def.tower_spots:
 			known = known or at.distance_to(spot) < 0.1
 		if not known:
@@ -175,7 +175,10 @@ func _play_to_goal(index: int) -> void:
 			_check("Ritter: PickUp beim Aufheben (%s), das Buch schwebt über ihm (Höhe %.1f)" % [_picked_clip, floating.position.y],
 					_picked_clip == "PickUp" and floating.visible and floating.position.y > 2.3)
 		if gives % 2 == 1:
-			# Sorting: lay the word down, see that it stays as a placed book, and take it again.
+			# Sorting: lay the word down, see that it stays as a placed book, and take it again. A book dropped beside
+			# the road may lie inside the store's circle (B-1621): step out of it first, there the word would be stored.
+			if _level.words.can_store(hero.ground):
+				await _stand_at(_outside_store(hero.ground))
 			var word := hero.carried
 			_check("%s: Knopf „„%s“ ablegen“" % [def.title, word.word], UiDriver.find_button(_level, "„%s“ ablegen" % word.word) != null)
 			_level.controls.drop_pressed.emit()
@@ -565,67 +568,74 @@ func _words_expire() -> void:
 	await _stop()
 
 
-## The store: a word put down in it is stored on its own place (the button says "einlagern"), outside it only laid
-## down, and a full store takes nothing more. Stored words do not count against the field's cap, and every kind
-## keeps its own time.
+## The store in the middle of the map (B-1621): a word put down in it is stored on its own place on the ring (the button
+## says "einlagern"), outside it only laid down, and a full store takes nothing more. Stored words do not count against
+## the field's cap and never go; a laid word goes after sixty seconds.
 func _store() -> void:
 	await _start(Catalog.LEVELS[0])
 	var words := _level.words
 	var hero := _level.hero
+	var places := words.store.places
 	_level.hero.ground = Vector2(2, 24)
 	var tokens: Array[TowerToken] = []
-	for i: int in Balance.STORE_SLOTS + 2:
+	for i: int in places + 2:
 		tokens.append(TowerToken.new("store%d" % i, "lager%d" % i))
 	hero.carry(tokens[0])
-	await _stand_at(words.store_spot + Vector2(1.0, 0.5))
+	# Beside the tent in the middle (it blocks 1.1 around the centre), inside the store's radius.
+	var inside := words.store.center + Vector2(1.8, 0.6)
+	await _stand_at(inside)
 	_check("Lager: im Lager heißt der Knopf „einlagern“", UiDriver.find_button(_level, "„lager0“ einlagern") != null)
 	_level.controls.drop_pressed.emit()
 	await _frames(2)
 	var first := _book_of(tokens[0])
-	_check("Lager: das Wort steht eingelagert auf Platz 1, das Lager zeigt 1/8",
+	_check("Lager: das Wort steht eingelagert auf Platz 1, das Lager zeigt 1/%d" % places,
 			first != null and first.keep == WordBook.Keep.STORED and first.slot == 0 and first.pos == words.slot_position(0)
-			and words.stored() == 1 and Overlay.store_label(words.stored()) == "Lager 1/8")
-	for i: int in range(1, Balance.STORE_SLOTS):
+			and words.stored() == 1 and words.store.label() == "Lager 1/%d" % places)
+	for i: int in range(1, places):
 		hero.carry(tokens[i])
 		_level.controls.drop_pressed.emit()
 		await _frames(1)
-	var places: Dictionary[Vector2, bool] = {}
+	var taken: Dictionary[Vector2, bool] = {}
 	for book: WordBook in words.all:
 		if book.keep == WordBook.Keep.STORED:
-			places[book.pos] = true
-	_check("Lager: acht Wörter auf acht eigenen Plätzen (%d)" % places.size(), words.stored() == 8 and places.size() == 8)
-	hero.carry(tokens[Balance.STORE_SLOTS])
+			taken[book.pos] = true
+	_check("Lager: %d Wörter auf %d eigenen Plätzen (%d), Anzeige %s" % [places, places, taken.size(), words.store.label()],
+			words.stored() == places and taken.size() == places and words.store.label() == "Lager %d/%d" % [places, places])
+	hero.carry(tokens[places])
 	await _frames(2)
-	_check("Lager: ist es voll, heißt der Knopf wieder „ablegen“", UiDriver.find_button(_level, "„lager8“ ablegen") != null)
+	_check("Lager: ist es voll, heißt der Knopf wieder „ablegen“",
+			UiDriver.find_button(_level, "„lager%d“ ablegen" % places) != null)
 	_level.controls.drop_pressed.emit()
 	await _frames(2)
-	_check("Lager: volles Lager – das Wort wird nur abgelegt", _book_of(tokens[Balance.STORE_SLOTS]).keep == WordBook.Keep.LAID
-			and words.stored() == 8)
+	_check("Lager: volles Lager – das Wort wird daneben abgelegt", _book_of(tokens[places]).keep == WordBook.Keep.LAID
+			and words.stored() == places)
 	# A ring is a mesh hung straight under the book; the stored book has one fewer than the laid one.
 	var rings := func(book: WordBook) -> int: return book.node.get_children().filter(func(n: Node) -> bool: return n is MeshInstance3D).size()
 	_check("Lager: das eingelagerte Wort steht ohne Ring, das abgelegte hat einen (%d/%d)" % [rings.call(first),
-			rings.call(_book_of(tokens[Balance.STORE_SLOTS]))], rings.call(first) + 1 == rings.call(_book_of(tokens[Balance.STORE_SLOTS])))
+			rings.call(_book_of(tokens[places]))], rings.call(first) + 1 == rings.call(_book_of(tokens[places])))
 	_check("Lager: eingelagerte Wörter zählen nicht zum Deckel (%d lose)" % words.loose(), words.loose() == 1)
 	# Taking a stored word frees its place.
 	_level.controls.book_picked.emit(first)
 	await _frames(2)
-	_check("Lager: ein herausgenommenes Wort macht seinen Platz frei", words.stored() == 7 and words.can_store(hero.ground))
+	_check("Lager: ein herausgenommenes Wort macht seinen Platz frei", words.stored() == places - 1
+			and words.can_store(hero.ground))
 	hero.release()
-	hero.carry(tokens[Balance.STORE_SLOTS + 1])
-	await _stand_at(words.store_spot + Vector2(Balance.STORE_RADIUS + 3.0, 0))
-	_check("Lager: außerhalb heißt der Knopf „ablegen“", UiDriver.find_button(_level, "„lager9“ ablegen") != null)
+	hero.carry(tokens[places + 1])
+	await _stand_at(words.store.center + Vector2(Balance.STORE_RADIUS + 3.0, 0))
+	_check("Lager: außerhalb heißt der Knopf „ablegen“", UiDriver.find_button(_level, "„lager%d“ ablegen" % (places + 1)) != null)
 	_level.controls.drop_pressed.emit()
 	await _frames(2)
-	_check("Lager: außerhalb wird abgelegt", _book_of(tokens[Balance.STORE_SLOTS + 1]).keep == WordBook.Keep.LAID)
-	# The times run out by kind: a stored word just before its five minutes, a laid one just before its ninety seconds.
+	_check("Lager: außerhalb wird abgelegt", _book_of(tokens[places + 1]).keep == WordBook.Keep.LAID)
+	# Time runs on: a stored word has lain an hour and stays, a laid one goes after its sixty seconds.
 	var stored := _book_of(tokens[1])
-	var laid := _book_of(tokens[Balance.STORE_SLOTS + 1])
-	stored.age = Balance.STORED_LIFETIME - 1.0
+	var laid := _book_of(tokens[places + 1])
+	stored.age = 3600.0
 	laid.age = Balance.LAID_LIFETIME - 1.0
 	var fresh := _book_of(tokens[2])
 	await _seconds(1.5)
-	_check("Lager: ein eingelagertes Wort geht nach 5 min, ein abgelegtes nach 90 s, andere bleiben",
-			not words.all.has(stored) and not words.all.has(laid) and words.all.has(fresh) and words.stored() == 6)
+	_check("Lager: ein eingelagertes Wort bleibt nach einer Stunde, ein abgelegtes geht nach 60 s",
+			words.all.has(stored) and stored.node.visible and not words.all.has(laid) and words.all.has(fresh)
+			and words.stored() == places - 1)
 	await UiDriver.shot(get_tree(), "level-lager")
 	_level.toggle_pause()
 	await _frames(2)
@@ -634,17 +644,30 @@ func _store() -> void:
 	await _stop()
 
 
-## Every map's store lies off the roads and inside the map, and each of its places can be reached.
+## Every map's store lies off the roads, inside the map, each of its places can be reached, and the hero gets into it
+## from every side: the tent in the middle lets him glide around it instead of holding him (B-1046).
 func _check_store(def: LevelDef) -> void:
 	var map := _level.get("_map") as MapInfo
+	var store := _level.words.store
 	var reachable := true
-	for i: int in Balance.STORE_SLOTS:
+	for i: int in store.places:
 		reachable = reachable and map.walkable(_level.words.slot_position(i), 0.3)
 	var road := INF
 	for path: PackedVector2Array in def.paths:
 		road = minf(road, Geo.dist_to_polyline(def.store_spot, path))
-	_check("%s: Lager bei %s, %.1f vom Weg, alle acht Plätze erreichbar" % [def.title, def.store_spot, road],
-			reachable and road >= Balance.STORE_RADIUS + 1.0 and def.store_spot.distance_to(def.castle()) < 12.0)
+	var stuck := PackedStringArray()
+	for k: int in 8:
+		var from := store.center + Vector2.from_angle(TAU * k / 8.0) * (Balance.STORE_RADIUS + 3.0)
+		if not map.walkable(from, Balance.HERO_RADIUS):
+			continue
+		var at := from
+		for step: int in 200:
+			at = map.slide(at, (store.center - at).limit_length(0.1), Balance.HERO_RADIUS)
+		if at.distance_to(store.center) > Balance.STORE_RADIUS:
+			stuck.append("%d°" % (45 * k))
+	_check("%s: Lager bei %s, %.1f vom Weg, alle %d Plätze erreichbar, von allen Seiten hinein (fest: %s)" % [def.title,
+			def.store_spot, road, store.places, ", ".join(stuck)],
+			reachable and road >= Balance.STORE_RADIUS + 1.0 and stuck.is_empty())
 
 
 ## Six words lie on the field already: the next carrier drops golden sparks and points instead of a seventh word.
@@ -1220,6 +1243,8 @@ func _camera_follows() -> bool:
 ## Keyboard, joystick and sliding along an obstacle.
 func _check_walking(def: LevelDef) -> void:
 	var hero := _level.hero
+	# The walk needs open ground to the right: on the Lichtung the store's tent stands 3.5 right of the start (B-1621).
+	await _stand_at(_free_run(hero.ground, Balance.HERO_SPEED))
 	var start := hero.ground
 	var player := Models.animator(hero.look)
 	var has_clips := true
@@ -1528,6 +1553,32 @@ func _stand_at(spot: Vector2) -> void:
 	_level.hero.ground = spot
 	await _frames(2)
 	_note_feedback()
+
+
+## A spot near [param from] with [param length] of open ground to its right.
+func _free_run(from: Vector2, length: float) -> Vector2:
+	var map := _level.get("_map") as MapInfo
+	for ring: int in 12:
+		for k: int in maxi(1, ring * 8):
+			var at := from + Vector2.from_angle(TAU * k / maxf(1.0, ring * 8.0)) * ring
+			var open := true
+			for step: int in 9:
+				open = open and map.walkable(at + Vector2(length * step / 8.0, 0), Balance.HERO_RADIUS)
+			if open:
+				return at
+	return from
+
+
+## The nearest walkable point outside the store's circle, straight out from its centre through [param from].
+func _outside_store(from: Vector2) -> Vector2:
+	var store := _level.words.store
+	var map := _level.get("_map") as MapInfo
+	var out := (from - store.center).normalized()
+	for k: int in 16:
+		var at := store.center + out.rotated(TAU * k / 16.0) * (Balance.STORE_RADIUS + 1.0)
+		if map.walkable(at, Balance.HERO_RADIUS):
+			return at
+	return from
 
 
 func _book_of(token: TowerToken) -> WordBook:
