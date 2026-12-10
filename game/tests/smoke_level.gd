@@ -40,16 +40,35 @@ var _next_hero_level: int = 1
 var _next_skin: HeroSkin
 ## The knight's clip at the moment he picked a word up (read then: a slow frame may outlast the gesture).
 var _picked_clip: String = ""
+var _errors := ErrorCount.new()
+
+
+## Counts the errors the engine logs: a script error aborts a step and skips its checks, which would otherwise end
+## the run green with "0 Abweichungen" (Sprint 203: a probe that did not compile ran green).
+class ErrorCount:
+	extends Logger
+
+	## Errors logged so far.
+	var errors: int = 0
+
+	func _log_error(_function: String, _file: String, _line: int, _code: String, _rationale: String, _editor_notify: bool,
+			_error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		errors += 1
+
+	func _log_message(_message: String, _error: bool) -> void:
+		pass
 
 
 func _ready() -> void:
 	get_tree().create_timer(WATCHDOG_SECONDS, true, false, true).timeout.connect(_give_up)
+	OS.add_logger(_errors)
 	Engine.time_scale = 3.0 if UiDriver.arg("shots") != "" else 5.0
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Records.file))
 	# "-- --only=_crossbow" runs one scenario, for working on it; the full run is what counts.
 	var only := UiDriver.arg("only")
 	if only != "":
 		await call(only)
+		_check("die Engine meldet keine Fehler (%d)" % _errors.errors, _errors.errors == 0)
 		Log.line("check fertig (nur %s), %d Abweichungen" % [only, _failed])
 		get_tree().quit(1 if _failed > 0 else 0)
 		return
@@ -78,6 +97,7 @@ func _ready() -> void:
 			not _spoken.is_empty() and _spoken.all(func(said: String) -> bool: return said.begins_with("en:word")))
 	for sound: String in ALL_SOUNDS:
 		_check("Sound %s gespielt (%d×)" % [sound, _sounds.get(sound, 0)], _sounds.get(sound, 0) > 0)
+	_check("die Engine meldet keine Fehler (%d)" % _errors.errors, _errors.errors == 0)
 	Log.line("check fertig, %d Abweichungen" % _failed)
 	get_tree().quit(1 if _failed > 0 else 0)
 
