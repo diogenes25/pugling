@@ -90,6 +90,14 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
         && !(cadence == GoalCadence.UntilDone && pos.CompletedOn is { } end && day > end);
 
     /// <summary>
+    /// Does the position take part in the day's view at all? A remediation that ended before this day has left the mission
+    /// (B-636); on its last day it still shows as met. Shared by <see cref="ComputeDayAsync(StudyPlan, DateOnly, ChildDutyDays, CancellationToken)"/>
+    /// and <see cref="DayGoalsAsync"/> so the timeline's counts cannot drift from the day view (B-1635).
+    /// </summary>
+    internal static bool InDayView(PlanPosition pos, DateOnly day) =>
+        pos.Cadence != GoalCadence.UntilDone || HasDutyOn(pos, day);
+
+    /// <summary>
     /// The cadence the position carried on <paramref name="day"/> (B-659): up to <see cref="PlanPosition.DutyUntil"/> the
     /// cadence before the father freed it, after that none - the duty has ended, whatever the position carries today (B-248
     /// shares the span for a duty that ends while its cadence stays). Without a span: the current cadence. Every question about a
@@ -434,8 +442,7 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
             .ToLookup(p => p.PlanPositionId, p => (p.ItemIndex, p.Imprinted));
         var planSubject = await PlanSubjectNameAsync(plan, ct);
 
-        // A remediation that ended before this day has left the mission (B-636); on its last day it still shows as met.
-        foreach (var pos in positions.Where(p => p.Cadence != GoalCadence.UntilDone || HasDutyOn(p, day)))
+        foreach (var pos in positions.Where(p => InDayView(p, day)))
         {
             // B-848: on a build path the child plays, sees and looks up the prerequisite (decision 5).
             var played = PositionPlayService.PlayedExercise(pos, day);
@@ -629,6 +636,13 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
     }
 
     /// <summary>
+    /// The plans that make up a child's day (B-606): active and running on <paramref name="day"/>. Shared with the
+    /// at-a-glance view's lean count (B-1635), so both read the same plans.
+    /// </summary>
+    internal static System.Linq.Expressions.Expression<Func<StudyPlan, bool>> ActiveAndRunning(int childId, DateOnly day) =>
+        p => p.ChildId == childId && p.Active && p.StartDate <= day && (p.EndDate == null || p.EndDate >= day);
+
+    /// <summary>
     /// The child's day across every plan that is active and running on <paramref name="day"/> - the one source for the
     /// day's duty, the reward lock (daily chest, bonus training) and the child-facing day view (B-606, decision 6).
     /// <para>
@@ -643,7 +657,7 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
     public async Task<ChildDayRollup> ComputeChildDayAsync(int childId, DateOnly day, CancellationToken ct)
     {
         var plans = await db.StudyPlans.AsNoTracking().Include(p => p.Subject)
-            .Where(p => p.ChildId == childId && p.Active && p.StartDate <= day && (p.EndDate == null || p.EndDate >= day))
+            .Where(ActiveAndRunning(childId, day))
             .OrderBy(p => p.StartDate).ThenBy(p => p.Id)
             .ToListAsync(ct);
 
@@ -746,6 +760,42 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
                 return new PlanDutyState(active, true, false);
         return new PlanDutyState(active, true, true);
     }
+
+    /// <summary>One plan's goal counts on one day, as far as the timeline needs them (B-1635).</summary>
+    internal readonly record struct PlanDayGoals(int GoalsTotal, int GoalsMet, bool DutyDone);
+
+    /// <summary>
+    /// The counts of <see cref="ComputeDayAsync(StudyPlan, DateOnly, ChildDutyDays, CancellationToken)"/> alone
+    /// (<see cref="DayOverview.GoalsTotal"/>, <see cref="DayOverview.GoalsMet"/>, <see cref="DayOverview.DutyDone"/>), from the
+    /// same rules. A look back over a week runs this once per plan and day: the pool, due cards and open progress the day view
+    /// shows cost the most and tell the timeline nothing. Unlike <see cref="DutyStateAsync"/> it counts every goal instead of
+    /// stopping at the first open one. <paramref name="positions"/> come from <see cref="LoadPositionsAsync"/>, once per plan.
+    /// </summary>
+    internal async Task<PlanDayGoals> DayGoalsAsync(StudyPlan plan, IReadOnlyList<PlanPosition> positions, DateOnly day,
+        ChildDutyDays dutyDays, CancellationToken ct)
+    {
+        int total = 0, met = 0;
+        foreach (var pos in positions.Where(p => InDayView(p, day)))
+        {
+            var cadence = CadenceOn(pos, day, dutyDays);
+            if (cadence == GoalCadence.None) continue;
+            total++;
+            if (await IsGoalMetInAsync(pos, plan, day, cadence, ct)) met++;
+        }
+        return new PlanDayGoals(total, met, total > 0 && met == total);
+    }
+
+    /// <summary>
+    /// <see cref="PointsAwardedAsync"/> for every plan and day of a window in one query (B-1635), keyed by plan and booking day.
+    /// </summary>
+    internal async Task<Dictionary<(int PlanId, DateOnly Day), int>> PointsAwardedByDayAsync(IReadOnlyCollection<int> planIds,
+        DateOnly from, DateOnly to, CancellationToken ct) =>
+        (await db.PositionGoalRewards.AsNoTracking()
+            .Where(r => planIds.Contains(r.PlanPosition!.StudyPlanId) && r.Day >= from && r.Day <= to)
+            .GroupBy(r => new { r.PlanPosition!.StudyPlanId, r.Day })
+            .Select(g => new { g.Key.StudyPlanId, g.Key.Day, Points = g.Sum(r => r.Points) })
+            .ToListAsync(ct))
+        .ToDictionary(x => (x.StudyPlanId, x.Day), x => x.Points);
 
     /// <summary>
     /// The child's streak (B-606): consecutive complete days (<see cref="IsCompleteDay"/>) up to and including

@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/supervisor, rolle/supervisor]
+tags: [typ/story, status/in-arbeit, bereich/supervisor, rolle/supervisor]
 aliases: []
-status: geschaetzt
+status: in-arbeit
 prio: P1
 art: Defekt
 groesse: M
@@ -117,3 +117,27 @@ Der Vater („was er im UI nicht sieht, gibt es für ihn nicht“) öffnet die S
 - **2026-12-10** — ausformuliert: Zeit je Teil an der DB-Kopie gemessen (Tabelle oben); die Ursache liegt in der
   Sieben-Tage-Rückschau, nicht in Hausaufgaben oder Klassenarbeit.
 - **2026-12-10** — gegrillt (Entscheidungen 1–2 mit dem Nutzer) und geschätzt (M, backend, keine Migration).
+- **2026-12-10** — in Arbeit (Sprint 204). Gebaut: schlanke Tageszählung `PositionProgressService.DayGoalsAsync`
+  (dieselben Regeln wie `ComputeDayAsync`: `InDayView`, `CadenceOn`, `IsGoalMetInAsync`), Positionen je Plan einmal
+  geladen, Ziel-Punkte der Rückschau mit einer Abfrage (`PointsAwardedByDayAsync`); der heutige Teil des Blicks über
+  `ChildrenDashboardService.GlanceDayAsync` mit demselben Planfilter (`ActiveAndRunning`) wie der Tag des Kindes.
+  Tests `SchlankeTagesrechnungTests` (3 Fälle: Tagessicht je Plan×Tag×drei Kalender, Rückschau gegen Summe der
+  Tagessichten, heutiger Blick gegen `ComputeChildDayAsync`).
+  - **AK 2/3 an der DB-Kopie** (alter Stand fc155b13 auf :5202, neuer auf :5201, dieselbe Kopie): `at-a-glance`,
+    `overview` 03.–09.12. je Tag und 01.11.–09.12. je Woche für alle Kinder **byte-gleich** (`gleich=True`, zweimal).
+  - **AK 1 an der DB-Kopie, warm:** `at-a-glance` allein Median **0,81 s** (min 0,74, max 0,98; 12 Proben), zu zweit
+    Median **0,86 s** (max 0,94; 5 Paare). Vorher am selben Rechner 6,2–7,8 s allein, 6,0–8,0 s zu zweit; Verlauf
+    sechs Wochen 18–26 s → 1,5–1,7 s. Messungen unter fremder Last (paralleler Testlauf, Compiler) streuten bis 3 s
+    und sind nicht gewertet.
+  - Mutantenprobe (`mutant-probe.py`, gemessen an fc155b13 + Arbeitsbaum, 17:21):
+
+    | Mutante | Stelle | erwartet | gemessen |
+    |---|---|---|---|
+    | M1 Tagessicht-Filter fehlt im schlanken Zählen | PositionProgressService.cs:778 | rot | rot (Schlanke_Zaehlung…) |
+    | M2 freie Position zählt mit | PositionProgressService.cs:781 | rot | rot (Schlanke_Zaehlung…) |
+    | M3 Punkte am falschen Tag | PositionProgressService.cs:798 | rot | rot (Rueckschau…) |
+    | M4 Blick liest inaktive Pläne | ChildrenDashboardService.cs:59 | rot | rot (Heutiger_Blick…) |
+    | M5 Blick-Pflicht schon bei einem Ziel erfüllt | ChildrenDashboardService.cs:68 | rot | rot (Heutiger_Blick…) |
+    | M6 Rückschau ignoriert Punkte | ChildrenDashboardService.cs:163 | rot | rot (Rueckschau…) |
+
+    Grundlinie nach dem Zurückspielen grün.

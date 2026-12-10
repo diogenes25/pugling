@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Pugling.Api.Data;
+using Pugling.Api.Models;
 
 namespace Pugling.Api.Services.Supervisor;
 
@@ -17,11 +18,7 @@ public class ChildrenDashboardService(PuglingDbContext db, PositionProgressServi
     /// <summary>Builds the daily overview for all of the supervisor's children on the given day.</summary>
     public async Task<Dashboard> BuildAsync(int supervisorId, DateOnly date, CancellationToken ct = default)
     {
-        var children = await db.Children.AsNoTracking()
-            .Where(c => c.SupervisorLinks.Any(l => l.SupervisorId == supervisorId))
-            .OrderBy(c => c.Name)
-            .Select(c => new { c.Id, c.Name })
-            .ToListAsync(ct);
+        var children = await ChildrenOfAsync(supervisorId, ct);
 
         var rows = new List<ChildDay>(children.Count);
         foreach (var child in children)
@@ -39,6 +36,36 @@ public class ChildrenDashboardService(PuglingDbContext db, PositionProgressServi
         }
 
         return new Dashboard(date, rows);
+    }
+
+    /// <summary>The supervisor's children by name, as the daily overview and the at-a-glance view list them.</summary>
+    public async Task<List<(int Id, string Name)>> ChildrenOfAsync(int supervisorId, CancellationToken ct) =>
+        [.. (await db.Children.AsNoTracking()
+            .Where(c => c.SupervisorLinks.Any(l => l.SupervisorId == supervisorId))
+            .OrderBy(c => c.Name)
+            .Select(c => new { c.Id, c.Name })
+            .ToListAsync(ct)).Select(c => (c.Id, c.Name))];
+
+    /// <summary>One child's day as the at-a-glance view reads it (B-1635).</summary>
+    public readonly record struct GlanceDay(int GoalsTotal, int GoalsMet, bool DutyDone, int Answers);
+
+    /// <summary>
+    /// The goal figures of <see cref="PositionProgressService.ComputeChildDayAsync"/> - the same plans (active and running on
+    /// <paramref name="date"/>), the same duty rule - counted by the lean rollup, plus the day's answers. The glance shows
+    /// counts only; the full day view with pools and due cards cost it half its time (B-1635).
+    /// </summary>
+    public async Task<GlanceDay> GlanceDayAsync(int childId, DateOnly date, CancellationToken ct)
+    {
+        var plans = await db.StudyPlans.AsNoTracking().Where(PositionProgressService.ActiveAndRunning(childId, date)).ToListAsync(ct);
+        var dutyDays = await calendar.ForChildAsync(childId, ct);
+        int total = 0, met = 0;
+        foreach (var plan in plans)
+        {
+            var d = await progress.DayGoalsAsync(plan, await progress.LoadPositionsAsync(plan.Id, ct), date, dutyDays, ct);
+            total += d.GoalsTotal;
+            met += d.GoalsMet;
+        }
+        return new GlanceDay(total, met, total > 0 && met == total, await CountAnswersAsync(childId, date, ct));
     }
 
     /// <summary>
@@ -110,10 +137,14 @@ public class ChildrenDashboardService(PuglingDbContext db, PositionProgressServi
     /// </summary>
     public async Task<List<DayState>> ChildDaysAsync(int childId, DateOnly from, DateOnly to, CancellationToken ct)
     {
-        // The subject rides along: the day rollup would otherwise look it up once per day (B-614).
-        var plans = await db.StudyPlans.AsNoTracking().Include(p => p.Subject)
+        var plans = await db.StudyPlans.AsNoTracking()
             .Where(p => p.ChildId == childId && p.StartDate <= to && (p.EndDate == null || p.EndDate >= from))
             .ToListAsync(ct);
+        // Positions and booked goal points once for the whole range, not per day: the counts per plan and day come from the
+        // lean rollup, which shares its rules with the day view (B-1635).
+        var positionsOf = new Dictionary<int, List<PlanPosition>>(plans.Count);
+        foreach (var plan in plans) positionsOf[plan.Id] = await progress.LoadPositionsAsync(plan.Id, ct);
+        var pointsByDay = await progress.PointsAwardedByDayAsync([.. plans.Select(p => p.Id)], from, to, ct);
         // Earned coins come from the ledger and belong to the child's day, whatever became of its plans (B-954).
         var coinsByDay = await wallet.EarnedCoinsByDayAsync(childId, from, to, ct);
         var dutyDays = await calendar.ForChildAsync(childId, ct);
@@ -124,12 +155,12 @@ public class ChildrenDashboardService(PuglingDbContext db, PositionProgressServi
             var duties = new List<PositionProgressService.PlanDutyState>();
             foreach (var plan in plans.Where(p => p.StartDate <= day && (p.EndDate == null || p.EndDate >= day)))
             {
-                var d = await progress.ComputeDayAsync(plan, day, dutyDays, ct);
+                var d = await progress.DayGoalsAsync(plan, positionsOf[plan.Id], day, dutyDays, ct);
                 goalsMet += d.GoalsMet;
                 var active = PositionProgressService.ActiveOn(plan, day);
                 // An inactive plan's goals only enter the total on a day it was used (a goal met or its goal bonus
                 // booked), or a draft would read "0 of n".
-                if (active || d.GoalsMet > 0 || d.PointsAwarded > 0) goalsTotal += d.GoalsTotal;
+                if (active || d.GoalsMet > 0 || pointsByDay.GetValueOrDefault((plan.Id, day)) > 0) goalsTotal += d.GoalsTotal;
                 duties.Add(new(active, d.GoalsTotal > 0, d.DutyDone));
             }
             // null = no duty that day: such a day neither fulfils nor breaks a period's duty - also a Sunday or a

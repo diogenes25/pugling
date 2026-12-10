@@ -17,29 +17,29 @@ public class ChildrenGlanceService(PuglingDbContext db, ChildrenDashboardService
     /// <summary>Builds the glance for all of the supervisor's children on <paramref name="today"/>.</summary>
     public async Task<ChildrenGlance> BuildAsync(int supervisorId, DateOnly today, CancellationToken ct)
     {
-        var todayRows = await dashboard.BuildAsync(supervisorId, today, ct);
-        var rows = new List<ChildGlance>(todayRows.Children.Count);
-        foreach (var child in todayRows.Children)
+        var children = await dashboard.ChildrenOfAsync(supervisorId, ct);
+        var rows = new List<ChildGlance>(children.Count);
+        foreach (var (childId, name) in children)
         {
-            var duty = await DutyAsync(child, today, ct);
-            var homework = await HomeworkAsync(child.ChildId, today, ct);
-            var (next, ungraded) = await ClassTestsAsync(child.ChildId, today, ct);
-            rows.Add(new ChildGlance(child.ChildId, child.Name, duty, homework, next, ungraded));
+            var duty = await DutyAsync(childId, await dashboard.GlanceDayAsync(childId, today, ct), today, ct);
+            var homework = await HomeworkAsync(childId, today, ct);
+            var (next, ungraded) = await ClassTestsAsync(childId, today, ct);
+            rows.Add(new ChildGlance(childId, name, duty, homework, next, ungraded));
         }
         return new ChildrenGlance(today, rows);
     }
 
-    private async Task<GlanceDuty> DutyAsync(ChildDay today, DateOnly date, CancellationToken ct)
+    private async Task<GlanceDuty> DutyAsync(int childId, ChildrenDashboardService.GlanceDay today, DateOnly date, CancellationToken ct)
     {
         // Only finished days are judged: a look in the morning must not read as a missed day.
-        var days = await dashboard.ChildDaysAsync(today.ChildId, date.AddDays(-WindowDays), date.AddDays(-1), ct);
+        var days = await dashboard.ChildDaysAsync(childId, date.AddDays(-WindowDays), date.AddDays(-1), ct);
         var dutyDays = days.Count(d => d.DutyDone is not null);
         var missed = days.Count(d => d.DutyDone == false);
         var track = dutyDays == 0 && today.GoalsTotal == 0 ? GlanceTrack.NoDuty
             : missed == 0 ? GlanceTrack.OnTrack
             : missed == 1 ? GlanceTrack.Slipping
             : GlanceTrack.Behind;
-        return new GlanceDuty(track, dutyDays, missed, days.Sum(d => d.GoalsMet), days.Sum(d => d.GoalsTotal), today.GoalsTotal, today.GoalsMet, today.DutyDone, today.AnswersToday);
+        return new GlanceDuty(track, dutyDays, missed, days.Sum(d => d.GoalsMet), days.Sum(d => d.GoalsTotal), today.GoalsTotal, today.GoalsMet, today.DutyDone, today.Answers);
     }
 
     private async Task<GlanceHomework> HomeworkAsync(int childId, DateOnly today, CancellationToken ct)
