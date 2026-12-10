@@ -12,7 +12,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 <!-- backlog-index:start -->
 <!-- Erzeugt von .claude/scripts/backlog-index.sh — nicht von Hand pflegen. -->
 
-### Offen (105)
+### Offen (107)
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -37,6 +37,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1201](B-1201-turm-trophaeen-nach-dem-stichtag.md) | Sollen die Turm-Trophäen den Stichtag überleben? | Frage | `idee` | P2 | — | backend | — |
 | [B-1540](B-1540-lueckentext-uebersetzung-als-bezahlter-tipp.md) | Lückentext: die Übersetzung der Stufe „Übersetzung + …“ ist jetzt ein bezahlter Tipp | Frage | `idee` | P2 | S | beides | — |
 | [B-1545](B-1545-klassenarbeitstag-ohne-planer.md) | Am Tag der Klassenarbeit steht das Fach der Arbeit nicht vorn, solange der Planer aus ist | Frage | `idee` | P2 | — | beides | — |
+| [B-1580](B-1580-wieder-oeffnen-verwirft-antwort-ohne-rueckfrage.md) | „Wieder öffnen“ verwirft die Antwort ans Kind ohne Rückfrage | Frage | `idee` | P2 | S | beides | — |
 | [B-648](B-648-birkenbihl-jedes-wort-eine-vokabel.md) | Birkenbihl: jedes Wort eines Textes hat eine Vokabel | Wunsch | `in-arbeit` | P2 | L | beides | — |
 | [B-763](B-763-hausaufgaben-sohn-app-karte-und-foto-abgabe.md) | Hausaufgaben in der Sohn-App: Karte mit Frist, Foto aufnehmen und abgeben, Nacharbeit lesen | Wunsch | `in-arbeit` | P2 | M | frontend | — |
 | [B-1220](B-1220-vokabelbestand-nachfuellen.md) | Vokabelbestand nachfüllen: Wortart und Formen für die echte DB | Wunsch | `geschaetzt` | P2 | M | .claude/skills/lehrwerk-aufbereiten | — |
@@ -74,7 +75,6 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1493](B-1493-teilweise-richtig-im-wissensgrad.md) | „Teilweise richtig“ zählt im Wissensgrad als ganzer Fehler | Frage | `idee` | P3 | — | backend | — |
 | [B-1520](B-1520-mischrunde-liefert-den-tipp-kostenlos.md) | Mischrunde und Bonus liefern den Tipp kostenlos | Frage | `idee` | P3 | S | beides | Vertrag |
 | [B-1560](B-1560-rechenweg-muenzen-am-einfuehrungstag.md) | Zahlt eine Rechenaufgabe am Tag ihrer Einführungskarte schon Münzen? | Frage | `idee` | P3 | — | backend | — |
-| [B-1580](B-1580-wieder-oeffnen-verwirft-antwort-ohne-rueckfrage.md) | „Wieder öffnen“ verwirft die Antwort ans Kind ohne Rückfrage | Frage | `idee` | P3 | S | frontend | — |
 | [B-784](B-784-tippfehler-im-ueben-bei-theodor.md) | Theodor meldet „zu streng“ bei Tippfehlern, die er nicht aus Unwissen macht | Frage | `idee` | P3 | — | — | — |
 | [B-970](B-970-urteil-an-richtig-gewerteter-antwort.md) | „Berechtigt“ an einer im Test richtig gewerteten Antwort: was soll es heißen? | Frage | `idee` | P3 | — | — | — |
 | [B-1444](B-1444-webuntis-fachkuerzel-auf-faecher.md) | WebUntis-Fachkürzel werden auf Pugling-Fächer abgebildet | Wunsch | `in-arbeit` | P3 | M | backend | — |
@@ -120,6 +120,8 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1494](B-1494-wortgrenze-tests-ohne-rollenfall.md) | Die Tests der Wortgrenze prüfen keinen Rollen- oder Eigentumsfall | Aufräumen | `idee` | P3 | — | backend | — |
 | [B-1570](B-1570-friedrich-sprint-restpunkte-aus-den-reviews.md) | Friedrich-Sprint: Restpunkte aus den Reviews von B-1562, B-1563 und B-1567 | Aufräumen | `idee` | P3 | — | beides | — |
 | [B-1600](B-1600-tipp-knopf-kosten-und-fokus.md) | Tipp-Knopf: Kosten vorher nennen, Fokus nach einem Fehlschlag zurück | Aufräumen | `idee` | P3 | XS | frontend | — |
+| [B-1610](B-1610-neue-woerter-zuerst-abfragen-sparen.md) | Klausurstoff zuerst: Plan- und Bündel-Abfragen je Aufruf sparen | Aufräumen | `idee` | P3 | — | backend | — |
+| [B-1611](B-1611-antwort-senden-knoepfe-eindeutig-benennen.md) | Rückmeldungen: mehrere Knöpfe heißen nur „Antwort senden“ | Aufräumen | `idee` | P3 | — | frontend | — |
 | [B-1153](B-1153-pflichtkalender-liest-ganze-malus-historie.md) | `DutyCalendar.ForChildAsync` liest die ganze Malus- und Tagesplan-Historie des Kindes | Verbesserung | `idee` | P3 | — | backend | — |
 
 <details>
@@ -891,7 +893,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-1447](B-1447-tagesvorschau-morgen-je-kind.md) | Tagesvorschau „morgen“ je Kind | `in-arbeit` | Mensch: Klick-Rollengang Vater-Web („Morgen in der Schule“ im Stundenplan) und Sohn-App (Karte auf der Startseite) |
 | [B-1540](B-1540-lueckentext-uebersetzung-als-bezahlter-tipp.md) | Lückentext: die Übersetzung der Stufe „Übersetzung + …“ ist jetzt ein bezahlter Tipp | `idee` | Vater: Übersetzung auf „Übersetzung + …“-Stufen als Material zeigen oder als bezahlten Tipp lassen? |
 | [B-1561](B-1561-hilfe-leiter-fuer-jede-aufgabe.md) | Hilfe-Leiter für jede Aufgabe: Hilfe, noch eine Hilfe, Auflösung, weiter | `in-arbeit` | Vater: Probe an der Arcade nach dem Heimnetz-Neustart; Heimnetz-Neustart, dann fünf Skript-Läufe mit PIN (Regelhinweise und Satz-Erklärungen je zwei Datendateien, Rechenwege Kapitel III) |
-| [B-1580](B-1580-wieder-oeffnen-verwirft-antwort-ohne-rueckfrage.md) | „Wieder öffnen“ verwirft die Antwort ans Kind ohne Rückfrage | `idee` | Vater: soll „Wieder öffnen“ an einer beantworteten Meldung vorher nachfragen? |
+| [B-1580](B-1580-wieder-oeffnen-verwirft-antwort-ohne-rueckfrage.md) | „Wieder öffnen“ verwirft die Antwort ans Kind ohne Rückfrage | `idee` | Vater: Rückfrage vor „Wieder öffnen“? Und darf ein anderer Betreuer eine gelesene Antwort über das Wiederöffnen ersetzen? |
 | [B-1600](B-1600-tipp-knopf-kosten-und-fokus.md) | Tipp-Knopf: Kosten vorher nennen, Fokus nach einem Fehlschlag zurück | `idee` | Merge der Spur a vom 2026-12-09 (SohnPractice.tsx) |
 | [B-31](B-31-geraete-vorbehalt-klang.md) | Geräte-Vorbehalt: Klang und Haptik am echten Handy gegenhören | `geschaetzt` | ein echtes Handy — Klang und Haptik sind nicht maschinell zu beurteilen |
 | [B-648](B-648-birkenbihl-jedes-wort-eine-vokabel.md) | Birkenbihl: jedes Wort eines Textes hat eine Vokabel | `in-arbeit` | "Vater: Freigabe für den Datenlauf AK 6 (Übung |
@@ -1355,6 +1357,8 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1590](B-1590-vater-hausaufgaben-malus-in-der-pause.md) | `idee` | `unverifiziert: true` |
 | [B-1591](B-1591-pflichtmalus-test-kippt-um-utc-mitternacht.md) | `idee` | `unverifiziert: true` |
 | [B-160](B-160-gesperrter-knopf-nennt-den-grund-nie.md) | `abgenommen` | Abschnitt „Schätzung" |
+| [B-1610](B-1610-neue-woerter-zuerst-abfragen-sparen.md) | `idee` | `unverifiziert: true` |
+| [B-1611](B-1611-antwort-senden-knoepfe-eindeutig-benennen.md) | `idee` | `unverifiziert: true` |
 | [B-165](B-165-backend-suite-flackert.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…" |
 | [B-168](B-168-eigentuemer-zusicherung-prueft-eine-konstante.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Schätzung" |
 | [B-169](B-169-ladefenster-macht-die-alten-zeilen-anklickbar.md) | `abgenommen` | Abschnitt „User Story" |
