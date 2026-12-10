@@ -96,6 +96,10 @@ test_a_new_finger_on_the_right_takes_over_a_hanging_one|ui/aim_stick.gd|s/^\t\t\
 test_a_thumb_just_beside_a_button_aims|ui/aim_stick.gd|s/if button.has_point(point):/if button.grow(8).has_point(point):/
 test_the_bottom_buttons_leave_one_button_width_free_beside_the_aim_corner|ui/aim_stick.gd|s/return screen_width - CORNER - button_width/return screen_width - CORNER - button_width * 0/
 test_a_turned_away_finger_names_its_reason|ui/aim_stick.gd|s/return "Knopf"/return "Taste"/
+test_a_run_starts_with_one_word_and_steps_up_at_fifty_two_hundred_and_five_hundred|data/balance.gd|s/CARRY_STEPS: Array\[int\] = \[50, 200, 500\]/CARRY_STEPS: Array[int] = [50, 250, 500]/
+test_he_never_carries_more_than_four_words|core/carry_strength.gd|s/return 1 + Balance.CARRY_STEPS.size()/return 2 + Balance.CARRY_STEPS.size()/
+test_adding_kill_points_reports_each_new_step_once|core/carry_strength.gd|s/return words() > before/return words() >= before/
+test_the_progress_runs_from_the_last_step_to_the_next|core/carry_strength.gd|s/var from := 0 if words() == 1 else Balance.CARRY_STEPS\[words() - 2\]/var from := 0/
 '
 
 run_tests() {

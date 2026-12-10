@@ -21,12 +21,21 @@ signal give_up_pressed
 ## A word of the pick-up list was pressed.
 signal book_picked(book: WordBook)
 
+## With several words in hand, the give button of one of them was pressed (B-1623).
+signal choice_given(token: TowerToken)
+
+## With several words in hand, the lay-down (or store) button of one of them was pressed (B-1623).
+signal choice_dropped(token: TowerToken)
+
 ## Width of the bottom right corner kept free for the aim stick.
 const AIM_CORNER: float = AimStick.CORNER
 
 const PAUSE_MENU: PackedScene = preload("res://ui/pause_menu.tscn")
 
 var _pick_panel: VBoxContainer = VBoxContainer.new()
+# With several words in hand: one row per word, "geben" (at an asking tower) and "ablegen"/"einlagern" (B-1623).
+var _choice_panel: VBoxContainer = VBoxContainer.new()
+var _choice_signature: String = ""
 var _give: Button = UiKit.button("", UiKit.GO, 34)
 var _drop: Button = UiKit.button("", Color(0.3, 0.4, 0.6), 26)
 var _upgrade: Button = UiKit.button("Verbessern", UiKit.GOLD.darkened(0.3), 32)
@@ -45,6 +54,10 @@ var _pick_stale: bool = true
 func _ready() -> void:
 	_pick_panel.add_theme_constant_override("separation", 10)
 	add_child(_pick_panel)
+
+	_choice_panel.add_theme_constant_override("separation", 10)
+	_choice_panel.visible = false
+	add_child(_choice_panel)
 
 	_give.custom_minimum_size = Vector2(300, 110)
 	_give.visible = false
@@ -132,6 +145,53 @@ func show_carry(give_word: String, drop_word: String, storing: bool = false) -> 
 		_drop.text = ("„%s“ einlagern" if storing else "„%s“ ablegen") % drop_word
 
 
+## Shows one row per word in [param carried] when he carries more than one (otherwise hides the rows): a give button
+## per word while [param giving] (next to an asking tower) and a lay-down button per word that says "einlagern" while
+## [param storing]. A tap acts on exactly that word. The rows are rebuilt only when what they show changes, so a finger
+## on a button is not cut off.
+func show_choice(carried: Array[TowerToken], giving: bool, storing: bool) -> void:
+	var ids := PackedStringArray()
+	for token: TowerToken in carried:
+		ids.append(token.token_id)
+	var signature := "%s|%s|%s" % [",".join(ids), giving, storing]
+	if signature == _choice_signature:
+		return
+	_choice_signature = signature
+	for child: Node in _choice_panel.get_children():
+		child.queue_free()
+	_choice_panel.visible = carried.size() > 1
+	if carried.size() <= 1:
+		return
+	for token: TowerToken in carried:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		row.alignment = BoxContainer.ALIGNMENT_END
+		if giving:
+			var give := UiKit.button("„%s“ geben" % Overlay.short_label(token.word), UiKit.GO, 24)
+			give.custom_minimum_size = Vector2(230, 72)
+			give.pressed.connect(choice_given.emit.bind(token))
+			row.add_child(give)
+		var drop := UiKit.button("einlagern" if storing else ("ablegen" if giving else "„%s“ ablegen" % Overlay.short_label(token.word)),
+				Color(0.3, 0.4, 0.6), 22)
+		drop.custom_minimum_size = Vector2(150 if giving else 230, 72)
+		drop.pressed.connect(choice_dropped.emit.bind(token))
+		row.add_child(drop)
+		_choice_panel.add_child(row)
+
+
+## The words on the choice rows' buttons right now (buttons queued for removal do not count).
+func choice_texts() -> PackedStringArray:
+	var texts := PackedStringArray()
+	for row: Node in _choice_panel.get_children():
+		if row.is_queued_for_deletion():
+			continue
+		for child: Node in row.get_children():
+			var button := child as Button
+			if button != null:
+				texts.append(button.text)
+	return texts
+
+
 ## Hides the give button while the server grades.
 func hide_give() -> void:
 	_give.visible = false
@@ -154,6 +214,7 @@ func close() -> void:
 	_give.visible = false
 	_upgrade.visible = false
 	_drop.visible = false
+	_choice_panel.visible = false
 	_clear_picks()
 
 
@@ -197,7 +258,7 @@ func covers(point: Vector2) -> bool:
 	if _pause_menu.visible:
 		return true
 	var shown: Array[Rect2] = []
-	for control: Control in [_give, _upgrade, _drop, _pause, _pick_panel] as Array[Control]:
+	for control: Control in [_give, _upgrade, _drop, _pause, _pick_panel, _choice_panel] as Array[Control]:
 		if control.visible:
 			shown.append(control.get_global_rect())
 	return AimStick.on_button(shown, point)
@@ -214,6 +275,11 @@ func layout(screen: Vector2) -> void:
 	# "Verbessern" stands left of "geben", on the same line: both belong to the tower the hero stands at.
 	_upgrade.position = Vector2((_give.position.x if _give.visible else right) - _upgrade.size.x - (18 if _give.visible else 0),
 			screen.y - _upgrade.size.y - 28)
+	# The word rows stand where the give button would, growing upwards; "Verbessern" moves left of them.
+	_choice_panel.reset_size()
+	_choice_panel.position = Vector2(right - _choice_panel.size.x, screen.y - _choice_panel.size.y - 28)
+	if _choice_panel.visible:
+		_upgrade.position.x = _choice_panel.position.x - _upgrade.size.x - 18
 	_pause.position = Vector2(screen.x - _pause.size.x - 20, 14)
 	_feedback.size = Vector2(screen.x, 60)
 	_feedback.position = Vector2(0, screen.y * 0.16)

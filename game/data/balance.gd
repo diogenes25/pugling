@@ -50,6 +50,11 @@ const HERO_RELOAD_GAIN: float = 0.05
 const HERO_RELOAD_FLOOR: float = 0.8
 const HERO_DAMAGE_EVERY: int = 4
 
+## The hero's carrying strength in a run (B-1623): every run starts at one word, and the points of the enemies his own
+## bolts kill lift it to two, three and four words at these totals (decision of the father, 2026-12-10). Kills by
+## towers and the castle do not count. The trophy level above stays beside it for reloading and damage.
+const CARRY_STEPS: Array[int] = [50, 200, 500]
+
 ## Shots a tower starts with: enough for the first wave, not for the second - without words a run tips soon.
 const START_AMMO: int = 16
 

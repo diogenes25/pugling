@@ -1,13 +1,16 @@
 class_name Hero
 extends Node3D
-## The hero in the world: where he stands, how he walks around obstacles, the word he carries and his crossbow's
+## The hero in the world: where he stands, how he walks around obstacles, the words he carries and his crossbow's
 ## shots. How he looks is the business of a [HeroLook]. The camera follows this node.
 
 ## His place on the ground.
 var ground: Vector2
 
-## The word he carries, or null.
-var carried: TowerToken
+## The words he carries, oldest first - as many as his carrying strength in this run allows (B-1623).
+var carried: Array[TowerToken] = []
+
+## How many words he can carry in this run; his own kills raise it.
+var strength: CarryStrength = CarryStrength.new()
 
 ## His crossbow's shots.
 var quiver: Quiver = Quiver.new()
@@ -19,7 +22,8 @@ var look: HeroLook
 var aiming: Vector2 = Vector2.ZERO
 
 var _map: MapInfo
-var _book: Node3D
+## One book over his head for every word in his hands.
+var _books: Array[Node3D] = []
 var _yaw: float = 0.0
 
 
@@ -30,10 +34,12 @@ func setup(map: MapInfo, hero_look: HeroLook, start: Vector2) -> void:
 	ground = start
 	add_child(look)
 	add_child(Fx.ring(Vector3(0, 0.07, 0), Balance.PICKUP_RADIUS, Color(1.0, 0.9, 0.4, 0.35)))
-	_book = Models.character("spellbook_closed.gltf").instantiate() as Node3D
-	_book.scale = Vector3.ONE * 1.4
-	_book.visible = false
-	add_child(_book)
+	for i: int in CarryStrength.most():
+		var book := Models.character("spellbook_closed.gltf").instantiate() as Node3D
+		book.scale = Vector3.ONE * 1.4
+		book.visible = false
+		add_child(book)
+		_books.append(book)
 	_place(0.0)
 
 
@@ -57,21 +63,49 @@ func face(direction: Vector2) -> void:
 		_yaw = atan2(direction.x, direction.y)
 
 
-## Takes a word into the hand.
+## The oldest word in his hands, or null - with one word in hand simply the word he carries.
+func first() -> TowerToken:
+	return null if carried.is_empty() else carried[0]
+
+
+## Whether his hands are full: a further word needs the oldest one put down first.
+func full() -> bool:
+	return carried.size() >= strength.words()
+
+
+## Takes a word into the hand; the level makes room first (see [method full]).
 func carry(token: TowerToken) -> void:
-	carried = token
-	_book.visible = true
+	carried.append(token)
+	_show_books()
 
 
-## Empties the hand; returns the word that was in it, or null.
+## Lets go of [param token]; false when he did not carry it.
+func take_out(token: TowerToken) -> bool:
+	var index := carried.find(token)
+	if index < 0:
+		return false
+	carried.remove_at(index)
+	_show_books()
+	return true
+
+
+## Empties the hands; returns the oldest word that was in them, or null.
 func release() -> TowerToken:
-	var token := carried
-	carried = null
-	_book.visible = false
+	var token := first()
+	carried.clear()
+	_show_books()
 	return token
+
+
+func _show_books() -> void:
+	for i: int in _books.size():
+		_books[i].visible = i < carried.size()
 
 
 func _place(clock: float) -> void:
 	position = Geo.to3(ground)
-	_book.position = Vector3(0, 2.5 + 0.12 * sin(clock * 4), 0)
-	_book.rotation = Vector3(0, clock * 1.5, 0)
+	# Side by side over his head, so every word in hand is seen.
+	for i: int in _books.size():
+		var spread := (i - (carried.size() - 1) / 2.0) * 0.75
+		_books[i].position = Vector3(spread, 2.5 + 0.12 * sin(clock * 4 + i), 0)
+		_books[i].rotation = Vector3(0, clock * 1.5 + i, 0)

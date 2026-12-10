@@ -120,6 +120,8 @@ func _ready() -> void:
 
 	_overlay.setup(_camera, words, enemies, towers, hero, tally, _stick, score, _aim)
 	controls.give_pressed.connect(_assign)
+	controls.choice_given.connect(func(token: TowerToken) -> void: _give_to(_give_tower, token))
+	controls.choice_dropped.connect(_lay_down)
 	controls.upgrade_pressed.connect(func() -> void: open_upgrade(_upgrade_tower))
 	controls.drop_pressed.connect(_lay_down)
 	controls.pause_pressed.connect(toggle_pause)
@@ -328,8 +330,9 @@ func _shoot_hero(dt: float) -> void:
 
 ## The asking tower the aim line along [param direction] runs into while the hero carries a word, or null: no word,
 ## the server still grading the last one, no aim or no tower in line. Skeletons in between do not stop the throw.
+## With more than one word in hand nothing is thrown (B-1623 decision 5): he walks to the tower and picks the word there.
 func aimed_tower(direction: Vector2) -> Tower:
-	if hero.carried == null or _busy or _over or direction == Vector2.ZERO:
+	if hero.carried.size() != 1 or _busy or _over or direction == Vector2.ZERO:
 		return null
 	var asking: Array[Tower] = []
 	var spots := PackedVector2Array()
@@ -395,6 +398,10 @@ func _on_hit(enemy: Enemy, damage: int, by: Projectile.Shooter, tower: Tower = n
 	Enemies.defeat(enemy)
 	if by == Projectile.Shooter.HERO:
 		tally.hero_kill()
+		# Only his own kills lift his carrying strength (B-1623 decision 2), by what the enemy is worth.
+		if hero.strength.add(enemy.kind.points):
+			Log.line("tragkraft %d bei %d Punkten" % [hero.strength.words(), hero.strength.points])
+			events.carry_grew.emit(hero.strength.words())
 	if tower != null:
 		var leveled := tower.level.kill()
 		var ranked := _grow(tower, leveled)
@@ -440,11 +447,20 @@ func asking_groups() -> Array[int]:
 func _update_context() -> void:
 	# Every book within reach is offered on the right, nearest first.
 	controls.show_nearby(words.near(hero.ground, Balance.PICKUP_RADIUS, 5))
-	# The give button stays up as long as the hero carries a word next to a tower that still asks for one.
-	var carried: TowerToken = null if _busy else hero.carried
-	_give_tower = towers.nearest_asking(hero.ground, Balance.TOWER_REACH) if carried != null else null
-	controls.show_carry(carried.word if _give_tower != null else "", carried.word if carried != null else "",
-			words.can_store(hero.ground))
+	# The give button stays up as long as the hero carries a word next to a tower that still asks for one. With one
+	# word in hand it is the one button as ever; with more the same choice of words serves giving and laying down
+	# (B-1623 decisions 5 and 7).
+	var carrying: Array[TowerToken] = []
+	if not _busy:
+		carrying = hero.carried
+	_give_tower = towers.nearest_asking(hero.ground, Balance.TOWER_REACH) if not carrying.is_empty() else null
+	var storing := words.can_store(hero.ground)
+	if carrying.size() == 1:
+		controls.show_carry(carrying[0].word if _give_tower != null else "", carrying[0].word, storing)
+		controls.show_choice([], false, storing)
+	else:
+		controls.show_carry("", "", storing)
+		controls.show_choice(carrying, _give_tower != null, storing)
 	# "Verbessern" beside a tower that has its words, whether or not the hero carries one.
 	_upgrade_tower = null if _busy else towers.nearest_ready(hero.ground, Balance.TOWER_REACH)
 	controls.show_upgrade(_upgrade_tower != null)
@@ -454,26 +470,28 @@ func _pick_up(book: WordBook) -> void:
 	# Not while a word is with the server: the answer books the word in the hand, and that must still be the graded one.
 	if _over or _busy or not words.take(book):
 		return
-	# One word at a time (B-822): picking another one puts the carried one down here.
-	var previous := hero.release()
-	if previous != null:
-		events.word_appeared.emit(words.put_down(previous, hero.ground))
+	# Full hands (B-822, B-1623 decision 4): picking another word puts the oldest one down here.
+	if hero.full():
+		var oldest := hero.first()
+		hero.take_out(oldest)
+		events.word_appeared.emit(words.put_down(oldest, hero.ground))
 	hero.carry(book.data)
 	hero.look.play(HeroLook.Action.PICK_UP)
 	events.word_picked_up.emit(book.data)
 	controls.refresh_nearby()
 
 
-## Sorting words: the carried word goes down next to the hero for later - into the store when he stands in it (it
-## keeps longest there), otherwise beside him.
-func _lay_down() -> void:
-	var token := hero.carried
-	if _over or _busy or token == null:
+## Sorting words: a carried word goes down next to the hero for later - into the store when he stands in it (it
+## stays there), otherwise beside him. [param token] is the word chosen from several; with one in hand it is that one.
+func _lay_down(token: TowerToken = null) -> void:
+	if token == null:
+		token = hero.first()
+	if _over or _busy or token == null or not hero.carried.has(token):
 		return
 	var book := words.put_down(token, hero.ground)
 	events.word_appeared.emit(book)
 	Log.line("%s '%s'" % ["eingelagert" if book.keep == WordBook.Keep.STORED else "abgelegt", token.word])
-	hero.release()
+	hero.take_out(token)
 	hero.look.play(HeroLook.Action.LAY_DOWN)
 	events.word_laid_down.emit(token)
 	controls.refresh_nearby()
@@ -483,11 +501,12 @@ func _assign() -> void:
 	_give_to(_give_tower)
 
 
-## Hands the carried word to [param tower] - by the give button beside it, or thrown along the aim line - and lets
-## the server grade it.
-func _give_to(tower: Tower) -> void:
-	var token := hero.carried
-	if _busy or _over or tower == null or tower.target == null or token == null:
+## Hands a carried word to [param tower] - by the give button beside it, thrown along the aim line, or chosen from
+## several in hand ([param token]) - and lets the server grade it. The answer books exactly this word; the others stay.
+func _give_to(tower: Tower, token: TowerToken = null) -> void:
+	if token == null:
+		token = hero.first()
+	if _busy or _over or tower == null or tower.target == null or token == null or not hero.carried.has(token):
 		return
 	var target := tower.target
 	_busy = true
@@ -511,7 +530,7 @@ func _give_to(tower: Tower) -> void:
 	graded.correct = result.data.get("correct", false)
 	graded.expected = str(result.data.get("expected", ""))
 	tally.assigned(graded.correct)
-	hero.release()
+	hero.take_out(token)
 	Log.line("assign '%s' -> '%s': %s" % [token.word, target.prompt,
 		"richtig" if graded.correct else "falsch, erwartet " + graded.expected])
 	if graded.correct:

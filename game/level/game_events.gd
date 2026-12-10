@@ -102,6 +102,10 @@ signal word_picked_up(token: TowerToken)
 @warning_ignore("unused_signal")
 signal word_laid_down(token: TowerToken)
 
+## The hero's own kills raised his carrying strength in this run to [param words] (B-1623).
+@warning_ignore("unused_signal")
+signal carry_grew(words: int)
+
 ## The hero handed a word to a tower; the server's verdict is still out.
 @warning_ignore("unused_signal")
 signal word_given(tower: Tower, token: TowerToken)

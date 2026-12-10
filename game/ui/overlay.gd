@@ -75,10 +75,12 @@ func _draw() -> void:
 	for tower: Tower in _towers.all:
 		_draw_tower(tower, screen)
 
-	if _hero.carried != null:
-		var head := _project(_hero.position + Vector3(0, 3.4, 0), screen)
-		if _inside(head, screen, 0.0):
-			_pill(head, _hero.carried.word, 26, UiKit.GOLD, INK, Color.WHITE, 3)
+	# Every word in hand over his head, the newest on top (B-1623).
+	var head := _project(_hero.position + Vector3(0, 3.4, 0), screen)
+	if _inside(head, screen, 0.0):
+		for i: int in _hero.carried.size():
+			_pill(head - Vector2(0, 44 * i), _hero.carried[i].word, 26 if _hero.carried.size() == 1 else 22, UiKit.GOLD, INK,
+					Color.WHITE, 3)
 
 	_draw_aim(screen)
 	_draw_hud()
@@ -104,6 +106,7 @@ func _draw_aim(screen: Vector2) -> void:
 		if fill > 0.0:
 			_box(Rect2(bar.position, Vector2(maxf(8, bar.size.x * fill), bar.size.y)),
 					SHOT_READY if i < quiver.charges else Color(SHOT_READY, 0.45), Color.TRANSPARENT, 0, 4)
+	_draw_strength(feet + Vector2(0, 44))
 	# Gold means "letting go hands the word to that tower"; orange is a shot.
 	var tint := UiKit.GOLD if giving != null else Color(1, 0.6, 0.3)
 	if _aim.aiming():
@@ -122,9 +125,29 @@ func _draw_aim(screen: Vector2) -> void:
 	draw_arc(center, 95, 0, TAU, 48, Color(tint, 0.6 if giving != null else 0.45), 4 if giving != null else 3, true)
 	var knob := center + _aim.vector * AimStick.REACH
 	draw_circle(knob, 40, Color(tint, 0.7 if giving != null else 0.55))
-	# With a word in hand the knob carries it: the right thumb can throw it as well as shoot.
-	if _hero.carried != null:
-		_pill(knob, short_label(_hero.carried.word, 12), 20, Color(UiKit.GOLD, 0.95), INK)
+	# With one word in hand the knob carries it: the right thumb can throw it as well as shoot. With more it throws
+	# nothing (B-1623 decision 5), so the knob stays empty.
+	if _hero.carried.size() == 1:
+		_pill(knob, short_label(_hero.carried[0].word, 12), 20, Color(UiKit.GOLD, 0.95), INK)
+
+
+## The hero's carrying strength below his shots (B-1623): one book per word he may carry (gold when unlocked, filled
+## while in hand, dim when still locked) and a thin bar on the way to the next one.
+func _draw_strength(top: Vector2) -> void:
+	var strength := _hero.strength
+	var cell := Vector2(18, 22)
+	var most := CarryStrength.most()
+	var left := top.x - (most * (cell.x + 6) - 6) / 2
+	for i: int in most:
+		var book := Rect2(Vector2(left + i * (cell.x + 6), top.y), cell)
+		var unlocked := i < strength.words()
+		var held := i < _hero.carried.size()
+		_box(book, UiKit.GOLD if held else Color(0, 0, 0, 0.55), Color(UiKit.GOLD, 0.9) if unlocked else Color(1, 1, 1, 0.2),
+				2, 4)
+	if strength.next_step() >= 0:
+		var bar := Rect2(Vector2(left, top.y + cell.y + 5), Vector2(most * (cell.x + 6) - 6, 5))
+		_box(bar, Color(0, 0, 0, 0.55), Color.TRANSPARENT, 0, 2)
+		_box(Rect2(bar.position, Vector2(bar.size.x * strength.progress(), bar.size.y)), UiKit.GOLD, Color.TRANSPARENT, 0, 2)
 
 
 ## A long word or meaning cut down for the field: without the parts in brackets, only the first of several
