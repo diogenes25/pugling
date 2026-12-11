@@ -254,6 +254,10 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
         if ((ThresholdProblem(dto.GoalThreshold) ?? TimeSlotProblem(dto.TimeSlots) ?? DoseProblem(dto.NewItemsPerDay)) is { } problem)
             return this.ProblemWithCode(ApiErrors.ValidationError, problem);
 
+        // The exercise is read and the position stored under the write lock the exercise's delete takes (B-1602): a delete
+        // between the two would leave the insert to the foreign key - a 500 instead of the 400 below. On SQLite the
+        // transaction begins IMMEDIATE, so whichever comes second waits and then sees the first one's saved state.
+        await using var exerciseLock = await db.Database.BeginTransactionAsync(ct);
         var exercise = await db.Exercises.Include(e => e.Prerequisites).FirstOrDefaultAsync(e => e.Id == dto.ExerciseId, ct);
         if (exercise is null) return this.ProblemWithCode(ApiErrors.InvalidReference, $"Exercise {dto.ExerciseId} not found.");
         // Execute gate: an exercise that is not publicly executable may only be assigned by someone holding an owner/write/execute right.
@@ -357,6 +361,7 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
         PositionPlayService.SetBuildLevel(pos, dto.CurrentBuildLevel, learningDay.Today);
         db.PlanPositions.Add(pos);
         await db.SaveChangesAsync(ct);
+        await exerciseLock.CommitAsync(ct);
 
         pos.Exercise = exercise;
         return CreatedAtAction(nameof(Get), new { planId, positionId = pos.Id }, await MapAsync(pos, ct));
