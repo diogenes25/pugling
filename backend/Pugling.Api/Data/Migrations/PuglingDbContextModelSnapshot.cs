@@ -306,6 +306,9 @@ namespace Pugling.Api.Data.Migrations
                     b.Property<int?>("PenaltyCoinsPerMissedTask")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("PenaltyNoticeSeenUpTo")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("PlannerMode")
                         .IsRequired()
                         .HasColumnType("TEXT");

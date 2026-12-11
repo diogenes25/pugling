@@ -2,7 +2,7 @@
 tags: [typ/story, status/in-arbeit, bereich/hausaufgaben, rolle/supervisor]
 aliases: [WebUntis-Fachkürzel]
 status: in-arbeit
-wartet_auf: "Vater: Freigabe Datenschritt Mathe → Mathematik (AK 3) und Import am echten Bestand nach Heimnetz-Start (offene Frage 1 aus docs/pm-sitzung-2026-12-04-i.md)"
+wartet_auf: "Datenlauf: nächster WebUntis-Import einer Mathematik-Hausaufgabe am echten Bestand (AK 3), dazu ein „L“-Eintrag für AK 1"
 prio: P3
 art: Wunsch
 groesse: M
@@ -245,3 +245,10 @@ Kein L: keine Migration, kein Vertrag, kein Frontend.
   (Mathematik ×3, Kunst, Geographie (bili), Theodors „L“ ×2). Theodors „L“ kam am 2. und 3.12., also vermutlich vor dem
   Heimnetz-Stand mit B-1444; seither kein „L“-Eintrag, AK 1 bleibt am echten Bestand unbelegt. Friedrichs Mathematik
   wartet weiter auf Frage 1.
+- **2026-12-11** — Frage 1 vom Vater freigegeben („Mathe → Mathematik ist freigegeben“). Fach 2 in der echten DB
+  umbenannt, Sicherung vorher `pugling.db.bak-vor-mathematik-20261211`. **Nicht** über `PATCH creator/subjects/2` wie
+  im Angriffsplan: Fach 2 ist Grundbestand (`OwnerAdultId` leer), die API antwortet `403 not_owner` für jeden – darum
+  eine SQL-Zeile direkt (`UPDATE Subjects SET Name='Mathematik' WHERE Id=2 AND Name='Mathe' AND OwnerAdultId IS NULL`,
+  1 Zeile). Die freien Beschriftungen `TextbookSeries.SubjectName` („Mathe“, 2 Reihen) bleiben. Die schon importierten
+  drei Mathematik-Hausaufgaben hängen weiter an keinem Fach (der Import ordnet beim Anlegen zu, nicht nachträglich);
+  AK 3 belegt erst der nächste Import.

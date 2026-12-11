@@ -16,7 +16,7 @@ import type {
   SkinState, SubjectResponse,
   TestAttemptResponse, TestNextResponse, TestAnswerAck, TestSubmitResponse,
   ExtraTrainingOverview, TowerGameOverview, ExtraRunResponse, ExtraAnswer, ExtraRunResult, MixedReviewOverview, MixedReviewRunResponse, MixedReviewAnswer, MixedReviewResult, DailyBoxOpened, UpdateKlassenarbeitDto, UpdatePlanDto, UpdateVocabularyDto,
-  VocabBatchResult, VocabularyResponse, VocabTagResponse, ChildTagResponse, Wallet, WalletBalance, WeekCoins, SavingsGoal, MyPraise, Praise, WalletEntry, ChildPointsEntry, Currency,
+  VocabBatchResult, VocabularyResponse, VocabTagResponse, ChildTagResponse, Wallet, WalletBalance, WeekCoins, SavingsGoal, MyPraise, PenaltyNotice, Praise, WalletEntry, ChildPointsEntry, Currency,
   Paged, VocabularySearchParams, VocabItemInput, VocabItemResponse, VocabLookupResponse,
   SeriesUnitProgress, ExerciseProgress, ItemHistoryEntry, ItemProgressResponse, SubjectProgress, WordMastery,
   SubjectLevel,
@@ -1054,6 +1054,10 @@ export const api = {
   clearMySavingsGoal: () => http<void>(`${V1}/student/me/savings-goal`, "DELETE"),
   myPraise: () => http<MyPraise[]>(`${V1}/student/me/praise`),
   markPraiseSeen: (ids: number[]) => http<void>(`${V1}/student/me/praise/seen`, "POST", { ids }),
+  // B-1692: die Abbuchungen seit der letzten Bestätigung; bestätigt wird bis zur neuesten gezeigten Id.
+  myPenaltyNotice: () => http<PenaltyNotice>(`${V1}/student/me/penalty-notice`),
+  markPenaltyNoticeSeen: (upToEntryId: number) =>
+    http<void>(`${V1}/student/me/penalty-notice/seen`, "POST", { upToEntryId }),
   walletEntries: (opts: { skip?: number; take?: number } = {}) => {
     const q = new URLSearchParams();
     appendPaging(q, opts);

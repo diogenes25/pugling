@@ -54,7 +54,7 @@ const LIVE = /\b(role="status"|aria-live=)/;
  * Region zusammen mit ihrem Text – genau der Fall, an dem B-134 gefunden wurde (`VaterLehrwerke.tsx`).
  */
 const REGION_BAUSTEINE = ["StatusBanner", "TruncationHint", "SavedNotice", "TaskAnnouncer", "DerivedHint", "DuplicateHint",
-  "MeldungsHinweis", "CountChip"];
+  "MeldungsHinweis", "CountChip", "AbbuchungsHinweis"];
 const BAUSTEIN = new RegExp(`^<(${REGION_BAUSTEINE.join("|")})\\b`);
 const FUNKTIONSKOPF = /^(export\s+)?(default\s+)?function\s|^(export\s+)?const\s+\w+\s*=\s*(\([^)]*\)|\w+)\s*=>/;
 

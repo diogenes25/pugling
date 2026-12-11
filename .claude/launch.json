@@ -213,6 +213,24 @@
         "PUGLING_API_URL": "http://localhost:5390"
       },
       "port": 5191
+    },
+    {
+      "name": "frontend-kopie",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "frontend",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5176",
+        "--strictPort"
+      ],
+      "env": {
+        "PUGLING_API_URL": "http://127.0.0.1:5201"
+      },
+      "port": 5176
     }
   ]
 }

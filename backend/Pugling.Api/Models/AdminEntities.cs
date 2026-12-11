@@ -183,6 +183,13 @@ public class Child
     /// </summary>
     public Guid ConcurrencyStamp { get; set; } = Guid.NewGuid();
 
+    /// <summary>
+    /// The newest penalty ledger entry the child has confirmed on the start page (B-1692). Penalties are booked lazily at the
+    /// child's next login, so a few missed days land at once; the start page shows every later penalty until the child
+    /// confirms it. Only ever moves forward. <c>null</c> = none confirmed yet.
+    /// </summary>
+    public int? PenaltyNoticeSeenUpTo { get; set; }
+
     public List<ChildPointsEntry> PointsEntries { get; set; } = new();
 
     /// <summary>Supervisors of this student (through <see cref="SupervisorLink"/>).</summary>

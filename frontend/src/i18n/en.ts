@@ -553,6 +553,13 @@ export const en = {
       titleMany: "You got praised!",
       thanks: "Thanks!",
     },
+    abbuchung: {
+      title_one: "Since your last visit: {{count}} coin deducted",
+      title_other: "Since your last visit: {{count}} coins deducted",
+      details_one: "What for? ({{count}} task)",
+      details_other: "What for? ({{count}} tasks)",
+      ok: "Got it",
+    },
     feedback: {
       open: "Feedback",
       title: "What's up with this card?",

@@ -189,6 +189,7 @@ builder.Services.AddScoped<WalletService>();
 builder.Services.AddScoped<ShopService>();
 builder.Services.AddScoped<SavingsGoalService>();
 builder.Services.AddScoped<PraiseService>();
+builder.Services.AddScoped<PenaltyNoticeService>();
 builder.Services.AddScoped<MetricsService>();
 builder.Services.AddScoped<GamificationService>();
 // Daily reward box: the positive counterpart to the PenaltyCoins stick (B-105).

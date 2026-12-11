@@ -108,3 +108,55 @@ allen drei Stories. Index: Nachgeschaut 657 von 766.
 
 Siehe `docs/backlog/`. Reihenfolge: zuerst die Vater-Antwort zu B-1638 – sie entscheidet, ob B-1692 und B-1637
 überhaupt gebaut werden sollen. B-1260 kann davon unabhängig abgenommen werden.
+
+## Runde 2 — Vater-Entscheidungen und Sprint 205
+
+**Entscheidungen des Vaters (2026-12-11, im Chat):** Mathe → Mathematik freigegeben (B-1444), Tageslast kleiner machen
+(B-1638), der Sohn soll sehen, was abgebucht wurde (B-1692). Auf Rückfrage: „Altlasten beenden + Regel“ und „Summe +
+aufklappbar“.
+
+**Befund, der die Tageslast erklärt:** Ein großer Teil der Pflichten waren Vorbereitungen auf schon geschriebene Arbeiten
+– bei Friedrich 6 von 11 Tageszielen (Contrôle 8.12.), bei Theodor 10 von 11 Wochenzielen (Englischarbeit 7.12.).
+Angelegt per Skript, ohne Enddatum und ohne `SourceKlassenarbeitId`.
+
+**Datenschritte an der echten DB:**
+
+- B-1444: Fach 2 heißt jetzt „Mathematik“. Gesichert vorher als `pugling.db.bak-vor-mathematik-20261211`. Direkt per SQL,
+  nicht über die API: Fach 2 ist Grundbestand (`OwnerAdultId` leer), und `PATCH creator/subjects/2` antwortet `403
+  not_owner` – der Weg aus B-1444 („PATCH creator/subjects/2“) war falsch beschrieben. Die freien Textfelder
+  `TextbookSeries.SubjectName` (2 Reihen „Mathe“) bleiben, sie sind Beschriftung.
+- B-1638: `scripts/tageslast-2026-12-11.ps1` beendet die 18 Vorbereitungs-Pflichten (Taktung → None). An der DB-Kopie
+  geprobt: Friedrich 11 → 5 Tagesziele, 4 → 2 Wochenziele; Theodor 11 → 1 Wochenziel; zweiter Lauf überspringt alles. Am
+  Heimnetz braucht das Skript die PIN des Vaters – **läuft erst, wenn der Vater es startet.**
+- Neue Story [B-1694](backlog/B-1694-vorbereitung-endet-nach-der-klassenarbeit.md) für die Regel.
+
+**Sprint 205 — Ziel:** Der Sohn öffnet die App nach verpassten Tagen und sieht oben, wie viele Münzen abgebucht wurden und
+wofür, bis er „Verstanden“ drückt. **Umfang:** B-1692.
+
+**Entwickler-Brief:** Quelle der Wahrheit ist das Ledger (`ChildPointsEntries`, `GoalPenalty`); die Karte zeigt nur
+Gebuchtes. Senke: `PenaltyNoticeService`. Nachbarn: Schreiber von `GoalPenalty` sind `SettleClosedPeriodsAsync`
+(Login, Kauf, Planer-Takt) und `HomeworkService.SettleAsync`; schon vorhandene Hinweise derselben Startseite sind
+`MeldungsHinweis` und `LobOverlay` (Vorbild für Quittung und Ansicht als Kind). Guards: neue Routen →
+`EndpointCoverageGuard`; kein neuer Fehlercode; neue Spalte → Migration `PenaltyNoticeSeen` mit Rückfüllung (alte Malusse
+gelten als gesehen). Testweg: Integration, Vitest, Mutanten-Probe, Rollengang an der Kopie.
+
+## Iteration 205 — umgesetzt
+
+**Backend:** Spalte `Child.PenaltyNoticeSeenUpTo` + Migration `PenaltyNoticeSeen` (Rückfüllung: alte Malusse gelten als
+gesehen), `PenaltyNoticeService`, `GET student/me/penalty-notice`, `POST …/seen`, Client-Methoden. Review fand: Eine
+Malus-Rücknahme (B-768) ist ein positiver `GoalPenalty`-Eintrag – jetzt zählen nur Abzüge.
+**Frontend:** `AbbuchungsHinweis` auf der Sohn-Startseite neben `MeldungsHinweis`; Beträge wie im Konto
+(`signedAmount`), Titel als Menge mit Plural; Aufklapper und Knopf in einer Zeile.
+**Verifikation:** Backend volle Suite 3507/3508 – der eine Rote war ein älterer Migrationstest, der das Kind über das
+heutige Modell anlegte (auf `LegacyChildRow` umgestellt, Migrationstests 26/26); B-1692-Tests 5/5; Vitest 2013/2014
+(der eine Rote `SohnTest` Fokus B-541 ist allein 39/39 grün, Datei unberührt – Lastflackern); Mutanten 16/16 rot,
+B5 äquivalent. Details und Tabellen: [B-1692](backlog/B-1692-sohn-sieht-nicht-was-beim-oeffnen-abgebucht-wurde.md).
+
+## Runde 3 — Rollengang
+
+- **Sohn** (Friedrich an der Kopie, 375 px): Nach dem Login steht oben „Seit deinem letzten Besuch: 166 Münzen
+  abgezogen“, die Gründe hinter „Wofür?“, nach „Verstanden“ ist es weg und bleibt weg. Gefunden und behoben: Der Knopf
+  quetschte den Aufklapper in eine Wortspalte. **Abgenommen** – mit einer Geschmacksfrage an den Vater: Ob „166 Münzen“
+  auf einmal Friedrich eher anspornt oder abschreckt, zeigt erst sein echter nächster Login.
+- **Vater:** Zeuge – keine Vater-Fläche im Diff; seine Daten-Entscheidungen (Mathematik, Tageslast) siehe Runde 2.
+- **Creator:** Zeuge – keine Creator-Fläche im Diff.

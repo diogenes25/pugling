@@ -1,0 +1,65 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { StrictMode } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { api } from "../lib/api";
+import type { PenaltyNotice } from "../lib/types";
+import { AbbuchungsHinweis } from "./AbbuchungsHinweis";
+
+const ZWEI: PenaltyNotice = {
+  total: -40, upToEntryId: 17,
+  entries: [
+    { id: 12, amount: -20, reason: "[Englisch] Tagesziel vom Mi 9.12. gerissen", createdAt: "2026-12-11T13:40:00Z" },
+    { id: 17, amount: -20, reason: "[Latein] Tagesziel vom Do 10.12. gerissen", createdAt: "2026-12-11T13:40:00Z" },
+  ],
+};
+
+/** B-1692: die Abbuchung beim Öffnen. Je Fall steht, welche Änderung ihn rot macht. */
+describe("AbbuchungsHinweis", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  // AK 5: rot, wenn die Summe oder die Anzahl fehlt, die Gründe nicht hinter „Wofür?“ stehen oder die Beträge roh erscheinen.
+  it("zeigt Summe und Anzahl, die Gründe aufklappbar", async () => {
+    vi.spyOn(api, "myPenaltyNotice").mockResolvedValue(ZWEI);
+    render(<StrictMode><AbbuchungsHinweis childId={3} /></StrictMode>);
+    await act(async () => {});
+
+    expect(screen.getByText("Seit deinem letzten Besuch: 40 Münzen abgezogen")).toBeTruthy();
+    const gruende = screen.getByText("[Latein] Tagesziel vom Do 10.12. gerissen");
+    expect(gruende.closest("details")).not.toBeNull();
+    expect(screen.getByText("Wofür? (2 Aufgaben)").tagName).toBe("SUMMARY");
+    // Dieselbe Schreibweise wie im Konto: typografisches Minus und Münzsymbol, nicht „-20“.
+    expect(screen.getAllByText("\u221220 🪙")).toHaveLength(2);
+  });
+
+  // AK 5: rot, wenn „Verstanden“ eine andere als die neueste gezeigte Id bestätigt oder die Karte danach stehen bleibt.
+  it("bestätigt bis zur neuesten gezeigten Id und verschwindet", async () => {
+    vi.spyOn(api, "myPenaltyNotice").mockResolvedValue(ZWEI);
+    const seen = vi.spyOn(api, "markPenaltyNoticeSeen").mockResolvedValue(undefined);
+    render(<AbbuchungsHinweis childId={3} />);
+    await act(async () => {});
+
+    fireEvent.click(screen.getByRole("button", { name: "Verstanden" }));
+    await act(async () => {});
+    expect(seen).toHaveBeenCalledWith(17);
+    expect(screen.queryByText(/Seit deinem letzten Besuch/)).toBeNull();
+  });
+
+  // AK 5: rot, wenn die Karte auch ohne Abbuchung erscheint (leere Liste) oder nach gescheiterter Bestätigung ohne Meldung verschwindet.
+  it("bleibt leer ohne Abbuchung und stehen, wenn die Bestätigung scheitert", async () => {
+    const lesen = vi.spyOn(api, "myPenaltyNotice").mockResolvedValue({ total: 0, upToEntryId: null, entries: [] });
+    const { unmount } = render(<AbbuchungsHinweis childId={3} />);
+    await act(async () => {});
+    expect(screen.queryByRole("button", { name: "Verstanden" })).toBeNull();
+    unmount();
+
+    lesen.mockResolvedValue(ZWEI);
+    vi.spyOn(api, "markPenaltyNoticeSeen").mockRejectedValue(new Error("offline"));
+    render(<AbbuchungsHinweis childId={3} />);
+    await act(async () => {});
+    fireEvent.click(screen.getByRole("button", { name: "Verstanden" }));
+    await act(async () => {});
+    expect(screen.getByText("Seit deinem letzten Besuch: 40 Münzen abgezogen")).toBeTruthy();
+    // Die Karte sagt auch, warum sie stehen blieb – ohne Meldung sähe das wie ein toter Knopf aus.
+    expect(screen.getByText(/offline/)).toBeTruthy();
+  });
+});

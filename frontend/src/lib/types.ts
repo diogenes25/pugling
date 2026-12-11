@@ -784,6 +784,8 @@ export type WeekCoins = S["WeekCoinsResponse"];
 export type SavingsGoal = S["SavingsGoalResponse"];
 /** B-377: ein ungelesenes Lob aus Kindsicht (mit Absendername). */
 export type MyPraise = S["MyPraiseResponse"];
+/** B-1692: die seit der letzten Bestätigung gebuchten Malusse mit Summe. */
+export type PenaltyNotice = S["PenaltyNoticeResponse"];
 /** B-377: ein gesendetes Lob aus Sicht des Absenders (mit „gelesen am“). */
 export type Praise = S["PraiseResponse"];
 

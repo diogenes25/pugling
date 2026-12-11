@@ -13786,6 +13786,112 @@
         }
       }
     },
+    "/api/v1/student/me/penalty-notice": {
+      "get": {
+        "tags": [
+          "Student \u2013 Points"
+        ],
+        "summary": "Own penalties booked since the last confirmation (B-1692), oldest first, with their sum. Penalties are settled at\nlogin, so after a few missed days they arrive together; the start page shows them until the child confirms. No\nentries means nothing to show.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PenaltyNoticeResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/student/me/penalty-notice/seen": {
+      "post": {
+        "tags": [
+          "Student \u2013 Points"
+        ],
+        "summary": "Confirms the penalty notice up to the newest id it showed. A later penalty stays in the notice; a foreign or unknown\nid confirms nothing beyond the child\u0027s own penalties at or below it; the marker never moves back.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkPenaltyNoticeSeenDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkPenaltyNoticeSeenDto"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkPenaltyNoticeSeenDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/student/me/savings-goal": {
       "get": {
         "tags": [
@@ -50804,6 +50910,23 @@
         },
         "description": "Hit per requested word incl. already existing store entries."
       },
+      "MarkPenaltyNoticeSeenDto": {
+        "required": [
+          "upToEntryId"
+        ],
+        "type": "object",
+        "properties": {
+          "upToEntryId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "The newest penalty id the notice showed. Penalties booked after it stay in the notice, so a penalty that arrived while\nthe page was open is never confirmed unseen."
+      },
       "MarkPraiseSeenDto": {
         "required": [
           "ids"
@@ -52471,6 +52594,74 @@
         ],
         "type": "string",
         "description": "Part of speech of a store vocabulary item. Determines which additional details make sense\n(NounInfo for nouns, VerbInfo for verbs) and is a filter criterion\nin the vocabulary store. PartOfSpeech.Other is the default when the author specifies nothing.\n\nAllowed values: Noun, Verb, Adjective, Adverb, Pronoun, Preposition, Conjunction, Article, Numeral, Interjection, Phrase, Other."
+      },
+      "PenaltyNoticeEntry": {
+        "required": [
+          "amount",
+          "createdAt",
+          "id",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "amount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "One booked penalty as the child sees it: the (negative) amount and the ledger text naming duty and day."
+      },
+      "PenaltyNoticeResponse": {
+        "required": [
+          "entries",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "upToEntryId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PenaltyNoticeEntry"
+            }
+          }
+        },
+        "description": "The penalties booked since the child last confirmed the notice, oldest first. \u0060Total\u0060 is their sum (negative or 0);\nno entries means nothing to show. The confirmation sends back the newest id shown (\u0060UpToEntryId\u0060)."
       },
       "PlannerCutoffDto": {
         "type": "object",
@@ -62450,6 +62641,9 @@
     },
     {
       "name": "Student \u2013 Plans"
+    },
+    {
+      "name": "Student \u2013 Points"
     },
     {
       "name": "Student \u2013 Position Practice"

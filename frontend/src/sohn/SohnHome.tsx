@@ -30,6 +30,7 @@ import { MorgenKarte } from "./MorgenKarte";
 import { HausaufgabenKarte } from "./HausaufgabenKarte";
 import { SparzielStart } from "./Sparziel";
 import { LobOverlay } from "./LobOverlay";
+import { AbbuchungsHinweis } from "./AbbuchungsHinweis";
 import { Warteschlange } from "./Warteschlange";
 import { AnsichtGesperrt, useAnsichtAlsKind } from "./AnsichtAlsKind";
 
@@ -81,6 +82,7 @@ export function SohnHome() {
         <LobOverlay childId={childId} />
         <InterestIntroCard />
         <MeldungsHinweis childId={childId} />
+        <AbbuchungsHinweis childId={childId} />
         <SparzielStart childId={childId} />
         <Mascot skin={skin} mood="sleepy" size={120} />
         <div className="card" style={{ textAlign: "center" }}>
@@ -122,6 +124,7 @@ export function SohnHome() {
       <LobOverlay childId={childId} />
       <InterestIntroCard />
       <MeldungsHinweis childId={childId} />
+      <AbbuchungsHinweis childId={childId} />
 
       <div className="row">
         <Mascot skin={skin} mood={mood} size={84} />

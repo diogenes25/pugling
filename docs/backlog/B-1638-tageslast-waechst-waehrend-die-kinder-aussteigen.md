@@ -11,7 +11,7 @@ vertragsbruch: ""
 quelle: docs/pm-sitzung-2026-12-10.md
 grund: ""
 ersetzt_durch: []
-wartet_auf: "Vater: Tagespflicht kleiner schneiden – und wenn ja, wo (Pläne, Planer, Regel)?"
+wartet_auf: "Vater: scripts/tageslast-2026-12-11.ps1 am Heimnetz starten (braucht seine PIN)"
 ---
 
 # B-1638 · Die Tageslast wächst, während die Kinder aussteigen
@@ -45,3 +45,10 @@ Oberflächenverbesserung wirkt, solange der Tag 11 Pflichten hat und keine davon
     auf einmal, siehe [B-1692](B-1692-sohn-sieht-nicht-was-beim-oeffnen-abgebucht-wurde.md).
   - WebUntis-Hausaufgaben: neun von zehn ohne „Ja“, je −2.
   Für die Frage an den Vater heißt das: bei Theodor ist es weniger die Menge als ein Fach, das er meidet.
+- **2026-12-11** — Vater: „Tageslast kleiner machen“, auf Rückfrage „Altlasten beenden + Regel“. Befund: Die Last
+  besteht großenteils aus Vorbereitungen auf schon geschriebene Arbeiten (Friedrich 6 von 11 Tageszielen, Contrôle 8.12.;
+  Theodor 10 von 11 Wochenzielen, Englischarbeit 7.12.), per Skript angelegt ohne Ende und ohne `SourceKlassenarbeitId`.
+  `scripts/tageslast-2026-12-11.ps1` beendet die 18 Pflichten (Taktung → None, frühere Perioden bleiben), prüft je
+  Position Titel und Taktung und sichert vorher. An der Kopie geprobt: Friedrich 11 → 5 Tages-, 4 → 2 Wochenziele;
+  Theodor 11 → 1 Wochenziel; zweiter Lauf überspringt alles. Die Regel ist
+  [B-1694](B-1694-vorbereitung-endet-nach-der-klassenarbeit.md).

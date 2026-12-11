@@ -586,6 +586,14 @@ export const de = {
       titleMany: "Du wurdest gelobt!",
       thanks: "Danke!",
     },
+    // B-1692: was beim Öffnen nach verpassten Tagen abgebucht wurde. Die Gründe sind Ledger-Texte und reisen unübersetzt.
+    abbuchung: {
+      title_one: "Seit deinem letzten Besuch: {{count}} Münze abgezogen",
+      title_other: "Seit deinem letzten Besuch: {{count}} Münzen abgezogen",
+      details_one: "Wofür? ({{count}} Aufgabe)",
+      details_other: "Wofür? ({{count}} Aufgaben)",
+      ok: "Verstanden",
+    },
     // B-629: Rückmeldung zur Karte – acht feste Gründe (B-623, Entscheidung 4), optional ein Text.
     feedback: {
       open: "Rückmeldung",

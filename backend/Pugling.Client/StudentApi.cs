@@ -109,6 +109,14 @@ public sealed class StudentApi(HttpClient http)
     public Task MarkMyPraiseSeenAsync(MarkPraiseSeenDto dto, CancellationToken ct = default) =>
         Http.SendAsync(HttpMethod.Post, $"{Root}/me/praise/seen", dto, ct);
 
+    /// <summary>Own penalties booked since the last confirmation (B-1692), oldest first, with their sum.</summary>
+    public Task<PenaltyNoticeResponse> GetMyPenaltyNoticeAsync(CancellationToken ct = default) =>
+        Http.GetAsync<PenaltyNoticeResponse>($"{Root}/me/penalty-notice", ct);
+
+    /// <summary>Confirms the penalty notice up to the newest id it showed (B-1692).</summary>
+    public Task MarkMyPenaltyNoticeSeenAsync(MarkPenaltyNoticeSeenDto dto, CancellationToken ct = default) =>
+        Http.SendAsync(HttpMethod.Post, $"{Root}/me/penalty-notice/seen", dto, ct);
+
     /// <summary>The child's own savings goal (B-593), or <c>null</c> when none is pinned.</summary>
     public Task<SavingsGoalResponse?> GetMySavingsGoalAsync(CancellationToken ct = default) =>
         Http.GetOptionalAsync<SavingsGoalResponse>($"{Root}/me/savings-goal", ct);

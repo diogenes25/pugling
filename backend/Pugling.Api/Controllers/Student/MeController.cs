@@ -308,6 +308,41 @@ public class MeController(PuglingDbContext db, GamificationService gamification,
     }
 
     /// <summary>
+    /// Own penalties booked since the last confirmation (B-1692), oldest first, with their sum. Penalties are settled at
+    /// login, so after a few missed days they arrive together; the start page shows them until the child confirms. No
+    /// entries means nothing to show.
+    /// </summary>
+    [HttpGet("penalty-notice")]
+    [Tags("Student – Points")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<PenaltyNoticeResponse>> PenaltyNotice([FromServices] PenaltyNoticeService notices,
+        CancellationToken ct)
+    {
+        var cid = User.ChildId();
+        if (cid is null) return Forbid();
+        return await notices.GetAsync(cid.Value, ct) is { } notice ? notice : NotFound();
+    }
+
+    /// <summary>
+    /// Confirms the penalty notice up to the newest id it showed. A later penalty stays in the notice; a foreign or unknown
+    /// id confirms nothing beyond the child's own penalties at or below it; the marker never moves back.
+    /// </summary>
+    [HttpPost("penalty-notice/seen")]
+    [Tags("Student – Points")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> MarkPenaltyNoticeSeen(MarkPenaltyNoticeSeenDto dto,
+        [FromServices] PenaltyNoticeService notices, CancellationToken ct)
+    {
+        var cid = User.ChildId();
+        if (cid is null) return Forbid();
+        await notices.MarkSeenAsync(cid.Value, dto.UpToEntryId, ct);
+        return NoContent();
+    }
+
+    /// <summary>
     /// Own savings goal (B-593): the pinned listing with the missing coins (from the real balance, debts included) and
     /// a forecast "at your pace, about N days". 204 when no goal is set. A goal whose listing was deactivated, deleted
     /// or left the child's shop stays readable with <c>available: false</c>.

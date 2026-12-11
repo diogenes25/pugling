@@ -917,6 +917,18 @@ th.sortable[aria-sort="ascending"] .th-sort, th.sortable[aria-sort="descending"]
 .lernkarte-ausweg { margin-top: 10px; }
 .lernkarte-ausweg textarea:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .meldungs-hinweis { border-color: var(--lime); }
+/* B-1692: die Abbuchung ist eine Nachricht, kein Alarm – Rand wie ein Hinweis, die Liste ohne Aufzählungszeichen. */
+.abbuchungs-hinweis { border-color: var(--gold); }
+/* Aufklapper und Knopf in einer Zeile (kompakt über dem Pfad, B-220); offen nimmt die Liste die volle Breite und der
+   Knopf rückt darunter. Der Arcade-Knopf ist sonst 100 % breit und quetschte „Wofür?“ in eine schmale Spalte. */
+.abbuchungs-zeile { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+.abbuchungs-zeile details { flex: 1 1 auto; min-width: 0; }
+.abbuchungs-zeile details[open] { flex-basis: 100%; }
+.abbuchungs-zeile .btn { width: auto; flex: none; padding-inline: 18px; margin-left: auto; }
+.abbuchungs-hinweis summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.abbuchungs-liste { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 4px; font-size: 14px; }
+.abbuchungs-liste li { display: flex; justify-content: space-between; gap: 8px; }
+.abbuchungs-liste li b { white-space: nowrap; }
 /* B-593: das Sparziel auf Startseite und im Shop; ein verschwundenes Angebot ist gedämpft, nicht weg. */
 .sparziel { border-color: var(--gold); }
 .sparziel.weg { border-color: var(--stroke); opacity: .85; }

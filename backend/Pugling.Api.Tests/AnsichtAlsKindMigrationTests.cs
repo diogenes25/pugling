@@ -45,12 +45,11 @@ public sealed class AnsichtAlsKindMigrationTests
                 var exercise = new Exercise { SeriesUnitId = unit.Id, Type = "Vocabulary", Title = "Wörter", ConfigJson = "{}" };
                 db.Exercises.Add(exercise);
                 await db.SaveChangesAsync();
-                // Only the two tables gain a column, so everything else goes in through the model of today.
-                var child = new Child { Name = "Kind" };
-                db.Children.Add(child);
-                await db.SaveChangesAsync();
+                // Only the two tables gain a column, so everything else goes in through the model of today - except the
+                // child: Children gained a column later (PenaltyNoticeSeen), which this step's table does not have yet.
+                var childId = await LegacyChildRow.InsertAsync(db, "Kind");
                 var start = new DateOnly(2026, 11, 1);
-                var plan = new StudyPlan { ChildId = child.Id, Title = "Plan", SubjectId = subject.Id, StartDate = start, EndDate = start.AddDays(29) };
+                var plan = new StudyPlan { ChildId = childId, Title = "Plan", SubjectId = subject.Id, StartDate = start, EndDate = start.AddDays(29) };
                 plan.Positions.Add(new PlanPosition { ExerciseId = exercise.Id });
                 db.StudyPlans.Add(plan);
                 await db.SaveChangesAsync();
