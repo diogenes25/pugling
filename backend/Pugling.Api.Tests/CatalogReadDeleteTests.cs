@@ -176,7 +176,7 @@ public class CatalogReadDeleteTests(PuglingWebAppFactory factory) : IClassFixtur
     public async Task Geaenderte_Uebersetzung_Legt_Ihr_Neues_Paar_Im_Speicher_An()
     {
         var creator = await TestApi.AdultAsync(factory);
-        var (altId, _) = await TestApi.CreateStoreVocabAsync(creator, Eindeutig("Brücke alt"), "The bridge is old.", "de", "en");
+        var (altId, _) = await TestApi.CreateStoreVocabAsync(creator, Eindeutig("Brücke alt"), "The bridge is old.", "en", "de");
         var subjectId = await TestApi.IdAsync(await creator.PostAsJsonAsync("/api/v1/creator/subjects",
             new { name = TestApi.UniqueName("Übersetzungs-Fach") }));
         var (seriesId, unitId) = await TestApi.CreateSeriesAndUnitAsync(creator, subjectId);
@@ -186,7 +186,7 @@ public class CatalogReadDeleteTests(PuglingWebAppFactory factory) : IClassFixtur
             title = "Brücken-Übersetzung",
             orderIndex = 1,
             rewardPoints = 10,
-            config = new { sourceLang = "de", targetLang = "en", items = new[] { new { source, target, vocabularyId } } },
+            config = new { sourceLang = "en", targetLang = "de", items = new[] { new { source, target, vocabularyId } } },
         };
         var exerciseId = await TestApi.IdAsync(await creator.PostAsJsonAsync(route, Payload("Die Brücke ist alt.", "The bridge is old.", altId)));
 
@@ -216,10 +216,10 @@ public class CatalogReadDeleteTests(PuglingWebAppFactory factory) : IClassFixtur
     public async Task Uebersetzung_Ersetzen_Mit_Gemischter_Liste_Behaelt_Und_Findet()
     {
         var creator = await TestApi.AdultAsync(factory);
-        var (bleibtId, _) = await TestApi.CreateStoreVocabAsync(creator, Eindeutig("Brücke"), "bridge", "de", "en");
-        var (altId, _) = await TestApi.CreateStoreVocabAsync(creator, Eindeutig("Turm"), "tower", "de", "en");
+        var (bleibtId, _) = await TestApi.CreateStoreVocabAsync(creator, Eindeutig("Brücke"), "bridge", "en", "de");
+        var (altId, _) = await TestApi.CreateStoreVocabAsync(creator, Eindeutig("Turm"), "tower", "en", "de");
         var vorhandenerSatz = Eindeutig("Fluss breit");
-        var (vorhandenId, _) = await TestApi.CreateStoreVocabAsync(creator, vorhandenerSatz, "The river is wide.", "de", "en");
+        var (vorhandenId, _) = await TestApi.CreateStoreVocabAsync(creator, vorhandenerSatz, "The river is wide.", "en", "de");
         var subjectId = await TestApi.IdAsync(await creator.PostAsJsonAsync("/api/v1/creator/subjects",
             new { name = TestApi.UniqueName("Übersetzungs-Fach") }));
         var (seriesId, unitId) = await TestApi.CreateSeriesAndUnitAsync(creator, subjectId);
@@ -231,8 +231,8 @@ public class CatalogReadDeleteTests(PuglingWebAppFactory factory) : IClassFixtur
             rewardPoints = 10,
             config = new
             {
-                sourceLang = "de",
-                targetLang = "en",
+                sourceLang = "en",
+                targetLang = "de",
                 items = pairs.Select(p => new { source = p.Source, target = p.Target, vocabularyId = p.VocabularyId }).ToArray(),
             },
         };
@@ -251,6 +251,57 @@ public class CatalogReadDeleteTests(PuglingWebAppFactory factory) : IClassFixtur
 
         Assert.Equal(HttpStatusCode.Conflict, (await creator.DeleteAsync($"/api/v1/creator/vocabulary/{bleibtId}")).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await creator.DeleteAsync($"/api/v1/creator/vocabulary/{altId}")).StatusCode);
+    }
+
+    /// <summary>
+    /// B-649: a sentence translated from the mother tongue is not a word to learn, so saving it leaves the store alone and
+    /// the pair unlinked - on create and on replace. Red if the normalization ignores the source language (or compares it
+    /// case-sensitively, the <c>DE</c> case). Counter-case: the same sentence with the learning language as source is still
+    /// anchored, red if the rule skips every translation. The B-392/B-395 tests above use that direction for the same reason.
+    /// </summary>
+    [Theory]
+    [InlineData("de")]
+    [InlineData("DE")]
+    public async Task Uebersetzung_Aus_Der_Muttersprache_Legt_Keinen_Satz_Im_Speicher_An(string muttersprache)
+    {
+        var creator = await TestApi.AdultAsync(factory);
+        var subjectId = await TestApi.IdAsync(await creator.PostAsJsonAsync("/api/v1/creator/subjects",
+            new { name = TestApi.UniqueName("Übersetzungs-Fach") }));
+        var (seriesId, unitId) = await TestApi.CreateSeriesAndUnitAsync(creator, subjectId);
+        var route = $"/api/v1/creator/textbook-series/{seriesId}/units/{unitId}/translation";
+        var satz = Eindeutig("Der Baum");
+        object Payload(string source, string target, string sourceLang, string targetLang) => new
+        {
+            title = "Satz-Übersetzung",
+            orderIndex = 1,
+            rewardPoints = 10,
+            config = new { sourceLang, targetLang, items = new[] { new { source, target, vocabularyId = (int?)null } } },
+        };
+        async Task<int> TrefferAsync(string wort) =>
+            (await Json(await creator.PostAsJsonAsync("/api/v1/creator/vocabulary/lookup", new { words = new[] { wort } })))
+                .GetProperty("words")[0].GetProperty("matches").GetArrayLength();
+
+        var angelegt = await creator.PostAsJsonAsync(route, Payload(satz, "The tree is green.", muttersprache, "en"));
+        Assert.Equal(HttpStatusCode.Created, angelegt.StatusCode);
+        var body = await Json(angelegt);
+        var exerciseId = body.GetProperty("id").GetInt32();
+        var paar = body.GetProperty("config").GetProperty("items")[0];
+        Assert.Equal(JsonValueKind.Null, paar.GetProperty("vocabularyId").ValueKind);
+        Assert.Equal(JsonValueKind.Null, paar.GetProperty("_self").ValueKind);
+        Assert.Equal(0, await TrefferAsync(satz));
+
+        var neuerSatz = Eindeutig("Der Fluss");
+        var ersetzt = await creator.PutAsJsonAsync($"{route}/{exerciseId}", Payload(neuerSatz, "The river is wide.", muttersprache, "en"));
+        Assert.Equal(HttpStatusCode.OK, ersetzt.StatusCode);
+        Assert.Equal(JsonValueKind.Null,
+            (await Json(ersetzt)).GetProperty("config").GetProperty("items")[0].GetProperty("vocabularyId").ValueKind);
+        Assert.Equal(0, await TrefferAsync(neuerSatz));
+
+        var lernsprache = await creator.PutAsJsonAsync($"{route}/{exerciseId}", Payload(neuerSatz, "The river is wide.", "en", "de"));
+        Assert.Equal(HttpStatusCode.OK, lernsprache.StatusCode);
+        Assert.Equal(JsonValueKind.Number,
+            (await Json(lernsprache)).GetProperty("config").GetProperty("items")[0].GetProperty("vocabularyId").ValueKind);
+        Assert.Equal(1, await TrefferAsync(neuerSatz));
     }
 
     /// <summary>

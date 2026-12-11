@@ -12,6 +12,12 @@ namespace Pugling.Api.Services.Creator;
 public class VocabularyStoreService(PuglingDbContext db)
 {
     /// <summary>
+    /// The children's mother tongue: the target language of every store entry (<see cref="Vocabulary.TargetLanguage"/>, B-597).
+    /// A pair whose source is this language is not a word to learn and does not belong in the store (B-649).
+    /// </summary>
+    public const string MotherTongue = "de";
+
+    /// <summary>
     /// Returns the existing store entry for the word/translation or creates it (not yet with
     /// <c>SaveChanges</c> – the caller saves, so multiple vocabulary entries of an exercise land in one go).
     /// </summary>
