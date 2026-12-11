@@ -66,6 +66,7 @@ public class ClozeTextsController(PuglingDbContext db) : ControllerBase
         if (string.IsNullOrWhiteSpace(dto.Key)) return this.ProblemWithCode(ApiErrors.ValidationError, "Key is required.");
         if (string.IsNullOrWhiteSpace(dto.Text)) return this.ProblemWithCode(ApiErrors.ValidationError, "Text is required.");
         if (dto.Gaps is null or { Count: 0 }) return this.ProblemWithCode(ApiErrors.ValidationError, "At least one gap is required.");
+        if (await DecodingProblemAsync(dto.Gaps, ct) is { } idProblem) return this.ProblemWithCode(idProblem.Error, idProblem.Detail);
         if (await db.ClozeTexts.AnyAsync(c => c.Key == dto.Key, ct)) return this.ProblemWithCode(ApiErrors.DuplicateKey, $"Key '{dto.Key}' already exists.");
 
         var cloze = new ClozeText
@@ -86,6 +87,7 @@ public class ClozeTextsController(PuglingDbContext db) : ControllerBase
 
     /// <summary>Changes a cloze text (partial).</summary>
     [HttpPatch("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ClozeResponse>> Update(int id, UpdateClozeDto dto, CancellationToken ct = default)
     {
@@ -93,6 +95,8 @@ public class ClozeTextsController(PuglingDbContext db) : ControllerBase
         if (cloze is null) return NotFound();
 
         if (dto.Gaps is { Count: 0 }) return this.ProblemWithCode(ApiErrors.ValidationError, "At least one gap is required.");
+        if (dto.Gaps is not null && await DecodingProblemAsync(dto.Gaps, ct) is { } idProblem)
+            return this.ProblemWithCode(idProblem.Error, idProblem.Detail);
         if (dto.Title is not null) cloze.Title = dto.Title;
         if (dto.Text is not null) cloze.Text = dto.Text;
         if (dto.Gaps is not null) cloze.Gaps = dto.Gaps;
@@ -104,6 +108,10 @@ public class ClozeTextsController(PuglingDbContext db) : ControllerBase
         await db.SaveChangesAsync(ct);
         return Map(cloze);
     }
+
+    // The store takes decoded words with explicit store ids, so it checks them like the cloze exercise does (B-1420).
+    private Task<RequestProblem?> DecodingProblemAsync(IEnumerable<Gap> gaps, CancellationToken ct) =>
+        VocabularyIdCheck.ProblemAsync(db, gaps.SelectMany(g => g.Decoding ?? []).Select(w => w.VocabularyId), "A decoded word's", ct);
 
     /// <summary>Deletes a cloze text. Not possible while it is used in a study plan.</summary>
     [HttpDelete("{id:int}")]
