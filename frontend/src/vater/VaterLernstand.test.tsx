@@ -211,13 +211,13 @@ describe("Lernstand – nichts vom vorigen Kind, nichts vom vorigen Fenster (B-5
     vi.spyOn(api, "childWordMastery").mockResolvedValue({ items: [word(7)], total: 1 });
     vi.spyOn(api, "childItemProgress").mockResolvedValue({ items: [], total: 0 });
     const { rerender } = render(<AuthProvider><WeakWords childId={1} /></AuthProvider>);
-    fireEvent.click(await screen.findByRole("button", { name: "Einzelheiten" }));
-    expect(screen.getByRole("button", { name: "Schließen" })).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: "Einzelheiten: w7" }));
+    expect(screen.getByRole("button", { name: "Schließen: w7" })).toBeTruthy();
 
     rerender(<AuthProvider><WeakWords childId={2} /></AuthProvider>);
 
-    expect(await screen.findByRole("button", { name: "Einzelheiten" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Schließen" })).toBeNull();
+    expect(await screen.findByRole("button", { name: "Einzelheiten: w7" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Schließen: w7" })).toBeNull();
   });
 
   // AK 4, Pager. Rot, wenn der Pager nach einem gescheiterten Seitenwechsel bedienbar bleibt (`busy={words.loading}`):
@@ -301,13 +301,13 @@ describe("Lernstand – Kopfzeile und Katalog nach einem Kinderwechsel (B-509)",
     vi.spyOn(api, "childWordMastery").mockResolvedValue(page(0));
     page2();
     fireEvent.click(screen.getByRole("radio", { name: /Nach Katalog/ }));
-    fireEvent.click(await screen.findByRole("button", { name: "Units" }));
-    await screen.findByRole("button", { name: "Schließen" });
+    fireEvent.click(await screen.findByRole("button", { name: "Units: Englisch" }));
+    await screen.findByRole("button", { name: "Schließen: Englisch" });
 
     fireEvent.click(screen.getByRole("button", { name: "wechseln" }));
     await screen.findByText("Lernstand · Kind 2");
 
-    expect(await screen.findByRole("button", { name: "Units" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Units: Englisch" })).toBeTruthy();
     expect(units.mock.calls.some(([childId]) => childId === 2)).toBe(false);
   });
 });

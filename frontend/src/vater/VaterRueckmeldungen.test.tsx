@@ -32,14 +32,14 @@ describe("VaterRueckmeldungen", () => {
       .mockImplementationOnce(() => new Promise(() => {}));
     render(<AuthProvider><MemoryRouter><VaterRueckmeldungen /></MemoryRouter></AuthProvider>);
     await act(async () => {});
-    const knopf = screen.getByRole("button", { name: "Erledigt" }) as HTMLButtonElement;
+    const knopf = screen.getByRole("button", { name: /^Erledigt:/ }) as HTMLButtonElement;
     expect(knopf.disabled).toBe(false);
 
     fireEvent.change(screen.getByLabelText("Status"), { target: { value: "Done" } });
     await act(async () => {});
 
     expect(list).toHaveBeenLastCalledWith(undefined, "Done");
-    expect((screen.getByRole("button", { name: "Erledigt" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: /^Erledigt:/ }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   // B-950: der Link der Startseite wählt das Kind vor. Rot, wenn die Seite `?childId=` nicht liest (sie fragt dann alle Kinder ab).
@@ -98,11 +98,11 @@ describe("VaterRueckmeldungen", () => {
     await act(async () => {});
 
     const zeilen = screen.getAllByRole("row").slice(1);
-    expect(within(zeilen[0]).getByRole("button", { name: "Erledigt" })).toBeTruthy();
-    expect(within(zeilen[0]).queryByRole("button", { name: "Berechtigt" })).toBeNull();
-    expect(within(zeilen[1]).getByRole("button", { name: "Berechtigt" })).toBeTruthy();
-    expect(within(zeilen[1]).getByRole("button", { name: "Abgewiesen" })).toBeTruthy();
-    expect(within(zeilen[1]).queryByRole("button", { name: "Erledigt" })).toBeNull();
+    expect(within(zeilen[0]).getByRole("button", { name: /^Erledigt:/ })).toBeTruthy();
+    expect(within(zeilen[0]).queryByRole("button", { name: /^Berechtigt:/ })).toBeNull();
+    expect(within(zeilen[1]).getByRole("button", { name: /^Berechtigt:/ })).toBeTruthy();
+    expect(within(zeilen[1]).getByRole("button", { name: /^Abgewiesen:/ })).toBeTruthy();
+    expect(within(zeilen[1]).queryByRole("button", { name: /^Erledigt:/ })).toBeNull();
     expect(within(zeilen[1]).getByText("im Test als falsch gewertet")).toBeTruthy();
   });
 
@@ -115,8 +115,8 @@ describe("VaterRueckmeldungen", () => {
     await act(async () => {});
 
     const zeile = screen.getAllByRole("row")[1];
-    expect(within(zeile).getByRole("button", { name: "Erledigt" })).toBeTruthy();
-    expect(within(zeile).queryByRole("button", { name: "Berechtigt" })).toBeNull();
+    expect(within(zeile).getByRole("button", { name: /^Erledigt:/ })).toBeTruthy();
+    expect(within(zeile).queryByRole("button", { name: /^Berechtigt:/ })).toBeNull();
   });
 
   // B-769 AK 2: während „Berechtigt“ unterwegs ist, sind die Knöpfe gesperrt, und ein zweiter Klick sendet nichts. Rot, wenn
@@ -129,7 +129,7 @@ describe("VaterRueckmeldungen", () => {
     render(<AuthProvider><MemoryRouter><VaterRueckmeldungen /></MemoryRouter></AuthProvider>);
     await act(async () => {});
 
-    const berechtigt = screen.getByRole("button", { name: "Berechtigt" }) as HTMLButtonElement;
+    const berechtigt = screen.getByRole("button", { name: /^Berechtigt:/ }) as HTMLButtonElement;
     fireEvent.click(berechtigt);
     await act(async () => {});
     fireEvent.click(berechtigt);
@@ -137,7 +137,7 @@ describe("VaterRueckmeldungen", () => {
     expect(update).toHaveBeenCalledTimes(1);
     expect(update).toHaveBeenCalledWith(12, "Done", "Justified", undefined);
     expect(berechtigt.disabled).toBe(true);
-    expect((screen.getByRole("button", { name: "Abgewiesen" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: /^Abgewiesen:/ }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   // B-767: „berechtigt“ ist endgültig – die erledigte Meldung zeigt ihr Urteil und kein „Wieder öffnen“, eine abgewiesene
@@ -153,9 +153,9 @@ describe("VaterRueckmeldungen", () => {
 
     const zeilen = screen.getAllByRole("row").slice(1);
     expect(within(zeilen[0]).getByText("berechtigt")).toBeTruthy();
-    expect(within(zeilen[0]).queryByRole("button", { name: "Wieder öffnen" })).toBeNull();
+    expect(within(zeilen[0]).queryByRole("button", { name: /^Wieder öffnen:/ })).toBeNull();
     expect(within(zeilen[1]).getByText("abgewiesen")).toBeTruthy();
-    expect(within(zeilen[1]).getByRole("button", { name: "Wieder öffnen" })).toBeTruthy();
+    expect(within(zeilen[1]).getByRole("button", { name: /^Wieder öffnen:/ })).toBeTruthy();
   });
 
   // Review-Fund: „Berechtigt“ ist endgültig, darum fragt die Seite vorher. Rot, wenn ein „Abbrechen“ trotzdem sendet oder
@@ -168,7 +168,7 @@ describe("VaterRueckmeldungen", () => {
     render(<AuthProvider><MemoryRouter><VaterRueckmeldungen /></MemoryRouter></AuthProvider>);
     await act(async () => {});
 
-    fireEvent.click(screen.getByRole("button", { name: "Berechtigt" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Berechtigt:/ }));
     await act(async () => {});
 
     expect(update).not.toHaveBeenCalled();
@@ -186,7 +186,7 @@ describe("VaterRueckmeldungen", () => {
 
     const feld = screen.getByLabelText("Antwort an Theo zu „voyage“") as HTMLTextAreaElement;
     fireEvent.change(feld, { target: { value: "  Reise mit einem s.  " } });
-    const erledigt = screen.getByRole("button", { name: "Erledigt" }) as HTMLButtonElement;
+    const erledigt = screen.getByRole("button", { name: /^Erledigt:/ }) as HTMLButtonElement;
     fireEvent.click(erledigt);
     await act(async () => {});
     fireEvent.click(erledigt);
@@ -216,7 +216,7 @@ describe("VaterRueckmeldungen", () => {
     const zeilen = screen.getAllByRole("row").slice(1);
     expect(within(zeilen[0]).getByText("Mit s.")).toBeTruthy();
     expect(within(zeilen[0]).getByText(/Papa · noch nicht gelesen/)).toBeTruthy();
-    const senden = within(zeilen[0]).getByRole("button", { name: "Antwort senden" }) as HTMLButtonElement;
+    const senden = within(zeilen[0]).getByRole("button", { name: /^Antwort senden:/ }) as HTMLButtonElement;
     expect(senden.disabled).toBe(true);
     fireEvent.change(within(zeilen[0]).getByLabelText("Antwort an Theo zu „voyage“"), { target: { value: "Reise, mit s." } });
     fireEvent.click(senden);
@@ -225,7 +225,7 @@ describe("VaterRueckmeldungen", () => {
 
     expect(within(zeilen[1]).getByText(/vom Kind gelesen/)).toBeTruthy();
     expect(within(zeilen[1]).queryByLabelText(/^Antwort an Theo/)).toBeNull();
-    expect(within(zeilen[1]).queryByRole("button", { name: "Antwort senden" })).toBeNull();
+    expect(within(zeilen[1]).queryByRole("button", { name: /^Antwort senden:/ })).toBeNull();
     expect(within(zeilen[2]).getByText(/Mama · noch nicht gelesen/)).toBeTruthy();
     expect(within(zeilen[2]).queryByLabelText(/^Antwort an Theo/)).toBeNull();
   });
@@ -240,7 +240,7 @@ describe("VaterRueckmeldungen", () => {
     await act(async () => {});
 
     fireEvent.change(screen.getByLabelText("Antwort an Theo zu „voyage“"), { target: { value: "Mit s." } });
-    fireEvent.click(screen.getByRole("button", { name: "Erledigt" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Erledigt:/ }));
     await act(async () => {});
     expect(list).toHaveBeenCalledTimes(2);
     expect((screen.getByLabelText("Antwort an Theo zu „voyage“") as HTMLTextAreaElement).value).toBe("Mit s.");

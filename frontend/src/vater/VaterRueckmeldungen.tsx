@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ListenAusfall } from "../components/ListenAusfall";
+import { MathText } from "../components/MathText";
 import { StatusBanner } from "../components/StatusBanner";
 import { api } from "../lib/api";
 import { formatDate } from "../lib/datum";
 import { feedbackReasonLabel } from "../lib/labels";
 import { useAction } from "../lib/useAction";
 import { useAsync } from "../lib/useAsync";
+import { spokenMath } from "../lib/mathText";
 import { confirmAction } from "../lib/ui";
 import type { ChildResponse, FeedbackEntry, FeedbackOutcome, FeedbackStatus } from "../lib/types";
 
@@ -20,6 +22,14 @@ const ANTWORT_MAX = 500;
 function antwortOffen(f: FeedbackEntry): boolean {
   if (f.status === "Open" || f.replyText == null) return true;
   return f.repliedByMe && !f.replySeenAt;
+}
+
+/**
+ * B-1611: Kind und Stichwort einer Meldung, für die Namen von Antwortfeld und Knöpfen – sonst hört ein Screenreader in der
+ * Elementliste jede Zeile gleich. Eine Formel heißt „Formel“ (vorgelesener Quelltext wäre Lärm).
+ */
+function gegenstand(f: FeedbackEntry): string {
+  return `${f.childName} zu „${spokenMath(f.cue ?? f.exerciseTitle, "Formel")}“`;
 }
 
 /** Der Status-Filter der Seite: offen (Vorgabe – das ist die Arbeit), erledigt oder alle. */
@@ -132,12 +142,13 @@ export function VaterRueckmeldungen() {
                       {f.studyPlanId != null
                         ? <Link to={`/vater/plan/${f.studyPlanId}`}>{f.exerciseTitle}</Link>
                         : f.exerciseTitle}
-                      {f.cue != null && <div className="muted">{f.cue} → {f.solution}</div>}
+                      {/* B-1603: Karte und Antwort so, wie das Kind sie sah – eine Formel gesetzt. */}
+                      {f.cue != null && <div className="muted"><MathText text={f.cue} /> → <MathText text={f.solution ?? ""} /></div>}
                       {f.itemIndex == null && <div className="muted">ganze Übung</div>}
                     </td>
                     <td>{feedbackReasonLabel(f.reason)}{f.count > 1 && <span className="muted"> ×{f.count}</span>}</td>
                     <td className="muted">
-                      {f.childAnswer ?? "—"}
+                      {f.childAnswer != null ? <MathText text={f.childAnswer} /> : "—"}
                       {f.testAnswerCorrect === false && <div>im Test als falsch gewertet</div>}
                     </td>
                     <td style={{ whiteSpace: "pre-line" }}>{f.text ?? <span className="muted">—</span>}</td>
@@ -154,7 +165,7 @@ export function VaterRueckmeldungen() {
                       {antwortOffen(f) && (
                         <>
                           <label className="sr-only" htmlFor={`rm-antwort-${f.id}`}>
-                            Antwort an {f.childName} zu „{f.cue ?? f.exerciseTitle}“
+                            Antwort an {gegenstand(f)}
                           </label>
                           <textarea id={`rm-antwort-${f.id}`} rows={2} maxLength={ANTWORT_MAX} disabled={gesperrt}
                             placeholder={f.replyText ? "Antwort ersetzen…" : "Kurze Antwort (optional)…"}
@@ -163,7 +174,7 @@ export function VaterRueckmeldungen() {
                           {/* Eine erledigte Meldung bekommt ihre Antwort über einen eigenen Knopf; eine offene mit „Erledigt“. */}
                           {f.status === "Done" && (
                             <button type="button" className="btn small" disabled={gesperrt || !entwuerfe[f.id]?.trim()}
-                              onClick={() => setze(f, "Done")}>Antwort senden</button>
+                              onClick={() => setze(f, "Done")} aria-label={`Antwort senden: ${gegenstand(f)}`}>Antwort senden</button>
                           )}
                         </>
                       )}
@@ -176,17 +187,21 @@ export function VaterRueckmeldungen() {
                         ? f.testItemResultId != null && f.testAnswerCorrect === false
                           ? (
                             <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
-                              <button type="button" className="btn small" disabled={gesperrt} onClick={() => setze(f, "Done", "Justified")}>Berechtigt</button>
-                              <button type="button" className="btn ghost small" disabled={gesperrt} onClick={() => setze(f, "Done", "Rejected")}>Abgewiesen</button>
+                              <button type="button" className="btn small" disabled={gesperrt} onClick={() => setze(f, "Done", "Justified")}
+                                aria-label={`Berechtigt: ${gegenstand(f)}`}>Berechtigt</button>
+                              <button type="button" className="btn ghost small" disabled={gesperrt} onClick={() => setze(f, "Done", "Rejected")}
+                                aria-label={`Abgewiesen: ${gegenstand(f)}`}>Abgewiesen</button>
                             </div>
                           )
-                          : <button type="button" className="btn small" disabled={gesperrt} onClick={() => setze(f, "Done")}>Erledigt</button>
+                          : <button type="button" className="btn small" disabled={gesperrt} onClick={() => setze(f, "Done")}
+                            aria-label={`Erledigt: ${gegenstand(f)}`}>Erledigt</button>
                         : (
                           <>
                             {f.outcome && <div className="muted">{f.outcome === "Justified" ? "berechtigt" : "abgewiesen"}</div>}
                             {/* Berechtigt ist endgültig: die Nachbuchung nimmt niemand zurück (B-767). */}
                             {f.outcome !== "Justified" && (
-                              <button type="button" className="btn ghost small" disabled={gesperrt} onClick={() => setze(f, "Open")}>Wieder öffnen</button>
+                              <button type="button" className="btn ghost small" disabled={gesperrt} onClick={() => setze(f, "Open")}
+                                aria-label={`Wieder öffnen: ${gegenstand(f)}`}>Wieder öffnen</button>
                             )}
                           </>
                         )}

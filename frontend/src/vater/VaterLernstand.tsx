@@ -13,6 +13,8 @@ import { useAction } from "../lib/useAction";
 import { StatusBanner } from "../components/StatusBanner";
 import { ListenAusfall } from "../components/ListenAusfall";
 import { formatDate, formatDateTime } from "../lib/datum";
+import { MathText } from "../components/MathText";
+import { spokenMath } from "../lib/mathText";
 
 /**
  * Der Lernstand eines Kindes **über alle Lehrpläne hinweg** – die Sicht, die der Positions-Report nicht
@@ -226,14 +228,22 @@ export function ReviewAssign({ childId, words, locked = false }: { childId: numb
   );
 }
 
+/**
+ * B-1480: der Name eines Aufklapp-Knopfs nennt seinen Gegenstand – sonst hört ein Screenreader in der Elementliste jede
+ * Zeile gleich. Der sichtbare Text steht vorn (WCAG 2.5.3, *Label in Name*); eine Formel heißt „Formel“.
+ */
+function knopfName(sichtbar: string, gegenstand: string): string {
+  return `${sichtbar}: ${spokenMath(gegenstand, "Formel")}`;
+}
+
 function WordRow({ word, childId, open, onToggle }: {
   word: WordMastery; childId: number; open: boolean; onToggle: () => void;
 }) {
   return (
     <>
       <tr>
-        <td>{word.word}</td>
-        <td className="muted">{word.translation}</td>
+        <td><MathText text={word.word} /></td>
+        <td className="muted"><MathText text={word.translation ?? ""} /></td>
         <td>
           {/*
             Über die Ampel gelesen: „eingeführt" ist ein Wort mit Rollup immer, die Box ist die kleinste
@@ -249,7 +259,9 @@ function WordRow({ word, childId, open, onToggle }: {
         <td className="num">{word.seenCount === 0 ? "—" : `${word.correctCount}/${word.seenCount}`}</td>
         <td style={{ textAlign: "right" }}>
           <button type="button" className="btn ghost inline-btn" style={{ width: "auto" }}
-            aria-expanded={open} onClick={onToggle}>{open ? "Schließen" : "Einzelheiten"}</button>
+            aria-expanded={open} onClick={onToggle} aria-label={knopfName(open ? "Schließen" : "Einzelheiten", word.word)}>
+            {open ? "Schließen" : "Einzelheiten"}
+          </button>
         </td>
       </tr>
       {open && (
@@ -306,7 +318,8 @@ function WordDetail({ childId, vocabularyId }: { childId: number; vocabularyId: 
                 <td style={{ textAlign: "right" }}>
                   <button type="button" className="btn ghost inline-btn" style={{ width: "auto" }}
                     aria-expanded={openItem === i.itemId}
-                    onClick={() => setOpenItem(openItem === i.itemId ? null : i.itemId)}>Verlauf</button>
+                    onClick={() => setOpenItem(openItem === i.itemId ? null : i.itemId)}
+                    aria-label={knopfName("Verlauf", `Übung #${i.exerciseId}`)}>Verlauf</button>
                 </td>
               </tr>
               {openItem === i.itemId && (
@@ -343,7 +356,8 @@ function ItemHistory({ childId, itemId }: { childId: number; itemId: number }) {
         <li key={`${h.at}-${idx}`}>
           {formatDateTime(h.at)} · {h.source === "Test" ? "Test" : "Übung"} ·{" "}
           {h.wasCorrect ? "✓ richtig" : "✗ falsch"}
-          {h.givenAnswer ? ` · geantwortet „${h.givenAnswer}"` : ""}
+          {/* B-1603: die Antwort so, wie das Kind sie sah – eine Formel gesetzt, nicht als Quelltext. */}
+          {h.givenAnswer ? <> · geantwortet „<MathText text={h.givenAnswer} />“</> : ""}
         </li>
       ))}
     </ul>
@@ -376,7 +390,8 @@ function CatalogDrilldown({ childId }: { childId: number }) {
                 <RollupSummary r={s.progress} />
                 <button type="button" className="btn ghost inline-btn" style={{ width: "auto" }}
                   aria-expanded={openSubject === s.subjectId}
-                  onClick={() => setOpenSubject(openSubject === s.subjectId ? null : s.subjectId)}>
+                  onClick={() => setOpenSubject(openSubject === s.subjectId ? null : s.subjectId)}
+                  aria-label={knopfName(openSubject === s.subjectId ? "Schließen" : "Units", s.name)}>
                   {openSubject === s.subjectId ? "Schließen" : "Units"}
                 </button>
               </div>
@@ -411,7 +426,8 @@ function SeriesUnits({ childId, subjectId }: { childId: number; subjectId: numbe
             <RollupSummary r={u.progress} />
             <button type="button" className="btn ghost inline-btn" style={{ width: "auto" }}
               aria-expanded={open === u.seriesUnitId}
-              onClick={() => setOpen(open === u.seriesUnitId ? null : u.seriesUnitId)}>
+              onClick={() => setOpen(open === u.seriesUnitId ? null : u.seriesUnitId)}
+              aria-label={knopfName(open === u.seriesUnitId ? "Schließen" : "Übungen", u.name)}>
               {open === u.seriesUnitId ? "Schließen" : "Übungen"}
             </button>
           </div>
@@ -442,7 +458,8 @@ function Exercises({ childId, subjectId, seriesUnitId }: { childId: number; subj
             <RollupSummary r={e.progress} />
             <button type="button" className="btn ghost inline-btn" style={{ width: "auto" }}
               aria-expanded={open === e.exerciseId}
-              onClick={() => setOpen(open === e.exerciseId ? null : e.exerciseId)}>
+              onClick={() => setOpen(open === e.exerciseId ? null : e.exerciseId)}
+              aria-label={knopfName(open === e.exerciseId ? "Schließen" : "Wörter", e.title)}>
               {open === e.exerciseId ? "Schließen" : "Wörter"}
             </button>
           </div>
@@ -472,8 +489,8 @@ function ExerciseItems({ childId, subjectId, seriesUnitId, exerciseId }: {
         <tbody>
           {items.data?.map((i) => (
             <tr key={i.itemId}>
-              <td>{i.front}</td>
-              <td className="muted">{i.back}</td>
+              <td><MathText text={i.front ?? ""} /></td>
+              <td className="muted"><MathText text={i.back ?? ""} /></td>
               <td>
                 <MasteryPill it={{ introduced: i.introducedAt != null, box: i.box, masteryPercent: i.masteryPercent }} maxBox={i.maxBox} />
                 <span className="muted" style={{ marginLeft: 6 }} title="Wissensgrad des Wortes">Wissen {i.knowledgePercent ?? 0} %</span>

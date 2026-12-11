@@ -5,6 +5,7 @@ import { de } from "../i18n/de";
 import { ApiError } from "../lib/api";
 import { setLanguage } from "../lib/i18n";
 import type { PracticeCard, ReviewOutcome } from "../lib/types";
+import { AnsichtAlsKindProvider } from "./AnsichtAlsKind";
 
 /**
  * B-284: eine Bewertung, die die Sperre verwirft, schaltet die Karte nicht weiter. Vorher lief `next()` nach `action.run`
@@ -514,7 +515,8 @@ describe("SohnPractice, falsche Antwort", () => {
 
     expect(await screen.findByText("zwei")).toBeTruthy();
     expect(screen.queryByText(/beginnt mit o/)).toBeNull();
-    expect(screen.queryByText(de.sohn.practice.hintCost)).toBeNull();
+    // B-1600: die Kosten beschreiben den neuen Knopf (verborgen) – geprüft wird die sichtbare Tippzeile.
+    expect(screen.queryByText(de.sohn.practice.hintCost, { selector: "div.sub" })).toBeNull();
     expect(screen.getByRole("button", { name: de.sohn.practice.hint })).toBeTruthy();
   });
 
@@ -527,7 +529,8 @@ describe("SohnPractice, falsche Antwort", () => {
     fireEvent.click(await screen.findByRole("button", { name: de.sohn.practice.hint }));
 
     await waitFor(() => expect(toastRegion().textContent).toBe(de.sohn.practice.hintFailed));
-    expect(screen.queryByText(de.sohn.practice.hintCost)).toBeNull();
+    // B-1600: die Kosten beschreiben den Knopf (verborgen) – geprüft wird, dass keine sichtbare Tippzeile entstand.
+    expect(screen.queryByText(de.sohn.practice.hintCost, { selector: "div.sub" })).toBeNull();
     expect(screen.getByRole("button", { name: de.sohn.practice.hint })).toBeTruthy();
   });
 
@@ -1383,5 +1386,131 @@ describe("SohnPractice, Zähler und Wiederholung", () => {
     await weiter();
     expect(zaehler()).toBe("noch 2 Karten");
     expect(hinweis()).toBe("");
+  });
+});
+
+/*
+ * B-1600: der Tipp-Knopf nennt seine Kosten, bevor das Kind ihn drückt, und ein gescheiterter Abruf lässt den Fokus nicht ins
+ * Leere fallen.
+ */
+describe("SohnPractice, Tipp-Knopf (B-1600)", () => {
+  beforeEach(async () => { await setLanguage("de"); });
+
+  const beschreibung = (knopf: HTMLElement) =>
+    (knopf.getAttribute("aria-describedby") ?? "").split(" ").map((id) => document.getElementById(id)?.textContent ?? "").join(" ");
+
+  // AK 1. Rot, wenn der Knopf ohne Beschreibung steht – dann hört das Kind die Kosten erst, nachdem es bezahlt hat.
+  it("beschreibt den Knopf mit den Kosten", async () => {
+    cards.mockImplementation(() => Promise.resolve([{ ...card(0, "eins"), hasHint: true }]));
+    renderPractice();
+    const knopf = await screen.findByRole("button", { name: de.sohn.practice.hint });
+    expect(beschreibung(knopf)).toBe(de.sohn.practice.hintCost);
+  });
+
+  // AK 2. Rot, wenn die Beschreibung in der Ansicht als Kind den Zusatz verliert – dort kostet der Tipp nichts.
+  it("nennt in der Ansicht als Kind, dass nichts zählt", async () => {
+    cards.mockImplementation(() => Promise.resolve([{ ...card(0, "eins"), hasHint: true }]));
+    render(
+      <AnsichtAlsKindProvider value={true}>
+        <MemoryRouter initialEntries={["/sohn/practice/5"]}>
+          <Routes><Route path="/sohn/practice/:positionId" element={<SohnPractice />} /></Routes>
+        </MemoryRouter>
+      </AnsichtAlsKindProvider>,
+    );
+    const knopf = await screen.findByRole("button", { name: de.sohn.practice.hint });
+    expect(beschreibung(knopf)).toBe(`${de.sohn.practice.hintCost} (${de.sohn.ansicht.notCounted})`);
+  });
+
+  // AK 3. Rot, wenn der Fokus nach einem Fehlschlag auf <body> liegt (der Knopf war während des Abrufs gesperrt).
+  it("gibt dem Knopf nach einem Fehlschlag den Fokus zurück", async () => {
+    cards.mockImplementation(() => Promise.resolve([{ ...card(0, "eins"), hasHint: true }]));
+    let scheitern: (e: unknown) => void = () => {};
+    hint.mockReturnValue(new Promise((_, reject) => { scheitern = reject; }));
+    renderPractice();
+    const knopf = await screen.findByRole("button", { name: de.sohn.practice.hint });
+    knopf.focus();
+    fireEvent.click(knopf);
+    // Der Browser nimmt einem gesperrten Knopf den Fokus (er fällt auf <body>); happy-dom tut das nicht – also hier von Hand.
+    // (blur() lässt ihn in happy-dom auf dem gesperrten Knopf; ein entferntes Feld gibt ihn an <body> ab.)
+    const weg = document.createElement("input");
+    document.body.appendChild(weg);
+    weg.focus();
+    weg.remove();
+    expect(document.activeElement).toBe(document.body);
+    await act(async () => { scheitern(new ApiError(404, "This card has no hint.", undefined, "not_found")); });
+
+    await waitFor(() => expect(toastRegion().textContent).toBe(de.sohn.practice.hintFailed));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: de.sohn.practice.hint })));
+  });
+
+  // Gegenfall zu AK 3. Rot, wenn die Rückgabe den Fokus auch dann zieht, wenn das Kind inzwischen woanders steht.
+  it("lässt den Fokus stehen, wenn er während des Abrufs woanders hin ging", async () => {
+    cards.mockImplementation(() => Promise.resolve([{ ...card(0, "eins"), hasHint: true }]));
+    let scheitern: (e: unknown) => void = () => {};
+    hint.mockReturnValue(new Promise((_, reject) => { scheitern = reject; }));
+    renderPractice();
+    const knopf = await screen.findByRole("button", { name: de.sohn.practice.hint });
+    knopf.focus();
+    fireEvent.click(knopf);
+    const anderswo = document.createElement("input");
+    document.body.appendChild(anderswo);
+    anderswo.focus();
+    await act(async () => { scheitern(new ApiError(404, "This card has no hint.", undefined, "not_found")); });
+
+    await waitFor(() => expect(toastRegion().textContent).toBe(de.sohn.practice.hintFailed));
+    expect(document.activeElement).toBe(anderswo);
+    anderswo.remove();
+  });
+});
+
+/*
+ * B-1570 Punkt 3: die erste zurückkommende Karte füllt die Ansage des Blatts UND den Hinweis im selben Render – zwei
+ * `polite`-Regionen zugleich, von denen Screenreader gelegentlich eine verlieren. Mit Blatt sagt der Toast den Hinweis mit,
+ * und die Hinweis-Region schweigt; ohne Blatt sagt sie ihn allein.
+ */
+describe("SohnPractice, eine Ansage für den Wiederholungs-Hinweis (B-1570)", () => {
+  beforeEach(async () => { await setLanguage("de"); });
+  const hinweisRegion = () => screen.getByTestId("wiederholung-hinweis");
+
+  // AK 2. Rot, wenn beide Regionen ansagen oder der Toast den Hinweis nicht trägt.
+  it("hängt den Hinweis an die Ansage des Blatts und lässt die Hinweis-Region schweigen", async () => {
+    review.mockResolvedValueOnce({ ...outcome(false, "y"), repeatsAtEnd: true } as ReviewOutcome);
+    renderPractice();
+    await answerTyped("falsch");
+
+    expect(toastRegion().textContent).toContain(de.sohn.practice.repeatsHint);
+    expect(hinweisRegion().getAttribute("aria-live")).toBe("off");
+    // Sichtbar bleibt der Hinweis, wie er war.
+    expect(hinweisRegion().textContent).toBe(de.sohn.practice.repeatsHint);
+  });
+
+  // Entscheidung 2 (einmal je Runde, B-1567). Rot, wenn jede weitere zurückkommende Karte den Hinweis erneut ansagt.
+  it("hängt den Hinweis nur beim ersten Mal an", async () => {
+    review.mockResolvedValueOnce({ ...outcome(false, "y"), repeatsAtEnd: true } as ReviewOutcome)
+      .mockResolvedValueOnce({ ...outcome(false, "z"), repeatsAtEnd: true } as ReviewOutcome);
+    renderPractice();
+    await answerTyped("falsch");
+    fireEvent.click(screen.getByRole("button", { name: de.sohn.practice.next }));
+    await act(async () => {});
+    await answerTyped("falsch");
+
+    expect(toastRegion().textContent).toContain("z");
+    expect(toastRegion().textContent).not.toContain(de.sohn.practice.repeatsHint);
+  });
+
+  // AK 3. Rot, wenn der Hinweis ohne Blatt stumm bleibt (Selbsteinschätzung „Nochmal“: keine Ansage des Blatts).
+  it("lässt die Hinweis-Region ohne Blatt selbst ansagen", async () => {
+    cards.mockImplementation(() => Promise.resolve([
+      { itemIndex: 0, prompt: "eins", reveal: "one" } as PracticeCard, card(1, "zwei"),
+    ]));
+    review.mockResolvedValueOnce({ ...outcome(false, null), repeatsAtEnd: true } as ReviewOutcome);
+    renderPractice();
+    fireEvent.click(await screen.findByRole("button", { name: de.sohn.practice.flip }));
+    fireEvent.click(screen.getByRole("button", { name: de.sohn.practice.again }));
+    await act(async () => {});
+
+    expect(hinweisRegion().textContent).toBe(de.sohn.practice.repeatsHint);
+    expect(hinweisRegion().getAttribute("aria-live")).not.toBe("off");
+    expect(toastRegion().textContent).not.toContain(de.sohn.practice.repeatsHint);
   });
 });

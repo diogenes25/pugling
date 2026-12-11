@@ -228,6 +228,9 @@ test("B-598: eine frische Station lehrt jedes Wort auf der Lernkarte – Aufgebe
   await page.getByRole("button", { name: t.aufgeben, exact: true }).click();
   await expect(page.getByText("Das Wort kommt am Ende der Runde noch einmal.")).toBeVisible();
   await page.getByRole("button", { name: t.weiter, exact: true }).click();
+  // B-1570: „noch 1“ stand schon vor „Weiter“ da (die Karte kommt zurück, der Zähler sinkt nicht) – erst warten, bis das
+  // Blatt weg ist, sonst prüft die nächste Zeile noch die alte Karte.
+  await expect(page.getByText("Das Wort kommt am Ende der Runde noch einmal.")).toHaveCount(0);
 
   // Karte 3: dieselbe Lernkarte noch einmal – diesmal gewusst. Danach kein zweites Anhängen.
   await expect(zaehler(page)).toHaveText(nochKarten(1));

@@ -5,6 +5,7 @@ import { LANGUAGES } from "../lib/languages";
 import type { WordPair } from "../lib/types";
 import { useAction } from "../lib/useAction";
 import { StatusBanner } from "../components/StatusBanner";
+import { confirmAction } from "../lib/ui";
 
 /** Ein Paar der Dekodierung, wie das Formular es hält – ohne Id und Link, die setzt der Server (B-650). */
 export type GapPair = Pick<WordPair, "learningWord" | "gloss" | "vocabularyId">;
@@ -58,6 +59,20 @@ function learningLangOf(vocabKey: string | null): string {
   return LANGUAGES.some((l) => l.code === prefix) ? prefix : "en";
 }
 
+/** Bedeutungen gelten als gleich, wenn sie sich nur in Groß-/Kleinschreibung und Rand-Leerzeichen unterscheiden (B-1420). */
+function gleicheBedeutung(a: string | null | undefined, b: string | null | undefined): boolean {
+  return (a ?? "").trim().toLocaleLowerCase() === (b ?? "").trim().toLocaleLowerCase();
+}
+
+/** Je Wortplatz die Bedeutung, mit der eine Speicherkarte kam, und ihre Id (B-1420). */
+type Herkunft = Map<number, { gloss: string | null; vocabularyId: number }>;
+
+function herkunftAus(pairs: readonly GapPair[]): Herkunft {
+  const map: Herkunft = new Map();
+  pairs.forEach((p, i) => { if (p.vocabularyId != null) map.set(i, { gloss: p.gloss ?? null, vocabularyId: p.vocabularyId }); });
+  return map;
+}
+
 /**
  * B-650: die Wort-für-Wort-Zeile (Birkenbihl) einer Lücke. Sie steht beim Kind unter dem Satz; das gesuchte Wort blendet
  * der Server aus und lässt seine Bedeutung als Hinweis stehen („Tom rennt heim."). Darum zeigt die Liste hier jedes Wort
@@ -97,16 +112,36 @@ export function GapDecodingEditor({ value, sentence, solutions, vocabKey, langs,
   // auf den falschen Zeilenplatz.
   const onChangeRef = useRef(onChange);
   useEffect(() => { onChangeRef.current = onChange; });
+  /*
+   * B-1420: welche Bedeutung von einer Speicherkarte kam – aus dem geladenen Stand und aus jedem Ermitteln. Solange die
+   * getippte Bedeutung ihr gleicht, bleibt die Karte (eine korrigierte Großschreibung kappt sie nicht); zurückgetippt kommt
+   * sie wieder. Nur ein Ermitteln oder das Entfernen der Zeile setzt sie neu.
+   */
+  const herkunft = useRef<Herkunft | null>(null);
+  if (herkunft.current === null) herkunft.current = herkunftAus(pairs);
+  // B-1420: ein Ermitteln ohne einen Speicher-Treffer – gemerkt mit der Lernsprache, unter der es lief (ohne Schlüssel steht
+  // sie auf Englisch, und ein französischer Satz fände still nichts). Mit einer anderen Sprache gilt der Hinweis nicht mehr.
+  const [ohneTreffer, setOhneTreffer] = useState<string | null>(null);
 
   async function decode() {
     if (!toDecode.trim()) return;
-    const decoded = await action.runFor(() => api.decodeBirkenbihl(learningLang, nativeLang, toDecode));
-    if (decoded && mounted.current) onChangeRef.current(decoded.result.map((w) => ({ learningWord: w.learningWord, gloss: w.gloss ?? null, vocabularyId: w.vocabularyId ?? null })));
+    // B-1420: eine Bedeutung ohne Karte hat jemand geschrieben oder bewusst stehen lassen – das Ermitteln ersetzt sie.
+    if (pairs.some((p) => p.gloss?.trim() && p.vocabularyId == null)
+      && !confirmAction("„Neu ermitteln“ ersetzt auch die Bedeutungen ohne Speicherkarte. Trotzdem neu ermitteln?")) return;
+    const lang = learningLang;
+    const decoded = await action.runFor(() => api.decodeBirkenbihl(lang, nativeLang, toDecode));
+    if (!decoded || !mounted.current) return;
+    const next = decoded.result.map((w) => ({ learningWord: w.learningWord, gloss: w.gloss ?? null, vocabularyId: w.vocabularyId ?? null }));
+    herkunft.current = herkunftAus(next);
+    setOhneTreffer(next.length > 0 && next.every((w) => w.vocabularyId == null) ? lang : null);
+    onChangeRef.current(next);
   }
 
   function setGloss(i: number, gloss: string) {
-    // Eine von Hand geänderte Bedeutung gehört nicht mehr zur Speicherkarte, aus der sie kam.
-    onChange(pairs.map((p, n) => (n === i ? { ...p, gloss: gloss || null, vocabularyId: null } : p)));
+    // Eine echt andere Bedeutung gehört nicht mehr zur Speicherkarte, aus der sie kam; eine gleiche behält sie (B-1420).
+    const karte = herkunft.current?.get(i);
+    const vocabularyId = karte && gleicheBedeutung(gloss, karte.gloss) ? karte.vocabularyId : null;
+    onChange(pairs.map((p, n) => (n === i ? { ...p, gloss: gloss || null, vocabularyId } : p)));
   }
 
   return (
@@ -135,7 +170,7 @@ export function GapDecodingEditor({ value, sentence, solutions, vocabKey, langs,
         </button>
         {pairs.length > 0 && (
           // Nicht „Zeile entfernen“: so heißt schon das × der Lücke selbst, und ein Name träfe zwei Knöpfe.
-          <button type="button" className="btn secondary" onClick={() => { setDraft(null); onChange(null); }} disabled={action.busy}>
+          <button type="button" className="btn secondary" onClick={() => { setDraft(null); herkunft.current = new Map(); setOhneTreffer(null); onChange(null); }} disabled={action.busy}>
             Wort-für-Wort-Zeile entfernen
           </button>
         )}
@@ -154,6 +189,9 @@ export function GapDecodingEditor({ value, sentence, solutions, vocabKey, langs,
       {/* Die Region steht immer da, nur ihr Text kommt und geht – sonst kündigt ein Screenreader den Hinweis nicht an. */}
       <p className="sub" role="status">
         {stale && "Das gesuchte Wort fehlt in der Zeile – das Kind bekommt sie so nicht zu sehen. Neu ermitteln?"}
+        {ohneTreffer !== null && ohneTreffer === learningLang && (
+          <span>{stale ? " " : ""}Kein Wort im Vokabelspeicher gefunden (Lernsprache: {LANGUAGES.find((l) => l.code === ohneTreffer)?.label ?? ohneTreffer}) – stimmt die Lernsprache?</span>
+        )}
       </p>
       <StatusBanner message={action.message} />
     </fieldset>

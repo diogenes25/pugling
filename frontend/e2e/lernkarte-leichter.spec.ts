@@ -87,6 +87,9 @@ test("Lernkarte: leichter schalten bis zur Auswahl, das Wort kommt als ganze Ler
   expect(outcome.repeatsAtEnd, "mit Hilfe ist nicht eingeprägt").toBe(true);
   await expect(page.getByText("Das Wort kommt am Ende der Runde noch einmal.")).toBeVisible();
   await page.getByRole("button", { name: t.weiter, exact: true }).click();
+  // B-1570: Hinweis und Zähler stehen schon auf dem Blatt so da – erst warten, bis das Blatt weg ist, dann gilt die Prüfung
+  // der neuen Karte.
+  await expect(page.getByText("Das Wort kommt am Ende der Runde noch einmal.")).toHaveCount(0);
   // B-1567: der einmalige Hinweis der Runde, warum „noch N“ eben nicht gesunken ist.
   await expect(page.getByTestId("wiederholung-hinweis")).toHaveText(/kommen am Ende der Runde noch einmal/);
 
