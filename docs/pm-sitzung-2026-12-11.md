@@ -58,7 +58,7 @@ Vater-Frage. Darum gibt es in dieser Runde **keinen Sprint**: es gibt nichts, wa
 | Prio | Story | Rolle | Wo | Art | Stand |
 |---|---|---|---|---|---|
 | P1 | [B-1638](backlog/B-1638-tageslast-waechst-waehrend-die-kinder-aussteigen.md) Tageslast / Latein bei Theodor | Vater | – | Frage | dritte Messung im Verlauf |
-| P1 | [B-1260](backlog/B-1260-taeglicher-hausaufgaben-import-aus-webuntis.md) Hausaufgaben-Import | Vater/Sohn | beides | Wunsch | echter Lauf belegt, Abnahme offen |
+| P1 | [B-1260](backlog/B-1260-taeglicher-hausaufgaben-import-aus-webuntis.md) Hausaufgaben-Import | Vater/Sohn | beides | Wunsch | **abgenommen** (Nutzer, 2026-12-11) |
 | P2 | [B-1692](backlog/B-1692-sohn-sieht-nicht-was-beim-oeffnen-abgebucht-wurde.md) Abbuchung beim Öffnen unsichtbar | Sohn | frontend | Frage | neu |
 | P3 | [B-1693](backlog/B-1693-vater-pille-tagesziel-zaehlt-wochenziele.md) Pille „Tagesziel“ zählt Wochenziele | Vater | frontend | Defekt | neu aus der Nachschau |
 | P3 | [B-1444](backlog/B-1444-webuntis-fachkuerzel-auf-faecher.md) Fachkürzel | Vater | beides | Wunsch | 7 von 10 ohne Fach, Verlauf ergänzt |
@@ -77,6 +77,9 @@ Entfällt (nichts gebaut). Rollen-Stand:
 - **Vater:** B-1635/B-1636/B-1640 halten an den echten Daten (0,58 s, getrennte Zahlen). Wartet auf sich selbst (B-1638).
 - **Sohn:** nichts Neues abzunehmen.
 - **Creator:** nicht berührt.
+- **B-1260 abgenommen** auf „Ja, B-1260 abnehmen“ des Nutzers: AK 1–4 an echten Zeilen der Kopie (11 Import-Einträge,
+  je Kind und WebUntis-Eintrag eindeutig; ein „Ja“ am 4.12.; nur Mo–Fr nach 14 Uhr), AK 5 über
+  `SchoolHomeworkImportTests.cs:333`.
 
 ## Retrospektive
 

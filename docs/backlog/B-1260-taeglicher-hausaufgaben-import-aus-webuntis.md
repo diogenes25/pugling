@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/backend, bereich/frontend, bereich/hausaufgaben, rolle/supervisor, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/backend, bereich/frontend, bereich/hausaufgaben, rolle/supervisor, rolle/student]
 aliases: [Hausaufgaben-Import, Hausaufgabenkontrolle, WebUntis-Scheduler]
-status: in-arbeit
+status: abgenommen
 prio: P1
 art: Wunsch
 groesse: "M"
@@ -14,7 +14,7 @@ grund: ""
 ersetzt_durch: []
 entgangen_bei: []
 nachgeschaut: "2026-11-30"
-wartet_auf: "Vater: Heimnetz-Neustart (turmspiel-gdscript trägt B-1260), Schulzugang in der echten DB einrichten (bisher keiner), dann echter Lauf (Mo–Fr ab 14 Uhr oder „Jetzt übernehmen“) und ein „Ja“ in der Sohn-App"
+wartet_auf: ""
 ---
 
 # B-1260 · Werktags um 14 Uhr die WebUntis-Hausaufgaben je Fach als Tagesaufgabe übernehmen, das Kind bestätigt mit „Ja“
@@ -85,3 +85,8 @@ Dazu stellvertretend entschieden:
   Fälligkeit steht im Text (AK 1, AK 4 an echten Zeilen). Ein „Ja“ in der Sohn-App: Friedrich am 4.12. (Hausaufgabe 7,
   Abgabe 1, AK 3). Die übrigen neun blieben ohne „Ja“ und kosteten je −2. AK 5 (Wiederholung bei Ausfall) lässt sich an
   den Zeilen nicht ablesen. Damit ist `wartet_auf` erfüllt bis auf die Abnahme selbst – Frage an den Nutzer im Protokoll.
+- **2026-12-11** — **abgenommen** auf „Ja, B-1260 abnehmen“ des Nutzers (PM-Sitzung 2026-12-11). Belegt an echten Zeilen:
+  AK 1 (je Fach eine Hausaufgabe, fällig am Importtag), AK 2 (je WebUntis-Eintrag ein Import-Eintrag, keine Dopplung),
+  AK 3 (Friedrichs „Ja“ am 4.12.), AK 4 (nur Mo–Fr, nach 14 Uhr, einmal je Tag und Kind). AK 5 kam im echten Lauf nicht
+  vor; dafür steht weiter der Integrationstest `SchoolHomeworkImportTests.cs:333`. Nicht Teil dieser Abnahme: die
+  fehlenden Fächer (B-1444) und dass neun von zehn Hausaufgaben ohne „Ja“ blieben (B-1638).
