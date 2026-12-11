@@ -541,6 +541,13 @@ export const FIELD_HELP = {
       + "Münzen aus dem Lernpfad. Leer lassen heißt: die Vorgabe des Servers gilt. 0 heißt: üben ja, Münzen "
       + "nein. Erlaubt sind 0 bis 1000.",
   },
+  // ---- Klassenarbeit (Anlegen und Detailkarte stellen dieselbe Sache ein, B-1576) ----
+  prepWindow: {
+    title: "Vorbereitungs-Fenster",
+    text: "Wie viele Tage vor dem Termin die Vorbereitung beginnt. Ab dann übt das Kind jeden Tag einen Teil der Übungen "
+      + "dieser Arbeit als Pflicht (sofern im Fach ein Plan läuft) – eine verpasste Pflicht kostet 🪙 Münzen. Leer heißt: der Standard (meist 7 Tage). "
+      + "0 schaltet die Vorbereitung ab. Höchstens 60 Tage.",
+  },
   plannerLimits: {
     title: "Leitplanken des Tagesplaners",
     text: "Boden und Deckel für Pflichtaufgaben und neue Wörter am Tag: der Tagesplaner bleibt innerhalb dieser Zahlen. "

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { StatusBanner } from "../components/StatusBanner";
 import { Pflicht } from "../components/Pflicht";
+import { FieldLabel } from "../components/InfoHint";
 import { api } from "../lib/api";
 import { useAction } from "../lib/useAction";
 import { useAsync } from "../lib/useAsync";
@@ -73,7 +74,7 @@ export function ClassTestManager({ childId }: { childId: number }) {
     e.preventDefault();
     const title = form.title.trim();
     // Stumm (B-380, Entscheidung 4): der Knopf ist leer gesperrt, nur Enter im Feld kommt hier an.
-    if (!title || !form.scheduledDate) return;
+    if (!title || !form.scheduledDate || !fensterGueltig(fenster)) return;
     const ok = await action.run(() => api.createClassTest({
       ...form, childId, title, topic: form.topic?.trim() || null, subjectId: form.subjectId || null,
       prepWindowDays: fensterWert(fenster),
@@ -114,11 +115,11 @@ export function ClassTestManager({ childId }: { childId: number }) {
             </select></div>
           <div className="field"><label htmlFor="ct-date">Termin <Pflicht /></label>
             <input id="ct-date" title="Termin" type="date" value={form.scheduledDate} onChange={(e) => up("scheduledDate", e.target.value)} /></div>
-          <div className="field" style={{ maxWidth: 170 }}><label htmlFor="ct-prep">Vorbereitung (Tage)</label>
+          <div className="field" style={{ maxWidth: 170 }}><FieldLabel htmlFor="ct-prep" topic="prepWindow">{FENSTER_LABEL}</FieldLabel>
             <input id="ct-prep" type="number" min={0} max={MAX_FENSTER} value={fenster} onChange={(e) => setFenster(e.target.value)}
               placeholder="Standard" /></div>
           <button type="submit" className="btn inline-btn" style={{ width: "auto" }}
-            disabled={action.busy || !form.title.trim() || !form.scheduledDate}>{action.busy ? "Plane…" : "Planen"}</button>
+            disabled={action.busy || !form.title.trim() || !form.scheduledDate || !fensterGueltig(fenster)}>{action.busy ? "Plane…" : "Planen"}</button>
         </form>
         <StatusBanner message={action.message} style={{ marginTop: 10 }} />
       </section>
@@ -206,6 +207,15 @@ export const MAX_FENSTER = 60;
 /** Das Fenster aus dem Feld: leer = Standard (`null`), sonst die ganze Zahl. */
 export const fensterWert = (text: string): number | null => (text.trim() === "" ? null : Math.trunc(Number(text)));
 
+/** Ob ein eingegebenes Fenster gespeichert werden darf: leer (Standard) oder 0 bis {@link MAX_FENSTER}. Beide Formulare prüfen hiermit (B-1576). */
+export function fensterGueltig(text: string): boolean {
+  const wert = fensterWert(text);
+  return wert === null || (Number.isFinite(wert) && wert >= 0 && wert <= MAX_FENSTER);
+}
+
+/** Die eine Beschriftung des Fensters in beiden Formularen (B-1576); den Standard nennt der Platzhalter des Editors. */
+export const FENSTER_LABEL = "Vorbereitung (Tage)";
+
 const GRUND: Record<string, string> = {
   no_subject: "keine Pflicht: die Arbeit hat kein Fach",
   no_active_plan: "keine Pflicht: kein aktiver Plan im Fach",
@@ -256,7 +266,7 @@ export function FensterEditor({ k, onSaved }: { k: KlassenarbeitResponse; onSave
   const [text, setText] = useState(k.prepWindowDays != null ? String(k.prepWindowDays) : "");
   const action = useAction();
   const wert = fensterWert(text);
-  const gueltig = wert === null || (Number.isFinite(wert) && wert >= 0 && wert <= MAX_FENSTER);
+  const gueltig = fensterGueltig(text);
   async function speichern(e: React.FormEvent) {
     e.preventDefault();
     if (!gueltig) return;
@@ -266,10 +276,10 @@ export function FensterEditor({ k, onSaved }: { k: KlassenarbeitResponse; onSave
     if (ok) onSaved();
   }
   return (
-    <form className="row" onSubmit={speichern} style={{ marginTop: 6, alignItems: "end" }}>
-      <div className="field" style={{ maxWidth: 220 }}><label htmlFor={`ct-prep-${k.id}`}>Vorbereitung (Tage, leer = Standard {k.prepWindowDefault})</label>
+    <form className="row" onSubmit={speichern} style={{ marginTop: 6, alignItems: "end" }} aria-label={`Vorbereitung für „${k.title}“`}>
+      <div className="field" style={{ maxWidth: 220 }}><FieldLabel htmlFor={`ct-prep-${k.id}`} topic="prepWindow">{FENSTER_LABEL}</FieldLabel>
         <input id={`ct-prep-${k.id}`} type="number" min={0} max={MAX_FENSTER} value={text} onChange={(e) => setText(e.target.value)}
-          placeholder="Standard" /></div>
+          placeholder={`Standard ${k.prepWindowDefault}`} /></div>
       <button type="submit" className="btn ghost inline-btn" style={{ width: "auto" }} disabled={action.busy || !gueltig}>
         Fenster speichern</button>
       <StatusBanner message={action.message} />
@@ -326,9 +336,9 @@ function ClassTestDetail({ id, subjectId, onChanged }:
               {practice.data.daysUntil >= 0 ? `noch ${practice.data.daysUntil} Tage` : "Termin vorbei"}</span>}
           </div>
           {/* Schlüssel nur die Arbeit (B-942): mit dem gespeicherten Wert darin montierte das Neuladen den Editor neu und
-              nahm ihm die Erfolgsmeldung. */}
-          <FensterEditor key={id} k={detail.data.klassenarbeit}
-            onSaved={() => { detail.reload(); onChanged(); }} />
+              nahm ihm die Erfolgsmeldung. Nur bei geplanten Arbeiten (B-1576): nach dem Termin startet keine Vorbereitung mehr. */}
+          {detail.data.klassenarbeit.status === "Planned" && <FensterEditor key={id} k={detail.data.klassenarbeit}
+            onSaved={() => { detail.reload(); onChanged(); }} />}
 
           <h4 className="h-section" style={{ marginTop: 10 }}>Zugewiesene Übungen ({detail.data.assignedExercises.length})</h4>
           {detail.data.assignedExercises.length === 0 ? <p className="muted">Noch keine – unten aus dem Katalog zuweisen.</p> : (

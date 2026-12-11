@@ -26,10 +26,11 @@ public class KlassenarbeitenController(PuglingDbContext db, AuthAccess access, E
     private const decimal DefaultBadGrade = 4.0m;
 
     /// <summary>The class test as the supervisor reads it, with what its preparation duty asks (B-752/B-757).</summary>
-    private async Task<KlassenarbeitResponse> MapAsync(Klassenarbeit k, CancellationToken ct)
-    {
-        var duty = await prep.SummaryAsync(k, learningDay.Today, ct);
-        return new(
+    private async Task<KlassenarbeitResponse> MapAsync(Klassenarbeit k, CancellationToken ct) =>
+        Map(k, await prep.SummaryAsync(k, learningDay.Today, ct));
+
+    private KlassenarbeitResponse Map(Klassenarbeit k, ClassTestPrepSummary duty) =>
+        new(
             k.Id, k.ChildId, k.SubjectId, k.Subject?.Name, k.Title, k.Topic, k.ScheduledDate, k.Status,
             k.Grade, k.GradeComment, k.Exercises.Count,
             k.Tags.Where(t => t.Tag is not null)
@@ -38,13 +39,12 @@ public class KlassenarbeitenController(PuglingDbContext db, AuthAccess access, E
             k.CreatedAt,
             k.PrepWindowDays, prep.DefaultWindowDays,
             duty.CardsPerDay, duty.BlockedReason, duty.NotExecutableCount, k.PredictedLevel);
-    }
 
-    private async Task<List<KlassenarbeitResponse>> MapAllAsync(IEnumerable<Klassenarbeit> tests, CancellationToken ct)
+    /// <summary>Every row of a list; the rows share the plan lookups of their preparation duty (B-1575).</summary>
+    private async Task<List<KlassenarbeitResponse>> MapAllAsync(IReadOnlyList<Klassenarbeit> tests, CancellationToken ct)
     {
-        var mapped = new List<KlassenarbeitResponse>();
-        foreach (var k in tests) mapped.Add(await MapAsync(k, ct));
-        return mapped;
+        var duties = await prep.SummariesAsync(tests, learningDay.Today, ct);
+        return [.. tests.Select((k, i) => Map(k, duties[i]))];
     }
 
     /// <summary>
@@ -198,7 +198,14 @@ public class KlassenarbeitenController(PuglingDbContext db, AuthAccess access, E
             if (!await db.Subjects.AnyAsync(s => s.Id == sid, ct)) return this.ProblemWithCode(ApiErrors.InvalidReference, "Subject not found.");
             // B-744: a prediction belongs to the subject it was taken in. A corrected subject drops it - on the test day
             // the next access takes it anew, later the test stays without one rather than compare against a foreign level.
-            if (k.SubjectId != sid) k.PredictedLevel = null;
+            if (k.SubjectId != sid)
+            {
+                k.PredictedLevel = null;
+                // B-1572: the preparation duty belongs to the subject's plan. A started test restarts in the new subject
+                // (from today on, never retroactively); the reconcile below closes the duty in the old one.
+                k.PrepStartedOn = null;
+                k.PrepLeftOutExerciseIds = null;
+            }
             k.SubjectId = sid;
         }
         if (dto.ScheduledDate is not null) k.ScheduledDate = dto.ScheduledDate.Value;
@@ -267,6 +274,8 @@ public class KlassenarbeitenController(PuglingDbContext db, AuthAccess access, E
             await db.SaveChangesAsync(ct);
             await prep.ReconcileAsync(k.ChildId, learningDay.Today, ct);
         }
+        // B-1572: a position another test still covers moves to that test, or the delete would orphan it.
+        await prep.HandOverAsync(k, learningDay.Today, ct);
         db.Klassenarbeiten.Remove(k);
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);

@@ -1,6 +1,6 @@
 import { test, expect, type APIRequestContext } from "@playwright/test";
 import { lerntagIn } from "../src/lib/datum";
-import { sohnLogin, vaterLogin } from "./helpers";
+import { abmelden, sohnLogin, vaterLogin } from "./helpers";
 
 /*
  * Sprint 135 (B-940, B-941, B-942) – der Rollengang über den Stoff einer Klassenarbeit: Der Vater plant eine Arbeit mit einer
@@ -70,7 +70,7 @@ test("Der Stoff der Arbeit ist dicht: zurückgezogenes Material fällt sichtbar 
   const zeile = page.getByRole("row", { name: new RegExp(`KS-Test ${RUN}`) });
   await expect(zeile).toContainText("1 Übung ohne Ausführ-Recht ausgelassen");
   await zeile.getByRole("button", { name: "Übungen & Vorbereiten" }).click();
-  await page.getByLabel(/^Vorbereitung \(Tage, leer = Standard/).fill("11");
+  await page.getByPlaceholder(/^Standard \d+$/).fill("11");
   await page.getByRole("button", { name: "Fenster speichern" }).click();
   await expect(page.getByText("Vorbereitung: 11 Tage.")).toBeVisible();
   await expect(zeile).toContainText("11 Tage");
@@ -85,7 +85,7 @@ test("Der Stoff der Arbeit ist dicht: zurückgezogenes Material fällt sichtbar 
   expect(loeschen.status()).toBe(409);
 
   // … und auf seinem Pfad steht nur die erlaubte Übung als Pflicht.
-  await page.context().clearCookies();
+  await abmelden(page);
   await sohnLogin(page, { id: String(childId), pin });
   await expect(page.locator(".pfad-zeile", { hasText: `KS-Eigen ${RUN}` })).toBeVisible();
   await expect(page.locator(".pfad-zeile", { hasText: fremdName })).toHaveCount(0);

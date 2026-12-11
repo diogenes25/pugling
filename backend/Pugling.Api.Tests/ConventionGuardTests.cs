@@ -1146,6 +1146,31 @@ public class ConventionGuardTests
         Assert.DoesNotContain(types, t => t.Name.Contains("TeacherLink", StringComparison.OrdinalIgnoreCase));
     }
 
+    /// <summary>
+    /// B-1581: every in-process host a test class takes as its fixture derives from <see cref="PuglingWebAppFactoryBase"/>.
+    /// A bare <c>WebApplicationFactory&lt;Program&gt;</c> falls back to <c>appsettings.json</c> and migrates and writes a
+    /// <c>pugling.db</c> that outlives the run - no test turns red, a database breaks (B-1563 shipped one).
+    /// </summary>
+    [Fact]
+    public void Test_Hosts_Nehmen_Die_Wegwerf_Datenbank()
+    {
+        var fixtureInterfaces = new[] { typeof(IClassFixture<>), typeof(ICollectionFixture<>) };
+        var hosts = typeof(ConventionGuardTests).Assembly.GetTypes()
+            .SelectMany(t => t.GetInterfaces()
+                .Where(i => i.IsGenericType && fixtureInterfaces.Contains(i.GetGenericTypeDefinition()))
+                .Select(i => (Owner: t, Fixture: i.GetGenericArguments()[0])))
+            .Where(x => typeof(Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory<Program>).IsAssignableFrom(x.Fixture))
+            .ToList();
+        // Self-protection: the scan must see the ordinary host, or an empty scan would pass.
+        Assert.Contains(hosts, x => x.Fixture == typeof(PuglingWebAppFactory));
+
+        var bare = hosts.Where(x => !typeof(PuglingWebAppFactoryBase).IsAssignableFrom(x.Fixture))
+            .Select(x => $"{x.Owner.Name} takes {x.Fixture.Name} as its fixture - use PuglingWebAppFactory (or a class "
+                + "derived from PuglingWebAppFactoryBase), else the run writes to the pugling.db of appsettings.json.")
+            .ToList();
+        Assert.True(bare.Count == 0, string.Join(Environment.NewLine, bare));
+    }
+
     /// <summary>Repo root: upward from <see cref="AppContext.BaseDirectory"/> until <c>backend</c>+<c>docs</c> or <c>.git</c>.</summary>
     private static string RepoRoot()
     {

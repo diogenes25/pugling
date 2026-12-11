@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Pugling.Api.Data;
@@ -41,13 +42,14 @@ public sealed record ClassTestPrepSummary(int? CardsPerDay, string? BlockedReaso
 /// The preparation duty before a class test (B-752): in the window before a planned test, every exercise of its bundle
 /// becomes a daily duty in the child's active plan of the test's subject, ending the day before the test. Reconciled on
 /// the child's login (and before a purchase), right before the penalty settlement, and when the supervisor plans or changes
-/// the test or its bundle - never on a GET and never by a job.
+/// the test or its bundle - never on a GET. The one job that reconciles is the <c>DailyPlanTimer</c> in its enforcing mode,
+/// before it plans a child's day.
 /// Idempotent: a test is started once (<see cref="Klassenarbeit.PrepStartedOn"/>, the bundle is frozen then), and a
 /// position knows the test it was made for (<see cref="PlanPosition.SourceKlassenarbeitId"/>).
 /// </summary>
 public class ClassTestPrepService(PuglingDbContext db, ExerciseContentResolver content, ExerciseTypeRegistry types,
     TimeProvider time, LearningDay learningDay, IOptions<ClassTestPrepOptions> options, PositionProgressService progress,
-    PositionPlayService play)
+    PositionPlayService play, ILogger<ClassTestPrepService> logger)
 {
     /// <summary>Upper bound of a test's own window - beyond it a typo, not a setting (the supervisor's form uses the same).</summary>
     public const int MaxWindowDays = 60;
@@ -88,6 +90,29 @@ public class ClassTestPrepService(PuglingDbContext db, ExerciseContentResolver c
     private async Task<List<int>> InPlanAsync(StudyPlan? plan, CancellationToken ct) =>
         plan is null ? [] : await db.PlanPositions.Where(p => p.StudyPlanId == plan.Id).Select(p => p.ExerciseId).ToListAsync(ct);
 
+    /// <summary>
+    /// What the rows of one list share (B-1575): the active plan per child and subject, and the exercises in it. Read-only
+    /// within one call - nothing between two rows writes a plan.
+    /// </summary>
+    private sealed class SummaryLookup
+    {
+        public Dictionary<(int ChildId, int? SubjectId), StudyPlan?> Plans { get; } = [];
+        public Dictionary<int, List<int>> InPlan { get; } = [];
+    }
+
+    private async Task<StudyPlan?> PlanForAsync(Klassenarbeit k, SummaryLookup lookup, CancellationToken ct)
+    {
+        if (lookup.Plans.TryGetValue((k.ChildId, k.SubjectId), out var plan)) return plan;
+        return lookup.Plans[(k.ChildId, k.SubjectId)] = await PlanForAsync(k, ct);
+    }
+
+    private async Task<List<int>> InPlanAsync(StudyPlan? plan, SummaryLookup lookup, CancellationToken ct)
+    {
+        if (plan is null) return [];
+        if (lookup.InPlan.TryGetValue(plan.Id, out var ids)) return ids;
+        return lookup.InPlan[plan.Id] = await InPlanAsync(plan, ct);
+    }
+
     // ---- Dose ----
 
     /// <summary>A bundle exercise as the duty plays it: its card count and whether it takes a daily dose.</summary>
@@ -95,12 +120,31 @@ public class ClassTestPrepService(PuglingDbContext db, ExerciseContentResolver c
 
     private async Task<Candidate> CandidateOfAsync(Exercise exercise, CancellationToken ct)
     {
-        var cards = (await content.ItemsOfAsync(exercise, null, ct)).Count;
-        // A daily dose needs the Leitner box and an order of the cards; a set-graded exercise accepts any entry of the round.
-        var takesDose = exercise.DefaultUseLeitner
-            && types.ByKey(exercise.Type)?.GradesAsSet(PositionPlayService.ConfigOf(exercise)) != true;
-        return new Candidate(exercise, cards, takesDose);
+        try
+        {
+            var cards = (await content.ItemsOfAsync(exercise, null, ct)).Count;
+            // A daily dose needs the Leitner box and an order of the cards; a set-graded exercise accepts any entry of the round.
+            var takesDose = exercise.DefaultUseLeitner
+                && types.ByKey(exercise.Type)?.GradesAsSet(PositionPlayService.ConfigOf(exercise)) != true;
+            return new Candidate(exercise, cards, takesDose);
+        }
+        catch (JsonException e)
+        {
+            // B-1573: the duty runs inside the child's login and purchase. An unreadable config is a data error of this one
+            // exercise; it counts as empty (no duty, like an exercise without contents) instead of failing the login.
+            logger.LogWarning(e, "Exercise {ExerciseId} has an unreadable config; left out of the class-test preparation.",
+                exercise.Id);
+            return new Candidate(exercise, 0, false);
+        }
     }
+
+    /// <summary>
+    /// The days a start on <paramref name="today"/> doses over (B-1571): the days left to the test, at most the window. Before
+    /// the window that is the window itself - the dose of its first day, when the duty starts. The start and the
+    /// supervisor's preview both read it, so the list shows what the child gets.
+    /// </summary>
+    private int DoseDays(Klassenarbeit k, DateOnly today) =>
+        Math.Min(WindowOf(k), k.ScheduledDate.DayNumber - today.DayNumber);
 
     /// <summary>
     /// The daily cards of one exercise over <paramref name="days"/> days (decision 6): with a daily dose
@@ -128,16 +172,33 @@ public class ClassTestPrepService(PuglingDbContext db, ExerciseContentResolver c
     /// the test day on nothing is owed.
     /// </para>
     /// </summary>
-    public async Task<ClassTestPrepSummary> SummaryAsync(Klassenarbeit k, DateOnly today, CancellationToken ct)
+    public Task<ClassTestPrepSummary> SummaryAsync(Klassenarbeit k, DateOnly today, CancellationToken ct) =>
+        SummaryAsync(k, today, new SummaryLookup(), ct);
+
+    /// <summary>
+    /// <see cref="SummaryAsync(Klassenarbeit, DateOnly, CancellationToken)"/> for every row of a list, in its order. The
+    /// rows share the plan and its exercises per subject (B-1575), so a list of N tests in one subject reads them once.
+    /// </summary>
+    public async Task<List<ClassTestPrepSummary>> SummariesAsync(IEnumerable<Klassenarbeit> tests, DateOnly today,
+        CancellationToken ct)
+    {
+        var lookup = new SummaryLookup();
+        var summaries = new List<ClassTestPrepSummary>();
+        foreach (var k in tests) summaries.Add(await SummaryAsync(k, today, lookup, ct));
+        return summaries;
+    }
+
+    private async Task<ClassTestPrepSummary> SummaryAsync(Klassenarbeit k, DateOnly today, SummaryLookup lookup,
+        CancellationToken ct)
     {
         if (k.Status != KlassenarbeitStatus.Planned || WindowOf(k) <= 0) return new(null, null, 0);
-        var plan = await PlanForAsync(k, ct);
+        var plan = await PlanForAsync(k, lookup, ct);
         var blocked = k.SubjectId is null ? ClassTestPrepBlockReasons.NoSubject
             : plan is null ? ClassTestPrepBlockReasons.NoActivePlan : null;
         if (today >= k.ScheduledDate) return new(null, blocked, 0);
 
         var bundle = await ClassTestBundle.ExerciseIdsAsync(db, [k.Id], ct);
-        var inPlan = await InPlanAsync(plan, ct);
+        var inPlan = await InPlanAsync(plan, lookup, ct);
         var leftOut = await LeftOutAsync(k, bundle, inPlan, ct);
         // After the start the hint counts only what a grant still pulls in (B-947): the start's snapshot. Anything that
         // joined the frozen bundle later would never become a duty, so the hint must not advise a grant for it.
@@ -158,7 +219,7 @@ public class ClassTestPrepService(PuglingDbContext db, ExerciseContentResolver c
             sum += play.PoolSize(p, today, (await play.ItemsOfAsync(p, today, ct: ct)).Count);
         }
         if (k.PrepStartedOn is null)
-            foreach (var c in await NewCandidatesAsync(k, bundle, inPlan, ct)) sum += DailyCards(c, WindowOf(k));
+            foreach (var c in await NewCandidatesAsync(k, bundle, inPlan, ct)) sum += DailyCards(c, DoseDays(k, today));
         return new(sum, blocked, notExecutable);
     }
 
@@ -247,6 +308,34 @@ public class ClassTestPrepService(PuglingDbContext db, ExerciseContentResolver c
     }
 
     /// <summary>
+    /// Hands the running preparation positions of a test about to be deleted to the started test that covers them now
+    /// (B-1572): the delete sets their link to null, and an unlinked position is never reconciled again - a later cancel of
+    /// the covering test would leave it running to the old end. The covering test is the one that sets the end (latest
+    /// date). Call it after the deleted test's own reconcile; does not save.
+    /// </summary>
+    public async Task HandOverAsync(Klassenarbeit deleted, DateOnly today, CancellationToken ct)
+    {
+        var positions = await db.PlanPositions.Include(p => p.StudyPlan)
+            .Where(p => p.SourceKlassenarbeitId == deleted.Id && p.Cadence == GoalCadence.Daily
+                && (p.DutyUntil == null || p.DutyUntil >= today))
+            .ToListAsync(ct);
+        if (positions.Count == 0) return;
+
+        var started = (await db.Klassenarbeiten
+                .Where(k => k.ChildId == deleted.ChildId && k.Id != deleted.Id && k.Status == KlassenarbeitStatus.Planned
+                    && k.PrepStartedOn != null && k.ScheduledDate > today)
+                .OrderByDescending(k => k.ScheduledDate).ThenBy(k => k.Id)
+                .ToListAsync(ct))
+            .Where(k => InWindow(k, today)).ToList();
+        var bundles = new Dictionary<int, List<int>>();
+        foreach (var k in started) bundles[k.Id] = await ClassTestBundle.ExerciseIdsAsync(db, [k.Id], ct);
+        foreach (var pos in positions)
+            if (started.FirstOrDefault(k => k.SubjectId == pos.StudyPlan!.SubjectId && bundles[k.Id].Contains(pos.ExerciseId))
+                is { } covering)
+                pos.SourceKlassenarbeitId = covering.Id;
+    }
+
+    /// <summary>
     /// Makes a duty of the exercises the start left out for lack of an execute permission once a grant arrives (B-947):
     /// only those of the start's snapshot, only while still in the bundle, executable and not in the plan - the sink
     /// <see cref="NewCandidatesAsync"/> decides the last three. Owing from today, like a start on this day.
@@ -266,7 +355,8 @@ public class ClassTestPrepService(PuglingDbContext db, ExerciseContentResolver c
             .ExecuteUpdateAsync(s => s.SetProperty(x => x.PrepLeftOutExerciseIds, remaining), ct);
         if (claimed == 0) return;
         k.PrepLeftOutExerciseIds = remaining;
-        var made = await db.PlanPositions.CountAsync(p => p.SourceKlassenarbeitId == k.Id, ct);
+        // Only this plan's: after a subject change the closed positions in the old subject's plan still name the test (B-1572).
+        var made = await db.PlanPositions.CountAsync(p => p.SourceKlassenarbeitId == k.Id && p.StudyPlanId == plan.Id, ct);
         // The start made nothing (its exercises were all in the plan already): these are the test's first positions and
         // split the whole daily penalty exactly like a start.
         // Otherwise the running positions keep their penalty - a lowered share would change days not yet settled - and
@@ -312,7 +402,7 @@ public class ClassTestPrepService(PuglingDbContext db, ExerciseContentResolver c
         Func<int, int> penaltyOf, CancellationToken ct)
     {
         var now = time.GetUtcNow().UtcDateTime;
-        var days = k.ScheduledDate.DayNumber - today.DayNumber;
+        var days = DoseDays(k, today);
         var order = ((await db.PlanPositions.Where(p => p.StudyPlanId == plan.Id).MaxAsync(p => (int?)p.Order, ct)) ?? -1) + 1;
         for (var i = 0; i < candidates.Count; i++)
         {
@@ -350,24 +440,32 @@ public class ClassTestPrepService(PuglingDbContext db, ExerciseContentResolver c
     /// </summary>
     private async Task<bool> AlignSpansAsync(int childId, DateOnly today, List<Klassenarbeit> inWindow, CancellationToken ct)
     {
-        // Exercise and its prerequisites: closing judges "met today?" on the exercise the position plays (B-848).
-        var positions = await db.PlanPositions.Include(p => p.StudyPlan)
-            .Include(p => p.Exercise).ThenInclude(e => e!.Prerequisites)
-            .Where(p => p.SourceKlassenarbeitId != null && p.StudyPlan!.ChildId == childId && p.Cadence == GoalCadence.Daily)
-            .ToListAsync(ct);
-        if (positions.Count == 0) return false;
-
         var started = inWindow.Where(k => k.PrepStartedOn is not null).ToList();
         var bundles = new Dictionary<int, List<int>>();
         foreach (var k in started) bundles[k.Id] = await ClassTestBundle.ExerciseIdsAsync(db, [k.Id], ct);
+        var startedIds = started.Select(k => k.Id).ToList();
+        var bundled = bundles.Values.SelectMany(b => b).Distinct().ToList();
+
+        // Exercise and its prerequisites: closing judges "met today?" on the exercise the position plays (B-848).
+        // B-1575: an ended position is loaded only if a started test could cover it again (reopen, B-758) - the rest of a
+        // school year's ended preparation stays in the database.
+        var positions = await db.PlanPositions.Include(p => p.StudyPlan)
+            .Include(p => p.Exercise).ThenInclude(e => e!.Prerequisites)
+            .Where(p => p.SourceKlassenarbeitId != null && p.StudyPlan!.ChildId == childId && p.Cadence == GoalCadence.Daily
+                && (p.DutyUntil == null || p.DutyUntil >= today
+                    || startedIds.Contains(p.SourceKlassenarbeitId.Value) || bundled.Contains(p.ExerciseId)))
+            .ToListAsync(ct);
+        if (positions.Count == 0) return false;
 
         var changed = false;
         foreach (var pos in positions)
         {
             // Not filtered by execute permission (B-941): the position exists, and withdrawing stops only NEW assignments -
             // letting a running duty reach a later test of the same bundle assigns nothing new.
-            var covering = started.Where(k => k.Id == pos.SourceKlassenarbeitId
-                || (k.SubjectId == pos.StudyPlan!.SubjectId && bundles[k.Id].Contains(pos.ExerciseId))).ToList();
+            // Only a test of the plan's subject covers (B-1572): a test moved to another subject restarts there, and its
+            // old position must not keep running in the old subject's plan.
+            var covering = started.Where(k => k.SubjectId == pos.StudyPlan!.SubjectId
+                && (k.Id == pos.SourceKlassenarbeitId || bundles[k.Id].Contains(pos.ExerciseId))).ToList();
             if (covering.Count == 0)
             {
                 // Already over. A preparation duty without an end (its span cleared by a cadence switch) is still running and closes.
