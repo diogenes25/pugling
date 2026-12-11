@@ -57,6 +57,7 @@ test("Vater-Startseite: ein Kind mit Antworten, aber ohne Ziel, steht auf „dra
   await vaterLogin(page, { id: "1", pin: "0000" });
   const karte = page.getByRole("list", { name: "Kinder heute" }).getByRole("listitem").filter({ hasText: name });
   await expect(karte).toContainText("4 Antworten");
-  await expect(karte).toContainText("0 von 1");
+  // Seit B-1636 heißt die Zeile „Ziele heute 0/1“ (Tagesziele getrennt von den Wochenzielen).
+  await expect(karte).toContainText("Ziele heute 0/1");
   await expect(karte.locator(".pill")).toHaveText("dran");
 }, );

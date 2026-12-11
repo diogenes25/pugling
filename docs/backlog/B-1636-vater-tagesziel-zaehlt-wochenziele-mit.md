@@ -134,3 +134,7 @@ der Vater hält die Tageslast für größer, als sie ist. Dieselbe Klasse Fehler
   diese Woche 0 / 4“; `today` aller drei Kinder gleich `daily-overview`. Suite 3479/3479 grün (Release, vor den
   Review-Nacharbeiten), danach gezielt 22/22; Vitest 1914/1916 – die zwei roten (`MathText`, `ExerciseEditStufe`,
   nicht berührt) allein 7/7 grün, Last durch eine parallele Sitzung.
+- **2026-12-11** — Entgangen (gefunden im vollen E2E-Lauf von Sprint 205): `e2e/heute-dran-nach-antworten.spec.ts:60`
+  erwartete noch „0 von 1“; die Karte sagt seit diesem Umbau „Ziele heute 0/1“. Die Nachschau vom selben Tag las den
+  Diff, nicht die Specs, die den alten Text zusichern. Spec nachgezogen, grün (1/1). Eine Suche nach dem alten
+  Wortlaut (`.claude/scripts/old-phrases.py`) hätte es gefunden.
