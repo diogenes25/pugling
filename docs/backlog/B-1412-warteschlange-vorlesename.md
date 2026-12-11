@@ -12,6 +12,7 @@ quelle: docs/pm-sitzung-2026-12-03-b.md
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
+nachgeschaut: 2026-12-10
 wartet_auf: ""
 ---
 
@@ -35,3 +36,4 @@ WCAG *Label in Name*). Rot-Probe: `getByRole("link", { name: "Wörter 1, Englisc
 - **2026-12-03** — angelegt (Review-Fund zu B-220, Nachtlauf Spur b; Lauf nach Zähler > 5 beendet).
 - **2026-12-02** — ausformuliert, gegrillt (Defekt, autonom nach Freigabe 1: der Abschnitt „Was zu tun ist“ trägt die eine Reparatur), geschätzt (XS, frontend, keine Migration) und in-arbeit (Nachtlauf Spur b, Sprint 2).
 - **2026-12-02** — abgenommen (Nachtlauf Spur b, Sprint 2): `Warteschlange.test.tsx` „gibt dem Link einen Vorlesenamen mit Trennern“ (exakter Name); Mutante `.join(", ")` → `.join(" ")` (Warteschlange.tsx:82) → rot. Im Rollengang an der Kopie: „Unit 1 · Wörter Part B – London attractions, Englisch · + 16 Karten fällig · …“. Frontend-Re-Review ohne Fund ab 🟡.
+- **2026-12-10** — Nachschau (Nachtlauf d, Retro Sprint 1): `Warteschlange.tsx:161–163` setzt `aria-label` mit „, “; `Warteschlange.test.tsx:126` prüft den genauen Namen, M1 zeigt den Wächter dazu – kein Befund.

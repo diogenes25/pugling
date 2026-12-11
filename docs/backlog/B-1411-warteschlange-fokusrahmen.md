@@ -12,6 +12,7 @@ quelle: docs/pm-sitzung-2026-12-03-b.md
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
+nachgeschaut: 2026-12-10
 wartet_auf: ""
 ---
 
@@ -35,3 +36,4 @@ Tab-Taste auf der Startseite.
 - **2026-12-03** — angelegt (Review-Fund zu B-220, Nachtlauf Spur b; Lauf nach Zähler > 5 beendet).
 - **2026-12-02** — ausformuliert, gegrillt (Defekt, autonom nach Freigabe 1: der Abschnitt „Was zu tun ist“ trägt die eine Reparatur), geschätzt (XS, frontend, keine Migration) und in-arbeit (Nachtlauf Spur b, Sprint 2).
 - **2026-12-02** — abgenommen (Nachtlauf Spur b, Sprint 2): Rollengang an der Kopie: per Tab-Taste auf der Queue-Zeile `:focus-visible` = true, Rahmen `solid 2px rgb(234, 240, 255)` (gemessen per `getComputedStyle`). Kein Komponententest (happy-dom kennt `:focus-visible` nicht) – der Beleg ist die Messung im Browser. Frontend-Re-Review ohne Fund ab 🟡.
+- **2026-12-10** — Nachschau (Nachtlauf d, Retro Sprint 1): `index.css:956–957` trägt die Rahmen-Regel für `a.queue-eintrag:focus-visible`; ihr Entfernen macht den neuen Wächter rot (M2) – kein Befund.

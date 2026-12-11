@@ -12,6 +12,7 @@ quelle: docs/backlog/B-1415-warteschlange-kleinigkeiten.md
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
+nachgeschaut: 2026-12-10
 wartet_auf: ""
 ---
 
@@ -66,3 +67,4 @@ schmalen Zeilen; ein Kind braucht das Jahr bei Fristen der laufenden Woche nicht
 
   Grundlinie nach dem Zurückspielen grün. Alle AK tragen; **nicht** selbst abgenommen – die Orchestrierung nimmt nach dem Re-Review ab.
 - **2026-12-02** — abgenommen (Orchestrierung, Merge der Nachtläufe 2026-12-03). Mutantenprobe M1–M6 rot (f5fd29aa). Belege auf `merge-1203` (92eedda0): .NET-Suite 3164/3164 grün (Release, Exit 0), Vitest 1676/1676, `tsc -b` sauber, `dotnet format --verify-no-changes` sauber; `frontend-reviewer`/`pugling-reviewer` im Merge-Review und Re-Review. Rollengang: E2E `warteschlange`, `konto-waehrung-und-datum` grün (Teil von 10/10, Ports 5211/5181).
+- **2026-12-10** — Nachschau (Nachtlauf d, Retro Sprint 1): `arcadeDatum` (`datum.ts:75–84`) vergleicht das Jahr in der Anzeige-Zone mit `heuteImLerntag`; die fünf umgeschriebenen Tests prüfen nur „T.M.“, der neue Wächter meldet heute 0 – kein Befund.
