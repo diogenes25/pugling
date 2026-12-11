@@ -13,6 +13,7 @@ grund: ""
 ersetzt_durch: []
 entgangen_bei: []
 wartet_auf: ""
+nachgeschaut: 2026-12-11
 ---
 
 # B-1573 · Eine kaputte Übungs-Konfiguration im Bündel blockiert den Login des Kindes
@@ -69,3 +70,4 @@ Der Aufruf kommt über `ClassTestPrepService.cs:98` und `:158`. Der Login ruft `
 - **2026-12-11** — Rollengang Kopie `:5201`: Übung 188 im Bündel auf `{kaputt` gesetzt → Liste 200, PATCH ins Fenster 200, Login Testjunge 200, keine Position für die kaputte Übung; Konfiguration danach zurückgeschrieben.
 - **2026-12-11** — **abgenommen** (Sprint 1 Nachtlauf a): Commit `9fc932be`; Rollengang an der Kopie `:5201` (Vater + Sohn abgenommen, Creator Regressionszeuge), `pugling-reviewer` ohne Blocker (1 🟡 behoben), Mutanten nach der letzten Änderung alle belegt; volle Suite 3495 von 3496 grün – der eine rote Test (`DayPreviewTests`, UTC-Fenster, allein 5/5 grün) liegt außerhalb des Diffs → [B-1651](B-1651-tagesvorschau-test-kippt-um-utc-mitternacht.md).
 - **2026-12-11** — Rest aus dem Merge-Review (`pugling-reviewer`, 🟢): geschützt ist nur `JsonException` beim Start; eine Config `"null"` oder ein unbekannter Typschlüssel wirft womöglich anderes, und `SummaryAsync`/der B-848-Abschluss lesen die Config ohne diesen Schutz, wenn die Übung erst nach dem Start kaputtgeht. Für die AK genügt es; Warnung jetzt deutsch (Laufzeit-Diagnose).
+- **2026-12-11** — Nachschau (Nachtlauf a, [Protokoll](../pm-sitzung-2026-12-11-a.md)): `CandidateOfAsync` (`:123-139`) fängt `JsonException` und liefert 0 Karten; `NewCandidatesAsync` nimmt nur `Cards: > 0` (`:263`) – die kaputte Übung wird also keine Pflicht, die gesunde schon. Nicht abgedeckt (außerhalb der AKs, kein Fund): eine Übung, deren Konfiguration erst NACH dem Start bricht, liest die Vorschau über `play.ItemsOfAsync` der laufenden Position. Kein Befund.

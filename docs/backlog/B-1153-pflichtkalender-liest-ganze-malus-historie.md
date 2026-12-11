@@ -12,6 +12,7 @@ quelle: Merge-Review Nachtlauf Q+R (2026-11-29), Fund 6
 unverifiziert: false
 grund: ""
 ersetzt_durch: []
+wartet_auf: "Vater: Fragen 1–3 vom 2026-12-02 (Art, Zeitpunkt, Fenster)"
 ---
 
 # B-1153 · `DutyCalendar.ForChildAsync` liest die ganze Malus- und Tagesplan-Historie des Kindes
@@ -34,3 +35,8 @@ zeigt. Erst messen, wenn ein Kind einige Monate verbindlich geplant wurde.
   Selbstfreigabe. Fragen an den Vater: (1) `Aufräumen`? (2) jetzt oder erst nach Messung an echten Monaten mit scharfem
   Planer? (3) Fenster je Aufrufer – Abrechnung 14 Tage, Serie 45 Tage bzw. unbegrenzt in der Planübersicht, Zeitachse bis
   92 Tage, Verlauf über die ganze Planlaufzeit.
+- **2026-12-11** — Nachtlauf a ([Protokoll](../pm-sitzung-2026-12-11-a.md)): erneut **angehalten**, aus demselben Grund
+  (`art: Verbesserung` außerhalb der geschlossenen Liste; die Art umzuschreiben wäre Selbstfreigabe). Nachgeprüft:
+  `DutyCalendar.cs:27-38` lesen beide Abfragen weiter ohne Untergrenze; auf der Kopie der echten DB (Stand 2026-12-11)
+  sind `DailyPlans` leer, `DailyTaskPenalties` 0 Zeilen, alle vier Kinder `PlannerMode = Off` – es gibt nichts zu
+  messen. Die drei Fragen an den Vater vom 2026-12-02 bleiben offen.

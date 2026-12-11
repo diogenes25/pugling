@@ -13,6 +13,7 @@ grund: ""
 ersetzt_durch: []
 wartet_auf: ""
 entgangen_bei: B-1563
+nachgeschaut: 2026-12-11
 ---
 
 # B-1581 · `VorbereitungObenTests` schreiben in die Standard-`pugling.db` statt in eine Wegwerf-DB
@@ -57,3 +58,4 @@ Nicht in Spur b behoben: die Datei gehört zum Revier von Spur a (B-1563).
 - **2026-12-10** — gegrillt (autonom, Freigabe 1: `art` Defekt) und geschätzt im Nachtlauf a ([pm-sitzung-2026-12-10-a](../pm-sitzung-2026-12-10-a.md)); Ist-Stand am Code von `dea48efb` nachgeprüft.
 - **2026-12-11** — gebaut: `ConventionGuardTests.Test_Hosts_Nehmen_Die_Wegwerf_Datenbank` (`ConventionGuardTests.cs:1155`): jede `IClassFixture`/`ICollectionFixture`, die eine `WebApplicationFactory<Program>` ist, muss von `PuglingWebAppFactoryBase` erben; Selbstschutz gegen leeren Scan. Gemessen auf `dea48efb`: 0 Verstöße. Mutante `B-1581` (Fixture von `VorbereitungObenTests` zurück auf die nackte Factory) → rot. **Neues Tor als Story-AK** – im Abschlussbericht gesondert genannt.
 - **2026-12-11** — **abgenommen** (Sprint 1 Nachtlauf a): Commit `296cffcc`; Rollengang an der Kopie `:5201` (Vater + Sohn abgenommen, Creator Regressionszeuge), `pugling-reviewer` ohne Blocker (1 🟡 behoben), Mutanten nach der letzten Änderung alle belegt; volle Suite 3495 von 3496 grün – der eine rote Test (`DayPreviewTests`, UTC-Fenster, allein 5/5 grün) liegt außerhalb des Diffs → [B-1651](B-1651-tagesvorschau-test-kippt-um-utc-mitternacht.md).
+- **2026-12-11** — Nachschau (Nachtlauf a, [Protokoll](../pm-sitzung-2026-12-11-a.md)): `ConventionGuardTests.Test_Hosts_Nehmen_Die_Wegwerf_Datenbank` (`:1155-1172`) scannt `IClassFixture<>` und `ICollectionFixture<>`; ein Konstruktor-Parameter ohne eine der beiden löst xUnit nicht auf, die AK-Formulierung ist damit gedeckt. Selbstschutz (`Assert.Contains(... PuglingWebAppFactory)`) vorhanden. Ein `new WebApplicationFactory<Program>()` im Testrumpf fängt das Tor nicht – außerhalb der AK. Kein Befund.

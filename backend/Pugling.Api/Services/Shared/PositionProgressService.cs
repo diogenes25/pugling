@@ -599,9 +599,10 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
     /// <summary>
     /// Puts the positions that prepare a still-planned class test first, keeping the server's order within both groups
     /// (B-1563): the rehearsal stands on top of the day, and the child's "next" duty is the first open one of this list.
-    /// A position prepares a test when the preparation service (B-752) made it for one that is planned and still ahead,
-    /// or - the bundle was already in the plan, so B-752 made nothing and lets those positions carry the duty - when it
-    /// owes a daily duty today and its exercise is in the bundle of a test of its plan's subject whose window is open
+    /// A position prepares a test when the preparation service (B-752) made it for one that is planned and still ahead, of
+    /// its plan's subject, and it still carries its daily duty today (B-1650), or - the bundle was already in the plan, so
+    /// B-752 made nothing and lets those positions carry the duty - when it owes a daily duty today and its exercise is in
+    /// the bundle of a test of its plan's subject whose window is open
     /// (<see cref="PositionPlayService.ClassTestBundlesInWindowAsync"/>, the same reading as the learn engine's "new
     /// contents first"). Free and weekly positions are not lifted. A day without a class test is returned unchanged.
     /// </summary>
@@ -609,11 +610,15 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
         List<PositionStatus> positions, DateOnly day, CancellationToken ct)
     {
         if (positions.Count == 0) return positions;
-        var ids = positions.Select(p => p.PositionId).ToList();
+        // B-1650: a made position keeps naming its test after its duty closed (window left, subject changed, B-1572); only
+        // one that still carries its daily duty today, in its plan's subject, prepares it. Not gated on OwesDuty like the
+        // bundle half: the rehearsal on a Sunday before the test stays on top.
+        var ids = positions.Where(p => IsDailyDuty(p.Cadence)).Select(p => p.PositionId).ToList();
         var made = (await db.PlanPositions.AsNoTracking()
             .Where(p => ids.Contains(p.Id) && p.SourceKlassenarbeitId != null)
-            .Join(db.Klassenarbeiten, p => p.SourceKlassenarbeitId, k => k.Id, (p, k) => new { p.Id, k.Status, k.ScheduledDate })
-            .Where(x => x.Status == KlassenarbeitStatus.Planned && x.ScheduledDate > day)
+            .Join(db.Klassenarbeiten, p => p.SourceKlassenarbeitId, k => k.Id,
+                (p, k) => new { p.Id, k.Status, k.ScheduledDate, k.SubjectId, PlanSubjectId = p.StudyPlan!.SubjectId })
+            .Where(x => x.Status == KlassenarbeitStatus.Planned && x.ScheduledDate > day && x.SubjectId == x.PlanSubjectId)
             .Select(x => x.Id)
             .ToListAsync(ct)).ToHashSet();
 
