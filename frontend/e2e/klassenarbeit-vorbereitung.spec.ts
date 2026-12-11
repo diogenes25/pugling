@@ -1,6 +1,6 @@
 import { test, expect, type APIRequestContext } from "@playwright/test";
 import { lerntagIn } from "../src/lib/datum";
-import { sohnLogin, vaterLogin } from "./helpers";
+import { abmelden, sohnLogin, vaterLogin } from "./helpers";
 
 /*
  * B-752/B-757/B-758 – der Rollengang des Vaters und des Sohns: der Vater plant im Klassenarbeiten-Dialog eine Arbeit mit
@@ -48,7 +48,7 @@ test("Vater stellt das Fenster ein, sieht die Last, das Kind findet die Pflicht 
   await page.getByLabel("Titel (Pflicht)").fill(`Vokabeltest ${RUN}`);
   await page.getByTitle("Fach").selectOption({ label: fach });
   await page.getByLabel("Termin (Pflicht)").fill(iso(10));
-  await page.getByLabel("Vorbereitung (Tage)").fill("12");
+  await page.getByLabel("Vorbereitung (Tage)", { exact: true }).fill("12");
   await page.getByRole("button", { name: "Planen" }).click();
   const zeile = page.getByRole("row", { name: new RegExp(`Vokabeltest ${RUN}`) });
   await expect(zeile).toBeVisible();
@@ -72,7 +72,7 @@ test("Vater stellt das Fenster ein, sieht die Last, das Kind findet die Pflicht 
   await expect(page.getByRole("row", { name: new RegExp(`Ohne Plan ${RUN}`) })).toContainText("kein aktiver Plan im Fach");
 
   // Der Sohn meldet sich an: der Abgleich legt die Pflicht an, sie steht als Knoten auf seinem Pfad.
-  await page.context().clearCookies();
+  await abmelden(page);
   await sohnLogin(page, { id: String(childId), pin });
   await expect(page.locator(".pfad-zeile", { hasText: titel })).toBeVisible();
   await expect(page.getByRole("region", { name: "Nächste Klassenarbeit" })).toContainText(`Vokabeltest ${RUN}`);

@@ -134,7 +134,7 @@ describe("Vorbereitungs-Fenster (B-757)", () => {
   it("zeigt den gespeicherten Wert, speichert eine Zahl und setzt leer auf den Standard zurück", async () => {
     const aendern = vi.spyOn(api, "updateClassTest").mockResolvedValue({} as never);
     render(<AuthProvider><FensterEditor k={arbeit({ prepWindowDays: 5 })} onSaved={() => {}} /></AuthProvider>);
-    const feld = screen.getByLabelText("Vorbereitung (Tage, leer = Standard 7)") as HTMLInputElement;
+    const feld = screen.getByPlaceholderText("Standard 7") as HTMLInputElement;
     expect(feld.value).toBe("5");
     fireEvent.change(feld, { target: { value: "3" } });
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Fenster speichern" })); });
@@ -172,7 +172,7 @@ describe("Vorbereitungs-Fenster (B-757)", () => {
     render(<AuthProvider><ClassTestManager childId={1} /></AuthProvider>);
     await act(async () => {});
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Übungen & Vorbereiten" })); });
-    fireEvent.change(screen.getByLabelText("Vorbereitung (Tage, leer = Standard 7)"), { target: { value: "3" } });
+    fireEvent.change(screen.getByPlaceholderText("Standard 7"), { target: { value: "3" } });
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Fenster speichern" })); });
     await act(async () => {});
     expect(detail).toHaveBeenCalledTimes(2); // das Neuladen ist wirklich passiert
@@ -291,5 +291,72 @@ describe("Prognose neben der Note (B-746)", () => {
     expect(abstandText(3.75 - 3)).toBe("0,8 schlechter");
     expect(prognoseAbstand(null, 3)).toBeNull();
     expect(prognoseAbstand(2, null)).toBeNull();
+  });
+});
+
+/*
+ * B-1576: dieselbe Einstellung heißt überall gleich, wird überall gleich geprüft und ist nur bei geplanten Arbeiten
+ * änderbar. Je Fall steht, welche Änderung ihn rot macht.
+ */
+describe("Vorbereitungs-Fenster aufgeräumt (B-1576)", () => {
+  afterEach(() => vi.restoreAllMocks());
+  const arbeit = (over: Partial<KlassenarbeitResponse>): KlassenarbeitResponse => ({
+    id: 5, childId: 1, subjectId: 3, subjectName: "Englisch", title: "Vokabeltest", topic: null, scheduledDate: "2026-12-01",
+    status: "Planned", grade: null, gradeComment: null, directExerciseCount: 2, tags: [], createdAt: "2026-11-23T10:00:00Z",
+    prepWindowDays: null, prepWindowDefault: 7, prepCardsPerDay: 4, prepBlockedReason: null, prepNotExecutableCount: 0, ...over,
+  } as KlassenarbeitResponse);
+  async function mitDetail(k: KlassenarbeitResponse) {
+    vi.spyOn(api, "classTests").mockResolvedValue({ items: [k], total: 1 } as never);
+    vi.spyOn(api, "subjects").mockResolvedValue([]);
+    vi.spyOn(api, "classTestRepeat").mockResolvedValue({ minBadGrade: 4, sources: [] } as never);
+    vi.spyOn(api, "classTestReadiness").mockResolvedValue(null as never);
+    vi.spyOn(api, "classTestPractice").mockResolvedValue({ daysUntil: 7, exercises: [] } as never);
+    vi.spyOn(api, "searchExercises").mockResolvedValue({ items: [], total: 0 } as never);
+    vi.spyOn(api, "classTest").mockResolvedValue({ klassenarbeit: k, assignedExercises: [] } as never);
+    render(<AuthProvider><ClassTestManager childId={1} /></AuthProvider>);
+    await act(async () => {});
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Übungen & Vorbereiten" })); });
+  }
+
+  // AK 1, Beschriftung. Rot, wenn eines der Felder wieder anders heißt oder sein ⓘ verliert.
+  it("beide Felder heißen gleich und tragen dieselbe Feldhilfe", async () => {
+    await mitDetail(arbeit({}));
+    expect(screen.getAllByLabelText("Vorbereitung (Tage)")).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: "Erklärung zu „Vorbereitungs-Fenster\"" })).toHaveLength(2);
+    // Den Standard nennt der Platzhalter des Editors – die Information der alten Beschriftung bleibt sichtbar.
+    expect(screen.getByPlaceholderText("Standard 7")).toBeTruthy();
+  });
+
+  // AK 1, Prüfung. Rot, wenn das Anlege-Formular außerhalb 0–60 planen lässt oder 0 bzw. 60 sperrt.
+  it("das Anlege-Formular prüft den Bereich wie der Editor", async () => {
+    vi.spyOn(api, "classTests").mockResolvedValue({ items: [], total: 0 } as never);
+    vi.spyOn(api, "subjects").mockResolvedValue([]);
+    vi.spyOn(api, "classTestRepeat").mockResolvedValue({ minBadGrade: 4, sources: [] } as never);
+    const anlegen = vi.spyOn(api, "createClassTest").mockResolvedValue({} as never);
+    render(<AuthProvider><ClassTestManager childId={1} /></AuthProvider>);
+    await act(async () => {});
+    fireEvent.change(screen.getByLabelText("Titel (Pflicht)"), { target: { value: "Vokabeltest" } });
+    fireEvent.change(screen.getByLabelText("Termin (Pflicht)"), { target: { value: "2026-12-01" } });
+    const planen = screen.getByRole("button", { name: "Planen" }) as HTMLButtonElement;
+    for (const [wert, gesperrt] of [["61", true], ["-1", true], ["60", false], ["0", false], ["", false]] as const) {
+      fireEvent.change(screen.getByLabelText("Vorbereitung (Tage)"), { target: { value: wert } });
+      expect(planen.disabled, `Fenster „${wert}"`).toBe(gesperrt);
+    }
+    // Enter im Feld umgeht den Knopf: auch dann geht nichts hinaus.
+    fireEvent.change(screen.getByLabelText("Vorbereitung (Tage)"), { target: { value: "61" } });
+    await act(async () => { fireEvent.submit(planen.form!); });
+    expect(anlegen).not.toHaveBeenCalled();
+  });
+
+  // AK 2. Rot, wenn die Detailkarte den Editor wieder ohne Statusprüfung zeigt.
+  it.each(["Written", "Cancelled"] as const)("bei Status %s gibt es keinen Fenster-Editor", async (status) => {
+    await mitDetail(arbeit({ status, grade: status === "Written" ? 2 : null }));
+    expect(screen.queryByRole("button", { name: "Fenster speichern" })).toBeNull();
+  });
+
+  // Gegenprobe zu AK 2. Rot, wenn die Statusprüfung den Editor auch bei geplanten Arbeiten verschluckt.
+  it("bei einer geplanten Arbeit steht der Editor", async () => {
+    await mitDetail(arbeit({}));
+    expect(screen.getByRole("button", { name: "Fenster speichern" })).toBeTruthy();
   });
 });
