@@ -13,6 +13,7 @@ grund: ""
 ersetzt_durch: []
 entgangen_bei: [B-223]
 wartet_auf: ""
+nachgeschaut: 2026-12-11
 ---
 
 # B-1542 · Tipp-Abruf: zwei seltene Ränder (Doppelabruf auf frischer Karte, Karte zweimal in der Runde)
