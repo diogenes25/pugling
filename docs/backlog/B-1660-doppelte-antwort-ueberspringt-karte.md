@@ -31,3 +31,9 @@ erreichbar also über einen zweiten Tab oder ein Offline-Bündel. Vor der Entsch
 
 - **2026-12-10** — angelegt in Spur b ([Protokoll](../pm-sitzung-2026-12-10-b.md)) aus dem Review von B-1601; nicht in
   B-1601 behoben: das Sprint-Ziel (kein 500) ist ohne diese Frage erfüllt, und das Verhalten bestand vorher schon.
+- **2026-12-11** — Spur b ([Protokoll](../pm-sitzung-2026-12-11-b.md)), beim Bau von [B-1691](B-1691-test-antwort-auf-frischer-karte-doppelt.md):
+  der **Abschlusstest** hat dieselbe Frage. `PositionTestsController.Answer` beantwortet immer die Frage unter dem Cursor
+  (`AnswerDto.ItemIndex` wird nicht gelesen); eine doppelt geschickte Antwort beantwortet nacheinander also die **nächste**
+  Frage (meist falsch). Gemessen in `TestAntwortWettlaufTests`: zwei gleichzeitige Antworten enden teils mit Cursor 1 und 2,
+  teils beide mit Cursor 1 (die zweite las den Versuch vor dem Speichern des ersten und beantwortete dieselbe Frage noch
+  einmal). Nicht entschieden – gehört zu dieser Frage.

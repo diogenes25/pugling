@@ -290,6 +290,22 @@ public class PositionTestsController(PuglingDbContext db, PositionPlayService pl
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<AnswerAck>> Answer(int planId, int positionId, int attemptId, AnswerDto dto, CancellationToken ct = default)
     {
+        // B-1691: the first answer to a cold word creates its progress row. Two at once stand on the same question and both
+        // add it; the loser is worked out again from the stored state, as if it had come right after the winner - the same
+        // as an answer sent twice in a row. Once: a retry that loses again is a 500.
+        if (await AnswerOnceAsync(planId, positionId, attemptId, dto, ct) is { } answered) return answered;
+        db.ChangeTracker.Clear();
+        return await AnswerOnceAsync(planId, positionId, attemptId, dto, ct)
+            ?? throw new InvalidOperationException("Testantwort verlor das Einfügen zweimal in Folge.", lostSave);
+    }
+
+    /// <summary>The save error of the last lost attempt, the inner exception when the retry loses too.</summary>
+    private DbUpdateException? lostSave;
+
+    /// <summary>One attempt at <see cref="Answer"/>: <c>null</c> when its save lost a concurrent insert (<see cref="SaveRace"/>).</summary>
+    private async Task<ActionResult<AnswerAck>?> AnswerOnceAsync(int planId, int positionId, int attemptId, AnswerDto dto,
+        CancellationToken ct)
+    {
         var attempt = await LoadAttempt(planId, positionId, attemptId, ct);
         if (attempt is null) return NotFound();
         if (attempt.CompletedAt is not null) return this.ProblemWithCode(ApiErrors.TestAlreadySubmitted, "The test has already been submitted.");
@@ -347,7 +363,7 @@ public class PositionTestsController(PuglingDbContext db, PositionPlayService pl
             cursor++;
         }
         attempt.Cursor = PositionPlayService.SkipRemoved(attempt.Order, cursor, items.Count);
-        await db.SaveChangesAsync(ct);
+        if ((lostSave = await SaveRace.TrySaveAsync(db, ct)) is not null) return null;
         return new AnswerAck(attempt.Cursor >= attempt.Order.Count, attempt.Cursor, attempt.TotalItems);
     }
 
