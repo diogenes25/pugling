@@ -151,7 +151,8 @@ Index vor dem Lauf: Nachgeschaut 642 von 746.
   [B-1494](backlog/B-1494-wortgrenze-tests-ohne-rollenfall.md).
 - **Angehalten:** [B-1639](backlog/B-1639-serie-zaehlt-erledigte-nacharbeit-am-planertag.md) (`ausformuliert`,
   `wartet_auf` Vater). **Neu:** [B-1660](backlog/B-1660-doppelte-antwort-ueberspringt-karte.md) (`Frage`, `idee`).
-- **Branch:** `claude/nachtlauf-2026-12-10-b-734aa1`, ungepusht, nicht nach `main` gemergt; letzter Commit siehe `git log`.
+- **Branch:** `claude/nachtlauf-2026-12-10-b-734aa1`, ungepusht, nicht nach `main` gemergt;
+  Story-Commits `ee134bdc` (B-1601), `9238efe1` (B-1602), `1a4bda34` (B-1591), `0153f180` (B-1494), Protokoll `8e87c0ab` und dieser Nachtrag.
 - **Tests:** volle Suite `dotnet test Pugling.sln -c Release` vor den 🟢-Nachbesserungen 3484/3484 (`exit=0`); Endstand
   3483/3484 – `ContractDocumentTests.Vertragsdokument_TraegtKeinQuelltextFormat` lief unter der Last von vier Spuren nach
   3 min in ein `TaskCanceled` beim Abruf des Vertragsdokuments, allein wiederholt 3/3 grün (`exit=0`); der Diff berührt das
