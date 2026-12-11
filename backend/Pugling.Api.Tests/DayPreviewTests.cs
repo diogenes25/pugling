@@ -12,11 +12,18 @@ namespace Pugling.Api.Tests;
 /// </summary>
 public class DayPreviewTests(SchoolWebAppFactory host) : IClassFixture<SchoolWebAppFactory>
 {
-    // A property, not a field: a run across midnight would otherwise compare against yesterday's tomorrow.
-    private static DateOnly Tomorrow => DateOnly.FromDateTime(DateTime.UtcNow).AddDays(1);
-
+    // B-1651: the test and the server read one frozen instant. On the wall clock a case that ran across UTC midnight
+    // entered its lessons for one "tomorrow" and asked the server on the next (expected 3 lessons, got 1).
+    private readonly SchoolWebAppFactory _host = Frozen(host);
     private readonly FakeWebUntisConnector _fake = host.Fake.Reset();
-    private readonly SchoolWebAppFactory _host = host;
+
+    private DateOnly Tomorrow => DateOnly.FromDateTime(_host.Clock.GetUtcNow().UtcDateTime).AddDays(1);
+
+    private static SchoolWebAppFactory Frozen(SchoolWebAppFactory host)
+    {
+        host.Clock.FreezeNow();
+        return host;
+    }
 
     private static string Preview(int childId) => $"/api/v1/student/children/{childId}/day-preview";
     private static string Timetable(int childId) => $"/api/v1/supervisor/children/{childId}/timetable";

@@ -13,6 +13,7 @@ grund: ""
 ersetzt_durch: []
 entgangen_bei: []
 wartet_auf: ""
+nachgeschaut: 2026-12-11
 ---
 
 # B-1571 · Vorschau und Start der Vorbereitung rechnen die Tagesdosis verschieden
@@ -63,3 +64,4 @@ ceil(n/7) Karten und verlangt danach ceil(n/3).
 - **2026-12-11** — gebaut: `ClassTestPrepService.DoseDays` = min(Fenster, Resttage), gelesen von Vorschau (`SummaryAsync`) und `AddPositionsAsync`. AK 1 → `VorbereitungsRaenderTests.cs:104`, Mutante `B-1571-a` (Vorschau wieder `WindowOf`) → rot. AK 2 (vor dem Fenster) → `VorbereitungsRaenderTests.cs:125` (vor dem Fix schon grün, hält das Bestehende), Mutante `B-1571-b` (nur Resttage) → rot.
 - **2026-12-11** — Rollengang Kopie `:5201`: Friedrichs echte Mathe-Arbeit (16.12., Bündel schon im Plan 19) zeigt vor und nach dem Start beim Login 4 Karten/Tag; der Start legte keine Position an (alles im Plan). Der Fall „Plan nach der Arbeit“ ist im Integrationstest belegt, nicht an echten Daten.
 - **2026-12-11** — **abgenommen** (Sprint 1 Nachtlauf a): Commit `9fc932be`; Rollengang an der Kopie `:5201` (Vater + Sohn abgenommen, Creator Regressionszeuge), `pugling-reviewer` ohne Blocker (1 🟡 behoben), Mutanten nach der letzten Änderung alle belegt; volle Suite 3495 von 3496 grün – der eine rote Test (`DayPreviewTests`, UTC-Fenster, allein 5/5 grün) liegt außerhalb des Diffs → [B-1651](B-1651-tagesvorschau-test-kippt-um-utc-mitternacht.md).
+- **2026-12-11** — Nachschau (Nachtlauf a, [Protokoll](../pm-sitzung-2026-12-11-a.md)): `DoseDays` (`ClassTestPrepService.cs:150`) liest Vorschau (`SummaryAsync`) und Start (`AddPositionsAsync`) gleich; der Divisor bleibt ≥ 1, weil die Vorschau bei `today >= ScheduledDate` vorher zurückkehrt und der Start nur im Fenster (`InWindow`: `today < ScheduledDate`, `:75-80`) läuft; `DailyCards` hat zusätzlich `Math.Max(1, days)` (`:154`). Kein Befund.

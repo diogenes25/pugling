@@ -13,6 +13,7 @@ grund: ""
 ersetzt_durch: []
 entgangen_bei: []
 wartet_auf: ""
+nachgeschaut: 2026-12-11
 ---
 
 # B-1575 · Klassenarbeits-Liste und Login-Abgleich: Abfragen sparen
@@ -69,3 +70,4 @@ Arbeiten und Übungen wachsen, damit die Seite auch mit einem Schuljahr voller A
 - **2026-12-11** — gebaut: `AlignSpansAsync` lädt die Bündel zuerst und filtert in der DB „läuft noch oder Quelle gestartet oder Übung im gestarteten Bündel“; Liste über `SummariesAsync` mit geteiltem Plan-/Plan-Übungs-Cache; Klassenkommentar nennt den `DailyPlanTimer`. Rote Probe entfällt (Aufräumen, das Verhalten bleibt); belegt durch Mutanten:
 - **2026-12-11** — AK 2 → `VorbereitungsAbfragenTests.cs:94` (vier Arbeiten eines Fachs, eine Plan-Abfrage), Mutante `B-1575-cache` → rot. AK 1 → `VorbereitungsAbfragenTests.cs:108` (beide Hälften der Spannen-Bedingung im SQL; nach Review-🟢 3 verschärft, ohne Zählung), Mutante `B-1575-filter` → rot. Wiederöffnen (B-758) über die Bündel-Klausel `VorbereitungsAbfragenTests.cs:125`, Mutante `B-1575-buendel` → rot; über die Quell-Klausel `VorbereitungsAbfragenTests.cs:145`, Mutante `B-1575-quelle` → rot. AK 3: Kommentar am Code (`ClassTestPrepService.cs:44`). Gemessen ist die Abfragezahl der Liste, nicht ihre Dauer.
 - **2026-12-11** — **abgenommen** (Sprint 1 Nachtlauf a): Commit `9fc932be`; Rollengang an der Kopie `:5201` (Vater + Sohn abgenommen, Creator Regressionszeuge), `pugling-reviewer` ohne Blocker (1 🟡 behoben), Mutanten nach der letzten Änderung alle belegt; volle Suite 3495 von 3496 grün – der eine rote Test (`DayPreviewTests`, UTC-Fenster, allein 5/5 grün) liegt außerhalb des Diffs → [B-1651](B-1651-tagesvorschau-test-kippt-um-utc-mitternacht.md).
+- **2026-12-11** — Nachschau (Nachtlauf a, [Protokoll](../pm-sitzung-2026-12-11-a.md)): Filter des Abgleichs (`AlignSpansAsync`) gegen das Wiederöffnen gerechnet: eine geschlossene Position kann nur eine gestartete Arbeit des eigenen Fachs wieder decken, und die enthält entweder ihre Quelle (`startedIds`) oder ihre Übung im Bündel (`bundled`) – beide Glieder stehen im Filter. `SummaryLookup` ist nur innerhalb einer Liste gültig, zwischen den Zeilen schreibt nichts einen Plan. Kein Befund.

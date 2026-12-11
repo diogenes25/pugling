@@ -38,15 +38,19 @@ public class VorbereitungObenTests(PuglingWebAppFactory factory) : IClassFixture
         return new Setup(await TestApi.ChildAsync(factory, childId, ChildPin), childId, posA, posB, planB, exerciseB);
     }
 
-    private void AttachTest(Setup s, KlassenarbeitStatus status, int daysAhead)
+    // The preparation service only makes positions for a test of the plan's subject (B-752), so the test carries it; with
+    // `sameSubject: false` it stands for a test moved to another subject after the start (B-1572).
+    private void AttachTest(Setup s, KlassenarbeitStatus status, int daysAhead, bool sameSubject = true)
     {
         Write(db =>
         {
             var today = factory.Services.GetRequiredService<LearningDay>().Today;
+            var planSubject = db.StudyPlans.Single(p => p.Id == s.PreparingPlanId).SubjectId;
             var k = new Klassenarbeit
             {
                 ChildId = s.ChildId,
                 Title = "Probe",
+                SubjectId = sameSubject ? planSubject : db.Subjects.First(x => x.Id != planSubject).Id,
                 ScheduledDate = today.AddDays(daysAhead),
                 Status = status,
             };
@@ -125,6 +129,39 @@ public class VorbereitungObenTests(PuglingWebAppFactory factory) : IClassFixture
     {
         var s = await SetupAsync();
         AttachTest(s, KlassenarbeitStatus.Cancelled, 3);
+        Assert.Equal([s.OrdinaryPositionId, s.PreparingPositionId], await OrderAsync(s));
+    }
+
+    // B-1650, AK 1: the test was moved out of the window (or lost the exercise) and closed the duty yesterday - the position
+    // still names the test, but it owes nothing today and must not stand on top. Red when "made" ignores the duty.
+    [Fact]
+    public async Task A_closed_preparation_position_is_not_lifted()
+    {
+        var s = await SetupAsync();
+        AttachTest(s, KlassenarbeitStatus.Planned, 3);
+        Write(db =>
+        {
+            var pos = db.PlanPositions.Single(p => p.Id == s.PreparingPositionId);
+            pos.DutyUntil = factory.Services.GetRequiredService<LearningDay>().Today.AddDays(-1);
+            pos.CadenceUntil = GoalCadence.Daily;
+        });
+        Assert.Equal([s.OrdinaryPositionId, s.PreparingPositionId], await OrderAsync(s));
+    }
+
+    // B-1650, AK 2: the test moved to another subject after the position met its goal today - the close keeps today
+    // (DutyUntil = today), so the position still carries its daily duty. It prepares nothing in its plan's subject any
+    // more. Red when "made" ignores the subject.
+    [Fact]
+    public async Task A_preparation_position_of_a_test_moved_to_another_subject_is_not_lifted()
+    {
+        var s = await SetupAsync();
+        AttachTest(s, KlassenarbeitStatus.Planned, 3, sameSubject: false);
+        Write(db =>
+        {
+            var pos = db.PlanPositions.Single(p => p.Id == s.PreparingPositionId);
+            pos.DutyUntil = factory.Services.GetRequiredService<LearningDay>().Today;
+            pos.CadenceUntil = GoalCadence.Daily;
+        });
         Assert.Equal([s.OrdinaryPositionId, s.PreparingPositionId], await OrderAsync(s));
     }
 
