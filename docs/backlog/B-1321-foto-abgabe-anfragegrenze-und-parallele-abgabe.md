@@ -12,7 +12,7 @@ quelle: docs/pm-sitzung-2026-12-02-nachtlauf.md
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
-nachgeschaut: ""
+nachgeschaut: "2026-12-11"
 wartet_auf: ""
 ---
 

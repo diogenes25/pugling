@@ -171,3 +171,89 @@ gemessen 4 rot, 2 grün. Übrige Suite 1940 grün.
   passed, `sprint-82-rollengang` (5) davor passed (der Fix berührt nur den Fehlschlag-Pfad, den die Spec nicht fährt).
 
 **Fund-Zähler Sprint 2 (Ende):** 2
+
+## Iteration Sprint 3 — umgesetzt
+
+- **Frontend** (`GapDecodingEditor.tsx`): je Wortplatz merkt sich der Editor die Bedeutung, mit der eine Karte kam (geladener
+  Stand und jedes Ermitteln); `setGloss` behält die `vocabularyId` bei gleicher Bedeutung (Groß-/Kleinschreibung, Rand), holt
+  sie zurückgetippt wieder. Ein Ermitteln ohne Speicher-Treffer sagt es mit der Lernsprache, unter der es lief. „Neu
+  ermitteln“ fragt (`confirmAction` vor `run`), wenn eine Bedeutung ohne Karte da ist.
+- **Backend:** die Regel für gesetzte Karten-Ids zieht als `Services/Creator/VocabularyIdCheck.cs` heraus;
+  `ExerciseControllerBase.VocabularyIdsProblemAsync` delegiert (vier Rufer verhaltensgleich), `ClozeTextsController` prüft
+  bei `POST` und `PATCH` (mit Lücken). `PATCH` dokumentiert jetzt `400` → `docs/openapi/v1.json` +10 Zeilen.
+- **Rote Probe Backend:** erwartet 2 rot (`Anlegen_…`, `Aendern_…`, 201/200 statt 400), gemessen 2 rot aus genau diesem Grund.
+- **Review `pugling-reviewer`:** keine 🔴/🟡; 🟢 zwei optionale Testfälle (PATCH ohne Lücken lässt eine alte, hängende Id stehen;
+  abgewiesener PATCH speichert nichts) – nicht umgesetzt, der Code kehrt vor jeder Änderung zurück.
+- **Review `frontend-reviewer`:** 🟡 „die Herkunft aus dem Ermitteln ist ungetestet“ (Zeile `herkunft.current =
+  herkunftAus(next)` löschbar ohne Rot) → Test „behält auch eine eben ermittelte Karte“ → **zählt (Sprint 3: 1)**. 🟡 „`some`
+  statt `every` überlebt“ → Gegenfall mit zwei Wörtern, eins mit Karte → **zählt (Sprint 3: 2)**. 🟢 Sprachbindung des Hinweises
+  ungetestet → Test ergänzt (ohne Zählung). 🟢 Rückfall auf die Karte der aktuellen Zeile, wenn die Herkunft fehlt; 🟢 totes
+  Zurücksetzen beim Entfernen; 🟢 leere Bedeutung ohne Karte → nicht umgesetzt (im Dialog sind die Zeilen beim Aufbau geladen;
+  sicher, nur grob).
+- **Mutanten-Probe Frontend** (10, nach dem Review-Fix): 10/10 rot, Grundlinie grün. Beide 🟡-Lücken stehen als G5 und G6 in der
+  Tabelle – vor dem Review gemessen, hätten sie überlebt.
+- **Volle Suite** (`dotnet test Pugling.sln -c Release`): erster Lauf hing nach 2396 grünen Fällen (ein xUnit-Kindprozess lief
+  nach dem Abbruch weiter und sperrte die DLLs, Lauf 2 scheiterte am Kopieren); Lauf 3 mit `--blame-hang-timeout 4m`: 3478 grün,
+  3 rot nach 3–4 Minuten je Fall (`SchreibwegMessungTests.Messung_Verlauf`, `ContractDocumentTests.Vertragsdokument_…`,
+  `PositionPlayModesTests.KlausurModus_VerlassenerVersuch_…`, Abbruch bzw. Zeitfenster) – einzeln nachgemessen 3/3 grün. Die
+  Maschine lief zu der Zeit unter der Last der parallelen Spuren (43 min statt ~1 min). Gesamt: **3481 grün**.
+- Vitest `GapDecodingEditor.test.tsx` 20/20, `tsc -b` sauber.
+
+**Fund-Zähler Sprint 3:** 2
+
+## Retrospektive (alle drei Sprints)
+
+**Nachschau** der zuletzt abgenommenen Stories der Spur c (Nachtlauf 2026-12-09): B-761 (Foto-Ablage mit Anmeldung, Abruf nur
+über den Supervisor-Endpunkt), B-1321 (`HomeworkUploadLimitAttribute` aus `Media:MaxUploadBytes`, Test
+`Parallele_Abgabe_Verliert_Und_Raeumt_Auf`) und B-1323 (`AbgabeFoto` mit Schlüssel und „Nochmal laden“, Test in
+`VaterHausaufgaben.test.tsx:257`) stehen auf `dea48efb` unverändert im Code und in der grünen Suite → `nachgeschaut:
+"2026-12-11"`.
+
+**Was trug:** Die Vorhersage der Bestandstests mit Datei:Zeile (Freigabe 13) traf in Sprint 1 genau (25 Zeilen, keine
+darüber hinaus); in Sprint 2 traf sie eine von zwei – die zweite fand die neue, versteckte Beschreibung über eine
+Textsuche im ganzen DOM. Die Mutanten fanden nichts Neues, aber jede Zeile mit Beleg.
+
+**Was nicht trug:**
+
+1. *Die beiden 🟡 in Sprint 3 waren Testlücken, die die Mutanten-Probe selbst gefunden hätte* – G5 (Herkunft aus dem
+   Ermitteln) und G6 (`every` → `some`) wären vor dem Review grün geblieben. Die Probe lief nach dem Review, weil die
+   Reihenfolge im Lauf „Review → Mutanten“ war.
+2. *Eine Mutante, die eine ganze Anweisung hinter einem `if` löscht, kompiliert nicht* (T4, „unklar“). Abhilfe im Lauf:
+   `void 0;` statt leer.
+3. *Ein Fokus-Test war vor dem Fix grün*, weil happy-dom einem gesperrten Knopf den Fokus nicht nimmt. Abhilfe: ein
+   fokussiertes Hilfsfeld entfernen – dann steht der Fokus auf `<body>` wie im Browser; `blur()` am gesperrten Knopf reicht
+   in happy-dom nicht.
+4. *Die volle Suite brauchte unter der Last der parallelen Spuren 22–43 Minuten*, ein Lauf hing, und sein xUnit-Kindprozess
+   (`Pugling.Api.Tests.exe @@ …`) überlebte das Beenden des testhost und sperrte die Release-DLLs für den nächsten Lauf.
+5. *Eine Logzeile nannte „ESLint sauber“* – im Projekt gibt es kein ESLint. Korrigiert.
+
+**Vorschläge (nur vorgeschlagen, nicht scharf gestellt):**
+
+- (c-1) Im pm-loop die Mutanten-Probe **vor** das Review ziehen (oder beides): eine überlebende Mutante ist ein Fund, den der
+  Entwickler selbst schließt, statt dass er als 🟡 zählt.
+- (c-2) `mutant-probe.py` könnte eine Mutante, deren `new` mit `)` endet oder nur aus einer Bedingung besteht, vorab als
+  „verdächtig, kompiliert vielleicht nicht“ markieren – oder `unklar` mit dem Build-Fehler ausgeben, damit man ihn nicht suchen
+  muss.
+- (c-3) Ein Tor oder Hinweis im Test-Tor/Leitfaden: `dotnet test` in Nachtläufen mit `--blame-hang-timeout` fahren, und beim
+  Beenden eines hängenden Laufs die Kindprozesse `Pugling.Api.Tests.exe` des eigenen Worktrees mit beenden.
+- (c-4) Im Sitzungslog nur Prüfungen nennen, deren Ausgabe man gesehen hat – als Verfahrenszeile im pm-loop („Verifikation:
+  Befehl → Ergebnis“).
+
+## Abschlussbericht
+
+- **Branch:** `claude/nachtlauf-2026-12-10-c-b247fe` (Basis `dea48efb`), **nicht gepusht, nicht gemergt**.
+- **Abgenommen (8 Stories):** B-1670 (`c8468cd1`); B-1603, B-1480, B-1611 (`b8da1243`); B-1600, B-1570 Punkte 2+3
+  (`316bd488`); B-1420 Punkte 1–4 (`8356225a`). Letzter Commit: dieser Abschluss (Retro, Nachschau, Bericht).
+- **Angehalten:** keine.
+- **Neu angelegt** (alle `idee`): B-1671 (Klausur-Bündel je Kind und Tag zwischenspeichern, Backend, Revier Spur b), B-1672
+  (Belohnungspflicht als Flag vom Server), B-1673 (Auswertung „schwache Wörter“ zeigt Formel roh, `VaterAuswertung.tsx`).
+- **Fund-Zähler:** Sprint 1: 1, Sprint 2: 2, Sprint 3: 2 – nie über 5.
+- **Tests:** Vitest 1944 Fälle vor Sprint 3 (1940 grün + 4 erwartete rote Proben), danach `GapDecodingEditor` 20/20 und
+  `SohnPractice` 81/81; `tsc -b` sauber. Backend `dotnet test Pugling.sln -c Release`: 3481 grün (3478 im Lauf, 3 Lastfälle
+  einzeln nachgemessen). E2E (eigene Ports 5233/5183): 15 + 2 + 2 passed, namentlich gelesen. Mutanten: 26 + 9 + 10 + 4, alle
+  rot.
+- **Migrationen:** keine. **Vertrag:** `PATCH creator/cloze-texts` dokumentiert jetzt `400` (bisher stille Fehleingaben
+  werden abgewiesen); kein Vertragsbruch für gültige Aufrufe.
+- **Fremde Spuren:** nichts berührt; Klassenarbeit (Spur a) und Arcade-Wächter (Spur d) nicht angefasst. B-1671 gehört ins
+  Revier der Spur b.
+- **Offene Fragen an den Vater:** keine, die eine Story blockieren. Zu entscheiden: die Retro-Vorschläge (c-1) bis (c-4).
