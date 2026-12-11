@@ -12,6 +12,7 @@ quelle: B-1530
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
+nachgeschaut: "2026-12-12"
 wartet_auf: ""
 ---
 
@@ -77,3 +78,4 @@ entweder klappt oder sagt, dass die Übung verwendet wird. Nie ein Serverfehler.
   löscht sie zugleich, 20 Runden: 13× `201`/`409 exercise_in_use`, 7× `400 invalid_reference`/`204`, **0× 500**; Positionen auf
   der Kopie wieder entfernt.
 - **2026-12-11** — abgenommen (Spur b, Sprint 1). Volle Suite Endstand `dotnet test Pugling.sln -c Release` 3483/3484, der eine Fall `ContractDocumentTests.Vertragsdokument_TraegtKeinQuelltextFormat` lief unter Last nach 3 min in ein `TaskCanceled` (Abruf des Vertragsdokuments, nicht im Diff) und war allein wiederholt grün (3/3, `exit=0`); vor den 🟢-Nachbesserungen 3484/3484 (`exit=0`).
+- **2026-12-12** — Nachschau (Spur b 2026-12-11): `ExerciseControllerBase.Delete` nimmt die Sperre über `BuildPathLockAsync` (`ExerciseControllerBase.cs:287`) vor der Verwendungsprüfung, `PlanPositionsController.Create` öffnet sie vor dem Lesen der Übung (`:260`) und schließt nach dem Speichern (`:364`) – sauber. Die dort als bewusst ungedeckt genannten Nachbarn (Klassenarbeit-Übung, Ziel-Etappe) sind B-1690 dieses Laufs; `ClassTestPrepService` ist als B-1712 abgelegt.

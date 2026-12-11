@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Pugling.Api.Auth;
 using Pugling.Api.Data;
@@ -1092,23 +1091,13 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
     /// Saves an answer and says whether it landed (B-1601). <c>false</c> only for a lost race on a unique, primary or
     /// foreign key - the parallel answer stored the card's first progress row first, or the round was removed meanwhile -
     /// and then nothing of this answer is in the database: the caller clears the tracker and works the answer out again.
-    /// Any other save error (NOT NULL, CHECK) propagates: retrying would only hide it.
+    /// Any other save error propagates (<see cref="SaveRace"/>).
     /// </summary>
     private async Task<bool> TrySaveAnswerAsync(CancellationToken ct)
     {
-        lostSave = null;
-        try
-        {
-            await db.SaveChangesAsync(ct);
-            return true;
-        }
-        // SQLITE_CONSTRAINT_UNIQUE, _PRIMARYKEY and _FOREIGNKEY.
-        catch (DbUpdateException e) when (e.InnerException is SqliteException { SqliteExtendedErrorCode: 2067 or 1555 or 787 })
-        {
-            // Kept for the second loss: a lasting foreign-key fault loses both attempts, and its constraint must reach the log.
-            lostSave = e;
-            return false;
-        }
+        // Kept for the second loss: a lasting foreign-key fault loses both attempts, and its constraint must reach the log.
+        lostSave = await SaveRace.TrySaveAsync(db, ct);
+        return lostSave is null;
     }
 
     /// <summary>

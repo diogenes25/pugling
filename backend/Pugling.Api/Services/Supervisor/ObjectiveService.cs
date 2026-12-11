@@ -154,6 +154,9 @@ public class ObjectiveService(PuglingDbContext db, ObjectiveEvaluationService ev
         if (ValidateObjectiveFields(req.Title, req.Kind, req.RewardOnComplete, req.RewardPerKeyResult) is { } fieldErr)
             return new ObjectiveResult(null, fieldErr);
 
+        // Milestones are checked and stored under the write lock a delete of their exercise, unit or subject takes (B-1690,
+        // B-1711): a delete between the check and the insert would leave the milestone to the foreign key - a 500.
+        await using var scopeLock = await db.Database.BeginTransactionAsync(ct);
         var keyResults = new List<KeyResult>();
         // Fall 1 (B-104): duplicate milestones within the SAME request. Checked in-memory against the
         // not-yet-saved set, before anything is stored - a catch after the first SaveChanges would leave
@@ -190,6 +193,7 @@ public class ObjectiveService(PuglingDbContext db, ObjectiveEvaluationService ev
         };
         db.Objectives.Add(objective);
         await db.SaveChangesAsync(ct);
+        await scopeLock.CommitAsync(ct);
 
         var eval = await evaluation.EvaluateOneAsync(childId, objective.Id, Today, ct);
         return new ObjectiveResult(MapObjective(eval!, false), null);
@@ -238,6 +242,8 @@ public class ObjectiveService(PuglingDbContext db, ObjectiveEvaluationService ev
         var objective = await db.Objectives.FirstOrDefaultAsync(o => o.Id == objectiveId && o.ChildId == childId, ct);
         if (objective is null) return new KeyResultResult(null, null);
 
+        // Under the delete's write lock, as on create (B-1690, B-1711).
+        await using var scopeLock = await db.Database.BeginTransactionAsync(ct);
         if (await ValidateKeyResultAsync(req.SubjectId, req.SeriesUnitId, req.ExerciseId, req.Metric, req.TargetValue, ct) is { } err)
             return new KeyResultResult(null, err);
         if (await KeyResultDuplicateAsync(objectiveId, req.SubjectId, req.SeriesUnitId, req.ExerciseId, req.Metric, null, ct))
@@ -255,6 +261,7 @@ public class ObjectiveService(PuglingDbContext db, ObjectiveEvaluationService ev
         };
         db.KeyResults.Add(kr);
         await db.SaveChangesAsync(ct);
+        await scopeLock.CommitAsync(ct);
         return new KeyResultResult(await EvaluatedKrAsync(childId, objectiveId, kr.Id, ct), null);
     }
 
