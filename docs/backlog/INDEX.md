@@ -19,7 +19,6 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1620](B-1620-turmspiel-zielstick-nimmt-daumen-nicht-an.md) | Turmspiel: Der Zielstick nimmt den rechten Daumen manchmal nicht an | Defekt | `geschaetzt` | P1 | S | frontend | — |
 | [B-1202](B-1202-planer-nach-dem-stichtag-ausschalten.md) | Darf der Vater den Planer nach dem Stichtag wieder ausschalten? | Frage | `idee` | P1 | — | beides | — |
 | [B-1638](B-1638-tageslast-waechst-waehrend-die-kinder-aussteigen.md) | Die Tageslast wächst, während die Kinder aussteigen | Frage | `idee` | P1 | — | — | — |
-| [B-1260](B-1260-taeglicher-hausaufgaben-import-aus-webuntis.md) | Werktags um 14 Uhr die WebUntis-Hausaufgaben je Fach als Tagesaufgabe übernehmen, das Kind bestätigt mit „Ja“ | Wunsch | `in-arbeit` | P1 | M | beides | Migration |
 | [B-1445](B-1445-stundenplan-aus-webuntis-lesen.md) | Stundenplan aus WebUntis lesen | Wunsch | `in-arbeit` | P1 | M | beides | Migration |
 | [B-1447](B-1447-tagesvorschau-morgen-je-kind.md) | Tagesvorschau „morgen“ je Kind | Wunsch | `in-arbeit` | P1 | M | beides | — |
 | [B-1561](B-1561-hilfe-leiter-fuer-jede-aufgabe.md) | Hilfe-Leiter für jede Aufgabe: Hilfe, noch eine Hilfe, Auflösung, weiter | Wunsch | `in-arbeit` | P1 | — | beides | — |
@@ -30,6 +29,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1448](B-1448-hausaufgaben-check-vor-schulbeginn.md) | Hausaufgaben-Check vor Schulbeginn | Wunsch | `ausformuliert` | P1 | — | backend | — |
 | [B-1154](B-1154-beute-bildschirm-nach-jeder-sitzung.md) | Beute-Bildschirm: jede Sitzung endet mit sichtbarer Belohnung | Wunsch | `idee` | P1 | — | beides | — |
 | [B-1156](B-1156-lern-level-mit-xp-balken.md) | Lern-Level je Kind mit XP-Balken auf jeder Sohn-Seite | Wunsch | `idee` | P1 | — | beides | — |
+| [B-1694](B-1694-vorbereitung-endet-nach-der-klassenarbeit.md) | Eine Vorbereitungs-Pflicht endet mit ihrer Klassenarbeit | Wunsch | `idee` | P1 | — | beides | — |
 | [B-748](B-748-vater-morgenuebersicht-tagesmission-lernstand-klausurchance.md) | Vater-Übersicht: Tagesmission geschafft? Lernstand? Chance auf die nächste Klausur? | Wunsch | `idee` | P1 | — | — | — |
 | [B-1047](B-1047-turmspiel-schilder-ueberdecken-sich.md) | Turmspiel: Schilder, HUD und Banner überdecken sich und den Helden | Defekt | `idee` | P2 | — | game | — |
 | [B-31](B-31-geraete-vorbehalt-klang.md) | Geräte-Vorbehalt: Klang und Haptik am echten Handy gegenhören | Frage | `geschaetzt` | P2 | XS | frontend | — |
@@ -66,9 +66,10 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1639](B-1639-serie-zaehlt-erledigte-nacharbeit-am-planertag.md) | Serie zählt eine erledigte Nacharbeit am Planertag als geschafften Tag, die Tagessicht zeigt ihn leer | Defekt | `ausformuliert` | P3 | — | backend | — |
 | [B-1650](B-1650-vorbereitung-oben-nach-fachwechsel-ohne-fachpruefung.md) | „Vorbereitung oben“ hebt nach einem Fachwechsel die geschlossene Position im alten Fach an | Defekt | `idee` | P3 | S | backend | — |
 | [B-1651](B-1651-tagesvorschau-test-kippt-um-utc-mitternacht.md) | `DayPreviewTests` kippt zwischen 0 und 1 Uhr deutscher Zeit | Defekt | `idee` | P3 | S | backend | — |
-| [B-1673](B-1673-auswertung-schwache-woerter-zeigen-formel-roh.md) | Die schwachen Wörter der Auswertung zeigen eine Formel roh | Defekt | `idee` | P3 | XS | frontend | — |
 | [B-1690](B-1690-buendel-und-keyresult-gegen-uebung-loeschen.md) | Eine Übung löschen, während sie in ein Klassenarbeits-Bündel oder ein KeyResult kommt, endet vermutlich in einem 500 | Defekt | `idee` | P3 | S | backend | — |
 | [B-1691](B-1691-test-antwort-auf-frischer-karte-doppelt.md) | Zwei gleichzeitige erste Antworten im Abschlusstest enden vermutlich in einem 500 | Defekt | `idee` | P3 | S | backend | — |
+| [B-1720](B-1720-leichter-knopf-verliert-fokus-nach-fehlschlag.md) | „Mach's mir leichter“ und „Nächster Schritt“ verlieren nach einem Fehlschlag den Fokus | Defekt | `idee` | P3 | — | frontend | — |
+| [B-1721](B-1721-katex-tests-wackeln-unter-last.md) | Formel-Tests fallen im vollen Vitest-Lauf unter Last | Defekt | `idee` | P3 | — | frontend | — |
 | [B-1152](B-1152-platzhalter-art-franzoesisch-deutsch.md) | Gilt die falsche Platzhalter-Art auch im Französischen und Deutschen nicht als Schreibfehler? | Frage | `idee` | P3 | — | backend | — |
 | [B-1240](B-1240-gestrichen-von-dir-bei-mehreren-betreuern.md) | „von dir gestrichen“ stimmt bei mehreren Betreuern nicht | Frage | `idee` | P3 | — | beides | — |
 | [B-1481](B-1481-zielbonus-gesamt-und-punkte-im-plan.md) | Dieselbe Zahl, zwei Worte: „Zielbonus gesamt“ beim Vater, „Punkte im Plan“ beim Sohn | Frage | `idee` | P3 | — | frontend | — |
@@ -118,11 +119,10 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-649](B-649-uebersetzungssaetze-im-vokabelspeicher.md) | Übersetzungssätze im Vokabelspeicher | Aufräumen | `ausformuliert` | P3 | — | — | — |
 | [B-1610](B-1610-neue-woerter-zuerst-abfragen-sparen.md) | Klausurstoff zuerst: Plan- und Bündel-Abfragen je Aufruf sparen | Aufräumen | `idee` | P3 | — | backend | — |
 | [B-1671](B-1671-klausurbuendel-je-kind-und-tag-zwischenspeichern.md) | Klausur-Bündel je Kind und Tag im Request zwischenspeichern | Aufräumen | `idee` | P3 | — | backend | — |
-| [B-1672](B-1672-belohnungspflicht-als-flag-vom-server.md) | Ob eine Position zur Truhe zählt, sagt der Server | Aufräumen | `idee` | P3 | — | beides | — |
 | [B-1153](B-1153-pflichtkalender-liest-ganze-malus-historie.md) | `DutyCalendar.ForChildAsync` liest die ganze Malus- und Tagesplan-Historie des Kindes | Verbesserung | `idee` | P3 | — | backend | — |
 
 <details>
-<summary>Abgenommen (766)</summary>
+<summary>Abgenommen (771)</summary>
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -195,6 +195,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1247](B-1247-auswertung-zeigt-ruhenden-malus.md) | Die Auswertung sagt, wenn eine verpasste Pflicht keinen Malus kostet, weil der Plan nie geöffnet wurde | Wunsch | `abgenommen` | P1 | S | beides | — |
 | [B-125](B-125-forwarded-proto-fehlt.md) | Die App weiß hinter dem Proxy, wer ruft — aber nicht, dass er über HTTPS ruft | Defekt | `abgenommen` | P2 | XS | backend | — |
 | [B-126](B-126-ableitung-behauptet-falsche-herkunft.md) | „aus dem Lehrwerk übernommen" steht auch unter Werten, die nicht von dort kommen | Defekt | `abgenommen` | P2 | S | frontend | — |
+| [B-1260](B-1260-taeglicher-hausaufgaben-import-aus-webuntis.md) | Werktags um 14 Uhr die WebUntis-Hausaufgaben je Fach als Tagesaufgabe übernehmen, das Kind bestätigt mit „Ja“ | Wunsch | `abgenommen` | P1 | M | beides | Migration |
 | [B-127](B-127-verlag-loeschen-trifft-fremde.md) | Jeder Creator darf einen Verlag löschen, den alle benutzen | Frage | `abgenommen` | P3 | S | backend | — |
 | [B-128](B-128-katalogsuche-case-sensitiv.md) | Die Katalogsuche findet „KLETT" nicht, obwohl „Klett" da ist | Defekt | `abgenommen` | P3 | S | backend | Migration |
 | [B-129](B-129-themenfeld-committet-beim-verlassen.md) | Das Themenfeld legt an, was beim Wegklicken gerade dasteht | Defekt | `abgenommen` | P3 | XS | frontend | — |
@@ -310,8 +311,12 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-166](B-166-wiki-nennt-die-entfernte-kapitel-route.md) | Wiki und Endpunkt-Karte nennen die entfernte Kapitel-Route | Defekt | `abgenommen` | P2 | XS | doku | — |
 | [B-167](B-167-katalogliste-zeigt-beim-filterwechsel-alte-treffer.md) | Katalogliste im Planbau zeigt beim Filterwechsel die alten Treffer weiter | Defekt | `abgenommen` | P3 | S | frontend | — |
 | [B-1670](B-1670-positionsbericht-zeigt-formel-roh.md) | Der Positionsbericht zeigt Inhalt und Lösung einer Formel-Karte roh | Defekt | `abgenommen` | P3 | XS | frontend | — |
+| [B-1672](B-1672-belohnungspflicht-als-flag-vom-server.md) | Ob eine Position zur Truhe zählt, sagt der Server | Aufräumen | `abgenommen` | P3 | S | beides | — |
+| [B-1673](B-1673-auswertung-schwache-woerter-zeigen-formel-roh.md) | Die schwachen Wörter der Auswertung zeigen eine Formel roh | Defekt | `abgenommen` | P3 | XS | frontend | — |
 | [B-168](B-168-eigentuemer-zusicherung-prueft-eine-konstante.md) | „Anlegen macht den Aufrufer zum Eigentümer" prüft eine Konstante, keine Identität | Defekt | `abgenommen` | P1 | XS | backend | — |
 | [B-169](B-169-ladefenster-macht-die-alten-zeilen-anklickbar.md) | Im Ladefenster sind die alten Zeilen anklickbar — und die Auswahl überlebt | Defekt | `abgenommen` | P1 | XS | frontend | — |
+| [B-1692](B-1692-sohn-sieht-nicht-was-beim-oeffnen-abgebucht-wurde.md) | Der Sohn sieht nicht, was beim Öffnen nach verpassten Tagen abgebucht wurde | Wunsch | `abgenommen` | P2 | M | beides | Migration |
+| [B-1693](B-1693-vater-pille-tagesziel-zaehlt-wochenziele.md) | Die Pille „Tagesziel“ auf der Vater-Startseite zählt die Wochenziele mit | Defekt | `abgenommen` | P3 | S | frontend | — |
 | [B-17](B-17-birkenbihl-sprachcodes.md) | Sprachcode-Normalisierung bei der Vokabel-Dekodierung | Frage | `abgenommen` | P3 | XS | frontend | — |
 | [B-170](B-170-selbst-angelegte-art-im-grundbestand-ist-unloeschbar.md) | Eine selbst angelegte Art im Grundbestands-Fach ist unlöschbar — und der Seitentext verspricht das Gegenteil | Defekt | `abgenommen` | P1 | M | beides | Migration |
 | [B-171](B-171-zwei-zusicherungen-pruefen-den-ausgangszustand.md) | Zwei Zusicherungen prüfen den Ausgangszustand mit — und können darum nicht fallen | Defekt | `abgenommen` | P2 | XS | beides | — |
@@ -895,7 +900,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 
 </details>
 
-### Wartet auf Zutun von außen (20)
+### Wartet auf Zutun von außen (18)
 
 Diese Stories kommen **im Repo nicht weiter** — es fehlt ein Schritt, den nur ein Mensch
 oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird gerade gebaut".
@@ -904,10 +909,9 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | --- | --- | --- | --- |
 | [B-1205](B-1205-bonusaufgabe-im-scharfen-planer.md) | Der scharfe Planer schlägt eine Bonusaufgabe vor | `geschaetzt` | Vater: Widerspruch Entscheidung 1 (Bonus-Deckel) und 4 (Fortschritt der Position) – Fragen 4–6 im Verlauf vom 2026-12-06 |
 | [B-1220](B-1220-vokabelbestand-nachfuellen.md) | Vokabelbestand nachfüllen: Wortart und Formen für die echte DB | `geschaetzt` | Stichprobe des Vaters je Buch und seine Freigabe für den Lauf gegen die echte DB |
-| [B-1260](B-1260-taeglicher-hausaufgaben-import-aus-webuntis.md) | Werktags um 14 Uhr die WebUntis-Hausaufgaben je Fach als Tagesaufgabe übernehmen, das Kind bestätigt mit „Ja“ | `in-arbeit` | Vater: Heimnetz-Neustart (turmspiel-gdscript trägt B-1260), Schulzugang in der echten DB einrichten (bisher keiner), dann echter Lauf (Mo–Fr ab 14 Uhr oder „Jetzt übernehmen“) und ein „Ja“ in der Sohn-App |
 | [B-1433](B-1433-naechtliche-aufgabenplanung-ki-creator.md) | Die Windows-Aufgabenplanung startet nachts Förder-Übung und Zusammenfassung je Kind | `idee` | Abnahme von B-739 und Merge nach main |
 | [B-1443](B-1443-ansicht-als-kind-bonusbereich.md) | In der Ansicht als Kind lässt sich auch der Bonusbereich folgenlos spielen | `idee` | B-1442 |
-| [B-1444](B-1444-webuntis-fachkuerzel-auf-faecher.md) | WebUntis-Fachkürzel werden auf Pugling-Fächer abgebildet | `in-arbeit` | Vater: Freigabe Datenschritt Mathe → Mathematik (AK 3) und Import am echten Bestand nach Heimnetz-Start (offene Frage 1 aus docs/pm-sitzung-2026-12-04-i.md) |
+| [B-1444](B-1444-webuntis-fachkuerzel-auf-faecher.md) | WebUntis-Fachkürzel werden auf Pugling-Fächer abgebildet | `in-arbeit` | Datenlauf: nächster WebUntis-Import einer Mathematik-Hausaufgabe am echten Bestand (AK 3), dazu ein „L“-Eintrag für AK 1 |
 | [B-1445](B-1445-stundenplan-aus-webuntis-lesen.md) | Stundenplan aus WebUntis lesen | `in-arbeit` | Mensch: Klick-Rollengang Vater-Web (Knopf „Aus WebUntis übernehmen“, Herkunft/Thema am Eintrag); Probe gegen den echten WebUntis-Zugang, sobald einer hinterlegt ist |
 | [B-1446](B-1446-stundenplan-aus-datei-importieren.md) | Stundenplan aus Datei importieren | `ausformuliert` | Vater: welches Dateiformat (WebUntis-Export, CSV, iCal) er liefern kann – mit einer Beispieldatei |
 | [B-1447](B-1447-tagesvorschau-morgen-je-kind.md) | Tagesvorschau „morgen“ je Kind | `in-arbeit` | Mensch: Klick-Rollengang Vater-Web („Morgen in der Schule“ im Stundenplan) und Sohn-App (Karte auf der Startseite) |
@@ -916,16 +920,15 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-1580](B-1580-wieder-oeffnen-verwirft-antwort-ohne-rueckfrage.md) | „Wieder öffnen“ verwirft die Antwort ans Kind ohne Rückfrage | `idee` | Vater: Rückfrage vor „Wieder öffnen“? Und darf ein anderer Betreuer eine gelesene Antwort über das Wiederöffnen ersetzen? |
 | [B-1624](B-1624-turmspiel-lagerhaus-ausbauen.md) | Turmspiel: Lagerhaus ausbauen (5, 6 … Plätze) | `idee` | Vater (Auslöser des Ausbaus) |
 | [B-1637](B-1637-ueberfaellig-freiwillig-schiebt-pflicht-unter-den-rand.md) | „Überfällig“ klappt mit freiwilligen Karten auf und schiebt die Pflicht unter den Rand | `idee` | Vater: Sollen freiwillige Karten unter „Überfällig“ stehen und die Gruppe aufklappen? |
-| [B-1638](B-1638-tageslast-waechst-waehrend-die-kinder-aussteigen.md) | Die Tageslast wächst, während die Kinder aussteigen | `idee` | Vater: Tagespflicht kleiner schneiden – und wenn ja, wo (Pläne, Planer, Regel)? |
 | [B-1639](B-1639-serie-zaehlt-erledigte-nacharbeit-am-planertag.md) | Serie zählt eine erledigte Nacharbeit am Planertag als geschafften Tag, die Tagessicht zeigt ihn leer | `ausformuliert` | Entscheidung Vater: zählt, überspringt oder reißt ein Planertag, dessen einzige Aufgabe schon vorher erledigt war, die Serie? |
 | [B-31](B-31-geraete-vorbehalt-klang.md) | Geräte-Vorbehalt: Klang und Haptik am echten Handy gegenhören | `geschaetzt` | ein echtes Handy — Klang und Haptik sind nicht maschinell zu beurteilen |
 | [B-648](B-648-birkenbihl-jedes-wort-eine-vokabel.md) | Birkenbihl: jedes Wort eines Textes hat eine Vokabel | `in-arbeit` | "Vater: Freigabe für den Datenlauf AK 6 (Übung |
 | [B-703](B-703-ki-creator-erzeugt-vorstufen.md) | Der KI-Creator erzeugt zu einer Ziel-Übung leichtere Vorstufen | `geschaetzt` | Vater: Typ-Rangfolge build --existing; zweiter Lauf abbrechen oder ergänzen |
 | [B-763](B-763-hausaufgaben-sohn-app-karte-und-foto-abgabe.md) | Hausaufgaben in der Sohn-App: Karte mit Frist, Foto aufnehmen und abgeben, Nacharbeit lesen | `in-arbeit` | Handy-Probe Kamera (Mensch) |
 
-### Nach der Abnahme entgangen (241)
+### Nach der Abnahme entgangen (243)
 
-**Nachgeschaut: 654 von 766 abgenommenen** — und in 209 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 112 sind **unbeobachtet**, nicht sauber.
+**Nachgeschaut: 665 von 771 abgenommenen** — und in 211 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 106 sind **unbeobachtet**, nicht sauber.
 
 | Defekt | Titel | Entgangen bei | Stufe |
 | --- | --- | --- | --- |
@@ -964,9 +967,11 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-1651](B-1651-tagesvorschau-test-kippt-um-utc-mitternacht.md) | `DayPreviewTests` kippt zwischen 0 und 1 Uhr deutscher Zeit | [B-1447] | `idee` |
 | [B-168](B-168-eigentuemer-zusicherung-prueft-eine-konstante.md) | „Anlegen macht den Aufrufer zum Eigentümer" prüft eine Konstante, keine Identität | [B-13] | `abgenommen` |
 | [B-169](B-169-ladefenster-macht-die-alten-zeilen-anklickbar.md) | Im Ladefenster sind die alten Zeilen anklickbar — und die Auswahl überlebt | [B-161] | `abgenommen` |
+| [B-1693](B-1693-vater-pille-tagesziel-zaehlt-wochenziele.md) | Die Pille „Tagesziel“ auf der Vater-Startseite zählt die Wochenziele mit | [B-1636] | `abgenommen` |
 | [B-170](B-170-selbst-angelegte-art-im-grundbestand-ist-unloeschbar.md) | Eine selbst angelegte Art im Grundbestands-Fach ist unlöschbar — und der Seitentext verspricht das Gegenteil | [B-157] | `abgenommen` |
 | [B-171](B-171-zwei-zusicherungen-pruefen-den-ausgangszustand.md) | Zwei Zusicherungen prüfen den Ausgangszustand mit — und können darum nicht fallen | [B-161, B-157] | `abgenommen` |
 | [B-172](B-172-fachauswahl-loescht-wenn-ihre-optionen-fehlen.md) | Die Fachauswahl löscht das Fach, wenn ihre eigenen Optionen nicht geladen sind | [B-123, B-148] | `abgenommen` |
+| [B-1720](B-1720-leichter-knopf-verliert-fokus-nach-fehlschlag.md) | „Mach's mir leichter“ und „Nächster Schritt“ verlieren nach einem Fehlschlag den Fokus | [B-1600] | `idee` |
 | [B-173](B-173-speichern-vernichtet-seine-eigene-bestaetigung.md) | Ein erfolgreiches Speichern vernichtet seine eigene Bestätigung | [B-123] | `abgenommen` |
 | [B-174](B-174-arten-liste-verschweigt-ihren-fehler.md) | Die Arten-Liste verschweigt, dass ihr Laden gescheitert ist | [B-154] | `abgenommen` |
 | [B-175](B-175-zwei-gerottete-zahlen-in-kommentaren.md) | Zwei Zahlen in Kommentaren widersprechen dem, was gemessen wurde | [B-139] | `abgenommen` |
@@ -1172,7 +1177,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-993](B-993-leerzeichen-um-den-schraegstrich.md) | Ein Leerzeichen am Schrägstrich kostet die Karte | [B-626] | `abgenommen` |
 
 <details>
-<summary>Nie nachgeschaut (112) — Arbeitsvorrat der Nachschau</summary>
+<summary>Nie nachgeschaut (106) — Arbeitsvorrat der Nachschau</summary>
 
 Abgenommen, aber nach der Abnahme nie wieder angesehen. Wer hier einen Blick tut, setzt
 danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst zählt der Blick nicht.
@@ -1206,7 +1211,6 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-1416](B-1416-arcade-a11y-waechter-links-und-fokus.md) | Ein Vitest-Wächter für Arcade-Links ohne Vorlesenamen und Fokus ohne Rahmen |
 | [B-1418](B-1418-warteschlange-laenge-und-platz.md) | Die Warteschlange schiebt auf echten Daten den Pfad drei Bildschirme nach unten |
 | [B-1419](B-1419-warteschlange-ueberfaellig-fingerabdruck.md) | Ein zugeklapptes „Überfällig“ bleibt zu, wenn dieselbe Position mehr überfällige Karten bekommt |
-| [B-1420](B-1420-satzkarte-editor-feinschliff.md) | Satzkarte: Feinschliff am Editor der Wort-für-Wort-Zeile |
 | [B-1421](B-1421-ki-creator-satzkarte-im-schultest.md) | KI-Creator: jeder Schultest-Satz bekommt die Wort-für-Wort-Zeile |
 | [B-1430](B-1430-zusammenfassung-ausserhalb-des-fensters.md) | `PUT …/evaluations/{day}/summary` nimmt einen Tag außerhalb des 28-Tage-Fensters an, wenn er noch Zeilen hat |
 | [B-1431](B-1431-zusammenfassung-datum-im-zahlencheck.md) | Der Zahlencheck der Tageszusammenfassung verwirft das Datum, das er dem Modell selbst zeigt |
@@ -1219,7 +1223,6 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-1452](B-1452-b596-feinschliff.md) | Feinschliff an B-596: Rückfrage nur bei „zu kurz“, Ausweg bei Tags, Testnaht |
 | [B-1453](B-1453-assistent-kurze-vokabelliste.md) | Der Plan-Assistent bricht an einer Vokabelliste unter fünf Wörtern ab – ohne Rückfrage |
 | [B-1460](B-1460-akzent-toleranz-je-feld.md) | Zählt ein Akzentfehler in einem von mehreren Feldern halb? |
-| [B-1480](B-1480-vater-lernstand-einzelheiten-knopfname.md) | Vater-Lernstand: „Einzelheiten“ nennt das Wort nicht |
 | [B-1494](B-1494-wortgrenze-tests-ohne-rollenfall.md) | Die Tests der Wortgrenze prüfen keinen Rollen- oder Eigentumsfall |
 | [B-1495](B-1495-meine-woerter-ohne-formel.md) | „Meine Wörter“ zeigt und liest Formeln als LaTeX |
 | [B-1496](B-1496-katex-cli-verlangt-node-22.md) | Die KaTeX-Abhängigkeit verlangt Node ≥ 22.12, CI fährt Node 20 |
@@ -1228,22 +1231,18 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-1543](B-1543-tipp-und-formel-feinschliff-frontend.md) | Feinschliff an der Formel-Vorschau im Editor (Review-🟢) |
 | [B-1562](B-1562-tagesbox-oeffnet-mit-teilfortschritt.md) | Tagesbox öffnet sich schon nach Teilfortschritt, nicht erst bei 7 von 7 Zielen |
 | [B-1567](B-1567-sitzung-zeigt-verbleibende-karten.md) | Sitzung zeigt, wie viele Karten noch kommen, und dass falsche Karten wiederkommen |
-| [B-1570](B-1570-friedrich-sprint-restpunkte-aus-den-reviews.md) | Friedrich-Sprint: Restpunkte aus den Reviews von B-1562, B-1563 und B-1567 |
 | [B-1571](B-1571-vorschau-und-start-der-vorbereitung-rechnen-verschieden.md) | Vorschau und Start der Vorbereitung rechnen die Tagesdosis verschieden |
 | [B-1573](B-1573-kaputte-uebungs-konfiguration-blockiert-den-login.md) | Eine kaputte Übungs-Konfiguration im Bündel blockiert den Login des Kindes |
 | [B-1575](B-1575-klassenarbeits-liste-und-abgleich-abfragen-sparen.md) | Klassenarbeits-Liste und Login-Abgleich: Abfragen sparen |
 | [B-1576](B-1576-klassenarbeits-vorbereitung-oberflaeche-aufraeumen.md) | Klassenarbeits-Vorbereitung: Oberfläche und E2E aufräumen |
 | [B-1581](B-1581-vorbereitung-oben-tests-schreiben-in-die-standard-db.md) | `VorbereitungObenTests` schreiben in die Standard-`pugling.db` statt in eine Wegwerf-DB |
 | [B-1591](B-1591-pflichtmalus-test-kippt-um-utc-mitternacht.md) | `PflichtMalusTests` kippt, wenn der Test über UTC-Mitternacht läuft |
-| [B-1600](B-1600-tipp-knopf-kosten-und-fokus.md) | Tipp-Knopf: Kosten vorher nennen, Fokus nach einem Fehlschlag zurück |
 | [B-1601](B-1601-review-doppelt-auf-frischer-karte.md) | Zwei gleichzeitige erste Antworten auf eine Karte ohne Fortschrittszeile enden in einem 500 |
 | [B-1602](B-1602-uebung-loeschen-gegen-position-anlegen.md) | Eine Übung löschen, während der Vater sie in einen Plan legt, endet in einem 500 |
-| [B-1603](B-1603-lernstand-verlauf-zeigt-formel-roh.md) | Der Antwort-Verlauf im Lernstand des Vaters zeigt eine Formel-Antwort roh |
-| [B-1611](B-1611-antwort-senden-knoepfe-eindeutig-benennen.md) | Rückmeldungen: mehrere Knöpfe heißen nur „Antwort senden“ |
-| [B-1635](B-1635-vater-startseite-wartet-sekunden-auf-at-a-glance.md) | Vater-Startseite steht Sekunden lang auf „Lade…“ (`at-a-glance`) |
-| [B-1636](B-1636-vater-tagesziel-zaehlt-wochenziele-mit.md) | Vater-Startseite: „Tagesziel 0 von 15“ zählt die Wochenziele mit |
-| [B-1640](B-1640-kind-hub-tagesziel-heute-zaehlt-wochenziele-mit.md) | Kind-Hub: „Tagesziel heute“ zählt die Wochenziele mit |
-| [B-1670](B-1670-positionsbericht-zeigt-formel-roh.md) | Der Positionsbericht zeigt Inhalt und Lösung einer Formel-Karte roh |
+| [B-1672](B-1672-belohnungspflicht-als-flag-vom-server.md) | Ob eine Position zur Truhe zählt, sagt der Server |
+| [B-1673](B-1673-auswertung-schwache-woerter-zeigen-formel-roh.md) | Die schwachen Wörter der Auswertung zeigen eine Formel roh |
+| [B-1692](B-1692-sohn-sieht-nicht-was-beim-oeffnen-abgebucht-wurde.md) | Der Sohn sieht nicht, was beim Öffnen nach verpassten Tagen abgebucht wurde |
+| [B-1693](B-1693-vater-pille-tagesziel-zaehlt-wochenziele.md) | Die Pille „Tagesziel“ auf der Vater-Startseite zählt die Wochenziele mit |
 | [B-207](B-207-kind-auswahlliste-ist-unkuratiert.md) | Die Auswahlliste des Kindes zeigt jedes Schlagwort, das je irgendwer getippt hat |
 | [B-220](B-220-learning-queue-im-sohn-dashboard.md) | Eine Learning Queue in der Sohn-Arcade: heute, diese Woche, überfällig |
 | [B-375](B-375-heftseite-wird-uebungsentwurf.md) | Fotografierte Buchseiten werden zu Stoffnotizen einer Unit, aus denen eigene Übungen entstehen |
@@ -1335,7 +1334,7 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1220](B-1220-vokabelbestand-nachfuellen.md) | `geschaetzt` | Abschnitt „Ist-Stand…", Abschnitt „Entscheidungen" |
 | [B-1240](B-1240-gestrichen-von-dir-bei-mehreren-betreuern.md) | `idee` | `unverifiziert: true` |
 | [B-1246](B-1246-turmspiel-offene-schreibrunde-fortsetzen.md) | `verworfen` | Abschnitt „Verlauf" |
-| [B-1260](B-1260-taeglicher-hausaufgaben-import-aus-webuntis.md) | `in-arbeit` | Abschnitt „Schätzung" |
+| [B-1260](B-1260-taeglicher-hausaufgaben-import-aus-webuntis.md) | `abgenommen` | Abschnitt „Schätzung" |
 | [B-1300](B-1300-begruendung-in-kindersprache.md) | `idee` | Abschnitt „Verlauf" |
 | [B-1312](B-1312-landeskunde-zuordnungen-auf-vokabeln.md) | `ausformuliert` | Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien" |
 | [B-1321](B-1321-foto-abgabe-anfragegrenze-und-parallele-abgabe.md) | `abgenommen` | Abschnitt „User Story" |
@@ -1409,6 +1408,7 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-169](B-169-ladefenster-macht-die-alten-zeilen-anklickbar.md) | `abgenommen` | Abschnitt „User Story" |
 | [B-1690](B-1690-buendel-und-keyresult-gegen-uebung-loeschen.md) | `idee` | `unverifiziert: true` |
 | [B-1691](B-1691-test-antwort-auf-frischer-karte-doppelt.md) | `idee` | `unverifiziert: true` |
+| [B-1692](B-1692-sohn-sieht-nicht-was-beim-oeffnen-abgebucht-wurde.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Schätzung" |
 | [B-171](B-171-zwei-zusicherungen-pruefen-den-ausgangszustand.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…" |
 | [B-178](B-178-katalogtext-verspricht-mehr-als-der-server-erlaubt.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…" |
 | [B-180](B-180-zusicherung-haengt-an-scheduling-statt-am-gate.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |

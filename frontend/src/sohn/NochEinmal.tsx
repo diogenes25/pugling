@@ -18,15 +18,6 @@ import type { ExtraTrainingOverview, OverviewResponse } from "../lib/types";
  * einem Fehlerkasten zu belegen. Ein Tippen startet nie ungefragt eine bezahlte Runde (Entscheidung 2) – der Knopf führt
  * in die Runde, die dort erst startet.
  */
-/**
- * Zählt das Ziel einer Position zu denen, an denen die Sperre hängt? Dieselbe Auswahl wie `RewardObligations` des Servers:
- * Tagesziele (auch „bis erledigt“), sobald es welche gibt, sonst jedes Ziel.
- */
-function zaehltZurSperre(cadence: string, rewardCadence: string): boolean {
-  if (cadence === "None") return false;
-  return rewardCadence === "Weekly" || cadence !== "Weekly";
-}
-
 export function NochEinmal({ planId, positionId }: { planId: number; positionId: number }) {
   const { t } = useTranslation();
   const { childId } = useSohn();
@@ -54,9 +45,10 @@ export function NochEinmal({ planId, positionId }: { planId: number; positionId:
     const key = b.dailyCoinCap === 0
       ? (woche ? "practice.againLockedWeekNoCoins" : "practice.againLockedNoCoins")
       : (woche ? "practice.againLockedWeek" : "practice.againLocked");
-    // B-1562: ist das Ziel dieser Position selbst noch offen, hält der Server ihre Übung auch nach dem Öffnen aus dem Pool
-    // (sie zahlte sonst die Pflicht-Arbeit) – der Satz sagt das, statt die Übung nach N beliebigen Zielen zu versprechen.
-    const eigenesZielOffen = !!position && zaehltZurSperre(position.cadence, b.rewardCadence) && position.goalMet === false;
+    // B-1562: ist das Ziel dieser Übung selbst noch offen, hält der Server sie auch nach dem Öffnen aus dem Pool (sie zahlte
+    // sonst die Pflicht-Arbeit) – der Satz sagt das, statt die Übung nach N beliebigen Zielen zu versprechen. Ob das so ist,
+    // sagt der Server je Pool-Eintrag (B-1672): er zählt die Ziele der Sperre über alle Pläne, die Plan-Übersicht nur einen.
+    const eigenesZielOffen = e.ownGoalOpen;
     return (
       <div data-testid="noch-einmal">
         {/* B-1562: nicht die offenen Ziele, sondern wie viele davon noch fehlen – jedes offene zählt. */}

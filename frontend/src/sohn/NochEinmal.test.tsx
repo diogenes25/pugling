@@ -29,8 +29,9 @@ const { NochEinmal } = await import("./NochEinmal");
 
 // Position 5 übt Übung 42, Position 6 Übung 99: wer die Position nicht auf ihre Übung abbildet, greift die falsche.
 const POSITIONS = [{ positionId: 6, exerciseId: 99 }, { positionId: 5, exerciseId: 42 }];
-const exercise = (exerciseId: number, nextRunPercent: number, extra: Partial<{ done: boolean; repeatable: boolean }> = {}) =>
-  ({ exerciseId, nextRunPercent, done: false, repeatable: true, ...extra });
+const exercise = (exerciseId: number, nextRunPercent: number,
+  extra: Partial<{ done: boolean; repeatable: boolean; ownGoalOpen: boolean }> = {}) =>
+  ({ exerciseId, nextRunPercent, done: false, repeatable: true, ownGoalOpen: false, ...extra });
 const offen = (exercises: unknown[], deckel: { coinsToday: number; dailyCoinCap: number | null } = { coinsToday: 0, dailyCoinCap: 90 }) =>
   ({ unlocked: true, outstanding: [], goalsMissing: 0, rewardCadence: "Daily", exercises, ...deckel });
 
@@ -174,21 +175,23 @@ describe("NochEinmal, Sperre zu", () => {
     expect(screen.getByText(/danach kannst du Übungen im Bonus-Training für Münzen wiederholen/)).toBeTruthy();
   });
 
-  // B-1562: öffnet die Sperre an der Schwelle, bleibt die Übung eines noch offenen Ziels draußen – der Satz sagt das dazu. Rot,
-  // wenn der Hinweis fehlt (Fall 1), bei erfülltem eigenem Ziel trotzdem kommt (Fall 2) oder ein Wochenziel neben Tageszielen
-  // mitzählt, das die Sperre gar nicht trägt (Fall 3).
+  // B-1562/B-1672: öffnet die Sperre an der Schwelle, bleibt die Übung eines noch offenen Ziels draußen – der Satz sagt das dazu.
+  // Ob das so ist, sagt der Server je Pool-Eintrag (`ownGoalOpen`); die Position der Plan-Übersicht widerspricht in Fall 1 und 2
+  // absichtlich. Rot, wenn der Hinweis wieder aus Takt und `goalMet` der Position gerechnet wird (Fall 1: Wochenziel neben
+  // Tageszielen, Fall 2: offenes Tagesziel, das der Server nicht zurückhält) oder das Flag nicht gelesen wird (Fall 3).
   it.each([
-    ["Daily", "Daily", false, true],
-    ["Daily", "Daily", true, false],
-    ["Weekly", "Daily", false, false],
-    ["Weekly", "Weekly", false, true],
-  ])("sagt bei offenem eigenem Ziel, dass die Übung erst danach kommt (%s-Ziel, Sperre %s, erfüllt %s)",
-    async (cadence, rewardCadence, goalMet, hinweis) => {
+    ["Weekly", "Daily", false, true, true],
+    ["Daily", "Daily", false, false, false],
+    ["Daily", "Daily", false, true, true],
+    ["Daily", "Daily", true, false, false],
+  ])("sagt den Hinweis genau, wenn der Server die Übung für ihr eigenes Ziel hält (%s-Ziel, Sperre %s, erfüllt %s, Flag %s)",
+    async (cadence, rewardCadence, goalMet, ownGoalOpen, hinweis) => {
       overview.mockResolvedValue({ currentStreak: 0, today: { positions: [
         { positionId: 6, exerciseId: 99, cadence: "Daily", goalMet: false },
         { positionId: 5, exerciseId: 42, cadence, goalMet },
       ] } });
-      extraTraining.mockResolvedValue({ unlocked: false, outstanding: ["A", "B"], goalsMissing: 1, rewardCadence, exercises: [exercise(42, 100)] });
+      extraTraining.mockResolvedValue({ unlocked: false, outstanding: ["A", "B"], goalsMissing: 1, rewardCadence,
+        exercises: [exercise(42, 100, { ownGoalOpen }), exercise(99, 100, { ownGoalOpen: !ownGoalOpen })] });
       await zeige();
 
       expect(screen.queryByText(/sobald ihr eigenes Ziel geschafft ist/) !== null).toBe(hinweis);

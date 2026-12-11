@@ -11,7 +11,7 @@ vertragsbruch: nein
 quelle: docs/pm-sitzung-2026-12-10-c.md
 grund: ""
 ersetzt_durch: []
-nachgeschaut: ""
+nachgeschaut: "2026-12-11"
 wartet_auf: ""
 ---
 
@@ -54,3 +54,4 @@ das Kind gerade übt.
 - **2026-12-10** — gebaut und **abgenommen** im Nachtlauf Spur c, Sprint 1. AK 1/2 → `PlanPositions.bericht.test.tsx`
   „setzt Inhalt, Schreibweise und Lösung“ (Mutanten P1, P2, P3 rot); AK 3 → „Nacharbeit-Bericht“ (P4, P5 rot). Rollengang
   maschinell: E2E `nacharbeit-bis-erledigt` passed (Bericht einer Position mit Nacharbeit).
+- **2026-12-11** — nachgeschaut im Nachtlauf Spur c ([Protokoll](../pm-sitzung-2026-12-11-c.md)): AK 1/2 an `PlanPositions.tsx:1173-1174` (`prompt`, Schreibweise, `answer` über `MathText`), AK 3 an `:1216-1217`; Grep roher `{x.prompt|answer|cue|…}` im Vater-Web: nur Editoren und Freitexte. Kein Befund.

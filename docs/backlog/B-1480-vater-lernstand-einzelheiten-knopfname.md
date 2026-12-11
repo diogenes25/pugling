@@ -12,7 +12,7 @@ quelle: docs/pm-sitzung-2026-12-03-h.md
 unverifiziert: true
 grund: ""
 ersetzt_durch: []
-nachgeschaut: ""
+nachgeschaut: "2026-12-11"
 wartet_auf: ""
 ---
 
@@ -50,3 +50,4 @@ Bewusst nicht in B-1244 mitgenommen: das Sprint-Ziel (Sohn-Wortliste) war ohne d
   „Einzelheiten“ (Mutante L1 rot); AK 2 → „Verlauf“, „Fach, Unit …“ (L2, L4, L5, L6 rot); AK 3 → „Formel im Knopfnamen“ (L7
   rot). Vorhergesagte Bestandstests `VaterLernstand.test.tsx:214/215/219/220/304/305/310` angepasst, sonst keine. Rollengang
   maschinell: E2E `schwache-woerter-zuweisen`, `responsive-vater` passed.
+- **2026-12-11** — nachgeschaut im Nachtlauf Spur c ([Protokoll](../pm-sitzung-2026-12-11-c.md)): Alle fünf Aufklapp-Knöpfe über `knopfName` (`VaterLernstand.tsx:262/322/394/430/462`), je mit exaktem Namen im Test; kein weiterer Aufklapp-Knopf in der Ansicht. Kein Befund.

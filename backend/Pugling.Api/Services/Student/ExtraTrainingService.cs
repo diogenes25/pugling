@@ -400,7 +400,7 @@ public class ExtraTrainingService(PuglingDbContext db, PositionProgressService p
             pool.Add(new PoolEntry(
                 new ExtraExercise(exercise.Id, exercise.Title, exercise.Type, exercise.SeriesUnit?.Label ?? "", items.Count,
                     climbs, done, percent == 0, form, rates.Max(), open.TryGetValue(exercise.Id, out var runId) ? runId : null,
-                    percent, rates.Distinct().Count() > 1),
+                    percent, rates.Distinct().Count() > 1, gate.OpenGoalExercises.Contains(exercise.Id)),
                 exercise, type, stage, items));
         }
         return pool;

@@ -37,6 +37,7 @@ afterEach(() => sessionStorage.clear());
 const uebung = (over: Partial<ExtraExercise>): ExtraExercise => ({
   exerciseId: 1, title: "Tiere", type: "Vocabulary", unitLabel: "Unit 1", itemCount: 4, repeatable: true,
   completedRuns: 0, done: false, nextForm: "Typed", coinsPerHit: 3, openRunId: null, nextRunPercent: 100, mixedRates: false,
+  ownGoalOpen: false,
   ...over,
 });
 

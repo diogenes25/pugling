@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/supervisor, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/supervisor, rolle/supervisor]
 aliases: [Pille Tagesziel gegen Ziele-Zeile]
-status: geschaetzt
+status: abgenommen
 prio: P3
 art: Defekt
 groesse: S
@@ -12,6 +12,7 @@ quelle: docs/pm-sitzung-2026-12-11.md
 grund: ""
 ersetzt_durch: []
 entgangen_bei: [B-1636]
+nachgeschaut: ""
 wartet_auf: ""
 ---
 
@@ -92,3 +93,14 @@ Allein gegrillt (Defekt, Freigabe 1), gebunden an B-1636 Entscheidung 1.
 - **2026-12-11** — angelegt aus der Nachschau (PM-Sitzung 2026-12-11).
 - **2026-12-11** — ausformuliert, allein gegrillt (Defekt, Freigabe 1) und geschätzt S im Nachtlauf Spur c
   ([Protokoll](../pm-sitzung-2026-12-11-c.md)); zweiter Spiegelstrich ist B-1636 E1, kein Defekt.
+- **2026-12-11** — gebaut im Nachtlauf Spur c, Sprint 1. Rote Probe `VaterDashboard.test.tsx` „Tagesziel geschafft trotz offenem
+  Wochenziel“: erwartet 1 rot (AK 1) + 2 grün (Gegenfälle AK 2/3), gemessen 1 rot / 20 grün.
+  - AK 1, Tage 3/3 + Woche 0/1, Pille → Fall „Tagesziele 3/3 …“, Mutante F3 (`: c.dutyDone ?` an `VaterDashboard.tsx:166`) rot;
+    Hervorhebung/Loben → derselbe Fall, Mutante F2 (`erfolg = c.dutyDone`, `:159`) rot.
+  - AK 2, nur Woche 0/1 → Fall „nur ein offenes Wochenziel“, Mutante F4 (`dailyMet === dailyTotal` ohne `> 0`, `:146`) rot.
+  - AK 3, nur Woche 1/1 → Fall „nur ein erfülltes Wochenziel“, Mutante F5 (`: false` statt `: c.dutyDone`, `:146`) rot.
+  - AK 4 → Bestandsfälle B-749 („Tagesziel geschafft“ bei Theodor 2/2) und B-377 (Friedrich 2/3 nicht hervorgehoben) grün.
+  - Reviews: `frontend-reviewer` + `web-design-guidelines` – keine 🔴/🟡; 🟢 verwaiste JSDoc behoben (ohne Zählung).
+- **2026-12-11** — **abgenommen**. Rollengang maschinell: E2E `vater-tagesziel-woche` passed (echtes Kind, Tagesziel erfüllt,
+  Wochenziel offen → Pille geschafft, `data-erfolg`, Loben lime), Zeugen `heute-dran-nach-antworten`, `lob`, `muenzen-heute`
+  passed (Ports 5203/5193, 10 passed). Commit siehe Branch `claude/nachtlauf-2026-12-11-c-640c2f`.

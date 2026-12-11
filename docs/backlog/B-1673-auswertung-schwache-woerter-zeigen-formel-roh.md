@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/frontend, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/frontend, rolle/supervisor]
 aliases: [Problemwörter zeigen Formel roh]
-status: geschaetzt
+status: abgenommen
 prio: P3
 art: Defekt
 groesse: XS
@@ -11,6 +11,7 @@ vertragsbruch: nein
 quelle: docs/pm-sitzung-2026-12-10-c.md
 grund: ""
 ersetzt_durch: []
+nachgeschaut: ""
 wartet_auf: ""
 ---
 
@@ -65,3 +66,9 @@ Allein gegrillt (Defekt, Freigabe 1).
   `frontend-reviewer` zu Sprint 1, außerhalb des Diffs (ohne Zählung).
 - **2026-12-11** — ausformuliert, allein gegrillt (Defekt, Freigabe 1), geschätzt XS im Nachtlauf Spur c
   ([Protokoll](../pm-sitzung-2026-12-11-c.md)); `:448` (Antwort des Kindes) beim Grep dazugenommen.
+- **2026-12-11** — gebaut im Nachtlauf Spur c, Sprint 1. Rote Probe `VaterAuswertung.problemwoerter.test.tsx`: erwartet 3
+  gesetzte Formeln, gemessen 0 (rot). AK 1 → Mutante F6 (`{w.front}`, `VaterAuswertung.tsx:446`) rot; AK 2 → F7 (`:447`) rot;
+  AK 3 → F8 (`:450`) rot. Review `frontend-reviewer`: keine 🔴/🟡; 🟢 `as` → `satisfies` behoben, 🟢 breite Formel am Handy
+  nicht verfolgt (ungemessen).
+- **2026-12-11** — **abgenommen**. Rollengang maschinell: E2E `auswertung-verlauf` passed (liest die Tabelle „Problemwörter“
+  samt getippter Antwort); eine Formel-Karte fährt keine E2E – der Beleg dafür ist der Vitest mit drei Mutanten.

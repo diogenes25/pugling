@@ -11,7 +11,7 @@ vertragsbruch: nein
 quelle: docs/pm-sitzung-2026-12-09-merge.md
 grund: ""
 ersetzt_durch: []
-nachgeschaut: ""
+nachgeschaut: "2026-12-11"
 wartet_auf: ""
 ---
 
@@ -48,3 +48,4 @@ bleibt, Name nach dem Muster „Antwort senden: Kind zu „Stichwort““; Test
   „Antwort senden“ (Mutante R6 rot); AK 2 → „Erledigt, Berechtigt …“ (R7–R10 rot); AK 3 → „als ‚Formel‘“ (R1, R5 rot).
   Vorhergesagte Bestandstests (18 Zeilen in `VaterRueckmeldungen.test.tsx`) angepasst, sonst keine. Rollengang maschinell:
   E2E `rueckmeldung` und `meldung-berechtigt` drücken die Knöpfe per Namen (Teilstring) – passed.
+- **2026-12-11** — nachgeschaut im Nachtlauf Spur c ([Protokoll](../pm-sitzung-2026-12-11-c.md)): Antwortfeld `VaterRueckmeldungen.tsx:167` und fünf Knöpfe (`:177/191/193/197/204`) über `gegenstand(f)`, Ausweich auf `exerciseTitle` geprüft. Kein Befund.

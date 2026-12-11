@@ -42,10 +42,13 @@ public record ExtraTrainingOverview(bool Unlocked, string? LockReason, IReadOnly
 /// forward cards as a choice, a vocabulary choice card without a distractor is typed), so the client announces "up to"
 /// that rate - on any form - instead of promising it on every card.
 /// <paramref name="OpenRunId"/> names a started run that still waits for its answers - it is resumed, never replaced.
+/// <paramref name="OwnGoalOpen"/> (B-1672) marks an exercise that is still an open reward goal of the child's day (the goals
+/// the lock counts, over all plans): once the bonus opens it stays out of the pool until that goal is met (B-1562), as its
+/// run would pay the duty's own work. It can only be true in the locked overview, which shows the pool as a preview.
 /// </summary>
 public record ExtraExercise(int ExerciseId, string Title, string Type, string UnitLabel, int ItemCount,
     bool Repeatable, int CompletedRuns, bool Done, ExtraForm NextForm, int CoinsPerHit, int? OpenRunId,
-    int NextRunPercent, bool MixedRates);
+    int NextRunPercent, bool MixedRates, bool OwnGoalOpen);
 
 /// <summary>
 /// A started bonus run with its cards. The cards follow the stage rules of the practice cards: the meaning

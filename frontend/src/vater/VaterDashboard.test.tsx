@@ -99,6 +99,50 @@ describe("Ziele heute und diese Woche (B-1636)", () => {
   });
 });
 
+/*
+ * B-1693: die Pille „✓ Tagesziel geschafft“ und die Hervorhebung lesen die Tagesziele, wo es welche gibt – ein offenes
+ * Wochenziel nimmt dem geschafften Tag nichts. Ein Kind nur mit Wochenzielen behält die Lesart „alle Ziele“ (B-1636 E1).
+ */
+describe("Tagesziel geschafft trotz offenem Wochenziel (B-1693)", () => {
+  const zeile = (over: Partial<ChildrenDashboard["children"][number]>) => ({
+    childId: 5, name: "Wochenkind", activePlans: 1, goalsTotal: 4, goalsMet: 3, coinsToday: 0, dutyDone: false,
+    practiced: true, answersToday: 9, dailyGoalsTotal: 3, dailyGoalsMet: 3, weeklyGoalsTotal: 1, weeklyGoalsMet: 0, ...over,
+  });
+  const zeigeKind = async (over: Partial<ChildrenDashboard["children"][number]>) => {
+    vi.spyOn(api, "allActivations").mockResolvedValue({ items: [], total: 0 });
+    vi.spyOn(api, "praiseSent").mockResolvedValue({ items: [], total: 0 });
+    vi.spyOn(api, "childrenDaily").mockResolvedValue({ date: "2026-11-20", children: [zeile(over)] } as unknown as ChildrenDashboard);
+    vi.spyOn(api, "childrenGlance").mockResolvedValue({ date: "2026-11-20", children: [] } as unknown as ChildrenGlance);
+    await zeige();
+    return within(screen.getByRole("list", { name: "Kinder heute" })).getAllByRole("listitem")[0];
+  };
+
+  // AK 1. Rot, wenn Pille oder Hervorhebung an `dutyDone` hängen (dann „dran“, nicht hervorgehoben, Loben zurückhaltend).
+  it("Tagesziele 3/3, Wochenziel 0/1: Pille geschafft, Zeile hervorgehoben, Loben Hauptknopf", async () => {
+    const kind = await zeigeKind({});
+    expect(kind.textContent).toContain("Ziele heute 3/3 · Woche 0/1");
+    expect(kind.textContent).toContain("✓ Tagesziel geschafft");
+    expect(kind.getAttribute("data-erfolg")).toBe("true");
+    expect(within(kind).getByRole("button", { name: "Wochenkind loben" }).className).toContain("lime");
+  });
+
+  // AK 2. Rot, wenn `dailyGoalsMet === dailyGoalsTotal` ohne `dailyGoalsTotal > 0` gilt: 0 = 0 hieße „geschafft“.
+  it("nur ein offenes Wochenziel: nicht geschafft", async () => {
+    const kind = await zeigeKind({ goalsTotal: 1, goalsMet: 0, dailyGoalsTotal: 0, dailyGoalsMet: 0, practiced: false });
+    expect(kind.textContent).not.toContain("Tagesziel geschafft");
+    expect(kind.textContent).toContain("offen");
+    expect(kind.getAttribute("data-erfolg")).toBeNull();
+  });
+
+  // AK 3. Rot, wenn nur noch Tagesziele zählen: ein Kind nur mit erfülltem Wochenziel bliebe dann ohne „geschafft“.
+  it("nur ein erfülltes Wochenziel: geschafft wie bisher", async () => {
+    const kind = await zeigeKind({ goalsTotal: 1, goalsMet: 1, dutyDone: true, dailyGoalsTotal: 0, dailyGoalsMet: 0,
+      weeklyGoalsMet: 1 });
+    expect(kind.textContent).toContain("✓ Tagesziel geschafft");
+    expect(kind.getAttribute("data-erfolg")).toBe("true");
+  });
+});
+
 describe("Vater-Startseite (B-749)", () => {
   // AK 1. Rot, wenn die Antwortzahl fehlt oder aus den Münzen kommt (37 ≠ 40), die Ziele nicht heute und Woche trennen (B-1636),
   // oder Tabelle, Anlegeformular bzw. Pläne-Karte zurück auf die Startseite wandern.

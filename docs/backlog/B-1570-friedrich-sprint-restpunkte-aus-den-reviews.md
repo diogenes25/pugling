@@ -12,7 +12,7 @@ quelle: "Reviews des Friedrich-Sprints im Nachtlauf a 2026-12-09 (🟢, ohne Zä
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
-nachgeschaut: ""
+nachgeschaut: "2026-12-11"
 wartet_auf: ""
 ---
 
@@ -80,3 +80,4 @@ billigen sind im Lauf behoben (Live-Region `sr-only`, Testfall „falsch ohne Wi
   (Absichtserklärung, beide Specs passed); AK 2 → `SohnPractice.test.tsx` „Ansage des Blatts“ (Mutanten H1, H2 rot) und „nur
   beim ersten Mal“ (H4 rot); AK 3 → „ohne Blatt“ (H3 rot). Rollengang maschinell: E2E `lernkarte-leichter`,
   `sprint-82-rollengang` passed.
+- **2026-12-11** — nachgeschaut im Nachtlauf Spur c ([Protokoll](../pm-sitzung-2026-12-11-c.md)): AK 2 an `SohnPractice.tsx:363-366` + `aria-live="off"` `:644` (Test `SohnPractice.test.tsx:1476-1488`), AK 3 ohne Blatt `polite` (Test `:1502-1513`), Rücksetzen in `startNextRound` `:261`. Kein Befund.

@@ -11,7 +11,7 @@ vertragsbruch: nein
 quelle: B-1543
 grund: ""
 ersetzt_durch: []
-nachgeschaut: ""
+nachgeschaut: "2026-12-11"
 wartet_auf: ""
 ---
 
@@ -68,3 +68,4 @@ der Knopf war während des Abrufs `disabled`, der Fokus fällt auf `<body>`.
   AK 3 → „gibt dem Knopf nach einem Fehlschlag den Fokus zurück“ (T3, T4 rot) und Gegenfall „lässt den Fokus stehen“ (T5 rot).
   Rollengang maschinell: E2E `tipp-kostet` prüft die Beschreibung im echten Browser (`toHaveAccessibleDescription`) – passed,
   nach der letzten Änderung.
+- **2026-12-11** — nachgeschaut im Nachtlauf Spur c ([Protokoll](../pm-sitzung-2026-12-11-c.md)): AKs erfüllt (Beschreibung `SohnPractice.tsx:680-681`, Fokus nur bei `activeElement === body`). **Befund 🟢:** „Mach's mir leichter“/„Nächster Schritt“ (`:729-736`) verlieren nach Fehlschlag denselben Fokus → [B-1720](B-1720-leichter-knopf-verliert-fokus-nach-fehlschlag.md).
