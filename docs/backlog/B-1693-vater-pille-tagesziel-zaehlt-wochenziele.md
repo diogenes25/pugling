@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/supervisor, rolle/supervisor]
+tags: [typ/story, status/geschaetzt, bereich/supervisor, rolle/supervisor]
 aliases: [Pille Tagesziel gegen Ziele-Zeile]
-status: idee
+status: geschaetzt
 prio: P3
 art: Defekt
 groesse: S
@@ -29,6 +29,66 @@ Die Logik der Pille ist älter; B-1636 hat den Widerspruch sichtbar gemacht. Zu 
 aus `dailyGoalsTotal`/`dailyGoalsMet` ableiten oder die Pille umbenennen. Achtung: `erfolg` (Hervorhebung, B-377
 Entscheidung 8) hängt ebenfalls an `dutyDone`.
 
+## User Story
+
+Als **Vater** möchte ich auf meiner Startseite „✓ Tagesziel geschafft“ sehen, sobald mein Kind seine Tagesziele geschafft
+hat – auch wenn ein Wochenziel noch läuft –, damit Pille und Zeile „Ziele heute 3/3 · Woche 0/1“ dasselbe sagen und ich
+das Kind für den geschafften Tag lobe.
+
+## Ist-Stand am Code
+
+- `frontend/src/vater/VaterDashboard.tsx:156-159`: `goalsTotal === 0` → „kein Tagesziel“, `dutyDone` → „✓ Tagesziel
+  geschafft“, `practiced` → „dran“, sonst „offen“. `:150` `erfolg = c.dutyDone` (Hervorhebung, „Loben“ als Hauptknopf).
+- `dutyDone` ist „jedes Ziel aller Pläne erfüllt“: `PositionProgressService.cs:686` (`goalsTotal > 0 && goalsMet == goalsTotal`).
+- Die Aufteilung liegt schon im Vertrag (`ChildDay.dailyGoalsTotal/Met`, `weeklyGoalsTotal/Met`, B-1636, `:681-682`).
+- B-1636 Entscheidung 1 (Vater, 2026-12-10): ein Kind nur mit Wochenzielen zeigt seine Woche statt „kein Tagesziel“; die
+  Pille behält ihren Namen. Gehalten von `VaterDashboard.test.tsx:76`.
+
+## Die echte Lücke
+
+Nur der erste Spiegelstrich ist ein Defekt. Der zweite („nur Wochenziele: nie ‚kein Tagesziel‘“) ist die Entscheidung 1
+von B-1636 und bleibt.
+
+## Offene Punkte
+
+1. ~~Pille aus den Tageszielen ableiten oder umbenennen?~~ → Entscheidung 1.
+2. ~~Folgt die Hervorhebung `erfolg`?~~ → Entscheidung 2.
+3. ~~Ändert sich die Sohn-Seite mit?~~ → Entscheidung 3.
+
+## Entscheidungen
+
+Allein gegrillt (Defekt, Freigabe 1), gebunden an B-1636 Entscheidung 1.
+
+1. **„Geschafft“ heißt die Tagesziele, wo es welche gibt.** Ein Kind mit Tageszielen hat sein Tagesziel geschafft, wenn alle
+   Tagesziele erfüllt sind (`dailyGoalsMet === dailyGoalsTotal`); ein Kind nur mit Wochenzielen wie bisher, wenn alle Ziele
+   erfüllt sind (`dutyDone`). „dran“/„offen“/„kein Tagesziel“ bleiben. *Begründung:* Umbenennen schließt B-1636 E1 aus; die
+   Auswahl folgt derselben Logik wie `RewardObligations` (Tagesziele, sonst alle). *Kosten:* an einem Tag „Tage fertig,
+   Woche offen“ steht beim Vater ✓, beim Sohn kein „Heute geschafft“ (Entscheidung 3).
+2. **`erfolg` liest dieselbe Funktion.** B-377 Entscheidung 8 trennte „geschafft“ von „geübt“, nicht Tag von Woche; ihr Test
+   heißt „hebt nur die Zeile mit geschafftem Tagesziel hervor“. *Begründung:* eine grüne Pille in einer nicht
+   hervorgehobenen Zeile wäre der nächste Widerspruch. *Kosten:* keine.
+3. **Die Sohn-Seite bleibt** (`SohnHome.tsx:137`, „✓ Heute geschafft!“ an `dutyDone`). Sie verspricht den ganzen Tag, zeigt
+   die Wochenziele daneben getrennt und ist nicht Gegenstand dieses Funds. *Kosten:* zwei Wörter für zwei Dinge.
+
+## Akzeptanzkriterien
+
+1. Tagesziele 3/3, Wochenziel 0/1 (`dutyDone: false`): Pille „✓ Tagesziel geschafft“, Zeile hervorgehoben, „Loben“ Hauptknopf.
+   *Rot, wenn:* Pille oder `erfolg` an `dutyDone` hängen.
+2. Nur Wochenziele, 0/1 offen (`dailyGoalsTotal: 0`): **nicht** „geschafft“. *Rot, wenn:* `dailyMet === dailyTotal` ohne
+   Blick auf `dailyTotal > 0` gilt (0 = 0).
+3. Nur Wochenziele, 1/1 erfüllt (`dutyDone: true`): „✓ Tagesziel geschafft“ wie bisher. *Rot, wenn:* nur noch Tagesziele zählen.
+4. Bestand bleibt: 2/3 heute, 1/1 Woche, geübt → „dran“, nicht hervorgehoben; ohne Ziel → „kein Tagesziel“.
+
+## Schätzung
+
+- **Größe S**, `wo: frontend`, keine Migration, kein Vertragsbruch (Felder liegen seit B-1636 im Vertrag).
+- **Risiken:** keine Datenänderung; einziger weiterer Leser derselben Zahl im Vater-Web ist `erfolg`.
+- **Angriffsplan:** Funktion `tageszielGeschafft(c)` exportiert in `VaterDashboard.tsx`; Pille und `erfolg` lesen sie.
+- **Testweg:** Vitest `VaterDashboard.test.tsx` (AK 1–3, Mutanten je AK), E2E `vater-tagesziel-woche.spec.ts` als Rollengang
+  (echtes Kind mit Tages- und Wochenziel, Tagesziel per Test erfüllt), `lob`, `heute-dran-nach-antworten` als Zeugen.
+
 ## Verlauf
 
 - **2026-12-11** — angelegt aus der Nachschau (PM-Sitzung 2026-12-11).
+- **2026-12-11** — ausformuliert, allein gegrillt (Defekt, Freigabe 1) und geschätzt S im Nachtlauf Spur c
+  ([Protokoll](../pm-sitzung-2026-12-11-c.md)); zweiter Spiegelstrich ist B-1636 E1, kein Defekt.
