@@ -2,6 +2,7 @@
 tags: [typ/story, status/abgenommen, bereich/frontend, bereich/qualitaet, rolle/student]
 aliases: [A11y-Wächter Arcade-Links, Fokusrahmen-Wächter]
 status: abgenommen
+nachgeschaut: 2026-12-11
 prio: P3
 art: Aufräumen
 groesse: S
@@ -102,3 +103,4 @@ gebaut worden, und erst der `frontend-reviewer` fand es.
   - `frontend-reviewer` zwei Runden: 4 🟡 behoben, Nachprüfung ohne 🔴/🟡 ([Protokoll](../pm-sitzung-2026-12-10-d.md)).
   - **Rollengang:** Wächter ändern kein Verhalten; Sohn als Regressionszeuge per E2E `pfad.spec.ts` + `warteschlange.spec.ts` gegen eigenen
     frischen Server (5204/5177): 2 passed, exit 0. → `abgenommen`.
+- **2026-12-11** — Nachschau (Retro Nachtlauf d 2026-12-11): Behauptung „0 Funde im Baum“ auf `1c6f01fe` nachgerechnet – `vitest run src/sohn/arcadeA11y.test.ts` grün (zusammen mit B-1441 58/58 Tests); das Merge-Review vom 2026-12-10 nannte für diese Datei keinen Fund. Kein Defekt.

@@ -129,3 +129,58 @@ ohne Zählung, die zwei umgestellten Bestandstests als „vorhergesagt, ohne Zä
   `SchreibwegMessungTests.Messung_Verlauf` (1 m 48 s) und `OpenApiExampleTests.OpenApi_Schema_BeschreibtEnumWerteUndPflichtOptionaleFelder`
   (2 m 11 s). Keiner berührt Übersetzung oder Speicher. Einzeln nachgefahren: **2/2 grün** (51 s). Das Test-Tor (Stop-Hook) misst
   wegen `$CLAUDE_PROJECT_DIR` den Haupt-Checkout, nicht diesen Worktree.
+
+## Rollengang (Step 6)
+
+Kein Browser-Rollengang: unbeaufsichtigter Lauf, keine UI-Datei berührt. Ersatz je Rolle, ausdrücklich benannt:
+
+- **Creator** (geänderte Ebene): Integrationstest `Uebersetzung_Aus_Der_Muttersprache_Legt_Keinen_Satz_Im_Speicher_An` fährt anlegen
+  und ersetzen über die echte Creator-API. Beide Skripte liefen über die Creator-API gegen eine Kopie der echten DB, dazu
+  `matching/95/check` mit den neuen Paaren (7/7). → **Abgenommen bis auf den Datenlauf** an der echten DB.
+- **Vater:** sieht die neuen Titel und Paare erst nach seinem Datenlauf. Bis dahin Regressionszeuge: volle Suite 3509/3511, die zwei
+  Zeitüberschreitungen einzeln grün; kein Pfad des Vater-Webs im Diff.
+- **Sohn:** Regressionszeuge. Positionen und Lernstandszeilen an allen betroffenen Übungen waren vor und nach dem Lauf gleich viele
+  (Tabelle oben). Kein Sohn-Pfad im Diff.
+
+Beide Stories bleiben `in-arbeit` mit `wartet_auf` Vater (Freigabe Datenlauf). Erst danach ist das Sprint-Ziel an den echten Daten
+erfüllt; der Code von B-649 ist fertig und geprüft.
+
+## Retrospektive
+
+**Nachschau (Pflicht):** Vorsprint dieser Spur = Nachtlauf d 2026-12-10, B-1416 und B-1441 (`nachgeschaut` war leer).
+Prüfpunkte: (1) Behauptung „beide messen heute 0 Funde“ auf `1c6f01fe` nachgerechnet – `vitest run src/sohn/jahreszahl.test.ts
+src/sohn/arcadeA11y.test.ts`: 2 Dateien, 58/58 grün. (2) Die im Merge-Review vom 2026-12-10 benannte Grenze des Jahreszahl-Wächters
+(„feste Uhr gilt je Datei“) gegen den Code geprüft: `findeJahreszahlen` gibt bei `FESTE_UHR.test(ohne)` für die ganze Datei `[]`
+zurück (`jahreszahl.test.ts:44`). Die Grenze ist wahr beschrieben und wurde im Merge entschieden (`28233f5a`). Kein neuer Defekt,
+beide `nachgeschaut: 2026-12-11`. Index: „Nachgeschaut: 658 von 768 abgenommenen“ (vor diesem Eintrag).
+
+**Was die eigenen Tore verfehlt haben:** Den 🟡 (Löschmenge zu weit) fand nur der Reviewer. Die Probe an der Kopie konnte ihn nicht
+zeigen: Die Kopie enthielt keinen einzigen von Hand angelegten deutschen Eintrag. Das Skript war richtig für die Zeilen, die es gab,
+aber nicht für die, die bis zum echten Lauf entstehen können. Das ist die Familie „enger Betrachtungsraum“ aus `nachtlauf.md`. Von
+außerhalb der Schleife kam kein Fund.
+
+**Vorschläge (Freigabe 3: nur vorgeschlagen, nicht gelandet):**
+
+- **(D-1)** Ein Datenlauf-Skript, das löscht, nennt im Brief jedes Cascade-Ziel der gelöschten Entität (hier `VocabularyTag`,
+  `VocabTagLink`, `MediaLink`, `ChildMediaPick`). Die Probe an der Kopie legt **vor** dem Lauf eine fremde Zeile derselben Art an,
+  die stehen bleiben muss, und zählt sie nachher. Ort: `pm-loop` Step 4, neben „A new rule over data the supervisor enters …
+  gets a dry run on the copy“. Hätte den 🟡 vor dem Review rot gezeigt (gemessen: alte Regel „Gelöscht: 114“).
+- **(D-2)** Unter Parallellast sieht der Testhost hängend aus, die Arbeit läuft im Kindprozess `Pugling.Api.Tests.exe`. Wer einen
+  Lauf abbricht, beendet beide. Ein abgebrochener Lauf meldet trotzdem „Passed!“ mit kleinerem Total (hier 1404 statt 3511). Darum
+  das Total gegen die bekannte Größe prüfen, nicht nur „Failed: 0“. Gehört in die Werkzeug-Lehren, nicht in eine Regel.
+
+## Offene Punkte für den Vater
+
+1. **Datenlauf B-1312 freigeben?** `pwsh scripts/landeskunde-vokabeln-2026-12-11.ps1` aus dem Haupt-Checkout (fragt die PIN, sichert
+   die DB vorher als `pugling.db.bak-vor-landeskunde-vokabeln`). Läuft auch mit dem heutigen Server. Die neuen Paare stehen in
+   `scripts/landeskunde-vokabeln-2026-12-11.json`, bitte einmal ansehen: z. B. „community → Gemeinde“ (erste Bedeutung laut
+   Wortliste, Entscheidung 5).
+2. **Datenlauf B-649 freigeben?** Erst nach dem Merge und einem Heimnetz-Start mit diesem Stand, dann
+   `pwsh scripts/uebersetzungssaetze-aus-dem-speicher-2026-12-11.ps1` (sichert vorher). Ein Server ohne B-649 wird am ersten `PUT`
+   erkannt, das Skript bricht dann ab.
+3. Retro-Vorschläge (D-1), (D-2): landen oder verwerfen.
+
+**Stand:** Branch `claude/nachtlauf-2026-12-11-d-d2331b`, Commits `6c02e501` (B-649), `d023ec3d` (B-1312 + Protokoll), dazu der
+Abschluss-Commit. Keine Migration. Abgenommen: keine (beide warten auf den Datenlauf). Fünfer-Zähler Sprint 1: 1. Weitere Stories nicht
+genommen: Die Nacht ging an die Suite unter Parallellast (zwei Läufe je 21–38 min). Ein zweiter Sprint hätte einen weiteren vollen
+Lauf gebraucht.
