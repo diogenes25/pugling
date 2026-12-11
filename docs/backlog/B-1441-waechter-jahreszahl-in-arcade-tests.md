@@ -2,6 +2,7 @@
 tags: [typ/story, status/abgenommen, bereich/frontend, bereich/test, rolle/student]
 aliases: [Jahreszahl-Wächter für Arcade-Tests]
 status: abgenommen
+nachgeschaut: 2026-12-11
 prio: P3
 art: Aufräumen
 groesse: S
@@ -88,3 +89,4 @@ Nichts hält ein neues `toContain("3.2.2027")` in einem Arcade-Test auf; es ist 
   - AK 3 → „die Meldung nennt Datei und Zeile"; Kommentare entfernt → M17 rot. AK 4 → Ausnahmeliste leer. AK 5 → die fünf Zeilen vor
     B-1417 als Einheitsfälle.
   - Messung heute: 0 Funde. Vitest, `tsc`, Review und Rollengang wie B-1416. → `abgenommen`.
+- **2026-12-11** — Nachschau (Retro Nachtlauf d 2026-12-11): Die im Merge-Review benannte Grenze („feste Uhr gilt je Datei“) gegen den Code geprüft – `findeJahreszahlen` gibt bei `FESTE_UHR.test(ohne)` für die ganze Datei `[]` zurück (`jahreszahl.test.ts:44`), die Grenze steht wahr im Kopf. Lauf auf `1c6f01fe`: grün. Kein neuer Defekt: die Grenze ist benannt und im Merge-Review entschieden (`28233f5a`).

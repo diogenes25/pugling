@@ -62,7 +62,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-781](B-781-lernzeit-anzeige-mit-aktivitaetsnachweis.md) | Lernzeit-Anzeige: wie viele Minuten das Kind heute aktiv geübt hat – ohne dass sich Zeit absitzen lässt | Wunsch | `idee` | P2 | — | — | — |
 | [B-821](B-821-freies-ueben-info-modus-in-der-sohn-app.md) | Freies Üben ohne Münzen nach einer erledigten Aufgabe | Wunsch | `idee` | P2 | — | frontend | — |
 | [B-882](B-882-stufe-im-positions-bearbeiten.md) | Die Stufe einer bestehenden Position ändern und einen wartenden Aufstieg sehen | Wunsch | `idee` | P2 | — | beides | — |
-| [B-1312](B-1312-landeskunde-zuordnungen-auf-vokabeln.md) | Die sechs Landeskunde-Zuordnungen fragen Vokabeln statt Sachwissen ab | Aufräumen | `ausformuliert` | P2 | — | daten | — |
+| [B-1312](B-1312-landeskunde-zuordnungen-auf-vokabeln.md) | Die sechs Landeskunde-Zuordnungen fragen Vokabeln statt Sachwissen ab | Aufräumen | `in-arbeit` | P2 | S | daten | — |
 | [B-1639](B-1639-serie-zaehlt-erledigte-nacharbeit-am-planertag.md) | Serie zählt eine erledigte Nacharbeit am Planertag als geschafften Tag, die Tagessicht zeigt ihn leer | Defekt | `ausformuliert` | P3 | — | backend | — |
 | [B-1712](B-1712-nachzug-liest-kandidaten-vor-der-sperre.md) | Der Nachzug einer Klassenarbeits-Vorbereitung liest seine Übungen vor der Sperre | Defekt | `idee` | P3 | — | backend | — |
 | [B-1713](B-1713-weitere-pruefen-dann-schreiben-stellen.md) | Drei weitere Prüfen-dann-Schreiben-Stellen gegen ein Löschen im Katalog | Defekt | `idee` | P3 | — | backend | — |
@@ -115,8 +115,8 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-980](B-980-prognose-vor-dem-klausurtag-wortlaut.md) | „keine Prognose“ steht auch an jeder Arbeit, deren Tag noch nicht da ist | Wunsch | `idee` | P3 | — | frontend | — |
 | [B-991](B-991-besitz-platzhalter-sb-s-jds.md) | Der Besitz-Platzhalter „sb.'s“ / „jds.“ ist kein Platzhalter | Wunsch | `idee` | P3 | — | backend | — |
 | [B-992](B-992-buchstabensalat-legt-platzhalter.md) | Der Buchstabensalat legt die Buchstaben eines Platzhalters mit | Wunsch | `idee` | P3 | — | backend | — |
+| [B-649](B-649-uebersetzungssaetze-im-vokabelspeicher.md) | Übersetzungssätze im Vokabelspeicher | Aufräumen | `in-arbeit` | P3 | S | backend | — |
 | [B-1671](B-1671-klausurbuendel-je-kind-und-tag-zwischenspeichern.md) | Klausur-Bündel je Kind und Tag im Request zwischenspeichern | Aufräumen | `gegrillt` | P3 | — | backend | — |
-| [B-649](B-649-uebersetzungssaetze-im-vokabelspeicher.md) | Übersetzungssätze im Vokabelspeicher | Aufräumen | `ausformuliert` | P3 | — | — | — |
 | [B-1610](B-1610-neue-woerter-zuerst-abfragen-sparen.md) | Klausurstoff zuerst: Plan- und Bündel-Abfragen je Aufruf sparen | Aufräumen | `idee` | P3 | — | backend | — |
 | [B-1153](B-1153-pflichtkalender-liest-ganze-malus-historie.md) | `DutyCalendar.ForChildAsync` liest die ganze Malus- und Tagesplan-Historie des Kindes | Verbesserung | `idee` | P3 | — | backend | — |
 
@@ -905,7 +905,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 
 </details>
 
-### Wartet auf Zutun von außen (20)
+### Wartet auf Zutun von außen (22)
 
 Diese Stories kommen **im Repo nicht weiter** — es fehlt ein Schritt, den nur ein Mensch
 oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird gerade gebaut".
@@ -915,6 +915,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-1153](B-1153-pflichtkalender-liest-ganze-malus-historie.md) | `DutyCalendar.ForChildAsync` liest die ganze Malus- und Tagesplan-Historie des Kindes | `idee` | Vater: Fragen 1–3 vom 2026-12-02 (Art, Zeitpunkt, Fenster) |
 | [B-1205](B-1205-bonusaufgabe-im-scharfen-planer.md) | Der scharfe Planer schlägt eine Bonusaufgabe vor | `geschaetzt` | Vater: Widerspruch Entscheidung 1 (Bonus-Deckel) und 4 (Fortschritt der Position) – Fragen 4–6 im Verlauf vom 2026-12-06 |
 | [B-1220](B-1220-vokabelbestand-nachfuellen.md) | Vokabelbestand nachfüllen: Wortart und Formen für die echte DB | `geschaetzt` | Stichprobe des Vaters je Buch und seine Freigabe für den Lauf gegen die echte DB |
+| [B-1312](B-1312-landeskunde-zuordnungen-auf-vokabeln.md) | Die sechs Landeskunde-Zuordnungen fragen Vokabeln statt Sachwissen ab | `in-arbeit` | Vater: Freigabe Datenlauf scripts/landeskunde-vokabeln-2026-12-11.ps1 gegen :5200 |
 | [B-1433](B-1433-naechtliche-aufgabenplanung-ki-creator.md) | Die Windows-Aufgabenplanung startet nachts Förder-Übung und Zusammenfassung je Kind | `idee` | Abnahme von B-739 und Merge nach main |
 | [B-1443](B-1443-ansicht-als-kind-bonusbereich.md) | In der Ansicht als Kind lässt sich auch der Bonusbereich folgenlos spielen | `idee` | B-1442 |
 | [B-1444](B-1444-webuntis-fachkuerzel-auf-faecher.md) | WebUntis-Fachkürzel werden auf Pugling-Fächer abgebildet | `in-arbeit` | Datenlauf: nächster WebUntis-Import einer Mathematik-Hausaufgabe am echten Bestand (AK 3), dazu ein „L“-Eintrag für AK 1 |
@@ -930,12 +931,13 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-1671](B-1671-klausurbuendel-je-kind-und-tag-zwischenspeichern.md) | Klausur-Bündel je Kind und Tag im Request zwischenspeichern | `gegrillt` | Vater: Empfehlung verwerfen bestätigen |
 | [B-31](B-31-geraete-vorbehalt-klang.md) | Geräte-Vorbehalt: Klang und Haptik am echten Handy gegenhören | `geschaetzt` | ein echtes Handy — Klang und Haptik sind nicht maschinell zu beurteilen |
 | [B-648](B-648-birkenbihl-jedes-wort-eine-vokabel.md) | Birkenbihl: jedes Wort eines Textes hat eine Vokabel | `in-arbeit` | "Vater: Freigabe für den Datenlauf AK 6 (Übung |
+| [B-649](B-649-uebersetzungssaetze-im-vokabelspeicher.md) | Übersetzungssätze im Vokabelspeicher | `in-arbeit` | Vater: Freigabe Datenlauf scripts/uebersetzungssaetze-aus-dem-speicher-2026-12-11.ps1 gegen :5200 (erst nach Heimnetz-Start mit B-649) |
 | [B-703](B-703-ki-creator-erzeugt-vorstufen.md) | Der KI-Creator erzeugt zu einer Ziel-Übung leichtere Vorstufen | `geschaetzt` | Vater: Typ-Rangfolge build --existing; zweiter Lauf abbrechen oder ergänzen |
 | [B-763](B-763-hausaufgaben-sohn-app-karte-und-foto-abgabe.md) | Hausaufgaben in der Sohn-App: Karte mit Frist, Foto aufnehmen und abgeben, Nacharbeit lesen | `in-arbeit` | Handy-Probe Kamera (Mensch) |
 
 ### Nach der Abnahme entgangen (243)
 
-**Nachgeschaut: 671 von 777 abgenommenen** — und in 211 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 106 sind **unbeobachtet**, nicht sauber.
+**Nachgeschaut: 673 von 777 abgenommenen** — und in 211 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 104 sind **unbeobachtet**, nicht sauber.
 
 | Defekt | Titel | Entgangen bei | Stufe |
 | --- | --- | --- | --- |
@@ -1184,7 +1186,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-993](B-993-leerzeichen-um-den-schraegstrich.md) | Ein Leerzeichen am Schrägstrich kostet die Karte | [B-626] | `abgenommen` |
 
 <details>
-<summary>Nie nachgeschaut (106) — Arbeitsvorrat der Nachschau</summary>
+<summary>Nie nachgeschaut (104) — Arbeitsvorrat der Nachschau</summary>
 
 Abgenommen, aber nach der Abnahme nie wieder angesehen. Wer hier einen Blick tut, setzt
 danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst zählt der Blick nicht.
@@ -1215,14 +1217,12 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-1413](B-1413-warteschlange-tests-tragen-nicht.md) | Zwei Komponententests der Warteschlange fallen nicht für die Änderung, die sie nennen |
 | [B-1414](B-1414-warteschlange-pflicht-und-karten-eine-zeile.md) | Pflicht und fällige Karten derselben Position: eine Zeile oder zwei? |
 | [B-1415](B-1415-warteschlange-kleinigkeiten.md) | Warteschlange: drei kleine Hinweise aus dem Review (ohne Zählung) |
-| [B-1416](B-1416-arcade-a11y-waechter-links-und-fokus.md) | Ein Vitest-Wächter für Arcade-Links ohne Vorlesenamen und Fokus ohne Rahmen |
 | [B-1418](B-1418-warteschlange-laenge-und-platz.md) | Die Warteschlange schiebt auf echten Daten den Pfad drei Bildschirme nach unten |
 | [B-1419](B-1419-warteschlange-ueberfaellig-fingerabdruck.md) | Ein zugeklapptes „Überfällig“ bleibt zu, wenn dieselbe Position mehr überfällige Karten bekommt |
 | [B-1421](B-1421-ki-creator-satzkarte-im-schultest.md) | KI-Creator: jeder Schultest-Satz bekommt die Wort-für-Wort-Zeile |
 | [B-1430](B-1430-zusammenfassung-ausserhalb-des-fensters.md) | `PUT …/evaluations/{day}/summary` nimmt einen Tag außerhalb des 28-Tage-Fensters an, wenn er noch Zeilen hat |
 | [B-1431](B-1431-zusammenfassung-datum-im-zahlencheck.md) | Der Zahlencheck der Tageszusammenfassung verwirft das Datum, das er dem Modell selbst zeigt |
 | [B-1432](B-1432-zusammenfassung-nach-nachtrag-veraltet.md) | Eine Tageszusammenfassung bleibt stehen, wenn der Tag durch einen Nachtrag neu berechnet wird |
-| [B-1441](B-1441-waechter-jahreszahl-in-arcade-tests.md) | Ein Wächter gegen Jahreszahlen als Literal in Arcade-Komponententests |
 | [B-1442](B-1442-vater-sieht-als-sohn.md) | Der Vater sieht die Übungen seines Sohnes aus dessen Sicht und spielt sie folgenlos durch |
 | [B-1449](B-1449-klassenarbeit-vorrang-im-tagesplaner.md) | Klassenarbeit-Vorrang im Tagesplaner |
 | [B-1450](B-1450-ki-plan-buchliste-unter-fuenf-woertern.md) | Der KI-Planer weist eine Buch-Wortliste unter fünf Wörtern nicht mehr zu |
@@ -1343,7 +1343,6 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1246](B-1246-turmspiel-offene-schreibrunde-fortsetzen.md) | `verworfen` | Abschnitt „Verlauf" |
 | [B-1260](B-1260-taeglicher-hausaufgaben-import-aus-webuntis.md) | `abgenommen` | Abschnitt „Schätzung" |
 | [B-1300](B-1300-begruendung-in-kindersprache.md) | `idee` | Abschnitt „Verlauf" |
-| [B-1312](B-1312-landeskunde-zuordnungen-auf-vokabeln.md) | `ausformuliert` | Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien" |
 | [B-1321](B-1321-foto-abgabe-anfragegrenze-und-parallele-abgabe.md) | `abgenommen` | Abschnitt „User Story" |
 | [B-1322](B-1322-hausaufgaben-frontend-review-funde.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-1323](B-1323-hausaufgaben-frontend-feinschliff.md) | `abgenommen` | Abschnitt „User Story" |

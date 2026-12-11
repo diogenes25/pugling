@@ -469,6 +469,7 @@ public class MatchingController(PuglingDbContext db, ExerciseTypeRegistry regist
 /// <summary>
 /// Translation exercises. Every translation pair without <see cref="TranslationItem.VocabularyId"/> is
 /// automatically created in the store and linked on save; the response adds the link <c>_self</c> per pair.
+/// Exception: a pair translated from German (<c>sourceLang: de</c>) stays unlinked (B-649).
 /// </summary>
 [Route(ExerciseRoutes.Base + "/translation")]
 [Tags("Creator – Translation")]
@@ -486,13 +487,18 @@ public class TranslationController(PuglingDbContext db, ExerciseTypeRegistry reg
     {
         if (config.Items.Any(i => i.VocabularyId is null)
             && (string.IsNullOrWhiteSpace(config.SourceLang) || string.IsNullOrWhiteSpace(config.TargetLang)))
-            return RequestProblem.Invalid("sourceLang and targetLang are required to create translation pairs in the store.");
+            return RequestProblem.Invalid("sourceLang and targetLang are required for translation pairs without a vocabularyId.");
         return await VocabularyIdsProblemAsync(config.Items.Select(i => i.VocabularyId), "A translation pair's", ct);
     }
 
-    /// <summary>Creates each not-yet-linked pair in the store (or finds it) and links it by ID.</summary>
+    /// <summary>
+    /// Creates each not-yet-linked pair in the store (or finds it) and links it by ID - unless the source language is the
+    /// child's mother tongue: the store holds words of the language being learnt (B-597), so a German sentence with its
+    /// foreign translation stays in the exercise only (B-649).
+    /// </summary>
     protected override async Task NormalizeConfigAsync(int seriesId, TranslationConfig config, CancellationToken ct = default)
     {
+        if (string.Equals(config.SourceLang, VocabularyStoreService.MotherTongue, StringComparison.OrdinalIgnoreCase)) return;
         var pending = Enumerable.Range(0, config.Items.Count).Where(i => config.Items[i].VocabularyId is null).ToList();
         if (pending.Count == 0) return;
         var vocabs = await store.GetOrCreateManyAsync(config.SourceLang, config.TargetLang,
