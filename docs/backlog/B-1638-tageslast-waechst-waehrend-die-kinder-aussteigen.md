@@ -11,7 +11,7 @@ vertragsbruch: ""
 quelle: docs/pm-sitzung-2026-12-10.md
 grund: ""
 ersetzt_durch: []
-wartet_auf: "Vater: scripts/tageslast-2026-12-11.ps1 am Heimnetz starten (braucht seine PIN)"
+wartet_auf: ""
 ---
 
 # B-1638 · Die Tageslast wächst, während die Kinder aussteigen
@@ -52,3 +52,6 @@ Oberflächenverbesserung wirkt, solange der Tag 11 Pflichten hat und keine davon
   Position Titel und Taktung und sichert vorher. An der Kopie geprobt: Friedrich 11 → 5 Tages-, 4 → 2 Wochenziele;
   Theodor 11 → 1 Wochenziel; zweiter Lauf überspringt alles. Die Regel ist
   [B-1694](B-1694-vorbereitung-endet-nach-der-klassenarbeit.md).
+- **2026-12-11** — Vater hat das Skript am Heimnetz gestartet: Sicherung `pugling.db.bak-vor-tageslast-20261211`, alle 18
+  Positionen beendet (264–269, 167, 168, 104–107, 256–261). Danach: Friedrich 5 Tages- / 2 Wochenziele, Theodor 4 / 1,
+  Testjunge 5 / 4. Die Regel für künftige Vorbereitungen bleibt [B-1694](B-1694-vorbereitung-endet-nach-der-klassenarbeit.md).
