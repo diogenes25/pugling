@@ -85,5 +85,4 @@ Kreuzung (Uhr des Servers vor der Abfrage auf 00:00:01 des eingetragenen „morg
   Tage) – hält. Gelassen.
 - **2026-12-11** — **abgenommen** (Nachtlauf a, Sprint 1): zweiter voller Lauf `dotnet test Pugling.sln -c Release` **3510 von 3511 grün** (27 min 37 s unter der Last der vier
 Spuren); der eine Fall `ContractDocumentTests.Vertragsdokument_BeschreibtDieLeitungWahrheitsgemaess` brach nach 4 min 54 s
-beim Laden des OpenAPI-Dokuments ab („client aborted“) und lief einzeln grün. Rollengang: die Rolle ist der Entwickler; Beleg ist die Suite (kein Produktpfad im Diff). Commit: siehe
-  [Protokoll](../pm-sitzung-2026-12-11-a.md), Abschnitt „Änderungsstand“.
+beim Laden des OpenAPI-Dokuments ab („client aborted“) und lief einzeln grün. Rollengang: die Rolle ist der Entwickler; Beleg ist die Suite (kein Produktpfad im Diff). Commit `7b6e18c2`.

@@ -101,5 +101,4 @@ sonst fällt `A_position_preparing_a_planned_test_stands_on_top` an der neuen Fa
   liest das Bündel ohne Fach → [B-1700](B-1700-tagesplaner-buendel-ohne-fachpruefung.md) (`Frage`).
 - **2026-12-11** — **abgenommen** (Nachtlauf a, Sprint 1): zweiter voller Lauf `dotnet test Pugling.sln -c Release` **3510 von 3511 grün** (27 min 37 s unter der Last der vier
 Spuren); der eine Fall `ContractDocumentTests.Vertragsdokument_BeschreibtDieLeitungWahrheitsgemaess` brach nach 4 min 54 s
-beim Laden des OpenAPI-Dokuments ab („client aborted“) und lief einzeln grün. Rollengang Sohn an der Kopie `:5201` (Server nach dem letzten Code-Edit gestartet): Friedrichs Mathe-Vorbereitung (Arbeit 16.12.) steht oben, Theodor und Testjunge in Planreihenfolge; keine echte Position mit `SourceKlassenarbeitId` in einem aktiven Plan – die zwei Fälle trägt der Integrationstest. Commit: siehe
-  [Protokoll](../pm-sitzung-2026-12-11-a.md), Abschnitt „Änderungsstand“.
+beim Laden des OpenAPI-Dokuments ab („client aborted“) und lief einzeln grün. Rollengang Sohn an der Kopie `:5201` (Server nach dem letzten Code-Edit gestartet): Friedrichs Mathe-Vorbereitung (Arbeit 16.12.) steht oben, Theodor und Testjunge in Planreihenfolge; keine echte Position mit `SourceKlassenarbeitId` in einem aktiven Plan – die zwei Fälle trägt der Integrationstest. Commit `7b6e18c2`.

@@ -149,4 +149,4 @@ Felds eine Folgerung).
 
 **Änderungsstand (Branch `claude/nachtlauf-2026-12-11-a-cf5c4f`):** `PositionProgressService.PreparationFirstAsync`
 (B-1650), `VorbereitungObenTests` (+2 Fälle, `AttachTest` mit Fach), `DayPreviewTests` (Uhr eingefroren, B-1651), Stories
-und dieses Protokoll. Commit-Hashes im folgenden Doku-Commit ergänzt.
+und dieses Protokoll. Commit `7b6e18c2` (Code, Tests, Stories, Protokoll).
