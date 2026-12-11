@@ -1,0 +1,347 @@
+{
+  "purpose": "B-1312: sechs Landeskunde-Zuordnungen auf Vokabeln der Unit-Wortliste",
+  "exercises": [
+    {
+      "id": 17,
+      "seriesId": 5,
+      "unitId": 7,
+      "sourceLanguage": "en",
+      "wordListExerciseIds": [
+        13,
+        14,
+        15,
+        16
+      ],
+      "before": {
+        "title": "Unit 1 · Tube-Linien und ihre Farben",
+        "pairCount": 11,
+        "firstLeft": "Bakerloo line"
+      },
+      "title": "Unit 1 · Unterwegs mit der Tube: Wörter",
+      "instruction": "Ordne jedem englischen Wort seine deutsche Bedeutung zu.",
+      "description": "Wörter zum Thema U-Bahn fahren in London.",
+      "pairs": [
+        {
+          "left": "the underground",
+          "right": "die U-Bahn",
+          "listTranslation": "die U-Bahn"
+        },
+        {
+          "left": "eastbound",
+          "right": "Richtung Osten",
+          "listTranslation": "Richtung Osten"
+        },
+        {
+          "left": "(to) change",
+          "right": "umsteigen",
+          "listTranslation": "umsteigen"
+        },
+        {
+          "left": "platform",
+          "right": "Bahnsteig",
+          "listTranslation": "Bahnsteig, Gleis"
+        },
+        {
+          "left": "announcement",
+          "right": "Durchsage",
+          "listTranslation": "Durchsage, Ansage"
+        },
+        {
+          "left": "timetable",
+          "right": "Fahrplan",
+          "listTranslation": "Fahrplan"
+        },
+        {
+          "left": "route",
+          "right": "Strecke",
+          "listTranslation": "Strecke, Route"
+        },
+        {
+          "left": "lift",
+          "right": "Fahrstuhl",
+          "listTranslation": "Fahrstuhl, Aufzug"
+        },
+        {
+          "left": "ticket office",
+          "right": "Fahrkartenschalter",
+          "listTranslation": "Fahrkartenschalter; Kasse (für den Verkauf von Eintrittskarten)"
+        },
+        {
+          "left": "speed",
+          "right": "Geschwindigkeit",
+          "listTranslation": "Geschwindigkeit"
+        },
+        {
+          "left": "crowded",
+          "right": "voller Menschen",
+          "listTranslation": "voller Menschen; überfüllt"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "seriesId": 5,
+      "unitId": 7,
+      "sourceLanguage": "en",
+      "wordListExerciseIds": [
+        13,
+        14,
+        15,
+        16
+      ],
+      "before": {
+        "title": "Unit 1 · Sehenswürdigkeiten in London",
+        "pairCount": 8,
+        "firstLeft": "The Shard"
+      },
+      "title": "Unit 1 · Sehenswürdigkeiten in London: Wörter",
+      "instruction": "Ordne jedem englischen Wort seine deutsche Bedeutung zu.",
+      "description": "Wörter zum Thema Londons Sehenswürdigkeiten.",
+      "pairs": [
+        {
+          "left": "attraction",
+          "right": "Attraktion",
+          "listTranslation": "Attraktion, Anziehungspunkt"
+        },
+        {
+          "left": "cathedral",
+          "right": "Kathedrale",
+          "listTranslation": "Kathedrale, Dom"
+        },
+        {
+          "left": "palace",
+          "right": "Palast",
+          "listTranslation": "Palast, Schloss"
+        },
+        {
+          "left": "natural history",
+          "right": "Naturkunde",
+          "listTranslation": "Naturkunde"
+        },
+        {
+          "left": "entry",
+          "right": "Eintritt",
+          "listTranslation": "Eintritt, Zutritt"
+        },
+        {
+          "left": "raven",
+          "right": "Rabe",
+          "listTranslation": "Rabe"
+        },
+        {
+          "left": "jewels",
+          "right": "Juwelen",
+          "listTranslation": "Juwelen"
+        },
+        {
+          "left": "parliament",
+          "right": "Parlament",
+          "listTranslation": "Parlament"
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "seriesId": 6,
+      "unitId": 12,
+      "sourceLanguage": "fr",
+      "wordListExerciseIds": [
+        33
+      ],
+      "before": {
+        "title": "Au début · Orte in Frankreich, Belgien und der Schweiz",
+        "pairCount": 6,
+        "firstLeft": "la Bretagne"
+      },
+      "title": "Au début · Orte in Frankreich, Belgien und der Schweiz: Wörter",
+      "instruction": "Ordne jedem französischen Wort seine deutsche Bedeutung zu.",
+      "description": "Wörter zum Thema Orte: Stadt, Meer und Berge.",
+      "pairs": [
+        {
+          "left": "un village",
+          "right": "ein Dorf",
+          "listTranslation": "ein Dorf"
+        },
+        {
+          "left": "une ville",
+          "right": "eine Stadt",
+          "listTranslation": "eine Stadt"
+        },
+        {
+          "left": "la mer",
+          "right": "das Meer",
+          "listTranslation": "das Meer"
+        },
+        {
+          "left": "une plage",
+          "right": "ein Strand",
+          "listTranslation": "ein Strand"
+        },
+        {
+          "left": "un volcan",
+          "right": "ein Vulkan",
+          "listTranslation": "ein Vulkan"
+        },
+        {
+          "left": "une montagne",
+          "right": "ein Berg",
+          "listTranslation": "ein Berg, ein Gebirge"
+        }
+      ]
+    },
+    {
+      "id": 95,
+      "seriesId": 8,
+      "unitId": 24,
+      "sourceLanguage": "en",
+      "wordListExerciseIds": [
+        78,
+        79,
+        80
+      ],
+      "before": {
+        "title": "Unit 1 · Australien in Zahlen und Fakten",
+        "pairCount": 7,
+        "firstLeft": "Canberra"
+      },
+      "title": "Unit 1 · Australien: Wörter",
+      "instruction": "Ordne jedem englischen Wort seine deutsche Bedeutung zu.",
+      "description": "Wörter zum Thema Geschichte und Landschaft Australiens.",
+      "pairs": [
+        {
+          "left": "dependency",
+          "right": "Schutzgebiet",
+          "listTranslation": "Schutzgebiet, Kolonie"
+        },
+        {
+          "left": "convict",
+          "right": "Sträfling",
+          "listTranslation": "Sträfling, Strafgefangene(r)"
+        },
+        {
+          "left": "(to) settle",
+          "right": "sich niederlassen",
+          "listTranslation": "sich niederlassen, sich ansiedeln"
+        },
+        {
+          "left": "independent",
+          "right": "unabhängig",
+          "listTranslation": "unabhängig"
+        },
+        {
+          "left": "reef",
+          "right": "Riff",
+          "listTranslation": "Riff"
+        },
+        {
+          "left": "the outback",
+          "right": "das Hinterland Australiens",
+          "listTranslation": "das Hinterland Australiens"
+        },
+        {
+          "left": "landmark",
+          "right": "Wahrzeichen",
+          "listTranslation": "Wahrzeichen"
+        }
+      ]
+    },
+    {
+      "id": 104,
+      "seriesId": 8,
+      "unitId": 27,
+      "sourceLanguage": "en",
+      "wordListExerciseIds": [
+        89,
+        90,
+        91,
+        92
+      ],
+      "before": {
+        "title": "Unit 4 · Neuseeland in Fakten",
+        "pairCount": 6,
+        "firstLeft": "Aotearoa"
+      },
+      "title": "Unit 4 · Neuseeland: Wörter",
+      "instruction": "Ordne jedem englischen Wort seine deutsche Bedeutung zu.",
+      "description": "Wörter zum Thema Aotearoa und seine Geschichte.",
+      "pairs": [
+        {
+          "left": "treaty",
+          "right": "Vertrag",
+          "listTranslation": "Vertrag, Abkommen"
+        },
+        {
+          "left": "settlement",
+          "right": "Siedlung",
+          "listTranslation": "Siedlung"
+        },
+        {
+          "left": "(to) be descended from",
+          "right": "abstammen von",
+          "listTranslation": "abstammen von"
+        },
+        {
+          "left": "(to) govern",
+          "right": "regieren",
+          "listTranslation": "regieren"
+        },
+        {
+          "left": "officially",
+          "right": "offiziell",
+          "listTranslation": "offiziell"
+        },
+        {
+          "left": "identity",
+          "right": "Identität",
+          "listTranslation": "Identität"
+        }
+      ]
+    },
+    {
+      "id": 162,
+      "seriesId": 8,
+      "unitId": 24,
+      "sourceLanguage": "en",
+      "wordListExerciseIds": [
+        78,
+        79,
+        80
+      ],
+      "before": {
+        "title": "Unit 1 · Aboriginal people: Begriffe",
+        "pairCount": 5,
+        "firstLeft": "songlines"
+      },
+      "title": "Unit 1 · Aboriginal people: Wörter",
+      "instruction": "Ordne jedem englischen Wort seine deutsche Bedeutung zu.",
+      "description": "Wörter zum Thema Aboriginal people.",
+      "pairs": [
+        {
+          "left": "indigenous",
+          "right": "indigen",
+          "listTranslation": "indigen, einheimisch; Ur-"
+        },
+        {
+          "left": "community",
+          "right": "Gemeinde",
+          "listTranslation": "Gemeinde; Gemeinschaft"
+        },
+        {
+          "left": "minority",
+          "right": "Minderheit",
+          "listTranslation": "Minderheit"
+        },
+        {
+          "left": "racism",
+          "right": "Rassismus",
+          "listTranslation": "Rassismus"
+        },
+        {
+          "left": "cultural",
+          "right": "kulturell",
+          "listTranslation": "kulturell"
+        }
+      ]
+    }
+  ]
+}
