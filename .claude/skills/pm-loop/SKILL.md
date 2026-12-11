@@ -48,7 +48,9 @@ today's file. A goal named by the user seeds the agenda but still goes through a
    outranks anything you produce yourself; fold it into the matching role and mark it as observed.
 2. Walk a **copy of the real DB**: `bash .claude/scripts/kopie-server.sh` (`:5201`; never `:5200`, why: script header).
    The role skills `creator`, `supervisor`, `student` seat you quickly.
-3. Walk the product as each role and record concrete friction in that role's voice
+3. Before the walk, check on the copy every open story whose `wartet_auf` names a real run, import or the son's
+   use (B-1260 waited nine days on a met condition).
+4. Walk the product as each role and record concrete friction in that role's voice
    ("Münzen gehen beim Kauf nicht runter"), each role naming its **Top-3**.
 
 ## Step 3 — Synthesize and prioritize
@@ -98,7 +100,7 @@ parameter without a default.
 
 **A story that adds a block to a start page measures it on the copy's real rows before the review** – the
 block's height and where the first path node lands at 375 px – and runs the full E2E suite, not a pick
-(B-220: 19 rows pushed the son's path three screens down; the tests' children had a handful of positions).
+(B-220).
 
 **A new rule over data the supervisor enters or imports (exams, timetable, pauses) gets a dry run on the copy's real
 rows before its tests** – real rows hold shapes the tests don't, such as an exam without exercises. A writer replacing
@@ -112,7 +114,7 @@ line, B-650); and for an effect keyed on an event whose precondition is built **
 first access), one test per order – precondition before the event, event before the precondition (B-745).
 A story that fixes **what a figure means** (a sum shown as "daily goal") also lists every other **reader of the same
 figure under another field name** – grep the label and the producing service, not only the field the story names
-(`goalsTotalToday` in the glance repeated the B-1636 sum one screen deeper; reviewers found it, the brief did not, B-1640).
+(B-1640, B-1693).
 Write the brief into the session log before the first edit, with the guard checklist (retro 2026-12-03, run d):
 new error code → `GERMAN_PROBLEM_TEXT` or `ProblemTextGuardTests.Exceptions`; new route → `EndpointCoverageGuard`
 ratchet; new route-parameter type → `OwnershipMatrixTests.RouteWerte`; a date in a message → `{x:O}`. Lines the

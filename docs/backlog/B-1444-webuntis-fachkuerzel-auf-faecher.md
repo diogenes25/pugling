@@ -241,3 +241,7 @@ Kein L: keine Migration, kein Vertrag, kein Frontend.
   Kind auslösen und lesend prüfen, dass Theodors „L“ an Fach 5 hängt (AK 1); nach Freigabe `PATCH creator/subjects/2` auf
   „Mathematik“ (Sicherung vorher) und prüfen, dass Friedrichs Mathematik an Fach 2 hängt (AK 3).
 - **2026-12-04** — stellvertretend auf Anweisung des Nutzers (Orchestrierung, 2026-12-04): offene Fragen 2 und 3 aus `docs/pm-sitzung-2026-12-04-i.md` (Abschlussbericht) beantwortet, beides bleibt wie gebaut (Entscheidungen 7 und 8): Anzeige nach Entscheidung 6 wörtlich, der Fall kommt an beiden Schulen nicht vor; nur Langnamen, die zwei verschiedene Fächer treffen, bleiben ohne Fach. Frage 1 (Datenschritt Mathe → Mathematik in der echten DB) bleibt beim Vater; `wartet_auf` nennt nur noch sie.
+- **2026-12-11** — an der DB-Kopie (PM-Sitzung 2026-12-11): 7 von 10 importierten Hausaufgaben hängen an keinem Fach
+  (Mathematik ×3, Kunst, Geographie (bili), Theodors „L“ ×2). Theodors „L“ kam am 2. und 3.12., also vermutlich vor dem
+  Heimnetz-Stand mit B-1444; seither kein „L“-Eintrag, AK 1 bleibt am echten Bestand unbelegt. Friedrichs Mathematik
+  wartet weiter auf Frage 1.

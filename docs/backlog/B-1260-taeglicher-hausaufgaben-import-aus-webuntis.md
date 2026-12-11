@@ -79,3 +79,9 @@ Dazu stellvertretend entschieden:
   etwas, wenn der Vater ihn im Reiter „Schule“ einrichtet.
 - **2026-12-01**: `main` in `turmspiel-gdscript` gemergt (der Branch, aus dem `heimnetz.ps1` veröffentlicht), ohne Konflikte;
   Backend 2996/2996, Frontend 1605/1605 grün. Der nächste Heimnetz-Start spielt die Migration ein.
+- **2026-12-11** — echter Lauf an der DB-Kopie nachgesehen (PM-Sitzung 2026-12-11): Der Schulzugang ist eingerichtet,
+  der Timer hat seit dem 2.12. elf WebUntis-Einträge zu zehn Hausaufgaben gemacht (Mi 2.12. bis Mi 9.12., nur Mo–Fr, je
+  zwischen 14:03 und 15:17 deutscher Zeit, je Kind und Tag ein Lauf). Fälligkeit jeweils der Importtag, die echte
+  Fälligkeit steht im Text (AK 1, AK 4 an echten Zeilen). Ein „Ja“ in der Sohn-App: Friedrich am 4.12. (Hausaufgabe 7,
+  Abgabe 1, AK 3). Die übrigen neun blieben ohne „Ja“ und kosteten je −2. AK 5 (Wiederholung bei Ausfall) lässt sich an
+  den Zeilen nicht ablesen. Damit ist `wartet_auf` erfüllt bis auf die Abnahme selbst – Frage an den Nutzer im Protokoll.

@@ -1,6 +1,7 @@
 ---
 tags: [typ/story, status/abgenommen, bereich/supervisor, rolle/supervisor]
 aliases: []
+nachgeschaut: "2026-12-11"
 status: abgenommen
 prio: P2
 art: Defekt

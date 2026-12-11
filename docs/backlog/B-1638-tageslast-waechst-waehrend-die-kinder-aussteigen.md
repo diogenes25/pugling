@@ -35,3 +35,13 @@ Oberflächenverbesserung wirkt, solange der Tag 11 Pflichten hat und keine davon
 
 - **2026-12-10** — angelegt (PM-Sitzung 2026-12-10); fasst die offene Beobachtung aus B-1497 mit der Messung von heute
   zusammen.
+- **2026-12-11** — dritte Messung an der DB-Kopie (PM-Sitzung 2026-12-11), feiner als „die Kinder steigen aus“:
+  - **Theodor** übt fast täglich (Antworten 4.12.: 76, 7.12.: 37, 9.12.: 60, 10.12.: 14), aber nur **Englisch**
+    (Positionen 100 und 103). Die zwei Latein-Tagesziele (193, 195) hat er seit mindestens 2.12. nie gespielt; sie kosten
+    ihn je Tag −40. Am 9.12. hat er Position 103 20 Karten lang geübt (18 richtig) und vor dem Test aufgehört – der Knopf
+    „weiter zum Test“ war da; das Tagesziel zählt nur den bestandenen Test, also −20 am Folgetag. Dazu stehen seit dem 6.12.
+    elf Englisch-Wochenziele an (15 Ziele heute).
+  - **Friedrich** hat seit dem 5.12. nichts geübt (letzte Punkte 7.12.). Beim ersten Öffnen an der Kopie: −166 Münzen
+    auf einmal, siehe [B-1692](B-1692-sohn-sieht-nicht-was-beim-oeffnen-abgebucht-wurde.md).
+  - WebUntis-Hausaufgaben: neun von zehn ohne „Ja“, je −2.
+  Für die Frage an den Vater heißt das: bei Theodor ist es weniger die Menge als ein Fach, das er meidet.
