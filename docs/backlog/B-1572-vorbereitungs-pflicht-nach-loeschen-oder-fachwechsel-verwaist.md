@@ -13,6 +13,7 @@ grund: ""
 ersetzt_durch: []
 entgangen_bei: []
 wartet_auf: ""
+nachgeschaut: 2026-12-11
 ---
 
 # B-1572 · Vorbereitungs-Pflicht verwaist nach Löschen oder Fachwechsel der Arbeit
@@ -76,3 +77,4 @@ Fach nicht mitprüft.
 - **2026-12-11** — Review-Fund 🟡 (`pugling-reviewer`, gezählt): nach dem Fachwechsel zählte `PullInAsync` die geschlossene Position im alten Plan als „gemacht“ und gab der ersten Position im neuen Plan nur einen Anteil des Malus. Rote Probe `VorbereitungsRaenderTests.cs:195` **erwartet 5, gemessen 2**; behoben (`made` nur im Zielplan), Mutante `B-1572-review-made` → rot. 🟢 „Vorbereitung oben“ ohne Fachprüfung → [B-1650](B-1650-vorbereitung-oben-nach-fachwechsel-ohne-fachpruefung.md) (Revier Spur b, ohne Zählung); 🟢 eine Bündel-Abfrage je (Position × Arbeit) in `HandOverAsync` behoben (ohne Zählung).
 - **2026-12-11** — Rollengang Kopie `:5201` (Testjunge, Kind 4): zwei Arbeiten (11.12.+3/+5) mit Übung 190 → Position 270 Quelle 8; DELETE 8 → Quelle 9, Ende 15.12. bleibt; PATCH 9 abgesagt → Ende 10.12. (heute 11.12., offen gezählt nicht). Fachwechsel Englisch→Französisch: Plan 17 Ende 10.12., Plan 18 neu ab 11.12. bis 13.12., Malus 5.
 - **2026-12-11** — **abgenommen** (Sprint 1 Nachtlauf a): Commit `9fc932be`; Rollengang an der Kopie `:5201` (Vater + Sohn abgenommen, Creator Regressionszeuge), `pugling-reviewer` ohne Blocker (1 🟡 behoben), Mutanten nach der letzten Änderung alle belegt; volle Suite 3495 von 3496 grün – der eine rote Test (`DayPreviewTests`, UTC-Fenster, allein 5/5 grün) liegt außerhalb des Diffs → [B-1651](B-1651-tagesvorschau-test-kippt-um-utc-mitternacht.md).
+- **2026-12-11** — nachgeschaut (Nachtlauf a, Retro Sprint 2): Prüfpunkt Schreiber von `SubjectId`/`PrepStartedOn` außerhalb des Controllers – die Oberfläche ruft `updateClassTest` nur mit Note/Status (`VaterClassTests.tsx:90`) und Fenster (`:274`), einen Fachwechsel bietet sie nicht; der einzige Weg bleibt `PATCH`, den `VorbereitungsRaenderTests` hält. Kein Befund.

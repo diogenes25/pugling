@@ -13,6 +13,7 @@ grund: ""
 ersetzt_durch: []
 entgangen_bei: []
 wartet_auf: ""
+nachgeschaut: 2026-12-11
 ---
 
 # B-1574 · Vorbereitungsfenster: Testlücken bei Grenzen, PATCH, Rolle und gleichzeitigem Abgleich
@@ -62,3 +63,4 @@ wartet_auf: ""
 - **2026-12-11** — Tests auf dem Ist-Stand, alle vor jeder Änderung grün (kein Defekt, Testlücke): `VorbereitungsRaenderTests.cs:267` (POST 60/61), `VorbereitungsRaenderTests.cs:286` (PATCH 60/61, Wert bleibt bei Ablehnung), `VorbereitungsRaenderTests.cs:300` (Kind PATCHt → 403), `VorbereitungsRaenderTests.cs:320` (zwei gleichzeitige Logins, 8 Runden).
 - **2026-12-11** — Mutanten: `B-1574-grenze-hoch` (> 61), `B-1574-grenze-tief` (>= 60), `B-1574-patch` (PATCH ohne Prüfung), `B-1574-rolle` (`[Authorize]` statt Supervisor) → je rot. Wettlauf: `B-1574-nur-anspruch` → grün und `B-1574-nur-transaktion` → grün, beides **erwartet** (Entscheidung 2); Transaktion und Anspruch zusammen entfernt (`B-1574-beide`, Transaktion als Grundlinie, Anspruch als Mutante, danach byteweise zurückgespielt) → rot.
 - **2026-12-11** — **abgenommen** (Sprint 1 Nachtlauf a): Commit `9fc932be`; Rollengang an der Kopie `:5201` (Vater + Sohn abgenommen, Creator Regressionszeuge), `pugling-reviewer` ohne Blocker (1 🟡 behoben), Mutanten nach der letzten Änderung alle belegt; volle Suite 3495 von 3496 grün – der eine rote Test (`DayPreviewTests`, UTC-Fenster, allein 5/5 grün) liegt außerhalb des Diffs → [B-1651](B-1651-tagesvorschau-test-kippt-um-utc-mitternacht.md).
+- **2026-12-11** — nachgeschaut (Nachtlauf a, Retro Sprint 2): Prüfpunkt Grenze 60 an beiden Enden – Server `ClassTestPrepService.MaxWindowDays` = 60 (`:55`), Oberfläche `MAX_FENSTER` = 60 und seit B-1576 dieselbe Prüfung `fensterGueltig` in Anlegen und Editor (Vitest 60 frei / 61 gesperrt, Mutante `B-1576-grenze` rot). Kein Befund.

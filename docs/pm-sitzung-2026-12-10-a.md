@@ -186,3 +186,105 @@ zwei Zeilen Brief je Feld. Ungedeckt bleibt ein Leser, den der Brief gar nicht n
 **Werkzeug:** Die Mutante `catch (InvalidCastException e)` kompilierte nicht (`ungemessen`); `catch … when (e.Path == "…")`
 ist die tragfähige Form, um einen `catch` abzuschalten. Kein Mechanismus nötig – das Skript wies die Zeile korrekt als
 „ohne Beleg“ aus.
+
+## Sprint 2 — Ziel & Umfang
+
+**Sprint-Ziel:** Der Vater findet das Vorbereitungs-Fenster in beiden Formularen unter demselben Namen mit derselben
+Erklärung und derselben Prüfung; bei einer geschriebenen oder abgesagten Arbeit bietet die Oberfläche es nicht mehr an.
+Dazu wird gemessen, ob „Klausurstoff zuerst“ (B-1610) spürbar viele Abfragen kostet.
+
+Umfang: B-1576 (Aufräumen, Frontend, autonom gegrillt → geschätzt S), B-1610 (Aufräumen, idee – erst messen).
+
+**Entwickler-Brief B-1576.** Dateien: `frontend/src/vater/VaterClassTests.tsx`, `frontend/src/lib/fieldHelp.ts`, Tests in
+`VaterClassTests.test.tsx`, E2E `klassenarbeit-vorbereitung.spec.ts`, `klassenarbeit-stoff-dicht.spec.ts`. Nachbarn:
+`VorbereitungsZelle`/`BereitschaftZeile` (dieselbe Statusregel „nur geplant“), `FieldLabel`/`InfoHint` (Beschriftung + ⓘ),
+der Server-Grenzwert `ClassTestPrepOptions.MaxWindowDays` = `MAX_FENSTER`. **Vorhersagbar brechende Zeilen (Freigabe 13):**
+die zwei Vitest-Suchen nach der alten Editor-Beschriftung (`VaterClassTests.test.tsx`, B-757 AK 3 und B-942) und die
+E2E-Suche `getByLabel(/^Vorbereitung \(Tage, leer = Standard/)` in `klassenarbeit-stoff-dicht.spec.ts:73` – sie
+wechseln auf den Platzhalter „Standard N“. `schwache-woerter-zuweisen.spec.ts` leert den Speicher schon und bleibt.
+Nicht in Spur c: deren Revier (`VaterLernstand`, `VaterRueckmeldungen`, `SohnPractice`, `GapDecodingEditor`) wird nicht berührt.
+
+**Rote Probe B-1576** (Vitest, vor dem Fix): 3 von 3 neuen Fällen rot –
+„gleiche Beschriftung“ erwartet 2 Felder, gemessen 1; „Bereich im Anlege-Formular“ erwartet bei „61“ gesperrt, gemessen
+frei; „kein Editor bei geschriebener Arbeit“ erwartet keinen Knopf „Fenster speichern“, gemessen einer. Die Gegenprobe
+„Editor bei geplanter Arbeit“ war vorher grün (trägt erst gegen die Mutante der Statusprüfung).
+
+## Sprint 2 — Iteration 1
+
+- **B-1576** gebaut: `FENSTER_LABEL` + `FieldLabel topic="prepWindow"` (neuer Eintrag in `fieldHelp.ts`) an beiden Feldern,
+  `fensterGueltig` sperrt Knopf und Enter des Anlege-Formulars wie den Editor, Editor nur bei `Planned`, Platzhalter
+  „Standard N“. E2E: `exact: true`, Editor über den Platzhalter, Rollenwechsel über `abmelden(page)` (`e2e/helpers.ts`, entfernt
+  nur das Token). Die drei vorhergesagten Zeilen (Brief) brachen wie angekündigt und wurden umgestellt – keine Zählung.
+- Werkzeug: der Worktree hatte kein `node_modules` → `npm ci` (Lockfile, 425 Pakete). ESLint liegt nicht in
+  `node_modules/.bin`; geprüft wurden `tsc -b` (grün) und Vitest.
+- **B-1610** gemessen statt gebaut (Wegwerf-Test mit `CommandCounter`, gelöscht): `GET …/today`, Positionen über der
+  Kappe. Ohne Arbeit 32 → 50 Befehle (1 → 3 Positionen), mit Arbeit im Fenster 37 → 59. „Klausurstoff zuerst“ kostet
+  **+2 Befehle je weiterer Position** über einer Grundlast von 9; unter der Kappe nichts. Nicht spürbar → Empfehlung
+  verwerfen, Entscheidung beim Vater (Story bleibt `idee`). Revier: Spur b hat `PositionPlayService`/
+  `PositionProgressService` nicht berührt (Notiz `spur-b-2026-12-10.md`); gebaut wurde dort ohnehin nichts.
+
+## Sprint 2 — Review
+
+`frontend-reviewer`: 6 Funde, alle 🟢, keiner 🟡/🔴 → **Zähler bleibt 1.** Eingearbeitet (ohne Zählung): `aria-label`
+„Vorbereitung für „Titel““ am Editor-Formular (zwei gleich benannte Felder bei offener Detailkarte), Hilfetext-Halbsatz
+„sofern im Fach ein Plan läuft“, Status-Test als `it.each` statt Zwischen-Aufräumen, `abmelden`-Helfer statt kopiertem
+Schlüssel. Bewusst nicht: Standard im Anlege-Platzhalter (vor der ersten Arbeit kein Wert) und Hinweis neben gefülltem Feld
+(Grill-Entscheidung 1).
+
+## Sprint 2 — Mutanten (Vitest, nach der letzten Änderung)
+
+Gemessen an `c98d6c0e + Arbeitsbaum geändert`, 2026-12-11 01:42 (`mutanten-sprint2.jsonl` im Laufordner).
+
+| Mutante | Stelle | erwartet | gemessen |
+|---|---|---|---|
+| B-1576-knopf (Knopf ohne `fensterGueltig`) | `VaterClassTests.tsx:122` | rot | rot |
+| B-1576-enter (`create` ohne Prüfung) | `:77` | rot | rot |
+| B-1576-grenze (`<= MAX_FENSTER + 1`) | `:213` | rot | rot |
+| B-1576-null (`> 0`) | `:213` | rot | rot |
+| B-1576-label (alte Editor-Beschriftung) | `:280` | rot | rot |
+| B-1576-hilfe (falsches Hilfethema) | `:118` | rot | rot |
+| B-1576-platzhalter (`"Standard"`) | `:282` | rot | rot |
+| B-1576-status (Editor immer) | `:340` | rot | rot |
+| B-1576-gegen (Editor nur bei `Written`) | `:340` | rot | rot |
+
+Grundlinie nach dem Zurückspielen: grün.
+
+## Sprint 2 — Rollengang & Verifikation
+
+- E2E auf eigenen Ports (API 5202, Web 5175, Release): `klassenarbeit-vorbereitung.spec.ts` (Vater legt mit 12 Tagen an,
+  sieht „etwa 2 Karten je Tag“; Sohn meldet sich nach `abmelden` an und findet die Pflicht auf dem Pfad) und
+  `klassenarbeit-stoff-dicht.spec.ts` (Vater speichert 11 Tage im Editor; Sohn sieht nur die erlaubte Übung) – **2 passed**
+  (Zählung gelesen, nicht der Exit-Code). Ein erster Lauf fiel in `vaterLogin` (`helpers.ts:43`, vor jeder geänderten
+  Zeile, Felder laut Schnappschuss gefüllt) – Last der parallelen Spuren; Wiederholung grün, danach noch einmal beide grün.
+- Vitest gesamt **1924/1924** (168 Dateien), `tsc -b` grün. Kein `.cs` geändert → keine neue .NET-Suite nötig; Stand der
+  .NET-Suite bleibt Sprint 1 (3495/3496, rot nur der UTC-Flake B-1651).
+- Vater und Sohn haben an der E2E-Oberfläche abgenommen; Creator unberührt.
+
+## Sprint 2 — Retrospektive
+
+**Nachschau** (Vorsprint = Sprint 1 dieses Laufs, gleiches Thema):
+- B-1574 nachgeschaut – Prüfpunkt Grenze 60 an Server (`MaxWindowDays`, `ClassTestPrepService.cs:55`) und Oberfläche
+  (`MAX_FENSTER`, jetzt eine Prüfung in beiden Formularen). Kein Befund.
+- B-1572 nachgeschaut – Prüfpunkt weitere Schreiber von `SubjectId`/`PrepStartedOn`: die Oberfläche schickt nur Note/Status
+  (`VaterClassTests.tsx:90`) und Fenster (`:274`). Kein Befund.
+- B-1571, B-1573, B-1575, B-1581 nicht nachgeschaut (in diesem Sprint nicht berührt).
+
+**Was durchkam:** nichts Gezähltes. Der erste E2E-Rot war Last, nicht Code – erkannt daran, dass die Fehlerstelle vor jeder
+geänderten Zeile lag. **Werkzeug:** ein frischer Worktree hat kein `node_modules`; der Lauf merkt es erst beim ersten
+Vitest. **Vorschlag (nur vorgeschlagen):** im Nachtlauf-Auftrag bei Frontend-Spuren den Satz „im Worktree zuerst
+`npm ci` in `frontend/`“ ergänzen. Kein Tor.
+
+## Abschlussbericht Spur a
+
+- **Abgenommen:** B-1581 (`296cffcc`), B-1571–B-1575 (`9fc932be`), B-1576 (Sprint 2).
+- **Angehalten / offen:** B-1610 gemessen, Empfehlung verwerfen (wartet auf den Vater); neu B-1650 (idee, Revier
+  `PositionProgressService`), B-1651 (idee, UTC-Flake `DayPreviewTests`).
+- **Branch** `claude/nachtlauf-2026-12-10-a-38271f`, letzter Commit siehe `git log` (Sprint-2-Commit nach `c98d6c0e`),
+  ungepusht, nicht gemergt.
+- **Tests:** .NET 3495/3496 (Sprint 1; rot nur B-1651, außerhalb des Diffs, allein 5/5 grün), Vitest 1924/1924, E2E 2/2 der
+  berührten Specs. Fund-Zähler: 1 von 5.
+- **Migrationen:** keine. **Vertrag:** unverändert.
+- **Merge-Hinweise:** `frontend/e2e/helpers.ts` bekommt `abmelden(page)` (nur angehängt); `ClassTestPrepService.cs`,
+  `KlassenarbeitenController.cs` (Spur b nennt `PlanPositionsController` – nicht berührt).
+- **Fragen an den Vater:** (1) B-1610 verwerfen? (2) B-1650: soll eine Position, deren Arbeit das Fach gewechselt hat,
+  weiter oben im Tag stehen?
