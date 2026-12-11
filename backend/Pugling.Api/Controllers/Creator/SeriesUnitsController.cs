@@ -162,7 +162,10 @@ public class SeriesUnitsController(PuglingDbContext db) : ControllerBase
         if (unit is null) return NotFound();
         if (!ClaimsPrincipalExtensions.IsOwnedBy(unit.Series?.OwnerAdultId, User.CreatorId()))
             return this.ProblemWithCode(ApiErrors.NotOwner, "Only the owner of the series may delete its units.");
-        // Unit→exercise cascades, PlanPosition→Exercise is Restrict - cf. ExerciseControllerBase.Delete.
+        // Unit→exercise cascades, PlanPosition→Exercise is Restrict - cf. ExerciseControllerBase.Delete. The uses are counted
+        // and the unit removed under the write lock every writer of a use takes (B-1710): a use stored between the count
+        // and the delete would meet the cascade at the foreign key - a 500 instead of the 409.
+        await using var deleteLock = await db.Database.BeginTransactionAsync(ct);
         if (await ExerciseUsageQueries.AnyBlockingAsync(db,
                 db.Exercises.Where(x => x.SeriesUnitId == unitId),
                 db.SeriesUnits.Where(u => u.Id == unitId), ct))
@@ -172,6 +175,7 @@ public class SeriesUnitsController(PuglingDbContext db) : ControllerBase
 
         db.SeriesUnits.Remove(unit);
         await db.SaveChangesAsync(ct);
+        await deleteLock.CommitAsync(ct);
         return NoContent();
     }
 

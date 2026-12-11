@@ -293,6 +293,8 @@ public class TextbookSeriesController(PuglingDbContext db) : ControllerBase
         if (series is null) return NotFound();
         if (!ClaimsPrincipalExtensions.IsOwnedBy(series.OwnerAdultId, User.CreatorId()))
             return this.ProblemWithCode(ApiErrors.NotOwner, "Only the owner may delete this textbook series.");
+        // Counted and removed under the write lock every writer of a use takes, as for a unit (B-1710).
+        await using var deleteLock = await db.Database.BeginTransactionAsync(ct);
         if (await ExerciseUsageQueries.AnyBlockingAsync(db,
                 db.Exercises.Where(x => x.SeriesUnit!.SeriesId == seriesId),
                 db.SeriesUnits.Where(u => u.SeriesId == seriesId), ct))
@@ -302,6 +304,7 @@ public class TextbookSeriesController(PuglingDbContext db) : ControllerBase
 
         db.TextbookSeries.Remove(series);
         await db.SaveChangesAsync(ct);
+        await deleteLock.CommitAsync(ct);
         return NoContent();
     }
 
