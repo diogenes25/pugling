@@ -12,6 +12,7 @@ quelle: B-1542
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
+nachgeschaut: "2026-12-12"
 wartet_auf: ""
 ---
 
@@ -84,3 +85,4 @@ zählt, damit ich nicht vor einer Fehlermeldung sitze und nicht weiß, ob meine 
   [B-1660](B-1660-doppelte-antwort-ueberspringt-karte.md) (Frage, bestand vorher). Rollengang Sohn: der Doppeltipp ist nicht
   klickbar (Client sperrt per `useAction`) – der Integrationstest ist der Gang, wie bei B-1542.
 - **2026-12-11** — abgenommen (Spur b, Sprint 1). Volle Suite Endstand `dotnet test Pugling.sln -c Release` 3483/3484, der eine Fall `ContractDocumentTests.Vertragsdokument_TraegtKeinQuelltextFormat` lief unter Last nach 3 min in ein `TaskCanceled` (Abruf des Vertragsdokuments, nicht im Diff) und war allein wiederholt grün (3/3, `exit=0`); vor den 🟢-Nachbesserungen 3484/3484 (`exit=0`).
+- **2026-12-12** — Nachschau (Spur b 2026-12-11): `Review` räumt nach dem verlorenen Einfügen den Tracker (`PositionPracticeController.cs:743`) und wiederholt genau einmal, der zweite Verlust wirft mit `lostSave` als Ursache; der Filter auf 2067/1555/787 sitzt jetzt geteilt in `Data/SaveRace.cs:26` (von B-1691 übernommen, Verhalten gleich, Mutante M20 rot) – sauber.
