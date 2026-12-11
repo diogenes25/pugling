@@ -292,8 +292,8 @@ public abstract class ExerciseControllerBase<TConfig>(PuglingDbContext db, Exerc
     /// <c>T → Y</c>) would otherwise both pass the check and store a chain. On SQLite the EF transaction begins
     /// IMMEDIATE, so it takes the write lock up front; the second edit waits at the begin and then checks against the
     /// first one's saved state. Only a write that sets a target takes it - a chain or a cycle needs two such writes, and
-    /// the lock puts them one after the other - plus every delete, which checks that no prerequisite points at the exercise
-    /// (B-1530). <paramref name="lockFor"/> is the build target of a write or the exercise being deleted; <c>null</c>
+    /// the lock puts them one after the other - plus every delete, which checks that nothing uses the exercise and no
+    /// prerequisite points at it (B-1530, B-1602). <paramref name="lockFor"/> is the build target of a write or the exercise being deleted; <c>null</c>
     /// (a write without a target) needs no lock and returns <c>null</c>.
     /// </summary>
     private async Task<IDbContextTransaction?> BuildPathLockAsync(int? lockFor, CancellationToken ct) =>
@@ -628,6 +628,10 @@ public abstract class ExerciseControllerBase<TConfig>(PuglingDbContext db, Exerc
         var exercise = await FindAsync(seriesId, seriesUnitId, exerciseId, ct);
         if (exercise is null) return NotFound();
         if (EnsureCanAdminister(exercise) is { } forbidden) return forbidden;
+        // Both checks and the delete run under one write lock (B-1530, B-1602): a position or a prerequisite stored between
+        // a check and the delete would leave it to the foreign key - a 500 instead of the 409s below. Adding a position
+        // takes the same lock (PlanPositionsController.Create), so it either lands before the count or finds the exercise gone.
+        await using var deleteLock = await BuildPathLockAsync(exerciseId, ct);
         /*
          * Protect exercises in use: the FK PlanPosition→Exercise is Restrict (a 500 instead of a clear error
          * otherwise). The count comes from the same source as the usage display, and the message names the uses
@@ -638,11 +642,7 @@ public abstract class ExerciseControllerBase<TConfig>(PuglingDbContext db, Exerc
         if (usage.Any)
             return this.ProblemWithCode(ApiErrors.ExerciseInUse, ExerciseUsageQueries.Explain(usage));
         // A target with prerequisites stays (B-700): deleting it would cut a learning path that may belong to other
-        // authors. The detail names the lock only; the way out depends on who owns each prerequisite. The check and the
-        // delete run under the build-path lock (B-1530): a create naming this exercise as target between the two would
-        // otherwise leave the delete to the NoAction foreign key - a 500 instead of this 409. The usage check above stays
-        // outside on purpose: position creation takes no lock, so moving it here would only move its race (B-1602).
-        await using var deleteBuildLock = await BuildPathLockAsync(exerciseId, ct);
+        // authors. The detail names the lock only; the way out depends on who owns each prerequisite.
         var prerequisiteIds = await db.Exercises.Where(e => e.BuildTargetExerciseId == exerciseId)
             .OrderBy(e => e.Id).Select(e => e.Id).ToListAsync(ct);
         if (prerequisiteIds.Count > 0)
@@ -650,7 +650,7 @@ public abstract class ExerciseControllerBase<TConfig>(PuglingDbContext db, Exerc
                 $"This exercise is the build target of prerequisite exercise(s) {string.Join(", ", prerequisiteIds)}.");
         db.Exercises.Remove(exercise);
         await db.SaveChangesAsync(ct);
-        if (deleteBuildLock is not null) await deleteBuildLock.CommitAsync(ct);
+        if (deleteLock is not null) await deleteLock.CommitAsync(ct);
         return NoContent();
     }
 }

@@ -13,6 +13,7 @@ grund: ""
 ersetzt_durch: []
 entgangen_bei: [B-700]
 wartet_auf: ""
+nachgeschaut: 2026-12-11
 ---
 
 # B-1530 · Ein Ziel löschen, während jemand eine Vorstufe darauf anlegt, endet in einem 500

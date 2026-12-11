@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Pugling.Api.Auth;
 using Pugling.Api.Data;
@@ -736,6 +737,22 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
     {
         // B-625: the fields of a card with several parts are graded and stored as one joined text.
         dto = dto with { GivenAnswer = AnswerGrader.Joined(dto.GivenAnswer, dto.GivenParts) };
+        // B-1601: the first answer to a card creates its progress row. Two at once both add one, and the unique index lets
+        // one through; the loser is worked out again from the stored state, as if it had come right after the winner - the
+        // same as an answer sent twice in a row (no second pay: the card was reviewed today). Once: a retry that loses again is a 500.
+        if (await ReviewOnceAsync(planId, positionId, sessionId, dto, ct) is { } answered) return answered;
+        db.ChangeTracker.Clear();
+        return await ReviewOnceAsync(planId, positionId, sessionId, dto, ct)
+            ?? throw new InvalidOperationException("Antwort verlor das Einfügen zweimal in Folge.");
+    }
+
+    /// <summary>
+    /// One attempt at <see cref="Review"/>: <c>null</c> when its save lost a concurrent insert (<see cref="TrySaveAnswerAsync"/>)
+    /// and nothing was written.
+    /// </summary>
+    private async Task<ActionResult<ReviewOutcome>?> ReviewOnceAsync(int planId, int positionId, int sessionId, ReviewDto dto,
+        CancellationToken ct)
+    {
         var session = await GetSession(planId, positionId, sessionId, ct);
         if (session is null) return NotFound();
         var plan = (await GetPlan(planId, ct))!;
@@ -1041,7 +1058,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         if (cursor < session.Order.Count) cursor++;
         session.Cursor = PositionPlayService.SkipRemoved(session.Order, cursor, items.Count);
 
-        await db.SaveChangesAsync(ct);
+        if (!await TrySaveAnswerAsync(ct)) return null;
 
         // B-636: the task just done may be the last one - only then does the remediation finish and pay its bonus.
         var completionBonus = taskDone ? await progress.CompleteRemediationIfDoneAsync(pos, plan, session.Day, ct) : 0;
@@ -1069,6 +1086,26 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
     }
 
     /// <summary>
+    /// Saves an answer and says whether it landed (B-1601). <c>false</c> only for a lost race on a unique, primary or
+    /// foreign key - the parallel answer stored the card's first progress row first, or the round was removed meanwhile -
+    /// and then nothing of this answer is in the database: the caller clears the tracker and works the answer out again.
+    /// Any other save error (NOT NULL, CHECK) propagates: retrying would only hide it.
+    /// </summary>
+    private async Task<bool> TrySaveAnswerAsync(CancellationToken ct)
+    {
+        try
+        {
+            await db.SaveChangesAsync(ct);
+            return true;
+        }
+        // SQLITE_CONSTRAINT_UNIQUE, _PRIMARYKEY and _FOREIGNKEY.
+        catch (DbUpdateException e) when (e.InnerException is SqliteException { SqliteExtendedErrorCode: 2067 or 1555 or 787 })
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
     /// The answer to a learn card (B-598): <see cref="ReviewDto.GivenAnswer"/> from recalling it, or <see
     /// cref="ReviewDto.GaveUp"/> when the child gave up (B-686), and - only from an older client, the card no longer
     /// asks it - <see cref="ReviewDto.WasKnown"/> from uncovering it. Neither counts as a graded hit nor moves a box
@@ -1083,7 +1120,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
     /// Only the card at the cursor is appended: an answer for an index outside the round, or a learn card answered again
     /// after the round moved on, would otherwise grow the round with a card it never served.
     /// </remarks>
-    private async Task<ActionResult<ReviewOutcome>> LearnCardReviewAsync(StudyPlan plan, PlanPosition pos,
+    private async Task<ActionResult<ReviewOutcome>?> LearnCardReviewAsync(StudyPlan plan, PlanPosition pos,
         PracticeSession session, IExerciseType type, int dayStage, Dictionary<int, CardProgress> introduced,
         IReadOnlyList<ContentItem> items, IReadOnlyList<ContentItem> staged, ContentItem item, ReviewDto dto,
         int position, int? easedStage, CancellationToken ct)
@@ -1166,7 +1203,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         var cursor = PositionPlayService.SkipRemoved(session.Order, session.Cursor, items.Count);
         if (cursor < session.Order.Count) cursor++;
         session.Cursor = PositionPlayService.SkipRemoved(session.Order, cursor, items.Count);
-        await db.SaveChangesAsync(ct);
+        if (!await TrySaveAnswerAsync(ct)) return null;
 
         if (prog.IntroducedAt is { } introducedAt) introduced[index] = new CardProgress(prog.Box, introducedAt, prog.ImprintedAt,
             prog.RemediationDoneAt != null);

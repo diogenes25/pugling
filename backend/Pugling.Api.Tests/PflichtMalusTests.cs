@@ -14,6 +14,16 @@ namespace Pugling.Api.Tests;
 /// </summary>
 public class PflichtMalusTests(PuglingWebAppFactory factory) : IClassFixture<PuglingWebAppFactory>
 {
+    /// <summary>
+    /// Today, read from the host's clock after freezing it (B-1591): the test seeds its days from this date and the server
+    /// settles against the same clock, so a run across midnight UTC cannot close a third day between the two.
+    /// </summary>
+    private DateOnly FrozenToday()
+    {
+        factory.Clock.FreezeNow();
+        return DateOnly.FromDateTime(factory.Clock.GetUtcNow().UtcDateTime);
+    }
+
     private static async Task<JsonElement> JsonAsync(HttpResponseMessage res)
     {
         res.EnsureSuccessStatusCode();
@@ -78,7 +88,7 @@ public class PflichtMalusTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         var exerciseId = await TestApi.CreateVocabExerciseAsync(father);
         var childId = await FreshChildIdAsync(father, "7001");
 
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = FrozenToday();
         var (_, positionId) = SeedPenaltyPlan(factory, childId, exerciseId, today.AddDays(-2), penaltyCoins: 50);
 
         // 60 coins starting balance; never practiced → the two closed days (today-2, today-1) are missed.
@@ -129,7 +139,7 @@ public class PflichtMalusTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         var exerciseId = await TestApi.CreateVocabExerciseAsync(father);
         var childId = await FreshChildIdAsync(father, "7004");
 
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = FrozenToday();
         SeedPenaltyPlan(factory, childId, exerciseId, today.AddDays(-2), penaltyCoins: 5, title: "Tages-Plan");
         // A week only counts as missed once it is fully closed (Sunday < today) - the start therefore lies 14
         // days back, so that at least one closed week falls within the runtime.
@@ -220,7 +230,7 @@ public class PflichtMalusTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         var father = await TestApi.AdultAsync(factory);
         var exerciseId = await TestApi.CreateVocabExerciseAsync(father, FourWords);
         var childId = await FreshChildIdAsync(father, "7011");
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = FrozenToday();
         var first = today.AddDays(-2);
         var (_, positionId) = SeedPenaltyPlan(factory, childId, exerciseId, first, penaltyCoins: 5,
             createdAt: first.ToDateTime(new TimeOnly(9, 0), DateTimeKind.Utc));
@@ -242,7 +252,7 @@ public class PflichtMalusTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         var father = await TestApi.AdultAsync(factory);
         var exerciseId = await TestApi.CreateVocabExerciseAsync(father, FourWords);
         var childId = await FreshChildIdAsync(father, "7012");
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = FrozenToday();
         var first = today.AddDays(-1);
         var (_, positionId) = SeedPenaltyPlan(factory, childId, exerciseId, first, penaltyCoins: 5,
             createdAt: first.ToDateTime(new TimeOnly(9, 0), DateTimeKind.Utc));
@@ -263,7 +273,7 @@ public class PflichtMalusTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         var words = Enumerable.Range(1, 10).Select(i => ($"word{i}", $"Wort{i}")).ToArray();
         var exerciseId = await TestApi.CreateVocabExerciseAsync(father, words);
         var childId = await FreshChildIdAsync(father, "7013");
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = FrozenToday();
         var first = today.AddDays(-1);
         var (_, positionId) = SeedPenaltyPlan(factory, childId, exerciseId, first, penaltyCoins: 5,
             createdAt: first.ToDateTime(new TimeOnly(9, 0), DateTimeKind.Utc), newItemsPerDay: 3);
@@ -284,7 +294,7 @@ public class PflichtMalusTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         var father = await TestApi.AdultAsync(factory);
         var exerciseId = await TestApi.CreateVocabExerciseAsync(father, FourWords);
         var childId = await FreshChildIdAsync(father, "7014");
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = FrozenToday();
         // A Monday at least a full week back, so the first week is closed and starts on the introduction day.
         var first = today.AddDays(-7 - (((int)today.DayOfWeek + 6) % 7));
         var (_, positionId) = SeedPenaltyPlan(factory, childId, exerciseId, first, penaltyCoins: 5,
@@ -306,7 +316,7 @@ public class PflichtMalusTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         var father = await TestApi.AdultAsync(factory);
         var exerciseId = await TestApi.CreateVocabExerciseAsync(father, FourWords);
         var childId = await FreshChildIdAsync(father, "7015");
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = FrozenToday();
         // The Monday of the previous week, so Monday to Sunday of that week are all closed.
         var monday = today.AddDays(-7 - (((int)today.DayOfWeek + 6) % 7));
         var wednesday = monday.AddDays(2);
@@ -334,7 +344,7 @@ public class PflichtMalusTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         var father = await TestApi.AdultAsync(factory);
         var exerciseId = await TestApi.CreateVocabExerciseAsync(father, FourWords);
         var childId = await FreshChildIdAsync(father, "7016");
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = FrozenToday();
         var start = today.AddDays(-6);
         var firstPlay = start.AddDays(3);
         var (planId, positionId) = SeedPenaltyPlan(factory, childId, exerciseId, start, penaltyCoins: 5,
@@ -380,7 +390,7 @@ public class PflichtMalusTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         var father = await TestApi.AdultAsync(factory);
         var exerciseId = await TestApi.CreateVocabExerciseAsync(father, FourWords);
         var childId = await FreshChildIdAsync(father, "7018");
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = FrozenToday();
         var start = today.AddDays(-5);
         var firstPlay = start.AddDays(2);
         var (_, positionId) = SeedPenaltyPlan(factory, childId, exerciseId, start, penaltyCoins: 5, playedFromStart: false);
@@ -402,7 +412,7 @@ public class PflichtMalusTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         var father = await TestApi.AdultAsync(factory);
         var exerciseId = await TestApi.CreateVocabExerciseAsync(father, FourWords);
         var childId = await FreshChildIdAsync(father, "7017");
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = FrozenToday();
         var start = today.AddDays(-4);
         var (planId, positionId) = SeedPenaltyPlan(factory, childId, exerciseId, start, penaltyCoins: 5,
             playedFromStart: false);
@@ -419,7 +429,7 @@ public class PflichtMalusTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         var exerciseId = await TestApi.CreateVocabExerciseAsync(father);
         var childId = await FreshChildIdAsync(father, "7003");
 
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = FrozenToday();
         SeedPenaltyPlan(factory, childId, exerciseId, today.AddDays(-2), penaltyCoins: 50, active: false);
 
         (await father.PostAsJsonAsync($"/api/v1/supervisor/children/{childId}/points", new { amount = 60, reason = "Start" }))

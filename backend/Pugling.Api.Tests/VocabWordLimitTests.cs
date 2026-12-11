@@ -309,4 +309,84 @@ public class VocabWordLimitTests(PuglingWebAppFactory factory) : IClassFixture<P
         var res = await ReviewAsync(await UnitAsync(), words);
         Assert.True(res.StatusCode == HttpStatusCode.Created, $"{(int)res.StatusCode}: {await res.Content.ReadAsStringAsync()}");
     }
+
+    // ---- B-1494: role and ownership come before the limit --------------------------------------------------------------
+
+    /// <summary>A second adult (creator and supervisor of their own family) who holds no right on the unit's exercises.</summary>
+    private async Task<HttpClient> ForeignAdultAsync()
+    {
+        var pin = "6" + Random.Shared.Next(100, 999);
+        var res = await factory.CreateClient().PostAsJsonAsync("/api/v1/supervisor/adults",
+            new { name = TestApi.UniqueName("Fremd"), pin });
+        return await TestApi.AdultAsync(factory, await TestApi.IdAsync(res), pin);
+    }
+
+    /// <summary>Who may not write may not learn from the limit either: a rejection, never the limit's 400.</summary>
+    private static async Task AssertRejectedAsync(HttpResponseMessage res, string who)
+    {
+        var body = await res.Content.ReadAsStringAsync();
+        Assert.True(res.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.NotFound,
+            $"{who}: {(int)res.StatusCode} {body}");
+    }
+
+    /// <summary>
+    /// Every creator route that knows the limit refuses a foreign creator and the student - with a body inside the limit and
+    /// one past it, and the exercise keeps its words. Red per route if its write gate (<c>EnsureCanWrite</c>) is dropped:
+    /// the foreign creator's inside body then lands (201/200). Dropping only the creator role turns the child's create red;
+    /// on the three exercise routes the child's cases are a statement of intent, since <c>EnsureCanWrite</c> rejects a child
+    /// as well.
+    /// </summary>
+    [Fact]
+    public async Task Fremder_Creator_Und_Kind_Kommen_An_Keiner_Wortgrenzen_Route_Vorbei()
+    {
+        var u = await UnitAsync();
+        var nine = await TestApi.IdAsync(await PostInlineAsync(u, 9));
+        var tag = TestApi.UniqueName("fremd-tag");
+        await StoreWordsAsync(u.Father, 11, tag);
+        var fewTag = TestApi.UniqueName("fremd-wenig");
+        await StoreWordsAsync(u.Father, 3, fewTag);
+        var attackers = new[] { ("fremder Creator", await ForeignAdultAsync()), ("Kind", await TestApi.ChildAsync(factory)) };
+
+        foreach (var (who, client) in attackers)
+        {
+            foreach (var words in new[] { 5, 11 })
+                await AssertRejectedAsync(await client.PutAsJsonAsync($"{u.Vocab}/{nine}",
+                    Body(new { direction = "front-to-back", sourceLang = "en", targetLang = "de", items = InlineWords(words) })),
+                    $"{who}, PUT {words}");
+            // The ninth word's exercise takes one more (inside) - and a tenth plus would not; the gate answers first either way.
+            await AssertRejectedAsync(await client.PostAsJsonAsync($"{u.Vocab}/{nine}/items",
+                new { front = TestApi.UniqueName("fremd"), back = "fremd" }), $"{who}, POST item");
+            foreach (var t in new[] { fewTag, tag })
+                await AssertRejectedAsync(await client.PostAsJsonAsync($"{u.Vocab}/{nine}/refs-from-tags",
+                    new { tags = new[] { t } }), $"{who}, refs-from-tags {t}");
+            Assert.Equal(9, WordCount(nine));
+        }
+
+        // The student role stops creating at all, inside the limit and past it.
+        var child = await TestApi.ChildAsync(factory);
+        foreach (var words in new[] { 5, 11 })
+            await AssertRejectedAsync(await child.PostAsJsonAsync(u.Vocab,
+                Body(new { direction = "front-to-back", sourceLang = "en", targetLang = "de", items = InlineWords(words) })),
+                $"Kind, POST {words}");
+    }
+
+    /// <summary>
+    /// The lower bound on assigning sits behind the plan's owner: a foreign supervisor gets the plan's rejection for a short
+    /// list with and without <c>allowShortList</c>, never <c>vocabulary_list_too_short</c> (which would name the list's length
+    /// to someone who may not assign it). Red if the assign route lost its <c>PlanOwnershipFilter</c>: the flagged request
+    /// lands as 201.
+    /// </summary>
+    [Fact]
+    public async Task Fremder_Supervisor_Kommt_An_Der_Untergrenze_Nicht_Vorbei()
+    {
+        var u = await UnitAsync();
+        var four = await TestApi.IdAsync(await PostInlineAsync(u, 4));
+        var planId = await TestApi.CreateEmptyPlanAsync(u.Father);
+        var foreign = await ForeignAdultAsync();
+
+        await AssertRejectedAsync(await AssignAsync(foreign, planId, four), "fremder Supervisor, ohne allowShortList");
+        await AssertRejectedAsync(await AssignAsync(foreign, planId, four, allowShortList: true), "fremder Supervisor, allowShortList");
+        using var scope = factory.Services.CreateScope();
+        Assert.False(scope.ServiceProvider.GetRequiredService<PuglingDbContext>().PlanPositions.Any(p => p.StudyPlanId == planId));
+    }
 }
