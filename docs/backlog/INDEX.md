@@ -12,7 +12,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 <!-- backlog-index:start -->
 <!-- Erzeugt von .claude/scripts/backlog-index.sh — nicht von Hand pflegen. -->
 
-### Offen (102)
+### Offen (104)
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -67,6 +67,8 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1650](B-1650-vorbereitung-oben-nach-fachwechsel-ohne-fachpruefung.md) | „Vorbereitung oben“ hebt nach einem Fachwechsel die geschlossene Position im alten Fach an | Defekt | `idee` | P3 | S | backend | — |
 | [B-1651](B-1651-tagesvorschau-test-kippt-um-utc-mitternacht.md) | `DayPreviewTests` kippt zwischen 0 und 1 Uhr deutscher Zeit | Defekt | `idee` | P3 | S | backend | — |
 | [B-1673](B-1673-auswertung-schwache-woerter-zeigen-formel-roh.md) | Die schwachen Wörter der Auswertung zeigen eine Formel roh | Defekt | `idee` | P3 | XS | frontend | — |
+| [B-1690](B-1690-buendel-und-keyresult-gegen-uebung-loeschen.md) | Eine Übung löschen, während sie in ein Klassenarbeits-Bündel oder ein KeyResult kommt, endet vermutlich in einem 500 | Defekt | `idee` | P3 | S | backend | — |
+| [B-1691](B-1691-test-antwort-auf-frischer-karte-doppelt.md) | Zwei gleichzeitige erste Antworten im Abschlusstest enden vermutlich in einem 500 | Defekt | `idee` | P3 | S | backend | — |
 | [B-1152](B-1152-platzhalter-art-franzoesisch-deutsch.md) | Gilt die falsche Platzhalter-Art auch im Französischen und Deutschen nicht als Schreibfehler? | Frage | `idee` | P3 | — | backend | — |
 | [B-1240](B-1240-gestrichen-von-dir-bei-mehreren-betreuern.md) | „von dir gestrichen“ stimmt bei mehreren Betreuern nicht | Frage | `idee` | P3 | — | beides | — |
 | [B-1481](B-1481-zielbonus-gesamt-und-punkte-im-plan.md) | Dieselbe Zahl, zwei Worte: „Zielbonus gesamt“ beim Vater, „Punkte im Plan“ beim Sohn | Frage | `idee` | P3 | — | frontend | — |
@@ -1405,6 +1407,8 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1670](B-1670-positionsbericht-zeigt-formel-roh.md) | `abgenommen` | Abschnitt „Ist-Stand…" |
 | [B-168](B-168-eigentuemer-zusicherung-prueft-eine-konstante.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Schätzung" |
 | [B-169](B-169-ladefenster-macht-die-alten-zeilen-anklickbar.md) | `abgenommen` | Abschnitt „User Story" |
+| [B-1690](B-1690-buendel-und-keyresult-gegen-uebung-loeschen.md) | `idee` | `unverifiziert: true` |
+| [B-1691](B-1691-test-antwort-auf-frischer-karte-doppelt.md) | `idee` | `unverifiziert: true` |
 | [B-171](B-171-zwei-zusicherungen-pruefen-den-ausgangszustand.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…" |
 | [B-178](B-178-katalogtext-verspricht-mehr-als-der-server-erlaubt.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…" |
 | [B-180](B-180-zusicherung-haengt-an-scheduling-statt-am-gate.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |

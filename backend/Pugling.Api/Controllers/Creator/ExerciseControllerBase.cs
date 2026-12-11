@@ -279,7 +279,8 @@ public abstract class ExerciseControllerBase<TConfig>(PuglingDbContext db, Exerc
     /// IMMEDIATE, so it takes the write lock up front; the second edit waits at the begin and then checks against the
     /// first one's saved state. Only a write that sets a target takes it - a chain or a cycle needs two such writes, and
     /// the lock puts them one after the other - plus every delete, which checks that nothing uses the exercise and no
-    /// prerequisite points at it (B-1530, B-1602). <paramref name="lockFor"/> is the build target of a write or the exercise being deleted; <c>null</c>
+    /// prerequisite points at it (B-1530, B-1602). <paramref name="lockFor"/> is the build target of a write or the
+    /// exercise being deleted; <c>null</c>
     /// (a write without a target) needs no lock and returns <c>null</c>.
     /// </summary>
     private async Task<IDbContextTransaction?> BuildPathLockAsync(int? lockFor, CancellationToken ct) =>
@@ -618,6 +619,8 @@ public abstract class ExerciseControllerBase<TConfig>(PuglingDbContext db, Exerc
         // a check and the delete would leave it to the foreign key - a 500 instead of the 409s below. Adding a position
         // takes the same lock (PlanPositionsController.Create), so it either lands before the count or finds the exercise gone.
         await using var deleteLock = await BuildPathLockAsync(exerciseId, ct);
+        // A parallel delete may have won the lock: removing the loaded entity again would hit zero rows - a 500, not a 404.
+        if (!await db.Exercises.AnyAsync(e => e.Id == exerciseId, ct)) return NotFound();
         /*
          * Protect exercises in use: the FK PlanPosition→Exercise is Restrict (a 500 instead of a clear error
          * otherwise). The count comes from the same source as the usage display, and the message names the uses

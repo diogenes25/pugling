@@ -12,6 +12,8 @@ namespace Pugling.Api.Tests;
 /// B-1601: the first answer to a card creates its progress row. Two first answers at once on such a fresh card (a double
 /// tap that slips past the client's lock, a second tab) both found no row and both added one; the unique
 /// (position, exercise, item) index let one through and the other ended as a 500.
+/// Known limit: the race is likely, not certain - two requests that happen to run one after the other pass without the
+/// fix too; red is proven by the mutant probe of B-1601, not by every run.
 /// </summary>
 public class AntwortWettlaufTests(PuglingWebAppFactory factory) : IClassFixture<PuglingWebAppFactory>
 {
@@ -117,9 +119,15 @@ public class AntwortWettlaufTests(PuglingWebAppFactory factory) : IClassFixture<
                 child.PostAsJsonAsync($"{baseRoute}/review", new { itemIndex = 0, givenAnswer = "hello" }),
                 child.PostAsJsonAsync($"{baseRoute}/review", new { itemIndex = 0, givenAnswer = "hello" }));
 
+            var awarded = new List<int>();
             foreach (var a in answers)
+            {
                 Assert.True(a.StatusCode == HttpStatusCode.OK, $"{a.StatusCode}: {await a.Content.ReadAsStringAsync()}");
+                awarded.Add((await a.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("awarded").GetInt32());
+            }
             Assert.Equal(1, ProgressRows(positionId));
+            // The new-word bonus is paid at most once, however the two answers interleave.
+            Assert.True(awarded.Count(a => a > 0) <= 1, string.Join(", ", awarded));
         }
     }
 }

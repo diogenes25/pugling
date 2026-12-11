@@ -132,7 +132,7 @@ public class ClassTestPrepService(PuglingDbContext db, ExerciseContentResolver c
         {
             // B-1573: the duty runs inside the child's login and purchase. An unreadable config is a data error of this one
             // exercise; it counts as empty (no duty, like an exercise without contents) instead of failing the login.
-            logger.LogWarning(e, "Exercise {ExerciseId} has an unreadable config; left out of the class-test preparation.",
+            logger.LogWarning(e, "Übung {ExerciseId} hat eine unlesbare Konfiguration; bleibt aus der Klassenarbeits-Vorbereitung heraus.",
                 exercise.Id);
             return new Candidate(exercise, 0, false);
         }

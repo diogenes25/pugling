@@ -743,7 +743,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         if (await ReviewOnceAsync(planId, positionId, sessionId, dto, ct) is { } answered) return answered;
         db.ChangeTracker.Clear();
         return await ReviewOnceAsync(planId, positionId, sessionId, dto, ct)
-            ?? throw new InvalidOperationException("Antwort verlor das Einfügen zweimal in Folge.");
+            ?? throw new InvalidOperationException("Antwort verlor das Einfügen zweimal in Folge.", lostSave);
     }
 
     /// <summary>
@@ -1085,6 +1085,9 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             Steps: typed && !wasCorrect && creditedIndex is { } missed ? staged[missed].Steps : null);
     }
 
+    /// <summary>The save error of the last lost attempt, the inner exception when the retry loses too.</summary>
+    private DbUpdateException? lostSave;
+
     /// <summary>
     /// Saves an answer and says whether it landed (B-1601). <c>false</c> only for a lost race on a unique, primary or
     /// foreign key - the parallel answer stored the card's first progress row first, or the round was removed meanwhile -
@@ -1093,6 +1096,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
     /// </summary>
     private async Task<bool> TrySaveAnswerAsync(CancellationToken ct)
     {
+        lostSave = null;
         try
         {
             await db.SaveChangesAsync(ct);
@@ -1101,6 +1105,8 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         // SQLITE_CONSTRAINT_UNIQUE, _PRIMARYKEY and _FOREIGNKEY.
         catch (DbUpdateException e) when (e.InnerException is SqliteException { SqliteExtendedErrorCode: 2067 or 1555 or 787 })
         {
+            // Kept for the second loss: a lasting foreign-key fault loses both attempts, and its constraint must reach the log.
+            lostSave = e;
             return false;
         }
     }

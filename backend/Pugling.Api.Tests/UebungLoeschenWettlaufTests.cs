@@ -8,7 +8,8 @@ namespace Pugling.Api.Tests;
 /// B-1602: deleting an exercise races the supervisor adding it to a study plan. The delete counts the uses and then
 /// removes; the create checks that the exercise exists and then inserts. Interleaved, either the delete met the stored
 /// position at the foreign key (<c>Restrict</c>) or the create met the vanished exercise there - a 500 either way.
-/// Whatever the interleaving, the two requests must answer like one after the other.
+/// Whatever the interleaving, the two requests must answer like one after the other. Known limit: the race is likely,
+/// not certain - red is proven by the mutant probe of B-1602, not by every run.
 /// </summary>
 public class UebungLoeschenWettlaufTests(PuglingWebAppFactory factory) : IClassFixture<PuglingWebAppFactory>
 {
@@ -56,6 +57,31 @@ public class UebungLoeschenWettlaufTests(PuglingWebAppFactory factory) : IClassF
                 Assert.True(created.StatusCode == HttpStatusCode.BadRequest, $"{created.StatusCode}: {await created.Content.ReadAsStringAsync()}");
                 Assert.Equal("invalid_reference", await CodeAsync(created));
             }
+        }
+    }
+
+    /// <summary>
+    /// Two <c>DELETE E</c> at once: one removes (204), the other finds E gone (404). Red: the delete removes the entity it
+    /// loaded before the lock without looking again - the loser removes zero rows and answers 500.
+    /// </summary>
+    [Fact]
+    public async Task Doppeltes_Loeschen_Derselben_Uebung_Endet_Nie_Im_500()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var (seriesId, unitId) = await TestApi.CreateSeriesAndUnitAsync(father, await TestApi.DefaultSubjectIdAsync(father));
+        var grammar = $"/api/v1/creator/textbook-series/{seriesId}/units/{unitId}/grammar";
+        for (var round = 0; round < Rounds; round++)
+        {
+            var e = await TestApi.IdAsync(await father.PostAsJsonAsync(grammar, new
+            {
+                title = TestApi.UniqueName("Doppelt-Loeschen"),
+                orderIndex = 1,
+                rewardPoints = 10,
+                config = new { instruction = "Setze ein.", tasks = new[] { new { prompt = "Je vais ___ cinéma.", answer = "au" } } },
+            }));
+            var answers = await Task.WhenAll(father.DeleteAsync($"{grammar}/{e}"), father.DeleteAsync($"{grammar}/{e}"));
+            var codes = answers.Select(a => a.StatusCode).OrderBy(c => c).ToList();
+            Assert.True(codes.SequenceEqual([HttpStatusCode.NoContent, HttpStatusCode.NotFound]), string.Join(", ", codes));
         }
     }
 }
