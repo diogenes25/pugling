@@ -1,13 +1,13 @@
 ---
-tags: [typ/story, status/ausformuliert, bereich/klassenarbeit]
+tags: [typ/story, status/in-arbeit, bereich/klassenarbeit]
 aliases: []
-status: ausformuliert
+status: in-arbeit
 prio: P3
 art: Defekt
-groesse: ""
+groesse: S
 wo: "backend"
-migration: ""
-vertragsbruch: ""
+migration: nein
+vertragsbruch: nein
 quelle: "B-944 (geteilt im Nachtlauf a 2026-12-09, Befunde am Code geprüft)"
 grund: ""
 ersetzt_durch: []
@@ -37,6 +37,33 @@ Der Aufruf kommt über `ClassTestPrepService.cs:98` und `:158`. Der Login ruft `
 - Den Fehler je Arbeit abfangen (im Abgleich) oder im Login um den ganzen Abgleich (wie im Timer)? Vorschlag: je Arbeit, damit eine kaputte Arbeit die anderen nicht mitnimmt.
 - Wie leicht kommt so eine Konfiguration überhaupt in die DB? Die Creator-API validiert beim Schreiben. Zu prüfen sind Altbestand und direkte Seeds.
 
+## Entscheidungen
+
+1. **Abgefangen wird je Übung, nicht je Arbeit und nicht um den ganzen Abgleich.** Eine Übung, deren Konfiguration sich
+   nicht lesen lässt, gilt für die Vorbereitung als leer (wie B-752 „leere Übung wird keine Pflicht“) und wird mit Warnung
+   geloggt. Begründung: Je Übung lässt die übrigen Übungen derselben Arbeit zur Pflicht werden; je Arbeit verlöre das Kind
+   deren ganze Vorbereitung, um den Abgleich alle Arbeiten. Kosten: Die kaputte Übung wird beim Start nicht Teil der
+   Pflicht und später nicht nachgezogen, auch wenn jemand sie repariert (sie steht nicht im Schnappschuss der
+   ausgelassenen) – der Vater kann sie von Hand in den Plan nehmen.
+2. **Gefangen wird nur `JsonException`.** Begründung: ein anderer Fehler ist kein Datenfehler der Übung und soll laut
+   bleiben. Kosten: keine.
+3. **Wie kommt so eine Konfiguration in die DB?** Die Creator-API validiert beim Schreiben; offen sind Altbestand und
+   direkte Seeds. Nicht weiter verfolgt – der Schutz gilt unabhängig von der Quelle.
+
+## Akzeptanzkriterien
+
+1. Eine Bündel-Übung mit ungültigem `ConfigJson` → Login `200`, die andere Übung derselben Arbeit wird Pflicht, ein
+   Warn-Eintrag nennt die Übung. *Rot, wenn* der Login 500 liefert oder die gesunde Übung fehlt.
+2. Die Vorschau der Liste übersteht dieselbe Übung. *Rot, wenn* die Liste 500 liefert.
+
+## Schätzung
+
+**Größe: S**, keine Migration, kein Vertragsbruch. `ClassTestPrepService.CandidateOfAsync` plus Test.
+
 ## Verlauf
 
 - **2026-12-09** — aus [B-944](B-944-vorbereitungs-pflicht-restpunkte.md) herausgelöst (Nachtlauf a, Protokoll [pm-sitzung-2026-12-09-a.md](../pm-sitzung-2026-12-09-a.md)); Ist-Stand am Code des Branches `claude/nachtlauf-2026-12-09-a-a1db3e` geprüft.
+- **2026-12-10** — gegrillt (autonom, Freigabe 1: `art` Defekt) und geschätzt im Nachtlauf a ([pm-sitzung-2026-12-10-a](../pm-sitzung-2026-12-10-a.md)); Ist-Stand am Code von `dea48efb` nachgeprüft.
+- **2026-12-11** — rote Probe: `VorbereitungsRaenderTests.cs:245` **erwartet Liste 200, gemessen 500** (`internal_error`, JsonException aus `ExerciseContentResolver`).
+- **2026-12-11** — gebaut: `CandidateOfAsync` fängt `JsonException`, loggt eine Warnung mit der Übungs-Id und zählt die Übung als leer. AK 1+2 → `VorbereitungsRaenderTests.cs:245`; Mutante `B-1573` (`catch … when (e.Path == "kein-pfad")`) → rot. Der erste Mutant (`InvalidCastException`) kompilierte nicht (`ungemessen`) und wurde neu gefasst. Die Warnung selbst prüft kein Test (Review-🟢 4, ohne Zählung): AK 1 „ein Log-Eintrag“ ist nur am Code belegt.
+- **2026-12-11** — Rollengang Kopie `:5201`: Übung 188 im Bündel auf `{kaputt` gesetzt → Liste 200, PATCH ins Fenster 200, Login Testjunge 200, keine Position für die kaputte Übung; Konfiguration danach zurückgeschrieben.
