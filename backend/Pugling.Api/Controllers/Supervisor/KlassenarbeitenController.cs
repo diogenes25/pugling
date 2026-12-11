@@ -48,9 +48,10 @@ public class KlassenarbeitenController(PuglingDbContext db, AuthAccess access, E
     }
 
     /// <summary>
-    /// Saves a new test or a grown bundle and reconciles the child's preparation duties in the same transaction: a test
-    /// planned inside its window owes from today on, not from the child's next login - a child that stays logged in would
-    /// otherwise lose those days and get the bundle squeezed into the rest.
+    /// Saves a bundle grown by a tag and reconciles the child's preparation duties in the same transaction: a test planned
+    /// inside its window owes from today on, not from the child's next login - a child that stays logged in would
+    /// otherwise lose those days and get the bundle squeezed into the rest. Creating a test and assigning exercises do the
+    /// same inside the write lock they already hold (B-1690).
     /// </summary>
     private async Task SaveAndReconcileAsync(int childId, CancellationToken ct)
     {
@@ -132,6 +133,9 @@ public class KlassenarbeitenController(PuglingDbContext db, AuthAccess access, E
         if (!await access.OwnsChildAsync(User, dto.ChildId, ct)) return Forbid();
         if (ValidateGrade(dto.Grade) is { } gradeError) return this.ProblemWithCode(ApiErrors.ValidationError, gradeError);
         if (ValidatePrepWindow(dto.PrepWindowDays) is { } windowError) return this.ProblemWithCode(ApiErrors.ValidationError, windowError);
+        // Subject and bundle are checked and stored under the write lock a delete of the subject or an exercise takes
+        // (B-1690, B-1711): a delete between the check and the insert would leave it to the foreign key - a 500 instead of a 400.
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
         if (dto.SubjectId is { } sid && !await db.Subjects.AnyAsync(s => s.Id == sid, ct))
             return this.ProblemWithCode(ApiErrors.InvalidReference, "Subject not found.");
 
@@ -152,18 +156,15 @@ public class KlassenarbeitenController(PuglingDbContext db, AuthAccess access, E
         if (await BuildTagLinksAsync(dto.ChildId, dto.TagIds, k.Tags, ct) is { } tagErr) return this.ProblemWithCode(ApiErrors.InvalidReference, tagErr);
 
         db.Klassenarbeiten.Add(k);
-        await using (var tx = await db.Database.BeginTransactionAsync(ct))
+        await db.SaveChangesAsync(ct);
+        await prep.ReconcileAsync(k.ChildId, learningDay.Today, ct);
+        // B-745: a test recorded with its grade on the test day takes its snapshot and applies the grade at once.
+        if (k.Grade is not null)
         {
+            await levels.ApplyExamAsync(k, learningDay.Today, ct);
             await db.SaveChangesAsync(ct);
-            await prep.ReconcileAsync(k.ChildId, learningDay.Today, ct);
-            // B-745: a test recorded with its grade on the test day takes its snapshot and applies the grade at once.
-            if (k.Grade is not null)
-            {
-                await levels.ApplyExamAsync(k, learningDay.Today, ct);
-                await db.SaveChangesAsync(ct);
-            }
-            await tx.CommitAsync(ct);
         }
+        await tx.CommitAsync(ct);
 
         var created = (await FindOwnedAsync(k.Id, ct))!;
         var exIds = created.Exercises.Select(x => x.ExerciseId).ToList();
@@ -193,6 +194,10 @@ public class KlassenarbeitenController(PuglingDbContext db, AuthAccess access, E
             k.Title = dto.Title.Trim();
         }
         if (dto.Topic is not null) k.Topic = dto.Topic.Trim() is { Length: > 0 } t ? t : null;
+        // One transaction: a failed reconcile must not leave the test changed and its duty behind. It begins before the
+        // subject check, under the write lock a subject's delete takes (B-1711) - a delete in between would leave the
+        // update to the foreign key, a 500 instead of the 400.
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
         if (dto.SubjectId is { } sid)
         {
             if (!await db.Subjects.AnyAsync(s => s.Id == sid, ct)) return this.ProblemWithCode(ApiErrors.InvalidReference, "Subject not found.");
@@ -230,29 +235,25 @@ public class KlassenarbeitenController(PuglingDbContext db, AuthAccess access, E
         if (dto.Status is not null) k.Status = dto.Status.Value;
         else if (k.Grade is not null && k.Status == KlassenarbeitStatus.Planned) k.Status = KlassenarbeitStatus.Written;
 
-        // One transaction: a failed reconcile must not leave the test changed and its duty behind.
-        await using (var tx = await db.Database.BeginTransactionAsync(ct))
-        {
-            var subjectChanged = subjectBefore != k.SubjectId;
-            // Asked before saving, while the stored test still belongs to its old subject.
-            var releasesAnchor = subjectBefore is { } oldSubject && subjectChanged
-                && await levels.GradeSetsLevelAsync(k.Id, oldSubject, ct);
+        var subjectChanged = subjectBefore != k.SubjectId;
+        // Asked before saving, while the stored test still belongs to its old subject.
+        var releasesAnchor = subjectBefore is { } oldSubject && subjectChanged
+            && await levels.GradeSetsLevelAsync(k.Id, oldSubject, ct);
+        await db.SaveChangesAsync(ct);
+        if (prepBefore != (k.ScheduledDate, k.Status, k.PrepWindowDays, k.SubjectId))
+            await prep.ReconcileAsync(k.ChildId, learningDay.Today, ct);
+        // A cleared grade is no change the level follows (B-745 decision 8); a moved one counts like a newly entered one.
+        var appliesGrade = k.Grade is not null
+            && (k.Grade != gradeBefore || subjectChanged
+                || (statusBefore != KlassenarbeitStatus.Written && k.Status == KlassenarbeitStatus.Written));
+        if (appliesGrade)
+            await levels.ApplyExamAsync(k, learningDay.Today, ct);
+        // After the apply: its day evaluation detaches every level row when it loses a race (B-1401).
+        if (releasesAnchor)
+            await levels.ReleaseExamAnchorAsync(k.ChildId, subjectBefore!.Value, learningDay.Today, ct);
+        if (releasesAnchor || appliesGrade)
             await db.SaveChangesAsync(ct);
-            if (prepBefore != (k.ScheduledDate, k.Status, k.PrepWindowDays, k.SubjectId))
-                await prep.ReconcileAsync(k.ChildId, learningDay.Today, ct);
-            // A cleared grade is no change the level follows (B-745 decision 8); a moved one counts like a newly entered one.
-            var appliesGrade = k.Grade is not null
-                && (k.Grade != gradeBefore || subjectChanged
-                    || (statusBefore != KlassenarbeitStatus.Written && k.Status == KlassenarbeitStatus.Written));
-            if (appliesGrade)
-                await levels.ApplyExamAsync(k, learningDay.Today, ct);
-            // After the apply: its day evaluation detaches every level row when it loses a race (B-1401).
-            if (releasesAnchor)
-                await levels.ReleaseExamAnchorAsync(k.ChildId, subjectBefore!.Value, learningDay.Today, ct);
-            if (releasesAnchor || appliesGrade)
-                await db.SaveChangesAsync(ct);
-            await tx.CommitAsync(ct);
-        }
+        await tx.CommitAsync(ct);
         return await MapAsync(k, ct);
     }
 
@@ -294,9 +295,17 @@ public class KlassenarbeitenController(PuglingDbContext db, AuthAccess access, E
         var k = await FindOwnedAsync(id, ct);
         if (k is null) return NotFound();
         if (dto.ExerciseIds is not { Count: > 0 }) return this.ProblemWithCode(ApiErrors.ValidationError, "At least one exercise is required.");
-        if (await BuildExerciseLinksAsync(k.ChildId, dto.ExerciseIds, k.Exercises, ct) is { } error) return error;
-
-        await SaveAndReconcileAsync(k.ChildId, ct);
+        // Checked and stored under the delete's write lock, as on create (B-1690).
+        await using (var tx = await db.Database.BeginTransactionAsync(ct))
+        {
+            // The bundle as stored now, not as read before the lock: a parallel assign of the same exercise would otherwise
+            // pass the "already assigned" check twice and meet the unique (test, exercise) index.
+            await db.Entry(k).Collection(x => x.Exercises).Query().LoadAsync(ct);
+            if (await BuildExerciseLinksAsync(k.ChildId, dto.ExerciseIds, k.Exercises, ct) is { } error) return error;
+            await db.SaveChangesAsync(ct);
+            await prep.ReconcileAsync(k.ChildId, learningDay.Today, ct);
+            await tx.CommitAsync(ct);
+        }
         var exIds = k.Exercises.Select(x => x.ExerciseId).ToList();
         return new KlassenarbeitDetail(await MapAsync(k, ct), await LoadExercisesAsync(e => exIds.Contains(e.Id), ct));
     }
