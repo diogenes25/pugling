@@ -545,7 +545,7 @@ export const FIELD_HELP = {
   prepWindow: {
     title: "Vorbereitungs-Fenster",
     text: "Wie viele Tage vor dem Termin die Vorbereitung beginnt. Ab dann übt das Kind jeden Tag einen Teil der Übungen "
-      + "dieser Arbeit als Pflicht (sofern im Fach ein Plan läuft) – eine verpasste Pflicht kostet 🪙 Münzen. Leer heißt: der Standard (meist 7 Tage). "
+      + "dieser Arbeit als Pflicht (sofern im Fach ein Plan läuft) – eine verpasste Pflicht kostet 🪙 Münzen. Leer heißt: der Standard, den das Feld anzeigt. "
       + "0 schaltet die Vorbereitung ab. Höchstens 60 Tage.",
   },
   plannerLimits: {

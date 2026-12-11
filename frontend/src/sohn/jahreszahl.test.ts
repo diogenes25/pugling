@@ -12,6 +12,8 @@ import { describe, expect, it } from "vitest";
  * Bekannte Grenzen: ein `/*` in einem String verschluckt den Code bis zum nächsten `*` + `/`; ein doppelt escaptes Datum
  * im String (`new RegExp("1\\.8\\.2026")`) und lange Formen („16. November 2026") werden nicht erkannt. Ein `//` direkt
  * hinter `;` gilt nicht als Kommentar (Fehlalarm, sichere Richtung).
+ * Die feste Uhr gilt je Datei, nicht je Test: setzt ein einziger Test die Uhr, bleibt ein Nachbar ohne feste Uhr, der ein
+ * Jahr erwartet, unbemerkt (Review Merge 2026-12-10). Wer in einer solchen Datei ein Jahr prüft, setzt die Uhr im selben Test.
  *
  * Bewusst NICHT gemeldet: ISO-Daten (`2026-11-20`). Sie sind Eingaben oder Rohwerte der API, keine Anzeige, und
  * hängen an keiner Uhr. Kommentare werden vorher entfernt. Ausweg je Fund: nur Tag und Monat prüfen („16.11."), die Uhr

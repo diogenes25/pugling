@@ -56,16 +56,21 @@ export async function alsVaterStarten(page: Page) {
 }
 
 /**
+ * Ends the current browser session before a role switch (B-1576). The session lives in localStorage, so
+ * `clearCookies()` does nothing: `pugling.session` (`src/lib/auth.tsx`) restores the token on the next load, so both
+ * keys go; the global widget switch stays.
+ */
+export async function abmelden(page: Page) {
+  await page.evaluate(() => {
+    localStorage.removeItem("pugling.session");
+    localStorage.removeItem("pugling.token");
+  });
+}
+
+/**
  * Logs a child in via id + on-screen PIN pad and starts the session. The start button follows the stored arcade
  * language (B-304): "▶ LOS" in German, "▶ GO" in English.
  */
-/**
- * Ends the current browser session before a role switch (B-1576). The session lives in localStorage under `TOKEN_KEY`
- * (`src/lib/api.ts`), so `clearCookies()` does nothing; only the token goes, the global widget switch stays.
- */
-export async function abmelden(page: Page) {
-  await page.evaluate(() => localStorage.removeItem("pugling.token"));
-}
 
 export async function sohnLogin(page: Page, credentials: LoginCredentials) {
   await page.goto("/sohn");
