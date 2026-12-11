@@ -12,7 +12,7 @@ quelle: "Friedrich-Testdurchlauf 2026-12-08 (Kopie der DB, API-Seite)"
 unverifiziert: false
 grund: ""
 ersetzt_durch: []
-nachgeschaut: ""
+nachgeschaut: 2026-12-11
 ---
 
 # B-1568 · Prüfen und sichern: Friedrich sieht seine Münzen und kann im Shop einlösen
@@ -67,3 +67,4 @@ Testweg: Browser-Probe an Port 5201 mit dem Kopie-Login von Friedrich: Münzstan
   AK 1 und AK 2 am laufenden Produkt. An der Kopie vom 2026-12-09 zusätzlich gesehen: Kopfzeile zeigt den Stand des
   Wallets (1068 🪙 / 276 💎, nach der Truhe 1078 / 277 = `GET student/me/points`). Reviewer entfallen (keine Änderung,
   weder Backend noch Frontend). Suite `dotnet test Pugling.sln -c Release` 3446 grün (exit 0, an `5e6c952d`), Vitest 1885 grün (166 Dateien), `tsc -b` sauber, E2E `lernkarte-leichter`, `truhe`, `zwei-faecher` 3 passed. Commit der Abnahme: der Doku-Commit dieses Laufs. **Abgenommen.** Protokoll [pm-sitzung-2026-12-09-a.md](../pm-sitzung-2026-12-09-a.md).
+- **2026-12-11** — nachgeschaut (Nachtlauf a, Retro Sprint 1): Prüfpunkt `git log --stat` der Abnahme – die Story trägt keinen Code (Prüfauftrag), der Beleg ist der Befund im Verlauf (Kopfzeile = `student/me/points` vor und nach der Truhe). Kein Befund.

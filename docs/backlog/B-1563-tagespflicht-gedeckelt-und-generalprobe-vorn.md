@@ -12,7 +12,7 @@ quelle: "Friedrich-Testdurchlauf 2026-12-08 (Kopie der DB, API-Seite)"
 unverifiziert: false
 grund: ""
 ersetzt_durch: []
-nachgeschaut: ""
+nachgeschaut: 2026-12-11
 ---
 
 # B-1563 · Tagespflicht je Tag deckeln; vor einer Klassenarbeit die Generalprobe nach oben
@@ -141,3 +141,4 @@ Gemessen in Debug an `e6526b9a + Arbeitsbaum geändert`, 2026-12-08 16:04 (V8 na
   einstellbar; die „3 Tage“ aus Entscheidung 2 sind Daten, nicht Code). Suite `dotnet test Pugling.sln -c Release` 3446 grün (exit 0, an `5e6c952d`), Vitest 1885 grün (166 Dateien), `tsc -b` sauber, E2E `lernkarte-leichter`, `truhe`, `zwei-faecher` 3 passed. Mutanten K1, M1, M3, M4, M5 rot.
   Commits `f002c9c9`, `f7c5b5b9`, `cefb46a4`, `a1f3c5c0`. Offen bleibt nur Zusatzentscheidung 3 (Tagestest fragt
   bekannte fällige Karten ungekappt) – bewusst, kein Teil der AKs. **Abgenommen.** Protokoll [pm-sitzung-2026-12-09-a.md](../pm-sitzung-2026-12-09-a.md).
+- **2026-12-11** — nachgeschaut (Nachtlauf a, Retro Sprint 1): geprüft `PositionProgressService.PreparationFirstAsync` (`:608-637`) gegen `ClassTestPrepService.AlignSpansAsync` und `PositionPlayService.ClassTestBundlesInWindowAsync` (`:809-822`, Fensterregel = `ClassTestPrepService.InWindow` mit dem konfigurierten Standard – stimmt). **Zwei Entgleitungen:** die Test-Fixture schrieb in die Standard-DB (bereits [B-1581](B-1581-vorbereitung-oben-tests-schreiben-in-die-standard-db.md), Fixture in `a1f3c5c0` behoben, Tor jetzt in Sprint 1); und die `made`-Hälfte hebt jede Position mit Quelle einer geplanten, noch kommenden Arbeit an – ohne Fenster, ohne Fach und auch geschlossene → [B-1650](B-1650-vorbereitung-oben-nach-fachwechsel-ohne-fachpruefung.md) (nur Reihenfolge).

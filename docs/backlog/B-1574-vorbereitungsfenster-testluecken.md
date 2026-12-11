@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/klassenarbeit]
+tags: [typ/story, status/abgenommen, bereich/klassenarbeit]
 aliases: []
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Aufräumen
 groesse: S
@@ -61,3 +61,4 @@ wartet_auf: ""
 - **2026-12-10** — gegrillt (autonom, Freigabe 1: `art` Aufräumen) und geschätzt im Nachtlauf a ([pm-sitzung-2026-12-10-a](../pm-sitzung-2026-12-10-a.md)); Ist-Stand am Code von `dea48efb` nachgeprüft.
 - **2026-12-11** — Tests auf dem Ist-Stand, alle vor jeder Änderung grün (kein Defekt, Testlücke): `VorbereitungsRaenderTests.cs:267` (POST 60/61), `VorbereitungsRaenderTests.cs:286` (PATCH 60/61, Wert bleibt bei Ablehnung), `VorbereitungsRaenderTests.cs:300` (Kind PATCHt → 403), `VorbereitungsRaenderTests.cs:320` (zwei gleichzeitige Logins, 8 Runden).
 - **2026-12-11** — Mutanten: `B-1574-grenze-hoch` (> 61), `B-1574-grenze-tief` (>= 60), `B-1574-patch` (PATCH ohne Prüfung), `B-1574-rolle` (`[Authorize]` statt Supervisor) → je rot. Wettlauf: `B-1574-nur-anspruch` → grün und `B-1574-nur-transaktion` → grün, beides **erwartet** (Entscheidung 2); Transaktion und Anspruch zusammen entfernt (`B-1574-beide`, Transaktion als Grundlinie, Anspruch als Mutante, danach byteweise zurückgespielt) → rot.
+- **2026-12-11** — **abgenommen** (Sprint 1 Nachtlauf a): Commit `9fc932be`; Rollengang an der Kopie `:5201` (Vater + Sohn abgenommen, Creator Regressionszeuge), `pugling-reviewer` ohne Blocker (1 🟡 behoben), Mutanten nach der letzten Änderung alle belegt; volle Suite 3495 von 3496 grün – der eine rote Test (`DayPreviewTests`, UTC-Fenster, allein 5/5 grün) liegt außerhalb des Diffs → [B-1651](B-1651-tagesvorschau-test-kippt-um-utc-mitternacht.md).

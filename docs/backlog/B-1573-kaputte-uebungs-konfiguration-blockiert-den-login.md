@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/klassenarbeit]
+tags: [typ/story, status/abgenommen, bereich/klassenarbeit]
 aliases: []
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Defekt
 groesse: S
@@ -67,3 +67,4 @@ Der Aufruf kommt über `ClassTestPrepService.cs:98` und `:158`. Der Login ruft `
 - **2026-12-11** — rote Probe: `VorbereitungsRaenderTests.cs:245` **erwartet Liste 200, gemessen 500** (`internal_error`, JsonException aus `ExerciseContentResolver`).
 - **2026-12-11** — gebaut: `CandidateOfAsync` fängt `JsonException`, loggt eine Warnung mit der Übungs-Id und zählt die Übung als leer. AK 1+2 → `VorbereitungsRaenderTests.cs:245`; Mutante `B-1573` (`catch … when (e.Path == "kein-pfad")`) → rot. Der erste Mutant (`InvalidCastException`) kompilierte nicht (`ungemessen`) und wurde neu gefasst. Die Warnung selbst prüft kein Test (Review-🟢 4, ohne Zählung): AK 1 „ein Log-Eintrag“ ist nur am Code belegt.
 - **2026-12-11** — Rollengang Kopie `:5201`: Übung 188 im Bündel auf `{kaputt` gesetzt → Liste 200, PATCH ins Fenster 200, Login Testjunge 200, keine Position für die kaputte Übung; Konfiguration danach zurückgeschrieben.
+- **2026-12-11** — **abgenommen** (Sprint 1 Nachtlauf a): Commit `9fc932be`; Rollengang an der Kopie `:5201` (Vater + Sohn abgenommen, Creator Regressionszeuge), `pugling-reviewer` ohne Blocker (1 🟡 behoben), Mutanten nach der letzten Änderung alle belegt; volle Suite 3495 von 3496 grün – der eine rote Test (`DayPreviewTests`, UTC-Fenster, allein 5/5 grün) liegt außerhalb des Diffs → [B-1651](B-1651-tagesvorschau-test-kippt-um-utc-mitternacht.md).

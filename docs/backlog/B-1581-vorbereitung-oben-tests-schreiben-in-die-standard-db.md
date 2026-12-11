@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/qualitaet]
+tags: [typ/story, status/abgenommen, bereich/qualitaet]
 aliases: [VorbereitungObenTests Standard-DB]
-status: in-arbeit
+status: abgenommen
 prio: P2
 art: Defekt
 groesse: S
@@ -56,3 +56,4 @@ Nicht in Spur b behoben: die Datei gehört zum Revier von Spur a (B-1563).
 - **2026-12-10** — angelegt (Nachtlauf Spur b, Fund beim Suitenlauf zu B-586, [pm-sitzung-2026-12-09-b](../pm-sitzung-2026-12-09-b.md)).
 - **2026-12-10** — gegrillt (autonom, Freigabe 1: `art` Defekt) und geschätzt im Nachtlauf a ([pm-sitzung-2026-12-10-a](../pm-sitzung-2026-12-10-a.md)); Ist-Stand am Code von `dea48efb` nachgeprüft.
 - **2026-12-11** — gebaut: `ConventionGuardTests.Test_Hosts_Nehmen_Die_Wegwerf_Datenbank` (`ConventionGuardTests.cs:1155`): jede `IClassFixture`/`ICollectionFixture`, die eine `WebApplicationFactory<Program>` ist, muss von `PuglingWebAppFactoryBase` erben; Selbstschutz gegen leeren Scan. Gemessen auf `dea48efb`: 0 Verstöße. Mutante `B-1581` (Fixture von `VorbereitungObenTests` zurück auf die nackte Factory) → rot. **Neues Tor als Story-AK** – im Abschlussbericht gesondert genannt.
+- **2026-12-11** — **abgenommen** (Sprint 1 Nachtlauf a): Commit `296cffcc`; Rollengang an der Kopie `:5201` (Vater + Sohn abgenommen, Creator Regressionszeuge), `pugling-reviewer` ohne Blocker (1 🟡 behoben), Mutanten nach der letzten Änderung alle belegt; volle Suite 3495 von 3496 grün – der eine rote Test (`DayPreviewTests`, UTC-Fenster, allein 5/5 grün) liegt außerhalb des Diffs → [B-1651](B-1651-tagesvorschau-test-kippt-um-utc-mitternacht.md).

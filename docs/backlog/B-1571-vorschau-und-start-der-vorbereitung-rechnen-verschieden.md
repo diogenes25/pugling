@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/klassenarbeit]
+tags: [typ/story, status/abgenommen, bereich/klassenarbeit]
 aliases: []
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Defekt
 groesse: S
@@ -62,3 +62,4 @@ ceil(n/7) Karten und verlangt danach ceil(n/3).
 - **2026-12-11** — rote Probe: `VorbereitungsRaenderTests.cs:104` `Vorschau_Im_Fenster_Vor_Dem_Start_Zeigt_Die_Dosis_Des_Starts` vor dem Fix **erwartet 4, gemessen 2** (ceil(10/7) statt ceil(10/3)). Ist-Stand präzisiert: das Szenario „3 Tage voraus“ aus dem Entwurf war schon grün, weil das Anlegen im Fenster sofort startet – die Lücke braucht einen Plan, der nach der Arbeit entsteht.
 - **2026-12-11** — gebaut: `ClassTestPrepService.DoseDays` = min(Fenster, Resttage), gelesen von Vorschau (`SummaryAsync`) und `AddPositionsAsync`. AK 1 → `VorbereitungsRaenderTests.cs:104`, Mutante `B-1571-a` (Vorschau wieder `WindowOf`) → rot. AK 2 (vor dem Fenster) → `VorbereitungsRaenderTests.cs:125` (vor dem Fix schon grün, hält das Bestehende), Mutante `B-1571-b` (nur Resttage) → rot.
 - **2026-12-11** — Rollengang Kopie `:5201`: Friedrichs echte Mathe-Arbeit (16.12., Bündel schon im Plan 19) zeigt vor und nach dem Start beim Login 4 Karten/Tag; der Start legte keine Position an (alles im Plan). Der Fall „Plan nach der Arbeit“ ist im Integrationstest belegt, nicht an echten Daten.
+- **2026-12-11** — **abgenommen** (Sprint 1 Nachtlauf a): Commit `9fc932be`; Rollengang an der Kopie `:5201` (Vater + Sohn abgenommen, Creator Regressionszeuge), `pugling-reviewer` ohne Blocker (1 🟡 behoben), Mutanten nach der letzten Änderung alle belegt; volle Suite 3495 von 3496 grün – der eine rote Test (`DayPreviewTests`, UTC-Fenster, allein 5/5 grün) liegt außerhalb des Diffs → [B-1651](B-1651-tagesvorschau-test-kippt-um-utc-mitternacht.md).

@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/klassenarbeit]
+tags: [typ/story, status/abgenommen, bereich/klassenarbeit]
 aliases: []
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Aufräumen
 groesse: M
@@ -68,3 +68,4 @@ Arbeiten und Übungen wachsen, damit die Seite auch mit einem Schuljahr voller A
 - **2026-12-10** — gegrillt (autonom, Freigabe 1: `art` Aufräumen) und geschätzt im Nachtlauf a ([pm-sitzung-2026-12-10-a](../pm-sitzung-2026-12-10-a.md)); Ist-Stand am Code von `dea48efb` nachgeprüft.
 - **2026-12-11** — gebaut: `AlignSpansAsync` lädt die Bündel zuerst und filtert in der DB „läuft noch oder Quelle gestartet oder Übung im gestarteten Bündel“; Liste über `SummariesAsync` mit geteiltem Plan-/Plan-Übungs-Cache; Klassenkommentar nennt den `DailyPlanTimer`. Rote Probe entfällt (Aufräumen, das Verhalten bleibt); belegt durch Mutanten:
 - **2026-12-11** — AK 2 → `VorbereitungsAbfragenTests.cs:94` (vier Arbeiten eines Fachs, eine Plan-Abfrage), Mutante `B-1575-cache` → rot. AK 1 → `VorbereitungsAbfragenTests.cs:108` (beide Hälften der Spannen-Bedingung im SQL; nach Review-🟢 3 verschärft, ohne Zählung), Mutante `B-1575-filter` → rot. Wiederöffnen (B-758) über die Bündel-Klausel `VorbereitungsAbfragenTests.cs:125`, Mutante `B-1575-buendel` → rot; über die Quell-Klausel `VorbereitungsAbfragenTests.cs:145`, Mutante `B-1575-quelle` → rot. AK 3: Kommentar am Code (`ClassTestPrepService.cs:44`). Gemessen ist die Abfragezahl der Liste, nicht ihre Dauer.
+- **2026-12-11** — **abgenommen** (Sprint 1 Nachtlauf a): Commit `9fc932be`; Rollengang an der Kopie `:5201` (Vater + Sohn abgenommen, Creator Regressionszeuge), `pugling-reviewer` ohne Blocker (1 🟡 behoben), Mutanten nach der letzten Änderung alle belegt; volle Suite 3495 von 3496 grün – der eine rote Test (`DayPreviewTests`, UTC-Fenster, allein 5/5 grün) liegt außerhalb des Diffs → [B-1651](B-1651-tagesvorschau-test-kippt-um-utc-mitternacht.md).
