@@ -12,7 +12,7 @@ quelle: docs/pm-sitzung-2026-12-09-d.md
 grund: ""
 ersetzt_durch: []
 entgangen_bei: [B-638]
-nachgeschaut: ""
+nachgeschaut: "2026-12-11"
 wartet_auf: ""
 ---
 
@@ -71,3 +71,4 @@ Formel –, damit ich beurteilen kann, ob sie stimmt.
   Lernstands (Wort/Übersetzung, Vorder-/Rückseite) ebenfalls gesetzt, Test „Wort und Übersetzung“/„Vorder- und Rückseite“
   (W1–W4 rot). Rollengang maschinell: E2E `formel`, `rueckmeldung`, `meldung-berechtigt`, `schwache-woerter-zuweisen`,
   `responsive-vater` passed (Ports 5233/5183, nach der letzten Änderung).
+- **2026-12-11** — nachgeschaut im Nachtlauf Spur c ([Protokoll](../pm-sitzung-2026-12-11-c.md)): AK 1 an `VaterLernstand.tsx:360` (`givenAnswer` über `MathText`, Test `VaterLernstand.namen.test.tsx:74-75`), AK 2/3 an `VaterRueckmeldungen.tsx:146/151`; Wortzellen des Review-Funds `:245-246`, `:492-493` gesetzt. Kein Befund.

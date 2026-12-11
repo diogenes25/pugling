@@ -47935,6 +47935,7 @@
           "mixedRates",
           "nextForm",
           "nextRunPercent",
+          "ownGoalOpen",
           "repeatable",
           "title",
           "type",
@@ -48011,9 +48012,12 @@
           },
           "mixedRates": {
             "type": "boolean"
+          },
+          "ownGoalOpen": {
+            "type": "boolean"
           }
         },
-        "description": "One exercise of the bonus pool. Every exercise may be played again (B-538). Repeatable marks the\nones that climb a form per completed run (CompletedRuns, vocabulary) and so may also be played at\na full cap, for no coins; any other plays its checked stage each time and waits at a full cap, because its run would\nshow the solutions for nothing. NextRunPercent is\nwhat the next run is worth today in percent of its hits - 100, 50, 25, then 0, halved by every run of this exercise\ncompleted earlier today; Done means that worth is 0 until tomorrow. NextForm is\nthe form the next run asks in, CoinsPerHit what one correct card of it pays at 100 % - the highest\nrate of its cards. MixedRates (B-608) is true when its cards pay different rates (a \u0022both\u0022 list asks\nforward cards as a choice, a vocabulary choice card without a distractor is typed), so the client announces \u0022up to\u0022\nthat rate - on any form - instead of promising it on every card.\nOpenRunId names a started run that still waits for its answers - it is resumed, never replaced."
+        "description": "One exercise of the bonus pool. Every exercise may be played again (B-538). Repeatable marks the\nones that climb a form per completed run (CompletedRuns, vocabulary) and so may also be played at\na full cap, for no coins; any other plays its checked stage each time and waits at a full cap, because its run would\nshow the solutions for nothing. NextRunPercent is\nwhat the next run is worth today in percent of its hits - 100, 50, 25, then 0, halved by every run of this exercise\ncompleted earlier today; Done means that worth is 0 until tomorrow. NextForm is\nthe form the next run asks in, CoinsPerHit what one correct card of it pays at 100 % - the highest\nrate of its cards. MixedRates (B-608) is true when its cards pay different rates (a \u0022both\u0022 list asks\nforward cards as a choice, a vocabulary choice card without a distractor is typed), so the client announces \u0022up to\u0022\nthat rate - on any form - instead of promising it on every card.\nOpenRunId names a started run that still waits for its answers - it is resumed, never replaced.\nOwnGoalOpen (B-1672) marks an exercise that is still an open reward goal of the child\u0027s day (the goals\nthe lock counts, over all plans): once the bonus opens it stays out of the pool until that goal is met (B-1562), as its\nrun would pay the duty\u0027s own work. It can only be true in the locked overview, which shows the pool as a preview."
       },
       "ExtraForm": {
         "enum": [

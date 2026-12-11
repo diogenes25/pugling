@@ -138,6 +138,15 @@ export function VaterDashboard() {
 }
 
 /**
+ * Hat das Kind sein Tagesziel geschafft (B-1693)? Mit Tageszielen: alle Tagesziele erfüllt – ein offenes Wochenziel nimmt dem
+ * geschafften Tag nichts, die Zeile darunter nennt die Woche getrennt (B-1636). Nur mit Wochenzielen: alle Ziele erfüllt, wie
+ * bisher (B-1636 Entscheidung 1). Pille und Hervorhebung lesen beide diese eine Regel.
+ */
+export function tageszielGeschafft(c: Pick<ChildDay, "dutyDone" | "dailyGoalsTotal" | "dailyGoalsMet">): boolean {
+  return c.dailyGoalsTotal > 0 ? c.dailyGoalsMet === c.dailyGoalsTotal : c.dutyDone;
+}
+
+/**
  * Ein Kind auf einen Blick. Kopf: Name, Tagesstatus und „Loben". Darunter die drei Fragen des Vaters – auf Kurs?
  * Hausaufgaben? Nächste Klassenarbeit? – je als Zeile mit Weg zur Seite dahinter, dann der heutige Tag in einer Zeile:
  * Antworten (B-770), die Ziele als „heute n/m · Woche n/m" wie beim Sohn (B-1636) und die verdienten Münzen (B-954). Fehlt der Blick
@@ -146,15 +155,15 @@ export function VaterDashboard() {
 function HeuteKind({ c, blick }: { c: ChildDay; blick?: ChildGlance }) {
   const [loben, setLoben] = useState(false);
   // B-377 Entscheidung 8: der Erfolg des Tages hebt die Zeile hervor und macht „Loben“ zum Hauptknopf; loben darf man
-  // auch fürs Dranbleiben, dort steht der Knopf zurückhaltend. Die Hervorhebung hängt an `dutyDone`, nicht an `practiced`.
-  const erfolg = c.dutyDone;
+  // auch fürs Dranbleiben, dort steht der Knopf zurückhaltend. Die Hervorhebung hängt am geschafften Tagesziel, nicht an `practiced`.
+  const erfolg = tageszielGeschafft(c);
   const arbeit = blick ? klassenarbeitText(blick.nextClassTest) : null;
   return (
     <li className={`card${erfolg ? " heute-erfolg" : ""}`} data-erfolg={erfolg ? "true" : undefined}>
       <div className="row" style={{ alignItems: "center", gap: 8, flexWrap: "wrap" }}>
         <Link to={`/vater/kind/${c.childId}`}><strong>{c.name}</strong></Link>
         {c.goalsTotal === 0 ? <span className="pill">kein Tagesziel</span>
-          : c.dutyDone ? <span className="pill lime">✓ Tagesziel geschafft</span>
+          : erfolg ? <span className="pill lime">✓ Tagesziel geschafft</span>
           : c.practiced ? <span className="pill">dran</span>
           : <span className="pill mag">offen</span>}
         <button type="button" className={`btn ${erfolg ? "lime" : "ghost"} inline-btn`} style={{ width: "auto", marginLeft: "auto" }}

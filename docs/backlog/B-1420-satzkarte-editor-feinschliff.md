@@ -11,7 +11,7 @@ vertragsbruch: nein
 quelle: "frontend-reviewer und pugling-reviewer zu B-650, Nachtlauf c 2026-12-01 (🟢, ohne Zählung zurückgestellt)"
 grund: ""
 ersetzt_durch: []
-nachgeschaut: ""
+nachgeschaut: "2026-12-11"
 wartet_auf: ""
 ---
 
@@ -101,3 +101,4 @@ stimmt.
   `ClozeTextDecodingIdsTests` (B1–B4 rot, Debug). Rote Proben vor dem Fix: Frontend 4 rot/2 grün wie erwartet, Backend 2/2 rot
   (201/200 statt 400). Rollengang maschinell: E2E `satzkarte-birkenbihl` (Vater ermittelt die Wort-für-Wort-Zeile, Sohn sieht
   sie) und `birkenbihl-unvollstaendig` passed, Server von Playwright nach der letzten Änderung gebaut. Suite 3481 grün.
+- **2026-12-11** — nachgeschaut im Nachtlauf Spur c ([Protokoll](../pm-sitzung-2026-12-11-c.md)): AK 1/2 `GapDecodingEditor.tsx:140-144` (Id bleibt bei gleicher Bedeutung), AK 3 `:136/:192-193`, AK 4 Rückfrage vor `runFor` `:129-130`, AK 5 `ClozeTextsController.cs:69/98` mit `ClozeTextDecodingIdsTests.cs:54-82`. Kein Befund.

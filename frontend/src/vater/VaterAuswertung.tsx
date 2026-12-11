@@ -4,6 +4,7 @@ import { api } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
 import { PAGE_SIZE, Pager } from "../components/ListControls";
 import { ListenAusfall } from "../components/ListenAusfall";
+import { MathText } from "../components/MathText";
 import { formatDate, formatDateTime, heuteImLerntag } from "../lib/datum";
 import type {
   ChildResponse, ClassTestReadiness, DailyEvaluation, EvaluationProfile, Paged, ProblemWord, ProfileWindow, UpcomingClassTest,
@@ -422,7 +423,8 @@ function Verlauf({ childId, rows, from, today }: {
   );
 }
 
-function Problemwoerter({ childId }: { childId: number }) {
+/** Die Problemwörter der letzten 28 Tage; Wort, Übersetzung und Antwort des Kindes setzen eine Formel wie das Kind sie sieht (B-1673). */
+export function Problemwoerter({ childId }: { childId: number }) {
   const [skip, setSkip] = useState(0);
   const words = useAsync<Paged<ProblemWord>>(() => api.childProblemWords(childId, { skip, take: PAGE_SIZE }), [childId, skip]);
   return (
@@ -441,11 +443,11 @@ function Problemwoerter({ childId }: { childId: number }) {
             <tbody>
               {words.data.items.map((w) => (
                 <tr key={w.vocabularyId}>
-                  <td>{w.front}</td>
-                  <td>{w.back}</td>
+                  <td><MathText text={w.front} /></td>
+                  <td><MathText text={w.back} /></td>
                   <td>{w.wrongAnswers} / {w.correctAnswers}</td>
                   <td>{fehlerartText(w.errorKinds) || "–"}</td>
-                  <td>{w.lastWrongAnswer ? <>„{w.lastWrongAnswer}“ · </> : null}{formatDateTime(w.lastWrongAt)}</td>
+                  <td>{w.lastWrongAnswer ? <>„<MathText text={w.lastWrongAnswer} />“ · </> : null}{formatDateTime(w.lastWrongAt)}</td>
                   <td>{w.box} · {w.masteryPercent} %</td>
                 </tr>
               ))}
