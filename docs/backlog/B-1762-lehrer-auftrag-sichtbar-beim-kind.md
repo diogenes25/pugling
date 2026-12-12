@@ -1,0 +1,73 @@
+---
+tags: [typ/story, status/ausformuliert, bereich/training, bereich/frontend, rolle/student, rolle/supervisor]
+aliases: [Lehrer-Auftrag beim Kind, von der Schule]
+status: ausformuliert
+prio: P3
+art: Wunsch
+groesse: ""
+wo: ""
+migration: ""
+vertragsbruch: ""
+quelle: B-09
+grund: ""
+ersetzt_durch: []
+---
+
+# B-1762 · Das Kind sieht den Lehrer-Auftrag als „von der Schule" markiert
+
+Teil (c) der Teilung von [B-09](B-09-lehrer-hausaufgaben.md) (beschlossen 2026-11-05, vollzogen 2026-12-12): die
+Sichtbarkeit des Auftrags beim Kind (und beim Vater), sodass er nicht unsichtbar mit der Pflicht des Vaters
+konkurriert. Setzt [B-1761](B-1761-lehrer-auftrag-frist-erledigung.md) voraus.
+
+## User Story
+
+Als **Sohn** möchte ich in meiner Tagesmission erkennen, welche Aufgaben von meinem Lehrer kommen und bis wann sie
+fällig sind, damit ich sie nicht mit den Pflichten meines Vaters verwechsle und rechtzeitig erledige.
+
+## Ist-Stand am Code
+
+(Nachgeprüft am 2026-12-12 im Worktree der Spur d.)
+
+- Die Tagesübersicht eines Plans liefert `PlanOverviewController`
+  (`backend/Pugling.Api/Controllers/Student/PlanOverviewController.cs:17`, `:33`).
+- Hausaufgaben sieht das Kind heute an zwei Stellen, beide **nicht** vom Lehrer: die vom Supervisor gesetzte
+  `Homework` (B-760, `backend/Pugling.Api/Models/HomeworkEntities.cs:9`, Kind-Sicht
+  `Controllers/Student/MyHomeworkController.cs:15`) und die aus WebUntis importierten Schul-Hausaufgaben
+  (`Models/SchoolAccountEntities.cs:51`, B-1260).
+- Ein Lehrer-Auftrag existiert noch nicht (siehe B-1761).
+
+## Die echte Lücke
+
+Die materialisierten Positionen eines Lehrer-Auftrags müssen beim Kind als solche erkennbar sein, mit Frist und
+Herkunft.
+
+## Entscheidungen
+
+1. **(B-09, E10)** Der Auftrag erscheint in der Tagesmission des Sohns als eigener, sichtbar mit „von der Schule"
+   markierter Abschnitt – additiv, ohne Eingriff in die Tages-/Wochen-Rollups.
+2. **(Nutzer, 2026-10-23, G-7)** Der Vater sieht den Auftrag dort, wo er ohnehin steuert: im aktiven Plan.
+
+## Offene Punkte
+
+- **Verhältnis zu den beiden vorhandenen Hausaufgaben-Flächen:** Steht der Lehrer-Auftrag neben der Supervisor-
+  `Homework` (B-760) und den WebUntis-Hausaufgaben in derselben Liste, oder nur in der Tagesmission? Drei Dinge namens
+  „Hausaufgabe" an zwei Orten wären für das Kind schwer zu unterscheiden.
+- **Wie sieht der Vater die Herkunft** an der Position im Plan (Kennzeichnung, Filter)?
+- **Frontend-Umfang:** B-09 E12 schloss Frontend für die Backend-Etappe aus; dieser Teil ist der Ort dafür, die
+  Größe steht noch aus.
+- **Freigabe:** wie bei [B-1760](B-1760-lehrer-klasse-beitritt-auth-wand.md) – ob die Freigabe vom 2026-11-05 für
+  diesen Teil gilt, entscheidet der Nutzer.
+
+## Akzeptanzkriterien
+
+Entwurf (final mit `gegrillt`):
+
+1. Die Tagesmission des Sohns zeigt die Positionen eines Lehrer-Auftrags in einem eigenen Abschnitt „von der Schule"
+   mit Frist; ein überfälliger Auftrag ist als solcher erkennbar und kostet keine Münzen.
+2. Im Plan des Vaters ist eine solche Position als vom Lehrer-Auftrag stammend gekennzeichnet.
+
+## Verlauf
+
+- **2026-12-12** — angelegt durch Teilung von [B-09](B-09-lehrer-hausaufgaben.md), Teil (c) (Nachtlauf d, Teilung
+  beschlossen am 2026-11-05). Ist-Stand nachgeprüft, dabei zwei vorhandene Hausaufgaben-Flächen gefunden (B-760,
+  WebUntis), die B-09 noch nicht kannte – als offener Punkt benannt. Nichts gebaut.

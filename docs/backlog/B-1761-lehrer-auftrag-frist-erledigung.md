@@ -1,0 +1,101 @@
+---
+tags: [typ/story, status/ausformuliert, bereich/training, bereich/backend, rolle/creator, rolle/supervisor]
+aliases: [Lehrer-Auftrag, Auftrag mit Frist, Erledigungssicht]
+status: ausformuliert
+prio: P3
+art: Wunsch
+groesse: ""
+wo: ""
+migration: ""
+vertragsbruch: ""
+quelle: B-09
+grund: ""
+ersetzt_durch: []
+---
+
+# B-1761 · Lehrer erteilt der Klasse einen Auftrag mit Frist und sieht, wer ihn erledigt hat
+
+Teil (b) der Teilung von [B-09](B-09-lehrer-hausaufgaben.md) (beschlossen 2026-11-05, vollzogen 2026-12-12): der
+Auftrag (Fach/Unit + Frist), seine Materialisierung als punktfreie Positionen im aktiven Plan jedes Mitglieds und
+die schmale Erledigungssicht des Lehrers. Setzt [B-1760](B-1760-lehrer-klasse-beitritt-auth-wand.md) (Klasse und
+Mitgliedschaft) voraus.
+
+## User Story
+
+Als **Lehrer** möchte ich meiner Klasse einen Auftrag zu einem Fach und einer Unit mit Frist geben, dessen Übungen je
+Kind nach dessen Interessen gewählt werden, und je Kind sehen, ob er rechtzeitig erledigt ist, damit jedes Kind sein
+eigenes Set bekommt und ich die Erledigung prüfen kann – ohne in einen Plan des Kindes zu schreiben und ohne Punkte
+oder Malus auszulösen.
+
+## Ist-Stand am Code
+
+(Nachgeprüft am 2026-12-12 im Worktree der Spur d.)
+
+- Je Kind und **Fach** ist höchstens ein Plan aktiv (B-539): `StudyPlansController.cs:167` deaktiviert beim
+  Aktivieren die anderen Pläne desselben Fachs (`backend/Pugling.Api/Controllers/Supervisor/StudyPlansController.cs`).
+- Kapitel gibt es seit B-106 nicht mehr; der Katalog filtert über `subjectId`/`seriesUnitId`.
+- Interessen-Passung ist gebaut (B-46): `ExerciseInterestLink` (`backend/Pugling.Api/Models/LearnEntities.cs:175`,
+  `Models/InterestEntities.cs:62`).
+- `Objective.DueDate` existiert (`backend/Pugling.Api/Models/ObjectiveEntities.cs:31`), wird nach der Entscheidung vom
+  2026-11-05 für diesen Auftrag **nicht** benutzt.
+- Ein **Auftrag** mit Frist, seine Materialisierung und eine Erledigungssicht: nicht vorhanden.
+- Nachbar mit ähnlichem Namen: `Homework` (B-760) ist eine **vom Supervisor** gesetzte Schul-Hausaufgabe mit Foto-Abgabe
+  und Malus (`backend/Pugling.Api/Models/HomeworkEntities.cs:9`) – nicht dasselbe wie der Lehrer-Auftrag.
+
+## Die echte Lücke
+
+Ein Auftragsobjekt mit Urheber und Frist, das je Mitglied punktfreie Positionen im passenden aktiven Plan
+materialisiert, und eine auf diesen Auftrag beschränkte Erledigungssicht.
+
+## Entscheidungen
+
+Übernommen aus B-09, in der jüngsten Fassung:
+
+1. **(Nutzer, 2026-10-23, G-7)** Der Auftrag landet **als Positionen mit Frist im aktiven Plan des Kindes**; die
+   Invariante „ein aktiver Plan" bleibt unangetastet, der Vater sieht den Auftrag dort, wo er steuert. Kein eigener
+   Hausaufgaben-Plan.
+2. **(2026-11-05, 1)** Interessen-Passung sofort, deterministischer Rückfall über `ChildId`. (Ersetzt B-09 E11.)
+3. **(2026-11-05, 2)** „Erledigt" heißt: jede materialisierte Position hat **vor der Frist** ihren Abschlusstest
+   bestanden. `Objective.DueDate` wird nicht benutzt.
+4. **(2026-11-05, 3)** Der Lehrer schreibt nie in einen Plan; nach dem Beitritt materialisiert der Server.
+5. **(2026-11-05, 4)** Ohne aktiven Plan bleibt der Auftrag für dieses Kind „ausstehend"; kein automatischer Plan.
+6. **(B-09, E4)** Die Frist sitzt am Auftrag, die Position bleibt ohne Taktung (keine neue `GoalCadence`).
+7. **(B-09, E5)** Der Lehrer sieht je Kind nur erledigt/nicht erledigt samt Zeitpunkt, zu genau diesem Auftrag.
+8. **(B-09, E7)** Der Supervisor darf eine materialisierte Position nachträglich bepunkten, der Lehrer nie.
+9. **(B-09, E9)** Fristablauf setzt „überfällig", löst aber keinen Malus aus.
+10. **(B-09, E12)** Kein Frontend in diesem Teil.
+
+## Offene Punkte
+
+- **Welcher aktive Plan?** Entscheidung 1 spricht vom aktiven Plan des Kindes; seit B-539 kann ein Kind je Fach einen
+  haben. Naheliegend ist der Plan des Auftrags-Fachs – das ist aber eine Lesart, keine Entscheidung.
+- **Woran erkennt der Server eine materialisierte Position wieder?** B-09 E3 wollte `StudyPlan`/`PlanPosition`
+  unverändert lassen und über `AssignmentCompletion.StudyPlanId` verweisen; mit Entscheidung 1 liegen die Positionen
+  in einem fremden Plan, der Verweis muss also auf die Position zeigen (Spalte an `PlanPosition` oder eigene
+  Join-Tabelle).
+- **Was passiert, wenn der Vater eine materialisierte Position löscht oder der Plan deaktiviert wird?** Zählt der
+  Auftrag dann als nicht erledigt, als ausstehend oder wird neu materialisiert?
+- **Wann materialisiert der Server** für ein Kind, das erst nach dem Auftrag beitritt oder erst später einen aktiven
+  Plan im Fach bekommt?
+- **Freigabe:** wie bei [B-1760](B-1760-lehrer-klasse-beitritt-auth-wand.md) – die Freigabe vom 2026-11-05 steht in
+  B-09; ob sie für diesen Teil gilt, entscheidet der Nutzer.
+
+## Akzeptanzkriterien
+
+Aus B-09 AK 3–5, an die Entscheidungen vom 2026-10-23 und 2026-11-05 angepasst (Entwurf, final mit `gegrillt`):
+
+1. Der Lehrer erteilt der Klasse einen Auftrag aus **Fach/Unit + Frist** (`POST creator/classes/{id}/assignments`);
+   für jedes Mitglied mit aktivem Plan im Fach entstehen Positionen in diesem Plan, ausgewählt nach Interessen, bei
+   Gleichstand deterministisch über `ChildId`; zwei Kinder mit verschiedenen Interessen bekommen nachweisbar
+   verschiedene Übungen.
+2. Die Positionen buchen **keine** Punkte und **keinen** Malus.
+3. Ein Mitglied ohne aktiven Plan im Fach steht als „ausstehend".
+4. Der Lehrer sieht je Kind erledigt/nicht erledigt/überfällig samt Zeitpunkt
+   (`GET creator/classes/{id}/assignments/{id}/completions`) – und nichts darüber hinaus.
+
+## Verlauf
+
+- **2026-12-12** — angelegt durch Teilung von [B-09](B-09-lehrer-hausaufgaben.md), Teil (b) (Nachtlauf d, Teilung
+  beschlossen am 2026-11-05). Ist-Stand am Code nachgeprüft; Entscheidungen in der jüngsten Fassung übernommen (die
+  Plan-Entscheidung des Nutzers vom 2026-10-23 ersetzt den eigenen Hausaufgaben-Plan aus B-09 AK 3; „Kapitel" heißt
+  heute Unit). Vier offene Punkte benannt. Nichts gebaut.
