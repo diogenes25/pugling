@@ -41,21 +41,25 @@ function setze(katex: Katex, tex: string, ziel: HTMLElement): boolean {
 function Formel({ tex }: { tex: string }) {
   const ziel = useRef<HTMLSpanElement>(null);
   const [gesetzt, setGesetzt] = useState(false);
-  // Layout-Wirkung: ist KaTeX schon da, steht die Formel vor dem ersten Zeichnen; sonst bleibt bis zum Laden der Quelltext.
+  // Das geladene KaTeX als Zustand: der Lade-Rückruf zeichnet nicht selbst, er löst nur den Render aus, der zeichnet.
+  const [katex, setKatex] = useState<Katex | null>(katexGeladen);
+  useLayoutEffect(() => {
+    if (katex) return;
+    let lebt = true;
+    ladeKatex().then((geladen) => { if (lebt) setKatex(() => geladen); }, () => {});
+    return () => { lebt = false; };
+  }, [katex]);
+  /*
+   * B-1721: Setzen und Quelltext-Wegnehmen in EINEM Commit. Zeichnete der Lade-Rückruf selbst, stünde die Formel im DOM,
+   * bis ein geplanter Render den Quelltext nimmt – dazwischen beide (ein Bild lang sichtbar, und ein Test, der auf `.katex`
+   * wartet, sah noch `$`). Ein `setState` in der Layout-Wirkung zieht React vor dem Zeichnen synchron nach.
+   * Ist KaTeX schon da, steht die Formel so auch vor dem ersten Zeichnen.
+   */
   useLayoutEffect(() => {
     // Eine geänderte Formel löscht die alte, bevor die neue steht – sonst stünden Quelltext und alte Formel nebeneinander.
     if (ziel.current) ziel.current.textContent = "";
-    if (katexGeladen && ziel.current) {
-      setGesetzt(setze(katexGeladen, tex, ziel.current));
-      return;
-    }
-    let lebt = true;
-    setGesetzt(false);
-    ladeKatex().then((katex) => {
-      if (lebt && ziel.current) setGesetzt(setze(katex, tex, ziel.current));
-    }, () => {});
-    return () => { lebt = false; };
-  }, [tex]);
+    setGesetzt(katex !== null && ziel.current !== null && setze(katex, tex, ziel.current));
+  }, [tex, katex]);
   return (
     <span className="formel">
       {!gesetzt && <span className="formel-quelle">${tex}$</span>}

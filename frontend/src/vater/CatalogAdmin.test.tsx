@@ -199,7 +199,7 @@ const anlegenKnopf = () => screen.queryByRole("button", { name: "Neue Art anlege
 describe("CategorySection – das Anlege-Formular", () => {
   it('bietet „Neue Art" an und reicht die Eingabe durch', () => {
     const onCreate = vi.fn(async () => true);
-    render(<CategorySection subjectId={3} error={null} pending={false} categories={[art()]} busy={false}
+    render(<CategorySection subjectId={3} error={null} laedt={false} onRetry={() => {}} pending={false} categories={[art()]} busy={false}
       onSave={() => {}} onDelete={() => {}} onCreate={onCreate} />);
 
     expect(screen.getByLabelText("Neue Art")).toBeTruthy();
@@ -214,7 +214,7 @@ describe("CategorySection – das Anlege-Formular", () => {
   it("zeigt fremde Arten weiter lesbar, nur ohne Knöpfe", () => {
     // Die Überschrift zählt die Arten – eine Seite, die „du kannst sie zum Filtern verwenden" sagt und
     // dann keine zeigt, hält ihr eigenes Versprechen nicht.
-    render(<CategorySection subjectId={3} error={null} pending={false}
+    render(<CategorySection subjectId={3} error={null} laedt={false} onRetry={() => {}} pending={false}
       categories={[art({ isOwn: false }), art({ id: 10, name: "Vokabeln", isOwn: false })]} busy={false}
       onSave={() => {}} onDelete={() => {}} onCreate={async () => true} />);
 
@@ -238,7 +238,7 @@ describe("CategorySection – das Anlege-Formular", () => {
    * gesperrt. Rote Probe: den `filter` entfernen — dann fällt dieser Fall und nur er.
    */
   it("rendert keine Art, die zu einem anderen Fach gehört", () => {
-    render(<CategorySection subjectId={3} error={null} pending={false}
+    render(<CategorySection subjectId={3} error={null} laedt={false} onRetry={() => {}} pending={false}
       categories={[art({ id: 9, name: "Grammatik" }), art({ id: 10, name: "Aus-Fach-4", subjectId: 4 })]}
       busy={false} onSave={() => {}} onDelete={() => {}} onCreate={async () => true} />);
 
@@ -269,7 +269,7 @@ describe("CategorySection – das Anlege-Formular", () => {
  */
 describe("CategorySection – ein gescheitertes Laden sieht nicht aus wie ein leeres Fach", () => {
   const props = {
-    subjectId: 3, pending: false, busy: false, onSave: () => {}, onDelete: () => {}, onCreate: async () => true,
+    subjectId: 3, pending: false, busy: false, laedt: false, onRetry: () => {}, onSave: () => {}, onDelete: () => {}, onCreate: async () => true,
   };
 
   it("zeigt den Fehler, statt wie ein leeres Fach auszusehen", () => {
@@ -283,7 +283,7 @@ describe("CategorySection – ein gescheitertes Laden sieht nicht aus wie ein le
     // abwesend, dass hier kein Fehler übergeben wurde – die Zusicherung fiele also nie. Diese hier fällt,
     // sobald der Banner unbedingt rendert. (Eine frühere Fassung prüfte `role="alert"`, das es zu dem
     // Zeitpunkt nirgends gab: sie prüfte den Ausgangszustand und konnte nicht fallschlagen.)
-    expect(screen.queryByText(/^Arten:/)).toBeNull();
+    expect(screen.queryByText(/^Die Arten konnten nicht geladen werden/)).toBeNull();
   });
 });
 
@@ -293,7 +293,7 @@ describe("CategorySection – ein gescheitertes Laden sieht nicht aus wie ein le
  * beiden. Je Fall der Mutant, der ihn rot macht, steht am Fall.
  */
 describe("CategorySection – geladen, noch ladend, leer (B-234)", () => {
-  const props = { subjectId: 3, busy: false, onSave: () => {}, onDelete: () => {}, onCreate: async () => true };
+  const props = { subjectId: 3, busy: false, laedt: false, onRetry: () => {}, onSave: () => {}, onDelete: () => {}, onCreate: async () => true };
   const laedt = () => screen.queryByText("Arten werden geladen…");
   const leer = () => screen.queryByText("Keine Arten.");
 
@@ -316,7 +316,7 @@ describe("CategorySection – geladen, noch ladend, leer (B-234)", () => {
   it("behauptet neben einem Fehler weder „lädt“ noch „keine“", () => {
     // Mutant „`!error &&` am Lade-Zweig weglassen": dann stünde „werden geladen" neben dem Banner.
     render(<CategorySection categories={null} error="Netz weg" pending {...props} />);
-    expect(screen.getByText(/^Arten:/)).toBeTruthy();
+    expect(screen.getByText(/^Die Arten konnten nicht geladen werden/)).toBeTruthy();
     expect(laedt()).toBeNull();
     expect(leer()).toBeNull();
   });
@@ -325,6 +325,24 @@ describe("CategorySection – geladen, noch ladend, leer (B-234)", () => {
     // Geladen war leer, dann scheitert ein `reload`. Mutant „`!error &&` am Leer-Zweig weglassen".
     render(<CategorySection categories={[]} error="Netz weg" pending={false} {...props} />);
     expect(leer()).toBeNull();
+  });
+});
+
+/*
+ * B-369: Während „Erneut laden“ steht der Kasten weiter, und keine Lade- oder Leer-Zeile tritt daneben.
+ * Mutant „`gescheitert` durch `error` ersetzen“ macht den Fall rot (dann stünde „Arten werden geladen…“ neben dem Kasten).
+ */
+describe("CategorySection – Erneut laden (B-369)", () => {
+  const props = { subjectId: 3, busy: false, onSave: () => {}, onDelete: () => {}, onCreate: async () => true };
+
+  it("hält den Kasten während der Wiederholung und behauptet daneben kein Laden", () => {
+    const onRetry = vi.fn();
+    const { rerender } = render(<CategorySection categories={null} error="Netz weg" laedt={false} onRetry={onRetry} pending {...props} />);
+    fireEvent.click(screen.getByRole("button", { name: "Erneut laden" }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    rerender(<CategorySection categories={null} error={null} laedt onRetry={onRetry} pending {...props} />);
+    expect(screen.getByText(/^Die Arten konnten nicht geladen werden: Netz weg/)).toBeTruthy();
+    expect(screen.queryByText("Arten werden geladen…")).toBeNull();
   });
 });
 

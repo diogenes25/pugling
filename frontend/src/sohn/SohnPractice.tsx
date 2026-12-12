@@ -385,9 +385,10 @@ export function SohnPractice() {
    * Form; sie ersetzt die Karte an ihrer Stelle. Das Getippte gehört zur alten Form und wird verworfen. Dieselbe Sperre wie
    * die Bewertung: beides ändert dieselbe Karte.
    */
-  async function easier(card: PracticeCard, schritt = false) {
+  async function easier(card: PracticeCard, schritt = false, knopf: HTMLElement | null = null) {
     if (!planId || !session.current) return;
     await action.run(async () => {
+      fokusNachFehlschlag.current = null;
       // Die Arcade zeigt `action.message` nicht – ein Fehlschlag (`cannot_ease`, Netz) geht darum in die Ansage-Region,
       // wie beim Bildwechsel; sonst täte der Knopf sichtbar nichts.
       try {
@@ -402,6 +403,7 @@ export function SohnPractice() {
         setHintText(null);
       } catch (e) {
         setToast(errorMessage(e));
+        fokusNachFehlschlag.current = knopf;
       }
     });
   }
@@ -427,16 +429,19 @@ export function SohnPractice() {
   const tippKostenId = useId();
   /*
    * B-1600: scheitert der Abruf, bleibt der Knopf für einen zweiten Versuch stehen – aber er war gesperrt, und der Browser hat
-   * den Fokus auf <body> fallen lassen. Er kommt zurück, sobald die Sperre fällt.
+   * den Fokus auf <body> fallen lassen. Er kommt zurück, sobald die Sperre fällt. B-1720: das gilt für jeden Knopf, der nach
+   * seinem Fehlschlag stehen bleibt (Tipp, Leichter, Schritt, anderes Bild) – der Fehlschlagszweig trägt seinen Knopf ein,
+   * jeder Start trägt das Ziel einer früheren Aktion aus (fielen Sperre und Freigabe in einen Render, bliebe es liegen).
    */
   const tippKnopf = useRef<HTMLButtonElement>(null);
-  const fokusNachFehlschlag = useRef(false);
+  const fokusNachFehlschlag = useRef<HTMLElement | null>(null);
   useEffect(() => {
-    if (action.busy || !fokusNachFehlschlag.current) return;
-    fokusNachFehlschlag.current = false;
+    const ziel = fokusNachFehlschlag.current;
+    if (action.busy || ziel === null) return;
+    fokusNachFehlschlag.current = null;
     // Nur wenn der Fokus wirklich gefallen ist: wer inzwischen ins Antwortfeld getippt hat, bleibt dort.
     const aktiv = document.activeElement;
-    if (aktiv === null || aktiv === document.body) tippKnopf.current?.focus();
+    if ((aktiv === null || aktiv === document.body) && ziel.isConnected) ziel.focus();
   }, [action.busy]);
   useEffect(() => {
     if (!fokusNachTipp.current || hintText === null) return;
@@ -576,6 +581,7 @@ export function SohnPractice() {
   async function holeTipp(card: PracticeCard) {
     if (!planId || !session.current) return;
     await action.run(async () => {
+      fokusNachFehlschlag.current = null;
       try {
         const { hint } = await api.hint(planId, positionId, session.current!.id, card.itemIndex);
         fokusNachTipp.current = true;
@@ -584,7 +590,7 @@ export function SohnPractice() {
         // Ein 404 heißt, Karte und Server sind sich über `hasHint` uneins – dafür ein Satz des Kindes statt des englischen
         // Serversatzes; alles andere (Netz, Plan beendet) sagt `errorMessage`.
         setToast(e instanceof ApiError && e.status === 404 ? t("practice.hintFailed") : errorMessage(e));
-        fokusNachFehlschlag.current = true;
+        fokusNachFehlschlag.current = tippKnopf.current;
       }
     });
   }
@@ -594,10 +600,11 @@ export function SohnPractice() {
    * damit der Wechsel sofort sichtbar ist – ein Neuladen der Sitzung würde den Fortschritt anfassen.
    * Ohne Alternative antwortet der Server 409; dann bleibt das Bild stehen und wir sagen es nur.
    */
-  async function reshuffleImage() {
+  async function reshuffleImage(knopf: HTMLElement | null = null) {
     if (!planId || !session.current) return;
     const at = idx;
     await action.run(async () => {
+      fokusNachFehlschlag.current = null;
       try {
         // Nicht `next` nennen – so heißt die Karten-Weiterschaltung oben.
         const picked = await api.reshuffleCardImage(planId, positionId, session.current!.id, cards[at].itemIndex);
@@ -606,6 +613,7 @@ export function SohnPractice() {
       } catch (e) {
         // `media_no_alternative` hat seinen Satz unter `problem.*` (B-415) – `errorMessage` ist die Arcade-Fassung.
         setToast(errorMessage(e));
+        fokusNachFehlschlag.current = knopf;
       }
     });
   }
@@ -704,7 +712,7 @@ export function SohnPractice() {
               // Je Karte frisch eingehängt: die Schritte beginnen bei jeder Lernkarte (auch der Wiederholung) vorn.
               // B-1544: der Ausweg aus dem Abschreiben meldet den Grund zur Karte, wie die Karten-Meldung (nicht in der Ansicht als Kind).
               !failed && <Lernkarte key={`${round}-${idx}`} karte={card} gesperrt={action.busy} zuFrueh={zuFrueh}
-                onFertig={(ergebnis) => judge(card, ergebnis)} onLeichter={() => easier(card)}
+                onFertig={(ergebnis) => judge(card, ergebnis)} onLeichter={(knopf) => easier(card, false, knopf)}
                 onAusweg={planId ? (grund) => (ansicht ? Promise.resolve()
                   : api.reportFeedback(planId, positionId, { reasons: [], text: grund, itemIndex: card.itemIndex })) : undefined} />
             ) : typed ? (
@@ -727,13 +735,13 @@ export function SohnPractice() {
                   <div className="lektion-fuss">
                     {card.canEase && (
                       <button type="button" className="btn ghost small" disabled={action.busy}
-                        onClick={() => { if (!zuFrueh()) easier(card); }}>
+                        onClick={(e) => { if (!zuFrueh()) easier(card, false, e.currentTarget); }}>
                         {t("practice.easier")}
                       </button>
                     )}
                     {card.canShowStep && (
                       <button type="button" className="btn ghost small" disabled={action.busy}
-                        onClick={() => { if (!zuFrueh()) easier(card, true); }}>
+                        onClick={(e) => { if (!zuFrueh()) easier(card, true, e.currentTarget); }}>
                         {t("practice.nextStep")}
                       </button>
                     )}
@@ -804,7 +812,7 @@ export function SohnPractice() {
  * ein Motiv, das ein Kind nicht mag, arbeitet gegen das Lernen.
  */
 /** Ohne `onReshuffle` fehlt der Knopf – in der Ansicht als Kind (B-1442) merkte sich der Server sonst ein Bild fürs Kind. */
-function CardImage({ url, alt, busy, onReshuffle }: { url: string; alt: string; busy: boolean; onReshuffle?: () => void }) {
+function CardImage({ url, alt, busy, onReshuffle }: { url: string; alt: string; busy: boolean; onReshuffle?: (knopf: HTMLElement) => void }) {
   const { t } = useTranslation();
   return (
     <figure style={{ margin: "0 0 10px", textAlign: "center" }}>
@@ -819,7 +827,7 @@ function CardImage({ url, alt, busy, onReshuffle }: { url: string; alt: string; 
           className="btn ghost small"
           style={{ width: "auto", marginTop: 4 }}
           disabled={busy}
-          onClick={onReshuffle}
+          onClick={(e) => onReshuffle(e.currentTarget)}
         >
           {t("practice.otherImage")}
         </button>

@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { StatusBanner } from "../components/StatusBanner";
+import { ListenAusfall } from "../components/ListenAusfall";
+import { useGemerkterFehler } from "../lib/useGemerkterFehler";
 import { api } from "../lib/api";
 import { confirmAction } from "../lib/ui";
 import { useAction } from "../lib/useAction";
@@ -105,6 +107,7 @@ export function CatalogAdmin({ subjects, onCatalogChanged }: {
           </p>
 
           <CategorySection subjectId={subject.id} categories={categories.data} error={categories.error}
+            laedt={categories.loading} onRetry={categories.reload}
             pending={artenPending(categories)} busy={action.busy}
             onSave={(c, name) => act(() => api.updateCategory(subject.id, c.id, name), "Art umbenannt.", categories.reload)}
             onDelete={(c) => {
@@ -147,7 +150,7 @@ export function artenPending(categories: { data: unknown; stale: boolean }): boo
  * Eigener exportierter Baustein aus demselben Grund wie `SubjectRow`: `CatalogAdmin` lädt beim Fachwechsel
  * nach und hängt am Netz, dieser Abschnitt nicht.
  */
-export function CategorySection({ subjectId, categories, error, pending, busy, onSave, onDelete, onCreate }: {
+export function CategorySection({ subjectId, categories, error, laedt, onRetry, pending, busy, onSave, onDelete, onCreate }: {
   /**
    * Das Fach, zu dem dieser Abschnitt gehört – als **Id**, nicht als `SubjectResponse` (siehe oben: eine
    * Zahl kann nicht als Eigentums-Bedingung missbraucht werden). Sie ist nötig, weil `useAsync` seine
@@ -165,6 +168,9 @@ export function CategorySection({ subjectId, categories, error, pending, busy, o
    * Fach auch der Erklärsatz an den Arten, dort wurde die Fläche also vollständig stumm.
    */
   error: string | null;
+  /** Ob die Arten gerade (neu) laden – hält den Kasten während „Erneut laden“ stehen (B-369). */
+  laedt: boolean;
+  onRetry: () => void;
   /**
    * Ob die Arten DIESES Fachs noch nicht vorliegen – erste Ladung oder Fachwechsel (`data === null ||
    * stale`). Der dritte Zustand, den B-174 in Entscheidung 3 versprochen und B-234 nachgebaut hat: „Keine
@@ -180,6 +186,9 @@ export function CategorySection({ subjectId, categories, error, pending, busy, o
   // Nur die Zeilen dieses Fachs – die Zählung in der Überschrift eingeschlossen, sonst nennt sie im
   // Ladefenster die Anzahl des vorigen Fachs. Solange nichts für dieses Fach vorliegt, gibt es keine Zahl.
   const arten = pending ? undefined : categories?.filter((c) => c.subjectId === subjectId);
+  // Der Fehler überlebt den Start der Wiederholung (wie im Kasten selbst): sonst stünde während
+  // „Erneut laden“ „Arten werden geladen…“ neben dem Kasten (B-369, Entscheidung 1).
+  const gescheitert = useGemerkterFehler(error, laedt, subjectId);
   return (
     <>
       <h4 className="h-section" style={{ fontSize: 15, marginTop: 14 }}>
@@ -189,13 +198,12 @@ export function CategorySection({ subjectId, categories, error, pending, busy, o
         Freie Ordnungsbegriffe innerhalb des Fachs (z. B. „Grammatik", „Vokabeln") – sie filtern die
         Übungssuche beim Planbau.
       </p>
-      {/* `role="alert"` wie in `SohnShop.tsx:329`: Der Banner entsteht erst beim Fachwechsel, während
-          der Nutzer schon auf der Seite steht – ohne Rolle bemerkt ein Screenreader ihn nicht, und die
-          Einfärbung allein ist keine Rückmeldung. */}
-      {error && <div className="banner err" role="alert">Arten: {error}</div>}
+      {/* `ListenAusfall` trägt `role="alert"`: Der Kasten entsteht erst beim Fachwechsel, während der Nutzer
+          schon auf der Seite steht – ohne Rolle bemerkt ein Screenreader ihn nicht. */}
+      <ListenAusfall was="Die Arten" fehler={error} laedt={laedt} onRetry={onRetry} schluessel={subjectId} />
       {/* Neben einem Fehler weder „lädt" noch „keine": beides wäre eine Behauptung, die der Banner widerlegt. */}
-      {!error && arten === undefined && <p className="muted" style={{ fontSize: 13 }}>Arten werden geladen…</p>}
-      {!error && arten?.length === 0 && <p className="muted" style={{ fontSize: 13 }}>Keine Arten.</p>}
+      {!gescheitert && arten === undefined && <p className="muted" style={{ fontSize: 13 }}>Arten werden geladen…</p>}
+      {!gescheitert && arten?.length === 0 && <p className="muted" style={{ fontSize: 13 }}>Keine Arten.</p>}
       <CategoryRows categories={arten} busy={busy} onSave={onSave} onDelete={onDelete} />
       <NewName fieldId="ca-new-category" label="Neue Art" placeholder="z. B. Grammatik"
         busy={busy} onCreate={onCreate} />

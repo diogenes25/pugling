@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { StatusBanner } from "../components/StatusBanner";
+import { ListenAusfall } from "../components/ListenAusfall";
 import { api } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
 import type { MediaAssetResponse, MediaPurpose } from "../lib/types";
@@ -131,12 +131,10 @@ export function MediaSearch({ busy, linkedIds, onPick, take = 12 }: {
             })}
           </div>
         ))}
-      {/*
-        Über `StatusBanner`, nicht als bedingter Kasten: die Live-Region muss **dauerhaft** im DOM stehen,
-        sonst entstehen Region und Text gleichzeitig und die Ansage bleibt aus (begründet in
-        `StatusBanner.tsx`, gepinnt von seinem Test).
-      */}
-      <StatusBanner message={found.error ? { ok: false, text: found.error } : null} />
+      {/* Ein gescheitertes Suchen bietet „Erneut laden“ (B-369); der Schlüssel ist die abgeschickte Suche, eine neue
+          Suche ist also keine Wiederholung. `ListenAusfall` trägt `role="alert"`. */}
+      <ListenAusfall was="Die Suchtreffer" fehler={found.error} laedt={searching} onRetry={found.reload} schluessel={query}
+        style={{ marginTop: 8 }} />
     </>
   );
 }

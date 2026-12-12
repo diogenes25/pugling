@@ -32,7 +32,7 @@ test("B-174: Scheitert die Arten-Liste, sagt die Katalogseite das – statt zu s
   await page.reload();
   await page.locator("#ca-subject").selectOption({ label: "Englisch" });
 
-  await expect(page.getByText(/^Arten:/)).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "Die Arten konnten nicht geladen werden" })).toBeVisible();
 });
 
 test("B-162: Scheitert die Übungssuche, nennt der Assistent nicht den Katalog – und bietet einen Ausweg", async ({ page }) => {

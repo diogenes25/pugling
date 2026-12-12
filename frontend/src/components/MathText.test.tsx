@@ -33,6 +33,16 @@ describe("MathText", () => {
     expect(container.querySelector("annotation")?.textContent).toBe("c - d");
   });
 
+  // B-1721 AK 4: ist KaTeX geladen, steht eine NEU eingehängte Formel ohne Quelltext-Phase (nicht nur eine geänderte). Rot,
+  // wenn der Baustein das geladene Modul nicht als Anfangszustand nimmt und erst auf den Lade-Rückruf wartet.
+  it("setzt eine neu eingehängte Formel sofort, wenn KaTeX schon geladen ist", async () => {
+    const erste = render(<StrictMode><p><MathText text="$a + b$" /></p></StrictMode>);
+    await waitFor(() => expect(erste.container.querySelector(".katex")).toBeTruthy());
+    const { container } = render(<StrictMode><p><MathText text="$e = m c^2$" /></p></StrictMode>);
+    expect(container.querySelector(".formel-quelle")).toBeNull();
+    expect(container.querySelector("annotation")?.textContent).toBe("e = m c^2");
+  });
+
   // AK 10: ohne `$` ein nackter Textknoten – kein Wrapper, nichts nachgeladen. Rot, wenn der Baustein jeden Text einpackt.
   it("lässt einen Text ohne Formel unverändert", () => {
     const { container } = render(<p><MathText text="la maison" /></p>);

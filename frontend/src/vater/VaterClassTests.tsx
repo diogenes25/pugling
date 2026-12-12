@@ -14,6 +14,7 @@ import type {
 import { PAGE_SIZE, Pager, TruncationHint } from "../components/ListControls";
 import { formatDate } from "../lib/datum";
 import { NICHT_ZUWEISBAR_GRUND } from "./wizardSearch";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 
 const STATUS_LABEL: Record<KlassenarbeitStatus, string> = {
   Planned: "geplant", Written: "geschrieben", Cancelled: "entfällt",
@@ -30,16 +31,15 @@ export function VaterClassTests() {
         <h2 className="h-section">Klassenarbeiten</h2>
         <p className="muted">Plane den Ernstfall: Arbeit anlegen, relevante Übungen zuweisen, gezielt
           vorbereiten – nach dem Schreiben die Note nachtragen und schwach benotete Arbeiten wiederholen.</p>
-        {children.loading ? <div className="loading">Lade…</div>
-          : children.error ? <div className="banner err">{children.error}</div>
-          : children.data && children.data.length > 0 ? (
+        <LadenOderAusfall abfrage={children} was="Deine Kinder" />
+        {inhaltBereit(children) && (children.data && children.data.length > 0 ? (
             <div className="field" style={{ maxWidth: 320 }}>
               <label htmlFor="ct-child">Kind</label>
               <select id="ct-child" value={activeChild ?? ""} onChange={(e) => select(Number(e.target.value))}>
                 {children.data.map((c) => <option key={c.id} value={c.id}>{c.name} (#{c.id})</option>)}
               </select>
             </div>
-          ) : <div className="banner">Lege zuerst ein Kind an (unter „Kinder").</div>}
+          ) : <div className="banner">Lege zuerst ein Kind an (unter „Kinder").</div>)}
       </section>
 
       {activeChild !== null && <ClassTestManager key={activeChild} childId={activeChild} />}
@@ -126,7 +126,8 @@ export function ClassTestManager({ childId }: { childId: number }) {
 
       <section>
         <h3 className="h-section">Geplant & geschrieben {list.data ? `(${list.data.total})` : ""}</h3>
-        {list.loading && list.data === null ? <div className="loading">Lade…</div> : list.error ? <div className="banner err">{list.error}</div> : (
+        <LadenOderAusfall abfrage={list} was="Die Klassenarbeiten" schluessel={`${childId}|${skip}`} />
+        {inhaltBereit(list) && (
           <div style={{ overflowX: "auto" }}>
             <table className="table">
               <thead><tr><th>Titel</th><th>Termin</th><th>Status</th><th>Übungen</th><th>Vorbereitung</th><th>Note</th><th>Prognose</th><th>Aktion</th></tr></thead>
@@ -328,7 +329,8 @@ function ClassTestDetail({ id, subjectId, onChanged }:
 
   return (
     <div className="card" style={{ marginTop: 10 }}>
-      {detail.loading && detail.data === null ? <div className="loading">Lade…</div> : detail.error ? <div className="banner err">{detail.error}</div> : detail.data && (
+      <LadenOderAusfall abfrage={detail} was="Die Angaben zur Klassenarbeit" schluessel={id} />
+      {inhaltBereit(detail) && (detail.data && (
         <>
           <div className="row">
             <b>{detail.data.klassenarbeit.title}</b>
@@ -388,7 +390,7 @@ function ClassTestDetail({ id, subjectId, onChanged }:
 
           <StatusBanner message={action.message} />
         </>
-      )}
+      ))}
     </div>
   );
 }
@@ -398,7 +400,8 @@ export function RepeatPanel({ repeat }: { repeat: ReturnType<typeof useAsync<Kla
   return (
     <section>
       <h3 className="h-section">Wiederholen: schwach benotete Arbeiten</h3>
-      {repeat.loading && repeat.data === null ? <div className="loading">Lade…</div> : repeat.error ? <div className="banner err">{repeat.error}</div> : repeat.data && (
+      <LadenOderAusfall abfrage={repeat} was="Die schwach benoteten Arbeiten" />
+      {inhaltBereit(repeat) && (repeat.data && (
         repeat.data.sources.length === 0
           // Kein Erfolg: dasselbe gilt für ein Kind ganz ohne bewertete Arbeit (B-496).
           ? <p className="muted">Keine Arbeit mit Note ≥ {repeat.data.minBadGrade.toFixed(1)} – aus Klassenarbeiten ist nichts zu wiederholen.</p>
@@ -411,7 +414,7 @@ export function RepeatPanel({ repeat }: { repeat: ReturnType<typeof useAsync<Kla
               )}
             </>
           )
-      )}
+      ))}
     </section>
   );
 }

@@ -11,6 +11,7 @@ import { useAsync } from "../lib/useAsync";
 import { spokenMath } from "../lib/mathText";
 import { confirmAction } from "../lib/ui";
 import type { ChildResponse, FeedbackEntry, FeedbackOutcome, FeedbackStatus } from "../lib/types";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 
 /** Höchstlänge einer Antwort – dieselbe Grenze wie die Meldung des Kindes (B-586 Entscheidung 5). */
 const ANTWORT_MAX = 500;
@@ -125,10 +126,8 @@ export function VaterRueckmeldungen() {
         </div>
       </div>
       <StatusBanner message={action.message} />
-      {list.loading && list.data === null ? <div className="loading">Lade…</div>
-        : list.error ? <ListenAusfall was="Die Rückmeldungen" fehler={list.error} laedt={list.loading}
-          onRetry={list.reload} schluessel={`${childId}|${status}`} />
-        : (
+      <LadenOderAusfall abfrage={list} was="Die Rückmeldungen" schluessel={`${childId}|${status}`} />
+      {inhaltBereit(list) && (
           <div style={{ overflowX: "auto" }}>
             <table className="table" aria-busy={veraltet} style={veraltet ? { opacity: 0.5 } : undefined}>
               <thead>

@@ -8,6 +8,7 @@ import { useAsync } from "../lib/useAsync";
 import { useAuth } from "../lib/auth";
 import type { AdultResponse, TeacherAccount, UpdateMyAccountDto } from "../lib/types";
 import { formatDate } from "../lib/datum";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 
 /**
  * Das eigene Konto – für **beide** Erwachsenen-Arten. Zwei Dinge stehen hier, die sonst nirgends
@@ -32,15 +33,12 @@ export function VaterProfil() {
   const teacher = useAsync<TeacherAccount | null>(
     () => (isTeacher ? api.teacherAccount(session!.id) : Promise.resolve(null)), [session!.id, isTeacher]);
 
-  const loading = isTeacher ? teacher.loading : adult.loading;
-  const error = isTeacher ? teacher.error : adult.error;
   /*
-   * Ob überhaupt schon Daten da sind – und nur dann darf der Platzhalter greifen. `onSaved` frischt den
-   * Datensatz auf, und ein „Lade…" an dieser Stelle hängt das Formular aus: es verliert die Bestätigung,
-   * die der Nutzer gerade lesen soll, und die eingegebenen Werte. Dieselbe Falle wie in VaterKatalog und
-   * VaterExercises (siehe frontend/CLAUDE.md) – `useAsync` behält `data` über ein `reload`.
+   * Die Abfrage der jeweiligen Rolle. Der Platzhalter greift nur, solange noch keine Daten da sind
+   * (`LadenOderAusfall`): `onSaved` frischt den Datensatz auf, und ein „Lade…" an dieser Stelle hängt das
+   * Formular aus – es verliert die Bestätigung, die der Nutzer gerade lesen soll, und die eingegebenen Werte.
    */
-  const hasData = (isTeacher ? teacher.data : adult.data) !== null;
+  const konto = isTeacher ? teacher : adult;
   const name = (isTeacher ? teacher.data?.name : adult.data?.name) ?? "";
   const email = (isTeacher ? teacher.data?.email : adult.data?.email) ?? null;
   const reload = () => { if (isTeacher) teacher.reload(); else adult.reload(); };
@@ -54,9 +52,8 @@ export function VaterProfil() {
           : "Ein Vater-Konto: du betreust deine Kinder und erstellst Inhalte."}
       </p>
 
-      {loading && !hasData ? <div className="loading">Lade…</div>
-        : error ? <div className="banner err">{error}</div>
-        : (
+      <LadenOderAusfall abfrage={konto} was="Dein Konto" schluessel={`${session!.id}|${isTeacher}`} />
+      {inhaltBereit(konto) && (
           <>
             <section className="vater-grid">
               <div className="card">

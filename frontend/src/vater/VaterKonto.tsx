@@ -11,6 +11,7 @@ import { pointKindLabel, signedAmount } from "../lib/labels";
 import { PAGE_SIZE, Pager } from "../components/ListControls";
 import type { ChildResponse, Currency, WalletEntry } from "../lib/types";
 import { formatDate } from "../lib/datum";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 
 export function VaterKonto() {
   const children = useAsync<ChildResponse[]>(() => api.children(), []);
@@ -23,16 +24,15 @@ export function VaterKonto() {
         <h2 className="h-section">Konto</h2>
         <p className="muted">Münz-/Gem-Stand und Buchungsverlauf deines Kindes. Ausgegeben werden die Münzen
           im <b>Familien-Shop</b> (dort verwaltest du Artikel, Käufe und Aktivierungen).</p>
-        {children.loading ? <div className="loading">Lade…</div>
-          : children.error ? <div className="banner err">{children.error}</div>
-          : children.data && children.data.length > 0 ? (
+        <LadenOderAusfall abfrage={children} was="Deine Kinder" />
+        {inhaltBereit(children) && (children.data && children.data.length > 0 ? (
             <div className="field" style={{ maxWidth: 320 }}>
               <label htmlFor="konto-child">Kind</label>
               <select id="konto-child" value={activeChild ?? ""} onChange={(e) => select(Number(e.target.value))}>
                 {children.data.map((c) => <option key={c.id} value={c.id}>{c.name} (#{c.id})</option>)}
               </select>
             </div>
-          ) : <div className="banner">Lege zuerst ein Kind an (unter „Kinder").</div>}
+          ) : <div className="banner">Lege zuerst ein Kind an (unter „Kinder").</div>)}
       </section>
 
       {activeChild !== null && (
@@ -67,7 +67,8 @@ function AccountView({ childId, childName }: { childId: number; childName: strin
 
       <section>
         <h3 className="h-section">Buchungsverlauf {account.data ? `(${account.data.total})` : ""}</h3>
-        {account.loading && account.data === null ? <div className="loading">Lade…</div> : account.error ? <div className="banner err">{account.error}</div> : (
+        <LadenOderAusfall abfrage={account} was="Die Buchungen" schluessel={`${childId}|${acctSkip}`} />
+        {inhaltBereit(account) && (
           <div style={{ overflowX: "auto" }}>
             <table className="table">
               <thead><tr><th>Datum</th><th>Kategorie</th><th>Grund</th><th className="num">Betrag</th></tr></thead>

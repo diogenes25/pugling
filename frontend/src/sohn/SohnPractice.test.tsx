@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { de } from "../i18n/de";
 import { ApiError } from "../lib/api";
 import { setLanguage } from "../lib/i18n";
@@ -24,6 +24,9 @@ const extraTraining = vi.fn();
 const hint = vi.fn();
 // B-1561: der nächste Schritt des Rechenwegs.
 const step = vi.fn();
+// B-1720: Leichterschalten und Bildwechsel, je mit einem Fehlschlag.
+const easier = vi.fn();
+const reshuffleCardImage = vi.fn();
 
 /**
  * Wartet, bis der Fokus-Effekt gelaufen ist (B-603). `findBy…` meldet den Fund, sobald das Element im DOM steht – außerhalb
@@ -56,6 +59,8 @@ vi.mock("../lib/api", async (importOriginal) => {
       extraTraining: (...a: unknown[]) => extraTraining(...a),
       hint: (...a: unknown[]) => hint(...a),
       step: (...a: unknown[]) => step(...a),
+      easier: (...a: unknown[]) => easier(...a),
+      reshuffleCardImage: (...a: unknown[]) => reshuffleCardImage(...a),
     },
   };
 });
@@ -77,6 +82,8 @@ beforeEach(() => {
   extraTraining.mockReset().mockResolvedValue({ unlocked: false, outstanding: [], exercises: [], rewardCadence: "Daily" });
   hint.mockReset();
   step.mockReset();
+  easier.mockReset();
+  reshuffleCardImage.mockReset();
   cards.mockReset().mockImplementation(() => Promise.resolve(["eins", "zwei", "drei"].map((prompt, i) => card(i, prompt))));
 });
 
@@ -1454,12 +1461,101 @@ describe("SohnPractice, Tipp-Knopf (B-1600)", () => {
     fireEvent.click(knopf);
     const anderswo = document.createElement("input");
     document.body.appendChild(anderswo);
+    // RTL räumt nur seine eigenen Container ab – das Feld geht auch dann, wenn die Zusicherung fällt.
+    onTestFinished(() => anderswo.remove());
     anderswo.focus();
     await act(async () => { scheitern(new ApiError(404, "This card has no hint.", undefined, "not_found")); });
 
     await waitFor(() => expect(toastRegion().textContent).toBe(de.sohn.practice.hintFailed));
     expect(document.activeElement).toBe(anderswo);
-    anderswo.remove();
+  });
+});
+
+/*
+ * B-1720: jeder Knopf der Runde, der während einer Aktion gesperrt ist und nach ihrem Fehlschlag stehen bleibt, bekommt den
+ * Fokus zurück – nicht nur „Tipp“ (B-1600).
+ */
+describe("SohnPractice, Fokus nach einem Fehlschlag (B-1720)", () => {
+  beforeEach(async () => { await setLanguage("de"); });
+
+  const abgelehnt = () => new ApiError(409, "This card cannot be made easier.", undefined, "cannot_ease");
+
+  /** Klickt den Knopf, lässt den Fokus wie im Browser auf <body> fallen und lässt den Aufruf dann scheitern. */
+  async function scheitertNachKlick(knopf: HTMLElement, mock: ReturnType<typeof vi.fn>) {
+    let scheitern: (e: unknown) => void = () => {};
+    mock.mockReturnValue(new Promise((_, reject) => { scheitern = reject; }));
+    knopf.focus();
+    fireEvent.click(knopf);
+    // happy-dom nimmt einem gesperrten Knopf den Fokus nicht (siehe B-1600 AK 3) – ein entferntes Feld gibt ihn an <body>.
+    const weg = document.createElement("input");
+    document.body.appendChild(weg);
+    weg.focus();
+    weg.remove();
+    expect(document.activeElement).toBe(document.body);
+    await act(async () => { scheitern(abgelehnt()); });
+    await waitFor(() => expect(toastRegion().textContent).not.toBe(""));
+  }
+
+  // AK 1. Rot, wenn der Fehlschlag von „Mach's mir leichter“ den Fokus auf <body> lässt.
+  it("gibt „Mach's mir leichter“ den Fokus zurück", async () => {
+    cards.mockImplementation(() => Promise.resolve([{ ...card(0, "eins"), canEase: true }]));
+    renderPractice();
+    const knopf = await screen.findByRole("button", { name: de.sohn.practice.easier });
+    await scheitertNachKlick(knopf, easier);
+    await erwarteFokus(() => screen.getByRole("button", { name: de.sohn.practice.easier }));
+  });
+
+  // AK 2. Rot, wenn der Fokus auf <body> bleibt oder auf dem Nachbarknopf landet (beide Knöpfe stehen nebeneinander).
+  it("gibt „Zeig mir einen Schritt“ den Fokus zurück", async () => {
+    cards.mockImplementation(() => Promise.resolve([{ ...card(0, "2 · 3²"), canEase: true, canShowStep: true }]));
+    renderPractice();
+    const knopf = await screen.findByRole("button", { name: de.sohn.practice.nextStep });
+    await scheitertNachKlick(knopf, step);
+    await erwarteFokus(() => screen.getByRole("button", { name: de.sohn.practice.nextStep }));
+  });
+
+  // AK 3. Rot, wenn die Lernkarte ihren Knopf nicht durchreicht und der Fokus auf <body> bleibt.
+  it("gibt „Mach's mir leichter“ der Lernkarte den Fokus zurück", async () => {
+    cards.mockImplementation(() => Promise.resolve([{
+      itemIndex: 0, stage: 8, type: "Vocabulary", prompt: "gehen", reveal: "walk", learnCard: true, introduction: true,
+      canEase: true,
+    } as PracticeCard]));
+    renderPractice();
+    fireEvent.click(await screen.findByRole("button", { name: de.sohn.lernkarte.uncover }));
+    fireEvent.change(screen.getByLabelText(de.sohn.lernkarte.copy), { target: { value: "walk" } });
+    fireEvent.click(screen.getByRole("button", { name: de.sohn.lernkarte.ok }));
+    const knopf = screen.getByRole("button", { name: de.sohn.lernkarte.easier });
+    await scheitertNachKlick(knopf, easier);
+    await erwarteFokus(() => screen.getByRole("button", { name: de.sohn.lernkarte.easier }));
+  });
+
+  // AK 4. Rot, wenn der Fehlschlag des Bildwechsels den Fokus auf <body> lässt.
+  it("gibt „anderes Bild“ den Fokus zurück", async () => {
+    cards.mockImplementation(() => Promise.resolve([{ ...card(0, "eins"), imageUrl: "/bild.png", imageAlt: "" }]));
+    renderPractice();
+    const knopf = await screen.findByRole("button", { name: de.sohn.practice.otherImage });
+    await scheitertNachKlick(knopf, reshuffleCardImage);
+    await erwarteFokus(() => screen.getByRole("button", { name: de.sohn.practice.otherImage }));
+  });
+
+  // AK 5, Gegenfall. Rot, wenn die Rückgabe den Fokus auch von einem Feld wegzieht, in das das Kind inzwischen ging.
+  it("lässt den Fokus stehen, wenn er während des Leichterschaltens woanders hin ging", async () => {
+    cards.mockImplementation(() => Promise.resolve([{ ...card(0, "eins"), canEase: true }]));
+    let scheitern: (e: unknown) => void = () => {};
+    easier.mockReturnValue(new Promise((_, reject) => { scheitern = reject; }));
+    renderPractice();
+    const knopf = await screen.findByRole("button", { name: de.sohn.practice.easier });
+    knopf.focus();
+    fireEvent.click(knopf);
+    const anderswo = document.createElement("input");
+    document.body.appendChild(anderswo);
+    // RTL räumt nur seine eigenen Container ab – das Feld geht auch dann, wenn die Zusicherung fällt.
+    onTestFinished(() => anderswo.remove());
+    anderswo.focus();
+    await act(async () => { scheitern(abgelehnt()); });
+
+    await waitFor(() => expect(toastRegion().textContent).not.toBe(""));
+    expect(document.activeElement).toBe(anderswo);
   });
 });
 

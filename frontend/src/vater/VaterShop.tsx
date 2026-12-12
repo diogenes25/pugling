@@ -14,6 +14,7 @@ import type {
   ActionType, ActivationRequest, ChildResponse, CreateShopArticleDto, CreateShopListingDto,
   InventoryItem, Paged, ShopArticle, ShopListing, ShopPurchase, ShopRefillKind, UnitType, UpdateShopListingDto,
 } from "../lib/types";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 
 /** Auffüll-Regeln zur Auswahl (Reihenfolge = wie oft man sie braucht). */
 const REFILL_KINDS: ShopRefillKind[] = ["None", "Daily", "TwiceDaily", "Weekly", "Monthly", "Once"];
@@ -96,7 +97,8 @@ function ArticleCatalog() {
       </form>
       <StatusBanner message={action.message} style={{ marginTop: 10 }} />
 
-      {list.loading && list.data === null ? <div className="loading">Lade…</div> : list.error ? <div className="banner err">{list.error}</div> : (
+      <LadenOderAusfall abfrage={list} was="Die Artikel" />
+      {inhaltBereit(list) && (
         <div style={{ overflowX: "auto", marginTop: 10 }}>
           <table className="table">
             <thead><tr><th>Nr.</th><th>Titel</th><th>Art</th><th>Einheit</th><th></th></tr></thead>
@@ -392,7 +394,8 @@ function ListingManager({ article }: { article: ShopArticle }) {
       </form>
       <StatusBanner message={action.message} style={{ marginTop: 10 }} />
 
-      {list.loading && list.data === null ? <div className="loading">Lade…</div> : list.error ? <div className="banner err">{list.error}</div> : (
+      <LadenOderAusfall abfrage={list} was="Die Angebote" schluessel={article.id} />
+      {inhaltBereit(list) && (
         <div style={{ overflowX: "auto", marginTop: 10 }}>
           <table className="table">
             <thead><tr><th>Angebot</th><th>Menge</th><th>Preis</th><th>Für</th><th>Bestand je Kind</th><th>Auffüllen</th><th>Status</th><th></th></tr></thead>
@@ -532,16 +535,15 @@ function ChildShopManager() {
   return (
     <section>
       <h3 className="h-section">Käufe & Anfragen je Kind</h3>
-      {children.loading ? <div className="loading">Lade…</div>
-        : children.error ? <div className="banner err">{children.error}</div>
-        : children.data && children.data.length > 0 ? (
+      <LadenOderAusfall abfrage={children} was="Deine Kinder" />
+      {inhaltBereit(children) && (children.data && children.data.length > 0 ? (
           <div className="field" style={{ maxWidth: 320 }}>
             <label htmlFor="shop-child">Kind</label>
             <select id="shop-child" value={activeChild ?? ""} onChange={(e) => select(Number(e.target.value))}>
               {children.data.map((c) => <option key={c.id} value={c.id}>{c.name} (#{c.id})</option>)}
             </select>
           </div>
-        ) : <div className="banner">Lege zuerst ein Kind an (unter „Kinder").</div>}
+        ) : <div className="banner">Lege zuerst ein Kind an (unter „Kinder").</div>)}
 
       {activeChild !== null && <ChildShopView key={activeChild} childId={activeChild} />}
     </section>
@@ -592,7 +594,8 @@ export function ChildShopView({ childId }: { childId: number }) {
       <StatusBanner message={action.message} style={{ marginTop: 10 }} />
 
       <h4 className="h-section" style={{ fontSize: 16, marginTop: 14 }}>Offene Aktivierungsanfragen</h4>
-      {activations.loading && activations.data === null ? <div className="loading">Lade…</div> : activations.error ? <div className="banner err">{activations.error}</div> : (
+      <LadenOderAusfall abfrage={activations} was="Die Aktivierungs-Wünsche" schluessel={childId} />
+      {inhaltBereit(activations) && (
         <div style={{ overflowX: "auto" }}>
           <table className="table">
             <thead><tr><th>Belohnung</th><th>Menge</th><th>Angefragt</th><th>Status</th><th></th></tr></thead>
@@ -618,7 +621,8 @@ export function ChildShopView({ childId }: { childId: number }) {
       )}
 
       <h4 className="h-section" style={{ fontSize: 16, marginTop: 14 }}>Inventar</h4>
-      {inventory.loading && inventory.data === null ? <div className="loading">Lade…</div> : inventory.error ? <div className="banner err">{inventory.error}</div> : (
+      <LadenOderAusfall abfrage={inventory} was="Die eingelösten Belohnungen" schluessel={childId} />
+      {inhaltBereit(inventory) && (
         <div style={{ overflowX: "auto" }}>
           <table className="table">
             <thead><tr><th>Artikel</th><th className="num">Menge</th><th></th></tr></thead>
@@ -659,7 +663,8 @@ export function ChildShopView({ childId }: { childId: number }) {
       )}
 
       <h4 className="h-section" style={{ fontSize: 16, marginTop: 14 }}>Käufe</h4>
-      {purchases.loading && purchases.data === null ? <div className="loading">Lade…</div> : purchases.error ? <div className="banner err">{purchases.error}</div> : (
+      <LadenOderAusfall abfrage={purchases} was="Die Käufe" schluessel={`${childId}|${purchaseSkip}`} />
+      {inhaltBereit(purchases) && (
         <div style={{ overflowX: "auto" }}>
           <table className="table">
             <thead><tr><th>Titel</th><th>Preis</th><th>Gekauft</th><th>Status</th><th></th></tr></thead>

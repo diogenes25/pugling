@@ -3,6 +3,7 @@ import { api } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
 import type { ChildResponse, PlanResponse, SubjectResponse } from "../lib/types";
 import { formatDateRange } from "../lib/datum";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 
 /**
  * Startseite der Perspektive **Zuweisen**: welches Kind lernt welchen Stoff.
@@ -76,7 +77,8 @@ export function VaterPlaene() {
         </div>
       </section>
 
-      {plans.loading && plans.data === null ? <div className="loading">Lade…</div> : plans.error ? <div className="banner err">{plans.error}</div> : (
+      <LadenOderAusfall abfrage={plans} was="Die Pläne" schluessel={filterChildId} />
+      {inhaltBereit(plans) && (
         <table className="table">
           <thead><tr><th>Titel</th><th>Kind</th><th>Fach</th><th className="num">Übungen</th><th>Zeitraum</th><th>Status</th></tr></thead>
           <tbody>

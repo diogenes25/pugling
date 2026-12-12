@@ -1,3 +1,4 @@
+import { StrictMode } from "react";
 import { act, render, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -23,6 +24,26 @@ describe("MathText beim ersten Laden", () => {
     expect(container.querySelector(".katex")).toBeNull();
     await waitFor(() => expect(container.querySelector(".katex")).toBeTruthy());
     expect(container.querySelector(".formel-quelle")).toBeNull();
+  });
+
+  // B-1721 AK 1: Formel setzen und Quelltext wegnehmen geschehen in einem Schritt. Ein Beobachter sieht jeden DOM-Zwischenstand,
+  // den ein `waitFor` treffen könnte. Rot, wenn KaTeX zeichnet und der Quelltext erst einen Render später geht – unter Last
+  // traf ein Test genau diese Lücke und sah Formel und `$` zugleich.
+  it("zeigt nie Formel und Quelltext zugleich", async () => {
+    // Unter <StrictMode> wie `main.tsx`: der doppelte Lauf der Lade-Wirkung hängt einen zweiten Rückruf an (B-650).
+    const { container } = render(<StrictMode><p><MathText text="Löse $x^2 = 9$" /></p></StrictMode>);
+    let beides = false;
+    const beobachter = new MutationObserver(() => {
+      if (container.querySelector(".katex") && container.querySelector(".formel-quelle")) beides = true;
+    });
+    beobachter.observe(container, { childList: true, subtree: true, characterData: true });
+    await waitFor(() => {
+      expect(container.querySelector(".katex")).toBeTruthy();
+      expect(container.querySelector(".formel-quelle")).toBeNull();
+    });
+    await act(async () => {});
+    beobachter.disconnect();
+    expect(beides).toBe(false);
   });
 
   // Absichtserklärung, gemessen: ohne die `lebt`-Sperre bleibt der Fall grün (Mutante L1) – alle Formeln teilen ein
