@@ -759,6 +759,12 @@ export type MixedReviewCardView = S["MixedReviewCardView"];
 export type MixedReviewAnswer = S["MixedReviewAnswer"];
 export type MixedReviewResult = S["MixedReviewResult"];
 export type MixedReviewOutcome = S["MixedReviewOutcome"];
+export type ProbeRunResponse = S["ProbeRunResponse"];
+export type ProbeCardView = S["ProbeCardView"];
+export type ProbeAnswerDto = S["ProbeAnswerDto"];
+export type ProbeResult = S["ProbeResult"];
+export type ProbeOutcome = S["ProbeOutcome"];
+export type ProbeOverview = S["ProbeOverview"];
 // Tagestruhe (B-527): Stand in der Übersicht, Inhalt erst nach dem Öffnen.
 export type DailyBoxStatus = S["DailyBoxStatus"];
 export type DailyBoxOpened = S["DailyBoxOpened"];

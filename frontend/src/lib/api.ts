@@ -15,7 +15,7 @@ import type {
   ProgressResponse, ReviewInput, ReviewOutcome, TodayResponse, ProgressCurveResponse, QueueResponse, UpcomingClassTest, ClassTestReadiness, DayPreview,
   SkinState, SubjectResponse,
   TestAttemptResponse, TestNextResponse, TestAnswerAck, TestSubmitResponse,
-  ExtraTrainingOverview, TowerGameOverview, ExtraRunResponse, ExtraAnswer, ExtraRunResult, MixedReviewOverview, MixedReviewRunResponse, MixedReviewAnswer, MixedReviewResult, DailyBoxOpened, UpdateKlassenarbeitDto, UpdatePlanDto, UpdateVocabularyDto,
+  ExtraTrainingOverview, TowerGameOverview, ExtraRunResponse, ExtraAnswer, ExtraRunResult, MixedReviewOverview, MixedReviewRunResponse, MixedReviewAnswer, MixedReviewResult, ProbeRunResponse, ProbeAnswerDto, ProbeResult, DailyBoxOpened, UpdateKlassenarbeitDto, UpdatePlanDto, UpdateVocabularyDto,
   VocabBatchResult, VocabularyResponse, VocabTagResponse, ChildTagResponse, Wallet, WalletBalance, WeekCoins, SavingsGoal, MyPraise, PenaltyNotice, Praise, WalletEntry, ChildPointsEntry, Currency,
   Paged, VocabularySearchParams, VocabItemInput, VocabItemResponse, VocabLookupResponse,
   SeriesUnitProgress, ExerciseProgress, ItemHistoryEntry, ItemProgressResponse, SubjectProgress, WordMastery,
@@ -216,6 +216,12 @@ const GERMAN_PROBLEM_TEXT: Record<string, string> = {
   extra_cap_reached: "Dein Bonus-Deckel ist voll – diese Übung würde dir jetzt nur die Lösungen zeigen, ohne Münzen. Darum geht sie gerade nicht.",
   daily_box_none: "Gerade wartet keine Truhe auf dich.",
   mixed_review_empty: "Gerade ist keine Karte fällig, die in eine Mischrunde darf.",
+  // B-1750: die Probeklausur. Jeder Satz nennt nur die Sperre; einen Ausweg nennt allein `probe_stale` (ein neuer Start verwirft die alte Runde).
+  class_test_not_upcoming: "Diese Klassenarbeit steht nicht mehr an – proben kannst du nur eine, die noch kommt.",
+  probe_completed: "Diese Probeklausur ist schon abgegeben.",
+  probe_out_of_order: "Diese Frage ist schon beantwortet – die Probeklausur fragt eine nach der anderen.",
+  probe_incomplete: "Es sind noch Fragen offen – erst alle beantworten, dann abgeben.",
+  probe_stale: "Diese Probeklausur ist von gestern. Starte an der Klassenarbeit eine neue.",
   mixed_review_completed: "Diese Mischrunde ist schon abgegeben.",
   mixed_review_stale: "Diese Mischrunde ist von gestern – starte eine neue.",
   no_tag_matches: "Zu diesen Tags gibt es keine Vokabeln. Die Übung wurde nicht verändert.",
@@ -1003,6 +1009,14 @@ export const api = {
     http<ExtraRunResponse>(`${V1}/student/children/${childId}/extra-training/${exerciseId}/runs`, "POST"),
   submitExtraRun: (childId: number, runId: number, answers: ExtraAnswer[]) =>
     http<ExtraRunResult>(`${V1}/student/children/${childId}/extra-training/runs/${runId}/submit`, "POST", { answers }),
+  // ---- Sohn: Probeklausur (B-1750) ----
+  // Über das Bündel einer Klassenarbeit: Start/Fortsetzen, Antwort auf die Karte am Cursor, Abgabe.
+  startProbe: (childId: number, classTestId: number) =>
+    http<ProbeRunResponse>(`${V1}/student/children/${childId}/class-tests/${classTestId}/probes`, "POST"),
+  answerProbe: (childId: number, classTestId: number, runId: number, dto: ProbeAnswerDto) =>
+    http<ProbeRunResponse>(`${V1}/student/children/${childId}/class-tests/${classTestId}/probes/${runId}/answers`, "POST", dto),
+  submitProbe: (childId: number, classTestId: number, runId: number) =>
+    http<ProbeResult>(`${V1}/student/children/${childId}/class-tests/${classTestId}/probes/${runId}/submit`, "POST"),
   // ---- Sohn: Mischrunde (B-766) – fällige Karten aus allen Plänen, hinter der Sperre des Bonus-Trainings ----
   mixedReview: (childId: number) =>
     http<MixedReviewOverview>(`${V1}/student/children/${childId}/mixed-review`),

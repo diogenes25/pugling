@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import "../lib/i18n";
 import { AuthProvider } from "../lib/auth";
@@ -125,5 +125,41 @@ describe("Klassenarbeit-Karte", () => {
     render(<KlassenarbeitAnzeige arbeit={arbeit({})}
       bereitschaft={stand({ exerciseCount: 0, vocabularyExerciseCount: 0, totalItems: null, secureItems: null })} />);
     expect(screen.getByRole("region").textContent).not.toContain("Maß");
+  });
+
+  it("öffnet mit Bündel die Probeklausur der gezeigten Arbeit", async () => {
+    // B-1751 AK 1. Rot, wenn der Knopf fehlt oder eine andere Arbeit öffnet als die gezeigte.
+    upcoming.mockResolvedValue([arbeit({ id: 11 }), arbeit({ id: 12 })]);
+    readiness.mockResolvedValue(stand({ classTestId: 11 }));
+    const zurProbe = vi.fn();
+    render(<AuthProvider><KlassenarbeitKarte childId={7} zurProbe={zurProbe} /></AuthProvider>);
+    await act(async () => {});
+    await act(async () => {});
+    fireEvent.click(screen.getByRole("button", { name: "Probeklausur schreiben" }));
+    expect(zurProbe).toHaveBeenCalledWith(11);
+  });
+
+  it("zeigt ohne Übungen in der Arbeit keinen Probe-Knopf", async () => {
+    // B-1751: eine leere Arbeit hat nichts zu proben. Rot, wenn der Knopf ohne Bündel erscheint.
+    upcoming.mockResolvedValue([arbeit({ id: 11 })]);
+    readiness.mockResolvedValue(stand({ classTestId: 11, exerciseCount: 0, vocabularyExerciseCount: 0, totalItems: null, secureItems: null }));
+    render(<AuthProvider><KlassenarbeitKarte childId={7} zurProbe={vi.fn()} /></AuthProvider>);
+    await act(async () => {});
+    await act(async () => {});
+    expect(screen.queryByRole("button", { name: "Probeklausur schreiben" })).toBeNull();
+  });
+
+  it("zeigt dem Vater in der Ansicht als Kind keinen Probe-Knopf", async () => {
+    // B-1751 AK 4: schreiben darf nur das Kind. Rot, wenn `!ansicht` am Knopf fehlt – derselbe Stand wie im ersten Fall.
+    upcoming.mockResolvedValue([arbeit({ id: 11 })]);
+    readiness.mockResolvedValue(stand({ classTestId: 11 }));
+    const { AnsichtAlsKindProvider } = await import("./AnsichtAlsKind");
+    render(<AuthProvider><AnsichtAlsKindProvider value={true}>
+      <KlassenarbeitKarte childId={7} zurProbe={vi.fn()} />
+    </AnsichtAlsKindProvider></AuthProvider>);
+    await act(async () => {});
+    await act(async () => {});
+    expect(screen.getByRole("region").textContent).toContain(arbeit({ id: 11 }).title);
+    expect(screen.queryByRole("button", { name: "Probeklausur schreiben" })).toBeNull();
   });
 });

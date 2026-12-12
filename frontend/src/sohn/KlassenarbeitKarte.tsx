@@ -3,6 +3,7 @@ import { api } from "../lib/api";
 import { arcadeDatum } from "../lib/datum";
 import { useAsync } from "../lib/useAsync";
 import type { ClassTestReadiness, UpcomingClassTest } from "../lib/types";
+import { useAnsichtAlsKind } from "./AnsichtAlsKind";
 
 /**
  * Die nächste Klassenarbeit auf der Startseite (B-750) samt der Sicherheit im Vokabelstoff (B-751). Der Server liefert
@@ -11,7 +12,13 @@ import type { ClassTestReadiness, UpcomingClassTest } from "../lib/types";
  * ganze Server weg, meldet das die Tagessicht der Startseite; scheitert nur dieser Pfad, sieht das Kind keine Arbeit –
  * bewusst hingenommen, ein Fehlerkasten neben der Pflicht wöge für einen Hinweis zu schwer.
  */
-export function KlassenarbeitKarte({ childId }: { childId: number }) {
+export function KlassenarbeitKarte({ childId, zurProbe }: {
+  childId: number;
+  /** Öffnet die Probeklausur zu einer Arbeit (B-1751); ohne ihn bleibt die Karte ein Hinweis ohne Knopf. */
+  zurProbe?: (classTestId: number) => void;
+}) {
+  // Die Probe schreibt eine Runde, deren erste am Tag die Prognose des Kindes ist (B-1750) – die Ansicht als Kind startet keine.
+  const ansicht = useAnsichtAlsKind();
   const liste = useAsync<UpcomingClassTest[]>(() => api.upcomingClassTests(childId), [childId]);
   const arbeit = naechsteArbeit(liste.data ?? []);
   // Die Arbeit bringt ihr Kind nicht mit: nach einem Kindwechsel gehört die alte Liste nicht mehr zur Anzeige (B-170).
@@ -20,15 +27,20 @@ export function KlassenarbeitKarte({ childId }: { childId: number }) {
     () => (passend ? api.classTestReadiness(childId, passend.id) : Promise.resolve(null)), [childId, passend?.id]);
   if (!passend) return null;
   const stand = bereit.data && bereit.data.classTestId === passend.id ? bereit.data : null;
-  return <KlassenarbeitAnzeige arbeit={passend} bereitschaft={stand} />;
+  // Ohne eine Übung in der Arbeit gibt es nichts zu proben – der Knopf erscheint erst mit dem geladenen Bündel.
+  const probe = zurProbe && stand && stand.exerciseCount > 0 && !ansicht ? () => zurProbe(passend.id) : undefined;
+  return <KlassenarbeitAnzeige arbeit={passend} bereitschaft={stand} onProbe={probe} />;
 }
 
 /** Die Arbeit, auf die das Kind zählt: die früheste – der Server sortiert, hier wird nicht neu gewählt. */
 export const naechsteArbeit = (liste: readonly UpcomingClassTest[]): UpcomingClassTest | null => liste[0] ?? null;
 
-/** Die Karte selbst, ohne Laden – damit sie ohne gefälschten Server prüfbar ist. */
-export function KlassenarbeitAnzeige({ arbeit, bereitschaft }: {
-  arbeit: UpcomingClassTest; bereitschaft: ClassTestReadiness | null;
+/**
+ * Die Karte selbst, ohne Laden – damit sie ohne gefälschten Server prüfbar ist. `onProbe` öffnet die Probeklausur
+ * (B-1751); ohne ihn steht kein Knopf da.
+ */
+export function KlassenarbeitAnzeige({ arbeit, bereitschaft, onProbe }: {
+  arbeit: UpcomingClassTest; bereitschaft: ClassTestReadiness | null; onProbe?: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const wann = arbeit.daysUntil === 0 ? t("classTest.today")
@@ -42,6 +54,11 @@ export function KlassenarbeitAnzeige({ arbeit, bereitschaft }: {
         <span className="sub" style={{ marginLeft: "auto" }}>{arcadeDatum(arbeit.scheduledDate, i18n.language)} · {wann}</span>
       </div>
       <Bereitschaft stand={bereitschaft} />
+      {onProbe && (
+        <button type="button" className="btn lime small" style={{ marginTop: 8 }} onClick={onProbe}>
+          {t("classTest.probe")}
+        </button>
+      )}
     </section>
   );
 }

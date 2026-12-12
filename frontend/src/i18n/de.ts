@@ -126,6 +126,23 @@ export const de = {
       secureWords_one: "{{secure}} von {{count}} Wort sicher",
       secureWords_other: "{{secure}} von {{count}} Wörtern sicher",
       noMeasure: "Für diese Arbeit gibt es kein Wörter-Maß.",
+      probe: "Probeklausur schreiben",
+    },
+    // Die Probeklausur (B-1751): eine Frage nach der anderen, am Ende eine Prognose-Note.
+    probe: {
+      loading: "Probeklausur wird geladen …",
+      submitting: "Wird ausgewertet …",
+      later: "Später weiter",
+      back: "Zur Startseite",
+      cardOf: "Frage {{n}} von {{total}}",
+      hint: "Wie in der echten Arbeit: kein Tipp, kein Zurück – die Lösungen kommen am Ende.",
+      forecast: "Prognose: Note {{grade}}",
+      score: "{{correct}} von {{total}} richtig ({{percent}} %)",
+      countsForDay: "Das ist deine Prognose für heute – es zählt immer die erste Probe des Tages.",
+      notGraded: "Diese Probe ließ sich nicht werten – die Aufgaben wurden inzwischen geändert. Schreib einfach eine neue.",
+      nothingToCheck: "In dieser Klassenarbeit gibt es nichts, was sich als Probe abfragen lässt.",
+      practiceRound: "Heute zählt schon deine erste Probe als Prognose – diese hier war zum Üben.",
+      voluntary: "Die Probeklausur ist freiwillig und bringt keine Münzen – sie zeigt dir, wo du stehst.",
     },
     // Die Hausaufgaben (B-1260, B-763): vom Vater angelegte gibt das Kind mit Foto ab, die aus der Schule bestätigt es mit „Ja, erledigt“.
     homework: {
