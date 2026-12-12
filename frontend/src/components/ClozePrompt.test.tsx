@@ -8,6 +8,37 @@ import { clozeParts } from "../lib/cloze";
  * gefragte Lücke, und hier wird geprüft, dass sie auch **sichtbar** anders ist – sonst wäre die
  * Reparatur auf halbem Weg stehen geblieben.
  */
+/*
+ * B-1564: der Ausschnitt-Modus der Kinder-Karte. Je Fall die Änderung, die ihn rot macht.
+ */
+describe("ClozePrompt, nur der Satz", () => {
+  const text = "Je {{1}} du pain. Tu {{2}} au cinéma. Il {{3}} grand.";
+
+  // Rot, wenn `sentenceOnly` ignoriert wird (ganzer Text) oder am falschen Satz schneidet.
+  it("zeigt nur den Satz um die gefragte Lücke", () => {
+    const { container } = render(<ClozePrompt text={text} gapIndex={2} sentenceOnly />);
+    expect(container.textContent).toBe("Tu ? au cinéma.");
+  });
+
+  // Rot, wenn die gelösten Lücken im Ausschnitt verloren gehen (sie stehen dann als „…“).
+  it("füllt schon gelöste Lücken desselben Satzes", () => {
+    const { container } = render(<ClozePrompt text="Je {{1}} et {{2}} du pain. Il {{3}}." gapIndex={2} filled={{ 1: "mange" }} sentenceOnly />);
+    expect(container.textContent).toBe("Je mange et ? du pain.");
+  });
+
+  // Rot, wenn der Schalter zum Standard würde: Vater-Testmodus und Ergebnisliste rufen ohne ihn und brauchen den Text.
+  it("zeigt ohne den Schalter den ganzen Text wie bisher", () => {
+    const { container } = render(<ClozePrompt text={text} gapIndex={2} />);
+    expect(container.textContent).toBe("Je … du pain. Tu ? au cinéma. Il … grand.");
+  });
+
+  // Rot, wenn der Ausschnitt bei fehlender Lücke etwas anderes als den unveränderten Text zeigte.
+  it("bleibt beim ganzen Text, wenn die Lücke fehlt", () => {
+    const { container } = render(<ClozePrompt text={text} gapIndex={9} sentenceOnly />);
+    expect(container.textContent).toBe(text);
+  });
+});
+
 describe("ClozePrompt", () => {
   const text = "A: {{1}}, how are you? B: I'm {{2}}, thank you.";
 
@@ -165,9 +196,17 @@ describe("ClozePrompt", () => {
  */
 describe("TaskAnnouncer", () => {
   it("sagt die Aufgabe mit benannten Lücken an", () => {
+    render(<TaskAnnouncer text="A: {{1}} and {{2}}, how are you?" gapIndex={2} />);
+
+    expect(screen.getByRole("status").textContent).toBe("Neue Aufgabe: A: Lücke 1 and gesuchte Lücke, how are you?");
+  });
+
+  // B-1564 AK 5 (nachgezogen nach Freigabe 13: der Fall oben erwartete bis dahin den ganzen Zwei-Satz-Text). Rot, wenn die
+  // Ansage wieder den ganzen Absatz liest, während die Karte nur den Satz zeigt.
+  it("sagt nur den Satz um die gefragte Lücke an, wie die Karte ihn zeigt", () => {
     render(<TaskAnnouncer text="A: {{1}}, how are you? B: I'm {{2}}." gapIndex={2} />);
 
-    expect(screen.getByRole("status").textContent).toBe("Neue Aufgabe: A: Lücke 1, how are you? B: I'm gesuchte Lücke.");
+    expect(screen.getByRole("status").textContent).toBe("Neue Aufgabe: B: I'm gesuchte Lücke.");
   });
 
   // Dieselbe Rückfall-Regel wie `ClozePrompt`: fehlt die gefragte Lücke im Text, gilt der unveränderte Text.

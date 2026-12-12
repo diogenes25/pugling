@@ -47,10 +47,12 @@ export function showsGaps(parts: ClozePart[], gapIndex: number | null | undefine
 }
 
 /**
- * Der Satz um eine Lücke – für Ergebnislisten, in denen jede Zeile sonst den ganzen Text trägt.
+ * Der Satz um eine Lücke – für Ergebnislisten und die Karte des Kindes, die sonst je Lücke den ganzen Text trügen.
  *
- * Alle Lücken eines Texts teilen denselben Aufgabentext. Auf der Karte ist das richtig (das Kind sieht den Zusammenhang),
- * in der Auswertung aber stünde ein Absatz von zehn Aufgaben zehnmal untereinander, und die Antwort ginge darin unter.
+ * Alle Lücken eines Texts teilen denselben Aufgabentext. In der Auswertung stünde ein Absatz von zehn Aufgaben zehnmal
+ * untereinander, und die Antwort ginge darin unter; auf der Karte suchte ein schwacher Leser je Lücke das „?“ im Absatz
+ * (B-1564, der Zusammenhang ist dort einen Tipp entfernt).
+ * Abkürzungen („M.“, „z. B.“) und Formeln mit „. “ schneiden zu früh – im Bestand vom 2026-12-12 kommt keins vor.
  * Grenzen sind Satzenden (`.`/`!`/`?` vor Leerraum), Zeilenumbrüche und Aufzählungsnummern (`3.`, `3)`) – die Nummer
  * selbst ist kein Satzende, sie eröffnet die nächste Aufgabe und bleibt beim Ausschnitt.
  *
@@ -71,4 +73,15 @@ export function clozeSentence(text: string, gapIndex: number | null | undefined)
   const start = Math.max(0, ...bounds.filter((b) => b <= at));
   const end = Math.min(text.length, ...bounds.filter((b) => b > at));
   return text.slice(start, end).trim();
+}
+
+/**
+ * Ob die Karte eines Lückentexts wirklich weniger zeigt als den ganzen Text (B-1564) – nur dann gibt es etwas
+ * aufzuklappen. Nein bei einem Ein-Satz-Text, ohne Satzgrenze und wenn die gefragte Lücke fehlt (`clozeSentence` gibt
+ * dann den ganzen Text zurück): ein Knopf, der nichts ändert, wäre ein Tipp ins Leere.
+ */
+export function hasClozeExcerpt(text: string | null | undefined, gapIndex: number | null | undefined): boolean {
+  // Beide Seiten getrimmt: ohne Lücke kommt der Text ungetrimmt zurück, und ein Leerraum am Ende hängte sonst jeder
+  // Vokabelkarte einen Knopf an, der nichts ändert (Review B-1564, Fund 1).
+  return !!text && clozeSentence(text, gapIndex).trim() !== text.trim();
 }

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { clozeParts, showsGaps } from "../lib/cloze";
+import { clozeParts, clozeSentence, showsGaps } from "../lib/cloze";
 import { spokenMath } from "../lib/mathText";
 import { MathText } from "./MathText";
 import { useChromeT } from "../lib/chromeText";
@@ -31,16 +31,22 @@ import { useChromeT } from "../lib/chromeText";
  * Bild (B-489): am Handy schob ein Absatz von zehn Zeilen sonst die Antwortknöpfe unter den Rand, und beim
  * Wählen war das „?" nicht mehr zu sehen. Nur für die eine aktive Aufgabe – in einer Ergebnisliste würde
  * jede Zeile die Seite zu sich ziehen.
+ *
+ * `sentenceOnly` zeigt nur den Satz um die gefragte Lücke (`clozeSentence`, B-1564): ein schwacher Leser suchte
+ * sonst je Karte das „?" in einem Absatz von sechzehn Lücken. Den Schalter setzt die Karte des Kindes; Testmodus
+ * und Ergebnislisten lassen ihn aus. Fehlt die Lücke oder eine Satzgrenze, ist der Ausschnitt der ganze Text.
  */
-export function ClozePrompt({ text, gapIndex, className = "word", filled, onGap, fitAsked = false }: {
+export function ClozePrompt({ text: fullText, gapIndex, className = "word", filled, onGap, fitAsked = false, sentenceOnly = false }: {
   text?: string | null;
   gapIndex?: number | null;
   className?: string;
   filled?: Readonly<Record<number, string | null | undefined>>;
   onGap?: (gap: number) => void;
   fitAsked?: boolean;
+  sentenceOnly?: boolean;
 }) {
   const t = useChromeT();
+  const text = fullText && sentenceOnly ? clozeSentence(fullText, gapIndex) : fullText;
   const boxRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (fitAsked) boxRef.current?.querySelector(".cloze-gap.asked")?.scrollIntoView?.({ block: "nearest" });
@@ -107,11 +113,13 @@ export function TaskAnnouncer({ text, gapIndex }: { text?: string | null; gapInd
 }
 
 /**
- * Der Text, wie `ClozePrompt` ihn zeigt, mit den Lücken als Wörter – dieselbe Rückfall-Regel. Eine Formel heißt „Formel“,
- * nie LaTeX (B-638): den Inhalt liest die Hilfstechnik aus dem MathML der gesetzten Karte.
+ * Der Text, wie die Karte des Kindes ihn zeigt – nur der Satz um die gefragte Lücke (B-1564) –, mit den Lücken als
+ * Wörter, dieselbe Rückfall-Regel: ein Satz in der Anzeige und ein Absatz in der Ansage redeten verschieden (B-286).
+ * Eine Formel heißt „Formel“, nie LaTeX (B-638): den Inhalt liest die Hilfstechnik aus dem MathML der gesetzten Karte.
  */
-function spoken(text: string, gapIndex: number | null | undefined, t: ReturnType<typeof useChromeT>): string {
+function spoken(fullText: string, gapIndex: number | null | undefined, t: ReturnType<typeof useChromeT>): string {
   const formel = t("play.formula");
+  const text = clozeSentence(fullText, gapIndex);
   const parts = clozeParts(text);
   if (!showsGaps(parts, gapIndex)) return spokenMath(text, formel);
   return parts.map((p) => ("text" in p ? spokenMath(p.text, formel) : p.gap === gapIndex ? t("play.gapAsked") : t("play.gap", { n: p.gap }))).join("");

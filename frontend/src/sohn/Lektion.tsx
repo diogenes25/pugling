@@ -11,6 +11,8 @@ import { feldAnzahl, hatEingabe, antwortNutzlast, type GetippteAntwort } from ".
 import { AudioButton } from "../components/AudioButton";
 import { SpeakButton } from "../components/SpeakButton";
 import { ClozePrompt } from "../components/ClozePrompt";
+import { hasClozeExcerpt } from "../lib/cloze";
+import { useChromeT } from "../lib/chromeText";
 import { MathText } from "../components/MathText";
 import { hasMath } from "../lib/mathText";
 import { ListRule } from "../components/ListRule";
@@ -125,7 +127,7 @@ export function Aufgabe({ karte, form, skin, gedreht = false, bild, hinweis, auf
       */}
       {form.diktat && karte.dictationSpokenAnswer && karte.dictationLang
         ? <SpeakButton text={karte.dictationSpokenAnswer} lang={karte.dictationLang} label={t("lektion.dictatePlay")} />
-        : <ClozePrompt text={karte.prompt} gapIndex={karte.gapIndex} filled={geloesteLuecken(karte.solvedGaps)} fitAsked />}
+        : <Lueckentext karte={karte} />}
       {/* Die Dekodierung steht direkt unter dem Satz: sie ist die Methode, nicht die Lösung (B-78, B-93). */}
       <BirkenbihlDecoding decoding={karte.decoding} />
       <ListRule type={karte.type} anyOrder={karte.anyOrder} itemIndex={karte.itemIndex} />
@@ -141,6 +143,42 @@ export function Aufgabe({ karte, form, skin, gedreht = false, bild, hinweis, auf
       <div className="lektion-begleiter" aria-hidden="true"><Mascot skin={skin} mood="happy" size={64} /></div>
       {karteEl}
     </div>
+  );
+}
+
+/**
+ * Der Aufgabentext der Karte (B-1564): bei einem Lückentext nur der Satz um die gefragte Lücke – ein schwacher Leser
+ * durchsuchte sonst je Karte denselben Absatz nach dem „?“. Der Knopf blendet den ganzen Text ein, wenn das Kind den
+ * Zusammenhang braucht (Pronomen, Zeitform aus dem Vorsatz). Er gilt je Karte: die nächste beginnt wieder mit dem Satz,
+ * sonst brächte ein einmal geöffneter Text die alte Last für den Rest der Runde zurück (Entscheidung 4).
+ *
+ * „Die nächste Karte“ erkennt der Schlüssel aus Aufgabe, Lücke und Text, nicht das Kartenobjekt: „Mach's mir leichter“
+ * und ein neues Bild ersetzen im Üben dieselbe Karte durch ein neues Objekt (`SohnPractice`), und gerade wer den
+ * Zusammenhang aufgeklappt hat und trotzdem leichter schaltet, verlöre ihn sonst (Review B-1564, Fund 2). Der Preis: kommt
+ * dieselbe Lücke unmittelbar noch einmal dran, steht sie so da, wie das Kind sie eben verlassen hat.
+ */
+function Lueckentext({ karte }: { karte: LektionsKarte }) {
+  const t = useChromeT();
+  const [ganz, setGanz] = useState(false);
+  // Zustand beim Rendern nachziehen statt in einem Effekt: sonst stünde die neue Karte einen Render lang aufgeklappt.
+  const schluessel = `${karte.itemIndex}|${karte.gapIndex}|${karte.prompt}`;
+  const [gesehen, setGesehen] = useState(schluessel);
+  if (gesehen !== schluessel) { setGesehen(schluessel); setGanz(false); }
+  const ausschnitt = hasClozeExcerpt(karte.prompt, karte.gapIndex);
+  return (
+    <>
+      <ClozePrompt text={karte.prompt} gapIndex={karte.gapIndex} filled={geloesteLuecken(karte.solvedGaps)} fitAsked
+        sentenceOnly={!ganz} />
+      {ausschnitt && (
+        // Schmal und mittig: die Karte ist eine Flex-Spalte und zöge den Knopf sonst auf volle Breite – neben dem
+        // Hauptknopf sähe er wie eine zweite Antwort aus. Das Buch ist Schmuck, der Name sagt, was der Knopf tut.
+        <button type="button" className="btn ghost small" style={{ width: "auto", alignSelf: "center", marginTop: 8 }}
+          onClick={() => setGanz(!ganz)}>
+          {!ganz && <span aria-hidden="true">📖 </span>}
+          {ganz ? t("play.sentenceOnly") : t("play.wholeText")}
+        </button>
+      )}
+    </>
   );
 }
 

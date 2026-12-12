@@ -530,6 +530,9 @@ export const de = {
       gapAsked: "gesuchte Lücke",
       formula: "Formel",
       gap: "Lücke {{n}}",
+      // B-1564: die Karte zeigt nur den Satz um die Lücke; der Knopf holt den Zusammenhang.
+      wholeText: "ganzen Text zeigen",
+      sentenceOnly: "nur den Satz zeigen",
       newTask: "Neue Aufgabe: {{task}}",
       letterBoxes: "Buchstaben-Kästchen",
       space: "Leerzeichen",

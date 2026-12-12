@@ -500,6 +500,9 @@ export const en = {
       gapAsked: "the gap you're asked for",
       formula: "formula",
       gap: "gap {{n}}",
+      // B-1564: the card shows only the sentence around the gap; the button brings back the context.
+      wholeText: "show the whole text",
+      sentenceOnly: "show only the sentence",
       newTask: "New task: {{task}}",
       letterBoxes: "Letter boxes",
       space: "space",
