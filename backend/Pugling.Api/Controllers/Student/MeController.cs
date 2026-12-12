@@ -160,6 +160,21 @@ public class MeController(PuglingDbContext db, GamificationService gamification,
         return status is null ? NotFound() : status;
     }
 
+    /// <summary>
+    /// Own award ladder (B-221): per metric the rungs 5/10/25/50/100, the live value, the level and the next threshold.
+    /// The ladder is the same for every child and pays no points; a read-only view that books nothing.
+    /// </summary>
+    [HttpGet("achievement-ladder")]
+    [Tags("Student – Achievements")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<ActionResult<IReadOnlyList<AchievementLadderStatus>>> AchievementLadder(CancellationToken ct)
+    {
+        var cid = User.ChildId();
+        if (cid is null) return Forbid();
+        return Ok(await gamification.LadderStatusesAsync(cid.Value, learningDay.Today, ct));
+    }
+
     /// <summary>Own skin state: gem balance, equipped skin and unlocked skins.</summary>
     [HttpGet("skins")]
     [ProducesResponseType(StatusCodes.Status200OK)]

@@ -33,6 +33,14 @@ const DURATION_BY_ACTION: Partial<Record<DadAction, number>> = {
   applause: 4000,
 };
 
+/** Milestones (missions, badges, ladder rungs): they wait for each other instead of replacing one another. */
+const MILESTONE: ReadonlySet<CelebrationTier> = new Set(["medium", "big"]);
+
+/** How long a celebration stays on screen. */
+function durationOf(c: Celebration): number {
+  return Math.max(DURATION[c.tier], DURATION_BY_ACTION[c.dadAction ?? "thumbs-up"] ?? 0);
+}
+
 /**
  * Motivations-Animationen à la Duolingo mit dem Puckling-Repräsentanten „Learning Dad".
  * `celebrate(...)` triggert eine Erfolgsfeier mit Daumen-hoch-Animation und Konfetti.
@@ -42,6 +50,26 @@ export function useCelebration() {
   const [celebration, setCelebration] = useState<Celebration | null>(null);
   const seq = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const showing = useRef<Celebration | null>(null);
+  // Panels mark an achievement as seen before they celebrate it, so a milestone replaced by another one would never be
+  // shown again (B-221 review): milestones arriving while one is on screen queue up behind it.
+  const queue = useRef<Celebration[]>([]);
+
+  const show = useCallback((c: Celebration) => {
+    showing.current = c;
+    setCelebration(c);
+    playCelebration(c.tier); // Ton + Haptik gehören zur Feier – zentral, damit jeder Aufrufer sie erbt.
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      const next = queue.current.shift();
+      if (next) {
+        show(next);
+        return;
+      }
+      showing.current = null;
+      setCelebration((cur) => (cur?.id === c.id ? null : cur));
+    }, durationOf(c));
+  }, []);
 
   const celebrate = useCallback(
     (
@@ -52,16 +80,14 @@ export function useCelebration() {
       dadAction: DadAction = "thumbs-up"
     ) => {
       seq.current += 1;
-      const id = seq.current;
-      setCelebration({ id, tier, emoji, title, sub, dadAction });
-      playCelebration(tier); // Ton + Haptik gehören zur Feier – zentral, damit jeder Aufrufer sie erbt.
-      if (timer.current) clearTimeout(timer.current);
-      timer.current = setTimeout(
-        () => setCelebration((c) => (c?.id === id ? null : c)),
-        Math.max(DURATION[tier], DURATION_BY_ACTION[dadAction] ?? 0)
-      );
+      const next: Celebration = { id: seq.current, tier, emoji, title, sub, dadAction };
+      if (MILESTONE.has(tier) && showing.current && MILESTONE.has(showing.current.tier)) {
+        queue.current.push(next);
+        return;
+      }
+      show(next);
     },
-    []
+    [show]
   );
 
   const encourage = useCallback(
@@ -71,23 +97,16 @@ export function useCelebration() {
       dadAction: DadAction = "facepalm"
     ) => {
       seq.current += 1;
-      const id = seq.current;
-      setCelebration({
-        id,
+      show({
+        id: seq.current,
         tier: "encourage",
         emoji: "💪",
         title: title ?? "Kein Problem!",
         sub: sub ?? "Das kriegen wir hin!",
         dadAction,
       });
-      playCelebration("encourage");
-      if (timer.current) clearTimeout(timer.current);
-      timer.current = setTimeout(
-        () => setCelebration((c) => (c?.id === id ? null : c)),
-        Math.max(DURATION.encourage, DURATION_BY_ACTION[dadAction] ?? 0)
-      );
     },
-    []
+    [show]
   );
 
   return { celebration, celebrate, encourage };

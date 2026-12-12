@@ -33,3 +33,19 @@ public record MissionStatus(int Id, string Title, ProgressMetric Metric, Mission
 /// <summary>Status of an award from the child's perspective: threshold, current value, earned?</summary>
 public record AchievementStatus(int Id, string Title, string? Icon, ProgressMetric Metric,
     int Threshold, int Current, bool Earned, DateTime? EarnedAt, int RewardPoints);
+
+/// <summary>
+/// One rung of the system-wide award ladder (B-221). <paramref name="Earned"/> is true once the child reached the
+/// threshold - also before the write seam booked it, then with <paramref name="EarnedAt"/> still <c>null</c>.
+/// A rung stays earned when the metric falls again: the streak rungs compare the longest streak ever reached, so a
+/// broken streak keeps them although <c>Current</c> drops to 0.
+/// </summary>
+public record AchievementLadderRung(int Threshold, bool Earned, DateTime? EarnedAt);
+
+/// <summary>
+/// The award ladder of one metric from the child's perspective (B-221): the live value, the number of earned rungs
+/// (<paramref name="Level"/>, 0..rung count) and the next threshold (<c>null</c> once every rung is earned). The
+/// ladder is the same for every child; rungs pay no points.
+/// </summary>
+public record AchievementLadderStatus(ProgressMetric Metric, int Current, int Level, int? NextThreshold,
+    IReadOnlyList<AchievementLadderRung> Rungs);

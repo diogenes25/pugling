@@ -246,11 +246,14 @@ public class SchreibwegMessungTests(CommandCountingWebAppFactory factory, ITestO
         Assert.Equal(0, withClaimedChest);
     }
 
-    // The query only ComputeDayAsync sends: the introduced contents of a whole plan, joined through its positions.
+    // The query only ComputeDayAsync sends: the introduced contents of a whole plan, joined through its positions. A
+    // child-wide count (the NewWords metric of missions, awards and the award ladder, B-221) reaches the child through
+    // StudyPlans instead and is no day view.
     private int DayViewQueries() => factory.Counter.Commands.Count(c =>
         c.Contains("FROM \"PositionItemProgress\"", StringComparison.Ordinal)
         && c.Contains("INNER JOIN \"PlanPositions\"", StringComparison.Ordinal)
-        && c.Contains("\"StudyPlanId\"", StringComparison.Ordinal));
+        && c.Contains("\"StudyPlanId\"", StringComparison.Ordinal)
+        && !c.Contains("INNER JOIN \"StudyPlans\"", StringComparison.Ordinal));
 
     /// <summary>
     /// AK 1 (b): commands of the plan's history over 30 days at 15 positions, and the share of the position query with
