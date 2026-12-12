@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/backend, rolle/vater]
+tags: [typ/story, status/verworfen, bereich/backend, rolle/vater]
 aliases: [Lehrplan prüft Fach und Unit außerhalb der Schreibsperre]
-status: idee
+status: verworfen
 prio: P3
 art: Defekt
 groesse: ""
@@ -9,8 +9,7 @@ wo: backend
 migration: nein
 vertragsbruch: nein
 quelle: docs/pm-sitzung-2026-12-12-b.md
-unverifiziert: true
-grund: ""
+grund: "gegenstandslos: schon behoben durch B-1732 (99c8a15a) und B-1713 (8ae4807a), auf main seit dem Merge 67a0adff; Spur b las den Code auf b38015cb"
 ersetzt_durch: []
 entgangen_bei: [B-1710, B-1711]
 wartet_auf: ""
@@ -38,3 +37,4 @@ Sprint-Ziel nennt), sonst den Kommentar verengen und den Rest als eigene Story f
 
 - **2026-12-12** — angelegt aus der Nachschau von B-1710/B-1711 im Nachtlauf Spur b ([Protokoll](../pm-sitzung-2026-12-12-b.md)); Backend, außerhalb des Reviers
   dieser Spur (nur `frontend/`), darum nicht gebaut.
+- **2026-12-13** — verworfen, gegenstandslos. Am Code nachgestellt in Spur a vom 2026-12-13 ([Protokoll](../pm-sitzung-2026-12-13-a.md)): die Fenster-Fälle in `KatalogLoeschenFensterTests` sind an `515597ff` grün (13/13, Release). Nachgelesen: `StudyPlansController.cs:97` und `:211` öffnen die Transaktion vor `Subjects.AnyAsync`/`FindUnitAsync`; `TextbookSeriesController.cs:114` liegt in `ValidateReferencesAsync`, aufgerufen nach der Sperre `:139`/`:234`; `TextbooksController.cs:71`/`:107` und `CreatorProfilesController.cs:92`/`:141` ebenso. Fenster-Fälle `Plan_Anlegen_Neben_Fach_Loeschen…`, `Plan_Unit_Setzen_Neben_Unit_Loeschen…`, `Reihe_…` (2), `Lehrbuch_…` (2), `Profil_…` (2); ihre Rückspiel-Probe steht im Protokoll der Spur a vom 2026-12-12 (Iteration 1/2). Die Kommentar-Behauptung `SubjectsController.cs:160-162` stimmt damit.

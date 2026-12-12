@@ -13,6 +13,7 @@ grund: ""
 ersetzt_durch: []
 entgangen_bei: []
 wartet_auf: ""
+nachgeschaut: "2026-12-13"
 ---
 
 # B-1712 · Der Nachzug einer Klassenarbeits-Vorbereitung liest seine Übungen vor der Sperre
