@@ -23,6 +23,7 @@ import { ExercisePreviewModal } from "./ExercisePreviewModal";
 import { formatDate } from "../lib/datum";
 import { leiterText } from "./wizardFinish";
 import { aufbauStufeText, StartLevelField } from "./StartLevelField";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 
 /*
  * Positions-UI des neuen Lehrplan-Modells: Ein Plan ist ein Container aus Katalog-Übungen. Jede
@@ -1146,8 +1147,10 @@ export function PositionReportPanel({ planId, positionId, stufenName }: {
 }) {
   const report = useAsync<PositionReport>(() => api.positionReport(planId, positionId), [planId, positionId]);
 
-  if (report.loading) return <div className="loading">Lade Report…</div>;
-  if (report.error || !report.data) return <div className="banner err">{report.error ?? "Report nicht verfügbar."}</div>;
+  if (!inhaltBereit(report)) {
+    return <LadenOderAusfall abfrage={report} was="Die Angaben zur Position" platzhalter="Lade Report…" schluessel={`${planId}|${positionId}`} />;
+  }
+  if (!report.data) return <div className="banner err">Report nicht verfügbar.</div>;
   const r = report.data;
 
   // B-841: der Report zeigt die Inhalte der Stufe, die das Kind heute spielt – das sagt die Zeile über ihm.

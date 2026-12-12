@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ListenAusfall } from "../components/ListenAusfall";
 import { StatusBanner } from "../components/StatusBanner";
 import { api } from "../lib/api";
 import { formatDate, formatDateTime, heuteImLerntag } from "../lib/datum";
@@ -9,6 +8,7 @@ import { useAction } from "../lib/useAction";
 import { useAsync } from "../lib/useAsync";
 import { gruppiere, mitHaken, ohneHaken } from "./hausaufgabenUebersicht";
 import { plusTage } from "./wizardFinish";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 
 /*
  * Die Hausaufgaben aller Kinder aus WebUntis auf einen Blick: was sie aufhaben, was sie aufhatten und nicht erledigt haben,
@@ -30,10 +30,9 @@ export function VaterHausaufgabenUebersicht() {
         Die Hausaufgaben deiner Kinder aus WebUntis – die letzten vier Wochen und die nächsten vier. WebUntis zeigt
         gemachte Aufgaben oft als offen; hake sie hier ab, dann gelten sie als erledigt.
       </p>
-      {children.loading && children.data === null ? <div className="loading">Lade…</div>
-        : children.error ? <ListenAusfall was="Deine Kinder" fehler={children.error} laedt={children.loading} onRetry={children.reload} />
-        : children.data?.length === 0 ? <p className="muted">Noch kein Kind angelegt.</p>
-        : children.data?.map((c) => <KindHausaufgaben key={c.id} child={c} />)}
+      <LadenOderAusfall abfrage={children} was="Deine Kinder" />
+      {inhaltBereit(children) && (children.data?.length === 0 ? <p className="muted">Noch kein Kind angelegt.</p>
+        : children.data?.map((c) => <KindHausaufgaben key={c.id} child={c} />))}
     </section>
   );
 }
@@ -85,9 +84,10 @@ function KindHausaufgaben({ child }: { child: ChildResponse }) {
   return (
     <div style={{ marginTop: 20 }} aria-label={`Hausaufgaben von ${child.name}`} role="region">
       <h3>{child.name}</h3>
-      {abruf.loading && data === null ? <div className="loading">Rufe die Hausaufgaben aus der Schule ab…</div>
-        : abruf.error ? <ListenAusfall was={`Die Hausaufgaben von ${child.name}`} fehler={abruf.error} laedt={abruf.loading}
-          onRetry={abruf.reload} schluessel={child.id} />
+      {/* Die Senke liest `data` des angezeigten Kindes (B-170), nicht die Zeilen des vorigen. */}
+      <LadenOderAusfall abfrage={{ ...abruf, data }} was={`Die Hausaufgaben von ${child.name}`}
+        platzhalter="Rufe die Hausaufgaben aus der Schule ab…" schluessel={child.id} />
+      {!inhaltBereit({ ...abruf, data }) ? null
         : data && !data.configured ? (
           <p className="muted">
             Kein Schulzugang eingerichtet. <Link to={`/vater/kind/${child.id}?bereich=schule`}>WebUntis-Zugang einrichten</Link>

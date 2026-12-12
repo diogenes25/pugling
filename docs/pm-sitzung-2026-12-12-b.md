@@ -110,3 +110,60 @@ nicht alle Schreiber derselben Beziehung. Der Brief nannte „Nachbarn“, aber 
   Schreiber des Fremdschlüssels (`…Id =`/`new …{ …Id`), nicht nur die im Ziel genannten.
 
 **Zähler Sprint 1:** 1 (K5, AK 4 ohne Test) – unter der Schwelle.
+
+## Refinement Sprint 2
+
+B-369 ist ein Wunsch mit Freigabe-Zeile (2026-11-05, Freigabe 9). Am Code nachgemessen: der Ist-Stand weicht von der Liste der
+Nachprüfung vom 2026-11-14 ab (34 Stellen in vier Formen, eine neue in `VaterKinder`). Nach Entscheidung 4 geteilt: die Arcade
+wird [B-1740](backlog/B-1740-lesefehler-arcade-uebersetzt.md) (`idee`; die Freigabe gilt nur für B-369, darum braucht B-1740
+den Vater). B-369 bleibt als Vater-Web-Teil, ausformuliert mit Entscheidungen 5–7 zur Ausführung, geschätzt L.
+
+## Sprint 2 — Ziel & Umfang
+
+**Sprint-Ziel:** Scheitert im Vater-Web eine erste Ladung, steht der Ausfall mit „Erneut laden“ – und bleibt während der
+Wiederholung stehen, statt einem „Lade…“ zu weichen.
+**Umfang:** B-369 (Vater-Web).
+**Entwickler-Brief:**
+
+- *Quelle der Wahrheit:* keine Server-Änderung. Eine Senke `LadenOderAusfall` neben `ListenAusfall`; jede Stelle zeigt ihren
+  Inhalt unter `inhaltBereit(x)`.
+- *Nachbarn:* jede Stelle, die `x.error` neben einem Platzhalter oder als frühe Rückgabe zeigt – per Wächter gefunden, nicht per
+  Liste (Retro-Vorschlag b2 vorweggenommen); `useGemerkterFehler` und `ListenAusfall` bleiben unverändert.
+- *Guards:* `src/lesefehler.test.ts` lernt die Formen; Arcade als benannte Ausnahme bis B-1740 mit Ratsche.
+- *Testweg:* Vitest für die Senke und den Wächter; Mutanten; Rollengang Vater als E2E mit `page.route`.
+
+## Iteration 2 — umgesetzt
+
+- Wächter zuerst rot gegen den Bestand: **46 Funde** (40 Vater-Web, 6 Arcade).
+- Senke `components/LadenOderAusfall.tsx` (7 Tests), 34 Stellen in 21 Dateien umgestellt (Skript für die Ternär-Form, frühe
+  Rückgaben von Hand), dazu `CategorySection` (`laedt`/`onRetry`, gemerkter Fehler) und die Bildsuche (`ListenAusfall`).
+- Mutanten O1–O7 rot (O7 zuerst „ungemessen“: der Rückfall ließ `inhaltBereit` unbenutzt – derselbe Fallstrick wie Sprint 1,
+  umformuliert).
+- **Eigener Fehlgriff, gefunden durch den Reviewer:** die neue Rollengang-Spec überschrieb die bestehende B-183-Spec
+  `e2e/lesefehler-erneut-laden.spec.ts` (gleicher Name, `Write` ohne Blick auf den Bestand). Zurückgeholt aus `git`, die neue
+  Spec heißt `e2e/erste-ladung-scheitert.spec.ts`.
+
+## Runde 2 — Re-Review / Abnahme
+
+- `frontend-reviewer`: 🔴 1 (E2E `ausfall-wird-genannt` erwartete „Arten:“) und 🟡 1 (`skip` fehlte im Schlüssel der
+  Übungsliste) behoben; 🟢 4/5 eingearbeitet; 🟢 3 → [B-1745](backlog/B-1745-fruehe-rueckgabe-kasten-faellt-bei-wiederholung.md),
+  🟢 6 → [B-1744](backlog/B-1744-listenausfall-mit-platzhalter-daneben.md); 🟢 7 bewusst offen (Begründung in B-369).
+- `web-design-guidelines`: keine neuen Funde.
+- Vitest: volle Suite 2041/2047 unter Last (6 × „Test timed out in 5000ms“, parallel zu E2E, Reviewer-Build und den anderen
+  Spuren); die vier betroffenen Dateien einzeln 85/85 grün. Endlauf am Ende des Laufs.
+- **Rollengang Vater**, maschinell im echten Chromium (5202/5302): `erste-ladung-scheitert` plus Bestand – siehe B-369.
+- **Abnahme:** B-369 **abgenommen**.
+
+## Retrospektive Sprint 2
+
+**Was lief gut:** Wächter vor dem Umbau rot messen (46) gab eine harte Liste statt der Story-Zählung, die schon veraltet war.
+
+**Was lief schlecht:** Eine Datei mit `Write` angelegt, ohne zu prüfen, ob der Name frei ist – eine fremde Spec ging verloren,
+bis der Reviewer sie am Inhalt vermisste. `Write` meldete „updated“ statt „created“; das war das Signal.
+
+**Vorschlag (nicht gelandet, Freigabe nötig):**
+- (b3) Neue E2E-Specs bekommen den Story-Namen im Dateinamen (`b369-…spec.ts`) oder werden vor dem Schreiben per `ls` geprüft;
+  als Regel in `frontend/CLAUDE.md` unter „Eine Fläche je E2E-Spec“.
+
+**Zähler Sprint 2:** 2 (Review 🔴 1, 🟡 1) plus der eigene Fehlgriff = 3 – unter der Schwelle.
+

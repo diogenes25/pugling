@@ -13,6 +13,7 @@ import { FieldLabel } from "../components/InfoHint";
 import { Pflicht } from "../components/Pflicht";
 import { PlanUnitSelect } from "./PlanUnitSelect";
 import { formatDate, formatDateRange } from "../lib/datum";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 
 export function VaterPlanDetail() {
   const { planId } = useParams();
@@ -34,8 +35,8 @@ export function VaterPlanDetail() {
     if (await action.run(() => api.deletePlan(id))) nav("/vater");
   }
 
-  if (plan.loading && plan.data === null) return <div className="loading">Lade Plan…</div>;
-  if (plan.error || !plan.data) return <div className="banner err">{plan.error ?? "Plan nicht gefunden."}</div>;
+  if (!inhaltBereit(plan)) return <LadenOderAusfall abfrage={plan} was="Die Angaben zum Plan" platzhalter="Lade Plan…" schluessel={id} />;
+  if (!plan.data) return <div className="banner err">Plan nicht gefunden.</div>;
   const p = plan.data;
 
   // Die Meldung bleibt stehen, bis die nächste Aktion startet (`run` räumt sie) – wie überall sonst im

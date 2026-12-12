@@ -14,6 +14,7 @@ import type {
   KeyResultMetric, Objective, ObjectiveKind, Paged, SeriesUnitResponse, SubjectResponse,
   TextbookSeriesResponse,
 } from "../lib/types";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 
 /**
  * Die Ziel-Ebene über dem Lernstand.
@@ -216,8 +217,8 @@ function Objectives({ childId, subjects }: { childId: number; subjects: SubjectR
         ihnen ihren Zustand: das offene Etappen-Formular, und seit B-54 auch die Erfolgsmeldung der Karte,
         die genau ein `reload` auslöst. Die Falle steht so in frontend/CLAUDE.md.
       */}
-      {objectives.loading && objectives.data === null ? <div className="loading">Lade…</div>
-        : objectives.error ? <div className="banner err">{objectives.error}</div> : (
+      <LadenOderAusfall abfrage={objectives} was="Die Ziele" schluessel={childId} />
+      {inhaltBereit(objectives) && (
         <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 10 }}>
           {objectives.data?.items.map((o) => (
             <ObjectiveCard key={o.id} objective={o} childId={childId} subjects={subjects} busy={action.busy}

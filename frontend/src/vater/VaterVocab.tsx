@@ -15,6 +15,7 @@ import { PAGE_SIZE, Pager, SortableTh } from "../components/ListControls";
 import { RepeatedTextFields, nonEmpty } from "../components/RepeatedTextFields";
 import { VocabMediaPanel } from "./VocabMediaPanel";
 import { InfoHint } from "../components/InfoHint";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 
 /**
  * Das Ergebnis der Dublettenprüfung **samt dem nachgeschlagenen Wort**. Ohne das Wort daneben zeigte der
@@ -301,8 +302,8 @@ export function VaterVocab() {
           sämtliche Zeilen aus und mit ihnen ihren Zustand: einen Tag hinzuzufügen schloss den Tag-Editor,
           in dem man gerade stand, und den Bild-Abschnitt daneben.
         */}
-        {list.loading && list.data === null ? <div className="loading">Lade…</div>
-          : list.error ? <div className="banner err">{list.error}</div> : (
+        <LadenOderAusfall abfrage={list} was="Die Vokabeln" schluessel={`${filterKey}|${skip}`} />
+        {inhaltBereit(list) && (
           <div style={{ overflowX: "auto" }}>
             <table className="table">
               <thead><tr>

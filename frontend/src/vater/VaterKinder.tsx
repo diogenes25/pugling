@@ -8,6 +8,7 @@ import { pinProblem } from "../lib/pin";
 import { useAsync } from "../lib/useAsync";
 import { useAuth } from "../lib/auth";
 import type { ChildResponse, PlanResponse } from "../lib/types";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 
 /**
  * Die Verwaltung der Kinder (B-749): Stammdaten-Tabelle, Kind anlegen und der Weg zu den Lehrplänen. Stand bis dahin auf
@@ -52,7 +53,8 @@ export function VaterKinder() {
     <>
       <section>
         <h2 className="h-section">Kinder</h2>
-        {children.loading && children.data === null ? <div className="loading">Lade…</div> : children.error ? <div className="banner err">{children.error}</div> : (
+        <LadenOderAusfall abfrage={children} was="Deine Kinder" schluessel={adultId} />
+        {inhaltBereit(children) && (
           <div style={{ overflowX: "auto" }}>
             <table className="table">
               <thead><tr><th>Id</th><th>Name</th><th>Klasse</th><th>Schulart</th><th>Interessen</th><th className="num">🪙</th><th className="num">💎</th></tr></thead>

@@ -8,6 +8,7 @@ import { formatDateTime } from "../lib/datum";
 import type {
   Paged, Remark, RemarkCategory, RemarkComment, RemarkStatus,
 } from "../lib/types";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 
 /*
  * Die Verwaltungssicht der Test-Anmerkungen – das bequeme Gegenstück zum Widget.
@@ -144,9 +145,8 @@ export function VaterAnmerkungen() {
         )}
       </div>
 
-      {list.loading && list.data === null ? <div className="loading">Lade…</div>
-        : list.error ? <div className="banner err">{list.error}</div>
-          : (
+      <LadenOderAusfall abfrage={list} was="Die Anmerkungen" schluessel={`${filterKey}|${skip}`} />
+      {inhaltBereit(list) && (
             <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 10 }}>
               {list.data?.items.map((r) => (
                 <RemarkCard key={r.id} remark={r} showAccount={allAccounts}

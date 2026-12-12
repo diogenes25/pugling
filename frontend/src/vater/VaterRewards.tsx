@@ -10,6 +10,7 @@ import type {
   AchievementDef, ChildResponse, CreateAchievementDto, CreateMissionDto,
   MissionDef, MissionPeriod, ProgressMetric,
 } from "../lib/types";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 
 /** Metriken mit deutschen Labels – dieselben, die der Server (ProgressMetric) auswertet. */
 const METRICS: { value: ProgressMetric; label: string }[] = [
@@ -44,9 +45,8 @@ export function VaterRewards() {
         <p className="muted">Setze Ziele, für die dein Kind beim Lernen 💎 Gems verdient – die es dann im
           Skins-Shop für Charaktere ausgibt. <b>Missionen</b> sind zeitgebundene Ziele (täglich/wöchentlich),
           <b> Auszeichnungen</b> sind dauerhafte Meilensteine. (Echte Belohnungen laufen über den 🛒 Familien-Shop.)</p>
-        {children.loading ? <div className="loading">Lade…</div>
-          : children.error ? <div className="banner err">{children.error}</div>
-          : children.data && children.data.length > 0 ? (
+        <LadenOderAusfall abfrage={children} was="Deine Kinder" />
+        {inhaltBereit(children) && (children.data && children.data.length > 0 ? (
             <div className="field" style={{ maxWidth: 320 }}>
               <label htmlFor="rewards-child">Kind</label>
               <select id="rewards-child" value={activeChild ?? ""} onChange={(e) => select(Number(e.target.value))}>
@@ -55,7 +55,7 @@ export function VaterRewards() {
                 ))}
               </select>
             </div>
-          ) : <div className="banner">Lege zuerst ein Kind an (unter „Kinder").</div>}
+          ) : <div className="banner">Lege zuerst ein Kind an (unter „Kinder").</div>)}
       </section>
 
       {activeChild !== null && <MissionManager key={`m${activeChild}`} childId={activeChild} />}
@@ -118,7 +118,8 @@ function MissionManager({ childId }: { childId: number }) {
       </form>
       <StatusBanner message={action.message} style={{ marginTop: 10 }} />
 
-      {list.loading && list.data === null ? <div className="loading">Lade…</div> : list.error ? <div className="banner err">{list.error}</div> : (
+      <LadenOderAusfall abfrage={list} was="Die Missionen" schluessel={childId} />
+      {inhaltBereit(list) && (
         <div style={{ overflowX: "auto", marginTop: 10 }}>
           <table className="table">
             <thead><tr><th>Titel</th><th>Ziel</th><th>Zeitraum</th><th>Belohnung</th><th>Status</th><th></th></tr></thead>
@@ -203,7 +204,8 @@ function AchievementManager({ childId }: { childId: number }) {
       </form>
       <StatusBanner message={action.message} style={{ marginTop: 10 }} />
 
-      {list.loading && list.data === null ? <div className="loading">Lade…</div> : list.error ? <div className="banner err">{list.error}</div> : (
+      <LadenOderAusfall abfrage={list} was="Die Auszeichnungen" schluessel={childId} />
+      {inhaltBereit(list) && (
         <div style={{ overflowX: "auto", marginTop: 10 }}>
           <table className="table">
             <thead><tr><th></th><th>Titel</th><th>Schwelle</th><th>Belohnung</th><th>Status</th><th></th></tr></thead>

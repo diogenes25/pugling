@@ -15,6 +15,7 @@ import { ListenAusfall } from "../components/ListenAusfall";
 import { formatDate, formatDateTime } from "../lib/datum";
 import { MathText } from "../components/MathText";
 import { spokenMath } from "../lib/mathText";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 
 /**
  * Der Lernstand eines Kindes **über alle Lehrpläne hinweg** – die Sicht, die der Positions-Report nicht
@@ -290,8 +291,9 @@ function WordDetail({ childId, vocabularyId }: { childId: number; vocabularyId: 
     () => api.childItemProgress(childId, { take: 500 }), [childId]);
   const [openItem, setOpenItem] = useState<number | null>(null);
 
-  if (items.loading) return <div className="loading">Lade Vorkommen…</div>;
-  if (items.error) return <div className="banner err">{items.error}</div>;
+  if (!inhaltBereit(items)) {
+    return <LadenOderAusfall abfrage={items} was="Die Vorkommen" platzhalter="Lade Vorkommen…" schluessel={`${childId}|${vocabularyId}`} />;
+  }
   const loaded = items.data?.items ?? [];
   const truncated = (items.data?.total ?? 0) > loaded.length;
   const mine = loaded.filter((i) => i.vocabularyId === vocabularyId);
@@ -345,8 +347,9 @@ function WordDetail({ childId, vocabularyId }: { childId: number; vocabularyId: 
 function ItemHistory({ childId, itemId }: { childId: number; itemId: number }) {
   const history = useAsync<Paged<ItemHistoryEntry>>(() => api.childItemHistory(childId, itemId), [childId, itemId]);
 
-  if (history.loading) return <div className="loading">Lade Verlauf…</div>;
-  if (history.error) return <div className="banner err">{history.error}</div>;
+  if (!inhaltBereit(history)) {
+    return <LadenOderAusfall abfrage={history} was="Die Einträge des Verlaufs" platzhalter="Lade Verlauf…" schluessel={`${childId}|${itemId}`} />;
+  }
   const rows = history.data?.items ?? [];
   if (rows.length === 0) return <p className="muted">Noch keine Antworten protokolliert.</p>;
 
@@ -411,8 +414,9 @@ function SeriesUnits({ childId, subjectId }: { childId: number; subjectId: numbe
   const units = useAsync<SeriesUnitProgress[]>(() => api.childLearnSeriesUnits(childId, subjectId), [childId, subjectId]);
   const [open, setOpen] = useState<number | null>(null);
 
-  if (units.loading) return <div className="loading">Lade Units…</div>;
-  if (units.error) return <div className="banner err">{units.error}</div>;
+  if (!inhaltBereit(units)) {
+    return <LadenOderAusfall abfrage={units} was="Die Units" platzhalter="Lade Units…" schluessel={`${childId}|${subjectId}`} />;
+  }
 
   return (
     <div style={{ marginTop: 8, paddingLeft: 12, borderLeft: "2px solid var(--stroke)" }}>
@@ -444,8 +448,9 @@ function Exercises({ childId, subjectId, seriesUnitId }: { childId: number; subj
     () => api.childLearnExercises(childId, subjectId, seriesUnitId), [childId, subjectId, seriesUnitId]);
   const [open, setOpen] = useState<number | null>(null);
 
-  if (exercises.loading) return <div className="loading">Lade Übungen…</div>;
-  if (exercises.error) return <div className="banner err">{exercises.error}</div>;
+  if (!inhaltBereit(exercises)) {
+    return <LadenOderAusfall abfrage={exercises} was="Die Übungen" platzhalter="Lade Übungen…" schluessel={`${childId}|${seriesUnitId}`} />;
+  }
 
   return (
     <div style={{ marginTop: 6, paddingLeft: 12, borderLeft: "2px solid var(--stroke)" }}>
@@ -479,8 +484,9 @@ function ExerciseItems({ childId, subjectId, seriesUnitId, exerciseId }: {
   const items = useAsync<ItemProgressResponse[]>(
     () => api.childLearnItems(childId, subjectId, seriesUnitId, exerciseId), [childId, subjectId, seriesUnitId, exerciseId]);
 
-  if (items.loading) return <div className="loading">Lade Wörter…</div>;
-  if (items.error) return <div className="banner err">{items.error}</div>;
+  if (!inhaltBereit(items)) {
+    return <LadenOderAusfall abfrage={items} was="Die Wörter" platzhalter="Lade Wörter…" schluessel={`${childId}|${exerciseId}`} />;
+  }
 
   return (
     <div style={{ overflowX: "auto", marginTop: 4 }}>

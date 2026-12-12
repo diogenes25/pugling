@@ -24,6 +24,7 @@ import type {
 import { ListenAusfall } from "../components/ListenAusfall";
 import { VaterHausaufgaben } from "./VaterHausaufgaben";
 import { SectionPanel, useActiveSection, type SectionTab } from "../components/SectionTabs";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 
 /**
  * Die Reiter des Kind-Hubs. Gruppiert nach der Frage, die der Vater gerade hat – nicht nach dem Endpunkt:
@@ -67,10 +68,8 @@ export function VaterKind() {
    * nach dem Speichern lädt der Datensatz neu, und ein Platzhalter nähme die Formulare für einen Moment
    * aus dem DOM. Sie verlören dabei ihren Zustand samt der Bestätigung, die der Nutzer gerade lesen soll.
    */
-  if (child.error) return <div className="banner err">{child.error}</div>;
-  if (!me) return child.loading
-    ? <div className="loading">Lade…</div>
-    : <div className="banner err">Kind nicht gefunden.</div>;
+  if (!inhaltBereit(child)) return <LadenOderAusfall abfrage={child} was="Die Angaben zum Kind" schluessel={childId} />;
+  if (!me) return <div className="banner err">Kind nicht gefunden.</div>;
 
   return (
     <>
