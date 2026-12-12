@@ -64,10 +64,10 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-882](B-882-stufe-im-positions-bearbeiten.md) | Die Stufe einer bestehenden Position ändern und einen wartenden Aufstieg sehen | Wunsch | `idee` | P2 | — | beides | — |
 | [B-1312](B-1312-landeskunde-zuordnungen-auf-vokabeln.md) | Die sechs Landeskunde-Zuordnungen fragen Vokabeln statt Sachwissen ab | Aufräumen | `in-arbeit` | P2 | S | daten | — |
 | [B-1639](B-1639-serie-zaehlt-erledigte-nacharbeit-am-planertag.md) | Serie zählt eine erledigte Nacharbeit am Planertag als geschafften Tag, die Tagessicht zeigt ihn leer | Defekt | `ausformuliert` | P3 | — | backend | — |
-| [B-1712](B-1712-nachzug-liest-kandidaten-vor-der-sperre.md) | Der Nachzug einer Klassenarbeits-Vorbereitung liest seine Übungen vor der Sperre | Defekt | `idee` | P3 | — | backend | — |
-| [B-1713](B-1713-weitere-pruefen-dann-schreiben-stellen.md) | Drei weitere Prüfen-dann-Schreiben-Stellen gegen ein Löschen im Katalog | Defekt | `idee` | P3 | — | backend | — |
 | [B-1720](B-1720-leichter-knopf-verliert-fokus-nach-fehlschlag.md) | „Mach's mir leichter“ und „Nächster Schritt“ verlieren nach einem Fehlschlag den Fokus | Defekt | `idee` | P3 | — | frontend | — |
 | [B-1721](B-1721-katex-tests-wackeln-unter-last.md) | Formel-Tests fallen im vollen Vitest-Lauf unter Last | Defekt | `idee` | P3 | — | frontend | — |
+| [B-1731](B-1731-aendern-einer-gerade-geloeschten-zeile.md) | Ein Ändern, dessen Zeile gerade gelöscht wird, endet vermutlich in einem 500 | Defekt | `idee` | P3 | — | backend | — |
+| [B-1732](B-1732-weitere-katalog-verweise-ausserhalb-der-sperre.md) | Weitere Schreiber prüfen Fach, Reihe oder Unit außerhalb der Sperre | Defekt | `idee` | P3 | — | backend | — |
 | [B-1152](B-1152-platzhalter-art-franzoesisch-deutsch.md) | Gilt die falsche Platzhalter-Art auch im Französischen und Deutschen nicht als Schreibfehler? | Frage | `idee` | P3 | — | backend | — |
 | [B-1240](B-1240-gestrichen-von-dir-bei-mehreren-betreuern.md) | „von dir gestrichen“ stimmt bei mehreren Betreuern nicht | Frage | `idee` | P3 | — | beides | — |
 | [B-1481](B-1481-zielbonus-gesamt-und-punkte-im-plan.md) | Dieselbe Zahl, zwei Worte: „Zielbonus gesamt“ beim Vater, „Punkte im Plan“ beim Sohn | Frage | `idee` | P3 | — | frontend | — |
@@ -120,7 +120,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1153](B-1153-pflichtkalender-liest-ganze-malus-historie.md) | `DutyCalendar.ForChildAsync` liest die ganze Malus- und Tagesplan-Historie des Kindes | Verbesserung | `idee` | P3 | — | backend | — |
 
 <details>
-<summary>Abgenommen (777)</summary>
+<summary>Abgenommen (780)</summary>
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -324,8 +324,11 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-171](B-171-zwei-zusicherungen-pruefen-den-ausgangszustand.md) | Zwei Zusicherungen prüfen den Ausgangszustand mit — und können darum nicht fallen | Defekt | `abgenommen` | P2 | XS | beides | — |
 | [B-1710](B-1710-unit-und-reihe-loeschen-gegen-position-anlegen.md) | Eine Unit oder Reihe löschen, während der Vater eine ihrer Übungen in einen Plan legt, endet in einem 500 | Defekt | `abgenommen` | P3 | S | backend | — |
 | [B-1711](B-1711-fach-loeschen-gegen-etappe-anlegen.md) | Ein Fach löschen, während der Vater eine Etappe darauf setzt, endet in einem 500 | Defekt | `abgenommen` | P3 | XS | backend | — |
+| [B-1712](B-1712-nachzug-liest-kandidaten-vor-der-sperre.md) | Der Nachzug einer Klassenarbeits-Vorbereitung liest seine Übungen vor der Sperre | Defekt | `abgenommen` | P3 | S | backend | — |
+| [B-1713](B-1713-weitere-pruefen-dann-schreiben-stellen.md) | Drei weitere Prüfen-dann-Schreiben-Stellen gegen ein Löschen im Katalog | Defekt | `abgenommen` | P3 | S | backend | — |
 | [B-172](B-172-fachauswahl-loescht-wenn-ihre-optionen-fehlen.md) | Die Fachauswahl löscht das Fach, wenn ihre eigenen Optionen nicht geladen sind | Defekt | `abgenommen` | P1 | M | frontend | — |
 | [B-173](B-173-speichern-vernichtet-seine-eigene-bestaetigung.md) | Ein erfolgreiches Speichern vernichtet seine eigene Bestätigung | Defekt | `abgenommen` | P2 | M | frontend | — |
+| [B-1730](B-1730-unit-anlegen-gegen-reihe-loeschen.md) | Eine Unit anlegen, während ihre Reihe gelöscht wird, endet in einem 500 | Defekt | `abgenommen` | P3 | S | backend | — |
 | [B-174](B-174-arten-liste-verschweigt-ihren-fehler.md) | Die Arten-Liste verschweigt, dass ihr Laden gescheitert ist | Defekt | `abgenommen` | P2 | S | frontend | — |
 | [B-175](B-175-zwei-gerottete-zahlen-in-kommentaren.md) | Zwei Zahlen in Kommentaren widersprechen dem, was gemessen wurde | Defekt | `abgenommen` | P3 | XS | doku | — |
 | [B-176](B-176-gruppen-ueberschrift-verliert-die-feld-optik.md) | Eine Gruppen-Überschrift verliert ihre Optik, sobald sie kein `<label>` mehr ist | Defekt | `abgenommen` | P3 | XS | frontend | — |
@@ -933,9 +936,9 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-703](B-703-ki-creator-erzeugt-vorstufen.md) | Der KI-Creator erzeugt zu einer Ziel-Übung leichtere Vorstufen | `geschaetzt` | Vater: Typ-Rangfolge build --existing; zweiter Lauf abbrechen oder ergänzen |
 | [B-763](B-763-hausaufgaben-sohn-app-karte-und-foto-abgabe.md) | Hausaufgaben in der Sohn-App: Karte mit Frist, Foto aufnehmen und abgeben, Nacharbeit lesen | `in-arbeit` | Handy-Probe Kamera (Mensch) |
 
-### Nach der Abnahme entgangen (243)
+### Nach der Abnahme entgangen (245)
 
-**Nachgeschaut: 673 von 777 abgenommenen** — und in 211 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 104 sind **unbeobachtet**, nicht sauber.
+**Nachgeschaut: 678 von 780 abgenommenen** — und in 213 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 102 sind **unbeobachtet**, nicht sauber.
 
 | Defekt | Titel | Entgangen bei | Stufe |
 | --- | --- | --- | --- |
@@ -980,6 +983,8 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-172](B-172-fachauswahl-loescht-wenn-ihre-optionen-fehlen.md) | Die Fachauswahl löscht das Fach, wenn ihre eigenen Optionen nicht geladen sind | [B-123, B-148] | `abgenommen` |
 | [B-1720](B-1720-leichter-knopf-verliert-fokus-nach-fehlschlag.md) | „Mach's mir leichter“ und „Nächster Schritt“ verlieren nach einem Fehlschlag den Fokus | [B-1600] | `idee` |
 | [B-173](B-173-speichern-vernichtet-seine-eigene-bestaetigung.md) | Ein erfolgreiches Speichern vernichtet seine eigene Bestätigung | [B-123] | `abgenommen` |
+| [B-1730](B-1730-unit-anlegen-gegen-reihe-loeschen.md) | Eine Unit anlegen, während ihre Reihe gelöscht wird, endet in einem 500 | [B-1710] | `abgenommen` |
+| [B-1732](B-1732-weitere-katalog-verweise-ausserhalb-der-sperre.md) | Weitere Schreiber prüfen Fach, Reihe oder Unit außerhalb der Sperre | [B-1710, B-1711] | `idee` |
 | [B-174](B-174-arten-liste-verschweigt-ihren-fehler.md) | Die Arten-Liste verschweigt, dass ihr Laden gescheitert ist | [B-154] | `abgenommen` |
 | [B-175](B-175-zwei-gerottete-zahlen-in-kommentaren.md) | Zwei Zahlen in Kommentaren widersprechen dem, was gemessen wurde | [B-139] | `abgenommen` |
 | [B-176](B-176-gruppen-ueberschrift-verliert-die-feld-optik.md) | Eine Gruppen-Überschrift verliert ihre Optik, sobald sie kein `<label>` mehr ist | [B-11] | `abgenommen` |
@@ -1184,7 +1189,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-993](B-993-leerzeichen-um-den-schraegstrich.md) | Ein Leerzeichen am Schrägstrich kostet die Karte | [B-626] | `abgenommen` |
 
 <details>
-<summary>Nie nachgeschaut (104) — Arbeitsvorrat der Nachschau</summary>
+<summary>Nie nachgeschaut (102) — Arbeitsvorrat der Nachschau</summary>
 
 Abgenommen, aber nach der Abnahme nie wieder angesehen. Wer hier einen Blick tut, setzt
 danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst zählt der Blick nicht.
@@ -1238,16 +1243,14 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-1567](B-1567-sitzung-zeigt-verbleibende-karten.md) | Sitzung zeigt, wie viele Karten noch kommen, und dass falsche Karten wiederkommen |
 | [B-1576](B-1576-klassenarbeits-vorbereitung-oberflaeche-aufraeumen.md) | Klassenarbeits-Vorbereitung: Oberfläche und E2E aufräumen |
 | [B-1591](B-1591-pflichtmalus-test-kippt-um-utc-mitternacht.md) | `PflichtMalusTests` kippt, wenn der Test über UTC-Mitternacht läuft |
-| [B-1650](B-1650-vorbereitung-oben-nach-fachwechsel-ohne-fachpruefung.md) | „Vorbereitung oben“ hebt nach einem Fachwechsel die geschlossene Position im alten Fach an |
-| [B-1651](B-1651-tagesvorschau-test-kippt-um-utc-mitternacht.md) | `DayPreviewTests` kippt zwischen 0 und 1 Uhr deutscher Zeit |
 | [B-1672](B-1672-belohnungspflicht-als-flag-vom-server.md) | Ob eine Position zur Truhe zählt, sagt der Server |
 | [B-1673](B-1673-auswertung-schwache-woerter-zeigen-formel-roh.md) | Die schwachen Wörter der Auswertung zeigen eine Formel roh |
-| [B-1690](B-1690-buendel-und-keyresult-gegen-uebung-loeschen.md) | Eine Übung löschen, während sie in ein Klassenarbeits-Bündel oder ein KeyResult kommt, endet vermutlich in einem 500 |
 | [B-1691](B-1691-test-antwort-auf-frischer-karte-doppelt.md) | Zwei gleichzeitige erste Antworten im Abschlusstest enden vermutlich in einem 500 |
 | [B-1692](B-1692-sohn-sieht-nicht-was-beim-oeffnen-abgebucht-wurde.md) | Der Sohn sieht nicht, was beim Öffnen nach verpassten Tagen abgebucht wurde |
 | [B-1693](B-1693-vater-pille-tagesziel-zaehlt-wochenziele.md) | Die Pille „Tagesziel“ auf der Vater-Startseite zählt die Wochenziele mit |
-| [B-1710](B-1710-unit-und-reihe-loeschen-gegen-position-anlegen.md) | Eine Unit oder Reihe löschen, während der Vater eine ihrer Übungen in einen Plan legt, endet in einem 500 |
-| [B-1711](B-1711-fach-loeschen-gegen-etappe-anlegen.md) | Ein Fach löschen, während der Vater eine Etappe darauf setzt, endet in einem 500 |
+| [B-1712](B-1712-nachzug-liest-kandidaten-vor-der-sperre.md) | Der Nachzug einer Klassenarbeits-Vorbereitung liest seine Übungen vor der Sperre |
+| [B-1713](B-1713-weitere-pruefen-dann-schreiben-stellen.md) | Drei weitere Prüfen-dann-Schreiben-Stellen gegen ein Löschen im Katalog |
+| [B-1730](B-1730-unit-anlegen-gegen-reihe-loeschen.md) | Eine Unit anlegen, während ihre Reihe gelöscht wird, endet in einem 500 |
 | [B-207](B-207-kind-auswahlliste-ist-unkuratiert.md) | Die Auswahlliste des Kindes zeigt jedes Schlagwort, das je irgendwer getippt hat |
 | [B-220](B-220-learning-queue-im-sohn-dashboard.md) | Eine Learning Queue in der Sohn-Arcade: heute, diese Woche, überfällig |
 | [B-375](B-375-heftseite-wird-uebungsentwurf.md) | Fotografierte Buchseiten werden zu Stoffnotizen einer Unit, aus denen eigene Übungen entstehen |

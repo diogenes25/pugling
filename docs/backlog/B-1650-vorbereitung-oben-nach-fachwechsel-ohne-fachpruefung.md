@@ -13,6 +13,7 @@ grund: ""
 ersetzt_durch: []
 entgangen_bei: [B-1563]
 wartet_auf: ""
+nachgeschaut: "2026-12-12"
 ---
 
 # B-1650 · „Vorbereitung oben“ hebt nach einem Fachwechsel die geschlossene Position im alten Fach an
@@ -102,3 +103,4 @@ sonst fällt `A_position_preparing_a_planned_test_stands_on_top` an der neuen Fa
 - **2026-12-11** — **abgenommen** (Nachtlauf a, Sprint 1): zweiter voller Lauf `dotnet test Pugling.sln -c Release` **3510 von 3511 grün** (27 min 37 s unter der Last der vier
 Spuren); der eine Fall `ContractDocumentTests.Vertragsdokument_BeschreibtDieLeitungWahrheitsgemaess` brach nach 4 min 54 s
 beim Laden des OpenAPI-Dokuments ab („client aborted“) und lief einzeln grün. Rollengang Sohn an der Kopie `:5201` (Server nach dem letzten Code-Edit gestartet): Friedrichs Mathe-Vorbereitung (Arbeit 16.12.) steht oben, Theodor und Testjunge in Planreihenfolge; keine echte Position mit `SourceKlassenarbeitId` in einem aktiven Plan – die zwei Fälle trägt der Integrationstest. Commit `7b6e18c2`.
+- **2026-12-12** — Nachschau (Spur a, Sprint 1): `7b6e18c2` und Merge-Fix `b38015cb` gelesen – `PositionProgressService` hebt nur `IsDailyDuty`-Positionen an, deren Arbeit geplant, künftig und im Fach des Plans liegt (`x.SubjectId != null && x.SubjectId == x.PlanSubjectId`, Z. 620–622); Fälle `VorbereitungObenTests` Z. 135/151. Kein Befund.
