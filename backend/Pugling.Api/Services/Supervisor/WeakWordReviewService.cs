@@ -57,6 +57,9 @@ public class WeakWordReviewService(PuglingDbContext db, ExerciseItemService item
         if (languages.Count != 1)
             return Fail(ApiErrors.ValidationError, "All words of a review must share one language pair.");
 
+        // From here on under the write lock a delete of the unit takes (B-1713): the unit is read and the review exercise
+        // filed in it in one step - a unit deleted in between would leave the insert to the foreign key, a 500.
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
         // The unit the child learned most of these words in; on a tie the smallest id, so the same request always files the
         // exercise in the same place. Progress of a since-deleted exercise does not vote.
         var exerciseIds = progress.Select(p => p.ExerciseId).Distinct().ToList();
@@ -88,8 +91,8 @@ public class WeakWordReviewService(PuglingDbContext db, ExerciseItemService item
             return Fail(ApiErrors.ReviewSubjectMismatch, "These words belong to another subject than this plan.");
 
         // The very same set of words as a position in this plan already is a duty twice over - a review or the exercise the
-        // words came from; an overlapping set is a new choice of the father and allowed. Checked before the writes, not under
-        // a lock: two simultaneous identical requests can both pass, the father's double click is caught by the client.
+        // words came from; an overlapping set is a new choice of the father and allowed. Checked under the write lock, so two
+        // simultaneous identical requests answer one after the other.
         var wanted = ids.ToHashSet();
         var candidates = await db.PlanPositions.AsNoTracking()
             .Where(p => p.StudyPlanId == plan.Id && p.Exercise!.Type == ExerciseTypeKeys.Vocabulary)
@@ -103,7 +106,6 @@ public class WeakWordReviewService(PuglingDbContext db, ExerciseItemService item
         var now = time.GetUtcNow().UtcDateTime;
         var config = new VocabularyConfig { SourceLang = languages[0].SourceLanguage, TargetLang = languages[0].TargetLanguage };
 
-        await using var tx = await db.Database.BeginTransactionAsync(ct);
         var exercise = new Exercise
         {
             SeriesUnitId = unitId,
