@@ -299,6 +299,8 @@ export type ChildPause = S["ChildPauseResponse"];
 // Auswertung je Kind, Tag und Fach (B-733): Verlauf, Profil über 7/28 Tage, Problemwörter mit Fehlerart.
 export type DailyEvaluation = S["DailyEvaluationResponse"];
 export type DailyPlan = S["DailyPlanResponse"];
+export type DailyTaskCandidates = S["DailyTaskCandidatesResponse"];
+export type DailyTaskCandidate = S["DailyTaskCandidateResponse"];
 export type PlannerCutoff = S["PlannerCutoffResponse"];
 export type DailyTask = S["DailyTaskResponse"];
 export type PlannerMode = S["PlannerMode"];

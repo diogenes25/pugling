@@ -21,7 +21,6 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1445](B-1445-stundenplan-aus-webuntis-lesen.md) | Stundenplan aus WebUntis lesen | Wunsch | `in-arbeit` | P1 | M | beides | Migration |
 | [B-1447](B-1447-tagesvorschau-morgen-je-kind.md) | Tagesvorschau „morgen“ je Kind | Wunsch | `in-arbeit` | P1 | M | beides | — |
 | [B-1561](B-1561-hilfe-leiter-fuer-jede-aufgabe.md) | Hilfe-Leiter für jede Aufgabe: Hilfe, noch eine Hilfe, Auflösung, weiter | Wunsch | `in-arbeit` | P1 | — | beides | — |
-| [B-1204](B-1204-vater-legt-eine-tagesaufgabe-dazu.md) | Der Vater legt eine eigene Tagesaufgabe dazu | Wunsch | `geschaetzt` | P1 | M | beides | Migration |
 | [B-1205](B-1205-bonusaufgabe-im-scharfen-planer.md) | Der scharfe Planer schlägt eine Bonusaufgabe vor | Wunsch | `geschaetzt` | P1 | M | beides | Migration |
 | [B-703](B-703-ki-creator-erzeugt-vorstufen.md) | Der KI-Creator erzeugt zu einer Ziel-Übung leichtere Vorstufen | Wunsch | `geschaetzt` | P1 | M | backend | — |
 | [B-1446](B-1446-stundenplan-aus-datei-importieren.md) | Stundenplan aus Datei importieren | Wunsch | `ausformuliert` | P1 | — | beides | — |
@@ -40,6 +39,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1580](B-1580-wieder-oeffnen-verwirft-antwort-ohne-rueckfrage.md) | „Wieder öffnen“ verwirft die Antwort ans Kind ohne Rückfrage | Frage | `idee` | P2 | S | beides | — |
 | [B-1625](B-1625-turmspiel-knoepfe-ragen-in-die-linke-haelfte.md) | Turmspiel: Auf breiten Handys ragen „geben“, „Verbessern“ und die Wortauswahl in die linke Hälfte | Frage | `idee` | P2 | — | frontend | Migration? + Vertrag? |
 | [B-1637](B-1637-ueberfaellig-freiwillig-schiebt-pflicht-unter-den-rand.md) | „Überfällig“ klappt mit freiwilligen Karten auf und schiebt die Pflicht unter den Rand | Frage | `idee` | P2 | — | frontend | — |
+| [B-1820](B-1820-vater-aufgabe-ohne-woerter.md) | Darf der Vater eine Position ohne Wörter dazulegen? | Frage | `idee` | P2 | — | backend | — |
 | [B-1622](B-1622-turmspiel-turm-aufstieg-3-4-5-woerter.md) | Turmspiel: Türme steigen nach 3, dann 4, dann 5 … Wörtern auf | Wunsch | `in-arbeit` | P2 | S | beides | — |
 | [B-648](B-648-birkenbihl-jedes-wort-eine-vokabel.md) | Birkenbihl: jedes Wort eines Textes hat eine Vokabel | Wunsch | `in-arbeit` | P2 | L | beides | — |
 | [B-763](B-763-hausaufgaben-sohn-app-karte-und-foto-abgabe.md) | Hausaufgaben in der Sohn-App: Karte mit Frist, Foto aufnehmen und abgeben, Nacharbeit lesen | Wunsch | `in-arbeit` | P2 | M | frontend | — |
@@ -137,7 +137,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1772](B-1772-tagesstufen-buchen-erst-an-der-naechsten-truhe.md) | Tagesstufen der Leiter werden erst an der nächsten Truhe gebucht | Verbesserung | `idee` | P3 | — | backend | — |
 
 <details>
-<summary>Abgenommen (791)</summary>
+<summary>Abgenommen (792)</summary>
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -195,6 +195,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-12](B-12-uebungen-kuratieren.md) | Geteilte Übungen bewerten und kuratieren | Wunsch | `abgenommen` | P3 | M | beides | Migration |
 | [B-120](B-120-waechter-anonym-heisst-gedrosselt.md) | „Anonym heißt gedrosselt" hängt an Disziplin, nicht an einem Tor | Aufräumen | `abgenommen` | P3 | XS | backend | — |
 | [B-1203](B-1203-vater-streicht-eine-tagesaufgabe.md) | Der Vater streicht eine nicht begonnene Tagesaufgabe | Wunsch | `abgenommen` | P1 | M | beides | Migration |
+| [B-1204](B-1204-vater-legt-eine-tagesaufgabe-dazu.md) | Der Vater legt eine eigene Tagesaufgabe dazu | Wunsch | `abgenommen` | P1 | M | beides | Migration |
 | [B-1206](B-1206-sohn-sieht-begruendung-und-eigene-kurve.md) | Der Sohn liest die Begründung an der Aufgabe und seine eigene Kurve | Wunsch | `abgenommen` | P1 | M | beides | — |
 | [B-121](B-121-platzhalter-und-paging-tore.md) | Platzhalter-Rot-Liste und Paging-Tor aus B-101 | Aufräumen | `abgenommen` | P3 | S | backend | — |
 | [B-122](B-122-top-level-listen-bekommen-paging.md) | Sechs Top-Level-Sammlungen bekommen ein optionales `skip`/`take` | Wunsch | `abgenommen` | P3 | S | backend | — |
@@ -972,7 +973,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 
 ### Nach der Abnahme entgangen (249)
 
-**Nachgeschaut: 679 von 791 abgenommenen** — und in 214 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 112 sind **unbeobachtet**, nicht sauber.
+**Nachgeschaut: 679 von 792 abgenommenen** — und in 214 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 113 sind **unbeobachtet**, nicht sauber.
 
 | Defekt | Titel | Entgangen bei | Stufe |
 | --- | --- | --- | --- |
@@ -1227,7 +1228,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-993](B-993-leerzeichen-um-den-schraegstrich.md) | Ein Leerzeichen am Schrägstrich kostet die Karte | [B-626] | `abgenommen` |
 
 <details>
-<summary>Nie nachgeschaut (112) — Arbeitsvorrat der Nachschau</summary>
+<summary>Nie nachgeschaut (113) — Arbeitsvorrat der Nachschau</summary>
 
 Abgenommen, aber nach der Abnahme nie wieder angesehen. Wer hier einen Blick tut, setzt
 danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst zählt der Blick nicht.
@@ -1247,6 +1248,7 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-1150](B-1150-turm-missionstest-faellt-datumsabhaengig.md) | `TowerGameCollectTests.SpielAufgaben_WerdenAmLaufendeUeberDieMissionenAbgerechnet` fällt seit dem 2026-11-29 |
 | [B-1158](B-1158-wissens-prozent-je-vokabel.md) | Wissens-Prozent je Vokabel: wie wertig ist das Wissen? |
 | [B-1159](B-1159-turmspiel-turm-verbessern-durch-schreiben.md) | Turmspiel: ein Turm wird erst besser, wenn seine Vokabeln aufgeschrieben wurden |
+| [B-1204](B-1204-vater-legt-eine-tagesaufgabe-dazu.md) | Der Vater legt eine eigene Tagesaufgabe dazu |
 | [B-1221](B-1221-birkenbihl-verankern-faltet-nicht.md) | Birkenbihl-Verankern legt Dubletten an (Großschreibung, Artikel) |
 | [B-1222](B-1222-vokabel-batch-patch-halb-angewendet.md) | `PATCH creator/vocabulary/batch` speichert einen abgewiesenen Eintrag halb mit |
 | [B-1243](B-1243-birkenbihl-editor-vertragstypen.md) | Birkenbihl-Editor: Satz- und Config-Typen aus dem Vertrag statt von Hand |
@@ -1469,6 +1471,7 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-178](B-178-katalogtext-verspricht-mehr-als-der-server-erlaubt.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…" |
 | [B-180](B-180-zusicherung-haengt-an-scheduling-statt-am-gate.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-182](B-182-reichweite-nur-am-patch-festgenagelt.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
+| [B-1820](B-1820-vater-aufgabe-ohne-woerter.md) | `idee` | `unverifiziert: true` |
 | [B-187](B-187-unitform-verliert-seine-bestaetigung.md) | `abgenommen` | Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung" |
 | [B-188](B-188-wizard-verschweigt-drei-weitere-ausfaelle.md) | `abgenommen` | Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung" |
 | [B-200](B-200-drei-stumme-erfolgspfade.md) | `abgenommen` | Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung" |

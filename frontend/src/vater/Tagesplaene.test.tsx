@@ -4,7 +4,9 @@ import { ApiError, api } from "../lib/api";
 import { AuthProvider } from "../lib/auth";
 import type { ChildResponse, DailyPlan } from "../lib/types";
 import { LeitplankenSection } from "./ChildCarePanels";
-import { TagesplanerSection, planWirkung, planerSchalterHinweis, stichtagBestaetigt } from "./Tagesplaene";
+import { TagesplanerSection, dazugelegtVon, dosisText, planWirkung, planerSchalterHinweis, spaetFrage, sperrGrund, stichtagBestaetigt } from "./Tagesplaene";
+import { heuteImLerntag } from "../lib/datum";
+import type { DailyTaskCandidates } from "../lib/types";
 
 /*
  * B-734: der Tagesplaner im Vater-Web. Geplant wird am Server; hier steht, dass der Schalter nur mit Leitplanken schaltet,
@@ -27,7 +29,7 @@ const plan: DailyPlan = {
   tasks: [{
     planPositionId: 7, exerciseId: 9, exerciseTitle: "Unité 5", subjectId: 1, subjectName: "Französisch", order: 1,
     dueReviews: 3, newWords: 2, stage: null, reason: "3 fällige Wiederholungen; 2 neue Wörter (Boden 2, noch kein Tempo)",
-    id: 11, struckAt: null, strikable: false,
+    id: 11, struckAt: null, strikable: false, addedByAdultId: null, addedByName: null, addedByYou: false,
   }],
 };
 
@@ -273,5 +275,142 @@ describe("Streichen einer Tagesaufgabe (B-1203 AK 6)", () => {
     fireEvent.click((await screen.findByRole("row", { name: /Offen/ })).querySelector("button")!);
     await act(async () => {});
     expect(streichen).not.toHaveBeenCalled();
+  });
+});
+
+describe("Eigene Aufgabe dazulegen (B-1204 AK 9)", () => {
+  afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+  const heute: DailyPlan = { ...plan, day: heuteImLerntag(), mode: "Enforced", tasks: [{ ...plan.tasks[0], strikable: true }] };
+  const scharf = () => kind({ ...gesetzt, plannerMode: "Enforced", plannerSince: "2026-11-25" });
+  const vorschau = (extra: Partial<DailyTaskCandidates> = {}): DailyTaskCandidates => ({
+    day: heuteImLerntag(), newWordsLeft: 0, confirmLate: false, hoursLeft: 9, penaltyCoins: 5,
+    positions: [
+      { planPositionId: 7, exerciseId: 9, exerciseTitle: "Unité 5", subjectId: 1, subjectName: "Französisch", dueReviews: 3,
+        newWords: 0, selectable: false, blocked: "task_exists_for_position" },
+      { planPositionId: 8, exerciseId: 10, exerciseTitle: "Unit 2", subjectId: 2, subjectName: "Englisch", dueReviews: 3,
+        newWords: 0, selectable: true, blocked: null },
+      { planPositionId: 9, exerciseId: 11, exerciseTitle: "Lektion 4", subjectId: 3, subjectName: "Latein", dueReviews: 0,
+        newWords: 0, selectable: false, blocked: "task_has_nothing_to_do" },
+    ],
+    ...extra,
+  });
+  const neu: DailyPlan["tasks"][number] = {
+    ...plan.tasks[0], id: 12, planPositionId: 8, order: 2, exerciseTitle: "Unit 2", addedByAdultId: 1, addedByName: "Papa", addedByYou: true,
+  };
+
+  async function oeffnen(v: DailyTaskCandidates) {
+    const liste = vi.spyOn(api, "childDailyPlans").mockResolvedValue([heute]);
+    vi.spyOn(api, "childMissingDailyPlans").mockResolvedValue([]);
+    const lesen = vi.spyOn(api, "dailyTaskCandidates").mockResolvedValue(v);
+    render(<AuthProvider><TagesplanerSection child={scharf()} onSaved={vi.fn()} /></AuthProvider>);
+    fireEvent.click(await screen.findByRole("button", { name: "Eigene Aufgabe dazulegen" }));
+    await act(async () => {});
+    return { liste, lesen };
+  }
+
+  // Rot, wenn die Vorschau die Dosis falsch zählt oder ein Code ohne Satz durchrutscht.
+  it("beschreibt Dosis, Sperrgrund und Vermerk in Worten", () => {
+    expect(dosisText({ dueReviews: 3, newWords: 0 })).toBe("3 Wiederholungen, 0 neu");
+    expect(dosisText({ dueReviews: 1, newWords: 2 })).toBe("1 Wiederholung, 2 neu");
+    expect(sperrGrund("task_exists_for_position")).toMatch(/schon eine Aufgabe/);
+    expect(sperrGrund("task_has_nothing_to_do")).toMatch(/nichts zu tun/);
+    expect(dazugelegtVon({ addedByAdultId: null, addedByName: null, addedByYou: false })).toBeNull();
+    expect(dazugelegtVon({ addedByAdultId: 1, addedByName: "Papa", addedByYou: true })).toBe("von dir dazugelegt");
+    expect(dazugelegtVon({ addedByAdultId: 5, addedByName: "Mama", addedByYou: false })).toBe("von Mama dazugelegt");
+  });
+
+  // Rot, wenn die Spätfrage Restzeit oder Malus wegließe oder einen Malus nennt, wo keiner gilt.
+  it("nennt in der Spätfrage Restzeit und Malus", () => {
+    const text = spaetFrage({ hoursLeft: 4, penaltyCoins: 5 }, "Friedrich", "Unit 2");
+    expect(text).toContain("noch 4 Stunden");
+    expect(text).toContain("5 Münzen");
+    expect(spaetFrage({ hoursLeft: 1, penaltyCoins: 0 }, "Friedrich", "Unit 2")).toMatch(/noch 1 Stunde\b.*keinen Malus/);
+  });
+
+  // Rot, wenn eine gesperrte Position wählbar wäre oder der Knopf ohne Wahl schickte.
+  it("graut gesperrte Positionen aus und schickt nur eine wählbare", async () => {
+    await oeffnen(vorschau());
+    const radios = screen.getAllByRole("radio") as HTMLInputElement[];
+    expect(radios.map((r) => r.disabled)).toEqual([true, false, true]);
+    expect(screen.getByText(/Unité 5 – 3 Wiederholungen, 0 neu/).textContent).toMatch(/schon eine Aufgabe/);
+    const knopf = screen.getByRole("button", { name: "Zum heutigen Plan dazulegen" }) as HTMLButtonElement;
+    expect(knopf.disabled).toBe(true);
+    fireEvent.click(radios[1]);
+    expect(knopf.disabled).toBe(false);
+  });
+
+  // Rot, wenn das Dazulegen eine andere Position schickte, vor 18 Uhr nachfragte oder Plan und Auswahl danach nicht neu läse
+  // (gemessen am Angezeigten: nach dem Dazulegen meldet der Server „Unit 2“ gesperrt).
+  it("legt die gewählte Position dazu und liest Plan und Auswahl neu", async () => {
+    const frage = vi.fn(() => true);
+    vi.stubGlobal("confirm", frage);
+    const { liste, lesen } = await oeffnen(vorschau());
+    const danach = vorschau();
+    danach.positions[1] = { ...danach.positions[1], selectable: false, blocked: "task_exists_for_position" };
+    lesen.mockResolvedValue(danach);
+    const dazu = vi.spyOn(api, "addDailyTask").mockResolvedValue(neu);
+    fireEvent.click(screen.getAllByRole("radio")[1]);
+    const gelesenPlan = liste.mock.calls.length;
+    fireEvent.click(screen.getByRole("button", { name: "Zum heutigen Plan dazulegen" }));
+    await act(async () => {});
+    expect(frage).not.toHaveBeenCalled();
+    expect(dazu).toHaveBeenCalledWith(4, 8);
+    expect(liste.mock.calls.length).toBeGreaterThan(gelesenPlan);
+    expect((screen.getAllByRole("radio")[1] as HTMLInputElement).disabled).toBe(true);
+    expect(screen.getByText("„Unit 2“ dazugelegt.")).toBeTruthy();
+  });
+
+  // Rot, wenn die Auswahl nach einem Streichen daneben veraltet bliebe: das „Streichen und wieder dazulegen“ (Entscheidung 5)
+  // wäre dann bis zum Neuöffnen gesperrt.
+  it("gibt eine gestrichene Position in der offenen Auswahl frei", async () => {
+    vi.stubGlobal("confirm", () => true);
+    const gestrichen: DailyPlan = { ...heute, tasks: [{ ...heute.tasks[0], struckAt: "2026-12-12T10:00:00Z", strikable: false }] };
+    vi.spyOn(api, "childDailyPlans").mockResolvedValueOnce([heute]).mockResolvedValue([gestrichen]);
+    vi.spyOn(api, "childMissingDailyPlans").mockResolvedValue([]);
+    const frei = vorschau();
+    frei.positions[0] = { ...frei.positions[0], selectable: true, blocked: null };
+    vi.spyOn(api, "dailyTaskCandidates").mockResolvedValueOnce(vorschau()).mockResolvedValue(frei);
+    vi.spyOn(api, "strikeDailyTask").mockResolvedValue(undefined);
+    render(<AuthProvider><TagesplanerSection child={scharf()} onSaved={vi.fn()} /></AuthProvider>);
+    fireEvent.click(await screen.findByRole("button", { name: "Eigene Aufgabe dazulegen" }));
+    await act(async () => {});
+    expect((screen.getAllByRole("radio")[0] as HTMLInputElement).disabled).toBe(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "„Unité 5“ streichen" }));
+    await act(async () => {});
+    await act(async () => {});
+    expect((screen.getAllByRole("radio")[0] as HTMLInputElement).disabled).toBe(false);
+  });
+
+  // Rot, wenn ab 18 Uhr nicht nachgefragt würde, die Frage den Stand vom Öffnen des Panels läse (geöffnet 17:55, geklickt
+  // 18:05) oder ein „Abbrechen“ trotzdem dazulegte.
+  it("fragt ab 18 Uhr nach und legt nach Abbrechen nichts dazu", async () => {
+    const frage = vi.fn(() => false);
+    vi.stubGlobal("confirm", frage);
+    const { lesen } = await oeffnen(vorschau());
+    lesen.mockResolvedValue(vorschau({ confirmLate: true, hoursLeft: 3 }));
+    const dazu = vi.spyOn(api, "addDailyTask").mockResolvedValue(neu);
+    fireEvent.click(screen.getAllByRole("radio")[1]);
+    fireEvent.click(screen.getByRole("button", { name: "Zum heutigen Plan dazulegen" }));
+    await act(async () => {});
+    expect(frage).toHaveBeenCalledWith(expect.stringContaining("noch 3 Stunden"));
+    expect(dazu).not.toHaveBeenCalled();
+  });
+
+  // Rot, wenn die Tabelle den Vermerk der dazugelegten Aufgabe nicht zeigte.
+  it("zeigt in der Liste, wer dazugelegt hat", async () => {
+    vi.spyOn(api, "childDailyPlans").mockResolvedValue([{ ...heute, tasks: [heute.tasks[0], { ...neu, addedByYou: false, addedByName: "Mama" }] }]);
+    vi.spyOn(api, "childMissingDailyPlans").mockResolvedValue([]);
+    render(<AuthProvider><TagesplanerSection child={scharf()} onSaved={vi.fn()} /></AuthProvider>);
+    expect((await screen.findByRole("row", { name: /Unit 2/ })).textContent).toMatch(/von Mama dazugelegt/);
+  });
+
+  // Rot, wenn das Panel an einem Plan stünde, zu dem der Server nichts annimmt (Schattenplan, anderer Tag).
+  it("bietet das Dazulegen nur am heutigen scharfen Plan an", async () => {
+    vi.spyOn(api, "childDailyPlans").mockResolvedValue([{ ...heute, mode: "Shadow" }, { ...heute, day: "2026-11-30" }]);
+    vi.spyOn(api, "childMissingDailyPlans").mockResolvedValue([]);
+    render(<AuthProvider><TagesplanerSection child={scharf()} onSaved={vi.fn()} /></AuthProvider>);
+    await screen.findAllByRole("table");
+    expect(screen.queryByRole("button", { name: "Eigene Aufgabe dazulegen" })).toBeNull();
   });
 });

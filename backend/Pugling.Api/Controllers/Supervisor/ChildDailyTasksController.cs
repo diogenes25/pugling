@@ -1,8 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Pugling.Api.Auth;
-using Microsoft.EntityFrameworkCore;
-using Pugling.Api.Data;
 using Pugling.Api.Errors;
 
 namespace Pugling.Api.Controllers.Supervisor;
@@ -18,7 +16,7 @@ namespace Pugling.Api.Controllers.Supervisor;
 [Produces("application/json")]
 [Authorize(Roles = Roles.Supervisor)]
 [ServiceFilter(typeof(ChildOwnershipFilter))]
-public class ChildDailyTasksController(DailyTaskStrikeService strike, DailyTaskAddService add, PuglingDbContext db) : ControllerBase
+public class ChildDailyTasksController(DailyTaskStrikeService strike, DailyTaskAddService add) : ControllerBase
 {
     /// <summary>
     /// The positions the supervisor may add to the child's enforced plan of today, each with the dose the planner would give it - due
@@ -64,13 +62,9 @@ public class ChildDailyTasksController(DailyTaskStrikeService strike, DailyTaskA
                     "The task would have neither due reviews nor new words today."),
                 var other => throw new InvalidOperationException($"Unknown refusal {other}."),
             };
-        var subject = task.SubjectId is { } sid
-            ? await db.Subjects.AsNoTracking().Where(s => s.Id == sid).Select(s => s.Name).FirstOrDefaultAsync(ct) ?? ""
-            : "";
-        var name = await db.Adults.AsNoTracking().Where(a => a.Id == adultId).Select(a => a.Name).FirstOrDefaultAsync(ct);
         var strikable = await strike.StrikableAsync(childId, [task.Id], ct);
         return StatusCode(StatusCodes.Status201Created,
-            ChildDailyPlansController.MapTask(task, subject, name, strikable.Contains(task.Id), adultId));
+            ChildDailyPlansController.MapTask(task, result.SubjectName, result.AdultName, strikable.Contains(task.Id), adultId));
     }
 
     /// <summary>

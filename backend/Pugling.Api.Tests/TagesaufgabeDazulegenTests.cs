@@ -149,9 +149,9 @@ public class TagesaufgabeDazulegenTests : IClassFixture<LerntageWebAppFactory>
 
     /// <summary>
     /// AK 4: the new words come only from what the ceiling leaves after the tasks in force. With 1 of 2 spent B gets 1; with both spent
-    /// B (fresh, nothing due) has nothing to do - 409 task_has_nothing_to_do, no row; once B's words are introduced and due it is
-    /// added with its 2 reviews and 0 new words ("budget used up, reviews only"). Red if the rest is not subtracted, the empty task is
-    /// stored, or due reviews are capped by the ceiling.
+    /// B (fresh, nothing due) has nothing to do - 409 task_has_nothing_to_do, no row; once one of B's two words is introduced and due,
+    /// B is added with that 1 review and 0 new words although its other word is still new ("budget used up, reviews only"). Red if the
+    /// rest is not subtracted (here: 1 new word), the empty task is stored, or due reviews are capped by the ceiling.
     /// </summary>
     [Fact]
     public async Task Neue_Woerter_nur_aus_dem_Rest_der_Obergrenze()
@@ -166,9 +166,18 @@ public class TagesaufgabeDazulegenTests : IClassFixture<LerntageWebAppFactory>
         await AssertCodeAsync(await AddAsync(full, full.B), HttpStatusCode.Conflict, "task_has_nothing_to_do");
         Assert.Equal(1, Read(db => db.DailyTasks.Count(t => t.DailyPlanId == full.DayPlanId)));
 
-        TestApi.MarkIntroduced(factory, full.B);
+        // One of B's two words met yesterday and due today; the other stays new, so only the used-up ceiling keeps it out.
+        Write(db => db.PositionItemProgress.Add(new PositionItemProgress
+        {
+            PlanPositionId = full.B,
+            ExerciseId = TestApi.ExerciseOf(db, full.B),
+            ItemIndex = 0,
+            IntroducedAt = Today.AddDays(-1),
+            ImprintedAt = Today.AddDays(-1),
+            Box = TestApi.ClimbedBox,
+        }));
         var reviews = await CreatedAsync(await AddAsync(full, full.B));
-        Assert.Equal((2, 0), (reviews.GetProperty("dueReviews").GetInt32(), reviews.GetProperty("newWords").GetInt32()));
+        Assert.Equal((1, 0), (reviews.GetProperty("dueReviews").GetInt32(), reviews.GetProperty("newWords").GetInt32()));
     }
 
     /// <summary>

@@ -1,7 +1,7 @@
 import type {
   AchievementDef, UpdateAchievementDto, AchievementLadderStatus, AchievementStatus, AnswerDto, CategoryResponse, ChildResponse, CreateAchievementDto,
   CreateChildDto, CreateExercisePayload, CreateKlassenarbeitDto, CreateMissionDto, CreatePlanDto, CreateVocabularyDto,
-  UpdateChildDto, SupervisorLink, SupervisorRelation, TimetableEntry, TimetableImport, CreateTimetableEntryDto, SchoolAccount, SetSchoolAccountDto, SchoolHomework, SchoolHomeworkCheck, SchoolHomeworkImport, Homework, CreateHomeworkDto, ChildPause, CreateChildPauseDto, DailyEvaluation, DailyPlan, PlannerCutoff, EvaluationProfile, ProblemWord,
+  UpdateChildDto, SupervisorLink, SupervisorRelation, TimetableEntry, TimetableImport, CreateTimetableEntryDto, SchoolAccount, SetSchoolAccountDto, SchoolHomework, SchoolHomeworkCheck, SchoolHomeworkImport, Homework, CreateHomeworkDto, ChildPause, CreateChildPauseDto, DailyEvaluation, DailyPlan, DailyTask, DailyTaskCandidates, PlannerCutoff, EvaluationProfile, ProblemWord,
   ClozeResponse, CreateClozeDto, UpdateClozeDto,
   ExerciseGrant, ExerciseRating, GrantPermission,
   CreateFeedbackDto, ExerciseFeedbackSummary, FeedbackEntry, FeedbackNotice, FeedbackReceipt,
@@ -327,7 +327,9 @@ const GERMAN_PROBLEM_TEXT: Record<string, string> = {
   task_started: "Diese Aufgabe hat das Kind heute schon angefangen – sie bleibt im Plan.",
   task_not_today: "Nur Aufgaben des heutigen Plans lassen sich streichen.",
   task_struck: "Diese Aufgabe ist schon gestrichen.",
-  task_not_enforced: "Ein Schattenplan wirkt nicht – gestrichen wird nur im wirksamen Plan.",
+  task_not_enforced: "Ein Schattenplan wirkt nicht – eingreifen lässt sich nur im wirksamen Plan von heute.",
+  task_exists_for_position: "Diese Position hat heute schon eine gültige Aufgabe.",
+  task_has_nothing_to_do: "Heute gäbe es dort weder fällige Wiederholungen noch neue Wörter – die Aufgabe hätte nichts zu tun.",
   purchase_not_open: "Dieser Kauf ist schon storniert.",
   activation_not_pending: "Diese Anfrage ist schon beantwortet.",
   // B-767: ein zweiter Betreuer urteilt über eine Meldung, die schon als berechtigt gebucht ist – endgültig, kein Ausweg.
@@ -622,6 +624,11 @@ export const api = {
   // Eingriff (B-1203): streicht eine heutige, nicht begonnene Aufgabe; sie schuldet danach nichts mehr.
   strikeDailyTask: (childId: number, taskId: number) =>
     http<void>(`${V1}/supervisor/children/${childId}/daily-tasks/${taskId}`, "DELETE"),
+  // B-1204: was der Vater heute dazulegen kann (mit Dosis je Position), und das Dazulegen selbst.
+  dailyTaskCandidates: (childId: number) =>
+    http<DailyTaskCandidates>(`${V1}/supervisor/children/${childId}/daily-tasks/candidates`),
+  addDailyTask: (childId: number, planPositionId: number) =>
+    http<DailyTask>(`${V1}/supervisor/children/${childId}/daily-tasks`, "POST", { planPositionId }),
   childMissingDailyPlans: (childId: number) =>
     http<string[]>(`${V1}/supervisor/children/${childId}/daily-plans/missing`),
   childEvaluationProfile: (childId: number) =>

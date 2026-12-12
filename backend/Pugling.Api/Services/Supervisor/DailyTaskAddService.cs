@@ -22,8 +22,11 @@ public enum TaskAddRefusal
     NothingToDo,
 }
 
-/// <summary>The outcome of <see cref="DailyTaskAddService.AddAsync"/>: the refusal, or the added task.</summary>
-public sealed record TaskAddResult(TaskAddRefusal Refusal, DailyTask? Task = null);
+/// <summary>
+/// The outcome of <see cref="DailyTaskAddService.AddAsync"/>: the refusal, or the added task with the names its response shows (the
+/// subject's, empty without one, and the adding adult's).
+/// </summary>
+public sealed record TaskAddResult(TaskAddRefusal Refusal, DailyTask? Task = null, string SubjectName = "", string? AdultName = null);
 
 /// <summary>
 /// The supervisor's second intervention on the day planner (B-1204): adds a position of an active plan to today's enforced plan as a
@@ -126,7 +129,8 @@ public class DailyTaskAddService(PuglingDbContext db, DailyPlanner planner, Lear
         task.Reason = dose.Reason;
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
-        return new(TaskAddRefusal.None, task);
+        var subjectName = (await SubjectNamesAsync([candidate], ct)).GetValueOrDefault(candidate.SubjectId ?? 0, "");
+        return new(TaskAddRefusal.None, task, subjectName, adultName);
     }
 
     // Today's plan when it is enforced, made first if it is due; a shadow plan owes nothing, so nothing can be added to it.
