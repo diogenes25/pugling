@@ -30,28 +30,14 @@ const SUITES: Array[String] = [
 	"res://tests/test_hero_slide.gd",
 	"res://tests/test_position_list.gd",
 	"res://tests/test_carry_strength.gd",
+	"res://tests/test_model_tint.gd",
 ]
-
-
-## Counts the errors the engine logs (script errors included).
-class ErrorCount:
-	extends Logger
-
-	## Errors logged so far.
-	var errors: int = 0
-
-	func _log_error(_function: String, _file: String, _line: int, _code: String, _rationale: String, _editor_notify: bool,
-			_error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
-		errors += 1
-
-	func _log_message(_message: String, _error: bool) -> void:
-		pass
 
 
 func _initialize() -> void:
 	var cases := 0
 	var failed := 0
-	var log := ErrorCount.new()
+	var log := EngineErrors.new()
 	OS.add_logger(log)
 	for path: String in SUITES:
 		var script := load(path) as GDScript

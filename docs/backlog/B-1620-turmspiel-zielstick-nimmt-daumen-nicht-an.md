@@ -12,7 +12,7 @@ quelle: Chat mit dem Vater, 2026-12-10 (Turmspiel-Wünsche)
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
-nachgeschaut: ""
+nachgeschaut: "2026-12-12"
 wartet_auf: ""
 ---
 
@@ -109,3 +109,4 @@ Ein abgewiesener Daumen ist für das Kind unsichtbar: kein Ring, kein Schuss, ke
   `zielstick … Knopf`. Nicht am Gerät: die Übernahme durch einen zweiten Finger (`adb input` kann kein Multitouch) –
   nur Regeltest; bleibt für die nächste Handy-Runde mit dem Vater. Befund: Knöpfe ragen bei 1600 Breite in die linke
   Hälfte → [B-1625](B-1625-turmspiel-knoepfe-ragen-in-die-linke-haelfte.md) (Frage).
+- **2026-12-12** (Nachtlauf d, Nachschau Retro Sprint 240) — Behauptung Regeltests 148/0 gegen 515597ff nachgerechnet (150/0 = 148 + 2 aus B-1622); die 7 Proben stehen in rote_probe.sh:97-103; Behauptung smoke_screens 0 war ohne Engine-Zählung – 1 verdeckter Fehler, aber aus den Skins (Etappe 4), nicht aus B-1620 → kein Entgangen.

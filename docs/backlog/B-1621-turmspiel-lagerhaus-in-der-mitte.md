@@ -11,7 +11,7 @@ vertragsbruch: nein
 quelle: Chat mit dem Vater, 2026-12-10 (Turmspiel-Wünsche)
 grund: ""
 ersetzt_durch: []
-nachgeschaut: ""
+nachgeschaut: "2026-12-12"
 wartet_auf: ""
 ---
 
@@ -95,3 +95,4 @@ länger als fallen gelassene.
   herausgenommen. Schild „Lager 0/4“ über dem Zelt auf `8e1bb81f` gesehen. Befunde:
   [B-1626](B-1626-turmspiel-lagerschild-auf-tragkraft-leiste.md) (Wortschild auf der Tragkraft-Leiste),
   [B-1628](B-1628-turmspiel-lager-flussfurt-dicht-am-turm.md) (Flussfurt: Lager dicht am Turm, Frage).
+- **2026-12-12** (Nachtlauf d, Nachschau Retro Sprint 240) — AK 5 (Schild über dem Zelt) gegen smoke_level.gd:735-739 gelesen und im Lauf 16:16 grün gesehen (0 Abweichungen, 0 Engine-Fehler); B-1626 war vor der Abnahme gefunden (kein Entgangen).

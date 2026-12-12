@@ -15,23 +15,8 @@ var _failed: int = 0
 var _closed: Array[Dictionary] = []
 ## The mask lives on a canvas layer like in the level (level.tscn "Ui"): under a plain node its anchors find no frame.
 var _ui := CanvasLayer.new()
-var _errors := ErrorCount.new()
+var _errors := EngineErrors.new()
 
-
-## Counts the errors the engine logs: a script error aborts a step before its checks, which would otherwise end the
-## run green with "0 Abweichungen" (seen on the first run of this smoke).
-class ErrorCount:
-	extends Logger
-
-	## Errors logged so far.
-	var errors: int = 0
-
-	func _log_error(_function: String, _file: String, _line: int, _code: String, _rationale: String, _editor_notify: bool,
-			_error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
-		errors += 1
-
-	func _log_message(_message: String, _error: bool) -> void:
-		pass
 
 
 func _ready() -> void:

@@ -14,10 +14,12 @@ const SETTINGS_FILE: String = "user://settings-smoke.cfg"
 var _main: Control
 var _fake := FakeApi.new()
 var _failed: int = 0
+var _errors := EngineErrors.new()
 
 
 func _ready() -> void:
 	get_tree().create_timer(WATCHDOG_SECONDS, true, false, true).timeout.connect(_give_up)
+	OS.add_logger(_errors)
 	Settings.file = SETTINGS_FILE
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SETTINGS_FILE))
 	add_child(_fake)
@@ -310,6 +312,7 @@ Lichtung  ›]", "[Einstellungen]"])
 	_expect("abmelden", ["Vokabel-Türme", "[Anmelden]"])
 	_check(Settings.pin() == "" and UiDriver.find_button(_main, "Zurück") == null, "Abmelden vergisst die PIN")
 
+	_check(_errors.errors == 0, "die Engine meldet keine Fehler (%d)" % _errors.errors)
 	Log.line("bild fertig, %d Abweichungen; Zurück auf dem Login beendet die App" % _failed)
 	if _failed > 0:
 		get_tree().quit(1)

@@ -105,6 +105,8 @@ test_a_run_starts_with_one_word_and_steps_up_at_fifty_two_hundred_and_five_hundr
 test_he_never_carries_more_than_four_words|core/carry_strength.gd|s/return 1 + Balance.CARRY_STEPS.size()/return 2 + Balance.CARRY_STEPS.size()/
 test_adding_kill_points_reports_each_new_step_once|core/carry_strength.gd|s/return words() > before/return words() >= before/
 test_the_progress_runs_from_the_last_step_to_the_next|core/carry_strength.gd|s/var from := 0 if words() == 1 else Balance.CARRY_STEPS\[words() - 2\]/var from := 0/
+test_the_same_material_and_colour_share_one_tinted_copy|world/models.gd|s/^\tif not _tints.has(key):$/\tif not _tints.has(key) or true:/
+test_a_colour_brighter_than_white_gets_its_own_copy|world/models.gd|s/var_to_str(color)\]/color.to_html()]/
 '
 
 run_tests() {

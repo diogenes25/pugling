@@ -16,6 +16,7 @@ class Part:
 
 static var _scenes: Dictionary[String, PackedScene] = {}
 static var _parts: Dictionary[String, Array] = {}
+static var _tints: Dictionary[String, BaseMaterial3D] = {}
 
 
 ## A scenery model from the hexagon pack, by file name without extension.
@@ -74,7 +75,9 @@ static func keep_only(root: Node, keep: Array[String]) -> void:
 		mesh.visible = shown
 
 
-## Colours a model: every surface gets its own copy of its material, multiplied by [param color].
+## Colours a model: every surface gets a tinted copy of its material, multiplied by [param color]. The copy is shared
+## by every model with the same material and colour, so nobody may change it afterwards (a hit flash would colour
+## every skeleton of that kind).
 static func tint(root: Node, color: Color) -> void:
 	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
@@ -84,9 +87,20 @@ static func tint(root: Node, color: Color) -> void:
 			var material := mesh.get_active_material(surface) as BaseMaterial3D
 			if material == null:
 				continue
-			var own := material.duplicate() as BaseMaterial3D
-			own.albedo_color = material.albedo_color * color
-			mesh.set_surface_override_material(surface, own)
+			mesh.set_surface_override_material(surface, _tinted(material, color))
+
+
+## One tinted copy per material and colour, kept for the whole session. A copy owned by the mesh alone died with
+## it, before the renderer had dropped the instance that still named it: freeing a tinted hero logged
+## 'Parameter "material" is null' (B-1627). The same tint on the next hero reuses the copy instead of making another.
+static func _tinted(material: BaseMaterial3D, color: Color) -> BaseMaterial3D:
+	# The exact colour, not to_html(): that clamps to 0..255 and would merge the gold knight's 1.25 with 1.0.
+	var key := "%d|%s" % [material.get_instance_id(), var_to_str(color)]
+	if not _tints.has(key):
+		var own := material.duplicate() as BaseMaterial3D
+		own.albedo_color = material.albedo_color * color
+		_tints[key] = own
+	return _tints[key]
 
 
 static func _load(path: String) -> PackedScene:

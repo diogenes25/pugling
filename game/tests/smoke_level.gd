@@ -40,23 +40,8 @@ var _next_hero_level: int = 1
 var _next_skin: HeroSkin
 ## The knight's clip at the moment he picked a word up (read then: a slow frame may outlast the gesture).
 var _picked_clip: String = ""
-var _errors := ErrorCount.new()
+var _errors := EngineErrors.new()
 
-
-## Counts the errors the engine logs: a script error aborts a step and skips its checks, which would otherwise end
-## the run green with "0 Abweichungen" (Sprint 203: a probe that did not compile ran green).
-class ErrorCount:
-	extends Logger
-
-	## Errors logged so far.
-	var errors: int = 0
-
-	func _log_error(_function: String, _file: String, _line: int, _code: String, _rationale: String, _editor_notify: bool,
-			_error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
-		errors += 1
-
-	func _log_message(_message: String, _error: bool) -> void:
-		pass
 
 
 func _ready() -> void:
