@@ -2717,6 +2717,90 @@ namespace Pugling.Api.Data.Migrations
                     b.ToTable("Praises");
                 });
 
+            modelBuilder.Entity("Pugling.Api.Models.ProbeCard", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Answered")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ContentHash")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ExerciseId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("GivenAnswer")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ItemIndex")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("RunId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Stage")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("WasCorrect")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExerciseId");
+
+                    b.HasIndex("RunId");
+
+                    b.ToTable("ProbeCards");
+                });
+
+            modelBuilder.Entity("Pugling.Api.Models.ProbeRun", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .IsConcurrencyToken()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("CorrectCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Cursor")
+                        .IsConcurrencyToken()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("GradedCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("KlassenarbeitId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KlassenarbeitId")
+                        .IsUnique()
+                        .HasFilter("[CompletedAt] IS NULL");
+
+                    b.HasIndex("KlassenarbeitId", "Day");
+
+                    b.ToTable("ProbeRuns");
+                });
+
             modelBuilder.Entity("Pugling.Api.Models.Publisher", b =>
                 {
                     b.Property<int>("Id")
@@ -5066,6 +5150,36 @@ namespace Pugling.Api.Data.Migrations
                     b.Navigation("Supervisor");
                 });
 
+            modelBuilder.Entity("Pugling.Api.Models.ProbeCard", b =>
+                {
+                    b.HasOne("Pugling.Api.Models.Exercise", "Exercise")
+                        .WithMany()
+                        .HasForeignKey("ExerciseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Pugling.Api.Models.ProbeRun", "Run")
+                        .WithMany("Cards")
+                        .HasForeignKey("RunId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Exercise");
+
+                    b.Navigation("Run");
+                });
+
+            modelBuilder.Entity("Pugling.Api.Models.ProbeRun", b =>
+                {
+                    b.HasOne("Pugling.Api.Models.Klassenarbeit", "Klassenarbeit")
+                        .WithMany()
+                        .HasForeignKey("KlassenarbeitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Klassenarbeit");
+                });
+
             modelBuilder.Entity("Pugling.Api.Models.Remark", b =>
                 {
                     b.HasOne("Pugling.Api.Models.Account", "Account")
@@ -5702,6 +5816,11 @@ namespace Pugling.Api.Data.Migrations
             modelBuilder.Entity("Pugling.Api.Models.PracticeSession", b =>
                 {
                     b.Navigation("Reviews");
+                });
+
+            modelBuilder.Entity("Pugling.Api.Models.ProbeRun", b =>
+                {
+                    b.Navigation("Cards");
                 });
 
             modelBuilder.Entity("Pugling.Api.Models.Remark", b =>

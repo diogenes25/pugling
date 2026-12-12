@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/ausformuliert, bereich/klassenarbeit, bereich/auswertung, rolle/student, rolle/supervisor]
+tags: [typ/story, status/verworfen, bereich/klassenarbeit, bereich/auswertung, rolle/student, rolle/supervisor]
 aliases: [Probeklausur, Notenprognose]
-status: ausformuliert
+status: verworfen
 prio: P2
 art: Wunsch
 groesse: ""
@@ -9,8 +9,8 @@ wo: ""
 migration: ""
 vertragsbruch: ""
 quelle: docs/knowunity-vergleich-plan.md#wo-knowunity-weiter-ist
-grund: ""
-ersetzt_durch: []
+grund: "geteilt am 2026-12-12 (Nachtlauf Spur c, Freigabe 3) – faktisch XL: Lauf im Server mit Migration, Kind-Oberfläche, Vater-Anzeige und Schlüssel je Klassenarbeit sind vier einzeln baubare Stücke. Entscheidungen leben hier und werden von den Teil-Stories zitiert"
+ersetzt_durch: [B-1750, B-1751, B-1752, B-1753]
 ---
 
 # B-249 · Eine Probeklausur über das Bündel einer Klassenarbeit, mit Notenprognose
@@ -104,3 +104,4 @@ wiederholbar, jede Runde neu gemischt; Prognose zählt nur die erste Runde je Ta
 - **2026-11-14** — Abgleich Backlog-Lauf: Ist-Stand bestätigt – kein Probeklausur-/Prognose-Endpunkt und kein Notenschlüssel (`KlassenarbeitEntities.cs:79-84` trägt nur `ScheduledDate`/`Grade`/`GradeComment`); Reihenfolge nach B-423 und B-248 gilt weiter.
 - **2026-11-15** — Prioritäts-Beleg von außen: RocketTutor meldet eine Probearbeit mit Punkten **und Note** zurück. Die Papier-Variante (Blatt drucken, Foto, Korrektur durch Vater bzw. Creator-Werkzeug) liegt als [B-582](B-582-probearbeit-auf-papier-mit-foto-korrektur.md) und baut auf dieser Story auf. Vergleich in `docs/rockettutor-vergleich-plan.md`. Keine Änderung an den Entscheidungen.
 - **2026-11-19** — ausformuliert (Vorbereitungslauf, Sonnet): Ist-Stand am Code gemessen. Befund: das Test-Modell ist je Position (`TestAttempt`, eine Übung je Order), ein Test über mehrere Übungen und ein Notenschlüssel fehlen ganz; die Bündel-Auflösung ist privat im Vater-Controller. Acht offene Punkte mit Empfehlung, keine Entscheidung getroffen; Spannung zwischen „jede Runde neu gemischt" und ehrlicher Prognose (Offener Punkt 3). Überschneidungen: B-248 (Voraussetzung), B-582 (verworfen, hängt an dieser Story), B-680/B-683 (Prognose-Eichung).
+- **2026-12-12** — Nachprüfung am Code (Nachtlauf Spur c): die Voraussetzung B-248 ist über B-750/751/752/757/758 vollständig `abgenommen`; Bündel-Auflösung geteilt (`Services/Shared/ClassTestBundle.cs:12`), Kind-Lesepfad da (`Controllers/Student/ChildClassTestsController.cs`), Notenschlüssel da (`GradeKey.cs`, B-740). Die Story trägt also, ist aber faktisch XL → geteilt in [B-1750](B-1750-probeklausur-lauf-im-backend.md) (Server), [B-1751](B-1751-probeklausur-beim-kind.md) (Kind), [B-1752](B-1752-probe-prognose-neben-der-note.md) (Vater, wartet auf die Frage „welche Zahl ist die Prognose“), [B-1753](B-1753-notenschluessel-je-klassenarbeit.md) (Schlüssel je Arbeit).
