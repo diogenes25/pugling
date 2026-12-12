@@ -100,8 +100,11 @@ export function Lernkarte({ karte, gesperrt, zuFrueh = () => false, onFertig, on
    */
   zuFrueh?: () => boolean;
   onFertig: (ergebnis: LernkartenErgebnis) => void;
-  /** B-643: die Karte eine Stufe leichter – der Aufrufer fragt den Server und reicht die neue Karte herein. */
-  onLeichter?: () => void;
+  /**
+   * B-643: die Karte eine Stufe leichter – der Aufrufer fragt den Server und reicht die neue Karte herein. B-1720: mit dem
+   * Knopf, der nach einem Fehlschlag den Fokus zurückbekommt.
+   */
+  onLeichter?: (knopf: HTMLElement) => void;
   /**
    * B-1544, Entscheidung 3: der Ausweg aus dem Abschreiben. Der Aufrufer schickt den Grund an die Betreuer (oder, in der
    * Ansicht als Kind, nirgends hin); erst wenn das gelingt, geht die Karte zum Erinnern. Fehlt er, gibt es keinen Ausweg.
@@ -221,7 +224,7 @@ export function Lernkarte({ karte, gesperrt, zuFrueh = () => false, onFertig, on
             platzhalter="" onAbschicken={onFertig} />
           <div className="lektion-fuss">
             {karte.canEase && onLeichter && (
-              <button type="button" className="btn ghost" disabled={gesperrt} onClick={() => { setErinnert(""); onLeichter(); }}>
+              <button type="button" className="btn ghost" disabled={gesperrt} onClick={(e) => { setErinnert(""); onLeichter(e.currentTarget); }}>
                 {t("lernkarte.easier")}
               </button>
             )}
@@ -244,7 +247,7 @@ export function Lernkarte({ karte, gesperrt, zuFrueh = () => false, onFertig, on
             onZeichen={(z) => einsetzen(erinnertFeld.current, erinnert, z, setErinnert)} />
           <button type="submit" className="btn lime" disabled={gesperrt || !erinnert.trim()}>{t("lernkarte.ok")}</button>
           {karte.canEase && onLeichter && (
-            <button type="button" className="btn ghost" disabled={gesperrt} onClick={() => { setErinnert(""); onLeichter(); }}>
+            <button type="button" className="btn ghost" disabled={gesperrt} onClick={(e) => { setErinnert(""); onLeichter(e.currentTarget); }}>
               {t("lernkarte.easier")}
             </button>
           )}

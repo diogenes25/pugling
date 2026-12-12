@@ -150,6 +150,23 @@ describe("Lernkarte – leichter schalten (B-643)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Später nochmal" }));
     expect(fertig).toHaveBeenCalledWith({ givenAnswer: null, gaveUp: true });
   });
+
+  // B-1720: scheitert das Leichterschalten, gibt der Aufrufer dem Knopf den Fokus zurück – er muss ihn kennen. Rot, wenn einer
+  // der beiden „Leichter“-Knöpfe (freies Feld, schon leichtere Form) ihn nicht durchreicht.
+  it("reicht den gedrückten Knopf an onLeichter, in beiden Formen", () => {
+    const leichter = vi.fn();
+    const { rerender } = render(<Lernkarte karte={{ ...KARTE, canEase: true }} gesperrt={false} onFertig={vi.fn()} onLeichter={leichter} />);
+    bisZumErinnern();
+    const frei = screen.getByRole("button", { name: "Mach's mir leichter" });
+    fireEvent.click(frei);
+    expect(leichter).toHaveBeenLastCalledWith(frei);
+
+    const kaesten = { ...KARTE, stage: 3, reveal: null, eased: true, canEase: true, answerLength: 4, answerPattern: "____" } as PracticeCard;
+    rerender(<Lernkarte karte={kaesten} gesperrt={false} onFertig={vi.fn()} onLeichter={leichter} />);
+    const leichtere = screen.getByRole("button", { name: "Mach's mir leichter" });
+    fireEvent.click(leichtere);
+    expect(leichter).toHaveBeenLastCalledWith(leichtere);
+  });
 });
 
 describe("Lernkarte – Sonderzeichen (B-661)", () => {
