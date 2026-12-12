@@ -103,6 +103,36 @@ public class ProbeKlausurTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         return await res.Content.ReadFromJsonAsync<JsonElement>();
     }
 
+    /// <summary>
+    /// Merge review 2026-12-12: the father deletes the class test while the child starts its round. The start reads the
+    /// test and stores the round under the write lock the delete takes (rule of B-1712/B-1713), so the round is stored first
+    /// and the delete then takes it along (200, 204). Red: the start reads outside the lock, the delete runs in between,
+    /// the insert meets the foreign key, and the double-tap fallback finds no round - a 500.
+    /// </summary>
+    [Fact]
+    public async Task Probe_Start_Neben_Klassenarbeit_Loeschen_Endet_Nie_Im_500()
+    {
+        var s = await SetupAsync();
+        await TagAsync(s, (await WordsAsync(s.Father)).Id);
+        var window = new DeleteInWriteWindow(
+            c => c.CommandText.Contains("FROM \"Klassenarbeiten\"", StringComparison.Ordinal),
+            () => s.Father.DeleteAsync($"/api/v1/supervisor/class-tests/{s.ClassTestId}"));
+        using var host = factory.WithWebHostBuilder(b =>
+            b.ConfigureServices(sc => sc.ConfigureDbContext<PuglingDbContext>(o => o.AddInterceptors(window))));
+        var child = host.CreateClient();
+        child.DefaultRequestHeaders.Authorization = s.Child.DefaultRequestHeaders.Authorization;
+
+        window.Armed = true;
+        var started = await child.PostAsync(Probes(s), null);
+        Assert.True(window.Deleting is not null, "the delete must have started inside the start request");
+        var deleted = await window.Deleting!;
+
+        Assert.True(started.StatusCode == HttpStatusCode.OK, $"start {started.StatusCode}: {await started.Content.ReadAsStringAsync()}");
+        Assert.True(deleted.StatusCode == HttpStatusCode.NoContent, $"{deleted.StatusCode}: {await deleted.Content.ReadAsStringAsync()}");
+        using var scope = factory.Services.CreateScope();
+        Assert.False(scope.ServiceProvider.GetRequiredService<PuglingDbContext>().ProbeRuns.Any(r => r.KlassenarbeitId == s.ClassTestId));
+    }
+
     [Fact]
     public async Task Probe_Fragt_Direkte_Und_Tag_Uebungen()
     {

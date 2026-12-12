@@ -325,6 +325,38 @@ public class StichtagTests : IClassFixture<LerntageWebAppFactory>
     /// on Thursday and Friday and no login has settled it; a key result on the word's mastery is reached but unpaid. After the cutoff
     /// the ledger holds both. Red if the cutoff does not settle penalties or objective rewards before deleting.
     /// </summary>
+    /// <summary>
+    /// Merge review 2026-12-12 (B-221): a ladder rung reached but not yet booked - right after the migration that is the
+    /// whole history - is booked before the reset empties the data its metric is computed from. A tower run that reached
+    /// wave 12 goes with its position; the rungs 5 and 10 of <c>TowerBestWave</c> stay. Red when the cutoff no longer books
+    /// the ladder first: no evaluation ran, the run is gone, and so are both rungs.
+    /// </summary>
+    [Fact]
+    public async Task Stichtag_bucht_erreichte_Leiterstufen_vorher()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var child = await SetupAsync(father);
+        var now = factory.Clock.GetUtcNow().UtcDateTime;
+        Write(db => db.TowerGameRuns.Add(new TowerGameRun
+        {
+            ChildId = child.Id,
+            PlanPositionId = child.PositionId,
+            Day = Today,
+            StartedAt = now,
+            LastBeatAt = now,
+            EndedAt = now,
+            Wave = 12,
+        }));
+        Assert.False(Read(db => db.LadderAwards.Any(l => l.ChildId == child.Id)));
+
+        await OkJsonAsync(await father.PostAsJsonAsync(child.Cutoff, new { confirmation = child.Name }));
+
+        Assert.False(Read(db => db.TowerGameRuns.Any(r => r.ChildId == child.Id)));
+        Assert.Equal([5, 10], Read(db => db.LadderAwards
+            .Where(l => l.ChildId == child.Id && l.Metric == ProgressMetric.TowerBestWave)
+            .Select(l => l.Threshold).OrderBy(t => t).ToArray()));
+    }
+
     [Fact]
     public async Task Stichtag_bucht_offene_Malus_und_Zielbelohnungen_vorher()
     {

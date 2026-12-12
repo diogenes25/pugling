@@ -12,7 +12,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 <!-- backlog-index:start -->
 <!-- Erzeugt von .claude/scripts/backlog-index.sh — nicht von Hand pflegen. -->
 
-### Offen (107)
+### Offen (112)
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -72,6 +72,8 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1744](B-1744-listenausfall-mit-platzhalter-daneben.md) | `ListenAusfall` oben, „Lade…“ und Inhalt daneben | Defekt | `idee` | P3 | — | frontend | — |
 | [B-1745](B-1745-fruehe-rueckgabe-kasten-faellt-bei-wiederholung.md) | Frühe Rückgabe: scheitert ein Nachladen, verschwindet der Kasten beim „Erneut laden“ | Defekt | `idee` | P3 | — | frontend | — |
 | [B-1754](B-1754-probe-knopf-nur-bei-pruefbarem-stoff.md) | Der Probe-Knopf erscheint nur, wenn der Server etwas abfragen kann | Defekt | `idee` | P3 | — | — | — |
+| [B-1771](B-1771-probe-meldet-falschen-code-wenn-uebung-geloescht.md) | Die Probeklausur meldet „schon beantwortet“, wenn eine Übung mitten in der Runde gelöscht wird | Defekt | `idee` | P3 | — | backend | — |
+| [B-1773](B-1773-kleine-feier-schneidet-meilenstein-ab.md) | Eine kleine Feier schneidet einen laufenden Meilenstein ab | Defekt | `idee` | P3 | — | frontend | — |
 | [B-1152](B-1152-platzhalter-art-franzoesisch-deutsch.md) | Gilt die falsche Platzhalter-Art auch im Französischen und Deutschen nicht als Schreibfehler? | Frage | `idee` | P3 | — | backend | — |
 | [B-1240](B-1240-gestrichen-von-dir-bei-mehreren-betreuern.md) | „von dir gestrichen“ stimmt bei mehreren Betreuern nicht | Frage | `idee` | P3 | — | beides | — |
 | [B-1481](B-1481-zielbonus-gesamt-und-punkte-im-plan.md) | Dieselbe Zahl, zwei Worte: „Zielbonus gesamt“ beim Vater, „Punkte im Plan“ beim Sohn | Frage | `idee` | P3 | — | frontend | — |
@@ -122,7 +124,10 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-991](B-991-besitz-platzhalter-sb-s-jds.md) | Der Besitz-Platzhalter „sb.'s“ / „jds.“ ist kein Platzhalter | Wunsch | `idee` | P3 | — | backend | — |
 | [B-992](B-992-buchstabensalat-legt-platzhalter.md) | Der Buchstabensalat legt die Buchstaben eines Platzhalters mit | Wunsch | `idee` | P3 | — | backend | — |
 | [B-649](B-649-uebersetzungssaetze-im-vokabelspeicher.md) | Übersetzungssätze im Vokabelspeicher | Aufräumen | `in-arbeit` | P3 | S | backend | — |
+| [B-1770](B-1770-probe-bucht-nichts-prueft-die-leiter-nicht.md) | Der Test „Probe bucht nichts“ sieht die Auszeichnungs-Leiter nicht | Aufräumen | `idee` | P3 | — | backend | — |
+| [B-1774](B-1774-runden-bildschirm-fehlerzustand-von-hand.md) | Probeklausur und Mischrunde bauen ihren Fehlerkasten von Hand und bieten nach einem gescheiterten Start keinen neuen Versuch | Aufräumen | `idee` | P3 | — | frontend | — |
 | [B-1153](B-1153-pflichtkalender-liest-ganze-malus-historie.md) | `DutyCalendar.ForChildAsync` liest die ganze Malus- und Tagesplan-Historie des Kindes | Verbesserung | `idee` | P3 | — | backend | — |
+| [B-1772](B-1772-tagesstufen-buchen-erst-an-der-naechsten-truhe.md) | Tagesstufen der Leiter werden erst an der nächsten Truhe gebucht | Verbesserung | `idee` | P3 | — | backend | — |
 
 <details>
 <summary>Abgenommen (788)</summary>
@@ -1441,6 +1446,7 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1721](B-1721-katex-tests-wackeln-unter-last.md) | `abgenommen` | Abschnitt „User Story" |
 | [B-1740](B-1740-lesefehler-arcade-uebersetzt.md) | `idee` | `unverifiziert: true` |
 | [B-1754](B-1754-probe-knopf-nur-bei-pruefbarem-stoff.md) | `idee` | `unverifiziert: true` |
+| [B-1772](B-1772-tagesstufen-buchen-erst-an-der-naechsten-truhe.md) | `idee` | `art` ist kein bekannter Wert |
 | [B-178](B-178-katalogtext-verspricht-mehr-als-der-server-erlaubt.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…" |
 | [B-180](B-180-zusicherung-haengt-an-scheduling-statt-am-gate.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-182](B-182-reichweite-nur-am-patch-festgenagelt.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |

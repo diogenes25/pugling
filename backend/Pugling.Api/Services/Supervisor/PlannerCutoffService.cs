@@ -24,13 +24,13 @@ public sealed record PlannerCutoffOutcome(PlannerCutoffRefusal Refusal, PlannerC
 /// The cutoff day (B-737): resets a child's learning state and study plans and switches its day planner to enforced, all in one
 /// transaction - a reset without the switch (or the switch without the reset) would let the enforced duty run beside the old
 /// plans. What the child earned stays: coins, gems, skins, shop purchases and the point ledger hold no reference to a plan or
-/// position, and the reward history (daily box, missions, achievements, paid tower trophy rewards, finished mixed reviews) stays readable. Tower runs
+/// position, and the reward history (daily box, missions, achievements, ladder rungs, paid tower trophy rewards, finished mixed reviews) stays readable. Tower runs
 /// go with their positions (database cascade): the trophy total and today's tower minutes start from zero, paid trophy steps are
 /// not paid again. Evaluation marks (<see cref="EvaluatedDay"/>) stay, so a closed day is not evaluated again from the emptied data. The streak starts anew
 /// because it is walked over the child's plans, which are gone.
 /// </summary>
 public class PlannerCutoffService(PuglingDbContext db, LearningDay learningDay, DailyPlanner planner, PositionProgressService progress,
-    ObjectiveRewardService objectiveRewards, ILogger<PlannerCutoffService> logger)
+    ObjectiveRewardService objectiveRewards, GamificationService gamification, ILogger<PlannerCutoffService> logger)
 {
     /// <summary>
     /// Runs the cutoff for the child, or refuses without changing anything. The caller has checked ownership. Deletes run as set
@@ -50,6 +50,9 @@ public class PlannerCutoffService(PuglingDbContext db, LearningDay learningDay, 
         // reached but not yet paid, would otherwise vanish with the positions and the learning state they are judged from.
         await progress.SettleClosedPeriodsAsync(childId, today, ct);
         await objectiveRewards.SettleAsync(childId, today, ct);
+        // Ladder rungs are booked lazily at the next write seam and shown as reached meanwhile; the reset below empties
+        // the data their metrics are computed from, so every reached rung is booked now (B-221).
+        await gamification.AwardWholeLadderAsync(childId, today, ct);
 
         PlannerCutoffResponse result;
         await using (var tx = await db.Database.BeginTransactionAsync(ct))

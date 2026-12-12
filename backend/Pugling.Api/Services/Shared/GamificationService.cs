@@ -84,6 +84,13 @@ public class GamificationService(PuglingDbContext db, MetricsService metrics, IL
         AwardLadderAsync(childId, today, AchievementLadder.DayMetrics, ct);
 
     /// <summary>
+    /// Books every reached rung of all metrics. For a write that is about to delete what the metrics are computed from
+    /// (the planner cutoff): a rung shown as reached but not yet booked would otherwise vanish with its data.
+    /// </summary>
+    public Task AwardWholeLadderAsync(int childId, DateOnly today, CancellationToken ct) =>
+        AwardLadderAsync(childId, today, AchievementLadder.Metrics, ct);
+
+    /// <summary>
     /// Books every rung of <paramref name="ladderMetrics"/> the child has reached and not yet got (B-221). A metric whose
     /// rungs are all booked is not computed again, so the ladder costs nothing once climbed. No ledger row: a rung pays
     /// no points.

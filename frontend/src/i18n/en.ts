@@ -742,6 +742,12 @@ export const en = {
       media_not_on_card: "This card has no picture.",
       feedback_reply_pending: "The answer comes once you have handed in the test for this exercise.",
       feedback_reply_changed: "The answer was just changed – read it again.",
+      // B-1750: the mock exam.
+      class_test_not_upcoming: "This class test is no longer coming up – you can only practise for one that is still ahead.",
+      probe_completed: "This mock exam has already been handed in.",
+      probe_out_of_order: "This question is already answered – the mock exam asks one question after another.",
+      probe_incomplete: "Some questions are still open – answer them all first, then hand in.",
+      probe_stale: "This mock exam is from yesterday. Start a new one from the class test.",
       cannot_ease: "This card can't be made any easier.",
       interest_wish_limit_reached: "You can't add any more interests of your own.",
       concurrency_conflict: "That clashed with another change and wasn't saved. Try again.",

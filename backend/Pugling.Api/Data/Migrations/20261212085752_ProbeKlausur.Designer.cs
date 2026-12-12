@@ -1927,6 +1927,33 @@ namespace Pugling.Api.Data.Migrations
                     b.ToTable("KlassenarbeitTags");
                 });
 
+            modelBuilder.Entity("Pugling.Api.Models.LadderAward", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ChildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("EarnedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Metric")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Threshold")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChildId", "Metric", "Threshold")
+                        .IsUnique();
+
+                    b.ToTable("LadderAwards");
+                });
+
             modelBuilder.Entity("Pugling.Api.Models.MediaAsset", b =>
                 {
                     b.Property<int>("Id")
@@ -4885,6 +4912,17 @@ namespace Pugling.Api.Data.Migrations
                     b.Navigation("Klassenarbeit");
 
                     b.Navigation("Tag");
+                });
+
+            modelBuilder.Entity("Pugling.Api.Models.LadderAward", b =>
+                {
+                    b.HasOne("Pugling.Api.Models.Child", "Child")
+                        .WithMany()
+                        .HasForeignKey("ChildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Child");
                 });
 
             modelBuilder.Entity("Pugling.Api.Models.MediaLink", b =>

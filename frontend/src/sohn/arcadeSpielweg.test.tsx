@@ -178,7 +178,9 @@ describe("Fehlermeldungen der Arcade", () => {
     // `daily_box_none` in `PROBLEM_KEYS` fehlt und das Kind den englischen Server-Satz liest.
     "extra_run_stale", "daily_box_none",
     // B-586: die Antwort des Vaters wartet auf den Test oder wurde ersetzt – rot, wenn ein Code in `PROBLEM_KEYS` fehlt.
-    "feedback_reply_pending", "feedback_reply_changed"])(
+    "feedback_reply_pending", "feedback_reply_changed",
+    // B-1750: die Sperren der Probeklausur – rot, wenn einer der fünf Codes in `PROBLEM_KEYS` fehlt.
+    "class_test_not_upcoming", "probe_completed", "probe_out_of_order", "probe_incomplete", "probe_stale"])(
     "sagen dem Kind %s in beiden Sprachen mit einem eigenen Satz", async (code) => {
       const blocked = new ApiError(409, "Technical server line.", "trace-5", code);
       const { result } = renderHook(() => useErrorMessage());

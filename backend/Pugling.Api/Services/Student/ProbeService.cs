@@ -64,6 +64,10 @@ public class ProbeService(PuglingDbContext db, ClassTestReadinessService readine
     public async Task<Outcome<ProbeRunResponse>> StartAsync(int childId, int classTestId, CancellationToken ct)
     {
         var today = learningDay.Today;
+        // The class test and its bundle are read and the round stored under the write lock a delete of the class test or
+        // of a bundled exercise takes (rule of B-1712/B-1713): read outside it, a delete in between would leave the insert
+        // to the foreign key, and the double-tap fallback below would end in a 500.
+        await using var writeLock = await db.Database.BeginTransactionAsync(ct);
         var test = await db.Klassenarbeiten.AsNoTracking().FirstOrDefaultAsync(k => k.Id == classTestId && k.ChildId == childId, ct);
         if (test is null) return Outcome<ProbeRunResponse>.Fail(ApiErrors.NotFound, "Class test not found.");
         // "Upcoming" has one definition, the countdown's: planned and dated today or later.
@@ -78,8 +82,12 @@ public class ProbeService(PuglingDbContext db, ClassTestReadinessService readine
         {
             var pool = await CandidatesAsync(classTestId, ct);
             if (pool.Count == 0)
+            {
+                // A stale round discarded above stays discarded, even though no new one can start.
+                await writeLock.CommitAsync(ct);
                 return Outcome<ProbeRunResponse>.Fail(ApiErrors.NoCheckableContent,
                     "The class test has no exercise with checkable questions to rehearse.");
+            }
 
             // "Every round newly shuffled" (B-249): a new draw and a new order per round.
             var drawn = pool.OrderBy(_ => Random.Shared.Next()).Take(Math.Max(1, options.Value.MaxQuestions)).ToList();
@@ -106,6 +114,7 @@ public class ProbeService(PuglingDbContext db, ClassTestReadinessService readine
             }
         }
 
+        await writeLock.CommitAsync(ct);
         return new Outcome<ProbeRunResponse>(await StateAsync(run, ct));
     }
 

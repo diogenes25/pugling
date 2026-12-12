@@ -783,6 +783,12 @@ export const de = {
       media_not_on_card: "Zu dieser Karte gibt es kein Bild.",
       feedback_reply_pending: "Die Antwort kommt, sobald du den Test zu dieser Übung abgegeben hast.",
       feedback_reply_changed: "Die Antwort wurde gerade geändert – lies sie noch einmal.",
+      // B-1750: die Probeklausur (Wortlaut wie `GERMAN_PROBLEM_TEXT`).
+      class_test_not_upcoming: "Diese Klassenarbeit steht nicht mehr an – proben kannst du nur eine, die noch kommt.",
+      probe_completed: "Diese Probeklausur ist schon abgegeben.",
+      probe_out_of_order: "Diese Frage ist schon beantwortet – die Probeklausur fragt eine nach der anderen.",
+      probe_incomplete: "Es sind noch Fragen offen – erst alle beantworten, dann abgeben.",
+      probe_stale: "Diese Probeklausur ist von gestern. Starte an der Klassenarbeit eine neue.",
       cannot_ease: "Diese Karte lässt sich nicht noch leichter schalten.",
       interest_wish_limit_reached: "Deine Liste mit eigenen Interessen ist voll.",
       concurrency_conflict: "Das hat sich gerade mit einer anderen Änderung überschnitten und wurde nicht gespeichert. Versuch es noch einmal.",
