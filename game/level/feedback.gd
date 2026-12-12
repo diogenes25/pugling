@@ -32,6 +32,7 @@ func setup(events: GameEvents, scene: Node3D, controls: LevelControls, towers: T
 	events.time_up.connect(_on_time_up)
 	events.wave_started.connect(_on_wave_started)
 	events.wave_cleared.connect(_on_wave_cleared)
+	events.carry_grew.connect(_on_carry_grew)
 	events.level_ended.connect(_on_level_ended)
 
 
@@ -132,6 +133,13 @@ func _rank_up(tower: Tower) -> void:
 	Fx.burst(_scene, Geo.to3(tower.pos, 4.4), UiKit.GOLD, 90, 1.6)
 	_controls.announce("%s!" % rank.title, rank.news, UiKit.GOLD)
 	_controls.say(rank.news, UiKit.GOLD)
+
+
+## The hero's kills let him carry one word more: a banner and a feedback line (and the level-up sound, see Sounds).
+func _on_carry_grew(words: int) -> void:
+	_controls.announce("Tragkraft %d!" % words, "Du kannst jetzt %d Wörter tragen." % words, UiKit.GOLD)
+	# The line too: the last kill of a wave raises the strength, and the wave's banner replaces this one a frame later.
+	_controls.say("Tragkraft %d: du trägst jetzt %d Wörter" % [words, words], UiKit.GOLD)
 
 
 func _on_wave_started(number: int) -> void:

@@ -12,11 +12,10 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 <!-- backlog-index:start -->
 <!-- Erzeugt von .claude/scripts/backlog-index.sh — nicht von Hand pflegen. -->
 
-### Offen (112)
+### Offen (113)
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [B-1620](B-1620-turmspiel-zielstick-nimmt-daumen-nicht-an.md) | Turmspiel: Der Zielstick nimmt den rechten Daumen manchmal nicht an | Defekt | `geschaetzt` | P1 | S | frontend | — |
 | [B-1202](B-1202-planer-nach-dem-stichtag-ausschalten.md) | Darf der Vater den Planer nach dem Stichtag wieder ausschalten? | Frage | `idee` | P1 | — | beides | — |
 | [B-1638](B-1638-tageslast-waechst-waehrend-die-kinder-aussteigen.md) | Die Tageslast wächst, während die Kinder aussteigen | Frage | `idee` | P1 | — | — | — |
 | [B-1445](B-1445-stundenplan-aus-webuntis-lesen.md) | Stundenplan aus WebUntis lesen | Wunsch | `in-arbeit` | P1 | M | beides | Migration |
@@ -39,13 +38,12 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1540](B-1540-lueckentext-uebersetzung-als-bezahlter-tipp.md) | Lückentext: die Übersetzung der Stufe „Übersetzung + …“ ist jetzt ein bezahlter Tipp | Frage | `idee` | P2 | S | beides | — |
 | [B-1545](B-1545-klassenarbeitstag-ohne-planer.md) | Am Tag der Klassenarbeit steht das Fach der Arbeit nicht vorn, solange der Planer aus ist | Frage | `idee` | P2 | — | beides | — |
 | [B-1580](B-1580-wieder-oeffnen-verwirft-antwort-ohne-rueckfrage.md) | „Wieder öffnen“ verwirft die Antwort ans Kind ohne Rückfrage | Frage | `idee` | P2 | S | beides | — |
+| [B-1625](B-1625-turmspiel-knoepfe-ragen-in-die-linke-haelfte.md) | Turmspiel: Auf breiten Handys ragen „geben“, „Verbessern“ und die Wortauswahl in die linke Hälfte | Frage | `idee` | P2 | — | frontend | Migration? + Vertrag? |
 | [B-1637](B-1637-ueberfaellig-freiwillig-schiebt-pflicht-unter-den-rand.md) | „Überfällig“ klappt mit freiwilligen Karten auf und schiebt die Pflicht unter den Rand | Frage | `idee` | P2 | — | frontend | — |
+| [B-1622](B-1622-turmspiel-turm-aufstieg-3-4-5-woerter.md) | Turmspiel: Türme steigen nach 3, dann 4, dann 5 … Wörtern auf | Wunsch | `in-arbeit` | P2 | S | beides | — |
 | [B-648](B-648-birkenbihl-jedes-wort-eine-vokabel.md) | Birkenbihl: jedes Wort eines Textes hat eine Vokabel | Wunsch | `in-arbeit` | P2 | L | beides | — |
 | [B-763](B-763-hausaufgaben-sohn-app-karte-und-foto-abgabe.md) | Hausaufgaben in der Sohn-App: Karte mit Frist, Foto aufnehmen und abgeben, Nacharbeit lesen | Wunsch | `in-arbeit` | P2 | M | frontend | — |
 | [B-1220](B-1220-vokabelbestand-nachfuellen.md) | Vokabelbestand nachfüllen: Wortart und Formen für die echte DB | Wunsch | `geschaetzt` | P2 | M | .claude/skills/lehrwerk-aufbereiten | — |
-| [B-1621](B-1621-turmspiel-lagerhaus-in-der-mitte.md) | Turmspiel: Lagerhaus in der Kartenmitte, abgelegte Wörter kürzer | Wunsch | `geschaetzt` | P2 | M | frontend | — |
-| [B-1622](B-1622-turmspiel-turm-aufstieg-3-4-5-woerter.md) | Turmspiel: Türme steigen nach 3, dann 4, dann 5 … Wörtern auf | Wunsch | `geschaetzt` | P2 | S | beides | — |
-| [B-1623](B-1623-turmspiel-ritter-stufe-traegt-mehrere-woerter.md) | Turmspiel: Der Ritter steigt durch Abschüsse auf und trägt mehrere Wörter | Wunsch | `geschaetzt` | P2 | L | frontend | — |
 | [B-1752](B-1752-probe-prognose-neben-der-note.md) | Der Vater sieht die Prognose der Probeklausuren neben der echten Note | Wunsch | `ausformuliert` | P2 | — | — | — |
 | [B-592](B-592-erinnerung-vor-pflicht-frist.md) | Erinnerung vor Ablauf der Pflicht-Frist – für Kind und Vater | Wunsch | `ausformuliert` | P2 | — | — | — |
 | [B-664](B-664-diktat-und-einfuegen-beim-vokabeltippen-erkennen.md) | Diktieren, Einfügen und Autovervollständigung beim Vokabeltippen erkennen | Wunsch | `ausformuliert` | P2 | — | frontend | — |
@@ -64,6 +62,8 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-882](B-882-stufe-im-positions-bearbeiten.md) | Die Stufe einer bestehenden Position ändern und einen wartenden Aufstieg sehen | Wunsch | `idee` | P2 | — | beides | — |
 | [B-1312](B-1312-landeskunde-zuordnungen-auf-vokabeln.md) | Die sechs Landeskunde-Zuordnungen fragen Vokabeln statt Sachwissen ab | Aufräumen | `in-arbeit` | P2 | S | daten | — |
 | [B-1639](B-1639-serie-zaehlt-erledigte-nacharbeit-am-planertag.md) | Serie zählt eine erledigte Nacharbeit am Planertag als geschafften Tag, die Tagessicht zeigt ihn leer | Defekt | `ausformuliert` | P3 | — | backend | — |
+| [B-1626](B-1626-turmspiel-lagerschild-auf-tragkraft-leiste.md) | Turmspiel: Das Schild eines eingelagerten Wortes liegt auf der Tragkraft-Leiste des Ritters | Defekt | `idee` | P3 | — | frontend | Migration? + Vertrag? |
+| [B-1627](B-1627-turmspiel-bild-smoke-zaehlt-engine-fehler-nicht.md) | Turmspiel: Der Bild-Smoke zählt Engine-Fehler nicht und hat selbst einen | Defekt | `idee` | P3 | — | frontend | Migration? + Vertrag? |
 | [B-1731](B-1731-aendern-einer-gerade-geloeschten-zeile.md) | Ein Ändern, dessen Zeile gerade gelöscht wird, endet vermutlich in einem 500 | Defekt | `idee` | P3 | — | backend | — |
 | [B-1733](B-1733-verweise-auf-uebung-und-fach-ausserhalb-der-sperre.md) | Noch mehr Schreiber prüfen Übung oder Fach außerhalb der Sperre | Defekt | `idee` | P3 | — | backend | — |
 | [B-1741](B-1741-lehrplan-prueft-fach-und-unit-ausserhalb-der-sperre.md) | Lehrplan anlegen/ändern prüft Fach und Unit außerhalb der Schreibsperre | Defekt | `idee` | P3 | — | backend | — |
@@ -84,6 +84,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1493](B-1493-teilweise-richtig-im-wissensgrad.md) | „Teilweise richtig“ zählt im Wissensgrad als ganzer Fehler | Frage | `idee` | P3 | — | backend | — |
 | [B-1520](B-1520-mischrunde-liefert-den-tipp-kostenlos.md) | Mischrunde und Bonus liefern den Tipp kostenlos | Frage | `idee` | P3 | S | beides | Vertrag |
 | [B-1560](B-1560-rechenweg-muenzen-am-einfuehrungstag.md) | Zahlt eine Rechenaufgabe am Tag ihrer Einführungskarte schon Münzen? | Frage | `idee` | P3 | — | backend | — |
+| [B-1628](B-1628-turmspiel-lager-flussfurt-dicht-am-turm.md) | Turmspiel: Auf der Flussfurt steht das Lager dicht am Turm „Fuchs“ | Frage | `idee` | P3 | — | frontend | Migration? + Vertrag? |
 | [B-1660](B-1660-doppelte-antwort-ueberspringt-karte.md) | Eine doppelt geschickte Antwort rückt den Cursor zweimal vor und überspringt die nächste Karte | Frage | `idee` | P3 | — | backend | — |
 | [B-1700](B-1700-tagesplaner-buendel-ohne-fachpruefung.md) | Der Tagesplaner liest das Klausur-Bündel ohne Fach | Frage | `idee` | P3 | — | backend | — |
 | [B-784](B-784-tippfehler-im-ueben-bei-theodor.md) | Theodor meldet „zu streng“ bei Tippfehlern, die er nicht aus Unwissen macht | Frage | `idee` | P3 | — | — | — |
@@ -130,7 +131,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1772](B-1772-tagesstufen-buchen-erst-an-der-naechsten-truhe.md) | Tagesstufen der Leiter werden erst an der nächsten Truhe gebucht | Verbesserung | `idee` | P3 | — | backend | — |
 
 <details>
-<summary>Abgenommen (788)</summary>
+<summary>Abgenommen (791)</summary>
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -311,6 +312,9 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1610](B-1610-neue-woerter-zuerst-abfragen-sparen.md) | Klausurstoff zuerst: Plan- und Bündel-Abfragen je Aufruf sparen | Aufräumen | `abgenommen` | P3 | S | backend | — |
 | [B-1611](B-1611-antwort-senden-knoepfe-eindeutig-benennen.md) | Rückmeldungen: mehrere Knöpfe heißen nur „Antwort senden“ | Aufräumen | `abgenommen` | P3 | XS | frontend | — |
 | [B-162](B-162-assistent-nennt-den-leeren-katalog-als-ursache.md) | Scheitert die Übungssuche im Assistenten, behauptet er einen leeren Katalog | Defekt | `abgenommen` | P2 | M | frontend | — |
+| [B-1620](B-1620-turmspiel-zielstick-nimmt-daumen-nicht-an.md) | Turmspiel: Der Zielstick nimmt den rechten Daumen manchmal nicht an | Defekt | `abgenommen` | P1 | S | frontend | — |
+| [B-1621](B-1621-turmspiel-lagerhaus-in-der-mitte.md) | Turmspiel: Lagerhaus in der Kartenmitte, abgelegte Wörter kürzer | Wunsch | `abgenommen` | P2 | M | frontend | — |
+| [B-1623](B-1623-turmspiel-ritter-stufe-traegt-mehrere-woerter.md) | Turmspiel: Der Ritter steigt durch Abschüsse auf und trägt mehrere Wörter | Wunsch | `abgenommen` | P2 | L | frontend | — |
 | [B-163](B-163-art-und-typ-tragen-dieselben-woerter.md) | „Art" und „Typ" tragen dieselben Wörter — in einer Zeile sogar zweimal hintereinander | Defekt | `abgenommen` | P2 | S | beides | — |
 | [B-1635](B-1635-vater-startseite-wartet-sekunden-auf-at-a-glance.md) | Vater-Startseite steht Sekunden lang auf „Lade…“ (`at-a-glance`) | Defekt | `abgenommen` | P1 | M | backend | — |
 | [B-1636](B-1636-vater-tagesziel-zaehlt-wochenziele-mit.md) | Vater-Startseite: „Tagesziel 0 von 15“ zählt die Wochenziele mit | Defekt | `abgenommen` | P2 | M | beides | — |
@@ -925,7 +929,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 
 </details>
 
-### Wartet auf Zutun von außen (22)
+### Wartet auf Zutun von außen (25)
 
 Diese Stories kommen **im Repo nicht weiter** — es fehlt ein Schritt, den nur ein Mensch
 oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird gerade gebaut".
@@ -945,7 +949,10 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-1540](B-1540-lueckentext-uebersetzung-als-bezahlter-tipp.md) | Lückentext: die Übersetzung der Stufe „Übersetzung + …“ ist jetzt ein bezahlter Tipp | `idee` | Vater: Übersetzung auf „Übersetzung + …“-Stufen als Material zeigen oder als bezahlten Tipp lassen? |
 | [B-1561](B-1561-hilfe-leiter-fuer-jede-aufgabe.md) | Hilfe-Leiter für jede Aufgabe: Hilfe, noch eine Hilfe, Auflösung, weiter | `in-arbeit` | Vater: Probe an der Arcade nach dem Heimnetz-Neustart; Heimnetz-Neustart, dann fünf Skript-Läufe mit PIN (Regelhinweise und Satz-Erklärungen je zwei Datendateien, Rechenwege Kapitel III) |
 | [B-1580](B-1580-wieder-oeffnen-verwirft-antwort-ohne-rueckfrage.md) | „Wieder öffnen“ verwirft die Antwort ans Kind ohne Rückfrage | `idee` | Vater: Rückfrage vor „Wieder öffnen“? Und darf ein anderer Betreuer eine gelesene Antwort über das Wiederöffnen ersetzen? |
+| [B-1622](B-1622-turmspiel-turm-aufstieg-3-4-5-woerter.md) | Turmspiel: Türme steigen nach 3, dann 4, dann 5 … Wörtern auf | `in-arbeit` | Handy-Runde |
 | [B-1624](B-1624-turmspiel-lagerhaus-ausbauen.md) | Turmspiel: Lagerhaus ausbauen (5, 6 … Plätze) | `idee` | Vater (Auslöser des Ausbaus) |
+| [B-1625](B-1625-turmspiel-knoepfe-ragen-in-die-linke-haelfte.md) | Turmspiel: Auf breiten Handys ragen „geben“, „Verbessern“ und die Wortauswahl in die linke Hälfte | `idee` | Vater |
+| [B-1628](B-1628-turmspiel-lager-flussfurt-dicht-am-turm.md) | Turmspiel: Auf der Flussfurt steht das Lager dicht am Turm „Fuchs“ | `idee` | Vater |
 | [B-1637](B-1637-ueberfaellig-freiwillig-schiebt-pflicht-unter-den-rand.md) | „Überfällig“ klappt mit freiwilligen Karten auf und schiebt die Pflicht unter den Rand | `idee` | Vater: Sollen freiwillige Karten unter „Überfällig“ stehen und die Gruppe aufklappen? |
 | [B-1639](B-1639-serie-zaehlt-erledigte-nacharbeit-am-planertag.md) | Serie zählt eine erledigte Nacharbeit am Planertag als geschafften Tag, die Tagessicht zeigt ihn leer | `ausformuliert` | Entscheidung Vater: zählt, überspringt oder reißt ein Planertag, dessen einzige Aufgabe schon vorher erledigt war, die Serie? |
 | [B-1752](B-1752-probe-prognose-neben-der-note.md) | Der Vater sieht die Prognose der Probeklausuren neben der echten Note | `ausformuliert` | Vater |
@@ -957,7 +964,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 
 ### Nach der Abnahme entgangen (249)
 
-**Nachgeschaut: 679 von 788 abgenommenen** — und in 214 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 109 sind **unbeobachtet**, nicht sauber.
+**Nachgeschaut: 679 von 791 abgenommenen** — und in 214 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 112 sind **unbeobachtet**, nicht sauber.
 
 | Defekt | Titel | Entgangen bei | Stufe |
 | --- | --- | --- | --- |
@@ -1212,7 +1219,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-993](B-993-leerzeichen-um-den-schraegstrich.md) | Ein Leerzeichen am Schrägstrich kostet die Karte | [B-626] | `abgenommen` |
 
 <details>
-<summary>Nie nachgeschaut (109) — Arbeitsvorrat der Nachschau</summary>
+<summary>Nie nachgeschaut (112) — Arbeitsvorrat der Nachschau</summary>
 
 Abgenommen, aber nach der Abnahme nie wieder angesehen. Wer hier einen Blick tut, setzt
 danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst zählt der Blick nicht.
@@ -1267,6 +1274,9 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-1576](B-1576-klassenarbeits-vorbereitung-oberflaeche-aufraeumen.md) | Klassenarbeits-Vorbereitung: Oberfläche und E2E aufräumen |
 | [B-1591](B-1591-pflichtmalus-test-kippt-um-utc-mitternacht.md) | `PflichtMalusTests` kippt, wenn der Test über UTC-Mitternacht läuft |
 | [B-1610](B-1610-neue-woerter-zuerst-abfragen-sparen.md) | Klausurstoff zuerst: Plan- und Bündel-Abfragen je Aufruf sparen |
+| [B-1620](B-1620-turmspiel-zielstick-nimmt-daumen-nicht-an.md) | Turmspiel: Der Zielstick nimmt den rechten Daumen manchmal nicht an |
+| [B-1621](B-1621-turmspiel-lagerhaus-in-der-mitte.md) | Turmspiel: Lagerhaus in der Kartenmitte, abgelegte Wörter kürzer |
+| [B-1623](B-1623-turmspiel-ritter-stufe-traegt-mehrere-woerter.md) | Turmspiel: Der Ritter steigt durch Abschüsse auf und trägt mehrere Wörter |
 | [B-1672](B-1672-belohnungspflicht-als-flag-vom-server.md) | Ob eine Position zur Truhe zählt, sagt der Server |
 | [B-1673](B-1673-auswertung-schwache-woerter-zeigen-formel-roh.md) | Die schwachen Wörter der Auswertung zeigen eine Formel roh |
 | [B-1692](B-1692-sohn-sieht-nicht-was-beim-oeffnen-abgebucht-wurde.md) | Der Sohn sieht nicht, was beim Öffnen nach verpassten Tagen abgebucht wurde |

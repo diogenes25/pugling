@@ -40,16 +40,35 @@ var _next_hero_level: int = 1
 var _next_skin: HeroSkin
 ## The knight's clip at the moment he picked a word up (read then: a slow frame may outlast the gesture).
 var _picked_clip: String = ""
+var _errors := ErrorCount.new()
+
+
+## Counts the errors the engine logs: a script error aborts a step and skips its checks, which would otherwise end
+## the run green with "0 Abweichungen" (Sprint 203: a probe that did not compile ran green).
+class ErrorCount:
+	extends Logger
+
+	## Errors logged so far.
+	var errors: int = 0
+
+	func _log_error(_function: String, _file: String, _line: int, _code: String, _rationale: String, _editor_notify: bool,
+			_error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		errors += 1
+
+	func _log_message(_message: String, _error: bool) -> void:
+		pass
 
 
 func _ready() -> void:
 	get_tree().create_timer(WATCHDOG_SECONDS, true, false, true).timeout.connect(_give_up)
+	OS.add_logger(_errors)
 	Engine.time_scale = 3.0 if UiDriver.arg("shots") != "" else 5.0
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Records.file))
 	# "-- --only=_crossbow" runs one scenario, for working on it; the full run is what counts.
 	var only := UiDriver.arg("only")
 	if only != "":
 		await call(only)
+		_check("die Engine meldet keine Fehler (%d)" % _errors.errors, _errors.errors == 0)
 		Log.line("check fertig (nur %s), %d Abweichungen" % [only, _failed])
 		get_tree().quit(1 if _failed > 0 else 0)
 		return
@@ -62,6 +81,7 @@ func _ready() -> void:
 	await _castle_waits()
 	await _crossbow()
 	await _throw_word()
+	await _carry_two()
 	await _words_expire()
 	await _word_cap()
 	await _store()
@@ -77,6 +97,7 @@ func _ready() -> void:
 			not _spoken.is_empty() and _spoken.all(func(said: String) -> bool: return said.begins_with("en:word")))
 	for sound: String in ALL_SOUNDS:
 		_check("Sound %s gespielt (%d×)" % [sound, _sounds.get(sound, 0)], _sounds.get(sound, 0) > 0)
+	_check("die Engine meldet keine Fehler (%d)" % _errors.errors, _errors.errors == 0)
 	Log.line("check fertig, %d Abweichungen" % _failed)
 	get_tree().quit(1 if _failed > 0 else 0)
 
@@ -136,7 +157,7 @@ func _play_to_goal(index: int) -> void:
 	var stray := 0
 	for obstacle: Vector3 in (_level.get("_map") as MapInfo).obstacles:
 		var at := Vector2(obstacle.x, obstacle.y)
-		var known := at.distance_to(def.castle()) < 0.1 or at.distance_to(def.store_spot + Vector2(0, -3.4)) < 0.1
+		var known := at.distance_to(def.castle()) < 0.1 or at.distance_to(def.store_spot) < 0.1
 		for spot: Vector2 in def.tower_spots:
 			known = known or at.distance_to(spot) < 0.1
 		if not known:
@@ -171,17 +192,20 @@ func _play_to_goal(index: int) -> void:
 		_level.controls.book_picked.emit(book)
 		await _frames(2)
 		if gives == 0 and index == 0:
-			var floating := hero.get("_book") as Node3D
+			var floating := (hero.get("_books") as Array)[0] as Node3D
 			_check("Ritter: PickUp beim Aufheben (%s), das Buch schwebt über ihm (Höhe %.1f)" % [_picked_clip, floating.position.y],
 					_picked_clip == "PickUp" and floating.visible and floating.position.y > 2.3)
 		if gives % 2 == 1:
-			# Sorting: lay the word down, see that it stays as a placed book, and take it again.
-			var word := hero.carried
+			# Sorting: lay the word down, see that it stays as a placed book, and take it again. A book dropped beside
+			# the road may lie inside the store's circle (B-1621): step out of it first, there the word would be stored.
+			if _level.words.can_store(hero.ground):
+				await _stand_at(_outside_store(hero.ground))
+			var word := hero.first()
 			_check("%s: Knopf „„%s“ ablegen“" % [def.title, word.word], UiDriver.find_button(_level, "„%s“ ablegen" % word.word) != null)
 			_level.controls.drop_pressed.emit()
 			await _frames(2)
 			var laid := _book_of(word)
-			_check("%s: abgelegtes Wort liegt als Buch mit weißem Ring" % def.title, hero.carried == null and laid != null
+			_check("%s: abgelegtes Wort liegt als Buch mit weißem Ring" % def.title, hero.carried.is_empty() and laid != null
 					and laid.keep == WordBook.Keep.LAID)
 			if gives == 1 and index == 0:
 				await _check_swap(laid)
@@ -375,6 +399,141 @@ func _crossbow() -> void:
 	await _stop()
 
 
+## The hero's carrying strength (B-1623): his own kills lift it to two words (a tower's kill does not count), he then
+## carries two books, the aim stick throws neither, at an asking tower he picks the word to give from a row per word, a
+## third word puts the oldest down, and laying down takes the word picked from the same rows.
+func _carry_two() -> void:
+	await _start(Catalog.LEVELS[0])
+	var hero := _level.hero
+	var killed := 0
+	var left := 60.0
+	while hero.strength.words() < 2 and left > 0.0 and not _ended:
+		for enemy: Enemy in _level.enemies.all.duplicate():
+			if not enemy.dying and hero.strength.words() < 2:
+				killed += enemy.kind.points
+				_level.call("_on_hit", enemy, 999, Projectile.Shooter.HERO)
+		left -= get_process_delta_time()
+		await get_tree().process_frame
+	await _frames(2)
+	_check("Tragkraft: eigene Abschüsse (%d Punkte) heben sie auf 2, mit Banner" % killed,
+			hero.strength.words() == 2 and hero.strength.points == killed and killed >= 50 and _banners.has("Tragkraft 2!"))
+	var before := hero.strength.points
+	var tower_kill: Enemy = null
+	left = 30.0
+	while left > 0.0 and not _ended:
+		var living := _level.enemies.all.filter(func(e: Enemy) -> bool: return not e.dying)
+		if not living.is_empty():
+			tower_kill = living[0]
+			_level.call("_on_hit", tower_kill, 999, Projectile.Shooter.TOWER, _level.towers.all[0])
+			break
+		left -= get_process_delta_time()
+		await get_tree().process_frame
+	_check("Tragkraft: ein Turm-Abschuss zählt nicht (%d → %d)" % [before, hero.strength.points],
+			tower_kill != null and tower_kill.dying and hero.strength.points == before)
+
+	var a := await _wait_for_book()
+	await _stand_at(a.pos)
+	_level.controls.book_picked.emit(a)
+	await _frames(2)
+	var b := await _wait_for_book()
+	await _stand_at(b.pos)
+	_level.controls.book_picked.emit(b)
+	await _frames(2)
+	var shown := (hero.get("_books") as Array).filter(func(book: Node3D) -> bool: return book.visible).size()
+	_check("Tragkraft: zwei Wörter in der Hand, zwei Bücher über dem Kopf (%d)" % shown,
+			hero.carried == ([a.data, b.data] as Array[TowerToken]) and shown == 2)
+
+	var tower := _level.towers.nearest_asking(hero.ground, 1000.0)
+	await _stand_at(_beside(tower.pos))
+	_check("Tragkraft: mit zwei Wörtern wirft der Zielstick nichts", _level.aimed_tower(tower.pos - hero.ground) == null)
+	var rows := _level.controls.choice_texts()
+	var give_a := "„%s“ geben" % Overlay.short_label(a.data.word)
+	var give_b := "„%s“ geben" % Overlay.short_label(b.data.word)
+	_check("Tragkraft: am fragenden Turm je Wort ein „geben“ (%s), der einzelne Knopf ist weg" % ", ".join(rows),
+			rows.has(give_a) and rows.has(give_b) and UiDriver.find_button(_level, "„%s“\ngeben" % a.data.word) == null)
+	await UiDriver.shot(get_tree(), "level-zwei-woerter")
+	var total := _level.tally.total
+	var sent: Array[TowerToken] = []
+	_level.events.word_given.connect(func(_at: Tower, token: TowerToken) -> void: sent.append(token))
+	_level.controls.choice_given.emit(b.data)
+	left = 3.0
+	while _level.tally.total == total and left > 0.0:
+		left -= get_process_delta_time()
+		await get_tree().process_frame
+	_check("Tragkraft: der Tipp gibt genau dieses Wort, das andere bleibt in der Hand",
+			_level.tally.total == total + 1 and sent == ([b.data] as Array[TowerToken])
+			and hero.carried == ([a.data] as Array[TowerToken]))
+
+	var c := await _wait_for_book()
+	await _stand_at(c.pos)
+	_level.controls.book_picked.emit(c)
+	await _frames(2)
+	var d := await _wait_for_book()
+	var spot := d.pos
+	await _stand_at(spot)
+	_level.controls.book_picked.emit(d)
+	await _frames(2)
+	var oldest := _book_of(a.data)
+	_check("Tragkraft: volle Hand – das älteste Wort liegt an der Stelle",
+			hero.carried == ([c.data, d.data] as Array[TowerToken]) and oldest != null and oldest.keep != WordBook.Keep.LOOSE
+			and oldest.pos.distance_to(spot) < 3.0)
+
+	# In the store the same rows store the word picked; each row names its word.
+	await _stand_at(_level.words.store.center + Vector2(1.8, 0.6))
+	var rows_in_store := _level.controls.choice_texts()
+	var giving_here := rows_in_store.has("„%s“ geben" % Overlay.short_label(d.data.word))
+	_check("Tragkraft: im Lager nennt jede Zeile ihr Wort (%s)" % ", ".join(rows_in_store),
+			rows_in_store.has("„%s“ einlagern" % Overlay.short_label(d.data.word))
+			or (giving_here and rows_in_store.has("einlagern")))
+	_level.controls.choice_dropped.emit(d.data)
+	await _frames(2)
+	var kept := _book_of(d.data)
+	_check("Tragkraft: Einlagern nimmt das gewählte Wort", kept != null and kept.keep == WordBook.Keep.STORED
+			and hero.carried == ([c.data] as Array[TowerToken]))
+	d = await _wait_for_book(kept)
+	while d != null and d.keep == WordBook.Keep.STORED and not _ended:
+		await get_tree().process_frame
+		d = await _wait_for_book(kept)
+	await _stand_at(d.pos)
+	_level.controls.book_picked.emit(d)
+	await _frames(2)
+
+	await _stand_at(_outside_store(_far_from_towers(hero.ground)))
+	_level.controls.choice_dropped.emit(d.data)
+	await _frames(2)
+	var laid := _book_of(d.data)
+	_check("Tragkraft: Ablegen nimmt das gewählte Wort, das andere bleibt, danach wieder der einzelne Knopf",
+			laid != null and laid.keep == WordBook.Keep.LAID and hero.carried == ([c.data] as Array[TowerToken])
+			and _level.controls.choice_texts().is_empty()
+			and UiDriver.find_button(_level, "„%s“ ablegen" % c.data.word) != null)
+	_level.toggle_pause()
+	await _frames(2)
+	UiDriver.press(_level, "Aufhören")
+	await _until_finished()
+	await _stop()
+
+
+## A walkable spot in reach of the tower at [param at] (beside it, where the hero can stand).
+func _beside(at: Vector2) -> Vector2:
+	var map := _level.get("_map") as MapInfo
+	for k: int in 16:
+		var spot := at + Vector2.from_angle(TAU * k / 16.0) * 2.4
+		if map.walkable(spot, Balance.HERO_RADIUS):
+			return spot
+	return at
+
+
+## A walkable spot near [param from] with no tower in reach (so no give button appears).
+func _far_from_towers(from: Vector2) -> Vector2:
+	var map := _level.get("_map") as MapInfo
+	for ring: int in 30:
+		for k: int in maxi(1, ring * 8):
+			var spot := from + Vector2.from_angle(TAU * k / maxf(1.0, ring * 8.0)) * ring
+			if map.walkable(spot, Balance.HERO_RADIUS) and _level.towers.nearest_asking(spot, Balance.TOWER_REACH + 1.0) == null:
+				return spot
+	return from
+
+
 ## Handing a word over by aiming: without a word the aim line never turns gold; with one, aiming at a tower turns it
 ## gold and letting go throws the word there (the server grades it, no bolt leaves, no shot is used); dragging back
 ## to the middle before letting go cancels and keeps the word in hand.
@@ -397,7 +556,7 @@ func _throw_word() -> void:
 	_level.controls.book_picked.emit(book)
 	await _frames(2)
 	hero.ground = spot
-	var word := hero.carried
+	var word := hero.first()
 	var screen := get_viewport().get_visible_rect().size
 	var thumb := Vector2(screen.x * 0.68, screen.y * 0.55)
 	_touch_at(thumb, true)
@@ -411,7 +570,7 @@ func _throw_word() -> void:
 	_touch_at(thumb + Vector2(-3, 1), false)
 	await _frames(3)
 	_check("Wurf: zurück in die Mitte und loslassen bricht ab – Wort bleibt in der Hand, kein Schuss",
-			given.is_empty() and bolts.is_empty() and hero.carried == word)
+			given.is_empty() and bolts.is_empty() and hero.first() == word)
 	var total := _level.tally.total
 	_aim_and_release(thumb, thumb + Vector2(-80, 0))
 	var left := 2.0
@@ -420,7 +579,7 @@ func _throw_word() -> void:
 		await get_tree().process_frame
 	_check("Wurf: Loslassen wirft das Wort an den Turm, der Server bewertet es, kein Bolzen, kein Schuss verbraucht",
 			given == ([tower] as Array[Tower]) and _level.tally.total == total + 1 and bolts.is_empty()
-			and hero.quiver.charges == Balance.HERO_CHARGES and hero.carried == null)
+			and hero.quiver.charges == Balance.HERO_CHARGES and hero.carried.is_empty())
 	_level.toggle_pause()
 	await _frames(2)
 	UiDriver.press(_level, "Aufhören")
@@ -522,7 +681,7 @@ func _words_expire() -> void:
 	await _stand_at(second.pos)
 	_level.controls.book_picked.emit(second)
 	await _frames(2)
-	var word := _level.hero.carried
+	var word := _level.hero.first()
 	_level.controls.drop_pressed.emit()
 	await _frames(2)
 	_level.hero.ground = Vector2(2, 24)
@@ -565,67 +724,79 @@ func _words_expire() -> void:
 	await _stop()
 
 
-## The store: a word put down in it is stored on its own place (the button says "einlagern"), outside it only laid
-## down, and a full store takes nothing more. Stored words do not count against the field's cap, and every kind
-## keeps its own time.
+## The store in the middle of the map (B-1621): a word put down in it is stored on its own place on the ring (the button
+## says "einlagern"), outside it only laid down, and a full store takes nothing more. Stored words do not count against
+## the field's cap and never go; a laid word goes after sixty seconds.
 func _store() -> void:
 	await _start(Catalog.LEVELS[0])
 	var words := _level.words
 	var hero := _level.hero
+	var places := words.store.places
 	_level.hero.ground = Vector2(2, 24)
 	var tokens: Array[TowerToken] = []
-	for i: int in Balance.STORE_SLOTS + 2:
+	for i: int in places + 2:
 		tokens.append(TowerToken.new("store%d" % i, "lager%d" % i))
 	hero.carry(tokens[0])
-	await _stand_at(words.store_spot + Vector2(1.0, 0.5))
+	# Beside the tent in the middle (it blocks 1.1 around the centre), inside the store's radius.
+	var inside := words.store.center + Vector2(1.8, 0.6)
+	await _stand_at(inside)
 	_check("Lager: im Lager heißt der Knopf „einlagern“", UiDriver.find_button(_level, "„lager0“ einlagern") != null)
 	_level.controls.drop_pressed.emit()
 	await _frames(2)
 	var first := _book_of(tokens[0])
-	_check("Lager: das Wort steht eingelagert auf Platz 1, das Lager zeigt 1/8",
+	_check("Lager: das Wort steht eingelagert auf Platz 1, das Lager zeigt 1/%d" % places,
 			first != null and first.keep == WordBook.Keep.STORED and first.slot == 0 and first.pos == words.slot_position(0)
-			and words.stored() == 1 and Overlay.store_label(words.stored()) == "Lager 1/8")
-	for i: int in range(1, Balance.STORE_SLOTS):
+			and words.stored() == 1 and words.store.label() == "Lager 1/%d" % places)
+	# AK 5 asks for the count at the store itself: the sign stands on screen just over the tent, not in a corner.
+	var sign := (_level.get("_overlay") as Overlay).store_sign()
+	var tent := (_level.get("_camera") as Camera3D).unproject_position(Geo.to3(words.store.center, 0.0))
+	_check("Lager: das Schild über dem Zelt zeigt die Belegung (Schild %d,%d, Zelt %d,%d)" % [sign.x, sign.y, tent.x, tent.y],
+			get_viewport().get_visible_rect().has_point(sign) and sign.y < tent.y and sign.distance_to(tent) < 200.0)
+	for i: int in range(1, places):
 		hero.carry(tokens[i])
 		_level.controls.drop_pressed.emit()
 		await _frames(1)
-	var places: Dictionary[Vector2, bool] = {}
+	var taken: Dictionary[Vector2, bool] = {}
 	for book: WordBook in words.all:
 		if book.keep == WordBook.Keep.STORED:
-			places[book.pos] = true
-	_check("Lager: acht Wörter auf acht eigenen Plätzen (%d)" % places.size(), words.stored() == 8 and places.size() == 8)
-	hero.carry(tokens[Balance.STORE_SLOTS])
+			taken[book.pos] = true
+	_check("Lager: %d Wörter auf %d eigenen Plätzen (%d), Anzeige %s" % [places, places, taken.size(), words.store.label()],
+			words.stored() == places and taken.size() == places and words.store.label() == "Lager %d/%d" % [places, places])
+	hero.carry(tokens[places])
 	await _frames(2)
-	_check("Lager: ist es voll, heißt der Knopf wieder „ablegen“", UiDriver.find_button(_level, "„lager8“ ablegen") != null)
+	_check("Lager: ist es voll, heißt der Knopf wieder „ablegen“",
+			UiDriver.find_button(_level, "„lager%d“ ablegen" % places) != null)
 	_level.controls.drop_pressed.emit()
 	await _frames(2)
-	_check("Lager: volles Lager – das Wort wird nur abgelegt", _book_of(tokens[Balance.STORE_SLOTS]).keep == WordBook.Keep.LAID
-			and words.stored() == 8)
+	_check("Lager: volles Lager – das Wort wird daneben abgelegt", _book_of(tokens[places]).keep == WordBook.Keep.LAID
+			and words.stored() == places)
 	# A ring is a mesh hung straight under the book; the stored book has one fewer than the laid one.
 	var rings := func(book: WordBook) -> int: return book.node.get_children().filter(func(n: Node) -> bool: return n is MeshInstance3D).size()
 	_check("Lager: das eingelagerte Wort steht ohne Ring, das abgelegte hat einen (%d/%d)" % [rings.call(first),
-			rings.call(_book_of(tokens[Balance.STORE_SLOTS]))], rings.call(first) + 1 == rings.call(_book_of(tokens[Balance.STORE_SLOTS])))
+			rings.call(_book_of(tokens[places]))], rings.call(first) + 1 == rings.call(_book_of(tokens[places])))
 	_check("Lager: eingelagerte Wörter zählen nicht zum Deckel (%d lose)" % words.loose(), words.loose() == 1)
 	# Taking a stored word frees its place.
 	_level.controls.book_picked.emit(first)
 	await _frames(2)
-	_check("Lager: ein herausgenommenes Wort macht seinen Platz frei", words.stored() == 7 and words.can_store(hero.ground))
-	hero.release()
-	hero.carry(tokens[Balance.STORE_SLOTS + 1])
-	await _stand_at(words.store_spot + Vector2(Balance.STORE_RADIUS + 3.0, 0))
-	_check("Lager: außerhalb heißt der Knopf „ablegen“", UiDriver.find_button(_level, "„lager9“ ablegen") != null)
+	_check("Lager: ein herausgenommenes Wort macht seinen Platz frei", words.stored() == places - 1
+			and words.can_store(hero.ground))
+	hero.take_out(hero.first())
+	hero.carry(tokens[places + 1])
+	await _stand_at(words.store.center + Vector2(Balance.STORE_RADIUS + 3.0, 0))
+	_check("Lager: außerhalb heißt der Knopf „ablegen“", UiDriver.find_button(_level, "„lager%d“ ablegen" % (places + 1)) != null)
 	_level.controls.drop_pressed.emit()
 	await _frames(2)
-	_check("Lager: außerhalb wird abgelegt", _book_of(tokens[Balance.STORE_SLOTS + 1]).keep == WordBook.Keep.LAID)
-	# The times run out by kind: a stored word just before its five minutes, a laid one just before its ninety seconds.
+	_check("Lager: außerhalb wird abgelegt", _book_of(tokens[places + 1]).keep == WordBook.Keep.LAID)
+	# Time runs on: a stored word has lain an hour and stays, a laid one goes after its sixty seconds.
 	var stored := _book_of(tokens[1])
-	var laid := _book_of(tokens[Balance.STORE_SLOTS + 1])
-	stored.age = Balance.STORED_LIFETIME - 1.0
+	var laid := _book_of(tokens[places + 1])
+	stored.age = 3600.0
 	laid.age = Balance.LAID_LIFETIME - 1.0
 	var fresh := _book_of(tokens[2])
 	await _seconds(1.5)
-	_check("Lager: ein eingelagertes Wort geht nach 5 min, ein abgelegtes nach 90 s, andere bleiben",
-			not words.all.has(stored) and not words.all.has(laid) and words.all.has(fresh) and words.stored() == 6)
+	_check("Lager: ein eingelagertes Wort bleibt nach einer Stunde, ein abgelegtes geht nach 60 s",
+			words.all.has(stored) and stored.node.visible and not words.all.has(laid) and words.all.has(fresh)
+			and words.stored() == places - 1)
 	await UiDriver.shot(get_tree(), "level-lager")
 	_level.toggle_pause()
 	await _frames(2)
@@ -634,17 +805,32 @@ func _store() -> void:
 	await _stop()
 
 
-## Every map's store lies off the roads and inside the map, and each of its places can be reached.
+## Every map's store lies off the roads, inside the map, each of its places can be reached, and the hero gets into it
+## from every side: the tent in the middle lets him glide around it instead of holding him (B-1046).
 func _check_store(def: LevelDef) -> void:
 	var map := _level.get("_map") as MapInfo
+	var store := _level.words.store
 	var reachable := true
-	for i: int in Balance.STORE_SLOTS:
+	for i: int in store.places:
 		reachable = reachable and map.walkable(_level.words.slot_position(i), 0.3)
 	var road := INF
 	for path: PackedVector2Array in def.paths:
 		road = minf(road, Geo.dist_to_polyline(def.store_spot, path))
-	_check("%s: Lager bei %s, %.1f vom Weg, alle acht Plätze erreichbar" % [def.title, def.store_spot, road],
-			reachable and road >= Balance.STORE_RADIUS + 1.0 and def.store_spot.distance_to(def.castle()) < 12.0)
+	var stuck := PackedStringArray()
+	var tried := 0
+	for k: int in 8:
+		var from := store.center + Vector2.from_angle(TAU * k / 8.0) * (Balance.STORE_RADIUS + 3.0)
+		if not map.walkable(from, Balance.HERO_RADIUS):
+			continue
+		tried += 1
+		var at := from
+		for step: int in 200:
+			at = map.slide(at, (store.center - at).limit_length(0.1), Balance.HERO_RADIUS)
+		if at.distance_to(store.center) > Balance.STORE_RADIUS:
+			stuck.append("%d°" % (45 * k))
+	_check("%s: Lager bei %s, %.1f vom Weg, alle %d Plätze erreichbar, aus %d Richtungen hinein (fest: %s)" % [def.title,
+			def.store_spot, road, store.places, tried, ", ".join(stuck)],
+			reachable and road >= Balance.STORE_RADIUS + 1.0 and stuck.is_empty() and tried >= 4)
 
 
 ## Six words lie on the field already: the next carrier drops golden sparks and points instead of a seventh word.
@@ -707,7 +893,7 @@ func _castle_tower() -> void:
 	await _stand_at(castle.pos + Vector2(0, 2.8))
 	_check("Burgturm: an der Burg erscheint der Geben-Knopf", UiDriver.find_button(_level, "geben") != null)
 	_level.controls.give_pressed.emit()
-	while _level.hero.carried != null and not _ended:
+	while not _level.hero.carried.is_empty() and not _ended:
 		await get_tree().process_frame
 	_note_feedback()
 	_check("Burgturm: ein falsches Wort kostet sie %d Kraft statt Schuss und keine Stufe (Kraft %d)" % [target.value, castle.level.power],
@@ -719,7 +905,7 @@ func _castle_tower() -> void:
 	_level.hero.carry(TowerToken.new("c2", "burgwort2"))
 	await _frames(2)
 	_level.controls.give_pressed.emit()
-	while _level.hero.carried != null and not _ended:
+	while not _level.hero.carried.is_empty() and not _ended:
 		await get_tree().process_frame
 	_check("Burgturm: ein richtiges Wort hebt sie halb so schnell – %d Kraft reichen einem Turm, ihr nicht" % castle.level.power,
 			castle.level.power == 3 + target.value and castle.level.power >= TowerLevel.needed(1) and castle.level.level == 1)
@@ -1220,6 +1406,8 @@ func _camera_follows() -> bool:
 ## Keyboard, joystick and sliding along an obstacle.
 func _check_walking(def: LevelDef) -> void:
 	var hero := _level.hero
+	# The walk needs open ground to the right and up: on the Lichtung the store's tent stands 3.5 right of the start (B-1621).
+	await _stand_at(_free_run(hero.ground, Balance.HERO_SPEED))
 	var start := hero.ground
 	var player := Models.animator(hero.look)
 	var has_clips := true
@@ -1257,7 +1445,8 @@ func _check_walking(def: LevelDef) -> void:
 	lifted.position = Vector2(300, 250)
 	_touch(lifted)
 	await _frames(2)
-	_check("Laufen: Joystick links (frei aufgesetzt) bewegt den Helden nach oben", hero.ground.y < from.y - 1.0)
+	_check("Laufen: Joystick links (frei aufgesetzt) bewegt den Helden nach oben (%.1f, %.1f → %.1f, %.1f)" % [from.x, from.y,
+			hero.ground.x, hero.ground.y], hero.ground.y < from.y - 1.0)
 	var rest := hero.ground
 	await _frames(5)
 	_check("Laufen: losgelassener Joystick hält an", hero.ground == rest)
@@ -1305,11 +1494,11 @@ func _check_swap(laid: WordBook) -> void:
 	await _frames(2)
 	var back := _book_of(first)
 	_check("Tauschen: neues Wort in der Hand, das getragene liegt abgelegt da",
-			hero.carried == other.data and back != null and back.keep != WordBook.Keep.LOOSE)
+			hero.first() == other.data and back != null and back.keep != WordBook.Keep.LOOSE)
 
 
 func _give_and_check(tower: Tower, map: String) -> void:
-	var word := _level.hero.carried
+	var word := _level.hero.first()
 	var target := tower.target
 	var ammo := tower.ammo.count
 	var rank := tower.rank
@@ -1319,7 +1508,7 @@ func _give_and_check(tower: Tower, map: String) -> void:
 	var level := tower.level.level
 	var shots_before := _shot_count_of(tower)
 	_level.controls.give_pressed.emit()
-	while _level.hero.carried == word and not _ended:
+	while _level.hero.first() == word and not _ended:
 		await get_tree().process_frame
 	_note_feedback()
 	var spent := _shot_count_of(tower) - shots_before
@@ -1359,7 +1548,7 @@ func _give_and_check(tower: Tower, map: String) -> void:
 				tower.ammo.count == maxi(0, ammo - spent - 3) and tower.target == target)
 		_check("%s: Rückmeldezeile falsch" % map, _messages.has("Falsch – „%s“ heißt „x“  −3 Schuss" % target.prompt))
 		_check("%s: falsches Wort ist aus der Hand und wieder im Pool" % map,
-				_level.hero.carried == null and _book_of(word) == null)
+				_level.hero.carried.is_empty() and _book_of(word) == null)
 
 
 func _check_enemies(def: LevelDef) -> void:
@@ -1528,6 +1717,35 @@ func _stand_at(spot: Vector2) -> void:
 	_level.hero.ground = spot
 	await _frames(2)
 	_note_feedback()
+
+
+## A spot near [param from] with [param length] of open ground to its right and above it.
+func _free_run(from: Vector2, length: float) -> Vector2:
+	var map := _level.get("_map") as MapInfo
+	for ring: int in 12:
+		for k: int in maxi(1, ring * 8):
+			var at := from + Vector2.from_angle(TAU * k / maxf(1.0, ring * 8.0)) * ring
+			# The whole field right of and above the spot: the walk goes right, then the joystick drags the hero up from
+			# wherever the right walk ended, and both are timed, so how far each goes varies with the machine's load.
+			var open := true
+			for step: int in 9:
+				for up: int in 9:
+					open = open and map.walkable(at + Vector2(length * step / 8.0, -length * up / 8.0), Balance.HERO_RADIUS)
+			if open:
+				return at
+	return from
+
+
+## The nearest walkable point outside the store's circle, straight out from its centre through [param from].
+func _outside_store(from: Vector2) -> Vector2:
+	var store := _level.words.store
+	var map := _level.get("_map") as MapInfo
+	var out := (from - store.center).normalized()
+	for k: int in 16:
+		var at := store.center + out.rotated(TAU * k / 16.0) * (Balance.STORE_RADIUS + 1.0)
+		if map.walkable(at, Balance.HERO_RADIUS):
+			return at
+	return from
 
 
 func _book_of(token: TowerToken) -> WordBook:

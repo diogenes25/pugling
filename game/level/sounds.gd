@@ -56,6 +56,7 @@ func setup(events: GameEvents) -> void:
 	events.level_ended.connect(_on_level_ended)
 	events.wave_started.connect(_on_wave_started)
 	events.wave_cleared.connect(_on_wave_cleared)
+	events.carry_grew.connect(_on_carry_grew)
 
 
 ## The sound of a shot, by what was fired.
@@ -135,6 +136,10 @@ func _on_tower_upgraded(_tower: Tower, _ranked_up: bool) -> void:
 func _on_tower_grew(_tower: Tower, _leveled: bool, ranked_up: bool) -> void:
 	if ranked_up:
 		_play_flat(_fanfare, "level_up", 0.0)
+
+
+func _on_carry_grew(_words: int) -> void:
+	_play_flat(_fanfare, "level_up", 0.0)
 
 
 func _on_wave_started(_number: int) -> void:

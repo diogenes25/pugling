@@ -57,10 +57,11 @@ func _ready() -> void:
 
 # --- scenarios ---------------------------------------------------------------------------------------------------
 
-## Seven words at tower 0: école free with the dead key, "to go" and ice-cream in boxes (ice-cream cannot be
+## Seven words at tower 0, which stands on level 2 and so needs four words and 20 points (B-1622): école free with the dead key, "to go" and ice-cream in boxes (ice-cream cannot be
 ## scrambled), dog from the tiles, then a miss: 12 points with two words left can no longer reach 20, and the round still
 ## asks both (B-1245 decision 2). cat right and a last miss end it at 17.
 func _every_help() -> void:
+	_fake.slot_levels[0] = 1
 	_fake.slot_words[0] = 7
 	await _open(0, "fr")
 	_expect("start", ["Turm verbessern", "Punkte 0 / 20", "noch 7 Wörter", "Schule", "[Hilfe: Kästchen (3 Punkte)]", "[Fertig]", "[Abbrechen]"])
@@ -150,9 +151,10 @@ func _every_help() -> void:
 	_check(_closed.size() == 1 and _closed[0]["succeeded"] == false, "Weiter schließt die Maske ohne Erfolg")
 
 
-## Five words at tower 1: a double tap on "Fertig" sends one answer; four free words and house in boxes make 23 and
+## Five words at tower 1, on level 2 like tower 0 (20 points): a double tap on "Fertig" sends one answer; four free words and house in boxes make 23 and
 ## pass the round, which uses up the four free words and keeps house (B-1245 decision 5).
 func _double_tap_and_pass() -> void:
+	_fake.slot_levels[1] = 1
 	_fake.slot_words[1] = 5
 	_fake.upgrade_answers.clear()
 	await _open(1, "fr")
@@ -179,17 +181,18 @@ func _double_tap_and_pass() -> void:
 	for key: String in ["h", "o", "u", "s", "e"]:
 		_key(key)
 	await _submit()
-	_expect("geschafft", ["Turm verbessert! Stufe 2", "23 von 20 Punkten – 4 Wörter verbraucht, 1 bleibt", "[Weiter]"])
+	_expect("geschafft", ["Turm verbessert! Stufe 3", "23 von 20 Punkten – 4 Wörter verbraucht, 1 bleibt", "[Weiter]"])
 	_check(_fake.slot_words[1] == 1, "nur die frei geschriebenen Wörter sind verbraucht (%d bleiben)" % _fake.slot_words[1])
 	await UiDriver.shot(get_tree(), "schreiben-5-geschafft")
 	_press("Weiter")
 	await _frames(2)
-	_check(_closed.back()["succeeded"] == true and int(_closed.back()["tower"].get("level", 0)) == 2,
-			"die Maske meldet den Turm auf Stufe 2")
+	_check(_closed.back()["succeeded"] == true and int(_closed.back()["tower"].get("level", 0)) == 3,
+			"die Maske meldet den Turm auf Stufe 3")
 
 
 func _not_ready() -> void:
-	_fake.slot_words[2] = 3
+	# Level 1 needs three words (B-1622): two are too few.
+	_fake.slot_words[2] = 2
 	await _open(2, "en")
 	_expect("zu wenig wörter", ["Dieser Turm braucht erst noch mehr Wörter.", "[Weiter]"])
 	_press("Weiter")
@@ -251,6 +254,8 @@ func _lost_replies() -> void:
 	_fake.slot_words[5] = 4
 	_fake.upgrade_answers.clear()
 	await _open(5, "fr")
+	# A level-1 tower plays for 15: three words from memory (B-1622). Red if the mask kept a fixed goal.
+	_expect("stufe 1 spielt um 15", ["Punkte 0 / 15", "noch 4 Wörter"])
 	for key: String in ["´", "e", "c", "o", "l", "e"]:
 		_key(key)
 	_fake.lose_next_answer = true

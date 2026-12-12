@@ -75,10 +75,17 @@ func _draw() -> void:
 	for tower: Tower in _towers.all:
 		_draw_tower(tower, screen)
 
-	if _hero.carried != null:
-		var head := _project(_hero.position + Vector3(0, 3.4, 0), screen)
-		if _inside(head, screen, 0.0):
-			_pill(head, _hero.carried.word, 26, UiKit.GOLD, INK, Color.WHITE, 3)
+	# How full the store is, on a sign over its tent (B-1621 AK 5); the HUD line repeats it while the tent is off screen.
+	var sign := store_sign()
+	if _inside(sign, screen, 0.0):
+		_pill(sign, _words.store.label(), 20, UiKit.NIGHT, Color(0.95, 0.9, 0.75))
+
+	# Every word in hand over his head, the newest on top (B-1623).
+	var head := _project(_hero.position + Vector3(0, 3.4, 0), screen)
+	if _inside(head, screen, 0.0):
+		for i: int in _hero.carried.size():
+			_pill(head - Vector2(0, 44 * i), _hero.carried[i].word, 26 if _hero.carried.size() == 1 else 22, UiKit.GOLD, INK,
+					Color.WHITE, 3)
 
 	_draw_aim(screen)
 	_draw_hud()
@@ -104,6 +111,7 @@ func _draw_aim(screen: Vector2) -> void:
 		if fill > 0.0:
 			_box(Rect2(bar.position, Vector2(maxf(8, bar.size.x * fill), bar.size.y)),
 					SHOT_READY if i < quiver.charges else Color(SHOT_READY, 0.45), Color.TRANSPARENT, 0, 4)
+	_draw_strength(feet + Vector2(0, 44))
 	# Gold means "letting go hands the word to that tower"; orange is a shot.
 	var tint := UiKit.GOLD if giving != null else Color(1, 0.6, 0.3)
 	if _aim.aiming():
@@ -122,9 +130,29 @@ func _draw_aim(screen: Vector2) -> void:
 	draw_arc(center, 95, 0, TAU, 48, Color(tint, 0.6 if giving != null else 0.45), 4 if giving != null else 3, true)
 	var knob := center + _aim.vector * AimStick.REACH
 	draw_circle(knob, 40, Color(tint, 0.7 if giving != null else 0.55))
-	# With a word in hand the knob carries it: the right thumb can throw it as well as shoot.
-	if _hero.carried != null:
-		_pill(knob, short_label(_hero.carried.word, 12), 20, Color(UiKit.GOLD, 0.95), INK)
+	# With one word in hand the knob carries it: the right thumb can throw it as well as shoot. With more it throws
+	# nothing (B-1623 decision 5), so the knob stays empty.
+	if _hero.carried.size() == 1:
+		_pill(knob, short_label(_hero.carried[0].word, 12), 20, Color(UiKit.GOLD, 0.95), INK)
+
+
+## The hero's carrying strength below his shots (B-1623): one book per word he may carry (gold when unlocked, filled
+## while in hand, dim when still locked) and a thin bar on the way to the next one.
+func _draw_strength(top: Vector2) -> void:
+	var strength := _hero.strength
+	var cell := Vector2(18, 22)
+	var most := CarryStrength.most()
+	var left := top.x - (most * (cell.x + 6) - 6) / 2
+	for i: int in most:
+		var book := Rect2(Vector2(left + i * (cell.x + 6), top.y), cell)
+		var unlocked := i < strength.words()
+		var held := i < _hero.carried.size()
+		_box(book, UiKit.GOLD if held else Color(0, 0, 0, 0.55), Color(UiKit.GOLD, 0.9) if unlocked else Color(1, 1, 1, 0.2),
+				2, 4)
+	if strength.next_step() >= 0:
+		var bar := Rect2(Vector2(left, top.y + cell.y + 5), Vector2(most * (cell.x + 6) - 6, 5))
+		_box(bar, Color(0, 0, 0, 0.55), Color.TRANSPARENT, 0, 2)
+		_box(Rect2(bar.position, Vector2(bar.size.x * strength.progress(), bar.size.y)), UiKit.GOLD, Color.TRANSPARENT, 0, 2)
 
 
 ## A long word or meaning cut down for the field: without the parts in brackets, only the first of several
@@ -152,7 +180,7 @@ static func short_label(text: String, limit: int = 16) -> String:
 
 ## Where the aim stick is hinted while the right thumb rests: the bottom right corner, where the thumb lies.
 static func aim_hint(screen: Vector2) -> Vector2:
-	return Vector2(screen.x - LevelControls.AIM_CORNER / 2, screen.y - 160)
+	return Vector2(screen.x - AimStick.CORNER / 2, screen.y - 160)
 
 
 ## The wave, the points, the castle's lives and the correct words.
@@ -172,12 +200,7 @@ func _draw_hud() -> void:
 	# What the store holds, below the HUD: the words the child collected for later.
 	var store := Rect2(hud.position.x, hud.end.y + 8, 150, 40)
 	_box(store, UiKit.NIGHT, Color(1, 1, 1, 0.25), 2, 14)
-	_text(store.get_center(), store_label(_words.stored()), 20, Color(0.95, 0.9, 0.75))
-
-
-## The store's line in the HUD.
-static func store_label(count: int) -> String:
-	return "Lager %d/%d" % [count, Balance.STORE_SLOTS]
+	_text(store.get_center(), _words.store.label(), 20, Color(0.95, 0.9, 0.75))
 
 
 func _draw_tower(tower: Tower, screen: Vector2) -> void:
@@ -248,6 +271,11 @@ static func _ammo_color(ammo: int) -> Color:
 	if ammo <= Balance.WRONG_PENALTY:
 		return Color(1.0, 0.35, 0.3)
 	return Color(1.0, 0.8, 0.3) if ammo <= 6 else Color(0.45, 0.95, 0.45)
+
+
+## Where the store's sign stands on the screen: over the tent, above the labels of the words around it.
+func store_sign() -> Vector2:
+	return _project(Geo.to3(_words.store.center, 2.6), get_viewport_rect().size)
 
 
 ## Where a world point lands on the screen; a point behind the camera is mirrored so its direction stays right.

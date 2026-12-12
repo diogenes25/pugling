@@ -28,8 +28,8 @@ var by_writing: bool = false
 ## Words the tower received since its last upgrade, by the server's count.
 var pending_words: int = 0
 
-## Words an upgrade needs, by the server's count.
-var words_needed: int = 4
+## Words an upgrade needs, by the server's count; until it answers, the first rise's three (B-1622).
+var words_needed: int = 3
 
 ## The server says a writing round can start for this tower.
 var upgrade_ready: bool = false

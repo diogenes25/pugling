@@ -21,12 +21,18 @@ signal give_up_pressed
 ## A word of the pick-up list was pressed.
 signal book_picked(book: WordBook)
 
-## Width of the bottom right corner kept free for the aim stick.
-const AIM_CORNER: float = 330.0
+## With several words in hand, the give button of one of them was pressed (B-1623).
+signal choice_given(token: TowerToken)
+
+## With several words in hand, the lay-down (or store) button of one of them was pressed (B-1623).
+signal choice_dropped(token: TowerToken)
 
 const PAUSE_MENU: PackedScene = preload("res://ui/pause_menu.tscn")
 
 var _pick_panel: VBoxContainer = VBoxContainer.new()
+# With several words in hand: one row per word, "geben" (at an asking tower) and "ablegen"/"einlagern" (B-1623).
+var _choice_panel: VBoxContainer = VBoxContainer.new()
+var _choice_signature: String = ""
 var _give: Button = UiKit.button("", UiKit.GO, 34)
 var _drop: Button = UiKit.button("", Color(0.3, 0.4, 0.6), 26)
 var _upgrade: Button = UiKit.button("Verbessern", UiKit.GOLD.darkened(0.3), 32)
@@ -45,6 +51,10 @@ var _pick_stale: bool = true
 func _ready() -> void:
 	_pick_panel.add_theme_constant_override("separation", 10)
 	add_child(_pick_panel)
+
+	_choice_panel.add_theme_constant_override("separation", 10)
+	_choice_panel.visible = false
+	add_child(_choice_panel)
 
 	_give.custom_minimum_size = Vector2(300, 110)
 	_give.visible = false
@@ -132,6 +142,56 @@ func show_carry(give_word: String, drop_word: String, storing: bool = false) -> 
 		_drop.text = ("„%s“ einlagern" if storing else "„%s“ ablegen") % drop_word
 
 
+## Shows one row per word in [param carried] when he carries more than one (otherwise hides the rows): a give button
+## per word while [param giving] (next to an asking tower) and a lay-down button per word that says "einlagern" while
+## [param storing]. A tap acts on exactly that word. The rows are rebuilt only when what they show changes, so a finger
+## on a button is not cut off.
+func show_choice(carried: Array[TowerToken], giving: bool, storing: bool) -> void:
+	var ids := PackedStringArray()
+	for token: TowerToken in carried:
+		ids.append(token.token_id)
+	var signature := "%s|%s|%s" % [",".join(ids), giving, storing]
+	if signature == _choice_signature:
+		return
+	_choice_signature = signature
+	# Removed at once, not only queued: the layout measures the panel in this frame and must not count the old rows.
+	for child: Node in _choice_panel.get_children():
+		_choice_panel.remove_child(child)
+		child.queue_free()
+	_choice_panel.visible = carried.size() > 1
+	if carried.size() <= 1:
+		return
+	for token: TowerToken in carried:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		row.alignment = BoxContainer.ALIGNMENT_END
+		if giving:
+			var give := UiKit.button("„%s“ geben" % Overlay.short_label(token.word), UiKit.GO, 24)
+			give.custom_minimum_size = Vector2(230, 72)
+			give.pressed.connect(choice_given.emit.bind(token))
+			row.add_child(give)
+		# Beside a give button the word stands there already; alone the button names its word.
+		var verb := "einlagern" if storing else "ablegen"
+		var drop := UiKit.button(verb if giving else "„%s“ %s" % [Overlay.short_label(token.word), verb], Color(0.3, 0.4, 0.6), 22)
+		drop.custom_minimum_size = Vector2(150 if giving else 230, 72)
+		drop.pressed.connect(choice_dropped.emit.bind(token))
+		row.add_child(drop)
+		_choice_panel.add_child(row)
+
+
+## The words on the choice rows' buttons right now (buttons queued for removal do not count).
+func choice_texts() -> PackedStringArray:
+	var texts := PackedStringArray()
+	for row: Node in _choice_panel.get_children():
+		if row.is_queued_for_deletion():
+			continue
+		for child: Node in row.get_children():
+			var button := child as Button
+			if button != null:
+				texts.append(button.text)
+	return texts
+
+
 ## Hides the give button while the server grades.
 func hide_give() -> void:
 	_give.visible = false
@@ -154,6 +214,7 @@ func close() -> void:
 	_give.visible = false
 	_upgrade.visible = false
 	_drop.visible = false
+	_choice_panel.visible = false
 	_clear_picks()
 
 
@@ -194,23 +255,32 @@ func banner() -> String:
 
 ## Whether a screen point lies on one of the buttons, so the aim stick leaves that touch to the button.
 func covers(point: Vector2) -> bool:
-	for control: Control in [_give, _upgrade, _drop, _pause, _pick_panel] as Array[Control]:
-		if control.visible and control.get_global_rect().grow(8).has_point(point):
-			return true
-	return _pause_menu.visible
+	if _pause_menu.visible:
+		return true
+	var shown: Array[Rect2] = []
+	for control: Control in [_give, _upgrade, _drop, _pause, _pick_panel, _choice_panel] as Array[Control]:
+		if control.visible:
+			shown.append(control.get_global_rect())
+	return AimStick.on_button(shown, point)
 
 
 ## Places the controls for the current screen size; call every frame.
 func layout(screen: Vector2) -> void:
 	_pick_panel.position = Vector2(screen.x - _pick_panel.size.x - 28, 110)
 	# The bottom right corner belongs to the aim stick - shooting is what the right thumb does most (wish of the
-	# father, 2026-11-28); giving and laying down sit left of it.
-	var right := screen.x - AIM_CORNER
+	# father, 2026-11-28); giving and laying down sit one button width left of it (B-1620).
+	var right := AimStick.buttons_right(screen.x, _give.size.x)
 	_give.position = Vector2(right - _give.size.x, screen.y - _give.size.y - 28)
 	_drop.position = Vector2(right - _drop.size.x, (_give.position.y if _give.visible else screen.y) - _drop.size.y - 18)
 	# "Verbessern" stands left of "geben", on the same line: both belong to the tower the hero stands at.
 	_upgrade.position = Vector2((_give.position.x if _give.visible else right) - _upgrade.size.x - (18 if _give.visible else 0),
 			screen.y - _upgrade.size.y - 28)
+	# The word rows stand where the give button would, growing upwards.
+	_choice_panel.reset_size()
+	_choice_panel.position = Vector2(right - _choice_panel.size.x, screen.y - _choice_panel.size.y - 28)
+	# Above the word rows, not beside them: beside them it would run off the left edge of the screen.
+	if _choice_panel.visible:
+		_upgrade.position = Vector2(right - _upgrade.size.x, _choice_panel.position.y - _upgrade.size.y - 18)
 	_pause.position = Vector2(screen.x - _pause.size.x - 20, 14)
 	_feedback.size = Vector2(screen.x, 60)
 	_feedback.position = Vector2(0, screen.y * 0.16)

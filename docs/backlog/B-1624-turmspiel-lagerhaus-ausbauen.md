@@ -25,3 +25,8 @@ dauerhaft (Server, dann Migration).
 ## Verlauf
 
 - **2026-12-10** — als Idee angelegt; der Vater weiß den Auslöser noch nicht.
+- **2026-12-10** — Hinweise aus dem Review von B-1621 (Sprint 203), für den Bau: `WordStore.places` wird nur beim
+  Aufbau gesetzt, ein Ausbau im Lauf braucht ein `grow()`, das freie Plätze anhängt, ohne belegte zu verschieben. Der
+  Ring wächst mit der Platzzahl: bei 8 Plätzen läge er mit Radius 3,14 außerhalb von `STORE_RADIUS` (2,5), dann muss
+  der Lagerkreis mitwachsen und `StorePlace.is_free` den größeren Kreis prüfen (Abstände zu Weg, Türmen, Start).
+

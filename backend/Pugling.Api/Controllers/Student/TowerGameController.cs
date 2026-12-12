@@ -110,7 +110,7 @@ public class TowerGameController(TowerGameService game) : ControllerBase
     /// <summary>
     /// Starts a writing round that upgrades the tower at <paramref name="slot"/> (B-1159): its words are asked one after
     /// the other by their meaning, the learnt word is written. A round still open in the level is left.
-    /// <c>400 validation_error</c> for a place outside the field, <c>409 tower_upgrade_not_ready</c> below four words,
+    /// <c>400 validation_error</c> for a place outside the field, <c>409 tower_upgrade_not_ready</c> below the words of its level (level + 2, B-1622),
     /// <c>409 tower_upgrade_needs_new_word</c> until the tower received a word after its last round,
     /// <c>409 tower_game_run_closed</c> once the level is over.
     /// </summary>

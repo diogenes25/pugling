@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/turmspiel, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/turmspiel, rolle/student]
 aliases: [Ritter trägt mehrere Wörter]
-status: geschaetzt
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: L
@@ -11,6 +11,7 @@ vertragsbruch: nein
 quelle: Chat mit dem Vater, 2026-12-10 (Turmspiel-Wünsche)
 grund: ""
 ersetzt_durch: []
+nachgeschaut: ""
 wartet_auf: ""
 ---
 
@@ -85,3 +86,22 @@ wähle dort aus, welches Wort er bekommt.
 - **2026-12-10** — angelegt; Entscheidungen 1–5 vom Vater im Chat.
 - **2026-12-10** — `ausformuliert` → `gegrillt` → `geschaetzt`: Der Vater hat die Vorschläge zu den offenen Punkten
   übernommen (Entscheidungen 6–8); Sprint 203.
+- **2026-12-10** — `in-arbeit` → `abgenommen` (Sprint 203). Commits `a8511d02` (Bau), `4d460be3` (Review-Fixes:
+  Wahlknöpfe nennen ihr Wort, „Verbessern“ über den Zeilen, Ansage „Tragkraft n“, totes `hero.release()` entfernt).
+  AK 1 → `test_a_run_starts_with_one_word_and_steps_up_at_fifty_two_hundred_and_five_hundred` (Probe Schwellen → rot);
+  Smoke `_carry_two`: eigene Abschüsse heben auf 2, Turm-Abschuss zählt nicht (Probe → rot).
+  AK 2 → `test_adding_kill_points_reports_each_new_step_once`, `test_the_progress_runs_from_the_last_step_to_the_next`
+  (Proben rot); Smoke „mit Banner“. AK 3 → Smoke „zwei Bücher über dem Kopf“ (Probe → rot). AK 4 → Smoke „volle Hand –
+  das älteste Wort liegt an der Stelle“. AK 5 → Smoke „wirft nichts“, „je Wort ein geben“, „gibt genau dieses Wort“
+  (Probe `first()` statt Token → rot). AK 6 → Smoke Einlagern und Ablegen über die Wahl. AK 7 → bestehende Smoke-Fälle
+  mit einem Wort (Werfen, geben, ablegen). Höchstens 4 → `test_he_never_carries_more_than_four_words` (Probe → rot).
+  Regeltests 148/0 (`run_tests.gd`), `smoke_level` 0 Abweichungen und 0 Engine-Fehler, `smoke_screens` 0,
+  `smoke_writing` 0, `tests/smoke_export.sh` grün (alle drei exit 0) auf `8e1bb81f`. Reviewer: **frischer
+  Review-Agent über den Diff** (reine Spieländerung, kein `pugling-reviewer`); seine Funde sind in `4d460be3` behoben,
+  Rest als B-1625–B-1628 bzw. in B-1624 notiert.
+  **Rollengang** im Emulator: Lichtung und Flussfurt je `tragkraft 2 bei 50 Punkten` im Log, Leiste zeigt zwei Plätze.
+  Ein Wort: Einzelknöpfe „„quay“ geben/ablegen“, Zielstick wirft (`assign 'quay' -> 'abgelegen…': falsch`). Zwei
+  Wörter („intonation“, „in my view“ aus dem Lager) am Turm „Fuchs“: zwei Bücher über dem Kopf, je Wort eine Zeile
+  „geben/ablegen“; Tipp „„intonation“ geben“ → `assign 'intonation' -> 'Fuchs': falsch, erwartet fox`, „−3 Schuss“
+  wie bisher, „in my view“ bleibt in der Hand, danach wieder Einzelknöpfe. Schwellen 50/200/500 kippten das Spiel
+  nicht (Stufe 2 in Welle 2, beide Läufe); 200/500 im Emulator nicht erreicht.

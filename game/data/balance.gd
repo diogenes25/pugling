@@ -50,6 +50,11 @@ const HERO_RELOAD_GAIN: float = 0.05
 const HERO_RELOAD_FLOOR: float = 0.8
 const HERO_DAMAGE_EVERY: int = 4
 
+## The hero's carrying strength in a run (B-1623): every run starts at one word, and the points of the enemies his own
+## bolts kill lift it to two, three and four words at these totals (decision of the father, 2026-12-10). Kills by
+## towers and the castle do not count. The trophy level above stays beside it for reloading and damage.
+const CARRY_STEPS: Array[int] = [50, 200, 500]
+
 ## Shots a tower starts with: enough for the first wave, not for the second - without words a run tips soon.
 const START_AMMO: int = 16
 
@@ -83,17 +88,17 @@ const CASTLE_LIVES: int = 10
 ## map, the castle alone falls in wave 3 and together with the hero no later than the hero alone (test_balance.gd).
 const CASTLE_LEVEL_FACTOR: int = 2
 
-## Seconds a book lies on the field before it goes back into the pool, by how it got there - each holds longer than
-## the one before (decision of the father, 2026-11-28): dropped by a carrier and untouched, laid down by the hero
-## anywhere, or stored by him in the store.
+## Seconds a book lies on the field before it goes back into the pool, by how it got there: dropped by a carrier and
+## untouched, or laid down by the hero anywhere - longer than dropped, shorter than it was (decision of the father,
+## 2026-12-10, B-1621: 60 s instead of 90). A word in the store never goes (see [method WordBook.lifetime_of]).
 const TOKEN_LIFETIME: float = 30.0
-const LAID_LIFETIME: float = 90.0
-const STORED_LIFETIME: float = 300.0
+const LAID_LIFETIME: float = 60.0
 
-## The store near the castle: a word laid down within STORE_RADIUS of its spot is stored on one of STORE_SLOTS fixed
-## places; a full store takes nothing, the word is then only laid down.
+## The store in the middle of the map: a word laid down within STORE_RADIUS of its spot is stored on one of the
+## store's places; a full store takes nothing, the word is then only laid down. STORE_SLOTS is the number a run starts
+## with (B-1621: four, safe instead of many); the store itself carries its number, which B-1624 may raise.
 const STORE_RADIUS: float = 2.5
-const STORE_SLOTS: int = 8
+const STORE_SLOTS: int = 4
 
 ## A book blinks during its last seconds on the field.
 const TOKEN_BLINK_WARNING: float = 5.0

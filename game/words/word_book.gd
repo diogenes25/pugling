@@ -24,20 +24,21 @@ var node: Node3D
 ## How it got there.
 var keep: Keep = Keep.LOOSE
 
-## Its place in the store (0 to [constant Balance.STORE_SLOTS] - 1), or -1 outside it.
+## Its place in the store (see [WordStore]), or -1 outside it.
 var slot: int = -1
 
 ## Seconds on the field since it was dropped, laid down or stored.
 var age: float = 0.0
 
 
-## Seconds a book of that kind lies on the field before it goes back into the pool.
+## Seconds a book of that kind lies on the field before it goes back into the pool; a stored word stays until the hero
+## takes it out (B-1621 decision 2), so it neither expires nor blinks.
 static func lifetime_of(kind: Keep) -> float:
 	match kind:
 		Keep.LAID:
 			return Balance.LAID_LIFETIME
 		Keep.STORED:
-			return Balance.STORED_LIFETIME
+			return INF
 	return Balance.TOKEN_LIFETIME
 
 
