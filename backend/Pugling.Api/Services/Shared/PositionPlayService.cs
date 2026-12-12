@@ -30,6 +30,20 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
     private readonly Dictionary<(int PositionId, DateOnly Day), Dictionary<int, bool>> viewIntroductions = [];
 
     /// <summary>
+    /// The class-test material per child and day, read once per request (B-1610): every position over the card cap and the
+    /// day's preparation order ask the same question. Sound because no request fills this and then writes what it holds:
+    /// <c>TagsController</c> does not use this service, and <c>KlassenarbeitenController</c> reaches it only through
+    /// <c>ClassTestPrepService</c>, whose reconcile and summary never take the due path and run after the controller saved.
+    /// </summary>
+    private readonly Dictionary<(int ChildId, DateOnly Day), IReadOnlyDictionary<int, IReadOnlySet<int>>> classTestBundles = [];
+
+    /// <summary>
+    /// Child and subject per plan for <see cref="NewContentFirstAsync"/>, read once per request (B-1610). The subject's only
+    /// writer, <c>StudyPlansController</c>, does not use this service.
+    /// </summary>
+    private readonly Dictionary<int, (int ChildId, int? SubjectId)> planSubjects = [];
+
+    /// <summary>
     /// The cards the "view as child" (B-1442) introduced on <paramref name="day"/>, by item index, with whether the card was
     /// also imprinted - empty under any other token. The view saves no learning state (its wall drops it), so without this
     /// a card it introduced would be a learn card again in its next round, and the view could never reach the quiz. The
@@ -791,9 +805,10 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
     /// </summary>
     public async Task<bool> NewContentFirstAsync(PlanPosition pos, DateOnly day, CancellationToken ct)
     {
-        var plan = await db.StudyPlans.AsNoTracking().Where(s => s.Id == pos.StudyPlanId)
-            .Select(s => new { s.ChildId, s.SubjectId }).FirstOrDefaultAsync(ct);
-        if (plan?.SubjectId is not { } subjectId) return false;
+        if (!planSubjects.TryGetValue(pos.StudyPlanId, out var plan))
+            planSubjects[pos.StudyPlanId] = plan = await db.StudyPlans.AsNoTracking().Where(s => s.Id == pos.StudyPlanId)
+                .Select(s => new ValueTuple<int, int?>(s.ChildId, s.SubjectId)).FirstOrDefaultAsync(ct);
+        if (plan.SubjectId is not { } subjectId) return false;
         var bundles = await ClassTestBundlesInWindowAsync(plan.ChildId, day, ct);
         return bundles.TryGetValue(subjectId, out var bundle)
             && (bundle.Contains(pos.ExerciseId) || bundle.Contains(PlayedExerciseId(pos, day)));
@@ -806,18 +821,20 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
     /// next test asks" for the learn engine (new contents first) and the child's day (preparation on top), so both judge
     /// the same positions. Subjects without such a test are absent.
     /// </summary>
-    public async Task<IReadOnlyDictionary<int, HashSet<int>>> ClassTestBundlesInWindowAsync(int childId, DateOnly day,
+    public async Task<IReadOnlyDictionary<int, IReadOnlySet<int>>> ClassTestBundlesInWindowAsync(int childId, DateOnly day,
         CancellationToken ct)
     {
+        if (classTestBundles.TryGetValue((childId, day), out var known)) return known;
         var tests = (await db.Klassenarbeiten.AsNoTracking()
                 .Where(k => k.ChildId == childId && k.SubjectId != null && k.Status == KlassenarbeitStatus.Planned
                     && k.ScheduledDate > day)
                 .ToListAsync(ct))
             .Where(k => ClassTestPrepService.InWindow(k, day, classTestPrep.Value.DefaultWindowDays))
             .ToList();
-        var bundles = new Dictionary<int, HashSet<int>>();
+        var bundles = new Dictionary<int, IReadOnlySet<int>>();
         foreach (var bySubject in tests.GroupBy(k => k.SubjectId!.Value))
-            bundles[bySubject.Key] = [.. await ClassTestBundle.ExerciseIdsAsync(db, bySubject.Select(k => k.Id).ToList(), ct)];
+            bundles[bySubject.Key] = new HashSet<int>(await ClassTestBundle.ExerciseIdsAsync(db, bySubject.Select(k => k.Id).ToList(), ct));
+        classTestBundles[(childId, day)] = bundles;
         return bundles;
     }
 
