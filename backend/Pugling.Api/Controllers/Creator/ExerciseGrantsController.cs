@@ -61,6 +61,9 @@ public class ExerciseGrantsController(PuglingDbContext db, ExercisePermissionSer
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<GrantResponse>> Add(int exerciseId, AddGrantDto dto, CancellationToken ct = default)
     {
+        // The exercise is checked under the write lock its delete takes (B-1733): checked before it, a delete in between
+        // makes the grant meet the foreign key - a 500.
+        await using var writeLock = await db.Database.BeginTransactionAsync(ct);
         if (await EnsureOwnerAsync(exerciseId, ct) is { } forbidden) return forbidden;
         var creator = await db.Adults.FirstOrDefaultAsync(f => f.Id == dto.CreatorId, ct);
         if (creator is null) return this.ProblemWithCode(ApiErrors.InvalidReference, "Creator not found.");
@@ -79,6 +82,7 @@ public class ExerciseGrantsController(PuglingDbContext db, ExercisePermissionSer
         };
         db.ExerciseGrants.Add(grant);
         await db.SaveChangesAsync(ct);
+        await writeLock.CommitAsync(ct);
         return CreatedAtAction(nameof(List), new { exerciseId },
             new GrantResponse(creator.Id, creator.Name, dto.Permission, grant.GrantedByAdultId, grant.CreatedAt));
     }
