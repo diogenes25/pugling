@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/frontend, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/frontend, rolle/student]
 aliases: [Runden-Fehlerzustand von Hand]
-status: geschaetzt
+status: abgenommen
 prio: P3
 art: Aufräumen
 groesse: S
@@ -13,6 +13,7 @@ grund: ""
 ersetzt_durch: []
 entgangen_bei: []
 wartet_auf: ""
+nachgeschaut: ""
 ---
 
 # B-1774 · Probeklausur und Mischrunde bauen ihren Fehlerkasten von Hand und bieten nach einem gescheiterten Start keinen neuen Versuch
@@ -77,3 +78,14 @@ als Rollengang.
 - **2026-12-12** — Nachtlauf b ([Protokoll](../pm-sitzung-2026-12-13-b.md)): ausformuliert gegen den Code; der
   Retry-Knopf ist ein Wunsch und geht nach B-1790 (dort angehalten). Der Aufräum-Teil autonom gegrillt (Freigabe 1),
   Entscheidungen 1–2; geschätzt S.
+- **2026-12-12** — Sprint 221 (Nachtlauf b, [Protokoll](../pm-sitzung-2026-12-13-b.md)): erst fünf Fehlerpfad-Fälle
+  geschrieben, vor dem Umbau 28/28 grün; dann Baustein `frontend/src/sohn/RundenFehler.tsx`, je Seite eine `useAction`
+  für Start, Antwort, Abgabe.
+  - AK 1, kein `error`-State/`setError` → `grep -n "setError\|errorBox"` in beiden Seiten leer; M6 (Fehler nicht aus
+    `action.message`) → rot
+  - AK 2, Bestand grün → Vitest der Seiten 36/36, E2E `probeklausur.spec.ts` + `mischrunde.spec.ts` 2/2 ok; M7
+    (Satz `no_checkable_content` im Formatierer) und M8 (`clearAnswers` bei stale) → rot
+  - AK 3, Kasten mit Fokus: Start Probe `SohnProbe.test.tsx:107`, Antwort `:119`, Abgabe `:133`; Mischrunde Start
+    `SohnMischrunde.test.tsx:270`, Abgabe `:279`; M5 (kein Fokus) → rot
+  - Review: StrictMode-Fälle ergänzt (`SohnProbe.test.tsx:99`, `SohnMischrunde.test.tsx:260`) – als Absichtserklärung,
+    weil die `useAction`-Sperre den zweiten Start schon allein verwirft (M9/M10 grün gemessen). **Abgenommen.**

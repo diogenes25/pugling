@@ -171,3 +171,138 @@ ausgelassen, kein Durchschlüpfer; `useCelebration` gegen kleine Feiern → **B-
   gescheitert (Absturz, Zeitlimit). Vorschlag: im Nachtlauf-Auftrag „volle Suite seriell über die Spuren“ (etwa eine
   Sperrdatei im geteilten Notizordner) – bewusst nicht gelandet.
 - **Bewusst ungedeckt:** der Nein-Fall von B-1754 an echten Daten (keine solche Arbeit in der DB).
+
+Sprint 220 committed als `5e2cf87f`. Halt-Bedingung geprüft (README „Der Backlog-Lauf“ Punkt 2, nachtlauf.md Freigabe 3):
+kein neues Tor gelandet, Zähler 1 ≤ 5 → weiter.
+
+## Sprint 221 — Ziel & Umfang
+
+**Sprint-Ziel (Sohn):** Kein Erfolg verschwindet still, weil gleich danach eine kleine Feier kam, und Probeklausur wie
+Mischrunde zeigen jeden Fehler weiterhin als fokussierten Kasten – aus einer Quelle statt doppelt.
+
+**Umfang:** B-1773, B-1774 (Aufräum-Teil; der Retry-Knopf ist B-1790, angehalten).
+
+**Entwickler-Brief:**
+
+- *Quelle der Wahrheit:* `useCelebration` (`components/Celebration.tsx`) ist die eine Senke jeder Feier; die Regel
+  „ein unterbrochener Meilenstein kommt wieder“ gehört dorthin, nicht in die Aufrufer. Für B-1774 ist `useAction` die
+  eine Quelle des Fehlers je Runden-Seite.
+- *Nachbarn (Brief-Regel 2026-12-03):* andere **Schreiber** der Feier-Ebene: `celebrate` (Meilensteine `medium`/`big`
+  aus Missionen, Abzeichen, Leiter, Zielen, Shop, Interessen, Combo; `small` aus Üben/Bonus/Mischrunde/Test) und
+  `encourage` (falsche Antwort) – alle gehen durch `show()`. **Zurückhalter am selben Ausgang:** `prefersReducedMotion`
+  (nur Konfetti, ändert nichts an der Reihe). Für B-1774: andere Schreiber von `error` je Seite (`SohnProbe.tsx:54/65/92`,
+  `SohnMischrunde.tsx:124/136`) – alle fallen weg; `clearAnswers` im Mischrunden-`catch` bleibt (Seiteneffekt).
+- *Guards:* keine API-Änderung, kein Vertrag, kein Fehlercode. **Vorhergesagte Bestandstests (Freigabe 13):** keine –
+  B-1773 ändert nur den Fall „Meilenstein läuft + kleine Feier“, den `Celebration.test.tsx` „lässt eine kleine
+  Rückmeldung weiter sofort erscheinen“ nur bis zum ersten Bild prüft (bleibt grün); B-1774 ist Aufräumen.
+- *Reihenfolge:* B-1774 zuerst Tests für die fehlenden Fehlerpfade (grün vor dem Umbau – sie sind der Beleg „kein
+  Verhalten ändert sich“), dann der Umbau; B-1773 rote Probe → Fix.
+- *Testweg:* Vitest `Celebration.test.tsx`, `SohnProbe.test.tsx`, `SohnMischrunde.test.tsx`; Rollengang E2E
+  `probeklausur.spec.ts` + `mischrunde.spec.ts`; das Gefühl des zweiten Abspielens (B-1773) bleibt beim Menschen.
+
+**Fünfer-Zähler Sprint 221:** 0
+
+## Verlauf Sprint 221
+
+**B-1773 rote Probe:** vier neue Fälle in `Celebration.test.tsx` vor dem Fix → **3 rot / 3 grün** (`vitest run
+src/components/Celebration.test.tsx`). Rot AK 1 (nach der kleinen Feier `null` statt „Abzeichen“), AK 2 (nach
+`encourage` `null` statt „Mission“), AK 3 (B erschien sofort statt „Richtig“) – je an der vorhergesagten Zeile. Grün:
+die zwei Bestandsfälle und AK 4 (Absichtsfall gegen ein Einreihen ohne Meilenstein; trägt erst mit dem Fix, Mutante M6
+unten). Fix in `useCelebration`: `show()` reiht einen von einer Nicht-Meilenstein-Feier verdrängten Meilenstein vorn ein;
+`celebrate` reiht einen Meilenstein auch hinter einen wartenden. Danach 6/6 grün.
+
+**B-1774 Vorlauf:** fünf fehlende Fehlerpfad-Fälle (Probe: Start-Fokus, Antwort, Abgabe; Mischrunde: Start, Abgabe-Fokus)
+**vor** dem Umbau geschrieben – `SohnProbe.test.tsx` + `SohnMischrunde.test.tsx` **28/28 grün**. Sie sind der Beleg für
+„kein Verhalten ändert sich“. Umbau: neuer Baustein `frontend/src/sohn/RundenFehler.tsx` (Kasten, Fokus beim Erscheinen,
+Zurück) + `rundenFehlerText(action.message)`; Start, Antwort, Abgabe je Seite über eine `useAction`, kein `setError`,
+kein `errorBox` mehr; der `no_checkable_content`-Satz der Probe sitzt im Formatierer.
+
+**tsc:** zunächst rot – `SohnMischrunde.tsx(44,9) TS6133 'error' never read`: mein Skript-Ersatz traf auch die zweite
+`useAction(errorMessage)`-Zeile derselben Datei (im `MischrundeEinstieg`). Zurückgenommen, danach `tsc -b --noEmit`
+exit 0. Nicht vom Brief vorhergesagt → **Fünfer-Zähler Sprint 221: 1** (eigener Werkzeugfehler, vor jedem Test gefangen).
+
+**Review `frontend-reviewer`:** keine Blocker; alle B-1773-Fälle nachgerechnet (doppelte Unterbrechung, `encourage`-Folge,
+Zeitgeber-Pfad, „Reihe nicht leer ⇒ etwas läuft“) halten.
+- 🟡 Start-Tests nicht unter `<StrictMode>` (frontend/CLAUDE.md, B-650) → je ein Fall „startet unter StrictMode genau
+  einmal“ in beiden Seiten, `probeSeite` rendert jetzt unter StrictMode. Gemessen: das Ref-Gate `started` allein zu
+  entfernen bleibt grün (M9/M10) – die Sperre von `useAction` verwirft den zweiten Lauf schon. Die Fälle sind darum als
+  **Absichtserklärung** beschriftet (rot erst, wenn Gate und Sperre fallen).
+- 🟢 `RundenFehler` fokussiert jetzt bei jedem neuen Text (`[text]`), nicht nur beim Erscheinen – robust für B-1790.
+- 🟢 Probe-Mocks je Fall zurückgesetzt (`beforeEach … mockReset`).
+- 🟢 (offen gelassen, in B-1773 vermerkt) Ein wiederholter Meilenstein spielt auch Ton/Haptik ein zweites Mal – so
+  entschieden („läuft danach noch einmal ganz“); das Gefühl prüft der Mensch.
+
+**Mutanten Sprint 221** (`mutant-probe.py`, Vitest der drei Dateien, nach dem letzten Code-Edit):
+
+| Mutante | Stelle | erwartet | gemessen | Anmerkung |
+|---|---|---|---|---|
+| M1 | frontend/src/components/Celebration.tsx:62 | red | red | kein Wiedereinreihen → AK 1, AK 2 |
+| M2 | frontend/src/components/Celebration.tsx:62 | red | red | nur `small` reiht ein → AK 2 |
+| M3 | frontend/src/components/Celebration.tsx:89 | red | red | nicht hinter wartenden Meilenstein → AK 3 |
+| M4 | frontend/src/components/Celebration.tsx:62 | red | red | reiht auch Nicht-Meilensteine ein → AK 4 |
+| M5 | frontend/src/sohn/RundenFehler.tsx:10 | red | red | kein Fokus → 4 Fehlerpfad-Fälle |
+| M6 | frontend/src/sohn/RundenFehler.tsx:21 | red | red | Fehler nicht aus `action.message` |
+| M7 | frontend/src/sohn/SohnProbe.tsx:33 | red | red | Formatierer ohne `no_checkable_content` |
+| M8 | frontend/src/sohn/SohnMischrunde.tsx:135 | red | red | `clearAnswers` bei stale fällt |
+| M9 | frontend/src/sohn/SohnProbe.tsx:46 | red | green (abweichend) | Gate redundant zur `useAction`-Sperre, s. o. |
+| M10 | frontend/src/sohn/SohnMischrunde.tsx:113 | red | green (abweichend) | dito |
+
+Gemessen an `5e2cf87f + Arbeitsbaum`, Grundlinie nach dem Zurückspielen grün. M9/M10 sind kein Beleg und werden nicht als
+solcher geführt; danach nur Kommentar-Änderungen in den Tests.
+
+**Verifikation Sprint 221:** `tsc -b --noEmit` exit 0; Vitest der drei Dateien **36/36**; voller Vitest-Lauf
+**2076/2078** – die 2 Fehler (`ExerciseItemErklaerung.test.tsx`, `PlanPositionsAdd.test.tsx`, unberührte Vater-Dateien)
+sind „Test timed out in 5000ms“ unter der Last der parallelen Spuren, einzeln **12/12 grün**. Kein `.cs` geändert, die
+dotnet-Suite aus Sprint 220 (3587/3587) gilt fort. ESLint steht nicht in CI und ist lokal nicht installiert;
+Markdown-Lint lokal nicht installiert (npx hätte nachgeladen) – von Hand: je Datei genau ein `#`.
+
+## Runde 2 — Re-Review / Abnahme Sprint 221
+
+- **Sohn (Rolle geändert) – abgenommen.** E2E `probeklausur.spec.ts` + `mischrunde.spec.ts` **2/2 ok** (API 5212, Web
+  5182, Release, Server vom Lauf selbst nach dem letzten Code-Edit gestartet): beide Runden laufen bis zum Ergebnis, der
+  Umbau auf `RundenFehler` hat keinen Weg verändert. Die Fehlerkästen (Start, Antwort, Abgabe) belegen Komponententests –
+  ein abgewiesener Server-Zustand gehört nicht in die E2E. Feier: das Zeitfenster von Sekunden belegt der Hook-Test mit
+  Fake-Timern. **Zur menschlichen Prüfung:** stört es, wenn ein Abzeichen nach einer kleinen Feier mit Ton ein zweites
+  Mal startet?
+- **Vater – Regressionszeuge:** keine Vater-Datei im Diff; volle Vitest-Suite bis auf zwei Last-Timeouts (einzeln grün).
+- **Creator – Regressionszeuge:** kein Creator-Pfad im Diff.
+
+## Retrospektive Sprint 221
+
+**Nachschau:** Sprint 220 (B-1771, B-1770, B-1754) gegen Commit `5e2cf87f` nachgesehen; gezielt geprüft, ob die neue
+Bereitschaftszeile (`ChildClassTestsController.Readiness`) eine fremde Klassenarbeit anfragen kann – nein, das
+Eigentum wird vor `ComputeAsync`/`HasCheckableCardAsync` geprüft (`:52`). Kein Durchschlüpfer.
+`nachgeschaut: 2026-12-12` an B-1771, B-1770, B-1754. Index: **Nachgeschaut 685 von 796**.
+
+- **Was die eigenen Tore durchgelassen haben:** ein eigenes Python-`str.replace` traf eine zweite, gleichlautende Zeile
+  (`useAction(errorMessage)` im `MischrundeEinstieg`) – `tsc` fing es (TS6133), weil die Variable dort ungelesen blieb.
+  Wäre sie gelesen worden, hätte nur das Review es gesehen. Zähler +1.
+- **Vorgeschlagener Mechanismus (nur Vorschlag, Freigabe 3):** in `docs/nachtlauf-werkzeug`/den Lehren: „Skript-Edits
+  ersetzen nur mit `count == 1`-Zusicherung“ (danach in diesem Sprint so gemacht, `edit()` mit `assert s.count(a)==1`).
+  Kein Tor – eine Arbeitsregel für Werkzeugskripte.
+- **Zweiter Befund:** die vom Review verlangte StrictMode-Probe ist redundant zur `useAction`-Sperre (M9/M10 grün); der
+  Fall ist als Absichtserklärung beschriftet statt als Beleg geführt – die Regel „rote Probe je Fall“ hat das sichtbar
+  gemacht, wie sie soll.
+- **Bewusst ungedeckt:** das Gefühl des wiederholten Meilensteins (Mensch).
+
+Halt-Bedingung: kein neues Tor gelandet, Zähler Sprint 221 = 1 ≤ 5. Alle fünf Stories des Auftrags sind abgenommen oder
+begründet abgespalten → **Lauf beendet**.
+
+## Abschlussbericht Nachtlauf b
+
+- **Abgenommen:** B-1771 (Probe antwortet nach dem echten Stand, wenn Übung/Klassenarbeit mitten in der Runde gelöscht
+  wird), B-1770 (Test: Probe bucht keine Leiterstufe), B-1754 (Probe-Knopf nur bei prüfbarem Stoff, neues Pflichtfeld
+  `hasCheckableCards` an der Bereitschaft) – Sprint 220; B-1773 (kleine Feier verdrängt keinen Meilenstein), B-1774
+  (Fehlerzustand von Probe und Mischrunde aus einer Quelle, Baustein `RundenFehler`) – Sprint 221.
+- **Angehalten / neu:** B-1790 (`Wunsch`, „Erneut versuchen“ nach gescheitertem Start) – wartet auf den Vater;
+  B-1791 (`Aufräumen`, `idee`: `HasCheckableCards: false` im geteilten Service heißt „nicht berechnet“).
+- **Nicht angefasst (Auftrag):** B-1772, B-1752, B-1753.
+- **Branch:** `claude/nachtlauf-2026-12-13-b-56d58b` (eigener Worktree, ungepusht, nicht nach `main` gemergt); letzter
+  Commit: der Sprint-221-Commit über `5e2cf87f`.
+- **Tests:** dotnet `Pugling.sln -c Release` **3587/3587** (Sprint 220, seither kein `.cs`); Vitest voll **2076/2078**,
+  2 Last-Timeouts einzeln grün; E2E Sprint 220 2/2, Sprint 221 2/2.
+- **Migrationen:** keine.
+- **Merge-Hinweise:** neues Pflicht-Antwortfeld `hasCheckableCards` (`ClassTestReadinessResponse`) – andere Spuren mit
+  Fixtures dieses Typs brauchen die Zeile; `docs/backlog/INDEX.md` bewusst nicht committet (nach dem Merge neu erzeugen).
+- **Fragen an den Vater:** B-1790 (Retry-Knopf nach gescheitertem Start: ja/nein?); B-1752/B-1753 unverändert offen;
+  Gefühlsprobe zu B-1773 (zweites Abspielen eines Abzeichens).

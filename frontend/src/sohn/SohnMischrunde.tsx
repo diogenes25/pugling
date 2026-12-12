@@ -12,6 +12,7 @@ import { MathText } from "../components/MathText";
 import { RevealAlternatives } from "../components/RevealAlternatives";
 import { useVoiceFor } from "../components/SpeakButton";
 import { ErgebnisZeile } from "./ErgebnisZeile";
+import { RundenFehler, rundenFehlerText } from "./RundenFehler";
 import { useSohn } from "./SohnApp";
 import { aufgabenform, istDiktat } from "./aufgabenform";
 import { Antwortflaeche, Aufgabe, LektionsRahmen } from "./Lektion";
@@ -91,7 +92,9 @@ export function SohnMischrunde() {
   const nav = useNavigate();
   const location = useLocation();
   const errorMessage = useErrorMessage();
+  // Start und Abgabe laufen über diese eine Aktion; ihre letzte Fehlermeldung ist der Fehlerzustand der Seite (B-1774).
   const action = useAction(errorMessage);
+  const error = rundenFehlerText(action.message);
 
   const [run, setRun] = useState<MixedReviewRunResponse | null>(null);
   const [cursor, setCursor] = useState(0);
@@ -99,12 +102,9 @@ export function SohnMischrunde() {
   const [wert, setWert] = useState("");
   const [revealed, setRevealed] = useState(false);
   const [result, setResult] = useState<MixedReviewResult | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const errorBox = useRef<HTMLDivElement | null>(null);
   // Hat das Kind die Runde verlassen, darf eine später antwortende Abgabe es nicht zurückholen (Muster `SohnBonusRun`).
   const gone = useRef(false);
   useEffect(() => { gone.current = false; return () => { gone.current = true; }; }, []);
-  useEffect(() => { if (error) errorBox.current?.focus(); }, [error]);
 
   // Die Runde kommt vom Einstieg mit; ohne sie (Neuladen, Lesezeichen) setzt derselbe Start die offene Runde fort. Ein Effekt kann
   // zweimal laufen (StrictMode) – dasselbe Ref-Gate wie im Bonus-Training, damit nur ein POST geht.
@@ -116,12 +116,12 @@ export function SohnMischrunde() {
     // Einmal verbrauchen: der Verlauf hielte die Runde sonst fest, und ein „Zurück“ nach dem Ergebnis (oder am nächsten
     // Tag) spielte eine abgegebene bzw. verworfene Runde ein zweites Mal durch, statt beim Server nachzufragen.
     if (mitgegeben) nav(location.pathname, { replace: true, state: null });
-    const laden = mitgegeben ? Promise.resolve(mitgegeben) : api.startMixedReview(childId);
-    laden.then((r) => {
+    void action.runFor(() => mitgegeben ? Promise.resolve(mitgegeben) : api.startMixedReview(childId)).then((r) => {
+      if (!r) return;
       const saved = loadAnswers(r.runId).filter((a) => r.cards.some((c) => c.cardId === a.cardId));
       setRun(r); setAnswers(saved); setCursor(Math.min(saved.length, r.cards.length - 1));
       if (saved.length >= r.cards.length) void submit(r, saved);
-    }, (e) => setError(errorMessage(e)));
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [childId]);
 
@@ -133,7 +133,6 @@ export function SohnMischrunde() {
       } catch (e) {
         // Eine Runde von gestern verwirft der Server – ihre gespeicherten Antworten gehören zu nichts mehr.
         if (e instanceof ApiError && (e.code === "mixed_review_stale" || e.code === "mixed_review_completed")) clearAnswers(r.runId);
-        if (!gone.current) setError(errorMessage(e));
         throw e;
       }
       clearAnswers(r.runId);
@@ -179,9 +178,7 @@ export function SohnMischrunde() {
 
   function render() {
     const zurueck = <button type="button" className="btn ghost" onClick={() => nav("/sohn/bonus")}>{t("bonus.back")}</button>;
-    if (error) return (
-      <div className="sohn-body"><div className="error-box" role="alert" tabIndex={-1} ref={errorBox}>{error}</div>{zurueck}</div>
-    );
+    if (error) return <RundenFehler text={error} zurueck={zurueck} />;
     if (result) return <Ergebnis result={result} getippt={run?.cards.filter((c) => c.typed).map((c) => c.cardId) ?? []}
       titleRef={resultTitleRef} onZurueck={() => nav("/sohn/bonus")} skin={skin} />;
     if (!run || !view || !card) return (

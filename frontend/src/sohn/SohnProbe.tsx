@@ -8,6 +8,7 @@ import { Mascot } from "../components/Mascot";
 import { TaskAnnouncer } from "../components/ClozePrompt";
 import { useVoiceFor } from "../components/SpeakButton";
 import { ErgebnisZeile } from "./ErgebnisZeile";
+import { RundenFehler, rundenFehlerText } from "./RundenFehler";
 import { useSohn } from "./SohnApp";
 import { aufgabenform, istDiktat } from "./aufgabenform";
 import { Antwortflaeche, Aufgabe, LektionsRahmen } from "./Lektion";
@@ -27,16 +28,16 @@ export function SohnProbe() {
   const classTestId = Number(param);
   const nav = useNavigate();
   const errorMessage = useErrorMessage();
-  const action = useAction(errorMessage);
+  // Start, Antwort und Abgabe laufen über diese eine Aktion; ihre letzte Fehlermeldung ist der Fehlerzustand der Seite.
+  // Der geteilte Text für `no_checkable_content` spricht von einer Übung – hier hat das Kind eine Klassenarbeit gestartet.
+  const action = useAction((e) => e instanceof ApiError && e.code === "no_checkable_content" ? t("probe.nothingToCheck") : errorMessage(e));
+  const error = rundenFehlerText(action.message);
 
   const [run, setRun] = useState<ProbeRunResponse | null>(null);
   const [wert, setWert] = useState("");
   const [result, setResult] = useState<ProbeResult | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const errorBox = useRef<HTMLDivElement | null>(null);
   const gone = useRef(false);
   useEffect(() => { gone.current = false; return () => { gone.current = true; }; }, []);
-  useEffect(() => { if (error) errorBox.current?.focus(); }, [error]);
 
   // Start oder Fortsetzen ist dieselbe Anfrage; ein Effekt kann unter StrictMode zweimal laufen – das Ref-Gate lässt nur
   // einen POST durch (Muster Mischrunde). Ist die offene Runde schon fertig beantwortet, wird sie gleich abgegeben.
@@ -44,27 +45,18 @@ export function SohnProbe() {
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    api.startProbe(childId, classTestId).then((r) => {
-      if (gone.current) return;
+    void action.runFor(() => api.startProbe(childId, classTestId)).then((r) => {
+      if (!r || gone.current) return;
       setRun(r);
       if (r.card == null) void submit(r);
-    }, (e) => {
-      if (gone.current) return;
-      // Der geteilte Text spricht von einer Übung – hier hat das Kind eine ganze Klassenarbeit gestartet.
-      setError(e instanceof ApiError && e.code === "no_checkable_content" ? t("probe.nothingToCheck") : errorMessage(e));
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [childId, classTestId]);
 
   async function submit(r: ProbeRunResponse) {
     await action.run(async () => {
-      try {
-        const res = await api.submitProbe(childId, classTestId, r.runId);
-        if (!gone.current) setResult(res);
-      } catch (e) {
-        if (!gone.current) setError(errorMessage(e));
-        throw e;
-      }
+      const res = await api.submitProbe(childId, classTestId, r.runId);
+      if (!gone.current) setResult(res);
     });
   }
 
@@ -85,14 +77,7 @@ export function SohnProbe() {
     focusIntent.current = true;
     // Eine abgewiesene Antwort (Runde von gestern, schon beantwortet) lässt sich am Platz nicht heilen: der Fehlerkasten
     // steht statt der Karte, „Zurück“ führt zur Startseite, ein neuer Start holt die gültige Runde.
-    const next = await action.runFor(async () => {
-      try {
-        return await api.answerProbe(childId, classTestId, run.runId, { cardId, givenAnswer, givenParts });
-      } catch (e) {
-        if (!gone.current) setError(errorMessage(e));
-        throw e;
-      }
-    });
+    const next = await action.runFor(() => api.answerProbe(childId, classTestId, run.runId, { cardId, givenAnswer, givenParts }));
     if (!next || gone.current) return;
     setWert("");
     setRun(next);
@@ -112,9 +97,7 @@ export function SohnProbe() {
 
   function render() {
     const zurueck = <button type="button" className="btn ghost" onClick={() => nav("/sohn")}>{t("probe.back")}</button>;
-    if (error) return (
-      <div className="sohn-body"><div className="error-box" role="alert" tabIndex={-1} ref={errorBox}>{error}</div>{zurueck}</div>
-    );
+    if (error) return <RundenFehler text={error} zurueck={zurueck} />;
     if (result) return <ProbeErgebnis result={result} titleRef={resultTitleRef} onZurueck={() => nav("/sohn")} skin={skin} />;
     if (!run || !view || !card) return (
       <div className="sohn-body"><div className="loading">{run ? t("probe.submitting") : t("probe.loading")}</div>{zurueck}</div>

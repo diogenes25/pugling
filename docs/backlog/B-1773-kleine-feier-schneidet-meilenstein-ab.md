@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/gamification, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/gamification, rolle/student]
 aliases: [Feier schneidet Meilenstein ab]
-status: geschaetzt
+status: abgenommen
 prio: P3
 art: Defekt
 groesse: XS
@@ -13,6 +13,7 @@ grund: ""
 ersetzt_durch: []
 entgangen_bei: [B-221]
 wartet_auf: ""
+nachgeschaut: ""
 ---
 
 # B-1773 · Eine kleine Feier schneidet einen laufenden Meilenstein ab
@@ -74,3 +75,12 @@ Gefühl („stört das zweite Abspielen?“) bleibt beim Menschen.
 - **2026-12-12** — angelegt im Review des Merges der Nachtläufe a–d ([Protokoll](../pm-sitzung-2026-12-12-merge.md)), nur am Code gelesen.
 - **2026-12-12** — Nachtlauf b ([Protokoll](../pm-sitzung-2026-12-13-b.md)): ausformuliert gegen den Code (zweiter
   Fall: Reihenfolge), autonom gegrillt (Defekt, Freigabe 1), Entscheidungen 1–2; geschätzt XS.
+- **2026-12-12** — Sprint 221 (Nachtlauf b, [Protokoll](../pm-sitzung-2026-12-13-b.md)) gebaut in `useCelebration`;
+  rote Probe 3 rot / 3 grün vor dem Fix.
+  - AK 1, kleine Feier unterbricht → `Celebration.test.tsx:56`, M1 → rot
+  - AK 2, `encourage` unterbricht → `Celebration.test.tsx:72`, M1 + M2 (nur `small` reiht ein) → rot
+  - AK 3, Reihenfolge klein → A → B → `Celebration.test.tsx:88`, M3 (nicht hinter wartenden) → rot
+  - AK 4, ohne Meilenstein nichts eingereiht → `Celebration.test.tsx:107`, M4 → rot; Bestandsfälle grün
+  - Review `frontend-reviewer` ohne Befund; vermerkt: der wiederholte Meilenstein spielt Ton/Haptik ein zweites Mal
+    (Entscheidung 1 „noch einmal ganz“). Rollengang: Komponententest ist der Beleg, E2E Probe/Mischrunde 2/2 ok.
+    **Abgenommen**, Gefühl des zweiten Abspielens bleibt beim Menschen.

@@ -12,7 +12,7 @@ quelle: docs/pm-sitzung-2026-12-12-merge.md
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
-nachgeschaut: ""
+nachgeschaut: "2026-12-12"
 wartet_auf: ""
 ---
 
