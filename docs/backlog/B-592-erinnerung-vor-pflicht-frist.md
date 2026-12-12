@@ -1,13 +1,13 @@
 ---
-tags: [typ/story, status/ausformuliert, bereich/gamification, bereich/punkte, rolle/student, rolle/supervisor]
+tags: [typ/story, status/geschaetzt, bereich/gamification, bereich/punkte, rolle/student, rolle/supervisor]
 aliases: [Pflicht-Erinnerung, Erinnerung vor dem Malus]
-status: ausformuliert
+status: geschaetzt
 prio: P2
 art: Wunsch
-groesse: ""
-wo: ""
-migration: ""
-vertragsbruch: ""
+groesse: S
+wo: beides
+migration: nein
+vertragsbruch: nein
 quelle: Marktvergleich Belohnungs-Apps (Sitzung 2026-11-16, Quick-Win 1)
 grund: ""
 ersetzt_durch: []
@@ -68,7 +68,7 @@ heute existiert keiner. (2) Ein **Kanal** nach außen, den es nicht gibt. (3) Di
 Frist ist der UTC-Tageswechsel, eine Erinnerung „2 Stunden vorher" läge für das Kind mitten in der Nacht.
 Der innere Teil – dem Kind Frist und Preis zeigen – ist erledigt.
 
-## Offene Punkte
+## Offene Punkte (Stand 2026-12-11, erledigt durch die Entscheidungen unten)
 
 1. **Welcher Kanal?** Empfehlung: zuerst **Hinweis beim nächsten Öffnen plus eine Zeile für den Vater im Dashboard**
    (kein neuer Auslöser, kein neuer Kanal, kein Hosted Service), Web-Push als eigene Folge-Story hinter der HTTPS-Voraussetzung.
@@ -90,24 +90,66 @@ Der innere Teil – dem Kind Frist und Preis zeigen – ist erledigt.
    noch belohnt (B-681), wäre „Sohn hat nicht geübt" eine Meldung für den Lehrer-Agenten. Empfehlung: den Empfänger
    offen halten; die Rollenfrage entscheidet der Nutzer dort.
 
-## Entscheidungen
 
-Noch keine – Stufe `ausformuliert`.
+## Nachprüfung am Code (2026-12-12)
 
-## Akzeptanzkriterien (Entwurf)
+Der Ist-Stand oben ist an drei tragenden Stellen überholt (Recherche-Agent, Kernbelege nachgeprüft):
 
-Je Kriterium: welche Änderung macht es rot.
+- **Frist nach deutscher Zeit, nicht UTC** (B-730): `backend/Pugling.Api/Services/Shared/LearningDay.cs:15`, `:47`;
+  `frontend/src/lib/datum.ts:110-114`. Lücke (3) trägt nicht mehr.
+- **Es gibt einen Zeitgeber:** `DailyPlanTimer` alle 15 Minuten (`Services/Supervisor/DailyPlanTimer.cs:12-27`, `Program.cs:248-249`), der
+  bei Kindern mit scharfem Planer den Malus ab 6 Uhr ohne Login bucht (`:55-64`).
+- **Das Kind ist in der App mehrfach erinnert:** Frist und Preis am Pfad (`frontend/src/sohn/SohnHome.tsx:360-371`, `pfad.ts:93-97`,
+  Sonntag/Pause ohne Androhung seit B-1022), Warteschlange mit roter Preis-Pille (`Warteschlange.tsx:132-151`), Abbuchungshinweis
+  nach dem Abzug (`AbbuchungsHinweis.tsx:17-61`, B-1692).
+- **Der Vater sieht „offen“, aber keinen Betrag:** Pille je Kind (`frontend/src/vater/VaterDashboard.tsx:165-168`).
+- **Kein Kanal aus der App heraus:** kein Push (kein Service Worker mit Push-Handler, keine VAPID-Schlüssel, `frontend/vite.config.ts:8-38`
+  nur Precache), keine Mail. Push setzt HTTPS über Tailscale voraus (`docs/heimnetz.md:75-98`).
 
-1. Hat ein Kind eine offene Pflicht mit `PenaltyCoins > 0`, liefert der Server nach dem Abend-Zeitpunkt einen
-   Erinnerungseintrag mit Positionsnamen und Betrag. Rot, wenn die Regel nur auf Pflicht, nicht auf Malus prüft.
-2. Ist die Pflicht erfüllt oder gibt es keinen Malus, entsteht kein Eintrag. Rot, sobald die Bedingung weggelassen wird.
-3. Je Kind und Tag höchstens eine Erinnerung, auch bei mehreren Aufrufen. Rot, wenn die Eindeutigkeit fehlt
-   (wie der Unique-Index an `PositionGoalPenalty`).
-4. Die Erinnerung ändert nichts an `SettleClosedPeriodsAsync`: derselbe Tag, derselbe Abzug mit und ohne Erinnerung.
-   Rot, wenn die Erinnerung eine Schonfrist erzeugt (Regressionstest gegen `PositionGoalPenalty`).
-5. Der Vater erhält den Hinweis nur für **seine** Kinder (404 bei fremdem Kind). Rot, wenn der Besitzfilter fehlt.
-6. Die Erinnerung steht in der Sohn-App ohne Zutun auf der Startseite und verschwindet nach Quittierung. Rot, wenn
-   sie dauerhaft bleibt.
+## Entscheidungen (im Auftrag des Nutzers, 2026-12-12)
+
+Delegation des Nutzers im Dialog am 2026-12-12 (wörtlich in [B-1564](B-1564-luecketext-gesamttext-nur-einmal.md) und im Protokoll
+`docs/pm-sitzung-2026-12-12-grillen.md`): Entscheidungen nach der vorgelegten Empfehlung, zur Nachprüfung durch den Vater gesammelt.
+
+1. **Kein neuer Kanal in dieser Story.** Das Kind ist in der App erinnert; dazu kommt nur für den Vater auf der Startkarte je Kind
+   „offen · heute droht −X Münzen“. Web-Push wird eine eigene Story ([B-1841](B-1841-web-push-erinnerung.md)) hinter der
+   HTTPS-Voraussetzung und einer Probe am Handy. Begründung: der fehlende Teil ist der Betrag beim Vater, nicht noch ein Hinweis
+   beim Kind; Push ist Infrastruktur (Service Worker, Schlüssel, Abo-Tabelle) mit Geräte-Abnahme. Kosten: S; nachts weckt nichts.
+2. **Kein Uhrzeit-Schwellwert:** die Vater-Zeile steht, solange etwas offen ist und Malus droht. Zeitpunkt und Ruhezeiten gehören zu
+   B-1841. Begründung: eine Zeile, die erst um 18 Uhr erscheint, verheimlicht dem Vater mittags die Lage. Kosten: keine.
+3. **Nur mit Malus > 0 und offener Pflicht**; Betrag = Summe der `PenaltyCoins` der heute noch offenen Pflichten (Tagesziele; bei
+   scharfem Planer die offenen Tagesaufgaben mit ihrem Betrag), Sonntag/Pause/`owesDuty == false` zeigen nichts. Begründung: Kinder
+   ohne Strafe nicht mahnen; dieselbe Regel wie die Kinder-Anzeige (B-1022). Kosten: ein Feld im Glance-Vertrag.
+4. **Wochenpflicht:** ihr Betrag erscheint in der Vater-Zeile ab Freitag (eigene Angabe „bis Sonntag −Y“). Begründung: ein Sonntagabend
+   reicht nicht zum Nachholen. Kosten: XS.
+5. **Keine Schonfrist:** die Anzeige ändert nichts am Buchen (Regressionstest gegen `PositionGoalPenalty`/`DailyTaskPenalty`).
+6. **Empfänger bleibt der Vater** (alle Betreuer gleich); die Rollenfrage aus dem Leitbild Privatlehrer entscheidet der Nutzer dort.
+7. **Gemeinsam mit [B-748](B-748-vater-morgenuebersicht-tagesmission-lernstand-klausurchance.md) bauen:** beide erweitern dieselbe
+   Glance-Antwort und dieselbe Karte `HeuteKind`. Kosten: keine – ein Lauf, zwei Stories.
+
+## Offene Punkte
+
+- ~~Kanal, Zeitpunkt, Wer, Wochenpflicht, Ruhezeiten, Schonfrist, Empfänger~~ → Entscheidungen 1–6.
+- ~~AK 6 (Hinweis verschwindet nach Quittierung)~~ – überholt: die Kinder-Anzeigen stehen dauerhaft, quittierbar ist nur der
+  Abbuchungshinweis nach dem Abzug.
+
+## Akzeptanzkriterien
+
+1. `GET supervisor/children/at-a-glance` liefert je Kind (additiv) den heute drohenden Malus der offenen Tagespflichten und ab Freitag
+   den der offenen Wochenpflichten; 0/`null` bei erfüllter Pflicht, ohne Malus, am Sonntag, in einer Pause.
+2. `HeuteKind` zeigt „offen · heute droht −X“ bzw. „bis Sonntag −Y“; nichts, wenn nichts droht. Text, nicht nur Farbe.
+3. Die Zahl stimmt mit dem überein, was der Tagesabschluss bucht (Test: Anzeige vor Mitternacht = Buchung danach, für Tagesziel und
+   scharfe Tagesaufgabe).
+4. Besitzfilter wie der Glance-Endpunkt (fremdes Kind unsichtbar).
+5. Regressionstest: mit und ohne Abruf der Anzeige derselbe Abzug.
+
+## Schätzung
+
+- **Größe S** (Anker B-01); **wo** `beides`; **migration** nein; **vertragsbruch** nein (additives Feld).
+- **Risiken:** zwei Malus-Quellen (Ziele vs. scharfe Tagesaufgaben) – dieselbe Unterscheidung wie [B-1840](B-1840-zwei-pflicht-wahrheiten.md);
+  der Betrag muss aus derselben Regel kommen wie die Buchung.
+- **Angriffsplan:** im Lauf von B-748: Glance-Service um den Betrag → `HeuteKind` → Tests.
+- **Testweg:** Glance-Tests (`Pugling.Api.Tests`), Vitest `VaterDashboard`, E2E gemeinsam mit B-748.
 
 ## Verlauf
 
@@ -115,3 +157,6 @@ Je Kriterium: welche Änderung macht es rot.
 - **2026-11-19** — ausformuliert (Vorbereitungslauf): Frist und Malus stehen im offenen Programm schon (B-525); es fehlen
   Auslöser, Kanal und Zeitpunktregel, weil das Backend keinen Zeitgeber kennt (`SettleClosedPeriodsAsync` läuft
   nur an Login/Kauf); sieben offene Punkte mit Empfehlung.
+- **2026-12-12** — am Code nachgeprüft (drei Ist-Stand-Aussagen überholt, siehe „Nachprüfung am Code“); gegrillt **im Auftrag des
+  Nutzers** (Delegation vom 2026-12-12): Entscheidungen 1–7, Umfang auf die Vater-Zeile verengt, Push nach B-1841, AK final.
+- **2026-12-12** — geschätzt: S, beides, keine Migration, kein Vertragsbruch; Bau zusammen mit B-748.

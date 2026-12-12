@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/lernen, bereich/frontend, rolle/student, rolle/supervisor]
+tags: [typ/story, status/verworfen, bereich/lernen, bereich/frontend, rolle/student, rolle/supervisor]
 aliases: [Lernzeit-Timer, Mindestlernzeit, Zeit absitzen]
-status: idee
+status: verworfen
 prio: P2
 art: Wunsch
 groesse: ""
@@ -9,9 +9,8 @@ wo: ""
 migration: ""
 vertragsbruch: ""
 quelle: Feedback von Friedrich/Vater, 2026-12-04
-unverifiziert: true
-grund: ""
-ersetzt_durch: []
+grund: "zusammengelegt mit B-781 (derselbe Bedarf; Tempo, Vater-Sicht und ein Wert für Kind und Vater sind dort Entscheidungen 4–5)"
+ersetzt_durch: [B-781]
 ---
 
 # B-1549 · Aktive Lernzeit als Timer sichtbar machen – und das Tempo daneben, damit niemand Zeit absitzt
@@ -49,3 +48,5 @@ Treffer je Minute). Zweck: **Absitzen verhindern**, nicht Zeit messen um der Zei
 ## Verlauf
 
 - **2026-12-04** — angelegt (Quelle: Friedrichs Feedback). Ist-Stand nur vorab gesichtet, `unverifiziert`.
+- **2026-12-12** — verworfen **im Auftrag des Nutzers** (Delegation vom 2026-12-12, siehe B-1564): zusammengelegt mit
+  [B-781](B-781-lernzeit-anzeige-mit-aktivitaetsnachweis.md); Tempo, Vater-Sicht und die WIP-Vorarbeit (`wip/b-1549-lernzeit`) sind dort aufgenommen.
