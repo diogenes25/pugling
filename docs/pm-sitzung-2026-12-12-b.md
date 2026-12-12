@@ -150,7 +150,7 @@ Wiederholung stehen, statt einem „Lade…“ zu weichen.
   🟢 6 → [B-1744](backlog/B-1744-listenausfall-mit-platzhalter-daneben.md); 🟢 7 bewusst offen (Begründung in B-369).
 - `web-design-guidelines`: keine neuen Funde.
 - Vitest: volle Suite 2041/2047 unter Last (6 × „Test timed out in 5000ms“, parallel zu E2E, Reviewer-Build und den anderen
-  Spuren); die vier betroffenen Dateien einzeln 85/85 grün. Endlauf am Ende des Laufs.
+  Spuren); die vier betroffenen Dateien einzeln 85/85 grün. Endlauf unten.
 - **Rollengang Vater**, maschinell im echten Chromium (5202/5302): `erste-ladung-scheitert` plus Bestand – siehe B-369.
 - **Abnahme:** B-369 **abgenommen**.
 
@@ -166,4 +166,25 @@ bis der Reviewer sie am Inhalt vermisste. `Write` meldete „updated“ statt �
   als Regel in `frontend/CLAUDE.md` unter „Eine Fläche je E2E-Spec“.
 
 **Zähler Sprint 2:** 2 (Review 🔴 1, 🟡 1) plus der eigene Fehlgriff = 3 – unter der Schwelle.
+
+## Abschlussbericht Spur b
+
+- **Abgenommen:** B-1720, B-1721 (Sprint 1), B-369 Vater-Web (Sprint 2). **Angehalten:** keine.
+- **Branch:** `claude/nachtlauf-2026-12-12-b-20928e` (Basis `b38015cb`, ungepusht, nicht gemergt). Commits `f71344f6` (B-1720),
+  `6744bb31` (B-1721), `a9f17401` (Sprint-1-Abschluss), `8eb82b0a` (B-369), dieser Bericht als letzter.
+- **Tests am Ende:** `dotnet test Pugling.sln -c Release` aus dem Worktree 3534/3535, `exit=1` allein durch
+  `SchreibwegMessungTests.Messung_Verlauf` (HTTP-Abbruch nach 2 min 21 s, Lauf dauerte 48 min unter Volllast neben drei Spuren);
+  einzeln wiederholt grün (1/1). Diese Spur hat keine Backend-Datei geändert. Vitest voll **2047/2047** grün.
+- **Migrationen:** keine.
+- **Angefasste Dateien:** `frontend/src/sohn/SohnPractice.tsx`, `Lernkarte.tsx` (+ Tests), `frontend/src/components/MathText.tsx`
+  (+ Tests), neu `components/LadenOderAusfall.tsx` (+ Test), 21 Dateien unter `frontend/src/vater/`, `src/lesefehler.test.ts`,
+  `frontend/CLAUDE.md` (Regelzeile Lesefehler), E2E neu `fokus-nach-fehlschlag.spec.ts`, `erste-ladung-scheitert.spec.ts`,
+  geändert `ausfall-wird-genannt.spec.ts`; Doku unter `docs/backlog/` und dieses Protokoll. `docs/backlog/INDEX.md` bewusst nicht
+  neu erzeugt (Konflikte zwischen den Spuren) – nach dem Merge `backlog-index.sh`.
+- **Neue Stories:** B-1740 (Arcade-Teil von B-369), B-1741–B-1743 (Backend, Nachschau), B-1744, B-1745 (Review zu B-369).
+- **Offene Fragen an den Vater:**
+  1. B-1740: Soll die Arcade denselben „Erneut laden“-Kasten bekommen (übersetzt)? Die Freigabe vom 2026-11-05 galt B-369 und
+     überträgt sich nicht auf die neue Id.
+  2. Retro-Vorschläge b1–b3 (Hinweis der Mutanten-Probe auf `noUnused`, Grep aller Fremdschlüssel-Schreiber im Brief,
+     E2E-Dateinamen vor dem Schreiben prüfen) – landen lassen?
 
