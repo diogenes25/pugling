@@ -19,8 +19,8 @@ namespace Pugling.Api.Controllers.Student;
 [Produces("application/json")]
 [Authorize]
 [ServiceFilter(typeof(ChildOwnershipFilter))]
-public class ChildClassTestsController(PuglingDbContext db, ClassTestReadinessService readiness, LearningDay learningDay)
-    : ControllerBase
+public class ChildClassTestsController(PuglingDbContext db, ClassTestReadinessService readiness, ProbeService probes,
+    LearningDay learningDay) : ControllerBase
 {
     /// <summary>
     /// The child's upcoming class tests, earliest first: planned ones dated today or later. Cancelled, written and
@@ -41,7 +41,8 @@ public class ChildClassTestsController(PuglingDbContext db, ClassTestReadinessSe
 
     /// <summary>
     /// How sure the child is in the vocabulary of the class test's bundle: of all distinct words of the bundle (practised
-    /// or not), how many are not weak. A bundle without vocabulary has no measure (both counts null).
+    /// or not), how many are not weak. A bundle without vocabulary has no measure (both counts null). It also says
+    /// whether a mock exam over the bundle would find a card to ask (B-1754).
     /// </summary>
     [HttpGet("{id:int}/readiness")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -51,6 +52,7 @@ public class ChildClassTestsController(PuglingDbContext db, ClassTestReadinessSe
         if (!await db.Klassenarbeiten.AnyAsync(k => k.Id == id && k.ChildId == childId, ct))
             return this.ProblemWithCode(ApiErrors.NotFound, "Class test not found.");
 
-        return await readiness.ComputeAsync(childId, id, ct);
+        var ready = await readiness.ComputeAsync(childId, id, ct);
+        return ready with { HasCheckableCards = await probes.HasCheckableCardAsync(id, ct) };
     }
 }

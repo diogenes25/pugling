@@ -11,7 +11,7 @@ vertragsbruch: nein
 quelle: docs/pm-sitzung-2026-12-12-merge.md
 grund: ""
 ersetzt_durch: []
-entgangen_bei: []
+entgangen_bei: [B-221]
 wartet_auf: ""
 ---
 

@@ -12,6 +12,7 @@ quelle: B-249
 grund: ""
 ersetzt_durch: []
 wartet_auf: ""
+nachgeschaut: "2026-12-12"
 ---
 
 # B-1750 · Probeklausur über das Bündel einer Klassenarbeit (Server)

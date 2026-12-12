@@ -10914,7 +10914,7 @@
         "tags": [
           "Student \u2013 Class Tests"
         ],
-        "summary": "How sure the child is in the vocabulary of the class test\u0027s bundle: of all distinct words of the bundle (practised\nor not), how many are not weak. A bundle without vocabulary has no measure (both counts null).",
+        "summary": "How sure the child is in the vocabulary of the class test\u0027s bundle: of all distinct words of the bundle (practised\nor not), how many are not weak. A bundle without vocabulary has no measure (both counts null). It also says\nwhether a mock exam over the bundle would find a card to ask (B-1754).",
         "parameters": [
           {
             "name": "childId",
@@ -11855,7 +11855,7 @@
         "tags": [
           "Student \u2013 Mock Exams"
         ],
-        "summary": "Answers the card at the round\u0027s cursor and returns the next one. \u0060409 probe_out_of_order\u0060 when the answer names\nanother card; \u0060409 probe_stale\u0060 for a round started on an earlier day (it is discarded).",
+        "summary": "Answers the card at the round\u0027s cursor and returns the next one. \u0060409 probe_out_of_order\u0060 when the answer names\nanother card of this round (already answered or not yet asked); an answer to a card the round no longer holds (its\nexercise was deleted meanwhile) lapses unstored and returns the round\u0027s current state. \u0060409 probe_stale\u0060 for a\nround started on an earlier day (it is discarded).",
         "parameters": [
           {
             "name": "childId",
@@ -38816,6 +38816,7 @@
         "required": [
           "classTestId",
           "exerciseCount",
+          "hasCheckableCards",
           "vocabularyExerciseCount",
           "weakBelowPercent"
         ],
@@ -38870,9 +38871,12 @@
               "string"
             ],
             "format": "int32"
+          },
+          "hasCheckableCards": {
+            "type": "boolean"
           }
         },
-        "description": "How sure the child already is in the vocabulary of a class test\u0027s bundle (B-751). Both counts are distinct store\nwords, not exercise items: a word in two bundle exercises counts once (B-945). \u0060TotalItems\u0060 counts every word of\nthe bundle, practised or not; \u0060SecureItems\u0060 the words whose average mastery over their bundle items (an\nunpractised item counts as 0) is at least \u0060WeakBelowPercent\u0060. Both are null when the bundle holds no vocabulary\nitem - there is no measure for other exercise types, and none is estimated."
+        "description": "How sure the child already is in the vocabulary of a class test\u0027s bundle (B-751). Both counts are distinct store\nwords, not exercise items: a word in two bundle exercises counts once (B-945). \u0060TotalItems\u0060 counts every word of\nthe bundle, practised or not; \u0060SecureItems\u0060 the words whose average mastery over their bundle items (an\nunpractised item counts as 0) is at least \u0060WeakBelowPercent\u0060. Both are null when the bundle holds no vocabulary\nitem - there is no measure for other exercise types, and none is estimated.\nHasCheckableCards says whether a mock exam over the bundle would find a card to ask (B-1754) - the exam\u0027s own\ncandidate rule, so the child\u0027s card offers the mock exam only where its start does not answer\nno_checkable_content. Filled by the child\u0027s readiness endpoint; other readers of the shared readiness leave it\nfalse."
       },
       "ClassTestUsage": {
         "required": [

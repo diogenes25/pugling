@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/klassenarbeit, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/klassenarbeit, rolle/student]
 aliases: [Probe-409 nach Übungs-Löschen]
-status: geschaetzt
+status: abgenommen
 prio: P3
 art: Defekt
 groesse: S
@@ -11,7 +11,8 @@ vertragsbruch: nein
 quelle: docs/pm-sitzung-2026-12-12-merge.md
 grund: ""
 ersetzt_durch: []
-entgangen_bei: []
+entgangen_bei: [B-1750]
+nachgeschaut: ""
 wartet_auf: ""
 ---
 
@@ -93,3 +94,7 @@ und per direktem Löschen (Fenster davor) → Fix in `AnswerAsync`/`SubmitAsync`
 - **2026-12-12** — Nachtlauf b ([Protokoll](../pm-sitzung-2026-12-13-b.md)): ausformuliert gegen den Code – die Lücke
   ist breiter (Fenster **vor** dem Laden, der eigentliche Alltagsfall); autonom gegrillt (Defekt, Freigabe 1),
   Entscheidungen 1–3; geschätzt S.
+- **2026-12-12** — rote Probe: 4 neue Fälle erwartet rot, gemessen 4 rot / 21 grün (AK 1–4 je mit dem falschen 409). Fix in `ProbeService.AnswerAsync`/`SubmitAsync`.
+- **2026-12-12** — AK 1 Karte weg vor dem Laden → `ProbeKlausurTests.Antwort_Auf_Karte_Ohne_Uebung_Liefert_Den_Stand_Der_Runde`, Mutante M1 → rot; AK 2 Fenster Laden/Speichern → `Antwort_Neben_Uebung_Loeschen_Liefert_Den_Stand_Der_Runde`, M2 → rot; AK 3 Klassenarbeit gelöscht → `Antwort_Neben_Klassenarbeit_Loeschen_Liefert_404`, M2 → rot; AK 4 Abgabe → `Abgabe_Neben_Uebung_Loeschen_Wertet_Den_Rest`, M4 → rot; AK 5 Doppel-Tippen → `Zweite_Antwort_Auf_Dieselbe_Karte_Bleibt_Out_Of_Order`, M3 → rot (zweite Abgabe: Bestandstest `Zweite_Abgabe_Wertet_Nicht_Noch_Einmal`). Review: Swagger-Text nachgezogen, zweiter Konflikt im Neu-Lauf wieder 409 statt 500.
+- **2026-12-12** — Sprint 220 verifiziert: `dotnet test Pugling.sln -c Release` **3587/3587, exit=0** (dritter Lauf; die ersten beiden scheiterten an Last – Testprozess-Absturz bzw. Zeitlimit, siehe Protokoll); Vitest 2061/2067 im Volllauf, die 6 roten (4 fremde Dateien, 5-s-Grenze) allein 63/63 grün; `tsc -b` grün. Review `pugling-reviewer` + `frontend-reviewer` ohne Blocker ([Protokoll](../pm-sitzung-2026-12-13-b.md)). Rollengang Sohn: E2E `probeklausur.spec.ts` + `klassenarbeit-countdown.spec.ts` **2/2 ok** (Ports 5212/5182) und Live-Probe am Kopie-Server :5202. Commit: siehe Protokoll Sprint 220.
+- **2026-12-12** — Rollengang: Fehlerpfade (Löschen mitten in der Runde) sind im Browser nicht stabil zu treffen; belegt durch die Integrationstests mit `DeleteInWriteWindow`. Der normale Weg (Probe schreiben) ist im E2E gefahren. → abgenommen.

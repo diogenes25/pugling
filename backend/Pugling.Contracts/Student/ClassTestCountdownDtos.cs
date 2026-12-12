@@ -16,6 +16,12 @@ public record UpcomingClassTestResponse(int Id, string Title, int? SubjectId, st
 /// the bundle, practised or not; <c>SecureItems</c> the words whose average mastery over their bundle items (an
 /// unpractised item counts as 0) is at least <c>WeakBelowPercent</c>. Both are null when the bundle holds no vocabulary
 /// item - there is no measure for other exercise types, and none is estimated.
+/// <para>
+/// <c>HasCheckableCards</c> says whether a mock exam over the bundle would find a card to ask (B-1754) - the exam's own
+/// candidate rule, so the child's card offers the mock exam only where its start does not answer
+/// <c>no_checkable_content</c>. Filled by the child's readiness endpoint; other readers of the shared readiness leave it
+/// <c>false</c>.
+/// </para>
 /// </summary>
 public record ClassTestReadinessResponse(int ClassTestId, int ExerciseCount, int VocabularyExerciseCount,
-    int? TotalItems, int? SecureItems, int WeakBelowPercent);
+    int? TotalItems, int? SecureItems, int WeakBelowPercent, bool HasCheckableCards);

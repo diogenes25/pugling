@@ -80,7 +80,7 @@ public class ProbeService(PuglingDbContext db, ClassTestReadinessService readine
 
         if (run is null)
         {
-            var pool = await CandidatesAsync(classTestId, ct);
+            var pool = await CandidatesAsync(classTestId, firstOnly: false, ct);
             if (pool.Count == 0)
             {
                 // A stale round discarded above stays discarded, even though no new one can start.
@@ -119,11 +119,16 @@ public class ProbeService(PuglingDbContext db, ClassTestReadinessService readine
     }
 
     /// <summary>
-    /// Stores the answer to the card at the cursor and moves on. Strictly in order: an answer naming another card is
-    /// refused, so a card can be neither skipped nor answered twice. Nothing is graded or revealed here.
+    /// Stores the answer to the card at the cursor and moves on. Strictly in order: an answer naming another card of the
+    /// round is refused, so a card can be neither skipped nor answered twice. An answer to a card the round no longer holds
+    /// lapses and gets the round's current state (B-1771). Nothing is graded or revealed here.
     /// </summary>
-    public async Task<Outcome<ProbeRunResponse>> AnswerAsync(int childId, int classTestId, int runId, int cardId,
-        string? givenAnswer, CancellationToken ct)
+    public Task<Outcome<ProbeRunResponse>> AnswerAsync(int childId, int classTestId, int runId, int cardId,
+        string? givenAnswer, CancellationToken ct) =>
+        AnswerAsync(childId, classTestId, runId, cardId, givenAnswer, retried: false, ct);
+
+    private async Task<Outcome<ProbeRunResponse>> AnswerAsync(int childId, int classTestId, int runId, int cardId,
+        string? givenAnswer, bool retried, CancellationToken ct)
     {
         if (await RunOfAsync(childId, classTestId, runId, ct) is not { } run)
             return Outcome<ProbeRunResponse>.Fail(ApiErrors.NotFound, "Mock exam round not found.");
@@ -133,8 +138,16 @@ public class ProbeService(PuglingDbContext db, ClassTestReadinessService readine
             return Outcome<ProbeRunResponse>.Fail(ApiErrors.ProbeStale, StaleDetail);
         var current = CurrentCard(run);
         if (current is null || current.Id != cardId)
-            return Outcome<ProbeRunResponse>.Fail(ApiErrors.ProbeOutOfOrder,
-                "The mock exam asks one card after the other; answer the card it shows now.");
+        {
+            // A card the round no longer holds lost its exercise since it was shown (B-1771): it could not be graded
+            // anyway, so the answer lapses and the child gets the round as it stands - the same pass StateAsync gives a
+            // card whose word was removed. "Already answered" would name a state the round does not have.
+            if (run.Cards.FirstOrDefault(c => c.Id == cardId) is not { } named)
+                return new Outcome<ProbeRunResponse>(await StateAsync(run, ct));
+            return Outcome<ProbeRunResponse>.Fail(ApiErrors.ProbeOutOfOrder, named.Answered
+                ? "This card has already been answered."
+                : "The mock exam asks one card after the other; answer the card it shows now.");
+        }
 
         current.GivenAnswer = givenAnswer;
         current.Answered = true;
@@ -143,9 +156,16 @@ public class ProbeService(PuglingDbContext db, ClassTestReadinessService readine
         {
             await db.SaveChangesAsync(ct);
         }
+        catch (DbUpdateConcurrencyException) when (!retried)
+        {
+            // Something changed the round between the load and this write: a double tap moved the cursor, or a delete took
+            // the card or the whole round along. Answer by what the round now is, read once more (B-1771).
+            db.ChangeTracker.Clear();
+            return await AnswerAsync(childId, classTestId, runId, cardId, givenAnswer, retried: true, ct);
+        }
         catch (DbUpdateConcurrencyException)
         {
-            // A second answer to the same card (double tap) moved the cursor first.
+            // A second conflict within the one re-run: no further loop, the round keeps moving under this request.
             return Outcome<ProbeRunResponse>.Fail(ApiErrors.ProbeOutOfOrder, "This card has already been answered.");
         }
         return new Outcome<ProbeRunResponse>(await StateAsync(run, ct));
@@ -156,7 +176,11 @@ public class ProbeService(PuglingDbContext db, ClassTestReadinessService readine
     /// whose exercise changed or vanished since the start is left out of the count. The percentage turns into a grade by
     /// the grading key. Nothing outside the round is written.
     /// </summary>
-    public async Task<Outcome<ProbeResult>> SubmitAsync(int childId, int classTestId, int runId, CancellationToken ct)
+    public Task<Outcome<ProbeResult>> SubmitAsync(int childId, int classTestId, int runId, CancellationToken ct) =>
+        SubmitAsync(childId, classTestId, runId, retried: false, ct);
+
+    private async Task<Outcome<ProbeResult>> SubmitAsync(int childId, int classTestId, int runId, bool retried,
+        CancellationToken ct)
     {
         if (await RunOfAsync(childId, classTestId, runId, ct) is not { } run)
             return Outcome<ProbeResult>.Fail(ApiErrors.NotFound, "Mock exam round not found.");
@@ -191,8 +215,17 @@ public class ProbeService(PuglingDbContext db, ClassTestReadinessService readine
         {
             await db.SaveChangesAsync(ct);
         }
+        catch (DbUpdateConcurrencyException) when (!retried)
+        {
+            // A second submit graded the round first, or a delete took a graded card (or the round) along between the load
+            // and this write. Grade once more by what the round now is (B-1771): a submitted round answers "already
+            // submitted", a vanished one "not found", an open one is graded without the cards that left.
+            db.ChangeTracker.Clear();
+            return await SubmitAsync(childId, classTestId, runId, retried: true, ct);
+        }
         catch (DbUpdateConcurrencyException)
         {
+            // A second conflict within the one re-run: no further loop (B-1771 decision 3).
             return Outcome<ProbeResult>.Fail(ApiErrors.ProbeCompleted, "This mock exam round has already been submitted.");
         }
 
@@ -251,12 +284,20 @@ public class ProbeService(PuglingDbContext db, ClassTestReadinessService readine
         db.ProbeRuns.Include(r => r.Cards)
             .FirstOrDefaultAsync(r => r.Id == runId && r.KlassenarbeitId == classTestId && r.Klassenarbeit!.ChildId == childId, ct);
 
+    /// <summary>
+    /// Whether a round over the class test's bundle would find a card to ask (B-1754): the start's own candidate rule,
+    /// stopped at the first card, so the child's class-test card offers the mock exam exactly where it can start.
+    /// </summary>
+    public async Task<bool> HasCheckableCardAsync(int classTestId, CancellationToken ct) =>
+        (await CandidatesAsync(classTestId, firstOnly: true, ct)).Count > 0;
+
     private sealed record Candidate(Exercise Exercise, int ItemIndex, int Stage, string Hash);
 
     // Every card of the bundle a round may ask: each item of a bundle exercise at the exercise's checked stage, where the
     // card's own ceiling leaves it typed. A set-graded list has no single card to ask, and an exercise without a checked
-    // stage has nothing the server could grade (B-249 point 8).
-    private async Task<List<Candidate>> CandidatesAsync(int classTestId, CancellationToken ct)
+    // stage has nothing the server could grade (B-249 point 8). With firstOnly the search ends at the first card - the
+    // readiness asks on every load of the start page and needs no more than that.
+    private async Task<List<Candidate>> CandidatesAsync(int classTestId, bool firstOnly, CancellationToken ct)
     {
         var ids = await ClassTestBundle.ExerciseIdsAsync(db, [classTestId], ct);
         var exercises = await db.Exercises.AsNoTracking().Where(e => ids.Contains(e.Id)).OrderBy(e => e.Id).ToListAsync(ct);
@@ -272,7 +313,10 @@ public class ProbeService(PuglingDbContext db, ClassTestReadinessService readine
             var hash = ExtraTrainingService.ContentFingerprint(exercise, items);
             foreach (var item in items)
                 if (type.IsTypedStage(type.CardCeiling(item, checkedStage)))
+                {
                     pool.Add(new Candidate(exercise, item.Index, checkedStage, hash));
+                    if (firstOnly) return pool;
+                }
         }
         return pool;
     }

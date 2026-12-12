@@ -48,7 +48,9 @@ public class ChildProbesController(ProbeService probes) : ControllerBase
 
     /// <summary>
     /// Answers the card at the round's cursor and returns the next one. <c>409 probe_out_of_order</c> when the answer names
-    /// another card; <c>409 probe_stale</c> for a round started on an earlier day (it is discarded).
+    /// another card of this round (already answered or not yet asked); an answer to a card the round no longer holds (its
+    /// exercise was deleted meanwhile) lapses unstored and returns the round's current state. <c>409 probe_stale</c> for a
+    /// round started on an earlier day (it is discarded).
     /// </summary>
     [HttpPost("{runId:int}/answers")]
     [ProducesResponseType(StatusCodes.Status200OK)]

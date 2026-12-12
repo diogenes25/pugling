@@ -27,8 +27,9 @@ export function KlassenarbeitKarte({ childId, zurProbe }: {
     () => (passend ? api.classTestReadiness(childId, passend.id) : Promise.resolve(null)), [childId, passend?.id]);
   if (!passend) return null;
   const stand = bereit.data && bereit.data.classTestId === passend.id ? bereit.data : null;
-  // Ohne eine Übung in der Arbeit gibt es nichts zu proben – der Knopf erscheint erst mit dem geladenen Bündel.
-  const probe = zurProbe && stand && stand.exerciseCount > 0 && !ansicht ? () => zurProbe(passend.id) : undefined;
+  // Ob die Probe etwas fragen kann, sagt der Server mit derselben Regel, nach der er sie startet (B-1754): ein Bündel nur
+  // aus nicht prüfbaren Übungen hätte hier sonst eine Tür ins Leere. Der Knopf erscheint erst mit der geladenen Antwort.
+  const probe = zurProbe && stand?.hasCheckableCards && !ansicht ? () => zurProbe(passend.id) : undefined;
   return <KlassenarbeitAnzeige arbeit={passend} bereitschaft={stand} onProbe={probe} />;
 }
 

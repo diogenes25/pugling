@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/klassenarbeit, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/klassenarbeit, rolle/student]
 aliases: [Probe-Knopf nur bei prüfbarem Stoff]
-status: geschaetzt
+status: abgenommen
 prio: P3
 art: Defekt
 groesse: S
@@ -11,6 +11,7 @@ vertragsbruch: nein
 quelle: docs/pm-sitzung-2026-12-12-c.md
 grund: ""
 ersetzt_durch: []
+nachgeschaut: ""
 wartet_auf: ""
 ---
 
@@ -94,3 +95,7 @@ Karte. Testweg: Integrationstests in `ProbeKlausurTests` (Bereitschaft je Bünde
   Code `no_checkable_content` mit einem eigenen Satz ab.
 - **2026-12-12** — Nachtlauf b ([Protokoll](../pm-sitzung-2026-12-13-b.md)): ausformuliert gegen den Code, autonom
   gegrillt (Defekt, Freigabe 1), Entscheidungen 1–4; geschätzt S.
+- **2026-12-12** — rote Probe Backend 1 rot (`KeyNotFoundException`), Frontend 1 rot / 13 grün. Messung Bereitschaft: vor dem Bau 7 Befehle, danach 12 Befehle – bei 1 wie bei 10 Übungen (`ProbeBereitschaftMessungTests`).
+- **2026-12-12** — AK 1 (nur mengen-gewertete Liste → false) und AK 3 (leer → false) → `ProbeKlausurTests.Bereitschaft_Sagt_Ob_Die_Probe_Etwas_Fragen_Kann`, Mutante M6 → rot; AK 2 (gemischt, Liste zuerst) → derselbe Test, M7 (Abbruch an der ersten Übung statt Karte) → rot; AK 4 → `Probe_Pruefung_Waechst_Nicht_Mit_Dem_Buendel`, M8 → rot; Karte → `KlassenarbeitKarte.test.tsx` „zeigt keinen Probe-Knopf, wenn das Bündel nichts Prüfbares hat“, M9 → rot; Review-Fall „…aus der Bereitschaft einer anderen Arbeit“, Mutante „Abgleich weg“ → 2 rot. AK 5 Vater-Blick: Bestandstests grün.
+- **2026-12-12** — Sprint 220 verifiziert: `dotnet test Pugling.sln -c Release` **3587/3587, exit=0** (dritter Lauf; die ersten beiden scheiterten an Last – Testprozess-Absturz bzw. Zeitlimit, siehe Protokoll); Vitest 2061/2067 im Volllauf, die 6 roten (4 fremde Dateien, 5-s-Grenze) allein 63/63 grün; `tsc -b` grün. Review `pugling-reviewer` + `frontend-reviewer` ohne Blocker ([Protokoll](../pm-sitzung-2026-12-13-b.md)). Rollengang Sohn: E2E `probeklausur.spec.ts` + `klassenarbeit-countdown.spec.ts` **2/2 ok** (Ports 5212/5182) und Live-Probe am Kopie-Server :5202. Commit: siehe Protokoll Sprint 220.
+- **2026-12-12** — Live-Probe an der Kopie (:5202): alle 7 echten Klassenarbeiten melden `hasCheckableCards: true` (auch Mathe ohne Vokabeln); Gegenprobe Start für Friedrichs Mathe-Arbeit (Id 6) → 200, 20 Fragen. Eine echte Arbeit ohne prüfbaren Stoff gibt es in der DB nicht – der Nein-Fall ist nur im Test belegt. → abgenommen.
