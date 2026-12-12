@@ -41,7 +41,8 @@ public class ChildDailyPlansController(DailyPlanner planner, DailyTaskStrikeServ
         await planner.TryEnsureTodayAsync(childId, ct);
         var plans = await planner.ListAsync(childId, start, end, ct);
         var strikable = await strike.StrikableAsync(childId, [.. plans.SelectMany(p => p.Tasks).Select(t => t.Id)], ct);
-        return plans.Select(p => Map(p, strikable)).ToPagedList(Response, skip, take);
+        var reader = User.AdultId();
+        return plans.Select(p => Map(p, strikable, reader)).ToPagedList(Response, skip, take);
     }
 
     /// <summary>
@@ -70,9 +71,16 @@ public class ChildDailyPlansController(DailyPlanner planner, DailyTaskStrikeServ
             : (start, end, null);
     }
 
-    private static DailyPlanResponse Map(DailyPlan p, IReadOnlySet<int> strikable) =>
+    private static DailyPlanResponse Map(DailyPlan p, IReadOnlySet<int> strikable, int? reader) =>
         new(p.Day, p.CreatedAt, p.Mode, p.NewWordsBudget, p.Warnings,
-            [.. p.Tasks.OrderBy(t => t.Order).Select(t => new DailyTaskResponse(t.PlanPositionId, t.ExerciseId,
-                t.ExerciseTitle, t.SubjectId, t.Subject?.Name ?? "", t.Order, t.DueReviews, t.NewWords, t.Stage, t.Reason, t.Id, t.StruckAt,
-                strikable.Contains(t.Id)))]);
+            [.. p.Tasks.OrderBy(t => t.Order).Select(t => MapTask(t, t.Subject?.Name ?? "", t.AddedByAdult?.Name, strikable.Contains(t.Id), reader))]);
+
+    /// <summary>
+    /// One task as the supervisor reads it; <paramref name="reader"/> is the reading adult, so a task they added reads "von dir"
+    /// (B-1204). Shared with the add route, so a freshly added task reads like the listed one.
+    /// </summary>
+    internal static DailyTaskResponse MapTask(DailyTask t, string subjectName, string? addedByName, bool strikable, int? reader) =>
+        new(t.PlanPositionId, t.ExerciseId, t.ExerciseTitle, t.SubjectId, subjectName, t.Order, t.DueReviews, t.NewWords, t.Stage,
+            t.Reason, t.Id, t.StruckAt, strikable, t.AddedByAdultId, t.AddedByAdultId is null ? null : addedByName,
+            t.AddedByAdultId is { } by && by == reader);
 }

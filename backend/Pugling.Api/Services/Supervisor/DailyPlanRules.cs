@@ -207,6 +207,32 @@ public static partial class DailyPlanRules
         return new PlannerResult(budget, tasks, warnings);
     }
 
+    /// <summary>
+    /// The task a supervisor adds to today's plan by hand (B-1204): the planner's dose for this one position. Due reviews always
+    /// count; new words only from what the day's new-word ceiling leaves after the tasks in force (decision 6) - the ceiling is the
+    /// supervisor's guard against overload, and an emergency brake does not lift it. The stage is the planner's: one easier after
+    /// a failure. <c>null</c> when the task would have neither due reviews nor new words: a duty with nothing to review or learn
+    /// would only cost the penalty (decision 6, the rule of B-1102).
+    /// </summary>
+    /// <param name="c">The position as the planner sees it today.</param>
+    /// <param name="budgetLeft">The day's new-word ceiling minus the new words of its tasks in force; below 0 counts as 0.</param>
+    /// <param name="order">The task's rank: after every task of the day (decision 9).</param>
+    /// <param name="adultName">The adult who adds it, named in the reason the child reads.</param>
+    public static PlannedTask? AddedTask(PlannerCandidate c, int budgetLeft, int order, string adultName)
+    {
+        var newWords = Math.Min(Math.Max(0, budgetLeft), c.NewAvailable);
+        if (newWords == 0 && c.DueReviews == 0) return null;
+        var stage = c.Failed ? c.EasierStage : null;
+        var parts = new List<string> { $"Von {adultName} dazugelegt" };
+        if (c.DueReviews > 0)
+            parts.Add(c.DueReviews == 1 ? "1 fällige Wiederholung" : $"{c.DueReviews} fällige Wiederholungen");
+        if (stage is { } s)
+            parts.Add($"eine Stufe leichter (Stufe {s} statt {c.DayStage})");
+        if (newWords > 0)
+            parts.Add($"{newWords} neue {(newWords == 1 ? "Wort" : "Wörter")} (Rest der Tagesobergrenze)");
+        return new PlannedTask(c, order, newWords, stage, string.Join("; ", parts));
+    }
+
     // The reason is assembled from the inputs, one part per rule that put the task in the plan (B-644, acceptance 4).
     private static string Reason(PlannerCandidate c, int newWords, int? stage, int budget, double? tempo, PlannerLimits limits,
         int examNeed, bool filledForFloor)

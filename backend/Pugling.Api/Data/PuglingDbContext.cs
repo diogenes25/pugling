@@ -933,6 +933,8 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
             // The plan is a record of what the supervisor was shown: a deleted position or subject leaves the task standing.
             e.HasOne(t => t.PlanPosition).WithMany().HasForeignKey(t => t.PlanPositionId).OnDelete(DeleteBehavior.SetNull);
             e.HasOne(t => t.Subject).WithMany().HasForeignKey(t => t.SubjectId).OnDelete(DeleteBehavior.SetNull);
+            // A deleted adult leaves the task in force; it then reads like a planner task, the day's record stays.
+            e.HasOne(t => t.AddedByAdult).WithMany().HasForeignKey(t => t.AddedByAdultId).OnDelete(DeleteBehavior.SetNull);
         });
         modelBuilder.Entity<DailyTaskPenalty>(e =>
         {

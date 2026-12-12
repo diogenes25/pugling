@@ -227,6 +227,7 @@ public class SchemaGuardTests
             ["DailyEvaluation.SubjectId"] = DeleteBehavior.Cascade, // -> Subject (derived statistics, like ChildSubjectLevel)
             ["DailySummary.ChildId"] = DeleteBehavior.Cascade, // -> Child (B-739: the summaries of the child's days)
             ["DailyPlan.ChildId"] = DeleteBehavior.Cascade, // -> Child (B-734: the child's daily plans)
+            ["DailyTask.AddedByAdultId"] = DeleteBehavior.SetNull, // -> Adult
             ["DailyTask.DailyPlanId"] = DeleteBehavior.Cascade, // -> DailyPlan
             // The plan records what the supervisor was shown: a deleted position or subject leaves the task standing.
             ["DailyTask.PlanPositionId"] = DeleteBehavior.SetNull, // -> PlanPosition

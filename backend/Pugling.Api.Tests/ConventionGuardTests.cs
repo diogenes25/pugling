@@ -412,7 +412,7 @@ public class ConventionGuardTests
     public void Auswertungstypen_Erreichen_Keinen_Studenten()
     {
         Type[] secret = [typeof(DailyEvaluationResponse), typeof(EvaluationProfileResponse), typeof(ProblemWordResponse),
-            typeof(DailyPlanResponse), typeof(DailyTaskResponse)];
+            typeof(DailyPlanResponse), typeof(DailyTaskResponse), typeof(DailyTaskCandidatesResponse)];
         var offenders = new List<string>();
         var inScope = 0;
         foreach (var controller in Controllers())

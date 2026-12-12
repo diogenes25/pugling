@@ -168,6 +168,7 @@ public class DailyPlanner(PuglingDbContext db, LearningDay learningDay, DutyCale
     /// <summary>The stored plans of the child from <paramref name="from"/> to <paramref name="to"/>, newest first.</summary>
     public Task<List<DailyPlan>> ListAsync(int childId, DateOnly from, DateOnly to, CancellationToken ct) =>
         db.DailyPlans.AsNoTracking().Include(p => p.Tasks).ThenInclude(t => t.Subject)
+            .Include(p => p.Tasks).ThenInclude(t => t.AddedByAdult)
             .Where(p => p.ChildId == childId && p.Day >= from && p.Day <= to)
             .OrderByDescending(p => p.Day)
             .ToListAsync(ct);
@@ -198,8 +199,20 @@ public class DailyPlanner(PuglingDbContext db, LearningDay learningDay, DutyCale
         return missing;
     }
 
+    /// <summary>
+    /// The positions the planner would weigh today, with what it reads about each, and the price of a missed task (B-1204): the one
+    /// entrance a supervisor's added task takes its dose from, so there is no second way to count due reviews and new words.
+    /// </summary>
+    public async Task<(IReadOnlyList<PlannerCandidate> Candidates, int PenaltyCoins)> TodayCandidatesAsync(int childId,
+        CancellationToken ct)
+    {
+        var dutyDays = await calendar.ForChildAsync(childId, ct);
+        return (await CandidatesAsync(childId, learningDay.Today, dutyDays, ct), dutyDays.TaskPenaltyCoins);
+    }
+
     private Task<DailyPlan?> LoadAsync(int childId, DateOnly day, CancellationToken ct) =>
         db.DailyPlans.AsNoTracking().Include(p => p.Tasks).ThenInclude(t => t.Subject)
+            .Include(p => p.Tasks).ThenInclude(t => t.AddedByAdult)
             .FirstOrDefaultAsync(p => p.ChildId == childId && p.Day == day, ct);
 
     // The positions of the child's active, running plans, each with what the rules read about it on the planned day.

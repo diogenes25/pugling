@@ -101,6 +101,14 @@ public sealed class SupervisorApi(HttpClient http)
     public Task StrikeDailyTaskAsync(int childId, int taskId, CancellationToken ct = default) =>
         Http.DeleteAsync($"{Root}/children/{childId}/daily-tasks/{taskId}", ct);
 
+    /// <summary>The positions the supervisor may add to today's enforced plan, each with its dose (B-1204).</summary>
+    public Task<DailyTaskCandidatesResponse> ListDailyTaskCandidatesAsync(int childId, CancellationToken ct = default) =>
+        Http.GetAsync<DailyTaskCandidatesResponse>($"{Root}/children/{childId}/daily-tasks/candidates", ct);
+
+    /// <summary>Adds a position to today's enforced plan as the caller's own task, at the end of the list (B-1204).</summary>
+    public Task<DailyTaskResponse> AddDailyTaskAsync(int childId, AddDailyTaskDto dto, CancellationToken ct = default) =>
+        Http.PostAsync<DailyTaskResponse>($"{Root}/children/{childId}/daily-tasks", dto, ct);
+
     /// <summary>
     /// The child's <b>weighted</b> interests – referenced against the shared taxonomy and thus
     /// machine-evaluable, unlike the free-form <c>ChildResponse.Interests</c> (which remains the language

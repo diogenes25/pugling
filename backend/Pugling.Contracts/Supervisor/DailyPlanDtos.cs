@@ -47,5 +47,40 @@ public record DailyPlanResponse(DateOnly Day, DateTime CreatedAt, PlannerMode Mo
 /// <param name="StruckAt">When the supervisor struck the task (UTC); <c>null</c> = in force. A struck task owes nothing.</param>
 /// <param name="Strikable">Whether the supervisor may strike it now: a task of today's enforced plan, not struck, and not started - no
 /// answer, session, test or tower run of the child at its position today and its goal not met.</param>
+/// <param name="AddedByAdultId">The adult who added the task by hand (B-1204); <c>null</c> = the planner set it.</param>
+/// <param name="AddedByName">That adult's name; <c>null</c> for a planner task.</param>
+/// <param name="AddedByYou">Whether the reading supervisor added it - the view says "von dir" instead of the name.</param>
 public record DailyTaskResponse(int? PlanPositionId, int ExerciseId, string ExerciseTitle, int? SubjectId, string SubjectName,
-    int Order, int DueReviews, int NewWords, int? Stage, string Reason, int Id, DateTime? StruckAt, bool Strikable);
+    int Order, int DueReviews, int NewWords, int? Stage, string Reason, int Id, DateTime? StruckAt, bool Strikable,
+    int? AddedByAdultId, string? AddedByName, bool AddedByYou);
+
+/// <summary>A task the supervisor adds to the child's plan of today by hand (B-1204).</summary>
+/// <param name="PlanPositionId">The position: one of the child's active plans that owes a duty today.</param>
+public record AddDailyTaskDto(int PlanPositionId);
+
+/// <summary>
+/// What the supervisor may add to the child's enforced plan of today (B-1204), with what each position would ask, and what a late
+/// addition costs: an added task left open at the end of the day costs the penalty like every enforced task.
+/// </summary>
+/// <param name="Day">Today's learning day.</param>
+/// <param name="NewWordsLeft">New words the day's ceiling leaves after the tasks in force; an added task takes at most these.</param>
+/// <param name="ConfirmLate">From 6 p.m. German time the view asks before adding (decision 7).</param>
+/// <param name="HoursLeft">Whole hours left until the day ends (German time), rounded up.</param>
+/// <param name="PenaltyCoins">Coins an added task left open costs at the end of the day; 0 = no penalty.</param>
+/// <param name="Positions">The positions owing a duty today, in the plans' order.</param>
+public record DailyTaskCandidatesResponse(DateOnly Day, int NewWordsLeft, bool ConfirmLate, int HoursLeft, int PenaltyCoins,
+    IReadOnlyList<DailyTaskCandidateResponse> Positions);
+
+/// <summary>One position the supervisor may add as a task today, with the dose the planner would give it.</summary>
+/// <param name="PlanPositionId">The position.</param>
+/// <param name="ExerciseId">The exercise it plays today.</param>
+/// <param name="ExerciseTitle">Its title.</param>
+/// <param name="SubjectId">The subject (plan subject, else the series subject).</param>
+/// <param name="SubjectName">The subject's name, empty without a subject.</param>
+/// <param name="DueReviews">Words due for review today; they always come with the task.</param>
+/// <param name="NewWords">New words the task would introduce: the planner's dose within what the ceiling leaves.</param>
+/// <param name="Selectable">Whether adding it now succeeds.</param>
+/// <param name="Blocked">Why not, as the error code adding it would answer: <c>task_exists_for_position</c> (a task in force on
+/// the position today) or <c>task_has_nothing_to_do</c> (neither due reviews nor new words); <c>null</c> when selectable.</param>
+public record DailyTaskCandidateResponse(int PlanPositionId, int ExerciseId, string ExerciseTitle, int? SubjectId,
+    string SubjectName, int DueReviews, int NewWords, bool Selectable, string? Blocked);
