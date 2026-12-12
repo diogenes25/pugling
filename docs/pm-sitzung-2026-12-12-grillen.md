@@ -65,6 +65,19 @@ Nachprüfung. Ausgenommen von der Delegation: pushen, Läufe gegen die echte `pu
   sinkt nie, Level-Up ohne Münzen, getrennt von der Helden-Stufe im Turmspiel, Vater liest im Kind-Hub.
 - **B-1204 Schätzung:** M, Migration `AddedByAdultId`.
 
+## Vorschlag für den Lauf nach dem Merge (Sonntag)
+
+Vier Spuren, Reviere disjunkt, eine Migration:
+
+| Spur | Stories | Revier | Migration |
+| --- | --- | --- | --- |
+| g Vater-Startseite | B-748 + B-592 | `ChildrenGlanceService`, Glance-DTOs, `VaterDashboard`/`HeuteKind` | nein |
+| h Vorbereitung endet | B-1694 | Positions-Vertrag, `ClassTestPrepService`, `PlanPositions.tsx` (nach Merge c) | nein |
+| i Beute-Bildschirm | B-1154 | Ledger-Referenz, `end`/Submit, Sohn-Rundenbildschirme (nach Merge b) | ja |
+| j Lern-Level | B-1156 | XP-Rechnung, `SohnApp`-Kopfzeile, Kind-Hub | nein |
+
+B-781 (Lernzeit) erst nach i: beide fassen `SohnPractice`/`SohnHome` an.
+
 ## Verlauf
 
 - **2026-12-12** — B-1204 im Dialog gegrillt und geschätzt; B-1564 ausformuliert, im Auftrag gegrillt und geschätzt; Nachtläufe e (B-1204)
