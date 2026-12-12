@@ -244,8 +244,8 @@ Das Tor aus (EA) zu bauen hieße Halt nach Freigabe 3, darum hier nicht.
 **Neu angelegt:** B-1730 (gebaut), B-1731 (`idee`), B-1732 (gebaut), B-1733 (`idee`); alle aus dem Block 1730–1739.
 
 - **Branch:** `claude/nachtlauf-2026-12-12-a-f6cc21`, nicht gepusht, nicht nach `main` gemergt.
-- **Commits:** `e0795a37` (B-1712), `8ae4807a` (B-1713/B-1730), `dedb08d0` (Doku Sprint 1), danach der
-  Sprint-2-Commit (B-1732).
+- **Commits:** `e0795a37` (B-1712), `8ae4807a` (B-1713/B-1730), `dedb08d0` (Doku Sprint 1), `99c8a15a`
+  (B-1732 und Doku Sprint 2), dieser Nachtrag.
 - **Tests:**
   - dotnet, volle Suite Release: Sprint 1 3540/3541, Sprint 2 3548/3549. Der fehlende Fall ist beide Male
     `ImpersonationTests.Lesegang_…` (HTTP-Timeout unter Last) und läuft allein grün.
