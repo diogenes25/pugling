@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/turmspiel, rolle/student]
+tags: [typ/story, status/verworfen, bereich/turmspiel, rolle/student]
 aliases: [Turmspiel-Schilder und HUD überlappen]
-status: idee
+status: verworfen
 prio: P2
 art: Defekt
 groesse: ""
@@ -9,9 +9,8 @@ wo: "game"
 migration: ""
 vertragsbruch: ""
 quelle: "Emulator-Runde 2026-11-28 (2400×1080 quer), Bildschirmfotos der Sitzung"
-unverifiziert: true
-grund: ""
-ersetzt_durch: []
+grund: "geteilt: Bündel aus vier Schild-Befunden (B-1811, Defekt), der Banner-Reihenfolge und der Zielstick-Ecke (B-1812, B-1813, beide Frage)"
+ersetzt_durch: [B-1811, B-1812, B-1813]
 entgangen_bei: []
 nachgeschaut: ""
 ---
@@ -38,3 +37,9 @@ das Schild am Helden über den Turm statt über den Helden setzen, Banner nachei
 ## Verlauf
 
 - **2026-11-28** — Idee aufgenommen aus der Emulator-Runde.
+- **2026-12-12** (Nachtlauf d 2026-12-13) — geteilt nach „Teilen und Zusammenlegen“ (Freigabe 3): die Punkte 1–4
+  (Schilder über Held, Pause-Knopf, HUD, einander) sind ein Defekt mit einer gemeinsamen Ursache in
+  `game/ui/overlay.gd` → [B-1811](B-1811-turmspiel-schilder-weichen-einander-und-hud-aus.md). Punkt 5 (zwei
+  Meldungen zugleich) braucht eine Vorrang-Regel → [B-1812](B-1812-turmspiel-banner-und-meldezeile-zugleich.md)
+  (`Frage`). Punkt 6 (Zielstick über der Burg) stößt an die Entscheidung des Vaters zur Zielstick-Ecke →
+  [B-1813](B-1813-turmspiel-zielstick-ueber-der-burg.md) (`Frage`).

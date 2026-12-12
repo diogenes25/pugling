@@ -747,8 +747,11 @@ func _store() -> void:
 			taken[book.pos] = true
 	_check("Lager: %d Wörter auf %d eigenen Plätzen (%d), Anzeige %s" % [places, places, taken.size(), words.store.label()],
 			words.stored() == places and taken.size() == places and words.store.label() == "Lager %d/%d" % [places, places])
+	# B-1626: the hero stands among the stored words; their signs give way to his shots and carrying strength.
+	_check_signs_apart("Lager voll, Ritter mittendrin")
 	hero.carry(tokens[places])
 	await _frames(2)
+	_check_signs_apart("Lager voll, Wort in der Hand")
 	_check("Lager: ist es voll, heißt der Knopf wieder „ablegen“",
 			UiDriver.find_button(_level, "„lager%d“ ablegen" % places) != null)
 	_level.controls.drop_pressed.emit()
@@ -1318,6 +1321,8 @@ func _upgrade_at_tower() -> void:
 	await _stand_at(tower.pos + Vector2(0, 2.0))
 	await _frames(3)
 	_check("Verbessern: am bereiten Turm steht der Knopf", UiDriver.find_button(_level, "Verbessern") != null)
+	# B-1047: the panel of the tower he stands at, with its upgrade sign, stays off the hero and the buttons.
+	_check_signs_apart("am bereiten Turm")
 	await UiDriver.shot(get_tree(), "level-verbessern-knopf")
 	var levels := _level.score.tower_levels
 	var fanfares: int = _sounds.get("level_up", 0)
@@ -1696,6 +1701,36 @@ func _wait_for_book(other_than: WordBook = null) -> WordBook:
 				return book
 		await get_tree().process_frame
 	return null
+
+
+## B-1047/B-1626: no sign on the field lies on another sign, on the HUD, on a button or on the hero. What must stay
+## readable is measured here (the HUD's place, the buttons, the hero through the camera), not taken from the overlay's
+## own list: a sign the overlay forgot to keep away would otherwise be forgotten by the check as well.
+func _check_signs_apart(where: String) -> void:
+	var screen := get_viewport().get_visible_rect().size
+	var signs := (_level.get("_overlay") as Overlay).plan(screen).signs()
+	var camera := _level.get("_camera") as Camera3D
+	var hero := _level.hero
+	var feet := camera.unproject_position(hero.position)
+	var waist := camera.unproject_position(hero.position + Vector3(0, 1.4, 0))
+	var head := camera.unproject_position(hero.position + Vector3(0, 3.4, 0))
+	# The cores only, so the check never blames a sign for touching an edge: his body, his shots and carrying
+	# strength below his feet, the words over his head.
+	var kept: Array[Rect2] = [Overlay.HUD, Overlay.HUD_STORE, Rect2(waist.x - 12, waist.y, 24, feet.y - waist.y),
+		Rect2(feet.x - 40, feet.y + 24, 80, 46)]
+	for i: int in hero.carried.size():
+		kept.append(Rect2(head - Vector2(20, 10 + 44 * i), Vector2(40, 20)))
+	kept.append_array(_level.controls.shown_rects())
+	var hits := 0
+	for i: int in signs.size():
+		for spot: Rect2 in kept:
+			if signs[i].intersects(spot):
+				hits += 1
+		for j: int in range(i + 1, signs.size()):
+			if signs[i].intersects(signs[j]):
+				hits += 1
+	_check("Schilder %s: keines liegt auf einem anderen, auf HUD, Knopf oder Held (%d Überdeckungen, %d Schilder, %d Flächen)"
+			% [where, hits, signs.size(), kept.size()], hits == 0 and not signs.is_empty())
 
 
 func _stand_at(spot: Vector2) -> void:

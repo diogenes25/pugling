@@ -12,7 +12,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 <!-- backlog-index:start -->
 <!-- Erzeugt von .claude/scripts/backlog-index.sh — nicht von Hand pflegen. -->
 
-### Offen (119)
+### Offen (123)
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -30,7 +30,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1156](B-1156-lern-level-mit-xp-balken.md) | Lern-Level je Kind mit XP-Balken auf jeder Sohn-Seite | Wunsch | `idee` | P1 | — | beides | — |
 | [B-1694](B-1694-vorbereitung-endet-nach-der-klassenarbeit.md) | Eine Vorbereitungs-Pflicht endet mit ihrer Klassenarbeit | Wunsch | `idee` | P1 | — | beides | — |
 | [B-748](B-748-vater-morgenuebersicht-tagesmission-lernstand-klausurchance.md) | Vater-Übersicht: Tagesmission geschafft? Lernstand? Chance auf die nächste Klausur? | Wunsch | `idee` | P1 | — | — | — |
-| [B-1047](B-1047-turmspiel-schilder-ueberdecken-sich.md) | Turmspiel: Schilder, HUD und Banner überdecken sich und den Helden | Defekt | `idee` | P2 | — | game | — |
+| [B-1811](B-1811-turmspiel-schilder-weichen-einander-und-hud-aus.md) | Turmspiel: Schilder liegen übereinander, auf HUD, Pause-Knopf und Held | Defekt | `in-arbeit` | P2 | M | game | — |
 | [B-31](B-31-geraete-vorbehalt-klang.md) | Geräte-Vorbehalt: Klang und Haptik am echten Handy gegenhören | Frage | `geschaetzt` | P2 | XS | frontend | — |
 | [B-1100](B-1100-planer-zaehlt-karten-nicht-woerter.md) | Meinen Deckel, Budget und Meldung des Tagesplaners Wörter oder Karten? | Frage | `idee` | P2 | — | backend | — |
 | [B-1200](B-1200-stichtag-tag-ohne-pflicht.md) | Soll der Stichtag-Tag selbst schon eine Pflicht tragen? | Frage | `idee` | P2 | — | backend | — |
@@ -66,9 +66,8 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-821](B-821-freies-ueben-info-modus-in-der-sohn-app.md) | Freies Üben ohne Münzen nach einer erledigten Aufgabe | Wunsch | `idee` | P2 | — | frontend | — |
 | [B-882](B-882-stufe-im-positions-bearbeiten.md) | Die Stufe einer bestehenden Position ändern und einen wartenden Aufstieg sehen | Wunsch | `idee` | P2 | — | beides | — |
 | [B-1312](B-1312-landeskunde-zuordnungen-auf-vokabeln.md) | Die sechs Landeskunde-Zuordnungen fragen Vokabeln statt Sachwissen ab | Aufräumen | `in-arbeit` | P2 | S | daten | — |
+| [B-1626](B-1626-turmspiel-lagerschild-auf-tragkraft-leiste.md) | Turmspiel: Das Schild eines eingelagerten Wortes liegt auf der Tragkraft-Leiste des Ritters | Defekt | `in-arbeit` | P3 | S | game | — |
 | [B-1639](B-1639-serie-zaehlt-erledigte-nacharbeit-am-planertag.md) | Serie zählt eine erledigte Nacharbeit am Planertag als geschafften Tag, die Tagessicht zeigt ihn leer | Defekt | `ausformuliert` | P3 | — | backend | — |
-| [B-1626](B-1626-turmspiel-lagerschild-auf-tragkraft-leiste.md) | Turmspiel: Das Schild eines eingelagerten Wortes liegt auf der Tragkraft-Leiste des Ritters | Defekt | `idee` | P3 | — | frontend | Migration? + Vertrag? |
-| [B-1627](B-1627-turmspiel-bild-smoke-zaehlt-engine-fehler-nicht.md) | Turmspiel: Der Bild-Smoke zählt Engine-Fehler nicht und hat selbst einen | Defekt | `idee` | P3 | — | frontend | Migration? + Vertrag? |
 | [B-1731](B-1731-aendern-einer-gerade-geloeschten-zeile.md) | Ein Ändern, dessen Zeile gerade gelöscht wird, endet vermutlich in einem 500 | Defekt | `idee` | P3 | — | backend | — |
 | [B-1733](B-1733-verweise-auf-uebung-und-fach-ausserhalb-der-sperre.md) | Noch mehr Schreiber prüfen Übung oder Fach außerhalb der Sperre | Defekt | `idee` | P3 | — | backend | — |
 | [B-1741](B-1741-lehrplan-prueft-fach-und-unit-ausserhalb-der-sperre.md) | Lehrplan anlegen/ändern prüft Fach und Unit außerhalb der Schreibsperre | Defekt | `idee` | P3 | — | backend | — |
@@ -79,6 +78,11 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1754](B-1754-probe-knopf-nur-bei-pruefbarem-stoff.md) | Der Probe-Knopf erscheint nur, wenn der Server etwas abfragen kann | Defekt | `idee` | P3 | — | — | — |
 | [B-1771](B-1771-probe-meldet-falschen-code-wenn-uebung-geloescht.md) | Die Probeklausur meldet „schon beantwortet“, wenn eine Übung mitten in der Runde gelöscht wird | Defekt | `idee` | P3 | — | backend | — |
 | [B-1773](B-1773-kleine-feier-schneidet-meilenstein-ab.md) | Eine kleine Feier schneidet einen laufenden Meilenstein ab | Defekt | `idee` | P3 | — | frontend | — |
+| [B-1814](B-1814-turmspiel-export-smoke-haengt-an-adb.md) | Turmspiel: `smoke_export.sh` hängt, wenn der Export einen adb-Server startet | Defekt | `idee` | P3 | — | game | — |
+| [B-1815](B-1815-turmspiel-schilder-layout-kosten-und-blinder-fleck.md) | Turmspiel: Schilder-Layout – Rechenlast im Gedränge und was der Smoke nicht sieht | Defekt | `idee` | P3 | — | game | — |
+| [B-1816](B-1816-turmspiel-zeitpruefungen-im-smoke-rot-unter-last.md) | Turmspiel: Zeit-Prüfungen in `smoke_level` werden rot, wenn die Maschine belastet ist | Defekt | `idee` | P3 | — | game | — |
+| [B-1812](B-1812-turmspiel-banner-und-meldezeile-zugleich.md) | Turmspiel: Banner und Meldezeile stehen zugleich | Frage | `ausformuliert` | P3 | — | game | — |
+| [B-1813](B-1813-turmspiel-zielstick-ueber-der-burg.md) | Turmspiel: Der Zielstick liegt in der Ecke über der Burg | Frage | `ausformuliert` | P3 | — | game | — |
 | [B-1152](B-1152-platzhalter-art-franzoesisch-deutsch.md) | Gilt die falsche Platzhalter-Art auch im Französischen und Deutschen nicht als Schreibfehler? | Frage | `idee` | P3 | — | backend | — |
 | [B-1240](B-1240-gestrichen-von-dir-bei-mehreren-betreuern.md) | „von dir gestrichen“ stimmt bei mehreren Betreuern nicht | Frage | `idee` | P3 | — | beides | — |
 | [B-1481](B-1481-zielbonus-gesamt-und-punkte-im-plan.md) | Dieselbe Zahl, zwei Worte: „Zielbonus gesamt“ beim Vater, „Punkte im Plan“ beim Sohn | Frage | `idee` | P3 | — | frontend | — |
@@ -137,7 +141,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1772](B-1772-tagesstufen-buchen-erst-an-der-naechsten-truhe.md) | Tagesstufen der Leiter werden erst an der nächsten Truhe gebucht | Verbesserung | `idee` | P3 | — | backend | — |
 
 <details>
-<summary>Abgenommen (791)</summary>
+<summary>Abgenommen (793)</summary>
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -321,6 +325,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1620](B-1620-turmspiel-zielstick-nimmt-daumen-nicht-an.md) | Turmspiel: Der Zielstick nimmt den rechten Daumen manchmal nicht an | Defekt | `abgenommen` | P1 | S | frontend | — |
 | [B-1621](B-1621-turmspiel-lagerhaus-in-der-mitte.md) | Turmspiel: Lagerhaus in der Kartenmitte, abgelegte Wörter kürzer | Wunsch | `abgenommen` | P2 | M | frontend | — |
 | [B-1623](B-1623-turmspiel-ritter-stufe-traegt-mehrere-woerter.md) | Turmspiel: Der Ritter steigt durch Abschüsse auf und trägt mehrere Wörter | Wunsch | `abgenommen` | P2 | L | frontend | — |
+| [B-1627](B-1627-turmspiel-bild-smoke-zaehlt-engine-fehler-nicht.md) | Turmspiel: Der Bild-Smoke zählt Engine-Fehler nicht und hat selbst einen | Defekt | `abgenommen` | P3 | S | game | — |
 | [B-163](B-163-art-und-typ-tragen-dieselben-woerter.md) | „Art" und „Typ" tragen dieselben Wörter — in einer Zeile sogar zweimal hintereinander | Defekt | `abgenommen` | P2 | S | beides | — |
 | [B-1635](B-1635-vater-startseite-wartet-sekunden-auf-at-a-glance.md) | Vater-Startseite steht Sekunden lang auf „Lade…“ (`at-a-glance`) | Defekt | `abgenommen` | P1 | M | backend | — |
 | [B-1636](B-1636-vater-tagesziel-zaehlt-wochenziele-mit.md) | Vater-Startseite: „Tagesziel 0 von 15“ zählt die Wochenziele mit | Defekt | `abgenommen` | P2 | M | beides | — |
@@ -364,6 +369,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-18](B-18-auto-lehrplan-generator.md) | Lehrplan automatisch aus gefilterten Übungen bauen | Wunsch | `abgenommen` | P2 | S | beides | — |
 | [B-180](B-180-zusicherung-haengt-an-scheduling-statt-am-gate.md) | Eine Zusicherung hing an 20 ms Scheduling statt am Gate | Defekt | `abgenommen` | P2 | XS | frontend | — |
 | [B-181](B-181-praemisse-der-rennen-klasse-stimmt-nicht.md) | Die Rennen-Klasse nennt nur einen von zwei Fehlermodi — welcher auftritt, entscheidet die Plattform | Defekt | `abgenommen` | P2 | S | backend | — |
+| [B-1810](B-1810-turmspiel-smoke-rot-bei-crlf-checkout.md) | Turmspiel: Der Bild-Smoke ist in einem frischen Windows-Checkout rot | Defekt | `abgenommen` | P3 | XS | game | — |
 | [B-182](B-182-reichweite-nur-am-patch-festgenagelt.md) | Die Reichweite des Ventils war nur am PATCH festgenagelt | Defekt | `abgenommen` | P2 | XS | backend | — |
 | [B-183](B-183-gescheitertes-lesen-ohne-erneuten-versuch.md) | Ein gescheitertes Lesen ist ohne F5 nicht zu wiederholen | Wunsch | `abgenommen` | P3 | M | frontend | — |
 | [B-184](B-184-vier-platzhalter-zeigen-fehler-als-laedt-noch.md) | Vier Platzhalter zeigen einen Fehler dauerhaft als „Lade…" | Defekt | `abgenommen` | P3 | S | frontend | — |
@@ -935,7 +941,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 
 </details>
 
-### Wartet auf Zutun von außen (25)
+### Wartet auf Zutun von außen (29)
 
 Diese Stories kommen **im Repo nicht weiter** — es fehlt ein Schritt, den nur ein Mensch
 oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird gerade gebaut".
@@ -958,10 +964,14 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-1622](B-1622-turmspiel-turm-aufstieg-3-4-5-woerter.md) | Turmspiel: Türme steigen nach 3, dann 4, dann 5 … Wörtern auf | `in-arbeit` | Handy-Runde |
 | [B-1624](B-1624-turmspiel-lagerhaus-ausbauen.md) | Turmspiel: Lagerhaus ausbauen (5, 6 … Plätze) | `idee` | Vater (Auslöser des Ausbaus) |
 | [B-1625](B-1625-turmspiel-knoepfe-ragen-in-die-linke-haelfte.md) | Turmspiel: Auf breiten Handys ragen „geben“, „Verbessern“ und die Wortauswahl in die linke Hälfte | `idee` | Vater |
+| [B-1626](B-1626-turmspiel-lagerschild-auf-tragkraft-leiste.md) | Turmspiel: Das Schild eines eingelagerten Wortes liegt auf der Tragkraft-Leiste des Ritters | `in-arbeit` | Vater: Runde am Handy |
 | [B-1628](B-1628-turmspiel-lager-flussfurt-dicht-am-turm.md) | Turmspiel: Auf der Flussfurt steht das Lager dicht am Turm „Fuchs“ | `idee` | Vater |
 | [B-1637](B-1637-ueberfaellig-freiwillig-schiebt-pflicht-unter-den-rand.md) | „Überfällig“ klappt mit freiwilligen Karten auf und schiebt die Pflicht unter den Rand | `idee` | Vater: Sollen freiwillige Karten unter „Überfällig“ stehen und die Gruppe aufklappen? |
 | [B-1639](B-1639-serie-zaehlt-erledigte-nacharbeit-am-planertag.md) | Serie zählt eine erledigte Nacharbeit am Planertag als geschafften Tag, die Tagessicht zeigt ihn leer | `ausformuliert` | Entscheidung Vater: zählt, überspringt oder reißt ein Planertag, dessen einzige Aufgabe schon vorher erledigt war, die Serie? |
 | [B-1752](B-1752-probe-prognose-neben-der-note.md) | Der Vater sieht die Prognose der Probeklausuren neben der echten Note | `ausformuliert` | Vater |
+| [B-1811](B-1811-turmspiel-schilder-weichen-einander-und-hud-aus.md) | Turmspiel: Schilder liegen übereinander, auf HUD, Pause-Knopf und Held | `in-arbeit` | Vater: Runde am Handy |
+| [B-1812](B-1812-turmspiel-banner-und-meldezeile-zugleich.md) | Turmspiel: Banner und Meldezeile stehen zugleich | `ausformuliert` | Vater: Vorrang von Banner und Meldezeile |
+| [B-1813](B-1813-turmspiel-zielstick-ueber-der-burg.md) | Turmspiel: Der Zielstick liegt in der Ecke über der Burg | `ausformuliert` | Vater: Ecke des Zielsticks gegen die Burg |
 | [B-31](B-31-geraete-vorbehalt-klang.md) | Geräte-Vorbehalt: Klang und Haptik am echten Handy gegenhören | `geschaetzt` | ein echtes Handy — Klang und Haptik sind nicht maschinell zu beurteilen |
 | [B-648](B-648-birkenbihl-jedes-wort-eine-vokabel.md) | Birkenbihl: jedes Wort eines Textes hat eine Vokabel | `in-arbeit` | "Vater: Freigabe für den Datenlauf AK 6 (Übung |
 | [B-649](B-649-uebersetzungssaetze-im-vokabelspeicher.md) | Übersetzungssätze im Vokabelspeicher | `in-arbeit` | Vater: Freigabe Datenlauf scripts/uebersetzungssaetze-aus-dem-speicher-2026-12-11.ps1 gegen :5200 (erst nach Heimnetz-Start mit B-649) |
@@ -970,7 +980,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 
 ### Nach der Abnahme entgangen (249)
 
-**Nachgeschaut: 679 von 791 abgenommenen** — und in 214 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 112 sind **unbeobachtet**, nicht sauber.
+**Nachgeschaut: 684 von 793 abgenommenen** — und in 214 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 109 sind **unbeobachtet**, nicht sauber.
 
 | Defekt | Titel | Entgangen bei | Stufe |
 | --- | --- | --- | --- |
@@ -1225,7 +1235,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-993](B-993-leerzeichen-um-den-schraegstrich.md) | Ein Leerzeichen am Schrägstrich kostet die Karte | [B-626] | `abgenommen` |
 
 <details>
-<summary>Nie nachgeschaut (112) — Arbeitsvorrat der Nachschau</summary>
+<summary>Nie nachgeschaut (109) — Arbeitsvorrat der Nachschau</summary>
 
 Abgenommen, aber nach der Abnahme nie wieder angesehen. Wer hier einen Blick tut, setzt
 danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst zählt der Blick nicht.
@@ -1280,9 +1290,6 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-1576](B-1576-klassenarbeits-vorbereitung-oberflaeche-aufraeumen.md) | Klassenarbeits-Vorbereitung: Oberfläche und E2E aufräumen |
 | [B-1591](B-1591-pflichtmalus-test-kippt-um-utc-mitternacht.md) | `PflichtMalusTests` kippt, wenn der Test über UTC-Mitternacht läuft |
 | [B-1610](B-1610-neue-woerter-zuerst-abfragen-sparen.md) | Klausurstoff zuerst: Plan- und Bündel-Abfragen je Aufruf sparen |
-| [B-1620](B-1620-turmspiel-zielstick-nimmt-daumen-nicht-an.md) | Turmspiel: Der Zielstick nimmt den rechten Daumen manchmal nicht an |
-| [B-1621](B-1621-turmspiel-lagerhaus-in-der-mitte.md) | Turmspiel: Lagerhaus in der Kartenmitte, abgelegte Wörter kürzer |
-| [B-1623](B-1623-turmspiel-ritter-stufe-traegt-mehrere-woerter.md) | Turmspiel: Der Ritter steigt durch Abschüsse auf und trägt mehrere Wörter |
 | [B-1672](B-1672-belohnungspflicht-als-flag-vom-server.md) | Ob eine Position zur Truhe zählt, sagt der Server |
 | [B-1673](B-1673-auswertung-schwache-woerter-zeigen-formel-roh.md) | Die schwachen Wörter der Auswertung zeigen eine Formel roh |
 | [B-1692](B-1692-sohn-sieht-nicht-was-beim-oeffnen-abgebucht-wurde.md) | Der Sohn sieht nicht, was beim Öffnen nach verpassten Tagen abgebucht wurde |
@@ -1467,6 +1474,9 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1772](B-1772-tagesstufen-buchen-erst-an-der-naechsten-truhe.md) | `idee` | `art` ist kein bekannter Wert |
 | [B-178](B-178-katalogtext-verspricht-mehr-als-der-server-erlaubt.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…" |
 | [B-180](B-180-zusicherung-haengt-an-scheduling-statt-am-gate.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
+| [B-1813](B-1813-turmspiel-zielstick-ueber-der-burg.md) | `ausformuliert` | Abschnitt „Akzeptanzkriterien" |
+| [B-1815](B-1815-turmspiel-schilder-layout-kosten-und-blinder-fleck.md) | `idee` | Abschnitt „Verlauf" |
+| [B-1816](B-1816-turmspiel-zeitpruefungen-im-smoke-rot-unter-last.md) | `idee` | Abschnitt „Verlauf" |
 | [B-182](B-182-reichweite-nur-am-patch-festgenagelt.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-187](B-187-unitform-verliert-seine-bestaetigung.md) | `abgenommen` | Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung" |
 | [B-188](B-188-wizard-verschweigt-drei-weitere-ausfaelle.md) | `abgenommen` | Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung" |
@@ -1631,7 +1641,7 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-992](B-992-buchstabensalat-legt-platzhalter.md) | `idee` | `unverifiziert: true` |
 
 <details>
-<summary>Verworfen (83)</summary>
+<summary>Verworfen (84)</summary>
 
 | Id | Story | Grund |
 | --- | --- | --- |
@@ -1644,6 +1654,7 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1030](B-1030-testantwort-ohne-fehlerart.md) | Eine falsch getippte Testantwort trägt auf dem echten Weg keine Fehlerart | Kein Defekt: der Test fragt ein am selben Tag eingeführtes Wort auf der Auswahlstufe (6) ab, auch mit requireTypedTest; eine Auswahl trägt nach B-732 bewusst keine Art (FehlerartTests.Richtig_Auswahl_Und_Selbsteinschaetzung_Tragen_Keine_Art). Die E2E hatte per API Freitext an eine Auswahlkarte geschickt. Gemessen an: Position über die Vater-API, Stufe 4, mit und ohne requireTypedTest, Einführung über Lernkarten, Abgabe im Ganzen. |
 | [B-1033](B-1033-kuer-positionen-im-tagesplan.md) | Darf der Tagesplaner eine Kür-Position zur Aufgabe machen? | Beantwortet am 2026-11-27: der Planer wählt nur Positionen mit Pflicht, Kür bleibt Kür (Option 1). Gebaut als Teil von B-736. |
 | [B-1034](B-1034-klassenarbeit-ohne-uebungen-und-der-planer.md) | Darf eine Klassenarbeit ohne Übungen und Tags das ganze Fach unter Druck setzen? | Beantwortet am 2026-11-27: Kein Druck ohne Stoff (Option 1). Gebaut direkt im Anschluss an Sprint 197. |
+| [B-1047](B-1047-turmspiel-schilder-ueberdecken-sich.md) | Turmspiel: Schilder, HUD und Banner überdecken sich und den Helden | geteilt: Bündel aus vier Schild-Befunden (B-1811, Defekt), der Banner-Reihenfolge und der Zielstick-Ecke (B-1812, B-1813, beide Frage) → [B-1811, B-1812, B-1813] |
 | [B-1101](B-1101-positions-malus-preis-gebuchter-tag.md) | Ein abgerechneter Positions-Tag zeigt den heutigen Malus der Position, nicht den gebuchten | > |
 | [B-1210](B-1210-schluesselbund-im-klartext-neben-der-db.md) | Der Schlüsselbund für die Schul-Passwörter liegt unverschlüsselt neben der Datenbank | entschieden: bleibt portabel, kein DPAPI |
 | [B-1246](B-1246-turmspiel-offene-schreibrunde-fortsetzen.md) | Turmspiel: Soll eine offene Schreibrunde nach einem App-Absturz fortsetzbar sein? | Entschieden vom Nutzer 2026-11-30: ein App-Absturz zählt wie Abbrechen; das gebaute Verhalten aus B-1245 bleibt, kein Fortsetzen. |

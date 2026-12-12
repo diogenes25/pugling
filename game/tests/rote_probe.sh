@@ -107,6 +107,16 @@ test_adding_kill_points_reports_each_new_step_once|core/carry_strength.gd|s/retu
 test_the_progress_runs_from_the_last_step_to_the_next|core/carry_strength.gd|s/var from := 0 if words() == 1 else Balance.CARRY_STEPS\[words() - 2\]/var from := 0/
 test_the_same_material_and_colour_share_one_tinted_copy|world/models.gd|s/^\tif not _tints.has(key):$/\tif not _tints.has(key) or true:/
 test_a_colour_brighter_than_white_gets_its_own_copy|world/models.gd|s/var_to_str(color)\]/color.to_html()]/
+test_a_sign_on_a_free_spot_stays_where_it_belongs|ui/label_layout.gd|s/^\tvar spot := start$/\tvar spot := Rect2(start.position + Vector2(0, -STEP), start.size)/
+test_at_the_same_distance_above_and_below_a_sign_moves_up|ui/label_layout.gd|s/\[Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT\]/[Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT]/
+test_two_signs_on_one_spot_end_up_apart_the_later_one_on_the_nearer_side|ui/label_layout.gd|s/var moved := Rect2(start.position + way \* shift, start.size)/var moved := Rect2(start.position + way * (REACH - shift), start.size)/
+test_a_sign_never_lands_on_what_is_blocked|ui/label_layout.gd|s/^\t\tif padded.intersects(other):$/\t\tif padded.intersects(other) and other.size.x > 1000:/
+test_a_sign_under_the_top_edge_moves_down_instead|ui/label_layout.gd|s/^\treturn _screen.encloses(rect)$/\treturn _screen.encloses(rect) or true/
+test_a_sign_sticking_out_of_the_screen_is_pulled_back|ui/label_layout.gd|s/^\tvar start := _inside(rect)$/\tvar start := rect/
+test_a_sign_with_no_free_spot_in_reach_stays_put_and_counts_as_overlap|ui/label_layout.gd|s/if (_signs\[i\] or _signs\[j\]) and/if (_signs[i] and _signs[j]) and/
+test_blocked_rects_on_each_other_are_no_overlap_of_the_signs|ui/label_layout.gd|s/if (_signs\[i\] or _signs\[j\]) and/if (_signs[i] or _signs[j] or i >= 0) and/
+test_a_sign_caught_between_the_top_edge_and_a_tall_list_moves_sideways|ui/label_layout.gd|s/\[Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT\]/[Vector2.UP, Vector2.DOWN]/
+test_the_signs_are_the_placed_rects_without_the_blocked_ones|ui/label_layout.gd|s/^\t\tif _signs\[i\]:$/\t\tif _signs[i] or i >= 0:/
 '
 
 run_tests() {

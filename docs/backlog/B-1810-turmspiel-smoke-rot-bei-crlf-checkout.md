@@ -13,7 +13,7 @@ grund: ""
 ersetzt_durch: []
 entgangen_bei: []
 wartet_auf: ""
-nachgeschaut: ""
+nachgeschaut: "2026-12-12"
 ---
 
 # B-1810 · Turmspiel: Der Bild-Smoke ist in einem frischen Windows-Checkout rot
@@ -69,3 +69,5 @@ ein Tor, das ohne Spieländerung rot werden kann.
   exit 0 / 0, `smoke_level` Engine-Fehler 0, zwei Last-Zeitmessungen einzeln nachgefahren grün (Protokoll,
   Runde 240). Regeltests 152/0. Review: `general-purpose`-Agent als GDScript-Reviewer. Commit siehe
   `git log --grep "Sprint 240"`.
+- **2026-12-12** (Nachtlauf d, Retro 241) — nachgeschaut an `4545412d`: kein Durchschlupf; im vollen Smoke-Lauf
+  von Sprint 241 meldet `smoke_screens`/`smoke_writing` 0 Engine-Fehler.

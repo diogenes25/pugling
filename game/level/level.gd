@@ -261,6 +261,7 @@ func _process(delta: float) -> void:
 	_move_projectiles(delta)
 	words.animate(delta, _clock, _over)
 	controls.layout(get_viewport().get_visible_rect().size)
+	_overlay.buttons = controls.shown_rects()
 	_overlay.chosen = aim_tower if aim_tower != null else _give_tower
 	_overlay.giving = aim_tower
 	_overlay.queue_redraw()
