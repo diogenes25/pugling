@@ -165,6 +165,22 @@ public class VorbereitungObenTests(PuglingWebAppFactory factory) : IClassFixture
         Assert.Equal([s.OrdinaryPositionId, s.PreparingPositionId], await OrderAsync(s));
     }
 
+    // Review finding of the merge 2026-12-12: a plan and a test both without a subject are not "the same subject" - the
+    // bundle half asks for a real subject, the made half does too. Red when "made" compares two nulls as equal.
+    [Fact]
+    public async Task A_preparation_position_without_any_subject_is_not_lifted()
+    {
+        var s = await SetupAsync();
+        AttachTest(s, KlassenarbeitStatus.Planned, 3);
+        Write(db =>
+        {
+            db.StudyPlans.Single(p => p.Id == s.PreparingPlanId).SubjectId = null;
+            var pos = db.PlanPositions.Single(p => p.Id == s.PreparingPositionId);
+            db.Klassenarbeiten.Single(k => k.Id == pos.SourceKlassenarbeitId).SubjectId = null;
+        });
+        Assert.Equal([s.OrdinaryPositionId, s.PreparingPositionId], await OrderAsync(s));
+    }
+
     // Review finding 2026-12-09 (Friedrich's maths test: all bundle exercises were in the plan, nothing was lifted).
     [Fact]
     public async Task A_daily_position_whose_exercise_is_in_an_open_bundle_stands_on_top()

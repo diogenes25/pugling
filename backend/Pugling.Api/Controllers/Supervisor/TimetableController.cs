@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Pugling.Api.Auth;
 using Pugling.Api.Data;
@@ -43,6 +44,9 @@ public class TimetableController(PuglingDbContext db, SchoolTimetableService sch
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<EntryResponse>> Create(int childId, CreateEntryDto dto, CancellationToken ct = default)
     {
+        // The subject is checked and the entry stored under the write lock a subject's delete takes (B-1711): a subject
+        // deleted in between would meet the insert at the foreign key.
+        await using var writeLock = await db.Database.BeginTransactionAsync(ct);
         if (!await db.Subjects.AnyAsync(s => s.Id == dto.SubjectId, ct)) return this.ProblemWithCode(ApiErrors.InvalidReference, "Subject not found.");
         if (await db.TimetableEntries.AnyAsync(t => t.ChildId == childId && t.SubjectId == dto.SubjectId && t.DayOfWeek == dto.DayOfWeek, ct))
             return this.ProblemWithCode(ApiErrors.TimetableSlotTaken, "This subject is already scheduled on this weekday.");
@@ -53,11 +57,13 @@ public class TimetableController(PuglingDbContext db, SchoolTimetableService sch
         {
             await db.SaveChangesAsync(ct);
         }
-        catch (DbUpdateException)
+        // SQLITE_CONSTRAINT_UNIQUE only: a WebUntis import took the slot (unique child/subject/weekday). Any other save
+        // error is not a taken slot and must not be reported as one.
+        catch (DbUpdateException e) when (e.InnerException is SqliteException { SqliteExtendedErrorCode: 2067 })
         {
-            // A WebUntis import took the slot between the check above and this save (unique child/subject/weekday).
             return this.ProblemWithCode(ApiErrors.TimetableSlotTaken, "This subject is already scheduled on this weekday.");
         }
+        await writeLock.CommitAsync(ct);
         await db.Entry(entry).Reference(t => t.Subject).LoadAsync(ct);
         return CreatedAtAction(nameof(List), new { childId }, Map(entry));
     }

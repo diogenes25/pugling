@@ -116,4 +116,55 @@ public class FachLoeschenWettlaufTests(PuglingWebAppFactory factory) : IClassFix
         var id = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("klassenarbeit").GetProperty("id").GetInt32();
         await ClassTestRaceAsync((f, subjectId) => f.PatchAsJsonAsync($"/api/v1/supervisor/class-tests/{id}", new { subjectId }));
     }
+    /// <summary>
+    /// Two deletes of the same subject at once: one removes (204), the other finds it gone (404). Red: the delete removes
+    /// the subject it loaded before the lock without looking again - the loser removes zero rows and answers 500. Likely,
+    /// not certain.
+    /// </summary>
+    [Fact]
+    public async Task Doppeltes_Loeschen_Desselben_Fachs_Endet_Nie_Im_500()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        for (var round = 0; round < Rounds; round++)
+        {
+            var subjectId = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/creator/subjects",
+                new { name = TestApi.UniqueName("Doppelt-Fach") }));
+            var route = $"/api/v1/creator/subjects/{subjectId}";
+            var both = await Task.WhenAll(father.DeleteAsync(route), father.DeleteAsync(route));
+            var codes = both.Select(r => r.StatusCode).Order().ToArray();
+            Assert.True(codes.SequenceEqual([HttpStatusCode.NoContent, HttpStatusCode.NotFound]), string.Join(", ", codes));
+        }
+    }
+    /// <summary>
+    /// <c>POST timetable {subjectId: S}</c> next to <c>DELETE subject S</c>. Either the entry wins (201, the delete answers
+    /// <c>409 subject_in_use</c>) or the delete wins (204, the entry answers <c>400 invalid_reference</c>). Red: the entry
+    /// checks its subject outside the write lock and maps the foreign-key error to <c>409 timetable_slot_taken</c>.
+    /// Likely, not certain.
+    /// </summary>
+    [Fact]
+    public async Task Stundenplan_Eintrag_Neben_Fach_Loeschen_Nennt_Den_Richtigen_Grund()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        for (var round = 0; round < Rounds; round++)
+        {
+            var subjectId = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/creator/subjects",
+                new { name = TestApi.UniqueName("Wettlauf-Stundenfach") }));
+            var adding = father.PostAsJsonAsync("/api/v1/supervisor/children/1/timetable",
+                new { subjectId, dayOfWeek = "Tuesday", timeOfDay = (string?)null });
+            var deleting = father.DeleteAsync($"/api/v1/creator/subjects/{subjectId}");
+            var (added, deleted) = (await adding, await deleting);
+
+            if (added.IsSuccessStatusCode)
+            {
+                Assert.True(deleted.StatusCode == HttpStatusCode.Conflict, $"{deleted.StatusCode}: {await deleted.Content.ReadAsStringAsync()}");
+                Assert.Equal("subject_in_use", await CodeAsync(deleted));
+            }
+            else
+            {
+                Assert.True(deleted.StatusCode == HttpStatusCode.NoContent, $"{deleted.StatusCode}: {await deleted.Content.ReadAsStringAsync()}");
+                Assert.True(added.StatusCode == HttpStatusCode.BadRequest, $"{added.StatusCode}: {await added.Content.ReadAsStringAsync()}");
+                Assert.Equal("invalid_reference", await CodeAsync(added));
+            }
+        }
+    }
 }

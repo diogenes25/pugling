@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/gegrillt, bereich/training, rolle/student]
+tags: [typ/story, status/verworfen, bereich/training, rolle/student]
 aliases: []
-status: gegrillt
+status: verworfen
 prio: P3
 art: Aufräumen
 groesse: ""
@@ -9,9 +9,11 @@ wo: backend
 migration: nein
 vertragsbruch: nein
 quelle: docs/pm-sitzung-2026-12-10-c.md
-grund: ""
+grund: >
+  Gemessen im Nachtlauf a vom 2026-12-11: je Abruf der Tagesansicht höchstens 15 von 220 Datenbank-Befehlen auf den
+  Klassenarbeits-Tabellen, je etwa 0 ms – kein spürbarer Gewinn. Vom Nutzer am 2026-12-12 verworfen.
 ersetzt_durch: []
-wartet_auf: "Vater: Empfehlung verwerfen bestätigen"
+wartet_auf: ""
 ---
 
 # B-1671 · Klausur-Bündel je Kind und Tag im Request zwischenspeichern
@@ -68,3 +70,5 @@ Keine – die Story wird nicht gebaut.
 - **2026-12-10** — abgetrennt im Nachtlauf Spur c ([Protokoll](../pm-sitzung-2026-12-10-c.md)).
 - **2026-12-11** — Nachtlauf a ([Protokoll](../pm-sitzung-2026-12-11-a.md)): am Code geprüft und an der Kopie gemessen
   (Tabelle oben), autonom gegrillt: nicht bauen. `wartet_auf` Vater für `verworfen`.
+- **2026-12-12** — **verworfen** auf Entscheidung des Nutzers („gemäß deiner Empfehlung“, Merge der Nachtläufe
+  2026-12-11, [Protokoll](../pm-sitzung-2026-12-11-merge.md)).

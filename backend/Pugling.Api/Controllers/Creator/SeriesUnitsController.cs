@@ -166,6 +166,8 @@ public class SeriesUnitsController(PuglingDbContext db) : ControllerBase
         // and the unit removed under the write lock every writer of a use takes (B-1710): a use stored between the count
         // and the delete would meet the cascade at the foreign key - a 500 instead of the 409.
         await using var deleteLock = await db.Database.BeginTransactionAsync(ct);
+        // A parallel delete may have won the lock: removing the loaded entity again would hit zero rows - a 500, not a 404.
+        if (!await db.SeriesUnits.AnyAsync(u => u.Id == unitId, ct)) return NotFound();
         if (await ExerciseUsageQueries.AnyBlockingAsync(db,
                 db.Exercises.Where(x => x.SeriesUnitId == unitId),
                 db.SeriesUnits.Where(u => u.Id == unitId), ct))

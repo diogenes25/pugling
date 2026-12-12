@@ -1,7 +1,9 @@
+using System.Data.Common;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Pugling.Api.Data;
 using Pugling.Api.Models;
@@ -30,7 +32,7 @@ public class TestAntwortWettlaufTests(PuglingWebAppFactory factory) : IClassFixt
     /// <summary>
     /// Two answers at once on the first question of a test over two never-seen words both answer 200. Red: the answer
     /// saves without handling the lost insert - one request answers 500. Deliberately not asserted: where the cursor ends.
-    /// A loser of the insert is worked out again after the winner (cursor 2), but a second answer that read the attempt
+    /// A loser of the insert only acknowledges the winner's cursor (see the next test), but a second answer that read the attempt
     /// before the winner's save and the row after it inserts nothing, answers the same question again and leaves the cursor
     /// at 1 - whether a duplicate answer may move the cursor at all is the open question of B-1660.
     /// </summary>
@@ -59,6 +61,65 @@ public class TestAntwortWettlaufTests(PuglingWebAppFactory factory) : IClassFixt
 
             foreach (var a in answers)
                 Assert.True(a.StatusCode == HttpStatusCode.OK, $"{a.StatusCode}: {await a.Content.ReadAsStringAsync()}");
+        }
+    }
+    /// <summary>
+    /// A loser of the insert is retried only for the question it was sent for. The winner is played by an interceptor: right
+    /// before the loser's save opens its transaction, the same answer runs as a real request and commits - the progress row
+    /// and the cursor on 1. The loser then loses the insert and is worked out again. Red: a retry that grades the reloaded
+    /// cursor (the loser answers cursor 2 and books "hallo" against the second question, which the child never saw).
+    /// </summary>
+    [Fact]
+    public async Task Verlierer_Der_Ersten_Testantwort_Beantwortet_Nicht_Die_Naechste_Frage()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var childId = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/supervisor/children",
+            new { name = TestApi.UniqueName("Testantwort"), pin = "4715" }));
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father);
+        var (planId, positionId) = TestApi.SeedLeitnerPosition(factory, exerciseId, (int)TestStage.FreeText,
+            childId: childId, introduced: false);
+        var child = await TestApi.ChildAsync(factory, childId, "4715");
+        var tests = $"/api/v1/student/study-plans/{planId}/positions/{positionId}/tests";
+        var start = await child.PostAsJsonAsync(tests, new { });
+        Assert.True(start.StatusCode == HttpStatusCode.Created, await start.Content.ReadAsStringAsync());
+        var attemptId = (await start.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("attemptId").GetInt32();
+        var answer = $"{tests}/{attemptId}/answer";
+
+        var winner = new AnsweringWinner(() => child.PostAsJsonAsync(answer, new { itemIndex = 0, givenAnswer = "hallo" }));
+        using var host = factory.WithWebHostBuilder(b =>
+            b.ConfigureServices(s => s.ConfigureDbContext<PuglingDbContext>(o => o.AddInterceptors(winner))));
+        var loser = host.CreateClient();
+        loser.DefaultRequestHeaders.Authorization = child.DefaultRequestHeaders.Authorization;
+
+        var lost = await loser.PostAsJsonAsync(answer, new { itemIndex = 0, givenAnswer = "hallo" });
+        Assert.NotNull(winner.Response);
+        Assert.True(winner.Response!.IsSuccessStatusCode, await winner.Response.Content.ReadAsStringAsync());
+        Assert.True(lost.StatusCode == HttpStatusCode.OK, await lost.Content.ReadAsStringAsync());
+        Assert.Equal(1, (await lost.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("cursor").GetInt32());
+
+        using var scope = factory.Services.CreateScope();
+        var attempt = scope.ServiceProvider.GetRequiredService<PuglingDbContext>().TestAttempts.AsNoTracking()
+            .Include(a => a.Results).Single(a => a.Id == attemptId);
+        Assert.Equal(1, attempt.Cursor);
+        Assert.Null(attempt.Results.Single(r => r.ItemIndex == attempt.Order[1]).GivenAnswer);
+    }
+
+    // Runs the winning request once, right before the loser's insert of the progress row opens its transaction - no transaction holds the
+    // database then, so the winner commits on its own connection and the loser's insert of the same row fails after it.
+    private sealed class AnsweringWinner(Func<Task<HttpResponseMessage>> win) : DbTransactionInterceptor
+    {
+        public HttpResponseMessage? Response { get; private set; }
+
+        public override async ValueTask<InterceptionResult<DbTransaction>> TransactionStartingAsync(DbConnection connection,
+            TransactionStartingEventData eventData, InterceptionResult<DbTransaction> result,
+            CancellationToken cancellationToken = default)
+        {
+            // Only the save that adds the cold word's progress row - an earlier transaction in the request would let the
+            // winner run before the loser read the attempt, and the loser would simply answer second.
+            if (Response is null && eventData.Context is { } db && db.ChangeTracker.Entries<PositionItemProgress>()
+                    .Any(e => e.State == EntityState.Added))
+                Response = await win();
+            return result;
         }
     }
 }

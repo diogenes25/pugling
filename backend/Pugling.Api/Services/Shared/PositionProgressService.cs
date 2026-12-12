@@ -618,7 +618,8 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
             .Where(p => ids.Contains(p.Id) && p.SourceKlassenarbeitId != null)
             .Join(db.Klassenarbeiten, p => p.SourceKlassenarbeitId, k => k.Id,
                 (p, k) => new { p.Id, k.Status, k.ScheduledDate, k.SubjectId, PlanSubjectId = p.StudyPlan!.SubjectId })
-            .Where(x => x.Status == KlassenarbeitStatus.Planned && x.ScheduledDate > day && x.SubjectId == x.PlanSubjectId)
+            .Where(x => x.Status == KlassenarbeitStatus.Planned && x.ScheduledDate > day
+                        && x.SubjectId != null && x.SubjectId == x.PlanSubjectId)
             .Select(x => x.Id)
             .ToListAsync(ct)).ToHashSet();
 

@@ -295,6 +295,8 @@ public class TextbookSeriesController(PuglingDbContext db) : ControllerBase
             return this.ProblemWithCode(ApiErrors.NotOwner, "Only the owner may delete this textbook series.");
         // Counted and removed under the write lock every writer of a use takes, as for a unit (B-1710).
         await using var deleteLock = await db.Database.BeginTransactionAsync(ct);
+        // A parallel delete may have won the lock: removing the loaded entity again would hit zero rows - a 500, not a 404.
+        if (!await db.TextbookSeries.AnyAsync(s => s.Id == seriesId, ct)) return NotFound();
         if (await ExerciseUsageQueries.AnyBlockingAsync(db,
                 db.Exercises.Where(x => x.SeriesUnit!.SeriesId == seriesId),
                 db.SeriesUnits.Where(u => u.SeriesId == seriesId), ct))

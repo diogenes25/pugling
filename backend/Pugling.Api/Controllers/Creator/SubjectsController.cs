@@ -157,9 +157,12 @@ public class SubjectsController(PuglingDbContext db) : ControllerBase
         if (!ClaimsPrincipalExtensions.IsOwnedBy(subject.OwnerAdultId, User.CreatorId()))
             return this.ProblemWithCode(ApiErrors.NotOwner, "Only the owner may delete this subject.");
 
-        // The uses are checked and the subject removed under the write lock a milestone's writer takes (B-1711): a milestone
-        // stored in between would meet the delete at the foreign key - a 500 instead of the 409.
+        // The uses are checked and the subject removed under the write lock every writer of a use takes - a milestone, a class
+        // test, a timetable entry (B-1711): a use stored in between would meet the delete at the foreign key - a 500 instead
+        // of the 409.
         await using var deleteLock = await db.Database.BeginTransactionAsync(ct);
+        // A parallel delete may have won the lock: removing the loaded entity again would hit zero rows - a 500, not a 404.
+        if (!await db.Subjects.AnyAsync(s => s.Id == subjectId, ct)) return NotFound();
         // `AnyAsync` rather than a count on purpose: the message names the kind of use without a number,
         // because knowing there are three of them does not make the subject deletable.
         if (await db.KeyResults.AnyAsync(k => k.SubjectId == subjectId, ct)

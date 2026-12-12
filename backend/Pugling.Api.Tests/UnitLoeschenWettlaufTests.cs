@@ -80,4 +80,32 @@ public class UnitLoeschenWettlaufTests(PuglingWebAppFactory factory) : IClassFix
     [Fact]
     public async Task Reihe_Loeschen_Neben_Position_Anlegen_Endet_Nie_Im_500() =>
         await RaceAsync((seriesId, _) => $"/api/v1/creator/textbook-series/{seriesId}");
+    /// <summary>
+    /// Two deletes of the same unit (or series) at once: one removes (204), the other finds it gone (404). Red: the delete
+    /// removes the entity it loaded before the lock without looking again - the loser removes zero rows and answers 500.
+    /// Known limit as above: likely, not certain.
+    /// </summary>
+    private async Task DoubleDeleteAsync(Func<int, int, string> deleteRoute)
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var subjectId = await TestApi.DefaultSubjectIdAsync(father);
+        for (var round = 0; round < Rounds; round++)
+        {
+            var (seriesId, unitId) = await TestApi.CreateSeriesAndUnitAsync(father, subjectId);
+            var route = deleteRoute(seriesId, unitId);
+            var both = await Task.WhenAll(father.DeleteAsync(route), father.DeleteAsync(route));
+            var codes = both.Select(r => r.StatusCode).Order().ToArray();
+            Assert.True(codes.SequenceEqual([HttpStatusCode.NoContent, HttpStatusCode.NotFound]), string.Join(", ", codes));
+        }
+    }
+
+    /// <summary>Red: the unit's delete does not look again under the lock.</summary>
+    [Fact]
+    public async Task Doppeltes_Loeschen_Derselben_Unit_Endet_Nie_Im_500() =>
+        await DoubleDeleteAsync((seriesId, unitId) => $"/api/v1/creator/textbook-series/{seriesId}/units/{unitId}");
+
+    /// <summary>Red: the series' delete does not look again under the lock.</summary>
+    [Fact]
+    public async Task Doppeltes_Loeschen_Derselben_Reihe_Endet_Nie_Im_500() =>
+        await DoubleDeleteAsync((seriesId, _) => $"/api/v1/creator/textbook-series/{seriesId}");
 }
