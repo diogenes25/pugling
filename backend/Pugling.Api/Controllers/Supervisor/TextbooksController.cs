@@ -66,6 +66,9 @@ public class TextbooksController(PuglingDbContext db) : ControllerBase
     public async Task<ActionResult<TextbookResponse>> Create(int childId, CreateTextbookDto dto, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(dto.Title)) return this.ProblemWithCode(ApiErrors.ValidationError, "Title is required.");
+        // Subject, series and unit are checked and the book stored under the write lock their deletes take (B-1732): a delete
+        // between the check and the save would let the insert meet the foreign key - a 500.
+        await using var writeLock = await db.Database.BeginTransactionAsync(ct);
         if (dto.SubjectId is int sid && !await db.Subjects.AnyAsync(s => s.Id == sid, ct))
             return this.ProblemWithCode(ApiErrors.InvalidReference, "SubjectId does not reference an existing subject.");
         if (await CatalogProblemAsync(dto.SeriesId, dto.CurrentUnitId, ct) is { } problem) return problem;
@@ -87,6 +90,7 @@ public class TextbooksController(PuglingDbContext db) : ControllerBase
         };
         db.Textbooks.Add(book);
         await db.SaveChangesAsync(ct);
+        await writeLock.CommitAsync(ct);
         return CreatedAtAction(nameof(Get), new { childId, textbookId = book.Id },
             await Project(db.Textbooks.AsNoTracking().Where(t => t.Id == book.Id)).FirstAsync(ct));
     }
@@ -99,6 +103,8 @@ public class TextbooksController(PuglingDbContext db) : ControllerBase
     {
         var book = await db.Textbooks.FirstOrDefaultAsync(t => t.Id == textbookId && t.ChildId == childId, ct);
         if (book is null) return NotFound();
+        // Under the write lock of the referenced rows' deletes (B-1732), as on create.
+        await using var writeLock = await db.Database.BeginTransactionAsync(ct);
         if (dto.SubjectId is int sid && !await db.Subjects.AnyAsync(s => s.Id == sid, ct))
             return this.ProblemWithCode(ApiErrors.InvalidReference, "SubjectId does not reference an existing subject.");
         /*
@@ -132,6 +138,7 @@ public class TextbooksController(PuglingDbContext db) : ControllerBase
         book.SeriesId = seriesId;
         book.CurrentUnitId = unitId;
         await db.SaveChangesAsync(ct);
+        await writeLock.CommitAsync(ct);
         return await Project(db.Textbooks.AsNoTracking().Where(t => t.Id == textbookId)).FirstAsync(ct);
     }
 

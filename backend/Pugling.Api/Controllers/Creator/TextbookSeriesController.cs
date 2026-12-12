@@ -134,6 +134,9 @@ public class TextbookSeriesController(PuglingDbContext db) : ControllerBase
     {
         var (slug, slugProblem) = this.DeriveRequiredSlug(dto.Name, "Name");
         if (slugProblem is not null) return slugProblem;
+        // Subject and publisher are checked and the series stored under the write lock their deletes take (B-1713): one
+        // deleted in between would leave the insert to the foreign key - a 500 instead of the 400.
+        await using var writeLock = await db.Database.BeginTransactionAsync(ct);
         if (await ValidateReferencesAsync(dto.SubjectId, dto.PublisherId, ct) is { } refProblem) return refProblem;
 
         var fid = User.CreatorId();
@@ -180,6 +183,7 @@ public class TextbookSeriesController(PuglingDbContext db) : ControllerBase
         };
         db.TextbookSeries.Add(series);
         await db.SaveChangesAsync(ct);
+        await writeLock.CommitAsync(ct);
 
         return CreatedAtAction(nameof(Get), new { seriesId = series.Id },
             await Project(db.TextbookSeries.AsNoTracking().Where(s => s.Id == series.Id), fid).FirstAsync(ct));
@@ -225,6 +229,9 @@ public class TextbookSeriesController(PuglingDbContext db) : ControllerBase
         var fid = User.CreatorId();
         if (!ClaimsPrincipalExtensions.IsOwnedBy(series.OwnerAdultId, fid))
             return this.ProblemWithCode(ApiErrors.NotOwner, "Only the owner may change this textbook series.");
+        // Under the deletes' write lock, as on create (B-1713). It also keeps a subject's delete from slipping in after the
+        // move: the delete then finds the series' exercises under the subject and answers 409 (B-404).
+        await using var writeLock = await db.Database.BeginTransactionAsync(ct);
         if (await ValidateReferencesAsync(dto.SubjectId, dto.PublisherId, ct) is { } refProblem) return refProblem;
         // Against the resulting subject, before anything is written (B-291): "clear" wins over a sent id, as below.
         var newSubjectId = dto.ClearSubject ? null : dto.SubjectId ?? series.SubjectId;
@@ -273,6 +280,7 @@ public class TextbookSeriesController(PuglingDbContext db) : ControllerBase
         if (dto.Notes is not null) series.Notes = Trimmed(dto.Notes);
 
         await db.SaveChangesAsync(ct);
+        await writeLock.CommitAsync(ct);
         return await Project(db.TextbookSeries.AsNoTracking().Where(s => s.Id == seriesId), fid).FirstAsync(ct);
     }
 

@@ -73,6 +73,9 @@ public class SeriesUnitsController(PuglingDbContext db) : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<SeriesUnitResponse>> Create(int seriesId, CreateSeriesUnitDto dto, CancellationToken ct)
     {
+        // The series is read and the unit stored under the write lock a delete of the series takes (B-1730): a series
+        // deleted in between would leave the insert to the foreign key - a 500 instead of the 404.
+        await using var writeLock = await db.Database.BeginTransactionAsync(ct);
         var series = await db.TextbookSeries.FirstOrDefaultAsync(s => s.Id == seriesId, ct);
         if (series is null) return NotFound();
         if (!ClaimsPrincipalExtensions.IsOwnedBy(series.OwnerAdultId, User.CreatorId()))
@@ -97,6 +100,7 @@ public class SeriesUnitsController(PuglingDbContext db) : ControllerBase
         SetGrammarLinks(unit, dto.GrammarTopicIds);
         db.SeriesUnits.Add(unit);
         await db.SaveChangesAsync(ct);
+        await writeLock.CommitAsync(ct);
 
         // A unit that has just been created carries no exercise yet.
         return CreatedAtAction(nameof(Get), new { seriesId, unitId = unit.Id }, Map(unit, 0));

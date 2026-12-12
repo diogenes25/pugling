@@ -13,6 +13,7 @@ grund: ""
 ersetzt_durch: []
 entgangen_bei: []
 wartet_auf: ""
+nachgeschaut: "2026-12-12"
 ---
 
 # B-1711 · Ein Fach löschen, während der Vater eine Etappe darauf setzt, endet in einem 500
@@ -71,3 +72,4 @@ entweder klappt oder sagt, dass das Fach verwendet wird – und als **Vater**, d
   (`KlassenarbeitenController.cs:138,167`) → rot; AK 3 → `…Klassenarbeit_Fach_Aendern_…`, M2 (`:200,256`) → rot, M11 (`:256`
   ohne Commit) → rot. Mutanten-Probe (Debug, nach dem letzten Code-Edit, Tabelle im [Protokoll](../pm-sitzung-2026-12-11-b.md)).
 - **2026-12-12** — abgenommen (Spur b, Sprint 1, [Protokoll](../pm-sitzung-2026-12-11-b.md)). Rollengang: Vater an der Kopie (Port 5202): Etappe mit Fach gegen Fach löschen 15 Runden – 12× `400`/`204`, 3× `201`/`409 subject_in_use`; Klassenarbeit mit Fach gegen Fach löschen 15 Runden – 10× `201`/`204`, 5× `400`/`204`; kein `500`. Volle Suite `dotnet test Pugling.sln -c Release` 3521/3521 bestanden; `exit=1` allein aus der Abdeckungs-Ratsche (`EndpointCoverageGuard`: 364 berührt statt 362, `TestResults/endpoint-coverage.txt` „0 offen“) – steht schon auf der Basis `1c6f01fe` (Spur c maß dasselbe ohne Route im Diff), dieser Diff fügt keine Action hinzu; nicht nachgezogen, Wert nach dem Gesamtmerge setzen.
+- **2026-12-12** — Nachschau (Spur a, Sprint 1): `bcf8dfc5` gelesen – Fach-Löschen unter der Sperre in Ordnung. **Entgangen:** weitere Schreiber eines Fach-Verweises außerhalb der Sperre ([B-1732](B-1732-weitere-katalog-verweise-ausserhalb-der-sperre.md): Lehrplan, Schulbuch, Creator-Profil, Kategorie, Grammatik-Thema); Reihe anlegen/ändern stand schon als Hinweis in B-1713.

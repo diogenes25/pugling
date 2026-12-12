@@ -279,9 +279,9 @@ public abstract class ExerciseControllerBase<TConfig>(PuglingDbContext db, Exerc
     /// IMMEDIATE, so it takes the write lock up front; the second edit waits at the begin and then checks against the
     /// first one's saved state. Only a write that sets a target takes it - a chain or a cycle needs two such writes, and
     /// the lock puts them one after the other - plus every delete, which checks that nothing uses the exercise and no
-    /// prerequisite points at it (B-1530, B-1602). <paramref name="lockFor"/> is the build target of a write or the
-    /// exercise being deleted; <c>null</c>
-    /// (a write without a target) needs no lock and returns <c>null</c>.
+    /// prerequisite points at it (B-1530, B-1602). A create takes the lock itself, always (B-1713).
+    /// <paramref name="lockFor"/> is the build target of a write or the exercise being deleted; <c>null</c> (a write
+    /// without a target) needs no lock and returns <c>null</c>.
     /// </summary>
     private async Task<IDbContextTransaction?> BuildPathLockAsync(int? lockFor, CancellationToken ct) =>
         lockFor is null ? null : await db.Database.BeginTransactionAsync(ct);
@@ -434,6 +434,10 @@ public abstract class ExerciseControllerBase<TConfig>(PuglingDbContext db, Exerc
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ExerciseResponse<TConfig>>> Create(int seriesId, int seriesUnitId, ExercisePayload<TConfig> body, CancellationToken ct = default)
     {
+        // The whole create - unit check, build path, exercise, owner grant and items - runs under the write lock a delete of
+        // the unit or series takes (B-1713) and the build-path check needs anyway (B-860): a unit deleted between the check
+        // and the insert would leave the exercise to the foreign key - a 500 instead of the 404.
+        await using var createLock = await db.Database.BeginTransactionAsync(ct);
         if (!await SeriesUnitExists(seriesId, seriesUnitId, ct)) return NotFound();
         if (string.IsNullOrWhiteSpace(body.Title)) return this.ProblemWithCode(ApiErrors.ValidationError, "Title is required.");
         // A series without a subject may not host any exercise (B-106 T-01) - checked before the category,
@@ -462,7 +466,6 @@ public abstract class ExerciseControllerBase<TConfig>(PuglingDbContext db, Exerc
             return this.ProblemWithCode(createTagErr.Error, createTagErr.Detail);
         if (await GrammarTopicsProblemAsync(seriesId, body.GrammarTopicIds, ct) is { } createTopicErr)
             return this.ProblemWithCode(createTopicErr.Error, createTopicErr.Detail);
-        await using var createBuildLock = await BuildPathLockAsync(body.BuildTargetExerciseId, ct);
         if (await BuildPathProblemAsync(seriesUnitId, null, body.BuildLevel, body.BuildTargetExerciseId, ct) is { } createBuildErr)
             return this.ProblemWithCode(createBuildErr.Error, createBuildErr.Detail);
         if (await ValidateConfigAsync(seriesId, config, ct) is { } createErr) return this.ProblemWithCode(createErr.Error, createErr.Detail);
@@ -503,7 +506,6 @@ public abstract class ExerciseControllerBase<TConfig>(PuglingDbContext db, Exerc
         SetGrammarLinks(exercise, body.GrammarTopicIds);
         db.Exercises.Add(exercise);
         await db.SaveChangesAsync(ct);
-        if (createBuildLock is not null) await createBuildLock.CommitAsync(ct);
 
         // The creator becomes the first owner (edit/delete/manage right). Without a fid (no creator profile)
         // the exercise stays ownerless like a system exercise - but then reachable only through [Authorize] anyway.
@@ -524,6 +526,7 @@ public abstract class ExerciseControllerBase<TConfig>(PuglingDbContext db, Exerc
         }
 
         await AfterSaveAsync(exercise, config, isCreate: true, ct);
+        await createLock.CommitAsync(ct);
 
         // Reload the category for CategoryName in the response (cheap; only on create).
         if (exercise.CategoryId is not null)

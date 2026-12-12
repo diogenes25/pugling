@@ -13,6 +13,7 @@ grund: ""
 ersetzt_durch: []
 entgangen_bei: []
 wartet_auf: ""
+nachgeschaut: "2026-12-12"
 ---
 
 # B-1690 · Eine Übung löschen, während sie in ein Klassenarbeits-Bündel oder ein KeyResult kommt, endet vermutlich in einem 500
@@ -91,3 +92,4 @@ Löschen entweder klappt oder sagt, dass die Übung verwendet wird. Nie ein Serv
   AK 6 (Review 🟢-1, erwartet `200`, gemessen vorher **500** UNIQUE) → `…Doppeltes_Zuweisen_Derselben_Uebung_…`, M4 (`:303` ohne
   Neuladen) → rot. AK 7 → Bestandsklassen grün. Mutanten-Probe (Debug, nach dem letzten Code-Edit, Tabelle im [Protokoll](../pm-sitzung-2026-12-11-b.md)). `pugling-reviewer`: 🟡-1 (Fach der Klassenarbeit) → B-1711, 🟢-1 hier behoben.
 - **2026-12-12** — abgenommen (Spur b, Sprint 1, [Protokoll](../pm-sitzung-2026-12-11-b.md)). Rollengang: Vater an der Kopie (Port 5202, nach dem letzten Edit gestartet, `rollengang.py`): Klassenarbeit mit Bündel gegen Übung löschen 15 Runden – 9× `400 invalid_reference`/`204`, 6× `201`/`409 exercise_in_use`; Ziel mit Übungs-Etappe gegen Übung löschen 15 Runden – 10× `201`/`409`, 5× `400`/`204`; kein `500`, Server-Log ohne `ERR`. Volle Suite `dotnet test Pugling.sln -c Release` 3521/3521 bestanden; `exit=1` allein aus der Abdeckungs-Ratsche (`EndpointCoverageGuard`: 364 berührt statt 362, `TestResults/endpoint-coverage.txt` „0 offen“) – steht schon auf der Basis `1c6f01fe` (Spur c maß dasselbe ohne Route im Diff), dieser Diff fügt keine Action hinzu; nicht nachgezogen, Wert nach dem Gesamtmerge setzen.
+- **2026-12-12** — Nachschau (Spur a, Sprint 1): `bcf8dfc5` gelesen – Schreiber auf `Exercise` unter der Sperre geprüft (Klassenarbeit anlegen/zuweisen, Ziel, Etappe), in Ordnung. Den Nachzug (`PullInAsync`) hatte der Sprint richtig als B-1712 ausgelagert, das ist kein Entgehen.

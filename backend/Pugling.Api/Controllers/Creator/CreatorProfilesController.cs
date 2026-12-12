@@ -87,6 +87,9 @@ public class CreatorProfilesController(PuglingDbContext db, CreatorProfileServic
     public async Task<ActionResult<CreatorProfileResponse>> Create(CreateCreatorProfileDto dto, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(dto.Name)) return this.ProblemWithCode(ApiErrors.ValidationError, "Name is required.");
+        // Subject and series are checked and the profile stored under the write lock their deletes take (B-1732): a delete
+        // between the check and the save would let the insert meet the foreign key - a 500.
+        await using var writeLock = await db.Database.BeginTransactionAsync(ct);
         if (await ReferenceProblemAsync(dto.SubjectId, dto.SeriesId, ct) is { } problem) return problem;
         if (UnknownTypesProblem(dto.DefaultTypes) is { } typesProblem) return typesProblem;
         if (dto.GradeMin > dto.GradeMax)
@@ -115,6 +118,7 @@ public class CreatorProfilesController(PuglingDbContext db, CreatorProfileServic
         };
         db.CreatorProfiles.Add(profile);
         await db.SaveChangesAsync(ct);
+        await writeLock.CommitAsync(ct);
 
         return CreatedAtAction(nameof(Get), new { profileId = profile.Id },
             CreatorProfileService.Map(await LoadWithSeriesAsync(profile.Id, ct), User.CreatorId()));
@@ -133,6 +137,8 @@ public class CreatorProfilesController(PuglingDbContext db, CreatorProfileServic
         var fid = User.CreatorId();
         if (!ClaimsPrincipalExtensions.IsOwnedBy(profile.OwnerAdultId, fid))
             return this.ProblemWithCode(ApiErrors.NotOwner, "Only the owner may change this creator profile.");
+        // Under the write lock of the referenced rows' deletes (B-1732), as on create.
+        await using var writeLock = await db.Database.BeginTransactionAsync(ct);
         if (await ReferenceProblemAsync(dto.SubjectId, dto.SeriesId, ct) is { } problem) return problem;
         // Before SaveChanges, like every check here: a rejected PATCH must leave the profile exactly as it was.
         if (UnknownTypesProblem(dto.DefaultTypes) is { } typesProblem) return typesProblem;
@@ -173,6 +179,7 @@ public class CreatorProfilesController(PuglingDbContext db, CreatorProfileServic
             return this.ProblemWithCode(ApiErrors.ValidationError, "GradeMin must not be greater than GradeMax.");
 
         await db.SaveChangesAsync(ct);
+        await writeLock.CommitAsync(ct);
         return CreatorProfileService.Map(await LoadWithSeriesAsync(profileId, ct), fid);
     }
 

@@ -92,6 +92,9 @@ public class StudyPlansController(PuglingDbContext db, AuthAccess access, Learni
         if (string.IsNullOrWhiteSpace(dto.Title)) return this.ProblemWithCode(ApiErrors.ValidationError, "Title is required.");
         // Ownership check first: a uniform 404 for "does not exist" and "not my child".
         if (!await access.SupervisorOwnsChildAsync(User, dto.ChildId, ct)) return this.ProblemWithCode(ApiErrors.NotFound, "Child not found.");
+        // Subject and unit are checked and the plan stored under the write lock their deletes take (B-1732): a delete between
+        // the check and the save would let the insert meet the foreign key - a 500.
+        await using var writeLock = await db.Database.BeginTransactionAsync(ct);
         if (dto.SubjectId is { } sid && !await db.Subjects.AnyAsync(s => s.Id == sid, ct)) return this.ProblemWithCode(ApiErrors.InvalidReference, "Subject not found.");
         UnitRef? unit = null;
         if (dto.SeriesUnitId is { } unitId)
@@ -126,6 +129,7 @@ public class StudyPlansController(PuglingDbContext db, AuthAccess access, Learni
         // active plan of its subject. Creating one inactive is the opt-out for a plan that must be reviewed first,
         // and it deliberately leaves the running plan alone.
         if (plan.Active) await DeactivateSameSubjectPlansAsync(plan, ct);
+        await writeLock.CommitAsync(ct);
         return CreatedAtAction(nameof(Get), new { planId = plan.Id },
             Map(plan, unit?.Label, 0, learningDay.Today));
     }
@@ -203,6 +207,8 @@ public class StudyPlansController(PuglingDbContext db, AuthAccess access, Learni
             plan.ChildId = newChildId;
             childMoved = true;
         }
+        // Subject and unit are checked and the plan stored under the write lock their deletes take (B-1732), as on create.
+        await using var writeLock = await db.Database.BeginTransactionAsync(ct);
         if (dto.SubjectId is { } sid && !await db.Subjects.AnyAsync(s => s.Id == sid, ct)) return this.ProblemWithCode(ApiErrors.InvalidReference, "Subject not found.");
 
         // The unit after this change: cleared (the switch wins), newly set, or the one the plan already has.
@@ -263,6 +269,7 @@ public class StudyPlansController(PuglingDbContext db, AuthAccess access, Learni
         await db.SaveChangesAsync(ct);
         // After activating, moving to another child or changing the subject, restore "one active plan per subject".
         if (plan.Active) await DeactivateSameSubjectPlansAsync(plan, ct);
+        await writeLock.CommitAsync(ct);
         var positionCount = await db.PlanPositions.CountAsync(pp => pp.StudyPlanId == planId, ct);
         return Map(plan, unit?.Label, positionCount, learningDay.Today);
     }

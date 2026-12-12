@@ -13,6 +13,7 @@ grund: ""
 ersetzt_durch: []
 entgangen_bei: [B-1447]
 wartet_auf: ""
+nachgeschaut: "2026-12-12"
 ---
 
 # B-1651 · `DayPreviewTests` kippt zwischen 0 und 1 Uhr deutscher Zeit
@@ -86,3 +87,4 @@ Kreuzung (Uhr des Servers vor der Abfrage auf 00:00:01 des eingetragenen „morg
 - **2026-12-11** — **abgenommen** (Nachtlauf a, Sprint 1): zweiter voller Lauf `dotnet test Pugling.sln -c Release` **3510 von 3511 grün** (27 min 37 s unter der Last der vier
 Spuren); der eine Fall `ContractDocumentTests.Vertragsdokument_BeschreibtDieLeitungWahrheitsgemaess` brach nach 4 min 54 s
 beim Laden des OpenAPI-Dokuments ab („client aborted“) und lief einzeln grün. Rollengang: die Rolle ist der Entwickler; Beleg ist die Suite (kein Produktpfad im Diff). Commit `7b6e18c2`.
+- **2026-12-12** — Nachschau (Spur a, Sprint 1): `DayPreviewTests` friert die Uhr je Fall ein (`Frozen(host)` im Konstruktor, Z. 17/24; `Tomorrow` liest die Fabrik-Uhr, Z. 20). Kein Befund.

@@ -343,13 +343,16 @@ public class ClassTestPrepService(PuglingDbContext db, ExerciseContentResolver c
     private async Task PullInAsync(Klassenarbeit k, StudyPlan plan, DateOnly today, CancellationToken ct)
     {
         var snapshot = k.PrepLeftOutExerciseIds!;
+        // Candidates are read and their positions inserted under the write lock an exercise's delete takes (B-1712): an
+        // exercise in the bundle only through a tag does not block its delete, so a delete between the read and the insert
+        // would leave the new position to the foreign key - a 500 at the child's login.
+        await using var tx = db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(ct) : null;
         var bundle = await ClassTestBundle.ExerciseIdsAsync(db, [k.Id], ct);
         var candidates = (await NewCandidatesAsync(k, bundle, await InPlanAsync(plan, ct), ct))
             .Where(c => snapshot.Contains(c.Exercise.Id)).ToList();
         if (candidates.Count == 0) return;
         var remaining = snapshot.Where(id => candidates.All(c => c.Exercise.Id != id)).ToList();
 
-        await using var tx = db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(ct) : null;
         // Claim like the start: of two logins at once only the one whose update lands adds the positions.
         var claimed = await db.Klassenarbeiten.Where(x => x.Id == k.Id && x.PrepLeftOutExerciseIds == snapshot)
             .ExecuteUpdateAsync(s => s.SetProperty(x => x.PrepLeftOutExerciseIds, remaining), ct);
