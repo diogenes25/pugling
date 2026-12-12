@@ -9,6 +9,7 @@ wo: backend
 migration: nein
 vertragsbruch: nein
 quelle: docs/pm-sitzung-2026-12-10-merge.md
+nachgeschaut: "2026-12-12"
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
@@ -83,3 +84,4 @@ Serverfehler zeigt – der Test läuft weiter, als hätte ich zweimal nacheinand
   `InnerException` wie B-1601 (gelesen, `PositionTestsController.cs:299`). Mutanten-Probe (Debug, nach dem letzten Code-Edit, Tabelle im [Protokoll](../pm-sitzung-2026-12-11-b.md)). `pugling-reviewer`: Wiederholung sicher (vor dem
   Speichern nur Tracker-Schreibungen, keine Münzen), kein Fund.
 - **2026-12-12** — abgenommen (Spur b, Sprint 1, [Protokoll](../pm-sitzung-2026-12-11-b.md)). Rollengang: Sohn: der Doppeltipp ist im Client nicht klickbar (`useAction`); der Gang ist der Integrationstest `TestAntwortWettlaufTests` (10 Runden), wie bei B-1601. Ersatzbeleg. Volle Suite `dotnet test Pugling.sln -c Release` 3521/3521 bestanden; `exit=1` allein aus der Abdeckungs-Ratsche (`EndpointCoverageGuard`: 364 berührt statt 362, `TestResults/endpoint-coverage.txt` „0 offen“) – steht schon auf der Basis `1c6f01fe` (Spur c maß dasselbe ohne Route im Diff), dieser Diff fügt keine Action hinzu; nicht nachgezogen, Wert nach dem Gesamtmerge setzen.
+- **2026-12-12** — nachgeschaut im Nachtlauf Spur b ([Protokoll](../pm-sitzung-2026-12-12-b.md), `pugling-reviewer`, nur gelesen): Wiederholung `PositionTestsController.cs:296-299` nach `ChangeTracker.Clear()`, zweiter Verlust wirft mit `lostSave` (AK 3); `SaveRace.cs` fängt genau 2067/1555/787; Wiederhol-Sperre `:335` bucht nach dem Gewinner nichts. Sauber.

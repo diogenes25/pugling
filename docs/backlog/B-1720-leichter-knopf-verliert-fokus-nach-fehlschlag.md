@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/training, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/training, rolle/student]
 aliases: [Leichter-Knopf Fokus nach Fehlschlag]
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Defekt
 groesse: XS
@@ -93,3 +93,7 @@ Fehlschlag stehen bleibt (`disabled={action.busy`, `gesperrt={action.busy`):
   leichteren Form (`Lernkarte.tsx:227`, jetzt L9); Ziel beim Start jeder Aktion austragen (Härtung gegen einen Render, in dem
   Sperre und Freigabe zusammenfielen – ohne eigenen Test, in der App nicht erreichbar); Hilfsfeld per `onTestFinished`
   abräumen (auch im B-1600-Fall). `web-design-guidelines` nicht gefahren: nichts Sichtbares geändert, nur der Fokus.
+- **2026-12-12** — **abgenommen** (Spur b, Sprint 1, Commit `f71344f6`). Rollengang Sohn maschinell im echten Chromium: neue Spec `e2e/fokus-nach-fehlschlag.spec.ts` (Fehlschlag per `page.route`) –
+  „leichter“ und „Tipp“ scheitern, der Fokus steht danach auf dem Knopf, Enter löst ihn erneut aus: passed. Daneben
+  `tipp-kostet`, `lernkarte-leichter`, `rechenweg` passed (Server und Vite auf 5202/5302, gestartet vom Lauf, nach der
+  letzten Änderung). Der erste Versuch scheiterte am Start des Servers (120 s Migrationen unter Last), der zweite lief durch.

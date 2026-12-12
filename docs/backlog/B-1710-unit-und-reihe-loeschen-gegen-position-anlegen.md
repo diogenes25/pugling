@@ -9,6 +9,7 @@ wo: backend
 migration: nein
 vertragsbruch: nein
 quelle: docs/pm-sitzung-2026-12-11-b.md
+nachgeschaut: "2026-12-12"
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
@@ -65,3 +66,4 @@ Als **Creator** möchte ich, dass das Löschen einer Unit oder einer ganzen Reih
   (abweichend)** – kein Test las die Reihe nach dem Löschen. Neuer Fall `…Reihe_Ist_Nach_Dem_Loeschen_Weg`, M16b → rot
   (Zähler-Fund 3). Mutanten-Probe (Debug, nach dem letzten Code-Edit, Tabelle im [Protokoll](../pm-sitzung-2026-12-11-b.md)). `pugling-reviewer`: kein Fund zu B-1710.
 - **2026-12-12** — abgenommen (Spur b, Sprint 1, [Protokoll](../pm-sitzung-2026-12-11-b.md)). Rollengang: Vater an der Kopie (Port 5202): Position anlegen gegen Unit löschen 15 Runden – 10× `400 invalid_reference`/`204`, 5× `400 vocabulary_list_too_short`/`204` (die Anlage las die Übung, deren Wörter das Löschen schon mitnahm – ein sauberes `400`); kein `500`. Die `409`-Seite trägt der Integrationstest (an der Kopie gewann stets das Löschen). Creator: Regressionszeuge `CatalogManagementTests` grün. Volle Suite `dotnet test Pugling.sln -c Release` 3521/3521 bestanden; `exit=1` allein aus der Abdeckungs-Ratsche (`EndpointCoverageGuard`: 364 berührt statt 362, `TestResults/endpoint-coverage.txt` „0 offen“) – steht schon auf der Basis `1c6f01fe` (Spur c maß dasselbe ohne Route im Diff), dieser Diff fügt keine Action hinzu; nicht nachgezogen, Wert nach dem Gesamtmerge setzen.
+- **2026-12-12** — nachgeschaut im Nachtlauf Spur b ([Protokoll](../pm-sitzung-2026-12-12-b.md), `pugling-reviewer`, nur gelesen): `SeriesUnitsController.Delete:168`/`TextbookSeriesController.Delete:297` sperren vor `AnyBlockingAsync`, prüfen die Existenz darunter und schreiben fest; Positionen ändern `ExerciseId` nur beim Anlegen (`:319`). **Befunde:** 🟡 Lehrplan-Unit außerhalb der Sperre → [B-1741](B-1741-lehrplan-prueft-fach-und-unit-ausserhalb-der-sperre.md); 🟢 Übung in gelöschte Unit → [B-1743](B-1743-uebung-in-geloeschte-unit-gibt-500.md).

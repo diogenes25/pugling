@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/frontend, rolle/entwickler]
+tags: [typ/story, status/abgenommen, bereich/frontend, rolle/entwickler]
 aliases: [KaTeX-Tests wackeln unter Last]
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Defekt
 groesse: XS
@@ -95,3 +95,6 @@ Im Browser ist dieselbe Lücke ein Bild lang sichtbar möglich: Formel und Quell
     rot am benannten Test, Grundlinie danach grün.
 - **2026-12-12** — `frontend-reviewer`: sauber, keine 🔴/🟡. 🟢 neuer Fall ohne `<StrictMode>` → behoben (ohne Zählung).
   `web-design-guidelines` nicht gefahren: sichtbar ändert sich nur, dass der Ein-Bild-Doppelstand entfällt.
+- **2026-12-12** — **abgenommen** (Spur b, Sprint 1, Commit `6744bb31`). Rollengang maschinell: `e2e/formel.spec.ts` (Sohn auf der Karte, Vater im Editor und im Testmodus) 2/2 passed im echten
+  Chromium, nach der letzten Änderung (Server und Vite auf 5202/5302). Der Wackel-Beleg selbst sind die zwei vollen
+  Vitest-Läufe je 2025/2025.
