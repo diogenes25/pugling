@@ -47,6 +47,8 @@ async function gefragt(page: Page) {
 }
 
 test.use({ viewport: { width: 375, height: 812 } });
+// Twelve answered cards: 32–42 s on a quiet machine, 1.8 min while other lanes build – the default 60 s cut it at the last card.
+test.setTimeout(180_000);
 
 test("B-1564: zwölf Lücken im Üben am Handy – je Karte nur der Satz, der ganze Text auf Tipp", async ({ page, request }) => {
   const login = await request.post("/api/v1/auth/adult", { data: { adultId: 1, pin: "0000" } });

@@ -13,6 +13,7 @@ grund: ""
 ersetzt_durch: []
 entgangen_bei: [B-638]
 wartet_auf: ""
+nachgeschaut: "2026-12-13"
 ---
 
 # B-1510 · Eine gefüllte Lücke zeigt und liest eine gewählte Formel roh
@@ -62,3 +63,4 @@ darüber ist seit B-638/B-1461 gesetzt (`Lektion.tsx:200`), der Textteil daneben
   neuen E2E-Schritt (Name der gefragten Lücke) – behoben, bevor er lief; 🟡 MathML im `role="img"`/`button` bewusst verborgen,
   am Code begründet. Rollengang Vater = `formel.spec` Schritt 3: im Testmodus ½ gewählt → die Lücke zeigt KaTeX und heißt
   „gesuchte Lücke: Formel“. Die `span`-Form beim Sohn (Nacharbeitsrunde mit Formel-Lücke) ist nur per Vitest belegt.
+- **2026-12-13** — nachgeschaut (Nachtlauf f, Retro Sprint 260, `frontend-reviewer` lesend): sauber. AK 1 `ClozePrompt.tsx:83` setzt `MathText`, Test prüft `.katex` und kein `$`; AK 2 Name über `spokenMath` mit derselben Zerlegung `mathText.ts:29/58`; AK 3 Knopf- und `role="img"`-Form je eigener Fall; AK 4 Rückfall `answer || null`; `play.formula` de/en vorhanden.
