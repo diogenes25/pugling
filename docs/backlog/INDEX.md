@@ -12,7 +12,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 <!-- backlog-index:start -->
 <!-- Erzeugt von .claude/scripts/backlog-index.sh — nicht von Hand pflegen. -->
 
-### Offen (119)
+### Offen (120)
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -21,15 +21,15 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1445](B-1445-stundenplan-aus-webuntis-lesen.md) | Stundenplan aus WebUntis lesen | Wunsch | `in-arbeit` | P1 | M | beides | Migration |
 | [B-1447](B-1447-tagesvorschau-morgen-je-kind.md) | Tagesvorschau „morgen“ je Kind | Wunsch | `in-arbeit` | P1 | M | beides | — |
 | [B-1561](B-1561-hilfe-leiter-fuer-jede-aufgabe.md) | Hilfe-Leiter für jede Aufgabe: Hilfe, noch eine Hilfe, Auflösung, weiter | Wunsch | `in-arbeit` | P1 | — | beides | — |
+| [B-1154](B-1154-beute-bildschirm-nach-jeder-sitzung.md) | Beute-Bildschirm: jede Sitzung endet mit sichtbarer Belohnung | Wunsch | `geschaetzt` | P1 | L | beides | Migration |
 | [B-1204](B-1204-vater-legt-eine-tagesaufgabe-dazu.md) | Der Vater legt eine eigene Tagesaufgabe dazu | Wunsch | `geschaetzt` | P1 | M | beides | Migration |
 | [B-1205](B-1205-bonusaufgabe-im-scharfen-planer.md) | Der scharfe Planer schlägt eine Bonusaufgabe vor | Wunsch | `geschaetzt` | P1 | M | beides | Migration |
+| [B-1694](B-1694-vorbereitung-endet-nach-der-klassenarbeit.md) | Eine Vorbereitungs-Pflicht endet mit ihrer Klassenarbeit | Wunsch | `geschaetzt` | P1 | M | beides | — |
 | [B-703](B-703-ki-creator-erzeugt-vorstufen.md) | Der KI-Creator erzeugt zu einer Ziel-Übung leichtere Vorstufen | Wunsch | `geschaetzt` | P1 | M | backend | — |
+| [B-748](B-748-vater-morgenuebersicht-tagesmission-lernstand-klausurchance.md) | Vater-Übersicht: Tagesmission geschafft? Lernstand? Chance auf die nächste Klausur? | Wunsch | `geschaetzt` | P1 | M | beides | — |
 | [B-1446](B-1446-stundenplan-aus-datei-importieren.md) | Stundenplan aus Datei importieren | Wunsch | `ausformuliert` | P1 | — | beides | — |
 | [B-1448](B-1448-hausaufgaben-check-vor-schulbeginn.md) | Hausaufgaben-Check vor Schulbeginn | Wunsch | `ausformuliert` | P1 | — | backend | — |
-| [B-1154](B-1154-beute-bildschirm-nach-jeder-sitzung.md) | Beute-Bildschirm: jede Sitzung endet mit sichtbarer Belohnung | Wunsch | `idee` | P1 | — | beides | — |
 | [B-1156](B-1156-lern-level-mit-xp-balken.md) | Lern-Level je Kind mit XP-Balken auf jeder Sohn-Seite | Wunsch | `idee` | P1 | — | beides | — |
-| [B-1694](B-1694-vorbereitung-endet-nach-der-klassenarbeit.md) | Eine Vorbereitungs-Pflicht endet mit ihrer Klassenarbeit | Wunsch | `idee` | P1 | — | beides | — |
-| [B-748](B-748-vater-morgenuebersicht-tagesmission-lernstand-klausurchance.md) | Vater-Übersicht: Tagesmission geschafft? Lernstand? Chance auf die nächste Klausur? | Wunsch | `idee` | P1 | — | — | — |
 | [B-1047](B-1047-turmspiel-schilder-ueberdecken-sich.md) | Turmspiel: Schilder, HUD und Banner überdecken sich und den Helden | Defekt | `idee` | P2 | — | game | — |
 | [B-31](B-31-geraete-vorbehalt-klang.md) | Geräte-Vorbehalt: Klang und Haptik am echten Handy gegenhören | Frage | `geschaetzt` | P2 | XS | frontend | — |
 | [B-1100](B-1100-planer-zaehlt-karten-nicht-woerter.md) | Meinen Deckel, Budget und Meldung des Tagesplaners Wörter oder Karten? | Frage | `idee` | P2 | — | backend | — |
@@ -40,6 +40,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1580](B-1580-wieder-oeffnen-verwirft-antwort-ohne-rueckfrage.md) | „Wieder öffnen“ verwirft die Antwort ans Kind ohne Rückfrage | Frage | `idee` | P2 | S | beides | — |
 | [B-1625](B-1625-turmspiel-knoepfe-ragen-in-die-linke-haelfte.md) | Turmspiel: Auf breiten Handys ragen „geben“, „Verbessern“ und die Wortauswahl in die linke Hälfte | Frage | `idee` | P2 | — | frontend | Migration? + Vertrag? |
 | [B-1637](B-1637-ueberfaellig-freiwillig-schiebt-pflicht-unter-den-rand.md) | „Überfällig“ klappt mit freiwilligen Karten auf und schiebt die Pflicht unter den Rand | Frage | `idee` | P2 | — | frontend | — |
+| [B-1840](B-1840-zwei-pflicht-wahrheiten.md) | Kurs-Ampel und Tagesauswertung können denselben Tag verschieden werten | Frage | `idee` | P2 | — | backend | — |
 | [B-1622](B-1622-turmspiel-turm-aufstieg-3-4-5-woerter.md) | Turmspiel: Türme steigen nach 3, dann 4, dann 5 … Wörtern auf | Wunsch | `in-arbeit` | P2 | S | beides | — |
 | [B-648](B-648-birkenbihl-jedes-wort-eine-vokabel.md) | Birkenbihl: jedes Wort eines Textes hat eine Vokabel | Wunsch | `in-arbeit` | P2 | L | beides | — |
 | [B-763](B-763-hausaufgaben-sohn-app-karte-und-foto-abgabe.md) | Hausaufgaben in der Sohn-App: Karte mit Frist, Foto aufnehmen und abgeben, Nacharbeit lesen | Wunsch | `in-arbeit` | P2 | M | frontend | — |
