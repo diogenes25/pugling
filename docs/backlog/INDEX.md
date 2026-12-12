@@ -67,7 +67,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1720](B-1720-leichter-knopf-verliert-fokus-nach-fehlschlag.md) | „Mach's mir leichter“ und „Nächster Schritt“ verlieren nach einem Fehlschlag den Fokus | Defekt | `idee` | P3 | — | frontend | — |
 | [B-1721](B-1721-katex-tests-wackeln-unter-last.md) | Formel-Tests fallen im vollen Vitest-Lauf unter Last | Defekt | `idee` | P3 | — | frontend | — |
 | [B-1731](B-1731-aendern-einer-gerade-geloeschten-zeile.md) | Ein Ändern, dessen Zeile gerade gelöscht wird, endet vermutlich in einem 500 | Defekt | `idee` | P3 | — | backend | — |
-| [B-1732](B-1732-weitere-katalog-verweise-ausserhalb-der-sperre.md) | Weitere Schreiber prüfen Fach, Reihe oder Unit außerhalb der Sperre | Defekt | `idee` | P3 | — | backend | — |
+| [B-1733](B-1733-verweise-auf-uebung-und-fach-ausserhalb-der-sperre.md) | Noch mehr Schreiber prüfen Übung oder Fach außerhalb der Sperre | Defekt | `idee` | P3 | — | backend | — |
 | [B-1152](B-1152-platzhalter-art-franzoesisch-deutsch.md) | Gilt die falsche Platzhalter-Art auch im Französischen und Deutschen nicht als Schreibfehler? | Frage | `idee` | P3 | — | backend | — |
 | [B-1240](B-1240-gestrichen-von-dir-bei-mehreren-betreuern.md) | „von dir gestrichen“ stimmt bei mehreren Betreuern nicht | Frage | `idee` | P3 | — | beides | — |
 | [B-1481](B-1481-zielbonus-gesamt-und-punkte-im-plan.md) | Dieselbe Zahl, zwei Worte: „Zielbonus gesamt“ beim Vater, „Punkte im Plan“ beim Sohn | Frage | `idee` | P3 | — | frontend | — |
@@ -120,7 +120,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1153](B-1153-pflichtkalender-liest-ganze-malus-historie.md) | `DutyCalendar.ForChildAsync` liest die ganze Malus- und Tagesplan-Historie des Kindes | Verbesserung | `idee` | P3 | — | backend | — |
 
 <details>
-<summary>Abgenommen (780)</summary>
+<summary>Abgenommen (781)</summary>
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -329,6 +329,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-172](B-172-fachauswahl-loescht-wenn-ihre-optionen-fehlen.md) | Die Fachauswahl löscht das Fach, wenn ihre eigenen Optionen nicht geladen sind | Defekt | `abgenommen` | P1 | M | frontend | — |
 | [B-173](B-173-speichern-vernichtet-seine-eigene-bestaetigung.md) | Ein erfolgreiches Speichern vernichtet seine eigene Bestätigung | Defekt | `abgenommen` | P2 | M | frontend | — |
 | [B-1730](B-1730-unit-anlegen-gegen-reihe-loeschen.md) | Eine Unit anlegen, während ihre Reihe gelöscht wird, endet in einem 500 | Defekt | `abgenommen` | P3 | S | backend | — |
+| [B-1732](B-1732-weitere-katalog-verweise-ausserhalb-der-sperre.md) | Weitere Schreiber prüfen Fach, Reihe oder Unit außerhalb der Sperre | Defekt | `abgenommen` | P3 | S | backend | — |
 | [B-174](B-174-arten-liste-verschweigt-ihren-fehler.md) | Die Arten-Liste verschweigt, dass ihr Laden gescheitert ist | Defekt | `abgenommen` | P2 | S | frontend | — |
 | [B-175](B-175-zwei-gerottete-zahlen-in-kommentaren.md) | Zwei Zahlen in Kommentaren widersprechen dem, was gemessen wurde | Defekt | `abgenommen` | P3 | XS | doku | — |
 | [B-176](B-176-gruppen-ueberschrift-verliert-die-feld-optik.md) | Eine Gruppen-Überschrift verliert ihre Optik, sobald sie kein `<label>` mehr ist | Defekt | `abgenommen` | P3 | XS | frontend | — |
@@ -936,9 +937,9 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-703](B-703-ki-creator-erzeugt-vorstufen.md) | Der KI-Creator erzeugt zu einer Ziel-Übung leichtere Vorstufen | `geschaetzt` | Vater: Typ-Rangfolge build --existing; zweiter Lauf abbrechen oder ergänzen |
 | [B-763](B-763-hausaufgaben-sohn-app-karte-und-foto-abgabe.md) | Hausaufgaben in der Sohn-App: Karte mit Frist, Foto aufnehmen und abgeben, Nacharbeit lesen | `in-arbeit` | Handy-Probe Kamera (Mensch) |
 
-### Nach der Abnahme entgangen (245)
+### Nach der Abnahme entgangen (246)
 
-**Nachgeschaut: 678 von 780 abgenommenen** — und in 213 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 102 sind **unbeobachtet**, nicht sauber.
+**Nachgeschaut: 678 von 781 abgenommenen** — und in 213 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 103 sind **unbeobachtet**, nicht sauber.
 
 | Defekt | Titel | Entgangen bei | Stufe |
 | --- | --- | --- | --- |
@@ -984,7 +985,8 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-1720](B-1720-leichter-knopf-verliert-fokus-nach-fehlschlag.md) | „Mach's mir leichter“ und „Nächster Schritt“ verlieren nach einem Fehlschlag den Fokus | [B-1600] | `idee` |
 | [B-173](B-173-speichern-vernichtet-seine-eigene-bestaetigung.md) | Ein erfolgreiches Speichern vernichtet seine eigene Bestätigung | [B-123] | `abgenommen` |
 | [B-1730](B-1730-unit-anlegen-gegen-reihe-loeschen.md) | Eine Unit anlegen, während ihre Reihe gelöscht wird, endet in einem 500 | [B-1710] | `abgenommen` |
-| [B-1732](B-1732-weitere-katalog-verweise-ausserhalb-der-sperre.md) | Weitere Schreiber prüfen Fach, Reihe oder Unit außerhalb der Sperre | [B-1710, B-1711] | `idee` |
+| [B-1732](B-1732-weitere-katalog-verweise-ausserhalb-der-sperre.md) | Weitere Schreiber prüfen Fach, Reihe oder Unit außerhalb der Sperre | [B-1710, B-1711] | `abgenommen` |
+| [B-1733](B-1733-verweise-auf-uebung-und-fach-ausserhalb-der-sperre.md) | Noch mehr Schreiber prüfen Übung oder Fach außerhalb der Sperre | [B-1710, B-1711, B-1732] | `idee` |
 | [B-174](B-174-arten-liste-verschweigt-ihren-fehler.md) | Die Arten-Liste verschweigt, dass ihr Laden gescheitert ist | [B-154] | `abgenommen` |
 | [B-175](B-175-zwei-gerottete-zahlen-in-kommentaren.md) | Zwei Zahlen in Kommentaren widersprechen dem, was gemessen wurde | [B-139] | `abgenommen` |
 | [B-176](B-176-gruppen-ueberschrift-verliert-die-feld-optik.md) | Eine Gruppen-Überschrift verliert ihre Optik, sobald sie kein `<label>` mehr ist | [B-11] | `abgenommen` |
@@ -1189,7 +1191,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-993](B-993-leerzeichen-um-den-schraegstrich.md) | Ein Leerzeichen am Schrägstrich kostet die Karte | [B-626] | `abgenommen` |
 
 <details>
-<summary>Nie nachgeschaut (102) — Arbeitsvorrat der Nachschau</summary>
+<summary>Nie nachgeschaut (103) — Arbeitsvorrat der Nachschau</summary>
 
 Abgenommen, aber nach der Abnahme nie wieder angesehen. Wer hier einen Blick tut, setzt
 danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst zählt der Blick nicht.
@@ -1251,6 +1253,7 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-1712](B-1712-nachzug-liest-kandidaten-vor-der-sperre.md) | Der Nachzug einer Klassenarbeits-Vorbereitung liest seine Übungen vor der Sperre |
 | [B-1713](B-1713-weitere-pruefen-dann-schreiben-stellen.md) | Drei weitere Prüfen-dann-Schreiben-Stellen gegen ein Löschen im Katalog |
 | [B-1730](B-1730-unit-anlegen-gegen-reihe-loeschen.md) | Eine Unit anlegen, während ihre Reihe gelöscht wird, endet in einem 500 |
+| [B-1732](B-1732-weitere-katalog-verweise-ausserhalb-der-sperre.md) | Weitere Schreiber prüfen Fach, Reihe oder Unit außerhalb der Sperre |
 | [B-207](B-207-kind-auswahlliste-ist-unkuratiert.md) | Die Auswahlliste des Kindes zeigt jedes Schlagwort, das je irgendwer getippt hat |
 | [B-220](B-220-learning-queue-im-sohn-dashboard.md) | Eine Learning Queue in der Sohn-Arcade: heute, diese Woche, überfällig |
 | [B-375](B-375-heftseite-wird-uebungsentwurf.md) | Fotografierte Buchseiten werden zu Stoffnotizen einer Unit, aus denen eigene Übungen entstehen |

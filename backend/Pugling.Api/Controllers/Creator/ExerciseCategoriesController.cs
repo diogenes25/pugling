@@ -118,6 +118,10 @@ public class ExerciseCategoriesController(PuglingDbContext db) : ControllerBase
         // for the subject itself. Gating it would make the seeded subjects' category axis unextendable for
         // everyone, because their owner is null and `IsOwnedBy` is fail-closed. Since B-170 the creator is
         // recorded, which is what makes the open create survivable: whoever adds may also remove.
+
+        // The subject is checked and the category stored under the write lock the subject's delete takes (B-1732): a delete
+        // between the check and the save would let the insert meet the foreign key - a 500.
+        await using var writeLock = await db.Database.BeginTransactionAsync(ct);
         if (!await SubjectExists(subjectId, ct)) return NotFound();
         if (string.IsNullOrWhiteSpace(dto.Name)) return this.ProblemWithCode(ApiErrors.ValidationError, "Name is required.");
 
@@ -128,6 +132,7 @@ public class ExerciseCategoriesController(PuglingDbContext db) : ControllerBase
         var category = new ExerciseCategory { SubjectId = subjectId, Name = name, OwnerAdultId = User.CreatorId() };
         db.ExerciseCategories.Add(category);
         await db.SaveChangesAsync(ct);
+        await writeLock.CommitAsync(ct);
 
         // The created row goes out through the SAME projection as both read paths instead of spelling
         // `isOwn` a third time. "The caller has just become the owner" is true today, but it is a copy of

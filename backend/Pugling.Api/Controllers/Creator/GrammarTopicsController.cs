@@ -81,6 +81,9 @@ public class GrammarTopicsController(PuglingDbContext db) : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<GrammarTopicResponse>> Create(CreateGrammarTopicDto dto, CancellationToken ct = default)
     {
+        // The subject is read and the topic stored under the write lock the subject's delete takes (B-1732): a delete between
+        // the read and the save would let the insert meet the foreign key - a 500.
+        await using var writeLock = await db.Database.BeginTransactionAsync(ct);
         var subject = await db.Subjects.AsNoTracking().FirstOrDefaultAsync(s => s.Id == dto.SubjectId, ct);
         if (subject is null) return this.ProblemWithCode(ApiErrors.InvalidReference, "Unknown subject.");
         var (slug, problem) = this.DeriveRequiredSlug(dto.Label, "Label");
@@ -103,6 +106,7 @@ public class GrammarTopicsController(PuglingDbContext db) : ControllerBase
         };
         db.GrammarTopics.Add(topic);
         await db.SaveChangesAsync(ct);
+        await writeLock.CommitAsync(ct);
 
         // Both usage counts are zero by construction: nothing can point at a topic that exists as of this line.
         return CreatedAtAction(nameof(Get), new { id = topic.Id },

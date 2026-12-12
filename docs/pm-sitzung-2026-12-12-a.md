@@ -165,3 +165,106 @@ gegen eine Mutante; das Fenster ist deterministisch.
 
 Ungedeckt bleibt: das Ändern einer gerade gelöschten Zeile ([B-1731](backlog/B-1731-aendern-einer-gerade-geloeschten-zeile.md),
 andere Form, nicht nachgestellt).
+
+## Sprint 2 — Ziel & Umfang
+
+**Ziel:** Jeder Schreiber, der einen Verweis auf Fach, Reihe oder Unit prüft und dann speichert, tut beides unter der
+Schreibsperre, die das Löschen dieser Zeile nimmt. Ein Löschen dazwischen endet nie mehr im 500 des Schreibers.
+
+**Umfang:** [B-1732](backlog/B-1732-weitere-katalog-verweise-ausserhalb-der-sperre.md) (Defekt, P3, autonom gegrillt
+nach Freigabe 3). Acht Schreibwege in vier Controllern und zwei weiteren: `StudyPlansController.Create`/`Update`,
+`TextbooksController.Create`/`Update`, `CreatorProfilesController.Create`/`Update`,
+`ExerciseCategoriesController.Create`, `GrammarTopicsController.Create`.
+
+**Nachgestellt vor dem Bau** (Release, `KatalogLoeschenFensterTests`, acht neue Fälle mit `DeleteInWriteWindow`):
+alle acht rot an der richtigen Stelle. Der Schreiber antwortet 500 `internal_error`, das Löschen ist schon durch.
+Die fünf Fälle aus Sprint 1 bleiben grün.
+
+**Brief (vor dem ersten Edit geschrieben):** In jedem der acht Wege wird die Transaktion
+(`BeginTransactionAsync` = `BEGIN IMMEDIATE`) unmittelbar **vor** der ersten Verweisprüfung geöffnet und nach dem
+letzten Schreiben committet. Bei den Plänen gehört `DeactivateSameSubjectPlansAsync` mit hinein: Speichern und
+Abschalten des Nachbarplans werden atomar, das ändert kein Verhalten. Die Prüfungen ohne Verweis (Titel, Eigentum,
+Kind) bleiben davor, damit eine Ablehnung ohne Sperre ausgeht, außer wo die Prüfung schon zwischen Verweisprüfungen
+steht. Erwartung nach dem Fix: Schreiber 201/200, Löschen 204, der Verweis ist `null` (SetNull) bzw. die Zeile weg
+(Cascade). Gegenprobe je Datei: den Fix zurückdrehen, nur ihre Fälle werden rot. Kein Vertragsbruch, keine Migration.
+
+**Schätzung:** S (gleiches Muster wie B-1713, acht Stellen).
+
+## Iteration 2 — Belege
+
+- **Fix:** acht Wege öffnen die Transaktion vor der ersten Verweisprüfung und committen nach dem letzten Schreiben
+  (`StudyPlansController` Create/Update inkl. `DeactivateSameSubjectPlansAsync`, `TextbooksController` Create/Update,
+  `CreatorProfilesController` Create/Update, `ExerciseCategoriesController.Create`, `GrammarTopicsController.Create`).
+- **Fenster-Tests:** 13/13 grün (Release), dazu die Klassen der betroffenen Controller.
+- **Rückspiel je Datei auf `HEAD`** (Debug, `scratchpad/lauf-a/revert_probe2.py`): jede Datei macht genau ihre
+  Fälle rot (2/2/2/1/1), Grundlinie danach 13/13 grün.
+- **Volle Suite** `dotnet test Pugling.sln -c Release`: 3548/3549 in 45 min (vier Spuren parallel). Der eine Fall ist
+  wieder `ImpersonationTests.Lesegang_Durch_Die_Sohn_Oberflaeche_Hinterlaesst_Nichts` (HTTP-Timeout 100 s), allein
+  mit den Fenster-Tests 30/30 grün. Die Suite schrieb `docs/api-examples/*`, `docs/openapi/v1.json` und
+  `openapi-examples.generated.json` nur mit anderen Zeilenenden neu – zurückgesetzt.
+- `dotnet format whitespace --verify-no-changes` auf Controller und Testdatei: sauber. Kein Frontend, Vitest nicht gelaufen.
+
+## Runde 2 — Re-Review / Abnahme
+
+**Review** (`pugling-reviewer`): kein 🔴, kein 🟡 im Diff. 🟢 behoben ohne Zählung: Der B-1732-Kommentar in
+`ExerciseCategoriesController.Create` steht jetzt als eigener Absatz. 🟢 als Entscheidung 3 in der Story
+festgehalten: Die PATCH-Wege laden ihre Zeile vor der Sperre und können darum mit veralteter Id antworten. Das gibt
+nie ein 500 und bestand schon vorher. 🟢 belassen: Je Weg ist nur ein Verweis getestet, die Sperre steht vor beiden
+Prüfungen. Außerhalb des Diffs gelesen (nicht gezählt): `HomeworkController`, `ExerciseGrantsController.Add`,
+`ExerciseRatingsController`, `TagsController`, `RemarksController` → [B-1733](backlog/B-1733-verweise-auf-uebung-und-fach-ausserhalb-der-sperre.md)
+(`idee`, unverifiziert). **Zähler Sprint 2: 0.**
+
+**Rollengang** an der Kopie (:5201, frische Kopie, `scratchpad/lauf-a/rollengang2.py`): alle 22 Schritte OK.
+- Normalfall: Plan anlegen (Kind 4, inaktiv) 201, Unit setzen 200, Lehrbuch mit Reihe und Unit 201, Fach setzen 200,
+  Profil 201, Reihe setzen 200, Kategorie 201, Grammatik-Thema 201, erneut 200 (idempotent).
+- Unbekannte Verweise: 400 `invalid_reference` bzw. 404. Doppelte Namen: 409 `duplicate_profile_name` /
+  `duplicate_category_name`.
+- Fach löschen, während Plan, Buch und Profil darauf zeigen: 204. Der Plan verliert sein Fach und behält seine Unit.
+- Aufgeräumt: Plan und Buch gelöscht. Server gestoppt, Port 5201 frei.
+
+B-1732 → `abgenommen`.
+
+## Retrospektive Sprint 2
+
+**Nachschau:** keine neue. Die abgenommenen Stories dieses Laufs (B-1712, B-1713, B-1730) sind von heute. Der Fund
+aus dem Review ist dieselbe Lücke wie in Sprint 1: B-1733 trägt `entgangen_bei: [B-1710, B-1711, B-1732]`. Der Brief
+von B-1732 zählte die Schreiber von Fach, Reihe und Unit, nicht die von `Exercise`. Damit bestätigt sich, was
+Vorschlag (EA) begründet: Die Liste per `grep` ist nach jedem Sprint wieder unvollständig.
+
+**Was die eigenen Tore durchließen:** nichts im Increment. Die Fenster-Probe hat sich als Werkzeug bewährt. Jeder
+neue Fall war beim ersten Lauf rot an der richtigen Stelle, und die Gegenprobe zeigte für jede Datei genau ihre Fälle
+(Vorschlag (EB)).
+
+**Vorschläge:** keine neuen. (EA) und (EB) aus Sprint 1 bleiben offen für den Vater bzw. die nächste PM-Sitzung.
+Das Tor aus (EA) zu bauen hieße Halt nach Freigabe 3, darum hier nicht.
+
+## Abschlussbericht
+
+**Abgenommen:** B-1712, B-1713, B-1730 (Sprint 1), B-1732 (Sprint 2). **Geparkt:** keine.
+**Neu angelegt:** B-1730 (gebaut), B-1731 (`idee`), B-1732 (gebaut), B-1733 (`idee`); alle aus dem Block 1730–1739.
+
+- **Branch:** `claude/nachtlauf-2026-12-12-a-f6cc21`, nicht gepusht, nicht nach `main` gemergt.
+- **Commits:** `e0795a37` (B-1712), `8ae4807a` (B-1713/B-1730), `dedb08d0` (Doku Sprint 1), danach der
+  Sprint-2-Commit (B-1732).
+- **Tests:**
+  - dotnet, volle Suite Release: Sprint 1 3540/3541, Sprint 2 3548/3549. Der fehlende Fall ist beide Male
+    `ImpersonationTests.Lesegang_…` (HTTP-Timeout unter Last) und läuft allein grün.
+  - Vitest: nicht gelaufen, kein Frontend berührt.
+- **Migrationen:** keine.
+- **Berührte Dateien:**
+  - Produktion: `ClassTestPrepService.cs`, `ExerciseControllerBase.cs`, `WeakWordReviewService.cs`,
+    `TextbookSeriesController.cs`, `SeriesUnitsController.cs`, `StudyPlansController.cs`, `TextbooksController.cs`,
+    `CreatorProfilesController.cs`, `ExerciseCategoriesController.cs`, `GrammarTopicsController.cs`.
+  - Tests (neu): `DeleteInWriteWindow.cs`, `NachzugLoeschenWettlaufTests.cs`, `KatalogLoeschenFensterTests.cs`.
+  - Doku: B-1650, B-1651, B-1690, B-1710, B-1711 (Nachschau), B-1712, B-1713, B-1730–B-1733, `INDEX.md`, dieses
+    Protokoll.
+- **Fremde Reviere:** nicht berührt (kein Frontend, keine Gamification- oder Probeklausur-Dateien).
+
+**Offene Fragen an den Vater:**
+1. Vorschlag (EA): Soll ein Schema-Tor jeden Fremdschlüssel auf `Subject`, `TextbookSeries`, `SeriesUnit` und
+   `Exercise` an einen Fensterfall oder eine begründete Ausnahme binden? Das ist ein neues Tor, also deine
+   Entscheidung. Es würde B-1733 vollständig machen.
+2. Vorschlag (EB): Soll `DeleteInWriteWindow` in pm-loop Step 5 als Standardwerkzeug für
+   Prüfen-dann-Schreiben-Stories stehen?
+3. B-1731 (Ändern einer gerade gelöschten Zeile → 500) und B-1733 (Übungs- und Fach-Verweise in Hausaufgaben,
+   Rechten, Bewertungen, Tags): Sollen sie in den nächsten Lauf? Beide sind P3 und bisher nicht nachgestellt.

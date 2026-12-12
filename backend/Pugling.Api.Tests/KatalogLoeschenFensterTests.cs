@@ -181,4 +181,174 @@ public class KatalogLoeschenFensterTests(PuglingWebAppFactory factory) : IClassF
         Assert.True(deleted.StatusCode == HttpStatusCode.NoContent, $"{deleted.StatusCode}: {await deleted.Content.ReadAsStringAsync()}");
         Assert.False(Read(db => db.SeriesUnits.Any(u => u.Label == label)));
     }
+
+    private static async Task<int> ChildAsync(HttpClient father) =>
+        await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/supervisor/children",
+            new { name = TestApi.UniqueName("Fenster-Kind"), pin = "4" + Random.Shared.Next(100, 999) }));
+
+    private static DeleteInWriteWindow SubjectDelete(HttpClient father, int subjectId) =>
+        new(c => Reads(c, "Subjects"), () => father.DeleteAsync($"/api/v1/creator/subjects/{subjectId}"));
+
+    private static DeleteInWriteWindow SeriesDelete(HttpClient father, int seriesId) =>
+        new(c => Reads(c, "TextbookSeries"), () => father.DeleteAsync($"/api/v1/creator/textbook-series/{seriesId}"));
+
+    private static async Task AssertStoredThenDeletedAsync(HttpResponseMessage written, HttpStatusCode expected, HttpResponseMessage deleted)
+    {
+        Assert.True(written.StatusCode == expected, $"write {written.StatusCode}: {await written.Content.ReadAsStringAsync()}");
+        Assert.True(deleted.StatusCode == HttpStatusCode.NoContent, $"{deleted.StatusCode}: {await deleted.Content.ReadAsStringAsync()}");
+    }
+
+    /// <summary>
+    /// B-1732: <c>POST study-plans {subjectId: S}</c> next to <c>DELETE subject S</c>. The plan is stored, then the delete
+    /// clears its subject (201, 204). Red: the create checks the subject outside the delete's write lock - a 500.
+    /// </summary>
+    [Fact]
+    public async Task Plan_Anlegen_Neben_Fach_Loeschen_Endet_Nie_Im_500()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var childId = await ChildAsync(father);
+        var subjectId = await SubjectAsync(father);
+        var title = TestApi.UniqueName("Fenster-Plan");
+
+        var (created, deleted) = await RunAsync(father, SubjectDelete(father, subjectId),
+            client => client.PostAsJsonAsync("/api/v1/supervisor/study-plans", new { childId, title, durationDays = 7, subjectId }));
+
+        await AssertStoredThenDeletedAsync(created, HttpStatusCode.Created, deleted);
+        Assert.Null(Read(db => db.StudyPlans.Single(p => p.Title == title).SubjectId));
+    }
+
+    /// <summary>
+    /// B-1732: <c>PATCH study-plans/{P} {seriesUnitId: U}</c> next to <c>DELETE unit U</c>. The plan takes the unit, then
+    /// the delete clears it (200, 204). Red: the change reads the unit outside the delete's write lock - a 500.
+    /// </summary>
+    [Fact]
+    public async Task Plan_Unit_Setzen_Neben_Unit_Loeschen_Endet_Nie_Im_500()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var childId = await ChildAsync(father);
+        var subjectId = await SubjectAsync(father);
+        var (seriesId, unitId) = await TestApi.CreateSeriesAndUnitAsync(father, subjectId);
+        var planId = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/supervisor/study-plans",
+            new { childId, title = "Plan", durationDays = 7, subjectId }));
+
+        var (changed, deleted) = await RunAsync(father,
+            new DeleteInWriteWindow(c => Reads(c, "SeriesUnits"),
+                () => father.DeleteAsync($"/api/v1/creator/textbook-series/{seriesId}/units/{unitId}")),
+            client => client.PatchAsJsonAsync($"/api/v1/supervisor/study-plans/{planId}", new { seriesUnitId = unitId }));
+
+        await AssertStoredThenDeletedAsync(changed, HttpStatusCode.OK, deleted);
+        Assert.Null(Read(db => db.StudyPlans.Single(p => p.Id == planId).SeriesUnitId));
+    }
+
+    /// <summary>
+    /// B-1732: <c>POST children/{C}/textbooks {seriesId: R}</c> next to <c>DELETE textbook-series R</c>. The book is stored,
+    /// then the delete clears its series (201, 204). Red: the create checks the series outside the delete's write lock - a 500.
+    /// </summary>
+    [Fact]
+    public async Task Lehrbuch_Anlegen_Neben_Reihe_Loeschen_Endet_Nie_Im_500()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var childId = await ChildAsync(father);
+        var (seriesId, _) = await TestApi.CreateSeriesAndUnitAsync(father, await SubjectAsync(father));
+        var title = TestApi.UniqueName("Fenster-Buch");
+
+        var (created, deleted) = await RunAsync(father, SeriesDelete(father, seriesId),
+            client => client.PostAsJsonAsync($"/api/v1/supervisor/children/{childId}/textbooks", new { title, seriesId }));
+
+        await AssertStoredThenDeletedAsync(created, HttpStatusCode.Created, deleted);
+        Assert.Null(Read(db => db.Textbooks.Single(t => t.Title == title).SeriesId));
+    }
+
+    /// <summary>
+    /// B-1732: <c>PATCH children/{C}/textbooks/{B} {subjectId: S}</c> next to <c>DELETE subject S</c>. The book takes the
+    /// subject, then the delete clears it (200, 204). Red: the change checks the subject outside the delete's write lock - a 500.
+    /// </summary>
+    [Fact]
+    public async Task Lehrbuch_Fach_Aendern_Neben_Fach_Loeschen_Endet_Nie_Im_500()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var childId = await ChildAsync(father);
+        var subjectId = await SubjectAsync(father);
+        var book = $"/api/v1/supervisor/children/{childId}/textbooks";
+        var bookId = await TestApi.IdAsync(await father.PostAsJsonAsync(book, new { title = "Buch" }));
+
+        var (changed, deleted) = await RunAsync(father, SubjectDelete(father, subjectId),
+            client => client.PatchAsJsonAsync($"{book}/{bookId}", new { subjectId }));
+
+        await AssertStoredThenDeletedAsync(changed, HttpStatusCode.OK, deleted);
+        Assert.Null(Read(db => db.Textbooks.Single(t => t.Id == bookId).SubjectId));
+    }
+
+    /// <summary>
+    /// B-1732: <c>POST creator/profiles {subjectId: S}</c> next to <c>DELETE subject S</c>. The profile is stored, then the
+    /// delete clears its subject (201, 204). Red: the create checks the subject outside the delete's write lock - a 500.
+    /// </summary>
+    [Fact]
+    public async Task Profil_Anlegen_Neben_Fach_Loeschen_Endet_Nie_Im_500()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var subjectId = await SubjectAsync(father);
+        var name = TestApi.UniqueName("Fenster-Profil");
+
+        var (created, deleted) = await RunAsync(father, SubjectDelete(father, subjectId),
+            client => client.PostAsJsonAsync("/api/v1/creator/profiles", new { name, subjectId }));
+
+        await AssertStoredThenDeletedAsync(created, HttpStatusCode.Created, deleted);
+        Assert.Null(Read(db => db.CreatorProfiles.Single(p => p.Name == name).SubjectId));
+    }
+
+    /// <summary>
+    /// B-1732: <c>PATCH creator/profiles/{P} {seriesId: R}</c> next to <c>DELETE textbook-series R</c>. The profile takes the
+    /// series, then the delete clears it (200, 204). Red: the change checks the series outside the delete's write lock - a 500.
+    /// </summary>
+    [Fact]
+    public async Task Profil_Reihe_Aendern_Neben_Reihe_Loeschen_Endet_Nie_Im_500()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var (seriesId, _) = await TestApi.CreateSeriesAndUnitAsync(father, await SubjectAsync(father));
+        var profileId = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/creator/profiles",
+            new { name = TestApi.UniqueName("Fenster-Profil") }));
+
+        var (changed, deleted) = await RunAsync(father, SeriesDelete(father, seriesId),
+            client => client.PatchAsJsonAsync($"/api/v1/creator/profiles/{profileId}", new { seriesId }));
+
+        await AssertStoredThenDeletedAsync(changed, HttpStatusCode.OK, deleted);
+        Assert.Null(Read(db => db.CreatorProfiles.Single(p => p.Id == profileId).SeriesId));
+    }
+
+    /// <summary>
+    /// B-1732: <c>POST subjects/{S}/categories</c> next to <c>DELETE subject S</c>. The category is stored, then the delete
+    /// takes it along (201, 204). Red: the create checks the subject outside the delete's write lock - a 500.
+    /// </summary>
+    [Fact]
+    public async Task Kategorie_Anlegen_Neben_Fach_Loeschen_Endet_Nie_Im_500()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var subjectId = await SubjectAsync(father);
+        var name = TestApi.UniqueName("Fenster-Kategorie");
+
+        var (created, deleted) = await RunAsync(father, SubjectDelete(father, subjectId),
+            client => client.PostAsJsonAsync($"/api/v1/creator/subjects/{subjectId}/categories", new { name }));
+
+        await AssertStoredThenDeletedAsync(created, HttpStatusCode.Created, deleted);
+        Assert.False(Read(db => db.ExerciseCategories.Any(c => c.Name == name)));
+    }
+
+    /// <summary>
+    /// B-1732: <c>POST grammar-topics {subjectId: S}</c> next to <c>DELETE subject S</c>. The topic is stored, then the delete
+    /// takes it along (201, 204). Red: the create reads the subject outside the delete's write lock - a 500.
+    /// </summary>
+    [Fact]
+    public async Task Grammatikthema_Anlegen_Neben_Fach_Loeschen_Endet_Nie_Im_500()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var subjectId = await SubjectAsync(father);
+        var label = TestApi.UniqueName("Fenster-Thema");
+
+        var (created, deleted) = await RunAsync(father, SubjectDelete(father, subjectId),
+            client => client.PostAsJsonAsync("/api/v1/creator/grammar-topics", new { label, subjectId }));
+
+        await AssertStoredThenDeletedAsync(created, HttpStatusCode.Created, deleted);
+        Assert.False(Read(db => db.GrammarTopics.Any(t => t.Label == label)));
+    }
 }
