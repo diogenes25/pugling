@@ -620,6 +620,9 @@ export type MissionStatus = S["MissionStatus"];
 
 export type AchievementStatus = S["AchievementStatus"];
 
+/** B-221: die systemweite Leiter einer Kennzahl (5/10/25/50/100) aus Sohn-Sicht. */
+export type AchievementLadderStatus = S["AchievementLadderStatus"];
+
 // ---- Vater: Missionen & Auszeichnungen verwalten (Definitionen) ----
 
 /** Missions-Definition zur Verwaltung durch den Vater. */

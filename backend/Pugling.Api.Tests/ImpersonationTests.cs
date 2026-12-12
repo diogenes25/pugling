@@ -568,6 +568,7 @@ public class ImpersonationTests(PuglingWebAppFactory factory) : IClassFixture<Pu
             Penalties = db.PositionGoalPenalties.AsNoTracking().Count(r => r.PlanPositionId == s.PositionId),
             Missions = db.MissionAwards.AsNoTracking().Count(),
             Achievements = db.AchievementAwards.AsNoTracking().Count(),
+            LadderRungs = db.LadderAwards.AsNoTracking().Count(l => l.ChildId == 1),
             Boxes = db.DailyBoxClaims.AsNoTracking().Count(c => c.ChildId == 1),
             Evaluations = db.DailyEvaluations.AsNoTracking().Count(e => e.ChildId == 1),
             EvaluatedDays = db.EvaluatedDays.AsNoTracking().Count(e => e.ChildId == 1),

@@ -13429,6 +13429,49 @@
         }
       }
     },
+    "/api/v1/student/me/achievement-ladder": {
+      "get": {
+        "tags": [
+          "Student \u2013 Achievements"
+        ],
+        "summary": "Own award ladder (B-221): per metric the rungs 5/10/25/50/100, the live value, the level and the next threshold.\nThe ladder is the same for every child and pays no points; a read-only view that books nothing.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AchievementLadderStatus"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/student/me/skins": {
       "get": {
         "tags": [
@@ -36385,6 +36428,80 @@
           }
         },
         "description": "An award of the child, defined by the supervisor."
+      },
+      "AchievementLadderRung": {
+        "required": [
+          "earned",
+          "threshold"
+        ],
+        "type": "object",
+        "properties": {
+          "threshold": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "earned": {
+            "type": "boolean"
+          },
+          "earnedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        },
+        "description": "One rung of the system-wide award ladder (B-221). Earned is true once the child reached the\nthreshold - also before the write seam booked it, then with EarnedAt still \u0060null\u0060.\nA rung stays earned when the metric falls again: the streak rungs compare the longest streak ever reached, so a\nbroken streak keeps them although \u0060Current\u0060 drops to 0."
+      },
+      "AchievementLadderStatus": {
+        "required": [
+          "current",
+          "level",
+          "metric",
+          "rungs"
+        ],
+        "type": "object",
+        "properties": {
+          "metric": {
+            "$ref": "#/components/schemas/ProgressMetric"
+          },
+          "current": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "level": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "nextThreshold": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "rungs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AchievementLadderRung"
+            }
+          }
+        },
+        "description": "The award ladder of one metric from the child\u0027s perspective (B-221): the live value, the number of earned rungs\n(Level, 0..rung count) and the next threshold (\u0060null\u0060 once every rung is earned). The\nladder is the same for every child; rungs pay no points."
       },
       "AchievementStatus": {
         "required": [

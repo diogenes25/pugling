@@ -71,6 +71,86 @@ public class GamificationService(PuglingDbContext db, MetricsService metrics, IL
                 logger.LogInformation("Belohnung gebucht: Kind {ChildId} +{Points} (Auszeichnung) – \"{Title}\"",
                     childId, a.RewardPoints, a.Title);
         }
+
+        await AwardLadderAsync(childId, today, AchievementLadder.CountMetrics, ct);
+    }
+
+    /// <summary>
+    /// Books the rungs of the two day metrics (<see cref="AchievementLadder.DayMetrics"/>, B-221). Called once the day's
+    /// reward chest is earned - at most once per child and day - instead of at every answer: both metrics rest on a scan
+    /// over every day of every plan, which costs too much on the answer path.
+    /// </summary>
+    public Task AwardDayLadderAsync(int childId, DateOnly today, CancellationToken ct) =>
+        AwardLadderAsync(childId, today, AchievementLadder.DayMetrics, ct);
+
+    /// <summary>
+    /// Books every rung of <paramref name="ladderMetrics"/> the child has reached and not yet got (B-221). A metric whose
+    /// rungs are all booked is not computed again, so the ladder costs nothing once climbed. No ledger row: a rung pays
+    /// no points.
+    /// </summary>
+    private async Task AwardLadderAsync(int childId, DateOnly today, IReadOnlyList<ProgressMetric> ladderMetrics,
+        CancellationToken ct)
+    {
+        var booked = (await db.LadderAwards.AsNoTracking().Where(l => l.ChildId == childId)
+                .Select(l => new { l.Metric, l.Threshold }).ToListAsync(ct))
+            .Select(l => (l.Metric, l.Threshold)).ToHashSet();
+        var open = ladderMetrics
+            .Select(m => (Metric: m, Thresholds: AchievementLadder.Thresholds.Where(t => !booked.Contains((m, t))).ToList()))
+            .Where(o => o.Thresholds.Count > 0)
+            .ToList();
+        if (open.Count == 0) return;
+
+        var values = await metrics.LifelongValuesAsync(childId, open.Select(o => o.Metric), today, ct);
+        var now = time.GetUtcNow().UtcDateTime;
+        var reached = open
+            .SelectMany(o => o.Thresholds.Where(t => values.Peak(o.Metric) >= t)
+                .Select(t => new LadderAward { ChildId = childId, Metric = o.Metric, Threshold = t, EarnedAt = now }))
+            .ToList();
+        if (reached.Count == 0) return;
+
+        db.LadderAwards.AddRange(reached);
+        // A parallel evaluation may book the same rungs first; the unique index catches it, and any rung it still
+        // missed is booked at the next write seam.
+        if (await SaveIgnoringDuplicateAsync(() => AnyLadderRungBookedAsync(childId, reached, ct), ct))
+            logger.LogInformation("Leiterstufen erreicht: Kind {ChildId} – {Rungs}", childId,
+                string.Join(", ", reached.Select(r => $"{r.Metric} {r.Threshold}")));
+    }
+
+    /// <summary>Is any of these rungs booked meanwhile? Then a failed save was the parallel evaluation's duplicate.</summary>
+    private async Task<bool> AnyLadderRungBookedAsync(int childId, IReadOnlyList<LadderAward> rungs, CancellationToken ct)
+    {
+        var keys = rungs.Select(r => (r.Metric, r.Threshold)).ToHashSet();
+        var booked = await db.LadderAwards.AsNoTracking().Where(l => l.ChildId == childId)
+            .Select(l => new { l.Metric, l.Threshold }).ToListAsync(ct);
+        return booked.Any(b => keys.Contains((b.Metric, b.Threshold)));
+    }
+
+    /// <summary>
+    /// The award ladder of every metric for the child's view (B-221) - a pure read view. A rung counts as earned
+    /// once booked or once the metric's peak carries it, so a child on an existing database sees its standing before
+    /// the next write seam books it, and a broken streak takes no rung back.
+    /// </summary>
+    public async Task<IReadOnlyList<AchievementLadderStatus>> LadderStatusesAsync(int childId, DateOnly today,
+        CancellationToken ct)
+    {
+        var booked = await db.LadderAwards.AsNoTracking().Where(l => l.ChildId == childId)
+            .Select(l => new { l.Metric, l.Threshold, l.EarnedAt }).ToListAsync(ct);
+        var values = await metrics.LifelongValuesAsync(childId, AchievementLadder.Metrics, today, ct);
+
+        var result = new List<AchievementLadderStatus>();
+        foreach (var metric in AchievementLadder.Metrics)
+        {
+            var current = values.Current[metric];
+            var peak = values.Peak(metric);
+            var rungs = AchievementLadder.Thresholds.Select(t =>
+            {
+                var at = booked.FirstOrDefault(b => b.Metric == metric && b.Threshold == t)?.EarnedAt;
+                return new AchievementLadderRung(t, at is not null || peak >= t, at);
+            }).ToList();
+            result.Add(new AchievementLadderStatus(metric, current, rungs.Count(r => r.Earned),
+                rungs.FirstOrDefault(r => !r.Earned)?.Threshold, rungs));
+        }
+        return result;
     }
 
     /// <summary>

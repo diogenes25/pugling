@@ -199,7 +199,8 @@ public class ConventionGuardTests
     // 38 since B-654: a child's school homework - fetched live from WebUntis for a period of at most a school year, which
     // the school bounds by itself; nothing is stored that a page could cut.
     // 39 since B-1159: the towers of a tower-game run - exactly TowerGameService.TowerSlots rows, fixed by the field.
-    private const int UnpaginatedArrayGetCount = 39;
+    // 40 since B-221: the child's award ladder - one row per ProgressMetric value, fixed by the enum.
+    private const int UnpaginatedArrayGetCount = 40;
 
     [Fact]
     public void Unpaginierte_Array_GETs_Sind_Gepinnt()

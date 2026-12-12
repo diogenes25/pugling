@@ -101,6 +101,7 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
     public DbSet<MissionAward> MissionAwards => Set<MissionAward>();
     public DbSet<Achievement> Achievements => Set<Achievement>();
     public DbSet<AchievementAward> AchievementAwards => Set<AchievementAward>();
+    public DbSet<LadderAward> LadderAwards => Set<LadderAward>();
 
     /// <summary>Daily reward box: one claim per (child, day) - the positive counterpart to <see cref="PositionGoalPenalty"/>.</summary>
     public DbSet<DailyBoxClaim> DailyBoxClaims => Set<DailyBoxClaim>();
@@ -981,6 +982,14 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
         {
             e.HasIndex(a => a.AchievementId).IsUnique();
             e.HasOne(a => a.Achievement).WithMany().HasForeignKey(a => a.AchievementId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // A ladder rung is reached once per child (the unique index stops a parallel evaluation from booking it twice)
+        // and goes with the child.
+        modelBuilder.Entity<LadderAward>(e =>
+        {
+            e.HasIndex(a => new { a.ChildId, a.Metric, a.Threshold }).IsUnique();
+            e.HasOne(a => a.Child).WithMany().HasForeignKey(a => a.ChildId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // Daily reward box: at most one per (child, day) - the idempotency guarantee for the lazy award at

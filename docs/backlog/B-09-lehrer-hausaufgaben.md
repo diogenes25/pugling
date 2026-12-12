@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/ausformuliert, bereich/katalog, bereich/auth, bereich/training, rolle/creator, rolle/supervisor, rolle/student]
+tags: [typ/story, status/verworfen, bereich/katalog, bereich/auth, bereich/training, rolle/creator, rolle/supervisor, rolle/student]
 aliases: [Lehrer-Hausaufgaben, Klassen, Beitrittscode, Zuweiser ohne Betreuungsauftrag]
-status: ausformuliert
+status: verworfen
 prio: P3
 art: Wunsch
 groesse: L
@@ -9,6 +9,8 @@ wo: backend
 migration: ja
 vertragsbruch: nein
 quelle: docs/lehrer-konto-plan.md
+grund: "geteilt – faktisch XL; Teilung (a)/(b)/(c) am 2026-11-05 beschlossen, vollzogen im Nachtlauf d am 2026-12-12"
+ersetzt_durch: [B-1760, B-1761, B-1762]
 ---
 
 # B-09 · Lehrer erteilt Hausaufgaben: zuweisen mit Frist, ohne Betreuungsauftrag
@@ -347,3 +349,4 @@ gezielter `/smoke-test`-Durchlauf der neuen Endpunkte per REST-Client.
 - **2026-11-14** — Abgleich Backlog-Lauf: Ist-Stand bestätigt – keine Klasse, kein Beitrittscode, keine Frist an der Position (kein `SchoolClass`/`JoinCode`/`DueDate` in `backend/`); Guard „ein aktiver Plan“ `StudyPlansController.cs:105`, `:114`; `SupervisorOwnsChildAsync` `AuthAccess.cs:112`; `EnsureForTeacherAsync` `AccountService.cs:37`. Die beschlossene Teilung (a)/(b)/(c) vom 2026-11-05 ist noch nicht vollzogen – vor jedem Bau zuerst teilen.
 - **2026-11-15** — Anregung aus dem RocketTutor-Vergleich (`docs/rockettutor-vergleich-plan.md`) für Teil (a) Klasse/Beitritt: RocketTutor nimmt Schüler per QR-Code, Link oder E-Mail in eine Klasse auf und zeigt dem Lehrer die größten Wissenslücken je Klasse. Ein QR-Code ist nur eine andere Darstellung des Beitrittscodes und kostet kaum mehr. Keine Änderung an den Entscheidungen.
 - **2026-11-15** — Prioritäts-Beleg von außen (sofatutor-Vergleich): Lehrkräfte schalten bei sofatutor Videos und Übungen per **Link ohne Schüler-Konto** frei, befristet auf 14 bzw. 60 Tage; eine Auswertung je Hausaufgabe beschreibt der Anbieter nicht. Für das Grillen: der Link ist der billigste Beitrittsweg, die Erledigungs-Sicht ist das, was sofatutor fehlt. Vergleich in `docs/sofatutor-vergleich-plan.md` (Sammel-Story [B-585](B-585-sofatutor-vergleich-sammel-story.md)). Keine Änderung an den Entscheidungen.
+- **2026-12-12** — **geteilt** (Nachtlauf d, Teilung (5) vom 2026-11-05 vollzogen, nichts gebaut): (a) Klasse/Beitritt/Auth-Wand → [B-1760](B-1760-lehrer-klasse-beitritt-auth-wand.md), (b) Auftrag/Frist/Erledigungssicht → [B-1761](B-1761-lehrer-auftrag-frist-erledigung.md), (c) Sichtbarkeit beim Kind → [B-1762](B-1762-lehrer-auftrag-sichtbar-beim-kind.md). Die Teile tragen die Entscheidungen in ihrer jüngsten Fassung (Plan-Entscheidung des Nutzers vom 2026-10-23 statt eigenem Hausaufgaben-Plan, die fünf Entscheidungen vom 2026-11-05) und je ihre offenen Punkte; neu gefunden: der Name „Hausaufgabe" ist durch `Homework` (B-760) und den WebUntis-Import (B-1260) schon zweimal belegt. Die Freigabe dieser Story gilt nach Freigabe 9 nicht von selbst für die Teile.

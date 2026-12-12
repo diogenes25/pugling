@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import { api } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
 import { useSohn } from "./SohnApp";
-import { isFirstLoad, readSeen, writeSeen } from "./seenIds";
-import type { AchievementStatus, MissionPeriod, MissionStatus } from "../lib/types";
+import { isFirstLoad, readSeen, takeFreshAchieved, writeSeen } from "./seenIds";
+import type { AchievementLadderStatus, AchievementStatus, MissionPeriod, MissionStatus, ProgressMetric } from "../lib/types";
 
 // Chrome, nicht Nutzerdaten: der Zeitraum einer Mission reist als Schlüssel (B-294); der Titel bleibt roh.
 const PERIOD_KEY = {
@@ -132,6 +132,93 @@ export function BadgesGallery() {
           );
         })}
       </div>
+    </div>
+  );
+}
+
+// B-221: die Kennzahl reist als Schlüssel (Chrome, keine Nutzerdaten). Die Nummer bildet mit der Schwelle eine
+// stabile Id fürs Gesehen-Gedächtnis – sie darf sich nie ändern, sonst würde eine alte Stufe nachgefeiert.
+const LADDER_METRIC = {
+  NewWords: { key: "ladder.metric.NewWords", n: 0 },
+  CorrectReviews: { key: "ladder.metric.CorrectReviews", n: 1 },
+  TestsPassed: { key: "ladder.metric.TestsPassed", n: 2 },
+  MinutesPracticed: { key: "ladder.metric.MinutesPracticed", n: 3 },
+  DaysComplete: { key: "ladder.metric.DaysComplete", n: 4 },
+  StreakDays: { key: "ladder.metric.StreakDays", n: 5 },
+  TowerWordsCorrect: { key: "ladder.metric.TowerWordsCorrect", n: 6 },
+  TowerBestWave: { key: "ladder.metric.TowerBestWave", n: 7 },
+  TowerNewWordsCorrect: { key: "ladder.metric.TowerNewWordsCorrect", n: 8 },
+} as const satisfies Record<ProgressMetric, { key: string; n: number }>;
+
+/** Id einer Stufe fürs Gesehen-Gedächtnis: Kennzahl × 1000 + Schwelle (Schwellen bleiben unter 1000). */
+export const ladderRungId = (metric: ProgressMetric, threshold: number) => LADDER_METRIC[metric].n * 1000 + threshold;
+
+/**
+ * Die feste Stufen-Leiter (B-221): je Kennzahl fünf Stufen (5/10/25/50/100), für jedes Kind gleich und ohne dass der
+ * Vater etwas anlegt. Zeigt die erreichte Stufe und was bis zur nächsten fehlt; eine neu erreichte Stufe wird genau
+ * einmal gefeiert – beim allerersten Laden nicht, sonst feierte ein Kind mit Vorgeschichte alles auf einmal.
+ */
+export function LadderPanel() {
+  const { t } = useTranslation();
+  const { childId, celebrate } = useSohn();
+  const ladder = useAsync<AchievementLadderStatus[]>(() => api.achievementLadder(), []);
+
+  useEffect(() => {
+    if (!ladder.data) return;
+    const earned = ladder.data.flatMap((l) => l.rungs.filter((r) => r.earned).map((r) => ({ metric: l.metric, threshold: r.threshold })));
+    const freshIds = new Set(takeFreshAchieved(`pugling.seenLadder.${childId}`, earned.map((r) => ladderRungId(r.metric, r.threshold))));
+    const fresh = earned.filter((r) => freshIds.has(ladderRungId(r.metric, r.threshold)));
+    if (fresh.length === 0) return;
+    const first = fresh[0];
+    celebrate("big", "🪜", t("ladder.celebrate"), fresh.length > 1
+      ? t("ladder.fresh", { count: fresh.length })
+      : t("ladder.reached", { metric: t(LADDER_METRIC[first.metric].key), threshold: first.threshold }));
+  }, [ladder.data, childId, celebrate, t]);
+
+  if (ladder.loading || ladder.error || !ladder.data || ladder.data.length === 0) return null;
+
+  return (
+    <div className="card">
+      <div className="row" style={{ marginBottom: 4 }}>
+        <b style={{ fontSize: 13 }}>{t("ladder.title")}</b>
+      </div>
+      <div className="sub" style={{ fontSize: 11, marginBottom: 10 }}>{t("ladder.intro")}</div>
+      <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+        {ladder.data.map((l) => {
+          const name = t(LADDER_METRIC[l.metric].key);
+          const stand = l.nextThreshold == null
+            ? t("ladder.top")
+            : t("ladder.next", { current: l.current, left: l.nextThreshold - l.current, next: l.nextThreshold });
+          return (
+            <li key={l.metric} style={{ marginBottom: 8 }}>
+              <div className="row" style={{ marginBottom: 3 }}>
+                <span style={{ fontSize: 12 }}>{name}</span>
+                <span className="sub" style={{ marginLeft: "auto", fontSize: 11 }}>
+                  {t("ladder.level", { level: l.level, total: l.rungs.length })} · {stand}
+                </span>
+              </div>
+              {/* Die Stufe steht oben als Text; die Punkte sind nur Schmuck, sonst läse der Screenreader sie doppelt. */}
+              <div aria-hidden="true" style={{ display: "flex", gap: 4 }}>
+                {l.rungs.map((r) => (
+                  <span
+                    key={r.threshold}
+                    data-earned={r.earned ? "true" : "false"}
+                    style={{
+                      flex: 1, height: 16, borderRadius: 6, fontSize: 9, fontWeight: 800,
+                      display: "grid", placeItems: "center",
+                      border: "1px solid var(--stroke)",
+                      background: r.earned ? "linear-gradient(160deg, var(--gold), var(--gold-2))" : "#141748",
+                      color: r.earned ? "#1b1b3a" : "var(--muted)",
+                    }}
+                  >
+                    {r.threshold}
+                  </span>
+                ))}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

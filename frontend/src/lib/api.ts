@@ -1,5 +1,5 @@
 import type {
-  AchievementDef, UpdateAchievementDto, AchievementStatus, AnswerDto, CategoryResponse, ChildResponse, CreateAchievementDto,
+  AchievementDef, UpdateAchievementDto, AchievementLadderStatus, AchievementStatus, AnswerDto, CategoryResponse, ChildResponse, CreateAchievementDto,
   CreateChildDto, CreateExercisePayload, CreateKlassenarbeitDto, CreateMissionDto, CreatePlanDto, CreateVocabularyDto,
   UpdateChildDto, SupervisorLink, SupervisorRelation, TimetableEntry, TimetableImport, CreateTimetableEntryDto, SchoolAccount, SetSchoolAccountDto, SchoolHomework, SchoolHomeworkCheck, SchoolHomeworkImport, Homework, CreateHomeworkDto, ChildPause, CreateChildPauseDto, DailyEvaluation, DailyPlan, PlannerCutoff, EvaluationProfile, ProblemWord,
   ClozeResponse, CreateClozeDto, UpdateClozeDto,
@@ -1068,6 +1068,7 @@ export const api = {
   // ---- Sohn: Missionen & Auszeichnungen ----
   missions: () => http<MissionStatus[]>(`${V1}/student/me/missions`),
   achievements: () => http<AchievementStatus[]>(`${V1}/student/me/achievements`),
+  achievementLadder: () => http<AchievementLadderStatus[]>(`${V1}/student/me/achievement-ladder`),
 
   // Die eigenen großen Ziele (OKR). Der Server liefert nur **aktive** – ein vom Vater stillgelegtes
   // Ziel soll das Kind gar nicht erst sehen, sonst arbeitet es auf etwas hin, das nicht mehr zählt.

@@ -290,6 +290,7 @@ public class SchemaGuardTests
             ["KlassenarbeitExercise.KlassenarbeitId"] = DeleteBehavior.Cascade, // -> Klassenarbeit
             ["KlassenarbeitTag.KlassenarbeitId"] = DeleteBehavior.Cascade, // -> Klassenarbeit
             ["KlassenarbeitTag.TagId"] = DeleteBehavior.Cascade, // -> Tag
+            ["LadderAward.ChildId"] = DeleteBehavior.Cascade, // -> Child (the rung belongs to the child, B-221)
             ["MediaLink.ExerciseId"] = DeleteBehavior.Cascade, // -> Exercise
             ["MediaLink.ExerciseItemId"] = DeleteBehavior.Cascade, // -> ExerciseItem
             ["MediaLink.MediaAssetId"] = DeleteBehavior.Cascade, // -> MediaAsset

@@ -5,7 +5,7 @@ import { api } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
 import { useChosenPlan } from "./useChosenPlan";
 import { useSohn } from "./SohnApp";
-import { BadgesGallery, MissionsPanel } from "./GamificationPanels";
+import { BadgesGallery, LadderPanel, MissionsPanel } from "./GamificationPanels";
 import { MyObjectives } from "./MyObjectives";
 import type { OverviewResponse, ProgressCurveResponse, ProgressResponse, WeekCoins } from "../lib/types";
 
@@ -154,6 +154,9 @@ function ProgressForPlan({ planId }: { planId: number }) {
       <MyObjectives />
 
       <BadgesGallery />
+
+      {/* B-221: die feste Leiter unter den Abzeichen des Vaters – sie gilt für jedes Kind, auch ohne ein einziges Abzeichen. */}
+      <LadderPanel />
 
       <Link to="/sohn/woerter" className="btn ghost" style={{ textDecoration: "none" }}>{t("progress.myWords")}</Link>
       <Link to="/sohn" className="btn gold" style={{ textDecoration: "none" }}>{t("progress.toMission")}</Link>

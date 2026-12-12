@@ -19,7 +19,7 @@ const STALE = 99;
 vi.mock("./SohnApp", () => ({ useSohn: () => ({ planId: STALE, setPlanId, childId: 7, celebrate: () => {} }) }));
 vi.mock("../lib/auth", () => ({ useAuth: () => ({ signOut: () => {} }) }));
 vi.mock("./MyObjectives", () => ({ MyObjectives: () => null }));
-vi.mock("./GamificationPanels", () => ({ BadgesGallery: () => null, MissionsPanel: () => <div>Missionen-Panel</div> }));
+vi.mock("./GamificationPanels", () => ({ BadgesGallery: () => null, LadderPanel: () => null, MissionsPanel: () => <div>Missionen-Panel</div> }));
 vi.mock("../lib/api", async (importOriginal) => {
   const original = await importOriginal<typeof import("../lib/api")>();
   return {

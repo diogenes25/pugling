@@ -12,6 +12,39 @@ namespace Pugling.Api.Services.Shared;
 public class MetricsService(PuglingDbContext db, PositionProgressService progress, DutyCalendar calendar)
 {
     /// <summary>
+    /// Lifelong values of several metrics at once (B-221). The two day metrics share one scan of the complete days -
+    /// <see cref="ValueAsync"/> would run it once per metric, and it walks every day of every plan. The same scan also
+    /// yields the longest streak the child ever had (<see cref="LifelongMetrics.LongestStreak"/>).
+    /// </summary>
+    public async Task<LifelongMetrics> LifelongValuesAsync(int childId, IEnumerable<ProgressMetric> wanted, DateOnly today,
+        CancellationToken ct)
+    {
+        var values = new Dictionary<ProgressMetric, int>();
+        IReadOnlySet<DateOnly>? days = null;
+        int? longest = null;
+        foreach (var metric in wanted.Distinct())
+        {
+            switch (metric)
+            {
+                case ProgressMetric.DaysComplete:
+                    days ??= await CompleteDaysAsync(childId, today, ct);
+                    values[metric] = days.Count;
+                    break;
+                case ProgressMetric.StreakDays:
+                    days ??= await CompleteDaysAsync(childId, today, ct);
+                    var dutyDays = await calendar.ForChildAsync(childId, ct);
+                    values[metric] = CurrentStreak(days, dutyDays, today);
+                    longest = LongestStreak(days, dutyDays, today);
+                    break;
+                default:
+                    values[metric] = await ValueAsync(childId, metric, null, null, today, ct);
+                    break;
+            }
+        }
+        return new LifelongMetrics(values, longest);
+    }
+
+    /// <summary>
     /// Value of a metric for a child within the half-open day window [<paramref name="from"/>, <paramref name="to"/>]
     /// (both inclusive; null = unbounded). <paramref name="today"/> is used for the streak calculation.
     /// </summary>
@@ -102,6 +135,24 @@ public class MetricsService(PuglingDbContext db, PositionProgressService progres
     /// </summary>
     private Task<IReadOnlySet<DateOnly>> CompleteDaysAsync(int childId, DateOnly until, CancellationToken ct) =>
         progress.CompleteChildDaysAsync(childId, until, ct);
+
+    /// <summary>
+    /// The longest streak of complete days the child ever had up to <paramref name="today"/>, by the same day rule as
+    /// <see cref="CurrentStreak"/>: a day without duty is stepped over, a duty day that is not complete breaks. An open
+    /// today ends nothing - the run before it already counted.
+    /// </summary>
+    private static int LongestStreak(IReadOnlySet<DateOnly> set, ChildDutyDays dutyDays, DateOnly today)
+    {
+        if (set.Count == 0) return 0;
+        int longest = 0, run = 0;
+        for (var day = set.Min(); day <= today; day = day.AddDays(1))
+        {
+            if (!dutyDays.DayOwesDuty(day)) continue;
+            run = set.Contains(day) ? run + 1 : 0;
+            longest = Math.Max(longest, run);
+        }
+        return longest;
+    }
 
     /// <summary>
     /// Length of the current streak of complete days up to and including today or yesterday. A day without duty (Sunday,

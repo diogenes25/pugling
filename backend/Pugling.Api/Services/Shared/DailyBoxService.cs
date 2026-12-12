@@ -20,7 +20,7 @@ namespace Pugling.Api.Services.Shared;
 /// </para>
 /// </summary>
 public class DailyBoxService(PuglingDbContext db, PositionProgressService progress, IOptions<DailyBoxOptions> options,
-    TimeProvider time)
+    TimeProvider time, GamificationService gamification)
 {
     private readonly DailyBoxOptions opts = options.Value;
 
@@ -87,7 +87,13 @@ public class DailyBoxService(PuglingDbContext db, PositionProgressService progre
             // (double submit, two open tabs) already earned the box for this day via the unique index -
             // nothing is open in domain terms, so this must not surface as a 500.
             db.ChangeTracker.Clear();
+            return;
         }
+
+        // The earned chest marks the day's goals as met - the moment the day metrics of the award ladder can move. Their
+        // scan is booked here, once a day, rather than at every answer (B-221). After the chest's commit: a cancelled
+        // request must not skip it, every later seam of the day stops at the claimed chest.
+        await gamification.AwardDayLadderAsync(childId, day, CancellationToken.None);
     }
 
     /// <summary>Outcome of opening a chest: either the opened chest or the error to answer with.</summary>

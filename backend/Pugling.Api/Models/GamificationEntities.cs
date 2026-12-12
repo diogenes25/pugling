@@ -86,6 +86,23 @@ public class AchievementAward
 }
 
 /// <summary>
+/// Records that a child reached one rung of the system-wide award ladder (<c>AchievementLadder</c>, B-221). The
+/// ladder itself lives in code, not in a table: it applies to every child without a seed the supervisor could delete.
+/// Only reaching a rung is stored, exactly once per (child, metric, threshold), and it is never taken back - a broken
+/// streak does not cost an earned rung. <see cref="Threshold"/> is a snapshot, so a later ladder change keeps the
+/// history readable. A rung pays no points.
+/// </summary>
+public class LadderAward
+{
+    public int Id { get; set; }
+    public int ChildId { get; set; }
+    public Child? Child { get; set; }
+    public ProgressMetric Metric { get; set; }
+    public int Threshold { get; set; }
+    public DateTime EarnedAt { get; set; }
+}
+
+/// <summary>
 /// Records the one-off daily reward box for a fully met day (all of the child's mandatory plan-position
 /// goals reached) - the positive counterpart to <see cref="PositionGoalPenalty"/>. A unique index on
 /// <c>(ChildId, Day)</c> guarantees the lazy evaluation at the practice/test-completion seams never grants
