@@ -99,3 +99,5 @@ Aus B-09 AK 3–5, an die Entscheidungen vom 2026-10-23 und 2026-11-05 angepasst
   beschlossen am 2026-11-05). Ist-Stand am Code nachgeprüft; Entscheidungen in der jüngsten Fassung übernommen (die
   Plan-Entscheidung des Nutzers vom 2026-10-23 ersetzt den eigenen Hausaufgaben-Plan aus B-09 AK 3; „Kapitel" heißt
   heute Unit). Vier offene Punkte benannt. Nichts gebaut.
+- **2026-12-12** — nicht gegrillt; im Dialog zurückgestellt (P3, kein Lehrer-Konto wartet darauf, B-1761 trägt vier
+  voneinander abhängige Punkte). Vorrang hatten B-1204 und B-1564.

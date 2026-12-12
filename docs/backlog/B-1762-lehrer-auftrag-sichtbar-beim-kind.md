@@ -71,3 +71,5 @@ Entwurf (final mit `gegrillt`):
 - **2026-12-12** — angelegt durch Teilung von [B-09](B-09-lehrer-hausaufgaben.md), Teil (c) (Nachtlauf d, Teilung
   beschlossen am 2026-11-05). Ist-Stand nachgeprüft, dabei zwei vorhandene Hausaufgaben-Flächen gefunden (B-760,
   WebUntis), die B-09 noch nicht kannte – als offener Punkt benannt. Nichts gebaut.
+- **2026-12-12** — nicht gegrillt; im Dialog zurückgestellt (P3, kein Lehrer-Konto wartet darauf, B-1761 trägt vier
+  voneinander abhängige Punkte). Vorrang hatten B-1204 und B-1564.

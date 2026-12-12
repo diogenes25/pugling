@@ -83,3 +83,5 @@ Aus B-09 AK 1, 2, 6, 7 (Entwurf, final mit `gegrillt`):
 - **2026-12-12** — angelegt durch Teilung von [B-09](B-09-lehrer-hausaufgaben.md), Teil (a) (Nachtlauf d, Teilung
   beschlossen am 2026-11-05). Ist-Stand am Code nachgeprüft (Zeilen oben); Entscheidungen aus B-09 übernommen, drei
   offene Punkte neu benannt. Nichts gebaut.
+- **2026-12-12** — nicht gegrillt; im Dialog zurückgestellt (P3, kein Lehrer-Konto wartet darauf, B-1761 trägt vier
+  voneinander abhängige Punkte). Vorrang hatten B-1204 und B-1564.
