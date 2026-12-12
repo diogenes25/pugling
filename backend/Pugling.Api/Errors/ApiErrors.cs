@@ -359,6 +359,28 @@ public static class ApiErrors
     /// unpaid; starting again draws today's cards (409).
     /// </summary>
     public static readonly ApiError MixedReviewStale = new("mixed_review_stale", 409, "Mixed review is out of date.");
+
+    /// <summary>The class test is not upcoming (cancelled, written or past), so it has nothing left to rehearse (409, B-1750).</summary>
+    public static readonly ApiError ClassTestNotUpcoming = new("class_test_not_upcoming", 409, "Class test is not upcoming.");
+
+    /// <summary>The mock exam round has already been submitted (409, B-1750).</summary>
+    public static readonly ApiError ProbeCompleted = new("probe_completed", 409, "Mock exam already submitted.");
+
+    /// <summary>
+    /// The answer names another card than the one at the round's cursor (409, B-1750): the mock exam asks strictly one
+    /// card after the other, so a card can neither be skipped nor answered again.
+    /// </summary>
+    public static readonly ApiError ProbeOutOfOrder = new("probe_out_of_order", 409, "Not the current card of the mock exam.");
+
+    /// <summary>The mock exam round still has unanswered cards and cannot be submitted yet (409, B-1750).</summary>
+    public static readonly ApiError ProbeIncomplete = new("probe_incomplete", 409, "Mock exam has unanswered cards.");
+
+    /// <summary>
+    /// The mock exam round was started on an earlier day (409, B-1750): finished now, it would forecast that day with
+    /// answers looked up since. It is discarded; a new round starts today.
+    /// </summary>
+    public static readonly ApiError ProbeStale = new("probe_stale", 409, "Mock exam round is out of date.");
+
     /// <summary>No daily reward chest is waiting to be opened (B-527) - none earned yet, or all already opened (409).</summary>
     public static readonly ApiError DailyBoxNone = new("daily_box_none", 409, "No reward chest waiting.");
     /// <summary>All test attempts of the period are used up (409).</summary>

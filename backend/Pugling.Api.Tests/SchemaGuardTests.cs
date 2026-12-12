@@ -337,6 +337,10 @@ public class SchemaGuardTests
             // plan → session/test; both already hang on the plan.
             ["PracticeSession.PlanPositionId"] = DeleteBehavior.SetNull, // -> PlanPosition
             ["PracticeSession.StudyPlanId"] = DeleteBehavior.Cascade, // -> StudyPlan
+            // B-1750: a mock exam is a side-effect-free practice record; it dies with its test or exercise (like MixedReviewCard).
+            ["ProbeCard.ExerciseId"] = DeleteBehavior.Cascade, // -> Exercise
+            ["ProbeCard.RunId"] = DeleteBehavior.Cascade, // -> ProbeRun
+            ["ProbeRun.KlassenarbeitId"] = DeleteBehavior.Cascade, // -> Klassenarbeit
             ["Remark.AccountId"] = DeleteBehavior.Cascade, // -> Account
             // Every context reference of a remark may fade; the observation stays.
             ["Remark.ChildId"] = DeleteBehavior.SetNull, // -> Child

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { api, ApiError } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
@@ -59,6 +59,9 @@ export function SohnHome() {
   const ansicht = useAnsichtAlsKind();
   const skinText = useSkinText();
   const titelPraefix = useId();
+  const nav = useNavigate();
+  // Die Probeklausur (B-1751) öffnet sich an der Karte der nächsten Klassenarbeit.
+  const zurProbe = (classTestId: number) => nav(`/sohn/probe/${classTestId}`);
   const sicht = useAsync<TodayResponse>(() => api.today(childId), [childId]);
   // Die Notenstufe je Fach (B-743) ist Beiwerk: scheitert ihr Abruf, erscheinen die Fachkarten ohne Stufenzeile – die
   // Tagessicht hängt nie an ihr. Darum ein eigener Abruf, dessen Fehler hier niemand meldet.
@@ -96,7 +99,7 @@ export function SohnHome() {
         <NeuLadenFehler fehler={warteschlange.error} laedt={warteschlange.loading} onRetry={warteschlange.reload}
           text="queue.loadFailed" />
         <HausaufgabenKarte childId={childId} />
-        <KlassenarbeitKarte childId={childId} />
+        <KlassenarbeitKarte childId={childId} zurProbe={zurProbe} />
         <MorgenKarte childId={childId} />
         {!ansicht && <button type="button" className="btn ghost" onClick={signOut}>{t("home.signOut")}</button>}
       </div>
@@ -171,7 +174,7 @@ export function SohnHome() {
       <HausaufgabenKarte childId={childId} />
 
       {/* B-750: wofür das Kind gerade lernt – über dem Pfad, aber nach der Tagespflicht. */}
-      <KlassenarbeitKarte childId={childId} />
+      <KlassenarbeitKarte childId={childId} zurProbe={zurProbe} />
       <MorgenKarte childId={childId} />
 
       {/* B-593: wofür das Kind spart – ein Streifen über dem Pfad, nicht im Lernfluss (Entscheidung 4). */}

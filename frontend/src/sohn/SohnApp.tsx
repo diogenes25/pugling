@@ -17,6 +17,7 @@ import { SohnKonto } from "./SohnKonto";
 import { SohnInterests } from "./SohnInterests";
 import { SohnBonus, SohnBonusRun } from "./SohnBonus";
 import { SohnMischrunde } from "./SohnMischrunde";
+import { SohnProbe } from "./SohnProbe";
 import { DadShowcase } from "./DadShowcase";
 import { SohnWoerter } from "./SohnWoerter";
 import { Mascot } from "../components/Mascot";
@@ -221,6 +222,7 @@ function SohnShell({ childId, ansichtName }: { childId: number; ansichtName?: st
             <Route path="dad" element={<DadShowcase />} />
             <Route path="bonus" element={<SohnBonus />} />
             <Route path="bonus/misch" element={<SohnMischrunde />} />
+            <Route path="probe/:classTestId" element={<SohnProbe />} />
             <Route path="bonus/:exerciseId" element={<SohnBonusRun />} />
             <Route path="*" element={<Navigate to="/sohn" replace />} />
           </Routes>

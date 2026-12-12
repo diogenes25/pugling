@@ -406,6 +406,15 @@ public class ExtraTrainingService(PuglingDbContext db, PositionProgressService p
         return pool;
     }
 
+    /// <summary>
+    /// The checked stage an exercise plays outside a position, where no stage schedule exists: its author's stage, else
+    /// the type's most telling one - only when that stage is typed (server-checked), else <c>null</c>. The bonus training
+    /// pays on it and the mock exam (B-1750) grades on it, so both ask the same form.
+    /// </summary>
+    public static int? FixedCheckedStage(Exercise exercise, IExerciseType type) =>
+        exercise.DefaultStage is { } own && type.IsTypedStage(own) ? own
+            : type.IsTypedStage(type.PreviewStage) ? type.PreviewStage : null;
+
     // The form of the next run, or null when the exercise has no checked form to be paid for. Vocabulary climbs with
     // its completed runs; everything else plays its author's stage, or the type's most telling one, on every run - and
     // only where that stage is checked, because a self-assessed fixed form would be the cheapest coins there are.
@@ -420,9 +429,7 @@ public class ExtraTrainingService(PuglingDbContext db, PositionProgressService p
             return (ExtraForm.Typed, (int)TestStage.FreeText);
         }
 
-        int? stage = exercise.DefaultStage is { } own && type.IsTypedStage(own) ? own
-            : type.IsTypedStage(type.PreviewStage) ? type.PreviewStage : null;
-        if (stage is not { } checkedStage) return null;
+        if (FixedCheckedStage(exercise, type) is not { } checkedStage) return null;
         // A checked stage whose cards offer options or letter tiles is a pick, not a recall, and pays as one (B-599: the
         // scramble counts as a choice). Named for the run only where every card picks: a card falling back to letter
         // boxes pays the typed rate on its own (CardRate), and a run advertised as a pick would undersell it.

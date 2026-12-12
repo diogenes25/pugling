@@ -198,6 +198,8 @@ builder.Services.AddScoped<DailyBoxService>();
 builder.Services.Configure<ExtraTrainingOptions>(builder.Configuration.GetSection(ExtraTrainingOptions.SectionName));
 builder.Services.AddScoped<ExtraTrainingService>();
 builder.Services.AddScoped<MixedReviewService>();
+builder.Services.Configure<ProbeOptions>(builder.Configuration.GetSection(ProbeOptions.SectionName));
+builder.Services.AddScoped<ProbeService>();
 // B-220: the child's queue (today, this week, overdue) - a read model over the day view, missions and objectives.
 builder.Services.AddScoped<ChildQueueService>();
 builder.Services.Configure<TowerGameOptions>(builder.Configuration.GetSection(TowerGameOptions.SectionName));

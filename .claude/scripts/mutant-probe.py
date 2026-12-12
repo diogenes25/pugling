@@ -240,6 +240,10 @@ def probe():
                 # unerreichbarer Code (CS0162). Der Grund steht darum in der Tabelle, nicht nur im Build-Log.
                 if "CS0162" in out:
                     note += " (CS0162: Bedingung unmöglich machen, z. B. `== 12345`, statt `false`)"
+                # Nachtlauf c 2026-12-12: vier von 31 Mutanten fielen, weil die Mutation die einzige Lesestelle eines
+                # Konstruktor-Parameters (CS9113) bzw. einer Variablen (TS6133) strich.
+                if "CS9113" in out or "TS6133" in out:
+                    note += " (CS9113/TS6133: die Mutante strich die einzige Lesestelle – den Wert weiter lesen, z. B. `&& x is null`)"
             else:
                 code, out = run(m["test"], m.get("env"))
                 got = verdict(code, out)

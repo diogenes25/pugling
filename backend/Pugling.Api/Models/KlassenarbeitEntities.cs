@@ -133,3 +133,51 @@ public class KlassenarbeitTag
     public int TagId { get; set; }
     public Tag? Tag { get; set; }
 }
+
+/// <summary>
+/// One round of a mock exam over the bundle of a class test (B-1750): a frozen random draw of its checkable cards, asked
+/// one after the other. It belongs to the class test, not to a plan or a position, so it carries no duty, no penalty and
+/// no coins. The forecast of a day is the round started first on that day; later rounds are practice for the child.
+/// </summary>
+public class ProbeRun
+{
+    public int Id { get; set; }
+    public int KlassenarbeitId { get; set; }
+    public Klassenarbeit? Klassenarbeit { get; set; }
+    /// <summary>Learning day the round was started on - the day whose forecast it may be.</summary>
+    public DateOnly Day { get; set; }
+    public DateTime StartedAt { get; set; }
+    /// <summary>
+    /// Place of the next unanswered card; equals the card count once all are answered. A concurrency token, so two
+    /// answers sent at once for the same card cannot both move it.
+    /// </summary>
+    public int Cursor { get; set; }
+    /// <summary>Set on submit; <c>null</c> while the round runs. A concurrency token: a round is graded once.</summary>
+    public DateTime? CompletedAt { get; set; }
+    /// <summary>Cards graded on submit - a card whose exercise changed or vanished since the start is not counted.</summary>
+    public int GradedCount { get; set; }
+    public int CorrectCount { get; set; }
+    public List<ProbeCard> Cards { get; set; } = [];
+}
+
+/// <summary>One card of a mock exam round: an item of a bundle exercise, asked at that exercise's checked stage.</summary>
+public class ProbeCard
+{
+    public int Id { get; set; }
+    public int RunId { get; set; }
+    public ProbeRun? Run { get; set; }
+    public int ExerciseId { get; set; }
+    public Exercise? Exercise { get; set; }
+    public int ItemIndex { get; set; }
+    /// <summary>Place of the card in the round.</summary>
+    public int Order { get; set; }
+    /// <summary>The checked stage the card is asked at, frozen at start.</summary>
+    public int Stage { get; set; }
+    /// <summary>Fingerprint of the exercise content at start: a card whose exercise changed since is not graded.</summary>
+    public string? ContentHash { get; set; }
+    public string? GivenAnswer { get; set; }
+    /// <summary>Whether the card got an answer; an empty answer is still one.</summary>
+    public bool Answered { get; set; }
+    /// <summary>Set on submit; <c>null</c> while open, or when the card was not graded.</summary>
+    public bool? WasCorrect { get; set; }
+}

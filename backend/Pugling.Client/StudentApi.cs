@@ -218,6 +218,25 @@ public sealed class StudentApi(HttpClient http)
     public Task<ExtraRunResult> SubmitExtraRunAsync(int childId, int runId, SubmitExtraRunDto dto, CancellationToken ct = default) =>
         Http.PostAsync<ExtraRunResult>($"{Root}/children/{childId}/extra-training/runs/{runId}/submit", dto, ct);
 
+    // ---------------------------------------------------------------- Mock exam (B-1750)
+
+    /// <summary>GET …/class-tests/{classTestId}/probes – the mock exams of a class test with the forecast per day (B-1750).</summary>
+    public Task<ProbeOverview> GetProbesAsync(int childId, int classTestId, CancellationToken ct = default) =>
+        Http.GetAsync<ProbeOverview>($"{Root}/children/{childId}/class-tests/{classTestId}/probes", ct);
+
+    /// <summary>POST …/class-tests/{classTestId}/probes – starts a mock exam round or resumes today's open one.</summary>
+    public Task<ProbeRunResponse> StartProbeAsync(int childId, int classTestId, CancellationToken ct = default) =>
+        Http.PostAsync<ProbeRunResponse>($"{Root}/children/{childId}/class-tests/{classTestId}/probes", null, ct);
+
+    /// <summary>POST …/probes/{runId}/answers – answers the card at the cursor and returns the next one.</summary>
+    public Task<ProbeRunResponse> AnswerProbeAsync(int childId, int classTestId, int runId, ProbeAnswerDto dto,
+        CancellationToken ct = default) =>
+        Http.PostAsync<ProbeRunResponse>($"{Root}/children/{childId}/class-tests/{classTestId}/probes/{runId}/answers", dto, ct);
+
+    /// <summary>POST …/probes/{runId}/submit – grades the round into a percentage and a forecast grade.</summary>
+    public Task<ProbeResult> SubmitProbeAsync(int childId, int classTestId, int runId, CancellationToken ct = default) =>
+        Http.PostAsync<ProbeResult>($"{Root}/children/{childId}/class-tests/{classTestId}/probes/{runId}/submit", null, ct);
+
     // ---------------------------------------------------------------- Mixed review (B-764)
 
     /// <summary>Today's mixed review of the child: the bonus lock, the cards due for it, an open round, the shared coins.</summary>

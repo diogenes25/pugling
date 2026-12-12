@@ -135,6 +135,8 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
     public DbSet<Klassenarbeit> Klassenarbeiten => Set<Klassenarbeit>();
     public DbSet<KlassenarbeitExercise> KlassenarbeitExercises => Set<KlassenarbeitExercise>();
     public DbSet<KlassenarbeitTag> KlassenarbeitTags => Set<KlassenarbeitTag>();
+    public DbSet<ProbeRun> ProbeRuns => Set<ProbeRun>();
+    public DbSet<ProbeCard> ProbeCards => Set<ProbeCard>();
 
     // Remarks captured while testing (entered in the UI widget, answered by Claude Code)
     public DbSet<Remark> Remarks => Set<Remark>();
@@ -1190,6 +1192,22 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
                 v => JsonSerializer.Serialize(v, JsonOptions),
                 s => JsonSerializer.Deserialize<List<int>>(s, JsonOptions))
                 .Metadata.SetValueComparer(JsonValueComparer.For<List<int>?>());
+        });
+
+        // Mock exam rounds (B-1750) die with their class test; at most one open round per test, so a double tap on
+        // "start" resumes instead of opening a second round that would compete for the day's forecast.
+        modelBuilder.Entity<ProbeRun>(e =>
+        {
+            e.HasOne(r => r.Klassenarbeit).WithMany().HasForeignKey(r => r.KlassenarbeitId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(r => r.KlassenarbeitId).IsUnique().HasFilter("[CompletedAt] IS NULL");
+            e.HasIndex(r => new { r.KlassenarbeitId, r.Day });
+            e.Property(r => r.Cursor).IsConcurrencyToken();
+            e.Property(r => r.CompletedAt).IsConcurrencyToken();
+        });
+        modelBuilder.Entity<ProbeCard>(e =>
+        {
+            e.HasOne(c => c.Run).WithMany(r => r.Cards).HasForeignKey(c => c.RunId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(c => c.Exercise).WithMany().HasForeignKey(c => c.ExerciseId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // Class test <-> exercise: every exercise at most once per test.
