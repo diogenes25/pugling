@@ -1546,7 +1546,7 @@
         "tags": [
           "Supervisor \u2013 Daily plans"
         ],
-        "summary": "Adds a position of an active plan to the child\u0027s enforced plan of today as the calling supervisor\u0027s task, at the end of the\nlist (B-1204). It asks the planner\u0027s dose - every due review, new words only from what the day\u0027s ceiling leaves - and counts\nlike every task: duty, streak, the penalty when left open at the end of the day, and it can be struck. A position this child\nhas in no active plan answers \u0060404 not_found\u0060, one owing no duty today \u0060400 validation_error\u0060, a day without an\nenforced plan \u0060409 task_not_enforced\u0060, a position with a task in force today \u0060409 task_exists_for_position\u0060 (a\nstruck one does not count: the new task stands beside it), a task with neither due reviews nor new words\n\u0060409 task_has_nothing_to_do\u0060.",
+        "summary": "Adds a position of an active plan to the child\u0027s enforced plan of today as the calling supervisor\u0027s task, at the end of the\nlist (B-1204). It asks the planner\u0027s dose - every due review, new words only from what the day\u0027s ceiling leaves - and counts\nlike every task: duty, streak, the penalty when left open at the end of the day, and it can be struck. A position this child\nhas in no active plan answers \u0060404 not_found\u0060, one owing no duty today \u0060400 validation_error\u0060, a day without an\nenforced plan \u0060409 task_not_enforced\u0060, a position with a task in force today \u0060409 task_exists_for_position\u0060 (a\nstruck one does not count: the new task stands beside it), a cold position (none of its words\nintroduced) with no new word left under the ceiling \u0060409 task_has_nothing_to_do\u0060.",
         "parameters": [
           {
             "name": "childId",
@@ -41733,7 +41733,7 @@
               "null",
               "string"
             ],
-            "description": "Why not, as the error code adding it would answer: \u0060task_exists_for_position\u0060 (a task in force on\nthe position today) or \u0060task_has_nothing_to_do\u0060 (neither due reviews nor new words); \u0060null\u0060 when selectable."
+            "description": "Why not, as the error code adding it would answer: \u0060task_exists_for_position\u0060 (a task in force on\nthe position today) or \u0060task_has_nothing_to_do\u0060 (a cold position, no new word left); \u0060null\u0060 when selectable."
           }
         },
         "description": "One position the supervisor may add as a task today, with the dose the planner would give it."

@@ -62,7 +62,8 @@ test("Der Vater legt eine Aufgabe zum heutigen Plan dazu, der Sohn liest, von we
   await page.goto(`/vater/kind/${childId}?bereich=lerntage`);
   const karte = page.getByRole("article", { name: `Tagesplan ${formatDate(heute!.day)}` });
   await karte.getByRole("button", { name: "Eigene Aufgabe dazulegen" }).click();
-  const name = `${wahl!.exerciseTitle} – ${wahl!.dueReviews} Wiederholung`.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // Nur der Titel: eine wählbare Zeile kann seit B-1820 auch „üben, nichts fällig, nichts neu“ lauten.
+  const name = `${wahl!.exerciseTitle} – `.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const radio = karte.getByRole("radio", { name: new RegExp(name) });
   await expect(radio).toBeEnabled();
   await radio.check();

@@ -81,6 +81,6 @@ public record DailyTaskCandidatesResponse(DateOnly Day, int NewWordsLeft, bool C
 /// <param name="NewWords">New words the task would introduce: the planner's dose within what the ceiling leaves.</param>
 /// <param name="Selectable">Whether adding it now succeeds.</param>
 /// <param name="Blocked">Why not, as the error code adding it would answer: <c>task_exists_for_position</c> (a task in force on
-/// the position today) or <c>task_has_nothing_to_do</c> (neither due reviews nor new words); <c>null</c> when selectable.</param>
+/// the position today) or <c>task_has_nothing_to_do</c> (a cold position, no new word left); <c>null</c> when selectable.</param>
 public record DailyTaskCandidateResponse(int PlanPositionId, int ExerciseId, string ExerciseTitle, int? SubjectId,
     string SubjectName, int DueReviews, int NewWords, bool Selectable, string? Blocked);

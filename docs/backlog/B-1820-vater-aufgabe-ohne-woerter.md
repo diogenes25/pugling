@@ -1,11 +1,12 @@
 ---
-tags: [typ/story, status/gegrillt, bereich/lehrplan, bereich/training, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/lehrplan, bereich/training, rolle/supervisor]
 aliases: [Vater-Aufgabe ohne Wörter]
-status: gegrillt
+status: abgenommen
 prio: P2
 art: Wunsch
 wo: beides
 migration: nein
+groesse: S
 vertragsbruch: nein
 quelle: B-1204
 grund: ""
@@ -60,8 +61,8 @@ darf es nicht. Positionen ohne Wortbegriff sind für ihn **nie** dazulegbar.
    ein 409); ihr Testfall und die Mutante M2 müssen auf die kalte Position umziehen; der Malus kann nun auch eine wortlose
    Vater-Aufgabe treffen – gewollt, sie ist spielbar.
 2. **Texte folgen der Regel:** `sperrGrund`/`GERMAN_PROBLEM_TEXT` für `task_has_nothing_to_do` sagen „noch kein Wort eingeführt
-   und keine neuen Wörter mehr frei“; die Dosis einer wortlosen Position heißt in der Vorschau „üben (keine Wörter)“ statt
-   „0 Wiederholungen, 0 neu“; der Grund für das Kind bleibt „Von ‹Name› dazugelegt“.
+   und keine neuen Wörter mehr frei“; eine leere Dosis heißt in der Vorschau „üben, nichts fällig, nichts neu“ (abgelehnt: „nichts fällig, nichts neu“ neben dem Grund) statt
+   „0 Wiederholungen, 0 neu“ (passt auf die wortlose wie auf die ganz bekannte Position); der Grund für das Kind bleibt „Von ‹Name› dazugelegt“.
    *Begründung:* ein Grund, der eine wählbare Position als „nichts zu tun“ beschreibt, wäre falsch. *Kosten:* zwei Textstellen
    und ihre Vitest-Fälle.
 
@@ -72,8 +73,18 @@ darf es nicht. Positionen ohne Wortbegriff sind für ihn **nie** dazulegbar.
 2. Eine Vokabel-Position mit lauter eingeführten, heute nicht fälligen Wörtern und ausgeschöpftem Budget ist wählbar.
 3. Eine kalte Vokabel-Position (Wörter vorhanden, keins eingeführt) bei ausgeschöpftem Budget → `409 task_has_nothing_to_do`,
    in der Vorschau ausgegraut mit dem neuen Grund.
-4. Vater-Vorschau zeigt für die wortlose Position „üben (keine Wörter)“; Vitest je Text.
+4. Vater-Vorschau zeigt für eine wählbare leere Dosis „üben, nichts fällig, nichts neu“, für eine abgelehnte nur „nichts fällig, nichts neu“ mit Grund; Vitest je Text.
 5. Die wortlose Vater-Aufgabe wird wie jede andere abgerechnet (erledigt → `DoneAt`, offen → Malus).
+
+## Schätzung
+
+- **Größe S** (eine Regelzeile, Texte, ein Integrationsfall). **wo** `beides`, **migration** nein, **vertragsbruch** nein (gleiche
+  Felder, gleicher Code; nur seltener).
+- **Risiken:** eine leere Aufgabe muss erfüllbar sein – der Planer legt solche Positionen schon als Boden an, die Abrechnung läuft
+  über alle gültigen `DailyTask`; im Test zu belegen.
+- **Angriffsplan:** Test rot → `DailyPlanRules.AddedTask` auf `newWords == 0 && c.Cold` → Doku/409-Text → Vater-Texte → Reviews.
+- **Testweg:** neuer Fall in `TagesaufgabeDazulegenTests` (Rechen-Position D, bekannte Vokabeln B, kalte B weiter 409, Malus);
+  Vitest für `dosisText`/`sperrGrund`; volle Suite.
 
 ## Verlauf
 
@@ -82,3 +93,13 @@ darf es nicht. Positionen ohne Wortbegriff sind für ihn **nie** dazulegbar.
 - **2026-12-13** — ausformuliert und gegrillt in einem Schritt: der Vater hat die Antwort delegiert („Beantworte die Fragen an den
   Vater selber nach deinen eigenen Empfehlungen“). Entscheidungen 1–2 nach Empfehlung; `art` Frage → Wunsch, weil die Antwort
   eine neue Fähigkeit ist. Nächste Stufe `geschaetzt`.
+- **2026-12-13** — geschätzt (S) und gebaut auf Branch `b-1820-dazulegen-ohne-woerter`, **abgenommen**. `DailyPlanRules.AddedTask`
+  lehnt nur noch `newWords == 0 && c.Cold` ab (dieselbe Regel wie `Compose`); 409-Doku und -Texte nachgezogen. Belege: AK 1–3 und 5
+  `TagesaufgabeDazulegenTests.Position_ohne_Woerter_und_bekannte_Woerter_lassen_sich_dazulegen` (Rechen-Position und bekannte
+  Vokabeln dazulegbar, kalte Position weiter 409, leere Aufgabe bestanden → `DoneAt` ohne Malus, offen → Malus); rot unter der alten
+  Regel und unter „lehnt nichts ab“ (dann auch der Bestandsfall AK 4 von B-1204). AK 4 Vitest `Tagesplaene.test.tsx` (wählbar
+  „üben, nichts fällig, nichts neu“, abgelehnt ohne „üben“ neben dem Grund), Probe rot in beiden Fällen. Reviews: `pugling-reviewer`
+  2 🟡 angenommen (Erledigt-Weg im Test, `v1.json` mitcommitten), `frontend-reviewer` 2 🟡 angenommen (abgelehnte Zeile sagte
+  „üben“; E2E-Selektor auf den Titel). E2E `tagesplan-vater-dazulegen.spec.ts` 1 passed. Volle Release-Suite 3607/3608 – der eine
+  Fall `LerntagUmstellungTests` (2027-10-31) fiel unter Last mit einer NullReferenceException im Vergleich, allein 3× grün; nicht
+  von dieser Änderung berührt.

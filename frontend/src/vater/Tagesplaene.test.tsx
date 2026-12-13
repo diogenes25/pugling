@@ -308,12 +308,15 @@ describe("Eigene Aufgabe dazulegen (B-1204 AK 9)", () => {
     return { liste, lesen };
   }
 
-  // Rot, wenn die Vorschau die Dosis falsch zählt oder ein Code ohne Satz durchrutscht.
+  // Rot, wenn die Vorschau die Dosis falsch zählt, eine wortlose Position als „0 neu“ wie „nichts“ liest (B-1820) oder ein Code
+  // ohne Satz durchrutscht.
   it("beschreibt Dosis, Sperrgrund und Vermerk in Worten", () => {
-    expect(dosisText({ dueReviews: 3, newWords: 0 })).toBe("3 Wiederholungen, 0 neu");
-    expect(dosisText({ dueReviews: 1, newWords: 2 })).toBe("1 Wiederholung, 2 neu");
+    expect(dosisText({ dueReviews: 3, newWords: 0, selectable: true })).toBe("3 Wiederholungen, 0 neu");
+    expect(dosisText({ dueReviews: 1, newWords: 2, selectable: true })).toBe("1 Wiederholung, 2 neu");
     expect(sperrGrund("task_exists_for_position")).toMatch(/schon eine Aufgabe/);
-    expect(sperrGrund("task_has_nothing_to_do")).toMatch(/nichts zu tun/);
+    expect(dosisText({ dueReviews: 0, newWords: 0, selectable: true })).toBe("üben, nichts fällig, nichts neu");
+    expect(dosisText({ dueReviews: 0, newWords: 0, selectable: false })).toBe("nichts fällig, nichts neu");
+    expect(sperrGrund("task_has_nothing_to_do")).toBe("noch kein Wort eingeführt, und heute ist kein neues Wort mehr frei");
     expect(dazugelegtVon({ addedByAdultId: null, addedByName: null, addedByYou: false })).toBeNull();
     expect(dazugelegtVon({ addedByAdultId: 1, addedByName: "Papa", addedByYou: true })).toBe("von dir dazugelegt");
     expect(dazugelegtVon({ addedByAdultId: 5, addedByName: "Mama", addedByYou: false })).toBe("von Mama dazugelegt");
@@ -333,6 +336,9 @@ describe("Eigene Aufgabe dazulegen (B-1204 AK 9)", () => {
     const radios = screen.getAllByRole("radio") as HTMLInputElement[];
     expect(radios.map((r) => r.disabled)).toEqual([true, false, true]);
     expect(screen.getByText(/Unité 5 – 3 Wiederholungen, 0 neu/).textContent).toMatch(/schon eine Aufgabe/);
+    // B-1820: die abgelehnte leere Zeile sagt nicht „üben“ neben ihrem Grund.
+    expect(screen.getByText(/Lektion 4 – /).textContent).toBe(
+      "Latein: Lektion 4 – nichts fällig, nichts neu (noch kein Wort eingeführt, und heute ist kein neues Wort mehr frei)");
     const knopf = screen.getByRole("button", { name: "Zum heutigen Plan dazulegen" }) as HTMLButtonElement;
     expect(knopf.disabled).toBe(true);
     fireEvent.click(radios[1]);

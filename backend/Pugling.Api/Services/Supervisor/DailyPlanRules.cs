@@ -211,8 +211,9 @@ public static partial class DailyPlanRules
     /// The task a supervisor adds to today's plan by hand (B-1204): the planner's dose for this one position. Due reviews always
     /// count; new words only from what the day's new-word ceiling leaves after the tasks in force (decision 6) - the ceiling is the
     /// supervisor's guard against overload, and an emergency brake does not lift it. The stage is the planner's: one easier after
-    /// a failure. <c>null</c> when the task would have neither due reviews nor new words: a duty with nothing to review or learn
-    /// would only cost the penalty (decision 6, the rule of B-1102).
+    /// a failure. <c>null</c> only where the planner leaves a position out too: a cold position without a new word has nothing to
+    /// play, so the duty would only cost the penalty (B-1102). A position without words, or with known words none due, still has a
+    /// round to play and is added with an empty dose (B-1820).
     /// </summary>
     /// <param name="c">The position as the planner sees it today.</param>
     /// <param name="budgetLeft">The day's new-word ceiling minus the new words of its tasks in force; below 0 counts as 0.</param>
@@ -221,7 +222,7 @@ public static partial class DailyPlanRules
     public static PlannedTask? AddedTask(PlannerCandidate c, int budgetLeft, int order, string adultName)
     {
         var newWords = Math.Min(Math.Max(0, budgetLeft), c.NewAvailable);
-        if (newWords == 0 && c.DueReviews == 0) return null;
+        if (newWords == 0 && c.Cold) return null;
         var stage = c.Failed ? c.EasierStage : null;
         var parts = new List<string> { $"Von {adultName} dazugelegt" };
         if (c.DueReviews > 0)

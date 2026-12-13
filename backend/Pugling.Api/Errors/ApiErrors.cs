@@ -421,8 +421,8 @@ public static class ApiErrors
     /// <summary>The position already has a task in force today; a struck one does not count (B-1204) (409).</summary>
     public static readonly ApiError TaskExistsForPosition = new("task_exists_for_position", 409, "The position already has a task today.");
     /// <summary>
-    /// The task would have neither due reviews nor new words - the day's new-word ceiling is used up or the position has nothing left
-    /// to learn; a duty with nothing to do would only cost the penalty (B-1204) (409).
+    /// The position is cold - none of its words introduced - and the day's new-word ceiling leaves it none: its round would be
+    /// empty, so the duty would only cost the penalty (B-1204, B-1820) (409).
     /// </summary>
     public static readonly ApiError TaskHasNothingToDo = new("task_has_nothing_to_do", 409, "The task would have nothing to do today.");
     /// <summary>The exercise carries a type key the <see cref="Exercises.ExerciseTypeRegistry"/> does not know – a data integrity error, not a user error (500).</summary>
