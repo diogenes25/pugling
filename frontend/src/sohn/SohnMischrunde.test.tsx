@@ -285,3 +285,48 @@ describe("Mischrunde – Spielseite", () => {
     expect(document.activeElement).toBe(kasten);
   });
 });
+
+/* B-1790: derselbe neue Versuch in der Mischrunde. Je Fall steht, welche Änderung ihn rot macht. */
+describe("Mischrunde – nochmal versuchen (B-1790)", () => {
+  const NOCHMAL = { name: "Nochmal versuchen" };
+
+  // Entscheidung 1+3. Rot, wenn der Knopf nach 429 fehlt oder kein zweiter Start die Runde bringt.
+  it("startet nach einer Überlastung auf Knopfdruck noch einmal und spielt die Runde", async () => {
+    startMixedReview.mockRejectedValueOnce(new ApiError(429, "Too many requests.")).mockResolvedValueOnce(runde);
+    spiele(null);
+    fireEvent.click(await screen.findByRole("button", NOCHMAL));
+    expect(await screen.findByText("Karte 1 / 1")).toBeTruthy();
+    expect(startMixedReview).toHaveBeenCalledTimes(2);
+  });
+
+  // Entscheidung 1. Rot, wenn die Runde von gestern einen neuen Versuch anbietet.
+  it("bietet nach einer fachlichen Absage keinen neuen Versuch an", async () => {
+    startMixedReview.mockRejectedValue(new ApiError(409, "Technical server line.", "trace-6", "mixed_review_stale"));
+    spiele(null);
+    await screen.findByRole("alert");
+    expect(screen.queryByRole("button", NOCHMAL)).toBeNull();
+  });
+
+  // Entscheidung 2, nach einem geglückten neuen Versuch. Rot, wenn der Knopf aus dem gescheiterten Start an der
+  // abgewiesenen Abgabe stehen bleibt.
+  it("bietet nach geglücktem neuem Versuch an der Abgabe keinen Start mehr an", async () => {
+    startMixedReview.mockRejectedValueOnce(new TypeError("Failed to fetch")).mockResolvedValueOnce(runde);
+    submitMixedReview.mockRejectedValue(new ApiError(409, "Technical server line.", "trace-7", "mixed_review_completed"));
+    spiele(null);
+    fireEvent.click(await screen.findByRole("button", NOCHMAL));
+    fireEvent.change(await screen.findByRole("textbox"), { target: { value: "dog" } });
+    fireEvent.click(screen.getByRole("button", { name: /Weiter/ }));
+    await screen.findByRole("alert");
+    expect(screen.queryByRole("button", NOCHMAL)).toBeNull();
+  });
+
+  // Entscheidung 2. Rot, wenn die abgewiesene Abgabe einer mitgegebenen Runde den Start-Knopf zeigt.
+  it("bietet an der Abgabe keinen neuen Versuch an", async () => {
+    submitMixedReview.mockRejectedValue(new TypeError("Failed to fetch"));
+    spiele({ run: runde });
+    fireEvent.change(await screen.findByRole("textbox"), { target: { value: "dog" } });
+    fireEvent.click(screen.getByRole("button", { name: /Weiter/ }));
+    await screen.findByRole("alert");
+    expect(screen.queryByRole("button", NOCHMAL)).toBeNull();
+  });
+});

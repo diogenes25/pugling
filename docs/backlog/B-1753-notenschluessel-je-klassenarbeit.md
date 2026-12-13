@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/klassenarbeit, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/klassenarbeit, rolle/supervisor]
 aliases: [Notenschlüssel je Klassenarbeit]
-status: geschaetzt
+status: abgenommen
 prio: P3
 art: Wunsch
 groesse: M
@@ -88,3 +88,10 @@ der echten DB proben (`kopie-server.sh`), Rollengang dort am Vater-Formular.
   B-249 nicht hergibt; Reihenfolge nach B-1750.
 - **2026-12-13** — Vater hat die Fragen delegiert („nach deinen eigenen Empfehlungen“, Nachfrage zum Abschluss von Nachtlauf b, [Protokoll](../pm-sitzung-2026-12-13-b.md)); Entscheidungen oben, `wartet_auf` geräumt → gegrillt.
 - **2026-12-13** — geschätzt (Nachfrage nach Nachtlauf b, „Ja, schätzen“), gegen den Code gelesen.
+- **2026-12-13** — gebaut in Sprint 222: Spalte `Klassenarbeit.GradeThresholds` (JSON, `JsonValueComparer`, Migration `NotenschluesselJeArbeit`), `PATCH` mit `gradeThresholds`/`clearGradeThresholds`, Prüfung über `GradeKey.IsValid` → 400 `validation_error`; `ProbeService.GradeOf` rechnet mit dem Schlüssel der Arbeit (Übersicht, Abgabe, Vater-Liste); `SchluesselEditor` im Detail.
+- AK, eigener Schlüssel ändert eine schon geschriebene Probe (Entscheidung 2, rückwirkend) in Liste und Übersicht; PATCH ohne Feld behält ihn; Zurücksetzen → Default → `backend/Pugling.Api.Tests/ProbePrognoseVaterTests.cs:153`, B6 (Schlüssel ignoriert) rot, B7 (Übersicht) rot, B9 (Liste) rot, B11 (nicht gespeichert) rot, B12 (fremder PATCH löscht) rot, B13 (Clear wirkungslos) rot.
+- AK, Abgabe rechnet mit dem Schlüssel → `backend/Pugling.Api.Tests/ProbeKlausurTests.cs:246`, B8 rot.
+- AK, ungültig → 400 je Form (vier Grenzen, gleich, steigend, über 100, null) → `backend/Pugling.Api.Tests/ProbePrognoseVaterTests.cs:185`, B10 rot. Clear-Schalter zusätzlich im reflexiven Tor `PatchSemanticsTests.cs:289`.
+- AK, Notenstufe bleibt beim Default: strukturell – `SubjectLevelService` liest `Grading:Thresholds`, kein Leser von `GradeThresholds` außer `ProbeService` (grep, vom `pugling-reviewer` bestätigt); Absichtserklärung, kein Mutant.
+- Entscheidung 1, Formular: vorbefüllt, Speichern, „Standard wiederherstellen“ nur mit eigenem Schlüssel, Komma, Sperre bei ungültig → `frontend/src/vater/VaterClassTests.test.tsx:400–449`, F4–F12 und F22 rot. Review-Fund 🟡 1 (zwei Speichern auf der Detailkarte einer geplanten Arbeit) als Frage abgelegt → [B-1793](B-1793-detailkarte-klassenarbeit-zwei-speichern.md).
+- **2026-12-13** — **abgenommen**: Migration an der Kopie der echten DB eingespielt (7 Arbeiten erhalten, Schlüssel `null`); Rollengang dort per API: Schlüssel 95/90/80/70/60 macht Friedrichs Probe (60 %) von Note 4 zu Note 5 in Liste und Detail, steigender Schlüssel → 400, Zurücksetzen → Note 4. Nicht im Browser geklickt: das Formular selbst (Vitest trägt es).

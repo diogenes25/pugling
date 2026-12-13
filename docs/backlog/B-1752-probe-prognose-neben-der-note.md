@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/klassenarbeit, bereich/auswertung, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/klassenarbeit, bereich/auswertung, rolle/supervisor]
 aliases: [Probe-Prognose beim Vater]
-status: geschaetzt
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: S
@@ -98,3 +98,11 @@ Klassenarbeiten der Söhne mit Proben ansehen (es gibt seit B-1750 echte Runden)
   B-249 nicht hergibt (Freigabe 9 → anhalten). `wartet_auf: Vater`.
 - **2026-12-13** — Vater hat die Fragen delegiert („nach deinen eigenen Empfehlungen“, Nachfrage zum Abschluss von Nachtlauf b, [Protokoll](../pm-sitzung-2026-12-13-b.md)); Entscheidungen oben, `wartet_auf` geräumt → gegrillt.
 - **2026-12-13** — geschätzt (Nachfrage nach Nachtlauf b, „Ja, schätzen“), gegen den Code gelesen.
+- **2026-12-13** — gebaut in Sprint 222 (Branch `sprint/222-probe-prognose`, [Protokoll](../pm-sitzung-2026-12-13-b.md)): `ProbeService.LatestForecastsAsync` (eine Abfrage für alle Zeilen) über die geteilte Tagesregel `ForecastRuns`; `KlassenarbeitResponse` + `probeForecastGrade`, `probeDays`; `PrognoseZelle` zeigt „Probe: Note N · aus K Proben“.
+- AK 1, drei Tage → jüngster, Liste und Detail → `backend/Pugling.Api.Tests/ProbePrognoseVaterTests.cs:80`, B1 (erster Tag) rot, B2 (Zahl der Tage) rot, B14 (Liste ohne Wert) rot, B15 (Detail ohne Wert) rot.
+- Entscheidung 1, Tagesregel erste Runde → `backend/Pugling.Api.Tests/ProbePrognoseVaterTests.cs:100`, B4 (`First`→`Last`) rot; leere Runde macht Platz (auch in der Übersicht) → `backend/Pugling.Api.Tests/ProbePrognoseVaterTests.cs:134`, B3 rot.
+- AK 2 + AK 3 / Entscheidung 3, ohne bzw. nur offene Runde → `backend/Pugling.Api.Tests/ProbePrognoseVaterTests.cs:116`, B5 rot.
+- Liste ohne N+1 → `backend/Pugling.Api.Tests/ProbePrognoseMessungTests.cs:67` (zählt nur `ProbeRuns`-Abfragen: 1 bei 1 und bei 8 Arbeiten), B16 (je Zeile abfragen) rot. Gemessen dabei: die Liste liest das Bündel je Zeile (7 vs. 21 Befehle) → älter, abgelegt als [B-1792](B-1792-klassenarbeits-liste-liest-buendel-je-zeile.md).
+- Entscheidung 2, Zelle: Probe ersetzt Stufe, Abstand gegen die Probe → `frontend/src/vater/VaterClassTests.test.tsx:262`, F1/F2/F3 rot; ohne Probe bleibt die Stufe → `:270`.
+- Mutanten nach dem letzten Edit (Debug, `mutant-probe.py`, 2026-12-13 16:00 bzw. 15:38): B1–B16 alle rot, F1–F22 alle rot, Grundlinie danach grün. Reviews: `pugling-reviewer` 1 🔴 (`PatchSemanticsTests` ohne Fall für den neuen Clear-Schalter, behoben), `frontend-reviewer` ohne 🔴.
+- **2026-12-13** — **abgenommen**: volle Suite 3620/3620 (Release), Vitest 2139/2139, E2E Probe/Mischrunde/Klassenarbeiten 8/8 auf :5212/:5182; Rollengang an der Kopie der echten DB (:5202): Friedrich schreibt eine Mathe-Probe (12/20, Note 4), die Vater-Liste zeigt Note 4 aus 1 Probetag, die anderen Arbeiten keine Probe. Nicht im Browser geklickt: die Zelle in der Vater-Oberfläche (Vitest trägt sie).

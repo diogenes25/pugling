@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/frontend, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/frontend, rolle/student]
 aliases: [Runde erneut starten]
-status: geschaetzt
+status: abgenommen
 prio: P3
 art: Wunsch
 groesse: S
@@ -80,3 +80,8 @@ Knopf, Klick → Karte (AK 1); fachlicher Code → kein Knopf (AK 2); Doppelklic
   Freigabe 1).
 - **2026-12-13** — Vater hat die Fragen delegiert („nach deinen eigenen Empfehlungen“, Nachfrage zum Abschluss von Nachtlauf b, [Protokoll](../pm-sitzung-2026-12-13-b.md)); Entscheidungen oben, `wartet_auf` geräumt → gegrillt.
 - **2026-12-13** — geschätzt (Nachfrage nach Nachtlauf b, „Ja, schätzen“), gegen den Code gelesen.
+- **2026-12-13** — gebaut in Sprint 222: `istVoruebergehend` (kein `ApiError`, 5xx, 408, 429) und optionaler `nochmal` in `RundenFehler`; Probe und Mischrunde zeigen den Knopf nur nach vorübergehend gescheitertem Start und solange keine Runde da ist.
+- Entscheidung 1, Grenze → `frontend/src/sohn/RundenFehler.test.ts:7,15`, F13–F16 rot; Knopf da und neuer Start (StrictMode, Doppelklick ein Start) → `SohnProbe.test.tsx:154`, `SohnMischrunde.test.tsx:294`, F17 rot; zweites Scheitern wieder mit Fokus → `SohnProbe.test.tsx:165`.
+- Entscheidung 1, fachliche Absage ohne Knopf → `SohnProbe.test.tsx:176`, `SohnMischrunde.test.tsx:303`, F18/F20 rot.
+- Entscheidung 2, an Antwort/Abgabe kein Knopf, auch nach geglücktem neuem Versuch → `SohnProbe.test.tsx:186,198`, `SohnMischrunde.test.tsx:312,324`, F19/F21 rot.
+- **2026-12-13** — **abgenommen**: Vitest 2139/2139, E2E Probe/Mischrunde grün; `frontend-reviewer` ohne 🔴 (🟢: Fokus während des Ladens nach „Nochmal“ geht auf `<body>`, nicht behoben). Nicht am Gerät geprüft: Netz wirklich weg auf dem Handy des Sohns.

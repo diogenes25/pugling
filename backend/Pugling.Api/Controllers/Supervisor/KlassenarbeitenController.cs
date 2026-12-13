@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Pugling.Api.Auth;
 using Pugling.Api.Data;
 using Pugling.Api.Errors;
@@ -20,16 +21,16 @@ namespace Pugling.Api.Controllers.Supervisor;
 [Produces("application/json")]
 [Authorize]
 public class KlassenarbeitenController(PuglingDbContext db, AuthAccess access, ExercisePermissionService perms, LearningDay learningDay,
-    ClassTestPrepService prep, SubjectLevelService levels) : ControllerBase
+    ClassTestPrepService prep, SubjectLevelService levels, ProbeService probes, IOptions<GradingOptions> grading) : ControllerBase
 {
     /// <summary>Threshold from which a grade counts as "bad" (German scale, higher = worse).</summary>
     private const decimal DefaultBadGrade = 4.0m;
 
     /// <summary>The class test as the supervisor reads it, with what its preparation duty asks (B-752/B-757).</summary>
     private async Task<KlassenarbeitResponse> MapAsync(Klassenarbeit k, CancellationToken ct) =>
-        Map(k, await prep.SummaryAsync(k, learningDay.Today, ct));
+        Map(k, await prep.SummaryAsync(k, learningDay.Today, ct), (await probes.LatestForecastsAsync([k], ct)).GetValueOrDefault(k.Id));
 
-    private KlassenarbeitResponse Map(Klassenarbeit k, ClassTestPrepSummary duty) =>
+    private KlassenarbeitResponse Map(Klassenarbeit k, ClassTestPrepSummary duty, ProbeService.LatestForecast probe) =>
         new(
             k.Id, k.ChildId, k.SubjectId, k.Subject?.Name, k.Title, k.Topic, k.ScheduledDate, k.Status,
             k.Grade, k.GradeComment, k.Exercises.Count,
@@ -38,13 +39,16 @@ public class KlassenarbeitenController(PuglingDbContext db, AuthAccess access, E
                 .OrderBy(t => t.Name).ToList(),
             k.CreatedAt,
             k.PrepWindowDays, prep.DefaultWindowDays,
-            duty.CardsPerDay, duty.BlockedReason, duty.NotExecutableCount, k.PredictedLevel);
+            duty.CardsPerDay, duty.BlockedReason, duty.NotExecutableCount, k.PredictedLevel,
+            probe.Grade, probe.Days, k.GradeThresholds, grading.Value.Thresholds);
 
     /// <summary>Every row of a list; the rows share the plan lookups of their preparation duty (B-1575).</summary>
     private async Task<List<KlassenarbeitResponse>> MapAllAsync(IReadOnlyList<Klassenarbeit> tests, CancellationToken ct)
     {
         var duties = await prep.SummariesAsync(tests, learningDay.Today, ct);
-        return [.. tests.Select((k, i) => Map(k, duties[i]))];
+        // One query for the mock exams of every row, not one per row (B-1752).
+        var forecasts = await probes.LatestForecastsAsync(tests, ct);
+        return [.. tests.Select((k, i) => Map(k, duties[i], forecasts.GetValueOrDefault(k.Id)))];
     }
 
     /// <summary>
@@ -230,6 +234,13 @@ public class KlassenarbeitenController(PuglingDbContext db, AuthAccess access, E
         if (ValidatePrepWindow(dto.PrepWindowDays) is { } windowError) return this.ProblemWithCode(ApiErrors.ValidationError, windowError);
         if (dto.PrepWindowDays is not null) k.PrepWindowDays = dto.PrepWindowDays;
         if (dto.ClearPrepWindow) k.PrepWindowDays = null;
+
+        // B-1753: the same check the configured default passes at startup, so a key the form accepts can always grade.
+        if (dto.GradeThresholds is not null && !GradeKey.IsValid(dto.GradeThresholds))
+            return this.ProblemWithCode(ApiErrors.ValidationError,
+                "gradeThresholds needs five strictly falling bounds above 0 and at most 100, the bound for grade 1 first.");
+        if (dto.GradeThresholds is not null) k.GradeThresholds = [.. dto.GradeThresholds];
+        if (dto.ClearGradeThresholds) k.GradeThresholds = null;
 
         // A grade entered afterwards means: written. An explicitly set status takes precedence.
         if (dto.Status is not null) k.Status = dto.Status.Value;

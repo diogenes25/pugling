@@ -140,3 +140,68 @@ describe("Probeklausur – Fehlerkasten", () => {
     expect(submitProbe).toHaveBeenCalledWith(7, 11, 5);
   });
 });
+
+/*
+ * B-1790: nach einem Start, der vorübergehend scheiterte (Netz weg, 5xx, 408, 429), bietet der Kasten „Nochmal
+ * versuchen“ an; nach einer fachlichen Absage und an Antwort oder Abgabe nicht. Je Fall steht, welche Änderung ihn rot macht.
+ */
+describe("Probeklausur – nochmal versuchen (B-1790)", () => {
+  beforeEach(() => { startProbe.mockReset(); answerProbe.mockReset(); submitProbe.mockReset(); });
+  const NOCHMAL = { name: "Nochmal versuchen" };
+
+  // Entscheidung 1+3, unter StrictMode. Rot, wenn der Knopf fehlt, keinen zweiten Start schickt, die Runde danach nicht
+  // zeigt oder ein Doppelklick zwei Starts schickt.
+  it("startet nach einem Netzfehler auf Knopfdruck noch einmal und spielt die Runde", async () => {
+    startProbe.mockRejectedValueOnce(new TypeError("Failed to fetch")).mockResolvedValueOnce(offen);
+    probeSeite();
+    const knopf = await screen.findByRole("button", NOCHMAL);
+    await act(async () => { fireEvent.click(knopf); fireEvent.click(knopf); });
+    expect(await screen.findByRole("textbox")).toBeTruthy();
+    expect(startProbe).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  // Rot, wenn ein zweites Scheitern den Kasten ohne Fokus oder ohne Knopf zurücklässt.
+  it("fängt ein zweites Scheitern wieder mit Kasten, Fokus und Knopf", async () => {
+    startProbe.mockRejectedValue(new ApiError(503, "unavailable"));
+    probeSeite();
+    fireEvent.click(await screen.findByRole("button", NOCHMAL));
+    await act(async () => {});
+    expect(startProbe).toHaveBeenCalledTimes(2);
+    expect(document.activeElement).toBe(screen.getByRole("alert"));
+    expect(screen.getByRole("button", NOCHMAL)).toBeTruthy();
+  });
+
+  // Entscheidung 1. Rot, wenn eine fachliche Absage den Knopf zeigt – das Kind bekäme dieselbe Absage in der Schleife.
+  it("bietet nach einer fachlichen Absage keinen neuen Versuch an", async () => {
+    startProbe.mockRejectedValue(new ApiError(400, "no checkable", undefined, "no_checkable_content"));
+    probeSeite();
+    await screen.findByRole("alert");
+    expect(screen.queryByRole("button", NOCHMAL)).toBeNull();
+    expect(screen.getByRole("button", { name: "Zur Startseite" })).toBeTruthy();
+  });
+
+  // Entscheidung 2, nach einem geglückten neuen Versuch. Rot, wenn der Knopf aus dem gescheiterten Start an der
+  // abgewiesenen Antwort stehen bleibt.
+  it("bietet nach geglücktem neuem Versuch an der Antwort keinen Start mehr an", async () => {
+    startProbe.mockRejectedValueOnce(new TypeError("Failed to fetch")).mockResolvedValueOnce(offen);
+    answerProbe.mockRejectedValue(new ApiError(409, "out of order", undefined, "probe_out_of_order"));
+    probeSeite();
+    fireEvent.click(await screen.findByRole("button", NOCHMAL));
+    fireEvent.change(await screen.findByRole("textbox"), { target: { value: "dog" } });
+    fireEvent.click(screen.getByRole("button", { name: /Weiter/ }));
+    await screen.findByRole("alert");
+    expect(screen.queryByRole("button", NOCHMAL)).toBeNull();
+  });
+
+  // Entscheidung 2. Rot, wenn eine an der Antwort gescheiterte Runde den Start-Knopf anbietet.
+  it("bietet an der Antwort keinen neuen Versuch an, auch nicht nach einem Netzfehler", async () => {
+    startProbe.mockResolvedValue(offen);
+    answerProbe.mockRejectedValue(new TypeError("Failed to fetch"));
+    probeSeite();
+    fireEvent.change(await screen.findByRole("textbox"), { target: { value: "dog" } });
+    fireEvent.click(screen.getByRole("button", { name: /Weiter/ }));
+    await screen.findByRole("alert");
+    expect(screen.queryByRole("button", NOCHMAL)).toBeNull();
+  });
+});

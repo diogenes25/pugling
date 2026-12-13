@@ -8,7 +8,7 @@ import { Mascot } from "../components/Mascot";
 import { TaskAnnouncer } from "../components/ClozePrompt";
 import { useVoiceFor } from "../components/SpeakButton";
 import { ErgebnisZeile } from "./ErgebnisZeile";
-import { RundenFehler, rundenFehlerText } from "./RundenFehler";
+import { RundenFehler, istVoruebergehend, rundenFehlerText } from "./RundenFehler";
 import { useSohn } from "./SohnApp";
 import { aufgabenform, istDiktat } from "./aufgabenform";
 import { Antwortflaeche, Aufgabe, LektionsRahmen } from "./Lektion";
@@ -36,20 +36,35 @@ export function SohnProbe() {
   const [run, setRun] = useState<ProbeRunResponse | null>(null);
   const [wert, setWert] = useState("");
   const [result, setResult] = useState<ProbeResult | null>(null);
+  // Scheiterte der Start vorübergehend, bietet der Fehlerkasten einen neuen Versuch an (B-1790). Gesetzt wird nur im
+  // Fehlerfall des Starts; ist danach eine Runde da, zählt er nicht mehr – an Antwort und Abgabe gibt es keinen neuen
+  // Versuch (Entscheidung 2).
+  const [startNochmal, setStartNochmal] = useState(false);
   const gone = useRef(false);
   useEffect(() => { gone.current = false; return () => { gone.current = true; }; }, []);
 
-  // Start oder Fortsetzen ist dieselbe Anfrage; ein Effekt kann unter StrictMode zweimal laufen – das Ref-Gate lässt nur
-  // einen POST durch (Muster Mischrunde). Ist die offene Runde schon fertig beantwortet, wird sie gleich abgegeben.
-  const started = useRef(false);
-  useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-    void action.runFor(() => api.startProbe(childId, classTestId)).then((r) => {
+  // Start oder Fortsetzen ist dieselbe Anfrage. Ist die offene Runde schon fertig beantwortet, wird sie gleich abgegeben.
+  function starten() {
+    void action.runFor(async () => {
+      try {
+        return await api.startProbe(childId, classTestId);
+      } catch (e) {
+        if (!gone.current) setStartNochmal(istVoruebergehend(e));
+        throw e;
+      }
+    }).then((r) => {
       if (!r || gone.current) return;
       setRun(r);
       if (r.card == null) void submit(r);
     });
+  }
+
+  // Ein Effekt kann unter StrictMode zweimal laufen – das Ref-Gate lässt nur einen POST durch (Muster Mischrunde).
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    starten();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [childId, classTestId]);
 
@@ -97,7 +112,8 @@ export function SohnProbe() {
 
   function render() {
     const zurueck = <button type="button" className="btn ghost" onClick={() => nav("/sohn")}>{t("probe.back")}</button>;
-    if (error) return <RundenFehler text={error} zurueck={zurueck} />;
+    if (error) return <RundenFehler text={error} zurueck={zurueck}
+      nochmal={startNochmal && !run ? { name: t("probe.retry"), onClick: starten, busy: action.busy } : undefined} />;
     if (result) return <ProbeErgebnis result={result} titleRef={resultTitleRef} onZurueck={() => nav("/sohn")} skin={skin} />;
     if (!run || !view || !card) return (
       <div className="sohn-body"><div className="loading">{run ? t("probe.submitting") : t("probe.loading")}</div>{zurueck}</div>

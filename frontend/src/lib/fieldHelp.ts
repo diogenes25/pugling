@@ -548,6 +548,13 @@ export const FIELD_HELP = {
       + "dieser Arbeit als Pflicht (sofern im Fach ein Plan läuft) – eine verpasste Pflicht kostet 🪙 Münzen. Leer heißt: der Standard, den das Feld anzeigt. "
       + "0 schaltet die Vorbereitung ab. Höchstens 60 Tage.",
   },
+  gradeKey: {
+    title: "Notenschlüssel",
+    text: "Ab wie viel Prozent der Punkte welche Note gilt – am besten so, wie die Lehrerin es unter die Arbeit schreibt. "
+      + "Der Schlüssel rechnet nur die Probeklausur dieser Arbeit, auch schon geschriebene Proben; die echte Note trägst "
+      + "du selbst ein, und die Notenstufe des Fachs bleibt beim Standard. Jede Grenze über 0 und höchstens 100, von Note 1 "
+      + "nach Note 5 fallend; Kommazahlen sind erlaubt.",
+  },
   plannerLimits: {
     title: "Leitplanken des Tagesplaners",
     text: "Boden und Deckel für Pflichtaufgaben und neue Wörter am Tag: der Tagesplaner bleibt innerhalb dieser Zahlen. "
