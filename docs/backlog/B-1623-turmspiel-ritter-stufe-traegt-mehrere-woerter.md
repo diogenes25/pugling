@@ -11,7 +11,7 @@ vertragsbruch: nein
 quelle: Chat mit dem Vater, 2026-12-10 (Turmspiel-Wünsche)
 grund: ""
 ersetzt_durch: []
-nachgeschaut: ""
+nachgeschaut: "2026-12-12"
 wartet_auf: ""
 ---
 
@@ -105,3 +105,4 @@ wähle dort aus, welches Wort er bekommt.
   „geben/ablegen“; Tipp „„intonation“ geben“ → `assign 'intonation' -> 'Fuchs': falsch, erwartet fox`, „−3 Schuss“
   wie bisher, „in my view“ bleibt in der Hand, danach wieder Einzelknöpfe. Schwellen 50/200/500 kippten das Spiel
   nicht (Stufe 2 in Welle 2, beide Läufe); 200/500 im Emulator nicht erreicht.
+- **2026-12-12** (Nachtlauf d, Nachschau Retro Sprint 240) — die 4 Proben carry_strength in rote_probe.sh:104-107 gelesen; Leiste unter den Füßen (overlay.gd:141-155) überdeckt von Lagerwörtern = B-1626, vor der Abnahme gemeldet (kein Entgangen).

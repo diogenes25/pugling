@@ -257,15 +257,22 @@ func banner() -> String:
 func covers(point: Vector2) -> bool:
 	if _pause_menu.visible:
 		return true
+	return AimStick.on_button(shown_rects(), point)
+
+
+## Where the visible buttons and button lists are on the screen: touches go to them, and no sign may lie under them.
+func shown_rects() -> Array[Rect2]:
 	var shown: Array[Rect2] = []
 	for control: Control in [_give, _upgrade, _drop, _pause, _pick_panel, _choice_panel] as Array[Control]:
 		if control.visible:
 			shown.append(control.get_global_rect())
-	return AimStick.on_button(shown, point)
+	return shown
 
 
 ## Places the controls for the current screen size; call every frame.
 func layout(screen: Vector2) -> void:
+	# A container grows but never shrinks by itself: without this an emptied list keeps blocking its old area.
+	_pick_panel.reset_size()
 	_pick_panel.position = Vector2(screen.x - _pick_panel.size.x - 28, 110)
 	# The bottom right corner belongs to the aim stick - shooting is what the right thumb does most (wish of the
 	# father, 2026-11-28); giving and laying down sit one button width left of it (B-1620).

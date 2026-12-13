@@ -1,0 +1,10 @@
+# Godot sources keep LF on every checkout. A multi-line string literal carries the file's line ending, so with
+# CRLF (Windows, core.autocrlf or text=auto) the smoke runs compare "Wörter\r\n…" against "Wörter\n…" and turn
+# red on a fresh worktree without any change to the game (B-1810).
+*.gd text eol=lf
+*.tscn text eol=lf
+*.tres text eol=lf
+*.godot text eol=lf
+*.cfg text eol=lf
+# Godot rewrites its import files with LF on every import; CRLF in the checkout made all of them look changed.
+*.import text eol=lf

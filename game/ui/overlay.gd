@@ -11,6 +11,11 @@ const RANK_COLORS: Array[Color] = [Color(0.08, 0.1, 0.2, 0.82), Color(0.22, 0.27
 	Color(0.45, 0.18, 0.05, 0.88), Color(0.6, 0.1, 0.05, 0.92)]
 const INK := Color(0.2, 0.12, 0.0)
 const SHOT_READY := Color(1.0, 0.65, 0.2)
+## The HUD in the top left corner and the store's line below it.
+const HUD := Rect2(16, 14, 520, 64)
+const HUD_STORE := Rect2(16, 86, 150, 40)
+## How tall the hero stands on the screen's ground, in metres: his sign must not cover him.
+const HERO_HEIGHT: float = 2.2
 
 ## The level's clock, for pulsing.
 var clock: float = 0.0
@@ -20,6 +25,34 @@ var chosen: Tower
 
 ## The tower the aim line leads to with a word in hand (letting go gives the word), or null.
 var giving: Tower
+
+## The visible buttons of the level, set by the level every frame: no sign may lie under a button.
+var buttons: Array[Rect2] = []
+
+## Where the signs stood in the last plan (B-1047): the smoke counts its overlaps.
+var layout: LabelLayout
+
+
+## Where a tower's sign would stand before the layout moves it: its panel over the tower, or the badge on the screen
+## edge pointing to a tower off screen.
+class TowerSign:
+	extends RefCounted
+
+	var label: String
+	var font_size: int
+	var on_screen: bool
+	## The panel's anchor over the tower, or the point on the screen edge.
+	var at: Vector2
+	## Off screen: the way to the tower.
+	var dir: Vector2
+	## Everything the sign covers; empty when nothing is drawn.
+	var bounds: Rect2
+	## How far the layout moved it.
+	var offset: Vector2
+
+var _tower_signs: Dictionary[Tower, TowerSign] = {}
+var _book_spots: Dictionary[WordBook, Rect2] = {}
+var _store_spot: Rect2
 
 var _camera: Camera3D
 var _words: WordBooks
@@ -52,15 +85,14 @@ func _draw() -> void:
 	if _camera == null:
 		return
 	var screen := get_viewport_rect().size
+	plan(screen)
 
-	for book: WordBook in _words.all:
-		var at := _project(book.node.position + Vector3(0, 1.1, 0), screen)
-		if book.node.visible and _inside(at, screen, 0.0):
-			# Stored words stand close together: a smaller, paler label keeps them apart and marks them as kept.
-			if book.keep == WordBook.Keep.STORED:
-				_pill(at, short_label(book.data.word), 18, Color(0.95, 0.9, 0.75, 0.95), INK)
-			else:
-				_pill(at, short_label(book.data.word), 22, Color(UiKit.GOLD, 0.95), INK)
+	for book: WordBook in _book_spots:
+		# Stored words stand close together: a smaller, paler label keeps them apart and marks them as kept.
+		if book.keep == WordBook.Keep.STORED:
+			_pill_in(_book_spots[book], short_label(book.data.word), 18, Color(0.95, 0.9, 0.75, 0.95), INK)
+		else:
+			_pill_in(_book_spots[book], short_label(book.data.word), 22, Color(UiKit.GOLD, 0.95), INK)
 
 	for enemy: Enemy in _enemies.all:
 		var at := _project(enemy.node.position + Vector3(0, 2.1, 0), screen)
@@ -73,19 +105,18 @@ func _draw() -> void:
 				Color(0.4, 0.9, 0.3) if healthy else Color(0.95, 0.35, 0.25), Color.TRANSPARENT, 0, 4)
 
 	for tower: Tower in _towers.all:
-		_draw_tower(tower, screen)
+		if _tower_signs.has(tower):
+			_draw_tower(tower, _tower_signs[tower])
 
 	# How full the store is, on a sign over its tent (B-1621 AK 5); the HUD line repeats it while the tent is off screen.
-	var sign := store_sign()
-	if _inside(sign, screen, 0.0):
-		_pill(sign, _words.store.label(), 20, UiKit.NIGHT, Color(0.95, 0.9, 0.75))
+	if _store_spot.has_area():
+		_pill_in(_store_spot, _words.store.label(), 20, UiKit.NIGHT, Color(0.95, 0.9, 0.75))
 
 	# Every word in hand over his head, the newest on top (B-1623).
 	var head := _project(_hero.position + Vector3(0, 3.4, 0), screen)
 	if _inside(head, screen, 0.0):
 		for i: int in _hero.carried.size():
-			_pill(head - Vector2(0, 44 * i), _hero.carried[i].word, 26 if _hero.carried.size() == 1 else 22, UiKit.GOLD, INK,
-					Color.WHITE, 3)
+			_pill(head - Vector2(0, 44 * i), _hero.carried[i].word, _carried_size(), UiKit.GOLD, INK, Color.WHITE, 3)
 
 	_draw_aim(screen)
 	_draw_hud()
@@ -95,6 +126,72 @@ func _draw() -> void:
 	draw_circle(center, 95, Color(1, 1, 1, 0.12))
 	draw_arc(center, 95, 0, TAU, 48, Color(1, 1, 1, 0.35), 3, true)
 	draw_circle(center + _stick.vector * TouchStick.REACH, 40, Color(1, 1, 1, 0.45))
+
+
+## Decides where every sign stands this frame, before anything is drawn (B-1047, B-1626). The HUD, the buttons and the
+## hero - his body, his shots and carrying strength below him, the words over his head - are blocked; then the towers'
+## panels (the one he stands at first), the store's sign and the books' words take the nearest free spot in that order,
+## so a word on the ground gives way to a tower and never the other way round.
+func plan(screen: Vector2) -> LabelLayout:
+	layout = LabelLayout.new(Rect2(Vector2.ZERO, screen))
+	_tower_signs.clear()
+	_book_spots.clear()
+	_store_spot = Rect2()
+	layout.block(HUD)
+	layout.block(HUD_STORE)
+	for button: Rect2 in buttons:
+		layout.block(button)
+	var feet := _project(_hero.position, screen)
+	if _inside(feet, screen, 0.0):
+		layout.block(_hero_bounds(feet, screen))
+	var head := _project(_hero.position + Vector3(0, 3.4, 0), screen)
+	if _inside(head, screen, 0.0):
+		for i: int in _hero.carried.size():
+			layout.block(_pill_rect(head - Vector2(0, 44 * i), _hero.carried[i].word, _carried_size()))
+
+	var towers: Array[Tower] = _towers.all.duplicate()
+	towers.sort_custom(func(a: Tower, b: Tower) -> bool: return _tower_rank(a) < _tower_rank(b))
+	for tower: Tower in towers:
+		var sign := _tower_sign(tower, screen)
+		if sign.bounds.has_area():
+			sign.offset = layout.place(sign.bounds).position - sign.bounds.position
+			_tower_signs[tower] = sign
+
+	var tent := store_sign()
+	if _inside(tent, screen, 0.0):
+		_store_spot = layout.place(_pill_rect(tent, _words.store.label(), 20))
+
+	for book: WordBook in _words.all:
+		var at := _project(book.node.position + Vector3(0, 1.1, 0), screen)
+		if book.node.visible and _inside(at, screen, 0.0):
+			var font_size := 18 if book.keep == WordBook.Keep.STORED else 22
+			_book_spots[book] = layout.place(_pill_rect(at, short_label(book.data.word), font_size))
+	return layout
+
+
+## What the hero covers on the screen: his body and, below his feet, his shots and his carrying strength.
+func _hero_bounds(feet: Vector2, screen: Vector2) -> Rect2:
+	var top := _project(_hero.position + Vector3(0, HERO_HEIGHT, 0), screen).y
+	var shots := _hero.quiver.capacity() * 35.0 - 5.0
+	var strength := CarryStrength.most() * 24.0 - 6.0
+	var half := maxf(shots, strength) / 2 + 4
+	# The strength row ends 44 + 22 + 5 + 5 pixels below his feet (_draw_strength).
+	return Rect2(feet.x - half, minf(top, feet.y), half * 2, feet.y + 76 - minf(top, feet.y))
+
+
+## The order in which towers claim their spot: the chosen one, then the one the hero stands at, then the rest.
+func _tower_rank(tower: Tower) -> int:
+	if tower == chosen:
+		return 0
+	return 1 if _near(tower) else 2
+
+
+func _near(tower: Tower) -> bool:
+	return tower.pos.distance_to(_hero.ground) <= Balance.TOWER_REACH * 1.5
+
+
+func _carried_size() -> int:
+	return 26 if _hero.carried.size() == 1 else 22
 
 
 ## The hero's crossbow: his shots below his feet, the line where the bolt will fly while the right thumb aims, and
@@ -185,7 +282,7 @@ static func aim_hint(screen: Vector2) -> Vector2:
 
 ## The wave, the points, the castle's lives and the correct words.
 func _draw_hud() -> void:
-	var hud := Rect2(16, 14, 520, 64)
+	var hud := HUD
 	_box(hud, UiKit.NIGHT, Color(1, 1, 1, 0.25), 2, 18)
 	_text(Vector2(hud.position.x + 52, hud.get_center().y - 4), str(maxi(1, _enemies.waves.wave)), 30, Color.WHITE)
 	_text(Vector2(hud.position.x + 52, hud.get_center().y + 25), "Welle", 14, Color.WHITE, 0)
@@ -198,29 +295,70 @@ func _draw_hud() -> void:
 	_text(Vector2(hud.position.x + 474, hud.get_center().y - 4), str(_tally.correct), 30, Color.LIGHT_GREEN)
 	_text(Vector2(hud.position.x + 474, hud.get_center().y + 25), "Wörter", 14, Color.WHITE, 0)
 	# What the store holds, below the HUD: the words the child collected for later.
-	var store := Rect2(hud.position.x, hud.end.y + 8, 150, 40)
+	var store := HUD_STORE
 	_box(store, UiKit.NIGHT, Color(1, 1, 1, 0.25), 2, 14)
 	_text(store.get_center(), _words.store.label(), 20, Color(0.95, 0.9, 0.75))
 
 
-func _draw_tower(tower: Tower, screen: Vector2) -> void:
+## Where a tower's sign would stand, before the layout moves it.
+func _tower_sign(tower: Tower, screen: Vector2) -> TowerSign:
+	var sign := TowerSign.new()
+	var asking := tower.target != null
+	var is_chosen := tower == chosen
+	sign.label = "fertig"
+	# The full meaning only on the tower the hero stands at; the others show its short form, so a screen full of
+	# towers stays readable (wish of the father, 2026-11-28).
+	var near := _near(tower)
+	if asking:
+		sign.label = tower.target.prompt if is_chosen or near else short_label(tower.target.prompt)
+	# Above the weapon on the tower's top, so the panel does not hide it turning and shooting.
+	sign.at = _project(Geo.to3(tower.pos, 5.4), screen)
+	sign.on_screen = _inside(sign.at, screen, 40.0)
+	if sign.on_screen:
+		sign.font_size = 26 if is_chosen or near else 22
+		var panel := _panel(sign)
+		# The level badge sticks out 27 pixels up and left.
+		sign.bounds = panel.grow_individual(27, 27, 0, 0)
+		# The upgrade sign is wider than a short panel and bobs 4 pixels: it may stick out on both sides.
+		if asking and tower.level.upgrade_ready:
+			sign.bounds = sign.bounds.merge(_pill_rect(Vector2(panel.get_center().x, panel.position.y - 24),
+					UPGRADE_SIGN, 20).grow_individual(0, 4, 0, 4))
+		return sign
+	if not asking:
+		return sign
+	# Off screen: a badge on the edge points the way.
+	var mid := screen / 2
+	sign.dir = (sign.at - mid).normalized()
+	var inset := Vector2(70, 70)
+	var stretch := minf((mid.x - inset.x) / maxf(0.001, absf(sign.dir.x)), (mid.y - inset.y) / maxf(0.001, absf(sign.dir.y)))
+	sign.at = mid + sign.dir * stretch
+	sign.bounds = Rect2(sign.at - Vector2(34, 34), Vector2(68, 68)).merge(
+			_pill_rect(_edge_label_at(sign), short_label(sign.label), 18))
+	return sign
+
+
+## The panel over a tower on the screen, before the layout moves it.
+func _panel(sign: TowerSign) -> Rect2:
+	var width := maxf(130, _font.get_string_size(sign.label, HORIZONTAL_ALIGNMENT_LEFT, -1, sign.font_size).x + 34)
+	return Rect2(sign.at - Vector2(width / 2, 40), Vector2(width, 66))
+
+
+## Where the name stands beside a badge on the screen edge: below it on the top half, above it on the bottom half.
+static func _edge_label_at(sign: TowerSign) -> Vector2:
+	return sign.at + Vector2(0, -54 if sign.dir.y > 0 else 54)
+
+
+func _draw_tower(tower: Tower, sign: TowerSign) -> void:
 	var ammo := tower.ammo
 	var asking := tower.target != null
 	var low := asking and ammo.is_low()
 	var is_chosen := tower == chosen
 	var border := UiKit.GOLD if is_chosen else Color(1.0, 0.3, 0.25) if low else Color(1, 1, 1, 0.3)
-	var label := "fertig"
-	# The full meaning only on the tower the hero stands at; the others show its short form, so a screen full of
-	# towers stays readable (wish of the father, 2026-11-28).
-	var near := tower.pos.distance_to(_hero.ground) <= Balance.TOWER_REACH * 1.5
-	if asking:
-		label = tower.target.prompt if is_chosen or near else short_label(tower.target.prompt)
-	# Above the weapon on the tower's top, so the panel does not hide it turning and shooting.
-	var at := _project(Geo.to3(tower.pos, 5.4), screen)
-	if _inside(at, screen, 40.0):
-		var font_size := 26 if is_chosen or near else 22
-		var width := maxf(130, _font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 34)
-		var panel := Rect2(at - Vector2(width / 2, 40), Vector2(width, 66))
+	var label := sign.label
+	if sign.on_screen:
+		var font_size := sign.font_size
+		var panel := _panel(sign)
+		panel.position += sign.offset
 		var pulse := 1 + 0.06 * sin(clock * 8) if is_chosen else 1.0
 		panel = panel.grow((pulse - 1) * 40)
 		# The panel takes the rank's colour: night for wood, slate for stone, embers for the catapults.
@@ -254,17 +392,14 @@ func _draw_tower(tower: Tower, screen: Vector2) -> void:
 	if not asking:
 		return
 	# Off screen: a badge on the edge points the way, red when the tower is running dry.
-	var mid := screen / 2
-	var dir := (at - mid).normalized()
-	var inset := Vector2(70, 70)
-	var stretch := minf((mid.x - inset.x) / maxf(0.001, absf(dir.x)), (mid.y - inset.y) / maxf(0.001, absf(dir.y)))
-	var edge := mid + dir * stretch
+	var dir := sign.dir
+	var edge := sign.at + sign.offset
 	var tip := edge + dir * 46
 	var side := dir.orthogonal() * 16
 	draw_colored_polygon(PackedVector2Array([tip, edge + dir * 24 + side, edge + dir * 24 - side]), border)
 	_box(Rect2(edge - Vector2(34, 34), Vector2(68, 68)), Color(0.85, 0.2, 0.2, 0.92) if low else UiKit.NIGHT, border, 3, 34)
 	_text(edge, "∞" if ammo.unlimited else str(ammo.count), 26, _ammo_color(FULL_AMMO_BAR if ammo.unlimited else ammo.count))
-	_pill(edge + Vector2(0, -54 if dir.y > 0 else 54), short_label(label), 18, UiKit.NIGHT, Color.WHITE)
+	_pill(_edge_label_at(sign) + sign.offset, short_label(label), 18, UiKit.NIGHT, Color.WHITE)
 
 
 static func _ammo_color(ammo: int) -> Color:
@@ -314,7 +449,17 @@ func _text(center: Vector2, content: String, font_size: int, color: Color, outli
 ## A word on a rounded badge, centred on a point.
 func _pill(center: Vector2, content: String, font_size: int, fill: Color, text_color: Color,
 		border: Color = Color.TRANSPARENT, border_width: int = 0) -> void:
+	_pill_in(_pill_rect(center, content, font_size), content, font_size, fill, text_color, border, border_width)
+
+
+## The badge a word gets around [param center].
+func _pill_rect(center: Vector2, content: String, font_size: int) -> Rect2:
 	var width := _font.get_string_size(content, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 26
-	var rect := Rect2(center - Vector2(width / 2, font_size * 0.75 + 6), Vector2(width, font_size * 1.5 + 12))
+	return Rect2(center - Vector2(width / 2, font_size * 0.75 + 6), Vector2(width, font_size * 1.5 + 12))
+
+
+## A word on a rounded badge filling [param rect] (from [method _pill_rect], perhaps moved by the layout).
+func _pill_in(rect: Rect2, content: String, font_size: int, fill: Color, text_color: Color,
+		border: Color = Color.TRANSPARENT, border_width: int = 0) -> void:
 	_box(rect, fill, border, border_width, int(rect.size.y / 2))
-	_text(center, content, font_size, text_color, 0)
+	_text(rect.get_center(), content, font_size, text_color, 0)
