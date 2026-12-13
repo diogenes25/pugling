@@ -17,7 +17,7 @@ namespace Pugling.Agent.Creator;
 /// own (the tests of the other verbs) need not build one; the host always registers both.</remarks>
 public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, CreatorPipeline pipeline, ExamPlanner exams,
     PlanPlanner plans, UnitNotesFiller unitNotes, ImageRun images, PlanAssigner assigner, DaySummaryWriter? summaries = null,
-    IOptions<AgentOptions>? agentOptions = null)
+    IOptions<AgentOptions>? agentOptions = null, BuildPlanner? builds = null)
 {
     /// <summary>Today in the zone of the family's learning day, as the server reads it (B-1432).</summary>
     private DateOnly Today => (agentOptions?.Value ?? new AgentOptions()).Today(TimeProvider.System);
@@ -63,6 +63,28 @@ public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, 
     private async Task<int> AssignAsync(CommandLine command, CancellationToken ct)
     {
         var outcome = await assigner.RunAsync(AssignRequest.Parse(command), ct);
+        foreach (var line in outcome.Report()) Console.WriteLine(line);
+        return outcome.ExitCode;
+    }
+
+    /// <summary>
+    /// Easier prerequisites for a target exercise (B-703, <c>build --exercise-id &lt;id&gt;</c>). <c>--existing</c> links exercises
+    /// the unit already has, no language model; without it one Cloze per free level is generated (same flags as <c>create</c>:
+    /// <c>--child</c> or <c>--profile</c>, <c>--count</c>, <c>--interests</c>). Never creates a position or plan. Exit 0 when something
+    /// was linked or created, 1 when a level failed, 3 when no level was free or nothing fitted.
+    /// </summary>
+    private async Task<int> BuildAsync(CommandLine command, CancellationToken ct)
+    {
+        var planner = builds ?? throw new InvalidOperationException("No BuildPlanner registered.");
+        var request = BuildRequest.Parse(command);
+        BuildOutcome outcome;
+        if (request.Existing)
+            outcome = await planner.LinkExistingAsync(request, ct);
+        else
+        {
+            var template = await BuildRequestAsync(command, typeRequired: false, writes: true, ct);
+            outcome = await planner.GenerateAsync(request, template with { ItemCount = command.Int("count", 5) }, ct);
+        }
         foreach (var line in outcome.Report()) Console.WriteLine(line);
         return outcome.ExitCode;
     }
@@ -247,6 +269,8 @@ public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, 
                 return await FillAsync(command, ct);
             case "assign":
                 return await AssignAsync(command, ct);
+            case "build":
+                return await BuildAsync(command, ct);
             case "images":
                 return await ImagesAsync(command, ct);
             case "summary":
@@ -1170,6 +1194,9 @@ public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, 
                                    für ein Interesse. Gezeichnet vom Bild-Dienst (Images:Model, Schlüssel in
                                    Images:ApiKey); --dry-run zeigt die Prompts und die Kosten ohne Schlüssel.
                                    --max: höchstens so viele Wörter je Lauf (Standard 20))
+          pugling-creator build    --exercise-id <id> [--existing] [--dry-run] [--child <id> | --profile <id>] [--count <n>]
+                                   (leichtere Vorstufen zu einer Ziel-Übung; --existing verknüpft vorhandene Übungen der Unit ohne
+                                   Sprachmodell, sonst entsteht je freier Stufe ein Lückentext. Legt nie eine Position an. Exit 3: nichts frei)
           pugling-creator assign   --child <id> (--exercise-id <id> [--exercise-id <id> …] | --tag <name>)
                                    [--plan-id <id>] [--points <n>] [--goal-threshold <n>]
                                    [--cadence Daily|Weekly] [--kurze-liste] [--dry-run]

@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/agent, bereich/katalog, rolle/creator, rolle/supervisor]
+tags: [typ/story, status/in-arbeit, bereich/agent, bereich/katalog, rolle/creator, rolle/supervisor]
 aliases: [Vorstufen erzeugen, Agent-Verb build, Aufbau-Übungen per KI]
-status: geschaetzt
+status: in-arbeit
 prio: P1
 art: Wunsch
 groesse: M
@@ -12,7 +12,7 @@ quelle: B-536
 unverifiziert: false
 grund: ""
 ersetzt_durch: []
-wartet_auf: "Vater: Typ-Rangfolge build --existing; zweiter Lauf abbrechen oder ergänzen"
+wartet_auf: ""
 ---
 
 # B-703 · Der KI-Creator erzeugt zu einer Ziel-Übung leichtere Vorstufen
@@ -54,6 +54,10 @@ Entscheidung 1 ist die Rahmenentscheidung G, Entscheidung 3 die Rahmenentscheidu
 2. **Das Verb hat einen zweiten Modus ohne Sprachmodell (`build --existing`), der vorhandene leichtere Übungen derselben Unit mit `BuildTargetExerciseId` und `BuildLevel` an die Ziel-Übung hängt.** Begründung: Der Katalog enthält schon leichtere Übungen derselben Unit (Auswahl-Cloze), die nur nicht verknüpft sind; das entschärft die Modellqualität und hat keine Rollenfrage. Kosten: Die Auswahl der passenden Übungen nach Typ und Schwierigkeit ist eine Regel in C#, die falsche Treffer kennt; der Vater sieht sie im Editor (B-704). Verworfen: nur der Modell-Modus. Schließt aus: Vorstufen aus anderen Units – die User Story spricht vom Katalog, nicht von fremden Stoffen.
 3. **Der serverseitige Planer entscheidet den Tagesplan, nicht ein Sprachmodell (Rahmen A, führend B-681).** Der Tagesplan entsteht durch den Planer aus B-644 mit festen Regeln in C#; „Lehrer-Agent“ ist der Name dieses Planers gegenüber dem Kind, kein Modellaufruf. Der Konsolen-Agent (`Pugling.Agent.Creator`) bleibt das Werkzeug für Inhalte und entscheidet keine Pflicht. Begründung: Die Pflicht kostet Münzen und muss nachrechenbar und wiederholbar sein (B-644 Entscheidung 10); ein Agent mit Plan-Steuerung bräuchte außerdem ein eigenes Konto und einen Zugriff auf Kinder, den es nicht gibt (Eigentum läuft über `SupervisorLink`, `AuthAccess.cs:112`). Kosten: Der Planer ist nur so klug wie seine Regeln; ein unvorhergesehenes Muster bleibt unentdeckt, bis jemand eine Regel schreibt. Verworfen: ein Sprachmodell, das den Plan je Kind täglich selbst festlegt – nicht nachrechenbar und mit dem lokalen Modell ausfallgefährdet. Schließt aus: einen frei „erfundenen“ Plan je Kind, wie ihn der Satz „Lehrer-Agent erzeugt jeden Tag den Plan“ nahelegt; das Kind bekommt einen täglichen Plan nach seinem Lernstand, kein Modell-Ergebnis.
 4. **Das Verb `build` legt Vorstufen als Katalog-Übungen an und hängt sie per B-700 an die Ziel-Übung; es legt keine Position, keinen Plan und keine Zuweisung an.** Begründung: Rahmen G – die Übernahme in einen Plan bleibt eine menschliche Handlung. Kosten: Vorstufen sind angelegt, aber unsichtbar für das Kind, bis der Vater die Stufung einschaltet. Verworfen: das Verb schaltet die Stufung selbst ein. Schließt aus: ungeprüfte Modell-Aufgaben beim Kind (die User Story verlangt Prüfung vor dem Zuweisen).
+
+5. **Typ-Rangfolge von `build --existing` (Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten).** Leichter heißt niedrigerer Rang: Matching 1, Cloze 2, Grammar 3, Translation/Essay 4; Vokabel zählt als Ziel (Rang 3), wird aber nie verknüpft. Gewählt werden Übungen derselben Unit mit Schreibrecht, außerhalb jedes Wegs und mit niedrigerem Rang als die Ziel-Übung, nach (Rang, Id) auf die freien Stufen. Begründung: kleinste feste Regel, als Absicht beschriftet (der Katalog kennt keine Schwierigkeit). Kosten: grob – ein Grammar-Ziel bekommt bei fehlendem Cloze nichts, der Vater verknüpft von Hand. Verworfen: Schwierigkeit aus dem Inhalt schätzen. Schließt aus: Vokabellisten als Vorstufe (ein PUT würde ihre Items-Tabelle nicht mitnehmen).
+6. **Zweiter Lauf ergänzt nur freie Stufen, nie eine belegte; nichts frei = Exit 3 (dito, Empfehlung wie `assign`).** Begründung: der Server nähme eine zweite Vorstufe an und spielte die mit der kleinsten Id (`PlanPositionsController.PlayedAt`), die Dublette bliebe unsichtbar. Kosten: eine schlechte Vorstufe wird nicht vom Agenten ersetzt, der Vater löscht sie.
+7. **Modell-Modus erzeugt je freier Stufe einen Lückentext (Cloze).** Begründung: der einzige Typ, dessen Lösung C# aus `[Lösung]`-Markup selbst baut (B-460) und der die Stufen „erkennen / einsetzen mit Auswahl" abbildet. Kosten: Grammatik-Vorstufen als Freitext entstehen nicht.
 
 ## Akzeptanzkriterien
 
@@ -139,3 +143,4 @@ weil das Verb zwei Wege trägt (Modell und ohne Modell) und die Auswahlregel von
   eine Dublette bliebe also unsichtbar liegen. Empfehlungen: (1) Typ-Rangfolge Auswahl vor Cloze vor Freitext wie in
   der Schätzung; (2) ein zweiter Lauf ergänzt wie `assign` nur freie Stufen, nie eine zweite Vorstufe auf eine belegte
   Stufe, ist nichts frei: Exit 3. Protokoll: [pm-sitzung-2026-12-06-b](../pm-sitzung-2026-12-06-b.md).
+- **2026-12-14** — Nachtlauf D (Sonnet): Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Entscheidungen 5–7). Nachprüfung am Code: B-700 und die Aufbau-Position (B-848/B-849) stehen, `ExercisePayload` trägt `BuildLevel`/`BuildTargetExerciseId`. Gebaut: `BuildPlanner`, Verb `build`, `GenerationRequest.Build`. `BuildAgentTests` 5/5 grün (AK 1–5, Dublette, Bedienfehler Vorstufe-als-Ziel). Rote Proben: Verknüpfung im Payload entfernt → erwartet 1 rot, gemessen 1 (Modell-Test); freie Stufen nicht aus belegten gerechnet → erwartet 2 rot, gemessen 2 (Modell- und Zweiter-Lauf-Test). Ungemessen: Begrenzung auf die Unit des Ziels (`seriesUnitId`-Filter). Review und Rollengang siehe Commit.
