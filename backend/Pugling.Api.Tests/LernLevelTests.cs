@@ -154,25 +154,26 @@ public class LernLevelTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
 
     /// <summary>
     /// AK 2: met goals weigh 10, passed tests 25; a failed test counts nothing, a correction counts as the duty does
-    /// (B-768: passed after correction yes, failed after correction no). 2 goals + (2 passed + 1 corrected to passed) = 95,
-    /// still level 1; one goal more crosses into level 2 with 5 of 200. Red when a weight is wrong, a failed attempt counts
-    /// (120 → level 2 too early) or the correction is ignored either way.
+    /// (B-768: passed after correction yes, failed after correction no). 1 goal + (1 passed + 2 corrected to passed) = 85,
+    /// still level 1; two goals more cross into level 2 with 5 of 200. The four kinds of attempt differ in number, so each
+    /// wrong reading lands on another count: the stored flag alone gives 2 tests, flag or correction 4, every attempt 5.
+    /// Red as well when a weight is wrong.
     /// </summary>
     [Fact]
     public async Task Pflicht_Und_Test_Zaehlen_Mit_Ihren_Gewichten()
     {
         var kind = await NewChildAsync();
-        Seed(kind, goals: 2, passed: 2, failed: 1, passedAfterCorrection: 1, failedAfterCorrection: 1);
+        Seed(kind, goals: 1, passed: 1, failed: 1, passedAfterCorrection: 2, failedAfterCorrection: 1);
 
         var before = await LevelAsync(kind.Child, Mine);
-        Assert.Equal(2, Int(before, "goalsMet"));
+        Assert.Equal(1, Int(before, "goalsMet"));
         Assert.Equal(3, Int(before, "testsPassed"));
-        Assert.Equal(95, Int(before, "xp"));
+        Assert.Equal(85, Int(before, "xp"));
         Assert.Equal(1, Int(before, "level"));
-        Assert.Equal(95, Int(before, "xpIntoLevel"));
+        Assert.Equal(85, Int(before, "xpIntoLevel"));
 
-        // The new goal needs a period of its own: the seeded ones took yesterday and the day before.
-        Seed(kind, goals: 1, firstGoalDaysAgo: 3);
+        // The new goals need periods of their own: the seeded one took yesterday.
+        Seed(kind, goals: 2, firstGoalDaysAgo: 2);
         var after = await LevelAsync(kind.Child, Mine);
         Assert.Equal(105, Int(after, "xp"));
         Assert.Equal(2, Int(after, "level"));
