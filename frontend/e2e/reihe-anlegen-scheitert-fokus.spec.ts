@@ -32,7 +32,8 @@ test("scheitert „Reihe anlegen & wählen“, steht der Fokus im Namensfeld sta
   await anlegen.focus();
   await page.keyboard.press("Enter");
 
-  await expect(formular.getByText(/Probe|Server error|fehlgeschlagen/).first()).toBeVisible();
+  // `visible`: Probeklausur-Specs legen Reihen namens „Probe-Reihe …“ an, deren versteckte <option> das Muster sonst zuerst trifft.
+  await expect(formular.getByText(/Probe|Server error|fehlgeschlagen/).filter({ visible: true }).first()).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName))
     .toBe("tbnew-neue-reihe");
 });

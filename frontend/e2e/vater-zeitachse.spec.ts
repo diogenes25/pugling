@@ -24,7 +24,8 @@ test("Der Vater sieht die erfüllte Tagespflicht seines Kindes auf der Zeitachse
   const vater = { Authorization: `Bearer ${(await login.json()).token}` };
 
   const pin = "7" + String(Date.now() % 1000).padStart(3, "0");
-  const name = `Zeit ${RUN}`;
+  // Die Übersicht liefert die erste Seite nach Namen (100 Kinder); die geteilte E2E-DB trägt mehr – darum vorn einsortieren.
+  const name = `Aa-Zeit ${RUN}`;
   const childId = await postId(request, "/api/v1/supervisor/children", vater, { name, pin });
   const subjectId = await postId(request, "/api/v1/creator/subjects", vater, { name: `Zeitfach ${RUN}` });
   const seriesId = await postId(request, "/api/v1/creator/textbook-series", vater, { name: `Zeitreihe ${RUN}`, subjectId });
