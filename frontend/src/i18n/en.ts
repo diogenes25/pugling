@@ -119,6 +119,8 @@ export const en = {
       label: "Homework",
       question: "Have you done your homework?",
       due: "due {{date}}",
+      tickToday: "tick off today",
+      tickUntil: "tick off by {{date}}",
       morePhotos: "One more photo",
       photoN: "Photo {{n}}",
       photoNTooLarge: "Photo {{n}} – too large",

@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/training, rolle/supervisor, bereich/frontend]
+tags: [typ/story, status/abgenommen, bereich/training, rolle/supervisor, bereich/frontend]
 aliases: [Vater sieht erlassenen Hausaufgaben-Malus]
-status: idee
+status: abgenommen
 prio: P3
 art: Wunsch
 groesse: S
@@ -31,6 +31,11 @@ Kindes.
 Soll die Vater-Liste eine Hausaufgabe in der Pause als „offen – kein Malus (Pause)“ zeigen? Produktentscheidung (`Wunsch`),
 darum nicht autonom gegrillt.
 
+## Entscheidungen
+
+1. **Ja: die Vater-Liste zeigt in einer Pause „offen – kein Malus (Pause)“, der Einleitungstext nennt die Ausnahme.** Begründung: der Server bucht dort nie einen Malus, die Liste soll nichts anderes versprechen. Kosten: ein Zweig in `zustandText`; ein gebuchter Malus hat Vorrang.
+
 ## Verlauf
 
 - **2026-12-09** — angelegt aus dem Review im Nachtlauf c (🟢, ohne Zählung).
+- **2026-12-14** — Nachtlauf C: Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Gebaut, Test mit drei Fällen (Pause, normal, Pause+gebucht). `frontend-reviewer`: ohne Fund. Rote Probe: nicht gemessen (nur der Typ-Zweig; Fall 1 vergleicht den Text direkt). **abgenommen**.

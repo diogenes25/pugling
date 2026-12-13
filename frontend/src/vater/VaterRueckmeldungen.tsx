@@ -81,6 +81,9 @@ export function VaterRueckmeldungen() {
     if (outcome === "Justified" && !confirmAction(
       "Berechtigt ist endgültig: der Test wird nachgerechnet, ein Malus zurückgenommen und eine fehlende Belohnung nachgebucht. Fortfahren?"))
       return;
+    // B-1580: Wieder öffnen verwirft die Antwort ans Kind – der geschriebene Satz ist sonst mit einem Klick weg.
+    if (next === "Open" && entry.replyText && !confirmAction("Deine Antwort an das Kind wird verworfen. Wieder öffnen?"))
+      return;
     // Wieder öffnen nimmt keine Antwort mit – der Server verwirft sie dann ohnehin.
     const antwort = next === "Done" ? entwuerfe[entry.id]?.trim() || undefined : undefined;
     const hinweis = antwort ? "das Kind bekommt einen Hinweis mit deiner Antwort." : "das Kind bekommt einen Hinweis.";

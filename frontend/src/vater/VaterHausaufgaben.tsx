@@ -21,7 +21,10 @@ export function zustandText(h: Homework): string {
     case "Done": return "vom Kind erledigt (aus der Schule, ohne Münzen)";
     case "Submitted": return "abgegeben – wartet auf dich";
     case "Rework": return "zur Nacharbeit zurückgegeben";
-    default: return h.penaltyCharged ? `nicht abgegeben – Malus −${h.penaltyCoins} gebucht` : "offen";
+    default:
+      if (h.penaltyCharged) return `nicht abgegeben – Malus −${h.penaltyCoins} gebucht`;
+      // B-1590: Fällt die Frist in eine Pause, bucht der Server keinen Malus – die Liste verspricht ihn dann auch nicht.
+      return h.penaltyWaived ? "offen – kein Malus (Pause)" : "offen";
   }
 }
 
@@ -57,7 +60,7 @@ export function VaterHausaufgaben({ childId, subjects, aktiv = true }: {
         Dein Kind gibt eine Hausaufgabe mit einem bis fünf Fotos vom Heft ab. Ohne Abgabe bis zum Ende des Fälligkeitstags
         kostet sie den Malus; die Münzen gibt es, wenn du annimmst. Die Fotos sieht nur ihr beide – 30 Tage nach der
         Annahme löscht Pugling sie. Hausaufgaben aus der Schule bestätigt dein Kind mit „Ja, erledigt“ – ohne Foto, ohne
-        deine Annahme und ohne Münzen; der Malus bei Versäumnis bleibt.
+        deine Annahme und ohne Münzen; der Malus bei Versäumnis bleibt, außer die Frist liegt in einer Pause.
       </p>
       {/* Leerfall offen (B-534). `key`: `defaultOpen` gilt nur beim Einhängen – vor dem ersten Laden wüsste es nichts. */}
       <AddPanel key={liste.data === null ? "laedt" : "geladen"} label="Neue Hausaufgabe"

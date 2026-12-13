@@ -375,8 +375,8 @@ public class FeedbackReplyTests(PuglingWebAppFactory factory) : IClassFixture<Pu
 
     /// <summary>
     /// Decision of the build (brief): opening the feedback again drops the answer like the judgement - a later done would
-    /// otherwise hand the child an answer it has read once more. Red if reopening keeps the answer, or keeps it marked read
-    /// (the next answer would then be refused as already read).
+    /// otherwise hand the child an answer it has read once more. Red if reopening keeps the answer. Since B-1580 only the
+    /// author's UNREAD answer can be reopened away (see the two tests below).
     /// </summary>
     [Fact]
     public async Task Wieder_oeffnen_verwirft_die_Antwort()
@@ -384,7 +384,6 @@ public class FeedbackReplyTests(PuglingWebAppFactory factory) : IClassFixture<Pu
         var k = await KidAsync();
         var id = await AskAsync(k);
         await OkJsonAsync(await ReplyAsync(k.Father, id, "Zwei l."));
-        Assert.Equal(HttpStatusCode.NoContent, (await SeenAsync(k, id)).StatusCode);
 
         var reopened = await OkJsonAsync(await ReplyAsync(k.Father, id, null, "Open"));
 
@@ -396,6 +395,27 @@ public class FeedbackReplyTests(PuglingWebAppFactory factory) : IClassFixture<Pu
         // Done again: a new answer is a new one, not the one the child already read.
         await OkJsonAsync(await ReplyAsync(k.Father, id, "Ein l."));
         Assert.Equal("Ein l.", ReplyOf(await NoticeAsync(k.Child, k, id)));
+    }
+
+    /// <summary>
+    /// B-1580 (a): reopening is not a back door around "the first answer holds". Mother answers, the child reads it; the
+    /// father may not reopen - not even before the child has read it, since the answer is Mother's. Red if either call
+    /// returns 200 (measured before the fix: both did), or if the refusal changes the entry.
+    /// </summary>
+    [Fact]
+    public async Task Wieder_oeffnen_fremder_oder_gelesener_Antwort_wird_abgelehnt()
+    {
+        var k = await KidAsync();
+        var mother = await MotherAsync(k);
+        var id = await AskAsync(k);
+        await OkJsonAsync(await ReplyAsync(mother, id, "Zwei l."));
+
+        await AssertProblemAsync(await ReplyAsync(k.Father, id, null, "Open"), HttpStatusCode.Conflict, "feedback_replied");
+
+        Assert.Equal(HttpStatusCode.NoContent, (await SeenAsync(k, id)).StatusCode);
+        await AssertProblemAsync(await ReplyAsync(mother, id, null, "Open"), HttpStatusCode.Conflict, "feedback_replied");
+        var row = Row(id);
+        Assert.Equal((FeedbackStatus.Done, "Zwei l."), (row.Status, row.ReplyText));
     }
 
     /// <summary>

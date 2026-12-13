@@ -32,8 +32,8 @@ const hw = (over: Partial<Homework>): Homework => ({
 
 const bild = (name = "heft.jpg") => new File([new Uint8Array([1, 2, 3])], name, { type: "image/jpeg" });
 
-function zeige(rows: Homework[], onDone = vi.fn()) {
-  render(<AuthProvider><HausaufgabenAnzeige onDone={onDone} rows={rows} /></AuthProvider>);
+function zeige(rows: Homework[], onDone = vi.fn(), heute = "2026-12-04") {
+  render(<AuthProvider><HausaufgabenAnzeige onDone={onDone} rows={rows} heute={heute} /></AuthProvider>);
   return onDone;
 }
 
@@ -149,6 +149,20 @@ describe("Hausaufgaben-Karte", () => {
     // Rot, wenn das Fälligkeitsdatum fehlt – bei einer von Hand angelegten Aufgabe steht es sonst nirgends.
     zeige([hw({ id: 7, text: "S. 12", dueOn: "2026-12-04" })]);
     expect(screen.getByRole("region", { name: "Hausaufgaben" }).textContent).toMatch(/fällig 4\.12\./); // das Jahr steht nur außerhalb des laufenden Jahres (arcadeDatum)
+  });
+
+  it("B-1547: eine Schul-Zeile sagt „heute abhaken“ statt eines zweiten „fällig“ neben der Schulfrist im Text", () => {
+    // Rot, wenn das Schild der Schul-Zeile wieder „fällig 4.12.“ neben dem „fällig 09.12.“ des Textes zeigt, wenn die
+    // Handaufgabe (id 8) ihr „fällig“ verliert oder wenn eine künftige Schul-Frist (id 9) „heute“ behauptet.
+    zeige([hw({ id: 7, fromSchool: true, text: "Mathe: S.86 – fällig 09.12.", dueOn: "2026-12-04" }),
+      hw({ id: 8, text: "S. 12", dueOn: "2026-12-05" }), hw({ id: 9, fromSchool: true, dueOn: "2026-12-07" }),
+      hw({ id: 10, fromSchool: true, status: "Rework", dueOn: "2026-12-03" })]);
+    const zeilen = screen.getAllByRole("listitem").map((z) => z.textContent ?? "");
+    expect(zeilen[0]).toContain("heute abhaken");
+    expect(zeilen[0]).not.toMatch(/fällig 4\.12\./);
+    expect(zeilen[1]).toMatch(/fällig 5\.12\./);
+    expect(zeilen[2]).toContain("abhaken bis 7.12.");
+    expect(zeilen[3]).toContain("heute abhaken"); // überfällig (zurückgegeben) heißt auch „heute“, nicht „bis 3.12.“
   });
 
   it("B-1322 Fund 5: der Foto-Knopf zeigt den Tastaturfokus des versteckten Felds", () => {

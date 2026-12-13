@@ -51,7 +51,7 @@ describe("tagesplanText (B-1203 AK 3)", () => {
   it("nennt Planer-Aufgaben und gestrichene getrennt, ohne Plan einen Strich", () => {
     expect(tagesplanText(row("2026-11-30", 1))).toBe("–");
     expect(tagesplanText(row("2026-11-30", 1, { tasksPlanned: 1, tasksStruck: 0 }))).toBe("1 Aufgabe");
-    expect(tagesplanText(row("2026-11-30", 1, { tasksPlanned: 3, tasksStruck: 1 }))).toBe("3 Aufgaben, 1 von dir gestrichen");
+    expect(tagesplanText(row("2026-11-30", 1, { tasksPlanned: 3, tasksStruck: 1 }))).toBe("3 Aufgaben, 1 gestrichen");
   });
 });
 

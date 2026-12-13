@@ -242,7 +242,8 @@ public class ExerciseFeedbackService(PuglingDbContext db, PositionPlayService pl
     /// </summary>
     /// <remarks>
     /// The answer (B-586, decision 3): only with done, not blank, within <see cref="MaxTextLength"/>. The first answer holds
-    /// for every supervisor; only its author replaces it, and only until the child has read it.
+    /// for every supervisor; only its author replaces it, and only until the child has read it - reopening the entry (which drops the answer) is
+    /// held to the same two limits (B-1580).
     /// </remarks>
     public static (ApiError Error, string Detail)? CheckChange(ExerciseFeedback entry, FeedbackStatus status,
         FeedbackOutcome? outcome, string? reply, int? adultId)
@@ -261,6 +262,14 @@ public class ExerciseFeedbackService(PuglingDbContext db, PositionPlayService pl
                 return (ApiErrors.FeedbackReplied, "Another supervisor has already answered this feedback.");
             if (entry.ReplySeenAt is not null)
                 return (ApiErrors.FeedbackReplied, "The child has already read the answer, so it can no longer be replaced.");
+        }
+        // B-1580: reopening drops the answer, so it is a replacement by the back door - the same two limits apply.
+        if (status != FeedbackStatus.Done && entry.RepliedAt is not null)
+        {
+            if (entry.RepliedByAdultId != adultId)
+                return (ApiErrors.FeedbackReplied, "Another supervisor has already answered this feedback, so it cannot be reopened.");
+            if (entry.ReplySeenAt is not null)
+                return (ApiErrors.FeedbackReplied, "The child has already read the answer, so the feedback can no longer be reopened.");
         }
         if (entry.Outcome == FeedbackOutcome.Justified
             && (status != FeedbackStatus.Done || outcome is not (null or FeedbackOutcome.Justified)))

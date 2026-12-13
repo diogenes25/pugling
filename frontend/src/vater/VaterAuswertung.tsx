@@ -299,7 +299,7 @@ export function pflichtText(r: DailyEvaluation): string {
 export function tagesplanText(r: DailyEvaluation): string {
   if (r.tasksPlanned == null) return "–";
   const aufgaben = `${r.tasksPlanned} ${r.tasksPlanned === 1 ? "Aufgabe" : "Aufgaben"}`;
-  return r.tasksStruck ? `${aufgaben}, ${r.tasksStruck} von dir gestrichen` : aufgaben;
+  return r.tasksStruck ? `${aufgaben}, ${r.tasksStruck} gestrichen` : aufgaben;
 }
 
 /**
