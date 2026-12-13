@@ -7,7 +7,7 @@ import { vaterLogin } from "./helpers";
  * erwarten ist – dazu, solange die heutige Pflicht offen ist, was sie heute Nacht kostet.
  *
  * Die Familie kommt aus `MorningGlanceSeed` (Morgen-Vater, eigene Familie, #6/0004): ein vergangener Tag ist über die API nicht
- * spielbar. Beide Kinder haben seit drei Tagen eine Tagespflicht mit 5 Münzen Malus; „erfüllt“ hat gestern bestanden,
+ * spielbar. Alle Kinder haben seit drei Tagen eine Tagespflicht mit 5 Münzen Malus; „erfüllt“ hat gestern bestanden,
  * „verpasst“ nicht und schreibt in drei Tagen Englisch. In der E2E-Umgebung ist der Sonntag Pflichttag
  * (`LearningDay__SundayFree: false`), der letzte Pflichttag ist also immer gestern.
  */
@@ -38,4 +38,14 @@ test("Vater-Startseite am Morgen: gestern erfüllt und verpasst, Notenstufe, Cha
   expect(zeilen[1]).toContain("Notenstufe");
   await expect(verpasst.locator("p").nth(1)).toHaveAttribute("data-ton", "rot");
   expect(zeilen[2]).toContain("Englisch-Arbeit");
+});
+
+// B-1851: eine Arbeit in einem Fach, in dem das Kind keine Notenstufe hat (Friedrichs Mathe-Arbeit an der Kopie) – „noch keine Einschätzung“ steht genau einmal,
+// auf der Notenstufen-Zeile. Rot, wenn die Arbeitszeile es wiederholt.
+test("Vater-Startseite: Arbeit ohne Stufe nennt die fehlende Einschätzung einmal", async ({ page }) => {
+  await vaterLogin(page, { id: "6", pin: "0004" });
+  const karte = page.getByRole("list", { name: "Kinder heute" }).getByRole("group", { name: "Aa-Morgen ohne Stufe auf einen Blick" });
+  await expect(karte).toContainText("Mathe-Arbeit · in 3 Tagen");
+  await expect(karte).toContainText("Notenstufe: noch keine Einschätzung");
+  await expect(karte.getByText(/noch keine Einschätzung/)).toHaveCount(1);
 });

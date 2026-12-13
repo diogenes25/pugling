@@ -6,8 +6,8 @@ using Pugling.Api.Models;
 namespace Pugling.Api.Data;
 
 /// <summary>
-/// Test seam for the browser tests (B-748): a family of two children whose plan began three days ago - one met yesterday's
-/// duty, the other missed it. The API plays only today, so a past day's outcome cannot be reached through it. Runs only when
+/// Test seam for the browser tests (B-748): a family of three children whose plan began three days ago - one met yesterday's
+/// duty, two missed it, one of those with a class test in a subject it has no level in (B-1851). The API plays only today, so a past day's outcome cannot be reached through it. Runs only when
 /// the seed runs <b>and</b> <c>Seed:MorningGlance</c> is on, which only the Playwright configuration sets; the home server and
 /// the copy server never seed. An own family, so the start state of every other spec stays as it was.
 /// </summary>
@@ -25,6 +25,12 @@ public static class MorningGlanceSeed
     /// <summary>The child that missed yesterday's duty and has a class test ahead.</summary>
     public const string MissedChildName = "Aa-Morgen verpasst";
 
+    /// <summary>
+    /// A child with a class test in a subject it has no level in (B-1851): the card says "no estimate yet" once, on the level
+    /// line. The other two children's cards always have a level for their test, so they cannot show it.
+    /// </summary>
+    public const string NoLevelChildName = "Aa-Morgen ohne Stufe";
+
     /// <summary>The penalty of each child's daily duty, as the start page names it while today's goal is open.</summary>
     public const int PenaltyCoins = 5;
 
@@ -39,7 +45,8 @@ public static class MorningGlanceSeed
     {
         if (await db.Adults.AnyAsync(a => a.Email == AdultEmail, ct)) return;
         var englisch = await db.Subjects.FirstOrDefaultAsync(s => s.Name == "Englisch", ct);
-        if (englisch is null) return;
+        var mathe = await db.Subjects.FirstOrDefaultAsync(s => s.Name == "Mathe", ct);
+        if (englisch is null || mathe is null) return;
         var today = learningDay.Today;
         var start = today.AddDays(-3);
 
@@ -62,7 +69,8 @@ public static class MorningGlanceSeed
         await db.SaveChangesAsync(ct);
         var exerciseId = await VocabularyAsync(db, items, unit.Id, adult.Id, ct);
 
-        foreach (var (name, metYesterday) in new[] { (DoneChildName, true), (MissedChildName, false) })
+        foreach (var (name, metYesterday, testSubject) in new[]
+                 { (DoneChildName, true, (Subject?)null), (MissedChildName, false, englisch), (NoLevelChildName, false, mathe) })
         {
             var child = new Child { Name = name, BirthYear = 2014 };
             db.Children.Add(child);
@@ -112,12 +120,12 @@ public static class MorningGlanceSeed
                     Passed = true,
                 });
             }
-            else
+            if (testSubject is not null)
                 db.Klassenarbeiten.Add(new Klassenarbeit
                 {
                     ChildId = child.Id,
-                    SubjectId = englisch.Id,
-                    Title = "Englisch-Arbeit",
+                    SubjectId = testSubject.Id,
+                    Title = $"{testSubject.Name}-Arbeit",
                     ScheduledDate = today.AddDays(3),
                     Status = KlassenarbeitStatus.Planned,
                 });

@@ -75,8 +75,8 @@ describe("Morgenblick: letzter Pflichttag, Notenstufe, Chance (B-748)", () => {
   });
 
   // Entscheidung 3 und AK 4: die Chance steht als Wort auf der Notenstufen-Zeile (die Stufe ist ihre Quelle), Ampel als Wort
-  // und Form, nicht nur als Farbe; ohne Schätzung keine Zahl. Rot, wenn das Wort fehlt, die Arbeit ohne Schätzung schweigt
-  // oder eine geschätzte Arbeit die Note ein zweites Mal nennt.
+  // und Form, nicht nur als Farbe; ohne Schätzung keine Zahl. Rot, wenn das Wort fehlt oder eine geschätzte
+  // Arbeit die Note ein zweites Mal nennt.
   it("beschriftet die Chance mit Wort und Form auf der Notenstufe", () => {
     const test = { id: 1, title: "Latein", subjectName: "Latein", scheduledDate: "2026-12-01", daysUntil: 1, totalItems: null, secureItems: null };
     const latein = { subjectId: 1, subjectName: "Latein", level: 4 };
@@ -84,9 +84,18 @@ describe("Morgenblick: letzter Pflichttag, Notenstufe, Chance (B-748)", () => {
       .toBe("Notenstufe Latein: 4 · nächste Arbeit wackelig");
     expect(lernstandText({ ...latein, level: 2 }, { ...test, expectedGrade: 2, outlook: "Good", expectedGradeSource: "SubjectLevel" }))
       .toBe("Notenstufe Latein: 2 · nächste Arbeit gut");
-    expect(chanceText({ ...test, expectedGrade: 4, outlook: "Shaky", expectedGradeSource: "SubjectLevel" })).toBeNull();
-    expect(chanceText({ ...test, expectedGrade: null, outlook: null, expectedGradeSource: null })).toBe("noch keine Einschätzung");
+    expect(chanceText({ ...test, expectedGrade: 4, outlook: "Shaky", expectedGradeSource: "SubjectLevel" }, latein)).toBeNull();
     expect(new Set(Object.values(AUSSICHT).map((a) => a.symbol)).size).toBe(3);
+  });
+
+  // B-1851: „noch keine Einschätzung“ steht auf der Karte höchstens einmal. Rot, wenn die Arbeit ohne Stufe es ein zweites Mal
+  // sagt (Bedingung `level != null` fällt), oder wenn eine Arbeit ohne Fach neben der Stufe eines anderen Fachs schweigt.
+  it("nennt die fehlende Einschätzung an der Arbeit nur, wenn die Stufe-Zeile ein anderes Fach zeigt", () => {
+    const test = { id: 1, title: "Mathe", subjectName: null, scheduledDate: "2026-12-01", daysUntil: 1, totalItems: null, secureItems: null,
+      expectedGrade: null, outlook: null, expectedGradeSource: null };
+    expect(chanceText(test, null)).toBeNull();
+    expect(lernstandText(null, test)).toBe("Notenstufe: noch keine Einschätzung");
+    expect(chanceText(test, { subjectId: 1, subjectName: "Englisch", level: 3 })).toBe("noch keine Einschätzung");
   });
 
   // Die Zeitzone des Rechners entscheidet hier nichts: lokal (MEZ) und in CI (UTC) liest `new Date(iso)` denselben Tag. Der

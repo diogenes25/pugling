@@ -165,7 +165,7 @@ gemergten Läufe a–f liegt bei der Merge-Sitzung, hier nicht gesetzt.
 
 - **Was die eigenen Tore durchgelassen haben:** die doppelte „noch keine Einschätzung“ (B-1851) sah weder Vitest noch E2E noch der
   Frontend-Review – sie entstand **durch** die Review-Korrektur (Chance auf die Notenstufen-Zeile gezogen), der Zusatz an der
-  Arbeitszeile blieb stehen. Gefunden hat sie erst die echte Zeile an der Kopie (Arbeit aus WebUntis ohne Stufe), wie die
+  Arbeitszeile blieb stehen. Gefunden hat sie erst die echte Zeile an der Kopie (Mathe-Arbeit ohne Stufe), wie die
   pm-loop-Regel zu importierten Zeilen vorhersagt; die Seed-Kinder der E2E haben immer eine Stufe.
 - **Der eine Mechanismus (Vorschlag, nicht gelandet):** eine Vitest-Zusicherung „jede Zeile einer Karte ist verschieden in ihrem
   Hinweistext“ wäre zu speziell. Tragfähiger: der Seed `MorningGlanceSeed` bekommt ein drittes Kind mit einer Arbeit in einem Fach
@@ -187,3 +187,90 @@ gemergten Läufe a–f liegt bei der Merge-Sitzung, hier nicht gesetzt.
      Zeile dann schweigen, oder soll die Buchung ab Plan-Start greifen? (gleiche Wurzel wie B-1840)
   2. Der Vorwochen-Pfeil an der Notenstufe entfällt, weil es keine Stufen-Historie gibt. Lohnt eine Historie (eigene Story)?
   3. Ohne nächste Arbeit zeigt die Karte das Fach mit den meisten Pflicht-Positionen – passt das, oder lieber das schwächste Fach?
+
+## Runde 2 — Fragen an den Vater, entschieden im Auftrag des Nutzers
+
+Auftrag des Nutzers am 2026-12-13 im Dialog dieser Sitzung (wörtlich): „bau B-1851 gleich mit und Beantworte die Fragen an den
+Vater selber nach deinen eigenen Empfehlungen.“ Die drei Fragen aus dem Abschlussbericht, entschieden nach Empfehlung:
+
+1. **Ungespielter Plan: der Ist-Stand bleibt.** Die Vater-Zeile folgt weiter der Kinder-Anzeige (B-592 Entscheidung 3, B-1022), die
+   Buchung weiter dem Erst-Spiel-Tor (B-535). Begründung: Vater und Kind sehen dieselbe Zahl, und Kinder werden nie für einen Plan
+   bestraft, den sie nie geöffnet haben. Die Übertreibung trifft nur einen nie gestarteten Plan, und dort treibt sie den Start an.
+   Kosten: keine. Der Pin-Test `VaterMorgenblickTests.Ungespielter_Plan_Droht_Wie_Beim_Kind_Ohne_Buchung` hält das fest.
+2. **Keine Stufen-Historie, der Vorwochen-Pfeil entfällt.** Begründung: eine Historie wäre eine neue Tabelle mit Migration für einen
+   Pfeil, während die Probe-Note (B-1752) die Einschätzung ohnehin bald genauer macht. Ist B-1752 gebaut, wird das neu bewertet.
+   Kosten: keine.
+3. **Ohne nächste Arbeit bleibt das Fach mit der meisten Pflicht.** Begründung: das ist das Fach, an dem das Kind gerade arbeitet.
+   Das schwächste Fach machte die Karte dauerhaft rot über ein Fach, das gerade nicht dran ist. Kosten: keine.
+
+## Sprint 271 — B-1851
+
+**Sprint-Ziel:** Der Vater liest auf jeder Karte „noch keine Einschätzung“ höchstens einmal und weiß trotzdem bei jeder Arbeit,
+ob es eine Einschätzung gibt.
+**Umfang:** B-1851 (Auftrag des Nutzers, Größe XS, `frontend` plus E2E-Seed).
+
+### Entwickler-Brief
+
+- **Senke:** `chanceText` in `frontend/src/vater/blick.ts`, gelesen nur von `BlickZeilen` (`VaterDashboard.tsx`). Der Zusatz an der
+  Arbeitszeile erscheint künftig nur, wenn die Notenstufen-Zeile eine Stufe zeigt, die Arbeit aber keine Einschätzung hat. Das ist
+  genau der Fall, in dem die Arbeit **kein** Fach hat (`subjectId` leer) und die Stufe aus dem Fach mit der meisten Pflicht kommt
+  (`ChildrenGlanceService.LevelAsync`, Zweig ohne `testSubjectId`). Ohne Stufe sagt die Notenstufen-Zeile es schon.
+- **Nachbarn:** `lernstandText` (dieselbe Antwort ohne Stufe), der Kind-Hub liest `chanceText` nicht (grep), kein Backend-Leser.
+- **Seed:** `MorningGlanceSeed` bekommt ein drittes Kind mit einer Mathe-Arbeit und Englisch-Plan, damit die E2E die Import-Form
+  (Arbeit in einem Fach ohne Stufe) zählt: `toHaveCount(1)` (Retro-Vorschlag aus Sprint 270).
+- **Vorhergesagte Zeilen:** `blick.test.ts` (Fälle zu `chanceText`), `VaterDashboard.test.tsx` (Fixtur), die E2E-Spec.
+  Keine Route, kein Vertrag, keine Migration.
+
+### Iteration — umgesetzt
+
+- `chanceText(test, level)`: der Zusatz steht nur, wenn eine Stufe gezeigt wird, die Arbeit aber keine Einschätzung hat.
+  `BlickZeilen` reicht `blick.level` durch.
+- Der Seed `MorningGlanceSeed` hat ein drittes Kind „Aa-Morgen ohne Stufe“: Englisch-Plan, Mathe-Arbeit in 3 Tagen. Die E2E-Spec hat
+  einen zweiten Fall mit `toHaveCount(1)` (der Retro-Vorschlag aus Sprint 270, jetzt mit dem Auftrag gelandet).
+- **Verifikation:**
+  - Vitest `VaterDashboard`/`blick` 35/35 grün, `tsc -b` 0.
+  - E2E `vater-morgenblick.spec.ts` 2/2 grün. Rote Probe: ohne `level != null` fällt der neue Fall an `toHaveCount(1)` (2 statt 1);
+    in einem zweiten Probelauf fiel nur dieser Fall.
+  - Release-Suite 3623/3624: rot war `SchreibsperreFensterTests.Etappe_Hinzufuegen_Neben_Ziel_Loeschen_Endet_Nie_Im_500` (404 statt
+    201, 23 min Laufzeit unter Last). Allein ist die Klasse grün (11/11) → [B-1852](backlog/B-1852-schreibsperre-fenster-test-flackert-unter-last.md),
+    nicht im Revier. Die Seed-Änderung läuft in der Suite nicht.
+- **Mutanten** (Vitest, nach dem letzten Code-Edit; danach kamen nur Kommentare aus dem Review dazu):
+
+Gemessen an `4304ab06 + Arbeitsbaum geändert`, 2026-12-13 14:28.
+
+| Mutante | Stelle | erwartet | gemessen | Anmerkung |
+| --- | --- | --- | --- | --- |
+| F1 nichts droht -> keine Zeile | frontend/src/vater/blick.ts:140 | red | red | – |
+| F2 nur Vortag heisst Gestern | frontend/src/vater/blick.ts:101 | red | red | – |
+| F3 Pause neutral | frontend/src/vater/blick.ts:90 | red | red | – |
+| F4 ohne Schaetzung benannt | frontend/src/vater/blick.ts:131 | red | red | – |
+| F10 B-1851 nur bei fremder Stufe | frontend/src/vater/blick.ts:131 | red | red | – |
+| F11 B-1851 Stufe an die Arbeit gereicht | frontend/src/vater/VaterDashboard.tsx:201 | red | red | – |
+| F5 Ton der Tageszeile | frontend/src/vater/VaterDashboard.tsx:205 | red | red | – |
+| F6 Drohzeile gezeigt | frontend/src/vater/VaterDashboard.tsx:221 | red | red | – |
+| F8 Chance auf der Notenstufe | frontend/src/vater/blick.ts:114 | red | red | – |
+| F9 Ton der Notenstufe | frontend/src/vater/VaterDashboard.tsx:209 | red | red | – |
+| F7 Wort der Ampel | frontend/src/vater/blick.ts:120 | red | red | – |
+
+Grundlinie nach dem Zurückspielen: green.
+
+- **Review:** `frontend-reviewer` kein 🔴/🟡, vier 🟢 (Herkunft der Arbeit im Kommentar falsch als WebUntis benannt, dreimal
+  veraltetes „zwei Kinder“, die Story-Formulierung „ganz streichen“), alle nachgezogen. Zähler Sprint 271: 0.
+
+### Abnahme
+
+- **Vater (Rollengang an der Kopie, :5207, 375 px):** „Bei Friedrich steht jetzt nur einmal ‚noch keine Einschätzung‘, auf der
+  Notenstufe. Die Mathe-Arbeit steht darunter mit Datum, und die Karte ist kürzer.“ 283 px statt 303 px. **Abgenommen.**
+- **Sohn und Creator (Regressionszeugen):** kein Pfad von ihnen im Diff; die Suite ist grün bis auf B-1852 (allein grün).
+
+### Retrospektive Sprint 271
+
+Der Mechanismus aus der Retro von Sprint 270 ist gelandet: das Seed-Kind mit einer Arbeit ohne Stufe macht die Import-Form zu einem
+E2E-Fall. Neu durchgelassen hat nichts. Ungedeckt bleibt der Fall „Arbeit ohne Fach neben fremder Stufe“, den nur Vitest trägt. Der
+Seed kann ihn nicht ohne Weiteres bauen, weil die Stufe aus der Pflicht entsteht.
+
+### Nachtrag zum Abschlussbericht
+
+- **Zusätzlich abgenommen:** B-1851 (Sprint 271). Die drei Vater-Fragen sind im Auftrag des Nutzers entschieden (Runde 2), offen
+  ist keine mehr.
+- **Neue Story:** B-1852 (Schreibsperre-Fenster-Test flackert unter Last).

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, renderHook, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../lib/api";
@@ -172,6 +172,31 @@ describe("Morgenblick je Kind (B-748, B-592)", () => {
     const theodor = screen.getByRole("group", { name: "Theodor auf einen Blick" });
     expect(theodor.textContent).toContain("Gestern (Do 19.11.): Tagesmission geschafft");
     expect(theodor.textContent).toContain("Notenstufe: noch keine Einschätzung");
+  });
+
+  // B-1851: „noch keine Einschätzung“ steht je Karte höchstens einmal. Theodor bekommt eine Arbeit ohne Einschätzung: ohne Stufe
+  // sagt es nur die Notenstufen-Zeile (rot, wenn die Arbeitszeile es wiederholt); mit der Stufe eines anderen Fachs (Arbeit ohne
+  // Fach, WebUntis-Import) sagt es die Arbeitszeile (rot, wenn sie dann schweigt).
+  it("nennt die fehlende Einschätzung einmal", async () => {
+    vi.spyOn(api, "allActivations").mockResolvedValue({ items: [], total: 0 });
+    const mathe = { id: 9, title: "Mathe", subjectName: null, scheduledDate: "2026-11-23", daysUntil: 3, totalItems: null, secureItems: null,
+      expectedGrade: null, outlook: null, expectedGradeSource: null };
+    const mitArbeit = (level: unknown) => ({
+      ...blick, children: [blick.children[0], { ...blick.children[1], nextClassTest: mathe, level }],
+    }) as unknown as ChildrenGlance;
+    const zaehle = () => (screen.getByRole("group", { name: "Theodor auf einen Blick" }).textContent ?? "")
+      .split("noch keine Einschätzung").length - 1;
+
+    vi.spyOn(api, "childrenGlance").mockResolvedValue(mitArbeit(null));
+    await zeige();
+    expect(zaehle()).toBe(1);
+    cleanup();
+
+    vi.spyOn(api, "childrenGlance").mockResolvedValue(mitArbeit({ subjectId: 2, subjectName: "Englisch", level: 3 }));
+    await zeige();
+    expect(zaehle()).toBe(1);
+    expect(screen.getByRole("group", { name: "Theodor auf einen Blick" }).querySelectorAll("p")[2].textContent)
+      .toContain("noch keine Einschätzung");
   });
 
   // B-592 AK 2: die Drohung steht als Text, nur wenn etwas droht. Rot, wenn sie bei 0 erscheint oder die Woche fehlt.

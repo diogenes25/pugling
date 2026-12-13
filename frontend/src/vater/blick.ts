@@ -122,11 +122,13 @@ export const AUSSICHT: Record<NonNullable<NonNullable<ChildGlance["nextClassTest
 };
 
 /**
- * Die Chance auf die nächste Arbeit in deren eigener Zeile: nur, wo die Notenstufen-Zeile sie nicht schon trägt – ohne
- * Schätzung „noch keine Einschätzung“ (AK 5), sonst `null`. Keine Prozentzahl: kein Modell dahinter ist geeicht.
+ * Der Zusatz „noch keine Einschätzung“ an der Arbeitszeile (B-748 AK 5, B-1851): nur, wenn die Notenstufen-Zeile eine Stufe zeigt,
+ * die Arbeit aber keine Einschätzung hat. Das ist eine Arbeit ohne Fach (`subjectId` leer), deren Stufe aus einem anderen Fach kommt.
+ * Ohne Stufe sagt die Notenstufen-Zeile „noch keine Einschätzung“ schon, ein zweites Mal wäre Lärm. Keine Prozentzahl: kein
+ * Modell dahinter ist geeicht.
  */
-export function chanceText(test: NonNullable<ChildGlance["nextClassTest"]>): string | null {
-  return test.expectedGrade == null || test.outlook == null ? "noch keine Einschätzung" : null;
+export function chanceText(test: NonNullable<ChildGlance["nextClassTest"]>, level: ChildGlance["level"]): string | null {
+  return level != null && (test.expectedGrade == null || test.outlook == null) ? "noch keine Einschätzung" : null;
 }
 
 /**

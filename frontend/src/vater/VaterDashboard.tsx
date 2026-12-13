@@ -198,7 +198,7 @@ function BlickZeilen({ c, blick, heute }: { c: ChildDay; blick: ChildGlance; heu
   const ausgang = TAGESAUSGANG[blick.lastDutyDay.outcome];
   const test = blick.nextClassTest;
   const aussicht = test?.outlook ? AUSSICHT[test.outlook] : null;
-  const ohneSchaetzung = test ? chanceText(test) : null;
+  const ohneSchaetzung = test ? chanceText(test, blick.level) : null;
   const droht = drohtText(blick.duty);
   return (
     <div className="blick-zeilen" role="group" aria-label={`${c.name} auf einen Blick`}>
