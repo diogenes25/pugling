@@ -60,6 +60,9 @@ test("Lückentext im Tagestest am Handy: eine Zeile je Satz, kein Zoom-Feld", as
   await expect(page).toHaveURL(new RegExp(`/sohn/test/${positionId}$`));
 
   const prompt = page.locator(".cloze-prompt");
+  // B-1564: die Karte zeigt erst nur den Satz der gefragten Lücke; die Zeilen messen sich am aufgeklappten Text.
+  await expect(prompt).not.toContainText("2. Be,");
+  await page.getByRole("button", { name: "ganzen Text zeigen" }).click();
   await expect(prompt).toContainText("2. Be,");
 
   // 1. Je Satz eine Zeile: die Oberkante von „2.“ liegt unter der Unterkante von „1.“.

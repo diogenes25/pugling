@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/training, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/training, rolle/student]
 aliases: []
-status: geschaetzt
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: S
@@ -11,6 +11,7 @@ vertragsbruch: nein
 quelle: "Friedrich-Testdurchlauf 2026-12-08 (Kopie der DB, API-Seite)"
 grund: ""
 ersetzt_durch: []
+nachgeschaut: ""
 ---
 
 # B-1564 · Lückentext: den Gesamttext pro Gruppe zeigen, nicht bei jeder Lücke neu
@@ -106,3 +107,33 @@ Getroffen von Claude nach der jeweils vorgelegten Empfehlung; zur Nachprüfung d
 - **2026-12-12** — gegrillt **im Auftrag des Nutzers** (Delegation oben, wörtlich): Entscheidungen 1–4 nach der vorgelegten Empfehlung,
   Akzeptanzkriterien final.
 - **2026-12-12** — geschätzt: S, frontend, keine Migration, kein Vertragsbruch; Angriffsplan und Testweg oben.
+- **2026-12-13** — in-arbeit, Nachtlauf f, Sprint 260 (Branch `claude/nachtlauf-2026-12-13-f-2d86d8`, Protokoll
+  [pm-sitzung-2026-12-13-f](../pm-sitzung-2026-12-13-f.md)). Gebaut nach dem Angriffsplan: `ClozePrompt` mit `sentenceOnly`,
+  `hasClozeExcerpt` in `lib/cloze.ts`, `Lueckentext` in `Lektion.tsx` mit Knopf `play.wholeText`/`play.sentenceOnly` (de/en,
+  `useChromeT`), `TaskAnnouncer` sagt den Satz an (Signatur unverändert; `SohnProbe`/`SohnMischrunde` nicht angefasst).
+  Bestandstests nach Freigabe 13 vorher benannt und nachgezogen: `e2e/lueckentext-am-handy.spec.ts:63` (klappt jetzt erst
+  auf), `ClozePrompt.test.tsx:168` (Ansage-Erwartung; der alte Zwei-Satz-Fall steht als eigener Fall für AK 5).
+- **2026-12-13** — Rote Probe am Ausgangsbestand (`ClozePrompt.tsx`/`Lektion.tsx` auf `d9839bae`, neue Tests): erwartet 10 rot
+  (alle Fälle neuen Verhaltens), gemessen **10 rot / 26 grün von 36**; die grünen sind Wächter (Rückfall, Vater-Testmodus,
+  Ergebnisliste), belegt durch Mutanten. Mutanten-Probe (`mutant-probe.py`): **7 von 7 rot am benannten Fall** (M1 Ausschnitt
+  aus, M2 kein Zurücksetzen, M3 Schlüssel, M4 Knopf immer, M5 Ansage ganz, M6 Ausschnitt immer, M7 Knopf fest deutsch).
+- **2026-12-13** — Review `frontend-reviewer`: keine Blocker, Funde **1** Phantom-Knopf bei Leerraum am Ende
+  (`hasClozeExcerpt` verglich ungetrimmt), **2** „Mach's mir leichter“ klappte den Text zu (Schlüssel war das Kartenobjekt,
+  `SohnPractice` ersetzt die Karte beim Leichterschalten), **3** Knopf voll breit, **4** 📖 im Vorlesenamen – alle behoben
+  (Zähler Freigabe 3: **4**), dazu Kommentar an `clozeSentence` (zählt nicht). Fund „Abkürzungen“ am echten Bestand geprüft,
+  siehe nächste Zeile. Rote Probe der Behebungen: R1 (Trim), R3 (Schlüssel), R4 (aria-hidden) **3 von 3 rot**; R2
+  (`gapIndex`-Wache) blieb grün – äquivalent zum Trim, die Wache wurde gestrichen statt ungeprüft zu bleiben. Nachprüfung
+  `frontend-reviewer`: keine Funde (dazu geprüft: kein Bildschirm zeigt zwei verschiedene Karten mit gleichem Schlüssel
+  hintereinander; `MixedReviewService.cs:398` dedupliziert).
+- **2026-12-13** — Risiko „Abkürzungen“ lesend an einer Kopie der echten DB (`kopie-server.sh`, eigener Ordner, Port 5207):
+  43 Lückentexte, 345 Lücken, davon 341 mit kürzerem Ausschnitt; **0** Abkürzungen (`M.`, `Mme.`, `z. B.`, `etc.` …), **0**
+  Texte mit `$`. 25 heuristische Verdachtsstellen (kurzes Wort vor dem Punkt) einzeln gelesen: alle echte Satzenden („day.“,
+  „pas.“, „BD.“). Pos. 264 = Übung 185 (617 Zeichen, 16 Lücken) zerfällt in 15 Sätze à 27–53 Zeichen.
+- **2026-12-13** — Verifikation: Vitest **2085 von 2085** grün (179 Dateien), `tsc -b` und `npm run build` grün (ein
+  Frontend-Lint-Skript gibt es nicht). Rollengang als E2E (Freigabe 6, Ersatz: Lauf unbeaufsichtigt) am Handy-Viewport
+  375 × 812: `e2e/lueckentext-satz.spec.ts` – zwölf Lücken, sechs französische Sätze im Üben, jede Karte nur ihr Satz, Ansage
+  derselbe Satz, Knopf auf/zu, nächste Karte zugeklappt, nichts scrollt seitlich – plus `lueckentext-am-handy.spec.ts`:
+  **4 von 4** grün (Zeilen `ok 1`–`ok 4` gelesen, nicht der Exit-Code), nach den Review-Fixes erneut **4 von 4**. Commit
+  `8c8fdefc`. Danach in der Spec die Reihen-Sprache auf den echten Bestand gestellt (`fr`/`de`); dabei 60-s-Testfrist unter
+  Last überschritten (1,8 min, Runde fertig) → `test.setTimeout(180_000)`, Zähler Freigabe 3: **5 von 5**; erneut **ok 1**
+  (exit=1 nur vom Worker-Stopp nach dem Test, B-605). AK 1–6 belegt (Zuordnung im Protokoll). → **abgenommen**.

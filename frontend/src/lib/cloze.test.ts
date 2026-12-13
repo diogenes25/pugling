@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clozeSentence } from "./cloze";
+import { clozeSentence, hasClozeExcerpt } from "./cloze";
 
 describe("clozeSentence", () => {
   // Der Fall aus der Bonus-Auswertung: nummerierte Aufgaben ohne Satzpunkt – nur die Nummern trennen sie.
@@ -22,5 +22,26 @@ describe("clozeSentence", () => {
   it("bleibt beim ganzen Text, wenn die Lücke fehlt oder keine gefragt ist", () => {
     expect(clozeSentence("A {{1}}. B {{2}}.", 7)).toBe("A {{1}}. B {{2}}.");
     expect(clozeSentence("A {{1}}. B {{2}}.", null)).toBe("A {{1}}. B {{2}}.");
+  });
+});
+
+/*
+ * B-1564 – ob die Kinder-Karte einen Ausschnitt hat (und damit den Knopf „ganzen Text zeigen“). Je Fall die Änderung, die
+ * ihn rot macht.
+ */
+describe("hasClozeExcerpt", () => {
+  // Rot, wenn ein Mehr-Satz-Text keinen Ausschnitt meldete (die Karte zeigte wieder den ganzen Absatz ohne Knopf).
+  it("meldet einen Ausschnitt nur bei einem Mehr-Satz-Text mit der gefragten Lücke", () => {
+    expect(hasClozeExcerpt("Je {{1}} du pain. Tu {{2}} au cinéma.", 2)).toBe(true);
+    expect(hasClozeExcerpt("Je {{1}} et {{2}} du pain.", 2)).toBe(false);
+    expect(hasClozeExcerpt("Je {{1}} du pain. Tu {{2}} au cinéma.", 9)).toBe(false);
+  });
+
+  // Review-Fund 1. Rot, wenn Leerraum am Ende oder eine fehlende Lücke einen Knopf ins Leere erzeugt.
+  it("meldet keinen Ausschnitt für Leerraum am Ende oder ohne gefragte Lücke", () => {
+    expect(hasClozeExcerpt("Il pleut.\n", null)).toBe(false);
+    expect(hasClozeExcerpt("Je {{1}} du pain. ", 9)).toBe(false);
+    expect(hasClozeExcerpt("Je {{1}} du pain. ", 1)).toBe(false);
+    expect(hasClozeExcerpt(null, 1)).toBe(false);
   });
 });

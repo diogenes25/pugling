@@ -12,7 +12,7 @@ quelle: "Friedrich-Testdurchlauf 2026-12-08 (Kopie der DB, API-Seite)"
 unverifiziert: false
 grund: ""
 ersetzt_durch: []
-nachgeschaut: ""
+nachgeschaut: "2026-12-13"
 ---
 
 # B-1567 · Sitzung zeigt, wie viele Karten noch kommen, und dass falsche Karten wiederkommen
@@ -82,3 +82,4 @@ Angriffsplan: nur Frontend-Anzeige; falls `Total` nicht reicht, ist das eine Bac
   Karte eine Spaltenlücke), Testfall „falsche Antwort ohne Wiederholung schweigt“ (Mutante Z3 „Hinweis an jeder falschen
   Antwort“ vorher grün, jetzt rot), JSDoc in `e2e/helpers.ts`. Übrige Hinweise → [B-1570](B-1570-friedrich-sprint-restpunkte-aus-den-reviews.md).
   Mutanten Z1, Z2, Z3 rot. Suite `dotnet test Pugling.sln -c Release` 3446 grün (exit 0, an `5e6c952d`), Vitest 1885 grün (166 Dateien), `tsc -b` sauber, E2E `lernkarte-leichter`, `truhe`, `zwei-faecher` 3 passed. Commits `e6526b9a`, `5e6c952d`. **Abgenommen.** Protokoll [pm-sitzung-2026-12-09-a.md](../pm-sitzung-2026-12-09-a.md).
+- **2026-12-13** — nachgeschaut (Nachtlauf f, Retro Sprint 260, `frontend-reviewer` lesend, nur Frontend-Teil von `e6526b9a` + `5e6c952d`): sauber. AK 1 `SohnPractice.tsx:634` `cards.length - idx`, Test 3 → 2 → 1 und Einzahl; AK 2 Hinweis an `outcome.repeatsAtEnd` gebunden, Gegenfall getestet; AK 3 angehängte Karte gleich `Total − Cursor`, Wiedereinstieg über `sess.cursor`; `cardsLeft_one/_other` de/en. Kosmetik: der Balken weicht beim Anhängen zurück (kein AK).
