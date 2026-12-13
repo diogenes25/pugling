@@ -219,8 +219,16 @@ export function SohnPractice() {
     void api.heartbeat(planId, positionId, ending.id, secs, true)
       .catch(() => {})
       .then(() => api.endSession(planId, positionId, ending.id))
-      .then((s) => { if (beendet.current === ending.id) setBeute(s?.loot ?? null); refreshWallet(); })
-      .catch(() => { if (beendet.current === ending.id) setBeute(null); });
+      // Der lebende `session.current` ist der Wächter, nicht `beendet`: das bliebe nach „Jetzt abfragen“ auf der alten Id
+      // stehen, und eine späte Antwort der alten Runde landete im Bild der neuen.
+      .then((s) => { if (session.current?.id === ending.id) setBeute(s?.loot ?? null); refreshWallet(); })
+      .catch(() => {
+        // Scheiterte `end`, schließt sonst niemand die Sitzung: das Aufräumen übersprang sie, weil `beendet` sie schon trug.
+        if (beendet.current === ending.id) beendet.current = null;
+        if (session.current?.id === ending.id) setBeute(null);
+        // Die Runde ist inzwischen verlassen (das Aufräumen lief schon und sah `beendet`): einmal hier nachholen.
+        else void api.endSession(planId, positionId, ending.id).catch(() => {});
+      });
   }, [phase, planId, positionId, refreshWallet]);
 
   // B-420: solange das Blatt steht, gehört der Fokus dem „Weiter" – so trägt Enter das Kind weiter, und die Ansage der
@@ -566,20 +574,20 @@ export function SohnPractice() {
         <div className="vtitle win" role="heading" aria-level={1} ref={doneRef} tabIndex={-1}>{t("practice.roundDone")}</div>
         {/* B-1154: die Beute kommt vom Server (`end`). Die Ansicht als Kind bucht nichts – dort bleibt die Vorschau der
             Summe aus den Antworten, als „zählt nicht“ gekennzeichnet. */}
-        {ansicht ? (
+        {ansicht && (
           <>
             {introduced > 0 && <p className="sub" style={{ textAlign: "center" }}>{t("practice.introduced", { count: introduced })}</p>}
             <div className="reward">
               <div className="card">🪙<span style={{ color: "var(--gold)" }}>+{earned}</span><span className="sub">{zaehltNicht}</span></div>
             </div>
           </>
-        ) : beute === undefined ? (
-          <p className="sub" role="status">{t("beute.loading")}</p>
-        ) : beute === null ? (
-          <p className="sub" role="status">{t("beute.failed")}</p>
-        ) : (
-          <BeuteBild beute={beuteAusLoot(beute, introduced)} onChest={() => nav("/sohn")} />
         )}
+        {/* Stets gemountet: eine Live-Region, die erst mit dem Inhalt erscheint, sagt ihn nicht an. */}
+        <div role="status" aria-live="polite">
+          {ansicht ? null : beute === undefined ? <p className="sub">{t("beute.loading")}</p>
+            : beute === null ? <p className="sub">{t("beute.failed")}</p>
+            : <BeuteBild beute={beuteAusLoot(beute, introduced)} onChest={() => nav("/sohn")} />}
+        </div>
         {/* Genauigkeit nur aus Antworten, die der Server geprüft hat; gab es keine, fehlt die Kachel. Keine Zeit:
             eine Stoppuhr am Ende lädt zum Hetzen ein (Entscheidung 9). */}
         {geprueft.gesamt > 0 && (

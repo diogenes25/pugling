@@ -261,7 +261,7 @@ export function Ergebnis({ result, getippt, titleRef, onZurueck, skin, childId, 
         <Mascot skin={skin} mood={result.coinsAwarded > 0 ? "hyped" : "happy"} size={84} />
         <p className="sub">{ohneMuenzen ? grund : t("bonus.earned", { coins: result.coinsAwarded })}</p>
         {!ohneMuenzen && result.capReached && <p className="sub">{t("bonus.capCut")}</p>}
-        <TagesBeute coins={result.coinsAwarded} childId={childId} onChest={onChest} />
+        <TagesBeute coins={null} childId={childId} onChest={onChest} />
         <p className="sub mischrunde-deckel">
           {result.dailyCoinCap != null
             ? t("bonus.coinsToday", { coins: result.coinsToday, cap: result.dailyCoinCap })

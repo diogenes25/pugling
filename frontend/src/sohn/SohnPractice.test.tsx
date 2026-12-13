@@ -1072,6 +1072,43 @@ describe("SohnPractice, Rundenende nach dem Kennenlernen", () => {
 
     expect(endSession.mock.calls).toEqual([[3, 5, 11]]);
   });
+
+  // B-1154 (Review-Fund 5): rot, wenn ein gescheitertes `end` `beendet` stehen lässt – das Aufräumen überspränge die Sitzung,
+  // und niemand schlösse sie (erwartet 2 Aufrufe, gemessen 1).
+  it("schließt die Sitzung beim Verlassen nach, wenn end am Rundenende scheiterte", async () => {
+    endSession.mockRejectedValueOnce(new Error("Netz weg"));
+    cards.mockImplementationOnce(() => Promise.resolve([{ itemIndex: 0, prompt: "la gare", reveal: "der Bahnhof" } as PracticeCard]));
+    review.mockResolvedValueOnce(outcome(true, null));
+    const { unmount } = renderPractice();
+    fireEvent.click(await screen.findByRole("button", { name: de.sohn.practice.flip }));
+    fireEvent.click(screen.getByRole("button", { name: de.sohn.practice.knewIt }));
+    expect(await screen.findByText(de.sohn.beute.failed)).toBeTruthy();
+    unmount();
+    await act(async () => {});
+
+    expect(endSession.mock.calls).toEqual([[3, 5, 11], [3, 5, 11]]);
+  });
+
+  // B-1154 (Review-Fund 4): rot, wenn die späte Antwort der alten Runde im Bild der neuen landet (`+99` statt Ladehinweis).
+  it("zeigt die späte end-Antwort der alten Runde nicht im Bild der neuen", async () => {
+    let spaet: (v: unknown) => void = () => {};
+    endSession.mockReturnValueOnce(new Promise((res) => { spaet = res; }));
+    cards.mockImplementationOnce(() => Promise.resolve([shown(0, "la ville", true)]));
+    review.mockResolvedValue(outcome(false, null));
+    renderPractice();
+    fireEvent.click(await screen.findByRole("button", { name: de.sohn.practice.next }));
+    startSession.mockResolvedValueOnce({ id: 12, testable: true });
+    cards.mockImplementationOnce(() => Promise.resolve([shown(0, "la rue", false)]));
+    endSession.mockReturnValueOnce(new Promise(() => {})); // die neue Runde bleibt offen
+    fireEvent.click(await screen.findByRole("button", { name: de.sohn.practice.quizNow }));
+    await screen.findByText("la rue");
+    // Die späte Antwort kommt mitten in der neuen Runde – vor deren Rundenende, das `beendet` erst dann überschreibt.
+    await act(async () => { spaet({ id: 11, loot: { ...LOOT_10, coins: 99 } }); });
+    fireEvent.click(await screen.findByRole("button", { name: de.sohn.practice.next }));
+    expect(await screen.findByText(de.sohn.practice.roundDone)).toBeTruthy();
+
+    expect(screen.queryByText("+99")).toBeNull();
+  });
 });
 
 /**

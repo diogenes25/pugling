@@ -318,7 +318,7 @@ export function SohnBonusRun() {
           <Mascot skin={skin} mood={result.coinsAwarded > 0 ? "hyped" : "happy"} size={84} />
           <p className="sub">{result.coinsAwarded > 0 ? t("bonus.earned", { coins: result.coinsAwarded }) : t("bonus.noCoins")}</p>
           {result.capReached && <p className="sub">{t("bonus.capCut")}</p>}
-          <TagesBeute coins={result.coinsAwarded} childId={childId} onChest={() => nav("/sohn")} />
+          <TagesBeute coins={null} childId={childId} onChest={() => nav("/sohn")} />
           {next && next.repeatable && next.nextForm !== result.form && (
             // B-862: am vollen Deckel nennt die Vorschau nur die Form – ein Satz je Treffer zahlte dort nichts.
             <p className="sub">{t("bonus.nextHarder", {
