@@ -5,7 +5,7 @@ import { useAction } from "../lib/useAction";
 import { useAsync } from "../lib/useAsync";
 import { AssetThumb, MediaSearch } from "./MediaPickers";
 import type { MediaLinkResponse } from "../lib/types";
-import { ListenAusfall } from "../components/ListenAusfall";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 
 /*
  * Die zwei Ebenen der Bebilderung eines Wortes – bewusst in einer Datei, weil sie nur zusammen Sinn ergeben:
@@ -103,9 +103,9 @@ function MediaLinkEditor({ heading, hint, empty, word, load, deps, onLink, onUnl
     <div style={{ padding: "8px 0" }}>
       <h4 className="h-section" style={{ fontSize: "1rem" }}>{heading}</h4>
       <p className="muted" style={{ marginTop: 0, fontSize: 13 }}>{hint}</p>
-      <ListenAusfall was="Die verknüpften Bilder" fehler={links.error} laedt={links.loading} onRetry={links.reload} schluessel={JSON.stringify(deps)} />
+      <LadenOderAusfall abfrage={links} was="Die verknüpften Bilder" schluessel={JSON.stringify(deps)} />
 
-      {links.loading && links.data === null ? <div className="loading">Lade…</div> : (
+      {inhaltBereit(links) && (
         (links.data ?? []).length === 0
           ? <p className="muted">{empty}</p>
           : (

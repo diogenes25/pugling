@@ -88,6 +88,11 @@ test("Planbau: „Erneut suchen“ bleibt während der Wiederholung unter dem Fi
 
   await sucheVerzoegern(page, 2000);
   await wiederholenUndImFensterMessen(page);
+  // B-1744: im selben Fenster steht weder „Lade…“ noch „Keine Treffer“ neben dem Kasten. Als Momentaufnahme (`count`), nicht
+  // als `toHaveCount(0)`: das pollte, bis die verzögerte Antwort beides ohnehin abräumt, und wäre auch vor dem Fix grün.
+  expect(await page.locator(".loading").count(), "„Lade…“ neben dem Kasten").toBe(0);
+  expect(await page.getByText("Keine Treffer – Filter anpassen.").count(), "„Keine Treffer“ neben dem Kasten").toBe(0);
+  await expect(page.getByRole("button", { name: "Lädt…" })).toBeVisible();
 
   await expect(page.getByText(/\(\d+ Treffer\)/)).toBeVisible();
   await expect(page.getByText(/Die Übungssuche ist gescheitert/)).toHaveCount(0);

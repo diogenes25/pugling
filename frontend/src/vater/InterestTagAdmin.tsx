@@ -6,7 +6,7 @@ import { confirmAction } from "../lib/ui";
 import { useAction } from "../lib/useAction";
 import { useAsync } from "../lib/useAsync";
 import type { InterestFacet, InterestTagResponse, UpdateInterestTagDto } from "../lib/types";
-import { ListenAusfall } from "../components/ListenAusfall";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 
 /*
  * Das Schlagwort-Vokabular – die **eine** Taxonomie, aus der Bilder *und* Kinder schöpfen. Genau deshalb
@@ -61,8 +61,8 @@ export function InterestTagAdmin() {
           für ihn passiert dann scheinbar nichts (B-160). */}
       <StatusBanner message={action.message} style={{ marginTop: 0, marginBottom: 10 }} />
 
-      <ListenAusfall was="Die Stichwörter" fehler={tags.error} laedt={tags.loading} onRetry={tags.reload} schluessel={applied} />
-      {tags.loading && tags.data === null ? <div className="loading">Lade…</div> : (
+      <LadenOderAusfall abfrage={tags} was="Die Stichwörter" schluessel={applied} />
+      {inhaltBereit(tags) && (
         <div style={{ overflowX: "auto", marginTop: 8 }}>
           <table className="table">
             <thead>

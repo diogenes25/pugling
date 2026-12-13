@@ -21,6 +21,7 @@ import type {
   TextbookSeriesResponse,
 } from "../lib/types";
 import { ListenAusfall } from "../components/ListenAusfall";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 
 /** Anzeigename je Buchtyp; Lehrbuch ist der Regelfall und bleibt darum ohne Chip in der Unit-Zeile. */
 const BOOK_TYPE_LABEL: Record<BookType, string> = {
@@ -236,13 +237,13 @@ export function VaterLehrwerke() {
           <button type="submit" className="btn ghost small" style={{ width: "auto" }}>Suchen</button>
         </form>
 
-        <ListenAusfall was="Die Reihen" fehler={list.error} laedt={list.loading} onRetry={list.reload} schluessel={JSON.stringify([applied, subjectId, publisherId, schoolTypes, grade])} />
+        <LadenOderAusfall abfrage={list} was="Die Reihen" schluessel={JSON.stringify([applied, subjectId, publisherId, schoolTypes, grade])} />
         {/* Die Optionslisten der Formulare (B-172): scheitert einer dieser Abrufe, fehlt im
             Bearbeiten-Formular die Auswahl – ohne diese Zeilen war das nirgends zu sehen. Neben der
             Liste, nicht an ihrer Stelle: die Reihen sind ja da. */}
         <ListenAusfall was="Die Fächer" fehler={subjects.error} laedt={subjects.loading} onRetry={subjects.reload} />
         <ListenAusfall was="Die Verlage" fehler={publishers.error} laedt={publishers.loading} onRetry={publishers.reload} />
-        {list.loading && list.data === null ? <div className="loading">Lade…</div> : (
+        {inhaltBereit(list) && (
           <table className="table">
             <thead><tr><th>Reihe</th><th>Fach</th><th>Schulart</th><th>Band</th><th>Units</th><th /></tr></thead>
             <tbody>

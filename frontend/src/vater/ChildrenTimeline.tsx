@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
-import { ListenAusfall } from "../components/ListenAusfall";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 import { formatDate, heuteImLerntag } from "../lib/datum";
 import type { ChildPeriod, ChildrenOverview, OverviewGranularity } from "../lib/types";
 
@@ -50,6 +50,7 @@ export function ChildrenTimeline({ reloadToken = 0 }: { reloadToken?: number }) 
   const range = rangeFor(granularity, new Date(`${heuteImLerntag()}T12:00:00Z`));
   const overview = useAsync<ChildrenOverview>(
     () => api.childrenOverview({ ...range, granularity }), [granularity, range.from, range.to, reloadToken]);
+  const zeitachse = { ...overview, data: overview.stale ? null : overview.data };
 
   return (
     <section>
@@ -69,10 +70,10 @@ export function ChildrenTimeline({ reloadToken = 0 }: { reloadToken?: number }) 
       <p className="sub" style={{ margin: "6px 0 0" }}>
         Bonus am Nachtragstag gebucht: Ein nachgetragener Test zeigt seine Münzen am Tag des Nachtrags, nicht am Testtag.
       </p>
-      <ListenAusfall was="Die Zeitachse" fehler={overview.error} laedt={overview.loading} onRetry={overview.reload}
-        schluessel={granularity} />
-      {/* Ein Wechsel des Rasters lässt die alten Balken fallen – ohne diese Zeile stünde die Fläche bis zur Antwort leer (B-116). */}
-      {overview.loading && (overview.data === null || overview.stale) ? <div className="loading">Lade…</div> : (
+      {/* Ein Wechsel des Rasters lässt die alten Balken fallen – darum gelten Daten des vorigen Rasters der Senke als „noch keine“,
+          sonst stünde die Fläche bis zur Antwort leer (B-116). Die Senke hält den Kasten über „Erneut laden“ (B-1744). */}
+      <LadenOderAusfall abfrage={zeitachse} was="Die Zeitachse" schluessel={granularity} />
+      {inhaltBereit(zeitachse) && (
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {!overview.stale && overview.data?.children.map((c) => (
             <div key={c.childId} className="card">

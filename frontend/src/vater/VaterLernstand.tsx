@@ -12,10 +12,10 @@ import type {
 import { useAction } from "../lib/useAction";
 import { StatusBanner } from "../components/StatusBanner";
 import { ListenAusfall } from "../components/ListenAusfall";
+import { LadenOderAusfall, inhaltBereit, useInhaltBereit } from "../components/LadenOderAusfall";
 import { formatDate, formatDateTime } from "../lib/datum";
 import { MathText } from "../components/MathText";
 import { spokenMath } from "../lib/mathText";
-import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 
 /**
  * Der Lernstand eines Kindes **über alle Lehrpläne hinweg** – die Sicht, die der Positions-Report nicht
@@ -110,7 +110,8 @@ function WordList({ childId, onlyWeak, setOnlyWeak }: {
         Kandidaten für eine gezielte Wiederholungs-Übung.
       </p>
 
-      <ListenAusfall was="Die Vokabeln" fehler={words.error} laedt={words.loading} onRetry={() => { words.reload(); anyWord.reload(); }} schluessel={JSON.stringify([childId, onlyWeak, skip])} />
+      <LadenOderAusfall abfrage={{ ...words, reload: () => { words.reload(); anyWord.reload(); } }} was="Die Vokabeln"
+        schluessel={JSON.stringify([childId, onlyWeak, skip])} />
       {/* Scheitert nur die Zählung, wäre der Leerfall still neutral und nichts holte sie je nach (B-504). Ein Kasten genügt:
           scheitert die Liste, lädt ihr „Erneut laden" beide. Nur unter „nur schwache": ohne den Filter braucht der Leerfall
           die Zählung nicht, und der Kasten stünde widersprüchlich neben „Noch kein Lernstand" (B-509). */}
@@ -118,7 +119,7 @@ function WordList({ childId, onlyWeak, setOnlyWeak }: {
         <ListenAusfall was="Die Angaben zum Lernstand" fehler={anyWord.error} laedt={anyWord.loading}
           onRetry={anyWord.reload} schluessel={childId} />
       )}
-      {words.loading && words.data === null ? <div className="loading">Lade…</div> : (
+      {inhaltBereit(words) && (
         <div style={{ overflowX: "auto" }}>
           <table className="table">
             <thead><tr>
@@ -291,7 +292,8 @@ function WordDetail({ childId, vocabularyId }: { childId: number; vocabularyId: 
     () => api.childItemProgress(childId, { take: 500 }), [childId]);
   const [openItem, setOpenItem] = useState<number | null>(null);
 
-  if (!inhaltBereit(items)) {
+  const itemsBereit = useInhaltBereit(items, `${childId}|${vocabularyId}`);
+  if (!itemsBereit) {
     return <LadenOderAusfall abfrage={items} was="Die Vorkommen" platzhalter="Lade Vorkommen…" schluessel={`${childId}|${vocabularyId}`} />;
   }
   const loaded = items.data?.items ?? [];
@@ -347,7 +349,8 @@ function WordDetail({ childId, vocabularyId }: { childId: number; vocabularyId: 
 function ItemHistory({ childId, itemId }: { childId: number; itemId: number }) {
   const history = useAsync<Paged<ItemHistoryEntry>>(() => api.childItemHistory(childId, itemId), [childId, itemId]);
 
-  if (!inhaltBereit(history)) {
+  const historyBereit = useInhaltBereit(history, `${childId}|${itemId}`);
+  if (!historyBereit) {
     return <LadenOderAusfall abfrage={history} was="Die Einträge des Verlaufs" platzhalter="Lade Verlauf…" schluessel={`${childId}|${itemId}`} />;
   }
   const rows = history.data?.items ?? [];
@@ -380,8 +383,8 @@ function CatalogDrilldown({ childId }: { childId: number }) {
         Abgeleitet aus den Lehrplänen des Kindes. <span className="pill lime">aktiv</span> = über einen
         laufenden Plan zugewiesen; ohne Marke ist der Stoff nur noch Historie.
       </p>
-      <ListenAusfall was="Die Fächer" fehler={subjects.error} laedt={subjects.loading} onRetry={subjects.reload} schluessel={childId} />
-      {subjects.loading && subjects.data === null ? <div className="loading">Lade…</div> : (
+      <LadenOderAusfall abfrage={subjects} was="Die Fächer" schluessel={childId} />
+      {inhaltBereit(subjects) && (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {subjects.data?.map((s) => (
             <div key={s.subjectId} className="card" style={{ padding: "8px 12px" }}>
@@ -414,7 +417,8 @@ function SeriesUnits({ childId, subjectId }: { childId: number; subjectId: numbe
   const units = useAsync<SeriesUnitProgress[]>(() => api.childLearnSeriesUnits(childId, subjectId), [childId, subjectId]);
   const [open, setOpen] = useState<number | null>(null);
 
-  if (!inhaltBereit(units)) {
+  const unitsBereit = useInhaltBereit(units, `${childId}|${subjectId}`);
+  if (!unitsBereit) {
     return <LadenOderAusfall abfrage={units} was="Die Units" platzhalter="Lade Units…" schluessel={`${childId}|${subjectId}`} />;
   }
 
@@ -448,7 +452,8 @@ function Exercises({ childId, subjectId, seriesUnitId }: { childId: number; subj
     () => api.childLearnExercises(childId, subjectId, seriesUnitId), [childId, subjectId, seriesUnitId]);
   const [open, setOpen] = useState<number | null>(null);
 
-  if (!inhaltBereit(exercises)) {
+  const exercisesBereit = useInhaltBereit(exercises, `${childId}|${seriesUnitId}`);
+  if (!exercisesBereit) {
     return <LadenOderAusfall abfrage={exercises} was="Die Übungen" platzhalter="Lade Übungen…" schluessel={`${childId}|${seriesUnitId}`} />;
   }
 
@@ -484,7 +489,8 @@ function ExerciseItems({ childId, subjectId, seriesUnitId, exerciseId }: {
   const items = useAsync<ItemProgressResponse[]>(
     () => api.childLearnItems(childId, subjectId, seriesUnitId, exerciseId), [childId, subjectId, seriesUnitId, exerciseId]);
 
-  if (!inhaltBereit(items)) {
+  const itemsBereit = useInhaltBereit(items, `${childId}|${exerciseId}`);
+  if (!itemsBereit) {
     return <LadenOderAusfall abfrage={items} was="Die Wörter" platzhalter="Lade Wörter…" schluessel={`${childId}|${exerciseId}`} />;
   }
 

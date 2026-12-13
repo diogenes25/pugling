@@ -2,7 +2,7 @@ import { api } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
 import { CatalogAdmin } from "./CatalogAdmin";
 import type { SubjectResponse } from "../lib/types";
-import { ListenAusfall } from "../components/ListenAusfall";
+import { LadenOderAusfall } from "../components/LadenOderAusfall";
 
 /**
  * Der Katalog als eigener Bereich: **Fach → Art**. Übungen selbst hängen seit B-106 an einer
@@ -38,16 +38,17 @@ export function VaterKatalog() {
         Vätern. Neue anlegen darf jeder; umbenennen und löschen nur, wer das <strong>Fach</strong> oder
         die <strong>Art</strong> selbst angelegt hat – die mitgelieferten kannst du nur ergänzen.
       </p>
-      <ListenAusfall was="Die Fächer" fehler={subjects.error} laedt={subjects.loading} onRetry={subjects.reload} />
       {/*
         Der Platzhalter gilt nur fürs **erste** Laden. `onCatalogChanged` löst nach jeder Änderung ein
         `reload` aus, und das setzt `loading` erneut auf `true` (useAsync.ts:27) – würde `CatalogAdmin`
         dabei gegen „Lade…" getauscht, verlöre es beim Umbenennen sein eigenes `useState`: die Fach-Auswahl
-        springt auf „– wählen –" zurück und die Erfolgsmeldung erscheint nie. Darum bleibt es montiert.
+        springt auf „– wählen –" zurück und die Erfolgsmeldung erscheint nie. Darum bleibt es montiert,
+        sobald einmal Fächer da sind – auch wenn ein späteres Nachladen scheitert (darum `data !== null` und
+        nicht `inhaltBereit`). Die Senke hält den Kasten über „Erneut laden“ ohne „Lade…“ daneben, und vor
+        der ersten geglückten Ladung steht kein leerer Katalog neben dem Fehler (B-1744).
       */}
-      {subjects.loading && subjects.data === null
-        ? <div className="loading">Lade…</div>
-        : <CatalogAdmin subjects={subjects.data ?? []} onCatalogChanged={subjects.reload} />}
+      <LadenOderAusfall abfrage={subjects} was="Die Fächer" />
+      {subjects.data !== null && <CatalogAdmin subjects={subjects.data} onCatalogChanged={subjects.reload} />}
     </>
   );
 }

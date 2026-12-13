@@ -11,7 +11,7 @@ import { confirmAction } from "../lib/ui";
 import { useAction } from "../lib/useAction";
 import { useAsync } from "../lib/useAsync";
 import type { ClozeResponse, Gap, Paged } from "../lib/types";
-import { ListenAusfall } from "../components/ListenAusfall";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 
 /*
  * Der Lückentext-Store: Trägertexte als **Lerngrundlage**, analog zum Vokabel-Store und unabhängig von
@@ -87,8 +87,8 @@ export function ClozeTexts() {
         <button type="submit" className="btn ghost inline-btn" style={{ width: "auto" }}>Suchen</button>
       </form>
 
-      <ListenAusfall was="Die Lückentexte" fehler={list.error} laedt={list.loading} onRetry={list.reload} schluessel={JSON.stringify([applied, skip])} />
-      {list.loading && list.data === null ? <div className="loading">Lade…</div> : (
+      <LadenOderAusfall abfrage={list} was="Die Lückentexte" schluessel={JSON.stringify([applied, skip])} />
+      {inhaltBereit(list) && (
         <div style={{ overflowX: "auto", marginTop: 8 }}>
           <table className="table">
             <thead><tr><th>Titel</th><th>Sprachen</th><th>Text</th><th className="num">Lücken</th><th /></tr></thead>

@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { api } from "../lib/api";
 import { FieldLabel } from "../components/InfoHint";
-import { ListenAusfall } from "../components/ListenAusfall";
+import { LadenOderAusfall } from "../components/LadenOderAusfall";
 import { useAsync } from "../lib/useAsync";
 import type { ExerciseSummary, Paged } from "../lib/types";
 
@@ -45,8 +45,7 @@ export function BuildPathField({ selfId, seriesUnitId, level, targetId, onChange
   return (
     <div className="field" role="group" aria-labelledby={`${uid}-head`}>
       <FieldLabel id={`${uid}-head`} topic="exerciseBuildPath">Aufbau-Weg</FieldLabel>
-      <ListenAusfall was="Die Übungen dieser Unit" fehler={unit.error} laedt={unit.loading} onRetry={unit.reload} schluessel={seriesUnitId} />
-      {unit.loading && unit.data === null && <div className="loading">Lade…</div>}
+      <LadenOderAusfall abfrage={unit} was="Die Übungen dieser Unit" schluessel={seriesUnitId} />
       {/* Mehr Übungen als geladen: dann kann eine Vorstufe fehlen, die diese Übung zum Ziel macht – lieber sagen als
           eine Auswahl anbieten, die der Server ablehnt. */}
       {unit.data && unit.data.total > unit.data.items.length && (

@@ -1,6 +1,7 @@
 import { Pflicht } from "../components/Pflicht";
 import { StatusBanner } from "../components/StatusBanner";
 import { ListenAusfall } from "../components/ListenAusfall";
+import { LadenOderAusfall } from "../components/LadenOderAusfall";
 import { api } from "../lib/api";
 import { formatDate, formatDateTime } from "../lib/datum";
 import type { ChildResponse, DailyPlan } from "../lib/types";
@@ -120,9 +121,8 @@ export function TagesplanerSection({ child, onSaved }: { child: ChildResponse; o
               wie eine Pause – kein Malus, die Serie bleibt stehen.
             </p>
           )}
-          <ListenAusfall was="Die Tagespläne" fehler={plans.error} laedt={plans.loading} onRetry={plans.reload} schluessel={child.id} />
+          <LadenOderAusfall abfrage={plans} was="Die Tagespläne" schluessel={child.id} />
           <StatusBanner message={streichen.message} />
-          {plans.loading && planListe === null && <div className="loading">Lade…</div>}
           {planListe && planListe.length === 0 && (
             <p className="muted">Noch kein Plan – er entsteht an einem Lerntag ab 6 Uhr.</p>
           )}
