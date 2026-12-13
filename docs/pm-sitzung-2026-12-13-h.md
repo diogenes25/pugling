@@ -201,3 +201,14 @@ Wert **nicht** liefert.
      anbieten?
   4. Eine schon gestartete Arbeit, deren Fenster später auf 0 gesetzt wird, schließt auch von Hand gebundene Positionen
      (Semantik von B-758). Ist das gewollt?
+
+**Nachtrag 2026-12-13, im Auftrag des Nutzers entschieden** („Beantworte die Fragen an den Vater selber nach deinen
+eigenen Empfehlungen“; als Entscheidungen 7–10 in B-1694 eingetragen):
+
+1. **Ja, erst B-1860 bauen**, dann Rollengang und E2E, dann B-1694 abnehmen.
+2. **Bestätigt.** Lösen entfernt nur ein Ende ab heute. Vergangenes bleibt, abgerechnete Tage werden weder belastet noch
+   erlassen.
+3. **Nein, nur künftige Arbeiten.** Die Bindung an Vergangenes erledigen Skript und API. Im Web beendet „Taktung: keine“ eine
+   Pflicht. AK 6 ist entsprechend präzisiert.
+4. **Nein, nicht gewollt.** Eine von Hand gebundene Position soll ihrem Termin folgen, nicht dem Fenster. Das ist als
+   [B-1861](backlog/B-1861-gebundene-position-ueberlebt-fenster-null.md) abgelegt (Defekt, unverifiziert, erst reproduzieren).

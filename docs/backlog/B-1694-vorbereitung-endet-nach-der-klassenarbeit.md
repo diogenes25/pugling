@@ -85,6 +85,29 @@ Delegation des Nutzers im Dialog am 2026-12-12 (wörtlich in [B-1564](B-1564-lue
 6. **Keine Datenkorrektur nötig:** die Fälle vom 11.12. sind von Hand beendet (`scripts/tageslast-2026-12-11.ps1`). Die Skripte
    `friedrich-controle-…`/`theodor-englischarbeit-…` und `assign --class-test` setzen künftig das Feld (Folgearbeit an Skripten, kein AK).
 
+### Nachentscheidungen nach Sprint 280 (im Auftrag des Nutzers, 2026-12-13)
+
+Der Nutzer im Dialog am 2026-12-13: „Beantworte die Fragen an den Vater selber nach deinen eigenen Empfehlungen.“
+
+7. **Erst B-1860, dann Abnahme.** B-1860 wird als Nächstes gebaut (klein, nur Frontend). Danach laufen Rollengang und E2E, und
+   B-1694 wird abgenommen. Begründung: Die Auswahl zeigt sonst bei jeder benoteten Arbeit „keine“. Das ist genau die Lüge, die
+   das Formular vermeiden soll.
+8. **Lösen entfernt nur ein laufendes Ende.** `clearSourceKlassenarbeit` streicht ein Ende ab heute. Ein vergangenes Ende und
+   eine freigegebene Spanne bleiben stehen. Begründung: AK 1 („beendet nichts rückwirkend“) gilt in beide Richtungen. Abgerechnete
+   Tage werden weder neu belastet noch nachträglich erlassen. Bestätigt wird damit der gebaute Stand.
+9. **Die Auswahl bleibt bei künftigen Arbeiten** (Entscheidung 5 gilt weiter). Den Fall „Arbeit von gestern“ aus AK 6 erledigen
+   Skript und API, wie es die Altlasten vom 11.12. schon getan haben (Entscheidung 6). Wer im Web eine Pflicht beenden will, stellt
+   die Taktung auf „keine“. Begründung: Eine Bindung an Vergangenes ist eine Aufräum-Handlung, keine Vorbereitung. Die Liste
+   bliebe außerdem schlanker, und die gebundene Arbeit wird ohnehin weiter angezeigt (B-1860). **AK 6 präzisiert:** Im
+   Rollengang bindet der Vater im Web eine künftige Arbeit, an die Arbeit von gestern bindet er über die API. Genau so ist es
+   gebaut und in der E2E-Spec beschrieben.
+10. **Eine von Hand gebundene Position endet mit dem Tag ihrer Arbeit, nicht mit einer Fensteränderung.** Wird das Fenster einer
+    schon gestarteten Arbeit später auf 0 gesetzt, soll eine ausdrücklich gebundene Position trotzdem bis zum Vortag der Arbeit
+    laufen, so wie es Entscheidung 4 für Fenster 0 festlegt. Die Positionen, die der Start selbst angelegt hat, schließen weiter
+    nach B-758. Begründung: Das Fenster steuert, was die App anlegt. Was der Vater gebunden hat, folgt dem Termin. Da diese
+    Folgerung nur am Code gelesen und nicht nachgestellt ist, kommt sie als eigene Story
+    [B-1861](B-1861-gebundene-position-ueberlebt-fenster-null.md) (`unverifiziert`), nicht als Nacharbeit dieser Story.
+
 ## Akzeptanzkriterien
 
 1. `POST`/`PATCH …/positions` nehmen `sourceKlassenarbeitId`; `PositionResponse` zeigt Bezug und `dutyUntil`. Fremdes Kind oder fremdes
@@ -149,3 +172,5 @@ Delegation des Nutzers im Dialog am 2026-12-12 (wörtlich in [B-1564](B-1564-lue
   - Review-Fund 3 → `:537`, M26 rot.
   - Backend-Mutantenprobe (`mutant-probe.py`, Debug, nach der letzten Backend-Änderung), gemessen an
     `901b3c7a + Arbeitsbaum geändert`, 2026-12-13 13:41: **M1–M26 alle rot**, Grundlinie danach grün.
+- **2026-12-13** — Fragen 1–4 an den Vater im Auftrag des Nutzers entschieden (Entscheidungen 7–10). Neu ist
+  [B-1861](B-1861-gebundene-position-ueberlebt-fenster-null.md).
