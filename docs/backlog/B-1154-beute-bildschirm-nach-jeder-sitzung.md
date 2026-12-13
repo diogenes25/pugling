@@ -72,6 +72,12 @@ Delegation des Nutzers im Dialog am 2026-12-12 (wörtlich in [B-1564](B-1564-lue
 6. **Keine Abzüge im Beute-Bild.** Malus wird beim Öffnen der App verrechnet und gehört keiner Sitzung (B-1692 zeigt ihn); eine Kürzung
    durch den Tagesdeckel erscheint als Hinweis wie in der Mischrunde.
 7. **Kein XP/Level hier** – das ist [B-1156](B-1156-lern-level-mit-xp-balken.md).
+8. **Planweite Zielboni gehören der Runde, die sie auslöst** (Nachtlauf i, im Auftrag des Nutzers 2026-12-13): ein Bonus, der erst
+   beim Schließen einer späteren Runde fällig wird, steht in deren Beute. Begründung: das Bild zeigt, was *dieses* Schließen
+   gebracht hat; der Moment der Freude ist der, in dem der Bonus fällt. Kosten: keine (Ist-Stand).
+9. **Fortsetzung in zwei Sprints** (ebenso): zuerst die fünf Frontend-Review-Funde und der rote Wächter
+   `SchreibwegMessungTests` (Abfrage nach vergebener Truhe sparen), danach Mutantenprobe, Kopie-Probe, E2E und Rollengang.
+   Begründung: die Teilung, die die Schätzung schon erlaubt; jeder Sprint bleibt unter dem Zähler.
 
 ## Akzeptanzkriterien
 
@@ -112,3 +118,5 @@ Delegation des Nutzers im Dialog am 2026-12-12 (wörtlich in [B-1564](B-1564-lue
   fünf Frontend-Review-Funde und ein roter Wächter (`SchreibwegMessungTests`, 2 statt 1 Abfrage nach vergebener Truhe)
   **nicht**; Liste in `docs/pm-sitzung-2026-12-13-i.md`. Ungemessen: Mutantenprobe, E2E `beute.spec.ts`, Kopie-Probe.
   Bekannt: planweite Zielboni können unter der nächsten schließenden Runde landen (Review-Hinweis, bewusst so gelassen).
+- **2026-12-13** — Entscheidungen 8 und 9 im Auftrag des Nutzers („nach deinen eigenen Empfehlungen“) getroffen; Retro-Vorschlag
+  übernommen (`docs/nachtlauf.md`, Teilung L × beides).

@@ -139,3 +139,14 @@ Vitest gezielt 213/213 grün (vor dem Frontend-Review), tsc sauber.
 - **Retro-Vorschlag (nur Vorschlag):** eine L-Story mit fünf Rundenbildschirmen in einem Sprint sammelt Review-Funde
   quer über zwei Reviewer – für den Zähler wäre die in der Schätzung erlaubte Teilung (Server-Beute / Beute-Bild) als zwei
   Sprints der passende Schnitt gewesen. Vorschlag: bei `wo: beides` und Größe L im Nachtlauf standardmäßig teilen.
+
+## Nachtrag – Entscheidungen im Auftrag des Nutzers
+
+Der Nutzer hat mich angewiesen, die offenen Fragen „nach deinen eigenen Empfehlungen“ selbst zu beantworten:
+
+1. **Planweite Zielboni unter der nächsten schließenden Runde** (Review-Hinweis 🟢6): bleibt so – sie gehören der Runde, die
+   sie auslöst. Eingetragen als Entscheidung 8 in B-1154.
+2. **Wie geht B-1154 weiter?** In zwei Sprints: zuerst die fünf Frontend-Funde und der rote Wächter, dann die Messungen
+   (Mutanten, Kopie-Probe, E2E, Rollengang). Eingetragen als Entscheidung 9. Der Halt dieses Laufs bleibt bestehen; gebaut
+   wird erst in einem neuen Lauf.
+3. **Retro-Vorschlag** „L × beides im Nachtlauf teilen“: übernommen, als Satz in `docs/nachtlauf.md` (bei der XL-Regel).

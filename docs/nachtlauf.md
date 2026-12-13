@@ -52,6 +52,10 @@ Freigaben für diesen Lauf:
    nach dem bestehenden Teilen-Mechanismus (`docs/backlog/README.md` → „Teilen und
    Zusammenlegen") in kleinere Stories zerlegt, und dieses Teilen selbst ist eine zulässige
    Tätigkeit dieses Laufs.
+   Eine Story der Größe L mit `wo: beides` läuft im Nachtlauf als **zwei Sprints** (Server, dann
+   Oberfläche), wenn ihre Schätzung die Teilung erlaubt – jeder Sprint mit eigenem Review und
+   eigenem Zähler (Nachtlauf i vom 2026-12-13: ein Sprint über fünf Rundenbildschirme sammelte
+   3 + 5 Funde aus zwei Reviewern und endete bei 8).
 
 Zwei Auflagen, weil ich das am Morgen nachprüfen will und nicht glauben soll:
 4. „Kein Befund" gilt nur mit benanntem Prüfpunkt. Jede `nachgeschaut`-Zeile sagt, WAS
