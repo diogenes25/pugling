@@ -82,6 +82,81 @@ ausgewiesen. Strenger gelesen stünde der Zähler bei 4; auch dann greift die Ha
 
 ## Runde 2 — Re-Review / Abnahme
 
+**Zähler nach den Proben (Nachtrag zu Iteration 1).** 3 und 4: die E2-Mutante blieb im ersten Probenlauf grün, weil die
+Spec nur „Lern-Level 2!“ und mit dem wartenden `toHaveCount(0)` prüfte. Beide Spec-Korrekturen (jede Level-Feier, sofort
+gezählt) ändern Tests am Befund einer Probe → zählen. Stand vor dem Frontend-Review: **4**.
+
+**`pugling-reviewer`:** kein 🔴; 🟡1 Stichtag löscht die Quellzeilen → Frage [B-1880](backlog/B-1880-lern-level-ueber-den-stichtag.md),
+🟡2 Nachtrags-/Selbsttests zählen → Frage [B-1881](backlog/B-1881-nachtrags-tests-im-lern-level.md); beide dokumentiert,
+nicht entschieden (Freigabe 8). 🟢 Client-Test vergleicht jetzt mit dem Roh-JSON (ohne Zählung, Freigabe 10).
+
+**`frontend-reviewer`:** 🔴1 die Kopfzeile lief mit dem Level-Chip auf 375 px seitlich über. Gemessen mit Playwright an
+`index.css`: Dokumentbreite 436–454 px je nach Schrift und Münzstand, ohne Chip 375–386. Behoben (`.sohn-hud` umbricht,
+unter 420 px dichtere Chips): 360/375/393 px ohne Überlauf, bei üblichem Münzstand eine Zeile. Beleg
+`frontend/e2e/lern-level.spec.ts:110`. Rote Probe: ohne die CSS-Zeilen **402 > 375** an genau dieser Zeile; mit ihnen
+1 passed (2.4m). **Zähler 5.**
+🟡2–🟡5 bewusst nicht behoben, weil jede weitere Code-Behebung die Grenze von Freigabe 3 (> 5) risse und den ganzen Lauf
+beendete. Angelegt als Defekte:
+- [B-1882](backlog/B-1882-ansicht-als-kind-verbraucht-level-feier.md): Ansicht als Kind verbraucht die Feier.
+- [B-1883](backlog/B-1883-level-aufstieg-ohne-ansage.md): Aufstieg ohne Ansage.
+- [B-1884](backlog/B-1884-lern-level-karte-laden-oder-ausfall.md): Kind-Hub-Karte ohne `LadenOderAusfall`.
+- [B-1885](backlog/B-1885-level-balken-waechst-beim-laden-von-null.md): Balken wächst beim Laden von 0 %, dazu die 🟢 6–8.
+
+**Rollengang an der Kopie** (`kopie-server.sh … 5210`, nach dem letzten Edit gestartet, Migrationen eingespielt, per PID
+beendet):
+- **Sohn** (Friedrich, `auth/child`): `GET student/me/level` liefert Level 7, 2285 XP (185 von 700 im Level; 435 richtige
+  Antworten, 45 Pflichten, 56 Tests), genau die Zahlen der Vater-Sicht. Die Supervisor-Route weist ihn mit 403 ab.
+  Bildschirm-Durchgang mit Chip und Feier: die E2E `lern-level.spec.ts` gegen echtes UI und echten Server – 1 passed
+  (2.4m) nach dem letzten Edit. Darin: Level 1 → Runde → Level 2 mit den Serverzahlen, die Feier genau einmal, nach
+  erneutem Anmelden keine zweite, 375 px ohne Überlauf.
+- **Vater** (Adult 1): `GET supervisor/children/{id}/level` – **Theodor Level 6** (1563 XP: 163 richtige, 40 Pflichten,
+  40 Tests), **Friedrich Level 7** (2285 XP), Testjunge Level 6 (2032 XP). Ein fremdes Kind (2) ergibt 404. Die
+  Kind-Hub-Karte belegt `VaterKindUebersicht.test.tsx` (Vitest).
+- **Stichtag:** auf der Kopie steht `PlannerMode` bei allen Kindern auf `Off`, `PlannerSince` leer. Der Stichtag ist also
+  noch nicht gelaufen; schaltet der Vater auf „verbindlich“, fielen Theodor von 6 und Friedrich von 7 auf Level 1. Das
+  macht B-1880 dringlich, bevor der Planer scharf geht.
+- **Creator:** Regressionszeuge – kein Pfad der Creator-Ebene im Diff, Suite grün.
+
+**Ergebnis:** B-1156 bleibt **`in-arbeit`**, angehalten. Alle AK sind belegt (Mutantentabelle in der Story, E2E grün).
+Offen sind vier 🟡 des Frontend-Reviews (B-1882–B-1885), davon zwei sichtbar für Kind bzw. Vater, dazu die Fragen
+B-1880/B-1881. Eine Abnahme mit offenen Korrektheitsfunden wäre keine.
+
 ## Retrospektive
 
+**Nachschau:** keine – Sprint 300 ist der erste Sprint dieses Laufs, es gab keine vorher abgenommene Arbeit des Laufs.
+Index: `Nachgeschaut: 697 von 805 abgenommenen` (Skriptausgabe, INDEX.md nicht mitcommittet, um die anderen Spuren nicht
+zu kreuzen).
+
+**Was die eigenen Tore durchgelassen haben:** der Überlauf der Kopfzeile. Vitest rendert ohne Layout, die E2E lief im
+393-px-Viewport, und dort maß niemand die Breite. Die pm-loop-Regel „Block auf einer Startseite bei 375 px messen“
+(B-220) spricht von einem *Block*; einen Chip in der Kopfzeile habe ich nicht darunter gelesen. Dazu kam die E2-Mutante:
+eine wartende Zusicherung (`toHaveCount(0)`) war blind für eine kurz sichtbare Feier. Die Mutantenprobe fand das vor dem
+Review.
+
+**Vorschlag j1 (nicht gelandet, Freigabe 3):** ein Tor statt Prosa – eine E2E-Spec, die jede Sohn-Seite
+(Start, Pfad, Shop, Profil) bei 375 px öffnet und `document.documentElement.scrollWidth <= 375` zusichert, mit hohem
+Münzstand im Seed. Sie hätte den Fund vor dem Review rot gemacht. Ohne neue Spec käme die Regel als ein Satz in
+`frontend/CLAUDE.md` („Kopfzeile und Chips zählen als Block der Startseite“). Entscheidung beim Vater.
+
+**Bewusst ungedeckt:** die Breite bei Schriftgrößen-Zoom (OS-Einstellung) – der Umbruch fängt es ab, gemessen ist es nicht.
+
 ## Abschlussbericht
+
+- **Ergebnis:** B-1156 **angehalten auf `in-arbeit`** (`wartet_auf`: B-1882–B-1885 behoben oder vom Vater nachrangig
+  gestellt). Kein Halt nach Freigabe 3: der Zähler endete bei **5** (Grenze > 5).
+- **Branch:** `claude/nachtlauf-2026-12-13-j-dd90d8`, ungepusht, nicht gemergt; letzter Commit siehe `git log` (dieser
+  Protokoll-Commit folgt auf `50875c1c`).
+- **Tests (echte Zahlen):**
+  - `dotnet test Pugling.sln -c Release` aus dem Worktree: 3621/3621, exit 0, Ratsche `FullRunTouchedActions` 373.
+  - Vitest 2129/2129 (180 Dateien), `tsc -b` ok.
+  - E2E `lern-level.spec.ts`: 1 passed (Ports 5314/5184). Die volle E2E-Suite lief nicht.
+- **Migration:** keine.
+- **Neue Stories:**
+  - B-1880 (Frage), B-1881 (Frage)
+  - B-1882, B-1883, B-1884, B-1885 (Defekt)
+- **Fragen an den Vater:**
+  1. B-1880 – soll das Lern-Level den Stichtag überleben? Dringend, solange der Planer überall noch `Off` steht.
+  2. B-1881 – sollen Nachtrags- und Selbsttests im Level zählen? Das betrifft auch Missionen und Leiter.
+  3. Dürfen B-1882–B-1885 vor der Abnahme von B-1156 gebaut werden (nächster Lauf), oder nimmst du B-1156 mit offenen
+     🟡 ab?
+  4. Vorschlag j1: Breiten-Tor für die Sohn-Seiten bei 375 px.
