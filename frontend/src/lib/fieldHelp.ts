@@ -66,6 +66,12 @@ export const FIELD_HELP = {
       + "Auf der Plan-Seite steht hier beim Hinzufügen einer Übung deren Empfehlung; was du änderst, gilt "
       + "für diese eine Position. Der Assistent belegt den Wert stattdessen aus der gewählten Intensität vor.",
   },
+  vorbereitungAuf: {
+    title: "Vorbereitung auf eine Klassenarbeit",
+    text: "Bindet die Position an eine geplante Klassenarbeit des Kindes. Dann ist sie nur bis zum Tag vor der Arbeit "
+      + "Pflicht – als Tages- wie als Wochenziel – und folgt der Arbeit, wenn du den Termin verschiebst, sie absagst oder "
+      + "löschst. Die angebrochene letzte Woche kostet keinen Malus. „keine“ heißt: Pflicht ohne Enddatum.",
+  },
   penaltyCoins: {
     title: "Münz-Malus bei versäumter Pflicht",
     text: "🪙 Münzen, die abgezogen werden, wenn die Periode vorbei ist und das Ziel nicht erreicht wurde. "

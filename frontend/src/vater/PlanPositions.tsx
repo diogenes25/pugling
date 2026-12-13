@@ -15,13 +15,14 @@ import { MathText } from "../components/MathText";
 import { FieldLabel, InfoHint } from "../components/InfoHint";
 import { auswahlNachFilterwechsel, auswahlNachUmsortieren, NICHT_ZUWEISBAR_GRUND } from "./wizardSearch";
 import type {
-  CreatePositionDto, ExercisePreviewStage, ItemReport, LearningCheck, ExerciseSummary, GoalCadence, ItemScope, PositionReport, PositionResponse, Paged,
+  CreatePositionDto, ExercisePreviewStage, ItemReport, KlassenarbeitResponse, LearningCheck, ExerciseSummary, GoalCadence, ItemScope,
+  PositionReport, PositionResponse, Paged,
   PracticeOrder, ScoringTimeSlot, SubjectResponse, UpdatePositionDto,
 } from "../lib/types";
 import { ExerciseFilterBar, type ExerciseFilter } from "./ExerciseFilterBar";
 import { ratingSummary } from "./ExerciseRatingPanel";
 import { ExercisePreviewModal } from "./ExercisePreviewModal";
-import { formatDate } from "../lib/datum";
+import { formatDate, heuteImLerntag } from "../lib/datum";
 import { leiterText } from "./wizardFinish";
 import { aufbauStufeText, StartLevelField } from "./StartLevelField";
 
@@ -88,8 +89,24 @@ export const STAGE_DEFAULT_LABEL = "Standard der Übung";
 // Anzeigename der Typen aus dem Server-Manifest – eine dritte Kopie der Tabelle lief zwangsläufig
 // aus dem Takt (das UI kannte sechs Typen, der Server führt zwölf).
 
-export function PlanPositions({ planId }: { planId: number }) {
+/** Was die Plan-Seite über den Plan weiß: das Kind und das Fach, nach denen die Auswahl „Vorbereitung auf …“ filtert. */
+export interface PlanKontext { childId: number; subjectId: number | null }
+
+export function PlanPositions({ planId, plan }: { planId: number; plan?: PlanKontext }) {
   const positions = useAsync<PositionResponse[]>(() => api.positions(planId), [planId]);
+  /*
+   * B-1694: die Arbeiten des Kindes für die Auswahl „Vorbereitung auf …“. Ohne Plan-Kontext (Tests, die nur die
+   * Tabelle prüfen) gibt es die Auswahl nicht. Geladen wird **ohne** Statusfilter (B-1860): eine gebundene Arbeit, die
+   * inzwischen benotet oder abgesagt ist, muss als Option da sein, sonst zeigte das Formular „keine“. Welche Arbeiten
+   * neu wählbar sind, entscheidet `vorbereitungsAuswahl`. Eine Seite reicht: ein Kind hat nicht 500 Klassenarbeiten.
+   */
+  const arbeiten = useAsync<KlassenarbeitResponse[] | null>(
+    () => (plan ? api.classTests(plan.childId, { take: 500 }).then((r) => r.items) : Promise.resolve(null)),
+    [plan?.childId]);
+  // Jede Arbeit bringt ihr Kind mit (B-170): im Ladefenster nach einem Planwechsel stehen sonst die des vorigen Kindes da.
+  const vorbereitung = plan && arbeiten.data
+    ? { arbeiten: arbeiten.data.filter((k) => k.childId === plan.childId), subjectId: plan.subjectId }
+    : undefined;
   // **Eine** Aktion für die Zeilen: es lässt sich ohnehin nur eine Position auf einmal bearbeiten, und so steht
   // ihre Rückmeldung an einer Stelle statt in jeder Zeile. Das Hinzufügen hat seine eigene (siehe `AddPosition`).
   const action = useAction();
@@ -106,13 +123,16 @@ export function PlanPositions({ planId }: { planId: number }) {
           (`showPlaceholder`), sonst tauschte die Wiederholung den Ausfall gegen „Lade…" (B-216). */}
       <ListenAusfall was="Die Positionen des Plans" fehler={positions.error} laedt={positions.loading}
         onRetry={positions.reload} schluessel={planId} />
+      <ListenAusfall was="Die Klassenarbeiten des Kindes" fehler={arbeiten.error} laedt={arbeiten.loading}
+        onRetry={arbeiten.reload} schluessel={plan?.childId} />
       {positions.showPlaceholder ? <div className="loading">Lade Positionen…</div> : positions.data === null ? null : (
         <div style={{ overflowX: "auto", marginTop: 12 }}>
           <table className="table">
             <thead><tr><th>#</th><th>Übung</th><th>Ziel</th><th className="num">Punkte</th><th>Leitner</th><th>Aktionen</th></tr></thead>
             <tbody>
               {positions.data?.map((p) => (
-                <PositionRow key={p.id} planId={planId} pos={p} onChanged={positions.reload} action={action} />
+                <PositionRow key={p.id} planId={planId} pos={p} onChanged={positions.reload} action={action}
+                  vorbereitung={vorbereitung} />
               ))}
               {positions.data?.length === 0 && (
                 <tr><td colSpan={6} className="muted">Noch keine Übungen im Plan – füge unten eine aus dem Katalog hinzu.</td></tr>
@@ -128,7 +148,7 @@ export function PlanPositions({ planId }: { planId: number }) {
       {/* Bewusst kein Panel ohne Bestand: scheitert das Laden, bietet der ListenAusfall oben „Erneut laden" – ein Hinzufügen in einen Plan, dessen Inhalt unbekannt ist, wäre blind. */}
       {positions.data && (
         <AddPanel label="Übung aus dem Katalog" defaultOpen={positions.data.length === 0}>
-          <AddPosition planId={planId} onAdded={positions.reload} />
+          <AddPosition planId={planId} onAdded={positions.reload} vorbereitung={vorbereitung} />
         </AddPanel>
       )}
     </section>
@@ -215,6 +235,44 @@ export interface PositionSettings {
    * `null` = die Position hat noch keine (Anlegen).
    */
   timeSlotStored: ScoringTimeSlot[] | null;
+  /** B-1694: die Klassenarbeit, auf die die Position vorbereitet; `null` = keine, Pflicht ohne Ende. */
+  sourceKlassenarbeitId: number | null;
+  /** Der gespeicherte Bezug – nur, um „keine“ beim Bearbeiten als `clearSourceKlassenarbeit` zu senden (PATCH-`null` ließe ihn stehen). */
+  sourceKlassenarbeitStored: number | null;
+}
+
+/** Die Daten für die Auswahl „Vorbereitung auf …“ (B-1694): alle Arbeiten des Kindes (B-1860) und das Fach des Plans. */
+export interface VorbereitungsDaten { arbeiten: readonly KlassenarbeitResponse[]; subjectId: number | null }
+
+/*
+ * Die wählbaren Arbeiten (B-1694, Entscheidung 5): geplant, noch nicht geschrieben (ab heute im Lerntag) und im Fach des
+ * Plans – wo beide eines tragen, wie es der Server prüft. Die schon gebundene Arbeit bleibt wählbar, auch wenn sie vorbei
+ * ist, sonst zeigte die Auswahl beim Bearbeiten „keine“ und ein Speichern sähe aus wie ein Lösen.
+ */
+export function vorbereitungsAuswahl(daten: VorbereitungsDaten, gebunden: number | null, heute: string): KlassenarbeitResponse[] {
+  return daten.arbeiten
+    .filter((k) => k.id === gebunden || (k.status === "Planned" && k.scheduledDate > heute
+      && (k.subjectId == null || daten.subjectId == null || k.subjectId === daten.subjectId)))
+    .slice().sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate) || a.id - b.id);
+}
+
+/** Die Option einer Arbeit: Titel und Datum, damit zwei gleich benannte Arbeiten unterscheidbar sind. */
+export const arbeitText = (k: Pick<KlassenarbeitResponse, "title" | "scheduledDate">) => `${k.title} am ${formatDate(k.scheduledDate)}`;
+
+const NICHT_MEHR_GEPLANT: Partial<Record<KlassenarbeitResponse["status"], string>> = { Written: "geschrieben", Cancelled: "abgesagt" };
+
+/**
+ * Der Text einer Option. Eine gebundene Arbeit, die nicht mehr geplant ist (B-1860), sagt es, damit der Vater sieht,
+ * warum dort keine neue Wahl entsteht.
+ */
+export function optionsText(k: Pick<KlassenarbeitResponse, "title" | "scheduledDate" | "status">): string {
+  const zustand = NICHT_MEHR_GEPLANT[k.status];
+  return zustand ? `${arbeitText(k)} (${zustand})` : arbeitText(k);
+}
+
+/** Die Anzeige an der Position (B-1694): bis wann sie Pflicht ist – nur, wo ein Ende gesetzt ist. */
+export function pflichtBisText(pos: Pick<PositionResponse, "dutyUntil">): string | null {
+  return pos.dutyUntil ? `Pflicht bis ${formatDate(pos.dutyUntil)}` : null;
 }
 
 /** Vorgabename, wenn das Fenster hier im Formular entsteht – der Server nutzt ihn nur zur Lesbarkeit. */
@@ -322,6 +380,7 @@ export function defaultSettings(): PositionSettings {
     stage: "", stageStored: null, itemCountStored: null, goalThresholdStored: null, scope: "All", speedThresholdSeconds: "", speedBonusPoints: "",
     // Kein Fenster: eine Tageszeit ist eine Aussage über den Familienalltag, kein Vorschlag der Übung.
     timeSlotStart: "", timeSlotEnd: "", timeSlotMultiplier: "", timeSlotName: "", timeSlotStored: null,
+    sourceKlassenarbeitId: null, sourceKlassenarbeitStored: null,
   };
 }
 
@@ -359,6 +418,8 @@ export function settingsFrom(pos: PositionResponse): PositionSettings {
     timeSlotMultiplier: pos.timeSlots?.[0]?.multiplier?.toString() ?? "",
     timeSlotName: pos.timeSlots?.[0]?.name ?? "",
     timeSlotStored: pos.timeSlots ?? null,
+    sourceKlassenarbeitId: pos.sourceKlassenarbeitId ?? null,
+    sourceKlassenarbeitStored: pos.sourceKlassenarbeitId ?? null,
   };
 }
 
@@ -408,6 +469,7 @@ export function settingsToDto(s: PositionSettings): Omit<CreatePositionDto, "exe
     speedThresholdSeconds: numOrNull(s.speedThresholdSeconds),
     speedBonusPoints: numOrNull(s.speedBonusPoints),
     timeSlots: timeSlotOf(s),
+    sourceKlassenarbeitId: s.sourceKlassenarbeitId,
   };
 }
 
@@ -426,6 +488,8 @@ export function settingsToUpdateDto(s: PositionSettings): UpdatePositionDto {
     // B-547: geleerte Felder kommen nur über den Schalter auf „alle Inhalte" bzw. „Standard" zurück.
     clearItemCount: s.itemCount.trim() === "" && s.itemCountStored !== null,
     clearGoalThreshold: s.goalThreshold.trim() === "" && s.goalThresholdStored !== null,
+    // B-1694: „keine“ löst den Bezug nur über den Schalter.
+    clearSourceKlassenarbeit: s.sourceKlassenarbeitId === null && s.sourceKlassenarbeitStored !== null,
   };
 }
 
@@ -440,8 +504,10 @@ function kannNacharbeit(types: ReturnType<typeof useExerciseTypes>, type: string
   return types.byType.get(type)?.capabilities.includes("remediation") ?? false;
 }
 
-function PositionFields({ value, onChange, stages, nacharbeit = false, staged = false }: {
+function PositionFields({ value, onChange, stages, nacharbeit = false, staged = false, vorbereitung }: {
   value: PositionSettings; onChange: (next: PositionSettings) => void; stages: readonly ExercisePreviewStage[];
+  /** B-1694: die Arbeiten für „Vorbereitung auf …“; ohne sie (noch nicht geladen, kein Plan-Kontext) kein Feld. */
+  vorbereitung?: VorbereitungsDaten;
   /** B-635: Der Typ kann leichter geschaltet werden (Manifest-Fähigkeit „remediation“) – nur dann gibt es den Schalter. */
   nacharbeit?: boolean;
   /** B-841: Die Position steht auf einem Aufbau-Weg – kein Tages- oder Wochenziel. */
@@ -455,6 +521,7 @@ function PositionFields({ value, onChange, stages, nacharbeit = false, staged = 
    * Offen startet er nur, wenn schon eines gespeichert ist.
    */
   const [slotOpen, setSlotOpen] = useState(() => hasTimeSlot(value));
+  const auswahl = vorbereitung ? vorbereitungsAuswahl(vorbereitung, value.sourceKlassenarbeitId, heuteImLerntag()) : [];
 
   return (
     <div className="row" style={{ gap: 12, alignItems: "flex-end", flexWrap: "wrap" }}>
@@ -465,6 +532,17 @@ function PositionFields({ value, onChange, stages, nacharbeit = false, staged = 
           {cadencesFor(value.remediation, staged).map((c) => <option key={c} value={c}>{CADENCE_LABEL[c]}</option>)}
         </select>
       </div>
+      {vorbereitung && (
+        <div className="field" style={{ maxWidth: 260 }}>
+          <FieldLabel htmlFor={`${uid}-vorbereitung`} topic="vorbereitungAuf">Vorbereitung auf …</FieldLabel>
+          <select id={`${uid}-vorbereitung`} aria-label="Vorbereitung auf Klassenarbeit"
+            value={value.sourceKlassenarbeitId ?? ""}
+            onChange={(e) => up("sourceKlassenarbeitId", e.target.value === "" ? null : Number(e.target.value))}>
+            <option value="">keine – Pflicht ohne Ende</option>
+            {auswahl.map((k) => <option key={k.id} value={k.id}>{optionsText(k)}</option>)}
+          </select>
+        </div>
+      )}
       {/* Der Server wertet die Schwelle als Bestehens-Prozentsatz des Abschlusstests aus (Standard 80). */}
       <div className="field" style={{ maxWidth: 140 }}>
         <FieldLabel htmlFor={`${uid}-pass`} topic="goalThreshold">Bestehen ab %</FieldLabel>
@@ -643,7 +721,7 @@ function PositionFields({ value, onChange, stages, nacharbeit = false, staged = 
 }
 
 /** Katalog-Übung über eine Filterleiste finden und als Position hinzufügen (übrige Werte erbt die Position). */
-function AddPosition({ planId, onAdded }: { planId: number; onAdded: () => void }) {
+function AddPosition({ planId, onAdded, vorbereitung }: { planId: number; onAdded: () => void; vorbereitung?: VorbereitungsDaten }) {
   /*
    * Eine eigene Aktion samt Banner am Absende-Knopf: die Rückmeldung landet dort, wo gehandelt wurde. Mit der
    * geteilten Aktion der Zeilen stand „hinzugefügt" bzw. ein 409 über der Tabelle – in einem langen Plan außer Sicht,
@@ -977,6 +1055,7 @@ function AddPosition({ planId, onAdded }: { planId: number; onAdded: () => void 
           onChange={stufeSetzen} />
       )}
       <PositionFields value={settings} stages={gewaehlt ? types.stages(gewaehlt.type) : []} staged={!!gewaehlt && startLevel !== ""}
+        vorbereitung={vorbereitung}
         nacharbeit={!!gewaehlt && kannNacharbeit(types, gewaehlt.type)} onChange={(next) => {
         if (next.pointsGoalMet !== settings.pointsGoalMet) setPunkteGetippt(true);
         setSettings(next);
@@ -1017,8 +1096,8 @@ function AddPosition({ planId, onAdded }: { planId: number; onAdded: () => void 
 }
 
 /** Eine Positionszeile mit Inline-Bearbeiten (Ziel/Punkte/Leitner) und Entfernen (409-bewusst). */
-function PositionRow({ planId, pos, onChanged, action }: {
-  planId: number; pos: PositionResponse; onChanged: () => void; action: ActionState;
+function PositionRow({ planId, pos, onChanged, action, vorbereitung }: {
+  planId: number; pos: PositionResponse; onChanged: () => void; action: ActionState; vorbereitung?: VorbereitungsDaten;
 }) {
   const types = useExerciseTypes();
   const typeLabel = types.label;
@@ -1071,6 +1150,7 @@ function PositionRow({ planId, pos, onChanged, action }: {
             {pos.goalThreshold != null && <span className="muted"> · bestehen ab {pos.goalThreshold}%</span>}
             {pos.itemCount != null && <span className="muted"> · {pos.itemCount} Inhalte</span>}
             {dosisText(pos) !== null && <span className="muted"> · {dosisText(pos)}</span>}
+            {pflichtBisText(pos) && <>{" · "}<span className="pill amber">{pflichtBisText(pos)}</span></>}
             <span className="muted"> · {ORDER_LABEL[pos.orderStrategy]}</span>
             {leiter && <span className="muted"> · Stufen: {leiter}</span>}
             {lernkontrolle && (
@@ -1123,7 +1203,7 @@ function PositionRow({ planId, pos, onChanged, action }: {
       <td>{pos.exerciseTitle} <span className="muted">· {typeLabel(pos.exerciseType)}</span></td>
       <td colSpan={3}>
         <PositionFields value={settings} onChange={setSettings} stages={types.stages(pos.exerciseType)}
-          staged={pos.currentBuildLevel != null}
+          staged={pos.currentBuildLevel != null} vorbereitung={vorbereitung}
           nacharbeit={kannNacharbeit(types, pos.exerciseType)} />
       </td>
       <td className="row" style={{ gap: 6, justifyContent: "flex-end" }}>

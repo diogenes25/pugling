@@ -513,8 +513,8 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
         if (cadence == GoalCadence.None) return false;
         var (from, to) = PeriodRange(cadence, day);
         return PlanDueForPeriod(plan, from, to) && dutyDays.OwesDuty(from, to)
-            // Mirrors the settlement; DutyCadenceOn already ends the duty after DutyUntil, so this only guards a future caller.
-            && !(pos.DutyUntil is { } until && from > until);
+            // Mirrors the settlement: a period reaching past the duty's end owes nothing (B-1694, the week a test cuts short).
+            && !(pos.DutyUntil is { } until && to > until);
     }
 
     /// <summary>
@@ -1246,7 +1246,9 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
                 if (!dutyDays.OwesDuty(from, to)) continue;
                 // A duty with an end while its cadence stays (B-752: the preparation before a class test ends the day before
                 // the test) owes nothing after that end - also for days settled only later. A freed duty never gets here.
-                if (pos.DutyUntil is { } until && from > until) continue;
+                // A period the end cuts short owes nothing either (B-1694 decision 2): the week of a weekly goal whose test
+                // falls on its Wednesday costs no penalty, like a switch back mid-week (B-1039).
+                if (pos.DutyUntil is { } until && to > until) continue;
                 // Goal rewarded (reached) in the period, or already punished - also under the other daily cadence
                 // (B-666)? → nothing to catch up on.
                 if (await db.PositionGoalRewards.AnyAsync(r => r.PlanPositionId == pos.Id

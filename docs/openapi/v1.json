@@ -40503,6 +40503,16 @@
               "boolean"
             ],
             "description": "The adult confirms a vocabulary list below int VocabularyLimits.MinWords words (B-596), typically the whole\nunit. Without it such a list is refused with \u0060vocabulary_list_too_short\u0060 (B-1452); \u0060null\u0060 = \u0060false\u0060.\nRequest-only, not stored."
+          },
+          "sourceKlassenarbeitId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "Binds the position to a class test it prepares (B-1694, see PositionResponse); a daily or weekly duty then\nowes nothing from the test day on. The test must belong to the plan\u0027s child and, where both carry one, to the plan\u0027s\nsubject (\u0060validation_error\u0060). \u0060null\u0060 = no link.",
+            "format": "int32"
           }
         },
         "description": "Creating a position. Empty override fields inherit the exercise\u0027s suggestion (hybrid principle):\nstage/item count then stay \u0060null\u0060 and are resolved from the exercise defaults only when played;\nthe points/bonus fields are prefilled from the exercise\u0027s bonus suggestion."
@@ -54362,6 +54372,24 @@
             ],
             "description": "The new words of the position\u0027s task in today\u0027s enforced day plan, which the play applies instead of\nNewItemsPerDay - also 0, \u0022no new words today\u0022 (B-1038); \u0060null\u0060 = no such task, or a dose that rests.",
             "format": "int32"
+          },
+          "sourceKlassenarbeitId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The class test this position prepares (B-1694): its duty ends the day before that test, follows a moved date and closes\nwhen the test is cancelled or deleted. \u0060null\u0060 = no such link, the duty runs without an end.",
+            "format": "int32"
+          },
+          "dutyUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The last day the position carries its duty (inclusive); \u0060null\u0060 = no end. Set by a link to a class test, or kept\nfrom a duty the supervisor freed (B-659).",
+            "format": "date"
           }
         },
         "description": "A position in the study plan: the referenced exercise together with its own goal, points, stage, and Leitner settings."
@@ -62361,9 +62389,24 @@
               "boolean"
             ],
             "description": "Accent leniency (see PositionResponse); \u0060false\u0060 grades accents strictly."
+          },
+          "sourceKlassenarbeitId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "Binds the position to a class test (rules as in CreatePositionDto).",
+            "format": "int32"
+          },
+          "clearSourceKlassenarbeit": {
+            "type": "boolean",
+            "description": "Removes the link to the class test (B-1694). Ends nothing: a running end set by the link goes with it and the duty runs\non without an end; an end already past stays. Wins over \u0060sourceKlassenarbeitId\u0060 if both arrive together.",
+            "default": false
           }
         },
-        "description": "Partial change to the overrides/goals/points. The referenced exercise is immutable\n(progress indices).\n\n**PATCH semantics:** a \u0060null\u0060 means \u0022not specified\u0022 for *every* field \u2013 the previous\nvalue stays. It does **not** mean \u0022reset to default\u0022; that needs an explicit \u0060Clear\u0060 switch, and\nfour fields have one: bool UpdatePositionDto.ClearTimeSlots, bool UpdatePositionDto.ClearStage, bool UpdatePositionDto.ClearItemCount and\nbool UpdatePositionDto.ClearGoalThreshold. The two list fields \u0060BoxIntervalDays\u0060 and \u0060StageSchedule\u0060 take an\n**empty** list as \u0022back to the method default\u0022 instead (like \u0060TimeSlots\u0060). The other fields cannot be\nemptied: they are mandatory or carry \u0022off\u0022 as a value of their own (0)."
+        "description": "Partial change to the overrides/goals/points. The referenced exercise is immutable\n(progress indices).\n\n**PATCH semantics:** a \u0060null\u0060 means \u0022not specified\u0022 for *every* field \u2013 the previous\nvalue stays. It does **not** mean \u0022reset to default\u0022; that needs an explicit \u0060Clear\u0060 switch, and\nfive fields have one: bool UpdatePositionDto.ClearTimeSlots, bool UpdatePositionDto.ClearStage, bool UpdatePositionDto.ClearItemCount,\nbool UpdatePositionDto.ClearGoalThreshold and bool UpdatePositionDto.ClearSourceKlassenarbeit. The two list fields \u0060BoxIntervalDays\u0060 and \u0060StageSchedule\u0060 take an\n**empty** list as \u0022back to the method default\u0022 instead (like \u0060TimeSlots\u0060). The other fields cannot be\nemptied: they are mandatory or carry \u0022off\u0022 as a value of their own (0)."
       },
       "UpdatePublisherDto": {
         "type": "object",
