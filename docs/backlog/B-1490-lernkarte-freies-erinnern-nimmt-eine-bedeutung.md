@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/training, rolle/student]
+tags: [typ/story, status/verworfen, bereich/training, rolle/student]
 aliases: []
-status: idee
+status: verworfen
 prio: P3
 art: Frage
 groesse: ""
@@ -10,7 +10,7 @@ migration: nein
 vertragsbruch: nein
 quelle: docs/pm-sitzung-2026-12-03-efgh-merge.md
 unverifiziert: true
-grund: ""
+grund: "Entscheidung 2026-12-14: so lassen, die Leiter verlangt später alle Teile"
 ersetzt_durch: []
 wartet_auf: ""
 ---
@@ -22,3 +22,11 @@ Seit B-625 wertet das erleichterte Erinnern einer Lernkarte je Feld (alle Teile 
 ## Verlauf
 
 - **2026-12-03** — angelegt bei der Orchestrierung der Nachtläufe e–h (🟢-Hinweis aus dem Merge-Review).
+- **2026-12-14** — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Nachtlauf E).
+
+  ## Entscheidungen
+
+  1. **So lassen: das freie Erinnern auf der Lernkarte nimmt eine Bedeutung.** *Begründung:* die Lernkarte hat im freien Erinnern
+     kein Mehrfeld-Formular; „alle Teile“ hieße, das Kind müsste Trennzeichen raten. Die Leiter (Üben, Test) verlangt später
+     alle Teile, das Einprägen bleibt eine Erstbegegnung. *Kosten:* ein Wort mit vier Formen gilt nach einer Form als eingeprägt;
+     die Fälligkeit im Karteikasten holt den Rest. Bei einer Gegenbeobachtung an Friedrichs Plan neu stellen.

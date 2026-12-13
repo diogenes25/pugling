@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/training, rolle/student]
+tags: [typ/story, status/verworfen, bereich/training, rolle/student]
 aliases: []
-status: idee
+status: verworfen
 prio: P3
 art: Frage
 groesse: ""
@@ -10,7 +10,7 @@ migration: nein
 vertragsbruch: nein
 quelle: docs/pm-sitzung-2026-12-03-efgh-merge.md
 unverifiziert: true
-grund: ""
+grund: "Entscheidung 2026-12-14: so lassen, Spielkarte ohne Felder"
 ersetzt_durch: []
 wartet_auf: ""
 ---
@@ -22,3 +22,10 @@ wartet_auf: ""
 ## Verlauf
 
 - **2026-12-03** — angelegt bei der Orchestrierung der Nachtläufe e–h (🟢-Hinweis aus dem Merge-Review).
+- **2026-12-14** — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Nachtlauf E).
+
+  ## Entscheidungen
+
+  1. **So lassen: das Turmspiel wertet mit `Matches`.** *Begründung:* die Turm-Karte hat keine Felder, im Spiel genügt eine
+     Bedeutung; Spiel-Antworten zählen für den Lernstand nur über den vorsichtigen `countsForMastery`-Weg. *Kosten:* eine
+     zweite Regel für dasselbe Wort, bewusst – die Spielkarte soll schnell sein.

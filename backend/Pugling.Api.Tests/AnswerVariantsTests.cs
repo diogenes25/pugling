@@ -20,6 +20,10 @@ public class AnswerVariantsTests
     [InlineData("(to) point sth. out (to sb.)", "to point sth. out to sb.")]
     [InlineData("imaginer qn/qc", "imaginer")]
     [InlineData("plaire à qn", "plaire à")]
+    // B-991: the owner slot "sb.'s" (also with the typographic apostrophe) and the German "jds." may be left out as well.
+    [InlineData("(to) attract/catch/grab sb.'s attention", "attract/catch/grab attention")]
+    [InlineData("(to) attract sb.\u2019s attention", "attract attention")]
+    [InlineData("jds. Aufmerksamkeit erregen", "Aufmerksamkeit erregen")]
     public void Platzhalter_Duerfen_Fehlen(string expected, string given) =>
         Assert.True(_grader.Matches(given, Entry(expected)));
 
@@ -28,6 +32,8 @@ public class AnswerVariantsTests
     [InlineData("marcher sur qc", "marcher")]
     [InlineData("do something", "do")]
     [InlineData("do something", "do thing")]
+    [InlineData("(to) attract sb.'s attention", "attract s attention")]
+    [InlineData("(to) attract sb.'s attention", "attract")]
     public void Kern_Und_Echte_Woerter_Bleiben_Pflicht(string expected, string given) =>
         Assert.False(_grader.Matches(given, Entry(expected)));
 
