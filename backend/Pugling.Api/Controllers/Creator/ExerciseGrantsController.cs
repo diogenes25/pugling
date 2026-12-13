@@ -98,6 +98,9 @@ public class ExerciseGrantsController(PuglingDbContext db, ExercisePermissionSer
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Remove(int exerciseId, int creatorId, GrantPermission permission, CancellationToken ct = default)
     {
+        // Ownership and the owner count are read under the write lock (B-1781): two owners removing each other would
+        // otherwise both count two and both delete, leaving the exercise without an owner.
+        await using var writeLock = await db.Database.BeginTransactionAsync(ct);
         if (await EnsureOwnerAsync(exerciseId, ct) is { } forbidden) return forbidden;
         var grant = await db.ExerciseGrants.FirstOrDefaultAsync(g =>
             g.ExerciseId == exerciseId && g.CreatorId == creatorId && g.Permission == permission, ct);
@@ -109,6 +112,7 @@ public class ExerciseGrantsController(PuglingDbContext db, ExercisePermissionSer
 
         db.ExerciseGrants.Remove(grant);
         await db.SaveChangesAsync(ct);
+        await writeLock.CommitAsync(ct);
         return NoContent();
     }
 }

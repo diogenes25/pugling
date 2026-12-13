@@ -148,7 +148,10 @@ public class ObjectiveService(PuglingDbContext db, ObjectiveEvaluationService ev
         return e is null ? null : MapObjective(e, await IsRewardedAsync(objectiveId, ct));
     }
 
-    /// <summary>Creates an objective (optionally with inline milestones) and returns it evaluated.</summary>
+    /// <summary>
+    /// Creates an objective (optionally with inline milestones) and returns it evaluated. Both null = it was deleted before
+    /// it could be read back.
+    /// </summary>
     public async Task<ObjectiveResult> CreateAsync(int childId, CreateObjectiveRequest req, CancellationToken ct = default)
     {
         if (ValidateObjectiveFields(req.Title, req.Kind, req.RewardOnComplete, req.RewardPerKeyResult) is { } fieldErr)
@@ -195,8 +198,9 @@ public class ObjectiveService(PuglingDbContext db, ObjectiveEvaluationService ev
         await db.SaveChangesAsync(ct);
         await scopeLock.CommitAsync(ct);
 
+        // A second tab may delete the objective right after the commit (B-1783): then it is not found, not a null dereference.
         var eval = await evaluation.EvaluateOneAsync(childId, objective.Id, Today, ct);
-        return new ObjectiveResult(MapObjective(eval!, false), null);
+        return eval is null ? new ObjectiveResult(null, null) : new ObjectiveResult(MapObjective(eval, false), null);
     }
 
     /// <summary>Changes header fields of an objective (milestones separate). Not-found = both null.</summary>
@@ -223,7 +227,9 @@ public class ObjectiveService(PuglingDbContext db, ObjectiveEvaluationService ev
         await db.SaveChangesAsync(ct);
 
         var eval = await evaluation.EvaluateOneAsync(childId, objectiveId, Today, ct);
-        return new ObjectiveResult(MapObjective(eval!, await IsRewardedAsync(objectiveId, ct)), null);
+        return eval is null
+            ? new ObjectiveResult(null, null)
+            : new ObjectiveResult(MapObjective(eval, await IsRewardedAsync(objectiveId, ct)), null);
     }
 
     /// <summary>Deletes an objective (including milestones/reward log via cascade). <c>false</c> = not found.</summary>

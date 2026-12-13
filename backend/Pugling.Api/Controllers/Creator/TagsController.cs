@@ -140,11 +140,15 @@ public class TagsController(PuglingDbContext db, AuthAccess access, LearningDay 
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(int tagId, CancellationToken ct = default)
     {
+        // The class-test lock is read under the write lock a link to a class test takes (B-1782): checked before it, a link
+        // committing in between would be answered 200 and then vanish with the tag.
+        await using var writeLock = await db.Database.BeginTransactionAsync(ct);
         var tag = await FindOwnedAsync(tagId, ct);
         if (tag is null) return NotFound();
         if (await ClassTestLockAsync(tag, ct) is { } locked) return locked;
         db.Tags.Remove(tag);
         await db.SaveChangesAsync(ct);
+        await writeLock.CommitAsync(ct);
         return NoContent();
     }
 
@@ -223,6 +227,9 @@ public class TagsController(PuglingDbContext db, AuthAccess access, LearningDay 
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> UntagExercise(int tagId, int exerciseId, CancellationToken ct = default)
     {
+        // Under the write lock like Delete (B-1782): a link committing between the class-test check and this delete freezes
+        // a preparation bundle that still holds the exercise the child was told it removed.
+        await using var writeLock = await db.Database.BeginTransactionAsync(ct);
         var tag = await FindOwnedAsync(tagId, ct);
         if (tag is null) return NotFound();
         var link = tag.ExerciseTags.FirstOrDefault(x => x.ExerciseId == exerciseId);
@@ -230,6 +237,7 @@ public class TagsController(PuglingDbContext db, AuthAccess access, LearningDay 
         if (await ClassTestLockAsync(tag, ct) is { } locked) return locked;
         db.ExerciseTags.Remove(link);
         await db.SaveChangesAsync(ct);
+        await writeLock.CommitAsync(ct);
         return NoContent();
     }
 

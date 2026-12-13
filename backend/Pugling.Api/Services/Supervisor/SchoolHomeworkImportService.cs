@@ -1,3 +1,4 @@
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Pugling.Api.Data;
 using Pugling.Api.Errors;
@@ -30,11 +31,21 @@ public class SchoolHomeworkImportService(PuglingDbContext db, SchoolHomeworkServ
 
         var today = learningDay.Today;
         var candidates = fetched.Value!.Where(h => !h.Completed && h.CheckedAt is null && h.AssignedOn <= today && h.DueOn > today).ToList();
+        if (candidates.Count == 0) return new Outcome(new SchoolHomeworkImportResponse(0, []));
         var ids = candidates.Select(h => h.Id).ToList();
+
+        // Taken after the fetch, never across it, and before anything the save relies on is read (B-1780): a subject the
+        // supervisor deletes in between would otherwise meet the insert's foreign key, and the catch below would report
+        // "nothing new" for a run that dropped its entries.
+        await using var writeLock = await db.Database.BeginTransactionAsync(ct);
         var known = await db.SchoolHomeworkImports.AsNoTracking()
             .Where(i => i.ChildId == childId && ids.Contains(i.WebUntisId)).Select(i => i.WebUntisId).ToListAsync(ct);
         var fresh = candidates.Where(h => !known.Contains(h.Id)).ToList();
         if (fresh.Count == 0) return new Outcome(new SchoolHomeworkImportResponse(0, []));
+
+        // The fetch matched subjects before the lock; one deleted since then counts as no match, like an entry no subject fits.
+        var matched = fresh.Where(h => h.SubjectId is not null).Select(h => h.SubjectId!.Value).Distinct().ToList();
+        var standing = (await db.Subjects.AsNoTracking().Where(s => matched.Contains(s.Id)).Select(s => s.Id).ToListAsync(ct)).ToHashSet();
 
         var now = time.GetUtcNow().UtcDateTime;
         var created = new List<Homework>();
@@ -42,7 +53,7 @@ public class SchoolHomeworkImportService(PuglingDbContext db, SchoolHomeworkServ
             .OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase))
         {
             var entries = subject.OrderBy(h => h.DueOn).ThenBy(h => h.Id).ToList();
-            var subjectId = entries.Select(h => h.SubjectId).FirstOrDefault(id => id is not null);
+            var subjectId = entries.Select(h => h.SubjectId).FirstOrDefault(id => id is { } s && standing.Contains(s));
             var row = new Homework
             {
                 ChildId = childId,
@@ -66,11 +77,13 @@ public class SchoolHomeworkImportService(PuglingDbContext db, SchoolHomeworkServ
         try
         {
             await db.SaveChangesAsync(ct);
+            await writeLock.CommitAsync(ct);
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException e) when (e.InnerException is SqliteException { SqliteExtendedErrorCode: 2067 or 1555 or 787 })
         {
-            // A parallel import (timer and manual call) took the same entries over first - its homework stands, this run
-            // adds nothing.
+            // Second net: under the lock a parallel import (timer and manual call) already sees the entries as taken over,
+            // but should the unique index still refuse them, its homework stands and this run adds nothing. A 787 is the child
+            // deleted meanwhile. Any other refusal is a bug and must not read as "nothing new".
             db.ChangeTracker.Clear();
             return new Outcome(new SchoolHomeworkImportResponse(0, []));
         }

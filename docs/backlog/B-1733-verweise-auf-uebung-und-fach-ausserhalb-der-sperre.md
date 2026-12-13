@@ -13,6 +13,7 @@ grund: ""
 ersetzt_durch: []
 entgangen_bei: [B-1710, B-1711, B-1713, B-1732]
 wartet_auf: ""
+nachgeschaut: "2026-12-13"
 ---
 
 # B-1733 · Noch mehr Schreiber prüfen Übung oder Fach außerhalb der Sperre

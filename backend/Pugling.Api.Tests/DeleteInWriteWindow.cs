@@ -12,6 +12,8 @@ namespace Pugling.Api.Tests;
 /// outside any transaction are skipped on purpose - firing there would let the request see the delete and answer
 /// correctly by luck, not by the lock.
 /// Register on a host of its own (<c>WithWebHostBuilder</c>) and set <see cref="Armed"/> right before the request.
+/// <see cref="FireOnAnyCommand"/> opens the window at the first command after the check instead - for a read the request
+/// makes after its commit (B-1783), where no lock is meant to hold.
 /// </summary>
 public sealed class DeleteInWriteWindow(Func<DbCommand, bool> checkSeen, Func<Task<HttpResponseMessage>> delete)
     : DbCommandInterceptor, IDbTransactionInterceptor
@@ -19,6 +21,9 @@ public sealed class DeleteInWriteWindow(Func<DbCommand, bool> checkSeen, Func<Ta
     private bool _sawCheck;
 
     public bool Armed { get; set; }
+
+    /// <summary>Fire at the next command of any kind, not only one that writes or runs inside a transaction.</summary>
+    public bool FireOnAnyCommand { get; init; }
 
     /// <summary>The delete once it started; <c>null</c> means the window never opened and the case proves nothing.</summary>
     public Task<HttpResponseMessage>? Deleting { get; private set; }
@@ -40,7 +45,7 @@ public sealed class DeleteInWriteWindow(Func<DbCommand, bool> checkSeen, Func<Ta
         if (!Armed || Deleting is not null) return;
         if (_sawCheck)
         {
-            if (command.Transaction is not null || IsWrite(command)) await FireAsync();
+            if (FireOnAnyCommand || command.Transaction is not null || IsWrite(command)) await FireAsync();
         }
         else if (checkSeen(command))
             _sawCheck = true;
