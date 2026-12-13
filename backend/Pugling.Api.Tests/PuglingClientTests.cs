@@ -1,4 +1,6 @@
 using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Pugling.Client;
 
@@ -475,14 +477,24 @@ public class PuglingClientTests : IClassFixture<PuglingWebAppFactory>
         Assert.Equal(ContentRating.Everyone, kidSafe.Rating);
     }
 
-    /// <summary>B-1156: the supervisor facade reads the learn level of its child - the same record the API serves.</summary>
+    /// <summary>
+    /// B-1156: the supervisor facade reads the learn level of its child - the same numbers the supervisor route serves as
+    /// raw JSON. A route and mapping check, not a check of the calculation (that is <c>LernLevelTests</c>): red when the
+    /// facade calls another route (the child's own <c>me/level</c> answers a supervisor with 403) or a field does not map.
+    /// </summary>
     [Fact]
     public async Task Supervisor_liest_das_Lern_Level_seines_Kindes()
     {
         var level = await Supervisor().GetLearnLevelAsync(1);
 
-        Assert.Equal(1, level.ChildId);
-        Assert.True(level.Level >= 1);
-        Assert.Equal(LearnLevel.Of(level.Xp), (level.Level, level.XpIntoLevel, level.XpForNextLevel));
+        var raw = await (await TestApi.AdultAsync(_factory)).GetFromJsonAsync<JsonElement>("/api/v1/supervisor/children/1/level");
+        Assert.Equal(raw.GetProperty("childId").GetInt32(), level.ChildId);
+        Assert.Equal(raw.GetProperty("xp").GetInt32(), level.Xp);
+        Assert.Equal(raw.GetProperty("level").GetInt32(), level.Level);
+        Assert.Equal(raw.GetProperty("xpIntoLevel").GetInt32(), level.XpIntoLevel);
+        Assert.Equal(raw.GetProperty("xpForNextLevel").GetInt32(), level.XpForNextLevel);
+        Assert.Equal(raw.GetProperty("correctAnswers").GetInt32(), level.CorrectAnswers);
+        Assert.Equal(raw.GetProperty("goalsMet").GetInt32(), level.GoalsMet);
+        Assert.Equal(raw.GetProperty("testsPassed").GetInt32(), level.TestsPassed);
     }
 }

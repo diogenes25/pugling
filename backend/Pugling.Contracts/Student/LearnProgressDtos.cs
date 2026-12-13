@@ -51,11 +51,12 @@ public record AchievementLadderStatus(ProgressMetric Metric, int Current, int Le
     IReadOnlyList<AchievementLadderRung> Rungs);
 
 /// <summary>
-/// The child's learn level (B-1156): one number that grows with every graded learning step and never falls. Derived on
+/// The child's learn level (B-1156): one number that grows with every graded learning step. Derived on
 /// read from the child's history, nothing is stored and nothing is booked. <paramref name="Xp"/> is the total,
 /// <paramref name="XpIntoLevel"/> what the child has collected inside the current level and
 /// <paramref name="XpForNextLevel"/> how many points the current level spans in all. The three counts show where the
 /// points came from: graded correct answers, met goals and passed tests. Kept apart from the tower game's hero level.
+/// It falls only at the planner cutoff day (B-737), which deletes the history it is counted from.
 /// </summary>
 public record LearnLevelResponse(int ChildId, int Xp, int Level, int XpIntoLevel, int XpForNextLevel,
     int CorrectAnswers, int GoalsMet, int TestsPassed);

@@ -47,7 +47,8 @@ public static class LearnLevel
 /// Reads a child's learn level (B-1156). Read-only: the level is derived from the history on every read and books
 /// nothing - a level-up brings a celebration, no coins (decision 5). The graded answers and passed tests come from
 /// <see cref="MetricsService"/>, the same count the missions and the award ladder pay on, so there is no second
-/// version of the grading rule.
+/// version of the grading rule. With that rule come its readings: a supervisor's catch-up round or test (B-542) counts for
+/// the child as it does for coins and missions, and the planner cutoff day (B-737) deletes the rows and so resets the level.
 /// </summary>
 public class LearnLevelService(PuglingDbContext db, MetricsService metrics)
 {

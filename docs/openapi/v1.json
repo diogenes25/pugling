@@ -51726,7 +51726,7 @@
             "format": "int32"
           }
         },
-        "description": "The child\u0027s learn level (B-1156): one number that grows with every graded learning step and never falls. Derived on\nread from the child\u0027s history, nothing is stored and nothing is booked. Xp is the total,\nXpIntoLevel what the child has collected inside the current level and\nXpForNextLevel how many points the current level spans in all. The three counts show where the\npoints came from: graded correct answers, met goals and passed tests. Kept apart from the tower game\u0027s hero level."
+        "description": "The child\u0027s learn level (B-1156): one number that grows with every graded learning step. Derived on\nread from the child\u0027s history, nothing is stored and nothing is booked. Xp is the total,\nXpIntoLevel what the child has collected inside the current level and\nXpForNextLevel how many points the current level spans in all. The three counts show where the\npoints came from: graded correct answers, met goals and passed tests. Kept apart from the tower game\u0027s hero level.\nIt falls only at the planner cutoff day (B-737), which deletes the history it is counted from."
       },
       "ListConfig": {
         "required": [

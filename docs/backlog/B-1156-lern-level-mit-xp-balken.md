@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/motivation, rolle/student]
+tags: [typ/story, status/in-arbeit, bereich/motivation, rolle/student]
 aliases: [Lern-Level, XP-Balken]
-status: geschaetzt
+status: in-arbeit
 prio: P1
 art: Wunsch
 groesse: M
@@ -95,3 +95,67 @@ Delegation des Nutzers im Dialog am 2026-12-12 (wörtlich in [B-1564](B-1564-lue
   `SohnApp.tsx:172` nachgeprüft); `unverifiziert` entfernt.
 - **2026-12-12** — gegrillt **im Auftrag des Nutzers** (Delegation vom 2026-12-12): Entscheidungen 1–6 nach Empfehlung, AK final.
 - **2026-12-12** — geschätzt: M, beides, keine Migration, kein Vertragsbruch.
+- **2026-12-13** — in Arbeit, Nachtlauf j, Sprint 300 (Protokoll `docs/pm-sitzung-2026-12-13-j.md`). Gebaut in
+  4ed2c92a, Tests nachgeschärft in c21562e3/ba4a33b1 und dem Folgecommit.
+- **2026-12-13** — Belege je AK-Fall (Mutanten in Debug, gemessen an `ba4a33b1` bzw. `c21562e3`, Tabelle unten):
+  - AK 1, Sohn liest `xp/level/xpIntoLevel/xpForNextLevel` → `LernLevelTests.cs:122` (`Neues_Kind_Steht_Auf_Level_Eins`).
+  - AK 1, Vater liest dasselbe, fremder Vater 404, Sohn-Pfad für den Vater 403, Geschwister zählt nicht →
+    `LernLevelTests.cs:190`; Mutanten B10 (Zählung ohne Kindfilter) und B11 (ohne `ChildOwnershipFilter`) → rot.
+    Client: `PuglingClientTests.cs:480`.
+  - AK 2, nur gewertete richtige Antworten (zweite Antwort derselben Karte am selben Tag und falsche zählen nicht) →
+    `LernLevelTests.cs:141`; B1 (Gewicht 2) und B7 (jede Antwort statt `CorrectReviews`: 3 statt 1) → rot.
+  - AK 2, Pflicht 10 und Test 25, Korrektur wie die Pflicht (B-768) → `LernLevelTests.cs:163`; B2 (15), B3 (20),
+    B8 (nur gespeichertes `Passed`: 2 statt 3 Tests), B9 (`Passed` oder Korrektur: 4 statt 3) → rot.
+  - AK 2, Kurve an 99/100/299/300 (+0, 599, 600) → `LernLevelTests.cs:107`; B4 (Schritt 90), B5 (`<` statt `<=`: 100 →
+    Level 1), B6 (Spanne = Startwert des nächsten Levels) → rot. Gewichte zusätzlich `:112`.
+  - AK 3, Chip nennt Level und Fortschritt, Balken anteilig → `LernLevel.test.tsx:18`; F4 (Faktor 10 statt 100) → rot.
+  - AK 3, `ready`-Muster: vor dem Laden kein Level → `LernLevel.test.tsx:26`; F5 (Platzhalter „1“) → rot.
+  - AK 4, erstes Laden merkt still → `LernLevel.test.tsx:36`, F1 → rot; dasselbe Level nicht noch einmal → `:46`, F2
+    (`>=`) → rot; Marke sinkt nicht → `:51`, F3 → rot. In der App: E2 (Feier auch beim ersten Laden) → rot an
+    „erstes Laden feiert nicht“, E3 (Marke nach einer Feier nicht geschrieben) → rot an „dasselbe Level feiert nicht
+    zweimal“ (`e2e/lern-level.spec.ts`).
+  - AK 5, Kind-Hub zeigt Level, XP, Rest und Herkunft, Balken `aria-hidden` → `VaterKindUebersicht.test.tsx:77`; F6
+    (XP gesamt statt im Level) → rot.
+  - AK 6, Lesen bucht nichts, auch über eine Levelgrenze → `LernLevelTests.cs:215` (Ledger-Zeilen vorher = nachher).
+    Rollengang als E2E `e2e/lern-level.spec.ts`: Runde → Chip Level 2, Feier „Lern-Level 2!“; E1 (Level nur beim
+    ersten Laden lesen) → rot an `/^Lern-Level 2,/`.
+
+| Mutante | Stelle | erwartet | gemessen |
+|---|---|---|---|
+| B1 | `LearnLevelService.cs:13` | rot | rot |
+| B2 | `LearnLevelService.cs:16` | rot | rot |
+| B3 | `LearnLevelService.cs:19` | rot | rot |
+| B4 | `LearnLevelService.cs:25` | rot | rot |
+| B5 | `LearnLevelService.cs:41` | rot | rot |
+| B6 | `LearnLevelService.cs:42` | rot | rot |
+| B7 | `LearnLevelService.cs:57` | rot | rot |
+| B8 | `LearnLevelService.cs:58` | rot | rot |
+| B9 | `LearnLevelService.cs:58` | rot | rot |
+| B10 | `LearnLevelService.cs:60` | rot | rot |
+| B11 | `ChildrenController.cs:21` | rot | rot |
+| F1 | `LernLevel.tsx:18` | rot | rot |
+| F2 | `LernLevel.tsx:19` | rot | rot |
+| F3 | `LernLevel.tsx:19` | rot | rot |
+| F4 | `LernLevel.tsx:47` | rot | rot |
+| F5 | `LernLevel.tsx:53` | rot | rot |
+| F6 | `VaterKindUebersicht.tsx:152` | rot | rot |
+| E1 | `SohnApp.tsx:150` | rot | rot |
+| E2 | `SohnApp.tsx:143` | rot | rot (zweiter Lauf; im ersten „abweichend“, siehe unten) |
+| E3 | `SohnApp.tsx:142` | rot | rot (`if (!decision.celebrate) writeSeenLevel(…)`) |
+
+- **2026-12-13** — Rote Proben mit Zahl (Auflage 5): `Vater_Liest_Dasselbe…` erwartet 404, gemessen 200 beim ersten
+  Lauf (Testfehler: beide Väter waren Adult 1, behoben). E2 im ersten Probenlauf „abweichend“: die Spec prüfte beim ersten
+  Laden nur „Lern-Level 2!“ und mit `toHaveCount(0)`, das bis zum Verschwinden der 4-s-Feier wartet – Debug-Lauf zeigte
+  Zähler 1 („Lern-Level 1!“) und trotzdem grün. Spec zählt jetzt sofort jede Level-Feier; E2 danach rot am richtigen Ort.
+- **2026-12-13** — `pugling-reviewer` (Suite im Worktree in Debug 3621/3621, ratchet 373): kein 🔴.
+  - 🟡 1 Stichtag (B-737) löscht die Quellzeilen, das Level fällt dort zurück → Entscheidung nötig (Untergrenze mit
+    Migration oder gewolltes Zurücksetzen), nicht selbst entschieden: [B-1880](B-1880-lern-level-ueber-den-stichtag.md).
+    Vertrag und Service-Doku nennen den Stichtag jetzt als einzige fallende Stelle (nur Doku, ohne Zählung).
+  - 🟡 2 `TestsPassed` zählt Nachtrags-Tests des Vaters und Selbstcheck-Tests mit – dieselbe Zählung wie Missionen und
+    Leiter, Nachtrag zählt nach B-542 für das Kind → dokumentiert, Frage [B-1881](B-1881-nachtrags-tests-im-lern-level.md)
+    (nur Doku, ohne Zählung).
+  - 🟢 Client-Test `Supervisor_liest_das_Lern_Level…` hatte eine Zusicherung, die nicht fallen kann (`Level >= 1`) →
+    vergleicht jetzt jedes Feld mit dem Roh-JSON der Route (behoben, ohne Zählung nach Freigabe 10).
+  - 🟢 bekannt, dokumentiert: eine erfüllte Pflicht mit `PointsGoalMet = 0` schreibt keine `PositionGoalReward`
+    (`PositionProgressService.cs:959`) und bringt darum keine 10 XP; die Ansicht als Kind (B-1442) zählt nicht (globale
+    Abfragefilter, nicht eigens getestet).
