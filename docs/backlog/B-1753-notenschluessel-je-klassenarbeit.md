@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/ausformuliert, bereich/klassenarbeit, rolle/supervisor]
+tags: [typ/story, status/gegrillt, bereich/klassenarbeit, rolle/supervisor]
 aliases: [Notenschlüssel je Klassenarbeit]
-status: ausformuliert
+status: gegrillt
 prio: P3
 art: Wunsch
 groesse: ""
@@ -36,9 +36,18 @@ nach demselben Maß rechnet wie die echte Arbeit.
 1. Form im Vater-Formular: fünf Grenzen als Zahlenfelder oder eine Auswahl vorgefertigter Schlüssel (Gymnasium/Realschule)?
 2. Gilt ein geänderter Schlüssel rückwirkend für schon geschriebene Proben (Neuberechnung beim Lesen) oder nur für neue?
 
+## Entscheidungen (2026-12-13, nach Empfehlung, Vater delegiert)
+
+1. **Fünf Zahlenfelder (Prozent-Grenzen für 1–5), vorbefüllt mit dem Default, dazu „Standard wiederherstellen“.**
+   Begründung: der Vater überträgt den Schlüssel, den die Lehrerin unter die Arbeit schreibt – der passt selten genau
+   auf eine Vorlage; vorgefertigte Schulart-Schlüssel wären eine zweite Quelle, die gepflegt werden müsste.
+2. **Rückwirkend: der Schlüssel gilt beim Lesen für alle Proben der Arbeit.** Begründung: eine Runde speichert nur
+   `GradedCount`/`CorrectCount` (`ProbeRun`, `Models/KlassenarbeitEntities.cs`), die Note entsteht beim Lesen – und der
+   Schlüssel beschreibt die echte Arbeit; eine an einem falschen Schlüssel gemessene alte Probe wäre schlicht falsch.
+
 ## Akzeptanzkriterien
 
-Vorläufig, bis die Punkte 1–2 entschieden sind: ein am Vater-Formular gesetzter Schlüssel ändert die Prognose-Note der
+Ein am Vater-Formular gesetzter Schlüssel ändert die Prognose-Note der
 Probe dieser Arbeit (`GradeKey.ShareToGrade` mit dem Schlüssel der Arbeit statt `Grading:Thresholds`); ein ungültiger
 Schlüssel (nicht fünf streng fallende Grenzen) → 400; die Notenstufe (B-682) bleibt beim Default.
 
@@ -46,3 +55,4 @@ Schlüssel (nicht fünf streng fallende Grenzen) → 400; die Notenstufe (B-682)
 
 - **2026-12-12** — angelegt beim Teilen von B-249 (Nachtlauf Spur c). Nicht geschätzt: beide Punkte sind Formfragen, die
   B-249 nicht hergibt; Reihenfolge nach B-1750.
+- **2026-12-13** — Vater hat die Fragen delegiert („nach deinen eigenen Empfehlungen“, Nachfrage zum Abschluss von Nachtlauf b, [Protokoll](../pm-sitzung-2026-12-13-b.md)); Entscheidungen oben, `wartet_auf` geräumt → gegrillt.

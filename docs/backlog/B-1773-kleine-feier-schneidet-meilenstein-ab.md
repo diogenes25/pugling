@@ -84,3 +84,6 @@ Gefühl („stört das zweite Abspielen?“) bleibt beim Menschen.
   - Review `frontend-reviewer` ohne Befund; vermerkt: der wiederholte Meilenstein spielt Ton/Haptik ein zweites Mal
     (Entscheidung 1 „noch einmal ganz“). Rollengang: Komponententest ist der Beleg, E2E Probe/Mischrunde 2/2 ok.
     **Abgenommen**, Gefühl des zweiten Abspielens bleibt beim Menschen.
+- **2026-12-13** — Gefühlsprobe vom Vater delegiert („nach deinen eigenen Empfehlungen“): **das zweite Abspielen bleibt
+  mit Ton und Haptik.** Begründung: der Ton ist der Moment des Abzeichens – stumm nachgereicht wirkte es wie ein
+  Versehen; das Fenster (Meilenstein + richtige Antwort binnen ~2,5 s) ist selten. Kein Umbau, Prüfpunkt geschlossen.

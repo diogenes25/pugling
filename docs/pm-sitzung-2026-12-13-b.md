@@ -306,3 +306,17 @@ begründet abgespalten → **Lauf beendet**.
   Fixtures dieses Typs brauchen die Zeile; `docs/backlog/INDEX.md` bewusst nicht committet (nach dem Merge neu erzeugen).
 - **Fragen an den Vater:** B-1790 (Retry-Knopf nach gescheitertem Start: ja/nein?); B-1752/B-1753 unverändert offen;
   Gefühlsprobe zu B-1773 (zweites Abspielen eines Abzeichens).
+
+## Nachtrag 2026-12-13 — Fragen an den Vater, nach Empfehlung entschieden
+
+Der Vater hat die offenen Fragen delegiert („nach deinen eigenen Empfehlungen“). Entschieden, Begründungen je Story:
+
+- **B-1790 → gegrillt:** „Erneut versuchen“ nur am Start und nur, wo ein neuer Versuch etwas ändern kann (keine
+  Server-Antwort, 5xx/408/429); bei fachlicher Absage bleibt der Kasten mit „Zurück“. Der Knopf sitzt in `RundenFehler`.
+- **B-1752 → gegrillt:** Prognose = jüngster Probetag (mit „aus N Proben“); sie ersetzt in der Zelle die Stufen-Prognose,
+  wenn es eine gewertete Probe gibt; eine nicht abgegebene erste Runde zählt nicht (wie gebaut).
+- **B-1753 → gegrillt:** fünf Zahlenfelder mit Default und „Standard wiederherstellen“; der Schlüssel gilt beim Lesen
+  rückwirkend (die Runde speichert nur Zählwerte).
+- **B-1773 Gefühlsprobe:** das zweite Abspielen bleibt mit Ton; kein Umbau.
+
+Nächste Stufe für alle drei: `/backlog` schätzen, dann bauen.
