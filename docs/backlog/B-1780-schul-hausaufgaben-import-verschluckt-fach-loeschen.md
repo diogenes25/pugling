@@ -26,3 +26,4 @@ Vorschlag des Reviewers: Sperre vor der Fachauflösung nehmen (Muster B-1733), d
 
 - **2026-12-13** — angelegt aus dem Review von Sprint 210 (Spur a, [Protokoll](../pm-sitzung-2026-12-13-a.md),
   `pugling-reviewer`, 🟡, außerhalb des Diffs), am Code gelesen, nicht nachgestellt.
+- **2026-12-13** — Vater delegierte die Entscheidung an Claude: **bauen**, als erste des nächsten Sprints der Spur (stilles Verwerfen ist sichtbarer als ein 500 und wird von der Senke B-1784 nicht gedeckt, weil der Import den Fehler selbst fängt).

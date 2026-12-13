@@ -12,7 +12,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 <!-- backlog-index:start -->
 <!-- Erzeugt von .claude/scripts/backlog-index.sh — nicht von Hand pflegen. -->
 
-### Offen (119)
+### Offen (120)
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -66,6 +66,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-882](B-882-stufe-im-positions-bearbeiten.md) | Die Stufe einer bestehenden Position ändern und einen wartenden Aufstieg sehen | Wunsch | `idee` | P2 | — | beides | — |
 | [B-1312](B-1312-landeskunde-zuordnungen-auf-vokabeln.md) | Die sechs Landeskunde-Zuordnungen fragen Vokabeln statt Sachwissen ab | Aufräumen | `in-arbeit` | P2 | S | daten | — |
 | [B-1626](B-1626-turmspiel-lagerschild-auf-tragkraft-leiste.md) | Turmspiel: Das Schild eines eingelagerten Wortes liegt auf der Tragkraft-Leiste des Ritters | Defekt | `in-arbeit` | P3 | S | game | — |
+| [B-1784](B-1784-fremdschluessel-senke-409.md) | Ein Schreiber, dessen Verweis gerade gelöscht wurde, antwortet 409 statt 500 – an einer Stelle für alle | Defekt | `gegrillt` | P3 | — | backend | — |
 | [B-1639](B-1639-serie-zaehlt-erledigte-nacharbeit-am-planertag.md) | Serie zählt eine erledigte Nacharbeit am Planertag als geschafften Tag, die Tagessicht zeigt ihn leer | Defekt | `ausformuliert` | P3 | — | backend | — |
 | [B-1780](B-1780-schul-hausaufgaben-import-verschluckt-fach-loeschen.md) | Der Hausaufgaben-Import meldet still „0 übernommen“, wenn ein Fach dazwischen gelöscht wird | Defekt | `idee` | P3 | — | backend | — |
 | [B-1781](B-1781-letzten-owner-gleichzeitig-entfernen.md) | Zwei Owner, die sich gleichzeitig gegenseitig entfernen, lassen die Übung ohne Owner | Defekt | `idee` | P3 | — | backend | — |
@@ -990,7 +991,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-703](B-703-ki-creator-erzeugt-vorstufen.md) | Der KI-Creator erzeugt zu einer Ziel-Übung leichtere Vorstufen | `geschaetzt` | Vater: Typ-Rangfolge build --existing; zweiter Lauf abbrechen oder ergänzen |
 | [B-763](B-763-hausaufgaben-sohn-app-karte-und-foto-abgabe.md) | Hausaufgaben in der Sohn-App: Karte mit Frist, Foto aufnehmen und abgeben, Nacharbeit lesen | `in-arbeit` | Handy-Probe Kamera (Mensch) |
 
-### Nach der Abnahme entgangen (255)
+### Nach der Abnahme entgangen (256)
 
 **Nachgeschaut: 697 von 805 abgenommenen** — und in 218 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 108 sind **unbeobachtet**, nicht sauber.
 
@@ -1053,6 +1054,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-1781](B-1781-letzten-owner-gleichzeitig-entfernen.md) | Zwei Owner, die sich gleichzeitig gegenseitig entfernen, lassen die Übung ohne Owner | [B-1733] | `idee` |
 | [B-1782](B-1782-tag-loeschen-neben-klassenarbeit-verknuepfen.md) | Das Kind kann ein Tag löschen, das gerade Klassenarbeits-Stoff wird | [B-1742] | `idee` |
 | [B-1783](B-1783-ziel-aendern-neben-ziel-loeschen.md) | Ziel anlegen oder ändern, während es gelöscht wird, endet in einer NullReferenceException | [B-1742] | `idee` |
+| [B-1784](B-1784-fremdschluessel-senke-409.md) | Ein Schreiber, dessen Verweis gerade gelöscht wurde, antwortet 409 statt 500 – an einer Stelle für alle | [B-1710, B-1713, B-1732, B-1733] | `gegrillt` |
 | [B-180](B-180-zusicherung-haengt-an-scheduling-statt-am-gate.md) | Eine Zusicherung hing an 20 ms Scheduling statt am Gate | [B-169] | `abgenommen` |
 | [B-182](B-182-reichweite-nur-am-patch-festgenagelt.md) | Die Reichweite des Ventils war nur am PATCH festgenagelt | [B-178] | `abgenommen` |
 | [B-189](B-189-teilstring-zusicherung-bricht-im-vollen-lauf.md) | Eine Teilstring-Zusicherung bricht, sobald der Leer-Text daneben stehen bleibt | [B-148] | `abgenommen` |
@@ -1491,6 +1493,7 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1742](B-1742-loeschen-waehrend-zuweisen-gibt-500.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Schätzung" |
 | [B-1772](B-1772-tagesstufen-buchen-erst-an-der-naechsten-truhe.md) | `idee` | `art` ist kein bekannter Wert |
 | [B-178](B-178-katalogtext-verspricht-mehr-als-der-server-erlaubt.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…" |
+| [B-1784](B-1784-fremdschluessel-senke-409.md) | `gegrillt` | Abschnitt „User Story" |
 | [B-180](B-180-zusicherung-haengt-an-scheduling-statt-am-gate.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-1813](B-1813-turmspiel-zielstick-ueber-der-burg.md) | `ausformuliert` | Abschnitt „Akzeptanzkriterien" |
 | [B-1815](B-1815-turmspiel-schilder-layout-kosten-und-blinder-fleck.md) | `idee` | Abschnitt „Verlauf" |

@@ -24,3 +24,4 @@ wartet_auf: ""
 
 - **2026-12-13** — angelegt aus dem Review von Sprint 210 (Spur a, [Protokoll](../pm-sitzung-2026-12-13-a.md),
   `pugling-reviewer`, 🟢, außerhalb des Diffs), am Code gelesen, nicht nachgestellt.
+- **2026-12-13** — Vater delegierte die Entscheidung an Claude: **bauen**, nach B-1780 (gebrochene Invariante „mindestens ein Owner“, die Senke B-1784 deckt sie nicht – es entsteht kein Fehler).

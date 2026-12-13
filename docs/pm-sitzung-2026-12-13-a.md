@@ -245,3 +245,19 @@ Refinement-Notizen im Abschnitt Review oben).
 - **Zähler Sprint 210:** 2 von 5.
 - **Fragen an den Vater:** (1) Vorschlag (EC) – eine Senke `FOREIGN KEY` → `409` für alle Schreiber? (2) Vorschlag (ED) –
   reflexiver Fenster-Test mit Ratsche? (3) Sollen B-1780–1783 im nächsten Lauf gebaut werden?
+
+## Nachtrag — Entscheidungen zu den Fragen an den Vater
+
+Der Vater hat die drei Fragen am 2026-12-13 an Claude delegiert („nach deinen eigenen Empfehlungen“). Prämisse vorher
+am Code geprüft: der FK-Fehler ist eindeutig unterscheidbar (erweitert 787, schon in `SaveRace.cs:26` und
+`DailyTaskAddService.cs:100` genutzt), außerhalb der Migrationen gibt es keine `RAISE(ABORT)`-Trigger.
+
+1. **(EC) Senke für verschwundene Verweise – ja**, als [B-1784](backlog/B-1784-fremdschluessel-senke-409.md) (`gegrillt`):
+   nur Code 787, Antwort mit dem vorhandenen `409 concurrency_conflict` statt eines neuen Codes, Einzel-Sperren bleiben
+   dort, wo der Schreiber ein besseres Ergebnis kennt.
+2. **(ED) Reflexiver Fenster-Test – nein.** Er prüfte nur „kein 500“, und genau das garantiert B-1784; das fachlich
+   richtige Ergebnis kann er nicht beurteilen, und er kostete ≈ 3 s je Fall. Als Entscheidung 5 in B-1784 festgehalten.
+3. **B-1780–1783 – alle vier bauen**, denn keiner ist ein reiner 500 und die Senke deckt keinen davon. Reihenfolge im
+   nächsten Sprint der Spur, zusammen mit B-1784 (fünf Stories, alle S, ein Revier): B-1780 (stilles Verwerfen) →
+   B-1781 (Übung ohne Owner) → B-1783 (NRE) → B-1782 (kleinstes Fenster) → B-1784 (Netz zuletzt, damit sein
+   Fenster-Fall einen Schreiber wählt, der danach wirklich noch ohne Sperre ist).

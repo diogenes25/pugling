@@ -24,3 +24,4 @@ wartet_auf: ""
 
 - **2026-12-13** — angelegt aus dem Review von Sprint 210 (Spur a, [Protokoll](../pm-sitzung-2026-12-13-a.md),
   `pugling-reviewer`, 🟢, außerhalb des Diffs), am Code gelesen, nicht nachgestellt.
+- **2026-12-13** — Vater delegierte die Entscheidung an Claude: **bauen**, zuletzt (kleinstes Fenster; eine Löschsperre, die nur an einem Ende gilt, deckt die Senke B-1784 nicht).
