@@ -1,7 +1,7 @@
 import { api } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
 import type { SubjectLevel } from "../lib/types";
-import { ListenAusfall } from "../components/ListenAusfall";
+import { LadenOderAusfall } from "../components/LadenOderAusfall";
 import { formatDate, heuteImLerntag, tagDanach } from "../lib/datum";
 
 /** „morgen“ oder – solange eine Klausur die Hebung zurückhält (B-745) – der Tag, den der Server nennt. */
@@ -26,8 +26,7 @@ export function NotenstufenSection({ childId, childName }: { childId: number; ch
         pro Woche. Eine eingetragene Klausurnote setzt die Stufe; hat sie die Stufe gesenkt, zählt eine Hebung danach erst
         nach sieben Tagen besserem Lernstand. {childName} sieht unter Stufe 3 keine Zahl, nur das nächste Ziel.
       </p>
-      <ListenAusfall was="Die Notenstufen" fehler={stufen.error} laedt={stufen.loading} onRetry={stufen.reload} schluessel={childId} />
-      {stufen.loading && stufen.data === null && <div className="loading">Lade…</div>}
+      <LadenOderAusfall abfrage={stufen} was="Die Notenstufen" schluessel={childId} />
       {stufen.data && stufen.data.length === 0 && (
         <p className="muted">Noch keine Stufe – sie entsteht in Fächern mit Vokabeln im aktiven Plan.</p>
       )}

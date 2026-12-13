@@ -13,6 +13,10 @@ import { describe, expect, it } from "vitest";
  *   Ternär-Form `x.loading && x.data === null ? „Lade…" : x.error ? …` wie das Paar früher Rückgaben. Dort tauschte „Erneut
  *   laden" den Kasten gegen „Lade…", der Fokus fiele unter dem Finger weg (B-216) – auch mit `ListenAusfall` dahinter.
  * - **Frühe Rückgabe mit Banner** `return <div className="banner err">{x.error…`.
+ * - **Kasten vor dem Platzhalter** (B-1744): `<ListenAusfall fehler={x.error} …/>` und darunter `{x.loading … className="loading"` –
+ *   während „Erneut laden" stünde „Lade…" neben dem Kasten, nach gescheiterter erster Ladung oft auch der leere Inhalt.
+ * - **Frühe Rückgabe über `inhaltBereit(x)`** (B-1745): scheitert ein Nachladen über geladenen Daten, kehrt die Fläche beim
+ *   Klick auf „Erneut laden" zurück und nimmt den Kasten samt Fokus mit. Die frühe Rückgabe nimmt `useInhaltBereit`.
  *
  * Fehler unter einem **nackten Namen** (`error`, auch für Anmeldefehler benutzt) sieht er bewusst nicht (B-369, Entscheidung 2).
  * Die Arcade trägt ihre Stellen bis [B-1740](../../docs/backlog/B-1740-lesefehler-arcade-uebersetzt.md) als Ausnahme: dort
@@ -26,6 +30,15 @@ const NACKTES_BANNER =
   /\{\s*(?:![\w$.]+\.loading\s*&&\s*)?([A-Za-z_$][\w$.]*)\.error\s*(?:!=\s*null\s*)?&&\s*\(?\s*<(?:div|p|span)\b[^>]*\b(?:banner err|err banner)\b/g;
 const PLATZHALTER_VOR_AUSFALL = /([A-Za-z_$][\w$.]*)\.loading\b[^\n]*className="loading"[^\n]*\n?(?:[^\n]*\n){0,2}?[^\n]*?\b\1\.error\b/g;
 const FRUEHES_BANNER = /return\s*\(?\s*<(?:div|p|span)\b[^>]*\b(?:banner err|err banner)\b[^>]*>\s*\{\s*([A-Za-z_$][\w$.]*)\.error\b/g;
+// B-1744: umgekehrte Reihenfolge – erst der Kasten, in den acht Zeilen danach `{x.loading … className="loading"` derselben Abfrage.
+const AUSFALL_VOR_PLATZHALTER =
+  /fehler=\{([A-Za-z_$][\w$.]*)\.error\}[^\n]*\n(?:[^\n]*\n){0,8}?[^\n]*?\{\s*\1\.loading\b[^\n]*\n?[^\n]*?className="loading"/g;
+// B-1745: eine frühe Rückgabe über die Funktion verliert den Kasten samt Gedächtnis, sobald über geladenen Daten nachgeladen wird.
+// Dieselbe Falle über eine Variable (`const bereit = inhaltBereit(x); if (!bereit) return …`): außerhalb des JSX ist die
+// Funktion nur in einer Entscheidung der Seite sinnvoll, und die braucht das Gedächtnis des Hooks.
+const FRUEHE_RUECKGABE_OHNE_GEDAECHTNIS =
+  /(?:\bif\s*\(\s*!|(?:const|let)\s+[\w$]+\s*=\s*)inhaltBereit\(\s*([A-Za-z_$][\w$.]*)\s*\)/g;
+const MUSTER = [NACKTES_BANNER, PLATZHALTER_VOR_AUSFALL, FRUEHES_BANNER, AUSFALL_VOR_PLATZHALTER, FRUEHE_RUECKGABE_OHNE_GEDAECHTNIS];
 
 /** Bis B-1740 bewusst offen: die Arcade braucht eine übersetzte Fassung. Schlüssel `Datei: Abfrage`. */
 const ARCADE_BIS_B1740 = new Set<string>([
@@ -47,6 +60,8 @@ function funde(datei: string, text: string): string[] {
     ...treffer(NACKTES_BANNER, "nacktes Banner ohne erneuten Versuch, ListenAusfall nehmen"),
     ...treffer(PLATZHALTER_VOR_AUSFALL, "Platzhalter vor dem Ausfall, LadenOderAusfall nehmen"),
     ...treffer(FRUEHES_BANNER, "frühe Rückgabe mit nacktem Banner, LadenOderAusfall nehmen"),
+    ...treffer(AUSFALL_VOR_PLATZHALTER, "Platzhalter neben dem Ausfall, LadenOderAusfall nehmen"),
+    ...treffer(FRUEHE_RUECKGABE_OHNE_GEDAECHTNIS, "frühe Rückgabe über inhaltBereit, useInhaltBereit nehmen"),
   ];
 }
 
@@ -61,7 +76,7 @@ describe("Ein gescheitertes Lesen bietet einen erneuten Versuch (B-183, B-369)",
     const offen = [...ARCADE_BIS_B1740].filter((schluessel) => {
       const [datei, name] = schluessel.split(": ");
       const text = QUELLEN[datei] ?? "";
-      return ![NACKTES_BANNER, PLATZHALTER_VOR_AUSFALL, FRUEHES_BANNER].some((m) => [...text.matchAll(m)].some((t) => t[1] === name));
+      return !MUSTER.some((m) => [...text.matchAll(m)].some((t) => t[1] === name));
     });
     expect(offen).toEqual([]);
   });
@@ -86,6 +101,23 @@ describe("Ein gescheitertes Lesen bietet einen erneuten Versuch (B-183, B-369)",
       `if (items.loading) return <div className="loading">Lade…</div>;\n  if (items.error) return <ListenAusfall was="x" />;`, 1],
     ["frühe Rückgabe mit Banner", `if (child.error) return <div className="banner err">{child.error}</div>;`, 1],
     ["frühe Rückgabe mit Ersatztext", `if (plan.error || !plan.data) return <div className="banner err">{plan.error ?? "weg"}</div>;`, 1],
+    // B-1744: Kasten zuerst, Platzhalter derselben Abfrage danach.
+    ["Kasten über Ternär-Platzhalter",
+      `<ListenAusfall was="x" fehler={list.error} laedt={list.loading} onRetry={list.reload} />\n      {list.loading && list.data === null ? <div className="loading">Lade…</div> : (`, 1],
+    ["Kasten über &&-Platzhalter, mit Kommentarzeilen dazwischen",
+      `<ListenAusfall was="x" fehler={a.error} laedt={a.loading}\n  onRetry={a.reload} />\n  {/* eins */}\n  {/* zwei */}\n  {/* drei */}\n  {a.loading && a.data === null && <div className="loading">Lade…</div>}`, 1],
+    ["Kasten über zweizeiligem Ternär-Platzhalter (VaterKatalog)",
+      `<ListenAusfall was="x" fehler={subjects.error} laedt={subjects.loading} onRetry={subjects.reload} />\n  {/*\n    Kommentar\n  */}\n  {subjects.loading && subjects.data === null\n    ? <div className="loading">Lade…</div>\n    : <CatalogAdmin />}`, 1],
+    ["Kasten über Platzhalter einer anderen Abfrage",
+      `<ListenAusfall was="x" fehler={a.error} laedt={a.loading} onRetry={a.reload} />\n  {b.loading && b.data === null ? <div className="loading">Lade…</div> : null}`, 0],
+    ["die Senke selbst (frühe Rückgabe ohne JSX-Klammer)",
+      `return <ListenAusfall was={was} fehler={abfrage.error} laedt={abfrage.loading} onRetry={abfrage.reload} />;\n  }\n  if (abfrage.loading && abfrage.data === null) return <div className="loading">{platzhalter}</div>;`, 0],
+    // B-1745: die frühe Rückgabe über die Funktion verliert den Kasten beim Nachladen.
+    ["frühe Rückgabe über inhaltBereit", `if (!inhaltBereit(plan)) return <LadenOderAusfall abfrage={plan} was="x" />;`, 1],
+    ["frühe Rückgabe über inhaltBereit mit Block", `if (!inhaltBereit(items)) {\n    return <LadenOderAusfall abfrage={items} was="x" />;`, 1],
+    ["frühe Rückgabe über eine Variable", `const bereit = inhaltBereit(plan);\n  if (!bereit) return <LadenOderAusfall abfrage={plan} was="x" />;`, 1],
+    ["inline-Ternär über inhaltBereit", `{!inhaltBereit(list) ? null : list.data.length === 0 ? (`, 0],
+    ["frühe Rückgabe über den Hook", `const bereit = useInhaltBereit(plan, id);\n  if (!bereit) return <LadenOderAusfall abfrage={plan} was="x" />;`, 0],
     ["Aktions-Meldung ist kein Lesefehler", `{action.message && <div className="banner err">x</div>}`, 0],
     // Absichtserklärung, kein Mutanten-Fall: die Bausteine selbst sind das Erwünschte und dürfen nie gemeldet werden.
     ["ListenAusfall", `<ListenAusfall was="Die Fächer" fehler={subjects.error} laedt={subjects.loading} onRetry={subjects.reload} />`, 0],

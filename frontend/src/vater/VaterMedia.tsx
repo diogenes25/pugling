@@ -6,7 +6,7 @@ import { useAction } from "../lib/useAction";
 import { useAsync } from "../lib/useAsync";
 import { confirmAction, radioGroupKeys } from "../lib/ui";
 import type { ContentRating, MediaAssetResponse, MediaUsage } from "../lib/types";
-import { ListenAusfall } from "../components/ListenAusfall";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 
 /**
  * Die Bild-Bibliothek: der Vorrat, aus dem die App je Kind auswählt.
@@ -60,9 +60,8 @@ export function VaterMedia() {
           </label>
         </form>
 
-        <ListenAusfall was="Die Bilder" fehler={list.error} laedt={list.loading} onRetry={list.reload}
-          schluessel={`${applied}|${onlyGenerated}`} />
-        {list.loading && list.data === null ? <div className="loading">Lade…</div> : (
+        <LadenOderAusfall abfrage={list} was="Die Bilder" schluessel={`${applied}|${onlyGenerated}`} />
+        {inhaltBereit(list) && (
           // Beim Umschalten des Filters bleiben die alten Zeilen stehen, bis die neuen da sind – gedimmt und
           // aria-busy, damit der Wechsel nicht wie „nichts passiert" aussieht (B-116).
           <table className="table" aria-busy={list.loading} style={{ opacity: list.loading ? 0.5 : 1 }}>

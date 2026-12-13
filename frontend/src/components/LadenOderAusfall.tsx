@@ -15,6 +15,21 @@ export function inhaltBereit(abfrage: LeseAbfrage): boolean {
 }
 
 /**
+ * `inhaltBereit` für eine **frühe Rückgabe** (B-1745): zusätzlich falsch, solange ein gemerkter Fehler gilt.
+ *
+ * Eine frühe Rückgabe über die Funktion (`!inhaltBereit(x)`, dann `return <LadenOderAusfall …/>`) verlor den Kasten, sobald ein Nachladen über geladenen
+ * Daten scheiterte und der Vater „Erneut laden" drückte: `reload()` setzt `error = null, loading = true`, mit `data !== null`
+ * galt `inhaltBereit` wieder, die Fläche kehrte zurück, die Senke samt ihrem Gedächtnis fiel weg, der Fokus auf `<body>`.
+ * Der Hook trägt dasselbe Gedächtnis (`useGemerkterFehler`) in die Entscheidung der Seite; der `schluessel` muss derselbe
+ * sein wie an der Senke. Inline-Stellen (Senke oben, `{inhaltBereit(x) && …}`) brauchen ihn nicht – dort bleibt die Senke
+ * montiert.
+ */
+export function useInhaltBereit(abfrage: LeseAbfrage, schluessel?: unknown): boolean {
+  const gescheitert = useGemerkterFehler(abfrage.error, abfrage.loading, schluessel);
+  return !gescheitert && inhaltBereit(abfrage);
+}
+
+/**
  * Platzhalter und Ausfall einer Leseabfrage an EINER Stelle (B-369, Entscheidung 1: der Ausfall hat Vorrang).
  *
  * Die alte Form `x.loading && x.data === null ? „Lade…" : x.error ? <Banner> : Inhalt` stellt den Platzhalter vor den Ausfall.

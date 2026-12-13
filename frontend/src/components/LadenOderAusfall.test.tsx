@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { StrictMode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { LadenOderAusfall, inhaltBereit, type LeseAbfrage } from "./LadenOderAusfall";
+import { LadenOderAusfall, inhaltBereit, useInhaltBereit, type LeseAbfrage } from "./LadenOderAusfall";
 
 /*
  * B-369 – die Senke für Platzhalter und Ausfall einer Leseabfrage. Die Übergänge von `useAsync` werden als Folge von Zuständen
@@ -92,5 +92,78 @@ describe("LadenOderAusfall", () => {
   it("nimmt den Platzhaltertext der Stelle", () => {
     render(<LadenOderAusfall abfrage={abfrage({ loading: true })} was="Die Wörter" platzhalter="Lade Wörter…" />);
     expect(screen.getByText("Lade Wörter…")).toBeTruthy();
+  });
+});
+
+/** Die Stelle mit früher Rückgabe, wie `VaterKind`/`VaterPlanDetail` sie schreiben (B-1745). */
+function FruehStelle({ a, schluessel }: { a: LeseAbfrage; schluessel?: unknown }) {
+  const bereit = useInhaltBereit(a, schluessel);
+  if (!bereit) return <LadenOderAusfall abfrage={a} was="Die Angaben zum Plan" schluessel={schluessel} />;
+  return <form aria-label="Plan"><input aria-label="Name" /></form>;
+}
+
+const frueh = (a: LeseAbfrage, schluessel?: unknown) => <StrictMode><FruehStelle a={a} schluessel={schluessel} /></StrictMode>;
+
+describe("useInhaltBereit – frühe Rückgabe über geladenen Daten (B-1745)", () => {
+  // AK 1 – der Kern. Rot, wenn die Fläche während der Wiederholung zurückkehrt und der Kasten (samt Fokus) verschwindet –
+  // so tat es `inhaltBereit` allein: `data` ist da, `error` ist null, `loading` läuft.
+  it("lässt den Kasten stehen, während die Wiederholung eines gescheiterten Nachladens läuft", async () => {
+    const reload = vi.fn();
+    const { rerender } = render(frueh(abfrage({ data: { id: 1 }, reload })));
+    expect(screen.getByRole("form", { name: "Plan" })).toBeTruthy();
+
+    rerender(frueh(abfrage({ data: { id: 1 }, error: "Netz weg", reload })));
+    await act(async () => {});
+    fireEvent.click(screen.getByRole("button", { name: "Erneut laden" }));
+    expect(reload).toHaveBeenCalledTimes(1);
+    rerender(frueh(abfrage({ data: { id: 1 }, loading: true, reload })));
+    await act(async () => {});
+
+    expect(screen.getByRole("alert").textContent).toContain("Die Angaben zum Plan konnten nicht geladen werden: Netz weg");
+    expect(screen.getByRole("button", { name: "Lädt…" })).toBeTruthy();
+    expect(screen.queryByRole("form", { name: "Plan" })).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("alert"));
+  });
+
+  // AK 2, Erfolg. Rot, wenn der Hook den Fehler über das Ende der Wiederholung hinaus hielte.
+  it("bringt die Fläche zurück, sobald die Wiederholung gelingt", async () => {
+    const { rerender } = render(frueh(abfrage({ data: { id: 1 }, error: "Netz weg" })));
+    await act(async () => {});
+    rerender(frueh(abfrage({ data: { id: 1 }, loading: true })));
+    await act(async () => {});
+    rerender(frueh(abfrage({ data: { id: 2 } })));
+    await act(async () => {});
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByRole("form", { name: "Plan" })).toBeTruthy();
+  });
+
+  // AK 2, erneuter Fehlschlag. Rot, wenn der neue Fehler nicht ankommt.
+  it("zeigt nach erneutem Fehlschlag den neuen Fehler", async () => {
+    const { rerender } = render(frueh(abfrage({ data: { id: 1 }, error: "Netz weg" })));
+    await act(async () => {});
+    rerender(frueh(abfrage({ data: { id: 1 }, loading: true })));
+    await act(async () => {});
+    rerender(frueh(abfrage({ data: { id: 1 }, error: "Server antwortet nicht" })));
+    await act(async () => {});
+    expect(screen.getByRole("alert").textContent).toContain("Server antwortet nicht");
+    expect(screen.queryByRole("form", { name: "Plan" })).toBeNull();
+  });
+
+  // AK 3. Rot, wenn der Hook den Schlüssel nicht vergleicht: unter einem anderen Plan ist der alte Fehler keine Wiederholung
+  // (B-227), die Fläche des Laden-Fensters gehört dann den (noch alten) Daten wie vor B-1745.
+  it("hält einen Fehler nicht über einen Schlüsselwechsel", async () => {
+    const { rerender } = render(frueh(abfrage({ data: { id: 1 }, error: "Netz weg" }), 1));
+    await act(async () => {});
+    rerender(frueh(abfrage({ data: { id: 1 }, loading: true }), 2));
+    await act(async () => {});
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByRole("form", { name: "Plan" })).toBeTruthy();
+  });
+
+  // Die erste Ladung bleibt, wie sie war. Rot, wenn der Hook den Platzhalter überginge.
+  it("zeigt bei der ersten Ladung den Platzhalter", () => {
+    render(frueh(abfrage({ loading: true })));
+    expect(screen.getByText("Lade…")).toBeTruthy();
+    expect(screen.queryByRole("form", { name: "Plan" })).toBeNull();
   });
 });

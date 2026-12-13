@@ -6,7 +6,7 @@ import { useAction } from "../lib/useAction";
 import type { ActionMessage } from "../lib/useAction";
 import { useAsync } from "../lib/useAsync";
 import type { PublisherResponse } from "../lib/types";
-import { ListenAusfall } from "../components/ListenAusfall";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 
 /**
  * Das Verlags-Vokabular – wie das Schlagwort-Vokabular in InterestTagAdmin eine geteilte Taxonomie, die
@@ -79,8 +79,8 @@ export function PublisherAdmin({ onChanged, onMeldung }: {
         <button type="submit" className="btn ghost inline-btn" style={{ width: "auto" }}>Suchen</button>
       </form>
 
-      <ListenAusfall was="Die Verlage" fehler={publishers.error} laedt={publishers.loading} onRetry={publishers.reload} schluessel={applied} />
-      {publishers.loading && publishers.data === null ? <div className="loading">Lade…</div> : (
+      <LadenOderAusfall abfrage={publishers} was="Die Verlage" schluessel={applied} />
+      {inhaltBereit(publishers) && (
         <div style={{ overflowX: "auto", marginTop: 8 }}>
           <table className="table">
             <thead><tr><th>Verlag</th><th className="num">Reihen</th><th /></tr></thead>

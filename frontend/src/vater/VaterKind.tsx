@@ -22,9 +22,9 @@ import type {
   InterestTagResponse, SavingsGoal, SchoolType, SubjectResponse, TowerGameOverview, UpdateChildDto,
 } from "../lib/types";
 import { ListenAusfall } from "../components/ListenAusfall";
+import { LadenOderAusfall, useInhaltBereit } from "../components/LadenOderAusfall";
 import { VaterHausaufgaben } from "./VaterHausaufgaben";
 import { SectionPanel, useActiveSection, type SectionTab } from "../components/SectionTabs";
-import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 
 /**
  * Die Reiter des Kind-Hubs. Gruppiert nach der Frage, die der Vater gerade hat – nicht nach dem Endpunkt:
@@ -68,7 +68,8 @@ export function VaterKind() {
    * nach dem Speichern lädt der Datensatz neu, und ein Platzhalter nähme die Formulare für einen Moment
    * aus dem DOM. Sie verlören dabei ihren Zustand samt der Bestätigung, die der Nutzer gerade lesen soll.
    */
-  if (!inhaltBereit(child)) return <LadenOderAusfall abfrage={child} was="Die Angaben zum Kind" schluessel={childId} />;
+  const childBereit = useInhaltBereit(child, childId);
+  if (!childBereit) return <LadenOderAusfall abfrage={child} was="Die Angaben zum Kind" schluessel={childId} />;
   if (!me) return <div className="banner err">Kind nicht gefunden.</div>;
 
   return (

@@ -67,12 +67,11 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1312](B-1312-landeskunde-zuordnungen-auf-vokabeln.md) | Die sechs Landeskunde-Zuordnungen fragen Vokabeln statt Sachwissen ab | Aufräumen | `in-arbeit` | P2 | S | daten | — |
 | [B-1626](B-1626-turmspiel-lagerschild-auf-tragkraft-leiste.md) | Turmspiel: Das Schild eines eingelagerten Wortes liegt auf der Tragkraft-Leiste des Ritters | Defekt | `in-arbeit` | P3 | S | game | — |
 | [B-1639](B-1639-serie-zaehlt-erledigte-nacharbeit-am-planertag.md) | Serie zählt eine erledigte Nacharbeit am Planertag als geschafften Tag, die Tagessicht zeigt ihn leer | Defekt | `ausformuliert` | P3 | — | backend | — |
-| [B-1744](B-1744-listenausfall-mit-platzhalter-daneben.md) | `ListenAusfall` oben, „Lade…“ und Inhalt daneben | Defekt | `idee` | P3 | — | frontend | — |
-| [B-1745](B-1745-fruehe-rueckgabe-kasten-faellt-bei-wiederholung.md) | Frühe Rückgabe: scheitert ein Nachladen, verschwindet der Kasten beim „Erneut laden“ | Defekt | `idee` | P3 | — | frontend | — |
 | [B-1780](B-1780-schul-hausaufgaben-import-verschluckt-fach-loeschen.md) | Der Hausaufgaben-Import meldet still „0 übernommen“, wenn ein Fach dazwischen gelöscht wird | Defekt | `idee` | P3 | — | backend | — |
 | [B-1781](B-1781-letzten-owner-gleichzeitig-entfernen.md) | Zwei Owner, die sich gleichzeitig gegenseitig entfernen, lassen die Übung ohne Owner | Defekt | `idee` | P3 | — | backend | — |
 | [B-1782](B-1782-tag-loeschen-neben-klassenarbeit-verknuepfen.md) | Das Kind kann ein Tag löschen, das gerade Klassenarbeits-Stoff wird | Defekt | `idee` | P3 | — | backend | — |
 | [B-1783](B-1783-ziel-aendern-neben-ziel-loeschen.md) | Ziel anlegen oder ändern, während es gelöscht wird, endet in einer NullReferenceException | Defekt | `idee` | P3 | — | backend | — |
+| [B-1800](B-1800-stumme-lesefehler-im-vater-web.md) | Stumme Lesefehler im Vater-Web: `useAsync` ohne jede Fehleranzeige | Defekt | `idee` | P3 | — | frontend | — |
 | [B-1814](B-1814-turmspiel-export-smoke-haengt-an-adb.md) | Turmspiel: `smoke_export.sh` hängt, wenn der Export einen adb-Server startet | Defekt | `idee` | P3 | — | game | — |
 | [B-1815](B-1815-turmspiel-schilder-layout-kosten-und-blinder-fleck.md) | Turmspiel: Schilder-Layout – Rechenlast im Gedränge und was der Smoke nicht sieht | Defekt | `idee` | P3 | — | game | — |
 | [B-1816](B-1816-turmspiel-zeitpruefungen-im-smoke-rot-unter-last.md) | Turmspiel: Zeit-Prüfungen in `smoke_level` werden rot, wenn die Maschine belastet ist | Defekt | `idee` | P3 | — | game | — |
@@ -91,6 +90,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1628](B-1628-turmspiel-lager-flussfurt-dicht-am-turm.md) | Turmspiel: Auf der Flussfurt steht das Lager dicht am Turm „Fuchs“ | Frage | `idee` | P3 | — | frontend | Migration? + Vertrag? |
 | [B-1660](B-1660-doppelte-antwort-ueberspringt-karte.md) | Eine doppelt geschickte Antwort rückt den Cursor zweimal vor und überspringt die nächste Karte | Frage | `idee` | P3 | — | backend | — |
 | [B-1700](B-1700-tagesplaner-buendel-ohne-fachpruefung.md) | Der Tagesplaner liest das Klausur-Bündel ohne Fach | Frage | `idee` | P3 | — | backend | — |
+| [B-1801](B-1801-gescheitertes-nachladen-nimmt-formulare-mit.md) | Scheitert ein Nachladen, verschwinden Formulare und Zeilen hinter dem Kasten | Frage | `idee` | P3 | — | frontend | — |
 | [B-784](B-784-tippfehler-im-ueben-bei-theodor.md) | Theodor meldet „zu streng“ bei Tippfehlern, die er nicht aus Unwissen macht | Frage | `idee` | P3 | — | — | — |
 | [B-970](B-970-urteil-an-richtig-gewerteter-antwort.md) | „Berechtigt“ an einer im Test richtig gewerteten Antwort: was soll es heißen? | Frage | `idee` | P3 | — | — | — |
 | [B-1444](B-1444-webuntis-fachkuerzel-auf-faecher.md) | WebUntis-Fachkürzel werden auf Pugling-Fächer abgebildet | Wunsch | `in-arbeit` | P3 | M | backend | — |
@@ -137,7 +137,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1772](B-1772-tagesstufen-buchen-erst-an-der-naechsten-truhe.md) | Tagesstufen der Leiter werden erst an der nächsten Truhe gebucht | Verbesserung | `idee` | P3 | — | backend | — |
 
 <details>
-<summary>Abgenommen (803)</summary>
+<summary>Abgenommen (805)</summary>
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -360,6 +360,8 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1733](B-1733-verweise-auf-uebung-und-fach-ausserhalb-der-sperre.md) | Noch mehr Schreiber prüfen Übung oder Fach außerhalb der Sperre | Defekt | `abgenommen` | P3 | S | backend | — |
 | [B-174](B-174-arten-liste-verschweigt-ihren-fehler.md) | Die Arten-Liste verschweigt, dass ihr Laden gescheitert ist | Defekt | `abgenommen` | P2 | S | frontend | — |
 | [B-1742](B-1742-loeschen-waehrend-zuweisen-gibt-500.md) | Klassenarbeit oder Ziel gelöscht, während Übungen, Tags bzw. Etappen hinzukommen → 500 | Defekt | `abgenommen` | P3 | S | backend | — |
+| [B-1744](B-1744-listenausfall-mit-platzhalter-daneben.md) | `ListenAusfall` oben, „Lade…“ und Inhalt daneben | Defekt | `abgenommen` | P3 | M | frontend | — |
+| [B-1745](B-1745-fruehe-rueckgabe-kasten-faellt-bei-wiederholung.md) | Frühe Rückgabe: scheitert ein Nachladen, verschwindet der Kasten beim „Erneut laden“ | Defekt | `abgenommen` | P3 | S | frontend | — |
 | [B-175](B-175-zwei-gerottete-zahlen-in-kommentaren.md) | Zwei Zahlen in Kommentaren widersprechen dem, was gemessen wurde | Defekt | `abgenommen` | P3 | XS | doku | — |
 | [B-1750](B-1750-probeklausur-lauf-im-backend.md) | Probeklausur über das Bündel einer Klassenarbeit (Server) | Wunsch | `abgenommen` | P2 | L | backend | Migration |
 | [B-1751](B-1751-probeklausur-beim-kind.md) | Das Kind schreibt die Probeklausur aus der Klassenarbeits-Karte | Wunsch | `abgenommen` | P2 | M | frontend | — |
@@ -947,7 +949,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 
 </details>
 
-### Wartet auf Zutun von außen (32)
+### Wartet auf Zutun von außen (33)
 
 Diese Stories kommen **im Repo nicht weiter** — es fehlt ein Schritt, den nur ein Mensch
 oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird gerade gebaut".
@@ -978,6 +980,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-1639](B-1639-serie-zaehlt-erledigte-nacharbeit-am-planertag.md) | Serie zählt eine erledigte Nacharbeit am Planertag als geschafften Tag, die Tagessicht zeigt ihn leer | `ausformuliert` | Entscheidung Vater: zählt, überspringt oder reißt ein Planertag, dessen einzige Aufgabe schon vorher erledigt war, die Serie? |
 | [B-1752](B-1752-probe-prognose-neben-der-note.md) | Der Vater sieht die Prognose der Probeklausuren neben der echten Note | `ausformuliert` | Vater |
 | [B-1790](B-1790-runde-erneut-starten-nach-gescheitertem-start.md) | Nach einem gescheiterten Start von Probe oder Mischrunde „Erneut versuchen“ anbieten | `idee` | Vater: Entscheidung, ob nach einem gescheiterten Start ein „Erneut versuchen“ erscheint |
+| [B-1801](B-1801-gescheitertes-nachladen-nimmt-formulare-mit.md) | Scheitert ein Nachladen, verschwinden Formulare und Zeilen hinter dem Kasten | `idee` | Vater |
 | [B-1811](B-1811-turmspiel-schilder-weichen-einander-und-hud-aus.md) | Turmspiel: Schilder liegen übereinander, auf HUD, Pause-Knopf und Held | `in-arbeit` | Vater: Runde am Handy |
 | [B-1812](B-1812-turmspiel-banner-und-meldezeile-zugleich.md) | Turmspiel: Banner und Meldezeile stehen zugleich | `ausformuliert` | Vater: Vorrang von Banner und Meldezeile |
 | [B-1813](B-1813-turmspiel-zielstick-ueber-der-burg.md) | Turmspiel: Der Zielstick liegt in der Ecke über der Burg | `ausformuliert` | Vater: Ecke des Zielsticks gegen die Burg |
@@ -989,7 +992,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 
 ### Nach der Abnahme entgangen (255)
 
-**Nachgeschaut: 696 von 803 abgenommenen** — und in 218 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 107 sind **unbeobachtet**, nicht sauber.
+**Nachgeschaut: 697 von 805 abgenommenen** — und in 218 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 108 sind **unbeobachtet**, nicht sauber.
 
 | Defekt | Titel | Entgangen bei | Stufe |
 | --- | --- | --- | --- |
@@ -1250,7 +1253,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-993](B-993-leerzeichen-um-den-schraegstrich.md) | Ein Leerzeichen am Schrägstrich kostet die Karte | [B-626] | `abgenommen` |
 
 <details>
-<summary>Nie nachgeschaut (107) — Arbeitsvorrat der Nachschau</summary>
+<summary>Nie nachgeschaut (108) — Arbeitsvorrat der Nachschau</summary>
 
 Abgenommen, aber nach der Abnahme nie wieder angesehen. Wer hier einen Blick tut, setzt
 danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst zählt der Blick nicht.
@@ -1314,11 +1317,12 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-1731](B-1731-aendern-einer-gerade-geloeschten-zeile.md) | Ein Ändern, dessen Zeile gerade gelöscht wird, endet in einem 500 |
 | [B-1733](B-1733-verweise-auf-uebung-und-fach-ausserhalb-der-sperre.md) | Noch mehr Schreiber prüfen Übung oder Fach außerhalb der Sperre |
 | [B-1742](B-1742-loeschen-waehrend-zuweisen-gibt-500.md) | Klassenarbeit oder Ziel gelöscht, während Übungen, Tags bzw. Etappen hinzukommen → 500 |
+| [B-1744](B-1744-listenausfall-mit-platzhalter-daneben.md) | `ListenAusfall` oben, „Lade…“ und Inhalt daneben |
+| [B-1745](B-1745-fruehe-rueckgabe-kasten-faellt-bei-wiederholung.md) | Frühe Rückgabe: scheitert ein Nachladen, verschwindet der Kasten beim „Erneut laden“ |
 | [B-1773](B-1773-kleine-feier-schneidet-meilenstein-ab.md) | Eine kleine Feier schneidet einen laufenden Meilenstein ab |
 | [B-1774](B-1774-runden-bildschirm-fehlerzustand-von-hand.md) | Probeklausur und Mischrunde bauen ihren Fehlerkasten von Hand und bieten nach einem gescheiterten Start keinen neuen Versuch |
 | [B-207](B-207-kind-auswahlliste-ist-unkuratiert.md) | Die Auswahlliste des Kindes zeigt jedes Schlagwort, das je irgendwer getippt hat |
 | [B-220](B-220-learning-queue-im-sohn-dashboard.md) | Eine Learning Queue in der Sohn-Arcade: heute, diese Woche, überfällig |
-| [B-369](B-369-lesefehler-in-ternaer-form.md) | Lesefehler in Ternär-Form und unter nacktem Namen bieten noch keinen erneuten Versuch |
 | [B-375](B-375-heftseite-wird-uebungsentwurf.md) | Fotografierte Buchseiten werden zu Stoffnotizen einer Unit, aus denen eigene Übungen entstehen |
 | [B-430](B-430-nach-test-diese-woerter-ueben.md) | Nach einem nicht bestandenen Test gibt es nur „Nochmal versuchen" – keinen Weg zum Üben |
 | [B-442](B-442-capture-wochenmission-haengt-am-wochentag.md) | Die Doku-Capture der Wochenmission hängt am Wochentag |

@@ -130,7 +130,7 @@ macht es auf. Ohne Schlüssel an der Zeile (Suchtreffer) sagt `x.stale` es (B-16
 **Gescheitertes Lesen → `ListenAusfall`** mit `onRetry={x.reload}` und `schluessel` (die Deps), nie ein nacktes
 `{x.error && <… banner err>}` (B-183, `src/lesefehler.test.ts`). Steht daneben ein Platzhalter der ersten Ladung,
 nimmt die Stelle `LadenOderAusfall` und zeigt ihren Inhalt unter `inhaltBereit(x)` – der Ausfall hat Vorrang, auch während
-„Erneut laden“ (B-369; Arcade offen bis B-1740).
+„Erneut laden“ (B-369; Arcade offen bis B-1740). Frühe Rückgaben nehmen `useInhaltBereit(x, schluessel)` (B-1745).
 
 Übungen sind über `/vater/exercises` **bearbeitbar**: Metadaten per PUT — den geladenen
 `config`/`suggestedBonus`/`executePublic` **mitschicken**, sonst löscht der Vollersatz sie; Vokabelpaare

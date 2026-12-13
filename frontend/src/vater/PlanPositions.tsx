@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { AddPanel } from "../components/AddPanel";
 import { ListenAusfall } from "../components/ListenAusfall";
+import { LadenOderAusfall, useInhaltBereit } from "../components/LadenOderAusfall";
 import { StatusBanner } from "../components/StatusBanner";
 import { api, ApiError } from "../lib/api";
 import { useAction, type ActionState } from "../lib/useAction";
@@ -23,7 +24,6 @@ import { ExercisePreviewModal } from "./ExercisePreviewModal";
 import { formatDate } from "../lib/datum";
 import { leiterText } from "./wizardFinish";
 import { aufbauStufeText, StartLevelField } from "./StartLevelField";
-import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 
 /*
  * Positions-UI des neuen Lehrplan-Modells: Ein Plan ist ein Container aus Katalog-Übungen. Jede
@@ -875,7 +875,8 @@ function AddPosition({ planId, onAdded }: { planId: number; onAdded: () => void 
             </p>
           )}
         </div>
-        {exercises.loading && exercises.data === null ? <div className="loading">Lade…</div> : (
+        {/* Hinter dem stehenden Kasten kein „Lade…“ während „Erneut suchen“ (B-1744). */}
+        {exercises.loading && exercises.data === null && !sucheGescheitert ? <div className="loading">Lade…</div> : (
           /* `aria-describedby` verbindet die Gruppe dauerhaft mit dem Grund – die Live-Region sagt ihn
              nur einmal an, und wer erst danach hierher navigiert, fände ihn sonst nicht mehr. */
           <div role="radiogroup" aria-label="Übung wählen"
@@ -950,8 +951,10 @@ function AddPosition({ planId, onAdded }: { planId: number; onAdded: () => void 
               </div>
             ))}
             {/* Nur wenn die Liste auch zum eingestellten Filter gehört: sonst stünde „Keine Treffer" neben
-                „(Suche läuft…)" – zwei Aussagen über zwei verschiedene Abfragen in einem Blickfeld. */}
-            {results.length === 0 && !zeilenVeraltet && !exercises.error && (
+                „(Suche läuft…)" – zwei Aussagen über zwei verschiedene Abfragen in einem Blickfeld. Und nicht neben dem
+                Kasten: `sucheGescheitert` statt `exercises.error`, weil „Erneut suchen" den Fehler schon räumt, während
+                der Kasten noch steht (B-1744, wie im Zwilling `VaterWizard.tsx`). */}
+            {results.length === 0 && !zeilenVeraltet && !sucheGescheitert && (
               <div className="muted" style={{ padding: "8px 10px" }}>Keine Treffer – Filter anpassen.</div>
             )}
           </div>
@@ -1147,7 +1150,8 @@ export function PositionReportPanel({ planId, positionId, stufenName }: {
 }) {
   const report = useAsync<PositionReport>(() => api.positionReport(planId, positionId), [planId, positionId]);
 
-  if (!inhaltBereit(report)) {
+  const reportBereit = useInhaltBereit(report, `${planId}|${positionId}`);
+  if (!reportBereit) {
     return <LadenOderAusfall abfrage={report} was="Die Angaben zur Position" platzhalter="Lade Report…" schluessel={`${planId}|${positionId}`} />;
   }
   if (!report.data) return <div className="banner err">Report nicht verfügbar.</div>;

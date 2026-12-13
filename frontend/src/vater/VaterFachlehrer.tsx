@@ -21,6 +21,7 @@ import type {
   CreateCreatorProfileDto, CreatorProfileResponse, ExerciseTypeManifest, SchoolType, SubjectResponse, TextbookSeriesResponse,
 } from "../lib/types";
 import { ListenAusfall } from "../components/ListenAusfall";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 
 
 /**
@@ -65,14 +66,14 @@ export function VaterFachlehrer() {
           <span>Stillgelegte Profile mitzeigen</span>
         </label>
 
-        <ListenAusfall was="Die Fachlehrer-Profile" fehler={list.error} laedt={list.loading} onRetry={list.reload} schluessel={includeInactive} />
+        <LadenOderAusfall abfrage={list} was="Die Fachlehrer-Profile" schluessel={includeInactive} />
         {/* Fächer und Reihen speisen die Auswahlfelder der Formulare (B-172) – scheitert einer dieser
             Abrufe, fehlt dort die Auswahl. Neben der Liste, nicht an ihrer Stelle. */}
         <ListenAusfall was="Die Fächer" fehler={subjects.error} laedt={subjects.loading} onRetry={subjects.reload} />
         <ListenAusfall was="Die Reihen" fehler={series.error} laedt={series.loading} onRetry={series.reload} />
         {/* Ohne Manifest steht unter „Bevorzugte Übungstypen" kein Knopf – der Grund gehört darüber (Review-Fund zu B-426). */}
         <ListenAusfall was="Die Übungstypen" fehler={exerciseTypes.error} laedt={exerciseTypes.loading} onRetry={exerciseTypes.reload} />
-        {list.loading && list.data === null ? <div className="loading">Lade…</div> : (
+        {inhaltBereit(list) && (
           <table className="table">
             <thead><tr><th>Profil</th><th>Fach</th><th>Klassen</th><th>Lehrwerk</th><th /></tr></thead>
             <tbody>

@@ -19,6 +19,7 @@ import type {
 } from "../lib/types";
 import { AddPanel } from "../components/AddPanel";
 import { ListenAusfall } from "../components/ListenAusfall";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 
 /**
  * Das Unterrichtsmaterial eines Kindes – und wer es kennt.
@@ -574,8 +575,8 @@ function MatchPanel({ childId, childName, books, kindStand }: {
         </div>
       )}
 
-      <ListenAusfall was="Die passenden Fachlehrer" fehler={matches.error} laedt={matches.loading} onRetry={matches.reload} schluessel={JSON.stringify([childId, filter, signature, kindStand])} />
-      {matches.loading && matches.data === null ? <div className="loading">Lade…</div>
+      <LadenOderAusfall abfrage={matches} was="Die passenden Fachlehrer" schluessel={JSON.stringify([childId, filter, signature, kindStand])} />
+      {!inhaltBereit(matches) ? null
         : matches.data?.length === 0 ? (
           <p className="muted">
             Kein Profil passt zu {childName} – prüfe Klasse und Schulart am Kind, oder lege unter{" "}

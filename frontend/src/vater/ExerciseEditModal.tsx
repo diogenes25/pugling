@@ -23,6 +23,7 @@ import { useExerciseTypes } from "../lib/exerciseTypes";
 import { ExerciseCoverSection, GrantsSection } from "./ExerciseSharingPanels";
 import { ExerciseItemMediaPanel } from "./VocabMediaPanel";
 import { ListenAusfall } from "../components/ListenAusfall";
+import { LadenOderAusfall } from "../components/LadenOderAusfall";
 import { BuildPathField } from "./BuildPathField";
 
 /**
@@ -568,12 +569,10 @@ function ItemEditor({ detail }: { detail: ExerciseDetail }) {
         gehört zum Wort im Store und gilt darum in jeder Übung, die es benutzt.
       </p>
 
-      <ListenAusfall was="Die Einträge der Übung" fehler={items.error} laedt={items.loading} onRetry={items.reload} schluessel={detail.id} />
-      {/* frontend/CLAUDE.md, "Wiederkehrende Falle beim Platzhalter": both parts of
-          `loading && data === null` are required. `loading` alone would hide the already visible table
-          during a `reload`, since `useAsync` keeps `data` but resets `loading`; `data === null` alone
-          would show the spinner forever next to an error, since `data` stays null after a failed load. */}
-      {items.loading && items.data === null ? <div className="loading">Lade Wortpaare…</div> : items.data && (
+      {/* Die Senke hält den Platzhalter `loading && data === null` (B-184) und lässt den Kasten während „Erneut laden"
+          stehen, ohne „Lade Wortpaare…" daneben (B-1744). */}
+      <LadenOderAusfall abfrage={items} was="Die Einträge der Übung" platzhalter="Lade Wortpaare…" schluessel={detail.id} />
+      {items.data && (
         <div style={{ overflowX: "auto" }}>
           <table className="table">
             <thead><tr><th>#</th><th>Wort</th><th>Übersetzung</th><th>Auch richtig</th><th><span className="label-row">Hinweis <InfoHint topic="vocabularyHint" /></span></th><th>Erklärung (nach der Antwort)</th><th /></tr></thead>
