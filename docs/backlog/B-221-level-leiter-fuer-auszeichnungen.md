@@ -11,6 +11,7 @@ vertragsbruch: nein
 quelle: docs/khan-academy-vergleich-plan.md#wo-khan-weiter-ist
 grund: ""
 ersetzt_durch: []
+nachgeschaut: "2026-12-12"
 ---
 
 # B-221 · Eine Level-Leiter für Auszeichnungen statt einzelner Badges

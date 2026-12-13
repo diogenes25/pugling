@@ -42,3 +42,76 @@ describe("useCelebration, Meilensteine warten aufeinander", () => {
     expect(result.current.celebration?.title).toBe("Richtig");
   });
 });
+
+/**
+ * B-1773: eine kleine Feier (oder `encourage`) läuft sofort, verdrängt aber keinen Meilenstein – der unterbrochene kommt
+ * vorn wieder in die Reihe und läuft danach noch einmal ganz (Entscheidung 1); ein später eintreffender Meilenstein stellt
+ * sich hinter ihn (Entscheidung 2).
+ */
+describe("useCelebration, eine kleine Feier verdrängt keinen Meilenstein (B-1773)", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  // AK 1. Rot, wenn die kleine Feier den Meilenstein ersetzt, ohne ihn wieder einzureihen (nach ihr bliebe die Ebene leer).
+  it("spielt den unterbrochenen Meilenstein nach der kleinen Feier noch einmal", () => {
+    const { result } = renderHook(() => useCelebration());
+
+    act(() => result.current.celebrate("big", "🏅", "Abzeichen"));
+    act(() => vi.advanceTimersByTime(1000));
+    act(() => result.current.celebrate("small", "✅", "Richtig"));
+    expect(result.current.celebration?.title).toBe("Richtig");
+
+    act(() => vi.advanceTimersByTime(900));
+    expect(result.current.celebration?.title).toBe("Abzeichen");
+
+    act(() => vi.advanceTimersByTime(2500));
+    expect(result.current.celebration).toBeNull();
+  });
+
+  // AK 2. Rot, wenn nur `celebrate` den Meilenstein wieder einreiht, `encourage` (falsche Antwort) aber nicht.
+  it("spielt den unterbrochenen Meilenstein auch nach einer Aufmunterung noch einmal", () => {
+    const { result } = renderHook(() => useCelebration());
+
+    act(() => result.current.celebrate("medium", "🎯", "Mission"));
+    act(() => result.current.encourage("Fast"));
+    expect(result.current.celebration?.tier).toBe("encourage");
+
+    act(() => vi.advanceTimersByTime(2000));
+    expect(result.current.celebration?.title).toBe("Mission");
+
+    act(() => vi.advanceTimersByTime(1800));
+    expect(result.current.celebration).toBeNull();
+  });
+
+  // AK 3. Rot, wenn Meilenstein B während der kleinen Feier sofort erscheint (er verdrängte dann die kleine Feier und liefe
+  // vor A) oder sich vor A stellt.
+  it("hält die Reihenfolge klein → A → B, wenn B während der kleinen Feier eintrifft", () => {
+    const { result } = renderHook(() => useCelebration());
+
+    act(() => result.current.celebrate("big", "🏅", "A"));
+    act(() => result.current.celebrate("small", "✅", "Richtig"));
+    act(() => result.current.celebrate("big", "🪜", "B"));
+    expect(result.current.celebration?.title).toBe("Richtig");
+
+    act(() => vi.advanceTimersByTime(900));
+    expect(result.current.celebration?.title).toBe("A");
+
+    act(() => vi.advanceTimersByTime(2500));
+    expect(result.current.celebration?.title).toBe("B");
+
+    act(() => vi.advanceTimersByTime(2500));
+    expect(result.current.celebration).toBeNull();
+  });
+
+  // AK 4. Rot, wenn eine kleine Feier ohne laufenden Meilenstein etwas einreiht (nach ihr erschiene eine Feier aus dem Nichts).
+  it("lässt die Ebene nach einer kleinen Feier ohne Meilenstein leer", () => {
+    const { result } = renderHook(() => useCelebration());
+
+    act(() => result.current.celebrate("small", "✅", "Richtig"));
+    act(() => result.current.celebrate("small", "✅", "Nochmal"));
+    expect(result.current.celebration?.title).toBe("Nochmal");
+
+    act(() => vi.advanceTimersByTime(900));
+    expect(result.current.celebration).toBeNull();
+  });
+});

@@ -132,7 +132,8 @@ describe("verlaufFiltern", () => {
 describe("sollZeile", () => {
   const test: UpcomingClassTest = { id: 1, title: "Vokabeltest Unit 1", subjectId: 1, subjectName: "Englisch", scheduledDate: "2026-12-13", daysUntil: 7 };
   const stand = (over: Partial<ClassTestReadiness>): ClassTestReadiness =>
-    ({ classTestId: 1, exerciseCount: 1, vocabularyExerciseCount: 1, totalItems: 100, secureItems: 30, weakBelowPercent: 50, ...over });
+    ({ classTestId: 1, exerciseCount: 1, vocabularyExerciseCount: 1, totalItems: 100, secureItems: 30, weakBelowPercent: 50,
+      hasCheckableCards: true, ...over });
 
   // Rot, wenn der Anteil nicht vom Soll (alle Wörter) gerechnet wird oder ein Test ohne Vokabeln als 0 % läuft.
   it("nennt sichere von allen Wörtern des Tests, nicht von den geübten", () => {

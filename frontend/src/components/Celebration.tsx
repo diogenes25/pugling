@@ -56,6 +56,10 @@ export function useCelebration() {
   const queue = useRef<Celebration[]>([]);
 
   const show = useCallback((c: Celebration) => {
+    // A small celebration or encouragement answers the child's last move and shows at once; a milestone it interrupts
+    // goes back to the front of the queue and plays again in full (B-1773).
+    const interrupted = showing.current;
+    if (interrupted && MILESTONE.has(interrupted.tier) && !MILESTONE.has(c.tier)) queue.current.unshift(interrupted);
     showing.current = c;
     setCelebration(c);
     playCelebration(c.tier); // Ton + Haptik gehören zur Feier – zentral, damit jeder Aufrufer sie erbt.
@@ -81,7 +85,9 @@ export function useCelebration() {
     ) => {
       seq.current += 1;
       const next: Celebration = { id: seq.current, tier, emoji, title, sub, dadAction };
-      if (MILESTONE.has(tier) && showing.current && MILESTONE.has(showing.current.tier)) {
+      // Behind a waiting milestone too, so achievements keep the order they arrived in (B-1773).
+      const milestoneAhead = queue.current.length > 0 || (showing.current != null && MILESTONE.has(showing.current.tier));
+      if (MILESTONE.has(tier) && milestoneAhead) {
         queue.current.push(next);
         return;
       }

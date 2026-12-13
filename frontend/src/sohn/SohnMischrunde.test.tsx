@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { StrictMode } from "react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import "../lib/i18n";
@@ -251,5 +252,36 @@ describe("Mischrunde – Spielseite", () => {
     expect((await screen.findByRole("alert")).textContent).toBe("Diese Mischrunde ist von gestern – starte eine neue.");
     expect(submitMixedReview).toHaveBeenCalledWith(7, 51, saved);
     expect(sessionStorage.getItem("pugling.mix.run.51")).toBeNull();
+  });
+
+  // Review Sprint 221 (🟡), Absichtserklärung: unter StrictMode geht genau ein Start-POST. Gemessen 2026-12-12: das Ref-Gate
+  // `started` allein zu entfernen bleibt grün – die Sperre von `useAction` verwirft den zweiten Lauf schon; rot erst, wenn
+  // beide fallen (Mutanten M9/M10, Nachtlauf b).
+  it("startet unter StrictMode genau einmal", async () => {
+    startMixedReview.mockResolvedValue(runde);
+    render(<StrictMode><MemoryRouter initialEntries={[{ pathname: "/sohn/bonus/misch", state: null }]}>
+      <Routes><Route path="/sohn/bonus/misch" element={<SohnMischrunde />} /></Routes>
+    </MemoryRouter></StrictMode>);
+    expect(await screen.findByText("Karte 1 / 1")).toBeTruthy();
+    expect(startMixedReview).toHaveBeenCalledTimes(1);
+  });
+
+  // B-1774 AK 3. Rot, wenn ein gescheiterter Start keinen Kasten oder keinen Fokus bekommt.
+  it("fokussiert den Kasten nach einem gescheiterten Start", async () => {
+    startMixedReview.mockRejectedValue(new ApiError(409, "Technical server line.", "trace-4", "mixed_review_stale"));
+    spiele(null);
+    const kasten = await screen.findByRole("alert");
+    expect(kasten.textContent).toBe("Diese Mischrunde ist von gestern – starte eine neue.");
+    expect(document.activeElement).toBe(kasten);
+  });
+
+  // B-1774 AK 3. Rot, wenn die abgewiesene Abgabe den Kasten ohne Fokus zeigt.
+  it("fokussiert den Kasten nach einer abgewiesenen Abgabe", async () => {
+    submitMixedReview.mockRejectedValue(new ApiError(409, "Technical server line.", "trace-5", "mixed_review_completed"));
+    spiele({ run: runde });
+    fireEvent.change(await screen.findByRole("textbox"), { target: { value: "dog" } });
+    fireEvent.click(screen.getByRole("button", { name: /Weiter/ }));
+    const kasten = await screen.findByRole("alert");
+    expect(document.activeElement).toBe(kasten);
   });
 });

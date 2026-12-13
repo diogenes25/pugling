@@ -52,7 +52,9 @@ public class ClassTestReadinessService(PuglingDbContext db, ExerciseTypeRegistry
         var total = words.Count;
         var secure = words.Count(avg => avg >= ItemProgress.WeakBelowPercent);
 
+        // Whether a mock exam could ask anything is the mock exam's rule (ProbeService); the child's readiness endpoint
+        // fills it in, the supervisor's glance does not read it (B-1754).
         return new ClassTestReadinessResponse(classTestId, exerciseTypes.Count, vocabIds.Count,
-            total == 0 ? null : total, total == 0 ? null : secure, ItemProgress.WeakBelowPercent);
+            total == 0 ? null : total, total == 0 ? null : secure, ItemProgress.WeakBelowPercent, HasCheckableCards: false);
     }
 }

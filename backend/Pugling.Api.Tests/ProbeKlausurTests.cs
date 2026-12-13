@@ -4,6 +4,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Pugling.Api.Data;
+using Pugling.Api.Models;
 
 namespace Pugling.Api.Tests;
 
@@ -281,6 +282,52 @@ public class ProbeKlausurTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         Assert.False(await db.PositionItemProgress.AnyAsync(p => p.PlanPosition!.StudyPlan!.ChildId == s.ChildId));
     }
 
+    /// <summary>
+    /// B-1770: the mock exam books no rung of the award ladder (B-221) either. The child has reached rungs that are not
+    /// booked yet (a tower run up to wave 27), so any write seam would book them - and after the round the ladder is still
+    /// empty. The control evaluation at the end books them, which shows the empty ladder is the round's doing, not the
+    /// setup's. Red when submitting (or answering) runs the gamification evaluation.
+    /// </summary>
+    [Fact]
+    public async Task Probe_Bucht_Keine_Leiterstufe()
+    {
+        var s = await SetupAsync();
+        var a = await WordsAsync(s.Father);
+        await AssignAsync(s, a.Id);
+        var (_, positionId) = TestApi.SeedLeitnerPosition(factory, a.Id, (int)TestStage.FreeText, childId: s.ChildId);
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            db.TowerGameRuns.Add(new TowerGameRun
+            {
+                ChildId = s.ChildId,
+                PlanPositionId = positionId,
+                Day = DateOnly.FromDateTime(DateTime.UtcNow),
+                StartedAt = DateTime.UtcNow,
+                LastBeatAt = DateTime.UtcNow,
+                EndedAt = DateTime.UtcNow,
+                Wave = 27,
+            });
+            await db.SaveChangesAsync();
+        }
+
+        await SitAsync(s, await StartAsync(s), KeyOf(a.Pairs), _ => true);
+
+        using (var scope = factory.Services.CreateScope())
+            Assert.False(await scope.ServiceProvider.GetRequiredService<PuglingDbContext>().LadderAwards
+                .AnyAsync(l => l.ChildId == s.ChildId));
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            var today = scope.ServiceProvider.GetRequiredService<LearningDay>().Today;
+            await scope.ServiceProvider.GetRequiredService<GamificationService>().EvaluateAndAwardAsync(s.ChildId, today);
+        }
+        using (var scope = factory.Services.CreateScope())
+            Assert.Equal([5, 10, 25], await scope.ServiceProvider.GetRequiredService<PuglingDbContext>().LadderAwards
+                .Where(l => l.ChildId == s.ChildId && l.Metric == ProgressMetric.TowerBestWave)
+                .OrderBy(l => l.Threshold).Select(l => l.Threshold).ToListAsync());
+    }
+
     [Fact]
     public async Task Fremdes_Kind_Und_Vater_Start_Werden_Abgewiesen()
     {
@@ -411,6 +458,176 @@ public class ProbeKlausurTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         Assert.Equal(2, result.GetProperty("correct").GetInt32());
     }
 
+    // ---- B-1771: a card that vanished under the round is answered by the round's real state, not "already answered" ----
+
+    /// <summary>Deletes an exercise row directly (the cascade takes its round cards along) and answers like a delete would.</summary>
+    private async Task<HttpResponseMessage> DeleteExerciseRowAsync(int exerciseId)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+        db.Exercises.Remove(await db.Exercises.SingleAsync(e => e.Id == exerciseId));
+        await db.SaveChangesAsync();
+        return new HttpResponseMessage(HttpStatusCode.NoContent);
+    }
+
+    private async Task<int> ExerciseOfCardAsync(int cardId)
+    {
+        using var scope = factory.Services.CreateScope();
+        return (await scope.ServiceProvider.GetRequiredService<PuglingDbContext>().ProbeCards.SingleAsync(c => c.Id == cardId)).ExerciseId;
+    }
+
+    /// <summary>A client on a host of its own whose database commands pass <paramref name="window"/>.</summary>
+    private HttpClient ChildThrough(Setup s, DeleteInWriteWindow window)
+    {
+        var host = factory.WithWebHostBuilder(b =>
+            b.ConfigureServices(sc => sc.ConfigureDbContext<PuglingDbContext>(o => o.AddInterceptors(window))));
+        var child = host.CreateClient();
+        child.DefaultRequestHeaders.Authorization = s.Child.DefaultRequestHeaders.Authorization;
+        return child;
+    }
+
+    // The window opens at the load of the round, so the delete lands between that load and the request's write.
+    private static bool LoadsRound(System.Data.Common.DbCommand c) => c.CommandText.Contains("FROM \"ProbeRuns\"", StringComparison.Ordinal);
+
+    private static object AnswerOf(JsonElement state, IReadOnlyDictionary<string, string> key) => new
+    {
+        cardId = state.GetProperty("card").GetProperty("cardId").GetInt32(),
+        givenAnswer = RightAnswer(state.GetProperty("card"), key),
+    };
+
+    /// <summary>
+    /// AK 1: the card on screen loses its exercise before the child answers (the everyday case - a card stays up for
+    /// seconds). The answer gets the round's current state (200) and the round ends with the cards that are left. Red: the
+    /// load no longer holds the card, the cursor shows another one, and the child reads "already answered" (409).
+    /// </summary>
+    [Fact]
+    public async Task Antwort_Auf_Karte_Ohne_Uebung_Liefert_Den_Stand_Der_Runde()
+    {
+        var s = await SetupAsync();
+        var a = await WordsAsync(s.Father);
+        var b = await WordsAsync(s.Father);
+        await AssignAsync(s, a.Id, b.Id);
+        var key = KeyOf(a.Pairs, b.Pairs);
+        var run = await StartAsync(s);
+        await DeleteExerciseRowAsync(await ExerciseOfCardAsync(run.GetProperty("card").GetProperty("cardId").GetInt32()));
+
+        var res = await s.Child.PostAsJsonAsync($"{Probes(s)}/{run.GetProperty("runId").GetInt32()}/answers", AnswerOf(run, key));
+        Assert.True(res.StatusCode == HttpStatusCode.OK, $"{res.StatusCode}: {await res.Content.ReadAsStringAsync()}");
+        var state = await res.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(2, state.GetProperty("total").GetInt32());
+        Assert.Equal(0, state.GetProperty("answered").GetInt32());
+
+        var result = await SitAsync(s, state, key, _ => true);
+        Assert.Equal(2, result.GetProperty("total").GetInt32());
+    }
+
+    /// <summary>
+    /// AK 2: the exercise is deleted between the answer's load and its write. 200 with the round's state. Red: the update
+    /// of the vanished card hits no row, and the concurrency fallback answers "already answered" (409).
+    /// </summary>
+    [Fact]
+    public async Task Antwort_Neben_Uebung_Loeschen_Liefert_Den_Stand_Der_Runde()
+    {
+        var s = await SetupAsync();
+        var a = await WordsAsync(s.Father);
+        var b = await WordsAsync(s.Father);
+        await AssignAsync(s, a.Id, b.Id);
+        var key = KeyOf(a.Pairs, b.Pairs);
+        var run = await StartAsync(s);
+        var exerciseId = await ExerciseOfCardAsync(run.GetProperty("card").GetProperty("cardId").GetInt32());
+        var window = new DeleteInWriteWindow(LoadsRound, () => DeleteExerciseRowAsync(exerciseId));
+        var child = ChildThrough(s, window);
+
+        window.Armed = true;
+        var res = await child.PostAsJsonAsync($"{Probes(s)}/{run.GetProperty("runId").GetInt32()}/answers", AnswerOf(run, key));
+        Assert.True(window.Deleting is not null, "the delete must have started inside the answer request");
+        Assert.Equal(HttpStatusCode.NoContent, (await window.Deleting!).StatusCode);
+
+        Assert.True(res.StatusCode == HttpStatusCode.OK, $"{res.StatusCode}: {await res.Content.ReadAsStringAsync()}");
+        var state = await res.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(2, state.GetProperty("total").GetInt32());
+        var result = await SitAsync(s, state, key, _ => true);
+        Assert.Equal(2, result.GetProperty("total").GetInt32());
+    }
+
+    /// <summary>
+    /// AK 3: the class test - and with it the round - is deleted between the answer's load and its write. 404, not
+    /// "already answered". Red: the concurrency fallback answers 409 probe_out_of_order.
+    /// </summary>
+    [Fact]
+    public async Task Antwort_Neben_Klassenarbeit_Loeschen_Liefert_404()
+    {
+        var s = await SetupAsync();
+        var a = await WordsAsync(s.Father);
+        await AssignAsync(s, a.Id);
+        var run = await StartAsync(s);
+        var window = new DeleteInWriteWindow(LoadsRound, () => s.Father.DeleteAsync($"/api/v1/supervisor/class-tests/{s.ClassTestId}"));
+        var child = ChildThrough(s, window);
+
+        window.Armed = true;
+        var res = await child.PostAsJsonAsync($"{Probes(s)}/{run.GetProperty("runId").GetInt32()}/answers", AnswerOf(run, KeyOf(a.Pairs)));
+        Assert.True(window.Deleting is not null, "the delete must have started inside the answer request");
+        Assert.Equal(HttpStatusCode.NoContent, (await window.Deleting!).StatusCode);
+
+        Assert.True(res.StatusCode == HttpStatusCode.NotFound, $"{res.StatusCode}: {await res.Content.ReadAsStringAsync()}");
+        Assert.Equal("not_found", await CodeAsync(res));
+    }
+
+    /// <summary>
+    /// AK 4: the exercise of graded cards is deleted between the submit's load and its write. The submit grades the round
+    /// as it now stands (the other exercise's two cards), not "already submitted". Red: marking the vanished cards hits
+    /// no row, and the concurrency fallback answers 409 probe_completed for an open round.
+    /// </summary>
+    [Fact]
+    public async Task Abgabe_Neben_Uebung_Loeschen_Wertet_Den_Rest()
+    {
+        var s = await SetupAsync();
+        var a = await WordsAsync(s.Father);
+        var b = await WordsAsync(s.Father);
+        await AssignAsync(s, a.Id, b.Id);
+        var key = KeyOf(a.Pairs, b.Pairs);
+        var state = await StartAsync(s);
+        var runId = state.GetProperty("runId").GetInt32();
+        while (state.GetProperty("card").ValueKind != JsonValueKind.Null)
+        {
+            var next = await s.Child.PostAsJsonAsync($"{Probes(s)}/{runId}/answers", AnswerOf(state, key));
+            Assert.Equal(HttpStatusCode.OK, next.StatusCode);
+            state = await next.Content.ReadFromJsonAsync<JsonElement>();
+        }
+        var window = new DeleteInWriteWindow(LoadsRound, () => DeleteExerciseRowAsync(a.Id));
+        var child = ChildThrough(s, window);
+
+        window.Armed = true;
+        var res = await child.PostAsync($"{Probes(s)}/{runId}/submit", null);
+        Assert.True(window.Deleting is not null, "the delete must have started inside the submit request");
+        Assert.Equal(HttpStatusCode.NoContent, (await window.Deleting!).StatusCode);
+
+        Assert.True(res.StatusCode == HttpStatusCode.OK, $"{res.StatusCode}: {await res.Content.ReadAsStringAsync()}");
+        var result = await res.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(2, result.GetProperty("total").GetInt32());
+        Assert.Equal(2, result.GetProperty("correct").GetInt32());
+    }
+
+    /// <summary>
+    /// AK 5: a true double tap stays named - the second answer to the same card is "already answered". Guards the reload
+    /// of AK 1-2 against swallowing the double tap into a 200.
+    /// </summary>
+    [Fact]
+    public async Task Zweite_Antwort_Auf_Dieselbe_Karte_Bleibt_Out_Of_Order()
+    {
+        var s = await SetupAsync();
+        var a = await WordsAsync(s.Father);
+        await AssignAsync(s, a.Id);
+        var run = await StartAsync(s);
+        var url = $"{Probes(s)}/{run.GetProperty("runId").GetInt32()}/answers";
+        var body = AnswerOf(run, KeyOf(a.Pairs));
+        Assert.Equal(HttpStatusCode.OK, (await s.Child.PostAsJsonAsync(url, body)).StatusCode);
+
+        var again = await s.Child.PostAsJsonAsync(url, body);
+        Assert.Equal(HttpStatusCode.Conflict, again.StatusCode);
+        Assert.Equal("probe_out_of_order", await CodeAsync(again));
+    }
+
     [Fact]
     public async Task Entferntes_Wort_Wird_Uebersprungen()
     {
@@ -481,6 +698,38 @@ public class ProbeKlausurTests(PuglingWebAppFactory factory) : IClassFixture<Pug
 
         var run = await StartAsync(s);
         Assert.Equal(20, run.GetProperty("total").GetInt32());
+    }
+
+    // ---- B-1754: the readiness says whether a mock exam would find a card to ask ----
+
+    private static async Task<bool> HasCheckableCardsAsync(Setup s) =>
+        (await s.Child.GetFromJsonAsync<JsonElement>(
+            $"/api/v1/student/children/{s.ChildId}/class-tests/{s.ClassTestId}/readiness"))
+        .GetProperty("hasCheckableCards").GetBoolean();
+
+    /// <summary>
+    /// AK 1-3: the child's readiness carries the mock exam's own answer to "is there anything to ask?" - false for an
+    /// empty bundle and for one holding only a set-graded list (the start answers no_checkable_content there), true as
+    /// soon as a checkable exercise joins, also behind the set-graded one (the list is the lower id, so a check that stops
+    /// at the first exercise instead of the first card would say false). Red without the field, or when the readiness
+    /// reads "has exercises" instead of the candidate search.
+    /// </summary>
+    [Fact]
+    public async Task Bereitschaft_Sagt_Ob_Die_Probe_Etwas_Fragen_Kann()
+    {
+        var s = await SetupAsync();
+        Assert.False(await HasCheckableCardsAsync(s));
+
+        var list = await CreateSetListAsync(s.Father);
+        await AssignAsync(s, list);
+        Assert.False(await HasCheckableCardsAsync(s));
+        Assert.Equal("no_checkable_content", await CodeAsync(await s.Child.PostAsync(Probes(s), null)));
+
+        var words = await WordsAsync(s.Father);
+        Assert.True(words.Id > list, "the checkable exercise must come after the set-graded one");
+        await AssignAsync(s, words.Id);
+        Assert.True(await HasCheckableCardsAsync(s));
+        Assert.Equal(HttpStatusCode.OK, (await s.Child.PostAsync(Probes(s), null)).StatusCode);
     }
 
     /// <summary>A set-graded list (ordered: false) - graded as a whole, so it has no single card a mock exam could ask.</summary>

@@ -24,7 +24,8 @@ const arbeit = (over: Partial<UpcomingClassTest>): UpcomingClassTest => ({
   id: 1, title: "Vokabeltest Unit 2", subjectId: 3, subjectName: "Englisch", scheduledDate: "2026-11-28", daysUntil: 5, ...over,
 });
 const stand = (over: Partial<ClassTestReadiness>): ClassTestReadiness => ({
-  classTestId: 1, exerciseCount: 2, vocabularyExerciseCount: 2, totalItems: 10, secureItems: 4, weakBelowPercent: 50, ...over,
+  classTestId: 1, exerciseCount: 2, vocabularyExerciseCount: 2, totalItems: 10, secureItems: 4, weakBelowPercent: 50,
+  hasCheckableCards: true, ...over,
 });
 
 afterEach(() => { upcoming.mockReset(); readiness.mockReset(); });
@@ -140,12 +141,39 @@ describe("Klassenarbeit-Karte", () => {
   });
 
   it("zeigt ohne Übungen in der Arbeit keinen Probe-Knopf", async () => {
-    // B-1751: eine leere Arbeit hat nichts zu proben. Rot, wenn der Knopf ohne Bündel erscheint.
+    // B-1751/B-1754: eine leere Arbeit hat nichts zu proben, der Server sagt dort `hasCheckableCards: false`. Rot, wenn der
+    // Knopf ohne `hasCheckableCards` erscheint (dieselbe Mutante macht auch den Fall darunter rot – er trägt das Bündel mit).
     upcoming.mockResolvedValue([arbeit({ id: 11 })]);
-    readiness.mockResolvedValue(stand({ classTestId: 11, exerciseCount: 0, vocabularyExerciseCount: 0, totalItems: null, secureItems: null }));
+    readiness.mockResolvedValue(stand({ classTestId: 11, exerciseCount: 0, vocabularyExerciseCount: 0, totalItems: null, secureItems: null,
+      hasCheckableCards: false }));
     render(<AuthProvider><KlassenarbeitKarte childId={7} zurProbe={vi.fn()} /></AuthProvider>);
     await act(async () => {});
     await act(async () => {});
+    expect(screen.queryByRole("button", { name: "Probeklausur schreiben" })).toBeNull();
+  });
+
+  it("zeigt keinen Probe-Knopf, wenn das Bündel nichts Prüfbares hat", async () => {
+    // B-1754 AK 1: Übungen ja, aber keine Karte, die eine Probe fragen könnte (etwa nur eine mengen-gewertete Liste) – der
+    // Start sagte nur „nichts abzufragen“. Rot, wenn der Knopf wieder an `exerciseCount` statt an `hasCheckableCards` hängt.
+    upcoming.mockResolvedValue([arbeit({ id: 11 })]);
+    readiness.mockResolvedValue(stand({ classTestId: 11, exerciseCount: 1, vocabularyExerciseCount: 0, totalItems: null,
+      secureItems: null, hasCheckableCards: false }));
+    render(<AuthProvider><KlassenarbeitKarte childId={7} zurProbe={vi.fn()} /></AuthProvider>);
+    await act(async () => {});
+    await act(async () => {});
+    expect(screen.getByRole("region").textContent).toContain(arbeit({ id: 11 }).title);
+    expect(screen.queryByRole("button", { name: "Probeklausur schreiben" })).toBeNull();
+  });
+
+  it("zeigt keinen Probe-Knopf aus der Bereitschaft einer anderen Arbeit", async () => {
+    // Review Sprint 220: die Bereitschaft muss zur gezeigten Arbeit gehören, bevor ihr `hasCheckableCards` den Knopf öffnet.
+    // Rot, wenn die Karte `classTestId` der Bereitschaft nicht gegen die gezeigte Arbeit prüft.
+    upcoming.mockResolvedValue([arbeit({ id: 11 })]);
+    readiness.mockResolvedValue(stand({ classTestId: 12, hasCheckableCards: true }));
+    render(<AuthProvider><KlassenarbeitKarte childId={7} zurProbe={vi.fn()} /></AuthProvider>);
+    await act(async () => {});
+    await act(async () => {});
+    expect(screen.getByRole("region").textContent).toContain(arbeit({ id: 11 }).title);
     expect(screen.queryByRole("button", { name: "Probeklausur schreiben" })).toBeNull();
   });
 
