@@ -261,3 +261,164 @@ am Code geprüft: der FK-Fehler ist eindeutig unterscheidbar (erweitert 787, sch
    nächsten Sprint der Spur, zusammen mit B-1784 (fünf Stories, alle S, ein Revier): B-1780 (stilles Verwerfen) →
    B-1781 (Übung ohne Owner) → B-1783 (NRE) → B-1782 (kleinstes Fenster) → B-1784 (Netz zuletzt, damit sein
    Fenster-Fall einen Schreiber wählt, der danach wirklich noch ohne Sperre ist).
+
+## Sprint 211 — Ziel & Umfang
+
+Gestartet am 2026-12-13 auf „Ja, Sprint fahren“ des Vaters, Branch `claude/entscheidungen-spur-a-2026-12-13` (Basis `main`
+`901b3c7a` + Entscheidungs-Commit `645d0979`). Der Worktree liegt unter demselben Pfad wie der von Sprint 210 (der
+alte war nach dem Merge entfernt; der Schreibschutz der Sitzung hängt am Pfad). Freigaben wie in Sprint 210, Zähler neu
+bei 0.
+
+**Sprint-Ziel (Vater):** „Was ich oder ein zweiter Tab gleichzeitig löschen, macht keinen Speichern-Knopf mehr zum
+Serverfehler und keine Antwort mehr zur Lüge – der Import verschluckt nichts, eine Übung bleibt nie ohne Owner.“
+
+**Umfang:** [B-1780](backlog/B-1780-schul-hausaufgaben-import-verschluckt-fach-loeschen.md),
+[B-1781](backlog/B-1781-letzten-owner-gleichzeitig-entfernen.md),
+[B-1783](backlog/B-1783-ziel-aendern-neben-ziel-loeschen.md),
+[B-1782](backlog/B-1782-tag-loeschen-neben-klassenarbeit-verknuepfen.md),
+[B-1784](backlog/B-1784-fremdschluessel-senke-409.md) – alle `Defekt`, S, `geschaetzt`.
+
+**Refinement** (am Code nachgestellt an `645d0979`, Release, `SchreibsperreNachzugTests` + `SchulImportFensterTests`):
+**8 von 8** Fenster-/Senken-Fällen rot (Import 2× `taken` 0, Owner beide `204`, Tag Vater `200`, Ziel 2× 500,
+Senke lehnt ab, Anmerkung 500); die drei AK-2-Fälle von B-1784 grün als Absicht (sie werden erst rot, wenn die Senke zu
+breit hört). `DeleteInWriteWindow` bekam `FireOnAnyCommand` (für das Fenster *nach* dem Commit bei B-1783).
+
+**Entwickler-Brief:**
+
+- **Quelle der Wahrheit:** die SQLite-Schreibsperre (`BEGIN IMMEDIATE` über `db.Database.BeginTransactionAsync`); eine
+  Prüfung gilt nur, wenn sie unter derselben Sperre liest, unter der gespeichert wird.
+- **Reihenfolge:** B-1780 (Import: Sperre nach dem Abruf, Fächer unter ihr neu prüfen) → B-1781 (`Remove`: Sperre vor
+  `EnsureOwnerAsync`) → B-1783 (`eval is null` → 404, Controller-`Create` ohne `value!`) → B-1782 (`TagsController.Delete`:
+  Sperre vor `FindOwnedAsync`; `UntagExercise` bewusst nicht, Entscheidung 2) → B-1784 (Senke: Zweig für
+  `DbUpdateException` mit `SqliteExtendedErrorCode` 787).
+- **Drei Nachbarn je Senke/Feld:** *Schreiber* des Owner-Bestands: nur `ExerciseGrantsController.Add/Remove` (grep
+  `ExerciseGrants.Remove`, `LastOwner`). *Schreiber* der Hausaufgaben mit Fach: `HomeworkController.Create` (B-1733, unter
+  Sperre) und der Import. *Andere Regeln an derselben Ausgabe* der Senke: die 26 lokalen `catch (DbUpdateException …)`
+  laufen vorher (u. a. `SaveRace.cs:26` mit 787, `DailyTaskAddService.cs:100` mit 787) und bleiben; die zwei
+  500-Erwartungen (`StichtagTests.cs:269`, `TowerUpgradeTests.cs:615`) sind `RAISE(ABORT)` = 1811.
+- **Guards:** kein neuer Fehlercode (beide Antworten nutzen `concurrency_conflict`, `invalid_reference`, `not_owner`), keine
+  neue Route, kein neuer Routenparameter-Typ, keine Migration.
+- **Testweg:** je AK-Fall ein Test oben; danach Rückspiel je Fix-Datei auf `HEAD` (Debug); volle Suite Release; Rollengang
+  an der Kopie (:5211).
+
+## Iteration Sprint 211 — umgesetzt
+
+**Backend:**
+- `SchoolHomeworkImportService`: frühe Rückgabe ohne Kandidaten, dann Sperre nach dem Abruf. Unter ihr wird geprüft,
+  was schon übernommen ist, und die Fächer werden ein zweites Mal gelesen (ein gelöschtes wird `null`). Der Fang ist
+  auf 2067/1555/787 verengt.
+- `ExerciseGrantsController.Remove`: Sperre vor der Eigentumsprüfung.
+- `TagsController.Delete` und `UntagExercise`: Sperre vor `FindOwnedAsync`.
+- `ObjectiveService.Create/Update`: `eval is null` → nicht gefunden; `ObjectivesController.Create`: `null` → `404`.
+- `ConcurrencyExceptionHandler`: zweiter Zweig für `DbUpdateException` mit innerem SQLite-Code 787.
+
+**Tests:** `SchreibsperreNachzugTests` (11 Fälle), `SchulImportFensterTests` (2); `DeleteInWriteWindow.FireOnAnyCommand`.
+
+**Rückspiel- und Mutantenprobe** (Debug, nach dem letzten Code-Edit, je Lauf beide Klassen, 12 Fälle):
+
+| Probe | rot (gemessen) | erwartet |
+|---|---|---|
+| `SchoolHomeworkImportService` auf `HEAD` | Import AK 1 + AK 2 | 2 |
+| Mutant: kein zweiter Blick auf die Fächer | nur Import AK 1 | 1 |
+| Mutant: keine Sperre im Import | Import AK 1 + AK 2 | 2 |
+| `ExerciseGrantsController` auf `HEAD` | Owner-Fall | 1 |
+| `TagsController` auf `HEAD` | Löschen + Entmarkieren | 2 |
+| Mutant: `UntagExercise` ohne Sperre | nur Entmarkieren | 1 |
+| `ObjectiveService` auf `HEAD` | Ziel anlegen + ändern | 2 |
+| `ObjectivesController` auf `HEAD` | Ziel anlegen | 1 |
+| `ConcurrencyExceptionHandler` auf `HEAD` | Senke 409 + Anmerkung | 2 |
+| Mutant: Senke hört auf Primärcode 19 | drei AK-2-Theoriefälle | 3 |
+
+Grundlinie nach dem Zurückspielen: 12/12 grün. Ein erster Mutant („jede `DbUpdateException`“) kompilierte nicht
+(IDE0005, der `Sqlite`-Using wurde unbenutzt) und zählt nicht als Beleg; er ist durch den Primärcode-Mutanten ersetzt.
+Release-Lauf der Fenster- und Nachbarklassen (`SchreibsperreNachzugTests`, `SchulImportFensterTests`,
+`SchreibsperreFensterTests`, `SchoolHomeworkImportTests`, `VorbereitungsBuendelSperreTests`): **46/46**.
+`dotnet format whitespace` und `style --verify-no-changes` über alle geänderten `.cs`-Dateien: sauber (ein Umbruch in
+der Testdatei nachgezogen).
+
+**Funde Sprint 211:**
+- **Fund 1 (Selbst-Fund, Test, gezählt):** Die erste Probe ließ Import AK 2 auch beim Mutanten ohne zweiten Blick auf
+  die Fächer rot werden. Die Ursache: `SchoolHomeworkService.FetchAsync` liest die Import-Tabelle schon vor der Sperre
+  (`:116`), das Fenster öffnete sich also bei der Sperre statt unter ihr, und AK 2 prüfte dasselbe wie AK 1. Jetzt öffnet
+  das zweite Lesen das Fenster; dazu die Zusicherung „Fach danach leer“.
+- **Review** (`pugling-reviewer`, nur lesend, parallel zur Probe): kein 🔴.
+  - 🟡 **Fund 2, gezählt:** Entscheidung 2 in B-1782 war falsch. Im Vorbereitungsfenster friert `LinkTag` das Bündel
+    ein; ein Entmarkieren zwischen Prüfung und Löschen ließ eine Pflicht für eine Übung stehen, die das Kind mit `204`
+    entfernt hatte. `UntagExercise` nimmt jetzt die Sperre, mit eigenem Test (AK 2).
+  - 🟡 **Fund 3, gezählt:** Die Senke macht auch einen 787 zum 409, der kein Wettlauf ist (ungeprüfte Client-Id, fehlende
+    Belegt-Prüfung an einem `Restrict`-Schlüssel). Das ist hingenommen und besser als ein 500, steht aber jetzt im
+    Handler-Kommentar: zu suchen unter den Warnungen, nicht unter den Fehlern.
+  - 🟢 behoben: Fang im Import verengt (2067/1555/787; ein echter Fehler hieß sonst still „0 übernommen“), frühe
+    Rückgabe vor der Sperre ohne Kandidaten, Kommentar „nur `SaveChanges`-Schreiber“ (Bulk-`ExecuteUpdate/Delete`
+    werfen eine nackte `SqliteException`).
+  - 🟢 belassen: AK 2 von B-1784 prüft den Ausgangszustand (als Absicht beschriftet, Mutant „Primärcode 19“ macht ihn
+    rot); das Anlege-Fenster bei B-1783 setzt voraus, dass zwischen `INSERT Objectives` und dem Commit kein weiterer
+    Befehl läuft (ohne Etappen im Request wahr).
+  - Geprüft ohne Befund: alle 26 lokalen `catch (DbUpdateException …)` laufen vor der Senke; nichts verlässt sich auf
+    einen 787 als 500; keine geschachtelte Transaktion an den fünf Stellen; Timer und Fehlerweg des Imports unverändert.
+
+**Zähler Sprint 211: 3 von 5.**
+
+**Volle Suite** (`dotnet test Pugling.sln -c Release`, nach dem letzten Code-Edit, ohne Zeitgrenze): **3619/3619**,
+exit 0, 18 min. `docs/api-examples/*`, `docs/openapi/v1.json` und `openapi-examples.generated.json` wieder nur mit
+anderen Zeilenenden neu geschrieben (`--ignore-cr-at-eol` leer) → zurückgesetzt.
+
+## Runde 3 — Rollengang / Abnahme Sprint 211
+
+Kopie der echten DB auf **:5211**, nach dem letzten Code-Edit gebaut und gestartet, danach per PID beendet;
+`rollengang211.py` (Scratchpad) mit Vater (Adult 1), einem neuen zweiten Creator und dem Testkind (Child 4):
+**29/29 Schritte wie erwartet**, alles Angelegte am Ende gelöscht.
+
+- **Vater (Supervisor) – abgenommen:** Ziel anlegen `201`, ändern `200`, löschen `204`, gelöschtes ändern `404`; Tag mit
+  geplanter Klassenarbeit verknüpfen `200`. Der Import lief an der Kopie bewusst **nicht** (er riefe das echte WebUntis);
+  stattdessen ein Blick auf die importierten Zeilen der Kopie: 11 Einträge → 10 Hausaufgaben, **7 davon ohne Fach**
+  (Eintrag ohne passendes Pugling-Fach). Ein inzwischen gelöschtes Fach landet in genau dieser Form, die der Vater schon
+  kennt. „Dass der Import still nichts übernimmt, sehe ich nicht mehr kommen – das tragen die Fenster-Tests.“
+- **Creator – abgenommen:** zweiten Owner eintragen `201`, entfernen `204`, letzten Owner entfernen `409 last_owner`;
+  Anmerkung mit Übungs-Kontext `201`.
+- **Sohn (Student) – abgenommen (Testkind):** Übung aus dem eigenen Tag nehmen `204`, Tag löschen `204`; ein Tag, das
+  an einer geplanten Klassenarbeit hängt, löschen `409 tag_locked_by_class_test` – die Sperre greift unter der neuen
+  Transaktion weiter.
+
+## Retrospektive Sprint 211
+
+**Nachschau:** die drei Commits von Sprint 210 (`ff15f9fd` B-1742, `b4dce0ad` B-1733, `e7da5c8c` B-1731, auf `main`
+seit dem Merge) – in Sprint 211 kam kein neuer Defekt in ihrem Code heraus; das einzige Entgangene (der Import, B-1780)
+steht schon mit `entgangen_bei: [B-1733]`. `nachgeschaut: 2026-12-13` auf B-1731, B-1733, B-1742. Index: **Nachgeschaut
+700 von 810**.
+
+**Was die eigenen Tore durchgelassen haben:** Fund 1 – ein Fenster-Test, der sich an der falschen Stelle öffnete (vor
+der Sperre statt unter ihr), war grün und sah gültig aus; erst die Mutantenprobe („ohne zweiten Blick“ machte *beide*
+Import-Fälle rot) zeigte, dass AK 2 die Sperre gar nicht prüfte. Fund 2 – eine Entscheidung „kein Test kann es
+unterscheiden“, die ich ohne den Nachbarn `prep.ReconcileAsync` getroffen hatte; der Brief nannte die Schreiber des
+Bündels nicht. Kein Fund kam von außerhalb der Schleife.
+
+**Vorschlag (nur vorgeschlagen, Freigabe):**
+- **(EE) `DeleteInWriteWindow` meldet, wo es feuerte:** eine Eigenschaft `FiredUnderLock` (gesetzt, wenn das Feuern in
+  einem Befehl *innerhalb* einer Transaktion geschah, nicht bei deren Start oder bei einem Schreiben ohne Transaktion).
+  Ein Fall, der „das Löschen wartet auf die Sperre“ behauptet, sichert `Assert.True(window.FiredUnderLock)` zu – dann
+  wäre Fund 1 beim ersten grünen Lauf rot gewesen statt erst in der Mutantenprobe. Kosten: eine Eigenschaft, je
+  Sperr-Fall eine Zeile.
+- **(EF) Brief-Zeile für „kein Test kann es unterscheiden“:** eine solche Entscheidung nennt die Effekte, die der
+  verglichene Schreiber *zusätzlich* zum Speichern auslöst (hier `ReconcileAsync`), sonst gilt sie als offen.
+
+**Bewusst ungedeckt:** 787 aus Bulk-Befehlen (`ExecuteUpdate/Delete`) bleibt 500 (B-1784 Entscheidung, im Kommentar
+benannt); `RemarksController` prüft seinen Kontext weiter außerhalb der Sperre (B-1733 Entscheidung 2), antwortet beim
+Wettlauf aber jetzt `409` statt `500`.
+
+## Schlussbericht Sprint 211
+
+- **Abgenommen:** [B-1780](backlog/B-1780-schul-hausaufgaben-import-verschluckt-fach-loeschen.md),
+  [B-1781](backlog/B-1781-letzten-owner-gleichzeitig-entfernen.md),
+  [B-1782](backlog/B-1782-tag-loeschen-neben-klassenarbeit-verknuepfen.md),
+  [B-1783](backlog/B-1783-ziel-aendern-neben-ziel-loeschen.md),
+  [B-1784](backlog/B-1784-fremdschluessel-senke-409.md).
+- **Branch:** `claude/entscheidungen-spur-a-2026-12-13` (Basis `main` `901b3c7a`), ungemergt, ungepusht; je Story ein
+  Commit plus ein Doku-Commit.
+- **Tests:** volle Suite 3619/3619; neue Klassen `SchreibsperreNachzugTests` (11) und `SchulImportFensterTests` (2), 46/46
+  mit den Nachbarklassen; Probe-Tabelle oben.
+- **Migrationen:** keine.
+- **Zähler Sprint 211:** 3 von 5.
+- **Fragen an den Vater:** (1) Vorschlag (EE) – soll der Fenster-Helfer melden, ob er unter der Sperre feuerte? (2)
+  Vorschlag (EF) – Brief-Zeile für „nicht unterscheidbar“-Entscheidungen? Die Kette B-1710 → B-1784 ist mit der Senke
+  geschlossen; neue Stories aus Sprint 211: keine.
