@@ -355,6 +355,36 @@ public class TagesplanerTests : IClassFixture<LerntageWebAppFactory>
         Assert.Equal(precedes ? [s.C] : [s.A], tasks);
     }
 
+    /// <summary>
+    /// B-1700: a test of another subject whose bundle holds C's exercise gives C neither the bundle's precedence nor a pace - the
+    /// exercise is a duty of this plan's subject, not what that test asks. At a ceiling of one task A (due reviews) keeps the day.
+    /// Red when the planner compares the bundle without the subject: C goes first (tasks [C], not [A]).
+    /// </summary>
+    [Fact]
+    public async Task Buendel_einer_Arbeit_in_einem_anderen_Fach_gibt_der_Position_keinen_Vorrang()
+    {
+        var s = await SetupAsync(switchOn: false);
+        var limits = await s.Father.PatchAsJsonAsync($"/api/v1/supervisor/children/{s.ChildId}", new { dailyTasksMax = 1 });
+        Assert.True(limits.IsSuccessStatusCode, await limits.Content.ReadAsStringAsync());
+        var otherSubject = await TestApi.IdAsync(await s.Father.PostAsJsonAsync("/api/v1/creator/subjects",
+            new { name = TestApi.UniqueName("Anderes-Fach") }));
+        var res = await s.Father.PostAsJsonAsync("/api/v1/supervisor/class-tests", new
+        {
+            childId = s.ChildId,
+            title = "Arbeit im anderen Fach",
+            subjectId = otherSubject,
+            scheduledDate = Today.AddDays(2).ToString("yyyy-MM-dd"),
+            prepWindowDays = 3,
+            exerciseIds = new[] { Read(db => TestApi.ExerciseOf(db, s.C)) },
+        });
+        Assert.True(res.IsSuccessStatusCode, await res.Content.ReadAsStringAsync());
+        await SwitchAsync(s, "Shadow");
+
+        var plan = await TodayPlanAsync(s);
+
+        Assert.Equal([s.A], plan.GetProperty("tasks").EnumerateArray().Select(t => t.GetProperty("planPositionId").GetInt32()).ToList());
+    }
+
     // A second, weekly position E on C's exercise in C's plan (B-1040: Friedrich's plan 16 holds a day and a week position per exercise);
     // C introduced the words at `cIntroduced`, E those at `eIntroduced`; `itemCount` limits both pools, `cItemCount` only C's.
     private int SecondPositionOnC(Setup s, int[] cIntroduced, int[] eIntroduced, int? itemCount = null, int? cItemCount = null)
