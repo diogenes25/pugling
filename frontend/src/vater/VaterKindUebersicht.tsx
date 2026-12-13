@@ -2,7 +2,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ListenAusfall } from "../components/ListenAusfall";
 import { api } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
-import type { ChildGlance, ChildResponse, ChildrenGlance, FeedbackEntry, SubjectProgress } from "../lib/types";
+import type { ChildGlance, ChildResponse, ChildrenGlance, FeedbackEntry, LearnLevel, SubjectProgress } from "../lib/types";
 import { SECTION_PARAM } from "../components/SectionTabs";
 import { AnsichtAlsKindKnopf, VaterKind } from "./VaterKind";
 import { AMPEL, hausaufgabenText, hausaufgabenWarnung, klassenarbeitText, kursText, zieleText } from "./blick";
@@ -26,6 +26,7 @@ export function VaterKindUebersicht() {
   const glance = useAsync<ChildrenGlance>(() => api.childrenGlance(), [childId]);
   const feedback = useAsync<FeedbackEntry[]>(() => api.listFeedback(childId, "Open"), [childId]);
   const subjects = useAsync<SubjectProgress[]>(() => api.childLearnSubjects(childId), [childId]);
+  const level = useAsync<LearnLevel>(() => api.childLearnLevel(childId), [childId]);
 
   const g: ChildGlance | undefined = glance.data?.children.find((c) => c.childId === childId);
   const c = child.data && !child.stale ? child.data : null;
@@ -50,6 +51,8 @@ export function VaterKindUebersicht() {
             {" · "}<Link to={`/vater/shop?childId=${childId}`}>🛒 Shop</Link>
           </p>
         </article>
+
+        <LernLevelKarte level={level} childId={childId} />
 
         <article className="card" aria-label="Pflicht">
           <h3 className="h-section">Pflicht</h3>
@@ -130,6 +133,29 @@ export function VaterKindUebersicht() {
       )}
       <p className="sub"><Link to={`/vater/kind/${childId}/lernstand`}>Lernstand im Detail →</Link></p>
     </section>
+  );
+}
+
+/**
+ * B-1156: das Lern-Level des Kindes, nur lesend – dieselben Zahlen, die der Sohn in seiner Kopfzeile sieht, dazu woher die
+ * XP kommen. Der Balken ist Schmuck: die Zeile darüber sagt die Zahlen schon.
+ */
+function LernLevelKarte({ level, childId }: { level: ReturnType<typeof useAsync<LearnLevel>>; childId: number }) {
+  const l = level.data && !level.stale ? level.data : null;
+  return (
+    <article className="card" aria-label="Lern-Level">
+      <h3 className="h-section">⭐ Lern-Level</h3>
+      <ListenAusfall was="Das Lern-Level" fehler={level.error} laedt={level.loading} onRetry={level.reload} schluessel={childId} />
+      {l ? (
+        <>
+          <p style={{ fontSize: 22, margin: "4px 0" }}><strong>Level {l.level}</strong> · {l.xp} XP</p>
+          <p className="sub">{l.xpIntoLevel} von {l.xpForNextLevel} XP bis Level {l.level + 1}</p>
+          <Balken label="XP im Level" teile={[{ wert: l.xpIntoLevel, ton: "gut" },
+            { wert: Math.max(0, l.xpForNextLevel - l.xpIntoLevel), ton: "offen" }]} schmuck />
+          <p className="sub">aus {l.correctAnswers} richtigen Antworten, {l.goalsMet} erfüllten Pflichten und {l.testsPassed} bestandenen Tests</p>
+        </>
+      ) : !level.error && <p className="muted">Lade…</p>}
+    </article>
   );
 }
 

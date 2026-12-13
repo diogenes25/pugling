@@ -3,7 +3,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../lib/api";
 import { AuthProvider } from "../lib/auth";
-import type { ChildGlance, ChildResponse, ChildrenGlance } from "../lib/types";
+import type { ChildGlance, ChildResponse, ChildrenGlance, LearnLevel } from "../lib/types";
 import { VaterKindUebersicht } from "./VaterKindUebersicht";
 
 /*
@@ -27,6 +27,8 @@ beforeEach(() => {
   vi.spyOn(api, "child").mockResolvedValue({ id: 2, name: "Friedrich", coins: 10, gems: 0 } as unknown as ChildResponse);
   vi.spyOn(api, "listFeedback").mockResolvedValue([]);
   vi.spyOn(api, "childLearnSubjects").mockResolvedValue([]);
+  vi.spyOn(api, "childLearnLevel").mockResolvedValue({ childId: 2, xp: 140, level: 2, xpIntoLevel: 40, xpForNextLevel: 200,
+    correctAnswers: 65, goalsMet: 5, testsPassed: 1 } as LearnLevel);
 });
 afterEach(() => { vi.restoreAllMocks(); localStorage.removeItem("pugling.session"); });
 
@@ -66,5 +68,23 @@ describe("Kind-Hub: Ziele heute und diese Woche (B-1640)", () => {
     expect(pflicht.getByText("Ziele Woche 1/1")).toBeTruthy();
     expect(screen.getByRole("article", { name: "Pflicht" }).querySelector('[aria-label^="Ziele heute"]')).toBeNull();
     expect(schmuckBalken("Ziele diese Woche: 1")).not.toBeNull();
+  });
+});
+
+describe("Kind-Hub: Lern-Level (B-1156, AK 5)", () => {
+  // Rot, wenn der Hub das Level, die XP, den Rest bis zum nächsten Level oder die Herkunft der XP nicht zeigt – oder den
+  // Balken vorlesen lässt, obwohl die Zeile darüber die Zahlen schon sagt.
+  it("zeigt Level und XP des Kindes nur lesend", async () => {
+    vi.spyOn(api, "childrenGlance").mockResolvedValue(blick({}));
+    await zeige();
+    const karte = within(screen.getByRole("article", { name: "Lern-Level" }));
+    expect(karte.getByText("Level 2")).toBeTruthy();
+    expect(karte.getByText(/140 XP/)).toBeTruthy();
+    expect(karte.getByText("40 von 200 XP bis Level 3")).toBeTruthy();
+    expect(karte.getByText(/65 richtigen Antworten, 5 erfüllten Pflichten und 1 bestandenen Tests/)).toBeTruthy();
+    expect(screen.getByRole("article", { name: "Lern-Level" }).querySelector('[aria-label="XP im Level: 40 / 160"]')
+      ?.getAttribute("aria-hidden")).toBe("true");
+    expect(karte.queryByRole("button")).toBeNull();
+    expect(api.childLearnLevel).toHaveBeenCalledWith(2);
   });
 });

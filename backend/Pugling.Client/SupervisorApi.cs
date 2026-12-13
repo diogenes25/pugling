@@ -139,6 +139,10 @@ public sealed class SupervisorApi(HttpClient http)
     public Task<SupervisorLinkResponse> AddSupervisorAsync(int childId, AddSupervisorDto dto, CancellationToken ct = default) =>
         Http.PostAsync<SupervisorLinkResponse>($"{Root}/children/{childId}/supervisors", dto, ct);
 
+    /// <summary>The child's learn level (B-1156): XP, level and progress inside it, read-only.</summary>
+    public Task<LearnLevelResponse> GetLearnLevelAsync(int childId, CancellationToken ct = default) =>
+        Http.GetAsync<LearnLevelResponse>($"{Root}/children/{childId}/level", ct);
+
     /// <summary>Points account and ledger history of a child.</summary>
     public Task<ChildPointsResponse> GetPointsAsync(int childId, CancellationToken ct = default) =>
         Http.GetAsync<ChildPointsResponse>($"{Root}/children/{childId}/points", ct);

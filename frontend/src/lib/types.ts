@@ -625,6 +625,9 @@ export type AchievementStatus = S["AchievementStatus"];
 /** B-221: die systemweite Leiter einer Kennzahl (5/10/25/50/100) aus Sohn-Sicht. */
 export type AchievementLadderStatus = S["AchievementLadderStatus"];
 
+/** B-1156: das Lern-Level eines Kindes – XP aus gewertetem Lernen, Level und Fortschritt darin; rein lesend. */
+export type LearnLevel = S["LearnLevelResponse"];
+
 // ---- Vater: Missionen & Auszeichnungen verwalten (Definitionen) ----
 
 /** Missions-Definition zur Verwaltung durch den Vater. */

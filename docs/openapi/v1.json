@@ -3480,6 +3480,69 @@
         }
       }
     },
+    "/api/v1/supervisor/children/{childId}/level": {
+      "get": {
+        "tags": [
+          "Supervisor \u2013 Children"
+        ],
+        "summary": "The child\u0027s learn level (B-1156), read-only: the same numbers the child sees in its header - experience points,\nlevel and the progress inside it, with the counts they came from.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "description": "Child whose learn level is read.",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnLevelResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/supervisor/children/{childId}/points": {
       "get": {
         "tags": [
@@ -13975,6 +14038,46 @@
                   "items": {
                     "$ref": "#/components/schemas/AchievementLadderStatus"
                   }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/student/me/level": {
+      "get": {
+        "tags": [
+          "Student \u2013 Me"
+        ],
+        "summary": "Own learn level (B-1156): experience points from graded correct answers (1), met goals (10) and passed tests (25),\nthe level they reach and the progress inside it. Derived on every read; it books nothing and pays no coins.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnLevelResponse"
                 }
               }
             }
@@ -51544,6 +51647,86 @@
         ],
         "type": "string",
         "description": "Allowed values: Vocabulary, Cloze, Matching."
+      },
+      "LearnLevelResponse": {
+        "required": [
+          "childId",
+          "correctAnswers",
+          "goalsMet",
+          "level",
+          "testsPassed",
+          "xp",
+          "xpForNextLevel",
+          "xpIntoLevel"
+        ],
+        "type": "object",
+        "properties": {
+          "childId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "xp": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "level": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "xpIntoLevel": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "xpForNextLevel": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "correctAnswers": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "goalsMet": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "testsPassed": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "The child\u0027s learn level (B-1156): one number that grows with every graded learning step and never falls. Derived on\nread from the child\u0027s history, nothing is stored and nothing is booked. Xp is the total,\nXpIntoLevel what the child has collected inside the current level and\nXpForNextLevel how many points the current level spans in all. The three counts show where the\npoints came from: graded correct answers, met goals and passed tests. Kept apart from the tower game\u0027s hero level."
       },
       "ListConfig": {
         "required": [

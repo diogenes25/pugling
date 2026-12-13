@@ -1,5 +1,5 @@
 import type {
-  AchievementDef, UpdateAchievementDto, AchievementLadderStatus, AchievementStatus, AnswerDto, CategoryResponse, ChildResponse, CreateAchievementDto,
+  AchievementDef, UpdateAchievementDto, AchievementLadderStatus, AchievementStatus, LearnLevel, AnswerDto, CategoryResponse, ChildResponse, CreateAchievementDto,
   CreateChildDto, CreateExercisePayload, CreateKlassenarbeitDto, CreateMissionDto, CreatePlanDto, CreateVocabularyDto,
   UpdateChildDto, SupervisorLink, SupervisorRelation, TimetableEntry, TimetableImport, CreateTimetableEntryDto, SchoolAccount, SetSchoolAccountDto, SchoolHomework, SchoolHomeworkCheck, SchoolHomeworkImport, Homework, CreateHomeworkDto, ChildPause, CreateChildPauseDto, DailyEvaluation, DailyPlan, DailyTask, DailyTaskCandidates, PlannerCutoff, EvaluationProfile, ProblemWord,
   ClozeResponse, CreateClozeDto, UpdateClozeDto,
@@ -540,6 +540,7 @@ export const api = {
   // ---- Vater: Kinder (der Vater ergibt sich serverseitig aus dem JWT) ----
   children: () => http<ChildResponse[]>(`${V1}/supervisor/children`),
   child: (childId: number) => http<ChildResponse>(`${V1}/supervisor/children/${childId}`),
+  childLearnLevel: (childId: number) => http<LearnLevel>(`${V1}/supervisor/children/${childId}/level`),
   deleteChild: (childId: number) => http<void>(`${V1}/supervisor/children/${childId}`, "DELETE"),
 
   // Ko-Betreuer: ein Kind hat mehrere Supervisor (Vater/Mutter/Oma) mit gleichen Rechten und
@@ -1090,6 +1091,8 @@ export const api = {
   missions: () => http<MissionStatus[]>(`${V1}/student/me/missions`),
   achievements: () => http<AchievementStatus[]>(`${V1}/student/me/achievements`),
   achievementLadder: () => http<AchievementLadderStatus[]>(`${V1}/student/me/achievement-ladder`),
+  // B-1156: das eigene Lern-Level (XP aus gewertetem Lernen); der Vater liest dasselbe über `childLearnLevel`.
+  learnLevel: () => http<LearnLevel>(`${V1}/student/me/level`),
 
   // Die eigenen großen Ziele (OKR). Der Server liefert nur **aktive** – ein vom Vater stillgelegtes
   // Ziel soll das Kind gar nicht erst sehen, sonst arbeitet es auf etwas hin, das nicht mehr zählt.

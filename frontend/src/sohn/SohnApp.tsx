@@ -28,6 +28,8 @@ import { StatusBanner } from "../components/StatusBanner";
 import { CountChip } from "../components/CountChip";
 import { isMuted, setMuted } from "../lib/feedback";
 import { useKopierSperre } from "./kopierSperre";
+import { LevelChip, levelUpDecision, readSeenLevel, writeSeenLevel } from "./LernLevel";
+import type { LearnLevel } from "../lib/types";
 import { AnsichtAlsKindProvider, AnsichtBanner } from "./AnsichtAlsKind";
 
 interface SohnContextValue {
@@ -130,9 +132,23 @@ function SohnShell({ childId, ansichtName }: { childId: number; ansichtName?: st
   useEffect(() => () => window.clearTimeout(hinweisUhr.current), []);
   const lang = isLanguage(i18n.language) ? i18n.language : "de";
 
+  // B-1156: das Lern-Level reist mit dem Kontostand – jede Stelle, die nach einer Runde den Kontostand auffrischt, frischt
+  // damit auch Level und Balken auf. Gefeiert wird ein Level je Gerät einmal; das erste Laden merkt still (kein Schein-Level-Up).
+  const [level, setLevel] = useState<LearnLevel | null>(null);
+  const refreshLevel = useCallback(() => {
+    api.learnLevel().then((l) => {
+      setLevel(l);
+      const decision = levelUpDecision(readSeenLevel(childId), l.level);
+      writeSeenLevel(childId, decision.seen);
+      if (decision.celebrate)
+        celebrate("big", "⭐", t("hud.levelUpTitle", { level: l.level }), t("hud.levelUpSub"), "applause");
+    }).catch(() => { /* Das Level ist Beiwerk wie der Kontostand */ });
+  }, [childId, celebrate, t]);
+
   const refreshWallet = useCallback(() => {
     api.wallet().then((w) => { setCoins(w.coins); setGems(w.gems); setWalletReady(true); }).catch(() => { /* Wallet ist Beiwerk */ });
-  }, []);
+    refreshLevel();
+  }, [refreshLevel]);
 
   useEffect(() => { refreshWallet(); }, [refreshWallet]);
 
@@ -175,6 +191,7 @@ function SohnShell({ childId, ansichtName }: { childId: number; ansichtName?: st
                 ? <img src="/character/dad/dad_head_happy.png" alt="" width={32} height={32} style={{ objectFit: "cover" }} />
                 : skin.emoji}
             </div>
+            <LevelChip level={level} />
             <CountChip icon="🪙" value={coins} ready={walletReady} label={t("hud.coins", { count: coins })} />
             <CountChip icon="💎" value={gems} ready={walletReady} label={t("hud.gems", { count: gems })} />
             <CountChip icon="🔥" value={streak} ready={streakReady} label={t("hud.streak", { count: streak })} className="flame" />

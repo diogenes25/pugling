@@ -23,6 +23,11 @@ export const de = {
       gems_other: "{{count}} Gems",
       streak_one: "{{count}} Tag Streak",
       streak_other: "{{count}} Tage Streak",
+      // B-1156: der Level-Chip liest sich als Ganzes vor; Balken und Zahl sind Schmuck dazu.
+      level: "Lern-Level {{level}}, {{into}} von {{span}} XP bis zum nächsten",
+      levelLoading: "Lern-Level wird geladen",
+      levelUpTitle: "Lern-Level {{level}}!",
+      levelUpSub: "Du lernst – und wirst stärker.",
       soundOn: "Ton einschalten",
       soundOff: "Ton ausschalten",
       language: "EN – auf Englisch umschalten (Sprache ist Deutsch)",

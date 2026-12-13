@@ -474,4 +474,15 @@ public class PuglingClientTests : IClassFixture<PuglingWebAppFactory>
         var kidSafe = Assert.Single(await creator.ListMediaAsync(marker, maxRating: ContentRating.Everyone));
         Assert.Equal(ContentRating.Everyone, kidSafe.Rating);
     }
+
+    /// <summary>B-1156: the supervisor facade reads the learn level of its child - the same record the API serves.</summary>
+    [Fact]
+    public async Task Supervisor_liest_das_Lern_Level_seines_Kindes()
+    {
+        var level = await Supervisor().GetLearnLevelAsync(1);
+
+        Assert.Equal(1, level.ChildId);
+        Assert.True(level.Level >= 1);
+        Assert.Equal(LearnLevel.Of(level.Xp), (level.Level, level.XpIntoLevel, level.XpForNextLevel));
+    }
 }

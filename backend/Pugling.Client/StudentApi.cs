@@ -129,6 +129,10 @@ public sealed class StudentApi(HttpClient http)
     public Task ClearMySavingsGoalAsync(CancellationToken ct = default) =>
         Http.SendAsync(HttpMethod.Delete, $"{Root}/me/savings-goal", null, ct);
 
+    /// <summary>The child's own learn level (B-1156): XP, level and progress inside it.</summary>
+    public Task<LearnLevelResponse> GetMyLearnLevelAsync(CancellationToken ct = default) =>
+        Http.GetAsync<LearnLevelResponse>($"{Root}/me/level", ct);
+
     /// <summary>The child's earned coins this week against its own previous week up to now (B-253).</summary>
     public Task<WeekCoinsResponse> GetWeekCoinsAsync(CancellationToken ct = default) =>
         Http.GetAsync<WeekCoinsResponse>($"{Root}/me/points/week", ct);

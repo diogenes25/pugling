@@ -21,7 +21,8 @@ namespace Pugling.Api.Controllers.Student;
 [Authorize(Roles = Roles.Student)]
 public class MeController(PuglingDbContext db, GamificationService gamification,
     WalletService wallet, ShopService shop, PositionProgressService progress, TimeProvider time, LearningDay learningDay,
-    ClassTestPrepService classTestPrep, HomeworkService homework, SavingsGoalService savingsGoal, PraiseService praise) : ControllerBase
+    ClassTestPrepService classTestPrep, HomeworkService homework, SavingsGoalService savingsGoal, PraiseService praise,
+    LearnLevelService learnLevel) : ControllerBase
 {
     /// <summary>Own wallet balance (coins + gems). The individual ledger entries live under <c>points/entries</c>.</summary>
     [HttpGet("points")]
@@ -173,6 +174,20 @@ public class MeController(PuglingDbContext db, GamificationService gamification,
         var cid = User.ChildId();
         if (cid is null) return Forbid();
         return Ok(await gamification.LadderStatusesAsync(cid.Value, learningDay.Today, ct));
+    }
+
+    /// <summary>
+    /// Own learn level (B-1156): experience points from graded correct answers (1), met goals (10) and passed tests (25),
+    /// the level they reach and the progress inside it. Derived on every read; it books nothing and pays no coins.
+    /// </summary>
+    [HttpGet("level")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<ActionResult<LearnLevelResponse>> Level(CancellationToken ct)
+    {
+        var cid = User.ChildId();
+        if (cid is null) return Forbid();
+        return await learnLevel.ForChildAsync(cid.Value, learningDay.Today, ct);
     }
 
     /// <summary>Own skin state: gem balance, equipped skin and unlocked skins.</summary>

@@ -20,7 +20,7 @@ namespace Pugling.Api.Controllers.Supervisor;
 [Authorize(Roles = Roles.Supervisor)]
 [ServiceFilter(typeof(ChildOwnershipFilter))]
 public class ChildrenController(PuglingDbContext db, WalletService wallet, AccountService accounts, TimeProvider time,
-    LearningDay learningDay, DailyPlanner planner, HomeworkPhotoStore homeworkPhotos) : ControllerBase
+    LearningDay learningDay, DailyPlanner planner, HomeworkPhotoStore homeworkPhotos, LearnLevelService learnLevel) : ControllerBase
 {
     /// <summary>Upper bound of a child's bonus cap: a typo of an extra zero must not open the family shop wide.</summary>
     private const int MaxBonusDailyCoinCap = 1000;
@@ -344,6 +344,18 @@ public class ChildrenController(PuglingDbContext db, WalletService wallet, Accou
         await db.SaveChangesAsync(ct);
         return NoContent();
     }
+
+    /// <summary>
+    /// The child's learn level (B-1156), read-only: the same numbers the child sees in its header - experience points,
+    /// level and the progress inside it, with the counts they came from.
+    /// </summary>
+    /// <param name="childId">Child whose learn level is read.</param>
+    /// <param name="ct">Cancellation token.</param>
+    [HttpGet("{childId:int}/level")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<LearnLevelResponse>> GetLevel(int childId, CancellationToken ct) =>
+        await learnLevel.ForChildAsync(childId, learningDay.Today, ct);
 
     // ---- The child's points ----
 
