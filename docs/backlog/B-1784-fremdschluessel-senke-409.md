@@ -1,10 +1,10 @@
 ---
-tags: [typ/story, status/gegrillt, bereich/backend, rolle/vater, rolle/creator]
+tags: [typ/story, status/abgenommen, bereich/backend, rolle/vater, rolle/creator]
 aliases: [Fremdschlüssel-Senke 409]
-status: gegrillt
+status: abgenommen
 prio: P3
 art: Defekt
-groesse: ""
+groesse: S
 wo: backend
 migration: nein
 vertragsbruch: nein
@@ -57,7 +57,7 @@ Vom Vater am 2026-12-13 an Claude delegiert („nach deiner Empfehlung“); Vors
 3. Lokale Fänge (`SaveRace`, `DailyTaskAddService`, die 26 `catch (DbUpdateException …)`) antworten unverändert – volle
    Suite grün.
 4. Ein echter Wettlauf an einem Schreiber ohne eigene Sperre endet mit `409` + `204` (Fenster-Test mit
-   `DeleteInWriteWindow`; Schreiber beim Bauen wählen, der nach B-1780–1783 noch ohne Sperre ist).
+   `DeleteInWriteWindow`): gewählt ist `POST remarks` mit Übungs-Kontext, in B-1733 bewusst zurückgestellt.
 
 ## Angriffsplan
 
@@ -69,3 +69,7 @@ konstruierter `SqliteException(message, 19, 787)` für AK 1–2, ein Fenster-Fal
 - **2026-12-13** — angelegt aus Vorschlag (EC) der Retro Sprint 210 ([Protokoll](../pm-sitzung-2026-12-13-a.md));
   Entscheidungen vom Vater an Claude delegiert und nach dessen Empfehlung getroffen (1–5); Prämisse am Code geprüft
   (787 wird schon an zwei Stellen unterschieden, keine `RAISE(ABORT)`-Trigger außerhalb der Migrationen).
+- **2026-12-13** — Sprint 211 (Spur a): ausformuliert, allein gegrillt (Freigabe 1, `Defekt`) und geschätzt (S); nachgestellt an `645d0979` mit `SchreibsperreNachzugTests`: AK 1 **rot** (Senke lehnt ab), AK 2 grün als Absicht (rot wird es erst, wenn die Senke auf Code 19 oder jede `DbUpdateException` hört), AK 4 **500**.
+- **2026-12-13** — AK 1 → `SchreibsperreNachzugTests` Z. 253, AK 2 → Z. 270 (drei Fälle), AK 4 → Z. 282; AK 3 → volle Suite. Rückspiel `ConcurrencyExceptionHandler` auf `HEAD` (Debug): AK 1 + AK 4 rot (2/2); Mutant „Senke hört auf Primärcode 19“ → die drei AK-2-Fälle (3/3). Der Name `ConcurrencyExceptionHandler` bleibt (er deckt beide verlorenen Wettläufe).
+- **2026-12-13** — `pugling-reviewer`: 🟡 ein 787, der kein Wettlauf ist (ungeprüfte Client-Id, fehlende Belegt-Prüfung), wird jetzt auch ein 409 mit Warnung statt eines 500 – hingenommen, im Handler-Kommentar benannt (Fund 3 Sprint 211, gezählt); 🟢 nur `SaveChanges`-Schreiber, Bulk-Befehle bleiben 500 – benannt. Volle Suite `dotnet test Pugling.sln -c Release` nach dem letzten Code-Edit: **3619/3619**, exit 0 (18 min).
+- **2026-12-13** — abgenommen (Spur a, Sprint 211). Rollengang an der Kopie (:5211, nach dem letzten Edit gestartet, per PID beendet): 29/29 Schritte: Anmerkung mit Übungs-Kontext `201` im Normalfall; der Wettlauf selbst ist nur im Fenster-Test erreichbar.
