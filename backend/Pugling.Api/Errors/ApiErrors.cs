@@ -418,6 +418,13 @@ public static class ApiErrors
     public static readonly ApiError TaskStruck = new("task_struck", 409, "The task is already struck.");
     /// <summary>The daily task belongs to a shadow plan, which owes nothing; only enforced tasks can be struck (B-1203) (409).</summary>
     public static readonly ApiError TaskNotEnforced = new("task_not_enforced", 409, "The task is not of an enforced plan.");
+    /// <summary>The position already has a task in force today; a struck one does not count (B-1204) (409).</summary>
+    public static readonly ApiError TaskExistsForPosition = new("task_exists_for_position", 409, "The position already has a task today.");
+    /// <summary>
+    /// The task would have neither due reviews nor new words - the day's new-word ceiling is used up or the position has nothing left
+    /// to learn; a duty with nothing to do would only cost the penalty (B-1204) (409).
+    /// </summary>
+    public static readonly ApiError TaskHasNothingToDo = new("task_has_nothing_to_do", 409, "The task would have nothing to do today.");
     /// <summary>The exercise carries a type key the <see cref="Exercises.ExerciseTypeRegistry"/> does not know – a data integrity error, not a user error (500).</summary>
     public static readonly ApiError UnknownExerciseType = new("unknown_exercise_type", 500, "The exercise has an unknown type.");
     /// <summary>Remark does not exist or is not visible to the caller (404).</summary>

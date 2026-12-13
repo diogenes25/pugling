@@ -872,6 +872,9 @@ namespace Pugling.Api.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("AddedByAdultId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("DailyPlanId")
                         .HasColumnType("INTEGER");
 
@@ -913,6 +916,8 @@ namespace Pugling.Api.Data.Migrations
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AddedByAdultId");
 
                     b.HasIndex("DailyPlanId");
 
@@ -4426,6 +4431,11 @@ namespace Pugling.Api.Data.Migrations
 
             modelBuilder.Entity("Pugling.Api.Models.DailyTask", b =>
                 {
+                    b.HasOne("Pugling.Api.Models.Adult", "AddedByAdult")
+                        .WithMany()
+                        .HasForeignKey("AddedByAdultId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Pugling.Api.Models.DailyPlan", "DailyPlan")
                         .WithMany("Tasks")
                         .HasForeignKey("DailyPlanId")
@@ -4441,6 +4451,8 @@ namespace Pugling.Api.Data.Migrations
                         .WithMany()
                         .HasForeignKey("SubjectId")
                         .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("AddedByAdult");
 
                     b.Navigation("DailyPlan");
 

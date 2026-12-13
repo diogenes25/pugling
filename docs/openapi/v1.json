@@ -1469,6 +1469,180 @@
         }
       }
     },
+    "/api/v1/supervisor/children/{childId}/daily-tasks/candidates": {
+      "get": {
+        "tags": [
+          "Supervisor \u2013 Daily plans"
+        ],
+        "summary": "The positions the supervisor may add to the child\u0027s enforced plan of today, each with the dose the planner would give it - due\nreviews, and new words within what the day\u0027s ceiling leaves - and whether adding it succeeds now; plus what a task left open\ncosts and, from 6 p.m. German time, the hint to confirm. A day without an enforced plan (planner off or in shadow mode, before\n6 a.m., no duty today) answers \u0060409 task_not_enforced\u0060.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyTaskCandidatesResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supervisor/children/{childId}/daily-tasks": {
+      "post": {
+        "tags": [
+          "Supervisor \u2013 Daily plans"
+        ],
+        "summary": "Adds a position of an active plan to the child\u0027s enforced plan of today as the calling supervisor\u0027s task, at the end of the\nlist (B-1204). It asks the planner\u0027s dose - every due review, new words only from what the day\u0027s ceiling leaves - and counts\nlike every task: duty, streak, the penalty when left open at the end of the day, and it can be struck. A position this child\nhas in no active plan answers \u0060404 not_found\u0060, one owing no duty today \u0060400 validation_error\u0060, a day without an\nenforced plan \u0060409 task_not_enforced\u0060, a position with a task in force today \u0060409 task_exists_for_position\u0060 (a\nstruck one does not count: the new task stands beside it), a task with neither due reviews nor new words\n\u0060409 task_has_nothing_to_do\u0060.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddDailyTaskDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddDailyTaskDto"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/AddDailyTaskDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyTaskResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/supervisor/children/{childId}/daily-tasks/{taskId}": {
       "delete": {
         "tags": [
@@ -37059,6 +37233,24 @@
         "type": "string",
         "description": "Status of a child\u0027s activation request.\n\nAllowed values: Pending, Approved, Rejected."
       },
+      "AddDailyTaskDto": {
+        "required": [
+          "planPositionId"
+        ],
+        "type": "object",
+        "properties": {
+          "planPositionId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The position: one of the child\u0027s active plans that owes a duty today.",
+            "format": "int32"
+          }
+        },
+        "description": "A task the supervisor adds to the child\u0027s plan of today by hand (B-1204)."
+      },
       "AddGrantDto": {
         "required": [
           "creatorId",
@@ -41466,8 +41658,146 @@
         },
         "description": "The stored summary of one day of a child (B-739)."
       },
+      "DailyTaskCandidateResponse": {
+        "required": [
+          "dueReviews",
+          "exerciseId",
+          "exerciseTitle",
+          "newWords",
+          "planPositionId",
+          "selectable",
+          "subjectName"
+        ],
+        "type": "object",
+        "properties": {
+          "planPositionId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The position.",
+            "format": "int32"
+          },
+          "exerciseId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The exercise it plays today.",
+            "format": "int32"
+          },
+          "exerciseTitle": {
+            "type": "string",
+            "description": "Its title."
+          },
+          "subjectId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The subject (plan subject, else the series subject).",
+            "format": "int32"
+          },
+          "subjectName": {
+            "type": "string",
+            "description": "The subject\u0027s name, empty without a subject."
+          },
+          "dueReviews": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Words due for review today; they always come with the task.",
+            "format": "int32"
+          },
+          "newWords": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "New words the task would introduce: the planner\u0027s dose within what the ceiling leaves.",
+            "format": "int32"
+          },
+          "selectable": {
+            "type": "boolean",
+            "description": "Whether adding it now succeeds."
+          },
+          "blocked": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Why not, as the error code adding it would answer: \u0060task_exists_for_position\u0060 (a task in force on\nthe position today) or \u0060task_has_nothing_to_do\u0060 (neither due reviews nor new words); \u0060null\u0060 when selectable."
+          }
+        },
+        "description": "One position the supervisor may add as a task today, with the dose the planner would give it."
+      },
+      "DailyTaskCandidatesResponse": {
+        "required": [
+          "confirmLate",
+          "day",
+          "hoursLeft",
+          "newWordsLeft",
+          "penaltyCoins",
+          "positions"
+        ],
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "description": "Today\u0027s learning day.",
+            "format": "date"
+          },
+          "newWordsLeft": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "New words the day\u0027s ceiling leaves after the tasks in force; an added task takes at most these.",
+            "format": "int32"
+          },
+          "confirmLate": {
+            "type": "boolean",
+            "description": "From 6 p.m. German time the view asks before adding (decision 7)."
+          },
+          "hoursLeft": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Whole hours left until the day ends (German time), rounded up.",
+            "format": "int32"
+          },
+          "penaltyCoins": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Coins an added task left open costs at the end of the day; 0 = no penalty.",
+            "format": "int32"
+          },
+          "positions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DailyTaskCandidateResponse"
+            },
+            "description": "The positions owing a duty today, in the plans\u0027 order."
+          }
+        },
+        "description": "What the supervisor may add to the child\u0027s enforced plan of today (B-1204), with what each position would ask, and what a late\naddition costs: an added task left open at the end of the day costs the penalty like every enforced task."
+      },
       "DailyTaskResponse": {
         "required": [
+          "addedByYou",
           "dueReviews",
           "exerciseId",
           "exerciseTitle",
@@ -41578,6 +41908,27 @@
           "strikable": {
             "type": "boolean",
             "description": "Whether the supervisor may strike it now: a task of today\u0027s enforced plan, not struck, and not started - no\nanswer, session, test or tower run of the child at its position today and its goal not met."
+          },
+          "addedByAdultId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The adult who added the task by hand (B-1204); \u0060null\u0060 = the planner set it.",
+            "format": "int32"
+          },
+          "addedByName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "That adult\u0027s name; \u0060null\u0060 for a planner task."
+          },
+          "addedByYou": {
+            "type": "boolean",
+            "description": "Whether the reading supervisor added it - the view says \u0022von dir\u0022 instead of the name."
           }
         },
         "description": "One task of a daily plan: a position of an active plan with what the planner asks of it and why."
@@ -55234,6 +55585,8 @@
               "stage_not_testable",
               "subject_in_use",
               "tag_locked_by_class_test",
+              "task_exists_for_position",
+              "task_has_nothing_to_do",
               "task_not_enforced",
               "task_not_today",
               "task_started",

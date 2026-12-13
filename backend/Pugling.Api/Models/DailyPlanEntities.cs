@@ -64,6 +64,12 @@ public class DailyTask
     /// penalty, no dose - and the row stays as the record that the supervisor stepped in.
     /// </summary>
     public DateTime? StruckAt { get; set; }
+    /// <summary>
+    /// The adult who added the task to the day by hand (B-1204); <c>null</c> = the planner set it. Kept per adult, not as a flag,
+    /// because a child has several supervisors and the child reads whose task it is.
+    /// </summary>
+    public int? AddedByAdultId { get; set; }
+    public Adult? AddedByAdult { get; set; }
 }
 
 /// <summary>

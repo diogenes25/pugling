@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/lehrplan, bereich/training, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/lehrplan, bereich/training, rolle/supervisor]
 aliases: [Tagesaufgabe hinzufügen, Vater-Aufgabe]
-status: geschaetzt
+status: abgenommen
 prio: P1
 art: Wunsch
 groesse: M
@@ -133,3 +133,10 @@ Als *Vater* möchte ich zum heutigen Plan eine eigene Aufgabe dazulegen, die zur
   am Code nachgetragen, Akzeptanzkriterien final. Nächste Stufe `geschaetzt` (Größe, Angriffsplan, Testweg).
 - **2026-12-12** — geschätzt (im Auftrag des Nutzers, Delegation vom 2026-12-12, siehe B-1564): M, beides, Migration ja, kein
   Vertragsbruch; Risiken, Angriffsplan, Testweg oben.
+- **2026-12-13** — in Arbeit und **abgenommen** (Nachtlauf e, Sprint 250, Branch `claude/nachtlauf-2026-12-13-e-105a70`): Migration
+  `VaterTagesaufgabe`, `POST …/daily-tasks`, Vorschau `GET …/daily-tasks/candidates`, Vater-Web „Eigene Aufgabe dazulegen“. Belege je
+  AK: 1–7 `TagesaufgabeDazulegenTests` (8 Fälle, M1–M13 rot); 8 `VaterTagesaufgabeMigrationTests` (Rohwert per SQL) + Probe an einer
+  Kopie der echten DB (Zeilen vorher = nachher); 9 Vitest (`Tagesplaene.test.tsx`, F-Mutanten rot) + E2E
+  `tagesplan-vater-dazulegen.spec.ts` (Vater legt dazu → Sohn sieht „Von Planer-Vater dazugelegt“). Volle Suite 3588/3588 grün.
+  Offene Frage an den Vater: [B-1820](B-1820-vater-aufgabe-ohne-woerter.md). Protokoll:
+  [pm-sitzung-2026-12-13-e](../pm-sitzung-2026-12-13-e.md).

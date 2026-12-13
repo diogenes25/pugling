@@ -1,9 +1,10 @@
+import { AddPanel } from "../components/AddPanel";
 import { Pflicht } from "../components/Pflicht";
 import { StatusBanner } from "../components/StatusBanner";
 import { ListenAusfall } from "../components/ListenAusfall";
 import { api } from "../lib/api";
-import { formatDate, formatDateTime } from "../lib/datum";
-import type { ChildResponse, DailyPlan } from "../lib/types";
+import { formatDate, formatDateTime, heuteImLerntag } from "../lib/datum";
+import type { ChildResponse, DailyPlan, DailyTask, DailyTaskCandidate, DailyTaskCandidates } from "../lib/types";
 import { confirmAction } from "../lib/ui";
 import { useAction } from "../lib/useAction";
 import { useAsync } from "../lib/useAsync";
@@ -53,6 +54,41 @@ function planerStatus(mode: ChildResponse["plannerMode"]): string {
  */
 export function stichtagBestaetigt(child: ChildResponse, eingabe: string): boolean {
   return eingabe.trim().toLowerCase() === child.name.trim().toLowerCase();
+}
+
+/** Was eine dazulegbare Position heute verlangt (B-1204), z. B. „3 Wiederholungen, 0 neu“. */
+export function dosisText(p: Pick<DailyTaskCandidate, "dueReviews" | "newWords">): string {
+  return `${p.dueReviews} ${p.dueReviews === 1 ? "Wiederholung" : "Wiederholungen"}, ${p.newWords} neu`;
+}
+
+/** Warum eine Position heute nicht wählbar ist – aus dem Code, den das Dazulegen beantworten würde. */
+export function sperrGrund(code: string | null | undefined): string {
+  if (code === "task_exists_for_position") return "hat heute schon eine Aufgabe";
+  if (code === "task_has_nothing_to_do") return "heute nichts zu tun: keine Wiederholung fällig, keine neuen Wörter mehr frei";
+  return "heute nicht wählbar";
+}
+
+/**
+ * Die Rückfrage ab 18 Uhr (B-1204 Entscheidung 7): eine dazugelegte Aufgabe kostet offen am Tagesende den Malus wie jede andere.
+ * Uhrzeit und Restzeit kommen vom Server (deutsche Zeit), nicht aus dem Browser.
+ */
+export function spaetFrage(d: Pick<DailyTaskCandidates, "hoursLeft" | "penaltyCoins">, kindName: string, titel: string): string {
+  const rest = d.hoursLeft === 1 ? "noch 1 Stunde" : `noch ${d.hoursLeft} Stunden`;
+  const kosten = d.penaltyCoins > 0
+    ? `Bleibt sie offen, kostet das ${kindName} am Tagesende ${d.penaltyCoins} ${d.penaltyCoins === 1 ? "Münze" : "Münzen"}.`
+    : "Offen kostet sie keinen Malus, zählt aber zur Pflicht und zur Serie.";
+  return `Es ist nach 18 Uhr – bis Tagesende ${rest}. „${titel}“ trotzdem zum heutigen Plan von ${kindName} dazulegen? ${kosten}`;
+}
+
+function vermerk(t: DailyTask) {
+  const von = dazugelegtVon(t);
+  return von && <div className="sub" style={{ margin: 0 }}>{von}</div>;
+}
+
+/** Der Vermerk einer vom Vater dazugelegten Aufgabe (B-1204): „von dir“ für die eigene, sonst der Name des Erwachsenen. */
+export function dazugelegtVon(t: Pick<DailyTask, "addedByAdultId" | "addedByName" | "addedByYou">): string | null {
+  if (t.addedByAdultId == null) return null;
+  return t.addedByYou ? "von dir dazugelegt" : `von ${t.addedByName || "einem anderen Betreuer"} dazugelegt`;
 }
 
 export function TagesplanerSection({ child, onSaved }: { child: ChildResponse; onSaved: () => void }) {
@@ -133,6 +169,12 @@ export function TagesplanerSection({ child, onSaved }: { child: ChildResponse; o
                 {planWirkung(plan, child.name)} Erstellt {formatDateTime(plan.createdAt)}; neue Wörter: {plan.newWordsBudget}.
               </p>
               {plan.warnings.map((w) => <p key={w} className="sub">⚠ {w}</p>)}
+              {plan.mode === "Enforced" && plan.day === heuteImLerntag() && (
+                <AddPanel label="Eigene Aufgabe dazulegen">
+                  <AufgabeDazulegen child={child} onAdded={plans.reload}
+                    stand={plan.tasks.map((t) => `${t.id}:${t.struckAt ?? ""}`).join()} />
+                </AddPanel>
+              )}
               {plan.tasks.length > 0 && (
                 <table className="table" aria-label={`Aufgaben ${formatDate(plan.day)}`}>
                   <thead>
@@ -148,6 +190,7 @@ export function TagesplanerSection({ child, onSaved }: { child: ChildResponse; o
                         <td>{t.newWords}</td>
                         <td>{t.reason}</td>
                         <td>
+                          {vermerk(t)}
                           {t.struckAt ? `von dir gestrichen ${formatDateTime(t.struckAt)}`
                             : t.strikable ? (
                               <button type="button" className="btn ghost small" style={{ width: "auto" }}
@@ -167,6 +210,64 @@ export function TagesplanerSection({ child, onSaved }: { child: ChildResponse; o
         </>
       )}
     </section>
+  );
+}
+
+/**
+ * B-1204: der Vater legt zum heutigen scharfen Plan eine Position eines aktiven Plans dazu – Notbremse, keine Tagesmenge. Was sie
+ * verlangt (fällige Wiederholungen, neue Wörter nur aus dem Rest der Tagesobergrenze) und ob sie wählbar ist, rechnet der Server;
+ * hier steht es nur. Eine Position mit gültiger Aufgabe oder ohne etwas zu tun ist ausgegraut, mit Grund. Nach dem Dazulegen –
+ * auch nach einer Ablehnung – lesen Auswahl und Plan neu: ein 409 heißt, die Vorschau ist veraltet.
+ */
+function AufgabeDazulegen({ child, onAdded, stand }: { child: ChildResponse; onAdded: () => void; stand: string }) {
+  // `stand` sind die Aufgaben des Plans samt Streich-Stempel: ein Streichen daneben gibt eine Position frei und Wörter zurück, die
+  // Auswahl liest dann neu – sonst bliebe das „Streichen und wieder dazulegen“ (Entscheidung 5) bis zum Neuöffnen gesperrt.
+  const kandidaten = useAsync(() => api.dailyTaskCandidates(child.id), [child.id, stand]);
+  const [gewaehlt, setGewaehlt] = useState<number | null>(null);
+  const dazulegen = useAction();
+  const daten = kandidaten.data;
+  const wahl = daten?.positions.find((p) => p.planPositionId === gewaehlt && p.selectable) ?? null;
+  const gruppe = `dazulegen-${child.id}`;
+
+  async function absenden() {
+    if (!daten || !wahl) return;
+    // Uhrzeit und Restzeit frisch vom Server: wer das Panel um 17:55 öffnet und um 18:05 klickt, wird trotzdem gefragt.
+    const jetzt = await api.dailyTaskCandidates(child.id).catch(() => daten);
+    if (jetzt.confirmLate && !confirmAction(spaetFrage(jetzt, child.name, wahl.exerciseTitle))) return;
+    const ok = await dazulegen.run(() => api.addDailyTask(child.id, wahl.planPositionId), `„${wahl.exerciseTitle}“ dazugelegt.`);
+    if (ok) setGewaehlt(null);
+    kandidaten.reload();
+    onAdded();
+  }
+
+  return (
+    <div>
+      <p className="sub">
+        Die Aufgabe zählt zur Pflicht von {child.name} wie jede andere und steht am Ende der Liste. Fällige Wiederholungen
+        kommen immer mit, neue Wörter nur, soweit die Tagesobergrenze noch Platz hat.
+      </p>
+      <ListenAusfall was="Die wählbaren Positionen" fehler={kandidaten.error} laedt={kandidaten.loading} onRetry={kandidaten.reload} schluessel={child.id} />
+      {kandidaten.loading && daten === null && <div className="loading">Lade…</div>}
+      {daten && daten.positions.length === 0 && <p className="muted">Heute hat keine Position eines aktiven Plans eine Pflicht.</p>}
+      {daten && daten.positions.length > 0 && (
+        <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
+          <legend className="sub">Position wählen (neue Wörter heute noch frei: {daten.newWordsLeft})</legend>
+          {daten.positions.map((p) => (
+            <label key={p.planPositionId} className={p.selectable ? "checkline" : "checkline muted"}>
+              <input type="radio" name={gruppe} value={p.planPositionId} disabled={!p.selectable || dazulegen.busy}
+                checked={gewaehlt === p.planPositionId} onChange={() => setGewaehlt(p.planPositionId)} />
+              {p.subjectName ? `${p.subjectName}: ` : ""}{p.exerciseTitle} – {dosisText(p)}
+              {!p.selectable && ` (${sperrGrund(p.blocked)})`}
+            </label>
+          ))}
+        </fieldset>
+      )}
+      <button type="button" className="btn small" style={{ width: "auto", marginTop: 8 }}
+        disabled={dazulegen.busy || !wahl} onClick={absenden}>
+        Zum heutigen Plan dazulegen
+      </button>
+      <StatusBanner message={dazulegen.message} />
+    </div>
   );
 }
 
