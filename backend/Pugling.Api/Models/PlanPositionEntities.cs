@@ -31,6 +31,13 @@ public class PlanPosition
     public int? SourceKlassenarbeitId { get; set; }
     public Klassenarbeit? SourceKlassenarbeit { get; set; }
 
+    /// <summary>
+    /// The link was set by the supervisor (B-1861), not by the test's start. A hand-bound position follows the test date: it
+    /// runs to the day before the test even when the test's window shrinks to 0 afterwards, while a position the start made
+    /// closes by the rule of B-758 then. Rows from before the flag read as made by the start.
+    /// </summary>
+    public bool SourceBoundBySupervisor { get; set; }
+
     /// <summary>Order within the plan (grouping by subject follows from the exercise).</summary>
     public int Order { get; set; }
 

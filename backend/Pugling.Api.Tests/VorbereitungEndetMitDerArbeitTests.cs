@@ -560,6 +560,30 @@ public class VorbereitungEndetMitDerArbeitTests : IClassFixture<PuglingWebAppFac
         Assert.Equal(D.AddDays(2), Position(id).DutyUntil);
     }
 
+    /// <summary>
+    /// B-1861 (B-1694 decision 10): a position the supervisor bound by hand follows the test date even when the window of an
+    /// already started test is set to 0 later - the duty runs to the day before the test, not closed (B-758). The
+    /// position the start made itself closes by B-758 as before. Red when the close ignores who made the link.
+    /// </summary>
+    [Fact]
+    public async Task Fenster_Null_Nach_Dem_Start_Laesst_Die_Gebundene_Position_Bis_Zum_Vortag_Laufen()
+    {
+        var k = await KindAsync();
+        var inBundle = await UebungAsync(k.Father);
+        var arbeit = await ArbeitAsync(k, D.AddDays(5), window: 7, exerciseIds: [inBundle]);
+        await LoginAsync(k); // the login reconciles: the test starts and adds its own position
+        var started = Read(db => db.PlanPositions.Single(p => p.SourceKlassenarbeitId == arbeit && p.ExerciseId == inBundle));
+        var bound = await JsonAsync(await AnlegenAsync(k, await UebungAsync(k.Father), "Daily", arbeit));
+        var boundId = bound.GetProperty("id").GetInt32();
+        Assert.Equal(D.AddDays(4), Position(boundId).DutyUntil);
+
+        (await k.Father.PatchAsJsonAsync($"/api/v1/supervisor/class-tests/{arbeit}", new { prepWindowDays = 0 })).EnsureSuccessStatusCode();
+        await LoginAsync(k);
+
+        Assert.Equal(D.AddDays(4), Position(boundId).DutyUntil); // by hand: follows the date
+        Assert.Equal(D.AddDays(-1), Position(started.Id).DutyUntil); // made by the start: closed, nothing owed from today (B-758)
+    }
+
     // ---- AK 5: the client ----
 
     /// <summary>AK 5: <c>Pugling.Client</c> links on add and unlinks on update through its existing methods.</summary>
