@@ -1,10 +1,10 @@
 ---
-tags: [typ/story, status/idee, bereich/frontend, rolle/vater]
+tags: [typ/story, status/abgenommen, bereich/frontend, rolle/vater]
 aliases: [Vorbereitungs-Auswahl zeigt die gebundene Arbeit]
-status: idee
+status: abgenommen
 prio: P2
 art: Defekt
-groesse: ""
+groesse: S
 wo: frontend
 migration: nein
 vertragsbruch: nein
@@ -43,3 +43,19 @@ wird, erscheint erst nach dem Neuladen der Seite.
 
 - **2026-12-13** — angelegt aus dem `frontend-reviewer` von Sprint 280 (Spur h). Fund 1 ist am Code gelesen und
   bestätigt (`PlanPositions.tsx:101-104` gegen `:247-249`), nicht im Browser nachgestellt.
+- **2026-12-13** — gebaut auf Anweisung des Nutzers („Ja, B-1860 bauen“, nach B-1694 Entscheidung 7). Damit sind die
+  Stufen ausformuliert bis geschätzt übersprungen: Die Funde lagen mit dem Reparaturvorschlag schon vor, Größe S, nur
+  Frontend, keine Migration. `PlanPositions.tsx` lädt die Arbeiten jetzt ohne Statusfilter und reicht nur die des
+  Plan-Kindes weiter. Eine gebundene Arbeit, die nicht mehr geplant ist, nennt ihren Zustand in der Option, etwa
+  „(geschrieben)“ (🟢 aus dem Re-Review).
+  Belege je Fall in `PlanPositionsVorbereitung.test.tsx`:
+  - Fund 1, kein Statusfilter → `:132`, G1 rot.
+  - Fund 1, gebundene geschriebene Arbeit ist gewählt → `:153`, G3 rot.
+  - Zustand in der Option → `:153`, G4 rot.
+  - Fund 2, keine Arbeit eines anderen Kindes → `:166`, G2 rot.
+  - Mutanten gemessen an `a0489378 + Arbeitsbaum geändert`: G1–G3 um 14:17, G4 direkt danach (vor der E2E um 14:19), alle rot, Grundlinie grün.
+  - Vitest gesamt 180 Dateien / 2132 Tests grün (vor G4), `tsc -b` sauber.
+  - Re-Review `frontend-reviewer`: freigegeben, keine 🔴/🟡. Zwei 🟢 behoben (Zustand an der Option, Kommentar). Offen bleibt
+    ein 🟢 ohne Zählung: Werden es über 500 Arbeiten, fallen künftige aus der aufsteigend sortierten Seite. Das ist Jahre
+    entfernt und nicht gebaut.
+- **2026-12-13** — E2E 1 bestanden, Kopie-Gang siehe B-1694. **abgenommen.**

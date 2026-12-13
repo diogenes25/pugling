@@ -12,7 +12,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 <!-- backlog-index:start -->
 <!-- Erzeugt von .claude/scripts/backlog-index.sh — nicht von Hand pflegen. -->
 
-### Offen (121)
+### Offen (119)
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -21,7 +21,6 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1445](B-1445-stundenplan-aus-webuntis-lesen.md) | Stundenplan aus WebUntis lesen | Wunsch | `in-arbeit` | P1 | M | beides | Migration |
 | [B-1447](B-1447-tagesvorschau-morgen-je-kind.md) | Tagesvorschau „morgen“ je Kind | Wunsch | `in-arbeit` | P1 | M | beides | — |
 | [B-1561](B-1561-hilfe-leiter-fuer-jede-aufgabe.md) | Hilfe-Leiter für jede Aufgabe: Hilfe, noch eine Hilfe, Auflösung, weiter | Wunsch | `in-arbeit` | P1 | — | beides | — |
-| [B-1694](B-1694-vorbereitung-endet-nach-der-klassenarbeit.md) | Eine Vorbereitungs-Pflicht endet mit ihrer Klassenarbeit | Wunsch | `in-arbeit` | P1 | M | beides | — |
 | [B-1154](B-1154-beute-bildschirm-nach-jeder-sitzung.md) | Beute-Bildschirm: jede Sitzung endet mit sichtbarer Belohnung | Wunsch | `geschaetzt` | P1 | L | beides | Migration |
 | [B-1156](B-1156-lern-level-mit-xp-balken.md) | Lern-Level je Kind mit XP-Balken auf jeder Sohn-Seite | Wunsch | `geschaetzt` | P1 | M | beides | — |
 | [B-1205](B-1205-bonusaufgabe-im-scharfen-planer.md) | Der scharfe Planer schlägt eine Bonusaufgabe vor | Wunsch | `geschaetzt` | P1 | M | beides | Migration |
@@ -30,7 +29,6 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1446](B-1446-stundenplan-aus-datei-importieren.md) | Stundenplan aus Datei importieren | Wunsch | `ausformuliert` | P1 | — | beides | — |
 | [B-1448](B-1448-hausaufgaben-check-vor-schulbeginn.md) | Hausaufgaben-Check vor Schulbeginn | Wunsch | `ausformuliert` | P1 | — | backend | — |
 | [B-1811](B-1811-turmspiel-schilder-weichen-einander-und-hud-aus.md) | Turmspiel: Schilder liegen übereinander, auf HUD, Pause-Knopf und Held | Defekt | `in-arbeit` | P2 | M | game | — |
-| [B-1860](B-1860-vorbereitungsauswahl-zeigt-gebundene-arbeit.md) | Die Auswahl „Vorbereitung auf …“ zeigt eine gebundene, nicht mehr geplante Arbeit als „keine“ | Defekt | `idee` | P2 | — | frontend | — |
 | [B-31](B-31-geraete-vorbehalt-klang.md) | Geräte-Vorbehalt: Klang und Haptik am echten Handy gegenhören | Frage | `geschaetzt` | P2 | XS | frontend | — |
 | [B-1100](B-1100-planer-zaehlt-karten-nicht-woerter.md) | Meinen Deckel, Budget und Meldung des Tagesplaners Wörter oder Karten? | Frage | `idee` | P2 | — | backend | — |
 | [B-1200](B-1200-stichtag-tag-ohne-pflicht.md) | Soll der Stichtag-Tag selbst schon eine Pflicht tragen? | Frage | `idee` | P2 | — | backend | — |
@@ -139,7 +137,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1772](B-1772-tagesstufen-buchen-erst-an-der-naechsten-truhe.md) | Tagesstufen der Leiter werden erst an der nächsten Truhe gebucht | Verbesserung | `idee` | P3 | — | backend | — |
 
 <details>
-<summary>Abgenommen (805)</summary>
+<summary>Abgenommen (807)</summary>
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -345,6 +343,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1691](B-1691-test-antwort-auf-frischer-karte-doppelt.md) | Zwei gleichzeitige erste Antworten im Abschlusstest enden vermutlich in einem 500 | Defekt | `abgenommen` | P3 | S | backend | — |
 | [B-1692](B-1692-sohn-sieht-nicht-was-beim-oeffnen-abgebucht-wurde.md) | Der Sohn sieht nicht, was beim Öffnen nach verpassten Tagen abgebucht wurde | Wunsch | `abgenommen` | P2 | M | beides | Migration |
 | [B-1693](B-1693-vater-pille-tagesziel-zaehlt-wochenziele.md) | Die Pille „Tagesziel“ auf der Vater-Startseite zählt die Wochenziele mit | Defekt | `abgenommen` | P3 | S | frontend | — |
+| [B-1694](B-1694-vorbereitung-endet-nach-der-klassenarbeit.md) | Eine Vorbereitungs-Pflicht endet mit ihrer Klassenarbeit | Wunsch | `abgenommen` | P1 | M | beides | — |
 | [B-17](B-17-birkenbihl-sprachcodes.md) | Sprachcode-Normalisierung bei der Vokabel-Dekodierung | Frage | `abgenommen` | P3 | XS | frontend | — |
 | [B-170](B-170-selbst-angelegte-art-im-grundbestand-ist-unloeschbar.md) | Eine selbst angelegte Art im Grundbestands-Fach ist unlöschbar — und der Seitentext verspricht das Gegenteil | Defekt | `abgenommen` | P1 | M | beides | Migration |
 | [B-171](B-171-zwei-zusicherungen-pruefen-den-ausgangszustand.md) | Zwei Zusicherungen prüfen den Ausgangszustand mit — und können darum nicht fallen | Defekt | `abgenommen` | P2 | XS | beides | — |
@@ -384,6 +383,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-183](B-183-gescheitertes-lesen-ohne-erneuten-versuch.md) | Ein gescheitertes Lesen ist ohne F5 nicht zu wiederholen | Wunsch | `abgenommen` | P3 | M | frontend | — |
 | [B-184](B-184-vier-platzhalter-zeigen-fehler-als-laedt-noch.md) | Vier Platzhalter zeigen einen Fehler dauerhaft als „Lade…" | Defekt | `abgenommen` | P3 | S | frontend | — |
 | [B-185](B-185-anlegemodus-behauptet-uebernommenes-fach.md) | Beim Anlegen behauptet der Hinweis ein übernommenes Fach, das das Feld nicht zeigt | Defekt | `abgenommen` | P3 | XS | frontend | — |
+| [B-1860](B-1860-vorbereitungsauswahl-zeigt-gebundene-arbeit.md) | Die Auswahl „Vorbereitung auf …“ zeigt eine gebundene, nicht mehr geplante Arbeit als „keine“ | Defekt | `abgenommen` | P2 | S | frontend | — |
 | [B-187](B-187-unitform-verliert-seine-bestaetigung.md) | Auch das Unit-Formular schließt sich mit seiner eigenen Bestätigung | Defekt | `abgenommen` | P3 | XS | frontend | — |
 | [B-188](B-188-wizard-verschweigt-drei-weitere-ausfaelle.md) | Der Assistent verschweigt drei weitere Ausfälle — einer schickt den Vater ins Kind-Anlegen | Defekt | `abgenommen` | P2 | S | frontend | — |
 | [B-189](B-189-teilstring-zusicherung-bricht-im-vollen-lauf.md) | Eine Teilstring-Zusicherung bricht, sobald der Leer-Text daneben stehen bleibt | Defekt | `abgenommen` | P3 | XS | frontend | — |
@@ -994,7 +994,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 
 ### Nach der Abnahme entgangen (256)
 
-**Nachgeschaut: 697 von 805 abgenommenen** — und in 218 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 108 sind **unbeobachtet**, nicht sauber.
+**Nachgeschaut: 697 von 807 abgenommenen** — und in 218 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 110 sind **unbeobachtet**, nicht sauber.
 
 | Defekt | Titel | Entgangen bei | Stufe |
 | --- | --- | --- | --- |
@@ -1256,7 +1256,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-993](B-993-leerzeichen-um-den-schraegstrich.md) | Ein Leerzeichen am Schrägstrich kostet die Karte | [B-626] | `abgenommen` |
 
 <details>
-<summary>Nie nachgeschaut (108) — Arbeitsvorrat der Nachschau</summary>
+<summary>Nie nachgeschaut (110) — Arbeitsvorrat der Nachschau</summary>
 
 Abgenommen, aber nach der Abnahme nie wieder angesehen. Wer hier einen Blick tut, setzt
 danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst zählt der Blick nicht.
@@ -1315,6 +1315,7 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-1673](B-1673-auswertung-schwache-woerter-zeigen-formel-roh.md) | Die schwachen Wörter der Auswertung zeigen eine Formel roh |
 | [B-1692](B-1692-sohn-sieht-nicht-was-beim-oeffnen-abgebucht-wurde.md) | Der Sohn sieht nicht, was beim Öffnen nach verpassten Tagen abgebucht wurde |
 | [B-1693](B-1693-vater-pille-tagesziel-zaehlt-wochenziele.md) | Die Pille „Tagesziel“ auf der Vater-Startseite zählt die Wochenziele mit |
+| [B-1694](B-1694-vorbereitung-endet-nach-der-klassenarbeit.md) | Eine Vorbereitungs-Pflicht endet mit ihrer Klassenarbeit |
 | [B-1720](B-1720-leichter-knopf-verliert-fokus-nach-fehlschlag.md) | „Mach's mir leichter“ und „Nächster Schritt“ verlieren nach einem Fehlschlag den Fokus |
 | [B-1721](B-1721-katex-tests-wackeln-unter-last.md) | Formel-Tests fallen im vollen Vitest-Lauf unter Last |
 | [B-1731](B-1731-aendern-einer-gerade-geloeschten-zeile.md) | Ein Ändern, dessen Zeile gerade gelöscht wird, endet in einem 500 |
@@ -1324,6 +1325,7 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-1745](B-1745-fruehe-rueckgabe-kasten-faellt-bei-wiederholung.md) | Frühe Rückgabe: scheitert ein Nachladen, verschwindet der Kasten beim „Erneut laden“ |
 | [B-1773](B-1773-kleine-feier-schneidet-meilenstein-ab.md) | Eine kleine Feier schneidet einen laufenden Meilenstein ab |
 | [B-1774](B-1774-runden-bildschirm-fehlerzustand-von-hand.md) | Probeklausur und Mischrunde bauen ihren Fehlerkasten von Hand und bieten nach einem gescheiterten Start keinen neuen Versuch |
+| [B-1860](B-1860-vorbereitungsauswahl-zeigt-gebundene-arbeit.md) | Die Auswahl „Vorbereitung auf …“ zeigt eine gebundene, nicht mehr geplante Arbeit als „keine“ |
 | [B-207](B-207-kind-auswahlliste-ist-unkuratiert.md) | Die Auswahlliste des Kindes zeigt jedes Schlagwort, das je irgendwer getippt hat |
 | [B-220](B-220-learning-queue-im-sohn-dashboard.md) | Eine Learning Queue in der Sohn-Arcade: heute, diese Woche, überfällig |
 | [B-375](B-375-heftseite-wird-uebungsentwurf.md) | Fotografierte Buchseiten werden zu Stoffnotizen einer Unit, aus denen eigene Übungen entstehen |
@@ -1500,7 +1502,7 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1816](B-1816-turmspiel-zeitpruefungen-im-smoke-rot-unter-last.md) | `idee` | Abschnitt „Verlauf" |
 | [B-182](B-182-reichweite-nur-am-patch-festgenagelt.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-1820](B-1820-vater-aufgabe-ohne-woerter.md) | `idee` | `unverifiziert: true` |
-| [B-1860](B-1860-vorbereitungsauswahl-zeigt-gebundene-arbeit.md) | `idee` | `unverifiziert: true` |
+| [B-1860](B-1860-vorbereitungsauswahl-zeigt-gebundene-arbeit.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-187](B-187-unitform-verliert-seine-bestaetigung.md) | `abgenommen` | Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung" |
 | [B-188](B-188-wizard-verschweigt-drei-weitere-ausfaelle.md) | `abgenommen` | Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung" |
 | [B-200](B-200-drei-stumme-erfolgspfade.md) | `abgenommen` | Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung" |

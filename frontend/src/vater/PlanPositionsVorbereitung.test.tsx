@@ -97,14 +97,15 @@ const EX = {
 
 /** Eine künftige Arbeit, damit der Test nicht am Kalender hängt. */
 const KUENFTIG = arbeit({ id: 4, title: "Englischarbeit", scheduledDate: "2099-01-20" });
+const KUENFTIG_ANDERE = arbeit({ id: 6, title: "Vokabeltest", scheduledDate: "2099-01-21" });
 
-function rendere(positions: PositionResponse[]) {
+function rendere(positions: PositionResponse[], arbeiten: KlassenarbeitResponse[] = [KUENFTIG]) {
   vi.spyOn(api, "positions").mockResolvedValue(positions);
   vi.spyOn(api, "subjects").mockResolvedValue([]);
   vi.spyOn(api, "exerciseTypes").mockResolvedValue([]);
   vi.spyOn(api, "textbookSeries").mockResolvedValue([]);
   vi.spyOn(api, "searchExercises").mockResolvedValue({ items: [EX], total: 1 } as unknown as Paged<ExerciseSummary>);
-  const tests = vi.spyOn(api, "classTests").mockResolvedValue({ items: [KUENFTIG], total: 1 });
+  const tests = vi.spyOn(api, "classTests").mockResolvedValue({ items: arbeiten, total: arbeiten.length });
   render(<AuthProvider><PlanPositions planId={1} plan={{ childId: 3, subjectId: 2 }} /></AuthProvider>);
   return tests;
 }
@@ -126,7 +127,9 @@ describe("PlanPositions – Vorbereitung auf eine Klassenarbeit (B-1694)", () =>
     fireEvent.change(auswahl, { target: { value: "4" } });
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "+ Position hinzufügen" })); });
 
-    expect(tests).toHaveBeenCalledWith(3, expect.objectContaining({ status: "Planned" }));
+    expect(tests).toHaveBeenCalledWith(3, expect.anything());
+    // B-1860: ohne Statusfilter, sonst fehlt eine gebundene, inzwischen benotete Arbeit (rot mit `status: "Planned"`).
+    expect(tests.mock.calls[0][1]).not.toHaveProperty("status");
     expect(add).toHaveBeenCalledWith(1, expect.objectContaining({ exerciseId: 5, sourceKlassenarbeitId: 4 }));
   });
 
@@ -143,5 +146,30 @@ describe("PlanPositions – Vorbereitung auf eine Klassenarbeit (B-1694)", () =>
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "OK" })); });
 
     expect(update).toHaveBeenCalledWith(1, 9, expect.objectContaining({ sourceKlassenarbeitId: null, clearSourceKlassenarbeit: true }));
+  });
+
+  // B-1860, Fund 1: eine gebundene, inzwischen benotete Arbeit steht als gewählte Option da, nicht als „keine“. Rot, wenn die
+  // Auswahl nur geplante Arbeiten behält.
+  it("zeigt eine gebundene, schon geschriebene Arbeit als gewählt", async () => {
+    const geschrieben = arbeit({ id: 4, title: "Englischarbeit", scheduledDate: "2020-01-20", status: "Written" });
+    rendere([position({ sourceKlassenarbeitId: 4, dutyUntil: "2020-01-19" })], [geschrieben, KUENFTIG_ANDERE]);
+    fireEvent.click(await screen.findByRole("button", { name: "Bearbeiten" }));
+
+    const auswahl = await screen.findByRole("combobox", { name: "Vorbereitung auf Klassenarbeit" });
+    expect((auswahl as HTMLSelectElement).value).toBe("4");
+    expect(within(auswahl).getAllByRole("option").map((o) => o.textContent))
+      .toEqual(["keine – Pflicht ohne Ende", "Englischarbeit am 20.01.2020 (geschrieben)", "Vokabeltest am 21.01.2099"]);
+  });
+
+  // B-1860, Fund 2 (B-170): nur die Arbeiten des Kindes, dem der Plan gehört – auch wenn die geladene Liste noch die eines
+  // anderen Kindes enthält (Ladefenster nach einem Planwechsel). Rot ohne den Filter auf `childId`.
+  it("bietet keine Arbeit eines anderen Kindes an", async () => {
+    rendere([], [arbeit({ id: 8, childId: 7, title: "Fremde Arbeit", scheduledDate: "2099-01-22" }), KUENFTIG]);
+    fireEvent.click(await screen.findByRole("radio", { name: /Lückentext 1/ }));
+    await act(async () => {});
+
+    const auswahl = await screen.findByRole("combobox", { name: "Vorbereitung auf Klassenarbeit" });
+    expect(within(auswahl).getAllByRole("option").map((o) => o.textContent))
+      .toEqual(["keine – Pflicht ohne Ende", "Englischarbeit am 20.01.2099"]);
   });
 });

@@ -95,13 +95,18 @@ export interface PlanKontext { childId: number; subjectId: number | null }
 export function PlanPositions({ planId, plan }: { planId: number; plan?: PlanKontext }) {
   const positions = useAsync<PositionResponse[]>(() => api.positions(planId), [planId]);
   /*
-   * B-1694: die geplanten Arbeiten des Kindes für die Auswahl „Vorbereitung auf …“. Ohne Plan-Kontext (Tests, die nur die
-   * Tabelle prüfen) gibt es die Auswahl nicht. Eine Seite reicht: das Kind hat selten mehr als eine Handvoll geplanter Arbeiten.
+   * B-1694: die Arbeiten des Kindes für die Auswahl „Vorbereitung auf …“. Ohne Plan-Kontext (Tests, die nur die
+   * Tabelle prüfen) gibt es die Auswahl nicht. Geladen wird **ohne** Statusfilter (B-1860): eine gebundene Arbeit, die
+   * inzwischen benotet oder abgesagt ist, muss als Option da sein, sonst zeigte das Formular „keine“. Welche Arbeiten
+   * neu wählbar sind, entscheidet `vorbereitungsAuswahl`. Eine Seite reicht: ein Kind hat nicht 500 Klassenarbeiten.
    */
   const arbeiten = useAsync<KlassenarbeitResponse[] | null>(
-    () => (plan ? api.classTests(plan.childId, { status: "Planned", take: 500 }).then((r) => r.items) : Promise.resolve(null)),
+    () => (plan ? api.classTests(plan.childId, { take: 500 }).then((r) => r.items) : Promise.resolve(null)),
     [plan?.childId]);
-  const vorbereitung = plan && arbeiten.data ? { arbeiten: arbeiten.data, subjectId: plan.subjectId } : undefined;
+  // Jede Arbeit bringt ihr Kind mit (B-170): im Ladefenster nach einem Planwechsel stehen sonst die des vorigen Kindes da.
+  const vorbereitung = plan && arbeiten.data
+    ? { arbeiten: arbeiten.data.filter((k) => k.childId === plan.childId), subjectId: plan.subjectId }
+    : undefined;
   // **Eine** Aktion für die Zeilen: es lässt sich ohnehin nur eine Position auf einmal bearbeiten, und so steht
   // ihre Rückmeldung an einer Stelle statt in jeder Zeile. Das Hinzufügen hat seine eigene (siehe `AddPosition`).
   const action = useAction();
@@ -236,7 +241,7 @@ export interface PositionSettings {
   sourceKlassenarbeitStored: number | null;
 }
 
-/** Die Daten für die Auswahl „Vorbereitung auf …“ (B-1694): die geplanten Arbeiten des Kindes und das Fach des Plans. */
+/** Die Daten für die Auswahl „Vorbereitung auf …“ (B-1694): alle Arbeiten des Kindes (B-1860) und das Fach des Plans. */
 export interface VorbereitungsDaten { arbeiten: readonly KlassenarbeitResponse[]; subjectId: number | null }
 
 /*
@@ -253,6 +258,17 @@ export function vorbereitungsAuswahl(daten: VorbereitungsDaten, gebunden: number
 
 /** Die Option einer Arbeit: Titel und Datum, damit zwei gleich benannte Arbeiten unterscheidbar sind. */
 export const arbeitText = (k: Pick<KlassenarbeitResponse, "title" | "scheduledDate">) => `${k.title} am ${formatDate(k.scheduledDate)}`;
+
+const NICHT_MEHR_GEPLANT: Partial<Record<KlassenarbeitResponse["status"], string>> = { Written: "geschrieben", Cancelled: "abgesagt" };
+
+/**
+ * Der Text einer Option. Eine gebundene Arbeit, die nicht mehr geplant ist (B-1860), sagt es, damit der Vater sieht,
+ * warum dort keine neue Wahl entsteht.
+ */
+export function optionsText(k: Pick<KlassenarbeitResponse, "title" | "scheduledDate" | "status">): string {
+  const zustand = NICHT_MEHR_GEPLANT[k.status];
+  return zustand ? `${arbeitText(k)} (${zustand})` : arbeitText(k);
+}
 
 /** Die Anzeige an der Position (B-1694): bis wann sie Pflicht ist – nur, wo ein Ende gesetzt ist. */
 export function pflichtBisText(pos: Pick<PositionResponse, "dutyUntil">): string | null {
@@ -523,7 +539,7 @@ function PositionFields({ value, onChange, stages, nacharbeit = false, staged = 
             value={value.sourceKlassenarbeitId ?? ""}
             onChange={(e) => up("sourceKlassenarbeitId", e.target.value === "" ? null : Number(e.target.value))}>
             <option value="">keine – Pflicht ohne Ende</option>
-            {auswahl.map((k) => <option key={k.id} value={k.id}>{arbeitText(k)}</option>)}
+            {auswahl.map((k) => <option key={k.id} value={k.id}>{optionsText(k)}</option>)}
           </select>
         </div>
       )}

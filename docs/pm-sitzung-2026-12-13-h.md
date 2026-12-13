@@ -212,3 +212,37 @@ eigenen Empfehlungen“; als Entscheidungen 7–10 in B-1694 eingetragen):
    Pflicht. AK 6 ist entsprechend präzisiert.
 4. **Nein, nicht gewollt.** Eine von Hand gebundene Position soll ihrem Termin folgen, nicht dem Fenster. Das ist als
    [B-1861](backlog/B-1861-gebundene-position-ueberlebt-fenster-null.md) abgelegt (Defekt, unverifiziert, erst reproduzieren).
+
+## Runde 3 — B-1860 und Abnahme (im Dialog mit dem Nutzer)
+
+Der Nutzer im Dialog: „Ja, B-1860 bauen.“ Das ist kein Nachtlauf mehr. Der Fünfer-Zähler von Sprint 280 ist damit
+abgeschlossen, und die Arbeit hier zählt nicht weiter.
+
+- **Gebaut:** `PlanPositions.tsx` lädt die Klassenarbeiten ohne Statusfilter und reicht nur die des Plan-Kindes weiter. Eine
+  gebundene Arbeit, die nicht mehr geplant ist, nennt ihren Zustand in der Option, etwa „(geschrieben)“ oder „(abgesagt)“.
+  Drei Vitest-Fälle sind neu oder angepasst.
+- **Belege:**
+  - Mutanten G1–G4 alle rot, Grundlinie grün.
+  - `tsc -b` sauber.
+  - Vitest gesamt: 2132 Tests grün.
+  - Re-Review `frontend-reviewer`: freigegeben, zwei 🟢 behoben, ein 🟢 offen (über 500 Arbeiten, Jahre entfernt).
+- **E2E** `vorbereitung-endet-mit-der-arbeit.spec.ts` (5312/5182): 1 bestanden. Der Klick-Weg des Vaters und die Sicht des
+  Sohnes sind damit maschinell gegangen.
+- **Kopie-Gang :5208:**
+  - Theodors Wochenposition 101 (Plan 13) an seine Arbeit vom 7.12. gebunden: `dutyUntil` 6.12., `weeklyGoalsTotal` 1 → 0,
+    kein Malus aus der Bindung.
+  - Auf den echten Zeilen ist bisher keine Position gebunden.
+  - Beobachtung ohne Bezug zu dieser Story: Theodors Arbeiten 1 und 7 sowie Friedrichs Arbeiten 4 und 5 liegen in der
+    Vergangenheit und stehen noch auf „Planned“. Beim ersten Login auf der Kopie buchte die Tagesabrechnung elf gerissene
+    Tagesziele zu je −20. Das ist das bekannte Verhalten der Tagespflicht, keine Folge von B-1694.
+- **Abnahme:** B-1694 und B-1860 **abgenommen**. Vater und Sohn haben abgenommen, der Creator ist Regressionszeuge.
+
+### Abschlussbericht 2
+
+- **Abgenommen:** B-1694, B-1860.
+- **Offen:** B-1861 (Defekt, unverifiziert, erst reproduzieren).
+- **Branch:** `claude/nachtlauf-2026-12-13-h-88cf99`, ungepusht, ungemergt. Keine Migration.
+- **Tests:**
+  - .NET 3630/3630 grün. Das Backend ist seit diesem Lauf unverändert.
+  - Vitest-Endlauf: 180 Dateien, 2132 Tests grün.
+  - E2E: 1/1.

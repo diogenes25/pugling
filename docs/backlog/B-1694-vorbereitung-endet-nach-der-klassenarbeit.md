@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/supervisor, rolle/supervisor, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/supervisor, rolle/supervisor, rolle/student]
 aliases: [Vorbereitungs-Pflicht endet mit der Arbeit]
-status: in-arbeit
+status: abgenommen
 prio: P1
 art: Wunsch
 groesse: M
@@ -174,3 +174,16 @@ Der Nutzer im Dialog am 2026-12-13: „Beantworte die Fragen an den Vater selber
     `901b3c7a + Arbeitsbaum geändert`, 2026-12-13 13:41: **M1–M26 alle rot**, Grundlinie danach grün.
 - **2026-12-13** — Fragen 1–4 an den Vater im Auftrag des Nutzers entschieden (Entscheidungen 7–10). Neu ist
   [B-1861](B-1861-gebundene-position-ueberlebt-fenster-null.md).
+- **2026-12-13** — **abgenommen** nach B-1860. Rollengang nach B-1860 (2026-12-13):
+  - E2E `vorbereitung-endet-mit-der-arbeit.spec.ts` auf 5312/5182 nach der letzten Frontend-Änderung: 1 bestanden
+    (Zusammenfassung gelesen). Der Vater bindet im Web ein Wochenziel an eine künftige Arbeit und sieht „Pflicht bis …“. Die
+    Arbeit von gestern wird nicht angeboten. Bindung an gestern per API → `dutyUntil` vorgestern. Der Sohn sieht „Woche 0/1“
+    statt „0/2“.
+  - Kopie der echten DB, Server :5208 nach der letzten Änderung gestartet. Keine echte Position ist bisher gebunden.
+    Theodors Arbeit 7 (7.12., Fenster 0) steht noch auf „Planned“. Wochenposition 101 aus Plan 13 per API an Arbeit 7
+    gebunden: `dutyUntil` 2026-12-06. Theodors `today` zeigt `weeklyGoalsTotal` 1 → 0 und `goalsTotal` 5 → 4. Die
+    Bindung bucht keinen Malus, die Buchungen des Tages stammen alle aus der Tagesabrechnung beim Login.
+  - Der Abruf ohne Statusfilter liefert auch Theodors benotete Arbeit 2. Neu wählbar bleibt in seinen Plänen nichts,
+    weil keine künftige geplante Arbeit vorliegt.
+  - Vater **abgenommen**: AK 1–6 belegt, Auswahl und Anzeige korrekt. Sohn **abgenommen**: der Tag zählt die gebundene
+    Pflicht nach der Arbeit nicht mehr. Creator: Regressionszeuge, Suite grün, kein Creator-Pfad im Diff.
