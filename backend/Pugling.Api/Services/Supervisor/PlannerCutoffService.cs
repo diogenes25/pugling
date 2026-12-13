@@ -26,11 +26,11 @@ public sealed record PlannerCutoffOutcome(PlannerCutoffRefusal Refusal, PlannerC
 /// plans. What the child earned stays: coins, gems, skins, shop purchases and the point ledger hold no reference to a plan or
 /// position, and the reward history (daily box, missions, achievements, ladder rungs, paid tower trophy rewards, finished mixed reviews) stays readable. Tower runs
 /// go with their positions (database cascade): the trophy total and today's tower minutes start from zero, paid trophy steps are
-/// not paid again. Evaluation marks (<see cref="EvaluatedDay"/>) stay, so a closed day is not evaluated again from the emptied data. The streak starts anew
+/// not paid again. Evaluation marks (<see cref="EvaluatedDay"/>) stay, so a closed day is not evaluated again from the emptied data. The learn level survives: its total is carried over before the delete (B-1880). The streak starts anew
 /// because it is walked over the child's plans, which are gone.
 /// </summary>
 public class PlannerCutoffService(PuglingDbContext db, LearningDay learningDay, DailyPlanner planner, PositionProgressService progress,
-    ObjectiveRewardService objectiveRewards, GamificationService gamification, ILogger<PlannerCutoffService> logger)
+    LearnLevelService learnLevel, ObjectiveRewardService objectiveRewards, GamificationService gamification, ILogger<PlannerCutoffService> logger)
 {
     /// <summary>
     /// Runs the cutoff for the child, or refuses without changing anything. The caller has checked ownership. Deletes run as set
@@ -64,6 +64,12 @@ public class PlannerCutoffService(PuglingDbContext db, LearningDay learningDay, 
                 .ExecuteUpdateAsync(s => s.SetProperty(c => c.PlannerMode, PlannerMode.Enforced)
                     .SetProperty(c => c.PlannerSince, today), ct);
             if (switched == 0) return Refused(PlannerCutoffRefusal.AlreadyLive);
+
+            // The learn level is counted from the rows deleted below (B-1880): its total so far becomes the floor first, in the
+            // same transaction, so the level neither falls nor counts the old history twice.
+            var level = await learnLevel.ForChildAsync(childId, today, ct);
+            await db.Children.Where(c => c.Id == childId)
+                .ExecuteUpdateAsync(s => s.SetProperty(c => c.LearnXpCarried, level.Xp), ct);
 
             var plans = db.StudyPlans.Where(p => p.ChildId == childId);
             var positions = await db.PlanPositions.CountAsync(p => p.StudyPlan!.ChildId == childId, ct);

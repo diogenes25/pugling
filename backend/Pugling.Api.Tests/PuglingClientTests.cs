@@ -496,5 +496,6 @@ public class PuglingClientTests : IClassFixture<PuglingWebAppFactory>
         Assert.Equal(raw.GetProperty("correctAnswers").GetInt32(), level.CorrectAnswers);
         Assert.Equal(raw.GetProperty("goalsMet").GetInt32(), level.GoalsMet);
         Assert.Equal(raw.GetProperty("testsPassed").GetInt32(), level.TestsPassed);
+        Assert.Equal(raw.GetProperty("carriedXp").GetInt32(), level.CarriedXp);
     }
 }

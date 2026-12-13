@@ -357,6 +357,32 @@ public class StichtagTests : IClassFixture<LerntageWebAppFactory>
             .Select(l => l.Threshold).OrderBy(t => t).ToArray()));
     }
 
+    /// <summary>
+    /// B-1880: the learn level is counted from rows the cutoff deletes, so the cutoff carries the total over first. After it the
+    /// child has the same XP and level as before, the carried part is the old total, and the counts cover the time since only.
+    /// Red when the cutoff does not carry (XP fall to 0), carries without the level reading it, or carries a different total.
+    /// </summary>
+    [Fact]
+    public async Task Stichtag_traegt_die_Lern_XP_ueber()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var child = await SetupAsync(father);
+        var url = $"/api/v1/supervisor/children/{child.Id}/level";
+        var before = await (await father.GetAsync(url)).Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(2, before.GetProperty("testsPassed").GetInt32());
+        Assert.Equal(0, before.GetProperty("carriedXp").GetInt32());
+        var xp = before.GetProperty("xp").GetInt32();
+        Assert.True(xp >= 50, $"two passed tests are worth at least 50 XP, got {xp}");
+
+        await OkJsonAsync(await father.PostAsJsonAsync(child.Cutoff, new { confirmation = child.Name }));
+
+        var after = await (await father.GetAsync(url)).Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal((xp, before.GetProperty("level").GetInt32(), xp), (after.GetProperty("xp").GetInt32(),
+            after.GetProperty("level").GetInt32(), after.GetProperty("carriedXp").GetInt32()));
+        Assert.Equal((0, 0, 0), (after.GetProperty("correctAnswers").GetInt32(), after.GetProperty("goalsMet").GetInt32(),
+            after.GetProperty("testsPassed").GetInt32()));
+    }
+
     [Fact]
     public async Task Stichtag_bucht_offene_Malus_und_Zielbelohnungen_vorher()
     {

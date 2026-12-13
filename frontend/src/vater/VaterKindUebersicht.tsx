@@ -153,7 +153,7 @@ function LernLevelKarte({ level, childId }: { level: ReturnType<typeof useAsync<
           <p className="sub">{l.xpIntoLevel} von {l.xpForNextLevel} XP bis Level {l.level + 1}</p>
           <Balken label="XP im Level" teile={[{ wert: l.xpIntoLevel, ton: "gut" },
             { wert: Math.max(0, l.xpForNextLevel - l.xpIntoLevel), ton: "offen" }]} schmuck />
-          <p className="sub">aus {l.correctAnswers} richtigen Antworten, {l.goalsMet} erfüllten Pflichten und {l.testsPassed} bestandenen Tests</p>
+          <p className="sub">{l.carriedXp > 0 ? `${l.carriedXp} XP aus der Zeit vor dem Stichtag, dazu ` : "aus "}{l.correctAnswers} richtigen Antworten, {l.goalsMet} erfüllten Pflichten und {l.testsPassed} bestandenen Tests</p>
         </>
       )}
     </article>

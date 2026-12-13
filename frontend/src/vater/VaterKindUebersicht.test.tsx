@@ -28,7 +28,7 @@ beforeEach(() => {
   vi.spyOn(api, "listFeedback").mockResolvedValue([]);
   vi.spyOn(api, "childLearnSubjects").mockResolvedValue([]);
   vi.spyOn(api, "childLearnLevel").mockResolvedValue({ childId: 2, xp: 140, level: 2, xpIntoLevel: 40, xpForNextLevel: 200,
-    correctAnswers: 65, goalsMet: 5, testsPassed: 1 } as LearnLevel);
+    correctAnswers: 65, goalsMet: 5, testsPassed: 1, carriedXp: 0 } as LearnLevel);
 });
 afterEach(() => { vi.restoreAllMocks(); localStorage.removeItem("pugling.session"); });
 
@@ -103,5 +103,15 @@ describe("Kind-Hub: Lern-Level (B-1156, AK 5)", () => {
     expect(karte.getByRole("button", { name: "Lädt…" })).toBeTruthy();
     expect(karte.queryByText("Lade…")).toBeNull();
     expect(karte.queryByText(/Level \d/)).toBeNull();
+  });
+
+  // B-1880. Rot, wenn die Karte die vor dem Stichtag mitgenommenen XP nicht nennt: die Summe stimmte dann mit den drei Zählern nicht.
+  it("nennt die vor dem Stichtag mitgenommenen XP", async () => {
+    vi.spyOn(api, "childrenGlance").mockResolvedValue(blick({}));
+    vi.spyOn(api, "childLearnLevel").mockResolvedValue({ childId: 2, xp: 140, level: 2, xpIntoLevel: 40, xpForNextLevel: 200,
+      correctAnswers: 10, goalsMet: 1, testsPassed: 0, carriedXp: 120 } as LearnLevel);
+    await zeige();
+    const karte = within(screen.getByRole("article", { name: "Lern-Level" }));
+    expect(karte.getByText(/120 XP aus der Zeit vor dem Stichtag, dazu 10 richtigen Antworten, 1 erfüllten Pflichten/)).toBeTruthy();
   });
 });

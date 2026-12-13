@@ -48,7 +48,8 @@ public static class LearnLevel
 /// nothing - a level-up brings a celebration, no coins (decision 5). The graded answers and passed tests come from
 /// <see cref="MetricsService"/>, the same count the missions and the award ladder pay on, so there is no second
 /// version of the grading rule. With that rule come its readings: a supervisor's catch-up round or test (B-542) counts for
-/// the child as it does for coins and missions, and the planner cutoff day (B-737) deletes the rows and so resets the level.
+/// the child as it does for coins and missions. The planner cutoff day (B-737) deletes the rows the counts come from, so it
+/// first stores the total in <see cref="Models.Child.LearnXpCarried"/> (B-1880); the level adds that floor and never falls.
 /// </summary>
 public class LearnLevelService(PuglingDbContext db, MetricsService metrics)
 {
@@ -60,8 +61,9 @@ public class LearnLevelService(PuglingDbContext db, MetricsService metrics)
         var goals = await db.PositionGoalRewards.AsNoTracking()
             .CountAsync(r => r.PlanPosition!.StudyPlan!.ChildId == childId, ct);
 
-        var xp = LearnLevel.XpOf(correct, goals, tests);
+        var carried = await db.Children.AsNoTracking().Where(c => c.Id == childId).Select(c => c.LearnXpCarried).FirstOrDefaultAsync(ct);
+        var xp = carried + LearnLevel.XpOf(correct, goals, tests);
         var (level, into, span) = LearnLevel.Of(xp);
-        return new LearnLevelResponse(childId, xp, level, into, span, correct, goals, tests);
+        return new LearnLevelResponse(childId, xp, level, into, span, correct, goals, tests, carried);
     }
 }

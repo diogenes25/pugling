@@ -51837,6 +51837,7 @@
       },
       "LearnLevelResponse": {
         "required": [
+          "carriedXp",
           "childId",
           "correctAnswers",
           "goalsMet",
@@ -51911,9 +51912,17 @@
               "string"
             ],
             "format": "int32"
+          },
+          "carriedXp": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         },
-        "description": "The child\u0027s learn level (B-1156): one number that grows with every graded learning step. Derived on\nread from the child\u0027s history, nothing is stored and nothing is booked. Xp is the total,\nXpIntoLevel what the child has collected inside the current level and\nXpForNextLevel how many points the current level spans in all. The three counts show where the\npoints came from: graded correct answers, met goals and passed tests. Kept apart from the tower game\u0027s hero level.\nIt falls only at the planner cutoff day (B-737), which deletes the history it is counted from."
+        "description": "The child\u0027s learn level (B-1156): one number that grows with every graded learning step. Derived on\nread from the child\u0027s history, nothing is booked. Xp is the total,\nXpIntoLevel what the child has collected inside the current level and\nXpForNextLevel how many points the current level spans in all. The three counts show where the\npoints came from: graded correct answers, met goals and passed tests. Kept apart from the tower game\u0027s hero level.\nCarriedXp is the part of Xp earned before the planner cutoff day (B-737, B-1880):\nthe cutoff deletes the history the three counts come from, so it carries the total over and the level never falls.\nThe counts cover the time since the cutoff only."
       },
       "ListConfig": {
         "required": [

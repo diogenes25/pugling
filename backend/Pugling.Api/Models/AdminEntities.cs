@@ -136,6 +136,13 @@ public class Child
     public DateOnly? PlannerSince { get; set; }
 
     /// <summary>
+    /// Learn-level experience points earned before the planner cutoff day (B-1880). The cutoff deletes the history the level is
+    /// counted from, so it writes the child's whole total here first and the level reads it as a floor: the level never falls.
+    /// 0 until a cutoff ran.
+    /// </summary>
+    public int LearnXpCarried { get; set; }
+
+    /// <summary>
     /// Weighted interests from the controlled taxonomy (including dislikes at a negative weight).
     /// Complements the free-form <see cref="Interests"/>, it does not replace it: free text is the language
     /// of the AI creator, referenced tags are the basis of the machine-driven image selection.

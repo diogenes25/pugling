@@ -9,7 +9,7 @@ import { LevelChip, levelSeenKey, levelUpDecision, readSeenLevel, useLernLevel, 
  * wächst → Feier) liegt in der E2E-Spec `lern-level.spec.ts`.
  */
 const stand = (level: number, xpIntoLevel: number, xpForNextLevel: number): LearnLevel => ({
-  childId: 7, xp: 0, level, xpIntoLevel, xpForNextLevel, correctAnswers: 0, goalsMet: 0, testsPassed: 0,
+  childId: 7, xp: 0, level, xpIntoLevel, xpForNextLevel, correctAnswers: 0, goalsMet: 0, testsPassed: 0, carriedXp: 0,
 });
 
 afterEach(() => { localStorage.removeItem(levelSeenKey(7)); vi.restoreAllMocks(); });
