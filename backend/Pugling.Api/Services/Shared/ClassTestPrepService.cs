@@ -286,7 +286,8 @@ public class ClassTestPrepService(PuglingDbContext db, ExerciseContentResolver c
             // An empty bundle is not frozen either: the father plans the test first and assigns its exercises afterwards,
             // and a start in between would leave the test without a duty for good. "Empty" counts only what may be assigned
             // (B-941): a bundle of withdrawn material stays unstarted, so a grant given later still starts the duty. A bundle
-            // already in the plan is started on purpose - it then lets those positions run to this test (AlignSpansAsync).
+            // already in the plan is started on purpose, yet it binds none of those positions (B-1694 decision 3): only a
+            // position linked to a test - by the start or by the supervisor - runs to it (AlignSpansAsync).
             var bundle = await ClassTestBundle.ExerciseIdsAsync(db, [k.Id], ct);
             if (!await ExecutableFor(k.ChildId).AnyAsync(e => bundle.Contains(e.Id), ct)) continue;
             // Claim and positions in one transaction (the caller's, if it holds one): a start that fails or is cancelled
@@ -316,7 +317,7 @@ public class ClassTestPrepService(PuglingDbContext db, ExerciseContentResolver c
     public async Task HandOverAsync(Klassenarbeit deleted, DateOnly today, CancellationToken ct)
     {
         var positions = await db.PlanPositions.Include(p => p.StudyPlan)
-            .Where(p => p.SourceKlassenarbeitId == deleted.Id && p.Cadence == GoalCadence.Daily
+            .Where(p => p.SourceKlassenarbeitId == deleted.Id && EndsWithItsTest.Contains(p.Cadence)
                 && (p.DutyUntil == null || p.DutyUntil >= today))
             .ToListAsync(ct);
         if (positions.Count == 0) return;
@@ -432,9 +433,27 @@ public class ClassTestPrepService(PuglingDbContext db, ExerciseContentResolver c
     }
 
     /// <summary>
+    /// The cadences whose duty ends with the linked test (B-1694 decision 2): daily and weekly. A free position owes nothing
+    /// anyway, and "daily, until done" is a remediation that ends with its last task.
+    /// </summary>
+    private static readonly GoalCadence[] EndsWithItsTest = [GoalCadence.Daily, GoalCadence.Weekly];
+
+    /// <summary>
+    /// Does <paramref name="k"/> fit the subject of <paramref name="plan"/>? Where both carry one it must be the same - the
+    /// rule the supervisor's link is checked by (B-1694).
+    /// </summary>
+    private static bool SubjectFits(Klassenarbeit k, StudyPlan plan) =>
+        k.SubjectId is null || plan.SubjectId is null || k.SubjectId == plan.SubjectId;
+
+    /// <summary>
     /// Lets every running preparation position of the child end the day before the latest test it prepares (decision 5):
     /// its own test, and every other started test in its window whose bundle holds the exercise. A position the father
-    /// freed or switched to weekly is his and stays as it is.
+    /// freed is his and stays as it is; a daily and a weekly duty both end (B-1694 decision 2).
+    /// <para>
+    /// B-1694: a position the supervisor linked to a test that has not started - window 0, before its window, nothing in
+    /// its bundle - runs to that test as well (decision 4). A started test keeps the window rule below. Once the linked
+    /// test's day has come, the duty ends the day before it: nothing is owed from the test day on, also for a link set later.
+    /// </para>
     /// <para>
     /// B-758: when no test covers a running position any more (cancelled, written, moved out of its window, window 0), its
     /// duty is closed by the rule of B-659 - a met day counts, an open one does not, nothing is owed afterwards. A closed
@@ -448,17 +467,25 @@ public class ClassTestPrepService(PuglingDbContext db, ExerciseContentResolver c
         foreach (var k in started) bundles[k.Id] = await ClassTestBundle.ExerciseIdsAsync(db, [k.Id], ct);
         var startedIds = started.Select(k => k.Id).ToList();
         var bundled = bundles.Values.SelectMany(b => b).Distinct().ToList();
+        // B-1694: a planned test still to come and not started covers the positions linked to it (window 0, before its window).
+        var openIds = await db.Klassenarbeiten
+            .Where(k => k.ChildId == childId && k.Status == KlassenarbeitStatus.Planned && k.PrepStartedOn == null
+                && k.ScheduledDate > today)
+            .Select(k => k.Id).ToListAsync(ct);
 
         // Exercise and its prerequisites: closing judges "met today?" on the exercise the position plays (B-848).
         // B-1575: an ended position is loaded only if a started test could cover it again (reopen, B-758) - the rest of a
         // school year's ended preparation stays in the database.
         var positions = await db.PlanPositions.Include(p => p.StudyPlan)
             .Include(p => p.Exercise).ThenInclude(e => e!.Prerequisites)
-            .Where(p => p.SourceKlassenarbeitId != null && p.StudyPlan!.ChildId == childId && p.Cadence == GoalCadence.Daily
+            .Where(p => p.SourceKlassenarbeitId != null && p.StudyPlan!.ChildId == childId && EndsWithItsTest.Contains(p.Cadence)
                 && (p.DutyUntil == null || p.DutyUntil >= today
-                    || startedIds.Contains(p.SourceKlassenarbeitId.Value) || bundled.Contains(p.ExerciseId)))
+                    || startedIds.Contains(p.SourceKlassenarbeitId.Value) || openIds.Contains(p.SourceKlassenarbeitId.Value)
+                    || bundled.Contains(p.ExerciseId)))
             .ToListAsync(ct);
         if (positions.Count == 0) return false;
+        var sourceIds = positions.Select(p => p.SourceKlassenarbeitId!.Value).Distinct().ToList();
+        var own = await db.Klassenarbeiten.Where(k => sourceIds.Contains(k.Id)).ToDictionaryAsync(k => k.Id, ct);
 
         var changed = false;
         foreach (var pos in positions)
@@ -467,12 +494,28 @@ public class ClassTestPrepService(PuglingDbContext db, ExerciseContentResolver c
             // letting a running duty reach a later test of the same bundle assigns nothing new.
             // Only a test of the plan's subject covers (B-1572): a test moved to another subject restarts there, and its
             // old position must not keep running in the old subject's plan.
-            var covering = started.Where(k => k.SubjectId == pos.StudyPlan!.SubjectId
-                && (k.Id == pos.SourceKlassenarbeitId || bundles[k.Id].Contains(pos.ExerciseId))).ToList();
+            // The own test judges the subject like the supervisor's link (B-1694): a plan without a subject keeps its link.
+            var covering = started.Where(k => k.Id == pos.SourceKlassenarbeitId
+                ? SubjectFits(k, pos.StudyPlan!)
+                : k.SubjectId == pos.StudyPlan!.SubjectId && bundles[k.Id].Contains(pos.ExerciseId)).ToList();
+            var source = own.GetValueOrDefault(pos.SourceKlassenarbeitId!.Value);
+            if (source is not null && openIds.Contains(source.Id) && SubjectFits(source, pos.StudyPlan!)) covering.Add(source);
             if (covering.Count == 0)
             {
                 // Already over. A preparation duty without an end (its span cleared by a cadence switch) is still running and closes.
                 if (pos.DutyUntil is { } end && end < today) continue;
+                // The linked test's day has come (B-1694): nothing is owed from that day on - not "closed today", which would
+                // let a link set after the test charge the days since. Only for a duty without an end: a running end came from
+                // another test's cover, and its days up to today stay (closing rule below).
+                if (pos.DutyUntil is null
+                    && source is { Status: not KlassenarbeitStatus.Cancelled } && source.ScheduledDate <= today
+                    && SubjectFits(source, pos.StudyPlan!))
+                {
+                    pos.DutyUntil = source.ScheduledDate.AddDays(-1);
+                    pos.CadenceUntil = pos.Cadence;
+                    changed = true;
+                    continue;
+                }
                 await progress.CloseDutyAsync(pos, pos.StudyPlan!, today, ct);
                 changed = true;
                 continue;
@@ -480,9 +523,9 @@ public class ClassTestPrepService(PuglingDbContext db, ExerciseContentResolver c
             var until = covering.Max(k => k.ScheduledDate).AddDays(-1);
             // Reopened after a close: the duty begins again today - the days it was closed cannot have been missed.
             if (pos.DutyUntil is { } closed && closed < today) pos.DutySince = today;
-            if (pos.DutyUntil == until && pos.CadenceUntil == GoalCadence.Daily) continue;
+            if (pos.DutyUntil == until && pos.CadenceUntil == pos.Cadence) continue;
             pos.DutyUntil = until;
-            pos.CadenceUntil = GoalCadence.Daily;
+            pos.CadenceUntil = pos.Cadence;
             changed = true;
         }
         return changed;

@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/auswertung, bereich/klassenarbeit, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/auswertung, bereich/klassenarbeit, rolle/supervisor]
 aliases: [Vater-Morgenübersicht, Tagesmission geschafft, Klausurchance]
-status: geschaetzt
+status: abgenommen
 prio: P1
 art: Wunsch
 groesse: M
@@ -107,3 +107,31 @@ Delegation des Nutzers im Dialog am 2026-12-12 (wörtlich in [B-1564](B-1564-lue
 - **2026-12-12** — ausformuliert gegen den Code (Recherche-Agent, Kernbeleg `ChildrenGlanceService.cs:35-42` nachgeprüft); `unverifiziert` entfernt.
 - **2026-12-12** — gegrillt **im Auftrag des Nutzers** (Delegation vom 2026-12-12): Entscheidungen 1–6 nach Empfehlung, AK final.
 - **2026-12-12** — geschätzt: M, beides, keine Migration, kein Vertragsbruch.
+- **2026-12-13** — in Arbeit (Nachtlauf g, Sprint 270, gemeinsam mit B-592); Brief und Bericht in `docs/pm-sitzung-2026-12-13-g.md`.
+- **2026-12-13** — Nachweis je Fall (Mutanten in Debug nach dem letzten Edit, alle 30 rot; Tabelle im Protokoll):
+  - AK 1, letzter Pflichttag mit Datum (Montag → Samstag) → `backend/Pugling.Api.Tests/VaterMorgenblickTests.cs:145`, Mutante A1 (Werktag statt Pflichttag) → rot.
+  - AK 1, Ausgang Done/Missed → `backend/Pugling.Api.Tests/VaterMorgenblickTests.cs:145`, `backend/Pugling.Api.Tests/VaterMorgenblickTests.cs:185`, Mutanten A2/A4 → rot.
+  - AK 1, Notenstufe des Fachs der nächsten Arbeit + erwartete Note + Quelle → `backend/Pugling.Api.Tests/VaterMorgenblickTests.cs:454`, Mutanten A5/A10/A11 → rot.
+  - AK 1 / Entscheidung 6, ohne Arbeit das Fach mit der meisten Pflicht (schwaches Fach hat mehr freie Positionen) → `backend/Pugling.Api.Tests/VaterMorgenblickTests.cs:484`,
+    Mutanten A6/A7 → rot.
+  - AK 2, Pause am letzten Pflichttag neutral → `backend/Pugling.Api.Tests/VaterMorgenblickTests.cs:167`, Mutante A3 → rot; Sonntag zählt nicht als letzter Tag → `backend/Pugling.Api.Tests/VaterMorgenblickTests.cs:145`
+    (LerntageWebAppFactory, SundayFree), Mutante A1 → rot; Tagesgrenze nur über `LearningDay` (Tor `Tage_Entstehen_Nur_Im_Lerntag` grün).
+  - AK 3, Karte und Kurs-Ampel aus derselben Quelle (`ChildDaysAsync`) → `backend/Pugling.Api.Tests/VaterMorgenblickTests.cs:185` vergleicht Zeile und Zeitachse, Mutante A2 → rot.
+  - AK 4, drei Antworten oben, Ampel als Wort + Form → `frontend/src/vater/VaterDashboard.test.tsx:156`, Mutanten F5/F9 (Ton), F8 (Wort auf der Stufe), F7 (Wort der Ampel),
+    F2/F3 (Datum, Pause neutral) → rot; Ampel je Note `backend/Pugling.Api.Tests/VaterMorgenblickTests.cs:538` (Theory), Mutanten A8/A9 → rot.
+  - AK 5, ohne Fach oder Stufe „noch keine Einschätzung“ → `backend/Pugling.Api.Tests/VaterMorgenblickTests.cs:518`, `frontend/src/vater/blick.test.ts:72`, Mutante F4 → rot.
+  - AK 6, Rollengang als E2E mit zwei Kindern (gestern erfüllt / verpasst) → `frontend/e2e/vater-morgenblick.spec.ts` (Seed
+    `MorningGlanceSeed`), Ergebnis im Protokoll.
+  - Entscheidung 3, Darstellung: die erwartete Note **ist** die Notenstufe; nach dem Frontend-Review steht sie einmal („Notenstufe
+    Englisch: 5 · nächste Arbeit gefährdet“), die Zeile selbst ist die sichtbare Quelle; der Vertrag trägt `expectedGradeSource`.
+  - Entscheidung 6, Vorwochen-Pfeil: **entfällt**, weil es keine Stufen-Historie gibt („wenn vorhanden“ trifft nie zu); kein Bau.
+- **2026-12-13** — Rollengang Vater an der Kopie der echten DB (`kopie-server.sh`, :5207, Stand nach dem letzten Edit, Sonntag 13.12.):
+  drei echte Kinder, alle „✗ Gestern (Sa 12.12.): Tagesmission verpasst“ – Sonntag frei, also Samstag als letzter Pflichttag (AK 2);
+  Theodor „Notenstufe Englisch: 5“, Testjunge „Französisch: 6“, Friedrich (nächste Arbeit Mathe, ohne Stufe) „noch
+  keine Einschätzung“ (AK 5 an einer importierten Zeile). 375 px: Karte Friedrich 303 px (Blick 184 px), erste Karte bei y=158,
+  zweite bei y=471. Fund: „noch keine Einschätzung“ steht bei Friedrich doppelt → [B-1851](B-1851-keine-einschaetzung-doppelt-auf-der-karte.md),
+  bewusst draußen. E2E: `vater-morgenblick.spec.ts` grün in der vollen Suite (235 grün, 1 übersprungen, 1 rot = `rueckmeldung.spec.ts`
+  unter Volllast, allein grün → [B-1850](B-1850-rueckmeldung-e2e-runde-laedt-unter-volllast.md)). Suite Release 3624/3624, Vitest 848/848, tsc 0.
+- **2026-12-13** — abgenommen (Sprint 270): alle AK belegt; Entscheidung 6 ohne Vorwochen-Pfeil (keine Historie), Entscheidung 4 folgt mit B-1752.
+- **2026-12-13** — Vater-Fragen 2 und 3 entschieden im Auftrag des Nutzers: keine Stufen-Historie (der Pfeil entfällt, neu bewerten mit
+  B-1752); ohne Arbeit bleibt das Fach mit der meisten Pflicht. Begründung im Protokoll, Runde 2.

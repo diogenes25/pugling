@@ -98,7 +98,7 @@ export function VaterPlanDetail() {
         </section>
       )}
 
-      <PlanPositions planId={id} />
+      <PlanPositions planId={id} plan={{ childId: p.childId, subjectId: p.subjectId ?? null }} />
 
       {prog.data && (
         <section>

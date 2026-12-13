@@ -194,3 +194,17 @@ Code.
 - **Für den Merge:** `frontend/src/sohn/Lektion.tsx`, `ClozePrompt.tsx`, `de.ts`/`en.ts` (nur zwei neue Schlüssel unter `play`).
   Spur b nutzt `TaskAnnouncer` aus `SohnProbe`/`SohnMischrunde` – Signatur unverändert, sagt dort jetzt ebenfalls nur den Satz an
   (Entscheidung 3).
+
+## Entscheidungen zu den Vater-Fragen (2026-12-13, nach Empfehlung)
+
+Der Vater hat die beiden Fragen zurückgegeben: „nach deinen eigenen Empfehlungen“.
+
+1. **Entscheidung 4 bleibt, keine Beobachtung eingebaut.** Der Knopf gilt je Karte. Eine Zählung der Klicks wäre neuer Code
+   mit Speicher für eine Frage, die der Alltag schneller beantwortet. „Text bleibt offen“ wird erst eine Story, wenn der Vater
+   oder Friedrich meldet, dass er den Knopf oft drückt. Bis dahin ist keine Story angelegt.
+2. **(f1) und (f2) landen.** Beide sind klein, keines ist ein neues Tor. Sie wiederholen nur ein vorhandenes Muster (Ports aus
+   der Umgebung, B-485) bzw. erweitern eine vorhandene Brief-Regel (Schreiber eines Feldes):
+   - (f1) `frontend/playwright.config.ts` liest die Startfrist der API aus `PUGLING_E2E_START_TIMEOUT` (Millisekunden,
+     Vorgabe 120 000).
+   - (f2) Der Abschnitt „Brief and build“ im Skill `pm-loop` verlangt bei Zustand je Karte den Grep nach jedem Schreiber des
+     Kartenobjekts.

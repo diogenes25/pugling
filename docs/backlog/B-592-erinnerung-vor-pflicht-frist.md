@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/gamification, bereich/punkte, rolle/student, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/gamification, bereich/punkte, rolle/student, rolle/supervisor]
 aliases: [Pflicht-Erinnerung, Erinnerung vor dem Malus]
-status: geschaetzt
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: S
@@ -160,3 +160,22 @@ Delegation des Nutzers im Dialog am 2026-12-12 (wörtlich in [B-1564](B-1564-lue
 - **2026-12-12** — am Code nachgeprüft (drei Ist-Stand-Aussagen überholt, siehe „Nachprüfung am Code“); gegrillt **im Auftrag des
   Nutzers** (Delegation vom 2026-12-12): Entscheidungen 1–7, Umfang auf die Vater-Zeile verengt, Push nach B-1841, AK final.
 - **2026-12-12** — geschätzt: S, beides, keine Migration, kein Vertragsbruch; Bau zusammen mit B-748.
+- **2026-12-13** — in Arbeit (Nachtlauf g, Sprint 270, mit B-748 an derselben Glance und Karte).
+- **2026-12-13** — Nachweis je Fall (Mutanten in Debug nach dem letzten Edit, alle 30 rot; Tabelle im Protokoll):
+  - AK 1, offene Tagespflicht mit Malus → Betrag; erfüllt/ohne Malus → 0 → `backend/Pugling.Api.Tests/VaterMorgenblickTests.cs:212`, Mutanten B4/B5/B8 → rot.
+  - AK 1, Woche erst ab Freitag, eigener Betrag → `backend/Pugling.Api.Tests/VaterMorgenblickTests.cs:233`, Mutanten B1/B2/B6/B7 → rot.
+  - AK 1, Sonntag und Pause zeigen nichts → `backend/Pugling.Api.Tests/VaterMorgenblickTests.cs:252`, Mutante B3 → rot.
+  - AK 2, „offen · heute droht −X“ / „bis Sonntag −Y“ / nichts → `frontend/src/vater/blick.test.ts:101`, `frontend/src/vater/VaterDashboard.test.tsx:178`, Mutanten F1/F6 → rot.
+  - AK 3, Anzeige = Buchung, Tagesziel → `backend/Pugling.Api.Tests/VaterMorgenblickTests.cs:291`; scharfe Tagesaufgabe mit ihrem Betrag → `backend/Pugling.Api.Tests/VaterMorgenblickTests.cs:355`, Mutante B9 → rot.
+  - AK 4, Besitzfilter → `backend/Pugling.Api.Tests/ChildrenGlanceTests.cs:187` (`Zeigt_Nur_Eigene_Kinder`), Mutante B10 → rot.
+  - AK 5, mit und ohne Abruf derselbe Abzug → `backend/Pugling.Api.Tests/VaterMorgenblickTests.cs:291`.
+  - **Bekannte Lücke (bewusst, kein Bau):** die Anzeige folgt der Kinder-Anzeige (B-1022), die Buchung hat zusätzlich das
+    Erst-Spiel-Tor (B-535): ein nie gespielter Plan zeigt „droht −5“, gebucht wird 0 → als Ist-Stand festgehalten in `backend/Pugling.Api.Tests/VaterMorgenblickTests.cs:327`.
+    Gleiche Wurzel wie [B-1840](B-1840-zwei-pflicht-wahrheiten.md); Frage an den Vater im Protokoll.
+- **2026-12-13** — Rollengang an der Kopie (Sonntag 13.12.): bei allen drei Kindern keine Drohzeile, Glance `penaltyCoinsToday` 0 und
+  `penaltyCoinsThisWeek` null – Sonntag frei (AK 1); die Werktagsfälle trägt `vater-morgenblick.spec.ts` („offen · heute droht −5
+  Münzen“ an zwei Seed-Kindern, grün in der vollen E2E-Suite).
+- **2026-12-13** — abgenommen (Sprint 270): alle AK belegt; die Lücke Anzeige/Buchung beim ungespielten Plan ist festgehalten und als
+  Frage an den Vater im Protokoll.
+- **2026-12-13** — Vater-Frage 1 entschieden im Auftrag des Nutzers: der Ist-Stand bleibt (Vater-Zeile = Kinder-Anzeige, Buchung erst
+  ab dem ersten Spiel); Begründung im Protokoll `docs/pm-sitzung-2026-12-13-g.md`, Runde 2.

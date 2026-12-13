@@ -342,6 +342,96 @@ public class TagesaufgabeDazulegenTests : IClassFixture<LerntageWebAppFactory>
     }
 
     /// <summary>
+    /// B-1820: adding follows the planner's rule - only a cold position (words to learn, none introduced, no new word left) is
+    /// refused. With the ceiling used up, an arithmetic position D (no words at all) and B with both words introduced and not due
+    /// (nothing new, nothing due) are both selectable and added with an empty dose, while a fresh B is still refused. The empty
+    /// task is meetable: D, passed in a test, is stamped done and costs nothing; the known B, left open, costs the penalty. Red if
+    /// the add keeps the old "neither reviews nor new words" refusal (D and the known B answer 409), or refuses nothing (the fresh
+    /// B is stored); the settlement lines guard against a goal rule that needs reviews or new words, or a settlement that skips
+    /// empty-dose tasks.
+    /// </summary>
+    [Fact]
+    public async Task Position_ohne_Woerter_und_bekannte_Woerter_lassen_sich_dazulegen()
+    {
+        var s = await SetupAsync();
+        var (_, _, arithmeticId) = await TestApi.CreateArithmeticExerciseAsync(s.Father);
+        var d = 0;
+        Write(db =>
+        {
+            db.DailyTasks.Single(t => t.Id == s.TaskA).NewWords = 2;
+            var position = new PlanPosition
+            {
+                StudyPlanId = s.PlanId,
+                ExerciseId = arithmeticId,
+                Order = 3,
+                Cadence = GoalCadence.Daily,
+                PointsGoalMet = 10,
+                CreatedAt = Thursday.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc),
+            };
+            db.PlanPositions.Add(position);
+            db.SaveChanges();
+            d = position.Id;
+        });
+
+        var preview = await s.Father.GetFromJsonAsync<JsonElement>(s.Candidates);
+        var dCandidate = Candidate(preview, d);
+        Assert.Equal((true, 0, 0), (dCandidate.GetProperty("selectable").GetBoolean(), dCandidate.GetProperty("dueReviews").GetInt32(),
+            dCandidate.GetProperty("newWords").GetInt32()));
+        Assert.Equal("task_has_nothing_to_do", Candidate(preview, s.B).GetProperty("blocked").GetString());
+        await AssertCodeAsync(await AddAsync(s, s.B), HttpStatusCode.Conflict, "task_has_nothing_to_do");
+
+        var adultName = Read(db => db.Adults.Single(a => a.Id == 1).Name);
+        var added = await CreatedAsync(await AddAsync(s, d));
+        Assert.Equal((0, 0, $"Von {adultName} dazugelegt"), (added.GetProperty("dueReviews").GetInt32(),
+            added.GetProperty("newWords").GetInt32(), added.GetProperty("reason").GetString()));
+
+        // Both of B's words met earlier and due only on Thursday: nothing new, nothing due, but a round to play.
+        Write(db => db.PositionItemProgress.AddRange(Enumerable.Range(0, 2).Select(i => new PositionItemProgress
+        {
+            PlanPositionId = s.B,
+            ExerciseId = TestApi.ExerciseOf(db, s.B),
+            ItemIndex = i,
+            IntroducedAt = Today.AddDays(-3),
+            ImprintedAt = Today.AddDays(-3),
+            Box = TestApi.ClimbedBox,
+            DueOn = Today.AddDays(3),
+        })));
+        var known = await CreatedAsync(await AddAsync(s, s.B));
+        Assert.Equal((0, 0), (known.GetProperty("dueReviews").GetInt32(), known.GetProperty("newWords").GetInt32()));
+
+        var at = Today.ToDateTime(new TimeOnly(15, 0), DateTimeKind.Utc);
+        Write(db => db.TestAttempts.Add(new TestAttempt
+        {
+            StudyPlanId = s.PlanId,
+            PlanPositionId = d,
+            Day = Today,
+            Graded = true,
+            StartedAt = at,
+            CompletedAt = at,
+            TotalItems = 1,
+            CorrectItems = 1,
+            ScorePercent = 100,
+            Passed = true,
+        }));
+        using (var scope = factory.Services.CreateScope())
+        {
+            var progress = scope.ServiceProvider.GetRequiredService<PositionProgressService>();
+            var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            await progress.EvaluateAndAwardAsync(db.StudyPlans.Single(p => p.Id == s.PlanId), Today, CancellationToken.None);
+        }
+        var addedId = added.GetProperty("id").GetInt32();
+        Assert.NotNull(Read(db => db.DailyTasks.Single(t => t.Id == addedId).DoneAt));
+
+        factory.Clock.FreezeAt(new DateTimeOffset(2026, 12, 1, 7, 0, 0, TimeSpan.Zero));
+        using (var scope = factory.Services.CreateScope())
+            await scope.ServiceProvider.GetRequiredService<PositionProgressService>()
+                .SettleClosedPeriodsAsync(s.ChildId, Today.AddDays(1), CancellationToken.None);
+        var charged = Read(db => db.DailyTaskPenalties.Select(p => p.DailyTaskId).ToHashSet());
+        Assert.DoesNotContain(addedId, charged);
+        Assert.Contains(known.GetProperty("id").GetInt32(), charged);
+    }
+
+    /// <summary>
     /// AK 6: a second supervisor of the child reads the first one's task with their name, not "by you", and the first one reads their
     /// own as "by you". Red if <c>addedByYou</c> is not computed per reader or the name is missing.
     /// </summary>

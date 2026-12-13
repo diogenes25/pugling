@@ -58,14 +58,17 @@ export function stichtagBestaetigt(child: ChildResponse, eingabe: string): boole
 }
 
 /** Was eine dazulegbare Position heute verlangt (B-1204), z. B. „3 Wiederholungen, 0 neu“. */
-export function dosisText(p: Pick<DailyTaskCandidate, "dueReviews" | "newWords">): string {
+export function dosisText(p: Pick<DailyTaskCandidate, "dueReviews" | "newWords" | "selectable">): string {
+  // Eine wählbare wortlose oder ganz bekannte Position hat trotzdem eine Runde zu spielen (B-1820) – „0, 0 neu“ läse sich wie
+  // „nichts“. Eine abgelehnte Zeile mit leerer Dosis sagt nicht „üben“: ihr Grund daneben widerspräche.
+  if (p.dueReviews === 0 && p.newWords === 0) return p.selectable ? "üben, nichts fällig, nichts neu" : "nichts fällig, nichts neu";
   return `${p.dueReviews} ${p.dueReviews === 1 ? "Wiederholung" : "Wiederholungen"}, ${p.newWords} neu`;
 }
 
 /** Warum eine Position heute nicht wählbar ist – aus dem Code, den das Dazulegen beantworten würde. */
 export function sperrGrund(code: string | null | undefined): string {
   if (code === "task_exists_for_position") return "hat heute schon eine Aufgabe";
-  if (code === "task_has_nothing_to_do") return "heute nichts zu tun: keine Wiederholung fällig, keine neuen Wörter mehr frei";
+  if (code === "task_has_nothing_to_do") return "noch kein Wort eingeführt, und heute ist kein neues Wort mehr frei";
   return "heute nicht wählbar";
 }
 

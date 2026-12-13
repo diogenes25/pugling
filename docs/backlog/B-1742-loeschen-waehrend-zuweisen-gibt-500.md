@@ -13,6 +13,7 @@ grund: ""
 ersetzt_durch: []
 entgangen_bei: [B-1690]
 wartet_auf: ""
+nachgeschaut: "2026-12-13"
 ---
 
 # B-1742 · Klassenarbeit oder Ziel gelöscht, während Übungen, Tags bzw. Etappen hinzukommen → 500

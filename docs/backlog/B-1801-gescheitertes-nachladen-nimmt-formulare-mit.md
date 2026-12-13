@@ -13,7 +13,7 @@ unverifiziert: true
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
-wartet_auf: "Vater"
+wartet_auf: ""
 ---
 
 # B-1801 · Scheitert ein Nachladen, verschwinden Formulare und Zeilen hinter dem Kasten
@@ -29,6 +29,23 @@ aus dem DOM nehmen (B-184) – genau das tut ein **gescheitertes** Nachladen. Eb
 setzen (Formulare behalten ihren Zustand, die Daten sind womöglich veraltet) – oder bleibt es beim Ersetzen (eindeutig, aber
 Eingaben gehen verloren)? Kosten der ersten Variante: je frühe Rückgabe ein zweiter Kasten in jedem späteren `return`.
 
+## Entscheidung (2026-12-13, vom Vater delegiert: „nach deiner Empfehlung“)
+
+**Kasten über der stehenbleibenden Fläche.** Scheitert ein Nachladen über schon geladenen Daten, bleibt die Fläche samt
+Formularen und offenen Zeilen-Editoren stehen; der Kasten „… konnten nicht geladen werden“ mit „Erneut laden“ steht darüber.
+Nur wenn noch **nie** Daten da waren, ersetzt der Kasten die Fläche (wie bisher).
+
+Begründung: verlorene Eingaben wiegen schwerer als womöglich veraltete Zeilen – der Kasten sagt ja, dass die Anzeige nicht
+frisch ist. Das deckt sich mit der Absicht in `VaterKind.tsx` (B-184: ein Nachladen nimmt die Formulare nicht aus dem DOM).
+Verworfen: beim Ersetzen bleiben (eindeutig, aber der Vater verliert Getipptes, sobald der Server kurz weg ist).
+
+**Umsetzungsrichtung (fürs Ausformulieren, nicht verbindlich):** die Regel an der Senke, nicht je Seite – frühe Rückgaben
+kehren nur noch bei `data === null` zurück; über geladenen Daten rendert die Seite `LadenOderAusfall` oben und den Inhalt
+darunter. Das ändert B-369 Entscheidung 5 und B-1745 Entscheidung 2 bewusst; der Wächter `lesefehler.test.ts` und
+`frontend/CLAUDE.md` ziehen mit. Mechanisch gleiche Stellen: die 9 frühen Rückgaben aus B-1745 und die F1-Stellen aus B-1744.
+
 ## Verlauf
 
 - **2026-12-12** — angelegt im Nachtlauf c ([Protokoll](../pm-sitzung-2026-12-13-c.md)); `art: Frage`, darum nicht gegrillt (Freigabe 1).
+- **2026-12-13** — Frage nach Empfehlung entschieden (Vater delegiert): Kasten über der stehenden Fläche; bleibt `idee`, bis sie gegen den Code ausformuliert und
+  gegrillt ist (die Frage selbst ist beantwortet).

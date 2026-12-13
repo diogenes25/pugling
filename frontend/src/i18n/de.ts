@@ -135,6 +135,7 @@ export const de = {
     },
     // Die Probeklausur (B-1751): eine Frage nach der anderen, am Ende eine Prognose-Note.
     probe: {
+      retry: "Nochmal versuchen",
       loading: "Probeklausur wird geladen …",
       submitting: "Wird ausgewertet …",
       later: "Später weiter",
@@ -359,6 +360,7 @@ export const de = {
       back: "Zurück zum Bonus-Training",
     },
     mix: {
+      retry: "Nochmal versuchen",
       reasonSelfAssess: "Ohne Münzen: selbst eingeschätzte Karten bringen keine – sie rücken aber in ihrem Kasten vor.",
       teaserOpen: "Deine angefangene Mischrunde wartet – freiwillig, ohne Malus.",
       title: "Mischrunde",

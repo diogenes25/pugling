@@ -31,6 +31,9 @@ const sidePorts = apiPort !== "5200" || webPort !== "5173";
 // Auch die Build-Konfiguration ist überschreibbar (B-525): ein laufender `dotnet run` hält die Debug-Ausgabe gesperrt,
 // und der Start hier scheiterte am Kopieren der DLLs. `PUGLING_E2E_CONFIGURATION=Release` baut daneben.
 const configuration = process.env.PUGLING_E2E_CONFIGURATION ? ` -c ${process.env.PUGLING_E2E_CONFIGURATION}` : "";
+// Die Startfrist der API ist überschreibbar (Retro 2026-12-13 f): laufen mehrere Spuren parallel, braucht die frische
+// Wegwerf-DB allein für die Migrationskette ~80 s, und 120 s reißen. `PUGLING_E2E_START_TIMEOUT=400000` (Millisekunden).
+const apiStartTimeout = Number(process.env.PUGLING_E2E_START_TIMEOUT) || 120_000;
 
 // Läuft eine Mutanten-Probe (.claude/scripts/mutant-probe.py), liegen mutierte Quellen im Baum: `dotnet run` unten
 // baute einen Mutanten in den Server, und ein rotes Ergebnis hielte man für einen Fehler im echten Code (Sprint 82).
@@ -80,7 +83,7 @@ export default defineConfig({
     {
       command: `dotnet run${configuration} --project "${backendDir}" --urls http://localhost:${apiPort}`,
       url: `http://localhost:${apiPort}/openapi/v1.json`,
-      timeout: 120_000,
+      timeout: apiStartTimeout,
       reuseExistingServer: false,
       // Server-Ausgabe durchreichen (B-139). Playwright verwirft sie sonst, sobald der Start geglückt
       // ist – und genau dann fängt der interessante Teil an: der Nachtlauf war Nächte lang rot (wie
@@ -108,6 +111,9 @@ export default defineConfig({
         // Ein Kind mit zwei Hausaufgaben aus der Schule (B-761, `SchoolHomeworkSeed`): die kommen nur über den WebUntis-Abruf des
         // Servers, den der Browser nicht stubben kann. Eigene Familie (Schul-Vater #5). Liest nur `schul-hausaufgabe.spec.ts`.
         Seed__SchoolHomeworkChild: "true",
+        // Drei Kinder mit gestern erfüllter bzw. verpasster Pflicht, eines mit einer Arbeit ohne Notenstufe (B-748/B-1851, `MorningGlanceSeed`): ein vergangener Tag ist über die
+        // API nicht spielbar. Eigene Familie (Morgen-Vater). Liest nur `vater-morgenblick.spec.ts`.
+        Seed__MorningGlance: "true",
       },
     },
     {

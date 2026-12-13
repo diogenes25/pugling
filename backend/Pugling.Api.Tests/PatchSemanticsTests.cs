@@ -282,8 +282,11 @@ public class PatchSemanticsTests(PuglingWebAppFactory factory) : IClassFixture<P
             angelegt.EnsureSuccessStatusCode();
             var id = (await angelegt.Content.ReadFromJsonAsync<JsonElement>())
                 .GetProperty("klassenarbeit").GetProperty("id").GetInt32();
+            // The grading key cannot be given at creation (B-1753) - it is set right after, so its clear switch has a value to clear.
+            (await c.PatchAsJsonAsync($"/api/v1/supervisor/class-tests/{id}",
+                new { gradeThresholds = new[] { 95, 90, 80, 70, 60 } })).EnsureSuccessStatusCode();
             return new Ziel(c, $"/api/v1/supervisor/class-tests/{id}");
-        }, [new("clearGrade", "grade"), new("clearPrepWindow", "prepWindowDays")]),
+        }, [new("clearGrade", "grade"), new("clearPrepWindow", "prepWindowDays"), new("clearGradeThresholds", "gradeThresholds")]),
 
         new(typeof(UpdatePlanDto), "title", "Plan neu", async f =>
         {
@@ -303,11 +306,23 @@ public class PatchSemanticsTests(PuglingWebAppFactory factory) : IClassFixture<P
             var childId = await NeuesKindAsync(c);
             var planId = await TestApi.CreateEmptyPlanAsync(c, childId);
             var exerciseId = await TestApi.CreateVocabExerciseAsync(c, TestApi.AssignableVocab);
+            // B-1694: a class test of the same child for the link; without a subject, so any plan subject fits.
+            var testRes = await c.PostAsJsonAsync("/api/v1/supervisor/class-tests", new
+            {
+                childId,
+                title = "Arbeit",
+                scheduledDate = DateTime.UtcNow.AddDays(30).ToString("yyyy-MM-dd"),
+                prepWindowDays = 0,
+            });
+            testRes.EnsureSuccessStatusCode();
+            var klassenarbeitId = (await testRes.Content.ReadFromJsonAsync<JsonElement>())
+                .GetProperty("klassenarbeit").GetProperty("id").GetInt32();
             // With a time slot and a stage from the start - a switch proves nothing on a position that has no value.
             var id = await TestApi.IdAsync(await c.PostAsJsonAsync(
                 $"/api/v1/supervisor/study-plans/{planId}/positions", new
                 {
                     exerciseId,
+                    sourceKlassenarbeitId = klassenarbeitId,
                     stage = 1,
                     itemCount = 2,
                     goalThreshold = 90,
@@ -315,7 +330,7 @@ public class PatchSemanticsTests(PuglingWebAppFactory factory) : IClassFixture<P
                 }));
             return new Ziel(c, $"/api/v1/supervisor/study-plans/{planId}/positions/{id}");
         }, [new("clearTimeSlots", "timeSlots"), new("clearStage", "stage"), new("clearItemCount", "itemCount"),
-            new("clearGoalThreshold", "goalThreshold")]),
+            new("clearGoalThreshold", "goalThreshold"), new("clearSourceKlassenarbeit", "sourceKlassenarbeitId")]),
 
         new(typeof(UpdateShopArticleDto), "title", "Artikel neu", async f =>
         {

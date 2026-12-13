@@ -56,7 +56,9 @@ public class ObjectivesController(ObjectiveService objectives) : ControllerBase
     {
         var (value, error) = await objectives.CreateAsync(childId, request, ct);
         if (error is not null) return this.ProblemWithCode(error.Value);
-        return CreatedAtAction(nameof(Get), new { childId, objectiveId = value!.Id }, value);
+        // Null only when a second tab deleted the new objective before it was read back (B-1783).
+        if (value is null) return NotFound();
+        return CreatedAtAction(nameof(Get), new { childId, objectiveId = value.Id }, value);
     }
 
     /// <summary>Changes header fields of a goal (title/motivation/kind/period/reward/active); father only.</summary>

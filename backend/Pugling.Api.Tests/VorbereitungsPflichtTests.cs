@@ -299,8 +299,8 @@ public class VorbereitungsPflichtTests : IClassFixture<PuglingWebAppFactory>
     public async Task Beendete_Pflicht_Laesst_Sich_Ueber_Kuer_Neu_Beginnen()
     {
         // Review: after the test day the position still reads "daily" but owes nothing. Freeing it must keep the old end
-        // (red when the close stretches the span to today), and a duty again begins today without an end (red when the span
-        // survives the switch back).
+        // (red when the close stretches the span to today). A duty again stays linked to the test, so it still owes nothing
+        // after it (B-1694); unlinked, it begins today without an end (red when the span survives the switch back).
         var k = await KindAsync();
         var ex = await VokabelnAsync(k.Father);
         await ArbeitAsync(k, D.AddDays(3), [ex]);
@@ -312,6 +312,10 @@ public class VorbereitungsPflichtTests : IClassFixture<PuglingWebAppFactory>
         Assert.Equal(D.AddDays(2), Assert.Single(Positionen(k.PlanId)).DutyUntil);
 
         (await k.Father.PatchAsJsonAsync(url, new { cadence = "Daily" })).EnsureSuccessStatusCode();
+        Assert.Equal(D.AddDays(2), Assert.Single(Positionen(k.PlanId)).DutyUntil);
+
+        (await k.Father.PatchAsJsonAsync(url, new { cadence = "None" })).EnsureSuccessStatusCode();
+        (await k.Father.PatchAsJsonAsync(url, new { cadence = "Daily", clearSourceKlassenarbeit = true })).EnsureSuccessStatusCode();
         var neu = Assert.Single(Positionen(k.PlanId));
         Assert.Null(neu.DutyUntil);
         Assert.Equal(GoalCadence.Daily, neu.Cadence);

@@ -27,6 +27,7 @@ const LEER: PositionSettings = {
   useLeitner: true, forgivingDemotion: false, accentLenient: true, remediation: false, completionBonus: 0, requireTypedTest: false,
   stage: "", stageStored: null, itemCountStored: null, goalThresholdStored: null, scope: "All", speedThresholdSeconds: "", speedBonusPoints: "",
   timeSlotStart: "", timeSlotEnd: "", timeSlotMultiplier: "", timeSlotName: "", timeSlotStored: null,
+  sourceKlassenarbeitId: null, sourceKlassenarbeitStored: null,
 };
 
 const MIT_FENSTER: PositionSettings = {

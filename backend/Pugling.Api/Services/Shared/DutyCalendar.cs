@@ -133,5 +133,6 @@ public sealed class ChildDutyDays(bool sundayFree, IReadOnlyList<PauseSpan> paus
         return false;
     }
 
-    private bool IsWeekday(DateOnly day) => !sundayFree || day.DayOfWeek != DayOfWeek.Sunday;
+    /// <summary>Is <paramref name="day"/> a learning weekday (Monday to Saturday, or every day while Sunday is not free), pauses aside?</summary>
+    public bool IsWeekday(DateOnly day) => !sundayFree || day.DayOfWeek != DayOfWeek.Sunday;
 }

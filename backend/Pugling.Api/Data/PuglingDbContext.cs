@@ -1194,6 +1194,10 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
                 v => JsonSerializer.Serialize(v, JsonOptions),
                 s => JsonSerializer.Deserialize<List<int>>(s, JsonOptions))
                 .Metadata.SetValueComparer(JsonValueComparer.For<List<int>?>());
+            e.Property(k => k.GradeThresholds).HasConversion(
+                v => JsonSerializer.Serialize(v, JsonOptions),
+                s => JsonSerializer.Deserialize<List<decimal>>(s, JsonOptions))
+                .Metadata.SetValueComparer(JsonValueComparer.For<List<decimal>?>());
         });
 
         // Mock exam rounds (B-1750) die with their class test; at most one open round per test, so a double tap on
@@ -1478,6 +1482,7 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
         ["SeriesUnit.Topics"] = "Topics of the unit as a JSON list - grows with the material.",
         ["PlanPosition.BoxIntervalDays"] = "Leitner intervals as a JSON list.",
         ["Klassenarbeit.PrepLeftOutExerciseIds"] = "Exercises the preparation start left out, as a JSON list.",
+        ["Klassenarbeit.GradeThresholds"] = "Grading key of the test as a JSON list of five bounds.",
         ["PlanPosition.StageSchedule"] = "Stage schedule as a JSON list.",
         ["PlanPosition.TimeSlots"] = "Points time slots of this obligation as a JSON list.",
         ["PracticeSession.Order"] = "Frozen play-out order as a JSON list - as long as the pool.",

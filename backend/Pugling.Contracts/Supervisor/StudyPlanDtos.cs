@@ -168,6 +168,14 @@ public record UpdatePlanDto(string? Title, int? SubjectId, DateOnly? StartDate, 
 /// card keeps its box, earns no coins and does not break the combo. The final test and the cross-plan learning state
 /// per word stay strict. On by default.
 /// </param>
+/// <param name="SourceKlassenarbeitId">
+/// The class test this position prepares (B-1694): its duty ends the day before that test, follows a moved date and closes
+/// when the test is cancelled or deleted. <c>null</c> = no such link, the duty runs without an end.
+/// </param>
+/// <param name="DutyUntil">
+/// The last day the position carries its duty (inclusive); <c>null</c> = no end. Set by a link to a class test, or kept
+/// from a duty the supervisor freed (B-659).
+/// </param>
 public record PositionResponse(int Id, int StudyPlanId, int ExerciseId, string ExerciseTitle,
     string ExerciseType, int Order, int? Stage, int? ItemCount, ItemScope Scope, GoalCadence Cadence,
     PracticeOrder OrderStrategy, int? GoalThreshold, bool RequireTypedTest, bool UseLeitner, int MaxBox,
@@ -175,7 +183,8 @@ public record PositionResponse(int Id, int StudyPlanId, int ExerciseId, string E
     int NewContentPoints, int ComboThreshold, int ComboBonusPoints, int SpeedThresholdSeconds, int SpeedBonusPoints,
     List<ScoringTimeSlot>? TimeSlots, int NewItemsPerDay, int DailyDoseInForce, LearningCheck? LearningCheck = null,
     bool ForgivingDemotion = false, bool Remediation = false, int CompletionBonus = 0, DateOnly? CompletedOn = null,
-    int? CurrentBuildLevel = null, BuildPath? Build = null, bool AccentLenient = true, int? TaskNewWordsToday = null);
+    int? CurrentBuildLevel = null, BuildPath? Build = null, bool AccentLenient = true, int? TaskNewWordsToday = null,
+    int? SourceKlassenarbeitId = null, DateOnly? DutyUntil = null);
 
 /// <summary>What carries a position's goal - the honest answer to "how strictly is this duty checked?" (B-550).</summary>
 public enum LearningCheckKind
@@ -251,13 +260,18 @@ public record LearningCheck(LearningCheckKind Kind, int? TypedFromDay = null);
 /// unit. Without it such a list is refused with <c>vocabulary_list_too_short</c> (B-1452); <c>null</c> = <c>false</c>.
 /// Request-only, not stored.
 /// </param>
+/// <param name="SourceKlassenarbeitId">
+/// Binds the position to a class test it prepares (B-1694, see <see cref="PositionResponse"/>); a daily or weekly duty then
+/// owes nothing from the test day on. The test must belong to the plan's child and, where both carry one, to the plan's
+/// subject (<c>validation_error</c>). <c>null</c> = no link.
+/// </param>
 public record CreatePositionDto(int ExerciseId, int? Order, int? Stage, int? ItemCount, ItemScope? Scope,
     GoalCadence? Cadence, PracticeOrder? OrderStrategy, int? GoalThreshold, bool? RequireTypedTest,
     bool? UseLeitner, int? MaxBox, List<int>? BoxIntervalDays, List<StageStep>? StageSchedule,
     int? PointsGoalMet, int? PenaltyCoins, int? NewContentPoints, int? ComboThreshold, int? ComboBonusPoints,
     int? SpeedThresholdSeconds, int? SpeedBonusPoints, List<ScoringTimeSlot>? TimeSlots = null,
     int? NewItemsPerDay = null, bool? ForgivingDemotion = null, bool? Remediation = null, int? CompletionBonus = null,
-    int? CurrentBuildLevel = null, bool? AccentLenient = null, bool? AllowShortList = null);
+    int? CurrentBuildLevel = null, bool? AccentLenient = null, bool? AllowShortList = null, int? SourceKlassenarbeitId = null);
 
 /// <summary>
 /// The weak words of the plan's child to review daily (B-584): ids of vocabulary store entries the child already has
@@ -273,8 +287,8 @@ public record CreateReviewFromWordsDto(List<int> VocabularyIds);
 ///
 /// <b>PATCH semantics:</b> a <c>null</c> means "not specified" for <i>every</i> field – the previous
 /// value stays. It does <b>not</b> mean "reset to default"; that needs an explicit <c>Clear</c> switch, and
-/// four fields have one: <see cref="ClearTimeSlots"/>, <see cref="ClearStage"/>, <see cref="ClearItemCount"/> and
-/// <see cref="ClearGoalThreshold"/>. The two list fields <c>BoxIntervalDays</c> and <c>StageSchedule</c> take an
+/// five fields have one: <see cref="ClearTimeSlots"/>, <see cref="ClearStage"/>, <see cref="ClearItemCount"/>,
+/// <see cref="ClearGoalThreshold"/> and <see cref="ClearSourceKlassenarbeit"/>. The two list fields <c>BoxIntervalDays</c> and <c>StageSchedule</c> take an
 /// <b>empty</b> list as "back to the method default" instead (like <c>TimeSlots</c>). The other fields cannot be
 /// emptied: they are mandatory or carry "off" as a value of their own (0).
 /// </summary>
@@ -331,6 +345,11 @@ public record CreateReviewFromWordsDto(List<int> VocabularyIds);
 /// Moves the position to this level of its build path (B-848, rules as in <see cref="CreatePositionDto"/>). There is no
 /// way back to "no build path" in this story; level 3 plays the target.
 /// </param>
+/// <param name="SourceKlassenarbeitId">Binds the position to a class test (rules as in <see cref="CreatePositionDto"/>).</param>
+/// <param name="ClearSourceKlassenarbeit">
+/// Removes the link to the class test (B-1694). Ends nothing: a running end set by the link goes with it and the duty runs
+/// on without an end; an end already past stays. Wins over <c>sourceKlassenarbeitId</c> if both arrive together.
+/// </param>
 public record UpdatePositionDto(int? Order, int? Stage, int? ItemCount, ItemScope? Scope,
     GoalCadence? Cadence, PracticeOrder? OrderStrategy, int? GoalThreshold, bool? RequireTypedTest,
     bool? UseLeitner, int? MaxBox, List<int>? BoxIntervalDays, List<StageStep>? StageSchedule,
@@ -338,4 +357,5 @@ public record UpdatePositionDto(int? Order, int? Stage, int? ItemCount, ItemScop
     int? SpeedThresholdSeconds, int? SpeedBonusPoints, List<ScoringTimeSlot>? TimeSlots = null,
     bool ClearTimeSlots = false, int? NewItemsPerDay = null, bool ClearStage = false,
     bool ClearItemCount = false, bool ClearGoalThreshold = false, bool? ForgivingDemotion = null, bool? Remediation = null,
-    int? CompletionBonus = null, int? CurrentBuildLevel = null, bool? AccentLenient = null);
+    int? CompletionBonus = null, int? CurrentBuildLevel = null, bool? AccentLenient = null, int? SourceKlassenarbeitId = null,
+    bool ClearSourceKlassenarbeit = false);

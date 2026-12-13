@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
 namespace Pugling.Api.Errors;
@@ -14,14 +15,28 @@ namespace Pugling.Api.Errors;
 /// unhandled 500 for what is only a lost race - the same answer the stamped paths give ("changed meanwhile, reload") is
 /// true for both causes, so this is the one place that gives it.
 /// </para>
+/// <para>
+/// The same holds for an insert whose referenced row was deleted in between (B-1784): SQLite refuses it with the foreign-key
+/// code 787. Writers that check their references under the write lock never get there; this answers the ones that do not
+/// (yet). Unique (2067, 1555) and trigger aborts (1811) are left to the 500 - unhandled, they are a bug, not a race.
+/// A 787 that is no race - an unchecked client id, a delete missing its in-use check against a restricting key - lands
+/// here too: look for it among the warnings, not the errors. Only <c>SaveChanges</c> writers are covered; a bulk
+/// <c>ExecuteUpdate</c>/<c>ExecuteDelete</c> throws a bare <see cref="SqliteException"/> and still ends as a 500.
+/// </para>
 /// </summary>
 public sealed class ConcurrencyExceptionHandler(IProblemDetailsService problems, ILogger<ConcurrencyExceptionHandler> logger)
     : IExceptionHandler
 {
-    /// <summary>Handles <see cref="DbUpdateConcurrencyException"/> only; every other exception goes on to the 500 path.</summary>
+    private const int SqliteForeignKeyViolation = 787;
+
+    /// <summary>
+    /// Handles <see cref="DbUpdateConcurrencyException"/> and a foreign-key abort; every other exception goes on to the 500 path.
+    /// </summary>
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
-        if (exception is not DbUpdateConcurrencyException || httpContext.Response.HasStarted) return false;
+        var lostRace = exception is DbUpdateConcurrencyException
+            || exception is DbUpdateException { InnerException: SqliteException { SqliteExtendedErrorCode: SqliteForeignKeyViolation } };
+        if (!lostRace || httpContext.Response.HasStarted) return false;
 
         // A warning, not an error: a lost race is expected under parallel use, but it should stay visible in the log.
         logger.LogWarning(exception, "Gleichzeitige Änderung bei {Method} {Path}: Zeile geändert oder gelöscht.",

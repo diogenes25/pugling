@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { api } from "../lib/api";
 import { AuthProvider } from "../lib/auth";
 import {
-  BereitschaftZeile, ClassTestManager, FensterEditor, PrognoseZelle, RepeatPanel, VorbereitungsZelle, abstandText, prognoseAbstand,
+  BereitschaftZeile, ClassTestManager, FensterEditor, PrognoseZelle, RepeatPanel, SchluesselEditor, VorbereitungsZelle, abstandText,
+  prognoseAbstand, schluesselGueltig, schluesselWerte,
 } from "./VaterClassTests";
 import type { ClassTestReadiness, KlassenarbeitRepeat, KlassenarbeitResponse } from "../lib/types";
 
@@ -70,7 +71,8 @@ describe("Vorbereitungs-Fenster (B-757)", () => {
   const arbeit = (over: Partial<KlassenarbeitResponse>): KlassenarbeitResponse => ({
     id: 5, childId: 1, subjectId: 3, subjectName: "Englisch", title: "Vokabeltest", topic: null, scheduledDate: "2026-12-01",
     status: "Planned", grade: null, gradeComment: null, directExerciseCount: 2, tags: [], createdAt: "2026-11-23T10:00:00Z",
-    prepWindowDays: null, prepWindowDefault: 7, prepCardsPerDay: 4, prepBlockedReason: null, prepNotExecutableCount: 0, ...over,
+    prepWindowDays: null, prepWindowDefault: 7, prepCardsPerDay: 4, prepBlockedReason: null, prepNotExecutableCount: 0,
+    probeForecastGrade: null, probeDays: 0, gradeThresholds: null, gradeThresholdsDefault: [92, 81, 67, 50, 30], ...over,
   } as KlassenarbeitResponse);
 
   // AK 1 (Anlegen). Rot, wenn das Formular `prepWindowDays` nicht schickt oder ein leeres Feld als 0 schickt.
@@ -250,8 +252,25 @@ describe("Prognose neben der Note (B-746)", () => {
     id: 7, childId: 1, subjectId: 3, subjectName: "Englisch", title: "Vokabeltest", topic: null, scheduledDate: "2026-11-20",
     status: "Written", grade: null, gradeComment: null, directExerciseCount: 0, tags: [], createdAt: "2026-11-10T10:00:00Z",
     prepWindowDays: 0, prepWindowDefault: 7, prepCardsPerDay: null, prepBlockedReason: null, prepNotExecutableCount: 0,
-    predictedLevel: null, ...over,
+    predictedLevel: null, probeForecastGrade: null, probeDays: 0, gradeThresholds: null,
+    gradeThresholdsDefault: [92, 81, 67, 50, 30], ...over,
   } as KlassenarbeitResponse);
+
+  // B-1752 AK 1 / Entscheidung 1+2: mit gewerteter Probe steht ihre Note statt der Stufe, dazu die Zahl der Probetage und
+  // der Abstand zur echten Note. Rot, wenn die Stufe stehen bleibt, die Probetage fehlen oder der Abstand gegen die Stufe
+  // statt gegen die Probe gerechnet wird (Stufe 3 gegen Note 2 hieße „1 besser“, Probe 2 gegen Note 2 „wie erwartet“).
+  it("zeigt die Probe-Note statt der Stufe, mit Probetagen und Abstand", () => {
+    const { container, rerender } = render(<PrognoseZelle k={arbeit({ predictedLevel: 3, probeForecastGrade: 2, probeDays: 3, grade: 2 })} />);
+    expect(container.textContent).toBe("Probe: Note 2 · aus 3 Proben · wie erwartet");
+    rerender(<PrognoseZelle k={arbeit({ predictedLevel: null, probeForecastGrade: 4, probeDays: 1, grade: null })} />);
+    expect(container.textContent).toBe("Probe: Note 4 · aus 1 Probe");
+  });
+
+  // B-1752 AK 2. Rot, wenn eine Zeile ohne gewertete Probe „Probe“ zeigt oder die Stufe verliert.
+  it("zeigt ohne Probe weiter die Stufe", () => {
+    const { container } = render(<PrognoseZelle k={arbeit({ predictedLevel: 3, probeForecastGrade: null, probeDays: 0, grade: 2.5 })} />);
+    expect(container.textContent).toBe("Stufe 3 · 0,5 besser");
+  });
 
   // AK 1, Zeile mit Schnappschuss und Note. Rot, wenn die Stufe oder der Abstand fehlt oder die Richtung kippt
   // (Stufe minus Note statt Note minus Stufe: die 2,5 gegen Stufe 3 hieße „schlechter“).
@@ -303,7 +322,8 @@ describe("Vorbereitungs-Fenster aufgeräumt (B-1576)", () => {
   const arbeit = (over: Partial<KlassenarbeitResponse>): KlassenarbeitResponse => ({
     id: 5, childId: 1, subjectId: 3, subjectName: "Englisch", title: "Vokabeltest", topic: null, scheduledDate: "2026-12-01",
     status: "Planned", grade: null, gradeComment: null, directExerciseCount: 2, tags: [], createdAt: "2026-11-23T10:00:00Z",
-    prepWindowDays: null, prepWindowDefault: 7, prepCardsPerDay: 4, prepBlockedReason: null, prepNotExecutableCount: 0, ...over,
+    prepWindowDays: null, prepWindowDefault: 7, prepCardsPerDay: 4, prepBlockedReason: null, prepNotExecutableCount: 0,
+    probeForecastGrade: null, probeDays: 0, gradeThresholds: null, gradeThresholdsDefault: [92, 81, 67, 50, 30], ...over,
   } as KlassenarbeitResponse);
   async function mitDetail(k: KlassenarbeitResponse) {
     vi.spyOn(api, "classTests").mockResolvedValue({ items: [k], total: 1 } as never);
@@ -358,5 +378,81 @@ describe("Vorbereitungs-Fenster aufgeräumt (B-1576)", () => {
   it("bei einer geplanten Arbeit steht der Editor", async () => {
     await mitDetail(arbeit({}));
     expect(screen.getByRole("button", { name: "Fenster speichern" })).toBeTruthy();
+  });
+});
+
+/*
+ * B-1753: der Notenschlüssel der Arbeit, geprüft nach derselben Regel wie am Server (`GradeKey`). Je Fall steht, welche
+ * Änderung ihn rot macht.
+ */
+describe("Notenschlüssel je Arbeit (B-1753)", () => {
+  afterEach(() => vi.restoreAllMocks());
+  const arbeit = (over: Partial<KlassenarbeitResponse>): KlassenarbeitResponse => ({
+    id: 9, childId: 1, subjectId: 3, subjectName: "Englisch", title: "Vokabeltest", topic: null, scheduledDate: "2026-12-20",
+    status: "Planned", grade: null, gradeComment: null, directExerciseCount: 0, tags: [], createdAt: "2026-12-01T10:00:00Z",
+    prepWindowDays: null, prepWindowDefault: 7, prepCardsPerDay: null, prepBlockedReason: null, prepNotExecutableCount: 0,
+    predictedLevel: null, probeForecastGrade: null, probeDays: 0, gradeThresholds: null,
+    gradeThresholdsDefault: [92, 81, 67, 50, 30], ...over,
+  } as KlassenarbeitResponse);
+  const feld = (note: number) => screen.getByLabelText(`Note ${note} ab %`) as HTMLInputElement;
+
+  // Rot je Form, wenn die Prüfung sie durchlässt (dann schickte das Formular einen Schlüssel, den der Server ablehnt).
+  it("prüft fünf streng fallende Grenzen über 0 und bis 100", () => {
+    expect(schluesselGueltig(schluesselWerte(["95", "90", "80", "70", "60"]))).toBe(true);
+    expect(schluesselGueltig(schluesselWerte(["95", "90", "80", "70"]))).toBe(false);
+    expect(schluesselGueltig(schluesselWerte(["95", "90", "90", "70", "60"]))).toBe(false);
+    expect(schluesselGueltig(schluesselWerte(["101", "90", "80", "70", "60"]))).toBe(false);
+    expect(schluesselGueltig(schluesselWerte(["95", "90", "80", "70", "0"]))).toBe(false);
+    expect(schluesselGueltig(schluesselWerte(["95", "90", "", "70", "60"]))).toBe(false);
+    expect(schluesselWerte(["87,5", "80", "70", "60", "50"])).toEqual([87.5, 80, 70, 60, 50]);
+  });
+
+  // Entscheidung 1: vorbefüllt mit dem Standard, ein Speichern schickt die fünf Zahlen. Rot, wenn die Felder leer starten
+  // oder der PATCH ein anderes Feld trägt.
+  it("startet mit dem Standard und speichert die geänderten Grenzen", async () => {
+    const aendern = vi.spyOn(api, "updateClassTest").mockResolvedValue({} as never);
+    const gespeichert = vi.fn();
+    render(<AuthProvider><SchluesselEditor k={arbeit({})} onSaved={gespeichert} /></AuthProvider>);
+    expect([1, 2, 3, 4, 5].map((n) => feld(n).value)).toEqual(["92", "81", "67", "50", "30"]);
+    expect(screen.queryByRole("button", { name: "Standard wiederherstellen" })).toBeNull();
+    fireEvent.change(feld(1), { target: { value: "95" } });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Notenschlüssel speichern" })); });
+    expect(aendern).toHaveBeenCalledWith(9, { gradeThresholds: [95, 81, 67, 50, 30] });
+    expect(gespeichert).toHaveBeenCalled();
+  });
+
+  // Review Sprint 222 (🟡 2): eine Kommazahl kommt als Zahl an, ein eigener Schlüssel mit Komma steht deutsch da. Rot, wenn
+  // das Feld wieder ein Zahlenfeld ist (der Browser verschluckte „87,5“) oder die Anzeige „87.5“ schreibt.
+  it("nimmt eine Grenze mit Komma an und zeigt sie deutsch", async () => {
+    const aendern = vi.spyOn(api, "updateClassTest").mockResolvedValue({} as never);
+    const { unmount } = render(<AuthProvider><SchluesselEditor k={arbeit({})} onSaved={() => {}} /></AuthProvider>);
+    expect(feld(1).type).toBe("text");
+    fireEvent.change(feld(1), { target: { value: "87,5" } });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Notenschlüssel speichern" })); });
+    expect(aendern).toHaveBeenCalledWith(9, { gradeThresholds: [87.5, 81, 67, 50, 30] });
+    unmount();
+    render(<AuthProvider><SchluesselEditor k={arbeit({ gradeThresholds: [87.5, 80, 70, 60, 50] })} onSaved={() => {}} /></AuthProvider>);
+    expect(feld(1).value).toBe("87,5");
+    expect(screen.getByText(/Notenschlüssel: eigener \(87,5 \/ 80/)).toBeTruthy();
+  });
+
+  // Rot, wenn ein ungültiger Schlüssel speicherbar bleibt.
+  it("sperrt das Speichern bei einem ungültigen Schlüssel", () => {
+    render(<AuthProvider><SchluesselEditor k={arbeit({})} onSaved={() => {}} /></AuthProvider>);
+    fireEvent.change(feld(3), { target: { value: "85" } });
+    expect((screen.getByRole("button", { name: "Notenschlüssel speichern" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  // Entscheidung 1: ein eigener Schlüssel steht in den Feldern, „Standard wiederherstellen“ schickt den Löschschalter und
+  // füllt die Felder mit dem Standard. Rot, wenn der Knopf fehlt, `gradeThresholds: null` statt des Schalters schickt oder
+  // die Felder den alten Schlüssel behalten.
+  it("zeigt einen eigenen Schlüssel und stellt den Standard wieder her", async () => {
+    const aendern = vi.spyOn(api, "updateClassTest").mockResolvedValue({} as never);
+    render(<AuthProvider><SchluesselEditor k={arbeit({ gradeThresholds: [95, 90, 80, 70, 60] })} onSaved={() => {}} /></AuthProvider>);
+    expect(screen.getByText(/Notenschlüssel: eigener/)).toBeTruthy();
+    expect(feld(1).value).toBe("95");
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Standard wiederherstellen" })); });
+    expect(aendern).toHaveBeenCalledWith(9, { clearGradeThresholds: true });
+    expect(feld(1).value).toBe("92");
   });
 });

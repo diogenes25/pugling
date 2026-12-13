@@ -23,8 +23,38 @@ namespace Pugling.Api.Controllers.Supervisor;
 [Authorize(Roles = Roles.Supervisor)]
 [ServiceFilter(typeof(PlanOwnershipFilter))]
 public class PlanPositionsController(PuglingDbContext db, ExercisePermissionService perms, ExerciseTypeRegistry types,
-    TimeProvider time, LearningDay learningDay, PositionProgressService progress, PositionPlayService play) : ControllerBase
+    TimeProvider time, LearningDay learningDay, PositionProgressService progress, PositionPlayService play,
+    ClassTestPrepService prep) : ControllerBase
 {
+    /// <summary>
+    /// Why the position cannot be linked to class test <paramref name="testId"/> (B-1694), or <c>null</c>: the test must belong
+    /// to the plan's child - the plan's ownership filter then covers it too - and, where both carry a subject, to the plan's.
+    /// A foreign test answers like an unknown one, so the link does not reveal which tests exist.
+    /// </summary>
+    private async Task<string?> SourceTestProblemAsync(int planId, int testId, CancellationToken ct)
+    {
+        var plan = await db.StudyPlans.AsNoTracking().Where(p => p.Id == planId)
+            .Select(p => new { p.ChildId, p.SubjectId }).FirstAsync(ct);
+        var test = await db.Klassenarbeiten.AsNoTracking().Where(k => k.Id == testId)
+            .Select(k => new { k.ChildId, k.SubjectId }).FirstOrDefaultAsync(ct);
+        if (test is null || test.ChildId != plan.ChildId)
+            return $"sourceKlassenarbeitId {testId} is not a class test of this plan's child.";
+        return test.SubjectId is { } testSubject && plan.SubjectId is { } planSubject && testSubject != planSubject
+            ? $"Class test {testId} is in another subject than this plan; a position prepares a test of its own subject."
+            : null;
+    }
+
+    /// <summary>
+    /// Lets a linked position take its end from the test right away (B-1694): the one rule for that end is the preparation
+    /// reconcile, and the response must show what the child will owe - not wait for the child's next login.
+    /// </summary>
+    private async Task ReconcileLinkedAsync(PlanPosition pos, CancellationToken ct)
+    {
+        if (pos.SourceKlassenarbeitId is null) return;
+        var childId = await db.StudyPlans.Where(p => p.Id == pos.StudyPlanId).Select(p => p.ChildId).FirstAsync(ct);
+        await prep.ReconcileAsync(childId, learningDay.Today, ct);
+    }
+
     /// <summary>
     /// A vocabulary list below <see cref="VocabularyLimits.MinWords"/> words, assigned without the adult's explicit
     /// <c>AllowShortList</c>, as a message - or <c>null</c>. Checked on assigning, not on creating: "create first, fill later"
@@ -73,7 +103,8 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
             types.ByKey(PositionPlayService.PlayedExercise(p, today)?.Type ?? "") is { } type
                 ? PositionPlayService.LearningCheckOf(p, type, today) : null,
             p.ForgivingDemotion, p.Remediation, p.CompletionBonus, p.CompletedOn, p.CurrentBuildLevel,
-            PositionPlayService.BuildPathOf(p, today), p.AccentLenient, task is not null ? dose : null);
+            PositionPlayService.BuildPathOf(p, today), p.AccentLenient, task is not null ? dose : null,
+            p.SourceKlassenarbeitId, p.DutyUntil);
     }
 
     /// <summary>All positions of the study plan in their order.</summary>
@@ -260,6 +291,9 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
         await using var exerciseLock = await db.Database.BeginTransactionAsync(ct);
         var exercise = await db.Exercises.Include(e => e.Prerequisites).FirstOrDefaultAsync(e => e.Id == dto.ExerciseId, ct);
         if (exercise is null) return this.ProblemWithCode(ApiErrors.InvalidReference, $"Exercise {dto.ExerciseId} not found.");
+        // Inside the lock as well: a class test's delete takes it too, so the link cannot point at a test deleted meanwhile.
+        if (dto.SourceKlassenarbeitId is { } sourceTest && await SourceTestProblemAsync(planId, sourceTest, ct) is { } sourceProblem)
+            return this.ProblemWithCode(ApiErrors.ValidationError, sourceProblem);
         // Execute gate: an exercise that is not publicly executable may only be assigned by someone holding an owner/write/execute right.
         if (!await perms.CanExecuteAsync(User, exercise, ct))
             return this.ProblemWithCode(ApiErrors.ExerciseNotExecutable, "This exercise is not publicly assignable; you need execute permission from its owner.");
@@ -357,11 +391,13 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
             // the teaching material. An empty list is stored as null, so "no window" has one spelling only.
             TimeSlots = dto.TimeSlots is { Count: > 0 } ? dto.TimeSlots : null,
             NewItemsPerDay = dto.NewItemsPerDay ?? 0,
+            SourceKlassenarbeitId = dto.SourceKlassenarbeitId,
         };
         PositionPlayService.SetBuildLevel(pos, dto.CurrentBuildLevel, learningDay.Today);
         db.PlanPositions.Add(pos);
         await db.SaveChangesAsync(ct);
         await exerciseLock.CommitAsync(ct);
+        await ReconcileLinkedAsync(pos, ct);
 
         pos.Exercise = exercise;
         return CreatedAtAction(nameof(Get), new { planId, positionId = pos.Id }, await MapAsync(pos, ct));
@@ -405,6 +441,11 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
         // Fail loud (404, already declared on this action) instead of letting a dropped Include silently
         // skip the checks below (B-95) - `pos.Exercise is { }` used to make that skip look intentional.
         if (pos.Exercise is not { } exercise) return NotFound();
+        // Judged only when the link CHANGES (as for B-552): the form sends it with every save, and a test whose subject moved
+        // later must not lock the father out of the position's other settings.
+        if (dto.SourceKlassenarbeitId is { } sourceTest && sourceTest != pos.SourceKlassenarbeitId
+            && await SourceTestProblemAsync(planId, sourceTest, ct) is { } sourceProblem)
+            return this.ProblemWithCode(ApiErrors.ValidationError, sourceProblem);
         // Same checks as in Create, and before the first assignment: a rejected PATCH must leave the position
         // untouched, not half-written. The exercise (and its type) never changes on a PATCH, so the type check
         // (ProblemText) only needs an explicit new `true`; whether the stages can still be graded is the next block's
@@ -523,6 +564,19 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
         if (dto.TimeSlots is not null) pos.TimeSlots = dto.TimeSlots.Count > 0 ? dto.TimeSlots : null;
         if (dto.ClearTimeSlots) pos.TimeSlots = null;
         if (dto.NewItemsPerDay is not null) pos.NewItemsPerDay = dto.NewItemsPerDay.Value;
+        // Value first, switch second (B-1694): "no link" wins if a form sends both.
+        if (dto.SourceKlassenarbeitId is not null) pos.SourceKlassenarbeitId = dto.SourceKlassenarbeitId;
+        if (dto.ClearSourceKlassenarbeit && pos.SourceKlassenarbeitId is not null)
+        {
+            pos.SourceKlassenarbeitId = null;
+            // Unlinking ends nothing: the end the link set goes with it, so a running duty runs on without one. A past end
+            // stays (nothing changes backwards), and a freed position keeps the span of its old duty (B-659).
+            if (pos.Cadence != GoalCadence.None && pos.DutyUntil is { } end && end >= learningDay.Today)
+            {
+                pos.DutyUntil = null;
+                pos.CadenceUntil = null;
+            }
+        }
         if (levelChanges)
         {
             // The father's level counts at once (B-849): it replaces a raise still waiting for the next learning day, and
@@ -533,6 +587,8 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
         await progress.StampFinishedRemediationAsync(pos, learningDay.Today, ct);
 
         await db.SaveChangesAsync(ct);
+        // Every save of a linked position: a cadence switch clears the span above, and the reconcile sets it anew.
+        await ReconcileLinkedAsync(pos, ct);
         return await MapAsync(pos, ct);
     }
 

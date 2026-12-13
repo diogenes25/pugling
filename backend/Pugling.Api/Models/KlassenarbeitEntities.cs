@@ -104,6 +104,13 @@ public class Klassenarbeit
     /// the day has not come, nobody accessed the app on it, the test has no subject or the subject had no measured level.
     /// </summary>
     public int? PredictedLevel { get; set; }
+    /// <summary>
+    /// The grading key of this test as five lower bounds in percent for grades 1 to 5 (B-1753), as the teacher prints it
+    /// under the test; <c>null</c> = the configured default (<c>Grading:Thresholds</c>). Only the mock exam reads it - the
+    /// subject level stays on the default (B-682 decision 2) - and it is read when grading, so it also applies to rounds
+    /// written before it was set.
+    /// </summary>
+    public List<decimal>? GradeThresholds { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public List<KlassenarbeitExercise> Exercises { get; set; } = new();

@@ -243,6 +243,23 @@ public class ProbeKlausurTests(PuglingWebAppFactory factory) : IClassFixture<Pug
     }
 
     [Fact]
+    public async Task Abgabe_Rechnet_Mit_Dem_Schluessel_Der_Arbeit()
+    {
+        // B-1753: the test's own key grades the submit too. 3 of 4 = 75 % is a 3 by the default key and a 4 by
+        // 95/90/80/70/60. Red when the submit still grades with Grading:Thresholds.
+        var s = await SetupAsync();
+        var a = await WordsAsync(s.Father);
+        var b = await WordsAsync(s.Father);
+        await AssignAsync(s, a.Id, b.Id);
+        (await s.Father.PatchAsJsonAsync($"/api/v1/supervisor/class-tests/{s.ClassTestId}",
+            new { gradeThresholds = new[] { 95, 90, 80, 70, 60 } })).EnsureSuccessStatusCode();
+
+        var result = await SitAsync(s, await StartAsync(s), KeyOf(a.Pairs, b.Pairs), order => order != 2);
+        Assert.Equal(75, result.GetProperty("percent").GetInt32());
+        Assert.Equal(4, result.GetProperty("forecastGrade").GetInt32());
+    }
+
+    [Fact]
     public async Task Prognose_Des_Tages_Ist_Die_Erste_Runde()
     {
         // AK 4: a second, better round on the same day does not replace the day's forecast.

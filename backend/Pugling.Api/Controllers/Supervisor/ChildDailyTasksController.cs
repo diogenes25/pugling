@@ -38,8 +38,8 @@ public class ChildDailyTasksController(DailyTaskStrikeService strike, DailyTaskA
     /// like every task: duty, streak, the penalty when left open at the end of the day, and it can be struck. A position this child
     /// has in no active plan answers <c>404 not_found</c>, one owing no duty today <c>400 validation_error</c>, a day without an
     /// enforced plan <c>409 task_not_enforced</c>, a position with a task in force today <c>409 task_exists_for_position</c> (a
-    /// struck one does not count: the new task stands beside it), a task with neither due reviews nor new words
-    /// <c>409 task_has_nothing_to_do</c>.
+    /// struck one does not count: the new task stands beside it), a cold position (none of its words
+    /// introduced) with no new word left under the ceiling <c>409 task_has_nothing_to_do</c>.
     /// </summary>
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
@@ -59,7 +59,7 @@ public class ChildDailyTasksController(DailyTaskStrikeService strike, DailyTaskA
                 TaskAddRefusal.ExistsForPosition => this.ProblemWithCode(ApiErrors.TaskExistsForPosition,
                     "The position already has a task in force today."),
                 TaskAddRefusal.NothingToDo => this.ProblemWithCode(ApiErrors.TaskHasNothingToDo,
-                    "The task would have neither due reviews nor new words today."),
+                    "None of the position's words is introduced and no new word is left under today's ceiling."),
                 var other => throw new InvalidOperationException($"Unknown refusal {other}."),
             };
         var strikable = await strike.StrikableAsync(childId, [task.Id], ct);

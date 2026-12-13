@@ -66,6 +66,12 @@ export const FIELD_HELP = {
       + "Auf der Plan-Seite steht hier beim Hinzufügen einer Übung deren Empfehlung; was du änderst, gilt "
       + "für diese eine Position. Der Assistent belegt den Wert stattdessen aus der gewählten Intensität vor.",
   },
+  vorbereitungAuf: {
+    title: "Vorbereitung auf eine Klassenarbeit",
+    text: "Bindet die Position an eine geplante Klassenarbeit des Kindes. Dann ist sie nur bis zum Tag vor der Arbeit "
+      + "Pflicht – als Tages- wie als Wochenziel – und folgt der Arbeit, wenn du den Termin verschiebst, sie absagst oder "
+      + "löschst. Die angebrochene letzte Woche kostet keinen Malus. „keine“ heißt: Pflicht ohne Enddatum.",
+  },
   penaltyCoins: {
     title: "Münz-Malus bei versäumter Pflicht",
     text: "🪙 Münzen, die abgezogen werden, wenn die Periode vorbei ist und das Ziel nicht erreicht wurde. "
@@ -547,6 +553,13 @@ export const FIELD_HELP = {
     text: "Wie viele Tage vor dem Termin die Vorbereitung beginnt. Ab dann übt das Kind jeden Tag einen Teil der Übungen "
       + "dieser Arbeit als Pflicht (sofern im Fach ein Plan läuft) – eine verpasste Pflicht kostet 🪙 Münzen. Leer heißt: der Standard, den das Feld anzeigt. "
       + "0 schaltet die Vorbereitung ab. Höchstens 60 Tage.",
+  },
+  gradeKey: {
+    title: "Notenschlüssel",
+    text: "Ab wie viel Prozent der Punkte welche Note gilt – am besten so, wie die Lehrerin es unter die Arbeit schreibt. "
+      + "Der Schlüssel rechnet nur die Probeklausur dieser Arbeit, auch schon geschriebene Proben; die echte Note trägst "
+      + "du selbst ein, und die Notenstufe des Fachs bleibt beim Standard. Jede Grenze über 0 und höchstens 100, von Note 1 "
+      + "nach Note 5 fallend; Kommazahlen sind erlaubt.",
   },
   plannerLimits: {
     title: "Leitplanken des Tagesplaners",

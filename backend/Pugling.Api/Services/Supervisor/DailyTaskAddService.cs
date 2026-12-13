@@ -18,7 +18,7 @@ public enum TaskAddRefusal
     NotEnforced,
     /// <summary>The position has a task in force today.</summary>
     ExistsForPosition,
-    /// <summary>The task would have neither due reviews nor new words.</summary>
+    /// <summary>The position is cold (none of its words introduced) and no new word is left under the ceiling.</summary>
     NothingToDo,
 }
 

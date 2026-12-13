@@ -96,7 +96,9 @@ Response — `HTTP 201`:
   "currentBuildLevel": null,
   "build": null,
   "accentLenient": true,
-  "taskNewWordsToday": null
+  "taskNewWordsToday": null,
+  "sourceKlassenarbeitId": null,
+  "dutyUntil": null
 }
 ```
 

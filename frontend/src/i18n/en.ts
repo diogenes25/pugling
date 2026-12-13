@@ -121,6 +121,7 @@ export const en = {
       probe: "Take a mock exam",
     },
     probe: {
+      retry: "Try again",
       loading: "Loading mock exam …",
       submitting: "Grading …",
       later: "Continue later",
@@ -334,6 +335,7 @@ export const en = {
       back: "Back to bonus training",
     },
     mix: {
+      retry: "Try again",
       reasonSelfAssess: "No coins: self-assessed cards earn none – but they move up in their box.",
       teaserOpen: "Your started mixed round is waiting – optional, no penalty.",
       title: "Mixed round",

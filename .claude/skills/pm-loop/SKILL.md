@@ -115,6 +115,9 @@ first access), one test per order – precondition before the event, event befor
 A story that fixes **what a figure means** (a sum shown as "daily goal") also lists every other **reader of the same
 figure under another field name** – grep the label and the producing service, not only the field the story names
 (B-1640, B-1693).
+State kept **per card** (or per item, per view) and reset when the card changes needs every **writer** of the card
+object, not only the places where the card changes: grep `setCards(`, `setItem(`, `setView(`. A writer that swaps in a
+new object for the *same* card ("make it easier", a new picture) resets object-keyed state (B-1564).
 Write the brief into the session log before the first edit, with the guard checklist (retro 2026-12-03, run d):
 new error code → `GERMAN_PROBLEM_TEXT` or `ProblemTextGuardTests.Exceptions`; new route → `EndpointCoverageGuard`
 ratchet; new route-parameter type → `OwnershipMatrixTests.RouteWerte`; a date in a message → `{x:O}`. Lines the

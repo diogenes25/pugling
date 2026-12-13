@@ -140,3 +140,5 @@ Als *Vater* möchte ich zum heutigen Plan eine eigene Aufgabe dazulegen, die zur
   `tagesplan-vater-dazulegen.spec.ts` (Vater legt dazu → Sohn sieht „Von Planer-Vater dazugelegt“). Volle Suite 3588/3588 grün.
   Offene Frage an den Vater: [B-1820](B-1820-vater-aufgabe-ohne-woerter.md). Protokoll:
   [pm-sitzung-2026-12-13-e](../pm-sitzung-2026-12-13-e.md).
+- **2026-12-13** — AK 4 durch [B-1820](B-1820-vater-aufgabe-ohne-woerter.md) enger gefasst: `409 task_has_nothing_to_do` nur noch für
+  eine kalte Position (kein Wort eingeführt, kein neues Wort frei); wortlose und ganz bekannte Positionen sind dazulegbar.
