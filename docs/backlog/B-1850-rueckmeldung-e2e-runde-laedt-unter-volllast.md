@@ -1,0 +1,27 @@
+---
+tags: [typ/story, status/idee, bereich/test, rolle/student]
+aliases: [Rückmeldung-E2E hängt unter Volllast]
+status: idee
+prio: P3
+art: Defekt
+groesse: ""
+wo: frontend
+migration: ""
+vertragsbruch: ""
+quelle: docs/pm-sitzung-2026-12-13-g.md (volle E2E-Suite, Sprint 270)
+unverifiziert: true
+grund: ""
+ersetzt_durch: []
+---
+
+# B-1850 · Rückmeldungs-E2E bleibt in der vollen Suite bei „Runde wird geladen…“ stehen
+
+Im vollen E2E-Lauf des Nachtlaufs g (2026-12-13, eigene Ports 5311/5181, 237 Tests, 16 min) fiel
+`e2e/rueckmeldung.spec.ts:35` an Zeile 62: nach `pfadStart(page, "practice")` stand die Arcade 10 s lang auf „Runde wird
+geladen…“, das Feld „Deine Antwort“ kam nie. Allein gestartet lief dieselbe Spec gegen denselben Stand grün (2 von 2 mit
+`vater-morgenblick.spec.ts`). Der Lauf g hat keine Sohn-Rundenbildschirme berührt; vermutet ist Last oder die gewachsene geteilte
+E2E-DB (vgl. Merge-Naht 901b3c7a), ungeprüft.
+
+## Verlauf
+
+- **2026-12-13** — angelegt aus dem Nachtlauf g (außerhalb seines Reviers, bewusst nicht angefasst).

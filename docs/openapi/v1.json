@@ -38464,6 +38464,7 @@
           "childId",
           "duty",
           "homework",
+          "lastDutyDay",
           "name",
           "ungradedClassTests"
         ],
@@ -38503,9 +38504,22 @@
               "string"
             ],
             "format": "int32"
+          },
+          "lastDutyDay": {
+            "$ref": "#/components/schemas/GlanceLastDay"
+          },
+          "level": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GlanceLevel"
+              }
+            ]
           }
         },
-        "description": "One child at a glance. \u0060NextClassTest\u0060 is null when none is planned. \u0060UngradedClassTests\u0060 counts tests that are\nover but carry no grade yet: planned ones whose day has passed and written ones without a grade."
+        "description": "One child at a glance. \u0060NextClassTest\u0060 is null when none is planned. \u0060UngradedClassTests\u0060 counts tests that are\nover but carry no grade yet: planned ones whose day has passed and written ones without a grade. \u0060LastDutyDay\u0060 answers\n\u0022did it work on the last day that counted?\u0022, \u0060Level\u0060 \u0022where does it stand?\u0022 - null without a measured level (B-748)."
       },
       "ChildInterestInput": {
         "required": [
@@ -49895,9 +49909,47 @@
               "string"
             ],
             "format": "int32"
+          },
+          "expectedGrade": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "outlook": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GlanceOutlook"
+              }
+            ]
+          },
+          "expectedGradeSource": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GlanceGradeSource"
+              }
+            ]
           }
         },
-        "description": "The next planned class test, dated today or later: \u0060DaysUntil\u0060 is 0 on the day itself. \u0060SecureItems\u0060 of\n\u0060TotalItems\u0060 are the bundle\u0027s words the child is already sure of (as in the child\u0027s readiness view); both are null\nwhen the bundle holds no vocabulary."
+        "description": "The next planned class test, dated today or later: \u0060DaysUntil\u0060 is 0 on the day itself. \u0060SecureItems\u0060 of\n\u0060TotalItems\u0060 are the bundle\u0027s words the child is already sure of (as in the child\u0027s readiness view); both are null\nwhen the bundle holds no vocabulary. \u0060ExpectedGrade\u0060 with its \u0060Outlook\u0060 and \u0060ExpectedGradeSource\u0060 (B-748) is\nthe child\u0027s current grade level in the test\u0027s subject; all three are null without a subject or a measured level."
+      },
+      "GlanceDayOutcome": {
+        "enum": [
+          "Done",
+          "Missed",
+          "Pause"
+        ],
+        "type": "string",
+        "description": "How the last duty day before today ended (B-748).\n\nAllowed values: Done, Missed, Pause."
       },
       "GlanceDuty": {
         "required": [
@@ -49911,6 +49963,7 @@
           "goalsTotalLastWeek",
           "goalsTotalToday",
           "missedDaysLastWeek",
+          "penaltyCoinsToday",
           "track",
           "weeklyGoalsMetToday",
           "weeklyGoalsTotalToday"
@@ -50010,9 +50063,33 @@
               "string"
             ],
             "format": "int32"
+          },
+          "penaltyCoinsToday": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "penaltyCoinsThisWeek": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         },
-        "description": "The daily duty at a glance. \u0060Track\u0060 judges only finished days, today-7 to yesterday, so a morning look does not\nread as a miss; today stands next to it in \u0060GoalsMetToday\u0060/\u0060GoalsTotalToday\u0060/\u0060DutyDoneToday\u0060.\nA day without duty (Sunday, a pause) neither counts as met nor as missed. The duty is all or nothing, so\n\u0060GoalsMetLastWeek\u0060 of \u0060GoalsTotalLastWeek\u0060 (the same days, summed as the timeline sums them) shows how far a\nmissed week fell short. \u0060GoalsTotalToday\u0060 counts every goal of the day, weekly ones included; split into the goals\ndue today (\u0060DailyGoals\u2026Today\u0060: daily and \u0022daily until done\u0022) and this week\u0027s (\u0060WeeklyGoals\u2026Today\u0060) it reads\nlike ChildDay and the child\u0027s \u0060today\u0060 (B-1640), and both parts add up to it."
+        "description": "The daily duty at a glance. \u0060Track\u0060 judges only finished days, today-7 to yesterday, so a morning look does not\nread as a miss; today stands next to it in \u0060GoalsMetToday\u0060/\u0060GoalsTotalToday\u0060/\u0060DutyDoneToday\u0060.\nA day without duty (Sunday, a pause) neither counts as met nor as missed. The duty is all or nothing, so\n\u0060GoalsMetLastWeek\u0060 of \u0060GoalsTotalLastWeek\u0060 (the same days, summed as the timeline sums them) shows how far a\nmissed week fell short. \u0060GoalsTotalToday\u0060 counts every goal of the day, weekly ones included; split into the goals\ndue today (\u0060DailyGoals\u2026Today\u0060: daily and \u0022daily until done\u0022) and this week\u0027s (\u0060WeeklyGoals\u2026Today\u0060) it reads\nlike ChildDay and the child\u0027s \u0060today\u0060 (B-1640), and both parts add up to it.\nPenaltyCoinsToday (B-592) is what the open daily duties still cost tonight: the sum of the prices the child sees on\nits own start page (the penalty of a position that owes its duty, or a task\u0027s amount under an enforced planner), so the\nfather learns it while there is still time. PenaltyCoinsThisWeek is the same for this week\u0027s open goals, given from\nFriday on only (null before), when a weekend is all that is left to catch up. On a day without duty (Sunday, a pause) both\nare empty (0 and null). Showing them changes nothing about what is booked."
+      },
+      "GlanceGradeSource": {
+        "enum": [
+          "SubjectLevel"
+        ],
+        "type": "string",
+        "description": "Allowed values: SubjectLevel."
       },
       "GlanceHomework": {
         "required": [
@@ -50057,6 +50134,62 @@
           }
         },
         "description": "The child\u0027s homework at a glance. \u0060Open\u0060: due today or later and nothing handed in (or given back for rework).\n\u0060DoneToday\u0060: due today and accepted or confirmed. \u0060Missed\u0060: due in the last seven days before today and missed\nby the penalty\u0027s rule - nothing handed in by the end of the due day, set before it, not in a pause; a hand-in on time\nthat was given back later is not missed, a late one is. \u0060AwaitingReview\u0060: handed in and waiting for a supervisor,\nwhatever its due day; such a homework counts there only."
+      },
+      "GlanceLastDay": {
+        "required": [
+          "date",
+          "outcome"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/GlanceDayOutcome"
+          }
+        },
+        "description": "The last learning weekday before today and how it ended (B-748): yesterday, or Saturday on a Monday when Sunday is free.\nJudged on the same days as GlanceTrack GlanceDuty.Track, so the line and the track never disagree about a day."
+      },
+      "GlanceLevel": {
+        "required": [
+          "level",
+          "subjectId",
+          "subjectName"
+        ],
+        "type": "object",
+        "properties": {
+          "subjectId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "subjectName": {
+            "type": "string"
+          },
+          "level": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "The child\u0027s current grade level (1 best \u2026 6) in the subject that matters on the card (B-748): the subject of the next\nclass test, else the subject with the most duty positions in today\u0027s active plans. The same level the supervisor reads\nper subject in the child\u0027s hub."
+      },
+      "GlanceOutlook": {
+        "enum": [
+          "Good",
+          "Shaky",
+          "AtRisk"
+        ],
+        "type": "string",
+        "description": "Allowed values: Good, Shaky, AtRisk."
       },
       "GlanceTrack": {
         "enum": [

@@ -24,3 +24,5 @@ Die Kurs-Ampel auf der Vater-Startseite misst die Pflicht eines Tages über Ziel
 ## Verlauf
 
 - **2026-12-12** — angelegt aus der Recherche zu B-748 (Entscheidung 2 dort).
+- **2026-12-13** — Nachbarfall aus B-592: ein nie gespielter Plan zeigt dem Vater „droht −X“, gebucht wird nichts (B-535). Im Auftrag
+  des Nutzers als Ist-Stand entschieden (Protokoll `docs/pm-sitzung-2026-12-13-g.md`, Runde 2); für diese Frage nur zur Kenntnis.

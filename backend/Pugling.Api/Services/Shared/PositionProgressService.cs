@@ -466,10 +466,7 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
                 manifest?.Renderer ?? "", pos.Order, cadence, checkMode, pos.UseLeitner,
                 testable, goalMet, goalProgress, dueCount, poolSize, pos.PointsGoalMet,
                 introducedByPosition[pos.Id].Count(p => p.ItemIndex < poolSize),
-                // A free position is never charged, so it must not advertise a price either. A task shows the child's amount per
-                // missed task, the one the settlement books (B-1037), or on a settled day the amount it booked (B-1041); the
-                // position's own penalty is not charged on such a day.
-                cadence == GoalCadence.None ? 0 : dutyDays.TaskPositionsOn(day) is not null ? dutyDays.TaskPenaltyCoinsOn(day, pos.Id) : pos.PenaltyCoins,
+                PriceOn(pos, cadence, day, dutyDays),
                 OwesDutyOn(pos, plan, cadence, day, dutyDays),
                 played?.SeriesUnitId ?? 0, played?.SeriesUnit?.Label ?? "",
                 played?.SeriesUnit?.Series?.Name ?? "", played?.BookPages,
@@ -491,6 +488,18 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
             await PointsAwardedAsync(plan.Id, day, ct), outstanding, statuses,
             RewardsUnlockedBy(rewardObligations));
     }
+
+    /// <summary>
+    /// The price of the position's open goal on <paramref name="day"/> as the child is shown it - the day view, the child's queue
+    /// and the father's "penalty due tonight" (B-592) all read this one rule. A free position is never charged, so it advertises
+    /// no price. A task shows the child's amount per missed task, the one the settlement books (B-1037), or on a settled day the
+    /// amount it booked (B-1041); the position's own penalty is not charged on such a day. Whether the period owes it at all is
+    /// <see cref="OwesDutyOn"/>.
+    /// </summary>
+    private static int PriceOn(PlanPosition pos, GoalCadence cadence, DateOnly day, ChildDutyDays dutyDays) =>
+        cadence == GoalCadence.None ? 0
+        : dutyDays.TaskPositionsOn(day) is not null ? dutyDays.TaskPenaltyCoinsOn(day, pos.Id)
+        : pos.PenaltyCoins;
 
     /// <summary>
     /// Does the period of <paramref name="cadence"/> around <paramref name="day"/> owe its duty (B-1022)? The same gates
@@ -776,8 +785,11 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
     /// <summary>
     /// One plan's goal counts on one day, as far as the timeline needs them (B-1635). <c>DailyTotal</c>/<c>DailyMet</c> are the
     /// part due today (<see cref="IsDailyDuty"/>); the rest of <c>GoalsTotal</c>/<c>GoalsMet</c> is this week's (B-1640).
+    /// <c>DailyPenaltyOpen</c>/<c>WeeklyPenaltyOpen</c> sum the prices of the open goals that owe their duty, as the child's day
+    /// view shows them (<see cref="PriceOn"/>, <see cref="OwesDutyOn"/>; B-592).
     /// </summary>
-    internal readonly record struct PlanDayGoals(int GoalsTotal, int GoalsMet, bool DutyDone, int DailyTotal, int DailyMet);
+    internal readonly record struct PlanDayGoals(int GoalsTotal, int GoalsMet, bool DutyDone, int DailyTotal, int DailyMet,
+        int DailyPenaltyOpen, int WeeklyPenaltyOpen);
 
     /// <summary>
     /// The counts of <see cref="ComputeDayAsync(StudyPlan, DateOnly, ChildDutyDays, CancellationToken)"/> alone
@@ -789,7 +801,7 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
     internal async Task<PlanDayGoals> DayGoalsAsync(StudyPlan plan, IReadOnlyList<PlanPosition> positions, DateOnly day,
         ChildDutyDays dutyDays, CancellationToken ct)
     {
-        int total = 0, met = 0, dailyTotal = 0, dailyMet = 0;
+        int total = 0, met = 0, dailyTotal = 0, dailyMet = 0, dailyPenalty = 0, weeklyPenalty = 0;
         foreach (var pos in positions.Where(p => InDayView(p, day)))
         {
             var cadence = CadenceOn(pos, day, dutyDays);
@@ -797,11 +809,17 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
             var isMet = await IsGoalMetInAsync(pos, plan, day, cadence, ct);
             total++;
             if (isMet) met++;
-            if (!IsDailyDuty(cadence)) continue;
+            var price = !isMet && OwesDutyOn(pos, plan, cadence, day, dutyDays) ? PriceOn(pos, cadence, day, dutyDays) : 0;
+            if (!IsDailyDuty(cadence))
+            {
+                weeklyPenalty += price;
+                continue;
+            }
             dailyTotal++;
             if (isMet) dailyMet++;
+            dailyPenalty += price;
         }
-        return new PlanDayGoals(total, met, total > 0 && met == total, dailyTotal, dailyMet);
+        return new PlanDayGoals(total, met, total > 0 && met == total, dailyTotal, dailyMet, dailyPenalty, weeklyPenalty);
     }
 
     /// <summary>
