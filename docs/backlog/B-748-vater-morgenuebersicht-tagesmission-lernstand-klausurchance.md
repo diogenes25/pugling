@@ -127,9 +127,11 @@ Delegation des Nutzers im Dialog am 2026-12-12 (wörtlich in [B-1564](B-1564-lue
   - Entscheidung 6, Vorwochen-Pfeil: **entfällt**, weil es keine Stufen-Historie gibt („wenn vorhanden“ trifft nie zu); kein Bau.
 - **2026-12-13** — Rollengang Vater an der Kopie der echten DB (`kopie-server.sh`, :5207, Stand nach dem letzten Edit, Sonntag 13.12.):
   drei echte Kinder, alle „✗ Gestern (Sa 12.12.): Tagesmission verpasst“ – Sonntag frei, also Samstag als letzter Pflichttag (AK 2);
-  Theodor „Notenstufe Englisch: 5“, Testjunge „Französisch: 6“, Friedrich (nächste Arbeit Mathe aus WebUntis, ohne Stufe) „noch
+  Theodor „Notenstufe Englisch: 5“, Testjunge „Französisch: 6“, Friedrich (nächste Arbeit Mathe, ohne Stufe) „noch
   keine Einschätzung“ (AK 5 an einer importierten Zeile). 375 px: Karte Friedrich 303 px (Blick 184 px), erste Karte bei y=158,
   zweite bei y=471. Fund: „noch keine Einschätzung“ steht bei Friedrich doppelt → [B-1851](B-1851-keine-einschaetzung-doppelt-auf-der-karte.md),
   bewusst draußen. E2E: `vater-morgenblick.spec.ts` grün in der vollen Suite (235 grün, 1 übersprungen, 1 rot = `rueckmeldung.spec.ts`
   unter Volllast, allein grün → [B-1850](B-1850-rueckmeldung-e2e-runde-laedt-unter-volllast.md)). Suite Release 3624/3624, Vitest 848/848, tsc 0.
 - **2026-12-13** — abgenommen (Sprint 270): alle AK belegt; Entscheidung 6 ohne Vorwochen-Pfeil (keine Historie), Entscheidung 4 folgt mit B-1752.
+- **2026-12-13** — Vater-Fragen 2 und 3 entschieden im Auftrag des Nutzers: keine Stufen-Historie (der Pfeil entfällt, neu bewerten mit
+  B-1752); ohne Arbeit bleibt das Fach mit der meisten Pflicht. Begründung im Protokoll, Runde 2.

@@ -177,3 +177,5 @@ Delegation des Nutzers im Dialog am 2026-12-12 (wörtlich in [B-1564](B-1564-lue
   Münzen“ an zwei Seed-Kindern, grün in der vollen E2E-Suite).
 - **2026-12-13** — abgenommen (Sprint 270): alle AK belegt; die Lücke Anzeige/Buchung beim ungespielten Plan ist festgehalten und als
   Frage an den Vater im Protokoll.
+- **2026-12-13** — Vater-Frage 1 entschieden im Auftrag des Nutzers: der Ist-Stand bleibt (Vater-Zeile = Kinder-Anzeige, Buchung erst
+  ab dem ersten Spiel); Begründung im Protokoll `docs/pm-sitzung-2026-12-13-g.md`, Runde 2.
