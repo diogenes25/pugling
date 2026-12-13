@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type Ref } from "react";
+import { BeuteBild, beuteAusLoot } from "./BeuteBild";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ApiError, api } from "../lib/api";
@@ -396,6 +397,8 @@ export function TestResult({ result, stageName, titleRef, onHome, onRetry, onPra
           />
         </div>
         <p className="sub">{t("test.passMark", { pct: result.passPercent })}</p>
+        {/* B-1154: was der Versuch gebracht hat – Zielbonus, Mission, Truhe, Serie – aus der Antwort des Submits. */}
+        {result.loot && <BeuteBild beute={beuteAusLoot(result.loot)} onChest={onHome} />}
 
         <div className="card" style={{ width: "100%", marginTop: 4, textAlign: "left" }}>
           {sharedPrompt && <p className="sub" style={{ marginTop: 0 }}>{sharedPrompt}</p>}

@@ -24,7 +24,8 @@ namespace Pugling.Api.Controllers.Student;
 public class PositionPracticeController(PuglingDbContext db, PositionPlayService play, ScoringService scoring,
     PositionProgressService progress, GamificationService gamification, AnswerGrader grader,
     ItemProgressService itemProgress, MediaSelector selector, ILogger<PositionPracticeController> logger,
-    TimeProvider time, LearningDay learningDay, DailyBoxService dailyBox, AnswerErrorClassifier classifier)
+    TimeProvider time, LearningDay learningDay, DailyBoxService dailyBox, AnswerErrorClassifier classifier,
+    LedgerRunScope ledgerRun, LootService loot)
     : ControllerBase
 {
     /// <summary>Upper bound of the seconds creditable per heartbeat (anti time cheat).</summary>
@@ -765,6 +766,8 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
 
         // Info mode: free practice without any learning feedback - record nothing, score nothing.
         if (session.Mode == PlayMode.Info) return NoContent();
+        // B-1154: the review points, combo, speed and the missions this answer books belong to the round.
+        ledgerRun.Practice(session.Id, plan.ChildId);
 
         var items = await play.ItemsOfAsync(pos, session.Day, pos.StudyPlan?.ChildId, ct);
         if (dto.ItemIndex < 0 || dto.ItemIndex >= play.PoolSize(pos, session.Day, items.Count))
@@ -1212,7 +1215,8 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
 
     /// <summary>
     /// Ends the session and evaluates time-based missions. A round that was in flight when the plan expired
-    /// or was switched off can still be closed; only the goal points are withheld then.
+    /// or was switched off can still be closed; only the goal points are withheld then. The answer carries the round's
+    /// loot (B-1154); closing again books nothing new and reports the same loot.
     /// </summary>
     [HttpPost("{sessionId:int}/end")]
     [AdmitsImpersonation]
@@ -1231,18 +1235,33 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         // A round in the view as child (B-1442) books nothing either: the evaluations below save on their own.
         var payable = !session.Impersonated
             && (!User.IsStudent() || PositionPlayService.PlanPlayableForChild(plan, learningDay.Today));
+        // B-1154: every credit this close books belongs to the round - stamped at the save.
+        ledgerRun.Practice(session.Id, plan.ChildId);
 
-        session.EndedAt = time.GetUtcNow().UtcDateTime;
+        // The first close keeps its time: a second one (the cleanup after the loot screen's own call) changes nothing.
+        session.EndedAt ??= time.GetUtcNow().UtcDateTime;
         await db.SaveChangesAsync(ct);
-        if (!payable) return await MapAsync(session, withAttempts: true, ct);
-
-        // The position's goal points (idempotent): this mainly covers pure content/reading exercises whose goal
-        // is met by a round played far enough. BEFORE the gamification, so that missions see the credit.
-        await progress.EvaluateAndAwardAsync(plan, session.Day, ct);
-        await gamification.EvaluateAndAwardAsync(plan.ChildId, session.Day, ct);
-        // The daily reward box: same occasion as the goal reward above, once the daily goals of all the child's active
-        // plans are met (B-535, B-606) - not just those of the plan played here.
-        await dailyBox.EvaluateAndAwardAsync(plan.ChildId, session.Day, ct);
-        return await MapAsync(session, withAttempts: true, ct);
+        var chestEarned = false;
+        if (payable)
+        {
+            // The position's goal points (idempotent): this mainly covers pure content/reading exercises whose goal
+            // is met by a round played far enough. BEFORE the gamification, so that missions see the credit.
+            await progress.EvaluateAndAwardAsync(plan, session.Day, ct);
+            await gamification.EvaluateAndAwardAsync(plan.ChildId, session.Day, ct);
+            // The daily reward box: same occasion as the goal reward above, once the daily goals of all the child's active
+            // plans are met (B-535, B-606) - not just those of the plan played here. Its result names the round that earned it.
+            chestEarned = await dailyBox.EvaluateAndAwardAsync(plan.ChildId, session.Day, ct);
+        }
+        // Recomputed at every close, after the evaluations: a resumed round may complete the day later. Written by a bulk
+        // update because an evaluator that lost a race clears the change tracker, which would detach the session.
+        var (streakBefore, streakAfter) = await loot.StreaksAsync(plan.ChildId, session.Day, ct);
+        await db.PracticeSessions.Where(s => s.Id == session.Id).ExecuteUpdateAsync(u => u
+            .SetProperty(s => s.LootStreakBefore, streakBefore)
+            .SetProperty(s => s.LootStreakAfter, streakAfter)
+            .SetProperty(s => s.LootChestEarned, s => s.LootChestEarned || chestEarned), ct);
+        session.LootStreakBefore = streakBefore;
+        session.LootStreakAfter = streakAfter;
+        session.LootChestEarned |= chestEarned;
+        return await MapAsync(session, withAttempts: true, ct) with { Loot = await loot.OfPracticeAsync(session, plan.ChildId, ct) };
     }
 }

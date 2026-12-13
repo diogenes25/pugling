@@ -217,6 +217,8 @@ public class SchemaGuardTests
             ["ChildMediaPick.VocabularyId"] = DeleteBehavior.Cascade, // -> Vocabulary
             ["ChildPause.ChildId"] = DeleteBehavior.Cascade, // -> Child (B-731: a pause is the child's, like its timetable)
             ["ChildPointsEntry.ChildId"] = DeleteBehavior.Cascade, // -> Child
+            ["ChildPointsEntry.PracticeSessionId"] = DeleteBehavior.SetNull, // -> PracticeSession (B-1154: the wallet outlives the round)
+            ["ChildPointsEntry.TestAttemptId"] = DeleteBehavior.SetNull, // -> TestAttempt (B-1154)
             ["ChildSubjectLevel.ChildId"] = DeleteBehavior.Cascade, // -> Child
             ["ChildSubjectLevel.SubjectId"] = DeleteBehavior.Cascade, // -> Subject (derived level; without material it measures nothing, B-741)
             ["CreatorProfile.OwnerAdultId"] = DeleteBehavior.SetNull, // -> Adult

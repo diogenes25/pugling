@@ -1,0 +1,59 @@
+using Microsoft.EntityFrameworkCore;
+using Pugling.Api.Data;
+using Pugling.Api.Models;
+
+namespace Pugling.Api.Services.Student;
+
+/// <summary>
+/// The loot of one round (B-1154): what a practice round or a test attempt brought the child, read from the ledger
+/// credits stamped with the round (<see cref="LedgerRunStamp"/>) plus the chest and streak frozen at its first close.
+/// Reads only - the wallet invariant is untouched.
+/// </summary>
+public class LootService(PuglingDbContext db, PositionProgressService progress)
+{
+    /// <summary>Has the child's chest of <paramref name="day"/> been earned (waiting or opened)?</summary>
+    public Task<bool> ChestEarnedAsync(int childId, DateOnly day, CancellationToken ct) =>
+        db.DailyBoxClaims.AnyAsync(c => c.ChildId == childId && c.Day == day, ct);
+
+    /// <summary>
+    /// The streak carried into <paramref name="day"/> and the streak including it. The day counts only once its duty is
+    /// done (<see cref="PositionProgressService.ChildStreakAsync"/>), so "after" is 0 while it is open; "before" walks from
+    /// the day before, which the open day cannot break. Unbounded like the start page's streak, so both show the same number.
+    /// </summary>
+    public async Task<(int Before, int After)> StreaksAsync(int childId, DateOnly day, CancellationToken ct) =>
+        (await progress.ChildStreakAsync(childId, day.AddDays(-1), int.MaxValue, ct),
+            await progress.ChildStreakAsync(childId, day, int.MaxValue, ct));
+
+    /// <summary>The loot of a practice round, from its stamped credits and its frozen chest and streak.</summary>
+    public Task<LootSummary> OfPracticeAsync(PracticeSession session, int childId, CancellationToken ct) =>
+        SummaryAsync(db.ChildPointsEntries.Where(e => e.PracticeSessionId == session.Id), childId, session.Day,
+            session.LootChestEarned, session.LootStreakBefore ?? 0, session.LootStreakAfter ?? 0, ct);
+
+    /// <summary>The loot of a test attempt, from its stamped credits and its frozen chest and streak.</summary>
+    public Task<LootSummary> OfTestAsync(TestAttempt attempt, int childId, CancellationToken ct) =>
+        SummaryAsync(db.ChildPointsEntries.Where(e => e.TestAttemptId == attempt.Id), childId, attempt.Day,
+            attempt.LootChestEarned, attempt.LootStreakBefore ?? 0, attempt.LootStreakAfter ?? 0, ct);
+
+    private async Task<LootSummary> SummaryAsync(IQueryable<ChildPointsEntry> credits, int childId, DateOnly day,
+        bool chestEarned, int streakBefore, int streakAfter, CancellationToken ct)
+    {
+        // Credits only, also where a later correction stamped something else: the loot shows no deductions (decision 6).
+        var sums = await credits.AsNoTracking()
+            .Where(e => e.ChildId == childId && e.Amount > 0)
+            .GroupBy(e => e.Kind)
+            .Select(g => new { Kind = g.Key, Amount = g.Sum(e => e.Amount) })
+            .ToListAsync(ct);
+        var lines = sums.OrderBy(s => s.Kind).Select(s => new LootLine(s.Kind, PointKindCurrency.Of(s.Kind), s.Amount)).ToList();
+        var coins = lines.Where(l => l.Currency == Currency.Coins).Sum(l => l.Amount);
+        var gems = lines.Where(l => l.Currency == Currency.Gems).Sum(l => l.Amount);
+        return new LootSummary(coins, gems, lines, chestEarned, await GoalsToChestAsync(childId, day, ct), streakBefore, streakAfter);
+    }
+
+    // The gap to the chest, read live: an earned chest (here or earlier that day) leaves nothing to announce.
+    private async Task<int> GoalsToChestAsync(int childId, DateOnly day, CancellationToken ct)
+    {
+        if (await ChestEarnedAsync(childId, day, ct)) return 0;
+        var rollup = await progress.ComputeChildDayAsync(childId, day, ct);
+        return rollup.RewardsUnlocked || rollup.RewardGoalsTotal == 0 ? 0 : Math.Max(0, rollup.RewardGoalsNeeded - rollup.RewardGoalsMet);
+    }
+}

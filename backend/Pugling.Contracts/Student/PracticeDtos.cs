@@ -19,10 +19,15 @@ namespace Pugling.Contracts.Student;
 /// <paramref name="Remediation"/> (B-635) is set only on a remediation position: which round this is and how many of
 /// its tasks are done. <c>null</c> everywhere else.
 /// </para>
+/// <para>
+/// <paramref name="Loot"/> (B-1154) is set only in the answer of <c>…/end</c>: what this round brought the child. A second
+/// close books nothing and reports the same loot.
+/// </para>
 /// </summary>
 public record SessionResponse(int Id, int PlanId, int PositionId, DateOnly Day,
     DateTime StartedAt, DateTime? EndedAt, int ActiveSeconds, int ReviewCount,
-    PlayMode Mode, int Cursor, int Total, bool Testable, int? TestAttemptsLeft, RemediationState? Remediation = null);
+    PlayMode Mode, int Cursor, int Total, bool Testable, int? TestAttemptsLeft, RemediationState? Remediation = null,
+    LootSummary? Loot = null);
 
 /// <summary>
 /// The state of a remediation position (B-635): <paramref name="Round"/> counts the learn rounds played on it, this one

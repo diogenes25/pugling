@@ -827,7 +827,7 @@
     "role": "child",
     "requestBodyJson": "{\n  \u0022mode\u0022: \u0022Lern\u0022\n}",
     "expectedStatus": 201,
-    "responseBodyJson": "{\n  \u0022id\u0022: 1,\n  \u0022planId\u0022: 4,\n  \u0022positionId\u0022: 18,\n  \u0022day\u0022: \u0022\u003Cdate\u003E\u0022,\n  \u0022startedAt\u0022: \u0022\u003Ctimestamp\u003E\u0022,\n  \u0022endedAt\u0022: null,\n  \u0022activeSeconds\u0022: 0,\n  \u0022reviewCount\u0022: 0,\n  \u0022mode\u0022: \u0022Lern\u0022,\n  \u0022cursor\u0022: 0,\n  \u0022total\u0022: 5,\n  \u0022testable\u0022: true,\n  \u0022testAttemptsLeft\u0022: 2,\n  \u0022remediation\u0022: null\n}",
+    "responseBodyJson": "{\n  \u0022id\u0022: 1,\n  \u0022planId\u0022: 4,\n  \u0022positionId\u0022: 18,\n  \u0022day\u0022: \u0022\u003Cdate\u003E\u0022,\n  \u0022startedAt\u0022: \u0022\u003Ctimestamp\u003E\u0022,\n  \u0022endedAt\u0022: null,\n  \u0022activeSeconds\u0022: 0,\n  \u0022reviewCount\u0022: 0,\n  \u0022mode\u0022: \u0022Lern\u0022,\n  \u0022cursor\u0022: 0,\n  \u0022total\u0022: 5,\n  \u0022testable\u0022: true,\n  \u0022testAttemptsLeft\u0022: 2,\n  \u0022remediation\u0022: null,\n  \u0022loot\u0022: null\n}",
     "isError": false,
     "expectedCode": null
   },
@@ -866,7 +866,7 @@
     "role": "child",
     "requestBodyJson": "{\n  \u0022mode\u0022: \u0022Info\u0022\n}",
     "expectedStatus": 201,
-    "responseBodyJson": "{\n  \u0022id\u0022: 2,\n  \u0022planId\u0022: 4,\n  \u0022positionId\u0022: 18,\n  \u0022day\u0022: \u0022\u003Cdate\u003E\u0022,\n  \u0022startedAt\u0022: \u0022\u003Ctimestamp\u003E\u0022,\n  \u0022endedAt\u0022: null,\n  \u0022activeSeconds\u0022: 0,\n  \u0022reviewCount\u0022: 0,\n  \u0022mode\u0022: \u0022Info\u0022,\n  \u0022cursor\u0022: 0,\n  \u0022total\u0022: 5,\n  \u0022testable\u0022: true,\n  \u0022testAttemptsLeft\u0022: 2,\n  \u0022remediation\u0022: null\n}",
+    "responseBodyJson": "{\n  \u0022id\u0022: 2,\n  \u0022planId\u0022: 4,\n  \u0022positionId\u0022: 18,\n  \u0022day\u0022: \u0022\u003Cdate\u003E\u0022,\n  \u0022startedAt\u0022: \u0022\u003Ctimestamp\u003E\u0022,\n  \u0022endedAt\u0022: null,\n  \u0022activeSeconds\u0022: 0,\n  \u0022reviewCount\u0022: 0,\n  \u0022mode\u0022: \u0022Info\u0022,\n  \u0022cursor\u0022: 0,\n  \u0022total\u0022: 5,\n  \u0022testable\u0022: true,\n  \u0022testAttemptsLeft\u0022: 2,\n  \u0022remediation\u0022: null,\n  \u0022loot\u0022: null\n}",
     "isError": false,
     "expectedCode": null
   },
@@ -944,7 +944,7 @@
     "role": "child",
     "requestBodyJson": "{}",
     "expectedStatus": 200,
-    "responseBodyJson": "{\n  \u0022attemptId\u0022: 1,\n  \u0022stage\u0022: 4,\n  \u0022totalItems\u0022: 1,\n  \u0022correctItems\u0022: 1,\n  \u0022scorePercent\u0022: 100,\n  \u0022passed\u0022: true,\n  \u0022passPercent\u0022: 80,\n  \u0022items\u0022: [\n    {\n      \u0022itemIndex\u0022: 0,\n      \u0022prompt\u0022: \u0022hello\u0022,\n      \u0022expected\u0022: \u0022hallo\u0022,\n      \u0022givenAnswer\u0022: \u0022hallo\u0022,\n      \u0022wasCorrect\u0022: true,\n      \u0022gapIndex\u0022: null,\n      \u0022misspelled\u0022: false,\n      \u0022knowledge\u0022: {\n        \u0022from\u0022: 0,\n        \u0022to\u0022: 40\n      },\n      \u0022fieldResults\u0022: null\n    }\n  ],\n  \u0022attemptsRemaining\u0022: 1,\n  \u0022wrongMentions\u0022: null\n}",
+    "responseBodyJson": "{\n  \u0022attemptId\u0022: 1,\n  \u0022stage\u0022: 4,\n  \u0022totalItems\u0022: 1,\n  \u0022correctItems\u0022: 1,\n  \u0022scorePercent\u0022: 100,\n  \u0022passed\u0022: true,\n  \u0022passPercent\u0022: 80,\n  \u0022items\u0022: [\n    {\n      \u0022itemIndex\u0022: 0,\n      \u0022prompt\u0022: \u0022hello\u0022,\n      \u0022expected\u0022: \u0022hallo\u0022,\n      \u0022givenAnswer\u0022: \u0022hallo\u0022,\n      \u0022wasCorrect\u0022: true,\n      \u0022gapIndex\u0022: null,\n      \u0022misspelled\u0022: false,\n      \u0022knowledge\u0022: {\n        \u0022from\u0022: 0,\n        \u0022to\u0022: 40\n      },\n      \u0022fieldResults\u0022: null\n    }\n  ],\n  \u0022attemptsRemaining\u0022: 1,\n  \u0022wrongMentions\u0022: null,\n  \u0022loot\u0022: {\n    \u0022coins\u0022: 10,\n    \u0022gems\u0022: 0,\n    \u0022lines\u0022: [\n      {\n        \u0022kind\u0022: \u0022Goal\u0022,\n        \u0022currency\u0022: \u0022Coins\u0022,\n        \u0022amount\u0022: 10\n      }\n    ],\n    \u0022chestEarned\u0022: false,\n    \u0022goalsToChest\u0022: 1,\n    \u0022streakBefore\u0022: 0,\n    \u0022streakAfter\u0022: 0\n  }\n}",
     "isError": false,
     "expectedCode": null
   },

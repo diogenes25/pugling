@@ -197,6 +197,21 @@ public class PracticeSession
     /// </summary>
     public int? ImpersonatorAccountId { get; set; }
 
+    /// <summary>
+    /// The streak carried into this round's day, frozen at the round's first close (B-1154): the loot screen shows it
+    /// against <see cref="LootStreakAfter"/>. <c>null</c> until the round was closed once, and for rounds from before.
+    /// </summary>
+    public int? LootStreakBefore { get; set; }
+
+    /// <summary>The streak including this round's day, frozen with <see cref="LootStreakBefore"/> (B-1154).</summary>
+    public int? LootStreakAfter { get; set; }
+
+    /// <summary>
+    /// Whether closing this round earned the day's reward chest (B-1154). Frozen at the close that earned it, so a
+    /// second close reports the same loot instead of losing the chest to the box's own idempotency.
+    /// </summary>
+    public bool LootChestEarned { get; set; }
+
     public List<ReviewEvent> Reviews { get; set; } = new();
 }
 
@@ -280,6 +295,22 @@ public class TestAttempt
     /// key, as with <see cref="PracticeSession.ImpersonatorAccountId"/>.
     /// </summary>
     public int? ImpersonatorAccountId { get; set; }
+
+    /// <summary>
+    /// The streak carried into this round's day, frozen at the round's first close (B-1154): the loot screen shows it
+    /// against <see cref="LootStreakAfter"/>. <c>null</c> until the round was closed once, and for rounds from before.
+    /// </summary>
+    public int? LootStreakBefore { get; set; }
+
+    /// <summary>The streak including this round's day, frozen with <see cref="LootStreakBefore"/> (B-1154).</summary>
+    public int? LootStreakAfter { get; set; }
+
+    /// <summary>
+    /// Whether closing this round earned the day's reward chest (B-1154). Frozen at the close that earned it, so a
+    /// second close reports the same loot instead of losing the chest to the box's own idempotency.
+    /// </summary>
+    public bool LootChestEarned { get; set; }
+
     public DateTime StartedAt { get; set; } = DateTime.UtcNow;
     public DateTime? CompletedAt { get; set; }
     public int TotalItems { get; set; }

@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/motivation, rolle/student]
+tags: [typ/story, status/in-arbeit, bereich/motivation, rolle/student]
 aliases: [Beute-Bildschirm]
-status: geschaetzt
+status: in-arbeit
 prio: P1
 art: Wunsch
 groesse: L
@@ -105,3 +105,10 @@ Delegation des Nutzers im Dialog am 2026-12-12 (wörtlich in [B-1564](B-1564-lue
   `SohnPractice.tsx:179-193` nachgeprüft); `unverifiziert` entfernt.
 - **2026-12-12** — gegrillt **im Auftrag des Nutzers** (Delegation vom 2026-12-12): Entscheidungen 1–7 nach Empfehlung, AK final.
 - **2026-12-12** — geschätzt: L, beides, Migration ja, kein Vertragsbruch; Frontend erst nach dem Merge von Nachtlauf b.
+- **2026-12-13** — in Arbeit (Nachtlauf i, Sprint 290), **angehalten am Fünfer-Zähler** (8 > 5, Freigabe 3). Gebaut und auf
+  dem Branch `claude/nachtlauf-2026-12-13-i-f373eb`: Stempel `LedgerRunStamp` (jede positive Buchung der angemeldeten
+  Runde trägt `PracticeSessionId`/`TestAttemptId`), `LootService`, `loot` in `end`/Submit, Migration `BeuteSitzungsReferenz`
+  (nicht an der Kopie geprobt), `BeuteBild` an allen fünf Rundenenden. Die drei Backend-Review-Funde sind eingebaut, die
+  fünf Frontend-Review-Funde und ein roter Wächter (`SchreibwegMessungTests`, 2 statt 1 Abfrage nach vergebener Truhe)
+  **nicht**; Liste in `docs/pm-sitzung-2026-12-13-i.md`. Ungemessen: Mutantenprobe, E2E `beute.spec.ts`, Kopie-Probe.
+  Bekannt: planweite Zielboni können unter der nächsten schließenden Runde landen (Review-Hinweis, bewusst so gelassen).

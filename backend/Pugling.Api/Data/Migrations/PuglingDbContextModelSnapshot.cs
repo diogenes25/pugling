@@ -520,12 +520,22 @@ namespace Pugling.Api.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("PracticeSessionId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Reason")
                         .IsRequired()
                         .HasMaxLength(2000)
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("TestAttemptId")
+                        .HasColumnType("INTEGER");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("PracticeSessionId");
+
+                    b.HasIndex("TestAttemptId");
 
                     b.HasIndex("ChildId", "Kind");
 
@@ -2691,6 +2701,15 @@ namespace Pugling.Api.Data.Migrations
                     b.Property<int?>("ImpersonatorAccountId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("LootChestEarned")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("LootStreakAfter")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("LootStreakBefore")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Mode")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -3573,6 +3592,15 @@ namespace Pugling.Api.Data.Migrations
                     b.Property<int?>("ImpersonatorAccountId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("LootChestEarned")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("LootStreakAfter")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("LootStreakBefore")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Order")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -4332,7 +4360,21 @@ namespace Pugling.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Pugling.Api.Models.PracticeSession", "PracticeSession")
+                        .WithMany()
+                        .HasForeignKey("PracticeSessionId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Pugling.Api.Models.TestAttempt", "TestAttempt")
+                        .WithMany()
+                        .HasForeignKey("TestAttemptId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("Child");
+
+                    b.Navigation("PracticeSession");
+
+                    b.Navigation("TestAttempt");
                 });
 
             modelBuilder.Entity("Pugling.Api.Models.ChildSubjectLevel", b =>

@@ -30,30 +30,32 @@ public class DailyBoxService(PuglingDbContext db, PositionProgressService progre
     /// all on a day with fewer, or every goal when no plan has a daily one) and no box has been claimed yet that day.
     /// The idempotency pre-check (a single indexed lookup) runs BEFORE the day rollup over all plans and the streak, so
     /// those run only until the day's box is earned, not on every later practice/test completion.
+    /// Returns <c>true</c> only when this call inserted the day's box - the round that earned it (B-1154 loot screen);
+    /// <c>false</c> when it was already claimed, the goals are still open, or a concurrent call won the insert.
     /// </summary>
-    public async Task EvaluateAndAwardAsync(int childId, DateOnly day, CancellationToken ct)
+    public async Task<bool> EvaluateAndAwardAsync(int childId, DateOnly day, CancellationToken ct)
     {
-        if (await AlreadyClaimedAsync(childId, day, ct)) return;
-        if (!(await progress.ComputeChildDayAsync(childId, day, ct)).RewardsUnlocked) return;
-        await AwardAsync(childId, day, ct);
+        if (await AlreadyClaimedAsync(childId, day, ct)) return false;
+        if (!(await progress.ComputeChildDayAsync(childId, day, ct)).RewardsUnlocked) return false;
+        return await AwardAsync(childId, day, ct);
     }
 
     /// <summary>
     /// Test seam: awards on a given rollup, skipping the child's rollup over all plans. Product write seams use
     /// <see cref="EvaluateAndAwardAsync(int, DateOnly, CancellationToken)"/>.
     /// </summary>
-    internal async Task AwardIfUnlockedAsync(int childId, DateOnly day, DayOverview dayOverview, CancellationToken ct)
+    internal async Task<bool> AwardIfUnlockedAsync(int childId, DateOnly day, DayOverview dayOverview, CancellationToken ct)
     {
-        if (!dayOverview.RewardsUnlocked) return;
-        if (await AlreadyClaimedAsync(childId, day, ct)) return;
-        await AwardAsync(childId, day, ct);
+        if (!dayOverview.RewardsUnlocked) return false;
+        if (await AlreadyClaimedAsync(childId, day, ct)) return false;
+        return await AwardAsync(childId, day, ct);
     }
 
     private Task<bool> AlreadyClaimedAsync(int childId, DateOnly day, CancellationToken ct) =>
         db.DailyBoxClaims.AnyAsync(c => c.ChildId == childId && c.Day == day, ct);
 
     // The streak uses the bounded, short-circuiting child streak rather than a full-runtime scan: this runs on the write path.
-    private async Task AwardAsync(int childId, DateOnly day, CancellationToken ct)
+    private async Task<bool> AwardAsync(int childId, DateOnly day, CancellationToken ct)
     {
         var streak = await progress.StreakBoundedAsync(childId, day, ct);
         var multiplier = opts.StreakTiers
@@ -87,13 +89,14 @@ public class DailyBoxService(PuglingDbContext db, PositionProgressService progre
             // (double submit, two open tabs) already earned the box for this day via the unique index -
             // nothing is open in domain terms, so this must not surface as a 500.
             db.ChangeTracker.Clear();
-            return;
+            return false;
         }
 
         // The earned chest marks the day's goals as met - the moment the day metrics of the award ladder can move. Their
         // scan is booked here, once a day, rather than at every answer (B-221). After the chest's commit: a cancelled
         // request must not skip it, every later seam of the day stops at the claimed chest.
         await gamification.AwardDayLadderAsync(childId, day, CancellationToken.None);
+        return true;
     }
 
     /// <summary>Outcome of opening a chest: either the opened chest or the error to answer with.</summary>

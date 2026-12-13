@@ -25,6 +25,22 @@ describe("TestResult", () => {
     { itemIndex: 2, prompt: "Nenne alle 16 Bundesländer.", expected: "Berlin", givenAnswer: null, wasCorrect: false, gapIndex: null },
   ];
 
+  // B-1154, AK 4: rot, wenn das Ergebnis die Beute des Submits nicht zeigt (Zielbonus, Truhe) oder der Truhen-Knopf nicht
+  // zur Startseite führt.
+  it("zeigt die Beute des Versuchs mit Zielbonus und verdienter Truhe", () => {
+    const onHome = vi.fn();
+    render(<TestResult onHome={onHome} onRetry={() => {}} onPractice={() => {}} result={{
+      ...base, passed: true, items: listItems,
+      loot: { coins: 20, gems: 0, chestEarned: true, goalsToChest: 0, streakBefore: 0, streakAfter: 1,
+        lines: [{ kind: "Goal", currency: "Coins", amount: 20 }] },
+    }} />);
+
+    expect(screen.getByText("Zielbonus").textContent).toBe("Zielbonus +20 🪙");
+    expect(screen.getByText("🎁 Truhe verdient!")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Zur Truhe" }));
+    expect(onHome).toHaveBeenCalledTimes(1);
+  });
+
   it("zeigt den geteilten Aufgabentext einmal und die Lösungen je Zeile", () => {
     const { container } = view({ ...base, items: listItems });
 

@@ -1,10 +1,11 @@
+import { StrictMode } from "react";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { de } from "../i18n/de";
 import { ApiError } from "../lib/api";
 import { setLanguage } from "../lib/i18n";
-import type { PracticeCard, ReviewOutcome } from "../lib/types";
+import type { LootSummary, PracticeCard, ReviewOutcome } from "../lib/types";
 import { AnsichtAlsKindProvider } from "./AnsichtAlsKind";
 
 /**
@@ -67,6 +68,12 @@ vi.mock("../lib/api", async (importOriginal) => {
 
 const { SohnPractice, NACH_BLATT_MS } = await import("./SohnPractice");
 
+/** B-1154: die Beute, die der Mock-Server bei `end` meldet – 10 Basis-Münzen, wie eine richtige Karte des Mocks bringt. */
+const LOOT_10: LootSummary = {
+  coins: 10, gems: 0, lines: [{ kind: "Base", currency: "Coins", amount: 10 }], chestEarned: false, goalsToChest: 0,
+  streakBefore: 0, streakAfter: 0,
+};
+
 /** Eine getippte Karte (`reveal: null`) ohne Auswahl und ohne Kästchen – also mit dem freien Textfeld. */
 function card(itemIndex: number, prompt: string): PracticeCard {
   return { itemIndex, prompt, reveal: null } as PracticeCard;
@@ -75,7 +82,8 @@ function card(itemIndex: number, prompt: string): PracticeCard {
 beforeEach(() => {
   review.mockReset();
   startSession.mockReset().mockResolvedValue({ id: 11, testable: true });
-  endSession.mockReset().mockResolvedValue(undefined);
+  // B-1154: das Rundenende schließt die Sitzung selbst und zeigt die Beute aus der Antwort.
+  endSession.mockReset().mockResolvedValue({ id: 11, loot: LOOT_10 });
   heartbeat.mockReset().mockResolvedValue(undefined);
   cardShown.mockReset().mockResolvedValue(undefined);
   overview.mockReset().mockResolvedValue({ currentStreak: 0, today: { positions: [] } });
@@ -377,12 +385,13 @@ function toastRegion(): HTMLElement {
   return region;
 }
 
-function renderPractice() {
-  return render(
+function renderPractice({ strict = false }: { strict?: boolean } = {}) {
+  const baum = (
     <MemoryRouter initialEntries={["/sohn/practice/5"]}>
       <Routes><Route path="/sohn/practice/:positionId" element={<SohnPractice />} /></Routes>
-    </MemoryRouter>,
+    </MemoryRouter>
   );
+  return render(strict ? <StrictMode>{baum}</StrictMode> : baum);
 }
 
 function outcome(wasCorrect: boolean, expected: string | null): ReviewOutcome {
@@ -875,15 +884,17 @@ describe("SohnPractice, Rundenende nach dem Kennenlernen", () => {
     review.mockResolvedValue(outcome(false, null));
     const clock = vi.spyOn(Date, "now").mockReturnValue(1_000_000);
     renderPractice();
-    for (const _ of [0, 1]) {
-      fireEvent.click(await screen.findByRole("button", { name: de.sohn.practice.next }));
-      await act(async () => {});
-    }
+    fireEvent.click(await screen.findByRole("button", { name: de.sohn.practice.next }));
+    await act(async () => {});
+    // B-1154: das Rundenende schließt die Sitzung selbst – fünf Sekunden nach dem Start der Kennenlern-Runde.
+    clock.mockReturnValue(1_005_000);
+    fireEvent.click(await screen.findByRole("button", { name: de.sohn.practice.next }));
+    await act(async () => {});
 
     expect(await screen.findByText("2 neue Wörter kennengelernt")).toBeTruthy();
     expect(startSession).toHaveBeenCalledTimes(1);
     startSession.mockResolvedValueOnce({ id: 12, testable: true });
-    clock.mockReturnValue(1_005_000); // fünf Sekunden nach dem Start der Kennenlern-Runde
+    clock.mockReturnValue(1_009_000); // der Klick kommt später – die Rest-Sekunden gelten fürs Rundenende
     fireEvent.click(screen.getByRole("button", { name: de.sohn.practice.quizNow }));
 
     expect(await screen.findByText("eins")).toBeTruthy(); // die Abfrage-Runde (Standard-Karten des Mocks)
@@ -974,8 +985,8 @@ describe("SohnPractice, Rundenende nach dem Kennenlernen", () => {
 
     expect(await screen.findByText(de.sohn.practice.roundDone)).toBeTruthy();
     expect(screen.queryByRole("button", { name: de.sohn.practice.quizNow })).toBeNull();
-    // Die Münz-Kachel steht (der heutige Bildschirm), aber keine Genauigkeit: nichts wurde vom Server geprüft.
-    expect(screen.getByText("+0")).toBeTruthy();
+    // B-1154: die Beute des Servers steht (hier 10 Münzen), keine Genauigkeit: nichts wurde vom Server geprüft.
+    expect(await screen.findByText("+10")).toBeTruthy();
     expect(screen.queryByLabelText(/Genauigkeit/)).toBeNull();
   });
 
@@ -989,7 +1000,7 @@ describe("SohnPractice, Rundenende nach dem Kennenlernen", () => {
     weiter();
 
     expect(await screen.findByText("1 neues Wort kennengelernt")).toBeTruthy();
-    expect(screen.getByText("+10")).toBeTruthy();
+    expect(await screen.findByText("+10")).toBeTruthy();
     // Die Kennenlern-Karte zählt nicht in die Genauigkeit – eine geprüfte Antwort, eine richtige.
     expect(screen.getByLabelText("Genauigkeit 100 %")).toBeTruthy();
   });
@@ -1025,8 +1036,41 @@ describe("SohnPractice, Rundenende nach dem Kennenlernen", () => {
     fireEvent.click(screen.getByRole("button", { name: de.sohn.practice.knewIt }));
 
     expect(await screen.findByText(de.sohn.practice.roundDone)).toBeTruthy();
-    expect(screen.getByText("+10")).toBeTruthy();
+    expect(await screen.findByText("+10")).toBeTruthy();
     expect(screen.queryByLabelText(/Genauigkeit/)).toBeNull();
+  });
+
+  // B-1154, Entscheidung 2/3: rot, wenn das Rundenende die Frontend-Summe der Antworten (+10) statt der Beute aus `end` zeigt
+  // – nur der Server kennt Zielbonus und Truhe – oder `end` nicht selbst aufruft.
+  it("zeigt am Rundenende die Beute aus end, mit Zielbonus und verdienter Truhe", async () => {
+    endSession.mockResolvedValue({ id: 11, loot: { ...LOOT_10, coins: 30, chestEarned: true, streakAfter: 1,
+      lines: [{ kind: "Base", currency: "Coins", amount: 10 }, { kind: "Goal", currency: "Coins", amount: 20 }] } });
+    cards.mockImplementationOnce(() => Promise.resolve([{ itemIndex: 0, prompt: "la gare", reveal: "der Bahnhof" } as PracticeCard]));
+    review.mockResolvedValueOnce(outcome(true, null));
+    renderPractice();
+    fireEvent.click(await screen.findByRole("button", { name: de.sohn.practice.flip }));
+    fireEvent.click(screen.getByRole("button", { name: de.sohn.practice.knewIt }));
+
+    expect(await screen.findByText("+30")).toBeTruthy();
+    expect(screen.queryByText("+10")).toBeNull();
+    expect(screen.getByText("Zielbonus").textContent).toBe("Zielbonus +20 🪙");
+    expect(screen.getByText("🎁 Truhe verdient!")).toBeTruthy();
+    expect(endSession.mock.calls).toEqual([[3, 5, 11]]);
+  });
+
+  // B-1154, Entscheidung 3: rot ohne das Ref-Gate `beendet` – der doppelte Effektlauf unter StrictMode schickte `end`
+  // zweimal, und das Aufräumen beim Verlassen schlösse die Sitzung ein drittes Mal.
+  it("schließt die Sitzung am Rundenende genau einmal, auch unter StrictMode und beim Verlassen", async () => {
+    cards.mockImplementationOnce(() => Promise.resolve([{ itemIndex: 0, prompt: "la gare", reveal: "der Bahnhof" } as PracticeCard]));
+    review.mockResolvedValueOnce(outcome(true, null));
+    const { unmount } = renderPractice({ strict: true });
+    fireEvent.click(await screen.findByRole("button", { name: de.sohn.practice.flip }));
+    fireEvent.click(screen.getByRole("button", { name: de.sohn.practice.knewIt }));
+    expect(await screen.findByText("+10")).toBeTruthy();
+    unmount();
+    await act(async () => {});
+
+    expect(endSession.mock.calls).toEqual([[3, 5, 11]]);
   });
 });
 
