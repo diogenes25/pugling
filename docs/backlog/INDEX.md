@@ -12,7 +12,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 <!-- backlog-index:start -->
 <!-- Erzeugt von .claude/scripts/backlog-index.sh — nicht von Hand pflegen. -->
 
-### Offen (119)
+### Offen (120)
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -21,15 +21,16 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1445](B-1445-stundenplan-aus-webuntis-lesen.md) | Stundenplan aus WebUntis lesen | Wunsch | `in-arbeit` | P1 | M | beides | Migration |
 | [B-1447](B-1447-tagesvorschau-morgen-je-kind.md) | Tagesvorschau „morgen“ je Kind | Wunsch | `in-arbeit` | P1 | M | beides | — |
 | [B-1561](B-1561-hilfe-leiter-fuer-jede-aufgabe.md) | Hilfe-Leiter für jede Aufgabe: Hilfe, noch eine Hilfe, Auflösung, weiter | Wunsch | `in-arbeit` | P1 | — | beides | — |
+| [B-1694](B-1694-vorbereitung-endet-nach-der-klassenarbeit.md) | Eine Vorbereitungs-Pflicht endet mit ihrer Klassenarbeit | Wunsch | `in-arbeit` | P1 | M | beides | — |
 | [B-1154](B-1154-beute-bildschirm-nach-jeder-sitzung.md) | Beute-Bildschirm: jede Sitzung endet mit sichtbarer Belohnung | Wunsch | `geschaetzt` | P1 | L | beides | Migration |
 | [B-1156](B-1156-lern-level-mit-xp-balken.md) | Lern-Level je Kind mit XP-Balken auf jeder Sohn-Seite | Wunsch | `geschaetzt` | P1 | M | beides | — |
 | [B-1205](B-1205-bonusaufgabe-im-scharfen-planer.md) | Der scharfe Planer schlägt eine Bonusaufgabe vor | Wunsch | `geschaetzt` | P1 | M | beides | Migration |
-| [B-1694](B-1694-vorbereitung-endet-nach-der-klassenarbeit.md) | Eine Vorbereitungs-Pflicht endet mit ihrer Klassenarbeit | Wunsch | `geschaetzt` | P1 | M | beides | — |
 | [B-703](B-703-ki-creator-erzeugt-vorstufen.md) | Der KI-Creator erzeugt zu einer Ziel-Übung leichtere Vorstufen | Wunsch | `geschaetzt` | P1 | M | backend | — |
 | [B-748](B-748-vater-morgenuebersicht-tagesmission-lernstand-klausurchance.md) | Vater-Übersicht: Tagesmission geschafft? Lernstand? Chance auf die nächste Klausur? | Wunsch | `geschaetzt` | P1 | M | beides | — |
 | [B-1446](B-1446-stundenplan-aus-datei-importieren.md) | Stundenplan aus Datei importieren | Wunsch | `ausformuliert` | P1 | — | beides | — |
 | [B-1448](B-1448-hausaufgaben-check-vor-schulbeginn.md) | Hausaufgaben-Check vor Schulbeginn | Wunsch | `ausformuliert` | P1 | — | backend | — |
 | [B-1811](B-1811-turmspiel-schilder-weichen-einander-und-hud-aus.md) | Turmspiel: Schilder liegen übereinander, auf HUD, Pause-Knopf und Held | Defekt | `in-arbeit` | P2 | M | game | — |
+| [B-1860](B-1860-vorbereitungsauswahl-zeigt-gebundene-arbeit.md) | Die Auswahl „Vorbereitung auf …“ zeigt eine gebundene, nicht mehr geplante Arbeit als „keine“ | Defekt | `idee` | P2 | — | frontend | — |
 | [B-31](B-31-geraete-vorbehalt-klang.md) | Geräte-Vorbehalt: Klang und Haptik am echten Handy gegenhören | Frage | `geschaetzt` | P2 | XS | frontend | — |
 | [B-1100](B-1100-planer-zaehlt-karten-nicht-woerter.md) | Meinen Deckel, Budget und Meldung des Tagesplaners Wörter oder Karten? | Frage | `idee` | P2 | — | backend | — |
 | [B-1200](B-1200-stichtag-tag-ohne-pflicht.md) | Soll der Stichtag-Tag selbst schon eine Pflicht tragen? | Frage | `idee` | P2 | — | backend | — |
@@ -1497,6 +1498,7 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1816](B-1816-turmspiel-zeitpruefungen-im-smoke-rot-unter-last.md) | `idee` | Abschnitt „Verlauf" |
 | [B-182](B-182-reichweite-nur-am-patch-festgenagelt.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-1820](B-1820-vater-aufgabe-ohne-woerter.md) | `idee` | `unverifiziert: true` |
+| [B-1860](B-1860-vorbereitungsauswahl-zeigt-gebundene-arbeit.md) | `idee` | `unverifiziert: true` |
 | [B-187](B-187-unitform-verliert-seine-bestaetigung.md) | `abgenommen` | Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung" |
 | [B-188](B-188-wizard-verschweigt-drei-weitere-ausfaelle.md) | `abgenommen` | Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung" |
 | [B-200](B-200-drei-stumme-erfolgspfade.md) | `abgenommen` | Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung" |

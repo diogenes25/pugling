@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/supervisor, rolle/supervisor, rolle/student]
+tags: [typ/story, status/in-arbeit, bereich/supervisor, rolle/supervisor, rolle/student]
 aliases: [Vorbereitungs-Pflicht endet mit der Arbeit]
-status: geschaetzt
+status: in-arbeit
 prio: P1
 art: Wunsch
 groesse: M
@@ -115,3 +115,37 @@ Delegation des Nutzers im Dialog am 2026-12-12 (wörtlich in [B-1564](B-1564-lue
 - **2026-12-12** — ausformuliert gegen den Code (Recherche-Agent, Kernbelege `ClassTestPrepService.cs:423`, `:457`, Vertrag nachgeprüft).
 - **2026-12-12** — gegrillt **im Auftrag des Nutzers** (Delegation vom 2026-12-12): Entscheidungen 1–6 nach Empfehlung, AK final.
 - **2026-12-12** — geschätzt: M, beides, keine Migration, kein Vertragsbruch; Frontend erst nach dem Merge von Nachtlauf c.
+- **2026-12-13** — `in-arbeit`, Sprint 280 (Nachtlauf h, [Protokoll](../pm-sitzung-2026-12-13-h.md)). Backend, Client und
+  Frontend sind gebaut. **Angehalten, nicht abgenommen:** Die beiden 🟡 aus dem `frontend-reviewer` hätten den Fünfer-Zähler
+  von 5 auf 7 gebracht, und damit endet der ganze Lauf. Sie stehen ungebaut in
+  [B-1860](B-1860-vorbereitungsauswahl-zeigt-gebundene-arbeit.md). Ein Rollengang auf dem Kopie-Server und die E2E-Spec
+  `vorbereitung-endet-mit-der-arbeit.spec.ts` sind **nicht gelaufen**.
+  Belege je Fall, Tests in `VorbereitungEndetMitDerArbeitTests.cs`, Mutanten aus der Probe unten:
+  - AK 1, POST bindet und zeigt Bezug und Ende → `:148`, M14/M15/M16 rot.
+  - AK 1, PATCH bindet nach dem Login → `:165`, M17 rot.
+  - AK 1, fremdes Kind → `:182`, M12 rot.
+  - AK 1, fremdes Fach, ohne Fach erlaubt → `:204`, M5/M13 rot.
+  - AK 1, Schalter leert und beendet nichts → `:224`, M18/M21 rot.
+  - AK 1, Schalter nach der Arbeit → `:245`, M19 rot.
+  - AK 1, Schalter an freigegebener Position → `:438`, M20 rot.
+  - AK 1, PATCH-Tor → `PatchSemanticsTests.Jeder_ClearSchalter_Ist_Belegt`, vorhergesagt.
+  - AK 2, täglich ab dem Termintag → `:264`.
+  - AK 2, wöchentlich, angebrochene letzte Woche (−4 statt −8/−12) → `:283`, M1 rot.
+  - AK 2, Spiegel `owesDuty` → `:374`, M2 rot.
+  - AK 2, verschieben → `:302`.
+  - AK 2, absagen → `:319`.
+  - AK 2, löschen ungestartet → `:339`, M23 rot.
+  - AK 2, Löschen übergibt wöchentlich → `:416`, M4 rot.
+  - AK 2, wieder geplant → `:394`, M6 rot.
+  - AK 2, Taktungswechsel → `:357`, M22 rot.
+  - AK 2, Wöchentliche im Abgleich → M3/M10 rot.
+  - AK 3, Fenster 0 → `:148`, M7 rot.
+  - AK 4, Bündel-Übung ohne Bezug bleibt unbefristet → `:463`, M11 rot.
+  - AK 5, Client → `:567`.
+  - AK 6, Bindung an die Arbeit von gestern → `:593`, M8/M9 rot.
+  - AK 6, Vater-Web → `PlanPositionsVorbereitung.test.tsx`; Frontend-Mutanten F1–F10 alle rot (13:07).
+  - Review-Fund 1 → `:491`, M24 rot.
+  - Review-Fund 2 → `:516`, M25 rot.
+  - Review-Fund 3 → `:537`, M26 rot.
+  - Backend-Mutantenprobe (`mutant-probe.py`, Debug, nach der letzten Backend-Änderung), gemessen an
+    `901b3c7a + Arbeitsbaum geändert`, 2026-12-13 13:41: **M1–M26 alle rot**, Grundlinie danach grün.

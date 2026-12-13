@@ -268,8 +268,10 @@ public class KlassenarbeitenController(PuglingDbContext db, AuthAccess access, E
         if (k is null) return NotFound();
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         // B-758: a deleted test ends its preparation duty like a cancelled one - closed first, while its positions still
-        // point at it (the delete sets that link to null, and an unlinked position is no longer reconciled).
-        if (k.Status == KlassenarbeitStatus.Planned && k.PrepStartedOn is not null)
+        // point at it (the delete sets that link to null, and an unlinked position is no longer reconciled). B-1694: a test
+        // never started can carry positions the supervisor linked to it, and they close the same way.
+        if (k.Status == KlassenarbeitStatus.Planned
+            && (k.PrepStartedOn is not null || await db.PlanPositions.AnyAsync(p => p.SourceKlassenarbeitId == k.Id, ct)))
         {
             k.Status = KlassenarbeitStatus.Cancelled;
             await db.SaveChangesAsync(ct);
