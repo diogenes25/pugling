@@ -174,6 +174,9 @@ public class TagsController(PuglingDbContext db, AuthAccess access, LearningDay 
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<TagResponse>> TagExercises(int tagId, TagExercisesDto dto, CancellationToken ct = default)
     {
+        // The tag and the exercises are checked under the write lock their deletes take (B-1733): checked before it, a
+        // delete in between makes the marking meet the foreign key - a 500.
+        await using var writeLock = await db.Database.BeginTransactionAsync(ct);
         var tag = await FindOwnedAsync(tagId, ct);
         if (tag is null) return NotFound();
         if (dto.ExerciseIds is not { Count: > 0 }) return this.ProblemWithCode(ApiErrors.ValidationError, "At least one exercise is required.");
@@ -210,6 +213,7 @@ public class TagsController(PuglingDbContext db, AuthAccess access, LearningDay 
             tag.ExerciseTags.Add(new ExerciseTag { ExerciseId = id });
 
         await db.SaveChangesAsync(ct);
+        await writeLock.CommitAsync(ct);
         return Map(tag);
     }
 

@@ -239,11 +239,11 @@ public class ObjectiveService(PuglingDbContext db, ObjectiveEvaluationService ev
     /// <summary>Adds a milestone to an objective and returns it evaluated. Not-found = both null.</summary>
     public async Task<KeyResultResult> AddKeyResultAsync(int childId, int objectiveId, CreateKeyResultRequest req, CancellationToken ct = default)
     {
-        var objective = await db.Objectives.FirstOrDefaultAsync(o => o.Id == objectiveId && o.ChildId == childId, ct);
-        if (objective is null) return new KeyResultResult(null, null);
-
-        // Under the delete's write lock, as on create (B-1690, B-1711).
+        // Under the delete's write lock, as on create (B-1690, B-1711) - the objective itself included (B-1742): checked
+        // before the lock, a delete in between leaves the milestone pointing at nothing, a 500.
         await using var scopeLock = await db.Database.BeginTransactionAsync(ct);
+        if (!await db.Objectives.AnyAsync(o => o.Id == objectiveId && o.ChildId == childId, ct))
+            return new KeyResultResult(null, null);
         if (await ValidateKeyResultAsync(req.SubjectId, req.SeriesUnitId, req.ExerciseId, req.Metric, req.TargetValue, ct) is { } err)
             return new KeyResultResult(null, err);
         if (await KeyResultDuplicateAsync(objectiveId, req.SubjectId, req.SeriesUnitId, req.ExerciseId, req.Metric, null, ct))

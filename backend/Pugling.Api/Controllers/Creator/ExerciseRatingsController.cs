@@ -53,6 +53,9 @@ public class ExerciseRatingsController(PuglingDbContext db, ExercisePermissionSe
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ExerciseRatingResponse>> Rate(int exerciseId, RateExerciseDto dto, CancellationToken ct = default)
     {
+        // The exercise is checked under the write lock its delete takes (B-1733): checked before it, a delete in between
+        // makes the rating meet the foreign key - a 500 the unique-collision retry below cannot recover from.
+        await using var writeLock = await db.Database.BeginTransactionAsync(ct);
         if (await EnsureMayRateAsync(exerciseId, ct) is { } refused) return refused;
         if (dto.Stars is < 1 or > 5)
             return this.ProblemWithCode(ApiErrors.ValidationError, "Stars must be between 1 and 5.");
@@ -68,11 +71,12 @@ public class ExerciseRatingsController(PuglingDbContext db, ExercisePermissionSe
         }
         catch (DbUpdateException)
         {
-            // Two first ratings of the same creator at once (double click, retry): the unique index let only
-            // one insert through. The other request is an overwrite of that row, not a 500.
+            // Kept as a second net: under the write lock two first ratings of the same creator no longer meet, but should
+            // the unique index still refuse an insert, the request becomes an overwrite of that row, not a 500.
             db.ChangeTracker.Clear();
             rating = await UpsertAsync(exerciseId, fid, dto.Stars, comment, ct);
         }
+        await writeLock.CommitAsync(ct);
 
         var name = await db.Adults.Where(a => a.Id == fid).Select(a => a.Name).FirstAsync(ct);
         return new ExerciseRatingResponse(fid, name, true, rating.Stars, rating.Comment, rating.CreatedAt, rating.UpdatedAt);

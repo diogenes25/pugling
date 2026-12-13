@@ -13,6 +13,7 @@ grund: ""
 ersetzt_durch: []
 entgangen_bei: [B-1710]
 wartet_auf: ""
+nachgeschaut: "2026-12-13"
 ---
 
 # B-1730 · Eine Unit anlegen, während ihre Reihe gelöscht wird, endet in einem 500

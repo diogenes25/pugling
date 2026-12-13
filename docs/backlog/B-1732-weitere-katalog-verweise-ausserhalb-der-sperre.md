@@ -13,6 +13,7 @@ grund: ""
 ersetzt_durch: []
 entgangen_bei: [B-1710, B-1711]
 wartet_auf: ""
+nachgeschaut: "2026-12-13"
 ---
 
 # B-1732 · Weitere Schreiber prüfen Fach, Reihe oder Unit außerhalb der Sperre

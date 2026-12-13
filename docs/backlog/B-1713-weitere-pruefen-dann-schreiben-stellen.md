@@ -13,6 +13,7 @@ grund: ""
 ersetzt_durch: []
 entgangen_bei: []
 wartet_auf: ""
+nachgeschaut: "2026-12-13"
 ---
 
 # B-1713 · Drei weitere Prüfen-dann-Schreiben-Stellen gegen ein Löschen im Katalog

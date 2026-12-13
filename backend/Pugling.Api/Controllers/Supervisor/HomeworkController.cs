@@ -47,10 +47,14 @@ public class HomeworkController(PuglingDbContext db, HomeworkService homework) :
         if (dto.DueOn == default) return this.ProblemWithCode(ApiErrors.ValidationError, "dueOn is required.");
         if (text.Length > HomeworkService.MaxTextLength)
             return this.ProblemWithCode(ApiErrors.ValidationError, $"The text must not exceed {HomeworkService.MaxTextLength} characters.");
+        // Checked and stored under the subject delete's write lock (B-1733): checked before it, a delete in between makes
+        // the insert meet the foreign key - a 500.
+        await using var writeLock = await db.Database.BeginTransactionAsync(ct);
         if (dto.SubjectId is { } subjectId && !await db.Subjects.AnyAsync(s => s.Id == subjectId, ct))
             return this.ProblemWithCode(ApiErrors.InvalidReference, "Subject not found.");
 
         var created = await homework.CreateAsync(childId, dto.SubjectId, text, dto.DueOn, ct);
+        await writeLock.CommitAsync(ct);
         return StatusCode(StatusCodes.Status201Created, created);
     }
 

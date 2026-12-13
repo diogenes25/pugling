@@ -298,9 +298,12 @@ public class KlassenarbeitenController(PuglingDbContext db, AuthAccess access, E
         // Checked and stored under the delete's write lock, as on create (B-1690).
         await using (var tx = await db.Database.BeginTransactionAsync(ct))
         {
-            // The bundle as stored now, not as read before the lock: a parallel assign of the same exercise would otherwise
-            // pass the "already assigned" check twice and meet the unique (test, exercise) index.
-            await db.Entry(k).Collection(x => x.Exercises).Query().LoadAsync(ct);
+            // The class test and its bundle as stored now, not as read before the lock (B-1742): a delete in between would
+            // leave the links pointing at nothing (a 500), and a link another tab removed would still count as assigned.
+            // A parallel assign of the same exercise would otherwise pass the "already assigned" check twice, too.
+            db.ChangeTracker.Clear();
+            k = await WithRelations().FirstOrDefaultAsync(x => x.Id == id, ct);
+            if (k is null) return NotFound();
             if (await BuildExerciseLinksAsync(k.ChildId, dto.ExerciseIds, k.Exercises, ct) is { } error) return error;
             await db.SaveChangesAsync(ct);
             await prep.ReconcileAsync(k.ChildId, learningDay.Today, ct);
@@ -335,14 +338,26 @@ public class KlassenarbeitenController(PuglingDbContext db, AuthAccess access, E
     {
         var k = await FindOwnedAsync(id, ct);
         if (k is null) return NotFound();
-        if (!await db.Tags.AnyAsync(t => t.Id == tagId && t.ChildId == k.ChildId, ct))
-            return this.ProblemWithCode(ApiErrors.InvalidReference, "The tag does not belong to this child.");
-        if (k.Tags.All(t => t.TagId != tagId))
+        // The class test and the tag are checked under the write lock their deletes take (B-1742): read before it, a delete
+        // in between leaves the link pointing at nothing - a 500.
+        await using (var tx = await db.Database.BeginTransactionAsync(ct))
         {
-            k.Tags.Add(new KlassenarbeitTag { TagId = tagId });
-            await SaveAndReconcileAsync(k.ChildId, ct);
+            db.ChangeTracker.Clear();
+            k = await WithRelations().FirstOrDefaultAsync(x => x.Id == id, ct);
+            if (k is null) return NotFound();
+            if (!await db.Tags.AnyAsync(t => t.Id == tagId && t.ChildId == k.ChildId, ct))
+                return this.ProblemWithCode(ApiErrors.InvalidReference, "The tag does not belong to this child.");
+            if (k.Tags.All(t => t.TagId != tagId))
+            {
+                k.Tags.Add(new KlassenarbeitTag { TagId = tagId });
+                await db.SaveChangesAsync(ct);
+                await prep.ReconcileAsync(k.ChildId, learningDay.Today, ct);
+            }
+            await tx.CommitAsync(ct);
         }
-        return await MapAsync((await FindOwnedAsync(id, ct))!, ct);
+        // Read again for the tag names; a delete right after the commit makes this a 404, not a null dereference.
+        var linked = await FindOwnedAsync(id, ct);
+        return linked is null ? NotFound() : await MapAsync(linked, ct);
     }
 
     /// <summary>Removes the link of a tag with the class test. Father only.</summary>

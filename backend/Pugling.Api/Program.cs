@@ -145,6 +145,8 @@ builder.Services.AddApiVersioning(o =>
 // status-based error code there if none is set.
 // Before the ProblemDetails fallback: a client abort is not a server error (see the handler).
 builder.Services.AddExceptionHandler<ClientAbortExceptionHandler>();
+// A save that lost a race against a parallel change or delete is a 409, not a server error (B-1731).
+builder.Services.AddExceptionHandler<ConcurrencyExceptionHandler>();
 builder.Services.AddProblemDetails(o => o.CustomizeProblemDetails = ctx =>
 {
     var status = ctx.ProblemDetails.Status ?? ctx.HttpContext.Response.StatusCode;
