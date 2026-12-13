@@ -53,6 +53,6 @@ public class ChildClassTestsController(PuglingDbContext db, ClassTestReadinessSe
             return this.ProblemWithCode(ApiErrors.NotFound, "Class test not found.");
 
         var ready = await readiness.ComputeAsync(childId, id, ct);
-        return ready with { HasCheckableCards = await probes.HasCheckableCardAsync(id, ct) };
+        return ready.ToResponse(await probes.HasCheckableCardAsync(id, ct));
     }
 }
