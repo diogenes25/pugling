@@ -282,8 +282,11 @@ public class PatchSemanticsTests(PuglingWebAppFactory factory) : IClassFixture<P
             angelegt.EnsureSuccessStatusCode();
             var id = (await angelegt.Content.ReadFromJsonAsync<JsonElement>())
                 .GetProperty("klassenarbeit").GetProperty("id").GetInt32();
+            // The grading key cannot be given at creation (B-1753) - it is set right after, so its clear switch has a value to clear.
+            (await c.PatchAsJsonAsync($"/api/v1/supervisor/class-tests/{id}",
+                new { gradeThresholds = new[] { 95, 90, 80, 70, 60 } })).EnsureSuccessStatusCode();
             return new Ziel(c, $"/api/v1/supervisor/class-tests/{id}");
-        }, [new("clearGrade", "grade"), new("clearPrepWindow", "prepWindowDays")]),
+        }, [new("clearGrade", "grade"), new("clearPrepWindow", "prepWindowDays"), new("clearGradeThresholds", "gradeThresholds")]),
 
         new(typeof(UpdatePlanDto), "title", "Plan neu", async f =>
         {

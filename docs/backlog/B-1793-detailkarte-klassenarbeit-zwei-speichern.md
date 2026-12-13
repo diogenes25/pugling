@@ -1,0 +1,33 @@
+---
+tags: [typ/story, status/idee, bereich/klassenarbeit, bereich/frontend, rolle/vater]
+aliases: [Zwei Speichern auf der Klassenarbeits-Karte]
+status: idee
+prio: P3
+art: Frage
+groesse: ""
+wo: frontend
+migration: ""
+vertragsbruch: ""
+quelle: docs/pm-sitzung-2026-12-13-b.md
+unverifiziert: false
+grund: ""
+ersetzt_durch: []
+wartet_auf: ""
+---
+
+# B-1793 · Die Detailkarte einer geplanten Klassenarbeit trägt zwei Speichern
+
+Seit B-1753 (Sprint 222) steht auf der Detailkarte einer **geplanten** Arbeit (`ClassTestDetail`,
+`frontend/src/vater/VaterClassTests.tsx`) unter dem Vorbereitungs-Fenster („Fenster speichern“) der zugeklappte
+Notenschlüssel mit eigenem „Notenschlüssel speichern“ und „Standard wiederherstellen“. Die Regel „je sichtbarer Fläche
+höchstens ein Speichern“ (B-534, `frontend/CLAUDE.md`) kennt als Trennung nur Reiter (`SectionTabs`) und `AddPanel` –
+ein `<details>` ist keins von beiden. Gefunden vom `frontend-reviewer` in Sprint 222; bewusst nicht im Sprint geändert,
+weil es eine sichtbare Formfrage für den Vater ist (pm-loop Step 5).
+
+**Gebrauchte Entscheidung (Vater):** Fenster und Schlüssel in **ein** Formular mit einem Speichern legen (der Schlüssel
+bleibt nach dem Termin allein stehen), die Detailkarte in Reiter teilen („Übungen“ / „Einstellungen“), oder das
+zugeklappte `<details>` als dritte erlaubte Trennung in `frontend/CLAUDE.md` aufnehmen?
+
+## Verlauf
+
+- **2026-12-13** — angelegt in Sprint 222 (Review-Fund 🟡 1); der Docblock von `SchluesselEditor` nennt die Ausnahme.

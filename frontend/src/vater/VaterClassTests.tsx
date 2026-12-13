@@ -187,11 +187,22 @@ export function abstandText(abstand: number): string {
 }
 
 /**
- * Die Prognose-Spalte (B-746): die Stufe, die die App am Klausurtag für das Fach festgehalten hat, und – sobald die Note
- * steht – wie weit die Note davon abweicht. Ohne Schnappschuss (Tag noch nicht da, an ihm keine Nutzung, kein Fach, keine
- * Stufe) steht „keine Prognose“, nie eine Zahl.
+ * Die Prognose-Spalte. Hat das Kind die Arbeit geprobt (B-1752), steht die Note seiner Probeklausur vom jüngsten Probetag
+ * – gemessen statt geschätzt, darum ersetzt sie die Stufe; dazu, aus wie vielen Probetagen sie stammt. Sonst die Stufe,
+ * die die App am Klausurtag für das Fach festgehalten hat (B-746). Sobald die Note steht, wie weit sie von der Vorhersage
+ * abweicht. Ohne beides steht „keine Prognose“, nie eine Zahl.
  */
 export function PrognoseZelle({ k }: { k: KlassenarbeitResponse }) {
+  if (k.probeForecastGrade != null) {
+    const abstand = prognoseAbstand(k.grade, k.probeForecastGrade);
+    return (
+      <span>
+        Probe: Note {k.probeForecastGrade}
+        <span className="muted">{" · aus "}{k.probeDays === 1 ? "1 Probe" : `${k.probeDays} Proben`}</span>
+        {abstand !== null && <span className="muted">{" · "}{abstandText(abstand)}</span>}
+      </span>
+    );
+  }
   if (k.predictedLevel == null) return <span className="muted">keine Prognose</span>;
   const abstand = prognoseAbstand(k.grade, k.predictedLevel);
   return (
@@ -199,6 +210,71 @@ export function PrognoseZelle({ k }: { k: KlassenarbeitResponse }) {
       Stufe {k.predictedLevel}
       {abstand !== null && <span className="muted">{" · "}{abstandText(abstand)}</span>}
     </span>
+  );
+}
+
+/** Die Notengrenzen 1 bis 5 aus den fünf Feldern, oder `null`, wenn ein Feld keine Zahl ist. */
+export function schluesselWerte(felder: string[]): number[] | null {
+  const werte = felder.map((f) => (f.trim() === "" ? NaN : Number(f.replace(",", "."))));
+  return werte.every(Number.isFinite) ? werte : null;
+}
+
+/**
+ * Ob ein Notenschlüssel rechnen kann – dieselbe Regel, mit der der Server ihn annimmt (B-1753, `GradeKey`): fünf
+ * Grenzen über 0 und höchstens 100, streng fallend, die für die Note 1 zuerst.
+ */
+export function schluesselGueltig(werte: number[] | null): werte is number[] {
+  return werte != null && werte.length === 5 && werte.every((w, i) => w > 0 && w <= 100 && (i === 0 || w < werte[i - 1]));
+}
+
+/** Prozentgrenzen deutsch geschrieben (87,5 statt 87.5). */
+const prozent = (w: number) => w.toLocaleString("de-DE", { maximumFractionDigits: 2 });
+
+/**
+ * Der Notenschlüssel der Arbeit (B-1753): ab wie viel Prozent welche Note – wie ihn die Lehrerin unter die Arbeit
+ * schreibt. Nur die Probeklausur rechnet damit, auch für schon geschriebene Proben. Zugeklappt, weil er selten vom
+ * Standard abweicht. Bei einer geplanten Arbeit steht er auf derselben Karte wie das Vorbereitungs-Fenster mit dessen
+ * eigenem Speichern – eine bewusste Ausnahme von B-534, offen in B-1793.
+ */
+export function SchluesselEditor({ k, onSaved }: { k: KlassenarbeitResponse; onSaved: () => void }) {
+  const eigen = k.gradeThresholds != null;
+  const [felder, setFelder] = useState<string[]>((k.gradeThresholds ?? k.gradeThresholdsDefault).map(prozent));
+  const action = useAction();
+  const werte = schluesselWerte(felder);
+  const gueltig = schluesselGueltig(werte);
+  async function speichern(e: React.FormEvent) {
+    e.preventDefault();
+    if (!gueltig) return;
+    if (await action.run(() => api.updateClassTest(k.id, { gradeThresholds: werte }), "Notenschlüssel gespeichert.")) onSaved();
+  }
+  async function zuruecksetzen() {
+    if (!await action.run(() => api.updateClassTest(k.id, { clearGradeThresholds: true }), "Notenschlüssel zurück auf den Standard.")) return;
+    setFelder(k.gradeThresholdsDefault.map(prozent));
+    onSaved();
+  }
+  return (
+    <details style={{ marginTop: 6 }}>
+      <summary>Notenschlüssel: {eigen ? "eigener" : "Standard"} ({(k.gradeThresholds ?? k.gradeThresholdsDefault).map(prozent).join(" / ")} %)</summary>
+      <form className="row" onSubmit={speichern} style={{ alignItems: "end", flexWrap: "wrap" }} aria-label={`Notenschlüssel für „${k.title}“`}>
+        <div role="group" aria-labelledby={`ct-key-${k.id}-label`} className="row" style={{ alignItems: "end", flexWrap: "wrap" }}>
+          <FieldLabel id={`ct-key-${k.id}-label`} topic="gradeKey">Grenzen in Prozent</FieldLabel>
+          {felder.map((wert, i) => (
+            <div className="field" key={i} style={{ maxWidth: 110 }}>
+              <label htmlFor={`ct-key-${k.id}-${i}`}>Note {i + 1} ab %</label>
+              {/* Text statt Zahl: ein Zahlenfeld nähme „87,5“ je nach Browser gar nicht an, die Prüfung sähe nur ein leeres Feld. */}
+              <input id={`ct-key-${k.id}-${i}`} type="text" inputMode="decimal" value={wert}
+                onChange={(e) => setFelder(felder.map((f, j) => (j === i ? e.target.value : f)))} />
+            </div>
+          ))}
+        </div>
+        <button type="submit" className="btn ghost inline-btn" style={{ width: "auto" }} disabled={action.busy || !gueltig}>
+          Notenschlüssel speichern</button>
+        {eigen && <button type="button" className="btn ghost inline-btn" style={{ width: "auto" }} disabled={action.busy}
+          onClick={zuruecksetzen}>Standard wiederherstellen</button>}
+      </form>
+      {!gueltig && <p className="muted">Jede Grenze ist eine Zahl über 0 und höchstens 100, von Note 1 nach Note 5 fallend.</p>}
+      <StatusBanner message={action.message} />
+    </details>
   );
 }
 
@@ -341,6 +417,8 @@ function ClassTestDetail({ id, subjectId, onChanged }:
               nahm ihm die Erfolgsmeldung. Nur bei geplanten Arbeiten (B-1576): nach dem Termin startet keine Vorbereitung mehr. */}
           {detail.data.klassenarbeit.status === "Planned" && <FensterEditor key={id} k={detail.data.klassenarbeit}
             onSaved={() => { detail.reload(); onChanged(); }} />}
+          {/* Auch nach dem Termin: der Schlüssel rechnet die schon geschriebenen Proben neu (B-1753 Entscheidung 2). */}
+          <SchluesselEditor key={`key-${id}`} k={detail.data.klassenarbeit} onSaved={() => { detail.reload(); onChanged(); }} />
 
           <h4 className="h-section" style={{ marginTop: 10 }}>Zugewiesene Übungen ({detail.data.assignedExercises.length})</h4>
           {detail.data.assignedExercises.length === 0 ? <p className="muted">Noch keine – unten aus dem Katalog zuweisen.</p> : (

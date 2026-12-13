@@ -18,12 +18,19 @@ public record TagRef(int Id, string Name, string? Color);
 /// it counts only those a grant still turns into a duty (B-947). <c>PredictedLevel</c> is the child's grade level in the
 /// test's subject as written on the test day (B-744/B-746), for the supervisor to set beside the grade; <c>null</c> = no
 /// prediction (the day has not come, nobody used the app on it, no subject or no measured level) - never a stand-in value.
+/// <para>
+/// Mock exams (B-1752): <c>ProbeForecastGrade</c> is the forecast grade of the latest day with a mock exam - its first
+/// round, submitted and graded - and <c>ProbeDays</c> how many days have one; <c>null</c>/0 = no graded mock exam. A round
+/// left open does not count. <c>GradeThresholds</c> is the test's own grading key (B-1753, five lower bounds in percent for
+/// grades 1 to 5; <c>null</c> = the default <c>GradeThresholdsDefault</c>); the mock exam grades with it.
+/// </para>
 /// </summary>
 public record KlassenarbeitResponse(int Id, int ChildId, int? SubjectId, string? SubjectName,
     string Title, string? Topic, DateOnly ScheduledDate, KlassenarbeitStatus Status,
     decimal? Grade, string? GradeComment, int DirectExerciseCount, IReadOnlyList<TagRef> Tags, DateTime CreatedAt,
     int? PrepWindowDays, int PrepWindowDefault, int? PrepCardsPerDay, string? PrepBlockedReason, int PrepNotExecutableCount,
-    int? PredictedLevel);
+    int? PredictedLevel, int? ProbeForecastGrade, int ProbeDays,
+    IReadOnlyList<decimal>? GradeThresholds, IReadOnlyList<decimal> GradeThresholdsDefault);
 
 /// <summary>Why no preparation duty arises for a planned class test (B-752, decision 4) - stable codes, the UI words them.</summary>
 public static class ClassTestPrepBlockReasons
@@ -49,7 +56,10 @@ public record UpdateClassTestDto(string? Title, string? Topic, int? SubjectId, D
     // would have to send `clearGrade: false` as well.
     KlassenarbeitStatus? Status, decimal? Grade, bool ClearGrade = false, string? GradeComment = null,
     // B-752/B-757: the preparation window; ClearPrepWindow puts it back to the default (null), 0 switches the duty off.
-    int? PrepWindowDays = null, bool ClearPrepWindow = false);
+    int? PrepWindowDays = null, bool ClearPrepWindow = false,
+    // B-1753: the test's own grading key (five strictly falling bounds for grades 1 to 5); ClearGradeThresholds puts it
+    // back to the default.
+    List<decimal>? GradeThresholds = null, bool ClearGradeThresholds = false);
 
 /// <summary>Input for directly assigning exercises to a class test.</summary>
 public record AssignExercisesDto(List<int> ExerciseIds);

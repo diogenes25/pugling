@@ -44,18 +44,53 @@ public class ProbeService(PuglingDbContext db, ClassTestReadinessService readine
     /// </summary>
     public async Task<ProbeOverview?> OverviewAsync(int childId, int classTestId, CancellationToken ct)
     {
-        if (!await db.Klassenarbeiten.AnyAsync(k => k.Id == classTestId && k.ChildId == childId, ct)) return null;
-        var runs = await db.ProbeRuns.AsNoTracking().Where(r => r.KlassenarbeitId == classTestId)
-            .OrderBy(r => r.StartedAt).ThenBy(r => r.Id).ToListAsync(ct);
-        var days = runs.Where(r => !(r.CompletedAt is not null && r.GradedCount == 0))
-            .GroupBy(r => r.Day).OrderBy(g => g.Key)
-            .Select(g => g.First())
-            .Where(r => r.CompletedAt is not null)
-            .Select(r => new ProbeDayForecast(r.Day, r.Id, r.GradedCount, r.CorrectCount, PercentOf(r)!.Value, GradeOf(r)!.Value))
+        var test = await db.Klassenarbeiten.AsNoTracking().Where(k => k.Id == classTestId && k.ChildId == childId)
+            .Select(k => new { k.GradeThresholds }).FirstOrDefaultAsync(ct);
+        if (test is null) return null;
+        var runs = await db.ProbeRuns.AsNoTracking().Where(r => r.KlassenarbeitId == classTestId).ToListAsync(ct);
+        var key = KeyOf(test.GradeThresholds);
+        var days = ForecastRuns(runs)
+            .Select(r => new ProbeDayForecast(r.Day, r.Id, r.GradedCount, r.CorrectCount, PercentOf(r)!.Value, GradeOf(r, key)!.Value))
             .ToList();
         var open = runs.FirstOrDefault(r => r.CompletedAt is null && r.Day == learningDay.Today)?.Id;
         return new ProbeOverview(classTestId, open, days);
     }
+
+    /// <summary>The supervisor's summary of a test's mock exams (B-1752): the grade of the latest forecast day and how many
+    /// days have one. The default (<c>null</c>, 0) means no graded mock exam.</summary>
+    public readonly record struct LatestForecast(int? Grade, int Days);
+
+    /// <summary>
+    /// <see cref="LatestForecast"/> for every given test in one query, by the same day rule as <see cref="OverviewAsync"/>
+    /// and graded with each test's own key. A test without a graded mock exam is missing from the result.
+    /// </summary>
+    public async Task<Dictionary<int, LatestForecast>> LatestForecastsAsync(IReadOnlyCollection<Klassenarbeit> tests,
+        CancellationToken ct)
+    {
+        if (tests.Count == 0) return [];
+        var ids = tests.Select(t => t.Id).ToList();
+        var runs = await db.ProbeRuns.AsNoTracking().Where(r => ids.Contains(r.KlassenarbeitId)).ToListAsync(ct);
+        var result = new Dictionary<int, LatestForecast>();
+        foreach (var test in tests)
+        {
+            var days = ForecastRuns(runs.Where(r => r.KlassenarbeitId == test.Id)).ToList();
+            if (days.Count > 0) result[test.Id] = new LatestForecast(GradeOf(days[^1], KeyOf(test.GradeThresholds)), days.Count);
+        }
+        return result;
+    }
+
+    // The forecast of a day is the round started first on it, once submitted with at least one graded card; a round
+    // submitted without one measured nothing and leaves the place to the next. A round left open counts for nothing
+    // (B-1752 decision 3), and the next round of that day is practice. Ordered by day.
+    private static IEnumerable<ProbeRun> ForecastRuns(IEnumerable<ProbeRun> runs) =>
+        runs.Where(r => !(r.CompletedAt is not null && r.GradedCount == 0))
+            .OrderBy(r => r.StartedAt).ThenBy(r => r.Id)
+            .GroupBy(r => r.Day).OrderBy(g => g.Key)
+            .Select(g => g.First())
+            .Where(r => r.CompletedAt is not null);
+
+    // The test's own grading key, or the configured default (B-1753).
+    private IReadOnlyList<decimal> KeyOf(List<decimal>? own) => own ?? grading.Value.Thresholds;
 
     /// <summary>
     /// Starts a round over the bundle of an upcoming class test, or resumes today's open one at its cursor. A round left
@@ -232,6 +267,8 @@ public class ProbeService(PuglingDbContext db, ClassTestReadinessService readine
         var firstOfDay = await db.ProbeRuns.AsNoTracking()
             .Where(r => r.KlassenarbeitId == classTestId && r.Day == run.Day && !(r.CompletedAt != null && r.GradedCount == 0))
             .OrderBy(r => r.StartedAt).ThenBy(r => r.Id).Select(r => (int?)r.Id).FirstOrDefaultAsync(ct);
+        var key = KeyOf(await db.Klassenarbeiten.AsNoTracking().Where(k => k.Id == classTestId)
+            .Select(k => k.GradeThresholds).FirstOrDefaultAsync(ct));
         var outcomes = run.Cards.OrderBy(c => c.Order).Where(c => verdicts.ContainsKey(c.Id)).Select(c =>
         {
             var v = verdicts[c.Id];
@@ -239,7 +276,7 @@ public class ProbeService(PuglingDbContext db, ClassTestReadinessService readine
                 v.GapIndex);
         }).ToList();
         return new Outcome<ProbeResult>(new ProbeResult(run.Id, classTestId, run.Day, run.GradedCount, run.CorrectCount,
-            PercentOf(run), GradeOf(run), run.GradedCount > 0 && firstOfDay == run.Id, outcomes));
+            PercentOf(run), GradeOf(run, key), run.GradedCount > 0 && firstOfDay == run.Id, outcomes));
     }
 
     // A round without a single graded card (its exercises were edited since the start) measured nothing: it has no share
@@ -248,9 +285,9 @@ public class ProbeService(PuglingDbContext db, ClassTestReadinessService readine
         run.GradedCount == 0 ? null : (int)Math.Round(100m * run.CorrectCount / run.GradedCount, MidpointRounding.AwayFromZero);
 
     // The grade from the exact share, not the rounded percentage: a share just under a bound must not be rounded over it.
-    private int? GradeOf(ProbeRun run) => run.GradedCount == 0
+    private static int? GradeOf(ProbeRun run, IReadOnlyList<decimal> key) => run.GradedCount == 0
         ? null
-        : GradeKey.ShareToGrade(run.CorrectCount, run.GradedCount, grading.Value.Thresholds);
+        : GradeKey.ShareToGrade(run.CorrectCount, run.GradedCount, key);
 
     // The card the round asks now: the first one not yet answered. Read by order rather than by the cursor, because a card
     // can vanish mid-round (its exercise deleted) and leave a gap the cursor would stop at.

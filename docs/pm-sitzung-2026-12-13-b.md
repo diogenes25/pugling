@@ -320,3 +320,77 @@ Der Vater hat die offenen Fragen delegiert („nach deinen eigenen Empfehlungen�
 - **B-1773 Gefühlsprobe:** das zweite Abspielen bleibt mit Ton; kein Umbau.
 
 Nächste Stufe für alle drei: `/backlog` schätzen, dann bauen.
+
+## Sprint 222 — Ziel & Umfang
+
+**Sprint-Ziel (Vater):** Der Vater sieht nach der echten Arbeit die gemessene Prognose der Probeklausuren neben der Note,
+nach dem Notenschlüssel der Lehrerin gerechnet – und das Kind kommt nach einem Netzaussetzer ohne Umweg wieder in seine
+Runde.
+
+**Umfang:** B-1753 (Notenschlüssel, Migration), B-1752 (Probe-Prognose in der Vater-Liste), B-1790 (Erneut versuchen).
+Auftrag: Nutzer „Ja, bauen“ am 2026-12-13, eigener Worktree `sprint-222`, Branch `sprint/222-probe-prognose` (nicht
+gepusht).
+
+**Entwickler-Brief:**
+
+- *Quelle der Wahrheit / Senke:* jede Probe-Note entsteht in `ProbeService.GradeOf` – sie bekommt den Schlüssel der Arbeit
+  (`Klassenarbeit.GradeThresholds ?? Grading:Thresholds`). Die Tagesregel („erste Runde des Tages, abgegeben und
+  gewertet“) zieht aus `OverviewAsync` in eine statische Funktion, die auch die Vater-Liste nutzt – nicht nachbauen.
+- *Nachbarn:* weitere **Schreiber** von `GradeThresholds`: nur `PATCH supervisor/class-tests/{id}` (Anlegen bekommt keinen
+  Schlüssel – Default). **Leser der Note unter anderem Namen:** `ProbeResult.ForecastGrade` (Abgabe), `ProbeDayForecast`
+  (Übersicht), neu `KlassenarbeitResponse.ProbeForecastGrade`; `SubjectLevelService` bleibt bewusst beim Default (B-682).
+  **Zurückhalter an derselben Ausgabe:** `PrognoseZelle` zeigt heute die Stufe (B-746) – sie weicht der Probe, wenn eine da ist.
+- *Guards:* kein neuer Fehlercode (`ValidationError`), keine neue Route; neue JSON-Spalte → `JsonValueComparer` (G7) und
+  Eintrag in der Längen-Ausnahmeliste neben `PrepLeftOutExerciseIds`; Migration nur verlängern, an Kopie der echten DB proben.
+- *Vorhergesagte Bestandszeilen (Freigabe 13):* neue Pflichtfelder an `KlassenarbeitResponse` → jede TS-Fixture dieses Typs
+  (grep `predictedLevel` in Tests) und `DocsCapture`/`docs/openapi/v1.json` ändern sich; `ContractDocumentTests` schreibt
+  das Dokument neu.
+- *Reihenfolge:* B-1753 → B-1752 (liest die Note über dieselbe Stelle) → B-1790 (nur Frontend).
+- *Testweg:* Integrationstests in `ProbeKlausurTests` bzw. eigener Datei, Zähltest für die Liste, Vitest für Zelle,
+  Formular und `RundenFehler`; Rollengang E2E Probe/Mischrunde/Klassenarbeiten auf eigenen Ports; Migration an der Kopie.
+
+**Fünfer-Zähler Sprint 222:** 3 – (1) `PatchSemanticsTests` ohne Fall für `clearGradeThresholds` (`pugling-reviewer` 🔴,
+behoben); (2) Komma im Zahlenfeld des Schlüssels kam je nach Browser nicht an (`frontend-reviewer` 🟡, behoben);
+(3) zwei Speichern auf der Detailkarte (🟡, Formfrage → B-1793). Vorhergesagt und nicht gezählt: TS-Fixtures von
+`KlassenarbeitResponse` (zwei in `VaterClassTests.test.tsx`), `docs/openapi/v1.json`, `docs/api-examples/class-tests.md`.
+
+## Iteration 222 — umgesetzt
+
+- **Backend (API-First):** Spalte `Klassenarbeit.GradeThresholds` + Migration `NotenschluesselJeArbeit` (nullable, nur
+  verlängert); `PATCH supervisor/class-tests/{id}` nimmt `gradeThresholds` (Prüfung `GradeKey.IsValid`, 400
+  `validation_error`) und `clearGradeThresholds`; `KlassenarbeitResponse` + `probeForecastGrade`, `probeDays`,
+  `gradeThresholds`, `gradeThresholdsDefault`. `ProbeService`: Tagesregel `ForecastRuns` geteilt von Übersicht und
+  Vater-Liste, `LatestForecastsAsync` in einer Abfrage, `GradeOf` mit dem Schlüssel der Arbeit (auch an der Abgabe).
+- **Frontend:** `PrognoseZelle` mit Probe-Note statt Stufe; `SchluesselEditor` (fünf Textfelder `inputMode=decimal`,
+  Feldhilfe `gradeKey`); `RundenFehler` mit `nochmal` und `istVoruebergehend`, eingebaut in Probe und Mischrunde.
+- **Verifikation:** `dotnet test Pugling.sln -c Release` 3620/3620; Vitest 2139/2139 (180 Dateien); E2E probeklausur,
+  mischrunde, fünf Klassenarbeits-Specs 8/8 auf :5212/:5182 (gezählt, nicht am Exit-Code); Mutanten nach dem letzten
+  Edit B1–B16 und F1–F22 alle rot, Grundlinie grün; `pugling-reviewer` (1 🔴 behoben, 2 🟢 davon 1 behoben),
+  `frontend-reviewer` (0 🔴, 2 🟡: eins behoben, eins → B-1793; 🟢 Komma-Anzeige und Feldhilfe behoben).
+- **Neu im Backlog:** B-1792 (Liste liest das Bündel je Zeile, gemessen 7 vs. 21 Befehle), B-1793 (zwei Speichern).
+
+## Runde 222 — Re-Review / Abnahme
+
+Rollengang an der Kopie der echten DB (`kopie-server.sh`, :5202, Migration dabei eingespielt – 7 Arbeiten, Schlüssel
+`null`), per API, weil die Kopie noch keine echte Probe trägt (ProbeKlausur wartet auf den Heimnetz-Start):
+
+- **Sohn (Friedrich):** schreibt die Mathe-Probe zur Arbeit am 16.12. – 12 von 20, 60 %, Prognose Note 4, zählt für
+  heute. *Abgenommen* für B-1790 nur an Komponente und E2E: der Knopf „Nochmal versuchen“ braucht für den echten Fall
+  ein Handy ohne Netz – **geliefert, Geräteprobe offen**.
+- **Vater:** die Liste zeigt bei der Mathe-Arbeit Note 4 aus 1 Probetag, bei den übrigen keine Probe; Schlüssel
+  95/90/80/70/60 → Note 5 in Liste und Detail, steigender Schlüssel → 400, Zurücksetzen → Note 4. *Abgenommen* (B-1752,
+  B-1753); das Formular und die Zelle hat niemand im Browser geklickt – Vitest trägt sie.
+- **Creator:** Regressionszeuge – kein Pfad seiner Ebene im Diff, volle Suite grün.
+
+## Retrospektive
+
+**Nachschau:** die Stories von Sprint 220/221 (B-1770, B-1771, B-1754, B-1774, B-1773) tragen `nachgeschaut` schon ·
+Index: Nachgeschaut 697 von 805 abgenommenen.
+
+- **Was die eigenen Tore durchließen:** nichts bis in den Commit. Der fehlende `PatchSemanticsTests`-Fall fiel dem
+  Reviewer auf, bevor die volle Suite lief – das reflexive Tor hätte ihn dort ebenso rot gemeldet. Der zwischendurch
+  gestrichene `!run`-Schutz fiel beim Schreiben des Mutanten auf (der Fall „Start scheitert, neuer Versuch glückt,
+  Antwort scheitert“ fehlte) und steht jetzt als Test.
+- **Der eine Mechanismus:** keiner. Begründung: das Tor für Clear-Schalter ist schon reflexiv und hätte gegriffen; ein
+  Zusatz im Brief-Prüfstein würde nur früher sagen, was die Suite ohnehin sagt.
+- **Bewusst ungedeckt:** Zelle und Formular im echten Browser; „Nochmal versuchen“ mit echtem Netzausfall am Gerät.

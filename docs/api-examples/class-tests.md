@@ -41,7 +41,17 @@ Response — `HTTP 201`:
     "prepCardsPerDay": null,
     "prepBlockedReason": "no_subject",
     "prepNotExecutableCount": 0,
-    "predictedLevel": null
+    "predictedLevel": null,
+    "probeForecastGrade": null,
+    "probeDays": 0,
+    "gradeThresholds": null,
+    "gradeThresholdsDefault": [
+      92,
+      81,
+      67,
+      50,
+      30
+    ]
   },
   "assignedExercises": []
 }
