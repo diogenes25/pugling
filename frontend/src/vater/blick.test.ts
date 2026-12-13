@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { ChildGlance } from "../lib/types";
-import { hausaufgabenText, hausaufgabenWarnung, klassenarbeitText, kursText, terminText, zieleText } from "./blick";
+import {
+  AUSSICHT, TAGESAUSGANG, chanceText, drohtText, hausaufgabenText, hausaufgabenWarnung, klassenarbeitText, kursText, letzterTagText,
+  lernstandText, terminText, zieleText,
+} from "./blick";
 
 const duty = (d: Partial<ChildGlance["duty"]>): ChildGlance["duty"] => ({
   track: "OnTrack", dutyDaysLastWeek: 6, missedDaysLastWeek: 0, goalsMetLastWeek: 20, goalsTotalLastWeek: 24, goalsTotalToday: 4, goalsMetToday: 1, dutyDoneToday: false,
-  answersToday: 0, dailyGoalsTotalToday: 3, dailyGoalsMetToday: 1, weeklyGoalsTotalToday: 1, weeklyGoalsMetToday: 0, ...d,
+  answersToday: 0, dailyGoalsTotalToday: 3, dailyGoalsMetToday: 1, weeklyGoalsTotalToday: 1, weeklyGoalsMetToday: 0,
+  penaltyCoinsToday: 0, penaltyCoinsThisWeek: null, ...d,
 });
 
 describe("Ziele heute und Woche: eine Regel für Startseite und Kind-Hub (B-1636, B-1640)", () => {
@@ -51,5 +55,54 @@ describe("Vater-Startseite: die drei Zeilen je Kind", () => {
     expect(klassenarbeitText(test)).toBe("Englisch · morgen, Fr 04.12.2026 · 12 von 30 Wörtern sicher");
     expect(klassenarbeitText({ ...test, totalItems: null, secureItems: null })).toBe("Englisch · morgen, Fr 04.12.2026");
     expect(klassenarbeitText(null)).toBeNull();
+  });
+});
+
+describe("Morgenblick: letzter Pflichttag, Notenstufe, Chance (B-748)", () => {
+  // Entscheidung 1: Montag zeigt Samstag mit Datum, ohne „Gestern“; Pause neutral. Rot, wenn jeder Tag „Gestern“ heißt oder
+  // eine Pause als verpasst liest.
+  it("nennt den Tag mit Datum und nur den Vortag „Gestern“", () => {
+    expect(letzterTagText({ date: "2026-11-28", outcome: "Pause" }, "2026-11-30")).toBe("Sa 28.11.: Pause, keine Pflicht");
+    expect(letzterTagText({ date: "2026-11-27", outcome: "Done" }, "2026-11-28")).toBe("Gestern (Fr 27.11.): Tagesmission geschafft");
+    expect(letzterTagText({ date: "2026-11-27", outcome: "Missed" }, "2026-11-28")).toBe("Gestern (Fr 27.11.): Tagesmission verpasst");
+    expect(TAGESAUSGANG.Pause.ton).toBe("neutral");
+  });
+
+  // AK 5: ohne Stufe kein Platzhalter-Wert. Rot, wenn „0“ oder „undefined“ erscheint.
+  it("sagt ohne Stufe ehrlich „noch keine Einschätzung“", () => {
+    expect(lernstandText(null, null)).toBe("Notenstufe: noch keine Einschätzung");
+    expect(lernstandText({ subjectId: 1, subjectName: "Latein", level: 3 }, null)).toBe("Notenstufe Latein: 3");
+  });
+
+  // Entscheidung 3 und AK 4: die Chance steht als Wort auf der Notenstufen-Zeile (die Stufe ist ihre Quelle), Ampel als Wort
+  // und Form, nicht nur als Farbe; ohne Schätzung keine Zahl. Rot, wenn das Wort fehlt, die Arbeit ohne Schätzung schweigt
+  // oder eine geschätzte Arbeit die Note ein zweites Mal nennt.
+  it("beschriftet die Chance mit Wort und Form auf der Notenstufe", () => {
+    const test = { id: 1, title: "Latein", subjectName: "Latein", scheduledDate: "2026-12-01", daysUntil: 1, totalItems: null, secureItems: null };
+    const latein = { subjectId: 1, subjectName: "Latein", level: 4 };
+    expect(lernstandText(latein, { ...test, expectedGrade: 4, outlook: "Shaky", expectedGradeSource: "SubjectLevel" }))
+      .toBe("Notenstufe Latein: 4 · nächste Arbeit wackelig");
+    expect(lernstandText({ ...latein, level: 2 }, { ...test, expectedGrade: 2, outlook: "Good", expectedGradeSource: "SubjectLevel" }))
+      .toBe("Notenstufe Latein: 2 · nächste Arbeit gut");
+    expect(chanceText({ ...test, expectedGrade: 4, outlook: "Shaky", expectedGradeSource: "SubjectLevel" })).toBeNull();
+    expect(chanceText({ ...test, expectedGrade: null, outlook: null, expectedGradeSource: null })).toBe("noch keine Einschätzung");
+    expect(new Set(Object.values(AUSSICHT).map((a) => a.symbol)).size).toBe(3);
+  });
+
+  // Die Zeitzone des Rechners entscheidet hier nichts: lokal (MEZ) und in CI (UTC) liest `new Date(iso)` denselben Tag. Der
+  // Fall hält darum nur die Absicht fest (westlich von UTC kippte der Wochentag); rot wird er erst unter einer solchen Zone.
+  it("liest den Kalendertag ohne Zeitzonen-Verschiebung (Absichtserklärung)", () => {
+    expect(letzterTagText({ date: "2026-11-28", outcome: "Done" }, "2026-11-29")).toBe("Gestern (Sa 28.11.): Tagesmission geschafft");
+  });
+});
+
+describe("Was heute noch droht (B-592)", () => {
+  // AK 2: Rot, wenn eine 0 als Drohung erscheint, die Woche vor Freitag (null) mitgezählt wird oder der Text nur die Woche kennt.
+  it("nennt Tag und Woche nur, wenn sie etwas kosten", () => {
+    expect(drohtText(duty({ penaltyCoinsToday: 5, penaltyCoinsThisWeek: null }))).toBe("offen · heute droht −5 Münzen");
+    expect(drohtText(duty({ penaltyCoinsToday: 5, penaltyCoinsThisWeek: 4 }))).toBe("offen · heute droht −5 Münzen · bis Sonntag −4");
+    expect(drohtText(duty({ penaltyCoinsToday: 0, penaltyCoinsThisWeek: 4 }))).toBe("offen · bis Sonntag droht −4 Münzen");
+    expect(drohtText(duty({ penaltyCoinsToday: 0, penaltyCoinsThisWeek: 0 }))).toBeNull();
+    expect(drohtText(duty({ penaltyCoinsToday: 0, penaltyCoinsThisWeek: null }))).toBeNull();
   });
 });

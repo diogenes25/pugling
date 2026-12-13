@@ -801,6 +801,13 @@ using (var scope = app.Services.CreateScope())
                 scope.ServiceProvider.GetRequiredService<LearningDay>(),
                 scope.ServiceProvider.GetRequiredService<TimeProvider>(),
                 CancellationToken.None);
+        // B-748: the browser tests' two children with yesterday met and missed - off unless the Playwright configuration switches it on.
+        if (app.Configuration.GetValue("Seed:MorningGlance", false))
+            await MorningGlanceSeed.RunAsync(db,
+                scope.ServiceProvider.GetRequiredService<AccountService>(),
+                scope.ServiceProvider.GetRequiredService<ExerciseItemService>(),
+                scope.ServiceProvider.GetRequiredService<LearningDay>(),
+                CancellationToken.None);
     }
 }
 

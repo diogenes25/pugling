@@ -49,9 +49,11 @@ public class ChildrenDashboardService(PuglingDbContext db, PositionProgressServi
 
     /// <summary>
     /// One child's day as the at-a-glance view reads it (B-1635), with the goals due today apart from this week's (B-1640):
-    /// the weekly part is <c>GoalsTotal - DailyTotal</c>, so both parts always add up to the whole.
+    /// the weekly part is <c>GoalsTotal - DailyTotal</c>, so both parts always add up to the whole. The open prices per part are
+    /// the child's own day view's (B-592): what is still due tonight, and what this week's open goals cost on Sunday night.
     /// </summary>
-    public readonly record struct GlanceDay(int GoalsTotal, int GoalsMet, bool DutyDone, int Answers, int DailyTotal, int DailyMet)
+    public readonly record struct GlanceDay(int GoalsTotal, int GoalsMet, bool DutyDone, int Answers, int DailyTotal, int DailyMet,
+        int DailyPenaltyOpen, int WeeklyPenaltyOpen)
     {
         /// <summary>This week's goals: every goal with a cadence that is not due daily.</summary>
         public int WeeklyTotal => GoalsTotal - DailyTotal;
@@ -69,7 +71,7 @@ public class ChildrenDashboardService(PuglingDbContext db, PositionProgressServi
     {
         var plans = await db.StudyPlans.AsNoTracking().Where(PositionProgressService.ActiveAndRunning(childId, date)).ToListAsync(ct);
         var dutyDays = await calendar.ForChildAsync(childId, ct);
-        int total = 0, met = 0, dailyTotal = 0, dailyMet = 0;
+        int total = 0, met = 0, dailyTotal = 0, dailyMet = 0, dailyPenalty = 0, weeklyPenalty = 0;
         foreach (var plan in plans)
         {
             var d = await progress.DayGoalsAsync(plan, await progress.LoadPositionsAsync(plan.Id, ct), date, dutyDays, ct);
@@ -77,8 +79,11 @@ public class ChildrenDashboardService(PuglingDbContext db, PositionProgressServi
             met += d.GoalsMet;
             dailyTotal += d.DailyTotal;
             dailyMet += d.DailyMet;
+            dailyPenalty += d.DailyPenaltyOpen;
+            weeklyPenalty += d.WeeklyPenaltyOpen;
         }
-        return new GlanceDay(total, met, total > 0 && met == total, await CountAnswersAsync(childId, date, ct), dailyTotal, dailyMet);
+        return new GlanceDay(total, met, total > 0 && met == total, await CountAnswersAsync(childId, date, ct), dailyTotal, dailyMet,
+            dailyPenalty, weeklyPenalty);
     }
 
     /// <summary>

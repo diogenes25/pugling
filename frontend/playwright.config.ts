@@ -108,6 +108,9 @@ export default defineConfig({
         // Ein Kind mit zwei Hausaufgaben aus der Schule (B-761, `SchoolHomeworkSeed`): die kommen nur über den WebUntis-Abruf des
         // Servers, den der Browser nicht stubben kann. Eigene Familie (Schul-Vater #5). Liest nur `schul-hausaufgabe.spec.ts`.
         Seed__SchoolHomeworkChild: "true",
+        // Zwei Kinder mit gestern erfüllter bzw. verpasster Pflicht (B-748, `MorningGlanceSeed`): ein vergangener Tag ist über die
+        // API nicht spielbar. Eigene Familie (Morgen-Vater). Liest nur `vater-morgenblick.spec.ts`.
+        Seed__MorningGlance: "true",
       },
     },
     {

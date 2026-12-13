@@ -12,7 +12,10 @@ import { LobPanel } from "./LobPanel";
 import { bestaetigeFreigabe, entscheideEinloesung } from "./einloesungen";
 import { useAuth } from "../lib/auth";
 import type { ActivationRequest, ChildDay, ChildGlance, ChildrenDashboard, ChildrenGlance, FeedbackEntry, Paged } from "../lib/types";
-import { AMPEL, hausaufgabenText, hausaufgabenWarnung, klassenarbeitText, kursText, zieleText } from "./blick";
+import {
+  AMPEL, AUSSICHT, TAGESAUSGANG, chanceText, drohtText, hausaufgabenText, hausaufgabenWarnung, klassenarbeitText, kursText,
+  letzterTagText, lernstandText, zieleText,
+} from "./blick";
 
 /*
  * Layout inline statt in index.css: kein Stilblock, den andere Seiten mitlesen, und eine Liste aus Karten statt einer
@@ -64,11 +67,12 @@ export function VaterDashboard() {
             ? <p className="muted">Noch keine Kinder. <Link to="/vater/kinder">Kind anlegen →</Link></p>
             : <ul className="vater-heute" aria-label="Kinder heute" style={LISTE}>
               {today.data.children.map((c) => (
-                <HeuteKind key={c.childId} c={c} blick={blick.data?.children.find((g) => g.childId === c.childId)} />
+                <HeuteKind key={c.childId} c={c} heute={blick.data?.date ?? today.data!.date}
+                  blick={blick.data?.children.find((g) => g.childId === c.childId)} />
               ))}
             </ul>
         )}
-        <ListenAusfall was="Kurs, Hausaufgaben und Klassenarbeiten" fehler={blick.error} laedt={blick.loading} onRetry={blick.reload} />
+        <ListenAusfall was="Der Blick je Kind (letzter Pflichttag, Notenstufe, Klassenarbeit, Kurs, Hausaufgaben)" fehler={blick.error} laedt={blick.loading} onRetry={blick.reload} />
       </section>
 
       {/* Sichtbar bei offenen Meldungen und nach einem Fehler – auch während „Erneut laden“ (B-216): nach einem abgeschlossenen
@@ -147,17 +151,18 @@ export function tageszielGeschafft(c: Pick<ChildDay, "dutyDone" | "dailyGoalsTot
 }
 
 /**
- * Ein Kind auf einen Blick. Kopf: Name, Tagesstatus und „Loben". Darunter die drei Fragen des Vaters – auf Kurs?
- * Hausaufgaben? Nächste Klassenarbeit? – je als Zeile mit Weg zur Seite dahinter, dann der heutige Tag in einer Zeile:
+ * Ein Kind auf einen Blick. Kopf: Name, Tagesstatus und „Loben". Darunter zuerst die drei Morgenfragen (B-748): hat es am
+ * letzten Pflichttag die Tagesmission geschafft, auf welcher Notenstufe steht es, was ist von der nächsten Arbeit zu erwarten
+ * – dann, solange etwas droht, was heute noch kostet (B-592). Danach auf Kurs? und Hausaufgaben? – je als Zeile mit Weg
+ * zur Seite dahinter, dann der heutige Tag in einer Zeile:
  * Antworten (B-770), die Ziele als „heute n/m · Woche n/m" wie beim Sohn (B-1636) und die verdienten Münzen (B-954). Fehlt der Blick
  * (lädt noch oder scheiterte), steht der Tag allein.
  */
-function HeuteKind({ c, blick }: { c: ChildDay; blick?: ChildGlance }) {
+function HeuteKind({ c, blick, heute }: { c: ChildDay; blick?: ChildGlance; heute: string }) {
   const [loben, setLoben] = useState(false);
   // B-377 Entscheidung 8: der Erfolg des Tages hebt die Zeile hervor und macht „Loben“ zum Hauptknopf; loben darf man
   // auch fürs Dranbleiben, dort steht der Knopf zurückhaltend. Die Hervorhebung hängt am geschafften Tagesziel, nicht an `practiced`.
   const erfolg = tageszielGeschafft(c);
-  const arbeit = blick ? klassenarbeitText(blick.nextClassTest) : null;
   return (
     <li className={`card${erfolg ? " heute-erfolg" : ""}`} data-erfolg={erfolg ? "true" : undefined}>
       <div className="row" style={{ alignItems: "center", gap: 8, flexWrap: "wrap" }}>
@@ -170,26 +175,7 @@ function HeuteKind({ c, blick }: { c: ChildDay; blick?: ChildGlance }) {
           aria-expanded={loben} aria-controls={`lob-panel-${c.childId}`} aria-label={`${c.name} loben`}
           onClick={() => setLoben((o) => !o)}>👏 Loben</button>
       </div>
-      {blick && (
-        // Absätze statt einer Liste: die Karten-Liste „Kinder heute" soll flach bleiben – je Kind genau ein Listeneintrag.
-        <div className="blick-zeilen" role="group" aria-label={`${c.name} auf einen Blick`}>
-          <p data-ton={AMPEL[blick.duty.track].ton}>
-            <span aria-hidden="true">{AMPEL[blick.duty.track].symbol}</span>{" "}
-            <Link to={`/vater/kind/${c.childId}/auswertung`}>{kursText(blick.duty)}</Link>
-          </p>
-          <p data-ton={hausaufgabenWarnung(blick.homework) ? "rot" : undefined}>
-            <span aria-hidden="true">📒</span>{" "}
-            <Link to={`/vater/kind/${c.childId}?bereich=hausaufgaben`}>Hausaufgaben: {hausaufgabenText(blick.homework)}</Link>
-          </p>
-          <p>
-            <span aria-hidden="true">📝</span>{" "}
-            <Link to={`/vater/class-tests?childId=${c.childId}`}>{arbeit ?? "Keine Klassenarbeit geplant"}</Link>
-            {blick.ungradedClassTests > 0 && (
-              <span className="muted"> · {blick.ungradedClassTests} {blick.ungradedClassTests === 1 ? "Note fehlt" : "Noten fehlen"}</span>
-            )}
-          </p>
-        </div>
-      )}
+      {blick && <BlickZeilen c={c} blick={blick} heute={heute} />}
       <p className="muted vater-heute-zahlen" style={{ margin: "8px 0 0", fontSize: 14 }}>
         {/* „Münzen heute" heißt die Zahl auch im Kind-Hub (B-954): dasselbe Wort für dieselbe Zahl. */}
         Heute {c.answersToday} {c.answersToday === 1 ? "Antwort" : "Antworten"}
@@ -199,6 +185,53 @@ function HeuteKind({ c, blick }: { c: ChildDay; blick?: ChildGlance }) {
       </p>
       {loben && <LobPanel id={`lob-panel-${c.childId}`} childId={c.childId} name={c.name} />}
     </li>
+  );
+}
+
+/**
+ * Die Zeilen des Blicks je Kind, oben die drei Morgenantworten (B-748 AK 4): letzter Pflichttag, Notenstufe (mit der Chance
+ * der nächsten Arbeit, wenn sie eine erwartete Note hat), die Arbeit selbst; dann die Drohung (B-592), Kurs und Hausaufgaben.
+ * Jede Lage spricht als Wort und Form, die Farbe am Rand kommt nur dazu. Absätze statt einer Liste: die Karten-Liste „Kinder
+ * heute" soll flach bleiben – je Kind genau ein Listeneintrag.
+ */
+function BlickZeilen({ c, blick, heute }: { c: ChildDay; blick: ChildGlance; heute: string }) {
+  const ausgang = TAGESAUSGANG[blick.lastDutyDay.outcome];
+  const test = blick.nextClassTest;
+  const aussicht = test?.outlook ? AUSSICHT[test.outlook] : null;
+  const ohneSchaetzung = test ? chanceText(test) : null;
+  const droht = drohtText(blick.duty);
+  return (
+    <div className="blick-zeilen" role="group" aria-label={`${c.name} auf einen Blick`}>
+      <p data-ton={ausgang.ton}>
+        <span aria-hidden="true">{ausgang.symbol}</span>{" "}
+        <Link to={`/vater/kind/${c.childId}/auswertung`}>{letzterTagText(blick.lastDutyDay, heute)}</Link>
+      </p>
+      <p data-ton={aussicht?.ton}>
+        <span aria-hidden="true">{aussicht?.symbol ?? "📊"}</span>{" "}
+        <Link to={`/vater/kind/${c.childId}`}>{lernstandText(blick.level, test)}</Link>
+      </p>
+      <p>
+        <span aria-hidden="true">📝</span>{" "}
+        <Link to={`/vater/class-tests?childId=${c.childId}`}>{klassenarbeitText(test) ?? "Keine Klassenarbeit geplant"}</Link>
+        {ohneSchaetzung && <span className="muted"> · {ohneSchaetzung}</span>}
+        {blick.ungradedClassTests > 0 && (
+          <span className="muted"> · {blick.ungradedClassTests} {blick.ungradedClassTests === 1 ? "Note fehlt" : "Noten fehlen"}</span>
+        )}
+      </p>
+      {droht && (
+        <p data-ton="rot">
+          <span aria-hidden="true">⏰</span> {droht}
+        </p>
+      )}
+      <p data-ton={AMPEL[blick.duty.track].ton}>
+        <span aria-hidden="true">{AMPEL[blick.duty.track].symbol}</span>{" "}
+        <Link to={`/vater/kind/${c.childId}/auswertung`}>{kursText(blick.duty)}</Link>
+      </p>
+      <p data-ton={hausaufgabenWarnung(blick.homework) ? "rot" : undefined}>
+        <span aria-hidden="true">📒</span>{" "}
+        <Link to={`/vater/kind/${c.childId}?bereich=hausaufgaben`}>Hausaufgaben: {hausaufgabenText(blick.homework)}</Link>
+      </p>
+    </div>
   );
 }
 

@@ -27,15 +27,22 @@ const blick = {
   children: [
     {
       childId: 1, name: "Friedrich", ungradedClassTests: 1,
-      duty: { track: "Behind", dutyDaysLastWeek: 6, missedDaysLastWeek: 2, goalsMetLastWeek: 18, goalsTotalLastWeek: 24, goalsTotalToday: 4, goalsMetToday: 3, dutyDoneToday: false, answersToday: 37 },
+      duty: { track: "Behind", dutyDaysLastWeek: 6, missedDaysLastWeek: 2, goalsMetLastWeek: 18, goalsTotalLastWeek: 24, goalsTotalToday: 4, goalsMetToday: 3, dutyDoneToday: false, answersToday: 37,
+        penaltyCoinsToday: 20, penaltyCoinsThisWeek: 5 },
       homework: { open: 2, doneToday: 0, missed: 1, awaitingReview: 0 },
-      nextClassTest: { id: 7, title: "Englisch", subjectName: "Englisch", scheduledDate: "2026-11-21", daysUntil: 1, totalItems: 30, secureItems: 12 },
+      nextClassTest: { id: 7, title: "Englisch", subjectName: "Englisch", scheduledDate: "2026-11-21", daysUntil: 1, totalItems: 30, secureItems: 12,
+        expectedGrade: 5, outlook: "AtRisk", expectedGradeSource: "SubjectLevel" },
+      lastDutyDay: { date: "2026-11-19", outcome: "Missed" },
+      level: { subjectId: 2, subjectName: "Englisch", level: 5 },
     },
     {
       childId: 3, name: "Theodor", ungradedClassTests: 0,
-      duty: { track: "OnTrack", dutyDaysLastWeek: 6, missedDaysLastWeek: 0, goalsMetLastWeek: 12, goalsTotalLastWeek: 12, goalsTotalToday: 2, goalsMetToday: 2, dutyDoneToday: true, answersToday: 1 },
+      duty: { track: "OnTrack", dutyDaysLastWeek: 6, missedDaysLastWeek: 0, goalsMetLastWeek: 12, goalsTotalLastWeek: 12, goalsTotalToday: 2, goalsMetToday: 2, dutyDoneToday: true, answersToday: 1,
+        penaltyCoinsToday: 0, penaltyCoinsThisWeek: 0 },
       homework: { open: 0, doneToday: 0, missed: 0, awaitingReview: 0 },
       nextClassTest: null,
+      lastDutyDay: { date: "2026-11-19", outcome: "Done" },
+      level: null,
     },
   ],
 } as unknown as ChildrenGlance;
@@ -143,6 +150,41 @@ describe("Tagesziel geschafft trotz offenem Wochenziel (B-1693)", () => {
   });
 });
 
+describe("Morgenblick je Kind (B-748, B-592)", () => {
+  // B-748 AK 4: die drei Antworten stehen oben auf der Karte, vor Kurs und Hausaufgaben. Rot, wenn eine fehlt, der Ausgang nur
+  // über die Farbe kommt, die Chance fehlt oder doppelt steht, oder die Reihenfolge kippt.
+  it("zeigt letzten Pflichttag, Notenstufe und Chance zuerst", async () => {
+    vi.spyOn(api, "allActivations").mockResolvedValue({ items: [], total: 0 });
+    await zeige();
+
+    const friedrich = screen.getByRole("group", { name: "Friedrich auf einen Blick" });
+    const zeilen = Array.from(friedrich.querySelectorAll("p")).map((p) => p.textContent ?? "");
+    expect(zeilen[0]).toContain("Gestern (Do 19.11.): Tagesmission verpasst");
+    // Die erwartete Note ist die Notenstufe des Fachs: einmal genannt, mit dem Wort der Ampel auf ihrer Zeile.
+    expect(zeilen[1]).toContain("Notenstufe Englisch: 5 · nächste Arbeit gefährdet");
+    expect(zeilen[2]).toContain("Englisch · morgen");
+    expect(zeilen[2]).not.toContain("Einschätzung");
+    expect(friedrich.querySelectorAll("p")[0].getAttribute("data-ton")).toBe("rot");
+    expect(friedrich.querySelectorAll("p")[1].getAttribute("data-ton")).toBe("rot");
+    expect(zeilen.findIndex((z) => z.includes("verpasst · 75"))).toBeGreaterThan(2);
+    expect(within(friedrich).getByRole("link", { name: /Notenstufe/ }).getAttribute("href")).toBe("/vater/kind/1");
+
+    const theodor = screen.getByRole("group", { name: "Theodor auf einen Blick" });
+    expect(theodor.textContent).toContain("Gestern (Do 19.11.): Tagesmission geschafft");
+    expect(theodor.textContent).toContain("Notenstufe: noch keine Einschätzung");
+  });
+
+  // B-592 AK 2: die Drohung steht als Text, nur wenn etwas droht. Rot, wenn sie bei 0 erscheint oder die Woche fehlt.
+  it("nennt, was heute noch droht – und schweigt bei nichts", async () => {
+    vi.spyOn(api, "allActivations").mockResolvedValue({ items: [], total: 0 });
+    await zeige();
+
+    expect(screen.getByRole("group", { name: "Friedrich auf einen Blick" }).textContent)
+      .toContain("offen · heute droht −20 Münzen · bis Sonntag −5");
+    expect(screen.getByRole("group", { name: "Theodor auf einen Blick" }).textContent).not.toContain("droht");
+  });
+});
+
 describe("Vater-Startseite (B-749)", () => {
   // AK 1. Rot, wenn die Antwortzahl fehlt oder aus den Münzen kommt (37 ≠ 40), die Ziele nicht heute und Woche trennen (B-1636),
   // oder Tabelle, Anlegeformular bzw. Pläne-Karte zurück auf die Startseite wandern.
@@ -180,7 +222,7 @@ describe("Vater-Startseite (B-749)", () => {
     expect(friedrich.textContent).toContain("Englisch · morgen");
     expect(friedrich.textContent).toContain("12 von 30 Wörtern sicher");
     expect(friedrich.textContent).toContain("1 Note fehlt");
-    expect(within(friedrich).getByRole("link", { name: /Englisch/ }).getAttribute("href")).toBe("/vater/class-tests?childId=1");
+    expect(within(friedrich).getByRole("link", { name: /^Englisch/ }).getAttribute("href")).toBe("/vater/class-tests?childId=1");
     expect(within(friedrich).getByRole("link", { name: /versäumt/ }).getAttribute("href")).toBe("/vater/kind/1?bereich=hausaufgaben");
 
     const theodor = screen.getByRole("group", { name: "Theodor auf einen Blick" });

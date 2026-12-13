@@ -64,8 +64,7 @@ const WOCHENTAG = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
 /** „heute", „morgen" oder „in 5 Tagen", dazu Wochentag und Datum: „morgen, Do 04.12.2026". */
 export function terminText(scheduledDate: string, daysUntil: number): string {
   // Ein DateOnly „2026-12-04" als Kalendertag lesen, nicht als UTC-Mitternacht – sonst kippt der Wochentag westlich von UTC.
-  const [y, m, d] = scheduledDate.split("-").map(Number);
-  const tag = WOCHENTAG[new Date(y, m - 1, d).getDay()];
+  const tag = WOCHENTAG[kalendertag(scheduledDate).getDay()];
   const wann = daysUntil === 0 ? "heute" : daysUntil === 1 ? "morgen" : `in ${daysUntil} Tagen`;
   return `${wann}, ${tag} ${formatDate(scheduledDate)}`;
 }
@@ -75,5 +74,70 @@ export function klassenarbeitText(test: ChildGlance["nextClassTest"]): string | 
   if (!test) return null;
   const teile = [test.title, terminText(test.scheduledDate, test.daysUntil)];
   if (test.totalItems != null && test.secureItems != null) teile.push(`${test.secureItems} von ${test.totalItems} Wörtern sicher`);
+  return teile.join(" · ");
+}
+
+/** Kalendertag „2026-11-28" als lokales Datum – nicht als UTC-Mitternacht, sonst kippt der Wochentag westlich von UTC. */
+export function kalendertag(iso: string): Date {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+/** Ausgang des letzten Pflichttags (B-748): Symbol, Ton und Wort – die Farbe ist nie die einzige Auskunft. */
+export const TAGESAUSGANG: Record<ChildGlance["lastDutyDay"]["outcome"], { symbol: string; ton: "gruen" | "rot" | "neutral"; text: string }> = {
+  Done: { symbol: "✓", ton: "gruen", text: "Tagesmission geschafft" },
+  Missed: { symbol: "✗", ton: "rot", text: "Tagesmission verpasst" },
+  Pause: { symbol: "–", ton: "neutral", text: "Pause, keine Pflicht" },
+};
+
+/**
+ * Der letzte Pflichttag vor heute (B-748 Entscheidung 1): „Gestern (Sa 28.11.): Tagesmission geschafft“ oder, wenn ein
+ * freier Sonntag dazwischen liegt, „Sa 28.11.: Tagesmission verpasst“. Pause und fehlender Plan lesen sich neutral, nie als
+ * verpasst. `heute` ist das Datum der Glance-Antwort, nicht die Uhr des Geräts.
+ */
+export function letzterTagText(tag: ChildGlance["lastDutyDay"], heute: string): string {
+  const datum = kalendertag(tag.date);
+  const kurz = `${WOCHENTAG[datum.getDay()]} ${String(datum.getDate()).padStart(2, "0")}.${String(datum.getMonth() + 1).padStart(2, "0")}.`;
+  const gestern = Math.round((kalendertag(heute).getTime() - datum.getTime()) / 86_400_000) === 1;
+  return `${gestern ? `Gestern (${kurz})` : kurz}: ${TAGESAUSGANG[tag.outcome].text}`;
+}
+
+/**
+ * Lernstand auf der Karte (B-748 Entscheidung 6): die Notenstufe des maßgeblichen Fachs, ohne Stufe ehrlich „noch keine“.
+ * Hat die nächste Arbeit eine erwartete Note, ist sie genau diese Stufe (Entscheidung 3) – dann steht die Chance hier mit
+ * ihrem Wort, statt dieselbe Zahl eine Zeile tiefer ein zweites Mal zu nennen: „Notenstufe Englisch: 5 · nächste Arbeit
+ * gefährdet“. Die Zeile selbst ist die Quelle.
+ */
+export function lernstandText(level: ChildGlance["level"], test: ChildGlance["nextClassTest"]): string {
+  if (!level) return "Notenstufe: noch keine Einschätzung";
+  const stand = `Notenstufe ${level.subjectName}: ${level.level}`;
+  return test?.outlook ? `${stand} · nächste Arbeit ${AUSSICHT[test.outlook].wort}` : stand;
+}
+
+/** Die Ampel der erwarteten Note (B-748 Entscheidung 3) – Form und Wort neben der Farbe. */
+export const AUSSICHT: Record<NonNullable<NonNullable<ChildGlance["nextClassTest"]>["outlook"]>, { symbol: string; ton: "gruen" | "gelb" | "rot"; wort: string }> = {
+  Good: { symbol: "●", ton: "gruen", wort: "gut" },
+  Shaky: { symbol: "▲", ton: "gelb", wort: "wackelig" },
+  AtRisk: { symbol: "■", ton: "rot", wort: "gefährdet" },
+};
+
+/**
+ * Die Chance auf die nächste Arbeit in deren eigener Zeile: nur, wo die Notenstufen-Zeile sie nicht schon trägt – ohne
+ * Schätzung „noch keine Einschätzung“ (AK 5), sonst `null`. Keine Prozentzahl: kein Modell dahinter ist geeicht.
+ */
+export function chanceText(test: NonNullable<ChildGlance["nextClassTest"]>): string | null {
+  return test.expectedGrade == null || test.outlook == null ? "noch keine Einschätzung" : null;
+}
+
+/**
+ * Was heute noch droht (B-592): „offen · heute droht −5 Münzen · bis Sonntag −4“, oder `null`, wenn nichts droht. Die Woche
+ * nennt der Server erst ab Freitag; eine 0 dort ist keine Drohung.
+ */
+export function drohtText(duty: ChildGlance["duty"]): string | null {
+  const woche = duty.penaltyCoinsThisWeek ?? 0;
+  if (duty.penaltyCoinsToday <= 0 && woche <= 0) return null;
+  const teile = ["offen"];
+  if (duty.penaltyCoinsToday > 0) teile.push(`heute droht −${duty.penaltyCoinsToday} Münzen`);
+  if (woche > 0) teile.push(duty.penaltyCoinsToday > 0 ? `bis Sonntag −${woche}` : `bis Sonntag droht −${woche} Münzen`);
   return teile.join(" · ");
 }
