@@ -26,7 +26,6 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1205](B-1205-bonusaufgabe-im-scharfen-planer.md) | Der scharfe Planer schlägt eine Bonusaufgabe vor | Wunsch | `geschaetzt` | P1 | M | beides | Migration |
 | [B-1694](B-1694-vorbereitung-endet-nach-der-klassenarbeit.md) | Eine Vorbereitungs-Pflicht endet mit ihrer Klassenarbeit | Wunsch | `geschaetzt` | P1 | M | beides | — |
 | [B-703](B-703-ki-creator-erzeugt-vorstufen.md) | Der KI-Creator erzeugt zu einer Ziel-Übung leichtere Vorstufen | Wunsch | `geschaetzt` | P1 | M | backend | — |
-| [B-748](B-748-vater-morgenuebersicht-tagesmission-lernstand-klausurchance.md) | Vater-Übersicht: Tagesmission geschafft? Lernstand? Chance auf die nächste Klausur? | Wunsch | `geschaetzt` | P1 | M | beides | — |
 | [B-1446](B-1446-stundenplan-aus-datei-importieren.md) | Stundenplan aus Datei importieren | Wunsch | `ausformuliert` | P1 | — | beides | — |
 | [B-1448](B-1448-hausaufgaben-check-vor-schulbeginn.md) | Hausaufgaben-Check vor Schulbeginn | Wunsch | `ausformuliert` | P1 | — | backend | — |
 | [B-1811](B-1811-turmspiel-schilder-weichen-einander-und-hud-aus.md) | Turmspiel: Schilder liegen übereinander, auf HUD, Pause-Knopf und Held | Defekt | `in-arbeit` | P2 | M | game | — |
@@ -45,7 +44,6 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-648](B-648-birkenbihl-jedes-wort-eine-vokabel.md) | Birkenbihl: jedes Wort eines Textes hat eine Vokabel | Wunsch | `in-arbeit` | P2 | L | beides | — |
 | [B-763](B-763-hausaufgaben-sohn-app-karte-und-foto-abgabe.md) | Hausaufgaben in der Sohn-App: Karte mit Frist, Foto aufnehmen und abgeben, Nacharbeit lesen | Wunsch | `in-arbeit` | P2 | M | frontend | — |
 | [B-1220](B-1220-vokabelbestand-nachfuellen.md) | Vokabelbestand nachfüllen: Wortart und Formen für die echte DB | Wunsch | `geschaetzt` | P2 | M | .claude/skills/lehrwerk-aufbereiten | — |
-| [B-592](B-592-erinnerung-vor-pflicht-frist.md) | Erinnerung vor Ablauf der Pflicht-Frist – für Kind und Vater | Wunsch | `geschaetzt` | P2 | S | beides | — |
 | [B-781](B-781-lernzeit-anzeige-mit-aktivitaetsnachweis.md) | Lernzeit-Anzeige: wie viele Minuten das Kind heute aktiv geübt hat – ohne dass sich Zeit absitzen lässt | Wunsch | `geschaetzt` | P2 | M | beides | — |
 | [B-1752](B-1752-probe-prognose-neben-der-note.md) | Der Vater sieht die Prognose der Probeklausuren neben der echten Note | Wunsch | `ausformuliert` | P2 | — | — | — |
 | [B-664](B-664-diktat-und-einfuegen-beim-vokabeltippen-erkennen.md) | Diktieren, Einfügen und Autovervollständigung beim Vokabeltippen erkennen | Wunsch | `ausformuliert` | P2 | — | frontend | — |
@@ -75,6 +73,8 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1814](B-1814-turmspiel-export-smoke-haengt-an-adb.md) | Turmspiel: `smoke_export.sh` hängt, wenn der Export einen adb-Server startet | Defekt | `idee` | P3 | — | game | — |
 | [B-1815](B-1815-turmspiel-schilder-layout-kosten-und-blinder-fleck.md) | Turmspiel: Schilder-Layout – Rechenlast im Gedränge und was der Smoke nicht sieht | Defekt | `idee` | P3 | — | game | — |
 | [B-1816](B-1816-turmspiel-zeitpruefungen-im-smoke-rot-unter-last.md) | Turmspiel: Zeit-Prüfungen in `smoke_level` werden rot, wenn die Maschine belastet ist | Defekt | `idee` | P3 | — | game | — |
+| [B-1850](B-1850-rueckmeldung-e2e-runde-laedt-unter-volllast.md) | Rückmeldungs-E2E bleibt in der vollen Suite bei „Runde wird geladen…“ stehen | Defekt | `idee` | P3 | — | frontend | — |
+| [B-1851](B-1851-keine-einschaetzung-doppelt-auf-der-karte.md) | „noch keine Einschätzung“ steht auf der Vater-Karte zweimal | Defekt | `idee` | P3 | — | frontend | — |
 | [B-1812](B-1812-turmspiel-banner-und-meldezeile-zugleich.md) | Turmspiel: Banner und Meldezeile stehen zugleich | Frage | `ausformuliert` | P3 | — | game | — |
 | [B-1813](B-1813-turmspiel-zielstick-ueber-der-burg.md) | Turmspiel: Der Zielstick liegt in der Ecke über der Burg | Frage | `ausformuliert` | P3 | — | game | — |
 | [B-1152](B-1152-platzhalter-art-franzoesisch-deutsch.md) | Gilt die falsche Platzhalter-Art auch im Französischen und Deutschen nicht als Schreibfehler? | Frage | `idee` | P3 | — | backend | — |
@@ -137,7 +137,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1772](B-1772-tagesstufen-buchen-erst-an-der-naechsten-truhe.md) | Tagesstufen der Leiter werden erst an der nächsten Truhe gebucht | Verbesserung | `idee` | P3 | — | backend | — |
 
 <details>
-<summary>Abgenommen (805)</summary>
+<summary>Abgenommen (807)</summary>
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -766,6 +766,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-589](B-589-import-setzt-buchseite.md) | Der Import löscht die gepflegte Buchseite nicht und setzt sie auf Wunsch | Defekt | `abgenommen` | P2 | XS | doku | — |
 | [B-59](B-59-status-strings-ohne-werteliste.md) | Zwei Antwortfelder tragen einen Status als nackten `string` | Aufräumen | `abgenommen` | P3 | S | beides | Vertrag |
 | [B-591](B-591-ungepruefte-antwort-loescht-fehler-merker.md) | Löscht eine ungeprüfte „gewusst"-Antwort den Fehler-Merker der milden Abstufung? | Frage | `abgenommen` | P3 | XS | backend | — |
+| [B-592](B-592-erinnerung-vor-pflicht-frist.md) | Erinnerung vor Ablauf der Pflicht-Frist – für Kind und Vater | Wunsch | `abgenommen` | P2 | S | beides | — |
 | [B-593](B-593-sparziel-im-familien-shop.md) | Sparziel im Familien-Shop mit Fortschritt in Pflicht-Tagen | Wunsch | `abgenommen` | P2 | M | beides | Migration |
 | [B-596](B-596-vokabeluebung-hoechstens-zehn-vokabeln.md) | Eine Vokabelübung hat 5 bis 10 Vokabeln | Wunsch | `abgenommen` | P2 | L | beides | — |
 | [B-597](B-597-tippstufen-fragen-die-zielsprache-ab.md) | Getippt wird immer die Zielsprache | Wunsch | `abgenommen` | P1 | L | beides | — |
@@ -861,6 +862,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-745](B-745-klausurnote-wirkt-auf-die-notenstufe.md) | Die eingetragene Klausurnote hebt oder senkt die Notenstufe | Wunsch | `abgenommen` | P2 | M | backend | Migration |
 | [B-746](B-746-klausur-abweichung-fuer-den-vater.md) | Prognose und Note nebeneinander: die Abweichung für den Vater | Wunsch | `abgenommen` | P2 | S | beides | — |
 | [B-747](B-747-einloesungen-aller-kinder-endpunkt.md) | Offene Einlöse-Anfragen aller Kinder in einem Aufruf | Wunsch | `abgenommen` | P2 | S | backend | — |
+| [B-748](B-748-vater-morgenuebersicht-tagesmission-lernstand-klausurchance.md) | Vater-Übersicht: Tagesmission geschafft? Lernstand? Chance auf die nächste Klausur? | Wunsch | `abgenommen` | P1 | M | beides | — |
 | [B-749](B-749-vater-startseite-entruempeln-und-einloesen.md) | Die Vater-Startseite zeigt Arbeit, Tagesziel, Einlösen; die Verwaltung zieht um | Wunsch | `abgenommen` | P2 | L | frontend | — |
 | [B-75](B-75-lese-hoerverstehen-ohne-inhalt.md) | Lese- und Hörverstehen kommen ohne ihren Inhalt beim Kind an | Defekt | `abgenommen` | P1 | M | beides | Vertrag |
 | [B-750](B-750-klassenarbeit-countdown-beim-kind.md) | Das Kind sieht in der Sohn-App, wann seine nächste Klassenarbeit ist | Wunsch | `abgenommen` | P2 | M | beides | — |
@@ -992,7 +994,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 
 ### Nach der Abnahme entgangen (255)
 
-**Nachgeschaut: 697 von 805 abgenommenen** — und in 218 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 108 sind **unbeobachtet**, nicht sauber.
+**Nachgeschaut: 697 von 807 abgenommenen** — und in 218 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 110 sind **unbeobachtet**, nicht sauber.
 
 | Defekt | Titel | Entgangen bei | Stufe |
 | --- | --- | --- | --- |
@@ -1253,7 +1255,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-993](B-993-leerzeichen-um-den-schraegstrich.md) | Ein Leerzeichen am Schrägstrich kostet die Karte | [B-626] | `abgenommen` |
 
 <details>
-<summary>Nie nachgeschaut (108) — Arbeitsvorrat der Nachschau</summary>
+<summary>Nie nachgeschaut (110) — Arbeitsvorrat der Nachschau</summary>
 
 Abgenommen, aber nach der Abnahme nie wieder angesehen. Wer hier einen Blick tut, setzt
 danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst zählt der Blick nicht.
@@ -1346,6 +1348,7 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-539](B-539-ein-aktiver-plan-je-fach.md) | Ein aktiver Plan je Fach statt je Kind |
 | [B-558](B-558-zeitachse-zeigt-abgeschaltete-plaene-nicht.md) | Die Zeitachse der Kinder vergisst einen Plan, sobald er abgeschaltet ist |
 | [B-586](B-586-kind-fragt-den-betreuer-zur-aufgabe.md) | Das Kind stellt zur aktuellen Aufgabe eine Frage an seine Betreuer und bekommt die Antwort in der App |
+| [B-592](B-592-erinnerung-vor-pflicht-frist.md) | Erinnerung vor Ablauf der Pflicht-Frist – für Kind und Vater |
 | [B-596](B-596-vokabeluebung-hoechstens-zehn-vokabeln.md) | Eine Vokabelübung hat 5 bis 10 Vokabeln |
 | [B-610](B-610-ki-assign-waehlt-plan-ohne-fach.md) | `ki-creator assign` legt Übungen in den ersten spielbaren Plan – mit einem Plan je Fach womöglich ins falsche Fach |
 | [B-620](B-620-friedrich-englisch-lehrwerk-und-plan.md) | Friedrich bekommt Englisch als zweites Fach: Lehrwerk laden und Plan neben Plan 8 |
@@ -1361,6 +1364,7 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-739](B-739-foerder-uebungen-und-zusammenfassung.md) | Der KI-Creator baut nachts Förder-Übungen und schreibt eine kurze Zusammenfassung (B-644, Etappe E5) |
 | [B-740](B-740-notenschluessel-percenttograde.md) | Ein Notenschlüssel für die ganze App: `PercentToGrade` |
 | [B-743](B-743-notenstufe-anzeige-kind-und-vater.md) | Die Notenstufe zeigen: dem Kind mit Zielsatz, dem Vater als Zahl |
+| [B-748](B-748-vater-morgenuebersicht-tagesmission-lernstand-klausurchance.md) | Vater-Übersicht: Tagesmission geschafft? Lernstand? Chance auf die nächste Klausur? |
 | [B-752](B-752-vorbereitungs-pflicht-im-fenster.md) | Im Fenster vor der Klassenarbeit entsteht eine tägliche Pflicht über das Bündel |
 | [B-758](B-758-vorbereitungs-pflicht-folgt-der-arbeit.md) | Die Vorbereitungs-Pflicht folgt der Klassenarbeit: verschoben, abgesagt, geschrieben |
 | [B-766](B-766-mischrunde-in-der-sohn-app.md) | Mischrunde in der Sohn-App: Einstieg im Bonus-Training, Runde spielen, Ergebnis |
@@ -1497,6 +1501,7 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1816](B-1816-turmspiel-zeitpruefungen-im-smoke-rot-unter-last.md) | `idee` | Abschnitt „Verlauf" |
 | [B-182](B-182-reichweite-nur-am-patch-festgenagelt.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-1820](B-1820-vater-aufgabe-ohne-woerter.md) | `idee` | `unverifiziert: true` |
+| [B-1851](B-1851-keine-einschaetzung-doppelt-auf-der-karte.md) | `idee` | `unverifiziert: true` |
 | [B-187](B-187-unitform-verliert-seine-bestaetigung.md) | `abgenommen` | Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung" |
 | [B-188](B-188-wizard-verschweigt-drei-weitere-ausfaelle.md) | `abgenommen` | Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung" |
 | [B-200](B-200-drei-stumme-erfolgspfade.md) | `abgenommen` | Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung" |
