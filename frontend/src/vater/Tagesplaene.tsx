@@ -246,8 +246,7 @@ function AufgabeDazulegen({ child, onAdded, stand }: { child: ChildResponse; onA
         Die Aufgabe zählt zur Pflicht von {child.name} wie jede andere und steht am Ende der Liste. Fällige Wiederholungen
         kommen immer mit, neue Wörter nur, soweit die Tagesobergrenze noch Platz hat.
       </p>
-      <ListenAusfall was="Die wählbaren Positionen" fehler={kandidaten.error} laedt={kandidaten.loading} onRetry={kandidaten.reload} schluessel={child.id} />
-      {kandidaten.loading && daten === null && <div className="loading">Lade…</div>}
+      <LadenOderAusfall abfrage={kandidaten} was="Die wählbaren Positionen" schluessel={child.id} />
       {daten && daten.positions.length === 0 && <p className="muted">Heute hat keine Position eines aktiven Plans eine Pflicht.</p>}
       {daten && daten.positions.length > 0 && (
         <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
