@@ -28,8 +28,7 @@ import { StatusBanner } from "../components/StatusBanner";
 import { CountChip } from "../components/CountChip";
 import { isMuted, setMuted } from "../lib/feedback";
 import { useKopierSperre } from "./kopierSperre";
-import { LevelChip, levelUpDecision, readSeenLevel, writeSeenLevel } from "./LernLevel";
-import type { LearnLevel } from "../lib/types";
+import { LevelChip, useLernLevel } from "./LernLevel";
 import { AnsichtAlsKindProvider, AnsichtBanner } from "./AnsichtAlsKind";
 
 interface SohnContextValue {
@@ -133,17 +132,8 @@ function SohnShell({ childId, ansichtName }: { childId: number; ansichtName?: st
   const lang = isLanguage(i18n.language) ? i18n.language : "de";
 
   // B-1156: das Lern-Level reist mit dem Kontostand – jede Stelle, die nach einer Runde den Kontostand auffrischt, frischt
-  // damit auch Level und Balken auf. Gefeiert wird ein Level je Gerät einmal; das erste Laden merkt still (kein Schein-Level-Up).
-  const [level, setLevel] = useState<LearnLevel | null>(null);
-  const refreshLevel = useCallback(() => {
-    api.learnLevel().then((l) => {
-      setLevel(l);
-      const decision = levelUpDecision(readSeenLevel(childId), l.level);
-      writeSeenLevel(childId, decision.seen);
-      if (decision.celebrate)
-        celebrate("big", "⭐", t("hud.levelUpTitle", { level: l.level }), t("hud.levelUpSub"), "applause");
-    }).catch(() => { /* Das Level ist Beiwerk wie der Kontostand */ });
-  }, [childId, celebrate, t]);
+  // damit auch Level und Balken auf (Feier, Ansicht als Kind und Ansage: siehe `useLernLevel`).
+  const { level, ansage, refresh: refreshLevel } = useLernLevel(childId, ansicht, celebrate);
 
   const refreshWallet = useCallback(() => {
     api.wallet().then((w) => { setCoins(w.coins); setGems(w.gems); setWalletReady(true); }).catch(() => { /* Wallet ist Beiwerk */ });
@@ -220,6 +210,7 @@ function SohnShell({ childId, ansichtName }: { childId: number; ansichtName?: st
           </div>
 
           <CelebrationLayer celebration={celebration} />
+          <p role="status" className="sr-only">{ansage}</p>
           {/* Die Bestätigung einer Aktion, die ihren Bildschirm verlässt. Sie liegt hier und nicht in
               der Feier: die ist `aria-hidden` und fällt bei „Bewegung reduzieren" ganz weg (B-151). */}
           <SavedNotice />

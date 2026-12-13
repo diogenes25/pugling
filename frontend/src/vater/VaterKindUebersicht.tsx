@@ -1,5 +1,6 @@
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ListenAusfall } from "../components/ListenAusfall";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 import { api } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
 import type { ChildGlance, ChildResponse, ChildrenGlance, FeedbackEntry, LearnLevel, SubjectProgress } from "../lib/types";
@@ -145,8 +146,8 @@ function LernLevelKarte({ level, childId }: { level: ReturnType<typeof useAsync<
   return (
     <article className="card" aria-label="Lern-Level">
       <h3 className="h-section">⭐ Lern-Level</h3>
-      <ListenAusfall was="Das Lern-Level" fehler={level.error} laedt={level.loading} onRetry={level.reload} schluessel={childId} />
-      {l ? (
+      <LadenOderAusfall abfrage={level} was="Das Lern-Level" schluessel={childId} />
+      {l && inhaltBereit(level) && (
         <>
           <p style={{ fontSize: 22, margin: "4px 0" }}><strong>Level {l.level}</strong> · {l.xp} XP</p>
           <p className="sub">{l.xpIntoLevel} von {l.xpForNextLevel} XP bis Level {l.level + 1}</p>
@@ -154,7 +155,7 @@ function LernLevelKarte({ level, childId }: { level: ReturnType<typeof useAsync<
             { wert: Math.max(0, l.xpForNextLevel - l.xpIntoLevel), ton: "offen" }]} schmuck />
           <p className="sub">aus {l.correctAnswers} richtigen Antworten, {l.goalsMet} erfüllten Pflichten und {l.testsPassed} bestandenen Tests</p>
         </>
-      ) : !level.error && <p className="muted">Lade…</p>}
+      )}
     </article>
   );
 }

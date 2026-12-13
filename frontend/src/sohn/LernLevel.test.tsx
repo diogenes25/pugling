@@ -1,7 +1,8 @@
-import { render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { act, render, renderHook, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { api } from "../lib/api";
 import type { LearnLevel } from "../lib/types";
-import { LevelChip, levelSeenKey, levelUpDecision, readSeenLevel, writeSeenLevel } from "./LernLevel";
+import { LevelChip, levelSeenKey, levelUpDecision, readSeenLevel, useLernLevel, writeSeenLevel } from "./LernLevel";
 
 /*
  * B-1156: der Level-Chip der Kopfzeile und die Regel, wann ein Level gefeiert wird. Der Weg durch die App (Runde → Balken
@@ -11,7 +12,7 @@ const stand = (level: number, xpIntoLevel: number, xpForNextLevel: number): Lear
   childId: 7, xp: 0, level, xpIntoLevel, xpForNextLevel, correctAnswers: 0, goalsMet: 0, testsPassed: 0,
 });
 
-afterEach(() => localStorage.removeItem(levelSeenKey(7)));
+afterEach(() => { localStorage.removeItem(levelSeenKey(7)); vi.restoreAllMocks(); });
 
 describe("Level-Chip (B-1156, AK 3)", () => {
   // Rot, wenn der Chip das Level oder den Fortschritt im Level nicht nennt oder den Balken falsch füllt (50 von 200 = 25 %).
@@ -22,12 +23,13 @@ describe("Level-Chip (B-1156, AK 3)", () => {
     expect(screen.getByTestId("level-fill").style.width).toBe("25%");
   });
 
-  // Rot, wenn vor dem Laden ein Schein-Level (etwa „1“) dasteht, das beim Laden „aufsteigt“.
-  it("zeigt vor dem Laden kein Level", () => {
+  // Rot, wenn vor dem Laden ein Schein-Level (etwa „1“) dasteht, das beim Laden „aufsteigt“, oder ein 0-%-Füllstand, der beim
+  // Laden von null auf den Anteil wächst und nach verdienten XP aussieht (B-1885).
+  it("zeigt vor dem Laden kein Level und keinen Füllstand", () => {
     render(<LevelChip level={null} />);
     const chip = screen.getByRole("img", { name: "Lern-Level wird geladen" });
     expect(chip.textContent).not.toMatch(/\d/);
-    expect(screen.getByTestId("level-fill").style.width).toBe("0%");
+    expect(screen.queryByTestId("level-fill")).toBeNull();
   });
 });
 
@@ -60,5 +62,57 @@ describe("Level-Up-Feier einmal je Level und Gerät (B-1156, AK 4)", () => {
     expect(readSeenLevel(7)).toBe(3);
     localStorage.setItem(levelSeenKey(7), "kaputt");
     expect(readSeenLevel(7)).toBeNull();
+  });
+});
+
+describe("useLernLevel (B-1882, B-1883, B-1885)", () => {
+  const celebrate = vi.fn();
+  const mitStand = (...staende: LearnLevel[]) => {
+    const spy = vi.spyOn(api, "learnLevel");
+    staende.forEach((l) => spy.mockResolvedValueOnce(l));
+    return spy;
+  };
+  const lade = async (ansicht: boolean) => {
+    celebrate.mockClear();
+    const r = renderHook(() => useLernLevel(7, ansicht, celebrate));
+    await act(async () => { r.result.current.refresh(); });
+    return r;
+  };
+
+  // Rot, wenn die Ansicht als Kind die Feier verbraucht (Marke geschrieben) oder selbst feiert – das Kind bekäme sie nie.
+  it("feiert in der Ansicht als Kind nicht und schreibt die Marke nicht", async () => {
+    localStorage.setItem(levelSeenKey(7), "2");
+    mitStand(stand(3, 5, 300));
+    const r = await lade(true);
+    expect(r.result.current.level?.level).toBe(3);
+    expect(celebrate).not.toHaveBeenCalled();
+    expect(r.result.current.ansage).toBe("");
+    expect(readSeenLevel(7)).toBe(2);
+  });
+
+  // Rot, wenn der Aufstieg nur gefeiert, aber nicht angesagt wird: die Feier ist aria-hidden und fällt bei „Bewegung
+  // reduzieren“ weg.
+  it("sagt den Aufstieg an und feiert ihn einmal", async () => {
+    localStorage.setItem(levelSeenKey(7), "2");
+    mitStand(stand(3, 5, 300), stand(3, 9, 300));
+    const r = await lade(false);
+    expect(celebrate).toHaveBeenCalledTimes(1);
+    expect(r.result.current.ansage).toBe("Lern-Level 3!");
+    expect(readSeenLevel(7)).toBe(3);
+    await act(async () => { r.result.current.refresh(); });
+    expect(celebrate).toHaveBeenCalledTimes(1);
+  });
+
+  // Rot, wenn eine spät eintreffende ältere Antwort die jüngere überschreibt (Chip fiele auf den alten Stand zurück).
+  it("lässt eine ältere Antwort die jüngere nicht überholen", async () => {
+    let alt!: (l: LearnLevel) => void;
+    vi.spyOn(api, "learnLevel")
+      .mockReturnValueOnce(new Promise<LearnLevel>((res) => { alt = res; }))
+      .mockResolvedValueOnce(stand(4, 1, 400));
+    const r = renderHook(() => useLernLevel(7, false, celebrate));
+    await act(async () => { r.result.current.refresh(); r.result.current.refresh(); });
+    expect(r.result.current.level?.level).toBe(4);
+    await act(async () => { alt(stand(3, 1, 300)); });
+    expect(r.result.current.level?.level).toBe(4);
   });
 });

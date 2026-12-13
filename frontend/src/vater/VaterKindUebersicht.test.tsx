@@ -1,4 +1,4 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../lib/api";
@@ -86,5 +86,22 @@ describe("Kind-Hub: Lern-Level (B-1156, AK 5)", () => {
       ?.getAttribute("aria-hidden")).toBe("true");
     expect(karte.queryByRole("button")).toBeNull();
     expect(api.childLearnLevel).toHaveBeenCalledWith(2);
+  });
+
+  // B-1884. Rot, wenn die Karte während „Erneut laden“ nach einem Ausfall den Kasten verliert (Fokus fiele weg) oder „Lade…“
+  // und die alte Zahl neben den Ausfall stellt.
+  it("lässt den Ausfall stehen, während „Erneut laden“ läuft", async () => {
+    vi.spyOn(api, "childrenGlance").mockResolvedValue(blick({}));
+    vi.spyOn(api, "childLearnLevel").mockReset()
+      .mockRejectedValueOnce(new Error("Netz weg")).mockReturnValue(new Promise(() => {}));
+    await zeige();
+    const karte = within(screen.getByRole("article", { name: "Lern-Level" }));
+    expect(karte.getByRole("alert").textContent).toContain("Das Lern-Level konnten nicht geladen werden: Netz weg");
+    fireEvent.click(karte.getByRole("button", { name: "Erneut laden" }));
+    await act(async () => {});
+    expect(karte.getByRole("alert").textContent).toContain("Netz weg");
+    expect(karte.getByRole("button", { name: "Lädt…" })).toBeTruthy();
+    expect(karte.queryByText("Lade…")).toBeNull();
+    expect(karte.queryByText(/Level \d/)).toBeNull();
   });
 });
