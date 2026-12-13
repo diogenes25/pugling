@@ -29,6 +29,20 @@ der **Vokabel-Store im Übung-Anlegen** (`VaterExerciseCreate.tsx:378/539`, leer
 Nicht in B-1744 gezogen: eine andere Form (kein Kasten da, der falsch steht, sondern keiner), und je Stelle zu entscheiden, ob
 ein Kasten hingehört (eine Auswahl, die ein anderer Kasten schon deckt, braucht keinen zweiten).
 
+## Sichtung (2026-12-13, vom Vater delegiert: „nach deiner Empfehlung“)
+
+1. **Zuerst die Hauptinhalte:** Katalogsuche der Klassenarbeit (`VaterClassTests.tsx`) und Vokabel-Store im Übung-Anlegen
+   (`VaterExerciseCreate.tsx`) – dort sieht der Vater nach einem Fehler eine leere Fläche und hält sie für „nichts gefunden“.
+   Beide bekommen die Senke `LadenOderAusfall`.
+2. **Danach die Auswahlfelder** nach der Hausregel aus B-172 (Ausfall neben der Liste), aber nur, wo kein anderer Kasten
+   derselben Seite den Ausfall schon nennt – je Stelle beim Ausformulieren entscheiden, keine 41 Kästen.
+3. **Ein Wächter als Ratsche** (`useAsync`-Variable ohne `.error`/`abfrage=` in der Datei), Stand 41, darf nur sinken – damit
+   keine neue stumme Stelle dazukommt, während die alten abgebaut werden.
+
+Teil 1 kann als eigener kleiner Sprint laufen, Teil 2 und 3 danach.
+
 ## Verlauf
 
 - **2026-12-12** — angelegt im Nachtlauf c ([Protokoll](../pm-sitzung-2026-12-13-c.md)) beim Ausformulieren von B-1744; nicht gebaut.
+- **2026-12-13** — gesichtet nach Empfehlung (Vater delegiert): Reihenfolge Hauptinhalte → Auswahlfelder → Ratsche; bleibt
+  `idee` bis zum Ausformulieren gegen den Code.
