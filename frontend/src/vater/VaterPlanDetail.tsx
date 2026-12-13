@@ -9,11 +9,11 @@ import { useAsync } from "../lib/useAsync";
 import { PlanPositions } from "./PlanPositions";
 import type { ChildResponse, PlanResponse, ProgressResponse, SubjectResponse, UpdatePlanDto } from "../lib/types";
 import { ListenAusfall } from "../components/ListenAusfall";
+import { LadenOderAusfall, useInhaltBereit } from "../components/LadenOderAusfall";
 import { FieldLabel } from "../components/InfoHint";
 import { Pflicht } from "../components/Pflicht";
 import { PlanUnitSelect } from "./PlanUnitSelect";
 import { formatDate, formatDateRange } from "../lib/datum";
-import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 
 export function VaterPlanDetail() {
   const { planId } = useParams();
@@ -35,7 +35,8 @@ export function VaterPlanDetail() {
     if (await action.run(() => api.deletePlan(id))) nav("/vater");
   }
 
-  if (!inhaltBereit(plan)) return <LadenOderAusfall abfrage={plan} was="Die Angaben zum Plan" platzhalter="Lade Plan…" schluessel={id} />;
+  const planBereit = useInhaltBereit(plan, id);
+  if (!planBereit) return <LadenOderAusfall abfrage={plan} was="Die Angaben zum Plan" platzhalter="Lade Plan…" schluessel={id} />;
   if (!plan.data) return <div className="banner err">Plan nicht gefunden.</div>;
   const p = plan.data;
 

@@ -2,7 +2,7 @@ import { api } from "../lib/api";
 import { feedbackReasonLabel } from "../lib/labels";
 import { useAsync } from "../lib/useAsync";
 import type { ExerciseFeedbackSummary, FeedbackReasonCount } from "../lib/types";
-import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
+import { LadenOderAusfall, useInhaltBereit } from "../components/LadenOderAusfall";
 
 /** „Falsch übersetzt ×2 · Zu schwer ×1“ – die Gründe einer Zeile, häufigster zuerst (so liefert sie der Server). */
 export function reasonCounts(reasons: readonly FeedbackReasonCount[]): string {
@@ -15,7 +15,8 @@ export function reasonCounts(reasons: readonly FeedbackReasonCount[]): string {
  */
 export function ExerciseFeedbackPanel({ exerciseId }: { exerciseId: number }) {
   const summary = useAsync<ExerciseFeedbackSummary>(() => api.exerciseFeedbackSummary(exerciseId), [exerciseId]);
-  if (!inhaltBereit(summary)) return <LadenOderAusfall abfrage={summary} was="Die Rückmeldungen" schluessel={exerciseId} />;
+  const summaryBereit = useInhaltBereit(summary, exerciseId);
+  if (!summaryBereit) return <LadenOderAusfall abfrage={summary} was="Die Rückmeldungen" schluessel={exerciseId} />;
   const s = summary.data;
   if (!s || s.total === 0) return <p className="muted" style={{ margin: "6px 0" }}>Keine Rückmeldungen von Kindern.</p>;
   return (
