@@ -955,6 +955,26 @@ public class ExtraTrainingTests(PuglingWebAppFactory factory) : IClassFixture<Pu
         Assert.Equal(Words.Length, result.GetProperty("correct").GetInt32());
     }
 
+    // B-1520: the bonus run books on the position's progress like the mixed round; an item's hint must not leave the
+    // server with the card. Red when the card carries the hint again.
+    [Fact]
+    public async Task Karte_Der_Bonusrunde_Traegt_Keinen_Tipp()
+    {
+        var s = await SetupAsync();
+        SeedCompletedRuns(s, count: 2); // the choice form keeps an item's hint; the self-assessed one never shows it
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            foreach (var item in db.ExerciseItems.Where(i => i.ExerciseId == s.VocabId)) item.Hint = "ein Tier";
+            db.SaveChanges();
+        }
+
+        var run = await JsonAsync(await s.Child.PostAsync($"{Base(s)}/{s.VocabId}/runs", null));
+
+        Assert.Equal("Choice", run.GetProperty("form").GetString());
+        Assert.DoesNotContain("ein Tier", run.GetRawText(), StringComparison.Ordinal);
+    }
+
     // B-545 AK 5: a run from before the column (no fingerprint) is graded as before, against the current content. Red
     // when a missing fingerprint counts as "changed" (409).
     [Fact]

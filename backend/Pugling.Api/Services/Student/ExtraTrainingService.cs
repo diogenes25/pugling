@@ -483,7 +483,7 @@ public class ExtraTrainingService(PuglingDbContext db, PositionProgressService p
             var item = type.CardForStage(raw, stage);
             var f = PositionPlayService.CardFacets(exercise.ConfigJson, staged, item, type, stage, type.IsTypedStage(stage), run.Id);
             var choices = f.Choices is { } c ? c.OrderBy(_ => rng.Next()).ToList() : null;
-            return new ExtraCard(item.Index, f.Prompt, f.GapIndex, f.Hint, f.AnswerLength, f.Reveal, f.RevealAlternatives,
+            return new ExtraCard(item.Index, f.Prompt, f.GapIndex, Hint: null, f.AnswerLength, f.Reveal, f.RevealAlternatives,
                 choices, f.AudioUrl, f.Passage, f.AnyOrder, f.Decoding, f.AnswerPattern, f.LetterTiles, f.CueBox,
                 rates[raw.Index], f.DictationSpokenAnswer, f.DictationLang, PositionPlayService.KeyboardLangOf(exercise), f.SetAnswer, f.AnswerFields, f.AnswerPatterns);
         }).ToList();

@@ -75,6 +75,8 @@ public abstract class ExerciseTypeBase : IExerciseType
     /// <inheritdoc/>
     public virtual bool ChoicesShareOnePool(int stage) => false;
     /// <inheritdoc/>
+    public virtual bool HintIsMaterial(int stage) => false;
+    /// <inheritdoc/>
     public virtual int? ChoiceFallbackStage(int stage) => null;
     /// <inheritdoc/>
     public virtual IReadOnlyList<string>? CueBox(string configJson, IReadOnlyList<ContentItem> items, int stage) => null;

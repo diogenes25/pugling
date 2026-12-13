@@ -150,6 +150,13 @@ public interface IExerciseType
     bool ChoicesShareOnePool(int stage);
 
     /// <summary>
+    /// Whether the item's hint at <paramref name="stage"/> is part of the task itself (B-1540): a stage defined as
+    /// "translation + ..." shows the meaning as the material above the text, openly and free of charge, instead of as a
+    /// paid tip behind the tip button.
+    /// </summary>
+    bool HintIsMaterial(int stage);
+
+    /// <summary>
     /// The stage whose facets a card of <paramref name="stage"/> takes when <see cref="Choices"/> offers nothing for it
     /// (B-599: a choice per gap with too few distractors is played as letter boxes), or <c>null</c> - then such a card
     /// stays as it is, which on a typed stage means free text.

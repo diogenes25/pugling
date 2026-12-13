@@ -363,7 +363,8 @@ public class TippKostetTests(PuglingWebAppFactory factory) : IClassFixture<Pugli
                 rewardPoints = 15,
                 config = new { text = "The {{1}} is old.", gaps = new[] { new { index = 1, answer = "", vocabKey = key } } },
             }));
-        var (planId, positionId) = TestApi.SeedLeitnerPosition(factory, exerciseId, (int)ClozeStage.TranslationFreeText);
+        // B-1540: on "translation + ..." stages the meaning is material; the paid tip lives on the plain free-text stage.
+        var (planId, positionId) = TestApi.SeedLeitnerPosition(factory, exerciseId, (int)ClozeStage.FreeText);
         var child = await TestApi.ChildAsync(factory);
         var start = await (await child.PostAsJsonAsync(TestApi.PracticeBase(planId, positionId), new { })).Content.ReadFromJsonAsync<JsonElement>();
         var r = new Round(child, planId, positionId, start.GetProperty("id").GetInt32(), DateOnly.Parse(start.GetProperty("day").GetString()!));

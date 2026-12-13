@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/training, bereich/backend, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/training, bereich/backend, rolle/student]
 aliases: [Übersetzung als bezahlter Tipp]
-status: idee
+status: abgenommen
 prio: P2
 art: Frage
 groesse: S
@@ -11,7 +11,7 @@ vertragsbruch: nein
 quelle: docs/pm-sitzung-2026-12-04-ijkl-merge.md
 grund: ""
 ersetzt_durch: []
-wartet_auf: "Vater: Übersetzung auf „Übersetzung + …“-Stufen als Material zeigen oder als bezahlten Tipp lassen?"
+wartet_auf: ""
 ---
 
 # B-1540 · Lückentext: die Übersetzung der Stufe „Übersetzung + …“ ist jetzt ein bezahlter Tipp
@@ -38,3 +38,18 @@ Vokabel-Hinweis). **Empfehlung des Reviews:** ja.
 ## Verlauf
 
 - **2026-12-04** — angelegt aus dem Merge-Review der Nachtläufe i–l (`pugling-reviewer`, 🟡, Produktfrage).
+- **2026-12-14** — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Nachtlauf E).
+  Gegen den Code nachgeprüft: `CardFacets` gab die Speicher-Übersetzung auf allen Cloze-Stufen als `Hint`.
+
+  ## Entscheidungen
+
+  1. **Auf den Stufen „Übersetzung + …“ (Wortbank, Freitext mit Übersetzung, Kästchen, Sortieren, Auswahl) ist die
+     Übersetzung Material der Aufgabe** (`Passage`), offen und gratis. *Begründung:* die Stufe ist so definiert; ohne
+     die Bedeutung ist „The ___ is old.“ nicht lösbar, jede Karte zahlte sonst halb. *Kosten:* wer nur die Übersetzung
+     als Tipp-Preis haben wollte, bekommt sie nicht mehr; der bezahlte Tipp bleibt auf `FreeText` und beim Autor-Hinweis.
+  2. Umsetzung über `IExerciseType.HintIsMaterial(stage)` (Basis `false`, Cloze überschreibt) statt Sonderfall im
+     Frontend – der Server entscheidet, was Tipp ist.
+
+  **Gebaut, abgenommen** (keine Migration, Vertrag unverändert): `ClozePlayTests.Speicherluecke_ohne_Vorgabe_behaelt_den_Tipp`
+  (jetzt: Material, kein Tipp) und `Speicherluecke_ohne_Uebersetzungsstufe_behaelt_den_Tipp` (FreeText bleibt Tipp).
+  Rote Probe (Debug/Release): `HintIsMaterial` → `false &&` gemessen **1 von 6** der Neu-/Randtests rot (`Speicherluecke_ohne_Vorgabe_behaelt_den_Tipp`); Bestandstest `TippKostetTests.Tipp_Vor_Der_Ersten_Antwort_Legt_Die_Zeile_An` lief auf `TranslationFreeText` und fiel (404) – auf `FreeText` umgestellt (Fünfer-Zähler Sprint 1: 1).
