@@ -54,6 +54,32 @@ Widerlegbar im Rollengang: Balken bewegt sich nach einer gewerteten Runde nicht,
 
 ## Iteration 1 — umgesetzt
 
+**Backend (API-First).** `LearnLevel` (Gewichte 1/10/25, Kurve `Step·n·(n−1)/2` mit Step 100) und `LearnLevelService`
+in `Services/Shared/LearnLevelService.cs`; die richtigen Antworten und bestandenen Tests kommen aus
+`MetricsService.ValueAsync` (`CorrectReviews`, `TestsPassed`), die Pflichten als Zählung `PositionGoalRewards` je Kind.
+`GET student/me/level` (`MeController.Level`) und `GET supervisor/children/{childId}/level` (`ChildrenController.GetLevel`,
+Besitz über den Controller-weiten `ChildOwnershipFilter`). Vertrag `LearnLevelResponse` in
+`Pugling.Contracts/Student/LearnProgressDtos.cs`, Client `StudentApi.GetMyLearnLevelAsync`/`SupervisorApi.GetLearnLevelAsync`.
+
+**Frontend.** `src/sohn/LernLevel.tsx` (`LevelChip`, `levelUpDecision`, Marke `pugling.learnLevel.<childId>`); in
+`SohnApp.tsx` hängt `refreshLevel` an `refreshWallet`, der Chip steht nach dem Avatar, die Feier läuft über `celebrate("big", …,
+"applause")` ohne Münzversprechen. Kind-Hub: Karte „⭐ Lern-Level“ in `VaterKindUebersicht.tsx` (Level, XP, Rest bis zum
+nächsten Level, Herkunft der XP, Balken als Schmuck).
+
+**Vorhersage gegen Messung (Freigaben 12/13).** `FullRunTouchedActions` 371 → 373 wie vorhergesagt (ohne Zählung). Kein
+Bestandstest kippte: Vitest 2129/2129 im ersten Gesamtlauf (vorher 2121 + 8 neue), keine `unknown_field`- oder
+`OwnershipMatrix`-Zeile nötig.
+
+**Fünfer-Zähler Sprint 300:**
+1. Eigener Fund beim ersten Lauf von `LernLevelTests`: „fremder Vater“ war per `TestApi.AdultAsync(factory)` derselbe
+   Adult 1 → Test registriert jetzt einen echten fremden Vater. Behebung ändert einen Test → zählt (Freigabe 11).
+2. Eigener Fund vor der Mutanten-Probe: im Gewichte-Test ergaben „gespeichertes `Passed`“ und „nach Korrektur“ zufällig
+   dieselbe Zahl (2+1 = 2+1); Mutante B8 wäre grün geblieben. Zahlen unterscheidbar gemacht (1/2/1/1) → zählt.
+
+Die zwei Spec-Korrekturen der E2E beim ersten Schreiben (API-Abfrage vor dem Submit der UI; zweites Anmelden ohne
+`abmelden`) betrafen die noch nie grün gelaufene neue Spec selbst, keinen Befund am Increment – ohne Zählung, hier offen
+ausgewiesen. Strenger gelesen stünde der Zähler bei 4; auch dann greift die Halt-Grenze (> 5) nicht.
+
 ## Runde 2 — Re-Review / Abnahme
 
 ## Retrospektive

@@ -77,10 +77,11 @@ test("Sohn: Lern-Level steigt nach der Runde, die Feier kommt genau einmal", asy
   const letzte = positions[next];
 
   await sohnLogin(page, { id: String(childId), pin });
-  // Erstes Laden auf diesem Gerät: das Level steht, gefeiert wird nichts.
+  // Erstes Laden auf diesem Gerät: das Level steht, gefeiert wird nichts – auch nicht das Level, das das Kind schon hat.
   const chip = page.locator(".level-chip");
+  const feier = page.getByText(/^Lern-Level \d+!$/);
   await expect(chip).toHaveAttribute("aria-label", `Lern-Level 1, ${vorher.xp} von 100 XP bis zum nächsten`);
-  await expect(page.getByText("Lern-Level 2!")).toHaveCount(0);
+  await expect(feier, "erstes Laden feiert nicht").toHaveCount(0);
 
   await pfadStart(page, "test", letzte.title);
   await expect(page).toHaveURL(new RegExp(`/sohn/test/${letzte.id}$`));
@@ -99,5 +100,5 @@ test("Sohn: Lern-Level steigt nach der Runde, die Feier kommt genau einmal", asy
   await sohnLogin(page, { id: String(childId), pin });
   // Level und Feier-Entscheidung fallen in denselben Rückruf: steht das Level, wäre auch eine Feier schon da.
   await expect(chip).toHaveAttribute("aria-label", /^Lern-Level 2,/);
-  await expect(page.getByText("Lern-Level 2!")).toHaveCount(0);
+  await expect(feier, "dasselbe Level feiert nicht zweimal").toHaveCount(0);
 });
