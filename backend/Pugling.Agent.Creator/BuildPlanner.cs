@@ -71,7 +71,8 @@ public sealed record BuildOutcome(BuildRequest Request, BuildGround Ground, IRea
         if (Ground.FreeLevels.Count == 0)
             lines.Add("Nichts frei: beide Vorstufen-Stufen sind belegt. Eine belegte Stufe wird nie ersetzt oder verdoppelt.");
         else if (Request.DryRun) lines.Add("Trockenlauf – nichts geschrieben.");
-        lines.Add("Ein Mensch nimmt die Vorstufen in den Plan: Stufung an der Position einschalten (B-701). Der Agent legt nie eine Position an.");
+        lines.Add("Ein Mensch nimmt die Vorstufen in den Plan: Stufung an der Position einschalten (B-701). Der Agent legt nie eine Position an. "
+            + "Er prüft nicht, ob eine verknüpfte Übung schon Position eines Plans ist – das ist vor dem Einschalten der Stufung zu sehen.");
         return lines;
     }
 }
@@ -136,7 +137,7 @@ public sealed class BuildPlanner(CreatorApi creator, CreatorPipeline pipeline)
             throw new AgentUsageException(
                 $"Übung {targetId} ist selbst eine Vorstufe von Übung {owner}; ein Aufbau-Weg ist eine Ebene tief – nenne die Ziel-Übung {owner}.");
 
-        var unit = await creator.SearchExercisesAsync(seriesUnitId: target.SeriesUnitId, take: 200, ct: ct);
+        var unit = await creator.SearchExercisesAsync(seriesUnitId: target.SeriesUnitId, take: 500, ct: ct);
         var taken = unit.Where(e => e.BuildTargetExerciseId == targetId && e.BuildLevel is >= 1 and <= MaxLevel)
             .GroupBy(e => e.BuildLevel!.Value)
             .ToDictionary(g => g.Key, g => { var first = g.OrderBy(e => e.Id).First(); return (first.Id, first.Title); });

@@ -1,15 +1,15 @@
 ---
-tags: [typ/story, status/idee, bereich/ki-agent, rolle/creator, lerntechnik/lueckentext]
+tags: [typ/story, status/in-arbeit, bereich/ki-agent, rolle/creator, lerntechnik/lueckentext]
 aliases: [KI-Ablenker je Lücke]
-status: idee
+status: in-arbeit
 prio: P3
 art: Wunsch
-groesse: ""
-wo: ""
-migration: ""
-vertragsbruch: ""
+groesse: S
+wo: backend
+migration: nein
+vertragsbruch: nein
 quelle: B-599 Entscheidung 10 (Grill-Runde 2026-11-16)
-unverifiziert: true
+unverifiziert: false
 grund: ""
 ersetzt_durch: []
 ---
@@ -24,6 +24,22 @@ was nur eine richtige Antwort hat: Die Regelprüfung muss sicherstellen, dass ke
 Alternative der Lücke durchgeht (vgl. [B-461](B-461-lueckentext-ablenker-zaehlen-als-loesung.md)). Zu klären:
 Prompt-Form, Anzahl, Verhältnis zur gemeinsamen Bank und ob `laden.py` dasselbe Feld lernt.
 
+## Ist-Stand am Code
+
+- `ClozeDraft(Title, Text, Distractors)` kannte nur die gemeinsame Bank (`ExerciseDrafts.cs`); `Gap.Distractors` (B-599) existiert am Vertrag (`ExerciseConfigs.cs:136`), der Server begrenzt auf 4 je Lücke (`BuiltInExerciseTypes.cs:306`).
+
+## Entscheidungen
+
+*Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten.*
+
+1. **Das Modell liefert freiwillig `gapDistractors` (Lückennummer ab 1 + Wörter); C# bereinigt.** Entfernt werden: Einträge für eine Lücke, die es nicht gibt, leere und doppelte Formen, jede Form, die die Lücke selbst akzeptiert (Lösung oder Alternative, ohne Groß/Klein), und alles über 4 je Lücke. Begründung: B-460 – was nur eine Antwort hat, entscheidet C#; ein akzeptierter Ablenker würde eine richtige Antwort als falsch zeigen (B-461). Kosten: kein Verstoß, wenn das Modell sie weglässt – dann bleibt es bei den Antworten anderer Lücken. Verworfen: Reparatur-Runde bei Verstoß (kostet einen ganzen Modellaufruf für eine eindeutige Bereinigung).
+2. **Gilt nicht im Schultest (`--schultest`)**: dort tragen deutsche `CueDistractors` den Kasten. `laden.py` bleibt unverändert.
+
+## Akzeptanzkriterien
+
+1. Ein Lückentext trägt je Lücke die bereinigten Ablenker. 2. Keine Form, die die Lücke akzeptiert, steht in `Gap.Distractors`. 3. Höchstens 4 je Lücke.
+
 ## Verlauf
 
 - **2026-11-16** — angelegt aus B-599, Entscheidung 10.
+- **2026-12-14** — Nachtlauf D (Sonnet): ausformuliert, entschieden und gebaut in einem Zug (Freigabe des Nutzers, Autonomer Modus, nach Empfehlung). `ClozeGapDistractorTests` 1/1 grün. Rote Probe: Filter „Form der Lücke selbst“ entfernt → erwartet 1 rot, gemessen 1 (`Expected "isn't"`, `Actual "DOESN'T"`). Ungemessen: Grenze 4 und Entwurfs-Eintrag für fehlende Lücke (im selben Test belegt, aber ohne eigenen Mutanten).

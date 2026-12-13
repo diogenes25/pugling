@@ -20,6 +20,9 @@ public sealed class ClozeStrategy(IChatClient chat, CreatorApi creator,
     /// <summary>Fewest wrong words in the word bank - below that, the bank gives the answers away by elimination.</summary>
     public const int MinDistractors = 2;
 
+    /// <summary>Most wrong forms one gap takes - the server's bound (<c>MaxGapDistractors</c>, B-599).</summary>
+    public const int MaxGapDistractors = 4;
+
     /// <inheritdoc/>
     public override string TypeKey => "Cloze";
 
@@ -42,6 +45,9 @@ public sealed class ClozeStrategy(IChatClient chat, CreatorApi creator,
         'distractors': zwei bis vier falsche, aber plausible Wörter derselben Art. Die Lösungen gehören NICHT hinein –
         die Wortbank enthält sie von selbst. In die runde Klammer hinter einer Lücke kommt genau ein Wort (die
         Grundform), nie eine Auswahlliste.
+        'gapDistractors' (freiwillig): je Lücke bis zu vier ähnliche, aber falsche Formen derselben Lösung, mit der
+        Nummer der Lücke ab 1 – zu [doesn't] (does) etwa "don't", "isn't", "does". Nie die Lösung selbst oder eine
+        ebenso richtige Schreibweise.
         """;
 
     // B-524: the school's format - single sentences, a word of the unit's list per gap, German distractors.
@@ -69,11 +75,37 @@ public sealed class ClozeStrategy(IChatClient chat, CreatorApi creator,
         // as correct, cannot arise here: accepted spellings come only from inside a bracket.
         var accepted = ClozeMarkup.Parse(text).Gaps.SelectMany(g => g.Alternatives.Prepend(g.Answer))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var gaps = ClozeMarkup.Parse(text).Gaps;
         return draft with
         {
             Text = text,
             Distractors = draft.Distractors?.Where(d => d is null || !accepted.Contains(d.Trim())).ToList(),
+            GapDistractors = CleanGapDistractors(draft.GapDistractors, gaps),
         };
+    }
+
+    /// <summary>
+    /// The per-gap wrong forms (B-601), cleaned the way the bank's are: what has one right outcome is decided here, not sent
+    /// back. An entry for a gap the text lacks, a blank or repeated form, and any form the gap itself accepts (answer or
+    /// alternative, case-insensitive - B-461's rule) are dropped, and a gap keeps at most <see cref="MaxGapDistractors"/>.
+    /// </summary>
+    private static List<ClozeGapDistractors>? CleanGapDistractors(List<ClozeGapDistractors>? entries,
+        IReadOnlyList<ClozeMarkupGap> gaps)
+    {
+        if (entries is null) return null;
+        var cleaned = new List<ClozeGapDistractors>();
+        foreach (var group in entries.Where(e => e is not null && e.Gap >= 1 && e.Gap <= gaps.Count).GroupBy(e => e.Gap))
+        {
+            var gap = gaps[group.Key - 1];
+            var own = gap.Alternatives.Prepend(gap.Answer).Select(a => a.Trim()).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var words = group.SelectMany(e => e.Words ?? [])
+                .Where(w => !string.IsNullOrWhiteSpace(w)).Select(w => w.Trim())
+                .Where(w => !own.Contains(w))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Take(MaxGapDistractors).ToList();
+            if (words.Count > 0) cleaned.Add(new ClozeGapDistractors(group.Key, words));
+        }
+        return cleaned;
     }
 
     /// <inheritdoc/>
@@ -182,7 +214,8 @@ public sealed class ClozeStrategy(IChatClient chat, CreatorApi creator,
         var config = new ClozeConfig
         {
             Text = parsed.Text.Trim(),
-            Gaps = [.. parsed.Gaps.Select((g, i) => new Gap(i + 1, g.Answer, g.Alternatives.Count > 0 ? [.. g.Alternatives] : null))],
+            Gaps = [.. parsed.Gaps.Select((g, i) => new Gap(i + 1, g.Answer, g.Alternatives.Count > 0 ? [.. g.Alternatives] : null,
+                Distractors: draft.GapDistractors?.FirstOrDefault(d => d.Gap == i + 1)?.Words))],
             // Sorted, not in text order: a bank listing the answers first, gap by gap, would be the answer key.
             WordBank = [.. parsed.Gaps.Select(g => g.Answer).Concat(Clean(draft.Distractors))
                 .Distinct(StringComparer.OrdinalIgnoreCase)

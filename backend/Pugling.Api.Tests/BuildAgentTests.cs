@@ -115,6 +115,30 @@ public class BuildAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pugli
         Assert.Null((await DetailAsync(third)).BuildTargetExerciseId);
     }
 
+    /// <summary>
+    /// The PUT of <c>--existing</c> is a full representation: an exercise with every metadata field set keeps all of them.
+    /// Red when <c>LinkAsync</c> drops one (the positional payload defaults a forgotten field to null and the PUT wipes it).
+    /// </summary>
+    [Fact]
+    public async Task Existing_Behaelt_Alle_Metadaten_Der_Verknuepften_Uebung()
+    {
+        var (_, seriesId, unitA, _) = await FreshSeriesAsync();
+        var target = await GrammarAsync(seriesId, unitA);
+        var created = await Creator.CreateExerciseAsync(seriesId, unitA, "cloze", new ExercisePayload<ClozeConfig>("Voll", 3, 17,
+            new ClozeConfig { Text = "He {{1}} a dog.", Gaps = [new Gap(1, "has", ["owns"], Distractors: ["have"])], WordBank = ["has", "have"] },
+            GradeMin: 5, GradeMax: 7, SchoolTypes: SchoolTypes.Gymnasium, Source: "Quelle X", Description: "Beschreibung",
+            DefaultUseLeitner: true, DefaultRequireTypedTest: true, DefaultItemCount: 4, ExecutePublic: false, BookPages: "42"));
+        var before = await DetailAsync(created.Id);
+
+        await OfflinePlanner().LinkExistingAsync(new BuildRequest(target, true, false), default);
+
+        var after = await DetailAsync(created.Id);
+        Assert.Equal(1, after.BuildLevel);
+        // Lists compare by reference in a record: compare the serialized forms, equal apart from the two build fields.
+        Assert.Equal(System.Text.Json.JsonSerializer.Serialize(before with { BuildLevel = 1, BuildTargetExerciseId = target }),
+            System.Text.Json.JsonSerializer.Serialize(after));
+    }
+
     /// <summary>AK 3. Red when a dry run writes the link.</summary>
     [Fact]
     public async Task DryRun_Schreibt_Nichts()
