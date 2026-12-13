@@ -1,19 +1,19 @@
 ---
-tags: [typ/story, status/idee, bereich/turmspiel, rolle/student]
+tags: [typ/story, status/in-arbeit, bereich/turmspiel, rolle/student]
 aliases: []
-status: idee
+status: in-arbeit
 prio: P3
 art: Defekt
-groesse: ""
+groesse: XS
 wo: game
-migration: ""
-vertragsbruch: ""
+migration: nein
+vertragsbruch: nein
 quelle: Nachtlauf d 2026-12-13 (docs/pm-sitzung-2026-12-13-d.md), Rollengang Sprint 240
-unverifiziert: true
+unverifiziert: false
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
-wartet_auf: ""
+wartet_auf: "Review-Agent über den Sprint-Diff"
 ---
 
 # B-1814 · Turmspiel: `smoke_export.sh` hängt, wenn der Export einen adb-Server startet
@@ -29,3 +29,29 @@ Paket. Bewusst nicht in Sprint 240: dessen Ziel (Smokes zählen Engine-Fehler) i
 ## Verlauf
 
 - **2026-12-12** — angelegt im Nachtlauf d.
+
+## Ist-Stand am Code
+
+- `game/tests/smoke_export.sh:19` (vorher): `"$GODOT" --export-pack … > export.log 2>&1` läuft im Vordergrund; kehrt der
+  Konsolen-Starter nicht zurück, steht das Skript, obwohl `game.pck` längst geschrieben ist (Prüfung auf die Datei erst danach).
+
+## Entscheidungen
+
+1. **Das Paket ist das Ergebnis, nicht der Rückkehrcode des Starters.** Der Export läuft im Hintergrund, das Skript wartet
+   bis zu 300 s (`EXPORT_WAIT_SECONDS`) und gilt ihn als fertig, sobald die Größe von `game.pck` 5 s stillsteht – dann endet
+   nur der **eigene** Exportprozess (`kill $!`), nie der adb-Server (er kann ein Gerät bedienen). *Kosten:* ein Export, der
+   länger als 5 s nichts schreibt und danach weiterschreibt, würde als fertig gelten (Godot schreibt das Paket in einem Zug;
+   die folgenden Smokes würden ein halbes Paket sofort entlarven).
+
+## Akzeptanzkriterien
+
+1. Hängt der Konsolen-Starter nach dem Schreiben des Pakets, läuft das Skript trotzdem in Sekunden weiter.
+2. Ein fehlendes Paket meldet weiter „export failed".
+
+## Verlauf
+
+- **2026-12-14** (Nachtlauf A) — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Auftrag der Eltern-Sitzung `local_152e7a32…`, im Dialog des Nutzers am 2026-12-14 erteilt; Spur A, `art: Defekt` ist ohnehin autonom grillbar, Freigabe 1). Direkt bis `geschaetzt` gezogen (XS, `wo: game`, keine Migration).
+- **2026-12-14** — Rote Probe mit Stand-in für den Godot-Starter (schreibt das Paket, schläft dann 120 s): altes Skript
+  nach 30 s noch hängend (`timeout` Exit 124, erwartet 124), neues Skript fertig nach 11 s (erwartet < 30). Der echte
+  Hänger war nicht erneut herstellbar (er trat einmal auf, 2026-12-12); belegt ist der Mechanismus am Stand-in, nicht am echten adb.
+- **2026-12-14** — Rollengang: kein Spielverhalten betroffen (Testwerkzeug); Ersatz = der Stand-in-Lauf oben. Review: frischer Review-Agent über den Diff (beschriftet, kein Spezial-Agent für `game/`), siehe Sprintabschluss im Protokoll.

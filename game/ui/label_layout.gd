@@ -13,6 +13,9 @@ const REACH: float = 300.0
 ## The air kept between two signs.
 const GAP: float = 3.0
 
+## The ways a sign moves, in the order they are tried at the same distance.
+const WAYS: Array[Vector2] = [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]
+
 var _screen: Rect2
 var _taken: Array[Rect2] = []
 # Whether the rect at the same index is a sign (placed) rather than blocked.
@@ -40,11 +43,19 @@ func place(rect: Rect2) -> Rect2:
 	var shift := 0.0
 	while _collides(spot) and shift < REACH:
 		shift += STEP
-		for way: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+		var any_on_screen := false
+		for way: Vector2 in WAYS:
 			var moved := Rect2(start.position + way * shift, start.size)
-			if not _collides(moved) and _on_screen(moved):
+			# The cheap screen test first: only a spot on the screen is worth checking against every taken rect.
+			if not _on_screen(moved):
+				continue
+			any_on_screen = true
+			if not _collides(moved):
 				spot = moved
 				break
+		# Every way has left the screen and none comes back: further tries would only cost frame time.
+		if not any_on_screen:
+			break
 	_taken.append(spot)
 	_signs.append(true)
 	return spot
