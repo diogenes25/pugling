@@ -1,13 +1,13 @@
 ---
-tags: [typ/story, status/gegrillt, bereich/klassenarbeit, rolle/supervisor]
+tags: [typ/story, status/geschaetzt, bereich/klassenarbeit, rolle/supervisor]
 aliases: [Notenschlüssel je Klassenarbeit]
-status: gegrillt
+status: geschaetzt
 prio: P3
 art: Wunsch
-groesse: ""
-wo: ""
-migration: ""
-vertragsbruch: ""
+groesse: M
+wo: beides
+migration: ja
+vertragsbruch: nein
 quelle: B-249
 grund: ""
 ersetzt_durch: []
@@ -51,8 +51,40 @@ Ein am Vater-Formular gesetzter Schlüssel ändert die Prognose-Note der
 Probe dieser Arbeit (`GradeKey.ShareToGrade` mit dem Schlüssel der Arbeit statt `Grading:Thresholds`); ein ungültiger
 Schlüssel (nicht fünf streng fallende Grenzen) → 400; die Notenstufe (B-682) bleibt beim Default.
 
+## Schätzung
+
+**Größe: M** — Schema, Schreibweg mit Prüfung, ein Leser an zwei Stellen, Vater-Formular.
+
+**Risiken**
+
+- *Migration (echte DB):* eine nullbare Spalte an `Klassenarbeit` (`Models/KlassenarbeitEntities.cs`), `null` = Default
+  – vorhandene Zeilen bleiben unberührt. Als JSON-Liste braucht sie einen `ValueComparer` (Tor G7); fünf einzelne
+  `decimal?`-Spalten wären die Alternative ohne JSON. Kette nur verlängern, an der Kopie der echten DB proben.
+- *Prüfung an einer Stelle:* `GradeKey.IsValid` gibt es schon (`Program.cs:187` prüft damit die Konfiguration) – derselbe
+  Prüfer für die Eingabe, ungültig → 400 mit eigenem Code (Guard-Checkliste: `GERMAN_PROBLEM_TEXT`).
+- *PATCH-Semantik:* `UpdateClassTestDto` ist teilweise; „zurück auf Standard“ braucht ein eigenes Signal (Muster
+  `ClearGrade`), sonst ist `null` = „nicht ändern“ nicht von „löschen“ zu trennen.
+- *Senke für den Schlüssel:* jede Probe-Note entsteht in `ProbeService.GradeOf` (`:251`, Ergebnis, Übersicht) – dort
+  den Schlüssel der Arbeit statt `grading.Value.Thresholds` lesen; `SubjectLevelService` bleibt beim Default (B-682
+  Entscheidung 2). Mit B-1752 liest auch die Vater-Liste über dieselbe Stelle.
+- *Reihenfolge zu B-1752:* unabhängig baubar; wer zuerst kommt, legt die geteilte Note-Stelle fest.
+
+**Angriffsplan**
+
+1. Backend: Spalte + Migration; `UpdateClassTestDto` + Schlüssel/`ResetGradeKey`; Prüfung über `GradeKey.IsValid`;
+   `KlassenarbeitResponse` trägt den wirksamen Schlüssel (und ob er der Default ist) fürs Formular.
+2. `ProbeService.GradeOf` liest den Schlüssel der Arbeit.
+3. Integrationstests: eigener Schlüssel ändert die Prognose einer schon geschriebenen Probe (rückwirkend);
+   ungültig (nicht fünf, nicht streng fallend) → 400; Zurücksetzen → Default; `SubjectLevelService` unverändert.
+4. Frontend: im Detail der Arbeit (`VaterClassTests.tsx`, `ClassTestDetail`) fünf Zahlenfelder, vorbefüllt, „Standard
+   wiederherstellen“, ein Speichern (B-534).
+
+**Testweg:** Integrationstests wie oben; `SchemaGuardTests` (Drift, G7); Vitest fürs Formular; Migration an einer Kopie
+der echten DB proben (`kopie-server.sh`), Rollengang dort am Vater-Formular.
+
 ## Verlauf
 
 - **2026-12-12** — angelegt beim Teilen von B-249 (Nachtlauf Spur c). Nicht geschätzt: beide Punkte sind Formfragen, die
   B-249 nicht hergibt; Reihenfolge nach B-1750.
 - **2026-12-13** — Vater hat die Fragen delegiert („nach deinen eigenen Empfehlungen“, Nachfrage zum Abschluss von Nachtlauf b, [Protokoll](../pm-sitzung-2026-12-13-b.md)); Entscheidungen oben, `wartet_auf` geräumt → gegrillt.
+- **2026-12-13** — geschätzt (Nachfrage nach Nachtlauf b, „Ja, schätzen“), gegen den Code gelesen.

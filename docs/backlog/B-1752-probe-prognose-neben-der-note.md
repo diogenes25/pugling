@@ -1,13 +1,13 @@
 ---
-tags: [typ/story, status/gegrillt, bereich/klassenarbeit, bereich/auswertung, rolle/supervisor]
+tags: [typ/story, status/geschaetzt, bereich/klassenarbeit, bereich/auswertung, rolle/supervisor]
 aliases: [Probe-Prognose beim Vater]
-status: gegrillt
+status: geschaetzt
 prio: P2
 art: Wunsch
-groesse: ""
-wo: ""
-migration: ""
-vertragsbruch: ""
+groesse: S
+wo: beides
+migration: nein
+vertragsbruch: nein
 quelle: B-249
 grund: ""
 ersetzt_durch: []
@@ -61,8 +61,40 @@ ignorieren kann.
 2. Arbeit ohne gewertete Probe: die Zelle zeigt wie bisher die Stufen-Prognose; keine Sechs, kein Strich als Note.
 3. Eine nur begonnene, nicht abgegebene Runde ändert die Zelle nicht.
 
+## Schätzung
+
+**Größe: S** — eine Leseabfrage, zwei Antwortfelder, eine Zelle.
+
+**Risiken**
+
+- *Quelle der Wahrheit:* die Tageszeilen baut heute `ProbeService` für `GET …/probes` (`ProbeDayForecast`,
+  `backend/Pugling.Contracts/Student/ProbeDtos.cs:44`). Die Vater-Liste darf dieselbe Regel („erste gewertete Runde des
+  Tages“, „nicht abgegeben zählt nicht“) **nicht nachbauen** – eine geteilte Abfrage in `ProbeService`, die beide nutzen.
+- *Liste ohne N+1:* `KlassenarbeitenController.MapAllAsync` (`Controllers/Supervisor/KlassenarbeitenController.cs:44`)
+  holt die Zusatzwerte schon gebündelt; die Probe-Prognose muss als **eine** Abfrage für alle Zeilen der Seite kommen
+  (Zähltest wie `ProbeBereitschaftMessungTests`).
+- *Notenschlüssel:* kommt B-1753 danach, liest die Prognose den Schlüssel der Arbeit – darum die Note über dieselbe
+  private Stelle (`ProbeService.GradeOf`) rechnen, nicht in der Liste.
+- *Neue Pflichtfelder* an `KlassenarbeitResponse` brechen TS-Fixtures dieses Typs (Retro Sprint 220): vorher greppen und
+  im Brief als vorhergesagte Zeilen nennen. Wo `KlassenarbeitResponse` sonst steht (`RepeatResponse.Sources`,
+  `KlassenarbeitDetail`), füllt derselbe Mapper.
+
+**Angriffsplan**
+
+1. Backend: `ProbeService.LatestForecastsAsync(classTestIds)` → je Arbeit (Note des jüngsten Probetags, Zahl der
+   Probetage); `KlassenarbeitResponse` + `int? ProbeForecastGrade`, `int ProbeDays` (ohne Default), gefüllt in
+   `MapAllAsync`/`MapAsync`.
+2. Integrationstests in `ProbeKlausurTests` (oder eigener Datei): drei Probetage → jüngster; nur offene Runde → null/0;
+   zweite Runde desselben Tages zählt nicht; Zähltest 1 vs. 10 Arbeiten.
+3. Frontend: `PrognoseZelle` (`frontend/src/vater/VaterClassTests.tsx:194`) zeigt mit Probe „Probe: Note N · aus K
+   Proben“ statt der Stufe, Abstand zur echten Note wie bisher; ohne Probe unverändert.
+
+**Testweg:** Integrationstests wie oben; Vitest für `PrognoseZelle` (AK 1–3); Rollengang am Kopie-Server: echte
+Klassenarbeiten der Söhne mit Proben ansehen (es gibt seit B-1750 echte Runden).
+
 ## Verlauf
 
 - **2026-12-12** — angelegt beim Teilen von B-249 (Nachtlauf Spur c). Nicht geschätzt: Punkt 1 ist eine Entscheidung, die
   B-249 nicht hergibt (Freigabe 9 → anhalten). `wartet_auf: Vater`.
 - **2026-12-13** — Vater hat die Fragen delegiert („nach deinen eigenen Empfehlungen“, Nachfrage zum Abschluss von Nachtlauf b, [Protokoll](../pm-sitzung-2026-12-13-b.md)); Entscheidungen oben, `wartet_auf` geräumt → gegrillt.
+- **2026-12-13** — geschätzt (Nachfrage nach Nachtlauf b, „Ja, schätzen“), gegen den Code gelesen.
