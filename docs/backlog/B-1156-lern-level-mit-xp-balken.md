@@ -10,6 +10,7 @@ migration: nein
 vertragsbruch: nein
 quelle: docs/blox-fruits-motivationsplan.md#a-hoher-hebel-überschaubarer-aufwand-zuerst
 grund: ""
+wartet_auf: "B-1882 bis B-1885 behoben oder vom Vater nachrangig gestellt"
 ersetzt_durch: []
 ---
 
@@ -159,3 +160,17 @@ Delegation des Nutzers im Dialog am 2026-12-12 (wörtlich in [B-1564](B-1564-lue
   - 🟢 bekannt, dokumentiert: eine erfüllte Pflicht mit `PointsGoalMet = 0` schreibt keine `PositionGoalReward`
     (`PositionProgressService.cs:959`) und bringt darum keine 10 XP; die Ansicht als Kind (B-1442) zählt nicht (globale
     Abfragefilter, nicht eigens getestet).
+- **2026-12-13** — `frontend-reviewer`: 🔴1 die Kopfzeile lief mit dem Level-Chip auf 375 px seitlich über (gemessen mit
+  Playwright an `index.css`: Dokumentbreite 436–454 px je Schrift und Münzstand; ohne Chip 375–386). Behoben in
+  `frontend/src/index.css` (`.sohn-hud` umbricht, unter 420 px dichtere Chips): 360/375/393 px ohne Überlauf, bei üblichem
+  Münzstand eine Zeile. Beleg: `frontend/e2e/lern-level.spec.ts:110` (Dokumentbreite ≤ 375). Rote Probe: ohne die CSS-Zeilen
+  402 > 375 an genau dieser Zeile, mit ihnen 1 passed (2.4m). **Zähler 5.**
+  - 🟡2–🟡5 bewusst **nicht** behoben, als Defekte angelegt: jede weitere Code-Behebung risse die Grenze von Freigabe 3
+    (> 5) und beendete den ganzen Lauf. [B-1882](B-1882-ansicht-als-kind-verbraucht-level-feier.md) Ansicht als Kind
+    verbraucht die Feier, [B-1883](B-1883-level-aufstieg-ohne-ansage.md) Aufstieg ohne Ansage,
+    [B-1884](B-1884-lern-level-karte-laden-oder-ausfall.md) Kind-Hub-Karte ohne `LadenOderAusfall`,
+    [B-1885](B-1885-level-balken-waechst-beim-laden-von-null.md) Balken wächst beim Laden von 0 %; die 🟢 6–8 stehen in
+    B-1885.
+- **2026-12-13** — **angehalten, bleibt `in-arbeit`**: alle AK sind belegt (Tabelle oben, E2E grün), aber vier 🟡 des
+  Frontend-Reviews sind offen (B-1882–B-1885), davon zwei sichtbar für Kind bzw. Vater (B-1882, B-1883). Abnahme erst,
+  wenn sie behoben sind oder der Vater sie ausdrücklich nachrangig stellt; dazu die Fragen B-1880 und B-1881.

@@ -102,4 +102,10 @@ test("Sohn: Lern-Level steigt nach der Runde, die Feier kommt genau einmal", asy
   // Level und Feier-Entscheidung fallen in denselben Rückruf: steht das Level, wäre auch eine Feier schon da.
   await expect(chip).toHaveAttribute("aria-label", /^Lern-Level 2,/);
   expect(await feier.count(), "dasselbe Level feiert nicht zweimal").toBe(0);
+
+  // Der Level-Chip macht die Kopfzeile breiter: auf einem 375-px-Handy darf sie nicht seitlich �berlaufen (Review B-1156).
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(chip).toBeVisible();
+  const breite = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(breite, "Kopfzeile passt in 375 px").toBeLessThanOrEqual(375);
 });
