@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/gamification, bereich/frontend, rolle/student]
+tags: [typ/story, status/gegrillt, bereich/gamification, bereich/frontend, rolle/student]
 aliases: [Münz-Tagessumme, „+1“ bündeln]
-status: idee
+status: gegrillt
 prio: P2
 art: Wunsch
 groesse: ""
@@ -29,3 +29,16 @@ sehen, ist eine Folge einzelner „+1“ (die häufigste Buchung, Selbsteinschä
 ## Nicht hier
 
 Sätze anheben, Zufallsbeträge (B-779), Shop-Preise.
+
+## Entscheidungen
+
+Entscheidet wie der Vater (Autonomer Modus), nach Empfehlung des Agenten:
+
+1. **Die Söhne vorher zu fragen entfällt als Bedingung** (der Vater hat die Richtung schon gewählt: „das Gefühl, nicht die Menge“); die Antwort würde nur die Reihenfolge ändern. *Kosten:* wir bauen ohne zu wissen, wo es sich nach wenig anfühlte – darum zuerst die billigste Sicht, die sich leicht wieder ändern lässt.
+2. **Reihenfolge:** (a) Tagessumme „heute +N 🪙“ auf der Sohn-Startseite und am Rundenende (Summe der verdienten Münzen des Lerntags, wie `ChildDay.CoinsToday`, B-954), (b) erst danach „+1“ bündeln. *Kosten:* (a) allein ändert noch nicht, was beim Üben aufleuchtet.
+3. **Quelle der Summe:** `CoinsToday` an die Antwort des Sohn-`today` hängen (das Vater-Gegenstück liefert sie schon); keine zweite Rechnung im Frontend.
+4. **Bündeln:** Beträge unter 3 Münzen werden in einer Runde gesammelt gutgeschrieben und einmal am Rundenende gezeigt; die Buchung selbst bleibt je Antwort (Ledger unverändert). *Kosten:* das einzelne „+1“ fehlt beim Üben – das ist der Zweck.
+5. **Nicht in dieser Spur gebaut:** die Änderung berührt Sohn-Web (`SohnHome`, `SohnPractice`) und `TodayResponse`, die andere Spuren dieser Runde anfassen; Bau nach dem Merge.
+
+## Verlauf
+- **2026-12-14** (Nachtlauf 3/a) — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Entscheidungen 1–5, Status `gegrillt` (am Code: die Sohn-Antwort `today` trägt noch kein `coinsToday`, `bonus.coinsToday` zeigt nur den Bonus-Deckel). Nicht gebaut: Sohn-Web wird von anderen Spuren dieser Runde geändert.
