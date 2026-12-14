@@ -93,6 +93,7 @@ export const PERSPECTIVES: Perspective[] = [
       { to: "/vater/katalog", label: "🗂️ Katalog" },
       { to: "/vater/lehrwerke", label: "📕 Lehrwerke" },
       { to: "/vater/fachlehrer", label: "🎓 Fachlehrer" },
+      { to: "/vater/klassen", label: "🏫 Klassen" },
       { to: "/vater/media", label: "🖼️ Bilder" },
     ],
   },

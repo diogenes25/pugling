@@ -294,6 +294,9 @@ public class SchemaGuardTests
             ["Klassenarbeit.SubjectId"] = DeleteBehavior.SetNull, // -> Subject
             ["KlassenarbeitExercise.ExerciseId"] = DeleteBehavior.Cascade, // -> Exercise
             ["KlassenarbeitExercise.KlassenarbeitId"] = DeleteBehavior.Cascade, // -> Klassenarbeit
+            ["KlassenarbeitFehler.ExerciseId"] = DeleteBehavior.SetNull, // -> Exercise (the text stays)
+            ["KlassenarbeitFehler.KlassenarbeitId"] = DeleteBehavior.Cascade, // -> Klassenarbeit
+            ["KlassenarbeitScan.KlassenarbeitId"] = DeleteBehavior.Cascade, // -> Klassenarbeit (files removed by the service)
             ["KlassenarbeitTag.KlassenarbeitId"] = DeleteBehavior.Cascade, // -> Klassenarbeit
             ["KlassenarbeitTag.TagId"] = DeleteBehavior.Cascade, // -> Tag
             ["LadderAward.ChildId"] = DeleteBehavior.Cascade, // -> Child (the rung belongs to the child, B-221)

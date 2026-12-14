@@ -200,7 +200,8 @@ public class ConventionGuardTests
     // the school bounds by itself; nothing is stored that a page could cut.
     // 39 since B-1159: the towers of a tower-game run - exactly TowerGameService.TowerSlots rows, fixed by the field.
     // 40 since B-221: the child's award ladder - one row per ProgressMetric value, fixed by the enum.
-    private const int UnpaginatedArrayGetCount = 40;
+    // 41 since B-3202: the scanned pages of one class test - at most ClassTestScanService.MaxPagesPerTest by design.
+    private const int UnpaginatedArrayGetCount = 41;
 
     [Fact]
     public void Unpaginierte_Array_GETs_Sind_Gepinnt()

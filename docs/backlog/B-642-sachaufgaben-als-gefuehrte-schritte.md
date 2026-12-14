@@ -26,3 +26,4 @@ Sachzusammenhang Sinn?“ (die −77 Jahre im Picasso-Rätsel, die negative Kant
 
 - **2026-11-17** — angelegt (Quelle: Konzept „Mathe in die App" aus dem Chat, Lambacher Schweizer 9, Kapitel IV).
 - **2026-12-14** — Nachtlauf 2/D (Sonnet): nachgeprüft, nicht gebaut. Neuer Übungstyp mit geführten Schritten (Ansatz wählen, Ergebnis, Rückschau) = faktisch XL und von B-640 abhängig; eigener Typ nach `/neuer-uebungstyp`. Zu teilen vor dem Schätzen.
+- **2026-12-14** — Nachtlauf 3/d: erneut nachgeprüft, nicht gebaut; Befund aus 2/D gilt (XL, neuer Übungstyp, hängt an B-640).

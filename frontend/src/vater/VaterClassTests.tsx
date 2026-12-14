@@ -15,6 +15,7 @@ import { PAGE_SIZE, Pager, TruncationHint } from "../components/ListControls";
 import { formatDate, heuteImLerntag } from "../lib/datum";
 import { NICHT_ZUWEISBAR_GRUND } from "./wizardSearch";
 import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
+import { KlausurKorrektur } from "./KlausurKorrektur";
 
 const STATUS_LABEL: Record<KlassenarbeitStatus, string> = {
   Planned: "geplant", Written: "geschrieben", Cancelled: "entfällt",
@@ -483,6 +484,8 @@ function ClassTestDetail({ id, subjectId, onChanged }:
               )}
             </>
           )}
+
+          <KlausurKorrektur classTestId={id} />
 
           <StatusBanner message={action.message} />
         </>

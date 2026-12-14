@@ -9,7 +9,7 @@ import type {
   CreateAdultDto, AdultResponse, UpdateAdultDto,
   ExerciseDetail, ExercisePreviewAnswer, ExercisePreviewData, ExercisePreviewResult, ExerciseTypeManifest,
   CreateChildTagDto, ExerciseWriteResult,
-  ExerciseSearchParams, ExerciseSharing, ExerciseSummary, MeResponse, TeacherAccount, CreateTeacherDto, UpdateMyAccountDto, ExerciseUsage, KlassenarbeitDetail, KlassenarbeitPractice, KlassenarbeitRepeat,
+  ExerciseSearchParams, ExerciseSharing, ExerciseSummary, MeResponse, TeacherAccount, CreateTeacherDto, UpdateMyAccountDto, ExerciseUsage, KlassenarbeitDetail, KlassenarbeitScan, KlassenarbeitFehler, SchulKlasse, KlassenMitgliedschaft, CreateKlassenarbeitFehlerDto, KlassenarbeitPractice, KlassenarbeitRepeat,
   KlassenarbeitResponse, KlassenarbeitStatus, LoginResponse, MissionDef, UpdateMissionDto, MissionStatus, PlanResponse,
   ChildrenDashboard, ChildrenGlance, ChildrenOverview, OverviewGranularity, CreatePositionDto, CreateReviewFromWordsDto, PositionResponse, PositionReport, UpdatePositionDto, OverviewResponse, PositionSession, PracticeCard, HintResponse,
   ProgressResponse, ReviewInput, ReviewOutcome, TodayResponse, ProgressCurveResponse, QueueResponse, UpcomingClassTest, ClassTestReadiness, DayPreview,
@@ -197,6 +197,8 @@ const GERMAN_PROBLEM_TEXT: Record<string, string> = {
   homework_not_submitted: "Zu dieser Hausaufgabe liegt keine neue Abgabe vor – annehmen geht erst, wenn das Kind (wieder) abgegeben hat.",
   media_not_an_image: "Die Datei ist kein lesbares Bild.",
   media_upload_too_large: "Die Datei ist zu groß (höchstens 10 MB).",
+  class_test_scan_limit: "Höchstens zehn Seiten je Klassenarbeit (fünf je Upload) – lösche erst eine Seite.",
+  class_test_scan_deleted: "Die Seite ist gelöscht – Pugling löscht Klausur-Scans 90 Tage nach dem Hochladen.",
   homework_photo_deleted: "Das Foto ist gelöscht – Pugling löscht Abgabe-Fotos 30 Tage nach der Annahme.",
   homework_photo_limit: "Höchstens fünf Fotos je Abgabe, bis die Abgabe angenommen oder zurückgegeben ist.",
   // Schulzugang (B-654): jede Meldung nennt, was der Vater am Zugang selbst richten kann.
@@ -1175,6 +1177,29 @@ export const api = {
   updateClassTest: (id: number, dto: UpdateKlassenarbeitDto) =>
     http<KlassenarbeitResponse>(`${V1}/supervisor/class-tests/${id}`, "PATCH", dto),
   deleteClassTest: (id: number) => http<void>(`${V1}/supervisor/class-tests/${id}`, "DELETE"),
+  // Lehrer-Klassen (B-1760, B-3300): der Lehrer legt an und gibt den Code weiter, der Vater löst ihn für sein Kind ein.
+  myClasses: () => http<SchulKlasse[]>(`${V1}/creator/classes`),
+  createClass: (name: string) => http<SchulKlasse>(`${V1}/creator/classes`, "POST", { name }),
+  renewClassCode: (classId: number) => http<SchulKlasse>(`${V1}/creator/classes/${classId}/join-code`, "POST"),
+  deleteClass: (classId: number) => http<void>(`${V1}/creator/classes/${classId}`, "DELETE"),
+  childClassMemberships: (childId: number) => http<KlassenMitgliedschaft[]>(`${V1}/supervisor/children/${childId}/class-memberships`),
+  joinClass: (childId: number, joinCode: string, alias: string) =>
+    http<KlassenMitgliedschaft>(`${V1}/supervisor/children/${childId}/class-memberships`, "POST", { joinCode, alias }),
+  leaveClass: (childId: number, membershipId: number) =>
+    http<void>(`${V1}/supervisor/children/${childId}/class-memberships/${membershipId}`, "DELETE"),
+  // Korrigierte Arbeit (B-3202/B-3203): Seiten (höchstens fünf je Upload, zehn je Arbeit) und Fehlerliste.
+  classTestScans: (id: number) => http<KlassenarbeitScan[]>(`${V1}/supervisor/class-tests/${id}/scans`),
+  addClassTestScans: (id: number, pages: readonly File[]) => {
+    const form = new FormData();
+    for (const page of pages) form.append("pages", page);
+    return httpForm<KlassenarbeitScan[]>(`${V1}/supervisor/class-tests/${id}/scans`, form);
+  },
+  classTestScanImage: (id: number, scanId: number) => httpObjectUrl(`${V1}/supervisor/class-tests/${id}/scans/${scanId}`),
+  deleteClassTestScan: (id: number, scanId: number) => http<void>(`${V1}/supervisor/class-tests/${id}/scans/${scanId}`, "DELETE"),
+  classTestErrors: (id: number) => http<KlassenarbeitFehler[]>(`${V1}/supervisor/class-tests/${id}/errors?take=100`),
+  addClassTestError: (id: number, dto: CreateKlassenarbeitFehlerDto) =>
+    http<KlassenarbeitFehler>(`${V1}/supervisor/class-tests/${id}/errors`, "POST", dto),
+  deleteClassTestError: (id: number, errorId: number) => http<void>(`${V1}/supervisor/class-tests/${id}/errors/${errorId}`, "DELETE"),
   assignClassTestExercises: (id: number, exerciseIds: number[]) =>
     http<KlassenarbeitDetail>(`${V1}/supervisor/class-tests/${id}/exercises`, "POST", { exerciseIds }),
   unassignClassTestExercise: (id: number, exerciseId: number) =>

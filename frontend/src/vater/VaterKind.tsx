@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ChildMaterialSection } from "./ChildMaterialSection";
 import { SchulZugangSection } from "./SchulZugangSection";
+import { KlassenBeitritt } from "./KlassenBeitritt";
 import { NotenstufenSection } from "./NotenstufenSection";
 import { LeitplankenSection, PauseSection, SupervisorsSection, TimetableSection } from "./ChildCarePanels";
 import { TagesplanerSection } from "./Tagesplaene";
@@ -110,6 +111,7 @@ export function VaterKind() {
           kindStand={`${me.grade ?? "-"}:${me.schoolType}`} />
         <TimetableSection key={`timetable-${childId}`} childId={childId} subjects={subjects.data ?? []} />
         <SchulZugangSection childId={childId} />
+        <KlassenBeitritt key={`klassen-${childId}`} childId={childId} />
       </SectionPanel>
 
       {/* B-762: anlegen, Abgaben mit Fotos ansehen, annehmen oder zur Nacharbeit zurückgeben – auch ohne Schulzugang. */}

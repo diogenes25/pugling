@@ -313,6 +313,10 @@ public static class ApiErrors
     public static readonly ApiError HomeworkPhotoLimit = new("homework_photo_limit", 400, "Too many photos for one hand-in.");
     /// <summary>The photo of a hand-in was deleted after the retention period (B-761); the hand-in itself still counts (410).</summary>
     public static readonly ApiError HomeworkPhotoDeleted = new("homework_photo_deleted", 410, "The photo was deleted.");
+    /// <summary>A class test would carry more than ten scanned pages (B-3202, 400).</summary>
+    public static readonly ApiError ClassTestScanLimit = new("class_test_scan_limit", 400, "Too many scanned pages for one class test.");
+    /// <summary>The scanned page was deleted after its retention period (B-3202, 410).</summary>
+    public static readonly ApiError ClassTestScanDeleted = new("class_test_scan_deleted", 410, "The scanned page was deleted.");
     /// <summary>The child has no school access set up (B-654): set one before fetching homework (409).</summary>
     public static readonly ApiError SchoolAccountMissing = new("school_account_missing", 409, "No school access set up.");
     /// <summary>The school rejected the stored login (B-654): user name, password or school name are wrong - set them anew (409).</summary>

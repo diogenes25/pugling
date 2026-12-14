@@ -1984,6 +1984,78 @@ namespace Pugling.Api.Data.Migrations
                     b.ToTable("KlassenarbeitExercises");
                 });
 
+            modelBuilder.Entity("Pugling.Api.Models.KlassenarbeitFehler", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Art")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("ExerciseId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("ItemIndex")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("KlassenarbeitId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExerciseId");
+
+                    b.HasIndex("KlassenarbeitId");
+
+                    b.ToTable("KlassenarbeitFehlerListe");
+                });
+
+            modelBuilder.Entity("Pugling.Api.Models.KlassenarbeitScan", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Bytes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Height")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("KlassenarbeitId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Width")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KlassenarbeitId");
+
+                    b.ToTable("KlassenarbeitScans");
+                });
+
             modelBuilder.Entity("Pugling.Api.Models.KlassenarbeitTag", b =>
                 {
                     b.Property<int>("Id")
@@ -5055,6 +5127,35 @@ namespace Pugling.Api.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Exercise");
+
+                    b.Navigation("Klassenarbeit");
+                });
+
+            modelBuilder.Entity("Pugling.Api.Models.KlassenarbeitFehler", b =>
+                {
+                    b.HasOne("Pugling.Api.Models.Exercise", "Exercise")
+                        .WithMany()
+                        .HasForeignKey("ExerciseId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Pugling.Api.Models.Klassenarbeit", "Klassenarbeit")
+                        .WithMany()
+                        .HasForeignKey("KlassenarbeitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Exercise");
+
+                    b.Navigation("Klassenarbeit");
+                });
+
+            modelBuilder.Entity("Pugling.Api.Models.KlassenarbeitScan", b =>
+                {
+                    b.HasOne("Pugling.Api.Models.Klassenarbeit", "Klassenarbeit")
+                        .WithMany()
+                        .HasForeignKey("KlassenarbeitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Klassenarbeit");
                 });
