@@ -24,10 +24,20 @@ namespace Pugling.Contracts.Shared;
 /// <param name="PenaltyWaived">The due day lies in one of the child's pauses, so missing it costs nothing (B-1023) and the
 /// child is not warned of <see cref="PenaltyCoins"/>; read at the time of the request, so a pause entered later counts.
 /// Never true once <see cref="PenaltyCharged"/> is.</param>
+/// <param name="Stoff">The stuff the supervisor confirmed this homework to cover (B-3100), or <c>null</c>. Only this counts toward a target.</param>
+/// <param name="StoffSuggestion">What the text suggests (a unit and maybe a word range), or <c>null</c> - also while a confirmation stands.
+/// A suggestion never counts until the supervisor confirms it.</param>
 public record HomeworkResponse(int Id, int ChildId, int? SubjectId, string? SubjectName, string Text, DateOnly DueOn,
     DateTime CreatedAt, HomeworkStatus Status, string? ReworkNote, DateTime? ReviewedAt, int RewardCoins, int PenaltyCoins,
     bool PenaltyCharged, IReadOnlyList<HomeworkSubmissionResponse> Submissions, bool FromSchool,
-    bool PenaltyWaived);
+    bool PenaltyWaived, HomeworkStoffResponse? Stoff, HomeworkStoffResponse? StoffSuggestion);
+
+/// <summary>The stuff of a homework: a unit of the child's book and, for a vocabulary subject, a range of its word list.</summary>
+/// <param name="SeriesUnitId">The unit.</param>
+/// <param name="UnitLabel">The unit as printed in the book.</param>
+/// <param name="WordFrom">First word (1-based number in the unit's word list), or <c>null</c> for the unit as a whole.</param>
+/// <param name="WordTo">Last word, inclusive; <c>null</c> together with <paramref name="WordFrom"/>.</param>
+public record HomeworkStoffResponse(int SeriesUnitId, string UnitLabel, int? WordFrom, int? WordTo);
 
 /// <summary>One hand-in of a homework.</summary>
 /// <param name="Id">The hand-in.</param>

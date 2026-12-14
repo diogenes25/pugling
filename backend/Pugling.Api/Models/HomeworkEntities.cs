@@ -39,6 +39,19 @@ public class Homework
     public int? AwardedCoins { get; set; }
 
     public List<HomeworkSubmission> Submissions { get; set; } = [];
+
+    /// <summary>
+    /// The unit the supervisor confirmed this homework to belong to (B-3100); <c>null</c> = no confirmed assignment. Only a
+    /// confirmation is stored - a suggestion is read from the text and never counts toward a target.
+    /// </summary>
+    public int? StoffSeriesUnitId { get; set; }
+    public SeriesUnit? StoffSeriesUnit { get; set; }
+
+    /// <summary>First confirmed word, a 1-based number in the unit's word list; set together with <see cref="StoffWordTo"/>.</summary>
+    public int? StoffWordFrom { get; set; }
+
+    /// <summary>Last confirmed word (inclusive); <c>null</c> = the unit as a whole is the stuff, no word range.</summary>
+    public int? StoffWordTo { get; set; }
 }
 
 /// <summary>

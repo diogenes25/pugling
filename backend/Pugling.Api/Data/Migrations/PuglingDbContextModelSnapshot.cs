@@ -1571,6 +1571,15 @@ namespace Pugling.Api.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("StoffSeriesUnitId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("StoffWordFrom")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("StoffWordTo")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int?>("SubjectId")
                         .HasColumnType("INTEGER");
 
@@ -1580,6 +1589,8 @@ namespace Pugling.Api.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("StoffSeriesUnitId");
 
                     b.HasIndex("SubjectId");
 
@@ -4897,12 +4908,19 @@ namespace Pugling.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Pugling.Api.Models.SeriesUnit", "StoffSeriesUnit")
+                        .WithMany()
+                        .HasForeignKey("StoffSeriesUnitId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Pugling.Api.Models.Subject", "Subject")
                         .WithMany()
                         .HasForeignKey("SubjectId")
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Child");
+
+                    b.Navigation("StoffSeriesUnit");
 
                     b.Navigation("Subject");
                 });

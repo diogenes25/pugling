@@ -1312,6 +1312,8 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
         {
             e.HasOne(h => h.Child).WithMany().HasForeignKey(h => h.ChildId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(h => h.Subject).WithMany().HasForeignKey(h => h.SubjectId).OnDelete(DeleteBehavior.SetNull);
+            // B-3100: a deleted unit leaves the homework without its confirmed stuff, the homework itself stays.
+            e.HasOne(h => h.StoffSeriesUnit).WithMany().HasForeignKey(h => h.StoffSeriesUnitId).OnDelete(DeleteBehavior.SetNull);
             // The read paths: a child's list and the settlement's window over the due days.
             e.HasIndex(h => new { h.ChildId, h.DueOn });
         });

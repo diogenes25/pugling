@@ -26,7 +26,7 @@ public class HomeworkOptions
 /// homework (decision 1).
 /// </summary>
 public class HomeworkService(PuglingDbContext db, TimeProvider time, LearningDay learningDay, DutyCalendar calendar,
-    IOptions<HomeworkOptions> options, HomeworkPhotoStore photoStore)
+    IOptions<HomeworkOptions> options, HomeworkPhotoStore photoStore, HomeworkStoffService stoff)
 {
     /// <summary>
     /// At most this many photos per hand-in (B-761 decision 7). A hand-in is what the supervisor judges: every photo since his
@@ -65,7 +65,9 @@ public class HomeworkService(PuglingDbContext db, TimeProvider time, LearningDay
         var charged = await ChargedAsync(ids, ct);
         var fromSchool = await FromSchoolAsync(ids, ct);
         var dutyDays = await calendar.ForChildAsync(childId, ct);
-        return [.. rows.Select(h => Project(h, child, charged, fromSchool, dutyDays))];
+        var confirmed = await stoff.ConfirmedAsync(rows, ct);
+        var suggested = await stoff.SuggestAsync(childId, rows, ct);
+        return [.. rows.Select(h => Project(h, child, charged, fromSchool, dutyDays, confirmed.GetValueOrDefault(h.Id), suggested.GetValueOrDefault(h.Id)))];
     }
 
     /// <summary>Sets a new homework for the child. The caller has checked text and subject.</summary>
@@ -389,7 +391,9 @@ public class HomeworkService(PuglingDbContext db, TimeProvider time, LearningDay
         var homework = await Query().FirstOrDefaultAsync(h => h.Id == homeworkId && h.ChildId == childId, ct);
         if (homework is null) return null;
         return Project(homework, await AmountsAsync(childId, ct), await ChargedAsync([homework.Id], ct),
-            await FromSchoolAsync([homework.Id], ct), await calendar.ForChildAsync(childId, ct));
+            await FromSchoolAsync([homework.Id], ct), await calendar.ForChildAsync(childId, ct),
+            (await stoff.ConfirmedAsync([homework], ct)).GetValueOrDefault(homework.Id),
+            (await stoff.SuggestAsync(childId, [homework], ct)).GetValueOrDefault(homework.Id));
     }
 
     private async Task<(int? Coins, int? Penalty)> AmountsAsync(int childId, CancellationToken ct)
@@ -410,7 +414,7 @@ public class HomeworkService(PuglingDbContext db, TimeProvider time, LearningDay
             .Select(i => i.HomeworkId!.Value).Distinct().ToListAsync(ct)];
 
     private HomeworkResponse Project(Homework h, (int? Coins, int? Penalty) child, Dictionary<int, int> charged,
-        HashSet<int> fromSchool, ChildDutyDays dutyDays)
+        HashSet<int> fromSchool, ChildDutyDays dutyDays, HomeworkStoffResponse? confirmed, HomeworkStoffResponse? suggested)
     {
         var isCharged = charged.TryGetValue(h.Id, out var booked);
         return new HomeworkResponse(h.Id, h.ChildId, h.SubjectId, h.Subject?.Name, h.Text, h.DueOn, h.CreatedAt, h.Status,
@@ -423,7 +427,40 @@ public class HomeworkService(PuglingDbContext db, TimeProvider time, LearningDay
                 [.. s.Photos.Select(p => new HomeworkPhotoResponse(p.Id, p.UploadedAt, p.Width, p.Height, p.DeletedAt))]))],
             fromSchool.Contains(h.Id),
             // The pause condition of IsMissed, so the card never threatens a penalty the settlement would not book.
-            !isCharged && dutyDays.InPause(h.DueOn));
+            !isCharged && dutyDays.InPause(h.DueOn), confirmed, suggested);
+    }
+
+    /// <summary>
+    /// Confirms, changes or clears the stuff of a homework (B-3100). The unit must belong to a book of the child; a word range
+    /// must lie inside the unit's word list (1 ≤ from ≤ to ≤ word count) and comes as a pair. A unit alone stands for the whole
+    /// unit; <c>null</c> clears. Confirming changes nothing the child is charged or paid for.
+    /// </summary>
+    public async Task<Outcome> SetStoffAsync(int childId, int homeworkId, int? seriesUnitId, int? wordFrom, int? wordTo, CancellationToken ct)
+    {
+        var row = await db.Homeworks.FirstOrDefaultAsync(h => h.Id == homeworkId && h.ChildId == childId, ct);
+        if (row is null) return NotFound();
+        if (seriesUnitId is null)
+        {
+            if (wordFrom != null || wordTo != null) return new Outcome(null, ApiErrors.ValidationError, "Word numbers need a unit.");
+            (row.StoffSeriesUnitId, row.StoffWordFrom, row.StoffWordTo) = (null, null, null);
+        }
+        else
+        {
+            if ((wordFrom == null) != (wordTo == null))
+                return new Outcome(null, ApiErrors.ValidationError, "Send both word numbers or none.");
+            var inBook = await db.SeriesUnits.AsNoTracking().AnyAsync(u => u.Id == seriesUnitId
+                && db.Textbooks.Any(b => b.ChildId == childId && b.SeriesId == u.SeriesId), ct);
+            if (!inBook) return new Outcome(null, ApiErrors.InvalidReference, "The unit is not part of a book of this child.");
+            if (wordFrom is { } from && wordTo is { } to)
+            {
+                var count = await stoff.WordCountAsync(seriesUnitId.Value, ct);
+                if (from < 1 || from > to || to > count)
+                    return new Outcome(null, ApiErrors.ValidationError, $"The word range must lie within 1..{count}, the unit's word list.");
+            }
+            (row.StoffSeriesUnitId, row.StoffWordFrom, row.StoffWordTo) = (seriesUnitId, wordFrom, wordTo);
+        }
+        await db.SaveChangesAsync(ct);
+        return new Outcome(await OneAsync(childId, homeworkId, ct));
     }
 
     private static Outcome NotFound() => new(null, ApiErrors.NotFound, "Homework not found.");

@@ -260,6 +260,7 @@ public class SchemaGuardTests
             ["ExerciseFeedback.TestItemResultId"] = DeleteBehavior.SetNull, // -> TestItemResult
             ["Homework.ChildId"] = DeleteBehavior.Cascade, // -> Child
             ["Homework.SubjectId"] = DeleteBehavior.SetNull, // -> Subject (the homework stays, only its label goes)
+            ["Homework.StoffSeriesUnitId"] = DeleteBehavior.SetNull, // -> SeriesUnit (B-3100: the homework stays, only its confirmed stuff goes)
             // B-761: the photo rows go with the hand-in; the files are removed by HomeworkService, never by the cascade.
             ["HomeworkPhoto.SubmissionId"] = DeleteBehavior.Cascade, // -> HomeworkSubmission
             ["HomeworkPenalty.HomeworkId"] = DeleteBehavior.Cascade, // -> Homework (the ledger entry stays)

@@ -5022,6 +5022,108 @@
         }
       }
     },
+    "/api/v1/supervisor/children/{childId}/homework/{homeworkId}/stoff": {
+      "put": {
+        "tags": [
+          "Supervisor \u2013 Homework"
+        ],
+        "summary": "Confirms, changes or clears the stuff of a homework (B-3100): the unit of the child\u0027s book and, for a vocabulary unit, a\nrange of its word list. The text\u0027s suggestion (\u0060stoffSuggestion\u0060) counts for nothing until it is confirmed here; sending\nno unit clears the confirmation.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "homeworkId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetHomeworkStoffDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetHomeworkStoffDto"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/SetHomeworkStoffDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeworkResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/supervisor/children/{childId}/homework/{homeworkId}": {
       "delete": {
         "tags": [
@@ -51678,6 +51780,28 @@
           "penaltyWaived": {
             "type": "boolean",
             "description": "The due day lies in one of the child\u0027s pauses, so missing it costs nothing (B-1023) and the\nchild is not warned of int HomeworkResponse.PenaltyCoins; read at the time of the request, so a pause entered later counts.\nNever true once bool HomeworkResponse.PenaltyCharged is."
+          },
+          "stoff": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The stuff the supervisor confirmed this homework to cover (B-3100), or \u0060null\u0060. Only this counts toward a target.",
+                "$ref": "#/components/schemas/HomeworkStoffResponse"
+              }
+            ]
+          },
+          "stoffSuggestion": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "What the text suggests (a unit and maybe a word range), or \u0060null\u0060 - also while a confirmation stands.\nA suggestion never counts until the supervisor confirms it.",
+                "$ref": "#/components/schemas/HomeworkStoffResponse"
+              }
+            ]
           }
         },
         "description": "A homework of a child with its hand-ins."
@@ -51692,6 +51816,49 @@
         ],
         "type": "string",
         "description": "Where a homework stands (B-760). Whether it was handed in by its due day is a separate question: the penalty asks only\nthat, and no state here averts or causes it.\n\nAllowed values: Open, Submitted, Accepted, Rework, Done."
+      },
+      "HomeworkStoffResponse": {
+        "required": [
+          "seriesUnitId",
+          "unitLabel"
+        ],
+        "type": "object",
+        "properties": {
+          "seriesUnitId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The unit.",
+            "format": "int32"
+          },
+          "unitLabel": {
+            "type": "string",
+            "description": "The unit as printed in the book."
+          },
+          "wordFrom": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "First word (1-based number in the unit\u0027s word list), or \u0060null\u0060 for the unit as a whole.",
+            "format": "int32"
+          },
+          "wordTo": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "Last word, inclusive; \u0060null\u0060 together with WordFrom.",
+            "format": "int32"
+          }
+        },
+        "description": "The stuff of a homework: a unit of the child\u0027s book and, for a vocabulary subject, a range of its word list."
       },
       "HomeworkSubmissionResponse": {
         "required": [
@@ -59313,6 +59480,42 @@
           }
         },
         "description": "Input for publishing or **withdrawing** an exercise \u2013 the counter-move to publishing."
+      },
+      "SetHomeworkStoffDto": {
+        "type": "object",
+        "properties": {
+          "seriesUnitId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The unit; \u0060null\u0060 clears the confirmation (then no word numbers may be sent).",
+            "format": "int32"
+          },
+          "wordFrom": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "First word, a 1-based number in the unit\u0027s word list; with WordTo, or both \u0060null\u0060 for the unit as a whole.",
+            "format": "int32"
+          },
+          "wordTo": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "Last word, inclusive, at most the unit\u0027s word count.",
+            "format": "int32"
+          }
+        },
+        "description": "Confirms, changes or clears the stuff of a homework (B-3100)."
       },
       "SetMyInterestsDto": {
         "required": [
