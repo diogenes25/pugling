@@ -1,10 +1,10 @@
 ---
-tags: [typ/story, status/gegrillt, bereich/turmspiel, rolle/student]
+tags: [typ/story, status/in-arbeit, bereich/turmspiel, rolle/student]
 aliases: [Skelettmünzen, Turm-Ausbau im Lauf]
-status: gegrillt
+status: in-arbeit
 prio: P2
 art: Wunsch
-groesse: ""
+groesse: L
 wo: "game"
 migration: ""
 vertragsbruch: ""
@@ -122,3 +122,8 @@ L, `wo: game`, keine Migration (reines Spiel) – im Lauf nicht gebaut, vor dem 
 
 - **2026-11-28** — Idee aufgenommen (Auftrag des Vaters: festhalten, noch nicht umsetzen).
 - **2026-12-14** (Nachtlauf A) — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Auftrag aus der Eltern-Sitzung `local_152e7a32…`, im Dialog des Nutzers am 2026-12-14 erteilt; Spur A Turmspiel). Am Code verortet, Entscheidungen 1–9; nicht gebaut (L, Teilung vorgeschlagen; Balance-Messung und Knopf-Layout brauchen das Gerät).
+- **2026-12-14** (Nachtlauf 2/A, Sprint „Börse") — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Auftrag der Eltern-Sitzung, Dialog des Nutzers 2026-12-14); `gegrillt` → `in-arbeit`, Teilung wie in der Schätzung: **Teil 1 Börse gebaut**, Teil 2 (Kauf der drei Ausbauten) folgt im selben Lauf.
+  - Vor dem Bau gegen den Code nachgeprüft: Entscheidung 3 (`points / 10`) – kleinster Wert im Spiel ist `minion.points = 10`, ganzzahlig 1 Münze; `runner 15 → 1`, kein Fall mit 0, trotzdem Untergrenze 1 gesetzt (Regeltest mit künstlicher Art 4 Punkte).
+  - Gebaut: `core/run_purse.gd` (Start 100, `earn`/`spend`/`can_afford`, `kill_coins`), Konstanten in `Balance` (`PURSE_START 100`, `WORD_COINS 10`, `KILL_COIN_DIVISOR 10`, `UPGRADE_PRICE 60`), Anbindung in `level.gd` (Abschuss von Turm **und** Held, richtiges Wort), Ereignis `coins_earned`, HUD-Feld „Skelettmünzen N" neben dem Lager (`HUD_PURSE`, vom Schilder-Planer gesperrt).
+  - AK 1 (Start 100, Abschuss und Wort bringen, nach dem Lauf weg, Server unberührt): Regeltests `test_run_purse.gd` (8 Fälle, 6 rote Proben in `rote_probe.sh`, alle am benannten Fall rot: 6/1/1/1/1/1 rot gesamt); Smoke `_purse_kills` (vier Abschüsse, Held und Turm: erwartet 8 = gemeldet 8 = Beutel 108) und `_play_to_goal`: Start 100 + 3 × 10 + Abschüsse 26 = 156. Rote Proben: Abschuss-Zeile in `_on_hit` → `pass`: **Beutel 100 statt 108, rot**; Wort-Zeile in `_give_to` → `pass`: **126 statt 156, rot**. „Server unberührt" nur als Quelltext-Pin (`run_purse.gd` nennt weder `TowerServer` noch `Api`) – ein Nachweis gegen Zukunft, nicht gegen die Gegenwart.
+  - Bildschirmfoto (Fenster, `--shots`): HUD zeigt „Lager 0/4 | Skelettmünzen 100" ohne Überdeckung; erstmals Bildbeleg in diesem Bereich ohne Handy.

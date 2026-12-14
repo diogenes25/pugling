@@ -56,6 +56,9 @@ var tally: RunTally
 ## The run's points.
 var score: RunScore = RunScore.new()
 
+## The skeleton coins of the run (B-1042): they live and die with it and never reach the server.
+var purse: RunPurse = RunPurse.new()
+
 ## The run beat the map's best score (known once the level is over).
 var record: bool = false
 
@@ -118,7 +121,7 @@ func _ready() -> void:
 	_camera.make_current()
 	_follow_hero()
 
-	_overlay.setup(_camera, words, enemies, towers, hero, tally, _stick, score, _aim)
+	_overlay.setup(_camera, words, enemies, towers, hero, tally, _stick, score, _aim, purse)
 	controls.give_pressed.connect(_assign)
 	controls.choice_given.connect(func(token: TowerToken) -> void: _give_to(_give_tower, token))
 	controls.choice_dropped.connect(_lay_down)
@@ -409,6 +412,7 @@ func _on_hit(enemy: Enemy, damage: int, by: Projectile.Shooter, tower: Tower = n
 		if leveled or ranked:
 			events.tower_grew.emit(tower, leveled, ranked)
 	score.kill(enemy.kind)
+	_earn_coins(RunPurse.kill_coins(enemy.kind))
 	events.enemy_defeated.emit(enemy, by)
 	# Small enemies bring points only; the bigger ones carry the words - from the groups the towers ask for. A full
 	# field gets golden sparks instead, so the player is never buried under words.
@@ -543,6 +547,7 @@ func _give_to(tower: Tower, token: TowerToken = null) -> void:
 		if counted is Dictionary:
 			tower.level.count_from(counted)
 		score.word(target.value)
+		_earn_coins(Balance.WORD_COINS)
 		graded.ranked_up = _grow(tower, graded.leveled)
 		tower.target = _session.next_target()
 	else:
@@ -555,6 +560,11 @@ func _give_to(tower: Tower, token: TowerToken = null) -> void:
 			tower.ammo.penalize()
 	hero.look.play(HeroLook.Action.CORRECT if graded.correct else HeroLook.Action.WRONG)
 	events.word_assigned.emit(graded)
+
+
+## Puts skeleton coins into the run's purse (B-1042) and tells the screen.
+func _earn_coins(amount: int) -> void:
+	events.coins_earned.emit(purse.earn(amount))
 
 
 ## Books a tower's new level and lifts it to the rank it reached; returns whether the rank rose.

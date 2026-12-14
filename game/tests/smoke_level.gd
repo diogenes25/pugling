@@ -28,6 +28,9 @@ var _spawned: Array[Enemy] = []
 var _shots: Array[String] = []
 var _messages: Array[String] = []
 
+## What the defeated enemies of the running level are worth in skeleton coins, summed by the smoke itself.
+var _kill_coins: int = 0
+
 ## Every line the feedback line showed, apart from the banner (which `_messages` mixes in through the screen's texts).
 var _lines: Array[String] = []
 var _blasts: int = 0
@@ -66,6 +69,7 @@ func _ready() -> void:
 		await _play_to_goal(index)
 	await _waves()
 	await _banner_queue()
+	await _purse_kills()
 	await _record_banner()
 	await _time_up()
 	await _run_closed()
@@ -230,6 +234,10 @@ func _play_to_goal(index: int) -> void:
 	var lines := 0
 	for line: RunScore.Line in _level.score.lines():
 		lines += line.points
+	# B-1042: the run's own coins - start purse, ten for each of the three correct words, and the kills' share.
+	_check("%s: Skelettmünzen: Start %d, drei richtige Wörter zu je %d und die Abschüsse (%d) = Beutel %d" % [def.title,
+			Balance.PURSE_START, Balance.WORD_COINS, _kill_coins, _level.purse.coins],
+			_level.purse.coins == Balance.PURSE_START + 3 * Balance.WORD_COINS + _kill_coins and _level.purse.spent == 0)
 	_check("%s: Punkte aus Monstern, Wörtern und Turm-Aufstiegen (%d), Zeilen ergeben die Summe" % [def.title, points],
 			points >= 3 * Balance.WORD_POINTS and lines == points and _level.score.words == 3)
 	# B-1043: three correct words are too few for a record. From the second map on the count stands in for two more
@@ -1164,6 +1172,36 @@ func _banner_queue() -> void:
 	await _stop()
 
 
+## The first map's play-through alone, for "-- --only=_first_map" while working on it.
+func _first_map() -> void:
+	await _play_to_goal(0)
+
+
+## Skeletons the towers and the hero finish off fill the purse alike, by what they are worth (B-1042).
+func _purse_kills() -> void:
+	await _start(Catalog.LEVELS[0])
+	_level.hero.ground = Vector2(2, 24)
+	# A lambda copies a number: the running sum lives in an array.
+	var heard: Array[int] = [0]
+	_level.events.coins_earned.connect(func(amount: int) -> void: heard[0] += amount)
+	var expected := 0
+	var left := 30.0
+	_kill_coins = 0
+	while _level.score.kills < 4 and left > 0.0 and not _ended:
+		for enemy: Enemy in _level.enemies.all.duplicate():
+			if not enemy.dying and _level.score.kills < 4:
+				expected += RunPurse.kill_coins(enemy.kind)
+				# One by the hero's sword-side bolt, the rest by a tower's arrow: both pay.
+				_level.call("_on_hit", enemy, 999, Projectile.Shooter.HERO if _level.score.kills % 2 == 0 else Projectile.Shooter.TOWER,
+						_level.towers.all[0] if _level.score.kills % 2 == 1 else null)
+		left -= get_process_delta_time()
+		await get_tree().process_frame
+	_check("Skelettmünzen: vier Abschüsse (Held und Turm) bringen %d (Beutel %d, gemeldet %d)" % [expected, _level.purse.coins, heard[0]],
+			_level.score.kills == 4 and expected >= 4 and expected == _kill_coins and _level.purse.coins == Balance.PURSE_START + expected
+			and _level.purse.earned == expected and heard[0] == expected)
+	await _stop()
+
+
 ## The record's banner shows although another banner still runs when the run ends (B-1812): it replaces it instead of
 ## waiting behind it, because the result screen comes a moment later.
 func _record_banner() -> void:
@@ -1678,6 +1716,7 @@ func _start(def: LevelDef, prepare: Callable = Callable()) -> void:
 	_fired.clear()
 	_banners.clear()
 	_hardest_hit = 0
+	_kill_coins = 0
 	_level = LEVEL.instantiate()
 	_level.setup(_fake, TowerRun.from_json(started.data), def, _next_hero_level, _next_skin)
 	_level.finished.connect(_on_finished)
@@ -1689,6 +1728,7 @@ func _start(def: LevelDef, prepare: Callable = Callable()) -> void:
 	var events := _level.events
 	events.enemy_spawned.connect(func(enemy: Enemy) -> void: _spawned.append(enemy))
 	events.shot_fired.connect(_on_shot)
+	events.enemy_defeated.connect(func(enemy: Enemy, _by: Projectile.Shooter) -> void: _kill_coins += RunPurse.kill_coins(enemy.kind))
 	events.word_picked_up.connect(func(_token: TowerToken) -> void: _picked_clip = _clip())
 	events.projectile_hit.connect(func(projectile: Projectile, _at: Vector3) -> void:
 		if projectile.kind.id == "bolt":
@@ -1810,7 +1850,7 @@ func _check_signs_apart(where: String) -> void:
 	var head := camera.unproject_position(hero.position + Vector3(0, 3.4, 0))
 	# The cores only, so the check never blames a sign for touching an edge: his body, his shots and carrying
 	# strength below his feet, the words over his head.
-	var kept: Array[Rect2] = [Overlay.HUD, Overlay.HUD_STORE, Rect2(waist.x - 12, waist.y, 24, feet.y - waist.y),
+	var kept: Array[Rect2] = [Overlay.HUD, Overlay.HUD_STORE, Overlay.HUD_PURSE, Rect2(waist.x - 12, waist.y, 24, feet.y - waist.y),
 		Rect2(feet.x - 40, feet.y + 24, 80, 46)]
 	for i: int in hero.carried.size():
 		kept.append(Rect2(head - Vector2(20, 10 + 44 * i), Vector2(40, 20)))

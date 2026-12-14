@@ -9,6 +9,12 @@ cd "$(dirname "$0")/.."
 # case | file | sed expression that falsifies the rule. The falsified file must still compile: with warnings as
 # errors an unused variable stops the whole suite from loading, which is red in the wrong place.
 PROBES='
+test_a_run_starts_with_one_hundred_coins|data/balance.gd|s/PURSE_START: int = 100/PURSE_START: int = 90/
+test_a_kill_brings_a_tenth_of_its_points_and_never_less_than_one_coin|core/run_purse.gd|s/return maxi(1, kind.points/return maxi(0, kind.points/
+test_a_kill_brings_a_tenth_of_its_points_and_never_less_than_one_coin|data/balance.gd|s/KILL_COIN_DIVISOR: int = 10/KILL_COIN_DIVISOR: int = 5/
+test_a_negative_gain_takes_nothing_away|core/run_purse.gd|s/var gain := maxi(0, amount)/var gain := amount/
+test_a_purse_may_be_emptied_to_the_last_coin|core/run_purse.gd|s/return coins >= price/return coins > price/
+test_a_purse_too_light_for_the_price_keeps_everything|core/run_purse.gd|s/if price < 0 or not can_afford(price):/if price < 0:/
 test_the_game_double_asks_level_plus_two_words_and_five_points_for_each|autoload/fake_api.gd|s/^\treturn level + 2$/\treturn level * 0 + 4/
 test_every_rank_stays_reachable_when_each_rise_costs_a_word_more|autoload/fake_api.gd|s/^\treturn level + 2$/\treturn level * 0 + 1/
 test_the_game_double_asks_level_plus_two_words_and_five_points_for_each|autoload/fake_api.gd|s/^\treturn words_needed(level) \* 5$/\treturn words_needed(level) * 0 + 20/
@@ -127,6 +133,8 @@ bad=0
 count=0
 while IFS='|' read -r case file expr; do
 	[ -z "$case" ] && continue
+	# PROBE_ONLY=<regex> runs just the probes whose case name matches (for working on one rule).
+	[ -n "${PROBE_ONLY:-}" ] && ! echo "$case" | grep -q -E "$PROBE_ONLY" && continue
 	count=$((count + 1))
 	cp "$file" "$file.probe-backup"
 	sed -i "$expr" "$file"

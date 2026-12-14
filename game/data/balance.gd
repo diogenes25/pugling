@@ -166,6 +166,14 @@ const WORD_POINTS: int = 50
 const LEVEL_POINTS: int = 100
 const WAVE_POINTS: int = 100
 
+## The skeleton coins of a run (B-1042, decisions of the father 2026-12-14): every run starts with PURSE_START, a
+## correct word brings WORD_COINS and a kill the enemy's points divided by KILL_COIN_DIVISOR (at least one coin). The
+## coins stay in the run - the server never hears of them - and buy tower upgrades at UPGRADE_PRICE each.
+const PURSE_START: int = 100
+const WORD_COINS: int = 10
+const KILL_COIN_DIVISOR: int = 10
+const UPGRADE_PRICE: int = 60
+
 ## A run needs this many correct words before its points can stand as a record (B-1043): a run of shooting alone
 ## must not be celebrated.
 const RECORD_MIN_WORDS: int = 5
