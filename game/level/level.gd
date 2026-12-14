@@ -129,6 +129,7 @@ func _ready() -> void:
 	controls.upgrade_pressed.connect(func() -> void: open_upgrade(_upgrade_tower))
 	controls.upgrade_bought.connect(buy_upgrade)
 	controls.store_grow_pressed.connect(buy_store_place)
+	controls.mode_pressed.connect(cycle_mode)
 	controls.drop_pressed.connect(_lay_down)
 	controls.pause_pressed.connect(toggle_pause)
 	controls.give_up_pressed.connect(_end.bind(LevelEnd.Reason.GAVE_UP))
@@ -476,6 +477,7 @@ func _update_context() -> void:
 	# list stays, so it does not flicker with every graded word.
 	_buy_tower = towers.nearest_buyable(hero.ground, Balance.TOWER_REACH)
 	controls.show_shop(_buy_tower, purse)
+	controls.show_mode(_buy_tower_or_full())
 	controls.show_store_grow(_in_store() and words.store.can_grow(), purse.can_afford(Balance.STORE_PLACE_PRICE))
 
 
@@ -582,6 +584,28 @@ func buy_upgrade(option: TowerUpgrade) -> bool:
 	towers.show_reach(tower)
 	Log.line("ausbau Turm %d %s, Münzen %d" % [towers.slot_of(tower), option.id, purse.coins])
 	events.tower_bought.emit(tower, option)
+	return true
+
+
+## The nearest tower within reach for the aim-mode button - any tower but the castle, whether or not it can still buy.
+func _buy_tower_or_full() -> Tower:
+	var nearest: Tower = null
+	var best := INF
+	for tower: Tower in towers.all:
+		var distance := tower.pos.distance_to(hero.ground)
+		if tower != towers.castle and distance <= Balance.TOWER_REACH and distance < best:
+			nearest = tower
+			best = distance
+	return nearest
+
+
+## Sets the next aim mode on the tower the hero stands at (B-953); returns whether one was there.
+func cycle_mode() -> bool:
+	var tower := _buy_tower_or_full()
+	if tower == null or _over or _paused:
+		return false
+	tower.mode = TargetMode.next(tower.mode)
+	Log.line("ziel Turm %d %s" % [towers.slot_of(tower), TargetMode.TITLES[tower.mode]])
 	return true
 
 

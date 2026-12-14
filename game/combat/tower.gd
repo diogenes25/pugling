@@ -38,6 +38,9 @@ var rank: int = 0
 ## Marks the top rank on the ground, or null.
 var glow: Node3D
 
+## What it aims at among the skeletons in reach (B-953); the child cycles it at the tower.
+var mode: TargetMode.Mode = TargetMode.Mode.FIRST
+
 ## The upgrades it bought with the run's skeleton coins (B-1042), at most [constant Balance.MAX_UPGRADES].
 var bought: Array[TowerUpgrade] = []
 

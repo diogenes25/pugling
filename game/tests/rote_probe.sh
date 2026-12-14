@@ -29,6 +29,12 @@ test_the_double_arrow_never_stretches_a_run_past_the_ammunition_the_words_bring|
 test_a_store_grows_by_one_free_place_and_keeps_its_held_books_on_their_places|core/word_store.gd|s/^\tplaces += 1$/\tplaces += 2/
 test_a_store_stops_growing_at_six_places_where_the_ring_still_fits_its_circle|data/balance.gd|s/STORE_MAX_SLOTS: int = 6/STORE_MAX_SLOTS: int = 7/
 test_the_last_round_of_ammunition_pays_no_extra_arrow|core/upgrade_shop.gd|s|(ammo_left - Balance.shot_cost(wave)) / Balance.shot_cost(wave)|ammo_left / Balance.shot_cost(wave)|
+test_the_first_mode_takes_the_skeleton_furthest_along_the_road|core/target_mode.gd|s/^\treturn a.remaining < b.remaining$/\treturn a.remaining > b.remaining/
+test_the_last_mode_takes_the_skeleton_that_has_just_come|core/target_mode.gd|s/return a.remaining > b.remaining$/return a.remaining < b.remaining/
+test_the_nearest_mode_takes_the_skeleton_closest_to_the_tower|core/target_mode.gd|s/return a.distance < b.distance/return a.distance > b.distance/
+test_the_strongest_mode_takes_the_most_hit_points|core/target_mode.gd|s/return a.hp > b.hp/return a.hp < b.hp/
+test_a_tie_goes_to_the_skeleton_furthest_along|core/target_mode.gd|s/if a.distance != b.distance:/if true:/
+test_the_button_cycles_through_the_four_modes_and_back|core/target_mode.gd|s/% TITLES.size()/% 3/
 test_the_game_double_asks_level_plus_two_words_and_five_points_for_each|autoload/fake_api.gd|s/^\treturn level + 2$/\treturn level * 0 + 4/
 test_every_rank_stays_reachable_when_each_rise_costs_a_word_more|autoload/fake_api.gd|s/^\treturn level + 2$/\treturn level * 0 + 1/
 test_the_game_double_asks_level_plus_two_words_and_five_points_for_each|autoload/fake_api.gd|s/^\treturn words_needed(level) \* 5$/\treturn words_needed(level) * 0 + 20/

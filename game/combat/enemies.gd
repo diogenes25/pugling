@@ -130,6 +130,19 @@ func foremost(from: Vector2, reach: float, skip: Array[Enemy] = []) -> Enemy:
 	return best
 
 
+## The living enemy in reach the [param mode] picks (B-953), or null; [param skip] are left out.
+func pick(from: Vector2, reach: float, mode: TargetMode.Mode, skip: Array[Enemy] = []) -> Enemy:
+	var found: Array[Enemy] = []
+	var candidates: Array[TargetMode.Candidate] = []
+	for enemy: Enemy in all:
+		var distance := enemy.ground().distance_to(from)
+		if not enemy.dying and not skip.has(enemy) and distance <= reach:
+			found.append(enemy)
+			candidates.append(TargetMode.Candidate.new(enemy.remaining, distance, enemy.hp))
+	var index := TargetMode.pick(mode, candidates)
+	return found[index] if index >= 0 else null
+
+
 ## The living enemy in reach that is closest to a point (what the hero shoots at), or null.
 func nearest(from: Vector2, reach: float) -> Enemy:
 	var best: Enemy = null

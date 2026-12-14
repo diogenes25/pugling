@@ -72,6 +72,7 @@ func _ready() -> void:
 	await _purse_kills()
 	await _buy_upgrades()
 	await _store_grow()
+	await _aim_modes()
 	await _record_banner()
 	await _time_up()
 	await _run_closed()
@@ -1290,6 +1291,76 @@ func _store_grow() -> void:
 	await _frames(2)
 	_check("Lagerausbau: der neue Platz nimmt das nächste Wort (%d von %d)" % [words.stored(), words.store.places],
 			words.stored() == 3 and _book_of(tokens[2]).keep == WordBook.Keep.STORED)
+	await _stop()
+
+
+## The aim mode of a tower (B-953): the button at the tower cycles the four modes, and among real skeletons on the map
+## each mode picks the one an independent scan of the same skeletons names.
+func _aim_modes() -> void:
+	await _start(Catalog.LEVELS[0])
+	var tower := _level.towers.all[1]
+	for other: Tower in _level.towers.all:
+		other.ammo.count = 0
+	_level.hero.ground = tower.pos + Vector2(0, 2.0)
+	await _frames(3)
+	_check("Ziel: der Knopf am Turm zeigt den Standard (%s)" % ", ".join(UiDriver.texts(_level.controls)),
+			UiDriver.find_button(_level, "Ziel: Erster") != null and tower.mode == TargetMode.Mode.FIRST)
+	UiDriver.press(_level, "Ziel:")
+	await _frames(3)
+	_check("Ziel: ein Druck stellt „Letzter“ ein (%s)" % TargetMode.TITLES[tower.mode], tower.mode == TargetMode.Mode.LAST
+			and UiDriver.find_button(_level, "Ziel: Letzter") != null)
+	# Wait for a crowd with different hit points on the road.
+	var left := 60.0
+	while _level.enemies.all.size() < 5 and left > 0.0 and not _ended:
+		left -= get_process_delta_time()
+		await get_tree().process_frame
+	var living: Array[Enemy] = []
+	for enemy: Enemy in _level.enemies.all:
+		if not enemy.dying:
+			living.append(enemy)
+	var first := living[0]
+	var last := living[0]
+	var nearest := living[0]
+	var toughest := living[0]
+	for enemy: Enemy in living:
+		first = enemy if enemy.remaining < first.remaining else first
+		last = enemy if enemy.remaining > last.remaining else last
+		nearest = enemy if enemy.ground().distance_to(tower.pos) < nearest.ground().distance_to(tower.pos) else nearest
+		toughest = enemy if enemy.hp > toughest.hp or (enemy.hp == toughest.hp and enemy.remaining < toughest.remaining) else toughest
+	var picks: Array[Enemy] = []
+	for mode: TargetMode.Mode in [TargetMode.Mode.FIRST, TargetMode.Mode.LAST, TargetMode.Mode.NEAREST, TargetMode.Mode.STRONGEST]:
+		picks.append(_level.enemies.pick(tower.pos, 999.0, mode))
+	_check("Ziel: unter %d Skeletten wählt jeder Modus wie die Gegenprobe (erster/letzter/nächster/stärkster)" % living.size(),
+			picks == ([first, last, nearest, toughest] as Array[Enemy]) and first != last)
+	# The mode is what the tower really shoots at: with "Stärkster" every arrow's target is the toughest skeleton in reach
+	# at that moment, and at least once that is not the one furthest along (else the check could not tell the modes apart).
+	tower.mode = TargetMode.Mode.STRONGEST
+	tower.ammo.count = 500
+	# The wave's last skeleton gets a boss's hit points, so the toughest is not the one furthest along.
+	last.hp = 40
+	last.max_hp = 40
+	var verdicts: Array[bool] = []
+	var differed: Array[bool] = [false]
+	_level.events.tower_fired.connect(func(shot: Towers.Shot) -> void:
+		if shot.tower != tower or verdicts.size() >= 40:
+			return
+		var best: Enemy = null
+		var front: Enemy = null
+		for enemy: Enemy in _level.enemies.all:
+			if enemy.dying or enemy.ground().distance_to(tower.pos) > tower.reach():
+				continue
+			if best == null or enemy.hp > best.hp or (enemy.hp == best.hp and enemy.remaining < best.remaining):
+				best = enemy
+			if front == null or enemy.remaining < front.remaining:
+				front = enemy
+		differed[0] = differed[0] or best != front
+		verdicts.append(shot.projectile.target == best))
+	left = 120.0
+	while (verdicts.size() < 4 or not differed[0]) and left > 0.0 and not _ended:
+		left -= get_process_delta_time()
+		await get_tree().process_frame
+	_check("Ziel: der Turm schießt im Modus „Stärkster“ auf den Stärksten (%d von %d Schüssen, mehrmals nicht der Vorderste: %s)" % [
+			verdicts.count(true), verdicts.size(), differed[0]], verdicts.size() >= 4 and not verdicts.has(false) and differed[0])
 	await _stop()
 
 

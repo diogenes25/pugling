@@ -64,7 +64,7 @@ func shoot(dt: float, enemies: Enemies, projectiles: Projectiles, wave: int = 0)
 	for tower: Tower in all:
 		var loaded := tower.reload.tick(dt)
 		var reach := tower.reach()
-		var enemy := enemies.foremost(tower.pos, reach)
+		var enemy := enemies.pick(tower.pos, reach, tower.mode)
 		# The weapon follows its skeleton while it reloads, so the turn is seen before the shot.
 		if tower.weapon != null:
 			if enemy != null:
@@ -82,7 +82,7 @@ func shoot(dt: float, enemies: Enemies, projectiles: Projectiles, wave: int = 0)
 		# A volley spreads over the enemies in reach; with fewer of them the rest fly at the foremost.
 		var aimed: Array[Enemy] = [enemy]
 		for i: int in rank.volley + extra - 1:
-			var next := enemies.foremost(tower.pos, reach, aimed)
+			var next := enemies.pick(tower.pos, reach, tower.mode, aimed)
 			aimed.append(next if next != null else enemy)
 		var muzzle := Geo.to3(tower.pos, rank.muzzle_height)
 		if tower.weapon != null:

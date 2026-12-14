@@ -30,6 +30,9 @@ signal choice_dropped(token: TowerToken)
 ## The store's "one more place" button was pressed (B-1624).
 signal store_grow_pressed
 
+## The aim-mode button at a tower was pressed (B-953).
+signal mode_pressed
+
 ## An upgrade of the shop list was pressed (B-1042).
 signal upgrade_bought(option: TowerUpgrade)
 
@@ -43,6 +46,7 @@ var _choice_signature: String = ""
 var _shop_panel: VBoxContainer = VBoxContainer.new()
 var _shop_signature: String = ""
 var _shop_buttons: Array[Button] = []
+var _mode: Button = UiKit.button("", Color(0.3, 0.4, 0.6), 24)
 var _store_grow: Button = UiKit.button("", UiKit.GOLD.darkened(0.35), 24)
 var _give: Button = UiKit.button("", UiKit.GO, 34)
 var _drop: Button = UiKit.button("", Color(0.3, 0.4, 0.6), 26)
@@ -74,6 +78,11 @@ func _ready() -> void:
 	_shop_panel.add_theme_constant_override("separation", 8)
 	_shop_panel.visible = false
 	add_child(_shop_panel)
+
+	_mode.custom_minimum_size = Vector2(250, 64)
+	_mode.visible = false
+	_mode.pressed.connect(mode_pressed.emit)
+	add_child(_mode)
 
 	_store_grow.custom_minimum_size = Vector2(300, 64)
 	_store_grow.visible = false
@@ -271,6 +280,13 @@ func show_store_grow(offered: bool, affordable: bool) -> void:
 	_store_grow.disabled = not affordable
 
 
+## The aim-mode button at the tower the hero stands at, with the mode it has; null hides it.
+func show_mode(tower: Tower) -> void:
+	_mode.visible = tower != null
+	if tower != null:
+		_mode.text = "Ziel: %s" % TargetMode.TITLES[tower.mode]
+
+
 ## Shows or hides the pause menu.
 func show_pause(paused: bool) -> void:
 	_pause_menu.visible = paused
@@ -286,6 +302,7 @@ func close() -> void:
 	_choice_panel.visible = false
 	_shop_panel.visible = false
 	_store_grow.visible = false
+	_mode.visible = false
 	_clear_picks()
 
 
@@ -366,7 +383,7 @@ func covers(point: Vector2) -> bool:
 ## Where the visible buttons and button lists are on the screen: touches go to them, and no sign may lie under them.
 func shown_rects() -> Array[Rect2]:
 	var shown: Array[Rect2] = []
-	for control: Control in [_give, _upgrade, _drop, _pause, _pick_panel, _choice_panel, _shop_panel, _store_grow] as Array[Control]:
+	for control: Control in [_give, _upgrade, _drop, _pause, _pick_panel, _choice_panel, _shop_panel, _store_grow, _mode] as Array[Control]:
 		if control.visible:
 			shown.append(control.get_global_rect())
 	return shown
@@ -395,6 +412,8 @@ func layout(screen: Vector2) -> void:
 	_shop_panel.reset_size()
 	_shop_panel.position = Vector2(16, 140)
 	_store_grow.position = Vector2(16, 140)
+	# Under the shop list, or right under the HUD when the tower has nothing left to buy.
+	_mode.position = Vector2(16, (_shop_panel.position.y + _shop_panel.size.y + 10) if _shop_panel.visible else 140.0)
 	_pause.position = Vector2(screen.x - _pause.size.x - 20, 14)
 	_feedback.size = Vector2(screen.x, 60)
 	_feedback.position = Vector2(0, screen.y * 0.16)
