@@ -270,7 +270,7 @@ public class DailyPlanner(PuglingDbContext db, LearningDay learningDay, DutyCale
                 var stage = PositionPlayService.StageForDay(pos, plan, day, type);
                 var subjectId = plan.SubjectId ?? played.SeriesUnit?.Series?.SubjectId;
                 // A test that names this exercise sets the pace; one without material only orders the position by its date (B-1034).
-                var named = exams.Where(e => e.Names(played.Id)).Select(e => (DateOnly?)e.On).Min();
+                var named = exams.Where(e => e.Names(played.Id, subjectId)).Select(e => (DateOnly?)e.On).Min();
                 var wholeSubject = exams.Where(e => e.WholeSubject(subjectId)).Select(e => (DateOnly?)e.On).Min();
                 var examDate = named ?? wholeSubject;
                 candidates.Add(new PlannerCandidate(pos.Id, played.Id, played.Title, subjectId, order, due, newAvailable,
@@ -278,7 +278,7 @@ public class DailyPlanner(PuglingDbContext db, LearningDay learningDay, DutyCale
                     stage, EasierStage(type, stage), examDate, examDate is { } ed ? LearningDaysUntil(day, ed, dutyDays) : 0,
                     subjectId is { } sid && lessonSubjects.Contains(sid), subjectId is { } wid ? weakness.GetValueOrDefault(wid) : 0, named is not null,
                     missed.Contains(pos.Id) && !await progress.IsTaskMetAsync(pos, plan, lastLearningDay!.Value, ct),
-                    Introduced: introduced.Count, PrepBundle: exams.Any(e => e.InWindow && e.Names(played.Id))));
+                    Introduced: introduced.Count, PrepBundle: exams.Any(e => e.InWindow && e.Names(played.Id, subjectId))));
                 pools[pos.Id] = (pool, introduced.Count);
             }
         }
@@ -328,7 +328,13 @@ public class DailyPlanner(PuglingDbContext db, LearningDay learningDay, DutyCale
     /// </summary>
     private sealed record Exam(DateOnly On, int? SubjectId, HashSet<int> Exercises, bool InWindow)
     {
-        public bool Names(int exerciseId) => Exercises.Contains(exerciseId);
+        /// <summary>
+        /// The bundle names the exercise <i>for this plan's subject</i> (B-1700): the other readers of a bundle compare the
+        /// subjects, so the same exercise as a duty in another subject's plan is not prepared for this test. A test or a plan
+        /// without a subject names by exercise alone.
+        /// </summary>
+        public bool Names(int exerciseId, int? planSubjectId) =>
+            Exercises.Contains(exerciseId) && (SubjectId is null || planSubjectId is null || SubjectId == planSubjectId);
 
         public bool WholeSubject(int? subjectId) => Exercises.Count == 0 && SubjectId is not null && SubjectId == subjectId;
     }

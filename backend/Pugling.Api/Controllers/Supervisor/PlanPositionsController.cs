@@ -392,6 +392,7 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
             TimeSlots = dto.TimeSlots is { Count: > 0 } ? dto.TimeSlots : null,
             NewItemsPerDay = dto.NewItemsPerDay ?? 0,
             SourceKlassenarbeitId = dto.SourceKlassenarbeitId,
+            SourceBoundBySupervisor = dto.SourceKlassenarbeitId is not null,
         };
         PositionPlayService.SetBuildLevel(pos, dto.CurrentBuildLevel, learningDay.Today);
         db.PlanPositions.Add(pos);
@@ -565,10 +566,15 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
         if (dto.ClearTimeSlots) pos.TimeSlots = null;
         if (dto.NewItemsPerDay is not null) pos.NewItemsPerDay = dto.NewItemsPerDay.Value;
         // Value first, switch second (B-1694): "no link" wins if a form sends both.
-        if (dto.SourceKlassenarbeitId is not null) pos.SourceKlassenarbeitId = dto.SourceKlassenarbeitId;
+        if (dto.SourceKlassenarbeitId is not null && dto.SourceKlassenarbeitId != pos.SourceKlassenarbeitId)
+        {
+            pos.SourceKlassenarbeitId = dto.SourceKlassenarbeitId;
+            pos.SourceBoundBySupervisor = true;
+        }
         if (dto.ClearSourceKlassenarbeit && pos.SourceKlassenarbeitId is not null)
         {
             pos.SourceKlassenarbeitId = null;
+            pos.SourceBoundBySupervisor = false;
             // Unlinking ends nothing: the end the link set goes with it, so a running duty runs on without one. A past end
             // stays (nothing changes backwards), and a freed position keeps the span of its old duty (B-659).
             if (pos.Cadence != GoalCadence.None && pos.DutyUntil is { } end && end >= learningDay.Today)

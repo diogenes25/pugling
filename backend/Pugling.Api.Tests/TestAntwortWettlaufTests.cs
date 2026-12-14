@@ -34,7 +34,7 @@ public class TestAntwortWettlaufTests(PuglingWebAppFactory factory) : IClassFixt
     /// saves without handling the lost insert - one request answers 500. Deliberately not asserted: where the cursor ends.
     /// A loser of the insert only acknowledges the winner's cursor (see the next test), but a second answer that read the attempt
     /// before the winner's save and the row after it inserts nothing, answers the same question again and leaves the cursor
-    /// at 1 - whether a duplicate answer may move the cursor at all is the open question of B-1660.
+    /// at 1 - a copy for an already passed question leaves the cursor (B-1660, <c>DoppelteAntwortCursorTests</c>).
     /// </summary>
     [Fact]
     public async Task Doppelte_Erste_Testantwort_Auf_Kaltem_Wort_Endet_Nie_Im_500()

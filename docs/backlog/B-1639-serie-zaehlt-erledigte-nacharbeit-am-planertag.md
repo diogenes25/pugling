@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/ausformuliert, bereich/training, rolle/student]
+tags: [typ/story, status/verworfen, bereich/training, rolle/student]
 aliases: []
-status: ausformuliert
+status: verworfen
 prio: P3
 art: Defekt
 groesse: ""
@@ -9,9 +9,9 @@ wo: backend
 migration: nein
 vertragsbruch: nein
 quelle: docs/pm-sitzung-2026-12-10.md
-grund: ""
+grund: "entschieden 2026-12-14: die Serie zählt den Planertag mit erledigter Nacharbeit (Variante 1), bleibt wie gebaut"
 ersetzt_durch: []
-wartet_auf: "Entscheidung Vater: zählt, überspringt oder reißt ein Planertag, dessen einzige Aufgabe schon vorher erledigt war, die Serie?"
+wartet_auf: ""
 ---
 
 # B-1639 · Serie zählt eine erledigte Nacharbeit am Planertag als geschafften Tag, die Tagessicht zeigt ihn leer
@@ -55,9 +55,18 @@ dann keine Pflicht, `IsCompleteDay` sieht keinen erfüllten Pflicht-Plan, und `C
 Das ist eine Entscheidung über die Serie, keine Reparatur (pm-loop Step 5: „change the behaviour or document“ ist eine
 Entscheidung, wenn eine Rolle es sieht). Vorschlag des Laufs ohne Entscheidungsrecht: 2.
 
+## Entscheidungen
+
+1. **Die Serie zählt den Tag (Variante 1, heutiges Verhalten).** Begründung: erreichbar nur über ein zurückdatiertes `CompletedOn`,
+   selten, und zugunsten des Sohns; Variante 2 (übersprungen) müsste `DayOwesDuty`, `CompleteChildDaysAsync` und die
+   Missions-Serie (`MetricsService`) gleichziehen – drei Leser für eine Form, die der echte Weg nicht erzeugt. Variante 3 (reißt)
+   bestrafte den Sohn für eine Nacharbeit, die er erledigt hat. Kosten: Tagessicht (0 Ziele) und Serie (zählt) sagen für diesen
+   einen Fall Verschiedenes; ein Kommentar an `DutyStateAsync` hält es fest.
+
 ## Verlauf
 
 - **2026-12-10** — angelegt (Review B-1635, Sprint 204). Nicht in B-1635 behoben: die Serie war nicht Gegenstand der
   Story, und ein Planer mit Planertagen läuft in der echten DB noch nicht.
 - **2026-12-10** — Spur b ([Protokoll](../pm-sitzung-2026-12-10-b.md)): am Code nachgestellt (Serie 2 statt 1, Tagessicht
   0 Ziele), echten Weg benannt; angehalten mit `wartet_auf`, weil die Reparatur die Serien-Regel entscheidet.
+- **2026-12-14** — Entscheidung Variante 1, nichts umzubauen; Kommentar an `PositionProgressService.DutyStateAsync` → `verworfen`. Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Nachtlauf b, [Protokoll](../pm-sitzung-2026-12-14-b.md)).

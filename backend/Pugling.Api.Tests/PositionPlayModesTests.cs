@@ -347,7 +347,7 @@ public class PositionPlayModesTests(PuglingWebAppFactory factory) : IClassFixtur
             Assert.Equal(JsonValueKind.Null, next.GetProperty("item").GetProperty("reveal").ValueKind); // typed: no solution
 
             var ack = await (await child.PostAsJsonAsync($"{testsUrl}/{attemptId}/answer",
-                new { givenAnswer = answersByPrompt[prompt] })).Content.ReadFromJsonAsync<JsonElement>();
+                new { itemIndex = next.GetProperty("item").GetProperty("itemIndex").GetInt32(), givenAnswer = answersByPrompt[prompt] })).Content.ReadFromJsonAsync<JsonElement>();
             Assert.False(ack.TryGetProperty("wasCorrect", out _)); // no feedback per question
         }
 
@@ -401,7 +401,7 @@ public class PositionPlayModesTests(PuglingWebAppFactory factory) : IClassFixtur
         var a1 = await TestApi.IdWithKeyAsync(await child.PostAsJsonAsync(testsUrl, new { }), "attemptId");
         var first = await child.GetFromJsonAsync<JsonElement>($"{testsUrl}/{a1}/next");
         await child.PostAsJsonAsync($"{testsUrl}/{a1}/answer",
-            new { givenAnswer = ans[first.GetProperty("item").GetProperty("prompt").GetString()!] });
+            new { itemIndex = first.GetProperty("item").GetProperty("itemIndex").GetInt32(), givenAnswer = ans[first.GetProperty("item").GetProperty("prompt").GetString()!] });
 
         using (var scope = _factory.Services.CreateScope())
         {
@@ -422,7 +422,7 @@ public class PositionPlayModesTests(PuglingWebAppFactory factory) : IClassFixtur
         {
             var nx = await child.GetFromJsonAsync<JsonElement>($"{testsUrl}/{a1}/next");
             var prompt = nx.GetProperty("item").GetProperty("prompt").GetString()!;
-            await child.PostAsJsonAsync($"{testsUrl}/{a1}/answer", new { givenAnswer = ans[prompt] });
+            await child.PostAsJsonAsync($"{testsUrl}/{a1}/answer", new { itemIndex = nx.GetProperty("item").GetProperty("itemIndex").GetInt32(), givenAnswer = ans[prompt] });
         }
         await child.PostAsJsonAsync($"{testsUrl}/{a1}/submit", new { });
 

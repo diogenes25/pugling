@@ -2481,6 +2481,9 @@ namespace Pugling.Api.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("SourceBoundBySupervisor")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int?>("SourceKlassenarbeitId")
                         .HasColumnType("INTEGER");
 

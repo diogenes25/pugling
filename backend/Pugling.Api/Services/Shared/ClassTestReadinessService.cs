@@ -5,6 +5,19 @@ using Pugling.Api.Models;
 namespace Pugling.Api.Services.Shared;
 
 /// <summary>
+/// The measure of one class test's bundle, without the mock-exam flag of the contract (B-1791): that flag is the mock exam's
+/// rule, so this shared rule does not carry a value for it - a <c>false</c> here would read as "nothing to ask" where
+/// "not computed" is meant. The child's endpoint adds it through <see cref="ToResponse"/>.
+/// </summary>
+public record ClassTestReadiness(int ClassTestId, int ExerciseCount, int VocabularyExerciseCount,
+    int? TotalItems, int? SecureItems, int WeakBelowPercent)
+{
+    /// <summary>The contract form, with the answer of the mock exam's own candidate rule.</summary>
+    public ClassTestReadinessResponse ToResponse(bool hasCheckableCards) => new(ClassTestId, ExerciseCount,
+        VocabularyExerciseCount, TotalItems, SecureItems, WeakBelowPercent, hasCheckableCards);
+}
+
+/// <summary>
 /// How sure a child already is in the vocabulary of a class test's bundle (B-751). One rule for the child's countdown and
 /// the supervisor's at-a-glance view: two copies would let the two screens disagree about the same test.
 /// </summary>
@@ -23,7 +36,7 @@ public class ClassTestReadinessService(PuglingDbContext db, ExerciseTypeRegistry
     /// Of all distinct words of the bundle (practised or not), how many are not weak. The caller has checked that the
     /// class test belongs to the child. A bundle without vocabulary has no measure (both counts null).
     /// </summary>
-    public async Task<ClassTestReadinessResponse> ComputeAsync(int childId, int classTestId, CancellationToken ct)
+    public async Task<ClassTestReadiness> ComputeAsync(int childId, int classTestId, CancellationToken ct)
     {
         var exerciseIds = await ClassTestBundle.ExerciseIdsAsync(db, [classTestId], ct);
         var exerciseTypes = await db.Exercises.AsNoTracking()
@@ -52,9 +65,7 @@ public class ClassTestReadinessService(PuglingDbContext db, ExerciseTypeRegistry
         var total = words.Count;
         var secure = words.Count(avg => avg >= ItemProgress.WeakBelowPercent);
 
-        // Whether a mock exam could ask anything is the mock exam's rule (ProbeService); the child's readiness endpoint
-        // fills it in, the supervisor's glance does not read it (B-1754).
-        return new ClassTestReadinessResponse(classTestId, exerciseTypes.Count, vocabIds.Count,
-            total == 0 ? null : total, total == 0 ? null : secure, ItemProgress.WeakBelowPercent, HasCheckableCards: false);
+        return new ClassTestReadiness(classTestId, exerciseTypes.Count, vocabIds.Count,
+            total == 0 ? null : total, total == 0 ? null : secure, ItemProgress.WeakBelowPercent);
     }
 }

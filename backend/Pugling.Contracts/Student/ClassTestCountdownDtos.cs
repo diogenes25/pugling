@@ -19,8 +19,8 @@ public record UpcomingClassTestResponse(int Id, string Title, int? SubjectId, st
 /// <para>
 /// <c>HasCheckableCards</c> says whether a mock exam over the bundle would find a card to ask (B-1754) - the exam's own
 /// candidate rule, so the child's card offers the mock exam only where its start does not answer
-/// <c>no_checkable_content</c>. Filled by the child's readiness endpoint; other readers of the shared readiness leave it
-/// <c>false</c>.
+/// <c>no_checkable_content</c>. Always filled: the shared readiness rule does not carry the flag (B-1791), the child's
+/// readiness endpoint adds it.
 /// </para>
 /// </summary>
 public record ClassTestReadinessResponse(int ClassTestId, int ExerciseCount, int VocabularyExerciseCount,

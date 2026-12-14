@@ -1,13 +1,13 @@
 ---
-tags: [typ/story, status/idee, bereich/lehrplan, rolle/supervisor, rolle/student]
+tags: [typ/story, status/verworfen, bereich/lehrplan, rolle/supervisor, rolle/student]
 aliases: [Stichtag-Tag ohne Pflicht, leerer Tagesplan am Stichtag]
-status: idee
+status: verworfen
 prio: P2
 art: Frage
 wo: backend
 quelle: pm-sitzung-2026-11-29-a
 unverifiziert: false
-grund: ""
+grund: "entschieden 2026-12-14: der Stichtag-Tag bleibt pflichtfrei"
 ersetzt_durch: []
 ---
 
@@ -30,6 +30,13 @@ steht hier eine Frage und keine Reparatur.
 Soll der Stichtag-Tag pflichtfrei bleiben (heutiges Verhalten, einfach: der Tag des Umbaus ist frei)? Oder soll ein leerer scharfer Plan
 neu gemacht werden, sobald am selben Tag die erste Position entsteht? Das zweite hieße, das Einfrieren für genau diesen Fall aufzuheben.
 
+## Entscheidungen
+
+1. **Der Tag des Stichtags bleibt pflichtfrei** (heutiges Verhalten). Begründung: Der Vater baut am Stichtag um; ein Tag, der
+   mittendrin Pflichten bekäme, würde das Kind für etwas abrechnen, das es nicht kennt. Ein leerer scharfer Plan bleibt eingefroren
+   (B-1036 AK 3). Kosten: wer am Stichtag neue Pläne anlegt, lässt das Kind einen Tag ohne Druck – bewusst, die Vater-Maske sagt es.
+
 ## Verlauf
 
 - **2026-11-29** — angelegt (Nachtlauf A) beim Bau von B-737; das Verhalten ist im Sitzungslog und in der Maske benannt.
+- **2026-12-14** — Entscheidung: Stichtag-Tag bleibt pflichtfrei, nichts zu bauen → `verworfen` (Ziel, kein Scheitern). Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Nachtlauf b, [Protokoll](../pm-sitzung-2026-12-14-b.md)).

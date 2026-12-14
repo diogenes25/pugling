@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/tagesplaner, bereich/klassenarbeit]
+tags: [typ/story, status/abgenommen, bereich/tagesplaner, bereich/klassenarbeit]
 aliases: []
-status: idee
+status: abgenommen
 prio: P3
 art: Frage
 groesse: ""
@@ -9,7 +9,6 @@ wo: backend
 migration: ""
 vertragsbruch: ""
 quelle: docs/pm-sitzung-2026-12-11-a.md
-unverifiziert: true
 grund: ""
 ersetzt_durch: []
 wartet_auf: ""
@@ -32,3 +31,4 @@ Positionen kommen nicht hinein.
 - **2026-12-11** — angelegt (Nachtlauf a, `pugling-reviewer` 🟢 zu Sprint 1, außerhalb des Diffs, ohne Zählung). Fundstelle
   am Code gelesen (`DailyPlanner.cs:259`, `:268`, `Exam.Names` `:318`); die Frage, ob das Fach dort zählen soll, ist
   eine Produktentscheidung.
+- **2026-12-14** — Nachtlauf b: entschieden (Fach muss passen, wie bei den anderen Lesern) und gebaut; rote Probe erwartet `[17]`, gemessen `[19]`. Reviewer ohne Fund. Commit bb395175. **abgenommen**.

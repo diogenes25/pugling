@@ -516,6 +516,19 @@ public class ClassTestPrepService(PuglingDbContext db, ExerciseContentResolver c
                     changed = true;
                     continue;
                 }
+                // B-1861: a hand-bound position follows its test's date, whatever the test's window says - the window steers
+                // what the app creates, not what the supervisor bound. Only a test still to come (the past case is above).
+                if (pos.SourceBoundBySupervisor
+                    && source is { Status: KlassenarbeitStatus.Planned } && source.ScheduledDate > today
+                    && SubjectFits(source, pos.StudyPlan!))
+                {
+                    var bound = source.ScheduledDate.AddDays(-1);
+                    if (pos.DutyUntil == bound && pos.CadenceUntil == pos.Cadence) continue;
+                    pos.DutyUntil = bound;
+                    pos.CadenceUntil = pos.Cadence;
+                    changed = true;
+                    continue;
+                }
                 await progress.CloseDutyAsync(pos, pos.StudyPlan!, today, ct);
                 changed = true;
                 continue;

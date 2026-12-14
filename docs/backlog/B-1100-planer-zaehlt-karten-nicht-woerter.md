@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/lehrplan, rolle/supervisor]
+tags: [typ/story, status/gegrillt, bereich/lehrplan, rolle/supervisor]
 aliases: [Planer zählt Karten, Wörter oder Karten im Tagesplan]
-status: idee
+status: gegrillt
 prio: P2
 art: Frage
 wo: backend
@@ -23,6 +23,21 @@ Fortschrittszeilen – der Pool zählt Karten. Der Planer meldete an der Kopie f
 
 Soll der Deckel „neue Wörter“ Wörter zählen (eine Karte je Richtung zählt halb), oder ist „Karten“ gemeint und nur die Beschriftung falsch?
 
+## Entscheidungen
+
+1. **Der Deckel zählt Karten, die Beschriftung wird ehrlich.** Begründung: Die Dosis `NewItemsPerDay` zählt Karten (bei Richtung
+   „beide“ sind 4 Karten 2 Wörter, Memory „Dosis zählt Karten“), der Planer rechnet über `PositionPlayService.PoolSize` in Karten;
+   Wörter zu zählen hieße, überall Richtungen umzurechnen und Pool, Budget und Meldung gleichzuziehen. Kosten: das Wort „Wörter“
+   im Vater-Web und in den Meldungen wird „Karten“; die Vertragsfelder `dailyNewWords*` behalten ihren Namen (Umbenennen wäre ein
+   Vertragsbruch ohne Gegenwert).
+
+## Akzeptanzkriterien
+
+1. Meldungen des Planers (`DailyPlanRules.cs:94`, `:206`, Budget/„noch frei“) sagen „Karten“ statt „Wörter“; `PlanerTerminRegelnTests` und die Vater-Texte (`Tagesplaene.tsx`, `ChildCarePanels.tsx`, `fieldHelp.ts`) ziehen nach.
+2. Die Hilfe an „Neue je Tag“ nennt den Zusammenhang „8 Karten = 4 Wörter hin und zurück“ (steht schon in `fieldHelp.ts:53`).
+3. Kein Vertragsfeld wird umbenannt.
+
 ## Verlauf
 
 - **2026-11-28** — angelegt aus B-1040 (Lauf Q); Frage an den Vater, nicht entschieden. Karten-Zählung an der Kopie belegt (siehe oben).
+- **2026-12-14** — Frage entschieden und gegrillt; Bau braucht das Vater-Web (nicht diese Spur). Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Nachtlauf b, [Protokoll](../pm-sitzung-2026-12-14-b.md)).

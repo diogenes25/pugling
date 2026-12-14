@@ -335,6 +335,11 @@ public class PositionTestsController(PuglingDbContext db, PositionPlayService pl
         if (retryOf is { } asked && cursor != asked)
             return new AnswerAck(cursor >= attempt.Order.Count, cursor, attempt.TotalItems);
         askedCursor = cursor;
+        // B-1660: a copy of the answer just given (double tap, a second tab) is acknowledged, not graded against the question
+        // now under the cursor. Only the last answered question counts as a copy: the client may omit the index (it binds to 0), and
+        // a set-graded exercise decides the entry by the answer, not by the card.
+        if (cursor > 0 && attempt.Order[cursor - 1] == dto.ItemIndex && !(typed && type.GradesAsSet(PositionPlayService.ConfigOf(played))))
+            return new AnswerAck(cursor >= attempt.Order.Count, cursor, attempt.TotalItems);
         if (cursor < attempt.Order.Count)
         {
             var index = attempt.Order[cursor];

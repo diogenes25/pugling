@@ -768,6 +768,11 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
     /// The duty part of <see cref="ComputeDayAsync(StudyPlan, DateOnly, CancellationToken)"/> alone
     /// (<see cref="DayOverview.DutyDone"/> and whether there is a duty at all), stopping at the first open goal. A streak runs this once per plan and day, so it must not pay for
     /// the pool and due counts the day view shows.
+    /// <para>
+    /// Not filtered by <see cref="InDayView"/> like the day view (B-1639, decided: the streak counts it): a day planner's task for a
+    /// remediation finished before that day is shown as no goal but counts as a met duty here. Only a back-dated
+    /// <c>CompletedOn</c> makes that shape, and it favours the child.
+    /// </para>
     /// </summary>
     private async Task<PlanDutyState> DutyStateAsync(StudyPlan plan, IReadOnlyList<PlanPosition> positions, DateOnly day,
         ChildDutyDays dutyDays, CancellationToken ct)
