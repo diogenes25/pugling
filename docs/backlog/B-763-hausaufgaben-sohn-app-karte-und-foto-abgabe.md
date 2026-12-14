@@ -124,3 +124,4 @@ Die gesamte Kind-Oberfläche; das Backend liefert die Wege.
   am Handy fehlt noch (`wartet_auf`).
   Mutanten (`mutant-probe.py`, gemessen an `cefb46a4 + Arbeitsbaum geändert`, 2026-12-10 00:41): **22 von 22 rot**, Grundlinie
   davor und danach grün. Tabelle im Protokoll `pm-sitzung-2026-12-09-c.md`.
+- **2026-12-14** — Nachtlauf 2/C: gegen den Code nachgeprüft (Karte, Foto-Abgabe, „Ja, erledigt“, `penaltyWaived`, Tests und E2E stehen). Ohne Kamera-Handy bleibt nichts zu bauen; `in-arbeit` mit `wartet_auf` (Handy-Probe, Mensch).
