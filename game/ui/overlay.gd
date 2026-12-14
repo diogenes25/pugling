@@ -15,7 +15,7 @@ const SHOT_READY := Color(1.0, 0.65, 0.2)
 const HUD := Rect2(16, 14, 520, 64)
 const HUD_STORE := Rect2(16, 86, 150, 40)
 ## The run's skeleton coins, beside the store's line (B-1042).
-const HUD_PURSE := Rect2(174, 86, 190, 40)
+const HUD_PURSE := Rect2(174, 86, 250, 40)
 ## How tall the hero stands on the screen's ground, in metres: his sign must not cover him.
 const HERO_HEIGHT: float = 2.2
 

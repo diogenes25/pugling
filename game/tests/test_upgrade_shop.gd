@@ -64,7 +64,7 @@ func test_the_two_upgrades_may_be_any_two_of_the_three() -> void:
 	equal(2, bought.size())
 
 
-func test_the_range_upgrade_stretches_the_reach_by_a_third() -> void:
+func test_the_range_upgrade_stretches_the_reach_by_thirty_percent() -> void:
 	near(10.4, UpgradeShop.reach(8.0, [RANGE] as Array[TowerUpgrade]))
 	near(8.0, UpgradeShop.reach(8.0, [RAPID, DOUBLE] as Array[TowerUpgrade]))
 
@@ -87,6 +87,18 @@ func test_no_upgrade_makes_a_shot_cheaper_in_ammunition() -> void:
 		equal(base, UpgradeShop.shot_cost(wave, _none()))
 		equal(base, UpgradeShop.shot_cost(wave, [RANGE, RAPID] as Array[TowerUpgrade]))
 		equal(base * 2, UpgradeShop.shot_cost(wave, [DOUBLE] as Array[TowerUpgrade]))
+
+
+func test_the_last_round_of_ammunition_pays_no_extra_arrow() -> void:
+	# Review finding of B-1042: with one round left a double-arrow tower fired two arrows for one round. Only the arrows
+	# the ammunition pays for fly, the plain shot stays allowed.
+	var both := [DOUBLE] as Array[TowerUpgrade]
+	equal(0, UpgradeShop.paid_extra(1, both, 1))
+	equal(1, UpgradeShop.paid_extra(1, both, 2))
+	equal(1, UpgradeShop.paid_extra(1, both, 50))
+	equal(0, UpgradeShop.paid_extra(Balance.AMMO_COST_EVERY, both, 3))
+	equal(1, UpgradeShop.paid_extra(Balance.AMMO_COST_EVERY, both, 4))
+	equal(0, UpgradeShop.paid_extra(1, [RANGE, RAPID] as Array[TowerUpgrade], 50))
 
 
 func test_the_catalog_offers_three_different_upgrades() -> void:

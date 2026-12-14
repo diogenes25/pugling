@@ -122,6 +122,10 @@ signal coins_earned(amount: int)
 @warning_ignore("unused_signal")
 signal tower_bought(tower: Tower, option: TowerUpgrade)
 
+## The hero bought one more place for the store (B-1624); the number is how many it has now.
+@warning_ignore("unused_signal")
+signal store_grown(places: int)
+
 ## A call to the server failed; the text is ready for the screen.
 @warning_ignore("unused_signal")
 signal server_message(text: String)

@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/turmspiel, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/turmspiel, rolle/student]
 aliases: [Skelettmünzen, Turm-Ausbau im Lauf]
-status: in-arbeit
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: L
@@ -133,3 +133,5 @@ L, `wo: game`, keine Migration (reines Spiel) – im Lauf nicht gebaut, vor dem 
   - AK 3 (Balance-Messung): `test_balance.gd` fährt das Modell mit Doppelpfeil. **Worst case** (beide Pfeile jedes Schusses auf dasselbe Skelett, der zweite oft vergeudet): mit Wörtern läuft der Turm in Welle **5** statt 27 trocken, ohne Wörter wie bisher in Welle 2. Echte Salven verteilen sich auf mehrere Skelette (`Towers.shoot`), der wahre Wert liegt dazwischen – **an der Handy-Runde zu messen**; der Test sichert nur „nie länger als ohne". Offen für die Balance: Doppelpfeil ist in Reihen-Aufstellungen mit einzelnen Skeletten ein Munitions-Fresser.
   - Bildschirmfoto (Fenster): Kaufliste „Ausbauen (0 von 2) – Reichweite 60 / Schnellfeuer 60 / Doppelpfeil 60" unter HUD und Lager/Skelettmünzen, ohne Überdeckung.
   - **Nicht gebaut** (Entscheidung 6): Frost, Brandpfeile, Schildbrecher, Heiler-Jäger, Burg-Reparatur – „spätere Runde".
+- **2026-12-14** (Nachtlauf 2/A) — Review: frischer Review-Agent (**beschriftet: general-purpose, kein Spezial-Agent für `game/`**, nur gelesen) über `9f6600ad..HEAD`. Drei 🟡, alle behoben und gezählt (Zähler Sprint „Ausbau" = 3): (1) Doppelpfeil an der Munitionsgrenze schickte bei 1 Munition zwei Pfeile (verletzte Entscheidung 1) → `UpgradeShop.paid_extra`, nur bezahlte Zusatzpfeile fliegen; Regeltest `test_the_last_round_of_ammunition_pays_no_extra_arrow` (rote Probe: Klemme entfernt → 1 rot am benannten Fall); (2) Kaufliste wurde bei jedem `_busy`/Beutel-Wechsel neu gebaut (Tipp ins Leere, Flackern) → Zeilen bleiben, nur `disabled` wechselt, `_busy` blendet nicht mehr aus (Kauf bleibt in `buy_upgrade` gesperrt); (3) Münz-Feld 190 px zu schmal ab vier Stellen → 250 px. 🟢 ohne Zählung: Probenname „um ein Drittel" → „um dreißig Prozent". Offen belassen: 🟢 Lambda in `sounds.gd`, stumme Ablehnung im Pausenmenü.
+  - **Abnahme (Spur A, 2026-12-14):** Rollengang = Level-Smoke (`_purse_kills`, `_buy_upgrades`, `_first_map`) mit 8 Mutanten rot am benannten Check + Bildschirmfotos im Fenster; **kein Handy**. Offen für die Handy-Runde: Kauf-Knopf-Lage links, Balance des Doppelpfeils (Worst case Welle 5 statt 27), Preise 60/100 Start.

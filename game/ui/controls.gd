@@ -27,6 +27,9 @@ signal choice_given(token: TowerToken)
 ## With several words in hand, the lay-down (or store) button of one of them was pressed (B-1623).
 signal choice_dropped(token: TowerToken)
 
+## The store's "one more place" button was pressed (B-1624).
+signal store_grow_pressed
+
 ## An upgrade of the shop list was pressed (B-1042).
 signal upgrade_bought(option: TowerUpgrade)
 
@@ -39,6 +42,8 @@ var _choice_signature: String = ""
 # The skeleton coins' shop beside the tower the hero stands at: one row per upgrade it can still take (B-1042).
 var _shop_panel: VBoxContainer = VBoxContainer.new()
 var _shop_signature: String = ""
+var _shop_buttons: Array[Button] = []
+var _store_grow: Button = UiKit.button("", UiKit.GOLD.darkened(0.35), 24)
 var _give: Button = UiKit.button("", UiKit.GO, 34)
 var _drop: Button = UiKit.button("", Color(0.3, 0.4, 0.6), 26)
 var _upgrade: Button = UiKit.button("Verbessern", UiKit.GOLD.darkened(0.3), 32)
@@ -69,6 +74,11 @@ func _ready() -> void:
 	_shop_panel.add_theme_constant_override("separation", 8)
 	_shop_panel.visible = false
 	add_child(_shop_panel)
+
+	_store_grow.custom_minimum_size = Vector2(300, 64)
+	_store_grow.visible = false
+	_store_grow.pressed.connect(store_grow_pressed.emit)
+	add_child(_store_grow)
 
 	_give.custom_minimum_size = Vector2(300, 110)
 	_give.visible = false
@@ -228,14 +238,18 @@ func show_shop(tower: Tower, purse: RunPurse) -> void:
 	for option: TowerUpgrade in rows:
 		ids.append(option.id)
 	var affordable := purse.can_afford(Balance.UPGRADE_PRICE)
-	var signature := "%s|%s|%s" % [tower.pos if tower != null else Vector2.ZERO, ",".join(ids), affordable]
+	var signature := "%s|%s" % [tower.pos if tower != null else Vector2.ZERO, ",".join(ids)]
 	if signature == _shop_signature:
+		# Only the greying changes with the purse: the rows stay, so a finger on one is not cut off (review of B-1042).
+		for row: Button in _shop_buttons:
+			row.disabled = not affordable
 		return
 	_shop_signature = signature
 	# Removed at once, not only queued: the layout measures the panel in this frame and must not count the old rows.
 	for child: Node in _shop_panel.get_children():
 		_shop_panel.remove_child(child)
 		child.queue_free()
+	_shop_buttons.clear()
 	_shop_panel.visible = tower != null and not rows.is_empty()
 	if not _shop_panel.visible:
 		return
@@ -246,6 +260,15 @@ func show_shop(tower: Tower, purse: RunPurse) -> void:
 		buy.disabled = not affordable
 		buy.pressed.connect(upgrade_bought.emit.bind(option))
 		_shop_panel.add_child(buy)
+		_shop_buttons.append(buy)
+
+
+## The button that buys one more store place while the hero stands in the store (B-1624); [param offered] false hides it.
+## It is greyed while the purse is too light.
+func show_store_grow(offered: bool, affordable: bool) -> void:
+	_store_grow.visible = offered
+	_store_grow.text = "Lager +1 Platz  %d" % Balance.STORE_PLACE_PRICE
+	_store_grow.disabled = not affordable
 
 
 ## Shows or hides the pause menu.
@@ -262,6 +285,7 @@ func close() -> void:
 	_drop.visible = false
 	_choice_panel.visible = false
 	_shop_panel.visible = false
+	_store_grow.visible = false
 	_clear_picks()
 
 
@@ -342,7 +366,7 @@ func covers(point: Vector2) -> bool:
 ## Where the visible buttons and button lists are on the screen: touches go to them, and no sign may lie under them.
 func shown_rects() -> Array[Rect2]:
 	var shown: Array[Rect2] = []
-	for control: Control in [_give, _upgrade, _drop, _pause, _pick_panel, _choice_panel, _shop_panel] as Array[Control]:
+	for control: Control in [_give, _upgrade, _drop, _pause, _pick_panel, _choice_panel, _shop_panel, _store_grow] as Array[Control]:
 		if control.visible:
 			shown.append(control.get_global_rect())
 	return shown
@@ -370,6 +394,7 @@ func layout(screen: Vector2) -> void:
 	# Under the HUD, in the top left: the walking thumb's half, but nothing else is there.
 	_shop_panel.reset_size()
 	_shop_panel.position = Vector2(16, 140)
+	_store_grow.position = Vector2(16, 140)
 	_pause.position = Vector2(screen.x - _pause.size.x - 20, 14)
 	_feedback.size = Vector2(screen.x, 60)
 	_feedback.position = Vector2(0, screen.y * 0.16)

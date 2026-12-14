@@ -100,6 +100,11 @@ const LAID_LIFETIME: float = 60.0
 const STORE_RADIUS: float = 2.5
 const STORE_SLOTS: int = 4
 
+## The store grows in the run for skeleton coins (B-1624): one place per purchase, up to STORE_MAX_SLOTS - at six places
+## the ring (radius 2.4) still lies inside STORE_RADIUS, at seven (2.77) it would not.
+const STORE_MAX_SLOTS: int = 6
+const STORE_PLACE_PRICE: int = 80
+
 ## A book blinks during its last seconds on the field.
 const TOKEN_BLINK_WARNING: float = 5.0
 

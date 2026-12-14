@@ -71,6 +71,7 @@ func _ready() -> void:
 	await _banner_queue()
 	await _purse_kills()
 	await _buy_upgrades()
+	await _store_grow()
 	await _record_banner()
 	await _time_up()
 	await _run_closed()
@@ -1233,6 +1234,63 @@ func _buy_upgrades() -> void:
 
 func _def_castle() -> Vector2:
 	return (_level.get("_def") as LevelDef).castle()
+
+
+## The store grows in the run for skeleton coins (B-1624): in the store with a full purse one press adds a place (the
+## words in it stay on their places, set on the wider ring), a light purse buys nothing, six places are the limit.
+func _store_grow() -> void:
+	await _start(Catalog.LEVELS[0])
+	var words := _level.words
+	var hero := _level.hero
+	var places := words.store.places
+	var tokens: Array[TowerToken] = []
+	for i: int in 8:
+		tokens.append(TowerToken.new("grow%d" % i, "wachs%d" % i))
+	_level.hero.ground = Vector2(2, 24)
+	await _frames(2)
+	_check("Lagerausbau: fern vom Lager gibt es keinen Knopf", UiDriver.find_button(_level, "Lager +1") == null
+			and not _level.buy_store_place() and _level.purse.coins == Balance.PURSE_START)
+	await _stand_at(words.store.center + Vector2(1.8, 0.6))
+	for i: int in 2:
+		hero.carry(tokens[i])
+		_level.controls.drop_pressed.emit()
+		await _frames(1)
+	var before: Array[int] = []
+	for book: WordBook in words.all:
+		before.append(book.slot)
+	await _frames(2)
+	_check("Lagerausbau: im Lager steht der Knopf mit Preis (%s)" % ", ".join(UiDriver.texts(_level.controls)),
+			UiDriver.find_button(_level, "Lager +1 Platz  %d" % Balance.STORE_PLACE_PRICE) != null)
+	UiDriver.press(_level, "Lager +1")
+	await _frames(3)
+	_note_feedback()
+	var even := true
+	for book: WordBook in words.all:
+		if book.keep == WordBook.Keep.STORED:
+			even = even and book.pos == words.slot_position(book.slot)
+	var after: Array[int] = []
+	for book: WordBook in words.all:
+		after.append(book.slot)
+	_check("Lagerausbau: ein Kauf macht aus %d %d Plätze und kostet %d (Beutel %d), die Wörter behalten ihre Plätze auf dem neuen Ring" % [
+			places, words.store.places, Balance.STORE_PLACE_PRICE, _level.purse.coins],
+			words.store.places == places + 1 and _level.purse.coins == Balance.PURSE_START - Balance.STORE_PLACE_PRICE
+			and before == after and even and words.store.label() == "Lager 2/%d" % (places + 1) and _lines.has("Das Lager hat jetzt %d Plätze!" % (places + 1)))
+	var grey := UiDriver.find_button(_level, "Lager +1")
+	_check("Lagerausbau: mit 20 Münzen ist der Knopf grau und ein Kauf geht nicht durch", grey != null and grey.disabled
+			and not _level.buy_store_place() and words.store.places == places + 1 and _level.purse.coins == 20)
+	_level.purse.earn(200)
+	await _frames(2)
+	UiDriver.press(_level, "Lager +1")
+	await _frames(3)
+	_check("Lagerausbau: sechs Plätze sind die Grenze, danach kein Knopf und kein Kauf (%d Plätze, Beutel %d)" % [words.store.places,
+			_level.purse.coins], words.store.places == Balance.STORE_MAX_SLOTS and _level.purse.coins == 140
+			and UiDriver.find_button(_level, "Lager +1") == null and not _level.buy_store_place() and _level.purse.coins == 140)
+	hero.carry(tokens[2])
+	_level.controls.drop_pressed.emit()
+	await _frames(2)
+	_check("Lagerausbau: der neue Platz nimmt das nächste Wort (%d von %d)" % [words.stored(), words.store.places],
+			words.stored() == 3 and _book_of(tokens[2]).keep == WordBook.Keep.STORED)
+	await _stop()
 
 
 ## The first map's play-through alone, for "-- --only=_first_map" while working on it.

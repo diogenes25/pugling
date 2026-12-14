@@ -54,6 +54,7 @@ func setup(events: GameEvents) -> void:
 	events.tower_grew.connect(_on_tower_grew)
 	events.tower_upgraded.connect(_on_tower_upgraded)
 	events.tower_bought.connect(func(_tower: Tower, _option: TowerUpgrade) -> void: _play_flat(_fanfare, "level_up", 0.0))
+	events.store_grown.connect(func(_places: int) -> void: _play_flat(_fanfare, "level_up", 0.0))
 	events.level_ended.connect(_on_level_ended)
 	events.wave_started.connect(_on_wave_started)
 	events.wave_cleared.connect(_on_wave_cleared)

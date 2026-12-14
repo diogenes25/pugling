@@ -24,6 +24,7 @@ func setup(events: GameEvents, scene: Node3D, controls: LevelControls, towers: T
 	events.tower_grew.connect(_on_tower_grew)
 	events.tower_upgraded.connect(_on_tower_upgraded)
 	events.tower_bought.connect(_on_tower_bought)
+	events.store_grown.connect(func(places: int) -> void: _controls.say("Das Lager hat jetzt %d Plätze!" % places, UiKit.GOLD))
 	events.word_appeared.connect(_on_word_appeared)
 	events.sparks_dropped.connect(_on_sparks_dropped)
 	events.castle_hit.connect(_on_castle_hit)

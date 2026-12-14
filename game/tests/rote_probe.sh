@@ -20,12 +20,15 @@ test_a_purse_under_the_price_buys_nothing_and_loses_nothing|core/upgrade_shop.gd
 test_a_purse_of_exactly_the_price_buys|core/upgrade_shop.gd|s/if not purse.can_afford(Balance.UPGRADE_PRICE):/if purse.coins <= Balance.UPGRADE_PRICE:/
 test_an_upgrade_is_bought_once_per_tower|core/upgrade_shop.gd|s/if bought.has(option):/if false:/
 test_a_tower_holds_two_of_the_three_and_a_third_is_refused_for_free|data/balance.gd|s/MAX_UPGRADES: int = 2/MAX_UPGRADES: int = 3/
-test_the_range_upgrade_stretches_the_reach_by_a_third|data/upgrade_range.tres|s/range_factor = 1.3/range_factor = 1.5/
+test_the_range_upgrade_stretches_the_reach_by_thirty_percent|data/upgrade_range.tres|s/range_factor = 1.3/range_factor = 1.5/
 test_rapid_fire_shortens_the_pause_between_shots_to_seven_tenths|data/upgrade_rapid.tres|s/interval_factor = 0.7/interval_factor = 0.8/
 test_the_double_arrow_adds_one_arrow_to_every_shot|data/upgrade_double.tres|s/extra_volley = 1/extra_volley = 2/
 test_no_upgrade_makes_a_shot_cheaper_in_ammunition|core/upgrade_shop.gd|s/return Balance.shot_cost(wave) \* (1 + arrows(0, bought))/return Balance.shot_cost(wave)/
 test_a_tower_reads_its_reach_and_pause_from_its_upgrades|combat/tower.gd|s/return UpgradeShop.interval(current().shot_interval, bought)/return current().shot_interval/
 test_the_double_arrow_never_stretches_a_run_past_the_ammunition_the_words_bring|tests/test_balance.gd|s/ammo\[tower\].use(Balance.shot_cost(number) \* arrows)/ammo[tower].use(Balance.shot_cost(number))/
+test_a_store_grows_by_one_free_place_and_keeps_its_held_books_on_their_places|core/word_store.gd|s/^\tplaces += 1$/\tplaces += 2/
+test_a_store_stops_growing_at_six_places_where_the_ring_still_fits_its_circle|data/balance.gd|s/STORE_MAX_SLOTS: int = 6/STORE_MAX_SLOTS: int = 7/
+test_the_last_round_of_ammunition_pays_no_extra_arrow|core/upgrade_shop.gd|s|(ammo_left - Balance.shot_cost(wave)) / Balance.shot_cost(wave)|ammo_left / Balance.shot_cost(wave)|
 test_the_game_double_asks_level_plus_two_words_and_five_points_for_each|autoload/fake_api.gd|s/^\treturn level + 2$/\treturn level * 0 + 4/
 test_every_rank_stays_reachable_when_each_rise_costs_a_word_more|autoload/fake_api.gd|s/^\treturn level + 2$/\treturn level * 0 + 1/
 test_the_game_double_asks_level_plus_two_words_and_five_points_for_each|autoload/fake_api.gd|s/^\treturn words_needed(level) \* 5$/\treturn words_needed(level) * 0 + 20/

@@ -100,3 +100,30 @@ func test_a_store_spot_on_or_beside_a_road_is_not_free() -> void:
 	check(not StorePlace.is_free(def, beside), "a spot %.2f from the road (under %.1f) not to be free" % [
 			Geo.dist_to_polyline(beside, def.paths[0]), Balance.STORE_RADIUS + StorePlace.ROAD_CLEARANCE])
 	check(StorePlace.is_free(def, def.store_spot), "the map's own store spot to be free")
+
+
+func test_a_store_grows_by_one_free_place_and_keeps_its_held_books_on_their_places() -> void:
+	var store := WordStore.new(Vector2(10, 10), 4)
+	var kept := WordBook.new()
+	store.hold(kept, 2)
+	check(store.can_grow(), "four places may grow")
+	store.grow()
+	equal(5, store.places)
+	equal(2, kept.slot)
+	equal("Lager 1/5", store.label())
+	equal(0, store.free_place())
+	store.hold(WordBook.new(), 0)
+	store.hold(WordBook.new(), 1)
+	store.hold(WordBook.new(), 3)
+	equal(4, store.free_place())
+
+
+func test_a_store_stops_growing_at_six_places_where_the_ring_still_fits_its_circle() -> void:
+	var store := WordStore.new(Vector2(10, 10), Balance.STORE_SLOTS)
+	while store.can_grow():
+		store.grow()
+	equal(6, store.places)
+	check(not store.can_grow(), "six places are the limit")
+	# Why six: the ring's radius must stay inside the circle a word is stored from; at seven it would not.
+	check(WordStore.ring_radius(6, WordBooks.GAP) <= Balance.STORE_RADIUS, "six places on a ring inside the store's circle")
+	check(WordStore.ring_radius(7, WordBooks.GAP) > Balance.STORE_RADIUS, "seven places would not fit")

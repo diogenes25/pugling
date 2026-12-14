@@ -77,10 +77,11 @@ func shoot(dt: float, enemies: Enemies, projectiles: Projectiles, wave: int = 0)
 		var rank := tower.current()
 		tower.reload.start(tower.interval())
 		# Every arrow an upgrade adds costs its own ammunition (B-1042): coins never make a shot cheaper.
-		tower.ammo.use(UpgradeShop.shot_cost(wave, tower.bought))
+		var extra := UpgradeShop.paid_extra(wave, tower.bought, tower.ammo.count)
+		tower.ammo.use(Balance.shot_cost(wave) * (1 + extra))
 		# A volley spreads over the enemies in reach; with fewer of them the rest fly at the foremost.
 		var aimed: Array[Enemy] = [enemy]
-		for i: int in UpgradeShop.arrows(rank.volley, tower.bought) - 1:
+		for i: int in rank.volley + extra - 1:
 			var next := enemies.foremost(tower.pos, reach, aimed)
 			aimed.append(next if next != null else enemy)
 		var muzzle := Geo.to3(tower.pos, rank.muzzle_height)

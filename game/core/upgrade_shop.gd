@@ -54,6 +54,15 @@ static func arrows(base: int, bought: Array[TowerUpgrade]) -> int:
 	return result
 
 
+## The arrows an upgrade adds that the tower's ammunition can pay for: each one costs a full shot's price, and the shot
+## itself is allowed with whatever is left (the tower's own rule), so a tower with one round left fires its plain arrows
+## and no gift. Review finding of B-1042: without this the last shot of a refill sent more arrows than it paid for.
+@warning_ignore("integer_division")
+static func paid_extra(wave: int, bought: Array[TowerUpgrade], ammo_left: int) -> int:
+	var wanted := arrows(0, bought)
+	return clampi((ammo_left - Balance.shot_cost(wave)) / Balance.shot_cost(wave), 0, wanted)
+
+
 ## The ammunition one shot costs: the wave's price for the rank's own arrows, and the same again for every arrow an
 ## upgrade adds.
 static func shot_cost(wave: int, bought: Array[TowerUpgrade]) -> int:

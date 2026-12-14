@@ -42,6 +42,17 @@ func takes(at: Vector2) -> bool:
 	return at.distance_to(center) <= Balance.STORE_RADIUS and _held.has(null)
 
 
+## Whether a purchase may still add a place.
+func can_grow() -> bool:
+	return places < Balance.STORE_MAX_SLOTS
+
+
+## Adds one free place at the end: every held book keeps its place number.
+func grow() -> void:
+	places += 1
+	_held.append(null)
+
+
 ## The first free place, -1 when the store is full.
 func free_place() -> int:
 	return _held.find(null)

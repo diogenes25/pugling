@@ -128,6 +128,7 @@ func _ready() -> void:
 	controls.choice_dropped.connect(_lay_down)
 	controls.upgrade_pressed.connect(func() -> void: open_upgrade(_upgrade_tower))
 	controls.upgrade_bought.connect(buy_upgrade)
+	controls.store_grow_pressed.connect(buy_store_place)
 	controls.drop_pressed.connect(_lay_down)
 	controls.pause_pressed.connect(toggle_pause)
 	controls.give_up_pressed.connect(_end.bind(LevelEnd.Reason.GAVE_UP))
@@ -471,9 +472,11 @@ func _update_context() -> void:
 	# "Verbessern" beside a tower that has its words, whether or not the hero carries one.
 	_upgrade_tower = null if _busy else towers.nearest_ready(hero.ground, Balance.TOWER_REACH)
 	controls.show_upgrade(_upgrade_tower != null)
-	# The shop beside a tower that can still take an upgrade; never while the server grades a word.
-	_buy_tower = null if _busy else towers.nearest_buyable(hero.ground, Balance.TOWER_REACH)
+	# The shop beside a tower that can still take an upgrade; a purchase is refused while the server grades a word, but the
+	# list stays, so it does not flicker with every graded word.
+	_buy_tower = towers.nearest_buyable(hero.ground, Balance.TOWER_REACH)
 	controls.show_shop(_buy_tower, purse)
+	controls.show_store_grow(_in_store() and words.store.can_grow(), purse.can_afford(Balance.STORE_PLACE_PRICE))
 
 
 func _pick_up(book: WordBook) -> void:
@@ -579,6 +582,24 @@ func buy_upgrade(option: TowerUpgrade) -> bool:
 	towers.show_reach(tower)
 	Log.line("ausbau Turm %d %s, Münzen %d" % [towers.slot_of(tower), option.id, purse.coins])
 	events.tower_bought.emit(tower, option)
+	return true
+
+
+## Whether the hero stands inside the store's circle.
+func _in_store() -> bool:
+	return hero.ground.distance_to(words.store.center) <= Balance.STORE_RADIUS
+
+
+## Buys one more place for the store with the run's skeleton coins (B-1624) while the hero stands in it; returns whether
+## it went through. Refused at the top size, out of the store, with the level over or paused, and with a light purse.
+func buy_store_place() -> bool:
+	if _over or _paused or _busy or not _in_store() or not words.store.can_grow():
+		return false
+	if not purse.spend(Balance.STORE_PLACE_PRICE):
+		return false
+	words.grow_store()
+	Log.line("lager ausgebaut auf %d Plätze, Münzen %d" % [words.store.places, purse.coins])
+	events.store_grown.emit(words.store.places)
 	return true
 
 
