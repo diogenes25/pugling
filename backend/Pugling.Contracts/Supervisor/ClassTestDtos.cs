@@ -39,6 +39,8 @@ public static class ClassTestPrepBlockReasons
     public const string NoSubject = "no_subject";
     /// <summary>The child has no active plan in the test's subject; the app does not create one.</summary>
     public const string NoActivePlan = "no_active_plan";
+    /// <summary>The test has no exercise assigned (no bundle, no position made for it), so "about 0 cards a day" would say nothing (B-1577).</summary>
+    public const string NoExercises = "no_exercises";
 }
 
 /// <summary>Class test with the directly assigned exercises.</summary>

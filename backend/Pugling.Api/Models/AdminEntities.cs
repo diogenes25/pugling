@@ -143,6 +143,13 @@ public class Child
     public int LearnXpCarried { get; set; }
 
     /// <summary>
+    /// Tower trophies earned before the planner cutoff day (B-1201). Trophies belong to runs and runs hang off positions, which the
+    /// cutoff deletes; it books the sum of the deleted runs here first, and the child's trophy total is this plus the runs that
+    /// remain - the trophy path never pays steps again, so the total must not fall below the steps already paid. 0 until a cutoff ran.
+    /// </summary>
+    public int TowerTrophiesCarried { get; set; }
+
+    /// <summary>
     /// Weighted interests from the controlled taxonomy (including dislikes at a negative weight).
     /// Complements the free-form <see cref="Interests"/>, it does not replace it: free text is the language
     /// of the AI creator, referenced tags are the basis of the machine-driven image selection.

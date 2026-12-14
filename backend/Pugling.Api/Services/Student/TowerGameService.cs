@@ -267,8 +267,10 @@ public partial class TowerGameService(PuglingDbContext db, IDataProtectionProvid
             .Select(g => new { Day = g.Key, Count = g.Count() })
             .ToDictionaryAsync(g => g.Day, g => g.Count, ct);
 
-    private Task<int> TrophiesAsync(int childId, CancellationToken ct) =>
-        db.TowerGameRuns.Where(r => r.ChildId == childId).SumAsync(r => r.Trophies, ct);
+    // The runs' sum plus what a planner cutoff carried over from the runs it deleted (B-1201).
+    private async Task<int> TrophiesAsync(int childId, CancellationToken ct) =>
+        await db.Children.Where(c => c.Id == childId).Select(c => c.TowerTrophiesCarried).FirstOrDefaultAsync(ct)
+        + await db.TowerGameRuns.Where(r => r.ChildId == childId).SumAsync(r => r.Trophies, ct);
 
     /// <summary>
     /// A new run from the position's words. Fails with <c>not_found</c> when the position is not a playable vocabulary

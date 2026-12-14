@@ -127,6 +127,8 @@ describe("Vorbereitungs-Fenster (B-757)", () => {
     expect(container.textContent).toBe("keine Pflicht: kein aktiver Plan im Fach");
     rerender(<VorbereitungsZelle k={arbeit({ subjectId: null, prepBlockedReason: "no_subject", prepCardsPerDay: null })} />);
     expect(container.textContent).toBe("keine Pflicht: die Arbeit hat kein Fach");
+    rerender(<VorbereitungsZelle k={arbeit({ prepBlockedReason: "no_exercises", prepCardsPerDay: 0 })} />);
+    expect(container.textContent).toBe("noch keine Übungen zugewiesen");
     rerender(<VorbereitungsZelle k={arbeit({})} />);
     expect(container.textContent).not.toMatch(/keine Pflicht/);
   });
@@ -144,6 +146,21 @@ describe("Vorbereitungs-Fenster (B-757)", () => {
     fireEvent.change(feld, { target: { value: "" } });
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Fenster speichern" })); });
     expect(aendern).toHaveBeenLastCalledWith(5, { clearPrepWindow: true });
+  });
+
+  // B-1577. Rot, wenn das Feld nach einem Neuladen mit anderem Serverwert beim alten bleibt (erwartet 9, bisher 5) – und
+  // wenn dasselbe Neuladen eine halb getippte Eingabe überschreibt.
+  it("zieht ein geändertes Fenster nach, lässt eine Eingabe bei gleichem Wert aber stehen", () => {
+    const view = (k: ReturnType<typeof arbeit>) => <AuthProvider><FensterEditor k={k} onSaved={() => {}} /></AuthProvider>;
+    const { rerender } = render(view(arbeit({ prepWindowDays: 5 })));
+    const feld = screen.getByPlaceholderText("Standard 7") as HTMLInputElement;
+    fireEvent.change(feld, { target: { value: "4" } });
+    rerender(view(arbeit({ prepWindowDays: 5 })));
+    expect(feld.value).toBe("4");
+    rerender(view(arbeit({ prepWindowDays: 9 })));
+    expect(feld.value).toBe("9");
+    rerender(view(arbeit({ prepWindowDays: null })));
+    expect(feld.value).toBe("");
   });
 
   // AK 4, erste Hälfte. Rot, wenn das Nachtragen einer Note das Fenster mitschickt (und damit überschreiben könnte).

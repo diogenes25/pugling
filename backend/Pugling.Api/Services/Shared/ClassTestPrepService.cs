@@ -210,6 +210,8 @@ public class ClassTestPrepService(PuglingDbContext db, ExerciseContentResolver c
         var positions = await db.PlanPositions.AsNoTracking()
             .Where(p => p.StudyPlanId == plan.Id && (p.SourceKlassenarbeitId == k.Id || bundle.Contains(p.ExerciseId)))
             .Include(p => p.Exercise).ThenInclude(e => e!.Prerequisites).ToListAsync(ct);
+        // B-1577: nothing assigned at all is its own reason; a bundle that exists but yields no cards keeps its 0 and its hint.
+        if (blocked is null && bundle.Count == 0 && positions.Count == 0) blocked = ClassTestPrepBlockReasons.NoExercises;
         var sum = 0;
         foreach (var p in positions.Where(p => AsksDailyOn(p, today)))
         {

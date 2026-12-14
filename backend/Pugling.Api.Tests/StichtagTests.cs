@@ -242,7 +242,9 @@ public class StichtagTests : IClassFixture<LerntageWebAppFactory>
             // The finished mixed review paid coins and stays; the open one lost its cards and goes. The sibling keeps both.
             Assert.Equal([4], db.MixedReviewRuns.Where(r => r.ChildId == child.Id).Select(r => r.CoinsAwarded).ToList());
             Assert.Equal(2, db.MixedReviewRuns.Count(r => r.ChildId == sibling.Id));
-            // Tower runs go with their positions (documented: the trophy total starts anew, B-1201).
+            // Tower runs go with their positions, their trophy sum stays on the child (B-1201). Red if the cutoff drops it (expected
+            // 2 = the run's trophies, the sibling's own run is not carried).
+            Assert.Equal((2, 0), (stored.TowerTrophiesCarried, db.Children.Single(c => c.Id == sibling.Id).TowerTrophiesCarried));
             Assert.Equal((0, 1), (db.TowerGameRuns.Count(r => r.ChildId == child.Id), db.TowerGameRuns.Count(r => r.ChildId == sibling.Id)));
             var plan = db.DailyPlans.Include(p => p.Tasks).Single(p => p.ChildId == child.Id);
             Assert.Equal((PlannerMode.Enforced, Today, 0), (plan.Mode, plan.Day, plan.Tasks.Count));

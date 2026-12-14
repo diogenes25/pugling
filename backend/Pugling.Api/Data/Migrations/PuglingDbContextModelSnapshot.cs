@@ -341,6 +341,9 @@ namespace Pugling.Api.Data.Migrations
                     b.Property<int?>("TowerGameMinutesPerDay")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("TowerTrophiesCarried")
+                        .HasColumnType("INTEGER");
+
                     b.HasKey("Id");
 
                     b.HasIndex("SavingsGoalListingId");

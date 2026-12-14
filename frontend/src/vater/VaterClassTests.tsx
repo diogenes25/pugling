@@ -234,7 +234,7 @@ const prozent = (w: number) => w.toLocaleString("de-DE", { maximumFractionDigits
  * Der Notenschlüssel der Arbeit (B-1753): ab wie viel Prozent welche Note – wie ihn die Lehrerin unter die Arbeit
  * schreibt. Nur die Probeklausur rechnet damit, auch für schon geschriebene Proben. Zugeklappt, weil er selten vom
  * Standard abweicht. Bei einer geplanten Arbeit steht er auf derselben Karte wie das Vorbereitungs-Fenster mit dessen
- * eigenem Speichern – eine bewusste Ausnahme von B-534, offen in B-1793.
+ * eigenem Speichern – die dritte erlaubte Trennung von B-534 (zugeklapptes `<details>`, B-1793).
  */
 export function SchluesselEditor({ k, onSaved }: { k: KlassenarbeitResponse; onSaved: () => void }) {
   const eigen = k.gradeThresholds != null;
@@ -296,6 +296,7 @@ export const FENSTER_LABEL = "Vorbereitung (Tage)";
 const GRUND: Record<string, string> = {
   no_subject: "keine Pflicht: die Arbeit hat kein Fach",
   no_active_plan: "keine Pflicht: kein aktiver Plan im Fach",
+  no_exercises: "noch keine Übungen zugewiesen",
 };
 
 /**
@@ -341,6 +342,14 @@ export function BereitschaftZeile({ k }: { k: KlassenarbeitResponse }) {
  */
 export function FensterEditor({ k, onSaved }: { k: KlassenarbeitResponse; onSaved: () => void }) {
   const [text, setText] = useState(k.prepWindowDays != null ? String(k.prepWindowDays) : "");
+  // B-1577: ändert ein anderer Erwachsener das Fenster, zieht das Feld beim nächsten Laden nach. Abgeleiteter Zustand statt
+  // Schlüssel (B-942): ein neu montierter Editor verlöre seine Erfolgsmeldung; und nur ein anderer Serverwert überschreibt –
+  // dasselbe Neuladen lässt eine halb getippte Eingabe stehen.
+  const [gesehen, setGesehen] = useState(k.prepWindowDays);
+  if (gesehen !== k.prepWindowDays) {
+    setGesehen(k.prepWindowDays);
+    setText(k.prepWindowDays != null ? String(k.prepWindowDays) : "");
+  }
   const action = useAction();
   const wert = fensterWert(text);
   const gueltig = fensterGueltig(text);

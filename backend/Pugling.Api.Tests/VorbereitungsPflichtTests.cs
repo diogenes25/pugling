@@ -426,6 +426,29 @@ public class VorbereitungsPflichtTests : IClassFixture<PuglingWebAppFactory>
         Assert.Null(Grund(mitPlan));
     }
 
+    /// <summary>
+    /// B-1577: a planned test with a plan but no assigned exercise says so instead of "about 0 cards a day", and the reason goes
+    /// away once an exercise is assigned. Red (expected <c>no_exercises</c>, measured <c>null</c>) when the reason is missing.
+    /// </summary>
+    [Fact]
+    public async Task Arbeit_Ohne_Uebungen_Nennt_Den_Grund_Und_Verliert_Ihn_Beim_Zuweisen()
+    {
+        var k = await KindAsync();
+        var arbeit = await ArbeitAsync(k, D.AddDays(3), []);
+        async Task<string?> Grund()
+        {
+            var liste = await k.Father.GetFromJsonAsync<JsonElement>($"/api/v1/supervisor/class-tests?childId={k.ChildId}");
+            return liste.EnumerateArray().Single(a => a.GetProperty("id").GetInt32() == arbeit).GetProperty("prepBlockedReason").GetString();
+        }
+
+        Assert.Equal("no_exercises", await Grund());
+
+        var ex = await VokabelnAsync(k.Father);
+        (await k.Father.PostAsJsonAsync($"/api/v1/supervisor/class-tests/{arbeit}/exercises", new { exerciseIds = new[] { ex } }))
+            .EnsureSuccessStatusCode();
+        Assert.Null(await Grund());
+    }
+
     [Fact]
     public async Task Zwei_Arbeiten_Dieselbe_Uebung_Eine_Position_Bis_Zum_Spaeteren_Termin()
     {

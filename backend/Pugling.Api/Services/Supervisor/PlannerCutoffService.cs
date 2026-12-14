@@ -25,8 +25,8 @@ public sealed record PlannerCutoffOutcome(PlannerCutoffRefusal Refusal, PlannerC
 /// transaction - a reset without the switch (or the switch without the reset) would let the enforced duty run beside the old
 /// plans. What the child earned stays: coins, gems, skins, shop purchases and the point ledger hold no reference to a plan or
 /// position, and the reward history (daily box, missions, achievements, ladder rungs, paid tower trophy rewards, finished mixed reviews) stays readable. Tower runs
-/// go with their positions (database cascade): the trophy total and today's tower minutes start from zero, paid trophy steps are
-/// not paid again. Evaluation marks (<see cref="EvaluatedDay"/>) stay, so a closed day is not evaluated again from the emptied data. The learn level survives: its total is carried over before the delete (B-1880). The streak starts anew
+/// go with their positions (database cascade): today's tower minutes start from zero, but the trophy total survives as a carried-over
+/// sum (B-1201), and paid trophy steps are not paid again. Evaluation marks (<see cref="EvaluatedDay"/>) stay, so a closed day is not evaluated again from the emptied data. The learn level survives: its total is carried over before the delete (B-1880). The streak starts anew
 /// because it is walked over the child's plans, which are gone.
 /// </summary>
 public class PlannerCutoffService(PuglingDbContext db, LearningDay learningDay, DailyPlanner planner, PositionProgressService progress,
@@ -70,6 +70,10 @@ public class PlannerCutoffService(PuglingDbContext db, LearningDay learningDay, 
             var level = await learnLevel.ForChildAsync(childId, today, ct);
             await db.Children.Where(c => c.Id == childId)
                 .ExecuteUpdateAsync(s => s.SetProperty(c => c.LearnXpCarried, level.Xp), ct);
+            // The tower trophies are earned recognition, not learning state (B-1201): the runs go with the positions, their sum stays.
+            var runTrophies = await db.TowerGameRuns.Where(r => r.ChildId == childId).SumAsync(r => r.Trophies, ct);
+            await db.Children.Where(c => c.Id == childId)
+                .ExecuteUpdateAsync(s => s.SetProperty(c => c.TowerTrophiesCarried, c => c.TowerTrophiesCarried + runTrophies), ct);
 
             var plans = db.StudyPlans.Where(p => p.ChildId == childId);
             var positions = await db.PlanPositions.CountAsync(p => p.StudyPlan!.ChildId == childId, ct);
