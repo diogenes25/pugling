@@ -1691,3 +1691,44 @@ describe("SohnPractice, eine Ansage für den Wiederholungs-Hinweis (B-1570)", ()
     expect(toastRegion().textContent).not.toContain(de.sohn.practice.repeatsHint);
   });
 });
+
+/** B-821: das freie Üben nach der erledigten Aufgabe. */
+describe("SohnPractice, freies Üben", () => {
+  function renderFrei(path: string) {
+    return render(
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="/sohn/practice/:positionId" element={<SohnPractice />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+  }
+
+  // Rot, wenn `?frei=1` den Start nicht als freies Üben schickt: dann bezahlte/wertete der Server wie in der Lernrunde.
+  it("startet mit ?frei=1 den Modus Frei", async () => {
+    renderFrei("/sohn/practice/5?frei=1");
+    await screen.findByText("eins");
+    expect(startSession).toHaveBeenCalledWith(expect.anything(), 5, true);
+  });
+
+  // Rot, wenn die Lernrunde den Modus Frei bekäme.
+  it("startet ohne ?frei die Lernrunde", async () => {
+    renderFrei("/sohn/practice/5");
+    await screen.findByText("eins");
+    expect(startSession).toHaveBeenCalledWith(expect.anything(), 5, false);
+  });
+
+  // Rot, wenn die Ablehnung (Übung ohne Anzeigeform) als rohe Serverzeile oder gar nicht erscheint.
+  it("sagt bei 409, dass es dazu kein freies Üben gibt", async () => {
+    startSession.mockRejectedValue(new ApiError(409, "This exercise has no free practice.", "t-1", "free_practice_unavailable"));
+    renderFrei("/sohn/practice/5?frei=1");
+    expect(await screen.findByText(de.sohn.practice.freeUnavailable)).toBeTruthy();
+  });
+
+  // Rot, wenn der Leerzustand den Knopf nicht anbietet – dann bleibt „nichts fällig" eine Sackgasse.
+  it("bietet im Leerzustand den Knopf zum freien Üben", async () => {
+    cards.mockImplementation(() => Promise.resolve([]));
+    renderFrei("/sohn/practice/5");
+    expect(await screen.findByRole("button", { name: de.sohn.practice.freePlay })).toBeTruthy();
+  });
+});

@@ -98,6 +98,66 @@ public class PositionPlayModesTests(PuglingWebAppFactory factory) : IClassFixtur
         Assert.Empty(db.ReviewEvents.Where(r => r.PracticeSessionId == sessionId));
     }
 
+    // ---- Free mode (B-821): practice after the duty, every card shown with its solution ---- ----
+
+    [Fact]
+    public async Task FreiModus_ZeigtJedeKarteMitLoesung_UndBuchtNichts()
+    {
+        var father = await TestApi.AdultAsync(_factory);
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, ThreeWords);
+        // Introduced cards on a typed day: the info mode would ask them in writing and grade nothing.
+        var (planId, positionId) = TestApi.SeedLeitnerPosition(_factory, exerciseId, (int)TestStage.FreeText, introduced: true);
+        var child = await TestApi.ChildAsync(_factory);
+        var baseUrl = TestApi.PracticeBase(planId, positionId);
+
+        // The round is played when nothing is due: free practice stays shut while cards are due (the solutions would be a shortcut).
+        var shut = await child.PostAsJsonAsync(baseUrl, new { mode = "Frei" });
+        Assert.Equal(HttpStatusCode.Conflict, shut.StatusCode);
+        using (var scope0 = _factory.Services.CreateScope())
+        {
+            var db0 = scope0.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            var later = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(5);
+            foreach (var row in db0.PositionItemProgress.Where(p => p.PlanPositionId == positionId)) row.DueOn = later;
+            await db0.SaveChangesAsync();
+        }
+
+        var start = await (await child.PostAsJsonAsync(baseUrl, new { mode = "Frei" })).Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("Frei", start.GetProperty("mode").GetString());
+        var sessionId = start.GetProperty("id").GetInt32();
+
+        var cards = await child.GetFromJsonAsync<JsonElement>($"{baseUrl}/{sessionId}/cards");
+        Assert.Equal(3, cards.GetArrayLength());
+        foreach (var c in cards.EnumerateArray())
+            Assert.Equal((int)TestStage.LearnCard, c.GetProperty("stage").GetInt32());
+
+        var res = await TestApi.PositionReviewAsync(child, planId, positionId, sessionId, 0, givenAnswer: "1");
+        Assert.Equal(HttpStatusCode.NoContent, res.StatusCode);
+
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+        Assert.Empty(db.ReviewEvents.Where(r => r.PracticeSessionId == sessionId));
+    }
+
+    [Fact]
+    public async Task FreiModus_OhneAnzeigeform_WirdAbgelehnt()
+    {
+        var father = await TestApi.AdultAsync(_factory);
+        var subjectId = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/creator/subjects", new { name = "Frei-Fach" }));
+        var seriesId = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/creator/textbook-series",
+            new { name = TestApi.UniqueName("Frei-Reihe"), subjectId }));
+        var seriesUnitId = await TestApi.IdAsync(await father.PostAsJsonAsync(
+            $"/api/v1/creator/textbook-series/{seriesId}/units", new { label = "K1" }));
+        var exerciseId = await TestApi.IdAsync(await father.PostAsJsonAsync(
+            $"/api/v1/creator/textbook-series/{seriesId}/units/{seriesUnitId}/reading",
+            new { title = "Text", orderIndex = 1, rewardPoints = 5, config = new { text = "Ein kurzer Text.", questions = Array.Empty<object>() } }));
+        var (planId, positionId) = TestApi.SeedLeitnerPosition(_factory, exerciseId, (int)TestStage.FreeText, useLeitner: false);
+        var child = await TestApi.ChildAsync(_factory);
+
+        var res = await child.PostAsJsonAsync(TestApi.PracticeBase(planId, positionId), new { mode = "Frei" });
+        Assert.Equal(HttpStatusCode.Conflict, res.StatusCode);
+        Assert.Contains("free_practice_unavailable", await res.Content.ReadAsStringAsync());
+    }
+
     [Fact]
     public async Task InfoModus_ErfuelltDasTagesziel_Nicht()
     {

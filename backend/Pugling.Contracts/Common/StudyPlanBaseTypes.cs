@@ -28,4 +28,9 @@ public enum PlayMode
     Info = 0,
     /// <summary>Server-driven learning with cursor, grading, points, and Leitner scheduling.</summary>
     Lern = 1,
+    /// <summary>
+    /// Free practice after the duty is done (B-821): the whole pool, each card shown with its solution to self-assess, nothing
+    /// graded, paid or booked. Only for exercise types with a display form of a card.
+    /// </summary>
+    Frei = 2,
 }

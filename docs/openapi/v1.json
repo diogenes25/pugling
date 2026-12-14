@@ -55164,10 +55164,11 @@
       "PlayMode": {
         "enum": [
           "Info",
-          "Lern"
+          "Lern",
+          "Frei"
         ],
         "type": "string",
-        "description": "Play mode of an exercise session. PlayMode.Info = free practice: content all in a row, the frontend\ndrives the iteration, and **no** learning feedback flows (no grading/points/Leitner, doesn\u0027t count toward\nthe goal). PlayMode.Lern = server-driven: the server holds the cursor \u002B frozen order and grades.\n\nAllowed values: Info, Lern."
+        "description": "Play mode of an exercise session. PlayMode.Info = free practice: content all in a row, the frontend\ndrives the iteration, and **no** learning feedback flows (no grading/points/Leitner, doesn\u0027t count toward\nthe goal). PlayMode.Lern = server-driven: the server holds the cursor \u002B frozen order and grades.\n\nAllowed values: Info, Lern, Frei."
       },
       "PointKind": {
         "enum": [
@@ -56959,6 +56960,7 @@
               "feedback_reply_pending",
               "feedback_without_test_answer",
               "forbidden",
+              "free_practice_unavailable",
               "grammar_topic_in_use",
               "homework_accepted",
               "homework_done",

@@ -496,7 +496,7 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
     /// <remarks>Asked per card (B-1551): an arithmetic problem is introduced only with a worked solution
     /// (<see cref="IExerciseType.IntroductionStageFor"/>).</remarks>
     public static bool IsIntroduction(IExerciseType type, ContentItem item, int dayStage, PlayMode mode, bool introduced) =>
-        mode != PlayMode.Info && !introduced && !type.IsDisplayOnlyStage(dayStage)
+        mode is PlayMode.Lern && !introduced && !type.IsDisplayOnlyStage(dayStage)
             && type.IntroductionStageFor(item) is not null;
 
     /// <summary>
@@ -544,6 +544,16 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
         card is { } c && (c.ImprintedAt is not null || !NeedsImprint(type, item));
 
     /// <summary>
+    /// B-821: can free practice (<see cref="PlayMode.Frei"/>) show this card? A card that would still be asked in writing at its
+    /// stage is left out - the child would type into nothing.
+    /// </summary>
+    public static bool FreelyShowable(IExerciseType type, PlanPosition pos, int dayStage, CardProgress? card, DateOnly day, ContentItem item)
+    {
+        var stage = CardStage(type, pos, dayStage, PlayMode.Frei, card, day, item);
+        return !type.IsTypedStage(stage) || type.IsLearnCardStage(stage);
+    }
+
+    /// <summary>
     /// The stage one card is played at. A never-seen card is shown (B-419); an introduced one climbs the type's ladder
     /// with its box up to the day's stage (B-476). The ladder needs a box that moves, so it holds only in a learn round
     /// on a Leitner position - without Leitner the card would stay on the lowest rung for good, and the info mode
@@ -563,6 +573,10 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
         if (IsIntroduction(type, item, dayStage, mode, known)) return type.IntroductionStageFor(item)!.Value;
         // B-598, decision 9: free practice records nothing, so a learn-card day shows the word on its display stage there.
         if (mode == PlayMode.Info && type.IsLearnCardStage(dayStage)) return DisplayStage(type) ?? dayStage;
+        // B-821: free practice has nothing to grade, so a typed day shows the card with its solution where the type has such a
+        // card (a word's learn card, a worked arithmetic solution).
+        if (mode == PlayMode.Frei && type.IsTypedStage(dayStage) && !type.IsLearnCardStage(dayStage)
+            && type.IntroductionStageFor(item) is { } shown) return shown;
         if (mode != PlayMode.Lern || !pos.UseLeitner || card is not { } c || c.Box >= pos.MaxBox) return dayStage;
         if (c.IntroducedAt.AddDays(LadderDays) <= day) return dayStage;
         return type.CardStage(dayStage, c.Box);

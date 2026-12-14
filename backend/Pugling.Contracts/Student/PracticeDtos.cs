@@ -43,7 +43,8 @@ public record EaseCardDto(int ItemIndex);
 
 /// <summary>
 /// Start payload of a practice session. <paramref name="Mode"/> selects the playback mode (default
-/// <see cref="PlayMode.Lern"/> = server-driven with cursor; <see cref="PlayMode.Info"/> = free practice without
+/// <see cref="PlayMode.Lern"/> = server-driven with cursor; <see cref="PlayMode.Frei"/> = free practice after the round
+/// (409 <c>free_practice_unavailable</c> while cards are due or without a card to show); <see cref="PlayMode.Info"/> = free practice without
 /// feedback). <paramref name="Day"/> only for backfilling (supervisor).
 /// </summary>
 public record StartPracticeDto(DateOnly? Day, PlayMode Mode = PlayMode.Lern);
