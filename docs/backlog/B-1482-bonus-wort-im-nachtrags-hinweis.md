@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/punkte, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/punkte, rolle/supervisor]
 aliases: []
-status: idee
+status: abgenommen
 prio: P3
 art: Frage
 groesse: ""
@@ -25,6 +25,11 @@ Zeitleiste stehen nur im Tooltip/Vorlesetext der Balken, der Hinweis erklärt al
 
 Bewusst nicht in B-955 geändert: der Wortlaut ist dort entschieden; ihn still zu ändern wäre eine Produktentscheidung des Nachtlaufs.
 
+## Entscheidungen
+
+1. **Der Hinweis sagt „Münzen am Nachtragstag gebucht“.** Begründung: im Vater-Web heißt „Bonus“ seit B-955 das Bonus-Training; gemeint sind die Münzen eines nachgetragenen Tests. Kosten: keine, der Satz dahinter nennt die Münzen ohnehin. Der Nebenbefund (Münzen stehen nur im Tooltip der Balken) bleibt unverändert.
+
 ## Verlauf
 
 - **2026-12-03** — angelegt im Nachtlauf h (🟡-Hinweis des `frontend-reviewer` zu B-955, als Frage statt als Änderung).
+- **2026-12-14** — Nachtlauf 2/B ([Protokoll](../pm-sitzung-2026-12-14-b2.md)), Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten: Entscheidung 1 gebaut (`ChildrenTimeline.tsx`, `ChildrenTimeline.test.tsx`, `e2e/vater-zeitachse.spec.ts`). vitest grün.

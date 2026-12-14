@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/punkte, rolle/supervisor, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/punkte, rolle/supervisor, rolle/student]
 aliases: []
-status: idee
+status: abgenommen
 prio: P3
 art: Frage
 groesse: ""
@@ -24,6 +24,11 @@ weil der Vater die Herkunft (Zielbonus) und der Sohn den Stand sieht?
 
 Bewusst nicht in B-955 mitgenommen: die Entscheidung dort betraf nur den Chip der Sohn-App.
 
+## Entscheidungen
+
+1. **Ein Wort, eine Zahl: Der Vater sieht „Punkte im Plan“, wie der Sohn.** Begründung: B-955 will dasselbe Wort für dieselbe Zahl (`ProgressView.TotalPoints`); die Herkunft „Zielbonus“ steht weiter in der Spalte „Zielbonus“ der Tagestabelle direkt darunter. Kosten: die Karte verliert den Hinweis, dass es nur der Bonus und nicht alle Münzen ist – „Punkte“ gegen „Münzen“ trägt diesen Unterschied schon (B-955).
+
 ## Verlauf
 
 - **2026-12-03** — angelegt im Nachtlauf h beim Grillen von B-955.
+- **2026-12-14** — Nachtlauf 2/B ([Protokoll](../pm-sitzung-2026-12-14-b2.md)), Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten: Entscheidung 1 getroffen und gebaut (`VaterPlanDetail.tsx`, `e2e/full-flow.spec.ts` zieht nach). Rollengang: reine Beschriftung, Ersatz = E2E-Zusicherung `full-flow` (Text nur nachgezogen, nicht gelaufen, siehe Protokoll).

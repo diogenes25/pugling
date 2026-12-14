@@ -56,7 +56,7 @@ describe("Zeitachse der Kinder (B-39)", () => {
   it("erklärt, dass ein Nachtrag seinen Bonus am Nachtragstag bucht", async () => {
     vi.spyOn(api, "childrenOverview").mockResolvedValue(antwort("Week", [periode("2026-03-02", 1, 1)]));
     zeige();
-    expect(await screen.findByText(/^Bonus am Nachtragstag gebucht: /)).toBeTruthy();
+    expect(await screen.findByText(/^Münzen am Nachtragstag gebucht: /)).toBeTruthy();
   });
 
   // AK 4. Rot, wenn der Link fehlt oder auf ein anderes Kind zeigt.

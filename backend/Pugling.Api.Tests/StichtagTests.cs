@@ -209,6 +209,11 @@ public class StichtagTests : IClassFixture<LerntageWebAppFactory>
 
         Assert.Equal("Enforced", body.GetProperty("mode").GetString());
         Assert.Equal("2026-11-30", body.GetProperty("plannerSince").GetString());
+        // B-1201, the reader: the child's trophy total still shows the 2 of the deleted run. Red (expected 2, measured 0) when
+        // TrophiesAsync stops adding the carried sum.
+        var student = await TestApi.ChildAsync(factory, child.Id, child.Pin);
+        var tower = await OkJsonAsync(await student.GetAsync($"/api/v1/student/children/{child.Id}/tower-game"));
+        Assert.Equal(2, tower.GetProperty("progress").GetProperty("trophies").GetInt32());
         Assert.Equal((1, 1, 1, 3, 1, 1, 2, 1), (body.GetProperty("studyPlans").GetInt32(), body.GetProperty("planPositions").GetInt32(),
             body.GetProperty("practiceSessions").GetInt32(), body.GetProperty("testAttempts").GetInt32(),
             body.GetProperty("itemProgress").GetInt32(), body.GetProperty("itemReviewEvents").GetInt32(),

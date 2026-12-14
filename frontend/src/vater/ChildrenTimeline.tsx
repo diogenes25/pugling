@@ -68,7 +68,7 @@ export function ChildrenTimeline({ reloadToken = 0 }: { reloadToken?: number }) 
       {/* B-955 Entscheidung 3 (B-954 Entsch. 6 bleibt): Münzen stehen am Tag ihrer Buchung; ohne den Satz liest der Vater beim
           nachgetragenen Tag „1 von 1 Zielen, 0 Münzen“ als Fehler. `ChildPeriod` kennt keinen Nachtrag, darum gilt er für alle Balken. */}
       <p className="sub" style={{ margin: "6px 0 0" }}>
-        Bonus am Nachtragstag gebucht: Ein nachgetragener Test zeigt seine Münzen am Tag des Nachtrags, nicht am Testtag.
+        Münzen am Nachtragstag gebucht: Ein nachgetragener Test zeigt seine Münzen am Tag des Nachtrags, nicht am Testtag.
       </p>
       {/* Ein Wechsel des Rasters lässt die alten Balken fallen – darum gelten Daten des vorigen Rasters der Senke als „noch keine“,
           sonst stünde die Fläche bis zur Antwort leer (B-116). Die Senke hält den Kasten über „Erneut laden“ (B-1744). */}

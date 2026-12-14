@@ -92,7 +92,7 @@ export function VaterPlanDetail() {
 
       {prog.data && (
         <section className="vater-grid">
-          <div className="card"><div className="muted">Zielbonus gesamt</div><div className="h-section">{prog.data.totalPoints}</div></div>
+          <div className="card"><div className="muted">Punkte im Plan</div><div className="h-section">{prog.data.totalPoints}</div></div>
           <div className="card"><div className="muted">Tage geschafft</div><div className="h-section">{prog.data.daysComplete} / {prog.data.totalDays}</div></div>
           <div className="card"><div className="muted">Aktuelle Streak</div><div className="h-section">{prog.data.currentStreak} 🔥</div></div>
         </section>
