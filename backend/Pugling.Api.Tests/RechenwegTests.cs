@@ -209,6 +209,24 @@ public class RechenwegTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
     }
 
     /// <summary>
+    /// B-1560, wrong answer: typed wrong on the introduction day the box falls, nothing is paid, the review count stays 0 so the
+    /// next day counts as a first graded round again. Red when the miss is booked as a graded review.
+    /// </summary>
+    [Fact]
+    public async Task Falsche_Antwort_Am_Einfuehrungstag_Zahlt_Nichts_Und_Zaehlt_Keine_Wertung()
+    {
+        var s = await SetupAsync();
+        await ReviewAsync(s, await StartAsync(s), 0, givenAnswer: null);
+
+        var wrong = await ReviewAsync(s, await StartAsync(s), 0, "12");
+
+        JsonAssert.False(wrong, "wasCorrect");
+        Assert.Equal(0, PointsOf(s.PositionId));
+        Assert.Equal(0, Progress(s.PositionId, 0).ReviewCount);
+        Assert.Null(Progress(s.PositionId, 0).NewBonusPaidAt);
+    }
+
+    /// <summary>
     /// AK 4: after a wrong typed answer the review carries the worked solution next to the result; a right answer and a
     /// problem without one carry none. Red if the review drops it, hands it out on a hit, or reads it from another atom.
     /// </summary>

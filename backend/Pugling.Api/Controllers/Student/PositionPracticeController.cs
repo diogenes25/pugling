@@ -891,6 +891,8 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         // B-1560: a typed answer on the day the worked solution introduced the task is no recall yet - the child has just
         // read the result. It climbs the box, but pays nothing (as the mixed round refuses a card seen today). Read before
         // the first-contact stamp below, like `noVerdict`; a task whose first contact is the typed card is not affected.
+        // Only tasks introduced by a display-only stage (the worked solution), not by a learn card. On a position without a box nothing
+        // is stamped either, so such a task pays nothing for the rest of that day - the intended reading of "no pay on the introduction day".
         var typedAfterIntroduction = typed && !displayOnly && !setMode && type.IntroductionStageFor(item) is { } introStage
             && type.IsDisplayOnlyStage(introStage) && prog is { ReviewCount: 0 } && prog.IntroducedAt == session.Day;
         // First contact counts as the introduction - otherwise IntroducedAt/DueOn would stand still for purely
