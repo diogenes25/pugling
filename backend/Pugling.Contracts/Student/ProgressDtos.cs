@@ -46,8 +46,8 @@ public record OverviewResponse(int PlanId, string Title, DateOnly StartDate, Dat
 public record TodayResponse(int ChildId, DateOnly Day, bool DutyDone, int GoalsTotal, int GoalsMet,
     IReadOnlyList<string> Outstanding, bool RewardsUnlocked, int CurrentStreak, IReadOnlyList<PositionStatus> Positions,
     DailyBoxStatus DailyBox, int RewardGoalsTotal, int RewardGoalsMet, GoalCadence RewardCadence, int RewardGoalsNeeded,
-    int DailyGoalsTotal, int DailyGoalsMet, int WeeklyGoalsTotal, int WeeklyGoalsMet, int LearnedSeconds = 0,
-    int LearnedCorrect = 0);
+    int DailyGoalsTotal, int DailyGoalsMet, int WeeklyGoalsTotal, int WeeklyGoalsMet, int LearnedSeconds,
+    int LearnedCorrect);
 
 /// <summary>
 /// The child's learning queue (B-220): what is due today, later this week and already overdue, each group ordered by what
