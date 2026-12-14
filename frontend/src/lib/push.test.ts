@@ -74,6 +74,21 @@ describe("push", () => {
     expect(api.pushSubscribe).toHaveBeenCalledWith({ endpoint: "https://push.example.net/x", p256dh: "AQID", auth: "-vs" });
   });
 
+  it("nimmt ein eben angelegtes Abo zurück, wenn der Server es nicht annimmt – ein bestehendes lässt es stehen", async () => {
+    const created = fakeSub();
+    const { subscribe } = browser({});
+    subscribe.mockResolvedValue(created);
+    api.pushSettings.mockResolvedValue({ publicKey: "AQI" });
+    api.pushSubscribe.mockRejectedValue(new Error("500"));
+    await expect(enablePush()).rejects.toThrow("500");
+    expect(created.unsubscribe).toHaveBeenCalled();
+
+    const old = fakeSub();
+    browser({ subscription: old });
+    await expect(enablePush()).rejects.toThrow("500");
+    expect(old.unsubscribe).not.toHaveBeenCalled();
+  });
+
   it("fragt den Server nicht, wenn die Erlaubnis abgelehnt wird", async () => {
     browser({ granted: "denied" });
     await expect(enablePush()).rejects.toThrow("push_denied");

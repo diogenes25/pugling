@@ -98,7 +98,10 @@ public static class WebPushCrypto
     {
         var header = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes("{\"typ\":\"JWT\",\"alg\":\"ES256\"}"));
         var claims = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(
-            $"{{\"aud\":\"{endpoint.GetLeftPart(UriPartial.Authority)}\",\"exp\":{now.AddHours(12).ToUnixTimeSeconds()},\"sub\":\"{subject}\"}}"));
+            System.Text.Json.JsonSerializer.Serialize(new
+            {
+                aud = endpoint.GetLeftPart(UriPartial.Authority), exp = now.AddHours(12).ToUnixTimeSeconds(), sub = subject,
+            })));
         var signingInput = $"{header}.{claims}";
         // IEEE P1363 = the raw r||s a JWT wants (not DER).
         var signature = vapidKey.SignData(Encoding.ASCII.GetBytes(signingInput), HashAlgorithmName.SHA256,

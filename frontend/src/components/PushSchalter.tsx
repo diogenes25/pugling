@@ -19,7 +19,7 @@ export function PushSchalter({ digest = false }: { digest?: boolean }) {
 
   useEffect(() => {
     let alive = true;
-    void pushState().then((s) => { if (alive) setState(s); });
+    void pushState().then((s) => { if (alive) setState(s); }, () => { if (alive) setState("unsupported"); });
     if (digest) void api.pushSettings().then((p) => { if (alive) setDigestOn(p.digestEnabled); }, () => undefined);
     return () => { alive = false; };
   }, [digest]);

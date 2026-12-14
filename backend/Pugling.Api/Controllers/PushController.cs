@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Pugling.Api.Auth;
 using Pugling.Api.Data;
@@ -65,7 +66,7 @@ public class PushController(PuglingDbContext db, VapidKeys keys, TimeProvider ti
         {
             await db.SaveChangesAsync(ct);
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException e) when (e.InnerException is SqliteException { SqliteExtendedErrorCode: SqliteUniqueViolation })
         {
             // Two requests with one new endpoint: the unique index let one win; the winner's row holds the same keys.
         }
@@ -95,12 +96,16 @@ public class PushController(PuglingDbContext db, VapidKeys keys, TimeProvider ti
         return NoContent();
     }
 
+    private const int SqliteUniqueViolation = 2067;
+
     private static bool KeyOk(string? value, int bytes)
     {
         if (string.IsNullOrEmpty(value) || value.Length > 128) return false;
         try
         {
-            return WebEncoders.Base64UrlDecode(value).Length == bytes;
+            var raw = WebEncoders.Base64UrlDecode(value);
+            // A P-256 public key is the uncompressed point, 0x04 first; anything else would fail at every send.
+            return raw.Length == bytes && (bytes != 65 || raw[0] == 0x04);
         }
         catch (FormatException)
         {

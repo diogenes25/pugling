@@ -49,12 +49,18 @@ export async function enablePush(): Promise<void> {
   if (!pushSupported() || !reg) throw new Error("push_unsupported");
   if ((await Notification.requestPermission()) !== "granted") throw new Error("push_denied");
   const { publicKey } = await api.pushSettings();
-  const sub = (await reg.pushManager.getSubscription())
-    ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(publicKey) }));
+  const existing = await reg.pushManager.getSubscription();
+  const sub = existing ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(publicKey) }));
   const p256dh = sub.getKey("p256dh");
   const auth = sub.getKey("auth");
-  if (!p256dh || !auth) throw new Error("push_unsupported");
-  await api.pushSubscribe({ endpoint: sub.endpoint, p256dh: bytesToKey(p256dh), auth: bytesToKey(auth) });
+  try {
+    if (!p256dh || !auth) throw new Error("push_unsupported");
+    await api.pushSubscribe({ endpoint: sub.endpoint, p256dh: bytesToKey(p256dh), auth: bytesToKey(auth) });
+  } catch (e) {
+    // A subscription made just now that the server never learned of would show "on" and hide the button; take it back.
+    if (!existing) await sub.unsubscribe().catch(() => false);
+    throw e;
+  }
 }
 
 /** Meldet das Gerät beim Server ab und kündigt das Abo im Browser. */

@@ -259,7 +259,10 @@ builder.Services.AddScoped<DailyTaskAddService>();
 builder.Services.Configure<ReminderOptions>(builder.Configuration.GetSection(ReminderOptions.SectionName));
 builder.Services.AddSingleton<VapidKeys>();
 builder.Services.AddHttpClient<IPushSender, WebPushSender>(c => c.Timeout = TimeSpan.FromSeconds(15))
-    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false });
+    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+    {
+        AllowAutoRedirect = false, UseCookies = false, ConnectCallback = PushEndpoint.ConnectAsync,
+    });
 builder.Services.AddScoped<PushReminderService>();
 // B-734: the day planner's timer; off in the test hosts, where it would run in every integration test.
 if (builder.Configuration.GetValue("Planner:BackgroundEnabled", true))

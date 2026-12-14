@@ -64,7 +64,12 @@ public class PushErinnerungTests(PushWebAppFactory factory) : IClassFixture<Push
 
     private static DateOnly NextMonday() => new DateOnly(2027, 3, 1).AddDays(7 * Interlocked.Increment(ref dayCounter));
 
-    private static string Key(int bytes) => WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(bytes));
+    private static string Key(int bytes)
+    {
+        var raw = RandomNumberGenerator.GetBytes(bytes);
+        if (bytes == 65) raw[0] = 0x04; // an uncompressed P-256 point starts with 0x04
+        return WebEncoders.Base64UrlEncode(raw);
+    }
 
     private static DateTimeOffset At(DateOnly day, int hour, int minute = 0) =>
         new(day.ToDateTime(new TimeOnly(hour, minute), DateTimeKind.Utc));
@@ -283,6 +288,9 @@ public class PushErinnerungTests(PushWebAppFactory factory) : IClassFixture<Push
             Assert.Equal(HttpStatusCode.BadRequest, (await father.PostAsJsonAsync("/api/v1/push/subscriptions", Body(bad))).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest,
             (await father.PostAsJsonAsync("/api/v1/push/subscriptions", Body(Endpoint(), "AAAA"))).StatusCode);
+        // Right length but not an uncompressed point (red if only the length is checked).
+        Assert.Equal(HttpStatusCode.BadRequest, (await father.PostAsJsonAsync("/api/v1/push/subscriptions",
+            Body(Endpoint(), WebEncoders.Base64UrlEncode(new byte[65])))).StatusCode);
 
         var endpoint = Endpoint();
         Assert.Equal(HttpStatusCode.NoContent, (await father.PostAsJsonAsync("/api/v1/push/subscriptions", Body(endpoint))).StatusCode);
@@ -376,6 +384,33 @@ public class WebPushCryptoTests
     [InlineData("https://user:pw@fcm.googleapis.com/x", false)]
     [InlineData("not a url", false)]
     public void Endpunkt_Regel(string endpoint, bool ok) => Assert.Equal(ok, PushEndpoint.IsAcceptable(endpoint, out _));
+
+    [Theory]
+    [InlineData("127.0.0.1", true)]
+    [InlineData("10.1.2.3", true)]
+    [InlineData("169.254.169.254", true)]
+    [InlineData("100.64.0.1", true)]
+    [InlineData("198.18.0.1", true)]
+    [InlineData("224.0.0.1", true)]
+    [InlineData("0.0.0.0", true)]
+    [InlineData("::1", true)]
+    [InlineData("fe80::1", true)]
+    [InlineData("fc00::1", true)]
+    [InlineData("ff02::1", true)]
+    [InlineData("::ffff:10.0.0.1", true)]
+    [InlineData("142.250.74.110", false)]
+    [InlineData("2a00:1450:4001::200e", false)]
+    public void Adressen_Regel(string address, bool isPrivate) => Assert.Equal(isPrivate, PushEndpoint.IsPrivate(System.Net.IPAddress.Parse(address)));
+
+    [Fact]
+    public async Task Verbindung_Zu_Einem_Namen_Der_Auf_Eine_Private_Adresse_Zeigt_Wird_Verweigert()
+    {
+        // "localhost" passes no literal check but resolves to loopback: the connect step must refuse it (red without the callback,
+        // where the request would reach the port).
+        using var http = new HttpClient(new SocketsHttpHandler { ConnectCallback = PushEndpoint.ConnectAsync });
+        var ex = await Assert.ThrowsAsync<HttpRequestException>(() => http.GetAsync("https://localhost:9/"));
+        Assert.Contains("non-public", ex.ToString());
+    }
 
     [Fact]
     public void Vapid_Schluessel_Wird_Aus_Der_Datei_Gelesen_Nicht_Neu_Gewuerfelt()

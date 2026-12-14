@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Pugling.Api.Data;
@@ -77,6 +78,8 @@ public sealed class PushReminderService(PuglingDbContext db, DutyCalendar duty, 
         return sent;
     }
 
+    private const int SqliteUniqueViolation = 2067;
+
     private sealed record OpenDuty(string Name, int Penalty);
 
     /// <summary>The children with an open task today, by child id.</summary>
@@ -103,14 +106,18 @@ public sealed class PushReminderService(PuglingDbContext db, DutyCalendar duty, 
         var subs = await db.PushSubscriptions.Where(s => s.AccountId == accountId).ToListAsync(ct);
         if (subs.Count == 0) return 0;
         if (await db.PushReminderLogs.AnyAsync(l => l.AccountId == accountId && l.Kind == kind && l.Day == today, ct)) return 0;
-        db.PushReminderLogs.Add(new PushReminderLog { AccountId = accountId, Kind = kind, Day = today, SentAt = time.GetUtcNow().UtcDateTime });
+        var log = new PushReminderLog { AccountId = accountId, Kind = kind, Day = today, SentAt = time.GetUtcNow().UtcDateTime };
+        db.PushReminderLogs.Add(log);
         try
         {
             await db.SaveChangesAsync(ct);
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException e) when (e.InnerException is SqliteException { SqliteExtendedErrorCode: SqliteUniqueViolation })
         {
-            return 0; // a parallel pass recorded it first - it sends, we do not
+            // A parallel pass recorded it first - it sends, we do not. The failed row must leave the tracker, or the next
+            // account's save would retry it and fail again.
+            db.Entry(log).State = EntityState.Detached;
+            return 0;
         }
         var payload = JsonSerializer.Serialize(new { title, body, url });
         var delivered = 0;
@@ -121,7 +128,14 @@ public sealed class PushReminderService(PuglingDbContext db, DutyCalendar duty, 
             else if (outcome == PushOutcome.Gone) db.PushSubscriptions.Remove(s);
             else logger.LogWarning("Push für Konto {AccountId} nicht zugestellt.", accountId);
         }
-        await db.SaveChangesAsync(ct);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // A subscription deleted meanwhile (the user switched the device off): nothing left to remove, the pass goes on.
+        }
         return delivered;
     }
 }

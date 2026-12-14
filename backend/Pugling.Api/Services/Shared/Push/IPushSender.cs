@@ -47,8 +47,9 @@ public sealed class WebPushSender(HttpClient http, VapidKeys keys, IConfiguratio
             if (response.IsSuccessStatusCode) return PushOutcome.Sent;
             return response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Gone ? PushOutcome.Gone : PushOutcome.Failed;
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or FormatException or ArgumentException
-            or System.Security.Cryptography.CryptographicException)
+        catch (Exception ex) when (ex is HttpRequestException or FormatException or ArgumentException
+            or System.Security.Cryptography.CryptographicException
+            || ex is TaskCanceledException && !ct.IsCancellationRequested)
         {
             logger.LogWarning(ex, "Push an {Host} fehlgeschlagen.", uri?.Host);
             return PushOutcome.Failed;
@@ -78,12 +79,41 @@ public static class PushEndpoint
         return true;
     }
 
-    private static bool IsPrivate(IPAddress ip)
+    /// <summary>
+    /// The connect step of the push client: resolves the host itself and refuses when <b>any</b> answer is a private or special
+    /// address, then connects to the checked address. A literal-IP check alone is no defence - an attacker's DNS name can resolve
+    /// to <c>10.x</c> or the cloud metadata address.
+    /// </summary>
+    public static async ValueTask<Stream> ConnectAsync(SocketsHttpConnectionContext context, CancellationToken ct)
+    {
+        var addresses = await Dns.GetHostAddressesAsync(context.DnsEndPoint.Host, ct);
+        if (addresses.Length == 0 || addresses.Any(IsPrivate))
+            throw new HttpRequestException("The push endpoint resolves to a non-public address.");
+        var socket = new System.Net.Sockets.Socket(addresses[0].AddressFamily, System.Net.Sockets.SocketType.Stream, System.Net.Sockets.ProtocolType.Tcp)
+        {
+            NoDelay = true,
+        };
+        try
+        {
+            await socket.ConnectAsync(addresses[0], context.DnsEndPoint.Port, ct);
+            return new System.Net.Sockets.NetworkStream(socket, ownsSocket: true);
+        }
+        catch
+        {
+            socket.Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>Loopback, private, link-local, carrier-grade NAT, multicast, reserved and benchmarking ranges, and IPv6 equivalents.</summary>
+    internal static bool IsPrivate(IPAddress ip)
     {
         if (ip.IsIPv4MappedToIPv6) ip = ip.MapToIPv4();
-        if (IPAddress.IsLoopback(ip) || ip.IsIPv6LinkLocal || ip.IsIPv6SiteLocal || ip.IsIPv6UniqueLocal) return true;
+        if (IPAddress.IsLoopback(ip) || ip.IsIPv6LinkLocal || ip.IsIPv6SiteLocal || ip.IsIPv6UniqueLocal || ip.IsIPv6Multicast
+            || ip.Equals(IPAddress.IPv6Any) || ip.Equals(IPAddress.Any)) return true;
         var b = ip.GetAddressBytes();
         return b.Length == 4 && (b[0] == 10 || b[0] == 0 || b[0] == 169 && b[1] == 254 || b[0] == 172 && b[1] is >= 16 and <= 31
-            || b[0] == 192 && b[1] == 168 || b[0] == 100 && b[1] is >= 64 and <= 127);
+            || b[0] == 192 && b[1] == 168 || b[0] == 100 && b[1] is >= 64 and <= 127 || b[0] >= 224
+            || b[0] == 198 && b[1] is 18 or 19 || b[0] == 192 && b[1] == 0 && b[2] == 0);
     }
 }
