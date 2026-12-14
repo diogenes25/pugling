@@ -9,6 +9,35 @@ cd "$(dirname "$0")/.."
 # case | file | sed expression that falsifies the rule. The falsified file must still compile: with warnings as
 # errors an unused variable stops the whole suite from loading, which is red in the wrong place.
 PROBES='
+test_a_run_starts_with_one_hundred_coins|data/balance.gd|s/PURSE_START: int = 100/PURSE_START: int = 90/
+test_a_kill_brings_a_tenth_of_its_points_and_never_less_than_one_coin|core/run_purse.gd|s/return maxi(1, kind.points/return maxi(0, kind.points/
+test_a_kill_brings_a_tenth_of_its_points_and_never_less_than_one_coin|data/balance.gd|s/KILL_COIN_DIVISOR: int = 10/KILL_COIN_DIVISOR: int = 5/
+test_a_negative_gain_takes_nothing_away|core/run_purse.gd|s/var gain := maxi(0, amount)/var gain := amount/
+test_a_purse_may_be_emptied_to_the_last_coin|core/run_purse.gd|s/return coins >= price/return coins > price/
+test_a_purse_too_light_for_the_price_keeps_everything|core/run_purse.gd|s/if price < 0 or not can_afford(price):/if price < 0:/
+test_an_upgrade_costs_sixty_coins_and_the_tower_holds_it|data/balance.gd|s/UPGRADE_PRICE: int = 60/UPGRADE_PRICE: int = 50/
+test_a_purse_under_the_price_buys_nothing_and_loses_nothing|core/upgrade_shop.gd|s/if not purse.can_afford(Balance.UPGRADE_PRICE):/if false:/
+test_a_purse_of_exactly_the_price_buys|core/upgrade_shop.gd|s/if not purse.can_afford(Balance.UPGRADE_PRICE):/if purse.coins <= Balance.UPGRADE_PRICE:/
+test_an_upgrade_is_bought_once_per_tower|core/upgrade_shop.gd|s/if bought.has(option):/if false:/
+test_a_tower_holds_two_of_the_three_and_a_third_is_refused_for_free|data/balance.gd|s/MAX_UPGRADES: int = 2/MAX_UPGRADES: int = 3/
+test_the_range_upgrade_stretches_the_reach_by_thirty_percent|data/upgrade_range.tres|s/range_factor = 1.3/range_factor = 1.5/
+test_rapid_fire_shortens_the_pause_between_shots_to_seven_tenths|data/upgrade_rapid.tres|s/interval_factor = 0.7/interval_factor = 0.8/
+test_the_double_arrow_adds_one_arrow_to_every_shot|data/upgrade_double.tres|s/extra_volley = 1/extra_volley = 2/
+test_no_upgrade_makes_a_shot_cheaper_in_ammunition|core/upgrade_shop.gd|s/return Balance.shot_cost(wave) \* (1 + arrows(0, bought))/return Balance.shot_cost(wave)/
+test_a_tower_reads_its_reach_and_pause_from_its_upgrades|combat/tower.gd|s/return UpgradeShop.interval(current().shot_interval, bought)/return current().shot_interval/
+test_the_double_arrow_never_stretches_a_run_past_the_ammunition_the_words_bring|tests/test_balance.gd|s/ammo\[tower\].use(Balance.shot_cost(number) \* arrows)/ammo[tower].use(Balance.shot_cost(number))/
+test_a_store_grows_by_one_free_place_and_keeps_its_held_books_on_their_places|core/word_store.gd|s/^\tplaces += 1$/\tplaces += 2/
+test_a_store_stops_growing_at_six_places_where_the_ring_still_fits_its_circle|data/balance.gd|s/STORE_MAX_SLOTS: int = 6/STORE_MAX_SLOTS: int = 7/
+test_a_tap_shows_the_end_value_at_once|core/count_up.gd|s/if skipped or elapsed >= DURATION:/if elapsed >= DURATION:/
+test_it_is_between_zero_and_the_target_half_way|core/count_up.gd|s/return int(round(target \* (1.0 - (1.0 - t) \* (1.0 - t))))/return int(round(target * t * 0.0))/
+test_it_never_overshoots|core/count_up.gd|s/elapsed >= DURATION:/false:/
+test_the_last_round_of_ammunition_pays_no_extra_arrow|core/upgrade_shop.gd|s|(ammo_left - Balance.shot_cost(wave)) / Balance.shot_cost(wave)|ammo_left / Balance.shot_cost(wave)|
+test_the_first_mode_takes_the_skeleton_furthest_along_the_road|core/target_mode.gd|s/^\treturn a.remaining < b.remaining$/\treturn a.remaining > b.remaining/
+test_the_last_mode_takes_the_skeleton_that_has_just_come|core/target_mode.gd|s/return a.remaining > b.remaining$/return a.remaining < b.remaining/
+test_the_nearest_mode_takes_the_skeleton_closest_to_the_tower|core/target_mode.gd|s/return a.distance < b.distance/return a.distance > b.distance/
+test_the_strongest_mode_takes_the_most_hit_points|core/target_mode.gd|s/return a.hp > b.hp/return a.hp < b.hp/
+test_a_tie_goes_to_the_skeleton_furthest_along|core/target_mode.gd|s/if a.distance != b.distance:/if true:/
+test_the_button_cycles_through_the_four_modes_and_back|core/target_mode.gd|s/% TITLES.size()/% 3/
 test_the_game_double_asks_level_plus_two_words_and_five_points_for_each|autoload/fake_api.gd|s/^\treturn level + 2$/\treturn level * 0 + 4/
 test_every_rank_stays_reachable_when_each_rise_costs_a_word_more|autoload/fake_api.gd|s/^\treturn level + 2$/\treturn level * 0 + 1/
 test_the_game_double_asks_level_plus_two_words_and_five_points_for_each|autoload/fake_api.gd|s/^\treturn words_needed(level) \* 5$/\treturn words_needed(level) * 0 + 20/
@@ -127,6 +156,8 @@ bad=0
 count=0
 while IFS='|' read -r case file expr; do
 	[ -z "$case" ] && continue
+	# PROBE_ONLY=<regex> runs just the probes whose case name matches (for working on one rule).
+	[ -n "${PROBE_ONLY:-}" ] && ! echo "$case" | grep -q -E "$PROBE_ONLY" && continue
 	count=$((count + 1))
 	cp "$file" "$file.probe-backup"
 	sed -i "$expr" "$file"

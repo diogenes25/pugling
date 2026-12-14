@@ -56,6 +56,9 @@ var tally: RunTally
 ## The run's points.
 var score: RunScore = RunScore.new()
 
+## The skeleton coins of the run (B-1042): they live and die with it and never reach the server.
+var purse: RunPurse = RunPurse.new()
+
 ## The run beat the map's best score (known once the level is over).
 var record: bool = false
 
@@ -69,6 +72,7 @@ var _stick: TouchStick = TouchStick.new()
 var _aim: AimStick = AimStick.new()
 var _give_tower: Tower
 var _upgrade_tower: Tower
+var _buy_tower: Tower
 var _clock: float = 0.0
 var _busy: bool = false
 var _over: bool = false
@@ -118,11 +122,14 @@ func _ready() -> void:
 	_camera.make_current()
 	_follow_hero()
 
-	_overlay.setup(_camera, words, enemies, towers, hero, tally, _stick, score, _aim)
+	_overlay.setup(_camera, words, enemies, towers, hero, tally, _stick, score, _aim, purse)
 	controls.give_pressed.connect(_assign)
 	controls.choice_given.connect(func(token: TowerToken) -> void: _give_to(_give_tower, token))
 	controls.choice_dropped.connect(_lay_down)
 	controls.upgrade_pressed.connect(func() -> void: open_upgrade(_upgrade_tower))
+	controls.upgrade_bought.connect(buy_upgrade)
+	controls.store_grow_pressed.connect(buy_store_place)
+	controls.mode_pressed.connect(cycle_mode)
 	controls.drop_pressed.connect(_lay_down)
 	controls.pause_pressed.connect(toggle_pause)
 	controls.give_up_pressed.connect(_end.bind(LevelEnd.Reason.GAVE_UP))
@@ -409,6 +416,7 @@ func _on_hit(enemy: Enemy, damage: int, by: Projectile.Shooter, tower: Tower = n
 		if leveled or ranked:
 			events.tower_grew.emit(tower, leveled, ranked)
 	score.kill(enemy.kind)
+	_earn_coins(RunPurse.kill_coins(enemy.kind))
 	events.enemy_defeated.emit(enemy, by)
 	# Small enemies bring points only; the bigger ones carry the words - from the groups the towers ask for. A full
 	# field gets golden sparks instead, so the player is never buried under words.
@@ -465,6 +473,12 @@ func _update_context() -> void:
 	# "Verbessern" beside a tower that has its words, whether or not the hero carries one.
 	_upgrade_tower = null if _busy else towers.nearest_ready(hero.ground, Balance.TOWER_REACH)
 	controls.show_upgrade(_upgrade_tower != null)
+	# The shop beside a tower that can still take an upgrade; a purchase is refused while the server grades a word, but the
+	# list stays, so it does not flicker with every graded word.
+	_buy_tower = towers.nearest_buyable(hero.ground, Balance.TOWER_REACH)
+	controls.show_shop(_buy_tower, purse)
+	controls.show_mode(_buy_tower_or_full())
+	controls.show_store_grow(_in_store() and words.store.can_grow(), purse.can_afford(Balance.STORE_PLACE_PRICE))
 
 
 func _pick_up(book: WordBook) -> void:
@@ -543,6 +557,7 @@ func _give_to(tower: Tower, token: TowerToken = null) -> void:
 		if counted is Dictionary:
 			tower.level.count_from(counted)
 		score.word(target.value)
+		_earn_coins(Balance.WORD_COINS)
 		graded.ranked_up = _grow(tower, graded.leveled)
 		tower.target = _session.next_target()
 	else:
@@ -555,6 +570,66 @@ func _give_to(tower: Tower, token: TowerToken = null) -> void:
 			tower.ammo.penalize()
 	hero.look.play(HeroLook.Action.CORRECT if graded.correct else HeroLook.Action.WRONG)
 	events.word_assigned.emit(graded)
+
+
+## Buys [param option] for the tower the hero stands at with the run's skeleton coins (B-1042); returns whether it
+## went through. Refused out of reach of a tower, with the level over or paused, and by [UpgradeShop] - the same rules the
+## buttons show.
+func buy_upgrade(option: TowerUpgrade) -> bool:
+	var tower := _buy_tower
+	if tower == null or _over or _paused or _busy:
+		return false
+	if UpgradeShop.buy(tower.bought, option, purse) != UpgradeShop.Refusal.NONE:
+		return false
+	towers.show_reach(tower)
+	Log.line("ausbau Turm %d %s, Münzen %d" % [towers.slot_of(tower), option.id, purse.coins])
+	events.tower_bought.emit(tower, option)
+	return true
+
+
+## The nearest tower within reach for the aim-mode button - any tower but the castle, whether or not it can still buy.
+func _buy_tower_or_full() -> Tower:
+	var nearest: Tower = null
+	var best := INF
+	for tower: Tower in towers.all:
+		var distance := tower.pos.distance_to(hero.ground)
+		if tower != towers.castle and distance <= Balance.TOWER_REACH and distance < best:
+			nearest = tower
+			best = distance
+	return nearest
+
+
+## Sets the next aim mode on the tower the hero stands at (B-953); returns whether one was there.
+func cycle_mode() -> bool:
+	var tower := _buy_tower_or_full()
+	if tower == null or _over or _paused:
+		return false
+	tower.mode = TargetMode.next(tower.mode)
+	Log.line("ziel Turm %d %s" % [towers.slot_of(tower), TargetMode.TITLES[tower.mode]])
+	return true
+
+
+## Whether the hero stands inside the store's circle.
+func _in_store() -> bool:
+	return hero.ground.distance_to(words.store.center) <= Balance.STORE_RADIUS
+
+
+## Buys one more place for the store with the run's skeleton coins (B-1624) while the hero stands in it; returns whether
+## it went through. Refused at the top size, out of the store, with the level over or paused, and with a light purse.
+func buy_store_place() -> bool:
+	if _over or _paused or _busy or not _in_store() or not words.store.can_grow():
+		return false
+	if not purse.spend(Balance.STORE_PLACE_PRICE):
+		return false
+	words.grow_store()
+	Log.line("lager ausgebaut auf %d Plätze, Münzen %d" % [words.store.places, purse.coins])
+	events.store_grown.emit(words.store.places)
+	return true
+
+
+## Puts skeleton coins into the run's purse (B-1042) and tells the screen.
+func _earn_coins(amount: int) -> void:
+	events.coins_earned.emit(purse.earn(amount))
 
 
 ## Books a tower's new level and lifts it to the rank it reached; returns whether the rank rose.

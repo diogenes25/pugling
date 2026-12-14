@@ -93,3 +93,4 @@ der vor dem Zeichnen alle Schilder setzt.
     🟡 „▲ Verbessern" breiter als die Tafel → Pillenrechteck in die `bounds` – beide **ungemessen** (Smoke misst
     `plan()`, nicht das Gezeichnete); 🟡 Rechenlast im Gedränge → B-1815.
   - AK 5 (lesbar am Handy) bleibt der Runde des Vaters; APK gebaut, nicht installiert.
+- **2026-12-14** (Nachtlauf 2/A, Härtung) — „getragene Wörter frei: ungemessen“ gemessen: `_store` legt ein Wort so, dass sein Schild genau auf der Hand-Anzeige des Helden läge (Strahl durch den Kopfpunkt auf Schildhöhe 1,1), dann `_check_signs_apart("Wort liegt unter der Hand-Anzeige")`. Basis 0 Überdeckungen (12 Schilder, 8 Flächen); Mutant „getragene Wörter nicht sperren“ (`overlay.gd`, Block der Pillen → `pass`): erwartet 1, gemessen **1 Überdeckung, rot**. Die beiden 🟡 Review-Punkte (leere Aufheben-Liste, „▲ Verbessern“-Pille) bleiben ungemessen (Smoke misst `plan()`, nicht das Gezeichnete) – nur mit Bildschirmfoto belegbar.

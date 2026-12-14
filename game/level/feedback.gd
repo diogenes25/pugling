@@ -23,6 +23,8 @@ func setup(events: GameEvents, scene: Node3D, controls: LevelControls, towers: T
 	events.tower_fired.connect(_on_tower_fired)
 	events.tower_grew.connect(_on_tower_grew)
 	events.tower_upgraded.connect(_on_tower_upgraded)
+	events.tower_bought.connect(_on_tower_bought)
+	events.store_grown.connect(func(places: int) -> void: _controls.say("Das Lager hat jetzt %d Plätze!" % places, UiKit.GOLD))
 	events.word_appeared.connect(_on_word_appeared)
 	events.sparks_dropped.connect(_on_sparks_dropped)
 	events.castle_hit.connect(_on_castle_hit)
@@ -117,6 +119,12 @@ func _on_tower_upgraded(tower: Tower, ranked_up: bool) -> void:
 		return
 	Fx.burst(_scene, Geo.to3(tower.pos, 4.4), UiKit.GOLD, 70, 1.4)
 	_controls.say("Turm steigt auf Stufe %d!  +%d Schaden" % [tower.level.level, tower.level.damage_bonus()], UiKit.GOLD)
+
+
+## A bought upgrade: gold sparks over the tower and its news on the feedback line.
+func _on_tower_bought(tower: Tower, option: TowerUpgrade) -> void:
+	Fx.burst(_scene, Geo.to3(tower.pos, 4.0), UiKit.GOLD, 50, 1.2)
+	_controls.say(option.news, UiKit.GOLD)
 
 
 func _on_tower_grew(tower: Tower, leveled: bool, ranked_up: bool) -> void:

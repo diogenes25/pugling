@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="TowerUpgrade" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/tower_upgrade.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "range"
+title = "Reichweite"
+news = "Der Turm sieht jetzt weiter!"
+range_factor = 1.3

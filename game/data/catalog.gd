@@ -13,6 +13,13 @@ const LEVELS: Array[LevelDef] = [
 ## The tower every spot gets: it starts as a wooden tower and grows through its ranks.
 const TOWER: TowerKind = preload("res://data/tower.tres")
 
+## What a tower can buy with the run's skeleton coins (B-1042), in the order the buttons show them.
+const UPGRADES: Array[TowerUpgrade] = [
+	preload("res://data/upgrade_range.tres"),
+	preload("res://data/upgrade_rapid.tres"),
+	preload("res://data/upgrade_double.tres"),
+]
+
 ## The castle as a tower: arrows without end, fire arrows later, its model stays the castle.
 const CASTLE_TOWER: TowerKind = preload("res://data/castle_tower.tres")
 

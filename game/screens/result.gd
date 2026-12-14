@@ -43,9 +43,16 @@ var end: ApiResult
 var trophies_before: int = 0
 
 
+## Counts the points up; a tap anywhere shows the end value.
+var _count := CountUp.new()
+
+var _points_label: Label
+
+
 func _ready() -> void:
 	set_title(_headline())
-	add_text("Welle %d  ·  %d Punkte  ·  %s" % [wave, score.total(), _record_note()], 34)
+	_count = CountUp.new(score.total())
+	_points_label = add_text(_points_text(), 34)
 	for line: RunScore.Line in score.lines():
 		add_text("%s: %d  →  %d Punkte" % [line.label, line.count, line.points], 24)
 	add_text("%d von %d Vokabeln richtig  ·  bester Turm Stufe %d" % [correct, total, top_tower_level], 24)
@@ -62,6 +69,25 @@ func _ready() -> void:
 	add_action("Startseite", home.emit)
 	add_status()
 	status.text = end.error
+
+
+func _points_text() -> String:
+	return "Welle %d  ·  %d Punkte  ·  %s" % [wave, _count.value(), _record_note()]
+
+
+func _process(delta: float) -> void:
+	if _count.done():
+		return
+	_count.advance(delta)
+	_points_label.text = _points_text()
+
+
+func _input(event: InputEvent) -> void:
+	if _count.done():
+		return
+	if (event is InputEventScreenTouch or event is InputEventMouseButton) and event.is_pressed():
+		_count.skip()
+		_points_label.text = _points_text()
 
 
 func _record_note() -> String:

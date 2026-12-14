@@ -52,6 +52,14 @@ func slot_position(index: int) -> Vector2:
 	return store.position(index, GAP)
 
 
+## Adds a place to the store (B-1624) and sets every stored book on its place of the wider ring, so the ring stays even.
+func grow_store() -> void:
+	store.grow()
+	for book: WordBook in all:
+		if book.keep == WordBook.Keep.STORED:
+			book.pos = slot_position(book.slot)
+
+
 ## A word laid down at [param at] goes into the store: within its radius and with a free place.
 func can_store(at: Vector2) -> bool:
 	return store.takes(at)

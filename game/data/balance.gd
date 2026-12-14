@@ -100,6 +100,11 @@ const LAID_LIFETIME: float = 60.0
 const STORE_RADIUS: float = 2.5
 const STORE_SLOTS: int = 4
 
+## The store grows in the run for skeleton coins (B-1624): one place per purchase, up to STORE_MAX_SLOTS - at six places
+## the ring (radius 2.4) still lies inside STORE_RADIUS, at seven (2.77) it would not.
+const STORE_MAX_SLOTS: int = 6
+const STORE_PLACE_PRICE: int = 80
+
 ## A book blinks during its last seconds on the field.
 const TOKEN_BLINK_WARNING: float = 5.0
 
@@ -165,6 +170,17 @@ const DEFAULT_WORD_VALUE: int = 2
 const WORD_POINTS: int = 50
 const LEVEL_POINTS: int = 100
 const WAVE_POINTS: int = 100
+
+## The skeleton coins of a run (B-1042, decisions of the father 2026-12-14): every run starts with PURSE_START, a
+## correct word brings WORD_COINS and a kill the enemy's points divided by KILL_COIN_DIVISOR (at least one coin). The
+## coins stay in the run - the server never hears of them - and buy tower upgrades at UPGRADE_PRICE each.
+const PURSE_START: int = 100
+const WORD_COINS: int = 10
+const KILL_COIN_DIVISOR: int = 10
+const UPGRADE_PRICE: int = 60
+
+## A tower holds at most this many of the upgrades (decision 6, B-1042): two of three, so nobody builds everything.
+const MAX_UPGRADES: int = 2
 
 ## A run needs this many correct words before its points can stand as a record (B-1043): a run of shooting alone
 ## must not be celebrated.

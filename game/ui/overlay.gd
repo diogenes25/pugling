@@ -14,6 +14,8 @@ const SHOT_READY := Color(1.0, 0.65, 0.2)
 ## The HUD in the top left corner and the store's line below it.
 const HUD := Rect2(16, 14, 520, 64)
 const HUD_STORE := Rect2(16, 86, 150, 40)
+## The run's skeleton coins, beside the store's line (B-1042).
+const HUD_PURSE := Rect2(174, 86, 250, 40)
 ## How tall the hero stands on the screen's ground, in metres: his sign must not cover him.
 const HERO_HEIGHT: float = 2.2
 
@@ -63,13 +65,14 @@ var _tally: RunTally
 var _stick: TouchStick
 var _aim: AimStick
 var _score: RunScore
+var _purse: RunPurse
 var _boxes: Dictionary[String, StyleBoxFlat] = {}
 var _font: Font = ThemeDB.fallback_font
 
 
 ## Hands the overlay what it draws.
 func setup(camera: Camera3D, words: WordBooks, enemies: Enemies, towers: Towers, hero: Hero, tally: RunTally, stick: TouchStick,
-		score: RunScore, aim: AimStick) -> void:
+		score: RunScore, aim: AimStick, purse: RunPurse) -> void:
 	_camera = camera
 	_words = words
 	_enemies = enemies
@@ -79,6 +82,7 @@ func setup(camera: Camera3D, words: WordBooks, enemies: Enemies, towers: Towers,
 	_stick = stick
 	_score = score
 	_aim = aim
+	_purse = purse
 
 
 func _draw() -> void:
@@ -139,6 +143,7 @@ func plan(screen: Vector2) -> LabelLayout:
 	_store_spot = Rect2()
 	layout.block(HUD)
 	layout.block(HUD_STORE)
+	layout.block(HUD_PURSE)
 	for button: Rect2 in buttons:
 		layout.block(button)
 	var feet := _project(_hero.position, screen)
@@ -298,6 +303,9 @@ func _draw_hud() -> void:
 	var store := HUD_STORE
 	_box(store, UiKit.NIGHT, Color(1, 1, 1, 0.25), 2, 14)
 	_text(store.get_center(), _words.store.label(), 20, Color(0.95, 0.9, 0.75))
+	# The skeleton coins of the run: what the towers' upgrades are bought with.
+	_box(HUD_PURSE, UiKit.NIGHT, Color(1, 1, 1, 0.25), 2, 14)
+	_text(HUD_PURSE.get_center(), "Skelettmünzen %d" % _purse.coins, 20, UiKit.GOLD)
 
 
 ## Where a tower's sign would stand, before the layout moves it.

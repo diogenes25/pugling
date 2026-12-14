@@ -27,6 +27,12 @@ var _spoken: Array[String] = []
 var _spawned: Array[Enemy] = []
 var _shots: Array[String] = []
 var _messages: Array[String] = []
+
+## What the defeated enemies of the running level are worth in skeleton coins, summed by the smoke itself.
+var _kill_coins: int = 0
+
+## Every line the feedback line showed, apart from the banner (which `_messages` mixes in through the screen's texts).
+var _lines: Array[String] = []
 var _blasts: int = 0
 var _pauses: Array[bool] = []
 var _min_book_gap: float = INF
@@ -63,6 +69,11 @@ func _ready() -> void:
 		await _play_to_goal(index)
 	await _waves()
 	await _banner_queue()
+	await _purse_kills()
+	await _buy_upgrades()
+	await _store_grow()
+	await _aim_modes()
+	await _record_banner()
 	await _time_up()
 	await _run_closed()
 	await _castle_falls()
@@ -226,6 +237,10 @@ func _play_to_goal(index: int) -> void:
 	var lines := 0
 	for line: RunScore.Line in _level.score.lines():
 		lines += line.points
+	# B-1042: the run's own coins - start purse, ten for each of the three correct words, and the kills' share.
+	_check("%s: Skelettmünzen: Start %d, drei richtige Wörter zu je %d und die Abschüsse (%d) = Beutel %d" % [def.title,
+			Balance.PURSE_START, Balance.WORD_COINS, _kill_coins, _level.purse.coins],
+			_level.purse.coins == Balance.PURSE_START + 3 * Balance.WORD_COINS + _kill_coins and _level.purse.spent == 0)
 	_check("%s: Punkte aus Monstern, Wörtern und Turm-Aufstiegen (%d), Zeilen ergeben die Summe" % [def.title, points],
 			points >= 3 * Balance.WORD_POINTS and lines == points and _level.score.words == 3)
 	# B-1043: three correct words are too few for a record. From the second map on the count stands in for two more
@@ -406,7 +421,8 @@ func _carry_two() -> void:
 	_note_feedback()
 	_check("Tragkraft: eigene Abschüsse (%d Punkte) heben sie auf 2, mit Banner" % killed,
 			hero.strength.words() == 2 and hero.strength.points == killed and killed >= 50 and await _banner_seen("Tragkraft 2!")
-			and not _messages.has("Tragkraft 2: du trägst jetzt 2 Wörter"))
+			and not _messages.has("Tragkraft 2: du trägst jetzt 2 Wörter")
+			and not _lines.has("Tragkraft 2!") and not _lines.has("Du kannst jetzt 2 Wörter tragen."))
 	var before := hero.strength.points
 	var tower_kill: Enemy = null
 	left = 30.0
@@ -757,6 +773,19 @@ func _store() -> void:
 	hero.carry(tokens[places])
 	await _frames(2)
 	_check_signs_apart("Lager voll, Wort in der Hand")
+	# A word lying where the carried one is drawn (its sign would land on the hero's pill): it must give way. Without
+	# this the carried words' block is never needed by any sign and the check above stays green if it is dropped.
+	var camera := _level.get("_camera") as Camera3D
+	var head := camera.unproject_position(hero.position + Vector3(0, 3.4, 0))
+	var ray_start := camera.project_ray_origin(head)
+	var ray := camera.project_ray_normal(head)
+	var sign_height := ray_start + ray * ((1.1 - ray_start.y) / ray.y)
+	var under_head := words.lay_down(tokens[places + 1], Vector2(sign_height.x, sign_height.z))
+	under_head.pos = Vector2(sign_height.x, sign_height.z)
+	under_head.node.position = Vector3(sign_height.x, 0.0, sign_height.z)
+	await _frames(2)
+	_check_signs_apart("Wort liegt unter der Hand-Anzeige")
+	words.take(under_head)
 	_check("Lager: ist es voll, heißt der Knopf wieder „ablegen“",
 			UiDriver.find_button(_level, "„lager%d“ ablegen" % places) != null)
 	_level.controls.drop_pressed.emit()
@@ -1124,15 +1153,261 @@ func _banner_queue() -> void:
 			order == (["QA eins", "QA zwei", "QA drei"] as Array[String]))
 	# An urgent banner (the record at the end of a level) replaces the one on the screen and drops the waiting ones.
 	_level.controls.announce("QA lang", "", Color.WHITE)
+	# The old banner has run for 2.5 of its 2.75 seconds when the urgent one replaces it: were its fade not stopped, it
+	# would end a moment later and report "gone" while the urgent one still shows, and the next banner would wipe it away.
+	await _seconds(2.5)
 	_level.controls.announce("QA wartet", "", Color.WHITE)
 	_level.controls.announce("QA dringend", "", Color.WHITE, true)
 	await _frames(2)
 	_check("Banner: ein dringendes ersetzt das laufende und die wartenden (%s)" % _level.controls.banner(),
 			_level.controls.banner() == "QA dringend" and not _banners.has("QA wartet"))
+	await _seconds(2.0)
+	_level.controls.announce("QA nachher", "", Color.WHITE)
+	_check("Banner: ein Banner danach wartet, bis das dringende ausgelaufen ist (%s)" % _level.controls.banner(),
+			_level.controls.banner() == "QA dringend")
+	await _seconds(5.0)
+	_check("Banner: das dringende lässt die wartenden nicht nachkommen, das spätere kommt (%s)" % ", ".join(_banners),
+			not _banners.has("QA wartet") and _banners.has("QA nachher"))
 	_level.toggle_pause()
 	await _frames(2)
 	UiDriver.press(_level, "Aufhören")
 	await _until_finished()
+	await _stop()
+
+
+## A tower the hero stands at offers the three upgrades for the run's skeleton coins (B-1042): the purse pays, a light
+## purse greys the rows, a tower holds two, the castle none - and the double arrow really sends two arrows for two
+## shots' ammunition.
+func _buy_upgrades() -> void:
+	await _start(Catalog.LEVELS[0])
+	var towers := _level.towers
+	var tower := towers.all[1]
+	var others: Array[Tower] = []
+	for other: Tower in towers.all:
+		if other != tower:
+			other.ammo.count = 0
+			others.append(other)
+	_level.hero.ground = tower.pos + Vector2(0, 2.0)
+	await _frames(3)
+	_check("Ausbau: am Turm stehen die drei Ausbauten mit Preis (%s)" % ", ".join(UiDriver.texts(_level.controls)),
+			UiDriver.find_button(_level, "Reichweite  60") != null and UiDriver.find_button(_level, "Schnellfeuer  60") != null
+			and UiDriver.find_button(_level, "Doppelpfeil  60") != null)
+	await UiDriver.shot(get_tree(), "level-ausbau")
+	var ring_before := tower.range_ring.scale.x
+	UiDriver.press(_level, "Reichweite")
+	await _frames(3)
+	_note_feedback()
+	_check("Ausbau: Reichweite kostet 60 (Beutel %d), der Turm sieht 1,3-fach weiter (%.1f) und sein Ring wächst mit (%.2f)" % [
+			_level.purse.coins, tower.reach(), tower.range_ring.scale.x],
+			_level.purse.coins == Balance.PURSE_START - Balance.UPGRADE_PRICE and tower.bought == ([Catalog.UPGRADES[0]] as Array[TowerUpgrade])
+			and is_equal_approx(tower.reach(), tower.kind.attack_range * 1.3) and is_equal_approx(tower.range_ring.scale.x, ring_before * 1.3)
+			and _lines.has("Der Turm sieht jetzt weiter!"))
+	var rapid := UiDriver.find_button(_level, "Schnellfeuer")
+	_check("Ausbau: mit 40 Münzen sind die Zeilen grau (%d)" % _level.purse.coins, rapid != null and rapid.disabled
+			and UiDriver.find_button(_level, "Reichweite") == null)
+	_check("Ausbau: ein Kauf mit zu leichtem Beutel geht nicht durch", not _level.buy_upgrade(Catalog.UPGRADES[1])
+			and _level.purse.coins == 40 and tower.bought.size() == 1)
+	_level.purse.earn(100)
+	await _frames(2)
+	UiDriver.press(_level, "Doppelpfeil")
+	await _frames(3)
+	_check("Ausbau: zwei Ausbauten halten den Turm, die Liste verschwindet (Beutel %d)" % _level.purse.coins,
+			tower.bought.size() == 2 and _level.purse.coins == 80 and UiDriver.find_button(_level, "Schnellfeuer") == null
+			and not _level.buy_upgrade(Catalog.UPGRADES[1]) and _level.purse.coins == 80)
+	_check("Ausbau: die Burg nimmt keinen Ausbau (nächster kaufbarer Turm an der Burg: %s)" % str(towers.nearest_buyable(_def_castle(), 0.5)),
+			towers.nearest_buyable(_def_castle(), 0.5) == null)
+	# The double arrow: one shot sends two arrows and takes two shots' worth of ammunition.
+	_level.hero.ground = Vector2(2, 24)
+	tower.ammo.count = 100
+	var fired: Array[int] = [0]
+	_level.events.tower_fired.connect(func(shot: Towers.Shot) -> void:
+		if shot.tower == tower:
+			fired[0] += 1)
+	var waited := 0.0
+	while tower.ammo.count == 100 and not _ended and waited < 60.0:
+		waited += get_process_delta_time()
+		await get_tree().process_frame
+	await _frames(1)
+	_check("Ausbau: das Doppelpfeil-Turm schießt zwei Geschosse (%d) und zahlt zwei Schuss (%d)" % [fired[0], 100 - tower.ammo.count],
+			fired[0] == 2 and 100 - tower.ammo.count == 2 * Balance.shot_cost(1))
+	await _stop()
+
+
+func _def_castle() -> Vector2:
+	return (_level.get("_def") as LevelDef).castle()
+
+
+## The store grows in the run for skeleton coins (B-1624): in the store with a full purse one press adds a place (the
+## words in it stay on their places, set on the wider ring), a light purse buys nothing, six places are the limit.
+func _store_grow() -> void:
+	await _start(Catalog.LEVELS[0])
+	var words := _level.words
+	var hero := _level.hero
+	var places := words.store.places
+	var tokens: Array[TowerToken] = []
+	for i: int in 8:
+		tokens.append(TowerToken.new("grow%d" % i, "wachs%d" % i))
+	_level.hero.ground = Vector2(2, 24)
+	await _frames(2)
+	_check("Lagerausbau: fern vom Lager gibt es keinen Knopf", UiDriver.find_button(_level, "Lager +1") == null
+			and not _level.buy_store_place() and _level.purse.coins == Balance.PURSE_START)
+	await _stand_at(words.store.center + Vector2(1.8, 0.6))
+	for i: int in 2:
+		hero.carry(tokens[i])
+		_level.controls.drop_pressed.emit()
+		await _frames(1)
+	var before: Array[int] = []
+	for book: WordBook in words.all:
+		before.append(book.slot)
+	await _frames(2)
+	_check("Lagerausbau: im Lager steht der Knopf mit Preis (%s)" % ", ".join(UiDriver.texts(_level.controls)),
+			UiDriver.find_button(_level, "Lager +1 Platz  %d" % Balance.STORE_PLACE_PRICE) != null)
+	UiDriver.press(_level, "Lager +1")
+	await _frames(3)
+	_note_feedback()
+	var even := true
+	for book: WordBook in words.all:
+		if book.keep == WordBook.Keep.STORED:
+			even = even and book.pos == words.slot_position(book.slot)
+	var after: Array[int] = []
+	for book: WordBook in words.all:
+		after.append(book.slot)
+	_check("Lagerausbau: ein Kauf macht aus %d %d Plätze und kostet %d (Beutel %d), die Wörter behalten ihre Plätze auf dem neuen Ring" % [
+			places, words.store.places, Balance.STORE_PLACE_PRICE, _level.purse.coins],
+			words.store.places == places + 1 and _level.purse.coins == Balance.PURSE_START - Balance.STORE_PLACE_PRICE
+			and before == after and even and words.store.label() == "Lager 2/%d" % (places + 1) and _lines.has("Das Lager hat jetzt %d Plätze!" % (places + 1)))
+	var grey := UiDriver.find_button(_level, "Lager +1")
+	_check("Lagerausbau: mit 20 Münzen ist der Knopf grau und ein Kauf geht nicht durch", grey != null and grey.disabled
+			and not _level.buy_store_place() and words.store.places == places + 1 and _level.purse.coins == 20)
+	_level.purse.earn(200)
+	await _frames(2)
+	UiDriver.press(_level, "Lager +1")
+	await _frames(3)
+	_check("Lagerausbau: sechs Plätze sind die Grenze, danach kein Knopf und kein Kauf (%d Plätze, Beutel %d)" % [words.store.places,
+			_level.purse.coins], words.store.places == Balance.STORE_MAX_SLOTS and _level.purse.coins == 140
+			and UiDriver.find_button(_level, "Lager +1") == null and not _level.buy_store_place() and _level.purse.coins == 140)
+	hero.carry(tokens[2])
+	_level.controls.drop_pressed.emit()
+	await _frames(2)
+	_check("Lagerausbau: der neue Platz nimmt das nächste Wort (%d von %d)" % [words.stored(), words.store.places],
+			words.stored() == 3 and _book_of(tokens[2]).keep == WordBook.Keep.STORED)
+	await _stop()
+
+
+## The aim mode of a tower (B-953): the button at the tower cycles the four modes, and among real skeletons on the map
+## each mode picks the one an independent scan of the same skeletons names.
+func _aim_modes() -> void:
+	await _start(Catalog.LEVELS[0])
+	var tower := _level.towers.all[1]
+	for other: Tower in _level.towers.all:
+		other.ammo.count = 0
+	_level.hero.ground = tower.pos + Vector2(0, 2.0)
+	await _frames(3)
+	_check("Ziel: der Knopf am Turm zeigt den Standard (%s)" % ", ".join(UiDriver.texts(_level.controls)),
+			UiDriver.find_button(_level, "Ziel: Erster") != null and tower.mode == TargetMode.Mode.FIRST)
+	UiDriver.press(_level, "Ziel:")
+	await _frames(3)
+	_check("Ziel: ein Druck stellt „Letzter“ ein (%s)" % TargetMode.TITLES[tower.mode], tower.mode == TargetMode.Mode.LAST
+			and UiDriver.find_button(_level, "Ziel: Letzter") != null)
+	# Wait for a crowd with different hit points on the road.
+	var left := 60.0
+	while _level.enemies.all.size() < 5 and left > 0.0 and not _ended:
+		left -= get_process_delta_time()
+		await get_tree().process_frame
+	var living: Array[Enemy] = []
+	for enemy: Enemy in _level.enemies.all:
+		if not enemy.dying:
+			living.append(enemy)
+	var first := living[0]
+	var last := living[0]
+	var nearest := living[0]
+	var toughest := living[0]
+	for enemy: Enemy in living:
+		first = enemy if enemy.remaining < first.remaining else first
+		last = enemy if enemy.remaining > last.remaining else last
+		nearest = enemy if enemy.ground().distance_to(tower.pos) < nearest.ground().distance_to(tower.pos) else nearest
+		toughest = enemy if enemy.hp > toughest.hp or (enemy.hp == toughest.hp and enemy.remaining < toughest.remaining) else toughest
+	var picks: Array[Enemy] = []
+	for mode: TargetMode.Mode in [TargetMode.Mode.FIRST, TargetMode.Mode.LAST, TargetMode.Mode.NEAREST, TargetMode.Mode.STRONGEST]:
+		picks.append(_level.enemies.pick(tower.pos, 999.0, mode))
+	_check("Ziel: unter %d Skeletten wählt jeder Modus wie die Gegenprobe (erster/letzter/nächster/stärkster)" % living.size(),
+			picks == ([first, last, nearest, toughest] as Array[Enemy]) and first != last)
+	# The mode is what the tower really shoots at: with "Stärkster" every arrow's target is the toughest skeleton in reach
+	# at that moment, and at least once that is not the one furthest along (else the check could not tell the modes apart).
+	tower.mode = TargetMode.Mode.STRONGEST
+	tower.ammo.count = 500
+	# The wave's last skeleton gets a boss's hit points, so the toughest is not the one furthest along.
+	last.hp = 40
+	last.max_hp = 40
+	var verdicts: Array[bool] = []
+	var differed: Array[bool] = [false]
+	_level.events.tower_fired.connect(func(shot: Towers.Shot) -> void:
+		if shot.tower != tower or verdicts.size() >= 40:
+			return
+		var best: Enemy = null
+		var front: Enemy = null
+		for enemy: Enemy in _level.enemies.all:
+			if enemy.dying or enemy.ground().distance_to(tower.pos) > tower.reach():
+				continue
+			if best == null or enemy.hp > best.hp or (enemy.hp == best.hp and enemy.remaining < best.remaining):
+				best = enemy
+			if front == null or enemy.remaining < front.remaining:
+				front = enemy
+		differed[0] = differed[0] or best != front
+		verdicts.append(shot.projectile.target == best))
+	left = 120.0
+	while (verdicts.size() < 4 or not differed[0]) and left > 0.0 and not _ended:
+		left -= get_process_delta_time()
+		await get_tree().process_frame
+	_check("Ziel: der Turm schießt im Modus „Stärkster“ auf den Stärksten (%d von %d Schüssen, mehrmals nicht der Vorderste: %s)" % [
+			verdicts.count(true), verdicts.size(), differed[0]], verdicts.size() >= 4 and not verdicts.has(false) and differed[0])
+	await _stop()
+
+
+## The first map's play-through alone, for "-- --only=_first_map" while working on it.
+func _first_map() -> void:
+	await _play_to_goal(0)
+
+
+## Skeletons the towers and the hero finish off fill the purse alike, by what they are worth (B-1042).
+func _purse_kills() -> void:
+	await _start(Catalog.LEVELS[0])
+	_level.hero.ground = Vector2(2, 24)
+	# A lambda copies a number: the running sum lives in an array.
+	var heard: Array[int] = [0]
+	_level.events.coins_earned.connect(func(amount: int) -> void: heard[0] += amount)
+	var expected := 0
+	var left := 30.0
+	_kill_coins = 0
+	while _level.score.kills < 4 and left > 0.0 and not _ended:
+		for enemy: Enemy in _level.enemies.all.duplicate():
+			if not enemy.dying and _level.score.kills < 4:
+				expected += RunPurse.kill_coins(enemy.kind)
+				# One by the hero's sword-side bolt, the rest by a tower's arrow: both pay.
+				_level.call("_on_hit", enemy, 999, Projectile.Shooter.HERO if _level.score.kills % 2 == 0 else Projectile.Shooter.TOWER,
+						_level.towers.all[0] if _level.score.kills % 2 == 1 else null)
+		left -= get_process_delta_time()
+		await get_tree().process_frame
+	_check("Skelettmünzen: vier Abschüsse (Held und Turm) bringen %d (Beutel %d, gemeldet %d)" % [expected, _level.purse.coins, heard[0]],
+			_level.score.kills == 4 and expected >= 4 and expected == _kill_coins and _level.purse.coins == Balance.PURSE_START + expected
+			and _level.purse.earned == expected and heard[0] == expected)
+	await _stop()
+
+
+## The record's banner shows although another banner still runs when the run ends (B-1812): it replaces it instead of
+## waiting behind it, because the result screen comes a moment later.
+func _record_banner() -> void:
+	await _start(Catalog.LEVELS[0])
+	_level.score.words = Balance.RECORD_MIN_WORDS
+	_level.score.kill(Catalog.MINION)
+	_banners.clear()
+	_level.controls.announce("QA läuft", "", Color.WHITE)
+	_level.toggle_pause()
+	await _frames(2)
+	UiDriver.press(_level, "Aufhören")
+	await _until_finished()
+	_check("Rekord: „Neuer Rekord!“ zeigt sich trotz laufendem Banner (Rekord %s, gezeigt: %s)" % [_level.record, ", ".join(_banners)],
+			_level.record and _banners.has("Neuer Rekord!"))
 	await _stop()
 
 
@@ -1397,7 +1672,8 @@ func _upgrade_at_tower() -> void:
 	_note_feedback()
 	_check("Verbessern: die zweite Runde macht Stufe 3 und den Steinturm, groß angekündigt (Stufe %d, %s)" % [tower.level.level,
 			tower.current().title], tower.level.level == 3 and tower.current().title == "Steinturm" and await _banner_seen("Steinturm!")
-			and _messages.has("Der Turm feuert jetzt Kanonenkugeln!"))
+			and _level.controls.banner_note() == "Der Turm feuert jetzt Kanonenkugeln!"
+			and not _lines.has("Der Turm feuert jetzt Kanonenkugeln!"))
 	await _stop()
 
 
@@ -1632,6 +1908,7 @@ func _start(def: LevelDef, prepare: Callable = Callable()) -> void:
 	_fired.clear()
 	_banners.clear()
 	_hardest_hit = 0
+	_kill_coins = 0
 	_level = LEVEL.instantiate()
 	_level.setup(_fake, TowerRun.from_json(started.data), def, _next_hero_level, _next_skin)
 	_level.finished.connect(_on_finished)
@@ -1643,6 +1920,7 @@ func _start(def: LevelDef, prepare: Callable = Callable()) -> void:
 	var events := _level.events
 	events.enemy_spawned.connect(func(enemy: Enemy) -> void: _spawned.append(enemy))
 	events.shot_fired.connect(_on_shot)
+	events.enemy_defeated.connect(func(enemy: Enemy, _by: Projectile.Shooter) -> void: _kill_coins += RunPurse.kill_coins(enemy.kind))
 	events.word_picked_up.connect(func(_token: TowerToken) -> void: _picked_clip = _clip())
 	events.projectile_hit.connect(func(projectile: Projectile, _at: Vector3) -> void:
 		if projectile.kind.id == "bolt":
@@ -1736,6 +2014,9 @@ func _note_feedback() -> void:
 	for text: String in UiDriver.texts(_level):
 		if not _messages.has(text):
 			_messages.append(text)
+	var line := _level.controls.line()
+	if line != "" and not _lines.has(line):
+		_lines.append(line)
 
 
 func _wait_for_book(other_than: WordBook = null) -> WordBook:
@@ -1761,7 +2042,7 @@ func _check_signs_apart(where: String) -> void:
 	var head := camera.unproject_position(hero.position + Vector3(0, 3.4, 0))
 	# The cores only, so the check never blames a sign for touching an edge: his body, his shots and carrying
 	# strength below his feet, the words over his head.
-	var kept: Array[Rect2] = [Overlay.HUD, Overlay.HUD_STORE, Rect2(waist.x - 12, waist.y, 24, feet.y - waist.y),
+	var kept: Array[Rect2] = [Overlay.HUD, Overlay.HUD_STORE, Overlay.HUD_PURSE, Rect2(waist.x - 12, waist.y, 24, feet.y - waist.y),
 		Rect2(feet.x - 40, feet.y + 24, 80, 46)]
 	for i: int in hero.carried.size():
 		kept.append(Rect2(head - Vector2(20, 10 + 44 * i), Vector2(40, 20)))
