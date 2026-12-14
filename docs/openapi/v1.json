@@ -17185,7 +17185,7 @@
         "tags": [
           "Student \u2013 Position Practice"
         ],
-        "summary": "Ends the session and evaluates time-based missions. A round that was in flight when the plan expired\nor was switched off can still be closed; only the goal points are withheld then.",
+        "summary": "Ends the session and evaluates time-based missions. A round that was in flight when the plan expired\nor was switched off can still be closed; only the goal points are withheld then. The answer carries the round\u0027s\nloot (B-1154); closing again books nothing new and reports the same loot.",
         "parameters": [
           {
             "name": "planId",
@@ -52121,6 +52121,95 @@
         },
         "description": "Hit per requested word incl. already existing store entries."
       },
+      "LootLine": {
+        "required": [
+          "amount",
+          "currency",
+          "kind"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/PointKind"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/Currency"
+          },
+          "amount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "One kind of credit in a round\u0027s loot (B-1154): the sum of its ledger entries under the round, with the currency the\nkind counts toward - so a client never keeps its own copy of that mapping."
+      },
+      "LootSummary": {
+        "required": [
+          "chestEarned",
+          "coins",
+          "gems",
+          "goalsToChest",
+          "lines",
+          "streakAfter",
+          "streakBefore"
+        ],
+        "type": "object",
+        "properties": {
+          "coins": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "gems": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LootLine"
+            }
+          },
+          "chestEarned": {
+            "type": "boolean"
+          },
+          "goalsToChest": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "streakBefore": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "streakAfter": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "What one round brought the child (B-1154), summed by the server from the ledger credits booked under this round -\nnever from a time window and never recounted by the client. Coins and Gems are\nthe totals per currency, Lines the same credits per kind (base, combo, speed, goal, mission, award\n...). Deductions are not part of a round\u0027s loot.\nChestEarned: closing this round earned the day\u0027s reward chest - announced, not opened (the child\nopens it on the start page). GoalsToChest: reward goals still missing today before the chest opens;\n0 once it is earned or when the day has no reward goals. StreakBefore is the streak carried into\nthe round\u0027s day, StreakAfter the streak including that day (0 while the day\u0027s duty is still open);\nboth frozen at the round\u0027s first close, so a second close reports the same loot."
+      },
       "MarkPenaltyNoticeSeenDto": {
         "required": [
           "upToEntryId"
@@ -58193,9 +58282,19 @@
                 "$ref": "#/components/schemas/RemediationState"
               }
             ]
+          },
+          "loot": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LootSummary"
+              }
+            ]
           }
         },
-        "description": "A running or finished practice session on a position. Testable mirrors\n\u0060PositionStatus.Testable\u0060 (B-114) for this session\u0027s day: false on a free display stage, so a\nclient offering \u0022continue to the test\u0022 after the round (or when nothing is due) can gate on it instead\nof sending the child into the exam\u0027s \u0060stage_not_testable\u0060 dead end.\n\nTestAttemptsLeft (B-522) is the number of exam attempts still startable on the session\u0027s\nday - the same count that locks the exam start with \u0060test_attempts_exhausted\u0060; an open attempt counts as\nstartable (it is resumed). \u0060Testable\u0060 says whether the day\u0027s stage has a test at all, this says whether\nthe child may still take it today. A token without the student role is exempt from the cap and always gets the\ndaily maximum. It is \u0060null\u0060 only in the heartbeat\u0027s answer: the heartbeat runs every few seconds and its\nanswer is not a screen state, so it skips the count (start, read and end always carry it).\nRemediation (B-635) is set only on a remediation position: which round this is and how many of\nits tasks are done. null everywhere else."
+        "description": "A running or finished practice session on a position. Testable mirrors\n\u0060PositionStatus.Testable\u0060 (B-114) for this session\u0027s day: false on a free display stage, so a\nclient offering \u0022continue to the test\u0022 after the round (or when nothing is due) can gate on it instead\nof sending the child into the exam\u0027s \u0060stage_not_testable\u0060 dead end.\n\nTestAttemptsLeft (B-522) is the number of exam attempts still startable on the session\u0027s\nday - the same count that locks the exam start with \u0060test_attempts_exhausted\u0060; an open attempt counts as\nstartable (it is resumed). \u0060Testable\u0060 says whether the day\u0027s stage has a test at all, this says whether\nthe child may still take it today. A token without the student role is exempt from the cap and always gets the\ndaily maximum. It is \u0060null\u0060 only in the heartbeat\u0027s answer: the heartbeat runs every few seconds and its\nanswer is not a screen state, so it skips the count (start, read and end always carry it).\nRemediation (B-635) is set only on a remediation position: which round this is and how many of\nits tasks are done. null everywhere else.Loot (B-1154) is set only in the answer of \u2026/end: what this round brought the child. A second\nclose books nothing and reports the same loot."
       },
       "SetChildInterestsDto": {
         "required": [
@@ -59366,9 +59465,19 @@
             "items": {
               "type": "string"
             }
+          },
+          "loot": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LootSummary"
+              }
+            ]
           }
         },
-        "description": "Overall result of the class test incl. pass threshold.\n\nIReadOnlyList\u0026lt;string\u0026gt;? SubmitResponse.WrongMentions only fills up for the set-graded types (an unordered list): an answer that\nmatched no open entry belongs to no ItemOutcome, because the outcomes are keyed by entry\nthere. Without this list the review screen would show what the child *forgot* but silently drop what\nit actually typed.\n\nint SubmitResponse.AttemptsRemaining is the daily test attempts left after this one (never negative) - lets\nthe result screen decide on its own whether to offer \u0022try again\u0022 instead of the child hitting a\nrejection after an already-spent click. For a supervisor attempt this is always \u0060MaxTestAttemptsPerDay\u0060:\nthe daily cap never applies to them, so the value is filler here, not a statement about attempts\nactually left."
+        "description": "Overall result of the class test incl. pass threshold.\n\nIReadOnlyList\u0026lt;string\u0026gt;? SubmitResponse.WrongMentions only fills up for the set-graded types (an unordered list): an answer that\nmatched no open entry belongs to no ItemOutcome, because the outcomes are keyed by entry\nthere. Without this list the review screen would show what the child *forgot* but silently drop what\nit actually typed.\n\nint SubmitResponse.AttemptsRemaining is the daily test attempts left after this one (never negative) - lets\nthe result screen decide on its own whether to offer \u0022try again\u0022 instead of the child hitting a\nrejection after an already-spent click. For a supervisor attempt this is always \u0060MaxTestAttemptsPerDay\u0060:\nthe daily cap never applies to them, so the value is filler here, not a statement about attempts\nactually left.\n\nLootSummary? SubmitResponse.Loot (B-1154) is what this attempt brought the child: the goal reward, missions, awards and the chest it\nearned, summed from the ledger."
       },
       "SuggestedBonus": {
         "required": [

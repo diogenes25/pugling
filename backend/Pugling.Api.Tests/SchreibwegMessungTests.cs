@@ -221,7 +221,8 @@ public class SchreibwegMessungTests(CommandCountingWebAppFactory factory, ITestO
     /// sends - the introduced contents of the whole plan (<c>PositionItemProgress</c> joined to <c>PlanPositions</c> by
     /// <c>StudyPlanId</c>) - instead of a total count, so an unrelated query on the hand-in path does not turn it red.
     /// The day view itself must send it exactly once, which proves the marker; with the chest still open the hand-in
-    /// sends it once more, for the chest's own check over the child's day. Red while <c>EvaluateAndAwardAsync</c> still
+    /// sends it twice: once for the chest's own check over the child's day, once for the loot's "goals to the chest"
+    /// announcement (B-1154, <c>LootService</c>; measured 2 at 5 and at 15 positions on 2026-12-14). Red while <c>EvaluateAndAwardAsync</c> still
     /// ends in <c>ComputeDayAsync</c> (then the claimed case sends it once). Measured before B-609 on 2026-11-21: a hand-in
     /// with the chest claimed cost 66 commands at 5 positions and 136 at 15, after it 32 and 42 (<see cref="Messung_Abgabe"/>).
     /// </summary>
@@ -242,7 +243,7 @@ public class SchreibwegMessungTests(CommandCountingWebAppFactory factory, ITestO
         var withClaimedChest = DayViewQueries();
 
         output.WriteLine($"positions={positions} dayViewQueriesChestOpen={withOpenChest} dayViewQueriesChestClaimed={withClaimedChest}");
-        Assert.Equal(1, withOpenChest);
+        Assert.Equal(2, withOpenChest);
         Assert.Equal(0, withClaimedChest);
     }
 

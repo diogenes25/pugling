@@ -139,7 +139,10 @@ public record ItemOutcome(int ItemIndex, string Prompt, string Expected, string?
 /// rejection after an already-spent click. For a supervisor attempt this is always <c>MaxTestAttemptsPerDay</c>:
 /// the daily cap never applies to them, so the value is filler here, not a statement about attempts
 /// actually left.
+///
+/// <see cref="Loot"/> (B-1154) is what this attempt brought the child: the goal reward, missions, awards and the chest it
+/// earned, summed from the ledger.
 /// </summary>
 public record SubmitResponse(int AttemptId, int Stage, int TotalItems, int CorrectItems,
     int ScorePercent, bool Passed, int PassPercent, IReadOnlyList<ItemOutcome> Items, int AttemptsRemaining,
-    IReadOnlyList<string>? WrongMentions = null);
+    IReadOnlyList<string>? WrongMentions = null, LootSummary? Loot = null);

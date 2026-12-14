@@ -18,7 +18,8 @@ import { useVoiceFor } from "../components/SpeakButton";
 import { Antwortflaeche, Aufgabe, LektionsRahmen, Rechenweg, RueckmeldungsBlatt, type Rueckmeldung } from "./Lektion";
 import { SelfAssessAnswer } from "./SohnTest";
 import { Mascot } from "../components/Mascot";
-import type { PracticeCard, PositionSession, ReviewInput, ReviewOutcome } from "../lib/types";
+import type { LootSummary, PracticeCard, PositionSession, ReviewInput, ReviewOutcome } from "../lib/types";
+import { BeuteBild, beuteAusLoot } from "./BeuteBild";
 import { wissensSprung } from "../lib/wissen";
 import { KartenMeldung } from "./KartenMeldung";
 import { NochEinmal } from "./NochEinmal";
@@ -96,6 +97,11 @@ export function SohnPractice() {
   const [typedAnswer, setTypedAnswer] = useState("");
   const [combo, setCombo] = useState(0);
   const [earned, setEarned] = useState(0);
+  // B-1154: die Beute der Runde, wie `end` sie meldet; `undefined` solange der Aufruf läuft, `null` wenn er scheiterte.
+  const [beute, setBeute] = useState<LootSummary | null | undefined>(undefined);
+  // Die Runde, deren `end` das Rundenende schon geschickt hat – das Gate gegen den doppelten Effektlauf (StrictMode,
+  // Remount): `end` ist zwar idempotent, aber ein zweiter POST bliebe eine zweite Auswertung.
+  const beendet = useRef<number | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   // Was das Blatt zeigt (B-526); `null`, solange keine geprüfte Antwort ansteht.
   const [blatt, setBlatt] = useState<Rueckmeldung | null>(null);
@@ -174,7 +180,9 @@ export function SohnPractice() {
     // Rest-Sekunden, und es läuft erst nach dem Klick (Review-Fund).
     startedIso.current = Date.now();
     const iv = setInterval(() => {
-      if (session.current) api.heartbeat(planId, positionId, session.current.id, 12, true).catch(() => {});
+      // Eine schon geschlossene Runde (B-1154) zählt keine Zeit mehr.
+      if (session.current && beendet.current !== session.current.id)
+        api.heartbeat(planId, positionId, session.current.id, 12, true).catch(() => {});
     }, 12000);
     return () => {
       clearInterval(iv);
@@ -182,7 +190,8 @@ export function SohnPractice() {
       // und bis dahin pingte der Heartbeat der neuen Runde sonst die alte an.
       const ending = session.current;
       session.current = null;
-      if (ending) {
+      // Hat das Rundenende sie schon geschlossen (B-1154), bleibt hier nichts zu tun.
+      if (ending && beendet.current !== ending.id) {
         const secs = Math.round((Date.now() - startedIso.current) / 1000) % 12;
         const sessionId = ending.id;
         // Erst die Rest-Sekunden, dann schließen: `end` wertet das Ziel sofort aus, und bei einer Übung
@@ -195,6 +204,32 @@ export function SohnPractice() {
       }
     };
   }, [planId, positionId, round]);
+
+  // B-1154, Entscheidung 3: das Rundenende schließt die Sitzung selbst und zeigt danach die Beute – Zielbonus und Truhe
+  // entstehen erst bei `end`. `beendet` merkt sich die Runde; Heartbeat und Aufräumen oben lassen sie dann in Ruhe. Die
+  // Sitzung selbst bleibt stehen, das Rundenende liest noch `testable` und die übrigen Versuche aus ihr. Das Aufräumen
+  // bleibt die Rückfallebene für jede Runde, die ohne Rundenende verlassen wird.
+  useEffect(() => {
+    if (phase !== "done" || !planId) return;
+    const ending = session.current;
+    if (!ending || beendet.current === ending.id) return;
+    beendet.current = ending.id;
+    const secs = Math.round((Date.now() - startedIso.current) / 1000) % 12;
+    // Erst die Rest-Sekunden, dann schließen – wie im Aufräumen (die Verweildauer kann die Pflicht tragen).
+    void api.heartbeat(planId, positionId, ending.id, secs, true)
+      .catch(() => {})
+      .then(() => api.endSession(planId, positionId, ending.id))
+      // Der lebende `session.current` ist der Wächter, nicht `beendet`: das bliebe nach „Jetzt abfragen“ auf der alten Id
+      // stehen, und eine späte Antwort der alten Runde landete im Bild der neuen.
+      .then((s) => { if (session.current?.id === ending.id) setBeute(s?.loot ?? null); refreshWallet(); })
+      .catch(() => {
+        // Scheiterte `end`, schließt sonst niemand die Sitzung: das Aufräumen übersprang sie, weil `beendet` sie schon trug.
+        if (beendet.current === ending.id) beendet.current = null;
+        if (session.current?.id === ending.id) setBeute(null);
+        // Die Runde ist inzwischen verlassen (das Aufräumen lief schon und sah `beendet`): einmal hier nachholen.
+        else void api.endSession(planId, positionId, ending.id).catch(() => {});
+      });
+  }, [phase, planId, positionId, refreshWallet]);
 
   // B-420: solange das Blatt steht, gehört der Fokus dem „Weiter" – so trägt Enter das Kind weiter, und die Ansage der
   // Lösung (Live-Region) wird nicht von einem Feld übertönt, das nichts mehr annimmt.
@@ -255,6 +290,7 @@ export function SohnPractice() {
     vorDemSchalten.current = new Map();
     setIdx(0);
     setEarned(0);
+    setBeute(undefined);
     setCombo(0);
     setGeprueft({ richtig: 0, gesamt: 0 });
     setWiederholt(false);
@@ -536,20 +572,29 @@ export function SohnPractice() {
       <div className="victory">
         <div aria-hidden="true"><Mascot skin={skin} mood="hyped" size={96} /></div>
         <div className="vtitle win" role="heading" aria-level={1} ref={doneRef} tabIndex={-1}>{t("practice.roundDone")}</div>
-        {introduced > 0 && <p className="sub" style={{ textAlign: "center" }}>{t("practice.introduced", { count: introduced })}</p>}
-        {/* Eine Runde kann neue und schon bekannte Karten mischen (die Einführung gilt je Karte): was die
-            abgefragten verdient haben, bleibt sichtbar. Nur eine reine Kennenlern-Runde hat nichts zu zeigen. */}
-        {/* Lernkarten (B-598) zahlen nichts und sind keine Abfrage – auch ihre Wiederholung am Rundenende nicht. */}
-        {cards.some((c) => !c.introduction && !c.learnCard) && (
+        {/* B-1154: die Beute kommt vom Server (`end`). Die Ansicht als Kind bucht nichts – dort bleibt die Vorschau der
+            Summe aus den Antworten, als „zählt nicht“ gekennzeichnet. */}
+        {ansicht && (
+          <>
+            {introduced > 0 && <p className="sub" style={{ textAlign: "center" }}>{t("practice.introduced", { count: introduced })}</p>}
+            <div className="reward">
+              <div className="card">🪙<span style={{ color: "var(--gold)" }}>+{earned}</span><span className="sub">{zaehltNicht}</span></div>
+            </div>
+          </>
+        )}
+        {/* Stets gemountet: eine Live-Region, die erst mit dem Inhalt erscheint, sagt ihn nicht an. */}
+        <div role="status" aria-live="polite">
+          {ansicht ? null : beute === undefined ? <p className="sub">{t("beute.loading")}</p>
+            : beute === null ? <p className="sub">{t("beute.failed")}</p>
+            : <BeuteBild beute={beuteAusLoot(beute, introduced)} onChest={() => nav("/sohn")} />}
+        </div>
+        {/* Genauigkeit nur aus Antworten, die der Server geprüft hat; gab es keine, fehlt die Kachel. Keine Zeit:
+            eine Stoppuhr am Ende lädt zum Hetzen ein (Entscheidung 9). */}
+        {geprueft.gesamt > 0 && (
           <div className="reward">
-            <div className="card">🪙<span style={{ color: "var(--gold)" }}>+{earned}</span>{zaehltNicht && <span className="sub">{zaehltNicht}</span>}</div>
-            {/* Genauigkeit nur aus Antworten, die der Server geprüft hat; gab es keine, fehlt die Kachel. Keine Zeit:
-                eine Stoppuhr am Ende lädt zum Hetzen ein (Entscheidung 9). */}
-            {geprueft.gesamt > 0 && (
-              <div className="card" role="img" aria-label={t("practice.accuracy", { pct: Math.round((geprueft.richtig / geprueft.gesamt) * 100) })}>
-                <span aria-hidden="true">🎯</span><span aria-hidden="true">{Math.round((geprueft.richtig / geprueft.gesamt) * 100)} %</span>
-              </div>
-            )}
+            <div className="card" role="img" aria-label={t("practice.accuracy", { pct: Math.round((geprueft.richtig / geprueft.gesamt) * 100) })}>
+              <span aria-hidden="true">🎯</span><span aria-hidden="true">{Math.round((geprueft.richtig / geprueft.gesamt) * 100)} %</span>
+            </div>
           </div>
         )}
         {introduced > 0 && <button type="button" className="btn lime" onClick={startNextRound} style={{ marginTop: 10 }}>{t("practice.quizNow")}</button>}

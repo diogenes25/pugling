@@ -166,10 +166,14 @@ builder.Services.AddSingleton<Microsoft.AspNetCore.Mvc.Infrastructure.ProblemDet
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ImpersonationWall>();
 builder.Services.AddScoped<ImpersonationCommandWall>();
+// B-1154: the round a request drives, stamped onto its ledger credits at the save.
+builder.Services.AddScoped<LedgerRunScope>();
+builder.Services.AddScoped<LedgerRunStamp>();
 builder.Services.AddDbContext<PuglingDbContext>((sp, o) =>
     o.UseSqlite(builder.Configuration.GetConnectionString("Default") ?? "Data Source=pugling.db",
         sqlite => sqlite.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery))
-        .AddInterceptors(sp.GetRequiredService<ImpersonationWall>(), sp.GetRequiredService<ImpersonationCommandWall>()));
+        .AddInterceptors(sp.GetRequiredService<ImpersonationWall>(), sp.GetRequiredService<ImpersonationCommandWall>(),
+            sp.GetRequiredService<LedgerRunStamp>()));
 // The clock as a dependency: every rule in controllers and services reads it, so a test can freeze it for the
 // second range (the anti-farming lower bound of the fast-answer bonus) and advance it by days (a child
 // practising for four weeks). Token lifetime stays on the wall clock on purpose - a simulated month must not
@@ -198,6 +202,7 @@ builder.Services.AddScoped<GamificationService>();
 // Daily reward box: the positive counterpart to the PenaltyCoins stick (B-105).
 builder.Services.Configure<DailyBoxOptions>(builder.Configuration.GetSection(DailyBoxOptions.SectionName));
 builder.Services.AddScoped<DailyBoxService>();
+builder.Services.AddScoped<LootService>();
 builder.Services.Configure<ExtraTrainingOptions>(builder.Configuration.GetSection(ExtraTrainingOptions.SectionName));
 builder.Services.AddScoped<ExtraTrainingService>();
 builder.Services.AddScoped<MixedReviewService>();

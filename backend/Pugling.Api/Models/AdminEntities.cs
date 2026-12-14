@@ -285,4 +285,16 @@ public class ChildPointsEntry
     public PointKind Kind { get; set; } = PointKind.Base;
     public string Reason { get; set; } = "";
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    /// <summary>
+    /// The practice round whose request booked this entry (B-1154): the loot screen sums a round from these rows instead
+    /// of a time window, which would mix in a second device, the tower or an opened chest. Stamped at the save
+    /// (<c>LedgerRunStamp</c>), only on credits; <c>null</c> for everything else and for entries from before.
+    /// </summary>
+    public int? PracticeSessionId { get; set; }
+    public PracticeSession? PracticeSession { get; set; }
+
+    /// <summary>The test attempt whose submission booked this entry (B-1154), like <see cref="PracticeSessionId"/>.</summary>
+    public int? TestAttemptId { get; set; }
+    public TestAttempt? TestAttempt { get; set; }
 }

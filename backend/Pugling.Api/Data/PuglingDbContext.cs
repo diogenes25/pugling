@@ -1375,6 +1375,13 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
         modelBuilder.Entity<ChildPointsEntry>()
             .HasOne(p => p.Child).WithMany(c => c.PointsEntries).HasForeignKey(p => p.ChildId)
             .OnDelete(DeleteBehavior.Cascade);
+        // B-1154: the round a credit belongs to. SetNull - the ledger is the wallet and outlives a deleted plan's rounds.
+        modelBuilder.Entity<ChildPointsEntry>()
+            .HasOne(p => p.PracticeSession).WithMany().HasForeignKey(p => p.PracticeSessionId)
+            .OnDelete(DeleteBehavior.SetNull);
+        modelBuilder.Entity<ChildPointsEntry>()
+            .HasOne(p => p.TestAttempt).WithMany().HasForeignKey(p => p.TestAttemptId)
+            .OnDelete(DeleteBehavior.SetNull);
 
         // Play-out history: session/test belong to the plan, their individual answers to the session or the
         // attempt. The position reference next to it is deliberately SetNull (no second cascade path in SQLite).

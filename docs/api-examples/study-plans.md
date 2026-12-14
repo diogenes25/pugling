@@ -236,7 +236,8 @@ Response — `HTTP 201`:
   "total": 5,
   "testable": true,
   "testAttemptsLeft": 2,
-  "remediation": null
+  "remediation": null,
+  "loot": null
 }
 ```
 
@@ -413,7 +414,8 @@ Response — `HTTP 201`:
   "total": 5,
   "testable": true,
   "testAttemptsLeft": 2,
-  "remediation": null
+  "remediation": null,
+  "loot": null
 }
 ```
 
@@ -650,7 +652,22 @@ Response — `HTTP 200`:
     }
   ],
   "attemptsRemaining": 1,
-  "wrongMentions": null
+  "wrongMentions": null,
+  "loot": {
+    "coins": 10,
+    "gems": 0,
+    "lines": [
+      {
+        "kind": "Goal",
+        "currency": "Coins",
+        "amount": 10
+      }
+    ],
+    "chestEarned": false,
+    "goalsToChest": 1,
+    "streakBefore": 0,
+    "streakAfter": 0
+  }
 }
 ```
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type Ref } from "react";
+import { TagesBeute } from "./BeuteBild";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { api, ApiError } from "../lib/api";
@@ -114,7 +115,7 @@ export function SohnProbe() {
     const zurueck = <button type="button" className="btn ghost" onClick={() => nav("/sohn")}>{t("probe.back")}</button>;
     if (error) return <RundenFehler text={error} zurueck={zurueck}
       nochmal={startNochmal && !run ? { name: t("probe.retry"), onClick: starten, busy: action.busy } : undefined} />;
-    if (result) return <ProbeErgebnis result={result} titleRef={resultTitleRef} onZurueck={() => nav("/sohn")} skin={skin} />;
+    if (result) return <ProbeErgebnis result={result} titleRef={resultTitleRef} onZurueck={() => nav("/sohn")} skin={skin} childId={childId} />;
     if (!run || !view || !card) return (
       <div className="sohn-body"><div className="loading">{run ? t("probe.submitting") : t("probe.loading")}</div>{zurueck}</div>
     );
@@ -146,8 +147,10 @@ export function SohnProbe() {
  * Das Ergebnis: richtig von gewertet, Prozent und die Note, die bei diesem Stand herauskäme – sichtbar als „Prognose“,
  * damit sie niemand für eine echte Note hält. Darunter jede Frage mit der Lösung.
  */
-export function ProbeErgebnis({ result, titleRef, onZurueck, skin }: {
+export function ProbeErgebnis({ result, titleRef, onZurueck, skin, childId }: {
   result: ProbeResult;
+  /** B-1154: das Kind, dessen Serie und Truhen-Fortschritt das Bild zeigt; die Probe selbst zahlt keine Münzen. */
+  childId?: number;
   titleRef?: Ref<HTMLDivElement>;
   onZurueck: () => void;
   skin: Parameters<typeof Mascot>[0]["skin"];
@@ -180,6 +183,7 @@ export function ProbeErgebnis({ result, titleRef, onZurueck, skin }: {
               zeigeAntwort={o.givenAnswer != null} />
           ))}
         </div>
+        <TagesBeute coins={null} childId={childId} onChest={onZurueck} />
         <p className="sub">{t("probe.voluntary")}</p>
         <button type="button" className="btn gold" onClick={onZurueck}>{t("probe.back")}</button>
       </div>

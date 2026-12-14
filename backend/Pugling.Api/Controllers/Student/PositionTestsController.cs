@@ -25,7 +25,7 @@ namespace Pugling.Api.Controllers.Student;
 public class PositionTestsController(PuglingDbContext db, PositionPlayService play,
     PositionProgressService progress, GamificationService gamification, AnswerGrader grader,
     ItemProgressService itemProgress, DailyBoxService dailyBox, TimeProvider time, LearningDay learningDay,
-    AnswerErrorClassifier classifier) : ControllerBase
+    AnswerErrorClassifier classifier, LedgerRunScope ledgerRun, LootService loot) : ControllerBase
 {
     // No default for `ct`: it would make the call site look correct while the client's cancellation fizzles
     // out - neither CA2016 nor the guard sees an omitted optional argument.
@@ -562,7 +562,10 @@ public class PositionTestsController(PuglingDbContext db, PositionPlayService pl
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
 
+        // B-1154: every credit the evaluations below book belongs to this attempt - stamped at the save.
+        ledgerRun.Test(attempt.Id, plan.ChildId);
         // A test in the view as child (B-1442) books nothing: these evaluations save on their own.
+        var chestEarned = false;
         if (!attempt.Impersonated)
         {
             // Book the position's goal points (idempotent) BEFORE the gamification, so that coin-based missions
@@ -571,9 +574,19 @@ public class PositionTestsController(PuglingDbContext db, PositionPlayService pl
             // Also evaluate metric-based missions/awards (e.g. "tests passed") on test completion.
             await gamification.EvaluateAndAwardAsync(plan.ChildId, attempt.Day, ct);
             // The daily reward box: same occasion as the goal reward above, once the daily goals of all the child's active
-            // plans are met (B-535, B-606) - not just those of the plan played here.
-            await dailyBox.EvaluateAndAwardAsync(plan.ChildId, attempt.Day, ct);
+            // plans are met (B-535, B-606) - not just those of the plan played here. Its result names the attempt that earned it.
+            chestEarned = await dailyBox.EvaluateAndAwardAsync(plan.ChildId, attempt.Day, ct);
         }
+        // An attempt completes once, so its loot is frozen here, after the evaluations - by a bulk update, because an
+        // evaluator that lost a race clears the change tracker, which would detach the attempt.
+        var (streakBefore, streakAfter) = await loot.StreaksAsync(plan.ChildId, attempt.Day, ct);
+        await db.TestAttempts.Where(a => a.Id == attempt.Id).ExecuteUpdateAsync(u => u
+            .SetProperty(a => a.LootStreakBefore, streakBefore)
+            .SetProperty(a => a.LootStreakAfter, streakAfter)
+            .SetProperty(a => a.LootChestEarned, chestEarned), ct);
+        attempt.LootStreakBefore = streakBefore;
+        attempt.LootStreakAfter = streakAfter;
+        attempt.LootChestEarned = chestEarned;
 
         // The same count Start uses for the cap (B-522) - this attempt's own row was inserted at Start and is
         // completed by now, so it counts as used (1st of 2 -> remaining 1, 2nd -> 0). A supervisor attempt is
@@ -584,6 +597,6 @@ public class PositionTestsController(PuglingDbContext db, PositionPlayService pl
         // child FORGOT, and without this list what it actually typed would silently disappear.
         return new SubmitResponse(attempt.Id, attempt.StageValue, attempt.TotalItems, attempt.CorrectItems,
             attempt.ScorePercent, attempt.Passed, passPercent, outcomes, attemptsRemaining,
-            wrongMentions.Count > 0 ? wrongMentions : null);
+            wrongMentions.Count > 0 ? wrongMentions : null, await loot.OfTestAsync(attempt, plan.ChildId, ct));
     }
 }

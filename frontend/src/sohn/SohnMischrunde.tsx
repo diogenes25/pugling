@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type Ref } from "react";
+import { TagesBeute } from "./BeuteBild";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { api, ApiError } from "../lib/api";
@@ -197,7 +198,7 @@ export function SohnMischrunde() {
     if (error) return <RundenFehler text={error} zurueck={zurueck}
       nochmal={startNochmal && !run ? { name: t("mix.retry"), onClick: () => starten(), busy: action.busy } : undefined} />;
     if (result) return <Ergebnis result={result} getippt={run?.cards.filter((c) => c.typed).map((c) => c.cardId) ?? []}
-      titleRef={resultTitleRef} onZurueck={() => nav("/sohn/bonus")} skin={skin} />;
+      titleRef={resultTitleRef} onZurueck={() => nav("/sohn/bonus")} skin={skin} childId={childId} onChest={() => nav("/sohn")} />;
     if (!run || !view || !card) return (
       <div className="sohn-body"><div className="loading">{run ? t("bonus.submitting") : t("mix.loading")}</div>{zurueck}</div>
     );
@@ -250,8 +251,11 @@ export function SohnMischrunde() {
  * Das Ergebnis: richtig von gewertet, die Münzen und der Tagesdeckel über Bonus-Training und Mischrunde zusammen (B-766
  * Entscheidung 2). Ohne Münzen steht der Grund – Deckel 0, Deckel voll, oder Wörter, die heute schon zu sehen waren.
  */
-export function Ergebnis({ result, getippt, titleRef, onZurueck, skin }: {
+export function Ergebnis({ result, getippt, titleRef, onZurueck, skin, childId, onChest = onZurueck }: {
   result: MixedReviewResult;
+  /** B-1154: das Kind, dessen Tagesstand (Serie, Truhe) das Beute-Bild liest; ohne es fehlt nur dieser Teil. */
+  childId?: number;
+  onChest?: () => void;
   /** Die Karten der Runde, die geprüft (getippt oder gewählt) gefragt wurden – nur deren Treffer können zahlen. */
   getippt: number[];
   titleRef?: Ref<HTMLDivElement>;
@@ -274,6 +278,7 @@ export function Ergebnis({ result, getippt, titleRef, onZurueck, skin }: {
         <Mascot skin={skin} mood={result.coinsAwarded > 0 ? "hyped" : "happy"} size={84} />
         <p className="sub">{ohneMuenzen ? grund : t("bonus.earned", { coins: result.coinsAwarded })}</p>
         {!ohneMuenzen && result.capReached && <p className="sub">{t("bonus.capCut")}</p>}
+        <TagesBeute coins={null} childId={childId} onChest={onChest} />
         <p className="sub mischrunde-deckel">
           {result.dailyCoinCap != null
             ? t("bonus.coinsToday", { coins: result.coinsToday, cap: result.dailyCoinCap })

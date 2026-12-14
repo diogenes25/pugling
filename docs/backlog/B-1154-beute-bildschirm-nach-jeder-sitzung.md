@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/motivation, rolle/student]
+tags: [typ/story, status/in-arbeit, bereich/motivation, rolle/student]
 aliases: [Beute-Bildschirm]
-status: geschaetzt
+status: in-arbeit
 prio: P1
 art: Wunsch
 groesse: L
@@ -72,6 +72,12 @@ Delegation des Nutzers im Dialog am 2026-12-12 (wörtlich in [B-1564](B-1564-lue
 6. **Keine Abzüge im Beute-Bild.** Malus wird beim Öffnen der App verrechnet und gehört keiner Sitzung (B-1692 zeigt ihn); eine Kürzung
    durch den Tagesdeckel erscheint als Hinweis wie in der Mischrunde.
 7. **Kein XP/Level hier** – das ist [B-1156](B-1156-lern-level-mit-xp-balken.md).
+8. **Planweite Zielboni gehören der Runde, die sie auslöst** (Nachtlauf i, im Auftrag des Nutzers 2026-12-13): ein Bonus, der erst
+   beim Schließen einer späteren Runde fällig wird, steht in deren Beute. Begründung: das Bild zeigt, was *dieses* Schließen
+   gebracht hat; der Moment der Freude ist der, in dem der Bonus fällt. Kosten: keine (Ist-Stand).
+9. **Fortsetzung in zwei Sprints** (ebenso): zuerst die fünf Frontend-Review-Funde und der rote Wächter
+   `SchreibwegMessungTests` (Abfrage nach vergebener Truhe sparen), danach Mutantenprobe, Kopie-Probe, E2E und Rollengang.
+   Begründung: die Teilung, die die Schätzung schon erlaubt; jeder Sprint bleibt unter dem Zähler.
 
 ## Akzeptanzkriterien
 
@@ -105,3 +111,12 @@ Delegation des Nutzers im Dialog am 2026-12-12 (wörtlich in [B-1564](B-1564-lue
   `SohnPractice.tsx:179-193` nachgeprüft); `unverifiziert` entfernt.
 - **2026-12-12** — gegrillt **im Auftrag des Nutzers** (Delegation vom 2026-12-12): Entscheidungen 1–7 nach Empfehlung, AK final.
 - **2026-12-12** — geschätzt: L, beides, Migration ja, kein Vertragsbruch; Frontend erst nach dem Merge von Nachtlauf b.
+- **2026-12-13** — in Arbeit (Nachtlauf i, Sprint 290), **angehalten am Fünfer-Zähler** (8 > 5, Freigabe 3). Gebaut und auf
+  dem Branch `claude/nachtlauf-2026-12-13-i-f373eb`: Stempel `LedgerRunStamp` (jede positive Buchung der angemeldeten
+  Runde trägt `PracticeSessionId`/`TestAttemptId`), `LootService`, `loot` in `end`/Submit, Migration `BeuteSitzungsReferenz`
+  (nicht an der Kopie geprobt), `BeuteBild` an allen fünf Rundenenden. Die drei Backend-Review-Funde sind eingebaut, die
+  fünf Frontend-Review-Funde und ein roter Wächter (`SchreibwegMessungTests`, 2 statt 1 Abfrage nach vergebener Truhe)
+  **nicht**; Liste in `docs/pm-sitzung-2026-12-13-i.md`. Ungemessen: Mutantenprobe, E2E `beute.spec.ts`, Kopie-Probe.
+  Bekannt: planweite Zielboni können unter der nächsten schließenden Runde landen (Review-Hinweis, bewusst so gelassen).
+- **2026-12-13** — Entscheidungen 8 und 9 im Auftrag des Nutzers („nach deinen eigenen Empfehlungen“) getroffen; Retro-Vorschlag
+  übernommen (`docs/nachtlauf.md`, Teilung L × beides).
