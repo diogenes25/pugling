@@ -7,6 +7,9 @@ extends Control
 const FULL_AMMO_BAR: int = 20
 ## The sign above a tower that has the words for a writing round (B-1159): "Verbesserung möglich".
 const UPGRADE_SIGN := "▲ Verbessern"
+
+## How far the arrow of an off-screen tower's badge reaches beyond the badge's centre.
+const ARROW_TIP: float = 46.0
 const RANK_COLORS: Array[Color] = [Color(0.08, 0.1, 0.2, 0.82), Color(0.22, 0.27, 0.36, 0.88),
 	Color(0.45, 0.18, 0.05, 0.88), Color(0.6, 0.1, 0.05, 0.92)]
 const INK := Color(0.2, 0.12, 0.0)
@@ -51,6 +54,20 @@ class TowerSign:
 	var bounds: Rect2
 	## How far the layout moved it.
 	var offset: Vector2
+	## What the last draw really painted (B-2100): the rectangles of the panel, the badge, the sign and the arrow.
+	var drawn: Array[Rect2] = []
+
+	## What the draw painted outside the planned [member bounds] (moved by the layout) - a plan that is too small
+	## lets the layout put another sign onto it. Half a pixel is anti-aliasing.
+	func escaped() -> Array[Rect2]:
+		var plan := bounds
+		plan.position += offset
+		plan = plan.grow(0.5)
+		var out: Array[Rect2] = []
+		for rect: Rect2 in drawn:
+			if not plan.encloses(rect):
+				out.append(rect)
+		return out
 
 var _tower_signs: Dictionary[Tower, TowerSign] = {}
 var _book_spots: Dictionary[WordBook, Rect2] = {}
@@ -325,8 +342,9 @@ func _tower_sign(tower: Tower, screen: Vector2) -> TowerSign:
 	if sign.on_screen:
 		sign.font_size = 26 if is_chosen or near else 22
 		var panel := _panel(sign)
-		# The level badge sticks out 27 pixels up and left.
-		sign.bounds = panel.grow_individual(27, 27, 0, 0)
+		# The level badge sticks out 30 pixels up and left: its centre is 6 beyond the corner, its radius 21 and the
+		# ring's line reaches 2.5 beyond that (the painted rectangles say so, B-2100).
+		sign.bounds = panel.grow_individual(30, 30, 0, 0)
 		# The upgrade sign is wider than a short panel and bobs 4 pixels: it may stick out on both sides.
 		if asking and tower.level.upgrade_ready:
 			sign.bounds = sign.bounds.merge(_pill_rect(Vector2(panel.get_center().x, panel.position.y - 24),
@@ -340,7 +358,8 @@ func _tower_sign(tower: Tower, screen: Vector2) -> TowerSign:
 	var inset := Vector2(70, 70)
 	var stretch := minf((mid.x - inset.x) / maxf(0.001, absf(sign.dir.x)), (mid.y - inset.y) / maxf(0.001, absf(sign.dir.y)))
 	sign.at = mid + sign.dir * stretch
-	sign.bounds = Rect2(sign.at - Vector2(34, 34), Vector2(68, 68)).merge(
+	# The arrow's tip reaches 46 pixels out, beyond the badge's 34 (B-2100).
+	sign.bounds = Rect2(sign.at - Vector2(34, 34), Vector2(68, 68)).expand(sign.at + sign.dir * ARROW_TIP).merge(
 			_pill_rect(_edge_label_at(sign), short_label(sign.label), 18))
 	return sign
 
@@ -363,6 +382,7 @@ func _draw_tower(tower: Tower, sign: TowerSign) -> void:
 	var is_chosen := tower == chosen
 	var border := UiKit.GOLD if is_chosen else Color(1.0, 0.3, 0.25) if low else Color(1, 1, 1, 0.3)
 	var label := sign.label
+	sign.drawn.clear()
 	if sign.on_screen:
 		var font_size := sign.font_size
 		var panel := _panel(sign)
@@ -374,6 +394,7 @@ func _draw_tower(tower: Tower, sign: TowerSign) -> void:
 		if not asking:
 			fill_color = Color(0.2, 0.2, 0.2, 0.7)
 		_box(panel, fill_color, border, 5 if is_chosen else 2, 16)
+		sign.drawn.append(panel)
 		_text(Vector2(panel.get_center().x, panel.position.y + 22), label, font_size, Color.WHITE if asking else Color(1, 1, 1, 0.6))
 		if not asking:
 			return
@@ -381,12 +402,15 @@ func _draw_tower(tower: Tower, sign: TowerSign) -> void:
 		var badge := panel.position + Vector2(-6, -6)
 		draw_circle(badge, 21, Color(0.1, 0.1, 0.2, 0.95))
 		draw_arc(badge, 21, -PI / 2, -PI / 2 + TAU * tower.level.progress(), 24, UiKit.GOLD, 5, true)
+		# The ring's line is 5 wide around the radius: 2.5 pixels beyond it.
+		sign.drawn.append(Rect2(badge - Vector2(23.5, 23.5), Vector2(47, 47)))
 		_text(badge, str(tower.level.level), 24, UiKit.GOLD, 4)
 		# B-1159: the tower has its words - it bobs a golden sign above the panel until it is upgraded.
 		if tower.level.upgrade_ready:
 			var bob := 4.0 * sin(clock * 6.0)
 			_pill(Vector2(panel.get_center().x, panel.position.y - 24 + bob), UPGRADE_SIGN, 20, UiKit.GOLD.darkened(0.25),
 					Color.WHITE, Color.WHITE, 2)
+			sign.drawn.append(_pill_rect(Vector2(panel.get_center().x, panel.position.y - 24 + bob), UPGRADE_SIGN, 20))
 		var bar := Rect2(panel.position.x + 14, panel.end.y - 22, panel.size.x - 64, 12)
 		_box(bar, Color(0, 0, 0, 0.55), Color.TRANSPARENT, 0, 6)
 		# The castle's arrows never run out: a full bar and the sign for "without end".
@@ -402,12 +426,16 @@ func _draw_tower(tower: Tower, sign: TowerSign) -> void:
 	# Off screen: a badge on the edge points the way, red when the tower is running dry.
 	var dir := sign.dir
 	var edge := sign.at + sign.offset
-	var tip := edge + dir * 46
+	var tip := edge + dir * ARROW_TIP
 	var side := dir.orthogonal() * 16
-	draw_colored_polygon(PackedVector2Array([tip, edge + dir * 24 + side, edge + dir * 24 - side]), border)
+	var arrow := PackedVector2Array([tip, edge + dir * 24 + side, edge + dir * 24 - side])
+	draw_colored_polygon(arrow, border)
+	sign.drawn.append(Rect2(arrow[0], Vector2.ZERO).expand(arrow[1]).expand(arrow[2]))
 	_box(Rect2(edge - Vector2(34, 34), Vector2(68, 68)), Color(0.85, 0.2, 0.2, 0.92) if low else UiKit.NIGHT, border, 3, 34)
+	sign.drawn.append(Rect2(edge - Vector2(34, 34), Vector2(68, 68)))
 	_text(edge, "∞" if ammo.unlimited else str(ammo.count), 26, _ammo_color(FULL_AMMO_BAR if ammo.unlimited else ammo.count))
 	_pill(_edge_label_at(sign) + sign.offset, short_label(label), 18, UiKit.NIGHT, Color.WHITE)
+	sign.drawn.append(_pill_rect(_edge_label_at(sign) + sign.offset, short_label(label), 18))
 
 
 static func _ammo_color(ammo: int) -> Color:

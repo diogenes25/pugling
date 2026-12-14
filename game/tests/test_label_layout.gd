@@ -109,3 +109,30 @@ func test_a_moved_sign_keeps_the_gap_to_the_one_it_made_way_for() -> void:
 	var first := layout.place(Rect2(400, 300, 120, 40))
 	var second := layout.place(Rect2(400, 300, 120, 40))
 	check(first.position.y - second.end.y >= 3.0, "a gap of 3 px between the signs, got %s" % second)
+
+
+func _sign_of(bounds: Rect2, offset: Vector2, drawn: Array[Rect2]) -> Overlay.TowerSign:
+	var sign := Overlay.TowerSign.new()
+	sign.bounds = bounds
+	sign.offset = offset
+	sign.drawn = drawn
+	return sign
+
+
+func test_a_painted_rectangle_inside_the_plan_is_no_escape() -> void:
+	var sign := _sign_of(Rect2(100, 100, 100, 60), Vector2.ZERO, [Rect2(110, 110, 80, 40)])
+	equal(0, sign.escaped().size())
+
+
+func test_a_painted_rectangle_beyond_the_plan_is_an_escape() -> void:
+	# The ring of the level badge sticking two pixels out of the plan to the left.
+	var sign := _sign_of(Rect2(100, 100, 100, 60), Vector2.ZERO, [Rect2(98, 110, 40, 40)])
+	equal(1, sign.escaped().size())
+
+
+func test_the_plan_moves_with_the_layout_when_the_sign_gave_way() -> void:
+	# Moved 30 down by the layout: the painted panel stands there, the planned spot is where it was.
+	var sign := _sign_of(Rect2(100, 100, 100, 60), Vector2(0, 30), [Rect2(110, 150, 80, 40)])
+	equal(0, sign.escaped().size())
+	var unmoved := _sign_of(Rect2(100, 100, 100, 60), Vector2.ZERO, [Rect2(110, 150, 80, 40)])
+	equal(1, unmoved.escaped().size())
