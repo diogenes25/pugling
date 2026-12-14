@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/belohnung, rolle/student]
+tags: [typ/story, status/verworfen, bereich/belohnung, rolle/student]
 aliases: [Übungen ohne Münzen]
-status: idee
+status: verworfen
 prio: P3
 art: Befund
 groesse: ""
@@ -10,7 +10,7 @@ migration: ""
 vertragsbruch: ""
 quelle: Feedback von Friedrich, 2026-12-04
 unverifiziert: true
-grund: ""
+grund: "Beantwortet (Entscheidung nach Empfehlung, 2026-12-14): die Lücken sind gewollt, siehe Entscheidungen; Vorhersage in der Oberfläche als Idee B-4200."
 ersetzt_durch: []
 ---
 
@@ -30,3 +30,21 @@ schlimm**; festgehalten, damit es nicht verloren geht. Münzen sind Friedrichs H
 ## Verlauf
 
 - **2026-12-04** — angelegt (Quelle: Friedrichs Feedback). Priorität bewusst niedrig, Vater: „nicht ganz so schlimm".
+
+## Ist-Stand am Code (2026-12-14)
+
+Antwort auf Punkt 1: Es zahlen bewusst **nicht**: der Einführungstag einer Karte (Abtippen/Rechenweg nur für die Box, B-1560),
+„einfacher"/„Ergebnis zeigen" (Preis: Aufgabe bleibt offen, Karte zahlt nichts), Vorschau des Vaters, Probeklausur, Level-Leiter,
+WebUntis-Hausaufgabe „Ja, erledigt" ohne Prüfung. Münzen kommen aus richtigen Antworten, Combo, Pflicht-Ziel und Tagestruhe
+(Liste in [B-780](B-780-muenzen-je-uebung-nachmessen.md)).
+
+## Entscheidungen
+
+1. **Gewollt, nichts zu ändern.** Münzen folgen Lernleistung; jede der Ausnahmen hat eine eigene Begründung (Anti-Cheat,
+   Einführung ≠ Können, Probe ≠ Pflicht). Kosten: Friedrich erlebt gelegentlich eine „leere" Übung.
+2. **Vorhersage in der Oberfläche** („diese Runde bringt Münzen") nicht jetzt: Das Backend müsste je Position wissen, ob die
+   nächste Karte zahlt – Aufwand und Fehlerrisiko stehen nicht im Verhältnis; Vater: „nicht schlimm". → Idee B-4200.
+
+## Verlauf
+
+- **2026-12-14** — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Verworfen als beantwortet; Folge B-4200.

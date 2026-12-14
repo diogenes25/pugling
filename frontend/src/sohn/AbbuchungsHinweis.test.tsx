@@ -3,7 +3,7 @@ import { StrictMode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { api } from "../lib/api";
 import type { PenaltyNotice } from "../lib/types";
-import { AbbuchungsHinweis } from "./AbbuchungsHinweis";
+import { AbbuchungsHinweis, dadReaktion } from "./AbbuchungsHinweis";
 
 const ZWEI: PenaltyNotice = {
   total: -40, upToEntryId: 17,
@@ -61,5 +61,20 @@ describe("AbbuchungsHinweis", () => {
     expect(screen.getByText("Seit deinem letzten Besuch: 40 Münzen abgezogen")).toBeTruthy();
     // Die Karte sagt auch, warum sie stehen blieb – ohne Meldung sähe das wie ein toter Knopf aus.
     expect(screen.getByText(/offline/)).toBeTruthy();
+  });
+
+  // B-773: rot, wenn die Stufen vertauscht sind oder die Grenzen (2 und 4) verrutschen.
+  it("steigert Learning Dads Reaktion mit der Zahl der verpassten Pflichten", () => {
+    expect([1, 2, 3, 4, 9].map(dadReaktion)).toEqual(["become-angry", "become-monster", "become-monster", "starts-fight", "starts-fight"]);
+  });
+
+  // B-773: rot, wenn die Karte Dad nicht zeigt oder die Stufe nicht aus der Zahl der Einträge kommt (hier 2 → Monster).
+  it("zeigt Dad in der Stufe der Karte, ohne dass er etwas ansagt", async () => {
+    vi.spyOn(api, "myPenaltyNotice").mockResolvedValue(ZWEI);
+    const { container } = render(<AbbuchungsHinweis childId={3} />);
+    await act(async () => {});
+    const bild = container.querySelector(".abbuchungs-kopf img") as HTMLImageElement;
+    expect(bild.getAttribute("src")).toContain("become_monster");
+    expect(bild.getAttribute("alt")).toBe("");
   });
 });
