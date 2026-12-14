@@ -797,6 +797,9 @@ export type ChildPointsEntry = S["PointsEntryResponse"];
 /** Reiner Kontostand des Sohns (GET me/points). Die Buchungen liegen unter me/points/entries. */
 export type WalletBalance = S["WalletResponse"];
 
+/** Web-Push des Kontos (B-3205): Schlüssel des Servers, Geräte, Sammelzeilen-Schalter des Vaters. */
+export type PushSettings = S["PushSettingsResponse"];
+
 /** Wochenvergleich des Sohns gegen die eigene Vorwoche (GET me/points/week, B-253). */
 export type WeekCoins = S["WeekCoinsResponse"];
 /** B-593: das Sparziel des Kindes mit Fehlbetrag und Tempo-Prognose. */

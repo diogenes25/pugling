@@ -5,6 +5,7 @@ import { useAsync } from "../lib/useAsync";
 import { ledgerLabelKey, signedAmount } from "../lib/labels";
 import { TurmSpielImBrowser, TurmSpielInstallieren } from "./TurmSpielInstallieren";
 import type { Paged, WalletBalance, WalletEntry } from "../lib/types";
+import { PushSchalter } from "../components/PushSchalter";
 import { CountChip } from "../components/CountChip";
 import { AnsichtGesperrt, useAnsichtAlsKind } from "./AnsichtAlsKind";
 
@@ -30,6 +31,9 @@ export function SohnKonto() {
       {/* Der dauerhafte Weg zur Selbstbeschreibung (B-50). Er liegt hier und nicht in der Arcade-Leiste:
           die trägt die fünf Orte, an denen gespielt und ausgegeben wird – dies ist eine Einstellung. */}
       <Link to="/sohn/ich" className="btn ghost" style={{ display: "block", textDecoration: "none", marginBottom: 10 }}>{t("account.aboutMe")}</Link>
+
+      {/* Das Abo hängt am Gerät des Angemeldeten: in der Ansicht als Kind (der Vater am eigenen Gerät) wäre es sein Gerät. */}
+      {!ansicht && <PushSchalter />}
 
       {ansicht ? <AnsichtGesperrt /> : <>
         <TurmSpielImBrowser />
