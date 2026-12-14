@@ -355,9 +355,11 @@ public class LueckentextEingabeartenTests(PuglingWebAppFactory factory) : IClass
 
         var cards = await CardsAsync(exerciseId, stage);
 
-        // B-223: the card says whether it has a hint; the text comes from the hint request.
-        Assert.True(cards[0].GetProperty("hasHint").GetBoolean());
+        // B-1540: the stages "translation + ..." show the store's translation openly as the task's material, not as a
+        // paid tip - so no card carries a hint any more, and the meaning stands as the passage above the text.
+        Assert.False(cards[0].GetProperty("hasHint").GetBoolean());
         Assert.False(cards[1].GetProperty("hasHint").GetBoolean());
+        Assert.Equal("Bahnhof", cards[0].GetProperty("passage").GetString());
     }
 
     /// <summary>

@@ -163,10 +163,10 @@ function MorgenListe({ vorschau, herkunft }: { vorschau: DayPreview; herkunft: R
   );
 }
 
-/** Der Stundenplan: je Wochentag die Fächer. Ein Fach kann pro Tag nur einmal stehen (Server: 409). */
 /** Größer ist keine .ics-Datei eines Stundenplans (Server: 512 000 Zeichen, B-1446). */
 const MAX_ICS_BYTES = 500_000;
 
+/** Der Stundenplan: je Wochentag die Fächer. Ein Fach kann pro Tag nur einmal stehen (Server: 409). */
 export function TimetableSection({ childId, subjects }: { childId: number; subjects: SubjectResponse[] }) {
   const entries = useAsync<TimetableEntry[]>(() => api.childTimetable(childId), [childId]);
   const [subjectId, setSubjectId] = useState<number | "">("");

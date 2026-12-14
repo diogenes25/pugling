@@ -47,7 +47,10 @@ test("Runde mit erfülltem Tagesziel: das Beute-Bild zeigt Zielbonus und Truhe v
 
   await sohnLogin(page, { id: String(childId), pin });
   await expect(page.getByRole("region", { name: "Tagestruhe" })).toContainText("Noch 1 Tagesziel");
-  await page.goto(`/sohn/practice/${positionId}`);
+  // Über den Knoten statt per goto: das Üben findet seinen Plan nur im gemerkten Plan der Mission (B-686), ein
+  // nackter Direktaufruf springt zurück auf die Startseite.
+  await page.locator(".pfad-knoten").first().click();
+  await expect(page).toHaveURL(new RegExp(`/sohn/practice/${positionId}$`));
 
   const ende = page.getByRole("heading", { name: "RUNDE FERTIG!" });
   for (let i = 0; i < WORDS.length * 2 && !(await ende.isVisible()); i++) {

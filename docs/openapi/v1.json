@@ -11091,6 +11091,108 @@
         }
       }
     },
+    "/api/v1/supervisor/children/{childId}/timetable/file-import": {
+      "post": {
+        "tags": [
+          "Supervisor \u2013 Timetable"
+        ],
+        "summary": "Takes the timetable over from an iCalendar file (B-1446), the way in when there is no WebUntis access: one entry per\nweekday and subject, marked \u0060File\u0060. A repeated import replaces only the file\u0027s entries; entries made by hand or taken\nfrom WebUntis stay. Subjects that match no Pugling subject are listed in \u0060unmatchedSubjects\u0060. An unreadable file\nanswers 400 with the line and changes nothing.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TimetableFileImportRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TimetableFileImportRequest"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/TimetableFileImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimetableImportResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/student/children/{childId}/class-tests/upcoming": {
       "get": {
         "tags": [
@@ -42210,9 +42312,49 @@
             "items": {
               "type": "string"
             }
+          },
+          "prep": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DayPreviewPrepResponse"
+              }
+            ]
           }
         },
-        "description": "One lesson of tomorrow with its topic: the school\u0027s text first (\u0060TopicSource = School\u0060), else the current unit of\nthe child\u0027s book in the subject (\u0060Unit\u0060, then \u0060UnitId\u0060, \u0060UnitLabel\u0060 and the unit\u0027s \u0060UnitTopics\u0060 are\nset), else none (\u0060Topic\u0060 null)."
+        "description": "One lesson of tomorrow with its topic: the school\u0027s text first (\u0060TopicSource = School\u0060), else the current unit of\nthe child\u0027s book in the subject (\u0060Unit\u0060, then \u0060UnitId\u0060, \u0060UnitLabel\u0060 and the unit\u0027s \u0060UnitTopics\u0060 are\nset), else none (\u0060Topic\u0060 null). \u0060Prep\u0060 is the warm-up suggestion (B-2300), set only while the subject has a homework\nstill open."
+      },
+      "DayPreviewPrepResponse": {
+        "required": [
+          "exerciseId",
+          "exerciseTitle",
+          "homeworkId"
+        ],
+        "type": "object",
+        "properties": {
+          "exerciseId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "exerciseTitle": {
+            "type": "string"
+          },
+          "homeworkId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "A warm-up for tomorrow\u0027s lesson (B-2300, part of B-1448): the first exercise of the current unit of the child\u0027s book in the\nsubject, offered because the subject\u0027s homework is still open. A suggestion only - it books nothing and owes nothing."
       },
       "DayPreviewResponse": {
         "required": [
@@ -60263,6 +60405,18 @@
         },
         "description": "A textbook series (\u0022Access\u0022) including its own permission view. \u0060Slug\u0060 is the normalized, globally\nunique and immutable key of the series, \u0060IsOwn\u0060 says whether the calling account may\nchange it, \u0060UnitCount\u0060 counts the stored units across all volumes. \u0060GradeMin\u0060/\u0060GradeMax\u0060\naggregate the volumes actually present (\u0060SeriesUnit.Grade\u0060) - \u0060null\u0060 when no unit carries one."
       },
+      "TimetableFileImportRequest": {
+        "required": [
+          "ics"
+        ],
+        "type": "object",
+        "properties": {
+          "ics": {
+            "type": "string"
+          }
+        },
+        "description": "An iCalendar file (\u0060.ics\u0060, e.g. the export of a WebUntis timetable) as text, for the timetable import from a file\n(B-1446). Text rather than a multipart upload: the app reads the chosen file and sends its content."
+      },
       "TimetableImportResponse": {
         "required": [
           "entries",
@@ -60288,10 +60442,11 @@
       "TimetableSource": {
         "enum": [
           "Manual",
-          "WebUntis"
+          "WebUntis",
+          "File"
         ],
         "type": "string",
-        "description": "Where a timetable entry came from; a further import way (a file, B-1446) adds its own value.\n\nAllowed values: Manual, WebUntis."
+        "description": "Where a timetable entry came from; a further import way (a file, B-1446) adds its own value.\n\nAllowed values: Manual, WebUntis, File."
       },
       "TodayResponse": {
         "required": [

@@ -42,7 +42,7 @@ public static class IcsTimetableParser
                 if (start is not { } s) return new(null, eventLine, "The event has no DTSTART.");
                 if (!string.IsNullOrWhiteSpace(summary))
                 {
-                    TimeOnly? time = s.AllDay ? null : TimeOnly.FromDateTime(s.Value);
+                    TimeOnly? time = s.AllDay ? null : TimeOnly.FromTimeSpan(s.Value.TimeOfDay);
                     foreach (var day in WeekdaysOf(rule, s.Value.DayOfWeek))
                         lessons.Add(new(summary.Trim(), day, time));
                 }

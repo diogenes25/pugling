@@ -207,7 +207,7 @@ public class SchulVokabeltestTests(PuglingWebAppFactory factory) : IClassFixture
         }
     }
 
-    // The same exercise on the old stage "translation + free text": no box, the hint stays at the gap. Red if the box
+    // The same exercise on the old stage "translation + free text": no box, the meaning stays on the card (as material, B-1540). Red if the box
     // leaked onto every stage (it would replace the hint where the author chose the per-gap help).
     [Fact]
     public async Task Andere_Stufe_Behaelt_Den_Hinweis_An_Der_Luecke()
@@ -219,7 +219,9 @@ public class SchulVokabeltestTests(PuglingWebAppFactory factory) : IClassFixture
             $"/api/v1/creator/exercises/{exerciseId}/preview?stage={(int)ClozeStage.TranslationFreeText}");
         var first = data.GetProperty("items").EnumerateArray().First();
         Assert.Equal(JsonValueKind.Null, first.GetProperty("cueBox").ValueKind);
-        Assert.Equal(rassismus, first.GetProperty("hint").GetString());
+        // B-1540: on a "translation + ..." stage the meaning stands openly as the material above the text.
+        Assert.Equal(JsonValueKind.Null, first.GetProperty("hint").ValueKind);
+        Assert.Equal(rassismus, first.GetProperty("passage").GetString());
     }
 
     // The child's exam card: the box rides along, the answer is graded like any free-text gap. Red if the test path
