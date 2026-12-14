@@ -8,7 +8,7 @@ extends RefCounted
 const ROAD_CLEARANCE: float = 1.0
 
 ## ... this much more than the store's radius from every tower place, so tower and tent do not overlap.
-const TOWER_CLEARANCE: float = 2.0
+const TOWER_CLEARANCE: float = Balance.TOWER_REACH
 
 ## ... this much more than the store's radius from the castle.
 const CASTLE_CLEARANCE: float = 3.0

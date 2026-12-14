@@ -83,6 +83,15 @@ func test_every_map_has_its_store_on_the_free_spot_nearest_to_its_middle() -> vo
 				def.store_spot, found])
 
 
+func test_no_store_lies_within_a_towers_reach() -> void:
+	# The hero at the tent must not be able to give a word to a tower from the same spot (B-1628).
+	for def: LevelDef in Catalog.LEVELS:
+		for spot: Vector2 in def.tower_spots:
+			var gap := spot.distance_to(def.store_spot)
+			check(gap >= Balance.STORE_RADIUS + Balance.TOWER_REACH, "%s: the store %.1f from the tower at %s (needs %.1f)" % [
+					def.title, gap, spot, Balance.STORE_RADIUS + Balance.TOWER_REACH])
+
+
 func test_a_store_spot_on_or_beside_a_road_is_not_free() -> void:
 	var def := Catalog.LEVELS[0]
 	var road := def.paths[0][1]

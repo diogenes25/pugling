@@ -25,3 +25,4 @@ Technik: [turm-spiel-plan.md](../turm-spiel-plan.md).
 ## Verlauf
 
 - 2026-11-22 · `idee` angelegt beim Teilen von B-822 (Entscheidung 8).
+- **2026-12-14** (Nachtlauf A, Triage) — nicht angefasst: „Level je Test“ wäre ein neues Feld an `PlanPosition` samt Migration und Änderung an `IsGoalMetAsync` (Planer-Kern, Spur B läuft parallel). Bau erst nach dem Merge der Spuren; vor dem Bau ist zu prüfen, ob die Spiel-Aufgaben (Trophäen/Truhe, Etappe 3) den Zweck schon tragen.

@@ -40,6 +40,10 @@ var _pause: Button = UiKit.button("II", UiKit.NIGHT, 30)
 var _feedback: Label = Label.new()
 var _banner: Label = Label.new()
 var _banner_note: Label = Label.new()
+# The banners waiting for the one on the screen to fade (B-1812), and whether one is on the screen.
+var _banner_queue: BannerQueue = BannerQueue.new()
+var _banner_showing: bool = false
+var _banner_tween: Tween
 var _pause_menu: PauseMenu = PAUSE_MENU.instantiate()
 # The pick list is rebuilt only when the books in reach change, so a finger on a button is not cut off.
 var _pick_signature: String = ""
@@ -232,8 +236,19 @@ func say(text: String, color: Color) -> void:
 
 
 ## The big banner across the screen for the moments to cheer (a wave starts, a wave is cleared, a record): the
-## headline pops in, stays a moment and fades; [param note] is the smaller line below it.
-func announce(headline: String, note: String, color: Color) -> void:
+## headline pops in, stays a moment and fades; [param note] is the smaller line below it. A banner that comes while
+## another one shows waits for its turn instead of wiping it away unread (B-1812). With [param urgent] it does not wait:
+## it clears the queue and replaces the banner on the screen (the record at the end of a level, which a run about to
+## close would never get to show).
+func announce(headline: String, note: String, color: Color, urgent: bool = false) -> void:
+	if _banner_showing:
+		if not urgent:
+			_banner_queue.push(headline, note, color)
+			return
+		_banner_queue = BannerQueue.new()
+		# The replaced banner's fade must not report "gone" while the new one shows.
+		_banner_tween.kill()
+	_banner_showing = true
 	_banner.text = headline
 	_banner_note.text = note
 	_banner.add_theme_color_override("font_color", color)
@@ -246,6 +261,17 @@ func announce(headline: String, note: String, color: Color) -> void:
 		tween.tween_property(label, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tween.tween_interval(1.8)
 		tween.tween_property(label, "modulate", Color.TRANSPARENT, 0.6)
+		if label == _banner:
+			_banner_tween = tween
+			tween.finished.connect(_banner_faded)
+
+
+## The banner on the screen is gone: the next one waiting takes its place.
+func _banner_faded() -> void:
+	_banner_showing = false
+	var next := _banner_queue.pop()
+	if not next.is_empty():
+		announce(next["headline"], next["note"], next["color"])
 
 
 ## The banner's headline while it shows, "" otherwise.

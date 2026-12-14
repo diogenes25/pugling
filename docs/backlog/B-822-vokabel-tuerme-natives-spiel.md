@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/gegrillt]
+tags: [typ/story, status/verworfen]
 aliases: [Vokabel-Türme, Tower-Defense-Spiel]
-status: gegrillt
+status: verworfen
 prio: P3
 art: Wunsch
 groesse: ""
@@ -9,8 +9,8 @@ wo: ""
 migration: ""
 vertragsbruch: ""
 quelle: "Nutzer im Dialog 2026-11-22; Plan: ../turm-spiel-plan.md"
-grund: ""
-ersetzt_durch: []
+grund: "geteilt am 2026-11-22 in B-850..B-853 (Entscheidung 8); die Hülle blieb bis zur Triage vom 2026-12-14 stehen"
+ersetzt_durch: [B-850, B-851, B-852, B-853]
 ---
 
 # B-822 · Vokabel-Türme: ein natives Tower-Defense-Spiel als eigener Übungsbereich
@@ -191,3 +191,4 @@ Gegrillt mit dem Nutzer am 2026-11-22. Sie verfeinern die zehn Vorab-Entscheidun
 - 2026-11-22 · `gegrillt`: sieben offene Punkte mit dem Nutzer entschieden (Entscheidungen 1–9); Faktor
   auf die Trefferquote verworfen (rechnerisch unerreichbar), stattdessen „Level je Test". Geteilt in
   B-850..B-853.
+- **2026-12-14** (Nachtlauf A, Triage) — als geteilt abgeschlossen (README „Teilen“): `verworfen`, `ersetzt_durch` nachgetragen. Die Entscheidungen 1–9 gelten weiter in B-851/B-852. Kein Bau, keine Entscheidung.

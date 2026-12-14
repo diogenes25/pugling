@@ -2,7 +2,9 @@ extends Node
 ## Smoke run of the level on a [FakeApi]: a bot plays all three maps to their goal the way the C# reference run did
 ## (pause, a wrong word, lay down, the right word), then stages the other endings and checks the rules a player
 ## relies on. Every check is logged as "check <what>: ok" or "ABWEICHUNG"; exit code 0 only when none deviated.
-## Run: godot --headless --path . res://tests/smoke_level.tscn
+## Run: godot --headless --fixed-fps 60 --path . res://tests/smoke_level.tscn
+## The fixed frame time keeps the timing checks (recoil, reload, pauses) the same on a loaded machine: without it a slow
+## frame stretches the game time of one step and a check that samples a short moment misses it (B-1816).
 ## With a window and "-- --shots=<folder>" it also saves pictures of the level; "-- --only=<scenario>" runs one.
 
 const LEVEL: PackedScene = preload("res://level/level.tscn")
@@ -60,6 +62,7 @@ func _ready() -> void:
 	for index: int in Catalog.LEVELS.size():
 		await _play_to_goal(index)
 	await _waves()
+	await _banner_queue()
 	await _time_up()
 	await _run_closed()
 	await _castle_falls()
@@ -400,8 +403,10 @@ func _carry_two() -> void:
 		left -= get_process_delta_time()
 		await get_tree().process_frame
 	await _frames(2)
+	_note_feedback()
 	_check("Tragkraft: eigene Abschüsse (%d Punkte) heben sie auf 2, mit Banner" % killed,
-			hero.strength.words() == 2 and hero.strength.points == killed and killed >= 50 and _banners.has("Tragkraft 2!"))
+			hero.strength.words() == 2 and hero.strength.points == killed and killed >= 50 and await _banner_seen("Tragkraft 2!")
+			and not _messages.has("Tragkraft 2: du trägst jetzt 2 Wörter"))
 	var before := hero.strength.points
 	var tower_kill: Enemy = null
 	left = 30.0
@@ -1101,6 +1106,36 @@ func _until_shots(fired: Array[Projectile], count: int) -> void:
 		await get_tree().process_frame
 
 
+## Banners that come together show one after the other and none is wiped away unread (B-1812); the feedback line does
+## not repeat what a banner says.
+func _banner_queue() -> void:
+	await _start(Catalog.LEVELS[0])
+	_level.hero.ground = Vector2(2, 24)
+	_level.tally.lives = 8
+	_banners.clear()
+	_level.controls.announce("QA eins", "", Color.WHITE)
+	_level.controls.announce("QA zwei", "", Color.WHITE)
+	_level.controls.announce("QA drei", "", Color.WHITE)
+	var shown := _level.controls.banner()
+	_check("Banner: von drei zugleich kommenden zeigt sich zuerst der erste („%s“)" % shown, shown == "QA eins")
+	await _seconds(10.0)
+	var order: Array[String] = _banners.filter(func(text: String) -> bool: return text.begins_with("QA "))
+	_check("Banner: alle drei erscheinen, einer nach dem anderen (%s)" % ", ".join(order),
+			order == (["QA eins", "QA zwei", "QA drei"] as Array[String]))
+	# An urgent banner (the record at the end of a level) replaces the one on the screen and drops the waiting ones.
+	_level.controls.announce("QA lang", "", Color.WHITE)
+	_level.controls.announce("QA wartet", "", Color.WHITE)
+	_level.controls.announce("QA dringend", "", Color.WHITE, true)
+	await _frames(2)
+	_check("Banner: ein dringendes ersetzt das laufende und die wartenden (%s)" % _level.controls.banner(),
+			_level.controls.banner() == "QA dringend" and not _banners.has("QA wartet"))
+	_level.toggle_pause()
+	await _frames(2)
+	UiDriver.press(_level, "Aufhören")
+	await _until_finished()
+	await _stop()
+
+
 ## Well stocked towers clear the first wave without a breach: banner, jingle, bonus, repair, then the second wave
 ## comes with a bigger troop.
 func _waves() -> void:
@@ -1361,7 +1396,7 @@ func _upgrade_at_tower() -> void:
 	await _frames(4)
 	_note_feedback()
 	_check("Verbessern: die zweite Runde macht Stufe 3 und den Steinturm, groß angekündigt (Stufe %d, %s)" % [tower.level.level,
-			tower.current().title], tower.level.level == 3 and tower.current().title == "Steinturm" and _banners.has("Steinturm!")
+			tower.current().title], tower.level.level == 3 and tower.current().title == "Steinturm" and await _banner_seen("Steinturm!")
 			and _messages.has("Der Turm feuert jetzt Kanonenkugeln!"))
 	await _stop()
 
@@ -1674,6 +1709,16 @@ func _until_finished() -> void:
 		_note_feedback()
 		await get_tree().process_frame
 	_note_feedback()
+
+
+## Whether the banner [param headline] has shown by now: banners wait for each other (B-1812), so one that came during
+## another may show up to a few seconds late.
+func _banner_seen(headline: String) -> bool:
+	var left := 9.0
+	while not _banners.has(headline) and left > 0.0 and not _ended:
+		left -= get_process_delta_time()
+		await get_tree().process_frame
+	return _banners.has(headline)
 
 
 func _stop() -> void:

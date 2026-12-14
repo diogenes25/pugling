@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee]
+tags: [typ/story, status/verworfen]
 aliases: []
-status: idee
+status: verworfen
 prio: P3
 art: Wunsch
 groesse: ""
@@ -9,8 +9,8 @@ wo: ""
 migration: ""
 vertragsbruch: ""
 quelle: B-822
-unverifiziert: true
-grund: ""
+unverifiziert: false
+grund: "erledigt und gegenstandslos: der Spike hat seine Frage am 2026-11-22 beantwortet (Technikweg trägt); der GDScript-Port vom 2026-11-27 hat C#/.NET aus game/ entfernt (kein game/Scripts mehr; game/ ist reines GDScript, siehe docs/turm-spiel-gdscript-plan.md)"
 ersetzt_durch: []
 ---
 
@@ -57,3 +57,4 @@ Folgen und Grenzen:
 - 2026-11-22 · `idee` angelegt beim Teilen von B-822 (Entscheidung 8).
 - 2026-11-22 · Spike gefahren (vom Nutzer beauftragt, ohne die Stufen bis `in-arbeit` zu durchlaufen):
   Technikweg trägt, Ergebnis oben. Status bewusst unverändert — über die Stufe entscheidet der Nutzer.
+- **2026-12-14** (Nachtlauf A, Triage) — am Code geprüft: `game/Scripts` existiert nicht mehr, die Ist-Stand-Angaben (`Level.cs`, `PuglingApi.cs`) sind gegenstandslos. `verworfen`, nicht `abgenommen` (README: gegenstandslos heißt `verworfen`).

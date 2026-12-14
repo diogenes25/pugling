@@ -314,7 +314,7 @@ Alle Befehle laufen aus `game/`. `$GODOT` ist die Konsolen-Ausgabe des Editors
 | Regeltests (55 Fälle) | `$GODOT --headless --path . --script res://tests/run_tests.gd` | Exit-Code 0 |
 | Rote Probe je Regeltest | `GODOT=… tests/rote_probe.sh` | jeder Fall wird am benannten Test rot |
 | Bildschirmfluss mit Attrappe | `$GODOT --headless --path . res://tests/smoke_screens.tscn` | Exit-Code 0 |
-| Level auf allen drei Karten | `$GODOT --headless --path . res://tests/smoke_level.tscn` | „0 Abweichungen“ |
+| Level auf allen drei Karten | `$GODOT --headless --fixed-fps 60 --path . res://tests/smoke_level.tscn` | „0 Abweichungen“ |
 | Dasselbe im exportierten Stand | `GODOT=… tests/smoke_export.sh` | Exit-Code 0 |
 | Server-Vertrag (nur Wegwerf-API) | `$GODOT --headless --path . res://tests/smoke_api.tscn -- --server=… --child=3 --pin=…` | Exit-Code 0 |
 

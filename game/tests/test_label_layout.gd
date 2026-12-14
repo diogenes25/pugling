@@ -85,3 +85,27 @@ func test_at_the_same_distance_above_and_below_a_sign_moves_up() -> void:
 	var first := layout.place(Rect2(400, 300, 120, 40))
 	var second := layout.place(Rect2(400, 300, 120, 40))
 	check(second.end.y <= first.position.y and second.position.x == 400.0, "the second one above the first, got %s" % second)
+
+
+func test_a_free_spot_within_reach_is_taken() -> void:
+	# Blocked down to y 350: the nearest free spot below is 258 px away, inside REACH.
+	var layout := LabelLayout.new(SCREEN)
+	layout.block(Rect2(0, 0, 1000, 350))
+	var sign := layout.place(Rect2(400, 100, 120, 40))
+	check(sign.position.y >= 353.0 and sign.position.y - 100.0 <= LabelLayout.REACH, "the sign below the block, got %s" % sign)
+	equal(0, layout.overlaps())
+
+
+func test_a_free_spot_beyond_reach_is_not_taken() -> void:
+	# Blocked down to y 500: the nearest free spot is 403 px away, where the sign would point at the wrong tower.
+	var layout := LabelLayout.new(SCREEN)
+	layout.block(Rect2(0, 0, 1000, 500))
+	equal(Rect2(400, 100, 120, 40), layout.place(Rect2(400, 100, 120, 40)))
+	equal(1, layout.overlaps())
+
+
+func test_a_moved_sign_keeps_the_gap_to_the_one_it_made_way_for() -> void:
+	var layout := LabelLayout.new(SCREEN)
+	var first := layout.place(Rect2(400, 300, 120, 40))
+	var second := layout.place(Rect2(400, 300, 120, 40))
+	check(first.position.y - second.end.y >= 3.0, "a gap of 3 px between the signs, got %s" % second)
