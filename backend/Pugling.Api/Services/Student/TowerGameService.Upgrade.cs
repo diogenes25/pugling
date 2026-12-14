@@ -107,7 +107,7 @@ public partial class TowerGameService
         if (!Enum.IsDefined(dto.Ease) || dto.Ease <= current.Ease)
             return Outcome<TowerUpgradeState>.Fail(ApiErrors.ValidationError, "Only a stronger help than the current one can be chosen.");
         if (dto.Ease == TowerUpgradeEase.LetterScramble
-            && !StageMechanics.IsScramblable((await UpgradeWordAsync(current.RunItemId, ct)).Item.Answer))
+            && !StageMechanics.IsScramblableEntry((await UpgradeWordAsync(current.RunItemId, ct)).Item.Answer))
             return Outcome<TowerUpgradeState>.Fail(ApiErrors.ValidationError, "This word cannot be played as scrambled letters.");
 
         current.Ease = dto.Ease;
@@ -308,7 +308,7 @@ public partial class TowerGameService
     /// </summary>
     private static TowerUpgradePrompt Prompt(TowerUpgradeWord word, ContentItem item)
     {
-        var scramblable = StageMechanics.IsScramblable(item.Answer);
+        var scramblable = StageMechanics.IsScramblableEntry(item.Answer);
         return word.Ease switch
         {
             TowerUpgradeEase.Free => new(word.Order, item.Prompt, word.Ease, null, null, scramblable),

@@ -26,6 +26,8 @@ public class ItemProgressService(PuglingDbContext db, TimeProvider time)
     /// position engine). No <c>SaveChanges</c> – see class doc.
     /// <paramref name="accentSlip"/> marks a miss that practice counted half (B-624); the learning progress still records
     /// it as the miss <paramref name="wasCorrect"/> says (decision 7), the flag only tells the report why.
+    /// <paramref name="partlyRight"/> marks a miss of several fields that practice counted half the same way (B-1493); the grade
+    /// reads it like a slip (x3/4), the accent report does not count it.
     /// <paramref name="errorKind"/> is why a typed answer was wrong (B-732), decided by the caller where it graded the
     /// answer (<see cref="AnswerErrorClassifier"/>); <c>null</c> for a hit, a pick and a self-assessment. The box before
     /// the answer is taken here, where the box moves, so no caller can store one that differs from it.
@@ -34,7 +36,7 @@ public class ItemProgressService(PuglingDbContext db, TimeProvider time)
     /// </summary>
     public async Task<KnowledgeJump?> RecordAsync(int childId, int exerciseId, ContentItem item, bool wasCorrect, int stageValue,
         string? givenAnswer, ItemReviewSource source, int? planPositionId, DateOnly today, bool countsForMastery,
-        bool accentSlip, AnswerErrorKind? errorKind, CancellationToken ct = default)
+        bool accentSlip, AnswerErrorKind? errorKind, CancellationToken ct = default, bool partlyRight = false)
     {
         if (item.ItemId is not { } itemId || item.VocabularyId is not { } vocabId) return null;
 
@@ -55,6 +57,7 @@ public class ItemProgressService(PuglingDbContext db, TimeProvider time)
             GivenAnswer = givenAnswer,
             WasCorrect = wasCorrect,
             AccentSlip = accentSlip,
+            PartlyRight = partlyRight && !wasCorrect,
             ErrorKind = wasCorrect ? null : errorKind,
             Day = today,
             At = now,

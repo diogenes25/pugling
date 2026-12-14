@@ -93,6 +93,14 @@ public class EingabefeldJeTeilPfadTests(PuglingWebAppFactory factory) : IClassFi
         Assert.Equal(3, prog.Box);
         Assert.Equal(DateOnly.FromDateTime(s.Start.UtcDateTime).AddDays(4), prog.DueOn);
         Assert.Equal(coinsBefore, Coins());
+        // B-1493: the history keeps the half apart from the accent slip, so the grade reads x3/4 and the accent report stays empty.
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+        var row = db.ItemReviewEvents.Single(e => e.PlanPositionId == s.PositionId);
+        Assert.True(row.PartlyRight);
+        Assert.False(row.AccentSlip);
+        // The stored flag reaches the grade: red when AnswerOf drops it (the word would be cut to half, not three quarters).
+        Assert.True(KnowledgeCalculator.AnswerOf(row, DateTime.MinValue).PartlyRight);
     }
 
     /// <summary>AK 3, practice: one of four → wrong, box 1. Red when the half threshold is below a half.</summary>
@@ -105,6 +113,9 @@ public class EingabefeldJeTeilPfadTests(PuglingWebAppFactory factory) : IClassFi
         Assert.False(outcome.GetProperty("wasCorrect").GetBoolean());
         Assert.False(outcome.GetProperty("partlyRight").GetBoolean());
         Assert.Equal(1, Progress(s.PositionId, 0).Box);
+        using var scope = factory.Services.CreateScope();
+        Assert.False(scope.ServiceProvider.GetRequiredService<PuglingDbContext>().ItemReviewEvents
+            .Any(e => e.PlanPositionId == s.PositionId && e.PartlyRight));
     }
 
     /// <summary>

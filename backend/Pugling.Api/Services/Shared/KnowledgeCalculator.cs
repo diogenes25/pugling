@@ -19,11 +19,12 @@ public static class KnowledgeCalculator
     /// <param name="ErrorKind">Why a typed miss was wrong; <c>null</c> for a hit and for what was not typed.</param>
     /// <param name="AccentSlip">A miss that was right but for its diacritics.</param>
     /// <param name="At">When the answer was given.</param>
+    /// <param name="PartlyRight">A miss of a card of several fields with at least half of its parts right (B-1493).</param>
     /// <param name="BoxBefore">The item's box before the answer, set exactly when the answer moved it; with <paramref name="At"/>
     /// it is the clock a later miss reads the pause from. <c>null</c> for an answer that moved no box and for rows from before
     /// the box was recorded - those start no clock.</param>
     public readonly record struct Answer(int StageValue, ItemReviewSource Source, bool WasCorrect, bool CountedForMastery,
-        AnswerErrorKind? ErrorKind, bool AccentSlip, DateTime At = default, int? BoxBefore = null);
+        AnswerErrorKind? ErrorKind, bool AccentSlip, DateTime At = default, int? BoxBefore = null, bool PartlyRight = false);
 
     /// <summary>Weight of a hit that was only seen (shown with its translation).</summary>
     public const int SeenWeight = 10;
@@ -96,7 +97,7 @@ public static class KnowledgeCalculator
                 else
                 {
                     if (clock is { } c) value = Decayed(value, c.Box, c.At, a.At);
-                    value = a.AccentSlip || a.ErrorKind == AnswerErrorKind.Accent ? value * 3 / 4 : value / 2;
+                    value = a.AccentSlip || a.PartlyRight || a.ErrorKind == AnswerErrorKind.Accent ? value * 3 / 4 : value / 2;
                 }
             }
             // The same step the item's box takes (ItemProgressService): the word stands where its last moved item stands.
@@ -132,5 +133,5 @@ public static class KnowledgeCalculator
     public static Answer AnswerOf(ItemReviewEvent e, DateTime legacyUntil) =>
         new(e.StageValue, e.Source, e.WasCorrect,
             Services.Supervisor.DailyEvaluationService.Counts(e.At, e.BoxBefore, e.GivenAnswer, e.StageValue, legacyUntil),
-            e.ErrorKind, e.AccentSlip, e.At, e.BoxBefore);
+            e.ErrorKind, e.AccentSlip, e.At, e.BoxBefore, e.PartlyRight);
 }

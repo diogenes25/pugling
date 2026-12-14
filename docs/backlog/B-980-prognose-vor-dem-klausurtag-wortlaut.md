@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/klassenarbeit, bereich/frontend, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/klassenarbeit, bereich/frontend, rolle/supervisor]
 aliases: [Prognose kommt am Klausurtag, keine Prognose vor dem Termin]
-status: idee
+status: abgenommen
 prio: P3
 art: Wunsch
 groesse: ""
@@ -34,3 +34,14 @@ schiefgegangen.
 
 - **2026-11-24** — angelegt (Quelle: `frontend-reviewer` zu B-746, Nachtlauf L; Fundort am Code geprüft:
   `PrognoseZelle` hat genau einen Zweig ohne Schnappschuss). Wortlaut ist eine Produktentscheidung, darum `Wunsch`.
+- **2026-12-14** — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Nachtlauf 2/E).
+
+  ## Entscheidungen
+
+  1. **Eine geplante Arbeit eines Fachs, deren Tag (Lerntag, deutsche Zeit) noch nicht vorbei ist, sagt „kommt am Klausurtag“.**
+     *Begründung:* der Normalfall darf nicht wie ein Fehler lesen. *Kosten:* der Vergleich läuft im Browser über
+     `heuteImLerntag` (die Zone ist dort gespiegelt), nicht über ein Serverfeld – kein Vertragsbruch.
+  2. **Arbeit ohne Fach, vergangene oder geschriebene Arbeit bleibt „keine Prognose“** – dort kommt nie eine.
+
+  Gebaut und abgenommen: `PrognoseZelle` (`VaterClassTests.tsx`), Test in `VaterClassTests.test.tsx`; Mutanten (Fachprüfung weg,
+  Datumsprüfung weg): 2 von 2 rot; vitest 33/33, `tsc -b` sauber.

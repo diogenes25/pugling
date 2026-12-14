@@ -172,11 +172,15 @@ public sealed class VocabularyExerciseType : ExerciseTypeBase
     /// </summary>
     private static bool AsLetterBoxes(ContentItem item, int stage) =>
         (TestStage)stage == TestStage.LetterBoxes
-        || ((TestStage)stage == TestStage.LetterScramble && !StageMechanics.IsScramblable(item.Answer));
+        || ((TestStage)stage == TestStage.LetterScramble && !Scramblable(item));
+
+    // B-992: a word-list entry with a slot word is not scrambled - the boxes fix the slot, tiles would hand it out.
+    private static bool Scramblable(ContentItem item) =>
+        item.MeaningsSeparable ? StageMechanics.IsScramblableEntry(item.Answer) : StageMechanics.IsScramblable(item.Answer);
 
     /// <summary>The answer's letters on the scramble stage, when the answer is one short word (B-05).</summary>
     public override string? LetterTileSource(ContentItem item, int stage) =>
-        (TestStage)stage == TestStage.LetterScramble && StageMechanics.IsScramblable(item.Answer) ? item.Answer : null;
+        (TestStage)stage == TestStage.LetterScramble && Scramblable(item) ? item.Answer : null;
 
     /// <summary>
     /// At the dictation stage the recording <b>is</b> the question: showing the word next to it would make the dictation

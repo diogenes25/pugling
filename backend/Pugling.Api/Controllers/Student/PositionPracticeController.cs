@@ -972,7 +972,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
                 : null;
             knowledge = await itemProgress.RecordAsync(plan.ChildId, PositionPlayService.PlayedExerciseId(pos, session.Day), staged[recorded], wasCorrect && !displayOnly,
                 stage, typed ? dto.GivenAnswer : null, ItemReviewSource.Practice, positionId, session.Day, countsForMastery: scored,
-                accentSlip: accentSlip && scored, errorKind, ct: ct);
+                accentSlip: accentSlip && scored, errorKind, ct: ct, partlyRight: partlyRight && scored);
         }
 
         // Points only for graded cards (anti-farming), the box only on Leitner positions. Otherwise 0.

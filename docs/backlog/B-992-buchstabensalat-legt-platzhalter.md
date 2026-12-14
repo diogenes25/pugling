@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/training, rolle/student, lerntechnik/vokabeln]
+tags: [typ/story, status/abgenommen, bereich/training, rolle/student, lerntechnik/vokabeln]
 aliases: [Salat mit qc, Buchstabensalat Platzhalter]
-status: idee
+status: abgenommen
 prio: P3
 art: Wunsch
 groesse: ""
@@ -33,3 +33,13 @@ legen „tippen“ ist.
 ## Verlauf
 
 - **2026-11-25** — angelegt beim Bau von B-626; bewusst nicht mitgebaut, weil Entscheidung 2 nur die Kästchen nennt.
+- **2026-12-14** — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Nachtlauf 2/E).
+
+  ## Entscheidungen
+
+  1. **Ein Eintrag mit Platzhalter oder Klammerteil wird nicht als Salat gespielt, sondern fällt auf die Kästchen zurück**
+     (`StageMechanics.IsScramblableEntry`). *Begründung:* die Kästchen fixieren den Platzhalter ohnehin (B-626); der Salat
+     bräuchte eine eigene Maske, für zwei Buchstaben „qc“ lohnt sie nicht. *Kosten:* solche Einträge verlieren die Salat-Stufe.
+  2. Gilt im Üben, Test, Bonus-Training und im Turmspiel (Hilfe „Buchstaben legen“).
+
+  Gebaut und abgenommen: `LetterScrambleTests.Ein_Eintrag_Mit_Platzhalter_Wird_Nicht_Gemischt` (5 Fälle); 152 gefilterte Tests grün (Debug).

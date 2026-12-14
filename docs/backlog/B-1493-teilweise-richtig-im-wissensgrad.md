@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/lernstand, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/lernstand, rolle/supervisor]
 aliases: []
-status: geschaetzt
+status: abgenommen
 prio: P3
 art: Frage
 groesse: M
@@ -37,3 +37,10 @@ wartet_auf: ""
   Migration; `ItemProgressService.RecordAsync(partlyRight)`; Aufrufer `PositionPracticeController` ~960 und
   `MixedReviewService` ~266; `KnowledgeCalculator.Answer` um `PartlyRight`; Tests je Pfad mit eigener Mutante. Nicht im
   Nachtlauf E gebaut (Schema-Eingriff, P3).
+- **2026-12-14** — gebaut und abgenommen (Nachtlauf 2/E): Spalte `ItemReviewEvent.PartlyRight`, Migration `PartlyRight` (additiv);
+  Üben (`PositionPracticeController`) und Mischrunde (`MixedReviewService`) schreiben sie über `ItemProgressService.RecordAsync(partlyRight)`;
+  `KnowledgeCalculator` rechnet ×¾. Der Akzent-Bericht zählt weiter nur `AccentSlip`. Rote Probe (Rechner ignoriert das Flag und
+  `RecordAsync` schreibt `false`): 3 von 3 Tests rot (`Eine_Teilantwort_Kostet_Nur_Ein_Viertel`, `Ueben_Drei_Von_Vier_Zaehlt_Halb`,
+  `Teilantwort_Haelt_Den_Kasten_Wie_Im_Ueben`). `pugling-reviewer`: keine Blocker; 🟡 fehlender Test, dass `AnswerOf` das Flag
+  kopiert → in `Ueben_Drei_Von_Vier_Zaehlt_Halb` nachgezogen; G9-Zeile nicht nötig (SchemaGuard grün, Migration schreibt
+  nur den EF-Backfill-Default). Bestandstests mit dem Flag: keine kaputt (283 gefilterte grün).

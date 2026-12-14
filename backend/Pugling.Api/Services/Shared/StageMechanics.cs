@@ -197,6 +197,15 @@ public static partial class StageMechanics
         answer.Split(' ').All(w => w.Length is >= 2 and <= MaxScrambleLength && w.All(char.IsLetterOrDigit));
 
     /// <summary>
+    /// <see cref="IsScramblable"/> for a word-list entry (B-992): an entry with an accessory - a bracketed part or a slot word
+    /// ("marcher sur qc") - is no scramble, because its slot is fixed text in the letter boxes
+    /// (<see cref="EntryLetterBoxPattern"/>) and would otherwise hand the child tiles for letters the card already shows.
+    /// Such an entry falls back on the letter boxes like any answer that cannot be scrambled.
+    /// </summary>
+    public static bool IsScramblableEntry(string answer) =>
+        IsScramblable(answer) && !AnswerVariants.AccessoryMask(answer).Any(fixedText => fixedText);
+
+    /// <summary>
     /// The options of a card in a shuffled order, deterministic for one <paramref name="seed"/>: the same arrangement on
     /// every fetch within a session or attempt, a new one in the next. Unlike the letter tiles a shuffle may leave the
     /// list as it was - the order of options gives nothing away by itself, only a fixed one does.
