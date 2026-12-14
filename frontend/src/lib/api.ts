@@ -329,6 +329,8 @@ const GERMAN_PROBLEM_TEXT: Record<string, string> = {
   task_struck: "Diese Aufgabe ist schon gestrichen.",
   task_not_enforced: "Ein Schattenplan wirkt nicht – eingreifen lässt sich nur im wirksamen Plan von heute.",
   task_exists_for_position: "Diese Position hat heute schon eine gültige Aufgabe.",
+  // B-1760: ein Kind tritt jeder Klasse nur einmal bei; die Oberfläche zum Beitreten folgt, der Satz steht schon bereit.
+  already_in_class: "Dieses Kind ist dieser Klasse schon beigetreten.",
   task_has_nothing_to_do: "Dort ist noch kein Wort eingeführt, und heute ist keine neue Karte mehr frei – die Aufgabe hätte nichts zu spielen.",
   purchase_not_open: "Dieser Kauf ist schon storniert.",
   activation_not_pending: "Diese Anfrage ist schon beantwortet.",
