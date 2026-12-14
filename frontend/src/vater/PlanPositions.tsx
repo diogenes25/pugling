@@ -24,7 +24,7 @@ import { ratingSummary } from "./ExerciseRatingPanel";
 import { ExercisePreviewModal } from "./ExercisePreviewModal";
 import { formatDate, heuteImLerntag } from "../lib/datum";
 import { leiterText } from "./wizardFinish";
-import { aufbauStufeText, aufstiegWartetText, StartLevelField } from "./StartLevelField";
+import { aufbauStufeText, aufstiegWartetText, geaenderteStufe, StartLevelField, StufeAendernField } from "./StartLevelField";
 
 /*
  * Positions-UI des neuen Lehrplan-Modells: Ein Plan ist ein Container aus Katalog-Übungen. Jede
@@ -1104,6 +1104,8 @@ function PositionRow({ planId, pos, onChanged, action, vorbereitung }: {
   const [editing, setEditing] = useState(false);
   const [showReport, setShowReport] = useState(false);
   const [settings, setSettings] = useState<PositionSettings>(() => settingsFrom(pos));
+  // B-3201: die Stufe einer gestuften Position im Bearbeiten-Formular; gesendet wird nur eine geänderte.
+  const [stufe, setStufe] = useState<number | "">(pos.currentBuildLevel ?? "");
   // B-469/B-550: womit die Pflicht geprüft wird – der Server sagt es (`learningCheck`), die Zeile rechnet nichts nach.
   const lernkontrolle = lernkontrolleText(pos.learningCheck);
   // B-423, AK 7: die Stufenleiter nur lesbar – bearbeiten bleibt B-16. Namen aus dem Manifest, sonst „Stufe n".
@@ -1111,6 +1113,7 @@ function PositionRow({ planId, pos, onChanged, action, vorbereitung }: {
 
   function cancel() {
     setSettings(settingsFrom(pos));
+    setStufe(pos.currentBuildLevel ?? "");
     setEditing(false);
   }
 
@@ -1121,13 +1124,16 @@ function PositionRow({ planId, pos, onChanged, action, vorbereitung }: {
    */
   function beginEdit() {
     setSettings(settingsFrom(pos));
+    setStufe(pos.currentBuildLevel ?? "");
     setEditing(true);
   }
 
   async function save() {
     const settingsProblem = positionSettingsProblem(settings);
     if (settingsProblem) { action.fail(settingsProblem); return; }
-    if (!await action.run(() => api.updatePosition(planId, pos.id, settingsToUpdateDto(settings)), "Position gespeichert.")) return;
+    const neueStufe = geaenderteStufe(pos.currentBuildLevel, stufe);
+    const dto = { ...settingsToUpdateDto(settings), ...(neueStufe === undefined ? {} : { currentBuildLevel: neueStufe }) };
+    if (!await action.run(() => api.updatePosition(planId, pos.id, dto), "Position gespeichert.")) return;
     setEditing(false);
     onChanged();
   }
@@ -1215,6 +1221,9 @@ function PositionRow({ planId, pos, onChanged, action, vorbereitung }: {
       <td className="num">{pos.order + 1}</td>
       <td>{pos.exerciseTitle} <span className="muted">· {typeLabel(pos.exerciseType)}</span></td>
       <td colSpan={3}>
+        {pos.currentBuildLevel != null && (
+          <StufeAendernField exerciseId={pos.exerciseId} value={stufe} onChange={setStufe} disabled={action.busy} />
+        )}
         <PositionFields value={settings} onChange={setSettings} stages={types.stages(pos.exerciseType)}
           staged={pos.currentBuildLevel != null} vorbereitung={vorbereitung}
           nacharbeit={kannNacharbeit(types, pos.exerciseType)} />
