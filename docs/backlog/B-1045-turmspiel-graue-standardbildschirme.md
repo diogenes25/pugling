@@ -61,3 +61,4 @@ Noch nicht geschätzt (Größe M je Etappe; `wo: game`, keine Migration). Bleibt
 
 - **2026-11-28** — Idee aufgenommen aus der Emulator-Runde.
 - **2026-12-14** (Nachtlauf A) — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Auftrag aus der Eltern-Sitzung `local_152e7a32…`, im Dialog des Nutzers am 2026-12-14 erteilt; Spur A Turmspiel). Am Code ausformuliert (`result.gd`, `page.gd`) und Entscheidungen 1–4; nicht gebaut: der Beleg ist ein Bild, der Lauf hat keinen Bildschirm/Handy.
+- **2026-12-14** (Nachtlauf 2/A) — Teil (a) gebaut: `CountUp` (1,2 s, Tipp zeigt Endstand), 6 Regeltests, Proben rot, in `result.gd` verdrahtet. Bild/Tipp am Gerät offen (smoke_screens bricht schon davor mit 5 Abweichungen ab, auch ohne die Änderung). Teil (b) Chips offen; Story bleibt gegrillt.
