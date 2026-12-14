@@ -43,3 +43,4 @@ legen „tippen“ ist.
   2. Gilt im Üben, Test, Bonus-Training und im Turmspiel (Hilfe „Buchstaben legen“).
 
   Gebaut und abgenommen: `LetterScrambleTests.Ein_Eintrag_Mit_Platzhalter_Wird_Nicht_Gemischt` (5 Fälle); 152 gefilterte Tests grün (Debug).
+  Review (🟡 Turm-Pfad ohne Test) → `TowerUpgradeTests.Buchstaben_FuerEinNichtMischbaresWort_WerdenAbgelehnt` als Theorie mit Platzhalter-Zeile. Rote Probe (`IsScramblableEntry` = `IsScramblable`): 2 von 7 Zeilen rot (Turm-Zeile und „marcher sur qc“); die übrigen Vokabel-Zeilen sind schon durch Punkt/Klammer nicht salatfähig.
