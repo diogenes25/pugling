@@ -389,9 +389,12 @@ function ClassTestDetail({ id, subjectId, onChanged }:
   const detail = useAsync<KlassenarbeitDetail>(() => api.classTest(id), [id]);
   const practice = useAsync<KlassenarbeitPractice>(() => api.classTestPractice(id), [id]);
   const [search, setSearch] = useState("");
+  // Das abgeschickte Suchwort ist eine Abhängigkeit: eine neue Suche ist eine andere Abfrage, scheitert sie, gehören die alten Treffer
+  // nicht mehr zum Feld (`stale`, B-1800 Review) und der Kasten ersetzt sie.
+  const [appliedSearch, setAppliedSearch] = useState("");
   // Gesamtzahl mitführen: der Server liefert nur eine Seite, sonst wirkt die Liste vollständig.
   const found = useAsync<Paged<ExerciseSummary>>(
-    () => api.searchExercises({ subjectId: subjectId ?? undefined, search: search || undefined }), [id, subjectId]);
+    () => api.searchExercises({ subjectId: subjectId ?? undefined, search: appliedSearch || undefined }), [id, subjectId, appliedSearch]);
   const action = useAction();
 
   const assignedIds = new Set(detail.data?.assignedExercises.map((e) => e.id));
@@ -432,12 +435,12 @@ function ClassTestDetail({ id, subjectId, onChanged }:
           )}
 
           <h4 className="h-section" style={{ marginTop: 10 }}>Übungen aus dem Katalog zuweisen</h4>
-          <form className="row" onSubmit={(e) => { e.preventDefault(); found.reload(); }} style={{ marginBottom: 6 }}>
+          <form className="row" onSubmit={(e) => { e.preventDefault(); if (search === appliedSearch) found.reload(); else setAppliedSearch(search); }} style={{ marginBottom: 6 }}>
             <input aria-label="Suche im Katalog" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Suche im Katalog…" style={{ maxWidth: 260 }} />
             <button type="submit" className="btn ghost inline-btn" style={{ width: "auto" }}>Suchen</button>
           </form>
           {/* B-1800: scheitert die Suche, steht der Kasten samt „Erneut laden“ – eine leere Fläche läse der Vater als „nichts gefunden“. */}
-          <LadenOderAusfall abfrage={found} was="Die Übungen des Katalogs" schluessel={`${id}|${subjectId}`} />
+          <LadenOderAusfall abfrage={found} was="Die Übungen des Katalogs" schluessel={`${id}|${subjectId}|${appliedSearch}`} />
           {inhaltBereit(found) && found.data && (
             found.data.total === 0 ? <p className="muted">Keine passenden Übungen im Katalog.</p> : (
               <ul>

@@ -176,6 +176,11 @@ public record UpdatePlanDto(string? Title, int? SubjectId, DateOnly? StartDate, 
 /// The last day the position carries its duty (inclusive); <c>null</c> = no end. Set by a link to a class test, or kept
 /// from a duty the supervisor freed (B-659).
 /// </param>
+/// <param name="BuildLevelFrom">
+/// The learning day from which <see cref="CurrentBuildLevel"/> is played while a raise still waits (B-882): a passed test
+/// raises the level at once, the child plays it from the next day. <c>null</c> = nothing waits, the level plays today.
+/// Sending <see cref="CurrentBuildLevel"/> again in an update while this is set plays the level at once.
+/// </param>
 public record PositionResponse(int Id, int StudyPlanId, int ExerciseId, string ExerciseTitle,
     string ExerciseType, int Order, int? Stage, int? ItemCount, ItemScope Scope, GoalCadence Cadence,
     PracticeOrder OrderStrategy, int? GoalThreshold, bool RequireTypedTest, bool UseLeitner, int MaxBox,
@@ -184,7 +189,7 @@ public record PositionResponse(int Id, int StudyPlanId, int ExerciseId, string E
     List<ScoringTimeSlot>? TimeSlots, int NewItemsPerDay, int DailyDoseInForce, LearningCheck? LearningCheck = null,
     bool ForgivingDemotion = false, bool Remediation = false, int CompletionBonus = 0, DateOnly? CompletedOn = null,
     int? CurrentBuildLevel = null, BuildPath? Build = null, bool AccentLenient = true, int? TaskNewWordsToday = null,
-    int? SourceKlassenarbeitId = null, DateOnly? DutyUntil = null);
+    int? SourceKlassenarbeitId = null, DateOnly? DutyUntil = null, DateOnly? BuildLevelFrom = null);
 
 /// <summary>What carries a position's goal - the honest answer to "how strictly is this duty checked?" (B-550).</summary>
 public enum LearningCheckKind

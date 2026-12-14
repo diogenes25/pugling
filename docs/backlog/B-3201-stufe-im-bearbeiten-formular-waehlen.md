@@ -1,0 +1,26 @@
+---
+tags: [typ/story, status/idee, bereich/frontend, rolle/supervisor]
+aliases: [Stufe im Bearbeiten wählen]
+status: idee
+prio: P3
+art: Wunsch
+groesse: S
+wo: frontend
+migration: nein
+vertragsbruch: nein
+quelle: docs/backlog/B-882-stufe-im-positions-bearbeiten.md (Entscheidung 4)
+grund: ""
+ersetzt_durch: []
+wartet_auf: ""
+---
+
+# B-3201 · Die Stufe einer Position im Bearbeiten-Formular wählen
+
+Der Server nimmt `UpdatePositionDto.currentBuildLevel` (mit `build_level_in_play`); das Bearbeiten-Formular hat kein Feld dafür. Das Feld
+`StartLevelField` gibt es für „Neue Position“; im Bearbeiten fehlt die Unit der Übung (`PositionResponse` trägt sie nicht) – entweder nachladen
+(`searchExercises` über die Unit der Übung) oder `seriesUnitId` in den Vertrag. Nur Stufen des Wegs, kein „ohne Aufbau-Weg“ (B-882 Entscheidung 3);
+gesendet wird nur eine **geänderte** Stufe.
+
+## Verlauf
+
+- **2026-12-14** — angelegt (Nachtlauf 2/C) als Teil aus B-882.

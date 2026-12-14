@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ExerciseSummary } from "../lib/types";
-import { aufbauStufeText, startLevelOptions } from "./StartLevelField";
+import { aufbauStufeText, aufstiegWartetText, startLevelOptions } from "./StartLevelField";
 import { cadencesFor, withRemediation, withStaged } from "./PlanPositions";
 
 const ex = (id: number, buildLevel: number | null = null, buildTargetExerciseId: number | null = null) =>
@@ -70,5 +70,12 @@ describe("aufbauStufeText", () => {
   it("nennt die gespielte Vorstufe, auf dem Ziel nur die Stufe", () => {
     expect(aufbauStufeText(b)).toBe("Stufe 1 von 3 · gerade: Wörter erkennen");
     expect(aufbauStufeText({ ...b, level: 3, playedExerciseId: 5, playedTitle: "Tiere" })).toBe("Stufe 3 von 3");
+  });
+});
+
+/* B-882: der wartende Aufstieg nennt den Tag, ab dem die Stufe gespielt wird – rot, wenn das Datum fehlt oder roh (ISO) steht. */
+describe("aufstiegWartetText", () => {
+  it("nennt das Datum in deutscher Schreibweise", () => {
+    expect(aufstiegWartetText("2027-07-16")).toBe("höhere Stufe ab 16.07.2027");
   });
 });

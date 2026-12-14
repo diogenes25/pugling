@@ -24,7 +24,7 @@ import { ratingSummary } from "./ExerciseRatingPanel";
 import { ExercisePreviewModal } from "./ExercisePreviewModal";
 import { formatDate, heuteImLerntag } from "../lib/datum";
 import { leiterText } from "./wizardFinish";
-import { aufbauStufeText, StartLevelField } from "./StartLevelField";
+import { aufbauStufeText, aufstiegWartetText, StartLevelField } from "./StartLevelField";
 
 /*
  * Positions-UI des neuen Lehrplan-Modells: Ein Plan ist ein Container aus Katalog-Übungen. Jede
@@ -1132,6 +1132,13 @@ function PositionRow({ planId, pos, onChanged, action, vorbereitung }: {
     onChanged();
   }
 
+  // B-882: dieselbe Stufe noch einmal zu senden, während ein Aufstieg wartet, lässt den Server sie sofort spielen.
+  async function vorziehen() {
+    if (pos.currentBuildLevel == null) return;
+    const level = pos.currentBuildLevel;
+    if (await action.run(() => api.updatePosition(planId, pos.id, { currentBuildLevel: level }), "Die höhere Stufe wird ab jetzt gespielt.")) onChanged();
+  }
+
   async function remove() {
     if (!confirmAction(REMOVE_POSITION_QUESTION)) return;
     if (await action.run(() => api.deletePosition(planId, pos.id), "Position entfernt.")) onChanged();
@@ -1174,6 +1181,12 @@ function PositionRow({ planId, pos, onChanged, action, vorbereitung }: {
           </td>
           <td>{pos.useLeitner ? <span className="pill lime">an · max {pos.maxBox}{pos.forgivingDemotion ? " · verzeihend" : ""}</span> : <span className="muted">aus</span>}
             {pos.build && <> <span className="pill cyan">{aufbauStufeText(pos.build)}</span></>}
+            {/* B-882: ein bestandener Test hebt die Stufe sofort, gespielt wird sie ab dem nächsten Lerntag – der Vater sieht das und kann vorziehen. */}
+            {pos.buildLevelFrom && (
+              <> <span className="pill amber">{aufstiegWartetText(pos.buildLevelFrom)}</span>{" "}
+                <button type="button" className="btn ghost inline-btn" style={{ width: "auto" }} disabled={action.busy} onClick={vorziehen}>
+                  Jetzt spielen</button></>
+            )}
             {pos.remediation && <> <span className="pill cyan">Nacharbeit</span></>}
             {/* B-624: mild ist der Standard – sichtbar wird nur die seltene, bewusste Ausnahme. */}
             {pos.accentLenient === false && <> <span className="pill">Akzent streng</span></>}

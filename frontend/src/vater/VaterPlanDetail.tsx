@@ -60,7 +60,7 @@ export function VaterPlanDetail() {
         {p.active && !p.isPlayable && <span className="pill" title="Aktiv, aber heute außerhalb der Laufzeit">nicht in Laufzeit</span>}
         {/* Ohne Fach weist der Server das Aktivieren ab (B-539); Abschalten bleibt frei. Der Hinweis darunter nennt den Weg. */}
         <button type="button" className="btn ghost inline-btn" style={{ width: "auto" }}
-          disabled={action.busy || (!p.active && p.subjectId == null)}
+          disabled={action.busy || !!plan.error || (!p.active && p.subjectId == null)}
           onClick={() => mutate(() => api.updatePlan(id, { active: !p.active }), p.active ? "Plan deaktiviert." : "Plan aktiviert.")}>
           {p.active ? "Deaktivieren" : "Aktivieren"}
         </button>
