@@ -29,30 +29,36 @@ public class OpenFeedbackController(PuglingDbContext db) : ControllerBase
     {
         var fid = User.AdultId();
         var admin = User.IsAdmin();
-        var rows = await db.ExerciseFeedbacks.AsNoTracking()
+        // Same write rule as ExercisePermissionService.CanWrite (owner or write grant; admin bypass), spelled as an
+        // expression because it has to run inside the query - keep the two in step.
+        var open = db.ExerciseFeedbacks.AsNoTracking()
             .Where(f => f.Status == FeedbackStatus.Open && f.Reason != null)
             .Where(f => admin || db.ExerciseGrants.Any(g => g.ExerciseId == f.ExerciseId && g.CreatorId == fid
-                && (g.Permission == GrantPermission.Owner || g.Permission == GrantPermission.Write)))
-            .Select(f => new
-            {
-                f.ExerciseId,
-                f.Exercise!.Title,
-                f.Exercise.SeriesUnitId,
-                SeriesId = f.Exercise.SeriesUnit!.SeriesId,
-                Reason = f.Reason!.Value,
-                f.Count,
-                f.LastReportedAt,
-            })
-            .ToListAsync(ct);
+                && (g.Permission == GrantPermission.Owner || g.Permission == GrantPermission.Write)));
 
-        return rows.GroupBy(r => r.ExerciseId)
-            .Select(g => new OpenFeedbackExercise(g.Key, g.First().Title, g.First().SeriesId, g.First().SeriesUnitId,
-                g.Sum(r => r.Count), g.Max(r => r.LastReportedAt),
-                [.. g.GroupBy(r => r.Reason)
-                    .Select(x => new FeedbackReasonCount(x.Key, FeedbackReasons.ReachOf(x.Key), x.Sum(r => r.Count)))
-                    .OrderByDescending(c => c.Count).ThenBy(c => c.Reason)]))
+        // Group, order and cut in SQL, so the inbox never loads more than the page it returns.
+        var page = await open
+            .GroupBy(f => f.ExerciseId)
+            .Select(g => new { ExerciseId = g.Key, Count = g.Sum(f => f.Count), NewestAt = g.Max(f => f.LastReportedAt) })
             .OrderByDescending(e => e.NewestAt).ThenBy(e => e.ExerciseId)
             .Take(Math.Clamp(take, 1, 200))
+            .ToListAsync(ct);
+        if (page.Count == 0) return Ok(Array.Empty<OpenFeedbackExercise>());
+
+        var ids = page.Select(e => e.ExerciseId).ToList();
+        var reasons = await open.Where(f => ids.Contains(f.ExerciseId))
+            .GroupBy(f => new { f.ExerciseId, Reason = f.Reason!.Value })
+            .Select(g => new { g.Key.ExerciseId, g.Key.Reason, Count = g.Sum(f => f.Count) })
+            .ToListAsync(ct);
+        var titles = await db.Exercises.AsNoTracking().Where(e => ids.Contains(e.Id))
+            .Select(e => new { e.Id, e.Title, e.SeriesUnitId, SeriesId = e.SeriesUnit!.SeriesId })
+            .ToDictionaryAsync(e => e.Id, ct);
+
+        return page.Select(e => new OpenFeedbackExercise(e.ExerciseId, titles[e.ExerciseId].Title,
+                titles[e.ExerciseId].SeriesId, titles[e.ExerciseId].SeriesUnitId, e.Count, e.NewestAt,
+                [.. reasons.Where(r => r.ExerciseId == e.ExerciseId)
+                    .Select(r => new FeedbackReasonCount(r.Reason, FeedbackReasons.ReachOf(r.Reason), r.Count))
+                    .OrderByDescending(c => c.Count).ThenBy(c => c.Reason)]))
             .ToList();
     }
 }

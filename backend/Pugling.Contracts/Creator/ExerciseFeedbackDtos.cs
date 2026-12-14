@@ -30,7 +30,8 @@ public record ExerciseFeedbackSummary(int ExerciseId, int Total, IReadOnlyList<F
 /// <param name="Title">Its title.</param>
 /// <param name="SeriesId">Its textbook series.</param>
 /// <param name="SeriesUnitId">Its unit.</param>
-/// <param name="OpenCount">Number of open reports with a reason.</param>
+/// <param name="OpenCount">Number of open reports with a reason; counts only open ones, so it can differ from
+/// <see cref="ExerciseFeedbackSummary.Total"/>, which also counts handled reports.</param>
 /// <param name="NewestAt">When the latest open report came in.</param>
 /// <param name="Reasons">Counted reasons of the open reports, most reported first.</param>
 public record OpenFeedbackExercise(int ExerciseId, string Title, int SeriesId, int SeriesUnitId, int OpenCount, DateTime NewestAt,

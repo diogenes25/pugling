@@ -54699,7 +54699,7 @@
               "integer",
               "string"
             ],
-            "description": "Number of open reports with a reason.",
+            "description": "Number of open reports with a reason; counts only open ones, so it can differ from\nint ExerciseFeedbackSummary.Total, which also counts handled reports.",
             "format": "int32"
           },
           "newestAt": {

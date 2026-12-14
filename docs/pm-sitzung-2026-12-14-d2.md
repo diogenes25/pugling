@@ -30,7 +30,7 @@ Ohne Zählung (vorhergesagt): SchemaGuard-FK-Zeilen, Ratsche 374→381→382.
 ## Migration
 `LehrerKlassen` (nur Erweiterung der Kette). Nicht an einer DB-Kopie geprobt.
 
-## Offene Review-Funde (bewusst nicht behoben: Zähler wäre überschritten)
+## Review-Funde zu B-1546 – auf Wunsch des Nutzers nachträglich behoben (nicht mehr gezählt; Rest offen)
 Reviewer zu B-1546/B-1565/66/Frontend, alle ohne Blocker:
 - 🟡 Posteingang-Link trägt kein `subjectId`: Reihe-Select (`disabled={!subjectId}`, VaterExercises.tsx:174) ist mit URL-Reihe gesperrt.
 - 🟡 Posteingang lädt alle offenen Zeilen und gruppiert im Speicher (OpenFeedbackController); Schreibrecht-Regel dupliziert statt `ExercisePermissionService`.
@@ -44,3 +44,7 @@ Volle Release-Suite (Auftrag), Heimnetz/echte DB, Ollama-Läufe, Registrierung d
 
 ## Retro (nur Vorschlag)
 (1) Reviewer-Läufe *vor* dem Test-/Zählerstand einplanen, nicht nach dem letzten Commit. (2) Posteingang-Fund-Bündel als eigene Story (B-3301) statt Zähler zu sprengen. (3) Gruppierung serverseitig, sobald ein Posteingang mehr als Familiengröße hat.
+
+## Nachtrag: Review-Funde B-1546 behoben
+Behoben: SQL-Gruppierung/Take im Posteingang, Verweis auf `CanWrite`, Doku `OpenCount` ≠ `Total`, Tests (Write- vs. Execute-Grant, Kind 403, Schnitt nach neuester Meldung; Frontend: Ausfall + Retry, Mehrzeilen, StrictMode, kein setTimeout), Reihe-Select nicht mehr gesperrt, `<h3>`, `aria-label` am Link.
+Rote Probe (Grant-Filter auf „jeder Grant“ + Take ignoriert): erwartet 3, gemessen 3. Nicht behoben: Admin-Zweig ungetestet, Übersetzungs-Erklärung ohne Längenkappung, Verb-Fall `KeepExample`.

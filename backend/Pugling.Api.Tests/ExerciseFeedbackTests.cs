@@ -679,4 +679,50 @@ public class ExerciseFeedbackTests(PuglingWebAppFactory factory) : IClassFixture
         var after = await OkJsonAsync(await k.Father.GetAsync("/api/v1/creator/feedback/open-exercises"));
         Assert.DoesNotContain(after.EnumerateArray(), e => e.GetProperty("exerciseId").GetInt32() == k.ExerciseId);
     }
+
+    /// <summary>
+    /// The inbox border is the write right: a co-creator with a Write grant sees the exercise, one with only Execute does not,
+    /// and a child token is refused. Red if the grant filter accepts any grant (Execute sees it) or drops Write (writer does not).
+    /// </summary>
+    [Fact]
+    public async Task Posteingang_Zeigt_Nur_Uebungen_Mit_Schreibrecht_Und_Sperrt_Das_Kind()
+    {
+        var k = await KidAsync();
+        await OkJsonAsync(await k.Child.PostAsJsonAsync(k.FeedbackUrl, new { reasons = new[] { "TooHard" }, itemIndex = 0 }));
+        var (writer, writerId) = await OtherAdultAsync("4547");
+        var (runner, runnerId) = await OtherAdultAsync("4548");
+        var grants = $"/api/v1/creator/exercises/{k.ExerciseId}/grants";
+        await OkJsonAsync(await k.Father.PostAsJsonAsync(grants, new { creatorId = writerId, permission = "Write" }));
+        await OkJsonAsync(await k.Father.PostAsJsonAsync(grants, new { creatorId = runnerId, permission = "Execute" }));
+
+        var seenByWriter = await OkJsonAsync(await writer.GetAsync("/api/v1/creator/feedback/open-exercises"));
+        var seenByRunner = await OkJsonAsync(await runner.GetAsync("/api/v1/creator/feedback/open-exercises"));
+
+        Assert.Contains(seenByWriter.EnumerateArray(), e => e.GetProperty("exerciseId").GetInt32() == k.ExerciseId);
+        Assert.DoesNotContain(seenByRunner.EnumerateArray(), e => e.GetProperty("exerciseId").GetInt32() == k.ExerciseId);
+        Assert.Equal(HttpStatusCode.Forbidden, (await k.Child.GetAsync("/api/v1/creator/feedback/open-exercises")).StatusCode);
+    }
+
+    /// <summary>
+    /// The page is cut in SQL by newest report: with take=1 only the exercise with the latest open report comes back.
+    /// Red if the cut happens before ordering or is ignored (two rows would return).
+    /// </summary>
+    [Fact]
+    public async Task Posteingang_Schneidet_Nach_Neuester_Meldung()
+    {
+        var older = await KidAsync();
+        await OkJsonAsync(await older.Child.PostAsJsonAsync(older.FeedbackUrl, new { reasons = new[] { "TooHard" }, itemIndex = 0 }));
+        var newer = await KidAsync();
+        await OkJsonAsync(await newer.Child.PostAsJsonAsync(newer.FeedbackUrl, new { reasons = new[] { "TooHard" }, itemIndex = 0 }));
+        WithDb(db => db.ExerciseFeedbacks.Where(f => f.ExerciseId == older.ExerciseId)
+            .ExecuteUpdate(s => s.SetProperty(f => f.LastReportedAt, DateTime.UtcNow.AddYears(-1))));
+
+        // The seeded father is shared with other tests, so assert the order and the cut size, not an exact list.
+        var all = (await OkJsonAsync(await older.Father.GetAsync("/api/v1/creator/feedback/open-exercises")))
+            .EnumerateArray().Select(e => e.GetProperty("exerciseId").GetInt32()).ToList();
+        var top = await OkJsonAsync(await older.Father.GetAsync("/api/v1/creator/feedback/open-exercises?take=1"));
+
+        Assert.True(all.IndexOf(newer.ExerciseId) < all.IndexOf(older.ExerciseId));
+        Assert.Equal(1, top.GetArrayLength());
+    }
 }

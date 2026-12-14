@@ -171,7 +171,7 @@ export function VaterExercises() {
         </div>
         <div className="field">
           <label htmlFor="ex-series">Reihe <span className="muted">(optional)</span></label>
-          <select id="ex-series" aria-label="Reihe" value={seriesId} disabled={!subjectId}
+          <select id="ex-series" aria-label="Reihe" value={seriesId} disabled={!subjectId && !seriesId}
             onChange={(e) => setFilter({ seriesId: e.target.value ? Number(e.target.value) : "", seriesUnitId: "" })}>
             <option value="">– alle –</option>
             {series.data?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}

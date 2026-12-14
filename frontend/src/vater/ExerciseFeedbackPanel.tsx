@@ -47,12 +47,16 @@ export function OpenFeedbackInbox() {
   const rows = inbox.data ?? [];
   if (rows.length === 0) return null;
   return (
-    <section className="card" aria-label="Offene Rückmeldungen" style={{ margin: "8px 0" }}>
-      <b>Offene Rückmeldungen von Kindern ({rows.length} {rows.length === 1 ? "Übung" : "Übungen"})</b>
+    <section className="card" aria-labelledby="offene-rueckmeldungen" style={{ margin: "8px 0" }}>
+      <h3 id="offene-rueckmeldungen" style={{ margin: 0, fontSize: "1em" }}>
+        Offene Rückmeldungen von Kindern ({rows.length} {rows.length === 1 ? "Übung" : "Übungen"})
+      </h3>
       <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
         {rows.map((r) => (
           <li key={r.exerciseId}>
-            <Link to={`/vater/exercises?seriesId=${r.seriesId}&seriesUnitId=${r.seriesUnitId}`}>{r.title}</Link>
+            {/* Two exercises may share a title, so the name carries the count to tell the links apart. */}
+            <Link to={`/vater/exercises?seriesId=${r.seriesId}&seriesUnitId=${r.seriesUnitId}`}
+              aria-label={`${r.title}, ${r.openCount} offen`}>{r.title}</Link>
             {" – "}{r.openCount} offen, zuletzt {formatDate(r.newestAt)}: <span className="muted">{reasonCounts(r.reasons)}</span>
           </li>
         ))}
