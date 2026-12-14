@@ -27,6 +27,7 @@ import type { TruhenZiele } from "./pfad";
 import { MeldungsHinweis } from "./KartenMeldung";
 import { KlassenarbeitKarte } from "./KlassenarbeitKarte";
 import { MorgenKarte } from "./MorgenKarte";
+import { LernzeitKarte } from "./LernzeitKarte";
 import { HausaufgabenKarte } from "./HausaufgabenKarte";
 import { SparzielStart } from "./Sparziel";
 import { LobOverlay } from "./LobOverlay";
@@ -202,6 +203,9 @@ export function SohnHome() {
           nichts davor. Die Sperre hält der Server. */}
       <BonusEinstieg offen={today.rewardsUnlocked || today.goalsTotal === 0} ziele={zielArt}
         fehlend={Math.max(0, today.rewardGoalsNeeded - today.rewardGoalsMet)} />
+
+      {/* B-781: nur Anzeige, nach Pflicht, Truhe und Kür – die Zeit ist kein Ziel. */}
+      <LernzeitKarte sekunden={today.learnedSeconds} richtig={today.learnedCorrect} />
     </div>
   );
 }

@@ -54,4 +54,4 @@ Zwei Lücken an derselben Stelle des Vater-Webs, beide aus Reviews des Aufbau-We
 ## Verlauf (Nachtlauf 2/C)
 
 - **2026-12-14** — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Gebaut: Vertrag `BuildLevelFrom`, `PlanPositionsController` (Map + `raiseWaits`), Web (Pille + „Jetzt spielen“, `aufstiegWartetText`). Test `Wartender_Aufstieg_Ist_Sichtbar_Und_Laesst_Sich_Vorziehen`; Bestandstests `AufbauStufe*` 39/39, Vertragstore 125/125. Rote Probe (`|| raiseWaits` entfernt): erwartet `(2, null)`, gemessen `(2, 16.07.2027)`. Vitest `StartLevelField`/`PlanPositions` 106/106. Rollengang nicht im Browser. Keine Migration (Feld nur im Vertrag). `in-arbeit` bis B-3201 (Auswahlfeld).
-
+- **2026-12-14** — Nachtlauf 3/B: Auswahlfeld gebaut (B-3201); es fehlt nur noch der Rollengang im Browser, dann `abgenommen`.

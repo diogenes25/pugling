@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/auswertung, bereich/lehrplan, rolle/supervisor]
+tags: [typ/story, status/verworfen, bereich/auswertung, bereich/lehrplan, rolle/supervisor]
 aliases: [Stärke aus den Daten, Verteilung vorschlagen, Fächer-Vorschlag]
-status: idee
+status: verworfen
 prio: P3
 art: Wunsch
 groesse: ""
@@ -10,7 +10,7 @@ migration: ""
 vertragsbruch: ""
 quelle: "B-616 Entscheidung 9 (Grill-Runde mit dem Vater, 2026-11-17)"
 unverifiziert: true
-grund: ""
+grund: "Voraussetzung B-618/B-616 verworfen (gegenstandslos durch Tagesplaner und Stundenplan)"
 ersetzt_durch: []
 ---
 
@@ -30,3 +30,4 @@ Punkt 10) und wann ein Vorschlag entsteht. Voraussetzung: B-616 ist gebaut.
   weil die Story erst nach B-616 baubar ist; vom Vater nicht bestätigt.
 - **2026-11-17** — B-616 ist beim Schätzen geteilt worden. Voraussetzung dieser Story ist jetzt [B-618](B-618-faecher-verteilung-backend.md) (Backend); die Oberfläche für einen Vorschlag setzt auf [B-619](B-619-faecher-verteilung-vater-web-und-sohn-app.md) auf.
 - **2026-12-14** — Nachtlauf 2/D (Sonnet): nachgeprüft, nicht gebaut. Voraussetzung B-616/B-618 (Verteilung im Backend) ist verworfen bzw. nicht gebaut (Entscheidung vom 2026-12-03); ohne sie gibt es nichts, worauf der Vorschlag schreibt. Bleibt `idee`.
+- **2026-12-14** — Nachtlauf 3/B: Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Verworfen: die Voraussetzung (B-618, Verteilung im Backend) ist verworfen; ohne Verteilung gibt es nichts, was ein Vorschlag schreiben könnte, und der Tagesplaner wählt die Fächer des Tages selbst.

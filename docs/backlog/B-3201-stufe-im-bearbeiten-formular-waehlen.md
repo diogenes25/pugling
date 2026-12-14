@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/frontend, rolle/supervisor]
+tags: [typ/story, status/in-arbeit, bereich/frontend, rolle/supervisor]
 aliases: [Stufe im Bearbeiten wählen]
-status: idee
+status: in-arbeit
 prio: P3
 art: Wunsch
 groesse: S
@@ -24,3 +24,4 @@ gesendet wird nur eine **geänderte** Stufe.
 ## Verlauf
 
 - **2026-12-14** — angelegt (Nachtlauf 2/C) als Teil aus B-882.
+- **2026-12-14** — Nachtlauf 3/B: Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Gebaut: `StufeAendernField` im Bearbeiten-Formular einer gestuften Position (Unit über `getExercise` nachgeladen, ohne „ohne Aufbau-Weg“), gesendet wird nur eine geänderte Stufe (`geaenderteStufe`). Rote Probe (Echo gesendet): 2 von 4 Fällen fallen (erwartet kein `currentBuildLevel`, gemessen vorhanden). Rollengang nicht im Browser; bleibt `in-arbeit` bis dahin.

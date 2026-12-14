@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../lib/api";
 import { AuthProvider } from "../lib/auth";
 import type { Homework, HomeworkPhoto } from "../lib/types";
-import { AbgabeFoto, VaterHausaufgaben, zustandText } from "./VaterHausaufgaben";
+import { AbgabeFoto, stoffText, VaterHausaufgaben, zustandText } from "./VaterHausaufgaben";
 
 const foto = (over: Partial<HomeworkPhoto> = {}): HomeworkPhoto => ({
   id: 70, uploadedAt: "2026-12-02T15:30:00Z", width: 1500, height: 2000, deletedAt: null, ...over,
@@ -288,5 +288,45 @@ describe("Hausaufgaben des Vaters", () => {
     expect(screen.getByText("Lade Foto…")).toBeTruthy();
     await act(async () => { fertig("blob:neu"); });
     expect((screen.getByRole("img") as HTMLImageElement).getAttribute("src")).toBe("blob:neu");
+  });
+});
+
+/*
+ * B-3100 – der Stoff einer Hausaufgabe: der Vorschlag aus dem Text zählt erst nach der Bestätigung des Vaters.
+ */
+describe("Stoff der Hausaufgabe (B-3100)", () => {
+  afterEach(() => vi.restoreAllMocks());
+  const vorschlag = { seriesUnitId: 21, unitLabel: "Unit 3 – Growing up", wordFrom: 1, wordTo: 5 };
+
+  it("formuliert Bereich und ganze Unit", () => {
+    // Rot, wenn ein Bereich ohne Wortnummern oder eine ganze Unit mit „Wörter null–null“ erscheint.
+    expect(stoffText(vorschlag)).toBe("Unit 3 – Growing up, Wörter 1–5");
+    expect(stoffText({ ...vorschlag, wordFrom: null, wordTo: null })).toBe("Unit 3 – Growing up (ganze Unit)");
+  });
+
+  it("übernimmt den Vorschlag erst auf Klick und schickt Unit und Bereich unverändert", async () => {
+    // Rot, wenn der Vorschlag ohne Klick gesendet wird oder der Knopf Unit/Bereich verändert.
+    vi.spyOn(api, "childHomework").mockResolvedValue([hw({ stoffSuggestion: vorschlag })]);
+    const setzen = vi.spyOn(api, "setChildHomeworkStoff").mockResolvedValue(hw({ stoff: vorschlag }));
+    zeige();
+    await act(async () => {});
+    expect(screen.getByText(/zählt erst, wenn du es bestätigst/)).toBeTruthy();
+    expect(setzen).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /Vorschlag für .* übernehmen/ }));
+    await act(async () => {});
+    expect(setzen).toHaveBeenCalledWith(4, 1, { seriesUnitId: 21, wordFrom: 1, wordTo: 5 });
+  });
+
+  it("zeigt eine bestätigte Zuordnung ohne Vorschlag und löscht sie über „Entfernen“", async () => {
+    // Rot, wenn neben der Zuordnung noch der Vorschlag steht oder „Entfernen“ keine leere Unit sendet.
+    vi.spyOn(api, "childHomework").mockResolvedValue([hw({ stoff: vorschlag, stoffSuggestion: vorschlag })]);
+    const setzen = vi.spyOn(api, "setChildHomeworkStoff").mockResolvedValue(hw({}));
+    zeige();
+    await act(async () => {});
+    expect(screen.getByText(/Stoff: Unit 3 – Growing up, Wörter 1–5/)).toBeTruthy();
+    expect(screen.queryByText(/Vorschlag aus dem Text/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Stoff von .* entfernen/ }));
+    await act(async () => {});
+    expect(setzen).toHaveBeenCalledWith(4, 1, { seriesUnitId: null, wordFrom: null, wordTo: null });
   });
 });

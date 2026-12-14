@@ -106,6 +106,13 @@ export const en = {
       penalty_one: "or −{{count}} coin",
       penalty_other: "or −{{count}} coins",
     },
+    // B-781: the day's learning time - display only, no duty.
+    learnTime: {
+      label: "Learning time today",
+      minutes: "{{count}} min",
+      none: "no answer yet",
+      pace: "{{pace}} right per minute",
+    },
     dayPreview: {
       label: "Tomorrow at school",
       noTopic: "no topic known",

@@ -1,7 +1,7 @@
 import type {
   AchievementDef, UpdateAchievementDto, AchievementLadderStatus, AchievementStatus, LearnLevel, AnswerDto, CategoryResponse, ChildResponse, CreateAchievementDto,
   CreateChildDto, CreateExercisePayload, CreateKlassenarbeitDto, CreateMissionDto, CreatePlanDto, CreateVocabularyDto,
-  UpdateChildDto, SupervisorLink, SupervisorRelation, TimetableEntry, TimetableImport, CreateTimetableEntryDto, SchoolAccount, SetSchoolAccountDto, SchoolHomework, SchoolHomeworkCheck, SchoolHomeworkImport, Homework, CreateHomeworkDto, ChildPause, CreateChildPauseDto, DailyEvaluation, DailyPlan, DailyTask, DailyTaskCandidates, PlannerCutoff, EvaluationProfile, ProblemWord,
+  UpdateChildDto, SupervisorLink, SupervisorRelation, TimetableEntry, TimetableImport, CreateTimetableEntryDto, SchoolAccount, SetSchoolAccountDto, SchoolHomework, SchoolHomeworkCheck, SchoolHomeworkImport, Homework, CreateHomeworkDto, SetHomeworkStoffDto, ChildPause, CreateChildPauseDto, DailyEvaluation, DailyPlan, DailyTask, DailyTaskCandidates, PlannerCutoff, EvaluationProfile, ProblemWord,
   ClozeResponse, CreateClozeDto, UpdateClozeDto,
   ExerciseGrant, ExerciseRating, GrantPermission,
   CreateFeedbackDto, ExerciseFeedbackSummary, OpenFeedbackExercise, FeedbackEntry, FeedbackNotice, FeedbackReceipt,
@@ -601,6 +601,9 @@ export const api = {
   /** Zur Nacharbeit zurückgeben – mit einer Zeile, was fehlt (B-762). */
   reworkChildHomework: (childId: number, homeworkId: number, note: string) =>
     http<Homework>(`${V1}/supervisor/children/${childId}/homework/${homeworkId}/rework`, "POST", { note }),
+  /** Den Stoff einer Hausaufgabe bestätigen, ändern oder (ohne Unit) löschen (B-3100). */
+  setChildHomeworkStoff: (childId: number, homeworkId: number, dto: SetHomeworkStoffDto) =>
+    http<Homework>(`${V1}/supervisor/children/${childId}/homework/${homeworkId}/stoff`, "PUT", dto),
   /** Löscht eine Hausaufgabe samt Fotos (B-1322); Gebuchtes bleibt im Ledger. */
   deleteChildHomework: (childId: number, homeworkId: number) =>
     http<void>(`${V1}/supervisor/children/${childId}/homework/${homeworkId}`, "DELETE"),

@@ -11,7 +11,7 @@ vertragsbruch: nein
 quelle: docs/backlog/B-1448-hausaufgaben-check-vor-schulbeginn.md (Teilung Nachtlauf C 2026-12-14)
 grund: ""
 ersetzt_durch: []
-wartet_auf: ""
+wartet_auf: "B-3200"
 ---
 
 # B-2301 · Vorab-Übung als Aufgabe des Tagesplaners
@@ -34,3 +34,4 @@ Gehört in den Planer-Kern (Nachtlauf-Spur Planer), darum hier nur als `idee` ab
 
 - **2026-12-14** — angelegt (Nachtlauf C, Teilung von B-1448).
 - **2026-12-14** — Nachtlauf 2/B ([Protokoll](../pm-sitzung-2026-12-14-b2.md)), Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten: gegrillt (Entscheidungen 1–4), nicht gebaut: braucht eine zweite Tabelle plus Lese-Seam im Planer und das Kind-UI auf einmal; erst nach der Abnahme von B-1205, dessen Vorschlags-Muster sie wiederverwendet. Änderung gegenüber der Teilung vom 2026-12-14: aus „Aufgabe des Planers“ (B-1448 E4) wurde „Vorschlag am Plan“, mit Begründung in Entscheidung 1.
+- **2026-12-14** — Nachtlauf 3/B: nachgeprüft am Code, **nicht gebaut**. Entscheidung 3 verlangt den Start über `extra-training/{exerciseId}/runs`; dieser Weg ist gesperrt, bis die Tagesziele erfüllt sind, und zahlt – das widerspricht B-2302 Entscheidung 1 (Aufwärmen ohne Münzen). Ein Eintrag in der Warteschlange ohne spielbaren Weg wäre ein toter Knopf. Vormerkung und Warteschlangen-Eintrag werden erst mit dem Lauf-Weg aus [B-3200](B-3200-aufwaermlauf-ohne-muenzen.md) gebaut. Vorab geklärt (Entscheidung 5): die Vormerkung `PrepReminder` muss nicht auf den Plan kopiert werden – die Warteschlange liest die Vormerkung des Tages direkt, gelesen nur bei scharfem Planer; das spart Spalten am `DailyPlan` und eine zweite Migration. `wartet_auf: B-3200`.

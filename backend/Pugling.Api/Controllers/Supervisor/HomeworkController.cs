@@ -93,6 +93,18 @@ public class HomeworkController(PuglingDbContext db, HomeworkService homework) :
     public async Task<IActionResult> Photo(int childId, int homeworkId, int photoId, CancellationToken ct) =>
         this.HomeworkPhoto(await homework.ReadPhotoAsync(childId, homeworkId, photoId, ct));
 
+    /// <summary>
+    /// Confirms, changes or clears the stuff of a homework (B-3100): the unit of the child's book and, for a vocabulary unit, a
+    /// range of its word list. The text's suggestion (<c>stoffSuggestion</c>) counts for nothing until it is confirmed here; sending
+    /// no unit clears the confirmation.
+    /// </summary>
+    [HttpPut("{homeworkId:int}/stoff")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<HomeworkResponse>> SetStoff(int childId, int homeworkId, SetHomeworkStoffDto dto, CancellationToken ct) =>
+        Result(await homework.SetStoffAsync(childId, homeworkId, dto.SeriesUnitId, dto.WordFrom, dto.WordTo, ct));
+
     /// <summary>Removes a homework with its photos; coins or a penalty already booked stay in the ledger.</summary>
     [HttpDelete("{homeworkId:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

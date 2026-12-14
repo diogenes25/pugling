@@ -6,6 +6,7 @@ import { PAGE_SIZE, Pager } from "../components/ListControls";
 import { ListenAusfall } from "../components/ListenAusfall";
 import { MathText } from "../components/MathText";
 import { formatDate, formatDateTime, heuteImLerntag } from "../lib/datum";
+import { tempoJeMinute } from "../lib/lernzeit";
 import type {
   ChildResponse, ClassTestReadiness, DailyEvaluation, EvaluationProfile, Paged, ProblemWord, ProfileWindow, UpcomingClassTest,
 } from "../lib/types";
@@ -66,6 +67,11 @@ export function verlaufFenster(jetzt: Date = new Date()): { from: string; to: st
 }
 
 const minuten = (seconds: number) => (seconds === 0 ? "–" : `${Math.max(1, Math.round(seconds / 60))} min`);
+/** Lernzeit mit Tempo (B-781): dieselbe Definition wie auf der Startseite des Kindes – Zeit, die Antworten getragen haben. */
+const lernzeitZelle = (seconds: number, richtig: number) => {
+  const tempo = tempoJeMinute(richtig, seconds);
+  return tempo === null ? minuten(seconds) : `${minuten(seconds)} · ${tempo} richtig/min`;
+};
 
 /** The filters of the history table: subject (`"alle"` or the subject key), duty state, how many recent days, and the gap rows. */
 export interface VerlaufFilter {
@@ -402,7 +408,7 @@ function Verlauf({ childId, rows, from, today }: {
                   <td>{r.consolidatedWords}</td>
                   <td>{r.fellBackWords}</td>
                   <td>{r.correctAnswers} / {r.wrongAnswers}</td>
-                  <td>{minuten(r.practicedSeconds)}</td>
+                  <td>{lernzeitZelle(r.practicedSeconds, r.correctAnswers)}</td>
                   <td>{pflichtText(r)}</td>
                   <td>{tagesplanText(r)}</td>
                   <td>{fehlerartText(r.errorKinds) || "–"}</td>

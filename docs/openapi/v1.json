@@ -5022,6 +5022,108 @@
         }
       }
     },
+    "/api/v1/supervisor/children/{childId}/homework/{homeworkId}/stoff": {
+      "put": {
+        "tags": [
+          "Supervisor \u2013 Homework"
+        ],
+        "summary": "Confirms, changes or clears the stuff of a homework (B-3100): the unit of the child\u0027s book and, for a vocabulary unit, a\nrange of its word list. The text\u0027s suggestion (\u0060stoffSuggestion\u0060) counts for nothing until it is confirmed here; sending\nno unit clears the confirmation.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "homeworkId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetHomeworkStoffDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetHomeworkStoffDto"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/SetHomeworkStoffDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeworkResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/supervisor/children/{childId}/homework/{homeworkId}": {
       "delete": {
         "tags": [
@@ -17155,7 +17257,7 @@
           "Student \u2013 Position Practice"
         ],
         "summary": "Hands out the hint of a card of this round (B-223). The card no longer carries it (\u0060HasHint\u0060 only), so the\nserver sees every request: the child\u0027s stamps DateOnly? PositionItemProgress.HintedOn with the round\u0027s day, and a\nright answer to the card that day pays half its base coins without the speed bonus. The supervisor reads the text\nwithout a stamp (preview, the same wall as the introduction, B-433); in the view as child the stamp is computed and\ndropped by the ImpersonationWall.",
-        "description": "For the child only rounds of today (\u0060403\u0060 otherwise). Only cards of this round, and only where the card itself shows a hint - the card is built exactly as the round\nserves it, so a stage without a hint (writing turn, cue box) has none to give. \u0060404\u0060 otherwise. The stamp does\nnot ask for the round\u0027s mode: decision 2 counts the child\u0027s first request of the day, so a hint read in free practice\n(Info) costs the learn round of the same day as well - otherwise Info would be the free way to every hint.",
+        "description": "For the child only rounds of today (\u0060403\u0060 otherwise). Only cards of this round, and only where the card itself shows a hint - the card is built exactly as the round\nserves it, so a stage without a hint (writing turn, cue box) has none to give. \u0060404\u0060 otherwise. The stamp does\nnot ask for the round\u0027s mode: decision 2 counts the child\u0027s first request of the day, so a hint read in free practice\n(Info, Frei) costs the learn round of the same day as well - otherwise Info would be the free way to every hint.",
         "parameters": [
           {
             "name": "planId",
@@ -42413,7 +42515,7 @@
               "integer",
               "string"
             ],
-            "description": "Learning seconds: active practice plus the child\u0027s finished tests (capped per question).",
+            "description": "Learning seconds (B-781): per round the gaps between its start and its answers, each capped at a minute (a round without an answer counts nothing), plus the child\u0027s finished tests (capped per question). Days stored before this definition keep the heartbeat-based figure they were computed with.",
             "format": "int32"
           },
           "errorKinds": {
@@ -51678,6 +51780,28 @@
           "penaltyWaived": {
             "type": "boolean",
             "description": "The due day lies in one of the child\u0027s pauses, so missing it costs nothing (B-1023) and the\nchild is not warned of int HomeworkResponse.PenaltyCoins; read at the time of the request, so a pause entered later counts.\nNever true once bool HomeworkResponse.PenaltyCharged is."
+          },
+          "stoff": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The stuff the supervisor confirmed this homework to cover (B-3100), or \u0060null\u0060. Only this counts toward a target.",
+                "$ref": "#/components/schemas/HomeworkStoffResponse"
+              }
+            ]
+          },
+          "stoffSuggestion": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "What the text suggests (a unit and maybe a word range), or \u0060null\u0060 - also while a confirmation stands.\nA suggestion never counts until the supervisor confirms it.",
+                "$ref": "#/components/schemas/HomeworkStoffResponse"
+              }
+            ]
           }
         },
         "description": "A homework of a child with its hand-ins."
@@ -51692,6 +51816,49 @@
         ],
         "type": "string",
         "description": "Where a homework stands (B-760). Whether it was handed in by its due day is a separate question: the penalty asks only\nthat, and no state here averts or causes it.\n\nAllowed values: Open, Submitted, Accepted, Rework, Done."
+      },
+      "HomeworkStoffResponse": {
+        "required": [
+          "seriesUnitId",
+          "unitLabel"
+        ],
+        "type": "object",
+        "properties": {
+          "seriesUnitId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The unit.",
+            "format": "int32"
+          },
+          "unitLabel": {
+            "type": "string",
+            "description": "The unit as printed in the book."
+          },
+          "wordFrom": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "First word (1-based number in the unit\u0027s word list), or \u0060null\u0060 for the unit as a whole.",
+            "format": "int32"
+          },
+          "wordTo": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "Last word, inclusive; \u0060null\u0060 together with WordFrom.",
+            "format": "int32"
+          }
+        },
+        "description": "The stuff of a homework: a unit of the child\u0027s book and, for a vocabulary subject, a range of its word list."
       },
       "HomeworkSubmissionResponse": {
         "required": [
@@ -59314,6 +59481,42 @@
         },
         "description": "Input for publishing or **withdrawing** an exercise \u2013 the counter-move to publishing."
       },
+      "SetHomeworkStoffDto": {
+        "type": "object",
+        "properties": {
+          "seriesUnitId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The unit; \u0060null\u0060 clears the confirmation (then no word numbers may be sent).",
+            "format": "int32"
+          },
+          "wordFrom": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "First word, a 1-based number in the unit\u0027s word list; with WordTo, or both \u0060null\u0060 for the unit as a whole.",
+            "format": "int32"
+          },
+          "wordTo": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "Last word, inclusive, at most the unit\u0027s word count.",
+            "format": "int32"
+          }
+        },
+        "description": "Confirms, changes or clears the stuff of a homework (B-3100)."
+      },
       "SetMyInterestsDto": {
         "required": [
           "interests"
@@ -60020,7 +60223,7 @@
             "$ref": "#/components/schemas/PlayMode"
           }
         },
-        "description": "Start payload of a practice session. Mode selects the playback mode (default\nPlayMode.Lern = server-driven with cursor; PlayMode.Info = free practice without\nfeedback). Day only for backfilling (supervisor)."
+        "description": "Start payload of a practice session. Mode selects the playback mode (default\nPlayMode.Lern = server-driven with cursor; PlayMode.Frei = free practice after the round\n(409 \u0060free_practice_unavailable\u0060 while cards are due or without a card to show); PlayMode.Info = free practice without\nfeedback). Day only for backfilling (supervisor)."
       },
       "StartTestDto": {
         "type": "object",
@@ -61277,6 +61480,8 @@
           "dutyDone",
           "goalsMet",
           "goalsTotal",
+          "learnedCorrect",
+          "learnedSeconds",
           "outstanding",
           "positions",
           "rewardCadence",
@@ -61421,6 +61626,24 @@
               "string"
             ],
             "description": "Of those, the goals met.",
+            "format": "int32"
+          },
+          "learnedSeconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Today\u0027s learning time (B-781): per round the gaps between its start and its answers, each capped at a\nminute, plus the child\u0027s finished tests. Time without an answer is not counted. Display only - no duty, penalty or coin hangs on it.\nThe supervisor\u0027s evaluation (\u0060practicedSeconds\u0060) rests on the same definition.",
+            "format": "int32"
+          },
+          "learnedCorrect": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Today\u0027s right answers, as the evaluation counts them; with LearnedSeconds the pace\n\u0022right answers per active minute\u0022.",
             "format": "int32"
           }
         },

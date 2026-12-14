@@ -117,6 +117,13 @@ export const de = {
       penalty_one: "sonst −{{count}} Münze",
       penalty_other: "sonst −{{count}} Münzen",
     },
+    // B-781: die Lernzeit des Tages – nur Anzeige, keine Pflicht.
+    learnTime: {
+      label: "Lernzeit heute",
+      minutes: "{{count}} min",
+      none: "noch keine Antwort",
+      pace: "{{pace}} richtig je Minute",
+    },
     // Morgen in der Schule (B-1447): Fächer des nächsten Tages mit ihrem Thema.
     dayPreview: {
       label: "Morgen in der Schule",

@@ -239,6 +239,7 @@ builder.Services.AddScoped<PositionPlayService>();
 builder.Services.AddScoped<ExerciseFeedbackService>();
 // The supervisor's judgement of a feedback and the correction a justified one books (B-767, B-768).
 builder.Services.AddScoped<FeedbackCorrectionService>();
+builder.Services.AddScoped<HomeworkStoffService>();
 builder.Services.AddScoped<HomeworkService>();
 // B-761: the homework photos beside the database - a folder, so stateless.
 builder.Services.AddSingleton<HomeworkPhotoStore>();

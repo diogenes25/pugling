@@ -3,7 +3,7 @@ import { api } from "../lib/api";
 import { FieldLabel } from "../components/InfoHint";
 import { ListenAusfall } from "../components/ListenAusfall";
 import { useAsync } from "../lib/useAsync";
-import type { BuildPath, ExerciseSummary, Paged } from "../lib/types";
+import type { BuildPath, ExerciseDetail, ExerciseSummary, Paged } from "../lib/types";
 import { BUILD_LEVELS } from "./BuildPathField";
 import { formatDate } from "../lib/datum";
 
@@ -37,11 +37,13 @@ export function startLevelOptions(unitExercises: readonly ExerciseSummary[], tar
  * Das Feld „Start-Stufe“ im Positionsformular (B-841): erscheint nur, wenn die gewählte Übung Vorstufen hat. Die
  * Vorstufen liegen in derselben Unit (B-700), darum genügt deren Liste.
  */
-export function StartLevelField({ exercise, value, onChange, disabled }: {
-  exercise: ExerciseSummary;
+export function StartLevelField({ exercise, value, onChange, disabled, ohneWeg = true }: {
+  exercise: Pick<ExerciseSummary, "id" | "seriesUnitId">;
   value: number | "";
   onChange: (next: number | "") => void;
   disabled: boolean;
+  /** Mit „ohne Aufbau-Weg“ als Wahl (neue Position); beim Ändern einer gestuften Position nicht – der Server kennt kein Zurück (B-882). */
+  ohneWeg?: boolean;
 }) {
   const uid = useId();
   // Eine Unit trägt selten mehr als ein paar Dutzend Übungen; 500 ist die Obergrenze des Servers.
@@ -49,7 +51,7 @@ export function StartLevelField({ exercise, value, onChange, disabled }: {
     () => api.searchExercises({ seriesUnitId: exercise.seriesUnitId, take: 500 }), [exercise.seriesUnitId]);
   // Die Zeilen müssen zur Unit der gewählten Übung gehören – im Ladefenster eines Wechsels stünden sonst die der vorigen.
   const rows = unit.data?.items.filter((e) => e.seriesUnitId === exercise.seriesUnitId) ?? [];
-  const options = startLevelOptions(rows, exercise.id);
+  const options = startLevelOptions(rows, exercise.id).filter((o) => ohneWeg || o.value !== "");
 
   if (unit.error) {
     return <ListenAusfall was="Die Vorstufen dieser Übung" fehler={unit.error} laedt={unit.loading} onRetry={unit.reload}
@@ -65,6 +67,32 @@ export function StartLevelField({ exercise, value, onChange, disabled }: {
       </select>
     </div>
   );
+}
+
+/**
+ * Die Stufe, die beim Speichern einer bestehenden Position mitgeschickt wird (B-3201): nur eine **geänderte** – dieselbe
+ * Stufe noch einmal zu senden, ließe einen wartenden Aufstieg sofort gelten (B-882), und das soll nur „Jetzt spielen“ tun.
+ */
+export function geaenderteStufe(aktuell: number | null | undefined, gewaehlt: number | ""): number | undefined {
+  return gewaehlt === "" || gewaehlt === aktuell ? undefined : gewaehlt;
+}
+
+/**
+ * Das Feld „Stufe“ im Bearbeiten-Formular einer gestuften Position (B-3201): die Zeile kennt die Unit ihrer Übung nicht,
+ * darum wird die Übung nachgeladen. Ohne „ohne Aufbau-Weg“ – die Position zurückzustellen kennt der Server nicht.
+ */
+export function StufeAendernField({ exerciseId, value, onChange, disabled }: {
+  exerciseId: number; value: number | ""; onChange: (next: number | "") => void; disabled: boolean;
+}) {
+  const detail = useAsync<ExerciseDetail>(() => api.getExercise(exerciseId), [exerciseId]);
+  if (detail.error) {
+    return <ListenAusfall was="Die Stufen dieser Übung" fehler={detail.error} laedt={detail.loading} onRetry={detail.reload}
+      schluessel={exerciseId} />;
+  }
+  // Im Ladefenster eines Wechsels stünde sonst die Unit der vorigen Übung da.
+  if (!detail.data || detail.stale || detail.data.id !== exerciseId) return null;
+  return <StartLevelField exercise={{ id: exerciseId, seriesUnitId: detail.data.seriesUnitId }} value={value}
+    onChange={onChange} disabled={disabled} ohneWeg={false} />;
 }
 
 /**
