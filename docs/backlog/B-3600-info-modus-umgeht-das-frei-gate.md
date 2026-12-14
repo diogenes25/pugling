@@ -35,3 +35,4 @@ Wenn nein: `Info` für `User.IsStudent()` abschalten oder mit demselben Gate bel
 
 1. **`Info` ist die Vorschau des Vaters, das Kind bekommt 403.** Begründung: der Modus zeigt jederzeit die Lösung des ganzen Pools; ihn mit dem Frei-Gate zu belegen hieße, einen toten Modus für das Kind zu pflegen. Kosten: 13 Testdateien starten `Info` jetzt über den Vater-Client.
 2. **Ein nicht definierter Modus-Wert ist 400 `validation_error`**, nicht still der Nicht-Lern-Zweig. Kosten: keine.
+3. **Auch der Vater unter „Ansicht als Kind" bekommt 403** (er trägt dort die Student-Rolle); die Vorschau läuft über sein eigenes Token. Gewollt.

@@ -16625,6 +16625,16 @@
               }
             }
           },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Forbidden",
             "content": {
@@ -17155,7 +17165,7 @@
           "Student \u2013 Position Practice"
         ],
         "summary": "Hands out the hint of a card of this round (B-223). The card no longer carries it (\u0060HasHint\u0060 only), so the\nserver sees every request: the child\u0027s stamps DateOnly? PositionItemProgress.HintedOn with the round\u0027s day, and a\nright answer to the card that day pays half its base coins without the speed bonus. The supervisor reads the text\nwithout a stamp (preview, the same wall as the introduction, B-433); in the view as child the stamp is computed and\ndropped by the ImpersonationWall.",
-        "description": "For the child only rounds of today (\u0060403\u0060 otherwise). Only cards of this round, and only where the card itself shows a hint - the card is built exactly as the round\nserves it, so a stage without a hint (writing turn, cue box) has none to give. \u0060404\u0060 otherwise. The stamp does\nnot ask for the round\u0027s mode: decision 2 counts the child\u0027s first request of the day, so a hint read in free practice\n(Info) costs the learn round of the same day as well - otherwise Info would be the free way to every hint.",
+        "description": "For the child only rounds of today (\u0060403\u0060 otherwise). Only cards of this round, and only where the card itself shows a hint - the card is built exactly as the round\nserves it, so a stage without a hint (writing turn, cue box) has none to give. \u0060404\u0060 otherwise. The stamp does\nnot ask for the round\u0027s mode: decision 2 counts the child\u0027s first request of the day, so a hint read in free practice\n(Info, Frei) costs the learn round of the same day as well - otherwise Info would be the free way to every hint.",
         "parameters": [
           {
             "name": "planId",
@@ -60020,7 +60030,7 @@
             "$ref": "#/components/schemas/PlayMode"
           }
         },
-        "description": "Start payload of a practice session. Mode selects the playback mode (default\nPlayMode.Lern = server-driven with cursor; PlayMode.Info = free practice without\nfeedback). Day only for backfilling (supervisor)."
+        "description": "Start payload of a practice session. Mode selects the playback mode (default\nPlayMode.Lern = server-driven with cursor; PlayMode.Frei = free practice after the round\n(409 \u0060free_practice_unavailable\u0060 while cards are due or without a card to show); PlayMode.Info = free practice without\nfeedback). Day only for backfilling (supervisor)."
       },
       "StartTestDto": {
         "type": "object",
