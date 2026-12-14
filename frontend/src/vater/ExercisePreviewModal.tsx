@@ -232,7 +232,8 @@ export function ExercisePreviewModal({ exerciseId, title, onClose }: {
                     {isSet ? <b>Antwort {it.itemIndex + 1}</b>
                       : isOrderedList ? <b>Eintrag {it.itemIndex + 1}</b>
                       : (it.prompt || isCloze) && <b>{isCloze ? `Lücke ${it.gapIndex}` : <MathText text={it.prompt ?? ""} />}</b>}
-                    {it.hint && <span className="muted" style={{ fontSize: 13 }}>💡 <MathText text={it.hint} /></span>}
+                    {/* Auf den Stufen „Übersetzung + …“ reist die Bedeutung einer Lücke als Passage, nicht als Tipp (B-1540). */}
+                    {(it.hint || (isCloze && it.passage)) && <span className="muted" style={{ fontSize: 13 }}>💡 <MathText text={(it.hint || it.passage) ?? ""} /></span>}
                   </div>
                   {/* Dieselbe Wort-für-Wort-Ansicht wie beim Kind: wer die Dekodierung pflegt, muss sie so
                       prüfen können, wie sie ankommt (B-78). */}

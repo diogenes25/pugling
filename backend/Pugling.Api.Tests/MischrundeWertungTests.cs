@@ -48,11 +48,6 @@ public class MischrundeWertungTests(PuglingWebAppFactory factory) : MischrundeTe
         Read(db => db.ChildPointsEntries.Where(e => e.ChildId == childId && e.Kind == PointKind.ExtraTrainingCoins).Sum(e => e.Amount));
 
     /// <summary>
-    /// AK 1: a right card climbs one box in ITS position and gets a new due date there; the same word in another position
-    /// of the same exercise keeps its box. The answer also reaches the plan-spanning item history (decision 6). Red if the
-    /// round books on another position or on the item progress instead.
-    /// </summary>
-    /// <summary>
     /// B-1520: the mixed round pays by the position's boxes, so a tip read there would be a free way to the full pay of
     /// the same word in practice. The card carries no tip at all. Red when the card hands the item's hint out again.
     /// </summary>
@@ -74,6 +69,11 @@ public class MischrundeWertungTests(PuglingWebAppFactory factory) : MischrundeTe
         Assert.DoesNotContain("beginnt mit h", card.GetRawText(), StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// AK 1: a right card climbs one box in ITS position and gets a new due date there; the same word in another position
+    /// of the same exercise keeps its box. The answer also reaches the plan-spanning item history (decision 6). Red if the
+    /// round books on another position or on the item progress instead.
+    /// </summary>
     [Fact]
     public async Task Richtige_Karte_Steigt_Im_Kasten_Ihrer_Position()
     {
