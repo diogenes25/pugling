@@ -147,8 +147,8 @@ public class SohnBegruendungKurveTests : IClassFixture<LerntageWebAppFactory>
         DayPlan(s, PlannerMode.Enforced, Today, reason: "am letzten Lerntag 4 von 6 falsch – eine Stufe leichter (Stufe 2 statt 3); "
             + "Klassenarbeit am 05.12., noch 4 Lerntage; 37 % falsche Antworten im Fach");
 
-        Assert.Equal("am letzten Lerntag mehr falsch als richtig – eine Stufe leichter (Stufe 2 statt 3); Klassenarbeit am 05.12., "
-            + "noch 4 Lerntage", await ReasonAsync(s));
+        Assert.Equal("Beim letzten Mal war es schwer, heute ist es etwas leichter; Klassenarbeit am 05.12., noch 4 Lerntage",
+            await ReasonAsync(s));
     }
 
     /// <summary>
@@ -168,8 +168,23 @@ public class SohnBegruendungKurveTests : IClassFixture<LerntageWebAppFactory>
         var child = DailyPlanRules.ChildReason(reason);
         Assert.DoesNotContain("4 von 6", child);
         Assert.DoesNotContain("%", child);
-        Assert.Contains("eine Stufe leichter", child);
+        Assert.Contains("etwas leichter", child);
     }
+
+    /// <summary>
+    /// B-1300: the child reads each part in a short sentence and no planner vocabulary - no "Boden", "Deckel", "Tempo", no stage numbers.
+    /// Red per part when its sentence is not rewritten (the stored wording stays), and for the unknown part when it is dropped.
+    /// </summary>
+    [Theory]
+    [InlineData("2 neue Karten (Boden 2, noch kein Tempo)", "2 neue Karten")]
+    [InlineData("1 neue Karte (Deckel 6, die Klassenarbeit braucht 9 pro Lerntag)", "1 neue Karte")]
+    [InlineData("am letzten Lerntag offen geblieben", "Beim letzten Mal ist es liegen geblieben")]
+    [InlineData("Test am letzten Lerntag nicht bestanden – keine leichtere Stufe verfügbar", "Beim letzten Mal war es schwer, heute noch einmal üben")]
+    [InlineData("Fach laut Stundenplan heute oder morgen", "Das Fach steht heute oder morgen im Stundenplan")]
+    [InlineData("aufgefüllt bis zum Boden von 3 Aufgaben", "Weiter in der Reihenfolge des Plans")]
+    [InlineData("Klassenarbeit am 05.12., noch 1 Lerntag; etwas Neues vom Planer", "Klassenarbeit am 05.12., noch 1 Lerntag; etwas Neues vom Planer")]
+    public void Kindfassung_Erzaehlt_Jeden_Teil_Kurz_Und_Ohne_Planerwoerter(string stored, string expected) =>
+        Assert.Equal(expected, DailyPlanRules.ChildReason(stored));
 
     private void Evaluation(int childId, DateOnly day, int? subjectId, int consolidated) => Write(db =>
         db.DailyEvaluations.Add(new DailyEvaluation

@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/lehrplan, rolle/student]
+tags: [typ/story, status/in-arbeit, bereich/lehrplan, rolle/student]
 aliases: [Begründung in Kindersprache]
-status: idee
+status: in-arbeit
 prio: P3
 art: Wunsch
 groesse: ""
@@ -9,7 +9,7 @@ wo: ""
 migration: ""
 vertragsbruch: ""
 quelle: docs/pm-sitzung-2026-12-01-nachtlauf.md
-unverifiziert: true
+unverifiziert: false
 grund: ""
 ersetzt_durch: []
 ---
@@ -24,3 +24,9 @@ und das Sprint-Ziel (Begründung sichtbar, keine Fehlerstatistik) ohne sie erfü
 
 Offen für den Vater: Soll das Kind eine eigene, kürzere Fassung lesen (z. B. „Wiederholen“, „Neue Wörter“, „Klassenarbeit am 05.12.“), und
 soll sie übersetzt werden (dann als Codes statt als Text im Vertrag)?
+- **2026-12-14** — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten.
+
+## Entscheidungen
+
+1. **Das Kind liest eine kürzere Fassung** („Beim letzten Mal war es schwer, heute ist es etwas leichter; 2 neue Karten"), ohne „Boden", „Deckel", „Tempo", Stufennummern und „aufgefüllt bis zum Boden". Kosten: ein Teil, den die Regeln neu schreiben, muss in `ChildPart` nachgezogen werden (Test pro Teil).
+2. **Keine Übersetzung jetzt.** Sie bräuchte Codes statt Text im Vertrag; das ist eine eigene Story (B-4100, `idee`).

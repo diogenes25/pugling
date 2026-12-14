@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/frontend, rolle/sohn]
+tags: [typ/story, status/in-arbeit, bereich/frontend, rolle/sohn]
 aliases: [Lesefehler Arcade übersetzt]
-status: idee
+status: in-arbeit
 prio: P3
 art: Wunsch
 groesse: ""
@@ -35,3 +35,7 @@ ausdrücklich erteilen, bevor ein Lauf sie baut.
 ## Verlauf
 
 - **2026-12-12** — abgeteilt von B-369 im Nachtlauf Spur b ([Protokoll](../pm-sitzung-2026-12-12-b.md)).
+- **2026-12-14** — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (B-1740 ausdrücklich freigegeben).
+  Nachgemessen: die Ausnahmeliste hatte noch sechs Stellen, nicht acht. Gebaut: `SohnLadenOderAusfall` (übersetzt, `loadError.*`), fünf Stellen umgestellt;
+  `MyObjectives` bleibt bewusst still (optionale Karte). Die Liste wird nicht leer, sondern heißt jetzt `ARCADE_ABSICHTLICH_STILL`. `SohnShop`, `SohnHome`, `SohnInterests`, `SohnSkins`
+  standen nie in der Liste und sind unverändert. `frontend-reviewer`: keine Funde, drei 🟢.

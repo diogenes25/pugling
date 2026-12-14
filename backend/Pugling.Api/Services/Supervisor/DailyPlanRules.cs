@@ -292,22 +292,46 @@ public static partial class DailyPlanRules
     }
 
     /// <summary>
-    /// The child's version of a stored reason (B-1206): the child app shows no error statistics (B-644 decision 13), so the count of
-    /// wrong answers on the last learning day is told without its figures and the subject's share of wrong answers is left out. It
-    /// reads the parts <see cref="Reason"/> writes, so the stored plans of earlier days read the same way.
+    /// The child's version of a stored reason (B-1206, B-1300): the child app shows no error statistics (B-644 decision 13), and an
+    /// eleven-year-old needs no planner vocabulary ("Boden 2", "Deckel 6", "Stufe 2 statt 3"). Each part <see cref="Reason"/> writes is
+    /// told in a short sentence of its own; the figures of wrong answers, the subject's share of them and the planner's floor and cap
+    /// are left out. It reads the parts <see cref="Reason"/> writes, so the stored plans of earlier days read the same way; a part it
+    /// does not know passes through unchanged. The text stays German - a translation needs codes in the contract, not text (B-4100).
     /// </summary>
     public static string ChildReason(string reason)
     {
-        var parts = reason.Split("; ").Where(p => !WeaknessPart().IsMatch(p))
-            .Select(p => WrongCountPart().Replace(p, "am letzten Lerntag mehr falsch als richtig")).ToList();
-        return parts.Count == 0 ? "weiter in der Reihenfolge des Plans" : string.Join("; ", parts);
+        var parts = reason.Split("; ").Select(ChildPart).OfType<string>().ToList();
+        if (parts.Count == 0) return "Weiter in der Reihenfolge des Plans";
+        var text = string.Join("; ", parts);
+        return char.ToUpperInvariant(text[0]) + text[1..];
+    }
+
+    // Null = the part is not for the child (error figures, the planner's own floor).
+    private static string? ChildPart(string part)
+    {
+        if (WeaknessPart().IsMatch(part) || FloorPart().IsMatch(part)) return null;
+        if (EasierPart().IsMatch(part)) return "beim letzten Mal war es schwer, heute ist es etwas leichter";
+        if (NoEasierPart().IsMatch(part)) return "beim letzten Mal war es schwer, heute noch einmal üben";
+        if (part == "am letzten Lerntag offen geblieben") return "beim letzten Mal ist es liegen geblieben";
+        if (NewCardsPart().Match(part) is { Success: true } n) return $"{n.Groups[1].Value} neue {n.Groups[2].Value}";
+        if (part == "Fach laut Stundenplan heute oder morgen") return "das Fach steht heute oder morgen im Stundenplan";
+        return part;
     }
 
     [GeneratedRegex(@"^\d+ % falsche Antworten im Fach$", RegexOptions.CultureInvariant)]
     private static partial Regex WeaknessPart();
 
-    [GeneratedRegex(@"^am letzten Lerntag \d+ von \d+ falsch", RegexOptions.CultureInvariant)]
-    private static partial Regex WrongCountPart();
+    [GeneratedRegex(@"^aufgefüllt bis zum Boden von \d+ Aufgaben$", RegexOptions.CultureInvariant)]
+    private static partial Regex FloorPart();
+
+    [GeneratedRegex(@"^(?:Test am letzten Lerntag nicht bestanden|am letzten Lerntag \d+ von \d+ falsch) – eine Stufe leichter \(Stufe \d+ statt \d+\)$", RegexOptions.CultureInvariant)]
+    private static partial Regex EasierPart();
+
+    [GeneratedRegex(@"^(?:Test am letzten Lerntag nicht bestanden|am letzten Lerntag \d+ von \d+ falsch) – keine leichtere Stufe verfügbar$", RegexOptions.CultureInvariant)]
+    private static partial Regex NoEasierPart();
+
+    [GeneratedRegex(@"^(\d+) neue (Karten?) \(.*\)$", RegexOptions.CultureInvariant)]
+    private static partial Regex NewCardsPart();
 
     private static string BudgetSource(int budget, double? tempo, PlannerLimits limits, int examNeed)
     {
