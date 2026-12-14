@@ -49,3 +49,4 @@ Zu klären beim Ausformulieren:
 
 - **2026-11-15** — angelegt (Quelle: sofatutor-Vergleich, Etappe 2 des Übernahmeplans; Sammel-Story [B-585](B-585-sofatutor-vergleich-sammel-story.md)).
 - **2026-11-15** — umnummeriert von B-547 auf B-587: die Id war auf `origin/main` schon vergeben (main belegt bis B-552, der Backlog-Lauf vom 2026-11-15 bis B-584). Inhalt unverändert.
+- **2026-12-14** — Nachtlauf 2/D (Sonnet): nachgeprüft, nicht gebaut. Berührt Positions-Spiel, Leitner-Startkasten, Tagesdosis und Anti-Cheat (getippt, einmal je Position) – Spur der Lern-Ebene (Spur E), nicht der Creator-Ebene. Fünf offene Fragen der Story bleiben (Startkasten, Umfang, ItemProgress, Münzen).

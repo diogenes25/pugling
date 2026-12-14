@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/ausformuliert, bereich/training, bereich/backend, rolle/creator, rolle/supervisor]
+tags: [typ/story, status/gegrillt, bereich/training, bereich/backend, rolle/creator, rolle/supervisor]
 aliases: [Lehrer-Auftrag, Auftrag mit Frist, Erledigungssicht]
-status: ausformuliert
+status: gegrillt
 prio: P3
 art: Wunsch
 groesse: ""
@@ -65,6 +65,15 @@ materialisiert, und eine auf diesen Auftrag beschränkte Erledigungssicht.
 9. **(B-09, E9)** Fristablauf setzt „überfällig", löst aber keinen Malus aus.
 10. **(B-09, E12)** Kein Frontend in diesem Teil.
 
+## Entscheidungen (Fortsetzung)
+
+*Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten.*
+
+11. **Der Auftrag landet im aktiven, spielbaren Plan des Kindes im Fach des Auftrags** (Fach aus der Reihe der Unit). Begründung: seit B-539 hat ein Kind je Fach einen Plan – der des Auftrags-Fachs ist der einzige, den der Vater dort schon steuert. Kosten: ein Kind ohne spielbaren Plan im Fach bleibt „ausstehend" (Entscheidung 5), bis der Vater einen hat.
+12. **Die materialisierte Position wird über eine Join-Tabelle `AssignmentPosition` (Auftrag, Kind, PlanPosition, unique) erkannt; `PlanPosition` bleibt unverändert.** Begründung: der Auftrag gehört dem Lehrer, die Position dem Plan des Vaters; eine Spalte an `PlanPosition` machte jede Plan-Abfrage zum Mitwisser. Kosten: ein Join mehr in der Erledigungssicht.
+13. **Löscht der Vater die Position oder deaktiviert den Plan, zählt der Auftrag für das Kind als „ausstehend"; neu materialisiert wird beim Erteilen, beim Beitritt (B-1760) und auf Knopfdruck des Lehrers (`POST …/assignments/{id}/materialize`), nie von selbst im Hintergrund.** Begründung: kein Zeitgeber im Backend (B-739-Linie), jede Materialisierung ist idempotent über die Join-Tabelle. Kosten: ein Kind, das erst später einen Plan bekommt, erscheint beim Lehrer „ausstehend", bis der Lehrer neu anstößt.
+14. **Je Kind werden bis zu 3 Übungen der Unit gewählt (Vorgabe 1), nach Zahl passender Interessen absteigend, bei Gleichstand nach einem festen Hash aus `ChildId` und `ExerciseId`.** Kosten: ein Kind ohne Interessen bekommt ein deterministisches, aber beliebiges Set.
+
 ## Offene Punkte
 
 - **Welcher aktive Plan?** Entscheidung 1 spricht vom aktiven Plan des Kindes; seit B-539 kann ein Kind je Fach einen
@@ -101,3 +110,4 @@ Aus B-09 AK 3–5, an die Entscheidungen vom 2026-10-23 und 2026-11-05 angepasst
   heute Unit). Vier offene Punkte benannt. Nichts gebaut.
 - **2026-12-12** — nicht gegrillt; im Dialog zurückgestellt (P3, kein Lehrer-Konto wartet darauf, B-1761 trägt vier
   voneinander abhängige Punkte). Vorrang hatten B-1204 und B-1564.
+- **2026-12-14** — Nachtlauf 2/D (Sonnet): gegrillt (Entscheidungen 11–14 nach Empfehlung, Freigabe des Nutzers, Autonomer Modus), **nicht gebaut**: B-1760 steht, aber die Materialisierung berührt `PlanPosition` (Punkte, Malus, Taktung, Frist ohne Pflicht) und braucht eine Join-Tabelle plus Migration – das war in dieser Nacht neben vier anderen Spuren nicht mehr sicher zu bauen und gehört in eine eigene Sitzung mit Plan-Kenntnis. Faktisch L; beim Schätzen nach dem Teilen-Mechanismus in (i) Auftrag + Join-Tabelle + Materialisierung, (ii) Erledigungssicht schneiden.

@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/ausformuliert, bereich/training, bereich/frontend, rolle/student, rolle/supervisor]
+tags: [typ/story, status/gegrillt, bereich/training, bereich/frontend, rolle/student, rolle/supervisor]
 aliases: [Lehrer-Auftrag beim Kind, von der Schule]
-status: ausformuliert
+status: gegrillt
 prio: P3
 art: Wunsch
 groesse: ""
@@ -47,6 +47,14 @@ Herkunft.
    markierter Abschnitt – additiv, ohne Eingriff in die Tages-/Wochen-Rollups.
 2. **(Nutzer, 2026-10-23, G-7)** Der Vater sieht den Auftrag dort, wo er ohnehin steuert: im aktiven Plan.
 
+## Entscheidungen (Fortsetzung)
+
+*Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten.*
+
+3. **Der Lehrer-Auftrag steht nur in der Tagesmission („von der Schule", mit Frist), nicht in den Listen der Supervisor-`Homework` (B-760) und der WebUntis-Hausaufgaben.** Begründung: drei Dinge namens „Hausaufgabe" an einem Ort wären für das Kind nicht zu unterscheiden; die Tagesmission ist der Ort, an dem es heute schon lernt. Kosten: wer alle Hausaufgaben sucht, schaut an zwei Stellen.
+4. **Der Vater sieht die Herkunft an der Position im Plan als Kennzeichen „vom Lehrer: <Klassenname>" (Join-Tabelle aus B-1761) und kann danach filtern.** Kosten: ein Feld mehr in der Positionsantwort (additiv).
+5. **Frontend-Umfang: S für den Sohn-Abschnitt, S für die Vater-Kennzeichnung – zwei Stories beim Schätzen, die Sohn-Seite mit Spur E.**
+
 ## Offene Punkte
 
 - **Verhältnis zu den beiden vorhandenen Hausaufgaben-Flächen:** Steht der Lehrer-Auftrag neben der Supervisor-
@@ -73,3 +81,4 @@ Entwurf (final mit `gegrillt`):
   WebUntis), die B-09 noch nicht kannte – als offener Punkt benannt. Nichts gebaut.
 - **2026-12-12** — nicht gegrillt; im Dialog zurückgestellt (P3, kein Lehrer-Konto wartet darauf, B-1761 trägt vier
   voneinander abhängige Punkte). Vorrang hatten B-1204 und B-1564.
+- **2026-12-14** — Nachtlauf 2/D (Sonnet): gegrillt (Entscheidungen 3–5 nach Empfehlung, Freigabe des Nutzers, Autonomer Modus), **nicht gebaut**: setzt B-1761 voraus, das nicht steht, und braucht Sohn-UI (Spur E) und Vater-Plan-UI.
