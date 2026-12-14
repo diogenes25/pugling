@@ -120,6 +120,7 @@ public static class Program
         builder.Services.AddSingleton<ExamPlanner>();
         builder.Services.AddSingleton<PlanPlanner>();
         builder.Services.AddSingleton<PlanAssigner>();
+        builder.Services.AddSingleton<BuildPlanner>();
         builder.Services.AddSingleton<UnitNotesFiller>();
         builder.Services.AddSingleton<DaySummaryWriter>();
         builder.Services.AddOptions<ImageOptions>()

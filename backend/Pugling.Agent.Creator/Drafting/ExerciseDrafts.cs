@@ -23,7 +23,16 @@ public sealed record VocabularyDraftItem(string Front, string Back, string? Hint
 /// <param name="Title">Descriptive German title of the exercise.</param>
 /// <param name="Text">Running text with every answer in brackets: <c>We [went] (go) to the Tower.</c></param>
 /// <param name="Distractors">Wrong but plausible words for the word bank; never one of the answers.</param>
-public sealed record ClozeDraft(string Title, string Text, List<string>? Distractors);
+/// <param name="GapDistractors">
+/// Optional (B-601): wrong, similar forms per gap for the stage "choice per gap" (<c>Gap.Distractors</c>), up to
+/// <see cref="ClozeStrategy.MaxGapDistractors"/> each. Cleaned in C# - never one of the gap's own accepted spellings.
+/// </param>
+public sealed record ClozeDraft(string Title, string Text, List<string>? Distractors, List<ClozeGapDistractors>? GapDistractors = null);
+
+/// <summary>The wrong forms the model proposes for one gap of a cloze draft (B-601).</summary>
+/// <param name="Gap">The gap's number as in the text, counted from 1.</param>
+/// <param name="Words">Wrong but similar forms of that gap's answer.</param>
+public sealed record ClozeGapDistractors(int Gap, List<string>? Words);
 
 /// <summary>Draft of a translation exercise.</summary>
 /// <param name="Title">Descriptive German title of the exercise.</param>

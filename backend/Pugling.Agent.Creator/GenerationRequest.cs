@@ -59,6 +59,10 @@ namespace Pugling.Agent.Creator;
 /// the unit's list linked to its store entry (so the cue box can show its meaning), the sentence form where it
 /// differs from the stored word, and German distractors for the cue box instead of an English word bank.
 /// </param>
+/// <param name="Build">
+/// The build path the generated exercise joins (B-703); <c>null</c> for an ordinary exercise. Every strategy writes it
+/// through <c>ExerciseStrategy.Payload</c>, so the link is set by the same POST that creates the exercise.
+/// </param>
 public sealed record GenerationRequest(
     int? ChildId,
     int? ProfileId,
@@ -79,4 +83,13 @@ public sealed record GenerationRequest(
     bool DryRun,
     bool Strict,
     int Part = 0,
-    bool SchoolTest = false);
+    bool SchoolTest = false,
+    BuildLink? Build = null);
+
+/// <summary>
+/// Makes a generated exercise a prerequisite of a target exercise on the build path (B-703): the target and the level
+/// (1 = recognize, 2 = fill in with a choice; the target itself is level 3 and never carries a link).
+/// </summary>
+/// <param name="TargetExerciseId">The target exercise in the same unit.</param>
+/// <param name="Level">The prerequisite's build level, 1 or 2.</param>
+public sealed record BuildLink(int TargetExerciseId, int Level);

@@ -112,7 +112,9 @@ public abstract class ExerciseStrategy<TDraft, TConfig>(
             InterestTagIds: briefing.InterestTagIds,
             // The unit's grammar topics, taken over as the form pre-fills them (B-155): a catalog the agent fills
             // without tagging would be blind exactly where it grows.
-            GrammarTopicIds: briefing.GrammarTopicIds);
+            GrammarTopicIds: briefing.GrammarTopicIds,
+            // A prerequisite is linked by the POST that creates it (B-703): no second write that could stay undone.
+            BuildLevel: request.Build?.Level, BuildTargetExerciseId: request.Build?.TargetExerciseId);
 
     /// <summary>Short provenance note on the exercise - makes generated content recognizable in the catalog.</summary>
     private static string DescriptionFor(CreatorBriefing briefing)

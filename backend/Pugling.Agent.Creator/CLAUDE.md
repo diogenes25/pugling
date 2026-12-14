@@ -53,6 +53,12 @@ alles lesen, dann schreiben; Dubletten prüft der Agent, weil der Server sie ann
 bricht ab (Exit 1), nichts Neues ist Exit 3 (2 bleibt „falsch aufgerufen“), ein Tag über dem Lesefenster bricht vor
 dem Schreiben ab.
 
+`build` (B-703) gibt einer Ziel-Übung leichtere Vorstufen (Aufbau-Weg, `BuildLevel` 1–2): `--existing` verknüpft vorhandene Übungen
+derselben Unit **ohne Sprachmodell** (Rangfolge Matching < Cloze < Grammar < Translation/Essay, nur Übungen mit Schreibrecht, nie Vokabellisten
+– ein PUT ersetzt deren Config), sonst entsteht je freier Stufe ein Lückentext über die gewöhnliche Pipeline (Verknüpfung im selben POST).
+Nur **freie** Stufen werden gefüllt, nie eine zweite Vorstufe auf eine belegte (der Server spielt die kleinste Id, die Dublette bliebe unsichtbar);
+nichts frei = Exit 3. Das Verb legt nie Position oder Plan an – Pflicht wird eine Vorstufe erst, wenn der Vater die Stufung einschaltet.
+
 `create --mode weakness` und `summary` (B-739) sind die Nachtläufe: der `WeaknessRun` legt aus den schwachen Wörtern **eine**
 Katalog-Übung je Kind und Tag an, markiert mit dem kind-skopierten Tag „Förderung JJJJ-MM-TT“ (zugleich Idempotenz-Schlüssel) –
 nie eine Position, Pflicht wird sie erst durch `assign --tag` (B-681 Entsch. 10). Der `DaySummaryWriter` lässt das Modell nur
