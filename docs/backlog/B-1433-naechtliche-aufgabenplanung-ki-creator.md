@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/ki-agent, bereich/betrieb, rolle/supervisor]
+tags: [typ/story, status/in-arbeit, bereich/ki-agent, bereich/betrieb, rolle/supervisor]
 aliases: [Windows-Aufgabenplanung für den KI-Creator]
-status: idee
+status: in-arbeit
 prio: P3
 art: Wunsch
 groesse: ""
@@ -12,7 +12,7 @@ quelle: docs/pm-sitzung-2026-12-03-d.md
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
-wartet_auf: "Abnahme von B-739 und Merge nach main"
+wartet_auf: "Der Vater richtet die Aufgabe ein (scripts/nachtlauf-agent.ps1); kein Nachtlauf registriert sie"
 ---
 
 # B-1433 · Die Windows-Aufgabenplanung startet nachts Förder-Übung und Zusammenfassung je Kind
@@ -48,3 +48,4 @@ dotnet run --project backend/Pugling.Agent.Creator -- create --mode weakness --c
 ## Verlauf
 
 - **2026-12-02** — angelegt im Nachtlauf d (Frage 3 an den Vater, stellvertretend beantwortet von der Orchestrierung).
+- **2026-12-14** — Nachtlauf 2/D (Sonnet), Freigabe des Nutzers (Autonomer Modus), Entscheidung nach Empfehlung des Agenten: B-739 ist in `main`, die Bedingung der Entscheidung vom 2026-12-02 ist erfüllt. Gebaut ist nur, was kein System des Vaters verändert: das Skript `scripts/nachtlauf-agent.ps1` (je Kind `summary`, dann `create --mode weakness`; Exit 3 ist „nichts zu tun“, nur 1/2 melden; Log neben dem Skript; `-DryRun`). **Nicht** eingerichtet: die Windows-Aufgabe selbst (Entscheidung 2026-12-02: kein Nachtlauf richtet sie ein) und die echten Kind-Ids (gegen die echte DB zu prüfen, Grenze dieser Nacht). Einrichten durch den Vater, Uhrzeit 02:00–05:00: `schtasks /Create /SC DAILY /ST 03:00 /TN PuglingNachtlauf /TR "pwsh -File <Repo>\scripts\nachtlauf-agent.ps1 -Children 1,2"`. Probe: `-Children 1 -DryRun` gegen eine laufende Wegwerf-API. Nicht gelaufen (Skript nur syntaktisch gelesen, PowerShell-Parser unten geprüft).

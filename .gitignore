@@ -65,3 +65,5 @@ raw/
 # Learning-Dad-Rohquellen (Original-Clips, Charakter-Bibel): bleiben lokal; die App liest nur die
 # aufbereiteten Dateien unter frontend/public/character/ (erzeugt von frontend/scripts/prepare-dad-*.py).
 frontend/character/
+
+scripts/nachtlauf-agent.log
