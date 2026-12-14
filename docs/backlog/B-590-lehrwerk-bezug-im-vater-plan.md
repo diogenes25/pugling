@@ -24,3 +24,4 @@ aktuellen Stoff der Schule gehören.
 ## Verlauf
 
 - **2026-11-16** — angelegt als Folge aus der Verfeinerung von B-588 (dort Stakeholder-Entscheidungen 7–8).
+- **2026-12-14** — Nachtlauf 2/D (Sonnet): nachgeprüft, nicht gebaut. Der Lehrwerk-Bezug im Vater-Plan ist Frontend der Vater-Ebene (nicht Creator); „schon durchgenommen“ braucht eine Produktentscheidung zum Stand des Kindes (`CurrentUnitId`).

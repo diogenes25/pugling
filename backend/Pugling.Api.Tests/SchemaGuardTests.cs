@@ -221,6 +221,8 @@ public class SchemaGuardTests
             ["ChildPointsEntry.TestAttemptId"] = DeleteBehavior.SetNull, // -> TestAttempt (B-1154)
             ["ChildSubjectLevel.ChildId"] = DeleteBehavior.Cascade, // -> Child
             ["ChildSubjectLevel.SubjectId"] = DeleteBehavior.Cascade, // -> Subject (derived level; without material it measures nothing, B-741)
+            ["ClassMembership.ChildId"] = DeleteBehavior.Cascade, // -> Child (B-1760: a membership is the child's consent record)
+            ["ClassMembership.ClassId"] = DeleteBehavior.Cascade, // -> TeacherClass (a deleted class takes its memberships along)
             ["CreatorProfile.OwnerAdultId"] = DeleteBehavior.SetNull, // -> Adult
             ["CreatorProfile.SeriesId"] = DeleteBehavior.SetNull, // -> TextbookSeries
             ["CreatorProfile.SubjectId"] = DeleteBehavior.SetNull, // -> Subject
@@ -379,6 +381,7 @@ public class SchemaGuardTests
             // B-13: the owner may go, the subject stays - every other creator's series and plans still name it.
             ["Subject.OwnerAdultId"] = DeleteBehavior.SetNull, // -> Adult
             ["SupervisorLink.StudentId"] = DeleteBehavior.Cascade, // -> Child
+            ["TeacherClass.TeacherId"] = DeleteBehavior.Cascade, // -> Adult (B-1760: a class is the teacher's and goes with them)
             ["SupervisorLink.SupervisorId"] = DeleteBehavior.Cascade, // -> Adult
             ["Tag.ChildId"] = DeleteBehavior.Cascade, // -> Child
             ["TestAttempt.PlanPositionId"] = DeleteBehavior.SetNull, // -> PlanPosition

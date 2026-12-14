@@ -7,7 +7,7 @@ import { ExerciseAttribution } from "./ExerciseAttribution";
 import { ExerciseEditModal } from "./ExerciseEditModal";
 import { ExercisePreviewModal } from "./ExercisePreviewModal";
 import { ExerciseRatingPanel, ratingSummary } from "./ExerciseRatingPanel";
-import { ExerciseFeedbackPanel } from "./ExerciseFeedbackPanel";
+import { ExerciseFeedbackPanel, OpenFeedbackInbox } from "./ExerciseFeedbackPanel";
 import { PAGE_SIZE, Pager, SortControl } from "../components/ListControls";
 import type {
   ExerciseSortKey, ExerciseSummary, ExerciseUsage, Paged, SeriesUnitResponse, SortDir, SubjectResponse,
@@ -144,6 +144,7 @@ export function VaterExercises() {
         + Neue Übung
       </Link>
     </div>
+    <OpenFeedbackInbox />
 
     {/*
       Katalog und Lückentext-Store sind eigene Bereiche (Anmerkung 12) – sie tragen mehrere Übungen. Die
@@ -170,7 +171,7 @@ export function VaterExercises() {
         </div>
         <div className="field">
           <label htmlFor="ex-series">Reihe <span className="muted">(optional)</span></label>
-          <select id="ex-series" aria-label="Reihe" value={seriesId} disabled={!subjectId}
+          <select id="ex-series" aria-label="Reihe" value={seriesId} disabled={!subjectId && !seriesId}
             onChange={(e) => setFilter({ seriesId: e.target.value ? Number(e.target.value) : "", seriesUnitId: "" })}>
             <option value="">– alle –</option>
             {series.data?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}

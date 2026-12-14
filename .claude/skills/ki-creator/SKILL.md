@@ -75,6 +75,15 @@ Server-Vorgaben, übersteuerbar mit `--points`, `--goal-threshold`, `--cadence D
 nie setzen. Typischer Weg: `exam`
 oder `create` erzeugt, `assign --tag`/`--exercise-id` hängt es in den laufenden Plan.
 
+`create --type Arithmetic` (B-1552) erzeugt Rechenaufgaben zur Scheitelpunktform mit Rechenweg: Zahlen und Weg vom Modell, Aufgabentext und
+Ergebnis von C#; die letzte Zahl des Rechenwegs muss das Ergebnis sein (sonst Reparatur-Runde, dann Verstoß, nichts angelegt).
+
+`build --exercise-id <id>` (B-703) gibt einer schweren Ziel-Übung bis zu zwei leichtere **Vorstufen** (Stufe 1 und 2, Katalogfelder
+`BuildLevel`/`BuildTargetExerciseId`). `--existing` verknüpft vorhandene eigene Übungen derselben Unit ohne Sprachmodell (Rang:
+Matching < Cloze < Grammar < Translation/Essay, nur leichtere); ohne `--existing` erzeugt das Modell je freier Stufe einen Lückentext
+(nur für Ziele über Cloze, sonst Exit 2). Nur freie Stufen werden gefüllt (nichts frei oder nichts Passendes ⇒ Exit 3, eine
+gescheiterte Stufe ⇒ Exit 1). Der Agent legt nie eine Position an; erst der Vater schaltet die Stufung an der Position ein.
+
 Bei `plan` zählt `--per-type` **Übungen** je Typ (je eine Position), nicht Aufgaben – die kommen wie bei
 `create` aus `--count`. `--child` ist dort Pflicht, und der erzeugte Lehrplan ist **inaktiv**: der Vater
 sichtet ihn unter `/vater/plaene` und schaltet ihn selbst scharf, damit ungeprüfter KI-Inhalt nicht über

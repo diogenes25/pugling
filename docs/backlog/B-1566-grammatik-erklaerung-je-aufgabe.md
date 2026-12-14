@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/training, rolle/student]
+tags: [typ/story, status/in-arbeit, bereich/training, rolle/student]
 aliases: []
-status: idee
+status: in-arbeit
 prio: P2
 art: Wunsch
 groesse: ""
@@ -10,7 +10,7 @@ migration: ""
 vertragsbruch: ""
 quelle: "Friedrich-Testdurchlauf 2026-12-08 (Kopie der DB, API-Seite)"
 unverifiziert: true
-wartet_auf: "B-1561 abgenommen (Hilfe-Leiter mit Regelhinweisen und Satz-Erklärungen live, Probe an der Arcade)"
+wartet_auf: "Spur E (Sohn-Anzeige) und Abnahme von B-1561"
 grund: ""
 ersetzt_durch: []
 ---
@@ -25,3 +25,4 @@ Bei Pos. 216 (me/te/nous/vous) zeigen drei verschiedene Aufgaben dieselbe Regelz
 - **2026-12-12** — zurückgestellt im Auftrag des Nutzers (Delegation vom 2026-12-12, siehe B-1564): erst nach der Abnahme von
   [B-1561](B-1561-hilfe-leiter-fuer-jede-aufgabe.md) gegen das prüfen, was Friedrich dann tatsächlich sieht – vorher entschiede das
   Grillen gegen einen Stand, den das Kind nie gesehen hat.
+- **2026-12-14** — Nachtlauf 2/D (Sonnet), Freigabe des Nutzers (Autonomer Modus), Entscheidung nach Empfehlung des Agenten: **Creator-Seite gebaut**. Grammatik: der Prompt verlangt je Aufgabe einen Hinweis zu genau diesem Fall, und dieselbe Regelzeile unter zwei Aufgaben ist ein Regelverstoß (Reparatur-Runde, `GrammarStrategy`) – das ist Friedrichs Pos. 216. Übersetzung: optionale Erklärung je Satz (`TranslationDraftItem.Explanation` → `TranslationItem.Explanation`). Bestandstest `Uebersetzung_und_Grammatik_entstehen_ebenfalls_selbstgetestet` pinnte zwei gleiche Hinweise und wurde angepasst (zählt 1, Fünfer-Zähler 2). Proben siehe B-1565. Offen: Sohn-Anzeige (Spur E), bestehende Übungen bleiben, bis sie neu erzeugt werden.

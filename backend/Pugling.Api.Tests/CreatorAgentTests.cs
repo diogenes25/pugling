@@ -2997,7 +2997,7 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
             {"title":"Simple Present","instruction":"Setze das Verb in die richtige Form.","tasks":[
               {"prompt":"He ___ (to feed) the horse.","answer":"feeds","ruleHint":"3. Person Singular: -s"},
               {"prompt":"They ___ (to clean) the stable.","answer":"clean","ruleHint":"Plural ohne -s"},
-              {"prompt":"She ___ (to ride) every day.","answer":"rides","ruleHint":"3. Person Singular: -s"}]}
+              {"prompt":"She ___ (to ride) every day.","answer":"rides","ruleHint":"he/she/it: Endung -s am Verb"}]}
             """;
         var (pipeline, creator, _) = BuildAgent(translation, grammar);
         var (subjectId, seriesId, seriesUnitId) = await FreshUnitAsync(creator, "Weitere Typen");

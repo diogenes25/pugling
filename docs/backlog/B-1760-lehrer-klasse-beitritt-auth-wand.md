@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/ausformuliert, bereich/auth, bereich/backend, rolle/creator, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/auth, bereich/backend, rolle/creator, rolle/supervisor]
 aliases: [Lehrer-Klasse, Beitrittscode, Klassen-Mitgliedschaft]
-status: ausformuliert
+status: abgenommen
 prio: P3
 art: Wunsch
 groesse: ""
@@ -66,6 +66,10 @@ unverändert und bekommt keine Ausnahme.
 - **Freigabe:** Die Freigabe des Nutzers (Autonomer Modus) vom 2026-11-05 steht in B-09; sie gilt nach Freigabe 9 nur
   für die Story, in der sie steht. Ob sie für diesen Teil gilt, entscheidet der Nutzer.
 
+6. **Beitrittscode: 8 Zeichen aus 32 (ohne 0/O/1/I), zufällig, unique, ohne Ablauf; der Lehrer kann einen neuen ausstellen (`POST creator/classes/{id}/join-code`), der alte wird sofort ungültig, Mitglieder bleiben.** Die Einlöse-Route trägt die Login-Bremse; ein unbekannter Code antwortet 404 wie jeder falsche. Begründung: 32^8 ≈ 10^12 plus Bremse macht Raten aussichtslos, Ablauf würde Eltern bestrafen, die den Code später brauchen. Kosten: ein weitergegebener Code gilt, bis der Lehrer ihn erneuert. Verworfen: Ablaufdatum, Einmal-Code je Kind.
+7. **Der Lehrer sieht je Klasse nur die Mitgliederzahl, keine Liste.** Namen (Aliasse) kommen erst mit dem Auftrag (B-1761 Entscheidung 7). Begründung: konservativ beim Datenschutz; die Zahl genügt, um zu sehen, dass der Code ankam. Kosten: der Lehrer prüft nicht, ob ein bestimmtes Kind schon beigetreten ist, bis ein Auftrag da ist. Verworfen: Mitgliederliste mit Aliassen.
+8. **Der Vater gibt beim Beitritt einen Alias an (Pflicht, höchstens 40 Zeichen) – das ist der einzige Name, den der Lehrer je für das Kind sieht.** Die Mitgliedschaft ist zugleich der Einwilligungs-Datensatz (wer beigetreten ist, wann). Begründung: der Vater entscheidet, wie viel vom Kindernamen die Familie verlässt. Kosten: ein zusätzliches Feld beim Beitritt. Verworfen: Vorname des Kindes automatisch.
+
 ## Akzeptanzkriterien
 
 Aus B-09 AK 1, 2, 6, 7 (Entwurf, final mit `gegrillt`):
@@ -85,3 +89,4 @@ Aus B-09 AK 1, 2, 6, 7 (Entwurf, final mit `gegrillt`):
   offene Punkte neu benannt. Nichts gebaut.
 - **2026-12-12** — nicht gegrillt; im Dialog zurückgestellt (P3, kein Lehrer-Konto wartet darauf, B-1761 trägt vier
   voneinander abhängige Punkte). Vorrang hatten B-1204 und B-1564.
+- **2026-12-14** — Nachtlauf 2/D (Sonnet): ausformuliert, gegrillt (Entscheidungen 6–8, Freigabe des Nutzers, Autonomer Modus, nach Empfehlung), geschätzt (M, backend, **Migration `LehrerKlassen`**, kein Vertragsbruch, additiv) und gebaut. Neu: `TeacherClass`, `ClassMembership`, `ClassesController` (4 Routen), `ClassMembershipsController` (3 Routen), `ApiErrors.AlreadyInClass`. `LehrerKlassenTests` 8/8. Rote Proben: Code-Normalisierung, Eigentumsfilter am Beitritt und Lehrer-Filter der Liste je entfernt → erwartet 3 rot, gemessen 3. Vorhergesagte Pflichtzeilen ohne Zählung: `SchemaGuardTests` (3 FK-Zeilen), `EndpointCoverageGuard.FullRunTouchedActions` 374→381 (+7 Routen). Review (pugling-reviewer): 🟡 paralleler Beitritt lief auf den Unique-Index (500) → gefangen, 409 `already_in_class` (zählt 1); 🟢 `JoinedByAdultId` ohne FK (bewusst: Momentaufnahme wie `SupervisorId` am Kauf), 429-Test fehlt (Limiter in der Suite aus), kein Deckel je Klasse. Rollengang-Ersatz (kein Frontend in diesem Teil, Entscheidung 5): die Tests laufen über die echte HTTP-Schicht mit Lehrer-, Vater- und Fremd-Vater-Token.

@@ -53,11 +53,21 @@ alles lesen, dann schreiben; Dubletten prüft der Agent, weil der Server sie ann
 bricht ab (Exit 1), nichts Neues ist Exit 3 (2 bleibt „falsch aufgerufen“), ein Tag über dem Lesefenster bricht vor
 dem Schreiben ab.
 
+`--type Arithmetic` (B-1552) schreibt Rechenaufgaben in **einer** Form, der Scheitelpunktform `f(x) = a(x − d)² + e` (`VertexForm`): das Modell
+liefert Frageart (VertexX/VertexY/ValueAt/Root), die Zahlen und den Rechenweg; **Aufgabentext und Ergebnis baut und rechnet C#**
+(Zahl ohne eindeutiges Ergebnis = Regelverstoß), und die letzte Zahl des Rechenwegs muss das Ergebnis sein. Zwischenschritte
+prüft niemand – das Modell schreibt sie, der Creator liest sie gegen. Eine zweite Form = ein neuer Fall in `VertexForm`.
+
 `build` (B-703) gibt einer Ziel-Übung leichtere Vorstufen (Aufbau-Weg, `BuildLevel` 1–2): `--existing` verknüpft vorhandene Übungen
 derselben Unit **ohne Sprachmodell** (Rangfolge Matching < Cloze < Grammar < Translation/Essay, nur Übungen mit Schreibrecht, nie Vokabellisten
 – ein PUT ersetzt deren Config), sonst entsteht je freier Stufe ein Lückentext über die gewöhnliche Pipeline (Verknüpfung im selben POST).
 Nur **freie** Stufen werden gefüllt, nie eine zweite Vorstufe auf eine belegte (der Server spielt die kleinste Id, die Dublette bliebe unsichtbar);
 nichts frei = Exit 3. Das Verb legt nie Position oder Plan an – Pflicht wird eine Vorstufe erst, wenn der Vater die Stufung einschaltet.
+
+`build` (B-703) gibt einer Ziel-Übung leichtere **Vorstufen** (`BuildPlanner`): nur freie Stufen 1 und 2, nie eine zweite auf eine
+belegte (der Server spielt die kleinste Id, eine Dublette bliebe unsichtbar). `--existing` verknüpft eigene Übungen derselben Unit
+ohne Modell nach der Rangfolge `Rank` (Absicht, keine gemessene Schwierigkeit); ohne `--existing` schreibt das Modell je Stufe einen
+Cloze durch die gewöhnliche Pipeline (C# prüft, B-460) – Ziele, die nicht über Cloze stehen, sind eine Fehlbedienung. Nie Position, nie Plan.
 
 `create --mode weakness` und `summary` (B-739) sind die Nachtläufe: der `WeaknessRun` legt aus den schwachen Wörtern **eine**
 Katalog-Übung je Kind und Tag an, markiert mit dem kind-skopierten Tag „Förderung JJJJ-MM-TT“ (zugleich Idempotenz-Schlüssel) –

@@ -27,3 +27,4 @@ trägt. Bis dahin lässt sich eine Auswahl über Lückentext oder Leseverständn
 ## Verlauf
 
 - **2026-11-16** — angelegt aus B-599, Entscheidung 9.
+- **2026-12-14** — Nachtlauf 2/D (Sonnet): nachgeprüft, nicht gebaut. Berührt das Stufen-Gerüst von `Grammar`/`Translation` im Server-Manifest und die Sohn-Oberfläche (Eingabearten) – Spur E; die Frage nach den Ablenkern einer Regelaufgabe ist offen (eigene je Aufgabe wie beim Leseverständnis oder abgeleitet).

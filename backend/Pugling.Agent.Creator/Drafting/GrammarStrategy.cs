@@ -29,7 +29,8 @@ public sealed class GrammarStrategy(IChatClient chat, CreatorApi creator,
         Entwirf eine Grammatikübung zu {briefing.SourceLang}. 'instruction' ist die deutsche
         Arbeitsanweisung für das ganze Blatt. Jede Aufgabe hat in 'prompt' den Ausgangssatz bzw. die
         Aufgabenstellung, in 'answer' die einzig richtige Lösung (nur das, was das Kind schreiben soll)
-        und in 'ruleHint' einen kurzen deutschen Hinweis auf die zugrunde liegende Regel.
+        und in 'ruleHint' einen kurzen deutschen Hinweis, der genau diesen Fall erklärt (warum diese Form hier
+        richtig ist) – nicht dieselbe Regelzeile für mehrere Aufgaben.
         Die Lösung ist eindeutig – keine Aufgabe, bei der mehrere Formen richtig wären. Die Lösung steht nie schon
         im Aufgabentext; Grundform oder Auswahl (some/any) gehören in runde Klammern: "There isn't ___ milk. (some/any)".
         """;
@@ -49,6 +50,8 @@ public sealed class GrammarStrategy(IChatClient chat, CreatorApi creator,
         DraftRules.NotBlank(violations, draft.Instruction, "Die Arbeitsanweisung");
         DraftRules.Count(violations, tasks.Count, request);
         DraftRules.NoDuplicates(violations, tasks.Select(t => t?.Prompt), "Aufgabenstellungen");
+        // B-1566: the same rule line under several tasks explains none of them - each hint has to name its own case.
+        DraftRules.NoDuplicates(violations, tasks.Select(t => t?.RuleHint), "Regelhinweise (jede Aufgabe braucht ihren eigenen Fall)");
         DraftRules.CoversRequiredWords(violations, briefing,
             tasks.Select(t => $"{t?.Prompt} {t?.Answer}"), exact: false, slotFree: true);
 
