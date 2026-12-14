@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee]
+tags: [typ/story, status/verworfen]
 aliases: []
-status: idee
+status: verworfen
 prio: P3
 art: Frage
 groesse: ""
@@ -10,7 +10,7 @@ migration: ""
 vertragsbruch: ""
 quelle: "Rückmeldungen von Theodor an Karten (ExerciseFeedbacks Id 4 und 5, 2026-11-21) und Chat mit dem Vater, 2026-11-21"
 unverifiziert: true
-grund: ""
+grund: "Entscheidung 2026-12-14: B-422 gilt unverändert, die Karte zeigt „Falsch geschrieben“ bereits"
 ersetzt_durch: []
 ---
 
@@ -27,3 +27,13 @@ trägt seine Meldung eine neue Entscheidung (etwa nur im Üben, nie im Test)?
 
 Offen, bevor die Story ausformuliert wird: ob die Karte „Falsch geschrieben“ schon zeigt (`AnswerGrader.IsMisspelled`),
 und ob Theodor die Kennzeichnung sieht oder nur den Fehlerkasten.
+- **2026-12-14** — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Nachtlauf 2/E).
+
+  ## Entscheidungen
+
+  1. **B-422 gilt für Theodor unverändert: ein Beinahe-Treffer bleibt im Üben falsch und wird als „Falsch geschrieben“ benannt.**
+     *Begründung:* die Schule wertet ihn als Fehler, und ein Üben, das Theodors Tippfehler verschweigt, bereitet ihn auf den Test nicht vor.
+     *Nachprüfung am Code:* das Blatt zeigt „Falsch geschrieben“ samt Lösung (`SohnPractice.test.tsx:668`, `de.ts:801`) – er sieht die
+     Kennzeichnung, nicht nur den Fehlerkasten. Seine „zu streng“-Meldung ist damit beantwortet.
+  2. **Keine Sonderregel für Theodor und keine Milderung nur im Üben.** *Kosten:* er meldet weiter einzelne Tippfehler; der Vater
+     beantwortet sie über die Rückmeldungen („berechtigt“ nur bei falscher Wertung im Test).

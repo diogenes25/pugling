@@ -533,6 +533,25 @@ public class ExerciseFeedbackTests(PuglingWebAppFactory factory) : IClassFixture
     }
 
     /// <summary>
+    /// B-970: "justified" on an answer the test graded right is refused (409 <c>feedback_without_test_answer</c>): nothing is
+    /// recalculated, and the entry would become final with a child notice that says it was. Done and rejected stay possible.
+    /// Red when the check reads only <c>TestItemResultId</c> (the justified judgement is accepted and the entry final).
+    /// </summary>
+    [Fact]
+    public async Task Berechtigt_an_richtig_gewerteter_Testantwort_wird_abgelehnt()
+    {
+        var k = await KidAsync();
+        var attempt = await TakeTestAsync(k, "hello", "goodbye");
+        Assert.True(ResultOf(attempt, 0).WasCorrect);
+        var right = FirstId(await ReportAsync(k, "TooHard", 0));
+
+        await AssertProblemAsync(await JudgeAsync(k.Father, right, "Done", "Justified"), HttpStatusCode.Conflict,
+            "feedback_without_test_answer");
+        var rejected = await OkJsonAsync(await JudgeAsync(k.Father, right, "Done", "Rejected"));
+        Assert.Equal("Rejected", rejected.GetProperty("outcome").GetString());
+    }
+
+    /// <summary>
     /// B-767 AK 3: only a supervisor of the child judges; a foreign supervisor gets 404 like an unknown id, the child 403
     /// from the role wall - and neither changes the row. Red if the role or ownership check is missing.
     /// </summary>

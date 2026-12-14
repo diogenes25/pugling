@@ -63,7 +63,7 @@ public class FeedbackController(PuglingDbContext db, ExerciseFeedbackService fee
         if (!Enum.IsDefined(dto.Status)) return this.ProblemWithCode(ApiErrors.ValidationError, "Unknown status.");
         if (dto.Outcome is { } outcome && !Enum.IsDefined(outcome))
             return this.ProblemWithCode(ApiErrors.ValidationError, "Unknown outcome.");
-        var entry = await db.ExerciseFeedbacks.FirstOrDefaultAsync(f => f.Id == feedbackId, ct);
+        var entry = await db.ExerciseFeedbacks.Include(f => f.TestItemResult).FirstOrDefaultAsync(f => f.Id == feedbackId, ct);
         // Somebody else's child answers like an unknown id: the response must not tell which ids exist.
         if (entry is null || !await access.SupervisorOwnsChildAsync(User, entry.ChildId, ct))
             return this.ProblemWithCode(ApiErrors.NotFound, "Feedback not found.");

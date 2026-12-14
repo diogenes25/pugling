@@ -278,6 +278,11 @@ public class ExerciseFeedbackService(PuglingDbContext db, PositionPlayService pl
         if (outcome == FeedbackOutcome.Justified && entry.TestItemResultId is null)
             return (ApiErrors.FeedbackWithoutTestAnswer,
                 "This feedback refers to no test answer, so there is nothing to correct; mark it done or rejected.");
+        // B-970: an answer the test graded right has nothing to recalculate - "justified" would only make the entry final and tell
+        // the child a test was recalculated. The caller loads TestItemResult for this check.
+        if (outcome == FeedbackOutcome.Justified && entry.TestItemResult is { WasCorrect: true })
+            return (ApiErrors.FeedbackWithoutTestAnswer,
+                "The test graded this answer right, so there is nothing to correct; mark it done or rejected.");
         return null;
     }
 
