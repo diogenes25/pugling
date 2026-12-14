@@ -26,3 +26,4 @@ Box); das Turmspiel allein hat zehn schreibende Endpunkte.
 ## Verlauf
 
 - **2026-12-02** — angelegt als Folge-Story von B-1442 (Entscheidung 5); wartet auf dessen Mechanik.
+- **2026-12-14** — Nachtlauf 2/C: **nicht angefasst.** Zehn schreibende Turmspiel-Endpunkte plus Mischrunde, Extra-Training und Tagesbox, je mit eigenen Buchungen (Gems, Truhen, Turm-Fortschritt, Box), sind mehr als diese Spur trägt; ohne Handy-Gegenprobe des Turmspiels wäre die Abnahme blind. Empfehlung für das Grillen: Mischrunde und Extra-Training zuerst (gleiche Mechanik wie die Pflichtübung), Turmspiel und Tagesbox als eigene Stories.
