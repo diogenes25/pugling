@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/gamification, rolle/student, rolle/supervisor]
+tags: [typ/story, status/in-arbeit, bereich/gamification, rolle/student, rolle/supervisor]
 aliases: [Lernzeit-Timer, aktive Minuten]
-status: geschaetzt
+status: in-arbeit
 prio: P2
 art: Wunsch
 groesse: M
@@ -112,3 +112,4 @@ Delegation des Nutzers im Dialog am 2026-12-12 (wörtlich in [B-1564](B-1564-lue
   nachgeprüft), B-1549 hierher zusammengelegt; gegrillt **im Auftrag des Nutzers** (Delegation vom 2026-12-12): Entscheidungen 1–6,
   AK final.
 - **2026-12-12** — geschätzt: M, beides, keine Migration, kein Vertragsbruch.
+- **2026-12-14** — Nachtlauf 3/B ([Protokoll](../pm-sitzung-2026-12-14-b3.md)): Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Entscheidungen 1–6 stehen). Server gebaut: Lernzeit je Runde aus den `ReviewEvent`-Zeitstempeln (Lücke Start→erste Antwort und Antwort→Antwort, je 60 s gedeckelt; Quelle ist `ReviewEvent`, nicht `ItemReviewEvent`: es trägt die Runde und gilt für jeden Übungstyp, die Tests bleiben bei `TestSeconds`, weil eine Abgabe alle Antworten mit einem Zeitstempel schreibt). `DailyEvaluationService.LearnTimeAsync` liefert Kind und Vater dieselbe Zahl (`TodayResponse.learnedSeconds/learnedCorrect`, `practicedSeconds`). Oberfläche: Karte „Lernzeit heute“ in `SohnHome`, Lernzeit + Tempo in der Vater-Auswertung. Rote Probe (Deckel entfernt): erwartet 90, gemessen 630 und 230. **Nicht gebaut:** die mitlaufende Uhr im Üben (`SohnPractice.tsx`, Revier der Üben-Spur dieser Nacht), die Lernzeit im Kind-Hub und der Rollengang (E2E-Fall „Pause gedeckelt“). Kosten, die in Kauf genommen sind: ältere gespeicherte Tage behalten ihre Heartbeat-Zahl (Hinweis im Vertrag); eine Übung ohne Inhalte zählt Lernzeit nur über ihre Antworten; `MinutesPracticed` der Missionen bleibt am Heartbeat (andere Fläche, nicht angefasst).

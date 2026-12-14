@@ -114,6 +114,19 @@ public class HomeworkStoffTests(PuglingWebAppFactory factory) : IClassFixture<Pu
         var other = await SetupAsync();
         Assert.False((await s.Father.PutAsJsonAsync(url, new { seriesUnitId = other.UnitId })).IsSuccessStatusCode);
 
+        // The child itself (a student token) may not confirm stuff.
+        var child = await TestApi.ChildAsync(factory);
+        Assert.Equal(HttpStatusCode.Forbidden, (await child.PutAsJsonAsync(url, new { seriesUnitId = s.UnitId })).StatusCode);
+        // A unit of this child's book in another subject is no stuff of an English homework.
+        var otherSubject = await TestApi.IdAsync(await s.Father.PostAsJsonAsync("/api/v1/creator/subjects", new { name = TestApi.UniqueName("Latein-Stoff") }));
+        var (latinSeries, latinUnit) = await TestApi.CreateSeriesAndUnitAsync(s.Father, otherSubject, "Unit 1");
+        (await s.Father.PostAsJsonAsync($"/api/v1/supervisor/children/{s.ChildId}/textbooks", new
+        {
+            title = TestApi.UniqueName("Buch"), subjectName = (string?)null, subjectId = otherSubject, grade = (int?)null, publisher = (string?)null,
+            isbn = (string?)null, currentChapter = (string?)null, seriesId = latinSeries, currentUnitId = latinUnit,
+        })).EnsureSuccessStatusCode();
+        Assert.False((await s.Father.PutAsJsonAsync(url, new { seriesUnitId = latinUnit })).IsSuccessStatusCode);
+
         var whole = await JsonAsync(await s.Father.PutAsJsonAsync(url, new { seriesUnitId = s.UnitId }));
         Assert.Equal(JsonValueKind.Null, whole.GetProperty("stoff").GetProperty("wordFrom").ValueKind);
 

@@ -36,3 +36,4 @@ Die Auswertung zeigt je Vokabelfach **„x von y Wörtern sicher“** gegen den 
 ## Verlauf
 
 - **2026-12-14** — Nachtlauf 2/B ([Protokoll](../pm-sitzung-2026-12-14-b2.md)): aus [B-1553](B-1553-soll-stand-aus-hausaufgaben-und-unterrichtsstoff.md) geteilt und gegrillt, Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Nicht gebaut: zu groß für diese Nacht, die Teile bauen aufeinander auf (B-3100 → B-3101 → B-3102).
+- **2026-12-14** — Nachtlauf 3/B: nicht begonnen; baut auf die bestätigte Zuordnung aus B-3100, deren Oberfläche noch ohne Setzen von Hand ist. Nächster Schritt: Zähler „x von y“ aus `ClassTestReadinessService` über die bestätigten Wortbereiche.

@@ -448,9 +448,12 @@ public class HomeworkService(PuglingDbContext db, TimeProvider time, LearningDay
         {
             if ((wordFrom == null) != (wordTo == null))
                 return new Outcome(null, ApiErrors.ValidationError, "Send both word numbers or none.");
-            var inBook = await db.SeriesUnits.AsNoTracking().AnyAsync(u => u.Id == seriesUnitId
-                && db.Textbooks.Any(b => b.ChildId == childId && b.SeriesId == u.SeriesId), ct);
-            if (!inBook) return new Outcome(null, ApiErrors.InvalidReference, "The unit is not part of a book of this child.");
+            // The same rule as the suggestion: a main-book unit of a book of this child in the homework's subject (any subject
+            // when the homework has none), so a Latin unit never counts as English stuff.
+            var subjectId = row.SubjectId;
+            var inBook = await db.SeriesUnits.AsNoTracking().AnyAsync(u => u.Id == seriesUnitId && u.BookType == BookType.Textbook
+                && db.Textbooks.Any(b => b.ChildId == childId && b.SeriesId == u.SeriesId && (subjectId == null || b.SubjectId == subjectId)), ct);
+            if (!inBook) return new Outcome(null, ApiErrors.InvalidReference, "The unit is not part of a book of this child in the homework's subject.");
             if (wordFrom is { } from && wordTo is { } to)
             {
                 var count = await stoff.WordCountAsync(seriesUnitId.Value, ct);

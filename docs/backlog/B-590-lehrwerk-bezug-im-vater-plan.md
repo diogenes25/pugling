@@ -25,3 +25,4 @@ aktuellen Stoff der Schule gehören.
 
 - **2026-11-16** — angelegt als Folge aus der Verfeinerung von B-588 (dort Stakeholder-Entscheidungen 7–8).
 - **2026-12-14** — Nachtlauf 2/D (Sonnet): nachgeprüft, nicht gebaut. Der Lehrwerk-Bezug im Vater-Plan ist Frontend der Vater-Ebene (nicht Creator); „schon durchgenommen“ braucht eine Produktentscheidung zum Stand des Kindes (`CurrentUnitId`).
+- **2026-12-14** — Nachtlauf 3/B: nachgeprüft, bleibt `idee`: „schon durchgenommen“ meint `Textbook.CurrentUnitId` – das sagt, wo das Kind **steht**, nicht, was die Schule **schon behandelt hat** (die Reihenfolge der Einheiten ist je Buch eine Annahme). Erst wenn die bestätigten Hausaufgaben-Stoffe (B-3100) vorliegen, gibt es eine belegte Grundlage dafür.

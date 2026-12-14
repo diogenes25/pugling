@@ -58,3 +58,4 @@ fällt. Ob für Theodor und Friedrich der Stichtag schon gelaufen ist, steht im 
   Zähler 0). Rote Proben (Debug): B1 Stichtag schreibt 0 → erwartet rot, gemessen rot (`Expected (50, 1, 50) / Actual (0, 1, 0)`);
   B2 Rechnung addiert den Übertrag nicht → erwartet rot, gemessen rot (`Actual (0, 1, 50)`). Kind-Hub: Vitest-Fall „nennt die vor dem
   Stichtag mitgenommenen XP“, Probe (Zweig entfernt) rot. Migration an der Kette verlängert, keine Altzeile berührt (Spalte `INTEGER NOT NULL DEFAULT 0`).
+- **2026-12-14** — Nachtlauf 3/B: Stand nachgeprüft: Bau dc4ebaa7 liegt auf diesem Branch (`git merge-base --is-ancestor`). Offen bleibt nur der Rollengang im Browser (Stichtag-Lauf mit Kind-Hub „XP aus der Zeit vor dem Stichtag“).

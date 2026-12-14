@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/gegrillt, bereich/lernen, bereich/hausaufgaben, rolle/supervisor]
+tags: [typ/story, status/in-arbeit, bereich/lernen, bereich/hausaufgaben, rolle/supervisor]
 aliases: [Hausaufgabe-zu-Unit-Zuordnung]
-status: gegrillt
+status: in-arbeit
 prio: P2
 art: Wunsch
 groesse: L
@@ -37,3 +37,4 @@ Eine Hausaufgabe (`Homework`, nur Freitext) bekommt eine **bestätigte Zuordnung
 ## Verlauf
 
 - **2026-12-14** — Nachtlauf 2/B ([Protokoll](../pm-sitzung-2026-12-14-b2.md)): aus [B-1553](B-1553-soll-stand-aus-hausaufgaben-und-unterrichtsstoff.md) geteilt und gegrillt, Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Nicht gebaut: zu groß für diese Nacht, die Teile bauen aufeinander auf (B-3100 → B-3101 → B-3102).
+- **2026-12-14** — Nachtlauf 3/B: Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Server gebaut, Migration `HomeworkStoff` (3 nullable Spalten + FK SetNull, an einer Kopie geprobt: 12 Hausaufgaben unverändert). Entscheidung 6 (neu): Der Vorschlag wird beim Lesen aus dem Text gerechnet und **nicht** gespeichert – er gilt damit auch rückwirkend (Entscheidung 4) ohne Nachlauf; gespeichert wird nur die Bestätigung. Entscheidung 7 (neu): „S. n“ ist nicht gebaut – eine Unit kennt keine Seitenbereiche, es gäbe nichts zu vergleichen; ein Fehlgriff darauf wäre ein Raten. Eine Unit ist nur dann gemeint, wenn genau eine Unit des Buchs der Fächer-Hausaufgabe die Nummer trägt (Band des Buchs berücksichtigt), sonst kein Vorschlag. Rote Proben: Bereichsgrenze gelockert und Mehrdeutigkeit entfernt → 2 von 10 Fällen fallen (erwartet `Null`, gemessen `Object`); UI-Probe (Bereich verworfen) → 1 von 21 fällt. Oberfläche: Vorschlag „Übernehmen“ und „Entfernen“ in der Hausaufgabenliste des Vaters. **Offen:** das Setzen von Hand mit freier Unit-Auswahl (die API kann es, die Oberfläche noch nicht), der Rollengang; B-3101 und B-3102 bauen darauf auf und sind nicht begonnen.

@@ -17,4 +17,12 @@ describe("Karte „Lernzeit heute“ (B-781)", () => {
     expect(screen.getByText("noch keine Antwort")).toBeTruthy();
     expect(screen.queryByText(/richtig je Minute/)).toBeNull();
   });
+
+  it("zählt unter einer Minute als 1 min und nennt noch kein Tempo", () => {
+    // Rot, wenn die Karte für 20 s „noch keine Antwort“ sagt (Umbau auf `lernMinuten(...) > 0` kippt es nicht, `sekunden > 0` zu `>= 60` schon)
+    // oder ein Tempo aus 20 s ausweist.
+    render(<LernzeitKarte sekunden={20} richtig={5} />);
+    expect(screen.getByText("1 min")).toBeTruthy();
+    expect(screen.queryByText(/richtig je Minute/)).toBeNull();
+  });
 });
