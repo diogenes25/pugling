@@ -707,11 +707,14 @@ public class TowerUpgradeTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         Assert.Contains("tower_game_run_closed", await late.Content.ReadAsStringAsync());
     }
 
-    [Fact]
-    public async Task Buchstaben_FuerEinNichtMischbaresWort_WerdenAbgelehnt()
+    // B-992: the second row is a word-list entry with a slot word - plain letters, yet no scramble (its boxes fix the slot).
+    [Theory]
+    [InlineData("ice-cream{0}")]
+    [InlineData("marcher{0} sur qc")]
+    public async Task Buchstaben_FuerEinNichtMischbaresWort_WerdenAbgelehnt(string frontFormat)
     {
         ResetTowerGame();
-        (string Front, string Back)[] hyphen = [.. Enumerable.Range(1, 5).Select(i => ($"ice-cream{i}", $"Eis{i}"))];
+        (string Front, string Back)[] hyphen = [.. Enumerable.Range(1, 5).Select(i => (string.Format(frontFormat, i), $"Eis{i}"))];
         var father = await TestApi.AdultAsync(factory);
         var exerciseId = await TestApi.CreateVocabExerciseAsync(father, hyphen);
         var (_, positionId) = TestApi.SeedLeitnerPosition(factory, exerciseId, stage: 1);

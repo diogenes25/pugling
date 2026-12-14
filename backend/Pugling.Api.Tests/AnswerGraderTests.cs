@@ -151,6 +151,11 @@ public class AnswerGraderTests
     [Theory]
     [InlineData("(to) turn to sb.", "turn to smth")]
     [InlineData("(to) turn sth. up/down", "turn smb up/down")]
+    // B-1152: the same for the French and German slots. Red when the mask knows only sb/sth ("sur qn" is one letter off
+    // "sur qc" and would read as a slip, as does "jdn" for "jdm" or "etw" for "jdn" in the German rows).
+    [InlineData("marcher sur qc", "marcher sur qn")]
+    [InlineData("jdm. helfen", "jdn. helfen")]
+    [InlineData("jdm. helfen", "etw. helfen")]
     public void Falsche_Platzhalter_Art_Ist_Nicht_Falsch_Geschrieben(string entry, string given)
     {
         var item = Entry(entry);

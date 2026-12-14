@@ -1801,6 +1801,9 @@ namespace Pugling.Api.Data.Migrations
                     b.Property<int?>("ItemId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("PartlyRight")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int?>("PlanPositionId")
                         .HasColumnType("INTEGER");
 

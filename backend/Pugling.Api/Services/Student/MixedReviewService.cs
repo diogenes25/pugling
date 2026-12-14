@@ -263,7 +263,7 @@ public class MixedReviewService(PuglingDbContext db, PositionProgressService pro
                 : null;
             if (await itemProgress.RecordAsync(childId, card.ExerciseId, asked,
                 verdict.WasCorrect, cardStage, card.GivenAnswer, ItemReviewSource.Practice, pos.Id, today,
-                countsForMastery: verified, accentSlip: accentSlip, errorKind, ct) is { } jump)
+                countsForMastery: verified, accentSlip: accentSlip, errorKind, ct, partlyRight: partly) is { } jump)
                 knowledge[card.Id] = jump;
 
             // Decision 5: a hit pays only when it leaves the card due in the future - with intervals of 0 days it would

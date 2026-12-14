@@ -108,6 +108,12 @@ public class ItemReviewEvent
     /// </summary>
     public bool AccentSlip { get; set; }
     /// <summary>
+    /// The wrong answer of a card of several fields had at least half of its parts right and counted half in practice (B-625,
+    /// B-1493). Kept apart from <see cref="AccentSlip"/> because the accent report counts that flag; the word's grade reads
+    /// both as a half miss.
+    /// </summary>
+    public bool PartlyRight { get; set; }
+    /// <summary>
     /// Why the typed answer was wrong, fixed at the answer (B-732); <c>null</c> for a right answer, a pick, a
     /// self-assessment, a test question never answered (cursor not reached, left out of a bulk submission) and every
     /// answer recorded before the column existed. A typed empty answer is a wrong word, not null.

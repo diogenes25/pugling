@@ -63,3 +63,5 @@ Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung 
   `climbs` ohne Token-Münze). Test `Getippte_Antwort_Am_Einfuehrungstag_Steigt_In_Die_Box_Und_Zahlt_Nichts`; rote Probe (Bedingung im
   `scored` entfernt): 1/16 `RechenwegTests` rot. Breiter Lauf Arithmetic/AufbauStufe/Erstbegegnung/Practice/Review/Scoring/
   Einführung/LearnCard 235/235 grün. Keine Migration.
+
+- **2026-12-14** — Merge: Nachtlauf 2/E hatte B-1560 parallel mit anderer Regel gebaut (`copiesIntroduction`, ReviewCount 1); verworfen zugunsten der Fassung aus 2/F (`typedAfterIntroduction`, ReviewCount 0, deckt auch die falsche Antwort).

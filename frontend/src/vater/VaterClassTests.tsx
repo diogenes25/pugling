@@ -12,7 +12,7 @@ import type {
   KlassenarbeitPractice, KlassenarbeitRepeat, KlassenarbeitResponse, KlassenarbeitStatus, Paged, SubjectResponse,
 } from "../lib/types";
 import { PAGE_SIZE, Pager, TruncationHint } from "../components/ListControls";
-import { formatDate } from "../lib/datum";
+import { formatDate, heuteImLerntag } from "../lib/datum";
 import { NICHT_ZUWEISBAR_GRUND } from "./wizardSearch";
 import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 
@@ -190,7 +190,8 @@ export function abstandText(abstand: number): string {
  * Die Prognose-Spalte. Hat das Kind die Arbeit geprobt (B-1752), steht die Note seiner Probeklausur vom jüngsten Probetag
  * – gemessen statt geschätzt, darum ersetzt sie die Stufe; dazu, aus wie vielen Probetagen sie stammt. Sonst die Stufe,
  * die die App am Klausurtag für das Fach festgehalten hat (B-746). Sobald die Note steht, wie weit sie von der Vorhersage
- * abweicht. Ohne beides steht „keine Prognose“, nie eine Zahl.
+ * abweicht. Ohne beides steht „keine Prognose“, nie eine Zahl – außer bei einer geplanten Arbeit eines Fachs, deren Tag
+ * noch nicht vorbei ist (Lerntag des Servers, B-980): dort kommt die Stufe erst am Klausurtag, das ist kein Fehler.
  */
 export function PrognoseZelle({ k }: { k: KlassenarbeitResponse }) {
   if (k.probeForecastGrade != null) {
@@ -203,7 +204,10 @@ export function PrognoseZelle({ k }: { k: KlassenarbeitResponse }) {
       </span>
     );
   }
-  if (k.predictedLevel == null) return <span className="muted">keine Prognose</span>;
+  if (k.predictedLevel == null) {
+    const kommtNoch = k.status === "Planned" && k.subjectId != null && k.scheduledDate >= heuteImLerntag();
+    return <span className="muted">{kommtNoch ? "kommt am Klausurtag" : "keine Prognose"}</span>;
+  }
   const abstand = prognoseAbstand(k.grade, k.predictedLevel);
   return (
     <span>

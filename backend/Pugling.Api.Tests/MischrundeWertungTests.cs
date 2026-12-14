@@ -560,6 +560,8 @@ public class MischrundeWertungTests(PuglingWebAppFactory factory) : MischrundeTe
         Assert.False(item.GetProperty("wasCorrect").GetBoolean());
         Assert.True(item.GetProperty("partlyRight").GetBoolean());
         Assert.Equal(0, result.GetProperty("coinsAwarded").GetInt32());
+        // B-1493: the round writes the half to the history like the practice, apart from the accent slip.
+        Assert.True(Read(db => db.ItemReviewEvents.Any(e => e.PlanPositionId == pos && e.PartlyRight && !e.AccentSlip)));
     }
 
     /// <summary>

@@ -305,6 +305,24 @@ describe("Prognose neben der Note (B-746)", () => {
     expect(container.textContent).toBe("keine Prognose");
   });
 
+  // B-980: eine geplante Arbeit eines Fachs, deren Tag noch nicht vorbei ist, sagt „kommt am Klausurtag“ statt „keine Prognose“.
+  // Rot, wenn der Zweig fehlt (es stünde „keine Prognose“), wenn er auch eine Arbeit ohne Fach trifft (die nie eine Prognose
+  // bekommt) oder wenn er eine vergangene Arbeit ohne Schnappschuss trifft (die zu Recht keine hat).
+  it("sagt bei einer kommenden Arbeit „kommt am Klausurtag“, sonst „keine Prognose“", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-14T10:00:00Z"));
+    try {
+      const text = (over: Partial<KlassenarbeitResponse>) => render(<PrognoseZelle k={arbeit({ predictedLevel: null, status: "Planned", ...over })} />).container.textContent;
+      expect(text({ scheduledDate: "2026-12-14" })).toBe("kommt am Klausurtag");
+      expect(text({ scheduledDate: "2026-12-20" })).toBe("kommt am Klausurtag");
+      expect(text({ scheduledDate: "2026-12-13" })).toBe("keine Prognose");
+      expect(text({ scheduledDate: "2026-12-20", subjectId: null })).toBe("keine Prognose");
+      expect(text({ scheduledDate: "2026-12-20", status: "Written" })).toBe("keine Prognose");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   // Schnappschuss ohne Note (Arbeit geschrieben, Note fehlt noch). Rot, wenn eine fehlende Note als 0 gerechnet wird
   // (es stünde „3 besser“).
   it("zeigt vor der Note nur die Stufe", () => {

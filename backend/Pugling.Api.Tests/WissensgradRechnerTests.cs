@@ -158,6 +158,20 @@ public class WissensgradRechnerTests
         Assert.Equal(expected, KnowledgeCalculator.Grade([hit, miss]));
     }
 
+    /// <summary>
+    /// B-1493: a partly right miss of several fields cuts the grade to three quarters like an accent slip, not to half. Red
+    /// when the calculator ignores <c>PartlyRight</c> (50 instead of 75).
+    /// </summary>
+    [Fact]
+    public void Eine_Teilantwort_Kostet_Nur_Ein_Viertel()
+    {
+        var hit = new Answer((int)TestStage.FreeText, ItemReviewSource.Practice, true, true, null, false, Last, BoxBefore: 2);
+        var half = new Answer((int)TestStage.FreeText, ItemReviewSource.Practice, false, true, AnswerErrorKind.WrongWord, false,
+            Last.AddDays(1), BoxBefore: 3, PartlyRight: true);
+
+        Assert.Equal(75, KnowledgeCalculator.Grade([hit, half]));
+    }
+
     /// <summary>A miss before the word is due again loses nothing to the pause: red if the decay started at once.</summary>
     [Fact]
     public void Ein_Fehler_vor_der_Faelligkeit_nimmt_nur_die_Haelfte()

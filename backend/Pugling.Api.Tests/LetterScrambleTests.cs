@@ -54,6 +54,29 @@ public class LetterScrambleTests(PuglingWebAppFactory factory) : IClassFixture<P
         Assert.Equal(scramblable, StageMechanics.IsScramblable(answer));
 
     /// <summary>
+    /// B-992: a word-list entry with a slot word or a bracketed part is no scramble - the vocabulary type hands out no tiles
+    /// and falls back on the letter boxes, whose mask fixes the slot; a plain answer (no entry) and a plain entry still
+    /// scramble. Red when the entry check is gone (tiles "q" and "c" for "marcher sur qc") or when a plain entry stops scrambling.
+    /// </summary>
+    [Theory]
+    [InlineData("marcher sur qc", true, false)]
+    [InlineData("point sth. out", true, false)]
+    [InlineData("(to) point out", true, false)]
+    [InlineData("marcher sur", true, true)]
+    [InlineData("marcher sur qc", false, true)]
+    public void Ein_Eintrag_Mit_Platzhalter_Wird_Nicht_Gemischt(string answer, bool entry, bool tiles)
+    {
+        var type = new Pugling.Api.Exercises.VocabularyExerciseType();
+        var item = new ContentItem(0, "x", answer, [answer], MeaningsSeparable: entry);
+        var stage = (int)TestStage.LetterScramble;
+
+        Assert.Equal(tiles, type.LetterTileSource(item, stage) is not null);
+        // The fallback is the boxes of the entry - the card is never left without a mask.
+        Assert.Equal(!tiles, type.StageFacets(item, stage).AnswerPattern is not null);
+        if (answer == "marcher sur qc" && entry) Assert.Equal("_______ ___ qc", type.StageFacets(item, stage).AnswerPattern);
+    }
+
+    /// <summary>
     /// B-634 AK 1/2: several words are shuffled word by word - word one's tiles first, each word's own letters, none
     /// already spelling its word - and one word is shuffled exactly as before (the first word keeps the seed). Red if
     /// the words are shuffled as one pool or the single word's arrangement changes.
