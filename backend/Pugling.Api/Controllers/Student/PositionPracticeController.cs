@@ -888,6 +888,11 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         var noVerdict = !setMode && !displayOnly && !gaveUp && dto.WasKnown is null && string.IsNullOrEmpty(dto.GivenAnswer)
             && type.IntroductionStageFor(item) is not null
             && prog is { ReviewCount: 0 } && prog.IntroducedAt == session.Day;
+        // B-1560: a typed answer on the day the worked solution introduced the task is no recall yet - the child has just
+        // read the result. It climbs the box, but pays nothing (as the mixed round refuses a card seen today). Read before
+        // the first-contact stamp below, like `noVerdict`; a task whose first contact is the typed card is not affected.
+        var typedAfterIntroduction = typed && !displayOnly && !setMode && type.IntroductionStageFor(item) is { } introStage
+            && type.IsDisplayOnlyStage(introStage) && prog is { ReviewCount: 0 } && prog.IntroducedAt == session.Day;
         // First contact counts as the introduction - otherwise IntroducedAt/DueOn would stand still for purely
         // practice-based learning (due dates, the "new/old" scope). Only the child's own encounter introduces the
         // position's atom (B-433): what the supervisor sees in a preview or catch-up round the child has not seen -
@@ -909,8 +914,8 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         // A self-assessed rung of the ladder (B-476) is a claim, not a check: it is no graded hit and pays only the
         // token coin (B-657, below). It still moves the box, or the card would never reach the rungs where it is checked.
         var scored = prog is not null && (typed || !pos.RequireTypedTest) && due && !alreadyScoredToday && !displayOnly
-            && !selfClaimRung && !noVerdict && !eased;
-        var climbs = selfClaimRung && pos.UseLeitner && prog is not null && due && !alreadyScoredToday && !noVerdict;
+            && !selfClaimRung && !noVerdict && !eased && !typedAfterIntroduction;
+        var climbs = (selfClaimRung || typedAfterIntroduction) && pos.UseLeitner && prog is not null && due && !alreadyScoredToday && !noVerdict;
 
         // Combo/answer time BEFORE adding the new review (EF fixup would otherwise count it in).
         var prevStreak = 0;
@@ -1025,13 +1030,13 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             // The claim moves the box like a review, but it is not one for the score: ReviewCount counts graded reviews
             // only. The new-content points hang on NewBonusPaidAt (B-535), which a claim never sets.
             var reviewCount = prog.ReviewCount;
-            play.ApplyReview(pos, prog, wasCorrect, verified: false, session.Day, now);
+            play.ApplyReview(pos, prog, wasCorrect, verified: typedAfterIntroduction, session.Day, now);
             prog.ReviewCount = reviewCount;
             // B-657: "I knew it" pays a token coin. Bounded like a review: the claim climbs only when due and not yet
             // reviewed today, and ApplyReview has just stamped today. The combo does not grow on a claim. Like a checked
             // hit it pays on a supervisor's catch-up too (B-542: the catch-up records for the child) - unlike the learn
             // card, whose preview by the supervisor introduces nothing and so learns nothing to pay for.
-            if (wasCorrect)
+            if (wasCorrect && !typedAfterIntroduction)
             {
                 var claim = ScoringService.ScoreClaim(ScoreConfigOf(plan, pos, session.Day));
                 db.ChildPointsEntries.Add(new ChildPointsEntry { ChildId = plan.ChildId, Kind = claim.Kind, Amount = claim.Amount, Reason = claim.Reason, CreatedAt = now });

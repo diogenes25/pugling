@@ -182,6 +182,33 @@ public class RechenwegTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
     }
 
     /// <summary>
+    /// B-1560 (decision b): the task whose worked solution introduced it today, typed right in the next round, climbs the box
+    /// but pays nothing - the child has just read the result. A task without a worked solution in the same round pays as
+    /// ever. Red when the same-day answer pays (points on the introduced task) or leaves the box where it was.
+    /// </summary>
+    [Fact]
+    public async Task Getippte_Antwort_Am_Einfuehrungstag_Steigt_In_Die_Box_Und_Zahlt_Nichts()
+    {
+        var s = await SetupAsync();
+        await ReviewAsync(s, await StartAsync(s), 0, givenAnswer: null);
+        var boxAfterIntro = Progress(s.PositionId, 0).Box;
+        Assert.Equal(0, PointsOf(s.PositionId));
+
+        var second = await StartAsync(s);
+        var typed = await ReviewAsync(s, second, 0, "18");
+
+        JsonAssert.True(typed, "wasCorrect");
+        Assert.Equal(0, typed.GetProperty("awarded").GetInt32());
+        Assert.Equal(0, PointsOf(s.PositionId));
+        Assert.True(Progress(s.PositionId, 0).Box > boxAfterIntro);
+        Assert.Equal(0, Progress(s.PositionId, 0).ReviewCount);
+
+        var plain = await ReviewAsync(s, second, 1, "42");
+        JsonAssert.True(plain, "wasCorrect");
+        Assert.True(plain.GetProperty("awarded").GetInt32() > 0);
+    }
+
+    /// <summary>
     /// AK 4: after a wrong typed answer the review carries the worked solution next to the result; a right answer and a
     /// problem without one carry none. Red if the review drops it, hands it out on a hit, or reads it from another atom.
     /// </summary>

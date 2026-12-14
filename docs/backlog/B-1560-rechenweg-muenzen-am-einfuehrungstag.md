@@ -1,10 +1,10 @@
 ---
-tags: [typ/story, status/idee, bereich/lernen, rolle/student, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/lernen, rolle/student, rolle/supervisor]
 aliases: [Rechenweg abtippen am selben Tag]
-status: idee
+status: abgenommen
 prio: P3
 art: Frage
-groesse: ""
+groesse: S
 wo: backend
 migration: nein
 vertragsbruch: nein
@@ -45,3 +45,21 @@ Offen bleibt, ob am **Tag der Einführung** auch Münzen und Punkte fließen sol
 ## Verlauf
 
 - **2026-12-06** — angelegt aus dem Review von B-1551 (Nachtlauf a). Ist-Stand dort dokumentiert, nichts geändert.
+
+## Entscheidungen
+
+Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten:
+
+1. **(b) Nein – am Einführungstag zählt die getippte Antwort nur für die Leitner-Stufe.** Begründung: das Kind hat das Ergebnis
+   eben gelesen, das Abtippen ist noch kein Abruf; die Mischrunde verweigert eine heute gesehene Karte aus demselben Grund
+   (`seenToday`), und B-598 hält es für Vokabel-Lernkarten genauso. Kosten: ein Kind, das den Rechenweg liest und dieselbe
+   Runde noch einmal tippt, bekommt am Einführungstag keine Münzen; ab dem Folgetag zahlt die Aufgabe voll.
+2. Umsetzung eng: nur Aufgaben, deren Einführung eine Nur-Anzeige-Stufe ist, mit `ReviewCount == 0` und `IntroducedAt == Tag`,
+   gelesen vor dem Erstkontakt-Stempel; Box steigt (oder fällt bei falscher Antwort), `ReviewCount` bleibt, keine Münzen, kein Combo.
+
+## Verlauf (Fortsetzung)
+
+- **2026-12-14** — entschieden und gebaut (Nachtlauf 2/F): `typedAfterIntroduction` in `PositionPracticeController` (nimmt den Weg
+  `climbs` ohne Token-Münze). Test `Getippte_Antwort_Am_Einfuehrungstag_Steigt_In_Die_Box_Und_Zahlt_Nichts`; rote Probe (Bedingung im
+  `scored` entfernt): 1/16 `RechenwegTests` rot. Breiter Lauf Arithmetic/AufbauStufe/Erstbegegnung/Practice/Review/Scoring/
+  Einführung/LearnCard 235/235 grün. Keine Migration.
