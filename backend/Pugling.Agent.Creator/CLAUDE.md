@@ -59,6 +59,11 @@ derselben Unit **ohne Sprachmodell** (Rangfolge Matching < Cloze < Grammar < Tra
 Nur **freie** Stufen werden gefüllt, nie eine zweite Vorstufe auf eine belegte (der Server spielt die kleinste Id, die Dublette bliebe unsichtbar);
 nichts frei = Exit 3. Das Verb legt nie Position oder Plan an – Pflicht wird eine Vorstufe erst, wenn der Vater die Stufung einschaltet.
 
+`build` (B-703) gibt einer Ziel-Übung leichtere **Vorstufen** (`BuildPlanner`): nur freie Stufen 1 und 2, nie eine zweite auf eine
+belegte (der Server spielt die kleinste Id, eine Dublette bliebe unsichtbar). `--existing` verknüpft eigene Übungen derselben Unit
+ohne Modell nach der Rangfolge `Rank` (Absicht, keine gemessene Schwierigkeit); ohne `--existing` schreibt das Modell je Stufe einen
+Cloze durch die gewöhnliche Pipeline (C# prüft, B-460) – Ziele, die nicht über Cloze stehen, sind eine Fehlbedienung. Nie Position, nie Plan.
+
 `create --mode weakness` und `summary` (B-739) sind die Nachtläufe: der `WeaknessRun` legt aus den schwachen Wörtern **eine**
 Katalog-Übung je Kind und Tag an, markiert mit dem kind-skopierten Tag „Förderung JJJJ-MM-TT“ (zugleich Idempotenz-Schlüssel) –
 nie eine Position, Pflicht wird sie erst durch `assign --tag` (B-681 Entsch. 10). Der `DaySummaryWriter` lässt das Modell nur

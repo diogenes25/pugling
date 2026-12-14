@@ -28,6 +28,14 @@ public class BuildAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pugli
 
     private CreatorApi Creator => new(Authenticated());
 
+    /// <summary>Seed account 2 (teacher, PIN 9999): a second creator who holds no write grant on this account's exercises.</summary>
+    private CreatorApi Teacher() => new(factory.CreateDefaultClient(AuthHandler.Standalone(new PuglingClientOptions
+    {
+        BaseUrl = "http://localhost",
+        AccountId = 2,
+        Pin = "9999",
+    })));
+
     /// <summary>A planner whose pipeline has no strategy: any model path ends in an exception, so green proves "no model".</summary>
     private BuildPlanner OfflinePlanner()
     {
@@ -199,5 +207,75 @@ public class BuildAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pugli
         var rerun = await planner.GenerateAsync(new BuildRequest(target, false, false), template, default);
         Assert.Equal(3, rerun.ExitCode);
         Assert.Equal(2, chat.Calls);
+    }
+
+    /// <summary>
+    /// A Cloze of ANOTHER creator in the same unit is no pool candidate (<c>IsOwn=false</c>: the PUT would be refused). The
+    /// foreign one is created first, so by id order it would take level 1. Red when the pool drops the <c>IsOwn</c> filter:
+    /// the foreign Cloze gets the link (or the run ends in a 403 failure instead of exit 0).
+    /// </summary>
+    [Fact]
+    public async Task Existing_Verknuepft_Keine_Fremde_Uebung()
+    {
+        var (_, seriesId, unitA, _) = await FreshSeriesAsync();
+        var target = await GrammarAsync(seriesId, unitA);
+        var foreign = (await Teacher().CreateExerciseAsync(seriesId, unitA, "cloze", new ExercisePayload<ClozeConfig>("Kollege", 1, 10,
+            new ClozeConfig { Text = "He {{1}} a dog.", Gaps = [new Gap(1, "has")] }))).Id;
+        var own = await ClozeAsync(seriesId, unitA, "Eigene");
+        Assert.False((await Creator.SearchExercisesAsync(seriesUnitId: unitA)).Single(e => e.Id == foreign).IsOwn); // precondition
+
+        var outcome = await OfflinePlanner().LinkExistingAsync(new BuildRequest(target, true, false), default);
+
+        Assert.Equal(0, outcome.ExitCode);
+        Assert.Null((await DetailAsync(foreign)).BuildTargetExerciseId);
+        Assert.Equal(1, (await DetailAsync(own)).BuildLevel);
+        Assert.Equal(BuildOutcome.NoCandidate, outcome.Items.Single(i => i.Level == 2).Failure);
+    }
+
+    /// <summary>
+    /// A level whose draft the rules reject is named and the run exits 1, while the other level stands. The first answer is
+    /// valid, the second has no gap. Red when a failed level counts as done (exit 0) or stops the other level.
+    /// </summary>
+    [Fact]
+    public async Task Modell_Gescheiterte_Stufe_Ist_Exit_1_Und_Die_Andere_Bleibt()
+    {
+        var (subjectId, seriesId, unitA, _) = await FreshSeriesAsync();
+        var target = await GrammarAsync(seriesId, unitA);
+        var chat = new FakeChatClient(ClozeJson, "{\"title\":\"Ohne Luecke\",\"text\":\"Kein Satz mit Luecke.\",\"distractors\":[\"a\",\"b\"]}");
+        var creator = Creator;
+        var pipeline = new CreatorPipeline(new BriefingBuilder(creator, new SupervisorApi(Authenticated()), new StudentApi(Authenticated())),
+            [new ClozeStrategy(chat, creator, Options.Create(new AgentOptions { RepairAttempts = 0 }), NullLogger<ClozeStrategy>.Instance)]);
+        var template = new GenerationRequest(1, null, null, false, subjectId, seriesId, unitA, "Cloze", null, 3, [], false,
+            "en", "de", 10, [], false, true);
+
+        var outcome = await new BuildPlanner(creator, pipeline).GenerateAsync(new BuildRequest(target, false, false), template, default);
+
+        Assert.Equal(1, outcome.ExitCode);
+        Assert.Null(outcome.Items.Single(i => i.Level == 1).Failure);
+        Assert.StartsWith("Entwurf verletzt die Regeln", outcome.Items.Single(i => i.Level == 2).Failure);
+        Assert.Equal(1, (await DetailAsync(outcome.Items[0].ExerciseId!.Value)).BuildLevel);
+    }
+
+    /// <summary>
+    /// The model mode always writes Cloze, so a target that ranks at or below it (Matching, Cloze) is a usage error before
+    /// the first model call. Red when the check is missing: the model is asked and a "prerequisite" as hard as the target is created.
+    /// </summary>
+    [Theory]
+    [InlineData("cloze")]
+    [InlineData("matching")]
+    public async Task Modell_Ziel_Das_Nicht_Schwerer_Als_Cloze_Ist_Bedienfehler(string route)
+    {
+        var (subjectId, seriesId, unitA, _) = await FreshSeriesAsync();
+        var target = route == "cloze"
+            ? await ClozeAsync(seriesId, unitA, "Ziel")
+            : (await Creator.CreateExerciseAsync(seriesId, unitA, "matching", new ExercisePayload<MatchingConfig>("Ziel", 1, 10,
+                new MatchingConfig { Pairs = [new MatchPair("a", "b"), new MatchPair("c", "d")] }))).Id;
+        var (planner, chat) = ModelPlanner();
+        var template = new GenerationRequest(1, null, null, false, subjectId, seriesId, unitA, "Cloze", null, 3, [], false,
+            "en", "de", 10, [], false, true);
+
+        await Assert.ThrowsAsync<AgentUsageException>(() => planner.GenerateAsync(new BuildRequest(target, false, false), template, default));
+
+        Assert.Equal(0, chat.Calls);
     }
 }

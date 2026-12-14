@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/ki-agent, rolle/creator, lerntechnik/lueckentext]
+tags: [typ/story, status/abgenommen, bereich/ki-agent, rolle/creator, lerntechnik/lueckentext]
 aliases: [KI-Ablenker je Lücke]
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Wunsch
 groesse: S
@@ -43,3 +43,4 @@ Prompt-Form, Anzahl, Verhältnis zur gemeinsamen Bank und ob `laden.py` dasselbe
 
 - **2026-11-16** — angelegt aus B-599, Entscheidung 10.
 - **2026-12-14** — Nachtlauf D (Sonnet): ausformuliert, entschieden und gebaut in einem Zug (Freigabe des Nutzers, Autonomer Modus, nach Empfehlung). `ClozeGapDistractorTests` 1/1 grün. Rote Probe: Filter „Form der Lücke selbst“ entfernt → erwartet 1 rot, gemessen 1 (`Expected "isn't"`, `Actual "DOESN'T"`). Ungemessen: Grenze 4 und Entwurfs-Eintrag für fehlende Lücke (im selben Test belegt, aber ohne eigenen Mutanten).
+- **2026-12-14** — Nachtlauf 2/D (Sonnet), abgenommen mit Rollengang-Ersatz (reine Pipeline, keine Oberfläche): `ClozeGapDistractorTests` belegt AK 1–3 gegen die echte API. Kein weiterer Code. Ungemessen bleibt die Grenze 4 je Lücke als eigener Mutant (im selben Test mitgeprüft).

@@ -203,6 +203,11 @@ public sealed class BuildPlanner(CreatorApi creator, CreatorPipeline pipeline)
     public async Task<BuildOutcome> GenerateAsync(BuildRequest request, GenerationRequest template, CancellationToken ct)
     {
         var ground = await ReadAsync(request.TargetExerciseId, ct);
+        // The model always writes Cloze, so the target must rank above it: a Matching or Cloze target would get a prerequisite
+        // that is not easier. Checked before the first model call; nothing free needs no check (the run is exit 3).
+        if (ground.FreeLevels.Count > 0 && !(Rank(ground.Target.Type) is { } rank && rank > Linkable["Cloze"]))
+            throw new AgentUsageException(
+                $"Zu einer {ground.Target.Type}-Übung lässt sich keine leichtere Cloze-Vorstufe erzeugen – die Rangfolge kennt dort nichts Leichteres.");
         var items = new List<BuildItem>();
         foreach (var level in ground.FreeLevels)
         {
