@@ -6,7 +6,7 @@ import { StatusBanner } from "../components/StatusBanner";
 import { api } from "../lib/api";
 import { formatDate, formatDateTime, heuteImLerntag } from "../lib/datum";
 import { hausaufgabeName } from "../lib/hausaufgabe";
-import type { Homework, HomeworkPhoto, SubjectResponse } from "../lib/types";
+import type { Homework, HomeworkPhoto, HomeworkStoff, SubjectResponse } from "../lib/types";
 import { confirmAction } from "../lib/ui";
 import { useAction, type ActionMessage } from "../lib/useAction";
 import { useAsync } from "../lib/useAsync";
@@ -127,17 +127,30 @@ function AnlegeFormular({ childId, subjects, onCreated }: {
   );
 }
 
+/** Der Stoff als Satz (B-3100): „Unit 3 – Growing up, Wörter 1–5“, ohne Bereich die ganze Unit. */
+export function stoffText(s: HomeworkStoff): string {
+  return s.wordFrom != null && s.wordTo != null ? `${s.unitLabel}, Wörter ${s.wordFrom}–${s.wordTo}` : `${s.unitLabel} (ganze Unit)`;
+}
+
 function HausaufgabeZeile({ h, childId, fotos, onChanged, onDeleted }: {
   h: Homework; childId: number; fotos: boolean; onChanged: () => void; onDeleted: (name: string) => void;
 }) {
   const accept = useAction();
   const rework = useAction();
   const remove = useAction();
+  const stoff = useAction();
   const [note, setNote] = useState("");
   const [nacharbeit, setNacharbeit] = useState(false);
-  const busy = accept.busy || rework.busy || remove.busy;
+  const busy = accept.busy || rework.busy || remove.busy || stoff.busy;
   // Ohne Fach die erste Textzeile: fachlose WebUntis-Importe eines Tages hießen sonst alle gleich (B-761).
   const name = `${hausaufgabeName(h) ?? "Hausaufgabe"} vom ${formatDate(h.dueOn)}`;
+
+  // B-3100: nur die Bestätigung des Vaters zählt; der Vorschlag aus dem Text wird erst hier zur Zuordnung.
+  async function stoffSetzen(s: HomeworkStoff | null) {
+    const dto = s ? { seriesUnitId: s.seriesUnitId, wordFrom: s.wordFrom ?? null, wordTo: s.wordTo ?? null }
+      : { seriesUnitId: null, wordFrom: null, wordTo: null };
+    if (await stoff.run(() => api.setChildHomeworkStoff(childId, h.id, dto), s ? "Stoff bestätigt." : "Stoff entfernt.")) onChanged();
+  }
 
   async function annehmen() {
     if (await accept.run(() => api.acceptChildHomework(childId, h.id), "Angenommen, Münzen gebucht.")) onChanged();
@@ -168,6 +181,19 @@ function HausaufgabeZeile({ h, childId, fotos, onChanged, onDeleted }: {
         </span>
       </div>
       <div style={{ whiteSpace: "pre-line" }}>{h.text}</div>
+      {h.stoff ? (
+        <p className="sub">
+          Stoff: {stoffText(h.stoff)}{" "}
+          <button type="button" className="btn ghost inline-btn" style={{ width: "auto" }} disabled={busy}
+            onClick={() => stoffSetzen(null)} aria-label={`Stoff von ${name} entfernen`}>Entfernen</button>
+        </p>
+      ) : h.stoffSuggestion && (
+        <p className="sub">
+          Vorschlag aus dem Text: {stoffText(h.stoffSuggestion)} – zählt erst, wenn du es bestätigst.{" "}
+          <button type="button" className="btn inline-btn" style={{ width: "auto" }} disabled={busy}
+            onClick={() => stoffSetzen(h.stoffSuggestion!)} aria-label={`Vorschlag für ${name} übernehmen`}>Übernehmen</button>
+        </p>
+      )}
       {h.reworkNote && h.status !== "Accepted" && h.status !== "Done" && <p className="sub">Deine Notiz: {h.reworkNote}</p>}
       {h.submissions.map((s) => (
         <div key={s.id} style={{ marginTop: 6 }}>
@@ -218,7 +244,7 @@ function HausaufgabeZeile({ h, childId, fotos, onChanged, onDeleted }: {
           </button>
         </form>
       )}
-      <StatusBanner message={accept.message ?? rework.message ?? remove.message} />
+      <StatusBanner message={accept.message ?? rework.message ?? remove.message ?? stoff.message} />
     </li>
   );
 }
