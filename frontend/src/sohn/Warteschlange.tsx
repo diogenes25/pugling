@@ -17,13 +17,19 @@ const ICON: Record<QueueArt, string> = { duty: "🎯", cards: "🃏", mission: "
 export function Warteschlange({ queue, positions }: { queue: QueueResponse; positions: readonly PositionStatus[] }) {
   const { t } = useTranslation();
   const titelId = useId();
+  // B-1637: überfällige Karten kosten nie etwas (der Server hält jede Pflicht mit offenem Ziel unter „Heute“ oder „Diese Woche“) –
+  // sie stehen darum in ihrer eigenen Gruppe, und „Überfällig“ bleibt dem, was wirklich überfällig ist (ein Ziel nach seinem Tag).
+  const ueberfaellige = bekannteEintraege(queue.overdue);
+  const karten = ueberfaellige.filter((e) => e.kind === "cards");
+  const rest = ueberfaellige.filter((e) => e.kind !== "cards");
   const gruppen: { key: QueueGruppe; titel: string; eintraege: QueueEntry[] }[] = [
     { key: "heute", titel: t("queue.groupToday"), eintraege: bekannteEintraege(queue.today) },
     { key: "woche", titel: t("queue.groupWeek"), eintraege: bekannteEintraege(queue.thisWeek) },
-    { key: "ueberfaellig", titel: t("queue.groupOverdue"), eintraege: bekannteEintraege(queue.overdue) },
+    { key: "ueberfaellig", titel: t("queue.groupOverdue"), eintraege: rest },
+    { key: "lust", titel: t("queue.groupVoluntary"), eintraege: karten },
   ];
   const leer = gruppen.every((g) => g.eintraege.length === 0);
-  const [offen, umschalten] = useOffeneGruppen(queue.childId, ueberfaelligStand(queue.day, bekannteEintraege(queue.overdue)));
+  const [offen, umschalten] = useOffeneGruppen(queue.childId, ueberfaelligStand(queue.day, rest));
 
   // B-1418: zugeklappt nennt jede Gruppe nur ihre Anzahl – auf echten Daten war die Liste drei Bildschirme lang und schob
   // den Pfad aus dem Blick. Zugeklappt rendert die Liste nicht (wie ein Fach-Reiter): keine Tab-Stopps, kein Vorlesetext.
@@ -85,7 +91,7 @@ export function leseGemerkt(roh: unknown): Gemerkt {
   const r = roh as Record<string, unknown>;
   const bool = (v: unknown) => (typeof v === "boolean" ? v : undefined);
   return {
-    heute: bool(r.heute), woche: bool(r.woche), ueberfaellig: bool(r.ueberfaellig),
+    heute: bool(r.heute), woche: bool(r.woche), ueberfaellig: bool(r.ueberfaellig), lust: bool(r.lust),
     ueberfaelligStand: typeof r.ueberfaelligStand === "string" ? r.ueberfaelligStand : undefined,
   };
 }
@@ -110,6 +116,7 @@ function useOffeneGruppen(childId: number, stand: string): [Offen, (g: QueueGrup
   const offen: Offen = {
     heute: gemerkt.heute ?? false,
     woche: gemerkt.woche ?? false,
+    lust: gemerkt.lust ?? false,
     ueberfaellig: gemerkt.ueberfaellig !== undefined && gemerkt.ueberfaelligStand === stand ? gemerkt.ueberfaellig : stand !== "",
   };
   function umschalten(g: QueueGruppe) {

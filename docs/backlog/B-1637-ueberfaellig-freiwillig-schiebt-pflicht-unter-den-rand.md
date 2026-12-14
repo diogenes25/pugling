@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/gegrillt, bereich/training, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/training, rolle/student]
 aliases: []
-status: gegrillt
+status: abgenommen
 prio: P2
 art: Frage
 groesse: ""
@@ -51,3 +51,4 @@ Fragen an den Vater:
 - **2026-12-10** — angelegt (PM-Sitzung 2026-12-10, Rollengang Sohn an der DB-Kopie). Verhalten bewusst nicht geändert:
   sichtbar für den Sohn und durch zwei Entscheidungen gedeckt, darum `art: Frage`.
 - **2026-12-14** — Fragen 1–2 entschieden und gegrillt; Bau im Sohn-Frontend (andere Spur). Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Nachtlauf b, [Protokoll](../pm-sitzung-2026-12-14-b.md)).
+- **2026-12-14** — Nachtlauf 2/B ([Protokoll](../pm-sitzung-2026-12-14-b2.md)), Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten: gebaut in `Warteschlange.tsx`. Überfällige Karten (`kind: cards`) stehen in der eigenen, zugeklappten Gruppe „Wenn du Lust hast“; „Überfällig“ behält, was dort wirklich hingehört (ein Ziel nach seinem Tag) und öffnet sich nur dafür. Am Code nachgeprüft: der Server (`ChildQueueService`) legt jede Pflicht mit offenem Ziel nach „Heute“/„Diese Woche“, in „Überfällig“ landen nur Karten ohne Pflicht (nie bepreist) und Ziele – die Gruppe ist damit im Alltag leer, wie es Entscheidung 2 verlangt. **Entscheidung 3 (Nachtlauf):** ein überfälliges Ziel zählt als „wirklich überfällig“ und öffnet die Gruppe; Begründung: es ist kein Kartenstapel, sondern ein verpasster Termin des Vaters. Rote Proben (vitest, `Warteschlange.test.tsx`): „stellt überfällige Karten unter ‚Wenn du Lust hast‘“ – gegen den Ausgangscode erwartet Gruppe zugeklappt und kein „Überfällig“-Kopf, geliefert „Überfällig“ offen mit Karten; Fingerprint-Test jetzt direkt auf `ueberfaelligStand`. AK 3 (erste Pflicht über einem Bildschirm) folgt daraus: die drei Kartenzeilen stehen nicht mehr aufgeklappt davor; nicht am Gerät vermessen (kein Browser-Gang in dieser Nacht).

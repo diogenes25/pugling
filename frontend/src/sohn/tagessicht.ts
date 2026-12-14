@@ -79,7 +79,7 @@ export function bekannteEintraege(entries: readonly QueueEntry[]): QueueEntry[] 
   return entries.filter((e) => istBekannt(e.kind));
 }
 
-export type QueueGruppe = "heute" | "woche" | "ueberfaellig";
+export type QueueGruppe = "heute" | "woche" | "ueberfaellig" | "lust";
 
 /** Was die Zeile über die Frist sagt; `null`, wenn die Gruppe schon alles sagt (überfällige Karten). */
 export type QueueFrist =
@@ -94,6 +94,7 @@ export type QueueFrist =
  * an dem es fällig war; überfällige Karten brauchen keine Frist mehr.
  */
 export function queueFrist(e: QueueEntry, day: string, gruppe: QueueGruppe): QueueFrist | null {
+  if (gruppe === "lust") return null;
   if (gruppe === "ueberfaellig") return e.kind === "objective" && e.dueBy ? { art: "warFaellig", datum: e.dueBy } : null;
   if (!e.dueBy) return e.kind === "duty" ? { art: "erledigt" } : { art: "ohne" };
   if (e.dueBy === day) return { art: "heute" };

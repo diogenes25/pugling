@@ -71,6 +71,7 @@ export const en = {
       groupToday: "Today",
       groupWeek: "This week",
       groupOverdue: "Overdue",
+      groupVoluntary: "If you feel like it",
       empty: "Nothing open – all done.",
       loadFailed: "Couldn't load what's next: {{error}}",
       dueToday: "today",

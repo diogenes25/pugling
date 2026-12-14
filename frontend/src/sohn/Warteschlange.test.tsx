@@ -7,7 +7,7 @@ import type { PositionStatus, QueueEntry, QueueResponse } from "../lib/types";
 const setPlanId = vi.fn();
 vi.mock("./SohnApp", () => ({ useSohn: () => ({ setPlanId }) }));
 
-const { OFFEN_KEY, Warteschlange } = await import("./Warteschlange");
+const { OFFEN_KEY, Warteschlange, ueberfaelligStand } = await import("./Warteschlange");
 const { bekannteEintraege, queueFrist } = await import("./tagessicht");
 
 const TAG = "2026-11-18"; // ein Mittwoch
@@ -19,6 +19,10 @@ const eintrag = (over: Partial<QueueEntry>): QueueEntry => ({
 
 const queue = (over: Partial<QueueResponse>): QueueResponse =>
   ({ childId: 7, day: TAG, today: [], thisWeek: [], overdue: [], ...over } as QueueResponse);
+
+// Ein Ziel nach seinem Tag: das, was seit B-1637 unter „Überfällig“ steht (überfällige Karten haben ihre eigene Gruppe).
+const ziel = (objectiveId: number, title = "Ziel") =>
+  eintrag({ kind: "objective", title, objectiveId, dueBy: "2026-11-17", duty: false, cadence: "None" });
 
 const position = (positionId: number): PositionStatus => ({
   positionId, exerciseId: 1, exerciseTitle: "Wörter 1", exerciseType: "Vocabulary", renderer: "flashcards", order: 1,
@@ -35,7 +39,7 @@ const gruppe = (titel: string) => screen.getByRole("heading", { name: new RegExp
 const kopf = (titel: string) => screen.getByRole("button", { name: new RegExp(`^${titel}`) });
 
 // Alle Gruppen offen, wie das Kind sie aufgeklappt hätte: die Fälle über den Inhalt einer Zeile handeln nicht vom Zuklappen.
-const allesAuf = () => localStorage.setItem(OFFEN_KEY(7), JSON.stringify({ heute: true, woche: true, ueberfaellig: true }));
+const allesAuf = () => localStorage.setItem(OFFEN_KEY(7), JSON.stringify({ heute: true, woche: true, ueberfaellig: true, lust: true }));
 
 /*
  * B-220 AK 10 – der Block „Was steht an?“ auf der Startseite. Je Fall steht, welche Änderung ihn rot macht.
@@ -48,12 +52,12 @@ describe("Warteschlange auf der Startseite", () => {
     zeige(queue({
       today: [eintrag({ title: "Tagespflicht", penaltyCoins: 20 })],
       thisWeek: [eintrag({ title: "Wochenpflicht", dueBy: "2026-11-22", cadence: "Weekly" })],
-      overdue: [eintrag({ kind: "cards", title: "Alte Karten", count: 4, cadence: "None", duty: false })],
+      overdue: [ziel(1, "Altes Ziel")],
     }));
     expect(screen.getByRole("heading", { name: "Was steht an?" })).toBeTruthy();
     expect(within(gruppe("Heute")).getByText("Tagespflicht")).toBeTruthy();
     expect(within(gruppe("Diese Woche")).getByText("Wochenpflicht")).toBeTruthy();
-    expect(within(gruppe("Überfällig")).getByText("Alte Karten")).toBeTruthy();
+    expect(within(gruppe("Überfällig")).getByText("Altes Ziel")).toBeTruthy();
   });
 
   it("überspringt eine unbekannte Art still und zeigt den Rest", () => {
@@ -162,7 +166,7 @@ describe("Zuklappen der Warteschlange (B-1418)", () => {
 
   it("öffnet „Überfällig“, wenn es Überfälliges gibt", () => {
     // AK 2. Rot, wenn auch „Überfällig“ zugeklappt startet.
-    zeige(queue({ ...drei(), overdue: [eintrag({ kind: "cards", title: "Alt", count: 2, duty: false, cadence: "None" })] }));
+    zeige(queue({ ...drei(), overdue: [ziel(1, "Alt")] }));
     expect(kopf("Überfällig").getAttribute("aria-expanded")).toBe("true");
     expect(within(gruppe("Überfällig")).getByText("Alt")).toBeTruthy();
     expect(kopf("Heute").getAttribute("aria-expanded")).toBe("false");
@@ -172,7 +176,7 @@ describe("Zuklappen der Warteschlange (B-1418)", () => {
     // Rot, wenn ein fehlender Schlüssel als „zu“ gelesen wird: dann hielte ein gemerktes „Heute auf“ „Überfällig“ zu. (Dass
     // nur Umgeschaltetes gespeichert wird, hält die letzte Zusicherung von „klappt per Tipp auf …“.)
     localStorage.setItem(OFFEN_KEY(7), JSON.stringify({ heute: true }));
-    zeige(queue({ ...drei(), overdue: [eintrag({ kind: "cards", title: "Alt", count: 2, duty: false, cadence: "None" })] }));
+    zeige(queue({ ...drei(), overdue: [ziel(1, "Alt")] }));
     expect(kopf("Heute").getAttribute("aria-expanded")).toBe("true");
     expect(kopf("Überfällig").getAttribute("aria-expanded")).toBe("true");
   });
@@ -192,8 +196,8 @@ describe("Zuklappen der Warteschlange (B-1418)", () => {
 
   it("öffnet „Überfällig“ wieder, sobald sich der überfällige Stand ändert", () => {
     // Review B-1418. Red if a "closed" tapped once covers every later overdue card.
-    const alt = eintrag({ kind: "cards", title: "Alt", positionId: 1, count: 2, duty: false, cadence: "None" });
-    const neu = eintrag({ kind: "cards", title: "Neu", positionId: 2, count: 1, duty: false, cadence: "None" });
+    const alt = ziel(1, "Alt");
+    const neu = ziel(2, "Neu");
     const erst = zeige(queue({ ...drei(), overdue: [alt] }));
     fireEvent.click(kopf("Überfällig"));
     expect(kopf("Überfällig").getAttribute("aria-expanded")).toBe("false");
@@ -207,25 +211,48 @@ describe("Zuklappen der Warteschlange (B-1418)", () => {
     expect(kopf("Überfällig").getAttribute("aria-expanded")).toBe("true");
   });
 
-  it("öffnet „Überfällig“ wieder bei anderer Menge oder an einem anderen Tag (B-1419)", () => {
-    // Red if the fingerprint drops the count (same position, more or fewer cards) or the day (overdue again next week).
-    const karten = (count: number) => eintrag({ kind: "cards", title: "Alt", positionId: 4, count, duty: false, cadence: "None" });
-    const erst = zeige(queue({ ...drei(), overdue: [karten(2)] }));
+  it("öffnet „Überfällig“ wieder an einem anderen Tag (B-1419)", () => {
+    // Red if the fingerprint drops the day (the same goal overdue again next week).
+    const erst = zeige(queue({ ...drei(), overdue: [ziel(4)] }));
     fireEvent.click(kopf("Überfällig"));
     expect(kopf("Überfällig").getAttribute("aria-expanded")).toBe("false");
     erst.unmount();
-    for (const q of [
-      queue({ ...drei(), overdue: [karten(9)] }),
-      queue({ ...drei(), overdue: [karten(1)] }),
-      queue({ ...drei(), day: "2026-11-25", overdue: [karten(2)] }),
-    ]) {
-      const r = zeige(q);
-      expect(kopf("Überfällig").getAttribute("aria-expanded")).toBe("true");
-      r.unmount();
-    }
-    // Control: the same day and count keep the "closed".
-    zeige(queue({ ...drei(), overdue: [karten(2)] }));
-    expect(kopf("Überfällig").getAttribute("aria-expanded")).toBe("false");
+    zeige(queue({ ...drei(), day: "2026-11-25", overdue: [ziel(4)] }));
+    expect(kopf("Überfällig").getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("nimmt die Menge in den Stand von „Überfällig“ (B-1419)", () => {
+    // Red if the fingerprint drops the count: more cards of the same position would stay hidden behind an old "closed".
+    const karten = (count: number) => eintrag({ kind: "cards", positionId: 4, count });
+    expect(ueberfaelligStand(TAG, [karten(2)])).not.toBe(ueberfaelligStand(TAG, [karten(9)]));
+    expect(ueberfaelligStand(TAG, [karten(2)])).not.toBe(ueberfaelligStand("2026-11-25", [karten(2)]));
+    expect(ueberfaelligStand(TAG, [karten(2)])).toBe(ueberfaelligStand(TAG, [karten(2)]));
+  });
+
+  it("stellt überfällige Karten unter „Wenn du Lust hast“, nicht unter „Überfällig“ (B-1637)", () => {
+    // Red if overdue cards stay in the overdue group (the observed fault: three voluntary rows push the first duty off the screen)
+    // or if the new group starts open.
+    localStorage.clear();
+    const karten = eintrag({ kind: "cards", title: "Alte Karten", count: 20, cadence: "None", duty: false });
+    zeige(queue({ ...drei(), overdue: [karten] }));
+    expect(screen.queryByRole("button", { name: /^Überfällig/ })).toBeNull();
+    expect(kopf("Wenn du Lust hast").getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByText("Alte Karten")).toBeNull();
+    fireEvent.click(kopf("Wenn du Lust hast"));
+    expect(within(gruppe("Wenn du Lust hast")).getByText("Alte Karten")).toBeTruthy();
+  });
+
+  it("öffnet „Überfällig“ nicht wegen überfälliger Karten, wohl wegen eines Ziels (B-1637)", () => {
+    // Red if a card row alone opens "Überfällig", or if the goal stops opening it.
+    localStorage.clear();
+    zeige(queue({
+      ...drei(),
+      overdue: [eintrag({ kind: "cards", title: "Alte Karten", count: 2, cadence: "None", duty: false }), ziel(1, "Altes Ziel")],
+    }));
+    expect(kopf("Überfällig").getAttribute("aria-expanded")).toBe("true");
+    expect(within(gruppe("Überfällig")).queryByText("Alte Karten")).toBeNull();
+    expect(within(gruppe("Überfällig")).getByText("Altes Ziel")).toBeTruthy();
+    expect(kopf("Wenn du Lust hast").getAttribute("aria-expanded")).toBe("false");
   });
 
   it("liest einen kaputten Speicher wie keinen", () => {

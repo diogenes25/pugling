@@ -80,6 +80,7 @@ export const de = {
       groupToday: "Heute",
       groupWeek: "Diese Woche",
       groupOverdue: "Überfällig",
+      groupVoluntary: "Wenn du Lust hast",
       empty: "Nichts offen – alles erledigt.",
       loadFailed: "Was ansteht, ließ sich nicht laden: {{error}}",
       dueToday: "heute",
