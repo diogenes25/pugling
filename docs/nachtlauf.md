@@ -12,6 +12,8 @@ darf, und was am Morgen davon übrig ist.
 
 Nur vorbereiten statt bauen (bis `geschaetzt`, für Sonnet): [vorbereitungslauf.md](vorbereitungslauf.md).
 
+Mehrere Läufe **parallel** in Worktrees fahren, mergen und prüfen: Skill `nachtlauf-parallel` (Schnitt nach Eigentum je Story, Brief-Vorlage, Merge-Ablauf).
+
 Sie existiert, weil das Verfahren an drei Stellen ausdrücklich einen Menschen verlangt. Ohne Vorab-Freigabe
 bleibt ein unbeaufsichtigter Lauf an jeder dieser Stellen stehen — richtig, aber nutzlos.
 
