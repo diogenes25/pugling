@@ -1,13 +1,13 @@
 ---
-tags: [typ/story, status/ausformuliert, bereich/ki, rolle/creator]
+tags: [typ/story, status/abgenommen, bereich/ki, rolle/creator]
 aliases: [ArithmeticStrategy, KI-Creator Mathe]
-status: ausformuliert
+status: abgenommen
 prio: P3
 art: Wunsch
-groesse: ""
-wo: ""
-migration: ""
-vertragsbruch: ""
+groesse: M
+wo: backend
+migration: nein
+vertragsbruch: nein
 quelle: B-1548
 grund: ""
 ersetzt_durch: []
@@ -49,6 +49,15 @@ Kind schlimmer als keine Aufgabe.
    die C# nicht nachrechnen kann, wird nicht angelegt.
 3. `--dry-run` zeigt die Aufgaben, ohne zu schreiben.
 
+## Entscheidungen
+
+*Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten.* Beantwortet die vier offenen Punkte.
+
+1. **C# rechnet eine feste Form nach: die Scheitelpunktform `f(x) = a(x − d)² + e` mit vier Fragearten (x-/y-Koordinate des Scheitelpunkts, Funktionswert an einer Stelle, größere Nullstelle).** Das Modell liefert Frageart und Zahlen; **Aufgabentext und Ergebnis entstehen in C#** (`VertexForm`). Begründung: B-460 – ein Ergebnis ohne C#-Rechnung ist für das Kind schlimmer als keine Aufgabe; wenn der Text aus den Zahlen entsteht, kann er dem Ergebnis nicht widersprechen. Kosten: Die Aufgaben klingen gleichförmig, und nur dieses Stoffgebiet ist abgedeckt. Verworfen: Freitext-Aufgaben mit Modell-Ergebnis (nicht prüfbar) und ein Ausdrucks-Parser für beliebige Terme (wäre ein eigenes Projekt).
+2. **Der Rechenweg ist Sprache vom Modell; C# prüft nur, dass die letzte Zahl der letzten Zeile das Ergebnis ist** (der Vertrag sagt: der Rechenweg endet im Ergebnis). Kosten: ein falscher Zwischenschritt bleibt möglich – der Creator liest ihn gegen (die User Story: „nur noch prüfe“). Verworfen: Rechenweg aus Vorlagen in C# (kein Sprachmodell nötig, dann wäre es kein KI-Creator).
+3. **Nur Kapitel III (quadratische Funktionen).** Weitere Stoffgebiete sind weitere Fälle in `VertexForm`, nicht Teil dieser Story.
+4. **Modellgröße bleibt ungemessen**; ohne laufendes Ollama sind Fake-Antworten die einzige Probe. Die Reparatur-Runde fängt falsche Rechenweg-Enden, kostet aber einen Modellaufruf.
+
 ## Offene Punkte
 
 1. **Welche Form rechnet C# nach?** Vorschlag: das Modell liefert einen Ausdruck in fester Form (z. B. Scheitelpunktform
@@ -66,3 +75,4 @@ Kind schlimmer als keine Aufgabe.
 - **2026-12-06** — angelegt als Teil von B-1548 (geteilt beim Schätzen), `ausformuliert`: Ist-Stand am Code, Lücke
   (B-460 verlangt ein C#-geprüftes Ergebnis), vier offene Punkte. Prio P3: Kapitel III bekommt den Rechenweg in B-1551
   per Skript, das Kind ist ohne diese Story versorgt.
+- **2026-12-14** — Nachtlauf 2/D (Sonnet): B-1551 steht (`Steps` im Vertrag). Ausformuliert, entschieden, geschätzt (M, backend, keine Migration, kein Vertragsbruch) und gebaut in einem Zug (Freigabe des Nutzers, Autonomer Modus, nach Empfehlung). Neu: `VertexForm`, `ArithmeticStrategy`, `ArithmeticDraft`; `ArithmeticAgentTests` 16/16 grün. Rote Proben: Rechenweg-Prüfung abgeschaltet → erwartet 1 rot, gemessen 1; Root-Prüfung abgeschaltet → erwartet 2 rot, gemessen 2. Rollengang-Ersatz (reine Konsole): Selbsttest in `Erzeugt_Aufgaben_…` spielt die getippten Ergebnisse über `preview/check` der echten API mit 100 %. Ungemessen: ein echtes Modell (kein Ollama in dieser Nacht).

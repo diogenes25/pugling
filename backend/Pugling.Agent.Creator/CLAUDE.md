@@ -53,6 +53,11 @@ alles lesen, dann schreiben; Dubletten prüft der Agent, weil der Server sie ann
 bricht ab (Exit 1), nichts Neues ist Exit 3 (2 bleibt „falsch aufgerufen“), ein Tag über dem Lesefenster bricht vor
 dem Schreiben ab.
 
+`--type Arithmetic` (B-1552) schreibt Rechenaufgaben in **einer** Form, der Scheitelpunktform `f(x) = a(x − d)² + e` (`VertexForm`): das Modell
+liefert Frageart (VertexX/VertexY/ValueAt/Root), die Zahlen und den Rechenweg; **Aufgabentext und Ergebnis baut und rechnet C#**
+(Zahl ohne eindeutiges Ergebnis = Regelverstoß), und die letzte Zahl des Rechenwegs muss das Ergebnis sein. Zwischenschritte
+prüft niemand – das Modell schreibt sie, der Creator liest sie gegen. Eine zweite Form = ein neuer Fall in `VertexForm`.
+
 `build` (B-703) gibt einer Ziel-Übung leichtere Vorstufen (Aufbau-Weg, `BuildLevel` 1–2): `--existing` verknüpft vorhandene Übungen
 derselben Unit **ohne Sprachmodell** (Rangfolge Matching < Cloze < Grammar < Translation/Essay, nur Übungen mit Schreibrecht, nie Vokabellisten
 – ein PUT ersetzt deren Config), sonst entsteht je freier Stufe ein Lückentext über die gewöhnliche Pipeline (Verknüpfung im selben POST).

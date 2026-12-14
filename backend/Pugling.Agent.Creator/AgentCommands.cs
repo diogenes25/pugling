@@ -1216,7 +1216,7 @@ public sealed class AgentCommands(CreatorApi creator, SupervisorApi supervisor, 
                                 (Standard: aktuelle Unit des Kindes; ein anderes --series-unit: Fehler)
 
         Weitere Optionen:
-          --type <Typ>          Vocabulary | Cloze | Translation | Grammar      (Pflicht bei create;
+          --type <Typ>          Vocabulary | Cloze | Translation | Grammar | Arithmetic (Pflicht bei create;
                                 mit --mode weakness Standard Vocabulary)
           --series <id>         Lehrwerk-Reihe der Übung  (Standard: Reihe des mit --profile genannten
                                 Profils – hat es keine, mit --child die Reihe des Kinder-Buchs im

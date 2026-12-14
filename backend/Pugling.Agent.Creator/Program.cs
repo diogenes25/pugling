@@ -116,6 +116,7 @@ public static class Program
         builder.Services.AddSingleton<IExerciseStrategy, ClozeStrategy>();
         builder.Services.AddSingleton<IExerciseStrategy, TranslationStrategy>();
         builder.Services.AddSingleton<IExerciseStrategy, GrammarStrategy>();
+        builder.Services.AddSingleton<IExerciseStrategy, ArithmeticStrategy>();
         builder.Services.AddSingleton<CreatorPipeline>();
         builder.Services.AddSingleton<ExamPlanner>();
         builder.Services.AddSingleton<PlanPlanner>();
