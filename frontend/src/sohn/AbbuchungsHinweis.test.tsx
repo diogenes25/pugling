@@ -77,4 +77,13 @@ describe("AbbuchungsHinweis", () => {
     expect(bild.getAttribute("src")).toContain("become_monster");
     expect(bild.getAttribute("alt")).toBe("");
   });
+
+  // B-773: rot, wenn die Stufe fest auf „Monster" verdrahtet ist statt aus der Zahl der Einträge zu kommen (hier 4 → Kampfansage).
+  it("zeigt bei vier Abbuchungen die Kampfansage", async () => {
+    const vier: PenaltyNotice = { total: -80, upToEntryId: 4, entries: [1, 2, 3, 4].map((id) => ({ id, amount: -20, reason: `Tag ${id}`, createdAt: "2026-12-11T13:40:00Z" })) };
+    vi.spyOn(api, "myPenaltyNotice").mockResolvedValue(vier);
+    const { container } = render(<AbbuchungsHinweis childId={3} />);
+    await act(async () => {});
+    expect((container.querySelector(".abbuchungs-kopf img") as HTMLImageElement).getAttribute("src")).toContain("starts_fight");
+  });
 });
