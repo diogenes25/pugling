@@ -54,4 +54,13 @@ describe("PushSchalter", () => {
     await waitFor(() => expect(api.setPushDigest).toHaveBeenCalledWith(true));
     await waitFor(() => expect((screen.getByRole("checkbox") as HTMLInputElement).checked).toBe(true));
   });
+
+  it("zeigt den Sammelzeilen-Schalter nicht, wenn der Server-Wert nicht gelesen werden konnte", async () => {
+    push.pushState.mockResolvedValue("off");
+    api.pushSettings.mockRejectedValue(new Error("offline"));
+    render(<PushSchalter digest />);
+    await screen.findByText(/Erinnerung$/);
+    // A checkbox showing "off" here could be clicked and silently overwrite an unseen server value.
+    expect(screen.queryByRole("checkbox")).toBeNull();
+  });
 });

@@ -13,7 +13,8 @@ import { StatusBanner } from "./StatusBanner";
 export function PushSchalter({ digest = false }: { digest?: boolean }) {
   const { t } = useTranslation();
   const [state, setState] = useState<PushState | null>(null);
-  const [digestOn, setDigestOn] = useState(false);
+  // null = not read yet or read failed: the checkbox stays hidden so a click can never overwrite an unseen server value.
+  const [digestOn, setDigestOn] = useState<boolean | null>(null);
   const toggle = useAction();
   const digestAction = useAction();
 
@@ -65,7 +66,7 @@ export function PushSchalter({ digest = false }: { digest?: boolean }) {
         </div>
       )}
       <StatusBanner message={toggle.message} />
-      {digest && state !== null && (
+      {digest && state !== null && digestOn !== null && (
         <label className="checkline">
           <input type="checkbox" checked={digestOn} disabled={digestAction.busy} onChange={(e) => void setDigest(e.target.checked)} />
           {t("push.digest")}
