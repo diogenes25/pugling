@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/turmspiel, rolle/student]
+tags: [typ/story, status/gegrillt, bereich/turmspiel, rolle/student]
 aliases: [Skelettmünzen, Turm-Ausbau im Lauf]
-status: idee
+status: gegrillt
 prio: P2
 art: Wunsch
 groesse: ""
@@ -9,7 +9,7 @@ wo: "game"
 migration: ""
 vertragsbruch: ""
 quelle: "Auftrag des Vaters im Gespräch vom 2026-11-28 (Code-Durchsicht des Turmspiels)"
-unverifiziert: true
+unverifiziert: false
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
@@ -82,7 +82,43 @@ besprochen ist.
    Kaufmenü, das das Spiel nicht anhält, darf keine Welle kosten.
 9. **Balance:** Die Messungen in `game/tests/test_balance.gd` (wie weit Held, Burg und Türme allein kommen) müssen
    mit Ausbauten neu gefahren werden.
+## Ist-Stand am Code (2026-12-14)
+
+- Türme wachsen nur durch Lernen/Treffer: `game/core/tower_level.gd`; Ränge `game/data/tower_rank.gd` (Feld `volley:39` besteht schon), Geschoss-Feld `splash` in `game/data/projectile_kind.gd:37`.
+- Punkte je Gegnerart: `EnemyKind.points` (`game/data/enemy_kind.gd:25`); der Abschuss läuft in `Level._on_hit` (`game/level/level.gd:392`) zusammen.
+- Es gibt keine Lauf-Währung (`core/` hat `run_score.gd`, keine Börse).
+
+## Die echte Lücke
+
+Der Spieler entscheidet im Lauf nichts außer Laufen und Geben; Skelettmünzen wären die erste Bau-Entscheidung.
+
+## Entscheidungen
+
+Entscheidet wie der Vater (Autonomer Modus), nach Empfehlung des Agenten; die Punkte entsprechen der offenen Liste der Story:
+
+1. **Kein Vorbeikaufen am Lernen:** Ausbauten geben Fähigkeiten, **nie Munition** – ein Turm schießt nur mit Wörtern (Lernhebel). *Kosten:* eine Münze kann einen leeren Turm nicht retten.
+2. **Ränge bleiben automatisch durch Wörter;** Münzen kaufen **Zusätzliches** (Reichweite, Schnellfeuer, Doppelpfeil). *Kosten:* zwei Fortschrittswege je Turm erklären.
+3. **Richtige Wörter geben auch Münzen** (je richtiges Wort 10, je Abschuss `EnemyKind.points / 10`), damit Lernen doppelt lohnt. *Kosten:* Münzen laufen schneller auf; die Balance muss neu gefahren werden.
+4. **Abschüsse zählen von Türmen und Held** gleich. *Kosten:* gering.
+5. **Start 100, ein Ausbau kostet 60:** einer sofort, der zweite nach Sparen. *Kosten:* Zahlen sind Schätzungen bis zur Balance-Messung.
+6. **Höchstens zwei Ausbauten je Turm, frei wählbar aus drei** (kein „Verbauen“ im Bloons-Sinn); weitere Fähigkeiten (Frost, Brandpfeile, Schildbrecher, Heiler-Jäger, Burg-Reparatur) in einer späteren Runde. *Kosten:* weniger Tiefe zum Start.
+7. **Keine zusätzlichen Türme** (bei fünf Plätzen je Karte bleibt es). *Kosten:* weniger Bau-Spielraum.
+8. **Kauf beim Turm im Stehen** (Knopf neben „Verbessern“), das Spiel läuft weiter. *Kosten:* Knopf-Platz im Gedränge (siehe B-1625).
+9. **Balance neu fahren** (`game/tests/test_balance.gd`) bevor es gebaut gilt.
+
+Teilung beim Bau: erst die Börse (`RunPurse`, verdienen/ausgeben, HUD), dann der Kauf mit den drei Ausbauten.
+
+## Akzeptanzkriterien (final)
+
+1. Jeder Lauf beginnt mit 100 Münzen; Abschuss und richtiges Wort bringen Münzen; nach dem Lauf sind sie weg und berühren Server-Münzen/Gems nicht.
+2. Ein Turm hält höchstens zwei Ausbauten; kein Ausbau füllt Munition.
+3. Die Messung in `test_balance.gd` mit Ausbauten ist gefahren und in der Story genannt.
+
+## Schätzung
+
+L, `wo: game`, keine Migration (reines Spiel) – im Lauf nicht gebaut, vor dem Bau zu teilen (siehe oben). Bleibt `gegrillt`.
 
 ## Verlauf
 
 - **2026-11-28** — Idee aufgenommen (Auftrag des Vaters: festhalten, noch nicht umsetzen).
+- **2026-12-14** (Nachtlauf A) — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Auftrag aus der Eltern-Sitzung `local_152e7a32…`, im Dialog des Nutzers am 2026-12-14 erteilt; Spur A Turmspiel). Am Code verortet, Entscheidungen 1–9; nicht gebaut (L, Teilung vorgeschlagen; Balance-Messung und Knopf-Layout brauchen das Gerät).

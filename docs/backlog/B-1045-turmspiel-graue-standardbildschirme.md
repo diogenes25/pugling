@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/turmspiel, rolle/student]
+tags: [typ/story, status/gegrillt, bereich/turmspiel, rolle/student]
 aliases: [Turmspiel-Bildschirme gestalten]
-status: idee
+status: gegrillt
 prio: P2
 art: Wunsch
 groesse: ""
@@ -9,7 +9,7 @@ wo: "game"
 migration: ""
 vertragsbruch: ""
 quelle: "Emulator-Runde 2026-11-28; Anspruch des Vaters im selben Gespräch: professionelles Handling und hochwertiges Design"
-unverifiziert: true
+unverifiziert: false
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
@@ -28,7 +28,36 @@ die Bausteine der Startseite (`ui/ui_kit.gd`, `ui/chip.gd`, `ui/icon.gd`, `scree
 
 **Wunsch:** Ergebnis zuerst (Sterne/Trophäen einzeln einblenden, Punkte hochzählen, Fortschritt zur nächsten
 Trophäen-Stufe und zur Spiel-Truhe als Balken), dann Wörterliste (siehe auch B-1048), zuletzt die Anmeldung.
+## Ist-Stand am Code (2026-12-14)
+
+- `game/screens/result.gd:46–61`: das Ergebnis ist eine Folge von `add_text(…, 24–34)` auf `Page` (`game/screens/page.gd:27`) – Punkte,
+  Zeilen je Punktart, „x von y Vokabeln“, Münzen, Trophäen, „Dein Held steigt auf Stufe N!“ in Gold, sonst nichts Gestaltetes.
+- `game/screens/login.gd`/`positions.gd` bauen ebenso auf `Page`; die Startseite nutzt `ui/ui_kit.gd`, `ui/chip.gd`, `ui/icon.gd`, `screens/home_stage.gd`.
+
+## Die echte Lücke
+
+Das Ergebnis ist der Moment der Belohnung und sieht nach Standard aus; Zählen und Einblenden gibt es nicht.
+
+## Entscheidungen
+
+Entscheidet wie der Vater (Autonomer Modus), nach Empfehlung des Agenten:
+
+1. **Reihenfolge Ergebnis → Wörterliste → Anmeldung** wie in der Story. *Kosten:* die Anmeldung (einmal je Gerät) bleibt noch länger grau.
+2. **Ergebnis in Etappen:** (a) Punkte hochzählen (ca. 1,2 s) und der Trophäen-/Rekord-Block mit `UiKit`-Bausteinen statt Textzeilen, (b) Fortschrittsbalken zur nächsten Trophäenstufe und zur Spiel-Truhe, (c) Sterne/Trophäen einzeln einblenden. Jede Etappe einzeln abnehmbar. *Kosten:* sichtbar erst am Gerät/Foto beurteilbar – der Rollengang ist ein Bildschirmfoto-Vergleich, kein Regeltest.
+3. **Das Hochzählen bricht per Tipp ab** und zeigt den Endstand sofort: ein Kind, das schnell weiter will, wartet nicht. *Kosten:* ein weiterer Tipp-Zustand im Ergebnis.
+4. **Keine neue Schrift und kein Fremdmaterial;** Symbole aus `ui/icon.gd`.
+
+## Akzeptanzkriterien (final)
+
+1. Ergebnis: Punkte zählen hoch, ein Tipp zeigt den Endstand; Trophäen und Rekord stehen als gestaltete Chips (gleiche Bausteine wie die Startseite).
+2. Fortschritt zur nächsten Trophäenstufe und zur Truhe als Balken mit Zahlen.
+3. Die Werte stimmen mit dem Server-Ergebnis überein (Regeltest auf der reinen Formatierung/Berechnung, nicht auf dem Bild).
+
+## Schätzung
+
+Noch nicht geschätzt (Größe M je Etappe; `wo: game`, keine Migration). Bleibt `gegrillt` – gebaut werden soll mit Bildschirmfotos als Beleg.
 
 ## Verlauf
 
 - **2026-11-28** — Idee aufgenommen aus der Emulator-Runde.
+- **2026-12-14** (Nachtlauf A) — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Auftrag aus der Eltern-Sitzung `local_152e7a32…`, im Dialog des Nutzers am 2026-12-14 erteilt; Spur A Turmspiel). Am Code ausformuliert (`result.gd`, `page.gd`) und Entscheidungen 1–4; nicht gebaut: der Beleg ist ein Bild, der Lauf hat keinen Bildschirm/Handy.

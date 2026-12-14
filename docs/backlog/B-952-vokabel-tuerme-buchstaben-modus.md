@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/ausformuliert, rolle/student]
+tags: [typ/story, status/verworfen, rolle/student]
 aliases: [Buchstaben-Türme, Turmspiel Buchstaben-Modus]
-status: ausformuliert
+status: verworfen
 prio: P3
 art: Wunsch
 groesse: ""
@@ -9,8 +9,9 @@ wo: ""
 migration: ""
 vertragsbruch: ""
 quelle: "Nutzer im Dialog 2026-11-24; baut auf B-822"
-grund: ""
+grund: "Entscheidung nach Empfehlung (Autonomer Modus 2026-12-14): Das Ziel (Übersetzung selbst schreiben statt wiedererkennen) trägt die Schreibrunde am Turm (Verbessern → Schreibmaske, game/ui/writing_mask.gd, smoke_writing); Buchstaben-Sammeln würde Tragkraft, Lager und Auswahl ein zweites Mal belasten. Wiedereröffnen, wenn Handy-Runden zeigen, dass die Schreibrunde nicht reicht."
 ersetzt_durch: []
+unverifiziert: false
 ---
 
 # B-952 · Vokabel-Türme: Buchstaben-Modus – Monster lassen Buchstaben fallen, der Turm wird buchstabiert
@@ -131,9 +132,14 @@ Entwurf, final erst nach dem Grillen.
 - [ ] In der App: mehrere Buchstaben tragen, am Turm einzeln in ein Feld setzen, vertauschen und
   zurücknehmen; feste Zeichen der Maske (Leerzeichen, Bindestrich) sind vorbelegt.
 - [ ] Ein Sohn spielt ein Level im Buchstaben-Modus an der echten Instanz durch (Rollengang).
+## Entscheidungen
+
+1. **Nicht bauen: das Schreiben ist schon im Spiel.** Der Turm steigt per Schreibrunde auf (`game/ui/controls.gd` „Verbessern“ → `game/ui/writing_mask.gd`, Smoke `smoke_writing`; Tests in `game/tests/smoke_level.gd` „Verbessern: der Knopf öffnet die Schreibmaske“). Das Gegenstück zur Teststufe „Buchstabenkästchen“ (Story, Supervisor-Satz) ist damit vorhanden; die Spielart „Monster lassen Buchstaben fallen“ wäre eine zweite, teure Mechanik (ein Inventar von Buchstaben, Platz am Turm, Vertauschen).
+   *Kosten:* der Reiz „Buchstaben einsammeln“ entfällt; der Lernstand-Anteil „geschrieben zählt mehr als zugeordnet“ liegt bei der Schreibrunde.
 
 ## Verlauf
 
 - 2026-11-24 · `ausformuliert` angelegt aus dem Dialog: Ist-Stand am Code belegt, neun offene Punkte mit
   Empfehlung. Kernfund: Maske und gemischte Buchstaben gibt es serverseitig schon (B-66, B-05); neu sind
   der Bewertungsweg für ein geschriebenes Wort und fast die ganze App-Seite.
+- **2026-12-14** (Nachtlauf A) — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Auftrag aus der Eltern-Sitzung `local_152e7a32…`, im Dialog des Nutzers am 2026-12-14 erteilt; Spur A Turmspiel). Entscheidung 1; am Code belegt (`writing_mask.gd`, `smoke_writing`). Die ältere Fassung der Story zitiert `game/Scripts/Level.cs` (C#, seit 2026-11-27 gelöscht).
