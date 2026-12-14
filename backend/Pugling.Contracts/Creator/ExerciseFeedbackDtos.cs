@@ -21,3 +21,17 @@ public record FeedbackCardCount(int? ItemIndex, IReadOnlyList<FeedbackReasonCoun
 /// <param name="ByCard">Counted reasons per card, in card order (whole-exercise feedback first).</param>
 public record ExerciseFeedbackSummary(int ExerciseId, int Total, IReadOnlyList<FeedbackReasonCount> ByReason,
     IReadOnlyList<FeedbackCardCount> ByCard);
+
+/// <summary>
+/// One exercise of the creator that carries open feedback (B-1546): how many reports wait, since when, and why - never who
+/// reported and never the free text (B-623 decision 7: a teacher account must not read what other people's children wrote).
+/// </summary>
+/// <param name="ExerciseId">The exercise.</param>
+/// <param name="Title">Its title.</param>
+/// <param name="SeriesId">Its textbook series.</param>
+/// <param name="SeriesUnitId">Its unit.</param>
+/// <param name="OpenCount">Number of open reports with a reason.</param>
+/// <param name="NewestAt">When the latest open report came in.</param>
+/// <param name="Reasons">Counted reasons of the open reports, most reported first.</param>
+public record OpenFeedbackExercise(int ExerciseId, string Title, int SeriesId, int SeriesUnitId, int OpenCount, DateTime NewestAt,
+    IReadOnlyList<FeedbackReasonCount> Reasons);

@@ -264,6 +264,8 @@ export type FeedbackEntry = S["FeedbackResponse"];
 /** Die gezählten Gründe einer Übung für den Ersteller – ohne Kind und ohne Text. */
 export type ExerciseFeedbackSummary = S["ExerciseFeedbackSummary"];
 export type FeedbackReasonCount = S["FeedbackReasonCount"];
+/** Eine Übung des Erstellers mit offenen Meldungen (B-1546) – Zahl und Gründe, nie Kind oder Text. */
+export type OpenFeedbackExercise = S["OpenFeedbackExercise"];
 
 /**
  * Verwandtschaft eines Betreuers zum Kind. Sie ist reine Beschreibung – die Rechte sind für alle

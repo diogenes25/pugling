@@ -1,6 +1,8 @@
+import { Link } from "react-router-dom";
 import { api } from "../lib/api";
 import { feedbackReasonLabel } from "../lib/labels";
 import { useAsync } from "../lib/useAsync";
+import { formatDate } from "../lib/datum";
 import type { ExerciseFeedbackSummary, FeedbackReasonCount } from "../lib/types";
 import { LadenOderAusfall, useInhaltBereit } from "../components/LadenOderAusfall";
 
@@ -30,5 +32,31 @@ export function ExerciseFeedbackPanel({ exerciseId }: { exerciseId: number }) {
         ))}
       </ul>
     </div>
+  );
+}
+
+/**
+ * Der Posteingang des Erstellers (B-1546): welche seiner Übungen offene Meldungen tragen, neueste zuerst – damit auch ein
+ * Lehrer-Konto ohne Betreuung weiß, welche Übung es öffnen soll. Nur Zahl und Gründe (B-623 Entscheidung 7); die Zeile führt
+ * in die Übungsliste, gefiltert auf ihre Unit.
+ */
+export function OpenFeedbackInbox() {
+  const inbox = useAsync(() => api.openFeedbackExercises(), []);
+  const bereit = useInhaltBereit(inbox, 0);
+  if (!bereit) return <LadenOderAusfall abfrage={inbox} was="Die offenen Rückmeldungen" schluessel={0} />;
+  const rows = inbox.data ?? [];
+  if (rows.length === 0) return null;
+  return (
+    <section className="card" aria-label="Offene Rückmeldungen" style={{ margin: "8px 0" }}>
+      <b>Offene Rückmeldungen von Kindern ({rows.length} {rows.length === 1 ? "Übung" : "Übungen"})</b>
+      <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
+        {rows.map((r) => (
+          <li key={r.exerciseId}>
+            <Link to={`/vater/exercises?seriesId=${r.seriesId}&seriesUnitId=${r.seriesUnitId}`}>{r.title}</Link>
+            {" – "}{r.openCount} offen, zuletzt {formatDate(r.newestAt)}: <span className="muted">{reasonCounts(r.reasons)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

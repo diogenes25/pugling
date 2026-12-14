@@ -7,7 +7,7 @@ import { ExerciseAttribution } from "./ExerciseAttribution";
 import { ExerciseEditModal } from "./ExerciseEditModal";
 import { ExercisePreviewModal } from "./ExercisePreviewModal";
 import { ExerciseRatingPanel, ratingSummary } from "./ExerciseRatingPanel";
-import { ExerciseFeedbackPanel } from "./ExerciseFeedbackPanel";
+import { ExerciseFeedbackPanel, OpenFeedbackInbox } from "./ExerciseFeedbackPanel";
 import { PAGE_SIZE, Pager, SortControl } from "../components/ListControls";
 import type {
   ExerciseSortKey, ExerciseSummary, ExerciseUsage, Paged, SeriesUnitResponse, SortDir, SubjectResponse,
@@ -144,6 +144,7 @@ export function VaterExercises() {
         + Neue Übung
       </Link>
     </div>
+    <OpenFeedbackInbox />
 
     {/*
       Katalog und Lückentext-Store sind eigene Bereiche (Anmerkung 12) – sie tragen mehrere Übungen. Die

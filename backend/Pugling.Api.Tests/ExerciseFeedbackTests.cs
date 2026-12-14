@@ -649,5 +649,34 @@ public class ExerciseFeedbackTests(PuglingWebAppFactory factory) : IClassFixture
         // AK 3: the entry shows its frozen answer, not the tower pick that came before its latest report.
         Assert.Equal("hallo", await ChildAnswerShownAsync(k, first));
     }
-}
 
+    /// <summary>
+    /// B-1546: the creator's inbox lists their exercise with the open count and the counted reasons - no child, no text - and an
+    /// exercise leaves it once its reports are done; a creator without write right on it does not see it at all. Red when the
+    /// inbox leaks the text or the child, lists a stranger's exercise, or keeps a handled report.
+    /// </summary>
+    [Fact]
+    public async Task Ersteller_Posteingang_Listet_Offene_Meldungen_Ohne_Kind_Und_Text()
+    {
+        var k = await KidAsync();
+        await OkJsonAsync(await k.Child.PostAsJsonAsync(k.FeedbackUrl, new { reasons = new[] { "WrongTranslation" }, text = "geheim", itemIndex = 1 }));
+        await OkJsonAsync(await k.Child.PostAsJsonAsync(k.FeedbackUrl, new { reasons = new[] { "TooHard" }, itemIndex = 0 }));
+
+        var res = await k.Father.GetAsync("/api/v1/creator/feedback/open-exercises");
+        var raw = await res.Content.ReadAsStringAsync();
+        var mine = (await OkJsonAsync(res)).EnumerateArray().Single(e => e.GetProperty("exerciseId").GetInt32() == k.ExerciseId);
+
+        Assert.Equal(2, mine.GetProperty("openCount").GetInt32());
+        Assert.Equal(2, mine.GetProperty("reasons").GetArrayLength());
+        Assert.DoesNotContain("geheim", raw);
+        Assert.DoesNotContain("childId", raw, StringComparison.OrdinalIgnoreCase);
+        var (stranger, _) = await OtherAdultAsync("4546");
+        var theirs = await OkJsonAsync(await stranger.GetAsync("/api/v1/creator/feedback/open-exercises"));
+        Assert.DoesNotContain(theirs.EnumerateArray(), e => e.GetProperty("exerciseId").GetInt32() == k.ExerciseId);
+
+        foreach (var entry in (await OkJsonAsync(await k.Father.GetAsync($"/api/v1/supervisor/feedback?childId={k.ChildId}"))).EnumerateArray())
+            await OkJsonAsync(await JudgeAsync(k.Father, entry.GetProperty("id").GetInt32(), "Done", "Rejected"));
+        var after = await OkJsonAsync(await k.Father.GetAsync("/api/v1/creator/feedback/open-exercises"));
+        Assert.DoesNotContain(after.EnumerateArray(), e => e.GetProperty("exerciseId").GetInt32() == k.ExerciseId);
+    }
+}

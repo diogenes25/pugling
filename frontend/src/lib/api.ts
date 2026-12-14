@@ -4,7 +4,7 @@ import type {
   UpdateChildDto, SupervisorLink, SupervisorRelation, TimetableEntry, TimetableImport, CreateTimetableEntryDto, SchoolAccount, SetSchoolAccountDto, SchoolHomework, SchoolHomeworkCheck, SchoolHomeworkImport, Homework, CreateHomeworkDto, ChildPause, CreateChildPauseDto, DailyEvaluation, DailyPlan, DailyTask, DailyTaskCandidates, PlannerCutoff, EvaluationProfile, ProblemWord,
   ClozeResponse, CreateClozeDto, UpdateClozeDto,
   ExerciseGrant, ExerciseRating, GrantPermission,
-  CreateFeedbackDto, ExerciseFeedbackSummary, FeedbackEntry, FeedbackNotice, FeedbackReceipt,
+  CreateFeedbackDto, ExerciseFeedbackSummary, OpenFeedbackExercise, FeedbackEntry, FeedbackNotice, FeedbackReceipt,
   FeedbackOutcome, FeedbackStatus,
   CreateAdultDto, AdultResponse, UpdateAdultDto,
   ExerciseDetail, ExercisePreviewAnswer, ExercisePreviewData, ExercisePreviewResult, ExerciseTypeManifest,
@@ -731,6 +731,8 @@ export const api = {
   /** B-628: die gezählten Rückmelde-Gründe einer Übung (nur mit Schreibrecht). */
   exerciseFeedbackSummary: (exerciseId: number) =>
     http<ExerciseFeedbackSummary>(`${V1}/creator/exercises/${exerciseId}/feedback`),
+  /** B-1546: die eigenen Übungen mit offenen Meldungen, neueste zuerst (nur Zahl und Gründe). */
+  openFeedbackExercises: () => http<OpenFeedbackExercise[]>(`${V1}/creator/feedback/open-exercises`),
   /** B-628: das Kind meldet eine Karte (oder die ganze Übung) einer Position. */
   reportFeedback: (planId: number, positionId: number, dto: CreateFeedbackDto) =>
     http<FeedbackReceipt>(`${V1}/student/study-plans/${planId}/positions/${positionId}/feedback`, "POST", dto),

@@ -27,7 +27,7 @@ public sealed class EndpointCoverageGuard : IAsyncDisposable
     /// actions against <see cref="Exceptions"/>. If coverage increases, the countermeasure below
     /// requires updating this value accordingly.
     /// </summary>
-    private const int FullRunTouchedActions = 381;
+    private const int FullRunTouchedActions = 382;
 
     /// <summary>
     /// From what percentage of the full inventory the guard judges at all.
