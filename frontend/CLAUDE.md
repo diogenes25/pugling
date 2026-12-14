@@ -144,3 +144,6 @@ Formular auf `/vater/exercises/neu`, den Rückweg im Dialog.
 teilt sich in Reiter (`SectionTabs`, `?bereich=`, Vorbild Kind-Hub); ein Hinzufügen-Formular neben einem
 Bestand steht zugeklappt in `AddPanel` (Leerfall: offen). Der Knopf des Panels darf nicht so heißen wie
 der Absende-Knopf darin – sonst trifft ein Name zwei Knöpfe.
+Als dritte Trennung gilt ein **zugeklapptes `<details>`** (B-1793): ein zugeklapptes Feld ist für den Vater eine eigene
+Fläche (Beispiel: der Notenschlüssel unter dem Fenster der Klassenarbeits-Karte), sein Speichern darf neben dem der
+Hauptfläche stehen.

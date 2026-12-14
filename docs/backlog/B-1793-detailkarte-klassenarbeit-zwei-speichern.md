@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/gegrillt, bereich/klassenarbeit, bereich/frontend, rolle/vater]
+tags: [typ/story, status/abgenommen, bereich/klassenarbeit, bereich/frontend, rolle/vater]
 aliases: [Zwei Speichern auf der Klassenarbeits-Karte]
-status: gegrillt
+status: abgenommen
 prio: P3
 art: Frage
 groesse: ""
@@ -44,3 +44,4 @@ zugeklappte `<details>` als dritte erlaubte Trennung in `frontend/CLAUDE.md` auf
 
 - **2026-12-13** — angelegt in Sprint 222 (Review-Fund 🟡 1); der Docblock von `SchluesselEditor` nennt die Ausnahme.
 - **2026-12-14** — Frage entschieden und gegrillt; Bau ist eine Zeile in `frontend/CLAUDE.md` (Frontend-Revier). Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Nachtlauf b, [Protokoll](../pm-sitzung-2026-12-14-b.md)).
+- **2026-12-14** — Nachtlauf 2/B ([Protokoll](../pm-sitzung-2026-12-14-b2.md)), Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten: gebaut, eine Absatz-Regel in `frontend/CLAUDE.md` („Als dritte Trennung gilt ein zugeklapptes `<details>`“). AK 2 stimmt (Detailkarte unverändert). Es gibt keinen Frontend-Wächter für die Regel; nichts nachzuziehen. Reiner Doku-Bau, kein Rollengang.
