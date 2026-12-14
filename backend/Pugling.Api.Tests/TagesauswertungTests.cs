@@ -118,14 +118,23 @@ public class TagesauswertungTests : IClassFixture<LerntageWebAppFactory>
             // New words come from the introduction at the position: word A on Friday, everything else long before.
             foreach (var p in db.PositionItemProgress.Where(p => p.PlanPositionId == positionId || p.PlanPositionId == weeklyPositionId))
                 p.IntroducedAt = p.PlanPositionId == positionId && p.ItemIndex == 0 ? Friday : Thursday.AddDays(-30);
-            db.PracticeSessions.Add(new PracticeSession
+            // 300 learning seconds (B-781): five answers a minute apart after the round's start. The heartbeat is not read.
+            var round = new PracticeSession
             {
                 StudyPlanId = planId,
                 PlanPositionId = positionId,
                 Day = Friday,
                 ActiveSeconds = 300,
                 StartedAt = Friday.ToDateTime(new TimeOnly(9, 0), DateTimeKind.Utc),
-            });
+            };
+            db.PracticeSessions.Add(round);
+            for (var minute = 1; minute <= 5; minute++)
+                db.ReviewEvents.Add(new ReviewEvent
+                {
+                    PracticeSession = round,
+                    WasCorrect = true,
+                    At = Friday.ToDateTime(new TimeOnly(9, minute), DateTimeKind.Utc),
+                });
         });
         return new Setup(father, childId, planId, positionId, subjectId, a, b);
     }
@@ -288,7 +297,7 @@ public class TagesauswertungTests : IClassFixture<LerntageWebAppFactory>
 
     /// <summary>
     /// B-1028 AK 1 and 2 over the real API: after Sunday was stored, the father catches up Sunday for the child (a round with
-    /// day = Sunday, one typed miss, 120 active seconds). Sunday's row is computed again and carries the miss and the seconds;
+    /// day = Sunday, one typed miss 45 s after the round's start). Sunday's row is computed again and carries the miss and the seconds;
     /// today's live row stays as it was. Red if the answer is stamped with today (Day from the clock) or counted by its
     /// timestamp, or if a stored day is never computed again.
     /// </summary>
@@ -300,6 +309,9 @@ public class TagesauswertungTests : IClassFixture<LerntageWebAppFactory>
 
         var practice = $"/api/v1/student/study-plans/{s.PlanId}/positions/{s.PositionId}/practice-sessions";
         var sessionId = await TestApi.IdAsync(await s.Father.PostAsJsonAsync(practice, new { day = Sunday }));
+        // 45 s after the round's start the card is answered: that is the round's learning time (B-781); a heartbeat of 120 s
+        // beside it is not read.
+        factory.Clock.Advance(TimeSpan.FromSeconds(45));
         (await TestApi.PositionReviewAsync(s.Father, s.PlanId, s.PositionId, sessionId, 0, givenAnswer: "falsch"))
             .EnsureSuccessStatusCode();
         for (var i = 0; i < 2; i++)
@@ -311,7 +323,7 @@ public class TagesauswertungTests : IClassFixture<LerntageWebAppFactory>
 
         var after = ByDay(await OkJsonAsync(await s.Father.GetAsync(s.Url)));
         var (sun0, sun1) = (Figures(before[Sunday]), Figures(after[Sunday]));
-        Assert.Equal((sun0.Wrong + 1, sun0.Secs + 120), (sun1.Wrong, sun1.Secs));
+        Assert.Equal((sun0.Wrong + 1, sun0.Secs + 45), (sun1.Wrong, sun1.Secs));
         Assert.Equal(Figures(before[Today]), Figures(after[Today]));
     }
 
@@ -351,14 +363,12 @@ public class TagesauswertungTests : IClassFixture<LerntageWebAppFactory>
                         writtenAt: now);
                     break;
                 case "roundStarted":
-                    db.PracticeSessions.Add(new PracticeSession
-                    {
-                        StudyPlanId = s.PlanId,
-                        PlanPositionId = s.PositionId,
-                        Day = Sunday,
-                        ActiveSeconds = 120,
-                        StartedAt = now,
-                    });
+                    // A round carries time through its answers only (B-781), and a late answer of a round reopens the day
+                    // by itself: this case no longer isolates the start - a round without an answer changes nothing visible.
+                    var started = new PracticeSession { StudyPlanId = s.PlanId, PlanPositionId = s.PositionId, Day = Sunday, StartedAt = now };
+                    db.PracticeSessions.Add(started);
+                    db.ReviewEvents.Add(new ReviewEvent { PracticeSession = started, WasCorrect = true, At = now.AddSeconds(60) });
+                    db.ReviewEvents.Add(new ReviewEvent { PracticeSession = started, WasCorrect = true, At = now.AddSeconds(120) });
                     break;
                 case "card":
                     // A round of Sunday started and its time counted before the day was stored; a card answered later is the
@@ -368,22 +378,26 @@ public class TagesauswertungTests : IClassFixture<LerntageWebAppFactory>
                         StudyPlanId = s.PlanId,
                         PlanPositionId = s.PositionId,
                         Day = Sunday,
-                        ActiveSeconds = 120,
                         StartedAt = now.AddMinutes(-10),
                     };
                     db.PracticeSessions.Add(round);
+                    // The earlier answer is no late evidence (before the day was stored) but gives the late one its 60 s gap.
+                    db.ReviewEvents.Add(new ReviewEvent { PracticeSession = round, WasCorrect = true, At = now.AddMinutes(-10).AddSeconds(60) });
                     db.ReviewEvents.Add(new ReviewEvent { PracticeSession = round, WasCorrect = true, At = now });
                     break;
                 case "roundEnded":
-                    db.PracticeSessions.Add(new PracticeSession
+                    var ended = new PracticeSession
                     {
                         StudyPlanId = s.PlanId,
                         PlanPositionId = s.PositionId,
                         Day = Sunday,
-                        ActiveSeconds = 120,
                         StartedAt = now.AddMinutes(-10),
                         EndedAt = now,
-                    });
+                    };
+                    db.PracticeSessions.Add(ended);
+                    // Both answers lie before the day was stored: only the late end reopens it, the answers carry the 120 s.
+                    db.ReviewEvents.Add(new ReviewEvent { PracticeSession = ended, WasCorrect = true, At = now.AddMinutes(-10).AddSeconds(60) });
+                    db.ReviewEvents.Add(new ReviewEvent { PracticeSession = ended, WasCorrect = true, At = now.AddMinutes(-10).AddSeconds(120) });
                     break;
                 case "test":
                     db.TestAttempts.Add(new TestAttempt

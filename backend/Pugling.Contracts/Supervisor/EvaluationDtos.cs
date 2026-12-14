@@ -16,7 +16,7 @@ namespace Pugling.Contracts.Supervisor;
 /// <param name="FellBackWords">Wrong answers that dropped a word from above box 1.</param>
 /// <param name="CorrectAnswers">Right answers of the day.</param>
 /// <param name="WrongAnswers">Wrong answers of the day.</param>
-/// <param name="PracticedSeconds">Learning seconds: active practice plus the child's finished tests (capped per question).</param>
+/// <param name="PracticedSeconds">Learning seconds (B-781): per round the gaps between its start and its answers, each capped at a minute (a round without an answer counts nothing), plus the child's finished tests (capped per question). Days stored before this definition keep the heartbeat-based figure they were computed with.</param>
 /// <param name="ErrorKinds">Wrong typed answers per error kind (<c>Accent</c>, <c>Typo</c>, <c>Synonym</c>, <c>WrongWord</c>).</param>
 /// <param name="DutiesMet">Daily duties owed this day and met.</param>
 /// <param name="DutiesMissed">Daily duties owed this day and left open (still open for a live day).</param>

@@ -269,6 +269,29 @@ public class DailyEvaluationService(PuglingDbContext db, PositionProgressService
     /// </summary>
     internal async Task<List<DailyEvaluation>> ComputeDayAsync(int childId, DateOnly day, CancellationToken ct)
     {
+        var rows = await ComputeActivityAsync(childId, day, ct);
+        DailyEvaluation Row(int? subjectId) =>
+            rows.TryGetValue(subjectId ?? 0, out var row) ? row
+                : rows[subjectId ?? 0] = new DailyEvaluation { ChildId = childId, Day = day, SubjectId = subjectId };
+        await AddDutiesAsync(childId, day, Row, ct);
+        await AddTasksAsync(childId, day, Row, ct);
+        return rows.Values.ToList();
+    }
+
+    /// <summary>
+    /// The child's learning time and right answers of one day (B-781), read live: the same figures the day's rows carry
+    /// (<see cref="DailyEvaluation.PracticedSeconds"/>, <see cref="DailyEvaluation.CorrectAnswers"/>), summed over subjects.
+    /// The child's start page and the supervisor's evaluation read this one definition, so both show the same minutes.
+    /// </summary>
+    public async Task<(int Seconds, int Correct)> LearnTimeAsync(int childId, DateOnly day, CancellationToken ct)
+    {
+        var rows = await ComputeActivityAsync(childId, day, ct);
+        return (rows.Values.Sum(r => r.PracticedSeconds), rows.Values.Sum(r => r.CorrectAnswers));
+    }
+
+    /// <summary>The activity part of a day's rows: answers, new words and learning time per subject, without duties and tasks.</summary>
+    private async Task<Dictionary<int, DailyEvaluation>> ComputeActivityAsync(int childId, DateOnly day, CancellationToken ct)
+    {
         var legacyUntil = await LegacyUntilAsync(childId, ct);
         // By learning day, not timestamp (B-1028): a catch-up for a past day belongs to that day.
         var answers = (await db.ItemReviewEvents.AsNoTracking()
@@ -282,10 +305,27 @@ public class DailyEvaluationService(PuglingDbContext db, PositionProgressService
         var introduced = await db.PositionItemProgress.AsNoTracking()
             .Where(p => p.PlanPosition!.StudyPlan!.ChildId == childId && p.IntroducedAt == day)
             .Select(p => new { p.ExerciseId, p.PlanPositionId }).ToListAsync(ct);
-        var sessions = await db.PracticeSessions.AsNoTracking()
-            .Where(s => s.StudyPlan!.ChildId == childId && s.Day == day && s.ActiveSeconds > 0)
-            .Select(s => new { ExerciseId = (int?)s.PlanPosition!.ExerciseId, s.PlanPositionId, s.StudyPlan!.SubjectId, s.ActiveSeconds })
+        // Learning time is what an answer carries (B-781): per round the gaps between its start and its answers, each capped.
+        // The round's heartbeat is not read - it measures the page being open, and a page left open books no time here.
+        var rounds = await db.PracticeSessions.AsNoTracking()
+            .Where(s => s.StudyPlan!.ChildId == childId && s.Day == day)
+            .Select(s => new { s.Id, ExerciseId = (int?)s.PlanPosition!.ExerciseId, s.PlanPositionId, s.StudyPlan!.SubjectId, s.StartedAt })
             .ToListAsync(ct);
+        var roundAnswers = (await db.ReviewEvents.AsNoTracking()
+                .Where(r => r.PracticeSession!.StudyPlan!.ChildId == childId && r.PracticeSession.Day == day)
+                .Select(r => new { r.PracticeSessionId, r.At })
+                .ToListAsync(ct))
+            .ToLookup(r => r.PracticeSessionId, r => r.At);
+        var sessions = rounds
+            .Select(s => new
+            {
+                s.ExerciseId,
+                s.PlanPositionId,
+                s.SubjectId,
+                ActiveSeconds = ActiveSeconds(s.StartedAt, roundAnswers[s.Id])
+            })
+            .Where(s => s.ActiveSeconds > 0)
+            .ToList();
         // A test is learning time too: without it a day of three tests read as four minutes instead of ten. Only the child's
         // own finished attempts count - a supervisor's catch-up is not the child's time, an abandoned attempt has no end.
         var tests = (await db.TestAttempts.AsNoTracking()
@@ -339,9 +379,29 @@ public class DailyEvaluationService(PuglingDbContext db, PositionProgressService
         foreach (var t in tests)
             Row(t.ExerciseId is { } id ? subjectOf(id, t.PlanPositionId) : t.SubjectId).PracticedSeconds += t.Seconds;
 
-        await AddDutiesAsync(childId, day, Row, ct);
-        await AddTasksAsync(childId, day, Row, ct);
-        return rows.Values.ToList();
+        return rows;
+    }
+
+    /// <summary>
+    /// The longest gap between two answers of a round that counts as learning time (B-781). A longer pause is not work: the
+    /// child left the table, and a card answered after it is credited with the minute it took to answer, not the pause.
+    /// </summary>
+    internal const int MaxSecondsBetweenAnswers = 60;
+
+    /// <summary>
+    /// The active seconds of one round: from its start to the first answer and from each answer to the next, every gap capped at
+    /// <see cref="MaxSecondsBetweenAnswers"/>. A round without an answer counts nothing, so an open page earns no time.
+    /// </summary>
+    internal static int ActiveSeconds(DateTime startedAt, IEnumerable<DateTime> answers)
+    {
+        var previous = startedAt;
+        double total = 0;
+        foreach (var at in answers.Order())
+        {
+            total += Math.Clamp((at - previous).TotalSeconds, 0, MaxSecondsBetweenAnswers);
+            previous = at > previous ? at : previous;
+        }
+        return (int)total;
     }
 
     /// <summary>

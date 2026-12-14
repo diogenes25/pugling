@@ -38,10 +38,16 @@ public record OverviewResponse(int PlanId, string Title, DateOnly StartDate, Dat
 /// <param name="DailyGoalsMet">Of those, the goals met.</param>
 /// <param name="WeeklyGoalsTotal">Of <paramref name="GoalsTotal"/>, the goals due this week; with the daily ones they make up the total.</param>
 /// <param name="WeeklyGoalsMet">Of those, the goals met.</param>
+/// <param name="LearnedSeconds">Today's learning time (B-781): per round the gaps between its start and its answers, each capped at a
+/// minute, plus the child's finished tests. Time without an answer is not counted. Display only - no duty, penalty or coin hangs on it.
+/// The supervisor's evaluation (<c>practicedSeconds</c>) rests on the same definition.</param>
+/// <param name="LearnedCorrect">Today's right answers, as the evaluation counts them; with <paramref name="LearnedSeconds"/> the pace
+/// "right answers per active minute".</param>
 public record TodayResponse(int ChildId, DateOnly Day, bool DutyDone, int GoalsTotal, int GoalsMet,
     IReadOnlyList<string> Outstanding, bool RewardsUnlocked, int CurrentStreak, IReadOnlyList<PositionStatus> Positions,
     DailyBoxStatus DailyBox, int RewardGoalsTotal, int RewardGoalsMet, GoalCadence RewardCadence, int RewardGoalsNeeded,
-    int DailyGoalsTotal, int DailyGoalsMet, int WeeklyGoalsTotal, int WeeklyGoalsMet);
+    int DailyGoalsTotal, int DailyGoalsMet, int WeeklyGoalsTotal, int WeeklyGoalsMet, int LearnedSeconds = 0,
+    int LearnedCorrect = 0);
 
 /// <summary>
 /// The child's learning queue (B-220): what is due today, later this week and already overdue, each group ordered by what
