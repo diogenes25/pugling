@@ -61,7 +61,7 @@ describe("kopierSperre", () => {
     expect(e.defaultPrevented).toBe(true);
   });
 
-  it.each(["insertFromPaste", "insertFromDrop", "insertFromYank", "insertFromPasteAsQuotation"])(
+  it.each(["insertFromPaste", "insertFromDrop", "insertFromYank", "insertFromPasteAsQuotation", "insertFromDictation"])(
     "beforeinput %s ist gesperrt", (inputType) => {
       const { feld } = aufbau();
       const e = eingabe(inputType, null);

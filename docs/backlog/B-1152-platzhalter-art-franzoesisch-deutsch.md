@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/training, lerntechnik/vokabeln]
+tags: [typ/story, status/abgenommen, bereich/training, lerntechnik/vokabeln]
 aliases: [Platzhalter-Art qc/qn]
-status: idee
+status: abgenommen
 prio: P3
 art: Frage
 groesse: ""
@@ -24,3 +24,14 @@ dieselbe Regel braucht und welche Kürzel die Schulen dort verwenden. Aus dem Re
 ## Verlauf
 
 - **2026-11-29** — angelegt im Nachtlauf R aus dem Review von B-994.
+- **2026-12-14** — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Nachtlauf 2/E).
+
+  ## Entscheidungen
+
+  1. **Ja: ein Tausch der Platzhalter-Art im Französischen (`qc`/`qn`) und Deutschen (`jd`, `jdm`, `jdn`, `jds`, `etw`) ist kein
+     Schreibfehler.** *Begründung:* wie B-994 – das Kind hat die Art gewählt, nicht sich vertippt. *Kosten:* nur die Maske
+     (`AnswerVariants.CanonicalSlot`); die Schul-Kürzel werden nicht abgebildet (B-990 AK 6 bleibt), die Antwort bleibt falsch.
+
+  Gebaut und abgenommen: `AnswerGraderTests.Falsche_Platzhalter_Art_Ist_Nicht_Falsch_Geschrieben` um drei Zeilen. Rote Probe
+  (Regex zurück auf `sth|sb`): 2 von 3 neuen Zeilen rot; die Zeile `jdm`→`etw` ist vakuös (zu weit für die Toleranz) und
+  steht als Absichtserklärung da. 146 gefilterte Tests grün (Debug).

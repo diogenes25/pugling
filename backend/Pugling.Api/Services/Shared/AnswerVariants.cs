@@ -280,7 +280,9 @@ public static partial class AnswerVariants
     /// </summary>
     public static string MaskSlots(string canonical) => CanonicalSlot().Replace(canonical, "\u0001");
 
-    [GeneratedRegex(@"(?<![\p{L}\p{N}.])(?:sth|sb)(?![\p{L}\p{N}])", RegexOptions.CultureInvariant)]
+    // B-1152: the French (qn, qc) and German (jd, jdm, jdn, jds, etw) slots are masked as printed, so a swapped kind is no
+    // spelling slip there either. Only the mask: their school abbreviations are not mapped (B-990 AK 6).
+    [GeneratedRegex(@"(?<![\p{L}\p{N}.])(?:sth|sb|qc|qn|etw|jd[mns]?)(?![\p{L}\p{N}])", RegexOptions.CultureInvariant)]
     private static partial Regex CanonicalSlot();
 
     // Whole words only: not inside a word ("smbx"), and not the tail of a dotted abbreviation ("s.o.sb").

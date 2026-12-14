@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/ausformuliert, bereich/training, rolle/student, lerntechnik/vokabeln]
+tags: [typ/story, status/abgenommen, bereich/training, rolle/student, lerntechnik/vokabeln]
 aliases: [Diktierfunktion erkennen, Buchstabe für Buchstabe, Anti-Cheat Eingabe]
-status: ausformuliert
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: ""
@@ -131,3 +131,15 @@ Nur für den, der die Restlücke baut; je Kriterium die Änderung, die es rot ma
   Einfügesperre (`kopierSperre.ts`, Commit `0f8f0328`, 2026-11-18) deckt Einfügen, iOS-Diktat und mehrzeichige Vorschläge
   bereits ab; offen sind nur Android-Komposition, Zeitsignal und Vater-Meldung. Vorschlag im Protokoll: Story ist
   weitgehend erledigt, erst mit Gerätemessung weiterführen. **Nichts entschieden.**
+- **2026-12-14** — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Nachtlauf 2/E).
+
+  ## Entscheidungen
+
+  1. **Die Story ist bis auf `insertFromDictation` erledigt; Punkt 1–6 der offenen Punkte bleiben so, wie der Vorbereitungslauf es
+     empfahl:** Mehrzeichen-Sperre bleibt, Treffer wird verworfen und nicht als falsch gewertet, **kein** Zeitsignal und **keine**
+     Meldung an den Vater ohne Gerätemessung (LRS-Ausgleich, Wischtippen). *Kosten:* Android-Diktat in der Komposition kann
+     durchkommen; das misst nur ein Gerät – darum wartet eine Messung als eigene Story, nicht hier.
+  2. **Fehlender Testfall nachgezogen:** `kopierSperre.test.ts` führt `insertFromDictation` ausdrücklich (20/20 grün). Der Fall ist
+     nicht rot-fähig durch eine neue Regel, sondern nur durch das Streichen des `insertFrom`-Präfixes (Absichtserklärung).
+
+  Abgenommen als erledigt; die Restlücke (Android-Diktat) ist keine Aufgabe dieser Story.
