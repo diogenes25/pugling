@@ -44,11 +44,14 @@ export function ExerciseFeedbackPanel({ exerciseId }: { exerciseId: number }) {
  */
 export function OpenFeedbackInbox() {
   const inbox = useAsync(() => api.openFeedbackExercises(), []);
-  const bereit = useInhaltBereit(inbox, 0);
-  if (!bereit) return <LadenOderAusfall abfrage={inbox} was="Die offenen Rückmeldungen" schluessel={0} />;
+  const ausfall = <LadenOderAusfall abfrage={inbox} was="Die offenen Rückmeldungen" schluessel={0} />;
+  if (!inhaltBereit(inbox)) return ausfall;
   const rows = inbox.data ?? [];
-  if (rows.length === 0) return null;
+  // An empty list still returns the sink, so the box of a failed reload stays visible over it (B-1801).
+  if (rows.length === 0) return ausfall;
   return (
+    <>
+    {ausfall}
     <section className="card" aria-labelledby="offene-rueckmeldungen" style={{ margin: "8px 0" }}>
       <h3 id="offene-rueckmeldungen" style={{ margin: 0, fontSize: "1em" }}>
         Offene Rückmeldungen von Kindern ({rows.length} {rows.length === 1 ? "Übung" : "Übungen"})
@@ -64,5 +67,6 @@ export function OpenFeedbackInbox() {
         ))}
       </ul>
     </section>
+    </>
   );
 }

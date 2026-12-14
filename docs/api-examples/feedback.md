@@ -98,7 +98,8 @@ Response — `HTTP 201`:
   "accentLenient": true,
   "taskNewWordsToday": null,
   "sourceKlassenarbeitId": null,
-  "dutyUntil": null
+  "dutyUntil": null,
+  "buildLevelFrom": null
 }
 ```
 
