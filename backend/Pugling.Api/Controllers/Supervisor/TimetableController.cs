@@ -100,6 +100,8 @@ public class TimetableController(PuglingDbContext db, SchoolTimetableService sch
     /// answers 400 with the line and changes nothing.
     /// </summary>
     [HttpPost("file-import")]
+    // The service caps the text at MaxFileLength characters; the limit keeps Kestrel from reading a far larger body first.
+    [RequestSizeLimit(SchoolTimetableService.MaxFileLength * 2)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

@@ -61,6 +61,22 @@ public class StundenplanDateiImportTests(SchoolWebAppFactory host) : IClassFixtu
     }
 
     /// <summary>
+    /// A weekly rule's BYDAY gives a lesson on each weekday; a rule without BYDAY stays the start's day. Red if BYDAY is ignored
+    /// (only Monday would come back) or a daily rule is expanded.
+    /// </summary>
+    [Fact]
+    public void Parser_nimmt_BYDAY_einer_woechentlichen_Regel_mit()
+    {
+        var ics = "BEGIN:VCALENDAR\nBEGIN:VEVENT\nDTSTART:20261214T080000\nRRULE:FREQ=WEEKLY;BYDAY=MO,WE\nSUMMARY:Mathe\nEND:VEVENT\n"
+            + "BEGIN:VEVENT\nDTSTART:20261214T090000\nRRULE:FREQ=DAILY;BYDAY=TU\nSUMMARY:Kunst\nEND:VEVENT\nEND:VCALENDAR";
+
+        var lessons = IcsTimetableParser.Parse(ics, utc => utc).Lessons!;
+
+        Assert.Equal([("Mathe", DayOfWeek.Monday), ("Mathe", DayOfWeek.Wednesday), ("Kunst", DayOfWeek.Monday)],
+            lessons.Select(l => (l.Subject, l.Day)).ToArray());
+    }
+
+    /// <summary>
     /// AK 1 to 3: lessons become entries marked File; a second import replaces only those on the seen weekdays, the hand entry of
     /// the same weekday and subject stays, unmatched subjects are listed. Red if the second import removes the hand entry
     /// (Source Manual must survive), duplicates a slot (unique index would answer 409), leaves the old file entry of a seen weekday

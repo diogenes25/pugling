@@ -155,6 +155,20 @@ describe("Stundenplan aus Datei", () => {
     expect(screen.getByText(/Aus der Datei übernommen: 1 Eintrag\. Ohne passendes Fach ausgelassen: Physik\./)).toBeTruthy();
   });
 
+  // Rot, wenn eine zu große Datei trotzdem gelesen und gesendet wird (Aufruf mit 1 statt 0) oder ohne Meldung verworfen wird.
+  it("lehnt eine zu große Datei ab, ohne sie zu senden", async () => {
+    render(<TimetableSection childId={7} subjects={[]} />);
+    await settle();
+    const gross = new File(["x"], "foto.ics");
+    Object.defineProperty(gross, "size", { value: 600_000 });
+
+    fireEvent.change(screen.getByLabelText("Stundenplan-Datei (.ics) wählen"), { target: { files: [gross] } });
+    await settle();
+
+    expect(importTimetableFile).not.toHaveBeenCalled();
+    expect(screen.getByText(/zu groß für einen Stundenplan/)).toBeTruthy();
+  });
+
   it("kennzeichnet Datei-Einträge", async () => {
     childTimetable.mockResolvedValue([entry({ id: 1, source: "File" }), entry({ id: 2, subjectName: "Mathe" })]);
     render(<TimetableSection childId={7} subjects={[]} />);

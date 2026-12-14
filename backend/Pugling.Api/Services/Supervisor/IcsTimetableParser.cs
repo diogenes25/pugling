@@ -5,7 +5,8 @@ namespace Pugling.Api.Services.Supervisor;
 /// <summary>
 /// Reads the lessons out of an iCalendar file (B-1446): every <c>VEVENT</c> gives its <c>SUMMARY</c> (the subject) and the
 /// weekday and clock time of its <c>DTSTART</c>. A recurrence rule is not expanded - the weekly pattern is read from the
-/// events the file lists, as WebUntis exports them. A file that cannot be read is refused whole, naming the line, so a
+/// events the file lists, as WebUntis exports them; only a weekly rule's <c>BYDAY</c> adds its weekdays. A time with a
+/// <c>TZID</c> is read as the wall-clock time of the family's zone (no conversion), a <c>…Z</c> time is converted. A file that cannot be read is refused whole, naming the line, so a
 /// half-read timetable never replaces a good one.
 /// </summary>
 public static class IcsTimetableParser
@@ -25,13 +26,14 @@ public static class IcsTimetableParser
         var lessons = new List<Lesson>();
         string? summary = null;
         (DateTime Value, bool AllDay, int Line)? start = null;
+        string? rule = null;
         var inEvent = false;
         var eventLine = 0;
         foreach (var (text, number) in lines)
         {
             if (text.Equals("BEGIN:VEVENT", StringComparison.OrdinalIgnoreCase))
             {
-                (inEvent, summary, start, eventLine) = (true, null, null, number);
+                (inEvent, summary, start, rule, eventLine) = (true, null, null, null, number);
                 continue;
             }
             if (text.Equals("END:VEVENT", StringComparison.OrdinalIgnoreCase))
@@ -39,7 +41,11 @@ public static class IcsTimetableParser
                 if (!inEvent) return new(null, number, "END:VEVENT without BEGIN:VEVENT.");
                 if (start is not { } s) return new(null, eventLine, "The event has no DTSTART.");
                 if (!string.IsNullOrWhiteSpace(summary))
-                    lessons.Add(new(summary.Trim(), s.Value.DayOfWeek, s.AllDay ? null : TimeOnly.FromDateTime(s.Value)));
+                {
+                    TimeOnly? time = s.AllDay ? null : TimeOnly.FromDateTime(s.Value);
+                    foreach (var day in WeekdaysOf(rule, s.Value.DayOfWeek))
+                        lessons.Add(new(summary.Trim(), day, time));
+                }
                 inEvent = false;
                 continue;
             }
@@ -51,6 +57,7 @@ public static class IcsTimetableParser
             var property = (semicolon < 0 ? name : name[..semicolon]).ToUpperInvariant();
             var value = text[(colon + 1)..];
             if (property == "SUMMARY") summary = Unescape(value);
+            else if (property == "RRULE") rule = value;
             else if (property == "DTSTART")
             {
                 if (!TryDate(value, toLocal, out var parsed, out var allDay))
@@ -60,6 +67,20 @@ public static class IcsTimetableParser
         }
         if (inEvent) return new(null, eventLine, "The event has no END:VEVENT.");
         return lessons.Count == 0 ? new(null, 1, "The file holds no lesson (no VEVENT with a SUMMARY).") : new(lessons);
+    }
+
+    // A weekly rule with BYDAY (e.g. FREQ=WEEKLY;BYDAY=MO,WE) is a lesson on each listed weekday; anything else is the start's day.
+    private static IEnumerable<DayOfWeek> WeekdaysOf(string? rule, DayOfWeek startDay)
+    {
+        var parts = (rule ?? "").ToUpperInvariant().Split(';').Select(p => p.Split('=', 2)).Where(p => p.Length == 2)
+            .ToDictionary(p => p[0], p => p[1]);
+        if (parts.GetValueOrDefault("FREQ") != "WEEKLY" || !parts.TryGetValue("BYDAY", out var byDay)) return [startDay];
+        var days = byDay.Split(',').Select(d => d.Trim() switch
+        {
+            "MO" => DayOfWeek.Monday, "TU" => DayOfWeek.Tuesday, "WE" => DayOfWeek.Wednesday, "TH" => DayOfWeek.Thursday,
+            "FR" => DayOfWeek.Friday, "SA" => DayOfWeek.Saturday, "SU" => DayOfWeek.Sunday, _ => (DayOfWeek?)null,
+        }).OfType<DayOfWeek>().Distinct().ToList();
+        return days.Count == 0 ? [startDay] : days;
     }
 
     private static bool TryDate(string value, Func<DateTime, DateTime> toLocal, out DateTime result, out bool allDay)

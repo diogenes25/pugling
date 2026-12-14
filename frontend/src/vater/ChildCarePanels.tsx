@@ -164,6 +164,9 @@ function MorgenListe({ vorschau, herkunft }: { vorschau: DayPreview; herkunft: R
 }
 
 /** Der Stundenplan: je Wochentag die Fächer. Ein Fach kann pro Tag nur einmal stehen (Server: 409). */
+/** Größer ist keine .ics-Datei eines Stundenplans (Server: 512 000 Zeichen, B-1446). */
+const MAX_ICS_BYTES = 500_000;
+
 export function TimetableSection({ childId, subjects }: { childId: number; subjects: SubjectResponse[] }) {
   const entries = useAsync<TimetableEntry[]>(() => api.childTimetable(childId), [childId]);
   const [subjectId, setSubjectId] = useState<number | "">("");
@@ -203,6 +206,8 @@ export function TimetableSection({ childId, subjects }: { childId: number; subje
     const file = e.target.files?.[0];
     e.target.value = ""; // dieselbe Datei darf noch einmal gewählt werden
     if (!file) return;
+    // Ein Stundenplan ist wenige KB groß; der Server nimmt höchstens 512 000 Zeichen – eine falsche, große Datei gar nicht erst lesen.
+    if (file.size > MAX_ICS_BYTES) { action.fail("Die Datei ist zu groß für einen Stundenplan (höchstens 500 KB)."); return; }
     const r = await action.runFor<TimetableImport>(async () => api.importTimetableFile(childId, await file.text()));
     if (!r) return;
     const fromFile = r.entries.filter((x) => x.source === "File").length;

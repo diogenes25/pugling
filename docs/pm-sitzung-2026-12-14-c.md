@@ -29,7 +29,9 @@ WebUntis-Zugang einlesen; das Kind liest „heute abhaken“ statt zwei Fristen.
 
 ## Fünfer-Zähler
 
-1 (B-1580 Race-Lücke 🟡). Ohne Zählung: Test `Wieder_oeffnen_verwirft_die_Antwort` (vorab benannt, Freigabe 13), Ratsche +1
+4 von 5: (1) B-1580 Race-Lücke 🟡; Review B-1446: (2) Größenlimit am Endpunkt 🟡, (3) `RRULE;BYDAY` 🟡, (4) Client-Größenbremse 🟡.
+Nicht behoben (🟡 ohne Behebung, nicht gezählt): TZID wird als Familienzeit gelesen (jetzt im Parser-Kommentar dokumentiert),
+Layout der zwei Hinweise am Stundenplan, Kommentar-Haken im Test. Ohne Zählung: Test `Wieder_oeffnen_verwirft_die_Antwort` (vorab benannt, Freigabe 13), Ratsche +1
 (vorhergesagt, Freigabe 12), 🟢 Frontend-Test für überfällige Schul-Zeile.
 
 ## Rote Proben (erwartet/gemessen)
@@ -56,4 +58,5 @@ Keine. (`TimetableSource.File` ist ein neuer String-Wert, kein Schema-Umbau.)
 
 ## Retro (nur Vorschlag)
 
+- Zwei Reviewer-Läufe pro Sprint fanden je 3 🟡 erst nach dem Commit; ein Parser/Import-Brief sollte „Größenlimit, Serien-Regeln, Zeitzonen“ vorab nennen.
 - Der Reviewer-Lauf fand die Race-Lücke erst nach dem Commit; der Entwickler-Brief für Server-Änderungen an `CheckChange` sollte „Claim in `FeedbackCorrectionService` mitprüfen“ nennen.
