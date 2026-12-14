@@ -104,7 +104,9 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
                 ? PositionPlayService.LearningCheckOf(p, type, today) : null,
             p.ForgivingDemotion, p.Remediation, p.CompletionBonus, p.CompletedOn, p.CurrentBuildLevel,
             PositionPlayService.BuildPathOf(p, today), p.AccentLenient, task is not null ? dose : null,
-            p.SourceKlassenarbeitId, p.DutyUntil);
+            p.SourceKlassenarbeitId, p.DutyUntil,
+            // B-882: only while the raise still waits - after its day the level simply plays.
+            p.BuildLevelEffectiveOn is { } waits && waits > today ? waits : null);
     }
 
     /// <summary>All positions of the study plan in their order.</summary>
@@ -484,7 +486,9 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
             return this.ProblemWithCode(ApiErrors.ValidationError, untilDoneProblem);
         // Judged on the state after the patch: a level changed now (a CHANGE, not a sent field, as for B-552 above - the
         // creator may move a prerequisite later), and the cadence against the level the position keeps.
-        var levelChanges = dto.CurrentBuildLevel is { } levelSent && levelSent != pos.CurrentBuildLevel;
+        // B-882: the same level sent while a raise waits for its day plays it at once (the father brings it forward).
+        var raiseWaits = pos.BuildLevelEffectiveOn is { } waitsFor && waitsFor > learningDay.Today;
+        var levelChanges = dto.CurrentBuildLevel is { } levelSent && (levelSent != pos.CurrentBuildLevel || raiseWaits);
         if (((levelChanges ? BuildLevelProblem(exercise, dto.CurrentBuildLevel) : null)
                 ?? BuildLevelCadenceProblem(dto.CurrentBuildLevel ?? pos.CurrentBuildLevel, dto.Cadence ?? pos.Cadence))
             is { } buildProblem)

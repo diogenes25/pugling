@@ -53,7 +53,7 @@ describe("Zeitachse der Kinder (B-39)", () => {
   });
 
   // B-955 AK 4. Rot, wenn der Hinweis fehlt: der nachgetragene Tag zeigte „1 von 1 Zielen, 0 Münzen“ ohne Erklärung.
-  it("erklärt, dass ein Nachtrag seinen Bonus am Nachtragstag bucht", async () => {
+  it("erklärt, dass ein Nachtrag seine Münzen am Nachtragstag bucht", async () => {
     vi.spyOn(api, "childrenOverview").mockResolvedValue(antwort("Week", [periode("2026-03-02", 1, 1)]));
     zeige();
     expect(await screen.findByText(/^Münzen am Nachtragstag gebucht: /)).toBeTruthy();

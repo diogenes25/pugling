@@ -23,6 +23,7 @@ import { useExerciseTypes } from "../lib/exerciseTypes";
 import { GrammarTopicPicker } from "../components/GrammarTopicChips";
 import { prefillGrammarTopics } from "./grammarTopicPrefill";
 import { ListenAusfall } from "../components/ListenAusfall";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 import { RepeatedTextFields, nonEmpty } from "../components/RepeatedTextFields";
 import { parseVocabList } from "../lib/vocabList";
 
@@ -535,8 +536,11 @@ function VocabRefPicker({ selected, setSelected, extra, setExtra }: {
           </select>
         </span>
       </div>
+      <ListenAusfall was="Die Tags des Stores" fehler={tagOptions.error} laedt={tagOptions.loading} onRetry={tagOptions.reload} />
       <input placeholder="Store durchsuchen…" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Vokabel-Store durchsuchen" />
-      {store.loading && store.data === null ? <div className="loading">Lade…</div> : (
+      {/* B-1800: scheitert der Store, steht der Kasten – ein leeres Raster läse der Vater als „Keine Treffer“. */}
+      <LadenOderAusfall abfrage={store} was="Die Vokabeln des Stores" schluessel={`${search}|${src}|${tgt}|${posFilter}|${tagFilter.join(",")}`} />
+      {inhaltBereit(store) && (
         <div style={{ maxHeight: 240, overflowY: "auto", display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(200px,1fr))", gap: 6 }}>
           {(store.data ?? []).map((v) => (
             <label key={v.id} className="checkline" style={{ padding: 6, border: "1px solid var(--stroke)", borderRadius: 8 }}>

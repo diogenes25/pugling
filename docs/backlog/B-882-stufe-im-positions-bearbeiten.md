@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/frontend, rolle/supervisor]
+tags: [typ/story, status/in-arbeit, bereich/frontend, rolle/supervisor]
 aliases: [Stufe im Bearbeiten, wartender Aufstieg sichtbar]
-status: idee
+status: in-arbeit
 prio: P2
 art: Wunsch
 groesse: ""
@@ -43,3 +43,15 @@ Zwei Lücken an derselben Stelle des Vater-Webs, beide aus Reviews des Aufbau-We
   dem die gespielte Stufe gilt; `null`, solange ein Aufstieg wartet). Wer die Zeit auf der Stufe zeigt, entscheidet mit:
   Setzt der Vater bei wartendem Aufstieg die Stufe zurück auf die, die das Kind gerade spielt, beginnt `Since` heute –
   der Beginn der Vorstufe ist beim Aufstieg schon überschrieben worden.
+
+## Entscheidungen (Nachtlauf 2/C, nach Empfehlung des Agenten)
+
+1. **Der Vater sieht einen wartenden Aufstieg** („höhere Stufe ab 16.07.2027“) – `PositionResponse.BuildLevelFrom`, nur gesetzt, solange der Aufstieg wartet. Begründung: sonst widerspricht die Zeile („Stufe 1“) dem Kind („Stufe 2 morgen“).
+2. **Er kann ihn vorziehen:** dieselbe Stufe noch einmal senden, solange einer wartet, gilt sofort (gleiche Prüfung wie jede Stufenänderung, inkl. `build_level_in_play`); im Web der Knopf „Jetzt spielen“. Kosten: ein Echo der angezeigten Stufe kann vorziehen – gewollt, der Vater hat sie gesehen.
+3. **Kein Zurück auf „ohne Aufbau-Weg“.** Begründung: der Server kennt es nicht (B-702), und eine Übung ohne Weg zurückzustellen bräuchte Regeln für laufende Runden und Lernstand. Kosten: nur Löschen und neu anlegen geht. Bleibt offen.
+4. **Geteilt:** das Auswahlfeld der Stufe im Bearbeiten-Formular ist [B-3201](B-3201-stufe-im-bearbeiten-formular-waehlen.md) (die Zeile kennt die Unit der Übung nicht und müsste sie nachladen).
+
+## Verlauf (Nachtlauf 2/C)
+
+- **2026-12-14** — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Gebaut: Vertrag `BuildLevelFrom`, `PlanPositionsController` (Map + `raiseWaits`), Web (Pille + „Jetzt spielen“, `aufstiegWartetText`). Test `Wartender_Aufstieg_Ist_Sichtbar_Und_Laesst_Sich_Vorziehen`; Bestandstests `AufbauStufe*` 39/39, Vertragstore 125/125. Rote Probe (`|| raiseWaits` entfernt): erwartet `(2, null)`, gemessen `(2, 16.07.2027)`. Vitest `StartLevelField`/`PlanPositions` 106/106. Rollengang nicht im Browser. Keine Migration (Feld nur im Vertrag). `in-arbeit` bis B-3201 (Auswahlfeld).
+

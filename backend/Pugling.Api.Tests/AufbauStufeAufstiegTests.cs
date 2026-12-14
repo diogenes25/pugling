@@ -539,6 +539,34 @@ public class AufbauStufeAufstiegTests(BerlinWebAppFactory factory) : IClassFixtu
     }
 
     /// <summary>
+    /// B-882: a raise that waits for tomorrow is visible (<c>buildLevelFrom</c>) and the father can bring it forward by
+    /// sending the level again. Red: no field (the first assertion fails), or a same-level update that changes nothing (the
+    /// level would still wait and today still play "1 + 1").
+    /// </summary>
+    [Fact]
+    public async Task Wartender_Aufstieg_Ist_Sichtbar_Und_Laesst_Sich_Vorziehen()
+    {
+        factory.Clock.FreezeAt(Local(15, 10));
+        var p = await PathAsync(startLevel: 1, secondLevel: true);
+        await TestAsync(p.Child, p, "2");
+        var position = $"/api/v1/supervisor/study-plans/{p.PlanId}/positions/{p.PositionId}";
+        async Task<JsonElement> ListedAsync() => (await p.Father.GetFromJsonAsync<JsonElement>(
+            $"/api/v1/supervisor/study-plans/{p.PlanId}/positions")).EnumerateArray().Single();
+
+        var waiting = await ListedAsync();
+        Assert.Equal((2, "2027-07-16"), (waiting.GetProperty("currentBuildLevel").GetInt32(), waiting.GetProperty("buildLevelFrom").GetString()));
+
+        var patch = await p.Father.PatchAsJsonAsync(position, new { currentBuildLevel = 2 });
+        Assert.True(patch.IsSuccessStatusCode, await patch.Content.ReadAsStringAsync());
+        Assert.Equal((2, (DateOnly?)null), LevelOf(p.PositionId));
+        Assert.Equal(JsonValueKind.Null, (await ListedAsync()).GetProperty("buildLevelFrom").ValueKind);
+        Assert.Equal("2 + 2", await PlayedPromptAsync(p));
+
+        // Nothing waits any more: the same level again is no change and stays valid.
+        Assert.True((await p.Father.PatchAsJsonAsync(position, new { currentBuildLevel = 2 })).IsSuccessStatusCode);
+    }
+
+    /// <summary>
     /// The father's report counts test hits of the level shown: on the new level the hit from level 1 on the same index is
     /// another exercise's. Red: a report over every attempt of the position (it shows one test seen).
     /// </summary>

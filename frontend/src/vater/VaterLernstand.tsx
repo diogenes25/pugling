@@ -12,7 +12,7 @@ import type {
 import { useAction } from "../lib/useAction";
 import { StatusBanner } from "../components/StatusBanner";
 import { ListenAusfall } from "../components/ListenAusfall";
-import { LadenOderAusfall, inhaltBereit, useInhaltBereit } from "../components/LadenOderAusfall";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 import { formatDate, formatDateTime } from "../lib/datum";
 import { MathText } from "../components/MathText";
 import { spokenMath } from "../lib/mathText";
@@ -292,16 +292,16 @@ function WordDetail({ childId, vocabularyId }: { childId: number; vocabularyId: 
     () => api.childItemProgress(childId, { take: 500 }), [childId]);
   const [openItem, setOpenItem] = useState<number | null>(null);
 
-  const itemsBereit = useInhaltBereit(items, `${childId}|${vocabularyId}`);
-  if (!itemsBereit) {
-    return <LadenOderAusfall abfrage={items} was="Die Vorkommen" platzhalter="Lade Vorkommen…" schluessel={`${childId}|${vocabularyId}`} />;
-  }
+  // B-1801: ein gescheitertes Nachladen setzt den Kasten über die Zeilen, sie bleiben stehen.
+  const ausfall = <LadenOderAusfall abfrage={items} was="Die Vorkommen" platzhalter="Lade Vorkommen…" schluessel={`${childId}|${vocabularyId}`} />;
+  if (!inhaltBereit(items)) return ausfall;
   const loaded = items.data?.items ?? [];
   const truncated = (items.data?.total ?? 0) > loaded.length;
   const mine = loaded.filter((i) => i.vocabularyId === vocabularyId);
 
   return (
     <div style={{ padding: "6px 2px" }}>
+      {ausfall}
       <table className="table">
         <thead><tr><th>Übung</th><th>Beherrschung</th><th className="num">richtig</th><th>letzte Antwort</th><th /></tr></thead>
         <tbody>
@@ -349,14 +349,14 @@ function WordDetail({ childId, vocabularyId }: { childId: number; vocabularyId: 
 function ItemHistory({ childId, itemId }: { childId: number; itemId: number }) {
   const history = useAsync<Paged<ItemHistoryEntry>>(() => api.childItemHistory(childId, itemId), [childId, itemId]);
 
-  const historyBereit = useInhaltBereit(history, `${childId}|${itemId}`);
-  if (!historyBereit) {
-    return <LadenOderAusfall abfrage={history} was="Die Einträge des Verlaufs" platzhalter="Lade Verlauf…" schluessel={`${childId}|${itemId}`} />;
-  }
+  const ausfall = <LadenOderAusfall abfrage={history} was="Die Einträge des Verlaufs" platzhalter="Lade Verlauf…" schluessel={`${childId}|${itemId}`} />;
+  if (!inhaltBereit(history)) return ausfall;
   const rows = history.data?.items ?? [];
-  if (rows.length === 0) return <p className="muted">Noch keine Antworten protokolliert.</p>;
+  if (rows.length === 0) return <>{ausfall}<p className="muted">Noch keine Antworten protokolliert.</p></>;
 
   return (
+    <>
+    {ausfall}
     <ul className="muted" style={{ margin: "4px 0" }}>
       {rows.map((h, idx) => (
         <li key={`${h.at}-${idx}`}>
@@ -367,6 +367,7 @@ function ItemHistory({ childId, itemId }: { childId: number; itemId: number }) {
         </li>
       ))}
     </ul>
+    </>
   );
 }
 
@@ -417,13 +418,12 @@ function SeriesUnits({ childId, subjectId }: { childId: number; subjectId: numbe
   const units = useAsync<SeriesUnitProgress[]>(() => api.childLearnSeriesUnits(childId, subjectId), [childId, subjectId]);
   const [open, setOpen] = useState<number | null>(null);
 
-  const unitsBereit = useInhaltBereit(units, `${childId}|${subjectId}`);
-  if (!unitsBereit) {
-    return <LadenOderAusfall abfrage={units} was="Die Units" platzhalter="Lade Units…" schluessel={`${childId}|${subjectId}`} />;
-  }
+  const ausfall = <LadenOderAusfall abfrage={units} was="Die Units" platzhalter="Lade Units…" schluessel={`${childId}|${subjectId}`} />;
+  if (!inhaltBereit(units)) return ausfall;
 
   return (
     <div style={{ marginTop: 8, paddingLeft: 12, borderLeft: "2px solid var(--stroke)" }}>
+      {ausfall}
       {units.data?.map((u) => (
         <div key={u.seriesUnitId} style={{ marginTop: 6 }}>
           <div className="row" style={{ alignItems: "center", gap: 8 }}>
@@ -452,13 +452,12 @@ function Exercises({ childId, subjectId, seriesUnitId }: { childId: number; subj
     () => api.childLearnExercises(childId, subjectId, seriesUnitId), [childId, subjectId, seriesUnitId]);
   const [open, setOpen] = useState<number | null>(null);
 
-  const exercisesBereit = useInhaltBereit(exercises, `${childId}|${seriesUnitId}`);
-  if (!exercisesBereit) {
-    return <LadenOderAusfall abfrage={exercises} was="Die Übungen" platzhalter="Lade Übungen…" schluessel={`${childId}|${seriesUnitId}`} />;
-  }
+  const ausfall = <LadenOderAusfall abfrage={exercises} was="Die Übungen" platzhalter="Lade Übungen…" schluessel={`${childId}|${seriesUnitId}`} />;
+  if (!inhaltBereit(exercises)) return ausfall;
 
   return (
     <div style={{ marginTop: 6, paddingLeft: 12, borderLeft: "2px solid var(--stroke)" }}>
+      {ausfall}
       {exercises.data?.map((e) => (
         <div key={e.exerciseId} style={{ marginTop: 4 }}>
           <div className="row" style={{ alignItems: "center", gap: 8 }}>
@@ -489,13 +488,12 @@ function ExerciseItems({ childId, subjectId, seriesUnitId, exerciseId }: {
   const items = useAsync<ItemProgressResponse[]>(
     () => api.childLearnItems(childId, subjectId, seriesUnitId, exerciseId), [childId, subjectId, seriesUnitId, exerciseId]);
 
-  const itemsBereit = useInhaltBereit(items, `${childId}|${exerciseId}`);
-  if (!itemsBereit) {
-    return <LadenOderAusfall abfrage={items} was="Die Wörter" platzhalter="Lade Wörter…" schluessel={`${childId}|${exerciseId}`} />;
-  }
+  const ausfall = <LadenOderAusfall abfrage={items} was="Die Wörter" platzhalter="Lade Wörter…" schluessel={`${childId}|${exerciseId}`} />;
+  if (!inhaltBereit(items)) return ausfall;
 
   return (
     <div style={{ overflowX: "auto", marginTop: 4 }}>
+      {ausfall}
       <table className="table">
         <thead><tr><th>Wort</th><th>Übersetzung</th><th>Beherrschung</th><th className="num">richtig</th><th>zuletzt</th></tr></thead>
         <tbody>

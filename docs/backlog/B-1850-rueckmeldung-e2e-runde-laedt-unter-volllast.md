@@ -26,3 +26,4 @@ E2E-DB (vgl. Merge-Naht 901b3c7a), ungeprüft.
 
 - **2026-12-13** — angelegt aus dem Nachtlauf g (außerhalb seines Reviers, bewusst nicht angefasst).
 - **2026-12-14** — Nachtlauf G: nicht gemessen (volle E2E-Suite lief nicht, nur zwei Specs allein grün); bleibt `idee`.
+- **2026-12-14** — Nachtlauf 2/C: nicht gemessen. Die volle E2E-Suite braucht unter Parallellast eine Stunde und eigene Ports/DB; in dieser Spur nicht gefahren (Auftrag: keine volle Suite). Bleibt `idee`.

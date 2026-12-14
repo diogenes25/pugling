@@ -22,7 +22,7 @@ import type {
   InterestTagResponse, SavingsGoal, SchoolType, SubjectResponse, TowerGameOverview, UpdateChildDto,
 } from "../lib/types";
 import { ListenAusfall } from "../components/ListenAusfall";
-import { LadenOderAusfall, useInhaltBereit } from "../components/LadenOderAusfall";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 import { VaterHausaufgaben } from "./VaterHausaufgaben";
 import { SectionPanel, useActiveSection, type SectionTab } from "../components/SectionTabs";
 
@@ -68,12 +68,14 @@ export function VaterKind() {
    * nach dem Speichern lädt der Datensatz neu, und ein Platzhalter nähme die Formulare für einen Moment
    * aus dem DOM. Sie verlören dabei ihren Zustand samt der Bestätigung, die der Nutzer gerade lesen soll.
    */
-  const childBereit = useInhaltBereit(child, childId);
-  if (!childBereit) return <LadenOderAusfall abfrage={child} was="Die Angaben zum Kind" schluessel={childId} />;
+  // B-1801: scheitert ein Nachladen (nach dem Speichern), steht der Kasten über den Formularen – sie behalten ihren Zustand.
+  const ausfall = <LadenOderAusfall abfrage={child} was="Die Angaben zum Kind" schluessel={childId} />;
+  if (!inhaltBereit(child)) return ausfall;
   if (!me) return <div className="banner err">Kind nicht gefunden.</div>;
 
   return (
     <>
+      {ausfall}
       <div className="row" style={{ marginBottom: 8, flexWrap: "wrap" }}>
         <h2 className="h-section">{me.name}</h2>
         <span className="pill">🪙 {me.coins}</span>

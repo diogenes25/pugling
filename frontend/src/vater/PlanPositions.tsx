@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { AddPanel } from "../components/AddPanel";
 import { ListenAusfall } from "../components/ListenAusfall";
-import { LadenOderAusfall, useInhaltBereit } from "../components/LadenOderAusfall";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 import { StatusBanner } from "../components/StatusBanner";
 import { api, ApiError } from "../lib/api";
 import { useAction, type ActionState } from "../lib/useAction";
@@ -24,7 +24,7 @@ import { ratingSummary } from "./ExerciseRatingPanel";
 import { ExercisePreviewModal } from "./ExercisePreviewModal";
 import { formatDate, heuteImLerntag } from "../lib/datum";
 import { leiterText } from "./wizardFinish";
-import { aufbauStufeText, StartLevelField } from "./StartLevelField";
+import { aufbauStufeText, aufstiegWartetText, StartLevelField } from "./StartLevelField";
 
 /*
  * Positions-UI des neuen Lehrplan-Modells: Ein Plan ist ein Container aus Katalog-Übungen. Jede
@@ -1132,6 +1132,13 @@ function PositionRow({ planId, pos, onChanged, action, vorbereitung }: {
     onChanged();
   }
 
+  // B-882: dieselbe Stufe noch einmal zu senden, während ein Aufstieg wartet, lässt den Server sie sofort spielen.
+  async function vorziehen() {
+    if (pos.currentBuildLevel == null) return;
+    const level = pos.currentBuildLevel;
+    if (await action.run(() => api.updatePosition(planId, pos.id, { currentBuildLevel: level }), "Die höhere Stufe wird ab jetzt gespielt.")) onChanged();
+  }
+
   async function remove() {
     if (!confirmAction(REMOVE_POSITION_QUESTION)) return;
     if (await action.run(() => api.deletePosition(planId, pos.id), "Position entfernt.")) onChanged();
@@ -1174,6 +1181,12 @@ function PositionRow({ planId, pos, onChanged, action, vorbereitung }: {
           </td>
           <td>{pos.useLeitner ? <span className="pill lime">an · max {pos.maxBox}{pos.forgivingDemotion ? " · verzeihend" : ""}</span> : <span className="muted">aus</span>}
             {pos.build && <> <span className="pill cyan">{aufbauStufeText(pos.build)}</span></>}
+            {/* B-882: ein bestandener Test hebt die Stufe sofort, gespielt wird sie ab dem nächsten Lerntag – der Vater sieht das und kann vorziehen. */}
+            {pos.buildLevelFrom && (
+              <> <span className="pill amber">{aufstiegWartetText(pos.buildLevelFrom)}</span>{" "}
+                <button type="button" className="btn ghost inline-btn" style={{ width: "auto" }} disabled={action.busy} onClick={vorziehen}>
+                  Jetzt spielen</button></>
+            )}
             {pos.remediation && <> <span className="pill cyan">Nacharbeit</span></>}
             {/* B-624: mild ist der Standard – sichtbar wird nur die seltene, bewusste Ausnahme. */}
             {pos.accentLenient === false && <> <span className="pill">Akzent streng</span></>}
@@ -1230,21 +1243,21 @@ export function PositionReportPanel({ planId, positionId, stufenName }: {
 }) {
   const report = useAsync<PositionReport>(() => api.positionReport(planId, positionId), [planId, positionId]);
 
-  const reportBereit = useInhaltBereit(report, `${planId}|${positionId}`);
-  if (!reportBereit) {
-    return <LadenOderAusfall abfrage={report} was="Die Angaben zur Position" platzhalter="Lade Report…" schluessel={`${planId}|${positionId}`} />;
-  }
+  // B-1801: ein gescheitertes Nachladen über geladenen Daten setzt den Kasten über den Report, statt ihn zu ersetzen.
+  const ausfall = <LadenOderAusfall abfrage={report} was="Die Angaben zur Position" platzhalter="Lade Report…" schluessel={`${planId}|${positionId}`} />;
+  if (!inhaltBereit(report)) return ausfall;
   if (!report.data) return <div className="banner err">Report nicht verfügbar.</div>;
   const r = report.data;
 
   // B-841: der Report zeigt die Inhalte der Stufe, die das Kind heute spielt – das sagt die Zeile über ihm.
   const stufe = r.build && <p className="sub" style={{ margin: "4px 2px" }}>{aufbauStufeText(r.build)}</p>;
-  if (r.totalItems === 0) return <>{stufe}<div className="muted">Diese Übung hat keine einzeln auswertbaren Inhalte.</div></>;
+  if (r.totalItems === 0) return <>{ausfall}{stufe}<div className="muted">Diese Übung hat keine einzeln auswertbaren Inhalte.</div></>;
 
-  if (r.remediation) return <>{stufe}<NacharbeitReport report={r} stufenName={stufenName} /></>;
+  if (r.remediation) return <>{ausfall}{stufe}<NacharbeitReport report={r} stufenName={stufenName} /></>;
 
   return (
     <div style={{ padding: "6px 2px" }}>
+      {ausfall}
       {stufe}
       <p className="muted" style={{ marginTop: 0 }}>
         {r.introducedItems}/{r.totalItems} eingeführt · {r.masteredItems} sitzen sicher (Box {r.maxBox})

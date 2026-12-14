@@ -55613,6 +55613,14 @@
             ],
             "description": "The last day the position carries its duty (inclusive); \u0060null\u0060 = no end. Set by a link to a class test, or kept\nfrom a duty the supervisor freed (B-659).",
             "format": "date"
+          },
+          "buildLevelFrom": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The learning day from which \u0060currentBuildLevel\u0060 is played while a raise still waits (B-882): a passed test\nraises the level at once, the child plays it from the next day. \u0060null\u0060 = nothing waits, the level plays today.\nSending \u0060currentBuildLevel\u0060 again in an update while this is set plays the level at once.",
+            "format": "date"
           }
         },
         "description": "A position in the study plan: the referenced exercise together with its own goal, points, stage, and Leitner settings."
@@ -63644,7 +63652,7 @@
               "integer",
               "string"
             ],
-            "description": "Moves the position to this level of its build path (B-848, rules as in CreatePositionDto). There is no\nway back to \u0022no build path\u0022 in this story; level 3 plays the target.",
+            "description": "Moves the position to this level of its build path (B-848, rules as in CreatePositionDto). There is no\nway back to \u0022no build path\u0022 in this story; level 3 plays the target. While a raise waits for its day (see\n\u0060buildLevelFrom\u0060 in the response), sending the level it waits for plays it at once (B-882).",
             "format": "int32"
           },
           "accentLenient": {

@@ -109,6 +109,7 @@ export const en = {
     dayPreview: {
       label: "Tomorrow at school",
       noTopic: "no topic known",
+      warmUp: "To warm up: {{title}}",
     },
     classTest: {
       label: "Next class test",

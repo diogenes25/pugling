@@ -1,9 +1,9 @@
 ---
-tags: [typ/story, status/idee, bereich/frontend, rolle/vater]
+tags: [typ/story, status/in-arbeit, bereich/frontend, rolle/vater]
 aliases: [Formulare weg nach gescheitertem Nachladen]
-status: idee
+status: in-arbeit
 prio: P3
-art: Frage
+art: Defekt
 groesse: ""
 wo: frontend
 migration: nein
@@ -49,3 +49,5 @@ darunter. Das ändert B-369 Entscheidung 5 und B-1745 Entscheidung 2 bewusst; de
 - **2026-12-12** — angelegt im Nachtlauf c ([Protokoll](../pm-sitzung-2026-12-13-c.md)); `art: Frage`, darum nicht gegrillt (Freigabe 1).
 - **2026-12-13** — Frage nach Empfehlung entschieden (Vater delegiert): Kasten über der stehenden Fläche; bleibt `idee`, bis sie gegen den Code ausformuliert und
   gegrillt ist (die Frage selbst ist beantwortet).
+- **2026-12-14** (Nachtlauf 2/C) — Freigabe des Nutzers (Autonomer Modus) 2026-12-14; die Entscheidung vom 2026-12-13 gilt. Gegen den Code geprüft: 9 frühe Rückgaben über `useInhaltBereit`, rund 50 Inline-Stellen über `inhaltBereit`. Gebaut an der Senke: `inhaltBereit(x)` ist über passenden Daten (`data !== null && !stale`) wahr, auch bei Fehler; ohne Daten oder bei `stale` ersetzt die Senke die Fläche (Elternteil-Falle B-170 bleibt zu). `useInhaltBereit` entfällt; die 9 frühen Rückgaben (`VaterKind`, `VaterPlanDetail`, `PlanPositions`-Report, `ExerciseFeedbackPanel`, 5× `VaterLernstand`) setzen `{ausfall}` über den Inhalt. Wächter `lesefehler.test.ts` verliert das B-1745-Muster, `frontend/CLAUDE.md` nachgezogen. Tests: `LadenOderAusfall.test.tsx` 11/11 (Eingabe im Formular überlebt das gescheiterte Nachladen, `stale` ersetzt, erste Ladung ersetzt); Vitest voll 2186/2186. Rote Probe (`data !== null`-Zeile aus `inhaltBereit` entfernt): 2 von 11 fallen (erwartet ≥1). Bestandstest-Änderung: B-369-Fall „lässt geladene Zeilen … stehen“ (erwartete das Ersetzen beim Scheitern) und die B-1745-Fälle, vorab benannt. Rollengang: kein Browser; Ersatz Vitest. Review folgt.
+

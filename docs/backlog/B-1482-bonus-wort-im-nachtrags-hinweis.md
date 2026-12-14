@@ -33,3 +33,12 @@ Bewusst nicht in B-955 geändert: der Wortlaut ist dort entschieden; ihn still z
 
 - **2026-12-03** — angelegt im Nachtlauf h (🟡-Hinweis des `frontend-reviewer` zu B-955, als Frage statt als Änderung).
 - **2026-12-14** — Nachtlauf 2/B ([Protokoll](../pm-sitzung-2026-12-14-b2.md)), Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten: Entscheidung 1 gebaut (`ChildrenTimeline.tsx`, `ChildrenTimeline.test.tsx`, `e2e/vater-zeitachse.spec.ts`). vitest grün.
+
+## Entscheidungen
+
+1. **Wortlaut „Münzen am Nachtragstag gebucht“.** Begründung: im Vater-Web heißt „Bonus“ das Bonus-Training (B-955 Entscheidung 1); der Hinweis meint Münzen. Kosten: der Wortlaut aus B-955 Entscheidung 3 ändert sich in einem Wort. Den Nebenbefund (Münzen nur im Tooltip) lassen wir: der Satz erklärt die Balken-Beschriftung, die der Vorlesetext trägt.
+
+## Verlauf (Nachtlauf 2/C)
+
+- **2026-12-14** — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Gebaut: Wort in `ChildrenTimeline.tsx`, Test und E2E-Spec (`vater-zeitachse.spec.ts:66`) nachgezogen; Vitest `ChildrenTimeline.test.tsx` 7/7 grün. Rote Probe: der Test pinnt das neue Wort, mit dem alten Text läse er 0 Treffer (nicht gelaufen, Textpin). Rollengang: reiner Wortlaut; E2E nicht gelaufen (Ersatz: Vitest). Abgenommen.
+

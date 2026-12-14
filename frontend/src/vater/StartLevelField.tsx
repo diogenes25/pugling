@@ -5,6 +5,7 @@ import { ListenAusfall } from "../components/ListenAusfall";
 import { useAsync } from "../lib/useAsync";
 import type { BuildPath, ExerciseSummary, Paged } from "../lib/types";
 import { BUILD_LEVELS } from "./BuildPathField";
+import { formatDate } from "../lib/datum";
 
 /** Die Stufe der Ziel-Übung selbst (`Exercise.BuildLevelTarget` des Servers). */
 export const BUILD_LEVEL_TARGET = 3;
@@ -73,4 +74,9 @@ export function StartLevelField({ exercise, value, onChange, disabled }: {
 export function aufbauStufeText(b: BuildPath): string {
   const stufe = `Stufe ${b.level} von ${b.of}`;
   return b.level < b.of ? `${stufe} · gerade: ${b.playedTitle}` : stufe;
+}
+
+/** Der wartende Aufstieg einer gestuften Position (B-882): „höhere Stufe ab 16.07.“ – gespielt wird sie ab diesem Lerntag. */
+export function aufstiegWartetText(from: string): string {
+  return `höhere Stufe ab ${formatDate(from)}`;
 }

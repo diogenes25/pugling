@@ -231,24 +231,29 @@ export function TimetableSection({ childId, subjects }: { childId: number; subje
         KI-Creator) zu entscheiden, worauf heute der Schwerpunkt liegt.
       </p>
 
-      <div className="row" style={{ gap: 8, marginBottom: 8 }}>
-        <button type="button" className="btn btn-ghost inline-btn" style={{ width: "auto" }} disabled={action.busy}
-          onClick={importFromSchool} aria-describedby={`stundenplan-import-hinweis-${childId}`}>
-          Aus WebUntis übernehmen
-        </button>
-        <button type="button" className="btn btn-ghost inline-btn" style={{ width: "auto" }} disabled={action.busy}
-          onClick={() => dateiFeld.current?.click()} aria-describedby={`stundenplan-datei-hinweis-${childId}`}>
-          Aus Datei (.ics) übernehmen
-        </button>
+      {/* B-1446: jeder Knopf trägt seinen Hinweis direkt darunter – nebeneinander lasen sich die zwei Sätze wie einer. */}
+      <div className="row" style={{ gap: 16, marginBottom: 8, alignItems: "flex-start", flexWrap: "wrap" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 4, maxWidth: 320 }}>
+          <button type="button" className="btn btn-ghost inline-btn" style={{ width: "auto", alignSelf: "flex-start" }} disabled={action.busy}
+            onClick={importFromSchool} aria-describedby={`stundenplan-import-hinweis-${childId}`}>
+            Aus WebUntis übernehmen
+          </button>
+          <span className="muted" id={`stundenplan-import-hinweis-${childId}`}>
+            Liest die nächsten sieben Tage aus dem Schulzugang des Kindes. Ersetzt nur Einträge aus WebUntis – was du selbst
+            eingetragen hast, bleibt. Ein gelöschter WebUntis-Eintrag kommt mit dem nächsten Import wieder.
+          </span>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 4, maxWidth: 320 }}>
+          <button type="button" className="btn btn-ghost inline-btn" style={{ width: "auto", alignSelf: "flex-start" }} disabled={action.busy}
+            onClick={() => dateiFeld.current?.click()} aria-describedby={`stundenplan-datei-hinweis-${childId}`}>
+            Aus Datei (.ics) übernehmen
+          </button>
+          <span className="muted" id={`stundenplan-datei-hinweis-${childId}`}>
+            Ohne Schulzugang: eine .ics-Datei (Kalender-Export des Stundenplans) einlesen. Ersetzt nur Einträge aus einer Datei.
+          </span>
+        </div>
         <input ref={dateiFeld} type="file" accept=".ics,text/calendar" hidden onChange={importFromFile}
           aria-label="Stundenplan-Datei (.ics) wählen" />
-        <span className="muted" id={`stundenplan-import-hinweis-${childId}`}>
-          Liest die nächsten sieben Tage aus dem Schulzugang des Kindes. Ersetzt nur Einträge aus WebUntis – was du selbst
-          eingetragen hast, bleibt. Ein gelöschter WebUntis-Eintrag kommt mit dem nächsten Import wieder.
-        </span>
-        <span className="muted" id={`stundenplan-datei-hinweis-${childId}`}>
-          Ohne Schulzugang: eine .ics-Datei (Kalender-Export des Stundenplans) einlesen. Ersetzt nur Einträge aus einer Datei.
-        </span>
       </div>
       <ListenAusfall was="Die Stundenplan-Einträge" fehler={entries.error} laedt={entries.loading} onRetry={entries.reload} schluessel={childId} />
       {entries.data && (byDay.length === 0
