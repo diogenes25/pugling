@@ -28,6 +28,9 @@ test_a_tower_reads_its_reach_and_pause_from_its_upgrades|combat/tower.gd|s/retur
 test_the_double_arrow_never_stretches_a_run_past_the_ammunition_the_words_bring|tests/test_balance.gd|s/ammo\[tower\].use(Balance.shot_cost(number) \* arrows)/ammo[tower].use(Balance.shot_cost(number))/
 test_a_store_grows_by_one_free_place_and_keeps_its_held_books_on_their_places|core/word_store.gd|s/^\tplaces += 1$/\tplaces += 2/
 test_a_store_stops_growing_at_six_places_where_the_ring_still_fits_its_circle|data/balance.gd|s/STORE_MAX_SLOTS: int = 6/STORE_MAX_SLOTS: int = 7/
+test_a_tap_shows_the_end_value_at_once|core/count_up.gd|s/if skipped or elapsed >= DURATION:/if elapsed >= DURATION:/
+test_it_is_between_zero_and_the_target_half_way|core/count_up.gd|s/return int(round(target \* (1.0 - (1.0 - t) \* (1.0 - t))))/return int(round(target * t * 0.0))/
+test_it_never_overshoots|core/count_up.gd|s/elapsed >= DURATION:/false:/
 test_the_last_round_of_ammunition_pays_no_extra_arrow|core/upgrade_shop.gd|s|(ammo_left - Balance.shot_cost(wave)) / Balance.shot_cost(wave)|ammo_left / Balance.shot_cost(wave)|
 test_the_first_mode_takes_the_skeleton_furthest_along_the_road|core/target_mode.gd|s/^\treturn a.remaining < b.remaining$/\treturn a.remaining > b.remaining/
 test_the_last_mode_takes_the_skeleton_that_has_just_come|core/target_mode.gd|s/return a.remaining > b.remaining$/return a.remaining < b.remaining/
