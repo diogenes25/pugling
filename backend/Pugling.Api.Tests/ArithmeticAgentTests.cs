@@ -78,6 +78,7 @@ public class ArithmeticAgentTests(PuglingWebAppFactory factory) : IClassFixture<
     /// <summary>The last number of the solution, with German decimal comma and true minus. Red when the parse drops the sign or the comma.</summary>
     [Theory]
     [InlineData("a\nx = −3", -3)]
+    [InlineData("a\nx = –3", -3)]
     [InlineData("f(2) = 1,5 + 2\n= 3,5", 3.5)]
     [InlineData("Ergebnis: 7 Meter.", 7)]
     public void Letzte_Zahl_Des_Rechenwegs(string steps, double expected) =>

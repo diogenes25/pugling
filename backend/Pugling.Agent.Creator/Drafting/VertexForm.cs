@@ -76,9 +76,11 @@ public static partial class VertexForm
     {
         var line = (steps ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).LastOrDefault();
         if (line is null) return null;
-        var matches = NumberPattern().Matches(line.Replace('−', '-').Replace(',', '.'));
-        return matches.Count > 0
-            ? decimal.Parse(matches[^1].Value, NumberStyles.Float, CultureInfo.InvariantCulture)
+        // Models write the minus as U+2212, en dash, hyphen variants: all mean "negative", and reading one as "+" would accept a wrong sign.
+        var normalized = line.Replace('−', '-').Replace('–', '-').Replace('—', '-').Replace('‐', '-').Replace('‑', '-').Replace(',', '.');
+        var matches = NumberPattern().Matches(normalized);
+        return matches.Count > 0 && decimal.TryParse(matches[^1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
+            ? value
             : null;
     }
 

@@ -89,6 +89,8 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
     // Timetable control
     public DbSet<TimetableEntry> TimetableEntries => Set<TimetableEntry>();
     public DbSet<ChildPause> ChildPauses => Set<ChildPause>();
+    public DbSet<TeacherClass> TeacherClasses => Set<TeacherClass>();
+    public DbSet<ClassMembership> ClassMemberships => Set<ClassMembership>();
     public DbSet<DailyEvaluation> DailyEvaluations => Set<DailyEvaluation>();
     public DbSet<EvaluatedDay> EvaluatedDays => Set<EvaluatedDay>();
     public DbSet<DailySummary> DailySummaries => Set<DailySummary>();
@@ -900,6 +902,23 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
         {
             e.HasIndex(p => new { p.ChildId, p.From });
             e.HasOne(p => p.Child).WithMany().HasForeignKey(p => p.ChildId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // B-1760: a class is the teacher's and goes with them; a membership goes with its class AND with its child. Both FKs
+        // cascade - a leaf on two independent roots, no SQLite diamond (the SupervisorLink pattern). The code is unique
+        // across all classes, a child joins a class once.
+        modelBuilder.Entity<TeacherClass>(e =>
+        {
+            e.HasIndex(c => c.JoinCode).IsUnique();
+            e.HasIndex(c => c.TeacherId);
+            e.HasOne(c => c.Teacher).WithMany().HasForeignKey(c => c.TeacherId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<ClassMembership>(e =>
+        {
+            e.HasIndex(m => new { m.ClassId, m.ChildId }).IsUnique();
+            e.HasIndex(m => m.ChildId);
+            e.HasOne(m => m.Class).WithMany(c => c.Memberships).HasForeignKey(m => m.ClassId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(m => m.Child).WithMany().HasForeignKey(m => m.ChildId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // B-733: one row per child, day and subject. Two FILTERED uniques because SQLite treats NULLs as distinct - a single

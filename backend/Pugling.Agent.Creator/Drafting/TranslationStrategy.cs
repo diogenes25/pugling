@@ -30,7 +30,8 @@ public sealed class TranslationStrategy(IChatClient chat, CreatorApi creator,
         Entwirf eine Übersetzungsübung: kurze, vollständige Sätze in {briefing.SourceLang} ('source'),
         dazu die erwartete Übersetzung in {briefing.TargetLang} ('target'). Die Sätze bauen aufeinander
         nicht auf und stehen für sich. Trage in 'alternatives' weitere korrekte Übersetzungen ein,
-        wenn mehrere natürlich klingen – sonst lasse das Feld leer.
+        wenn mehrere natürlich klingen – sonst lasse das Feld leer. Optional 'explanation': EIN kurzer deutscher Satz, der
+        erklärt, warum dieser Satz so übersetzt wird – den Fall dieses Satzes, nicht die allgemeine Regel.
         """;
 
     /// <inheritdoc/>
@@ -79,7 +80,8 @@ public sealed class TranslationStrategy(IChatClient chat, CreatorApi creator,
                 .. draft.Items.Select(i => new TranslationItem(i.Source.Trim(), i.Target.Trim(),
                     i.Alternatives?.Select(a => a?.Trim() ?? "").Where(a => a.Length > 0).Distinct().ToList() is { Count: > 0 } alts
                         ? alts
-                        : null)),
+                        : null,
+                    Explanation: string.IsNullOrWhiteSpace(i.Explanation) ? null : i.Explanation.Trim())),
             ],
         };
 

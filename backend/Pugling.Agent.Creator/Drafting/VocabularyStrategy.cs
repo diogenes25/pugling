@@ -41,13 +41,15 @@ public sealed class VocabularyStrategy(IChatClient chat, CreatorApi creator,
               Entwirf eine Vokabelübung aus den Wortpaaren im Abschnitt „Wortschatz dieser Übung“: übernimm sie
               unverändert und in dieser Reihenfolge – 'front' = Wort, 'back' = Übersetzung. Deine Aufgabe ist nur
               'hint': ein sehr kurzer deutscher Merkhinweis je Wort (Situation oder Eselsbrücke, gern aus der
-              Interessenwelt des Kindes), der die Übersetzung NICHT enthält. Der Titel nennt den Stoff (Unit,
-              Wortfeld), nicht die Interessen.
+              Interessenwelt des Kindes), der die Übersetzung NICHT enthält. Dazu optional 'explanation': EIN
+              Beispielsatz in {briefing.SourceLang}, der genau dieses Wort enthält (bei Nomen mit Geschlecht, bei Verben
+              mit Hinweis auf die Form). Der Titel nennt den Stoff (Unit, Wortfeld), nicht die Interessen.
               """
             : $"""
               Entwirf eine Vokabelübung: Wortpaare {briefing.SourceLang} → {briefing.TargetLang}.
               Für jedes Paar: 'front' = Wort in der Lernsprache, 'back' = Übersetzung, 'hint' = optionaler,
-              sehr kurzer Merkhinweis (Kontext oder Eselsbrücke – gern aus der Interessenwelt des Kindes).
+              sehr kurzer Merkhinweis (Kontext oder Eselsbrücke – gern aus der Interessenwelt des Kindes) und
+              'explanation' = optional ein Beispielsatz in {briefing.SourceLang}, der genau dieses Wort enthält.
               Verwende Grundformen (Nomen mit Artikel, Verben im Infinitiv) und keine ganzen Sätze.
               """;
 
@@ -56,7 +58,7 @@ public sealed class VocabularyStrategy(IChatClient chat, CreatorApi creator,
     {
         var fixedPairs = FixedPairs(briefing);
         if (fixedPairs.Count == 0)
-            return draft with { Items = Take(draft.Items, request.ItemCount)?.Select(DropRevealingHint).ToList()! };
+            return draft with { Items = Take(draft.Items, request.ItemCount)?.Select(i => KeepExample(DropRevealingHint(i))).ToList()! };
 
         // The words are set: whatever the model wrote for front and back is replaced by the unit's pair, and only a
         // hint it attached to that very word survives. A model that reorders, drops or "corrects" a word can no
@@ -65,17 +67,40 @@ public sealed class VocabularyStrategy(IChatClient chat, CreatorApi creator,
             .Where(i => !string.IsNullOrWhiteSpace(i?.Front) && !string.IsNullOrWhiteSpace(i?.Hint))
             .GroupBy(i => i.Front.Trim(), StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => g.First().Hint, StringComparer.OrdinalIgnoreCase);
+        var examples = (draft.Items ?? [])
+            .Where(i => !string.IsNullOrWhiteSpace(i?.Front) && !string.IsNullOrWhiteSpace(i?.Explanation))
+            .GroupBy(i => i.Front.Trim(), StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First().Explanation, StringComparer.OrdinalIgnoreCase);
         return draft with
         {
             // The model's hint first (it is the one dressed for the child), the book's when the model gave none or
             // one that named the answer.
             Items = [.. fixedPairs.Select(p =>
             {
-                var item = DropRevealingHint(new VocabularyDraftItem(p.Word, p.Translation, hints.GetValueOrDefault(p.Word)));
+                var item = KeepExample(DropRevealingHint(
+                    new VocabularyDraftItem(p.Word, p.Translation, hints.GetValueOrDefault(p.Word), examples.GetValueOrDefault(p.Word))));
                 return item.Hint is null ? item with { Hint = p.Hint } : item;
             })],
         };
     }
+
+    /// <summary>
+    /// Keeps the example sentence (B-1565) only if it is short and actually uses the word: a sentence about something else is
+    /// wrong content, and a model that wrote one costs nothing but the field - dropping is the whole repair, as for a hint.
+    /// </summary>
+    private static VocabularyDraftItem KeepExample(VocabularyDraftItem item)
+    {
+        if (item is null || string.IsNullOrWhiteSpace(item.Explanation)) return item!;
+        var example = item.Explanation.Trim();
+        // The word without its article or "(m.)" note: "l'hiver (m.)" is found as "hiver".
+        var core = item.Front.Split([' ', '\'', '’', '(', ')'], StringSplitOptions.RemoveEmptyEntries)
+            .Where(w => w.Trim('.').Length > 2).OrderByDescending(w => w.Length).FirstOrDefault();
+        var usesWord = core is not null && ClozeMarkup.ContainsWordStart(example, core.Trim('.'));
+        return example.Length <= MaxExampleLength && usesWord ? item with { Explanation = example } : item with { Explanation = null };
+    }
+
+    /// <summary>Longest example sentence kept (B-1565): one sentence, not a paragraph.</summary>
+    public const int MaxExampleLength = 200;
 
     /// <summary>
     /// Drops a hint that names the translation ("die Kathedrale in London" for <i>cathedral</i>): the card would ask
@@ -149,8 +174,8 @@ public sealed class VocabularyStrategy(IChatClient chat, CreatorApi creator,
             [
                 .. draft.Items.Select(item => known.TryGetValue(Key(item.Front, item.Back), out var vocabularyId)
                     // Known pair: just link it - front/back then come from the store.
-                    ? new VocabItem(Hint: Blank(item.Hint), VocabularyId: vocabularyId)
-                    : new VocabItem(item.Front.Trim(), item.Back.Trim(), Blank(item.Hint))),
+                    ? new VocabItem(Hint: Blank(item.Hint), VocabularyId: vocabularyId, Explanation: Blank(item.Explanation))
+                    : new VocabItem(item.Front.Trim(), item.Back.Trim(), Blank(item.Hint), Explanation: Blank(item.Explanation))),
             ],
         };
 

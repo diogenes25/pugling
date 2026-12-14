@@ -14,7 +14,11 @@ public sealed record VocabularyDraft(string Title, List<VocabularyDraftItem> Ite
 /// <param name="Front">Word in the language being learned.</param>
 /// <param name="Back">Translation in the native language.</param>
 /// <param name="Hint">Optional short memory aid (mnemonic, context).</param>
-public sealed record VocabularyDraftItem(string Front, string Back, string? Hint);
+/// <param name="Explanation">
+/// Optional (B-1565): one example sentence in the learning language that uses the word and, where the word has one, says its
+/// part of speech and gender. Shown to the child only after the answer. Kept only if it contains the word (C# decides).
+/// </param>
+public sealed record VocabularyDraftItem(string Front, string Back, string? Hint, string? Explanation = null);
 
 /// <summary>
 /// Draft of a cloze text. The answers stand in square brackets inside the text; <see cref="ClozeMarkup"/> derives
@@ -43,7 +47,9 @@ public sealed record TranslationDraft(string Title, List<TranslationDraftItem> I
 /// <param name="Source">Sentence in the source language.</param>
 /// <param name="Target">Expected translation.</param>
 /// <param name="Alternatives">Further accepted translations.</param>
-public sealed record TranslationDraftItem(string Source, string Target, List<string>? Alternatives);
+/// <param name="Explanation">Optional (B-1566): one short German sentence on why this sentence is translated this way - the
+/// case the sentence shows, not the general rule. Shown to the child only after the answer.</param>
+public sealed record TranslationDraftItem(string Source, string Target, List<string>? Alternatives, string? Explanation = null);
 
 /// <summary>Draft of a grammar exercise.</summary>
 /// <param name="Title">Descriptive German title of the exercise.</param>

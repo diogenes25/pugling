@@ -72,6 +72,8 @@ public static class ApiErrors
     public static readonly ApiError InsufficientInventory = new("insufficient_inventory", 400, "Not enough units in inventory.");
     /// <summary>Activation request is not (or no longer) pending – already approved/rejected (409).</summary>
     public static readonly ApiError ActivationNotPending = new("activation_not_pending", 409, "Activation request is not pending.");
+    /// <summary>The child already belongs to the class whose join code is redeemed (409, B-1760).</summary>
+    public static readonly ApiError AlreadyInClass = new("already_in_class", 409, "The child already belongs to this class.");
     /// <summary>
     /// A feedback judged justified is final (409, B-767): its correction is booked (B-768) and no path books it back, so
     /// it can be neither opened again nor judged otherwise.
