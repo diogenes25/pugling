@@ -70,7 +70,7 @@ public class MetricsService(PuglingDbContext db, PositionProgressService progres
                 .CountAsync(ct),
 
             ProgressMetric.MinutesPracticed => (await db.PracticeSessions
-                .Where(s => s.StudyPlan!.ChildId == childId && s.Day >= lo && s.Day <= hi)
+                .Where(s => s.StudyPlan!.ChildId == childId && s.Day >= lo && s.Day <= hi && s.Mode != PlayMode.Frei) // B-821: free practice earns no mission minutes
                 .SumAsync(s => (int?)s.ActiveSeconds, ct) ?? 0) / 60,
 
             ProgressMetric.DaysComplete => (await CompleteDaysAsync(childId, today, ct))

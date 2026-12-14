@@ -110,6 +110,17 @@ public class PositionPlayModesTests(PuglingWebAppFactory factory) : IClassFixtur
         var child = await TestApi.ChildAsync(_factory);
         var baseUrl = TestApi.PracticeBase(planId, positionId);
 
+        // The round is played when nothing is due: free practice stays shut while cards are due (the solutions would be a shortcut).
+        var shut = await child.PostAsJsonAsync(baseUrl, new { mode = "Frei" });
+        Assert.Equal(HttpStatusCode.Conflict, shut.StatusCode);
+        using (var scope0 = _factory.Services.CreateScope())
+        {
+            var db0 = scope0.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            var later = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(5);
+            foreach (var row in db0.PositionItemProgress.Where(p => p.PlanPositionId == positionId)) row.DueOn = later;
+            await db0.SaveChangesAsync();
+        }
+
         var start = await (await child.PostAsJsonAsync(baseUrl, new { mode = "Frei" })).Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal("Frei", start.GetProperty("mode").GetString());
         var sessionId = start.GetProperty("id").GetInt32();

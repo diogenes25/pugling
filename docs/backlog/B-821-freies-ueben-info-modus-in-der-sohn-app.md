@@ -68,3 +68,14 @@ ohne Wirkung gezeigt wird, ist auch eine Lösung, die der Test danach fragt).
   „Anzeigestufe aus": 1 von 1 rot), vier Vitest-Fälle in `SohnPractice.test.tsx`. Gefilterte Reihen grün (PositionPlayModes,
   Guards, Remediation, Tagespflicht, ContentExercisePlay, OpenApi/DocsCapture); Vitest `src/sohn` 806 grün, `tsc -b` sauber.
 - Nicht gefahren: E2E, Handy.
+
+### Review-Nachtrag (pugling-reviewer, gleicher Tag)
+
+- 🟡 Anti-Cheat: `Frei` war vor der Runde offen und zeigte jede Lösung. **Behoben:** das Kind bekommt `Frei` nur, wenn nichts
+  mehr fällig ist, nie auf einer Nacharbeits-Position (B-635), und nur für schon eingeführte Karten (409
+  `free_practice_unavailable`). Test: `FreiModus_ZeigtJedeKarteMitLoesung…` prüft zuerst den 409 bei fälligen Karten (Mutante
+  „Sperre aus": rot).
+- 🟡 Zeit: `Frei`-Sekunden zählen nicht mehr zur Missions-Kennzahl `MinutesPracticed`. Tagesauswertung und Strike-Dienst
+  zählen sie weiter wie die von `Info` (vorhanden, unverändert) – bei Bedarf eigene Story.
+- 🟢 Doku von `StartPracticeDto` und Hinweis-Kommentar ergänzt; `End` bleibt modus-unabhängig wie bei `Info`.
+- Offen: kein Test für Rolle/Eigentum, Leiter-Karte und `Frei`+Nacharbeit (nur durch Code gelesen).
