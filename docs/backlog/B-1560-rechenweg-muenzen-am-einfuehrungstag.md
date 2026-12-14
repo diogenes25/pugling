@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/lernen, rolle/student, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/lernen, rolle/student, rolle/supervisor]
 aliases: [Rechenweg abtippen am selben Tag]
-status: idee
+status: abgenommen
 prio: P3
 art: Frage
 groesse: ""
@@ -45,3 +45,15 @@ Offen bleibt, ob am **Tag der Einführung** auch Münzen und Punkte fließen sol
 ## Verlauf
 
 - **2026-12-06** — angelegt aus dem Review von B-1551 (Nachtlauf a). Ist-Stand dort dokumentiert, nichts geändert.
+- **2026-12-14** — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Nachtlauf 2/E).
+
+  ## Entscheidungen
+
+  1. **(b) Nein: am Einführungstag zahlt das Abtippen eines Rechenwegs nichts.** *Begründung:* der Sohn hat die Lösung eben gesehen; Münzen fürs
+     Abschreiben widersprechen der Regel der Vokabel-Lernkarte und der Mischrunde (`seenToday`). *Kosten:* die Aufgabe verdient erst am
+     nächsten Tag; der Kasten steigt trotzdem (B-1551 Entscheidung 6).
+  2. **Eng geschnitten:** nur eine getippte Antwort auf eine Aufgabe mit Rechenweg (`item.Steps`) und Einführungsstufe, am Tag der
+     Einführung (`prog.IntroducedAt == session.Day`). Auch die Neuinhalts-Punkte warten (kein `NewBonusPaidAt`). Vokabeln und andere Typen unberührt.
+
+  Gebaut und abgenommen: `RechenwegTests.Abtippen_Am_Einfuehrungstag_Zahlt_Nichts_Am_Tag_Danach_Schon`; Mutant (Tagesbedingung `false`): 1 von 1 rot;
+  98 Rechenweg-/Hilfe-/Aufgeben-Tests grün (Debug). Kein Vertrag, keine Migration.

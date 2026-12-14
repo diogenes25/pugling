@@ -182,6 +182,29 @@ public class RechenwegTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
     }
 
     /// <summary>
+    /// B-1560: typing a worked problem on the day its introduction card showed the solution pays nothing - no coins, no
+    /// new-content points - but the box climbs; the same problem introduced the day before pays. Red when the copy still pays
+    /// (points above 0 on the introduction day) or when the rule hits the day-after answer (the control pays 0).
+    /// </summary>
+    [Fact]
+    public async Task Abtippen_Am_Einfuehrungstag_Zahlt_Nichts_Am_Tag_Danach_Schon()
+    {
+        var s = await SetupAsync();
+        await ReviewAsync(s, await StartAsync(s), 0, givenAnswer: null);
+        var copied = await ReviewAsync(s, await StartAsync(s), 0, "18");
+        JsonAssert.True(copied, "wasCorrect");
+        Assert.Equal(0, copied.GetProperty("awarded").GetInt32());
+        Assert.Equal(0, PointsOf(s.PositionId));
+        Assert.True(Progress(s.PositionId, 0).Box > 1);
+        Assert.Equal(1, Progress(s.PositionId, 0).ReviewCount);
+
+        var control = await SetupAsync(introduced: true);
+        var paid = await ReviewAsync(control, await StartAsync(control), 0, "18");
+        Assert.True(paid.GetProperty("awarded").GetInt32() > 0);
+        Assert.True(PointsOf(control.PositionId) > 0);
+    }
+
+    /// <summary>
     /// AK 4: after a wrong typed answer the review carries the worked solution next to the result; a right answer and a
     /// problem without one carry none. Red if the review drops it, hands it out on a hit, or reads it from another atom.
     /// </summary>

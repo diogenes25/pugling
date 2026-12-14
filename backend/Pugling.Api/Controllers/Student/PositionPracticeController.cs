@@ -990,8 +990,13 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         {
             combo = wasCorrect ? prevStreak + 1 : 0;
             var preBox = prog.Box;
+            // B-1560: a worked problem typed on the day its introduction card showed the solution copies what was just seen. The
+            // box climbs (the card comes back in its own interval), but nothing is paid - not even the new-content points, which
+            // wait for the first right answer on a later day. The same rule as the mixed round's `seenToday`.
+            var copiesIntroduction = typed && item.Steps is not null && type.IntroductionStageFor(item) is not null
+                && prog.IntroducedAt == session.Day;
             // B-535: the first graded hit pays the new-content points, once - a wrong first try leaves them for later.
-            var isNew = wasCorrect && prog.NewBonusPaidAt is null;
+            var isNew = wasCorrect && prog.NewBonusPaidAt is null && !copiesIntroduction;
             if (isNew) prog.NewBonusPaidAt = now;
             // The shared clock, not the wall one: ApplyReview stamps LastReviewedAt, which in set mode is the
             // "already named" marker read back above. A second reading would put the stamp outside the window
@@ -1005,13 +1010,16 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             // B-223: the hint requested for this card on the round's day halves the pay; one from another day costs nothing.
             var score = scoring.ScoreReview(cfg, isNew, preBox, prog.Box, wasCorrect, combo,
                 hinted: prog.HintedOn == session.Day, learningDay.LocalNow, elapsedSeconds);
-            foreach (var c in score.Contributions)
-                db.ChildPointsEntries.Add(new ChildPointsEntry { ChildId = plan.ChildId, Kind = c.Kind, Amount = c.Amount, Reason = c.Reason, CreatedAt = now });
-            awarded = score.BasePoints;
-            comboBonus = score.ComboBonus;
-            speedBonus = score.SpeedBonus;
+            if (!copiesIntroduction)
+            {
+                foreach (var c in score.Contributions)
+                    db.ChildPointsEntries.Add(new ChildPointsEntry { ChildId = plan.ChildId, Kind = c.Kind, Amount = c.Amount, Reason = c.Reason, CreatedAt = now });
+                awarded = score.BasePoints;
+                comboBonus = score.ComboBonus;
+                speedBonus = score.SpeedBonus;
+            }
 
-            if (score.Total > 0)
+            if (score.Total > 0 && !copiesIntroduction)
                 // The CREDITED entry, not the card it arrived on: in set mode those differ, and the card index is
                 // the one value the booking has nothing to do with.
                 logger.LogInformation(
