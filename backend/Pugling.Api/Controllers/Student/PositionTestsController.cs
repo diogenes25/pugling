@@ -583,16 +583,8 @@ public class PositionTestsController(PuglingDbContext db, PositionPlayService pl
             // plans are met (B-535, B-606) - not just those of the plan played here. Its result names the attempt that earned it.
             chestEarned = await dailyBox.EvaluateAndAwardAsync(plan.ChildId, attempt.Day, ct);
         }
-        // An attempt completes once, so its loot is frozen here, after the evaluations - by a bulk update, because an
-        // evaluator that lost a race clears the change tracker, which would detach the attempt.
-        var (streakBefore, streakAfter) = await loot.StreaksAsync(plan.ChildId, attempt.Day, ct);
-        await db.TestAttempts.Where(a => a.Id == attempt.Id).ExecuteUpdateAsync(u => u
-            .SetProperty(a => a.LootStreakBefore, streakBefore)
-            .SetProperty(a => a.LootStreakAfter, streakAfter)
-            .SetProperty(a => a.LootChestEarned, chestEarned), ct);
-        attempt.LootStreakBefore = streakBefore;
-        attempt.LootStreakAfter = streakAfter;
-        attempt.LootChestEarned = chestEarned;
+        // An attempt completes once and answers once, so its loot facts are computed here and not stored.
+        var streak = await loot.StreaksAsync(plan.ChildId, attempt.Day, ct);
 
         // The same count Start uses for the cap (B-522) - this attempt's own row was inserted at Start and is
         // completed by now, so it counts as used (1st of 2 -> remaining 1, 2nd -> 0). A supervisor attempt is
@@ -603,6 +595,6 @@ public class PositionTestsController(PuglingDbContext db, PositionPlayService pl
         // child FORGOT, and without this list what it actually typed would silently disappear.
         return new SubmitResponse(attempt.Id, attempt.StageValue, attempt.TotalItems, attempt.CorrectItems,
             attempt.ScorePercent, attempt.Passed, passPercent, outcomes, attemptsRemaining,
-            wrongMentions.Count > 0 ? wrongMentions : null, await loot.OfTestAsync(attempt, plan.ChildId, ct));
+            wrongMentions.Count > 0 ? wrongMentions : null, await loot.OfTestAsync(attempt, plan.ChildId, chestEarned, streak, ct));
     }
 }

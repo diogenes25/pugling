@@ -4,7 +4,7 @@ aliases: []
 status: abgenommen
 prio: P3
 art: Frage
-groesse: ""
+groesse: S
 wo: frontend
 migration: nein
 vertragsbruch: nein
@@ -32,3 +32,16 @@ Bewusst nicht in B-955 mitgenommen: die Entscheidung dort betraf nur den Chip de
 
 - **2026-12-03** — angelegt im Nachtlauf h beim Grillen von B-955.
 - **2026-12-14** — Nachtlauf 2/B ([Protokoll](../pm-sitzung-2026-12-14-b2.md)), Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten: Entscheidung 1 getroffen und gebaut (`VaterPlanDetail.tsx`, `e2e/full-flow.spec.ts` zieht nach). Rollengang: reine Beschriftung, Ersatz = E2E-Zusicherung `full-flow` (Text nur nachgezogen, nicht gelaufen, siehe Protokoll).
+
+## Entscheidungen
+
+Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten:
+
+1. **Angleichen auf das Wort des Sohns: „Punkte im Plan“.** Begründung: B-955 wollte „ein Wort, eine Zahl, überall“; der Vater
+   findet die Herkunft über den Hover-Hinweis „Summe der Zielboni der Positionen“ und die Spalte „Zielbonus“ direkt darunter.
+   Kosten: ein Label und eine E2E-Zusicherung (`full-flow.spec.ts`).
+
+## Verlauf (Fortsetzung)
+
+- **2026-12-14** — Frage nach Empfehlung entschieden und gebaut (Nachtlauf 2/F): Karte in `VaterPlanDetail.tsx` heißt „Punkte im Plan“
+  mit `title`-Hinweis; `full-flow.spec.ts` nachgezogen (nicht gelaufen, Vitest `src/vater` 876/876 grün, `tsc -b` sauber).
