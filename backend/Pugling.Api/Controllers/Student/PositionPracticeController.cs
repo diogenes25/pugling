@@ -147,7 +147,13 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         }
         else
         {
-            var due = await play.DueItemIndicesAsync(pos, day, pos.OrderStrategy, dueOnly: dto.Mode != PlayMode.Info, ct);
+            var due = await play.DueItemIndicesAsync(pos, day, pos.OrderStrategy, dueOnly: dto.Mode == PlayMode.Lern, ct);
+            if (dto.Mode == PlayMode.Frei)
+            {
+                // B-821: free practice offers only the cards it can show with their solution; none, no free practice.
+                due = await FreelyShowableAsync(pos, day, due, ct);
+                if (due.Count == 0) return this.ProblemWithCode(ApiErrors.FreePracticeUnavailable, "This exercise has no free practice.");
+            }
             session.Order = [.. await IntroductionsFirstAsync(pos, day, dto.Mode, due, ct)];
         }
         db.PracticeSessions.Add(session);
@@ -190,6 +196,17 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             var stage = PositionPlayService.CardStage(type, pos, dayStage, mode, card, day, items[i]);
             return IsSelfClaimRung(type, dayStage, stage) ? 1 : 2;
         })];
+    }
+
+    // B-821: the cards free practice can show with their solution (see PositionPlayService.FreelyShowable).
+    private async Task<IReadOnlyList<int>> FreelyShowableAsync(PlanPosition pos, DateOnly day, IReadOnlyList<int> order, CancellationToken ct)
+    {
+        if (PositionPlayService.PlayedExercise(pos, day) is not { } played || pos.StudyPlan is null || play.TypeOf(played) is not { } type)
+            return [];
+        var dayStage = PositionPlayService.StageForDay(pos, pos.StudyPlan, day, type);
+        var introduced = await play.IntroducedCardsAsync(pos, day, ct);
+        var items = await play.ItemsOfAsync(pos, day, ct: ct);
+        return [.. order.Where(i => i < items.Count && PositionPlayService.FreelyShowable(type, pos, dayStage, CardOf(introduced, i), day, items[i]))];
     }
 
     private static CardProgress? CardOf(Dictionary<int, CardProgress> introduced, int index) =>
@@ -777,8 +794,8 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         if (pos is null || PositionPlayService.PlayedExercise(pos, session.Day) is not { } played) return NotFound();
         if (PositionPlayService.IsOvertaken(pos, session.BuildLevel, session.Day)) return OvertakenRound();
 
-        // Info mode: free practice without any learning feedback - record nothing, score nothing.
-        if (session.Mode == PlayMode.Info) return NoContent();
+        // Info and free mode: practice without any learning feedback - record nothing, score nothing.
+        if (session.Mode is PlayMode.Info or PlayMode.Frei) return NoContent();
         // B-1154: the review points, combo, speed and the missions this answer books belong to the round.
         ledgerRun.Practice(session.Id, plan.ChildId);
 

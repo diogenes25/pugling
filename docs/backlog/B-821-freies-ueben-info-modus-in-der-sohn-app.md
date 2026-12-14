@@ -1,12 +1,12 @@
 ---
-tags: [typ/story, status/gegrillt, bereich/sohn-app, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/sohn-app, rolle/student]
 aliases: [Freies Üben ohne Münzen, Info-Modus in der Sohn-App]
-status: gegrillt
+status: abgenommen
 prio: P2
 art: Wunsch
-groesse: ""
+groesse: M
 wo: backend+frontend
-migration: ""
+migration: "nein"
 vertragsbruch: ""
 quelle: "Nachtlauf B 2026-11-23, Teilung von B-660 (Entscheidung 3, Risiko 1)"
 grund: ""
@@ -57,7 +57,14 @@ ohne Wirkung gezeigt wird, ist auch eine Lösung, die der Test danach fragt).
 3. **Anti-Cheat:** die gezeigte Lösung zahlt nichts und bewegt keinen Kasten; sie ist am selben Tag die, die Üben und
    Einführung ohnehin zeigen – die Karten, die der Test noch fragt, sind danach nicht leichter als nach der Einführung.
 
-## Offen für den Bau
+## Gebaut (2026-12-14, Nachtlauf 2/E)
 
-Ein eigener Sprint: Vertrag (`PlayMode.Frei`), `StartSession`-Zweig, Anzeigestufe je Karte, 409 für Typen ohne
-Anzeigeform, Sohn-Knopf in `NochEinmal`, Tests je Typ; Bestandstests mit `mode: "Info"` bleiben unberührt.
+- Vertrag: `PlayMode.Frei = 2` (Enum als Text gespeichert, keine Migration), Fehlercode `free_practice_unavailable` (409).
+- Server: `Start` mit `Frei` spielt den ganzen Pool, aber nur Karten mit Anzeigeform (`PositionPlayService.FreelyShowable`);
+  getippte Tage zeigen die Karte auf ihrer Einführungsstufe (Lernkarte / Rechenweg); keine solche Karte → 409.
+  `review` antwortet wie im Info-Modus mit 204, nichts wird gebucht. `Info` ist unberührt.
+- Sohn-App: Knopf „Frei üben" im Leerzustand, `?frei=1` startet den Modus; 409 zeigt „kein freies Üben".
+- Tests: `FreiModus_ZeigtJedeKarteMitLoesung_UndBuchtNichts`, `FreiModus_OhneAnzeigeform_WirdAbgelehnt` (Mutante
+  „Anzeigestufe aus": 1 von 1 rot), vier Vitest-Fälle in `SohnPractice.test.tsx`. Gefilterte Reihen grün (PositionPlayModes,
+  Guards, Remediation, Tagespflicht, ContentExercisePlay, OpenApi/DocsCapture); Vitest `src/sohn` 806 grün, `tsc -b` sauber.
+- Nicht gefahren: E2E, Handy.

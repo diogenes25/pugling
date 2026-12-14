@@ -963,8 +963,10 @@ export const api = {
   overviewProgress: (planId: number) => http<ProgressResponse>(`${V1}/student/study-plans/${planId}/overview/progress`),
 
   // ---- Sohn: Position üben (Leitner) ----
-  startSession: (planId: number, positionId: number) =>
-    http<PositionSession>(`${V1}/student/study-plans/${planId}/positions/${positionId}/practice-sessions`, "POST", {}),
+  // B-821: `frei` startet das freie Üben (Lösung zeigen, nichts buchen) statt der Lernrunde.
+  startSession: (planId: number, positionId: number, frei = false) =>
+    http<PositionSession>(`${V1}/student/study-plans/${planId}/positions/${positionId}/practice-sessions`, "POST",
+      frei ? { mode: "Frei" } : {}),
   heartbeat: (planId: number, positionId: number, sessionId: number, seconds: number, active: boolean) =>
     http<PositionSession>(
       `${V1}/student/study-plans/${planId}/positions/${positionId}/practice-sessions/${sessionId}/heartbeat`, "POST", { seconds, active }),

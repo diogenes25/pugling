@@ -82,6 +82,8 @@ public static class ApiErrors
     /// a report from practice only, about the whole exercise, or from before the answer was recorded.
     /// </summary>
     public static readonly ApiError FeedbackWithoutTestAnswer = new("feedback_without_test_answer", 409, "Feedback refers to no test answer.");
+    /// <summary>The exercise has no card that can be shown with its solution, so there is no free practice (409, B-821).</summary>
+    public static readonly ApiError FreePracticeUnavailable = new("free_practice_unavailable", 409, "This exercise has no free practice.");
     /// <summary>
     /// The feedback has an answer the caller may not replace (409, B-586 decision 3): another supervisor answered first, or
     /// the child has already read it.

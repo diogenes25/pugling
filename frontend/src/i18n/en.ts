@@ -673,6 +673,8 @@ export const en = {
       againWorth: "Once more for coins? In bonus training this exercise is still worth {{percent}} % today – every further run less.",
       againNoCoins: "Once more? In bonus training you can keep practising this exercise – without coins today.",
       againPlay: "🔁 Once more in bonus training",
+      freePlay: "📖 Free practice – no coins, nothing counts",
+      freeUnavailable: "This exercise has no free practice.",
       againLocked_one: "{{count}} more daily goal – after that you can repeat exercises in bonus training for coins.",
       againLocked_other: "{{count}} more daily goals – after that you can repeat exercises in bonus training for coins.",
       againLockedWeek_one: "{{count}} weekly goal still open – after that you can repeat exercises in bonus training for coins.",
