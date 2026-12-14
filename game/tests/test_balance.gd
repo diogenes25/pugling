@@ -13,7 +13,7 @@ const TOWERS: int = 3
 ## Plays [param waves] waves; returns the first wave in which the towers ran dry, or 0. With [param fed] every
 ## dropped word reaches a tower as a correct word of middle value, in turn. With [param specials] the runners, shield
 ## bearers and healers march along; a healer's mending is counted as one more hit on every other enemy of its wave.
-func _first_dry_wave(waves: int, fed: bool, specials: bool = false) -> int:
+func _first_dry_wave(waves: int, fed: bool, specials: bool = false, arrows: int = 1) -> int:
 	var plan := WavePlan.new(5.0, 1.6, 1, MINION, WARRIOR, BOSS)
 	if specials:
 		plan.runner = Catalog.RUNNER
@@ -34,8 +34,10 @@ func _first_dry_wave(waves: int, fed: bool, specials: bool = false) -> int:
 				next += 1
 				if ammo[tower].count <= 0:
 					return number
-				ammo[tower].use(Balance.shot_cost(number))
-				hp -= EnemyRules.damage_taken(1 + level[tower].damage_bonus(), kind.armor)
+				# Every arrow takes its own ammunition and hits on its own (the double arrow, B-1042).
+				ammo[tower].use(Balance.shot_cost(number) * arrows)
+				for arrow: int in arrows:
+					hp -= EnemyRules.damage_taken(1 + level[tower].damage_bonus(), kind.armor)
 				# The last hit counts as the tower's kill and feeds its level.
 				if hp <= 0:
 					level[tower].kill()
@@ -56,6 +58,15 @@ func test_a_run_fed_with_every_word_keeps_its_towers_stocked_for_twenty_waves_bu
 	# with it the cautious model runs dry in wave 27, so a real child who is slower than the model feels it earlier.
 	var dry := _first_dry_wave(60, true)
 	check(dry > 20 and dry <= 40, "a fed run to run dry between waves 21 and 40 (wave %d)" % dry)
+
+
+func test_the_double_arrow_never_stretches_a_run_past_the_ammunition_the_words_bring() -> void:
+	# B-1042 decision 9: the extra arrow costs its own ammunition, so skeleton coins buy speed and not shots. Measured
+	# 2026-12-14 in the worst case (both arrows of every shot at the same skeleton, so the second one is often wasted):
+	# a fed run runs dry in wave 5 instead of 27, a run without words in wave 2 as before. Real volleys spread over the
+	# skeletons in reach, so the true figure lies between - to be measured on the phone; here it only must never be longer.
+	check(_first_dry_wave(60, true, false, 2) <= _first_dry_wave(60, true), "a fed run with the double arrow runs dry no later")
+	check(_first_dry_wave(20, false, false, 2) <= _first_dry_wave(20, false), "a run without words with it runs dry no later")
 
 
 func test_a_run_without_words_clears_the_first_wave_and_runs_dry_in_the_second() -> void:

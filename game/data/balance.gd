@@ -174,6 +174,9 @@ const WORD_COINS: int = 10
 const KILL_COIN_DIVISOR: int = 10
 const UPGRADE_PRICE: int = 60
 
+## A tower holds at most this many of the upgrades (decision 6, B-1042): two of three, so nobody builds everything.
+const MAX_UPGRADES: int = 2
+
 ## A run needs this many correct words before its points can stand as a record (B-1043): a run of shooting alone
 ## must not be celebrated.
 const RECORD_MIN_WORDS: int = 5

@@ -40,7 +40,8 @@ func setup(def: LevelDef, map: MapInfo, kind: TowerKind, next_target: Callable, 
 		tower.kind = kind
 		tower.pos = def.tower_spots[i]
 		_dress(tower)
-		add_child(Fx.ring(Geo.to3(tower.pos, 0.06), kind.attack_range, Color(1, 1, 1, 0.13)))
+		tower.range_ring = Fx.ring(Geo.to3(tower.pos, 0.06), kind.attack_range, Color(1, 1, 1, 0.13))
+		add_child(tower.range_ring)
 		map.block(tower.pos, kind.footprint)
 		tower.target = next_target.call()
 		all.append(tower)
@@ -62,7 +63,8 @@ func shoot(dt: float, enemies: Enemies, projectiles: Projectiles, wave: int = 0)
 	var shots: Array[Shot] = []
 	for tower: Tower in all:
 		var loaded := tower.reload.tick(dt)
-		var enemy := enemies.foremost(tower.pos, tower.kind.attack_range)
+		var reach := tower.reach()
+		var enemy := enemies.foremost(tower.pos, reach)
 		# The weapon follows its skeleton while it reloads, so the turn is seen before the shot.
 		if tower.weapon != null:
 			if enemy != null:
@@ -73,16 +75,17 @@ func shoot(dt: float, enemies: Enemies, projectiles: Projectiles, wave: int = 0)
 		if tower == castle and wave < castle_from_wave:
 			continue
 		var rank := tower.current()
-		tower.reload.start(rank.shot_interval)
-		tower.ammo.use(Balance.shot_cost(wave))
+		tower.reload.start(tower.interval())
+		# Every arrow an upgrade adds costs its own ammunition (B-1042): coins never make a shot cheaper.
+		tower.ammo.use(UpgradeShop.shot_cost(wave, tower.bought))
 		# A volley spreads over the enemies in reach; with fewer of them the rest fly at the foremost.
 		var aimed: Array[Enemy] = [enemy]
-		for i: int in rank.volley - 1:
-			var next := enemies.foremost(tower.pos, tower.kind.attack_range, aimed)
+		for i: int in UpgradeShop.arrows(rank.volley, tower.bought) - 1:
+			var next := enemies.foremost(tower.pos, reach, aimed)
 			aimed.append(next if next != null else enemy)
 		var muzzle := Geo.to3(tower.pos, rank.muzzle_height)
 		if tower.weapon != null:
-			tower.weapon.fire(rank.shot_interval)
+			tower.weapon.fire(tower.interval())
 			muzzle = tower.weapon.muzzle()
 		for target: Enemy in aimed:
 			var shot := Shot.new()
@@ -132,6 +135,26 @@ func nearest_ready(from: Vector2, reach: float) -> Tower:
 			best = tower
 			best_distance = distance
 	return best
+
+
+## The nearest tower within reach of the hero that can still take an upgrade (one of the three, fewer than the
+## allowed number bought), or null. Never the castle.
+func nearest_buyable(from: Vector2, reach: float) -> Tower:
+	var best: Tower = null
+	var best_distance := INF
+	for tower: Tower in all:
+		var distance := tower.pos.distance_to(from)
+		if tower != castle and tower.bought.size() < Balance.MAX_UPGRADES and distance <= reach and distance < best_distance:
+			best = tower
+			best_distance = distance
+	return best
+
+
+## The ring on the ground follows the tower's reach after an upgrade.
+func show_reach(tower: Tower) -> void:
+	if tower.range_ring != null:
+		var stretch := tower.reach() / tower.kind.attack_range
+		tower.range_ring.scale = Vector3(stretch, 0.05, stretch)
 
 
 ## Puts the model of the tower's rank on its spot, and the golden ring for the top rank. A rank without a model (the

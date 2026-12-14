@@ -118,6 +118,10 @@ signal word_assigned(assignment: Assignment)
 @warning_ignore("unused_signal")
 signal coins_earned(amount: int)
 
+## The hero bought an upgrade for a tower with the run's skeleton coins (B-1042).
+@warning_ignore("unused_signal")
+signal tower_bought(tower: Tower, option: TowerUpgrade)
+
 ## A call to the server failed; the text is ready for the screen.
 @warning_ignore("unused_signal")
 signal server_message(text: String)

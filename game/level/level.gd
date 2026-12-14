@@ -72,6 +72,7 @@ var _stick: TouchStick = TouchStick.new()
 var _aim: AimStick = AimStick.new()
 var _give_tower: Tower
 var _upgrade_tower: Tower
+var _buy_tower: Tower
 var _clock: float = 0.0
 var _busy: bool = false
 var _over: bool = false
@@ -126,6 +127,7 @@ func _ready() -> void:
 	controls.choice_given.connect(func(token: TowerToken) -> void: _give_to(_give_tower, token))
 	controls.choice_dropped.connect(_lay_down)
 	controls.upgrade_pressed.connect(func() -> void: open_upgrade(_upgrade_tower))
+	controls.upgrade_bought.connect(buy_upgrade)
 	controls.drop_pressed.connect(_lay_down)
 	controls.pause_pressed.connect(toggle_pause)
 	controls.give_up_pressed.connect(_end.bind(LevelEnd.Reason.GAVE_UP))
@@ -469,6 +471,9 @@ func _update_context() -> void:
 	# "Verbessern" beside a tower that has its words, whether or not the hero carries one.
 	_upgrade_tower = null if _busy else towers.nearest_ready(hero.ground, Balance.TOWER_REACH)
 	controls.show_upgrade(_upgrade_tower != null)
+	# The shop beside a tower that can still take an upgrade; never while the server grades a word.
+	_buy_tower = null if _busy else towers.nearest_buyable(hero.ground, Balance.TOWER_REACH)
+	controls.show_shop(_buy_tower, purse)
 
 
 func _pick_up(book: WordBook) -> void:
@@ -560,6 +565,21 @@ func _give_to(tower: Tower, token: TowerToken = null) -> void:
 			tower.ammo.penalize()
 	hero.look.play(HeroLook.Action.CORRECT if graded.correct else HeroLook.Action.WRONG)
 	events.word_assigned.emit(graded)
+
+
+## Buys [param option] for the tower the hero stands at with the run's skeleton coins (B-1042); returns whether it
+## went through. Refused out of reach of a tower, with the level over or paused, and by [UpgradeShop] - the same rules the
+## buttons show.
+func buy_upgrade(option: TowerUpgrade) -> bool:
+	var tower := _buy_tower
+	if tower == null or _over or _paused or _busy:
+		return false
+	if UpgradeShop.buy(tower.bought, option, purse) != UpgradeShop.Refusal.NONE:
+		return false
+	towers.show_reach(tower)
+	Log.line("ausbau Turm %d %s, Münzen %d" % [towers.slot_of(tower), option.id, purse.coins])
+	events.tower_bought.emit(tower, option)
+	return true
 
 
 ## Puts skeleton coins into the run's purse (B-1042) and tells the screen.

@@ -70,6 +70,7 @@ func _ready() -> void:
 	await _waves()
 	await _banner_queue()
 	await _purse_kills()
+	await _buy_upgrades()
 	await _record_banner()
 	await _time_up()
 	await _run_closed()
@@ -1170,6 +1171,68 @@ func _banner_queue() -> void:
 	UiDriver.press(_level, "Aufhören")
 	await _until_finished()
 	await _stop()
+
+
+## A tower the hero stands at offers the three upgrades for the run's skeleton coins (B-1042): the purse pays, a light
+## purse greys the rows, a tower holds two, the castle none - and the double arrow really sends two arrows for two
+## shots' ammunition.
+func _buy_upgrades() -> void:
+	await _start(Catalog.LEVELS[0])
+	var towers := _level.towers
+	var tower := towers.all[1]
+	var others: Array[Tower] = []
+	for other: Tower in towers.all:
+		if other != tower:
+			other.ammo.count = 0
+			others.append(other)
+	_level.hero.ground = tower.pos + Vector2(0, 2.0)
+	await _frames(3)
+	_check("Ausbau: am Turm stehen die drei Ausbauten mit Preis (%s)" % ", ".join(UiDriver.texts(_level.controls)),
+			UiDriver.find_button(_level, "Reichweite  60") != null and UiDriver.find_button(_level, "Schnellfeuer  60") != null
+			and UiDriver.find_button(_level, "Doppelpfeil  60") != null)
+	await UiDriver.shot(get_tree(), "level-ausbau")
+	var ring_before := tower.range_ring.scale.x
+	UiDriver.press(_level, "Reichweite")
+	await _frames(3)
+	_note_feedback()
+	_check("Ausbau: Reichweite kostet 60 (Beutel %d), der Turm sieht 1,3-fach weiter (%.1f) und sein Ring wächst mit (%.2f)" % [
+			_level.purse.coins, tower.reach(), tower.range_ring.scale.x],
+			_level.purse.coins == Balance.PURSE_START - Balance.UPGRADE_PRICE and tower.bought == ([Catalog.UPGRADES[0]] as Array[TowerUpgrade])
+			and is_equal_approx(tower.reach(), tower.kind.attack_range * 1.3) and is_equal_approx(tower.range_ring.scale.x, ring_before * 1.3)
+			and _lines.has("Der Turm sieht jetzt weiter!"))
+	var rapid := UiDriver.find_button(_level, "Schnellfeuer")
+	_check("Ausbau: mit 40 Münzen sind die Zeilen grau (%d)" % _level.purse.coins, rapid != null and rapid.disabled
+			and UiDriver.find_button(_level, "Reichweite") == null)
+	_check("Ausbau: ein Kauf mit zu leichtem Beutel geht nicht durch", not _level.buy_upgrade(Catalog.UPGRADES[1])
+			and _level.purse.coins == 40 and tower.bought.size() == 1)
+	_level.purse.earn(100)
+	await _frames(2)
+	UiDriver.press(_level, "Doppelpfeil")
+	await _frames(3)
+	_check("Ausbau: zwei Ausbauten halten den Turm, die Liste verschwindet (Beutel %d)" % _level.purse.coins,
+			tower.bought.size() == 2 and _level.purse.coins == 80 and UiDriver.find_button(_level, "Schnellfeuer") == null
+			and not _level.buy_upgrade(Catalog.UPGRADES[1]) and _level.purse.coins == 80)
+	_check("Ausbau: die Burg nimmt keinen Ausbau (nächster kaufbarer Turm an der Burg: %s)" % str(towers.nearest_buyable(_def_castle(), 0.5)),
+			towers.nearest_buyable(_def_castle(), 0.5) == null)
+	# The double arrow: one shot sends two arrows and takes two shots' worth of ammunition.
+	_level.hero.ground = Vector2(2, 24)
+	tower.ammo.count = 100
+	var fired: Array[int] = [0]
+	_level.events.tower_fired.connect(func(shot: Towers.Shot) -> void:
+		if shot.tower == tower:
+			fired[0] += 1)
+	var waited := 0.0
+	while tower.ammo.count == 100 and not _ended and waited < 60.0:
+		waited += get_process_delta_time()
+		await get_tree().process_frame
+	await _frames(1)
+	_check("Ausbau: das Doppelpfeil-Turm schießt zwei Geschosse (%d) und zahlt zwei Schuss (%d)" % [fired[0], 100 - tower.ammo.count],
+			fired[0] == 2 and 100 - tower.ammo.count == 2 * Balance.shot_cost(1))
+	await _stop()
+
+
+func _def_castle() -> Vector2:
+	return (_level.get("_def") as LevelDef).castle()
 
 
 ## The first map's play-through alone, for "-- --only=_first_map" while working on it.

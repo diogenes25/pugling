@@ -7,6 +7,16 @@ extends RefCounted
 func current() -> TowerRank:
 	return kind.ranks[rank]
 
+
+## How far it shoots, with its upgrades.
+func reach() -> float:
+	return UpgradeShop.reach(kind.attack_range, bought)
+
+
+## The seconds between its shots, with its upgrades.
+func interval() -> float:
+	return UpgradeShop.interval(current().shot_interval, bought)
+
 ## What it is.
 var kind: TowerKind
 
@@ -27,6 +37,12 @@ var rank: int = 0
 
 ## Marks the top rank on the ground, or null.
 var glow: Node3D
+
+## The upgrades it bought with the run's skeleton coins (B-1042), at most [constant Balance.MAX_UPGRADES].
+var bought: Array[TowerUpgrade] = []
+
+## The ring on the ground that shows how far it shoots, or null (an upgrade resizes it).
+var range_ring: Node3D
 
 ## Its reload timer.
 var reload: Cooldown = Cooldown.new()
