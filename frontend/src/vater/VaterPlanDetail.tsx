@@ -9,7 +9,7 @@ import { useAsync } from "../lib/useAsync";
 import { PlanPositions } from "./PlanPositions";
 import type { ChildResponse, PlanResponse, ProgressResponse, SubjectResponse, UpdatePlanDto } from "../lib/types";
 import { ListenAusfall } from "../components/ListenAusfall";
-import { LadenOderAusfall, useInhaltBereit } from "../components/LadenOderAusfall";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 import { FieldLabel } from "../components/InfoHint";
 import { Pflicht } from "../components/Pflicht";
 import { PlanUnitSelect } from "./PlanUnitSelect";
@@ -35,8 +35,9 @@ export function VaterPlanDetail() {
     if (await action.run(() => api.deletePlan(id))) nav("/vater");
   }
 
-  const planBereit = useInhaltBereit(plan, id);
-  if (!planBereit) return <LadenOderAusfall abfrage={plan} was="Die Angaben zum Plan" platzhalter="Lade Plan…" schluessel={id} />;
+  // B-1801: ein gescheitertes Nachladen setzt den Kasten über den Plan, der Bearbeiten-Zustand bleibt.
+  const ausfall = <LadenOderAusfall abfrage={plan} was="Die Angaben zum Plan" platzhalter="Lade Plan…" schluessel={id} />;
+  if (!inhaltBereit(plan)) return ausfall;
   if (!plan.data) return <div className="banner err">Plan nicht gefunden.</div>;
   const p = plan.data;
 
@@ -50,6 +51,7 @@ export function VaterPlanDetail() {
 
   return (
     <>
+      {ausfall}
       <div className="row">
         <h2 className="h-section">{p.title}</h2>
         <span className="pill" style={{ marginLeft: "auto" }}>{p.positionCount} Übungen</span>

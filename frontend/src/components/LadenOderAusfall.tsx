@@ -7,26 +7,19 @@ export interface LeseAbfrage {
   loading: boolean;
   error: string | null;
   reload: () => void;
-}
-
-/** Ob die Stelle ihren Inhalt zeigt: weder Fehler noch eine erste Ladung (dann steht `LadenOderAusfall` an ihrer Stelle). */
-export function inhaltBereit(abfrage: LeseAbfrage): boolean {
-  return !abfrage.error && !(abfrage.loading && abfrage.data === null);
+  /** `useAsync`: die Daten gehören zu anderen Abhängigkeiten als den aktuellen (B-164). Hand-Lader lassen es weg. */
+  stale?: boolean;
 }
 
 /**
- * `inhaltBereit` für eine **frühe Rückgabe** (B-1745): zusätzlich falsch, solange ein gemerkter Fehler gilt.
- *
- * Eine frühe Rückgabe über die Funktion (`!inhaltBereit(x)`, dann `return <LadenOderAusfall …/>`) verlor den Kasten, sobald ein Nachladen über geladenen
- * Daten scheiterte und der Vater „Erneut laden" drückte: `reload()` setzt `error = null, loading = true`, mit `data !== null`
- * galt `inhaltBereit` wieder, die Fläche kehrte zurück, die Senke samt ihrem Gedächtnis fiel weg, der Fokus auf `<body>`.
- * Der Hook trägt dasselbe Gedächtnis (`useGemerkterFehler`) in die Entscheidung der Seite; der `schluessel` muss derselbe
- * sein wie an der Senke. Inline-Stellen (Senke oben, `{inhaltBereit(x) && …}`) brauchen ihn nicht – dort bleibt die Senke
- * montiert.
+ * Ob die Stelle ihren Inhalt zeigt (B-1801). Über schon geladenen, **zur Abfrage passenden** Daten bleibt die Fläche stehen – auch
+ * wenn ein Nachladen scheitert: der Kasten der Senke steht darüber, Formulare und offene Editoren behalten ihren Zustand (B-184), die
+ * Zeilen sind womöglich veraltet, und der Kasten sagt das. Ohne Daten (erste Ladung, gescheiterte erste Ladung) oder mit Daten
+ * einer anderen Abfrage (`stale`, sie gehörten zum falschen Elternteil, B-170) ersetzt der Kasten bzw. „Lade…“ die Fläche.
  */
-export function useInhaltBereit(abfrage: LeseAbfrage, schluessel?: unknown): boolean {
-  const gescheitert = useGemerkterFehler(abfrage.error, abfrage.loading, schluessel);
-  return !gescheitert && inhaltBereit(abfrage);
+export function inhaltBereit(abfrage: LeseAbfrage): boolean {
+  if (abfrage.data !== null && !abfrage.stale) return true;
+  return !abfrage.error && !(abfrage.loading && abfrage.data === null);
 }
 
 /**
@@ -37,7 +30,8 @@ export function useInhaltBereit(abfrage: LeseAbfrage, schluessel?: unknown): boo
  * Fokus fiele unter dem Finger weg (B-216). Hier gewinnt der Ausfall, solange sein Fehler gilt (`useGemerkterFehler` hält ihn
  * über den Start der Wiederholung); der Knopf darin sperrt sich mit „Lädt…".
  *
- * Die Stelle zeigt ihren Inhalt unter `inhaltBereit(x)` daneben. Über schon geladenen Daten steht ein gemerkter Ausfall während
+ * Die Stelle zeigt ihren Inhalt unter `inhaltBereit(x)` daneben. Über schon geladenen Daten steht ein gemerkter Ausfall – auch nach
+ * einem gescheiterten Nachladen – und während
  * der Wiederholung über den alten Zeilen – sie verschwinden nicht, nur weil ein `reload` läuft.
  */
 export function LadenOderAusfall({ abfrage, was, schluessel, platzhalter = "Lade…" }: {

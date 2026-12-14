@@ -2,7 +2,7 @@ import { api } from "../lib/api";
 import { feedbackReasonLabel } from "../lib/labels";
 import { useAsync } from "../lib/useAsync";
 import type { ExerciseFeedbackSummary, FeedbackReasonCount } from "../lib/types";
-import { LadenOderAusfall, useInhaltBereit } from "../components/LadenOderAusfall";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 
 /** „Falsch übersetzt ×2 · Zu schwer ×1“ – die Gründe einer Zeile, häufigster zuerst (so liefert sie der Server). */
 export function reasonCounts(reasons: readonly FeedbackReasonCount[]): string {
@@ -15,12 +15,14 @@ export function reasonCounts(reasons: readonly FeedbackReasonCount[]): string {
  */
 export function ExerciseFeedbackPanel({ exerciseId }: { exerciseId: number }) {
   const summary = useAsync<ExerciseFeedbackSummary>(() => api.exerciseFeedbackSummary(exerciseId), [exerciseId]);
-  const summaryBereit = useInhaltBereit(summary, exerciseId);
-  if (!summaryBereit) return <LadenOderAusfall abfrage={summary} was="Die Rückmeldungen" schluessel={exerciseId} />;
+  // B-1801: scheitert ein Nachladen über geladenen Daten, steht der Kasten über der Fläche statt an ihrer Stelle.
+  const ausfall = <LadenOderAusfall abfrage={summary} was="Die Rückmeldungen" schluessel={exerciseId} />;
+  if (!inhaltBereit(summary)) return ausfall;
   const s = summary.data;
-  if (!s || s.total === 0) return <p className="muted" style={{ margin: "6px 0" }}>Keine Rückmeldungen von Kindern.</p>;
+  if (!s || s.total === 0) return <>{ausfall}<p className="muted" style={{ margin: "6px 0" }}>Keine Rückmeldungen von Kindern.</p></>;
   return (
     <div style={{ margin: "6px 0" }}>
+      {ausfall}
       <div><b>Rückmeldungen von Kindern ({s.total}):</b> {reasonCounts(s.byReason)}</div>
       <ul className="muted" style={{ margin: "4px 0 0", paddingLeft: 18 }}>
         {s.byCard.map((c) => (

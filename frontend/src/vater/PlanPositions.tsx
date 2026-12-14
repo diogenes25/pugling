@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { AddPanel } from "../components/AddPanel";
 import { ListenAusfall } from "../components/ListenAusfall";
-import { LadenOderAusfall, useInhaltBereit } from "../components/LadenOderAusfall";
+import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 import { StatusBanner } from "../components/StatusBanner";
 import { api, ApiError } from "../lib/api";
 import { useAction, type ActionState } from "../lib/useAction";
@@ -1230,21 +1230,21 @@ export function PositionReportPanel({ planId, positionId, stufenName }: {
 }) {
   const report = useAsync<PositionReport>(() => api.positionReport(planId, positionId), [planId, positionId]);
 
-  const reportBereit = useInhaltBereit(report, `${planId}|${positionId}`);
-  if (!reportBereit) {
-    return <LadenOderAusfall abfrage={report} was="Die Angaben zur Position" platzhalter="Lade Report…" schluessel={`${planId}|${positionId}`} />;
-  }
+  // B-1801: ein gescheitertes Nachladen über geladenen Daten setzt den Kasten über den Report, statt ihn zu ersetzen.
+  const ausfall = <LadenOderAusfall abfrage={report} was="Die Angaben zur Position" platzhalter="Lade Report…" schluessel={`${planId}|${positionId}`} />;
+  if (!inhaltBereit(report)) return ausfall;
   if (!report.data) return <div className="banner err">Report nicht verfügbar.</div>;
   const r = report.data;
 
   // B-841: der Report zeigt die Inhalte der Stufe, die das Kind heute spielt – das sagt die Zeile über ihm.
   const stufe = r.build && <p className="sub" style={{ margin: "4px 2px" }}>{aufbauStufeText(r.build)}</p>;
-  if (r.totalItems === 0) return <>{stufe}<div className="muted">Diese Übung hat keine einzeln auswertbaren Inhalte.</div></>;
+  if (r.totalItems === 0) return <>{ausfall}{stufe}<div className="muted">Diese Übung hat keine einzeln auswertbaren Inhalte.</div></>;
 
-  if (r.remediation) return <>{stufe}<NacharbeitReport report={r} stufenName={stufenName} /></>;
+  if (r.remediation) return <>{ausfall}{stufe}<NacharbeitReport report={r} stufenName={stufenName} /></>;
 
   return (
     <div style={{ padding: "6px 2px" }}>
+      {ausfall}
       {stufe}
       <p className="muted" style={{ marginTop: 0 }}>
         {r.introducedItems}/{r.totalItems} eingeführt · {r.masteredItems} sitzen sicher (Box {r.maxBox})
