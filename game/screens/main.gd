@@ -186,6 +186,7 @@ func _start(map: LevelDef, plan_position_id: int) -> void:
 
 
 func _play(run: TowerRun, map: LevelDef) -> void:
+	Settings.count_run()
 	var level: Level = LEVEL.instantiate()
 	level.setup(server, run, map, HeroLevel.of(_trophies), Catalog.skin(Settings.skin()))
 	level.finished.connect(_show_result)

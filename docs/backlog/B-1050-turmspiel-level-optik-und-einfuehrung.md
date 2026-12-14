@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/turmspiel, rolle/student]
+tags: [typ/story, status/in-arbeit, bereich/turmspiel, rolle/student]
 aliases: [Turmspiel-Level-Optik, Turmspiel-Einführung]
-status: idee
+status: in-arbeit
 prio: P2
 art: Wunsch
 groesse: ""
@@ -9,7 +9,7 @@ wo: "game"
 migration: ""
 vertragsbruch: ""
 quelle: "Emulator-Runde 2026-11-28; Anspruch des Vaters im selben Gespräch: Mix aus Brawl Stars, Bloons TD und Duolingo, Animationen, hochwertiges Design"
-unverifiziert: true
+unverifiziert: false
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
@@ -34,6 +34,16 @@ Licht und Material des Helden; Boden und Lager; Bewegung an Türmen und Wörtern
 
 Verwandt: B-953 (Zielwahl und Grafik), B-1035 (eigener animierter Held).
 
+## Entscheidungen
+
+Entscheidet wie der Vater (Autonomer Modus), nach Empfehlung des Agenten; am Code nachgeprüft: es gab keinerlei Einführung (`wave_note` kennt nur neue Gegner), Boden/Held/Lager/Bewegung sind reine Optik.
+
+1. **Zuerst die Einführung, dann die Optik** (Reihenfolge der Story, aber die Einführung ist ohne Bild prüfbar). *Kosten:* Boden, Heldlicht, Lager und Bewegung bleiben offen – sie brauchen Augen am Gerät und neues Material.
+2. **Einführung als Banner-Hinweise der ersten zwei Wellen, nicht als geführte Szene mit Pfeil:** Welle 1 „Türme brauchen Wörter: Hebe eins auf und gib es einem Turm!“, Welle 2 „Ein leerer Turm schießt nicht mehr – bring ihm neue Wörter!“. *Kosten:* weniger anschaulich als ein Pfeil auf den Turm; dafür ohne neue Spielregel und ohne Zustand im Level.
+3. **Sie gilt für die ersten `Balance.INTRO_RUNS` = 2 Läufe je Gerät** (`Settings.runs`), danach die gewohnten Texte; neue Gegner-Meldungen (Welle 3/4/6, Boss) gehen vor. *Kosten:* ein zweiter Lauf wiederholt den Hinweis; ein neues Gerät zeigt ihn wieder.
+4. **Der Pfeil-Einführungsschritt (ein Wort, ein Turm, ein Pfeil dorthin) bleibt offen** – er braucht eine Szene, die nur das Handy beurteilt (B-1811/B-1813 warten dort).
+
 ## Verlauf
 
 - **2026-11-28** — Idee aufgenommen aus der Emulator-Runde.
+- **2026-12-14** (Nachtlauf 3/a) — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Entscheidungen 1–4; Einführung (2/3) gebaut: `LevelFeedback.wave_note(number, runs_played)`, `Settings.runs/count_run`, `Balance.INTRO_RUNS`, 5 Regeltests (222 grün). Rote Proben: `<` → `<=` an der Läufe-Schwelle: 2 Fälle rot (erwartet „Die Skelette kommen!“, gemessen der Hinweis); Welle 1 → 0 vertauscht: 2 rot. `smoke_level --only=_waves` 0 Abweichungen. Optik (Boden, Held, Lager, Bewegung) und der Pfeil bleiben offen, Status `in-arbeit`.

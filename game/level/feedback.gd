@@ -150,11 +150,19 @@ func _on_carry_grew(words: int) -> void:
 
 
 func _on_wave_started(number: int) -> void:
-	_controls.announce("Welle %d" % number, wave_note(number), Color.WHITE)
+	_controls.announce("Welle %d" % number, wave_note(number, Settings.runs()), Color.WHITE)
 
 
 ## The line under a wave's banner: a new kind of enemy is introduced once, in the wave that first brings it.
-static func wave_note(number: int) -> String:
+## The first runs of a device say in waves 1 and 2 what the towers need (B-1050); [param runs_played] counts the runs
+## started before this one.
+static func wave_note(number: int, runs_played: int = Balance.INTRO_RUNS) -> String:
+	if runs_played < Balance.INTRO_RUNS:
+		match number:
+			1:
+				return "Türme brauchen Wörter: Hebe eins auf und gib es einem Turm!"
+			2:
+				return "Ein leerer Turm schießt nicht mehr – bring ihm neue Wörter!"
 	if number % Balance.BOSS_EVERY == 0:
 		return "Boss-Welle!"
 	match number:
