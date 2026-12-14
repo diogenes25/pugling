@@ -3,6 +3,8 @@ import { TagesBeute } from "./BeuteBild";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { inhaltBereit } from "../components/LadenOderAusfall";
+import { SohnLadenOderAusfall } from "./SohnAusfall";
 import { api, ApiError } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
 import { useErrorMessage } from "../lib/chromeText";
@@ -102,8 +104,7 @@ export function SohnBonus() {
   const { childId, skin } = useSohn();
   const overview = useAsync<ExtraTrainingOverview>(() => api.extraTraining(childId), [childId]);
 
-  if (overview.loading && overview.data === null) return <div className="sohn-body"><div className="loading">{t("bonus.loading")}</div></div>;
-  if (overview.error || !overview.data) return <div className="sohn-body"><div className="error-box" role="alert">{overview.error ?? t("home.error")}</div></div>;
+  if (!inhaltBereit(overview) || !overview.data) return <div className="sohn-body"><SohnLadenOderAusfall abfrage={overview} platzhalter={t("bonus.loading")} /></div>;
   const o = overview.data;
   const capReached = o.dailyCoinCap != null && o.coinsToday >= o.dailyCoinCap;
   // Ein Deckel von 0 heißt „zahlt nichts“ – dort gibt es kein „morgen wieder“ zu versprechen.

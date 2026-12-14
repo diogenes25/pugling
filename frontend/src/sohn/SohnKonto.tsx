@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
+import { inhaltBereit } from "../components/LadenOderAusfall";
+import { SohnLadenOderAusfall } from "./SohnAusfall";
 import { api } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
 import { ledgerLabelKey, signedAmount } from "../lib/labels";
@@ -37,7 +39,7 @@ export function SohnKonto() {
       </>}
 
       <h3 className="screen-title" style={{ fontSize: 18 }}>{t("account.history")}</h3>
-      {history.loading ? <div className="loading">{t("home.loading")}</div> : history.error ? <div className="banner err">{history.error}</div> : (
+      {!inhaltBereit(history) ? <SohnLadenOderAusfall abfrage={history} platzhalter={t("home.loading")} /> : (
         <div className="list">
           {history.data?.items.map((e) => (
             <div key={e.id} className="row" style={{ justifyContent: "space-between", padding: "5px 0" }}>

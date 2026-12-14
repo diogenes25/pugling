@@ -5,6 +5,8 @@
  */
 export const de = {
   sohn: {
+    // B-1740: ein gescheitertes Lesen der Arcade, mit dem Weg zurück.
+    loadError: { text: "Das ließ sich nicht laden:", retry: "Nochmal versuchen", loading: "Lädt…" },
     nav: { home: "Pfad", trophies: "Erfolge", account: "Konto", shop: "Shop", skins: "Skins" },
     // Ansicht als Kind (B-1442): ein Erwachsener sieht die Arcade mit dem Stand des Kindes, nichts davon zählt.
     ansicht: {
@@ -393,8 +395,6 @@ export const de = {
       title: "📚 Meine Wörter",
       sub: "So gut sitzt jedes Wort. Tippe auf ein Wort, um die Lösung zu sehen.",
       loading: "Lade deine Wörter…",
-      loadFailed: "Deine Wörter konnten nicht geladen werden:",
-      retry: "Nochmal versuchen",
       empty: "Hier erscheinen die Wörter, die du schon geübt hast.",
       reveal: "Lösung zeigen",
       hide: "Lösung verbergen",

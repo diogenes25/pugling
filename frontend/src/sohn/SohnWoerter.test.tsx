@@ -91,7 +91,7 @@ describe("SohnWoerter", () => {
     renderSeite();
 
     const kasten = await screen.findByRole("alert");
-    expect(kasten.textContent).toContain("Deine Wörter konnten nicht geladen werden:");
+    expect(kasten.textContent).toContain("Das ließ sich nicht laden:");
     fireEvent.click(screen.getByRole("button", { name: "Nochmal versuchen" }));
 
     expect(await screen.findByText("Wort 1")).toBeTruthy();

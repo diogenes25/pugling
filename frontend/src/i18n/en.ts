@@ -4,6 +4,7 @@
  */
 export const en = {
   sohn: {
+    loadError: { text: "That could not be loaded:", retry: "Try again", loading: "Loading…" },
     nav: { home: "Path", trophies: "Trophies", account: "Account", shop: "Shop", skins: "Skins" },
     ansicht: {
       banner: "Viewing as {{name}} – doesn't count",
@@ -366,8 +367,6 @@ export const en = {
       title: "📚 My words",
       sub: "This is how well each word sits. Tap a word to see the solution.",
       loading: "Loading your words…",
-      loadFailed: "Your words could not be loaded:",
-      retry: "Try again",
       empty: "The words you have already practised show up here.",
       reveal: "Show solution",
       hide: "Hide solution",

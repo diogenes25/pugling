@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { inhaltBereit } from "../components/LadenOderAusfall";
+import { SohnLadenOderAusfall } from "./SohnAusfall";
 import { api } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
 import type { Paged } from "../lib/uiTypes";
@@ -30,18 +32,8 @@ export function SohnWoerter() {
     return next;
   });
 
-  if (words.loading && words.data === null) return <div className="sohn-body"><div className="loading">{t("words.loading")}</div></div>;
-  // Ein gescheitertes Lesen hat einen Weg zurück: ohne Knopf bliebe dem Kind nur der Neustart der App. (`ListenAusfall` ist
-  // der Vater-Baustein mit festem deutschem Text; die Arcade spricht über `t()`.)
-  if (words.error) return (
-    <div className="sohn-body">
-      <div className="error-box" role="alert">
-        {t("words.loadFailed")} {words.error}
-        <button type="button" className="btn ghost small" style={{ width: "auto", marginLeft: 8 }}
-          disabled={words.loading} onClick={words.reload}>{t("words.retry")}</button>
-      </div>
-    </div>
-  );
+  // Ein gescheitertes Lesen hat einen Weg zurück: ohne Knopf bliebe dem Kind nur der Neustart der App (B-1740).
+  if (!inhaltBereit(words)) return <div className="sohn-body"><SohnLadenOderAusfall abfrage={words} platzhalter={t("words.loading")} /></div>;
   const loaded = ordneNachWissen(words.data?.items ?? []);
   const total = words.data?.total ?? loaded.length;
 

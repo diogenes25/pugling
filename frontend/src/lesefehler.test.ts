@@ -18,8 +18,7 @@ import { describe, expect, it } from "vitest";
  * - (B-1801 gestrichen: die frühe Rückgabe über `inhaltBereit` ist erlaubt; ein Nachladen-Fehler setzt den Kasten über die Fläche.)
  *
  * Fehler unter einem **nackten Namen** (`error`, auch für Anmeldefehler benutzt) sieht er bewusst nicht (B-369, Entscheidung 2).
- * Die Arcade trägt ihre Stellen bis [B-1740](../../docs/backlog/B-1740-lesefehler-arcade-uebersetzt.md) als Ausnahme: dort
- * gehört eine übersetzte Fassung hin, `ListenAusfall` ist fest deutsch.
+ * Die Arcade nimmt `SohnLadenOderAusfall` (B-1740): `ListenAusfall` ist fest deutsch, sie spricht über `t()`.
  */
 const QUELLEN = import.meta.glob(["./**/*.tsx", "!./**/*.test.tsx"], {
   query: "?raw", import: "default", eager: true,
@@ -36,14 +35,12 @@ const AUSFALL_VOR_PLATZHALTER =
 // darüber; frühe Rückgaben kehren nur noch ohne Daten zurück (die Senke mit Gedächtnis liegt in der Fläche selbst).
 const MUSTER = [NACKTES_BANNER, PLATZHALTER_VOR_AUSFALL, FRUEHES_BANNER, AUSFALL_VOR_PLATZHALTER];
 
-/** Bis B-1740 bewusst offen: die Arcade braucht eine übersetzte Fassung. Schlüssel `Datei: Abfrage`. */
-const ARCADE_BIS_B1740 = new Set<string>([
+/**
+ * Bewusst still (B-1740, Entscheidung 3): die Karte „Deine Ziele" auf dem Pfad ist ein Zusatz – scheitert ihr Laden, soll sie
+ * verschwinden statt dem Kind einen Fehlerkasten über den Pfad zu legen. Schlüssel `Datei: Abfrage`.
+ */
+const ARCADE_ABSICHTLICH_STILL = new Set<string>([
   "./sohn/MyObjectives.tsx: objectives",
-  "./sohn/SohnBonus.tsx: overview",
-  "./sohn/SohnKonto.tsx: history",
-  "./sohn/SohnProgress.tsx: plans",
-  "./sohn/SohnProgress.tsx: overview",
-  "./sohn/SohnWoerter.tsx: words",
 ]);
 
 /** B-1800: Stand der stummen Abfragen im Vater-Web (Ratsche, sinkt nur). Gemessen 2026-12-14 nach Teil 1: 43 → 40. */
@@ -60,7 +57,7 @@ function stummeAbfragen(quellen: [string, string][]): string[] {
 function funde(datei: string, text: string): string[] {
   const zeile = (index: number) => text.slice(0, index).split("\n").length;
   const treffer = (muster: RegExp, form: string) => [...text.matchAll(muster)]
-    .filter((m) => !ARCADE_BIS_B1740.has(`${datei}: ${m[1]}`))
+    .filter((m) => !ARCADE_ABSICHTLICH_STILL.has(`${datei}: ${m[1]}`))
     .map((m) => `${datei}:${zeile(m.index)}: ${m[1]} – ${form}`);
   return [
     ...treffer(NACKTES_BANNER, "nacktes Banner ohne erneuten Versuch, ListenAusfall nehmen"),
@@ -91,8 +88,8 @@ describe("Ein gescheitertes Lesen bietet einen erneuten Versuch (B-183, B-369)",
   });
 
   // Jede Ausnahme muss noch treffen – sonst ist sie erledigt und gehört aus der Liste (Ratsche).
-  it("jede Arcade-Ausnahme trifft noch eine Stelle", () => {
-    const offen = [...ARCADE_BIS_B1740].filter((schluessel) => {
+  it("jede Ausnahme trifft noch eine Stelle", () => {
+    const offen = [...ARCADE_ABSICHTLICH_STILL].filter((schluessel) => {
       const [datei, name] = schluessel.split(": ");
       const text = QUELLEN[datei] ?? "";
       return !MUSTER.some((m) => [...text.matchAll(m)].some((t) => t[1] === name));

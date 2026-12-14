@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import { arcadeDatum } from "../lib/datum";
 import { useTranslation } from "react-i18next";
+import { inhaltBereit, type LeseAbfrage } from "../components/LadenOderAusfall";
+import { SohnLadenOderAusfall } from "./SohnAusfall";
 import { api } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
 import { useChosenPlan } from "./useChosenPlan";
@@ -16,8 +18,7 @@ export function SohnProgress() {
   const { plans, chosen } = useChosenPlan();
   const { setPlanId } = useSohn();
 
-  if (plans.loading) return <div className="sohn-body"><div className="loading">{t("progress.loading")}</div></div>;
-  if (plans.error) return <div className="sohn-body"><div className="error-box">{plans.error}</div></div>;
+  if (!inhaltBereit(plans)) return <div className="sohn-body"><SohnLadenOderAusfall abfrage={plans} platzhalter={t("progress.loading")} /></div>;
   if (!chosen) return <div className="sohn-body"><div className="loading">{t("progress.noPlan")}</div>
     <Link to="/sohn" className="btn ghost" style={{ textDecoration: "none" }}>{t("progress.toHome")}</Link></div>;
   // Je Fach ein aktiver Plan (B-539): mit mehreren Plänen wählt das Kind hier, wessen Fortschritt es sieht, statt nur
@@ -111,8 +112,12 @@ function ProgressForPlan({ planId }: { planId: number }) {
   const overview = useAsync<OverviewResponse>(() => api.overview(planId), [planId]);
   const prog = useAsync<ProgressResponse>(() => api.overviewProgress(planId), [planId]);
 
-  if (overview.loading || prog.loading) return <div className="sohn-body"><div className="loading">{t("progress.loading")}</div></div>;
-  if (!overview.data || !prog.data) return <div className="sohn-body"><div className="error-box">{overview.error ?? prog.error ?? t("home.error")}</div></div>;
+  // Zwei Abfragen, eine Fläche: sie steht, sobald beide Daten haben; sonst gilt die gescheiterte (oder ladende).
+  const beide: LeseAbfrage = {
+    data: overview.data && prog.data, loading: overview.loading || prog.loading, error: overview.error ?? prog.error,
+    reload: () => { if (overview.error) overview.reload(); if (prog.error) prog.reload(); },
+  };
+  if (!overview.data || !prog.data) return <div className="sohn-body"><SohnLadenOderAusfall abfrage={beide} platzhalter={t("progress.loading")} /></div>;
 
   const o = overview.data;
   const pr = prog.data;
