@@ -266,11 +266,16 @@ export function SohnBonusRun() {
   // letter box also resets its "last focused box", so a key from the special-character bar lands in the new card, not in
   // the box the previous card ended on. Set only by the child's answer, never on the first load (B-443).
   const focusIntent = useRef(false);
+  // A reveal sets the intent and `revealed` together; an effect run from another dependency in between (a late `run`) would
+  // spend the intent on the still unrevealed card and the focus fell to <body> (measured: ~1 in 10 runs of the focus test).
+  const revealPending = useRef(false);
   const answerRef = useRef<HTMLDivElement>(null);
   // B-778: the result sheet replaces the lesson; its title takes the focus, as in the test (`SohnTest.tsx`).
   const resultTitleRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!focusIntent.current) return;
+    if (revealPending.current && !revealed) return;
+    revealPending.current = false;
     // After the last card the intent waits for the result: until it arrives there is no target ("Wird ausgewertet …").
     const waitingForResult = run != null && cursor >= run.cards.length && !result && !error;
     if (waitingForResult) return;
@@ -394,7 +399,7 @@ export function SohnBonusRun() {
             <div className="lektion-fuss">
               <SelfAssessAnswer
                 reveal={card.reveal} alternatives={card.revealAlternatives} revealed={revealed} loesungInDerKarte
-                busy={action.busy} onReveal={() => { focusIntent.current = true; setRevealed(true); }}
+                busy={action.busy} onReveal={() => { focusIntent.current = true; revealPending.current = true; setRevealed(true); }}
                 onJudge={(wasKnown) => answer({ itemIndex: card.itemIndex, wasKnown })}
               />
             </div>
