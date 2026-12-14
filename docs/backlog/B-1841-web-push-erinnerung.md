@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/gegrillt, bereich/gamification, rolle/student, rolle/supervisor]
+tags: [typ/story, status/in-arbeit, bereich/gamification, rolle/student, rolle/supervisor]
 aliases: [Web-Push, Push-Erinnerung]
-status: gegrillt
+status: in-arbeit
 prio: P3
 art: Wunsch
 groesse: ""
@@ -38,3 +38,5 @@ die offenen Punkte aus B-592. Abnahme nur am echten Handy.
 
 - **2026-12-14** — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Entscheidungen 1–5, `idee → gegrillt`. Nicht gebaut: ein WebPush-NuGet-Paket und der Service Worker lassen sich in dieser Spur weder aus dem Netz laden noch am Handy abnehmen; die Teilung macht den Server-Teil danach mit Stub baubar.
 
+
+- **2026-12-14** (Nachtlauf 3/C) — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Beide Teile gebaut ([B-3204](B-3204-web-push-server-abo-und-versand.md), [B-3205](B-3205-web-push-service-worker-und-abo-knopf.md)); Abnahme nur am echten Handy. Entscheidung 4 (injectManifest) ersetzt durch `importScripts` (B-3205 Entscheidung 2).

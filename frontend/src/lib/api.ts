@@ -16,7 +16,7 @@ import type {
   SkinState, SubjectResponse,
   TestAttemptResponse, TestNextResponse, TestAnswerAck, TestSubmitResponse,
   ExtraTrainingOverview, TowerGameOverview, ExtraRunResponse, ExtraAnswer, ExtraRunResult, MixedReviewOverview, MixedReviewRunResponse, MixedReviewAnswer, MixedReviewResult, ProbeRunResponse, ProbeAnswerDto, ProbeResult, DailyBoxOpened, UpdateKlassenarbeitDto, UpdatePlanDto, UpdateVocabularyDto,
-  VocabBatchResult, VocabularyResponse, VocabTagResponse, ChildTagResponse, Wallet, WalletBalance, WeekCoins, SavingsGoal, MyPraise, PenaltyNotice, Praise, WalletEntry, ChildPointsEntry, Currency,
+  VocabBatchResult, VocabularyResponse, VocabTagResponse, ChildTagResponse, Wallet, WalletBalance, PushSettings, WeekCoins, SavingsGoal, MyPraise, PenaltyNotice, Praise, WalletEntry, ChildPointsEntry, Currency,
   Paged, VocabularySearchParams, VocabItemInput, VocabItemResponse, VocabLookupResponse,
   SeriesUnitProgress, ExerciseProgress, ItemHistoryEntry, ItemProgressResponse, SubjectProgress, WordMastery,
   SubjectLevel,
@@ -1083,6 +1083,14 @@ export const api = {
   // ---- Sohn: Wallet ----
   // Kontostand (Salden) und Buchungsverlauf sind getrennt: Salden als Einzelwerte, Buchungen server-paginiert.
   wallet: () => http<WalletBalance>(`${V1}/student/me/points`),
+
+  // ---- Web-Push (B-3205): konto-eigen, darum ohne Ebenen-Präfix wie auth/ und remarks/ ----
+  pushSettings: () => http<PushSettings>(`${V1}/push/settings`),
+  pushSubscribe: (sub: { endpoint: string; p256dh: string; auth: string }) =>
+    http<void>(`${V1}/push/subscriptions`, "POST", sub),
+  pushUnsubscribe: (endpoint: string) =>
+    http<void>(`${V1}/push/subscriptions?endpoint=${encodeURIComponent(endpoint)}`, "DELETE"),
+  setPushDigest: (enabled: boolean) => http<void>(`${V1}/push/digest`, "PUT", { enabled }),
   weekCoins: () => http<WeekCoins>(`${V1}/student/me/points/week`),
 
   // ---- Sohn: Sparziel (B-593) und Lob (B-377) ----

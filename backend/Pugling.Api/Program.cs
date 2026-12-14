@@ -13,6 +13,7 @@ using Pugling.Api.Auth;
 using Pugling.Api.Data;
 using Pugling.Api.Errors;
 using Pugling.Api.OpenApi;
+using Pugling.Api.Services.Shared.Push;
 using Scalar.AspNetCore;
 using Serilog;
 using Serilog.Formatting.Compact;
@@ -254,6 +255,16 @@ builder.Services.AddScoped<DailyPlanner>();
 builder.Services.AddScoped<PlannerCutoffService>();
 builder.Services.AddScoped<DailyTaskStrikeService>();
 builder.Services.AddScoped<DailyTaskAddService>();
+// B-3204: Web Push - the server's VAPID key beside the database, the sender (a stub in the test hosts), the reminder pass the
+// day planner's timer calls, and the configuration of hour and quiet time.
+builder.Services.Configure<ReminderOptions>(builder.Configuration.GetSection(ReminderOptions.SectionName));
+builder.Services.AddSingleton<VapidKeys>();
+builder.Services.AddHttpClient<IPushSender, WebPushSender>(c => c.Timeout = TimeSpan.FromSeconds(15))
+    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+    {
+        AllowAutoRedirect = false, UseCookies = false, ConnectCallback = PushEndpoint.ConnectAsync,
+    });
+builder.Services.AddScoped<PushReminderService>();
 // B-734: the day planner's timer; off in the test hosts, where it would run in every integration test.
 if (builder.Configuration.GetValue("Planner:BackgroundEnabled", true))
     builder.Services.AddHostedService<DailyPlanTimer>();

@@ -298,6 +298,182 @@
         }
       }
     },
+    "/api/v1/push/settings": {
+      "get": {
+        "tags": [
+          "Push"
+        ],
+        "summary": "The server\u0027s VAPID public key, the number of subscribed devices and (for a supervisor) the digest switch.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushSettingsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/push/subscriptions": {
+      "post": {
+        "tags": [
+          "Push"
+        ],
+        "summary": "Registers this device. Idempotent by endpoint: the same endpoint again updates its keys, and an endpoint that belonged to\nanother account moves to the caller (a shared device that signs in as someone else). 400 \u0060validation_error\u0060 for an\nendpoint that is not an https push service address or for keys that are not base64url of the right length.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushSubscribeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushSubscribeRequest"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/PushSubscribeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Push"
+        ],
+        "summary": "Removes this device\u0027s subscription (own endpoints only; an unknown one is a no-op).",
+        "parameters": [
+          {
+            "name": "endpoint",
+            "in": "query",
+            "description": "The endpoint to remove.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/push/digest": {
+      "put": {
+        "tags": [
+          "Push"
+        ],
+        "summary": "Switches the one-line digest of children who have not practised (supervisors only, default off).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPushDigestRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPushDigestRequest"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPushDigestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/remarks": {
       "post": {
         "tags": [
@@ -58434,6 +58610,62 @@
         },
         "description": "A publisher (\u0022Cornelsen\u0022). \u0060SeriesCount\u0060 shows whether it is still in use.\n\n\u0060ForeignSeriesCount\u0060 is the subset of those series that do **not** belong to the caller - a\nforeign account\u0027s, or an ownerless one from the shared catalog, which counts as foreign rather than as\nfree. It is what decides the delete: greater than zero means DELETE answers 409\n\u0060publisher_in_use\u0060. Without it a UI can only offer the delete and let the caller run into the\nlock, because \u0060SeriesCount\u0060 counts foreign rows too and says nothing about who owns them."
       },
+      "PushSettingsResponse": {
+        "required": [
+          "devices",
+          "digestAvailable",
+          "digestEnabled",
+          "publicKey"
+        ],
+        "type": "object",
+        "properties": {
+          "publicKey": {
+            "type": "string",
+            "description": "The server\u0027s VAPID public key (base64url) - the browser\u0027s \u0060applicationServerKey\u0060."
+          },
+          "devices": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many devices of this account are subscribed.",
+            "format": "int32"
+          },
+          "digestAvailable": {
+            "type": "boolean",
+            "description": "Whether the caller is a supervisor and so may switch the one-line digest."
+          },
+          "digestEnabled": {
+            "type": "boolean",
+            "description": "The supervisor\u0027s digest switch; \u0060false\u0060 for anyone else."
+          }
+        },
+        "description": "What the page needs to subscribe and to show its switches (B-3204)."
+      },
+      "PushSubscribeRequest": {
+        "required": [
+          "auth",
+          "endpoint",
+          "p256dh"
+        ],
+        "type": "object",
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "description": "The push service URL; https only."
+          },
+          "p256dh": {
+            "type": "string",
+            "description": "The browser\u0027s P-256 public key, base64url."
+          },
+          "auth": {
+            "type": "string",
+            "description": "The browser\u0027s auth secret, base64url."
+          }
+        },
+        "description": "One device\u0027s Web Push subscription as the browser\u0027s \u0060PushSubscription.toJSON()\u0060 gives it (B-3204)."
+      },
       "QuadraticEquation": {
         "required": [
           "a",
@@ -60281,6 +60513,18 @@
           }
         },
         "description": "Replaces the child\u0027s own interests entirely (empty list = remove all) \u2013 the guided process edits\nthe set as a whole, the same way the supervisor\u0027s editor does."
+      },
+      "SetPushDigestRequest": {
+        "required": [
+          "enabled"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "description": "Sets the supervisor\u0027s digest switch (default off)."
       },
       "SetSavingsGoalDto": {
         "required": [
@@ -66360,6 +66604,9 @@
     },
     {
       "name": "Pugling.Api"
+    },
+    {
+      "name": "Push"
     },
     {
       "name": "Remarks"

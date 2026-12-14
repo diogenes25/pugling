@@ -11,6 +11,9 @@ export default defineConfig({
         // The plugin default precaches js, css and html only. KaTeX's fonts (B-638) must be offline too – at home without
         // internet a formula would otherwise fall back to a substitute font.
         globPatterns: ["**/*.{js,css,html,woff2}"],
+        // B-3205: the push handler is a plain script next to the generated worker, not a switch to injectManifest – the precache
+        // of the whole app stays exactly as it was, and the handler can be tested and replaced on its own.
+        importScripts: ["push-sw.js"],
         // The service worker answers every in-scope navigation with the SPA shell. /turm/ is a separate static app
         // (the Godot web build) and /api, /media, /download are server routes - without the denylist the browser
         // never reaches them and lands on /sohn instead.

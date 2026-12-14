@@ -1254,8 +1254,10 @@ export function PositionReportPanel({ planId, positionId, stufenName }: {
 
   // B-1801: ein gescheitertes Nachladen über geladenen Daten setzt den Kasten über den Report, statt ihn zu ersetzen.
   const ausfall = <LadenOderAusfall abfrage={report} was="Die Angaben zur Position" platzhalter="Lade Report…" schluessel={`${planId}|${positionId}`} />;
-  if (!inhaltBereit(report)) return ausfall;
-  if (!report.data) return <div className="banner err">Report nicht verfügbar.</div>;
+  // Every branch has the same root (a fragment with the sink first): a reload that switches the branch must not remount the sink,
+  // or its remembered error and its focus would be lost (B-1801 review).
+  if (!inhaltBereit(report)) return <>{ausfall}</>;
+  if (!report.data) return <>{ausfall}<div className="banner err">Report nicht verfügbar.</div></>;
   const r = report.data;
 
   // B-841: der Report zeigt die Inhalte der Stufe, die das Kind heute spielt – das sagt die Zeile über ihm.
@@ -1265,8 +1267,9 @@ export function PositionReportPanel({ planId, positionId, stufenName }: {
   if (r.remediation) return <>{ausfall}{stufe}<NacharbeitReport report={r} stufenName={stufenName} /></>;
 
   return (
+    <>
+    {ausfall}
     <div style={{ padding: "6px 2px" }}>
-      {ausfall}
       {stufe}
       <p className="muted" style={{ marginTop: 0 }}>
         {r.introducedItems}/{r.totalItems} eingeführt · {r.masteredItems} sitzen sicher (Box {r.maxBox})
@@ -1291,6 +1294,7 @@ export function PositionReportPanel({ planId, positionId, stufenName }: {
         </table>
       </div>
     </div>
+    </>
   );
 }
 

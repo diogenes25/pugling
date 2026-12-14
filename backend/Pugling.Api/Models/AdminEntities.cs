@@ -51,6 +51,11 @@ public class Adult
     /// exercises). Deliberately not settable through the API – only via DB/seed (no self rights escalation).
     /// </summary>
     public bool IsAdmin { get; set; }
+    /// <summary>
+    /// Whether this adult gets the one-line Web Push digest of children who have not practised yet (B-3204, decision 3); off by
+    /// default - a father opts in on his own profile.
+    /// </summary>
+    public bool PushDigest { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     /// <summary>Students supervised by this supervisor (through <see cref="SupervisorLink"/>).</summary>

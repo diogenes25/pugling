@@ -32,6 +32,26 @@ public sealed class DailyPlanTimer(IServiceScopeFactory scopes, TimeProvider tim
     /// </summary>
     public async Task RunOnceAsync(CancellationToken ct)
     {
+        await RunPlansAsync(ct);
+        await RunRemindersAsync(ct);
+    }
+
+    /// <summary>The Web Push reminders of B-1841 - a separate step with its own guard, so it also reaches children whose planner is off of the plan loop and never breaks it.</summary>
+    private async Task RunRemindersAsync(CancellationToken ct)
+    {
+        try
+        {
+            await using var scope = scopes.CreateAsyncScope();
+            await scope.ServiceProvider.GetRequiredService<PushReminderService>().RunOnceAsync(ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogError(ex, "Erinnerungsdurchlauf fehlgeschlagen; der nächste Durchlauf versucht es erneut.");
+        }
+    }
+
+    private async Task RunPlansAsync(CancellationToken ct)
+    {
         List<(int Id, PlannerMode Mode)> children;
         try
         {

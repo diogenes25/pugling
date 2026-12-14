@@ -47,4 +47,4 @@ Teil 1 kann als eigener kleiner Sprint laufen, Teil 2 und 3 danach.
 - **2026-12-13** — gesichtet nach Empfehlung (Vater delegiert): Reihenfolge Hauptinhalte → Auswahlfelder → Ratsche; bleibt
   `idee` bis zum Ausformulieren gegen den Code.
 - **2026-12-14** (Nachtlauf 2/C) — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Sichtung vom 2026-12-13 gilt). Teil 1 gebaut: Katalogsuche der Klassenarbeit (`LadenOderAusfall`) und Vokabel-Store plus Tag-Auswahl im Übung-Anlegen (`LadenOderAusfall`/`ListenAusfall`). Teil 3: Ratsche `stumme Abfragen im Vater-Web` in `lesefehler.test.ts`, Stand 43 → 40 (gemessen mit demselben Zähler). Rote Probe: Datei `VaterClassTests.tsx` auf HEAD zurück → 41 statt 40. Teil 2 (Auswahlfelder, 40 Stellen) bleibt offen; `in-arbeit`.
-
+- **2026-12-14** (Nachtlauf 3/C) — Teil 2 (40 Auswahlfelder) nicht angefasst: die Spur gehörte dem Push; Stand der Ratsche weiter 40. Bleibt `in-arbeit`.

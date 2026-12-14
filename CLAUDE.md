@@ -52,7 +52,7 @@ Skill `ki-creator`, Pipeline und Regeln in
   sich damit, wo gegated wird: schreibende Creator-/Supervisor-Endpunkte tragen `[Authorize(Roles = Roles.Creator)]`
   bzw. `Roles.Supervisor`. Die spielenden/lesenden **Student-Endpunkte** sind bewusst nur `[Authorize]` und
   trennen die Rollen inline (`IsSupervisor`/`IsStudent`), damit der Supervisor für Vorschau/Nachtrag mitlesen darf.
-  **Bewusste Ausnahmen ohne Ebenen-Präfix** (kein Versehen): `auth/…` und `remarks/…` – Ressourcen, die
+  **Bewusste Ausnahmen ohne Ebenen-Präfix** (kein Versehen): `auth/…`, `remarks/…` und `push/…` (Web-Push-Abo des Kontos, B-3204) – Ressourcen, die
   keiner Ebene gehören, weil derselbe Mensch sie aus mehreren Rollen bedient.
 - **`Adult` statt `Father`** ([docs/lehrer-konto-plan.md](docs/lehrer-konto-plan.md)): die fachliche Zeile
   hinter jeder Nicht-Kind-Rolle heißt **`Adult`** – sie trägt auch ein **Lehrer-Konto** ohne

@@ -19,12 +19,13 @@ export function ExerciseFeedbackPanel({ exerciseId }: { exerciseId: number }) {
   const summary = useAsync<ExerciseFeedbackSummary>(() => api.exerciseFeedbackSummary(exerciseId), [exerciseId]);
   // B-1801: scheitert ein Nachladen über geladenen Daten, steht der Kasten über der Fläche statt an ihrer Stelle.
   const ausfall = <LadenOderAusfall abfrage={summary} was="Die Rückmeldungen" schluessel={exerciseId} />;
-  if (!inhaltBereit(summary)) return ausfall;
+  if (!inhaltBereit(summary)) return <>{ausfall}</>;
   const s = summary.data;
   if (!s || s.total === 0) return <>{ausfall}<p className="muted" style={{ margin: "6px 0" }}>Keine Rückmeldungen von Kindern.</p></>;
   return (
+    <>
+    {ausfall}
     <div style={{ margin: "6px 0" }}>
-      {ausfall}
       <div><b>Rückmeldungen von Kindern ({s.total}):</b> {reasonCounts(s.byReason)}</div>
       <ul className="muted" style={{ margin: "4px 0 0", paddingLeft: 18 }}>
         {s.byCard.map((c) => (
@@ -34,6 +35,7 @@ export function ExerciseFeedbackPanel({ exerciseId }: { exerciseId: number }) {
         ))}
       </ul>
     </div>
+    </>
   );
 }
 
@@ -45,10 +47,10 @@ export function ExerciseFeedbackPanel({ exerciseId }: { exerciseId: number }) {
 export function OpenFeedbackInbox() {
   const inbox = useAsync(() => api.openFeedbackExercises(), []);
   const ausfall = <LadenOderAusfall abfrage={inbox} was="Die offenen Rückmeldungen" schluessel={0} />;
-  if (!inhaltBereit(inbox)) return ausfall;
+  if (!inhaltBereit(inbox)) return <>{ausfall}</>;
   const rows = inbox.data ?? [];
   // An empty list still returns the sink, so the box of a failed reload stays visible over it (B-1801).
-  if (rows.length === 0) return ausfall;
+  if (rows.length === 0) return <>{ausfall}</>;
   return (
     <>
     {ausfall}

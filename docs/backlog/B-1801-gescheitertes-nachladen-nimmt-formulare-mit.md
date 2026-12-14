@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/frontend, rolle/vater]
+tags: [typ/story, status/abgenommen, bereich/frontend, rolle/vater]
 aliases: [Formulare weg nach gescheitertem Nachladen]
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Defekt
 groesse: ""
@@ -51,3 +51,4 @@ darunter. Das ändert B-369 Entscheidung 5 und B-1745 Entscheidung 2 bewusst; de
   gegrillt ist (die Frage selbst ist beantwortet).
 - **2026-12-14** (Nachtlauf 2/C) — Freigabe des Nutzers (Autonomer Modus) 2026-12-14; die Entscheidung vom 2026-12-13 gilt. Gegen den Code geprüft: 9 frühe Rückgaben über `useInhaltBereit`, rund 50 Inline-Stellen über `inhaltBereit`. Gebaut an der Senke: `inhaltBereit(x)` ist über passenden Daten (`data !== null && !stale`) wahr, auch bei Fehler; ohne Daten oder bei `stale` ersetzt die Senke die Fläche (Elternteil-Falle B-170 bleibt zu). `useInhaltBereit` entfällt; die 9 frühen Rückgaben (`VaterKind`, `VaterPlanDetail`, `PlanPositions`-Report, `ExerciseFeedbackPanel`, 5× `VaterLernstand`) setzen `{ausfall}` über den Inhalt. Wächter `lesefehler.test.ts` verliert das B-1745-Muster, `frontend/CLAUDE.md` nachgezogen. Tests: `LadenOderAusfall.test.tsx` 11/11 (Eingabe im Formular überlebt das gescheiterte Nachladen, `stale` ersetzt, erste Ladung ersetzt); Vitest voll 2186/2186. Rote Probe (`data !== null`-Zeile aus `inhaltBereit` entfernt): 2 von 11 fallen (erwartet ≥1). Bestandstest-Änderung: B-369-Fall „lässt geladene Zeilen … stehen“ (erwartete das Ersetzen beim Scheitern) und die B-1745-Fälle, vorab benannt. Rollengang: kein Browser; Ersatz Vitest. Review folgt.
 
+- **2026-12-14** (Nachtlauf 3/C) — Review (`frontend-reviewer`) der Senken-Änderung: keine 🔴; 🟡 Wurzel-Wechsel (Senke wird beim Zweigwechsel neu montiert → `useGemerkterFehler` und Fokus gingen verloren) behoben: `PositionReportPanel`, `ExerciseFeedbackPanel`, `OpenFeedbackInbox` haben in jedem Zweig ein Fragment mit der Senke an erster Stelle; zwei weitere 🟡 (Inline-Stellen ohne eigenen Test, fehlende `stale`-Fälle) und die 🟢 (Wächter „früh zurück ohne `{ausfall}`“) als Absichtserklärung zurückgestellt – kein neuer Code. Bleibt abgenommen mit Ersatz Vitest (kein Browser-Rollengang). Frage der Mutationsknöpfe auf stehenden Zeilen nach gescheitertem Nachladen (Shop-Aktivierung): offen, als `idee` im Protokoll.

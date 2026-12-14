@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { StatusBanner } from "../components/StatusBanner";
+import { PushSchalter } from "../components/PushSchalter";
 import { Pflicht } from "../components/Pflicht";
 import { api } from "../lib/api";
 import { useAction } from "../lib/useAction";
@@ -84,6 +85,8 @@ export function VaterProfil() {
             <ProfileForm name={name} email={email} onSaved={reload} />
           </>
         )}
+
+      {!isTeacher && <PushSchalter digest />}
 
       <section>
         <h3 className="h-section">Abmelden</h3>
