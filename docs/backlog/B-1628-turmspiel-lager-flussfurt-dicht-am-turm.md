@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/turmspiel, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/turmspiel, rolle/student]
 aliases: []
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Frage
 groesse: XS
@@ -12,7 +12,7 @@ quelle: Sprint 203, Emulator-Rollengang bzw. Review am 2026-12-10 (docs/pm-sitzu
 unverifiziert: false
 grund: ""
 ersetzt_durch: []
-wartet_auf: "Review-Agent über den Sprint-Diff"
+wartet_auf: ""
 ---
 
 # B-1628 · Turmspiel: Auf der Flussfurt steht das Lager dicht am Turm „Fuchs“
@@ -50,3 +50,5 @@ XS, `wo: game`, keine Migration, kein Vertragsbruch (die Karten sind `.tres` im 
 - **2026-12-14** (Nachtlauf A) — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Auftrag aus der Eltern-Sitzung `local_152e7a32…`, im Dialog des Nutzers am 2026-12-14 erteilt; Spur A Turmspiel). `idee → in-arbeit` in einem Zug (XS).
 - **2026-12-14** — Rote Proben (Regeltests 170, Basis 0 rot): altes Lager (16; 20,5) zurück → 2 rot (`…within_a_towers_reach`: erwartet ≥ 6,1, gemessen 4,7 an Turm (20; 23); Regel findet (14; 20,5)); Abstand zurück auf 2,0 → 1 rot (Regel findet (16; 20,5), Karte sagt (14; 20,5)).
 - **2026-12-14** — Rollengang: Level-Smoke (`_check_store`: Lager im Gelände, Plätze erreichbar, Ritter kommt von allen Seiten hinein) – siehe Sprintlauf im Protokoll. Handy nicht benutzt; wie es am Gerät aussieht, bleibt Beobachtung der nächsten Handy-Runde.
+- **2026-12-14** — Review: frischer Review-Agent über den Spiel-Diff `b63b7a1d..HEAD` (**beschriftet: kein Spezial-Agent für `game/`**). Befunde 🟡 und ihre Behebung: (1) `smoke_export.sh`: `wait` ohne Kill nach Zeitablauf → Kill vor dem `wait`; (2) „Neuer Rekord!“ wäre hinter einem laufenden Banner nie erschienen → `announce(…, urgent)` leert die Warteschlange und ersetzt das laufende Banner (Smoke-Prüfung ergänzt; die rote Probe des Mutanten fiel nur über „Engine meldet Fehler (8)“, nicht über die Zielprüfung – schwacher Beleg, benannt); (3) Smoke-Prüfungen `_banners.has(…)` direkt nach dem Ereignis → `_banner_seen` wartet bis 9 s. Alle drei zählen (Fünfer-Zähler 6, siehe Protokoll). Regeltests 170/0 rot, Szenarien `_banner_queue`, `_carry_two`, `_upgrade_at_tower`, `_tower_ranks` mit `--fixed-fps 60` 0 Abweichungen; voller Smoke vor den Review-Fixes 0 Abweichungen (Projekt) und Export-Lauf `smoke_export.sh` grün.
+- **2026-12-14** — Abnahme (Spur A): Rollengang = Level-Smoke/Export-Smoke headless, **kein Handy** (Grenze des Auftrags); `abgenommen` mit diesem benannten Ersatz. Commits: siehe Protokoll `docs/pm-sitzung-2026-12-14-a.md`.

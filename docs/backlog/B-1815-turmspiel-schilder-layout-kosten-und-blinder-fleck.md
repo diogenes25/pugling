@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/turmspiel, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/turmspiel, rolle/student]
 aliases: []
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Defekt
 groesse: XS
@@ -13,7 +13,7 @@ unverifiziert: false
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
-wartet_auf: "Review-Agent über den Sprint-Diff"
+wartet_auf: ""
 ---
 
 # B-1815 · Turmspiel: Schilder-Layout – Rechenlast im Gedränge und was der Smoke nicht sieht
@@ -66,3 +66,5 @@ Held) hält ohne diese Punkte; sie stammen aus dem GDScript-Review.
 - **2026-12-14** — Rote Proben (Regeltests 165, Basis 0 rot): `REACH` 1000 → 1 rot (`beyond_reach`: erwartet Rect2(400,100,…), gemessen Rect2(400,508,…)); `REACH` 100 → 2 rot (`within_reach`, dazu der Randabzeichen-Fall `caught_between…`); `GAP` 0 → 2 rot (`within_reach` y 352, `keeps_the_gap` y 258 → Abstand 2 statt ≥ 3). Der erste Wurf des Abstandstests las `GAP` selbst und blieb unter dem Mutanten grün (Test mit sich selbst verglichen); nun mit dem Literal 3.0.
 - **2026-12-14** — Der Abbruch „alle Richtungen draußen" ist ohne eigene rote Probe: er ändert kein Ergebnis, nur die Zeit; die Messung oben zeigt keinen Gewinn. Ehrlich beschriftet als Absichts-Zeile, nicht als belegt.
 - **2026-12-14** — Rollengang: `smoke_level` mit dem neuen Layout headless, 0 Abweichungen (Lauf 00:2x, ohne zusätzliche Last). Handy nicht benutzt (Grenze des Auftrags). Review: siehe Sprintabschluss im Protokoll.
+- **2026-12-14** — Review: frischer Review-Agent über den Spiel-Diff `b63b7a1d..HEAD` (**beschriftet: kein Spezial-Agent für `game/`**). Befunde 🟡 und ihre Behebung: (1) `smoke_export.sh`: `wait` ohne Kill nach Zeitablauf → Kill vor dem `wait`; (2) „Neuer Rekord!“ wäre hinter einem laufenden Banner nie erschienen → `announce(…, urgent)` leert die Warteschlange und ersetzt das laufende Banner (Smoke-Prüfung ergänzt; die rote Probe des Mutanten fiel nur über „Engine meldet Fehler (8)“, nicht über die Zielprüfung – schwacher Beleg, benannt); (3) Smoke-Prüfungen `_banners.has(…)` direkt nach dem Ereignis → `_banner_seen` wartet bis 9 s. Alle drei zählen (Fünfer-Zähler 6, siehe Protokoll). Regeltests 170/0 rot, Szenarien `_banner_queue`, `_carry_two`, `_upgrade_at_tower`, `_tower_ranks` mit `--fixed-fps 60` 0 Abweichungen; voller Smoke vor den Review-Fixes 0 Abweichungen (Projekt) und Export-Lauf `smoke_export.sh` grün.
+- **2026-12-14** — Abnahme (Spur A): Rollengang = Level-Smoke/Export-Smoke headless, **kein Handy** (Grenze des Auftrags); `abgenommen` mit diesem benannten Ersatz. Commits: siehe Protokoll `docs/pm-sitzung-2026-12-14-a.md`.

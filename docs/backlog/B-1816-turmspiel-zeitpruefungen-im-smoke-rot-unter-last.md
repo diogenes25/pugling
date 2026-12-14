@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/turmspiel, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/turmspiel, rolle/student]
 aliases: []
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Defekt
 groesse: XS
@@ -13,7 +13,7 @@ unverifiziert: false
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
-wartet_auf: "Review-Agent über den Sprint-Diff"
+wartet_auf: ""
 ---
 
 # B-1816 · Turmspiel: Zeit-Prüfungen in `smoke_level` werden rot, wenn die Maschine belastet ist
@@ -67,3 +67,5 @@ XS, `wo: game`, keine Migration.
 - **2026-12-14** — Rote Probe mit **erzwungener, wiederholbarer Last**: Godot und drei Rechenprozesse auf denselben einen Kern gebunden (`ProcessorAffinity`, andere Spuren bleiben unbehelligt). Ohne `--fixed-fps`: **2 Abweichungen** („Waffen: die Kanone springt beim Schuss zurück“ Rückstoß 0.00; „Held Stufe 5 lädt in 1,6 s“ gemessen 1.86 s – dieselben beiden, die die Story nannte). Mit `--fixed-fps 60` unter derselben Last: **0 Abweichungen** (erwartet 0). Ein einzelner Lauf je Seite; die beiden Fälle der Story sind genau die, die rot wurden.
 - **2026-12-14** — Ohne Last: voller Smoke grün mit den Änderungen aus B-1812/B-1628 (Lauf ohne `--fixed-fps`, 0 Abweichungen); mit `--fixed-fps` siehe Export-Lauf `smoke_export.sh` im Protokoll.
 - **2026-12-14** — Eigener Fund beim ersten Export-Lauf (vor dem Commit): mit der Flagge für **alle drei** Smokes wurde `smoke_screens` rot (2 Abweichungen am Paket, 1 im Projektlauf „zweites Zurück“; ohne Flagge 0). Behoben: Flagge nur für `smoke_level` (`smoke_export.sh`). Zählt auf den Fünfer-Zähler (Selbst-Fund, Behebung ändert Code).
+- **2026-12-14** — Review: frischer Review-Agent über den Spiel-Diff `b63b7a1d..HEAD` (**beschriftet: kein Spezial-Agent für `game/`**). Befunde 🟡 und ihre Behebung: (1) `smoke_export.sh`: `wait` ohne Kill nach Zeitablauf → Kill vor dem `wait`; (2) „Neuer Rekord!“ wäre hinter einem laufenden Banner nie erschienen → `announce(…, urgent)` leert die Warteschlange und ersetzt das laufende Banner (Smoke-Prüfung ergänzt; die rote Probe des Mutanten fiel nur über „Engine meldet Fehler (8)“, nicht über die Zielprüfung – schwacher Beleg, benannt); (3) Smoke-Prüfungen `_banners.has(…)` direkt nach dem Ereignis → `_banner_seen` wartet bis 9 s. Alle drei zählen (Fünfer-Zähler 6, siehe Protokoll). Regeltests 170/0 rot, Szenarien `_banner_queue`, `_carry_two`, `_upgrade_at_tower`, `_tower_ranks` mit `--fixed-fps 60` 0 Abweichungen; voller Smoke vor den Review-Fixes 0 Abweichungen (Projekt) und Export-Lauf `smoke_export.sh` grün.
+- **2026-12-14** — Abnahme (Spur A): Rollengang = Level-Smoke/Export-Smoke headless, **kein Handy** (Grenze des Auftrags); `abgenommen` mit diesem benannten Ersatz. Commits: siehe Protokoll `docs/pm-sitzung-2026-12-14-a.md`.

@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/turmspiel, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/turmspiel, rolle/student]
 aliases: []
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Defekt
 groesse: XS
@@ -13,7 +13,7 @@ unverifiziert: false
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
-wartet_auf: "Review-Agent über den Sprint-Diff"
+wartet_auf: ""
 ---
 
 # B-1814 · Turmspiel: `smoke_export.sh` hängt, wenn der Export einen adb-Server startet
@@ -55,3 +55,5 @@ Paket. Bewusst nicht in Sprint 240: dessen Ziel (Smokes zählen Engine-Fehler) i
   nach 30 s noch hängend (`timeout` Exit 124, erwartet 124), neues Skript fertig nach 11 s (erwartet < 30). Der echte
   Hänger war nicht erneut herstellbar (er trat einmal auf, 2026-12-12); belegt ist der Mechanismus am Stand-in, nicht am echten adb.
 - **2026-12-14** — Rollengang: kein Spielverhalten betroffen (Testwerkzeug); Ersatz = der Stand-in-Lauf oben. Review: frischer Review-Agent über den Diff (beschriftet, kein Spezial-Agent für `game/`), siehe Sprintabschluss im Protokoll.
+- **2026-12-14** — Review: frischer Review-Agent über den Spiel-Diff `b63b7a1d..HEAD` (**beschriftet: kein Spezial-Agent für `game/`**). Befunde 🟡 und ihre Behebung: (1) `smoke_export.sh`: `wait` ohne Kill nach Zeitablauf → Kill vor dem `wait`; (2) „Neuer Rekord!“ wäre hinter einem laufenden Banner nie erschienen → `announce(…, urgent)` leert die Warteschlange und ersetzt das laufende Banner (Smoke-Prüfung ergänzt; die rote Probe des Mutanten fiel nur über „Engine meldet Fehler (8)“, nicht über die Zielprüfung – schwacher Beleg, benannt); (3) Smoke-Prüfungen `_banners.has(…)` direkt nach dem Ereignis → `_banner_seen` wartet bis 9 s. Alle drei zählen (Fünfer-Zähler 6, siehe Protokoll). Regeltests 170/0 rot, Szenarien `_banner_queue`, `_carry_two`, `_upgrade_at_tower`, `_tower_ranks` mit `--fixed-fps 60` 0 Abweichungen; voller Smoke vor den Review-Fixes 0 Abweichungen (Projekt) und Export-Lauf `smoke_export.sh` grün.
+- **2026-12-14** — Abnahme (Spur A): Rollengang = Level-Smoke/Export-Smoke headless, **kein Handy** (Grenze des Auftrags); `abgenommen` mit diesem benannten Ersatz. Commits: siehe Protokoll `docs/pm-sitzung-2026-12-14-a.md`.

@@ -405,7 +405,7 @@ func _carry_two() -> void:
 	await _frames(2)
 	_note_feedback()
 	_check("Tragkraft: eigene Abschüsse (%d Punkte) heben sie auf 2, mit Banner" % killed,
-			hero.strength.words() == 2 and hero.strength.points == killed and killed >= 50 and _banners.has("Tragkraft 2!")
+			hero.strength.words() == 2 and hero.strength.points == killed and killed >= 50 and await _banner_seen("Tragkraft 2!")
 			and not _messages.has("Tragkraft 2: du trägst jetzt 2 Wörter"))
 	var before := hero.strength.points
 	var tower_kill: Enemy = null
@@ -1122,6 +1122,13 @@ func _banner_queue() -> void:
 	var order: Array[String] = _banners.filter(func(text: String) -> bool: return text.begins_with("QA "))
 	_check("Banner: alle drei erscheinen, einer nach dem anderen (%s)" % ", ".join(order),
 			order == (["QA eins", "QA zwei", "QA drei"] as Array[String]))
+	# An urgent banner (the record at the end of a level) replaces the one on the screen and drops the waiting ones.
+	_level.controls.announce("QA lang", "", Color.WHITE)
+	_level.controls.announce("QA wartet", "", Color.WHITE)
+	_level.controls.announce("QA dringend", "", Color.WHITE, true)
+	await _frames(2)
+	_check("Banner: ein dringendes ersetzt das laufende und die wartenden (%s)" % _level.controls.banner(),
+			_level.controls.banner() == "QA dringend" and not _banners.has("QA wartet"))
 	_level.toggle_pause()
 	await _frames(2)
 	UiDriver.press(_level, "Aufhören")
@@ -1389,7 +1396,7 @@ func _upgrade_at_tower() -> void:
 	await _frames(4)
 	_note_feedback()
 	_check("Verbessern: die zweite Runde macht Stufe 3 und den Steinturm, groß angekündigt (Stufe %d, %s)" % [tower.level.level,
-			tower.current().title], tower.level.level == 3 and tower.current().title == "Steinturm" and _banners.has("Steinturm!")
+			tower.current().title], tower.level.level == 3 and tower.current().title == "Steinturm" and await _banner_seen("Steinturm!")
 			and _messages.has("Der Turm feuert jetzt Kanonenkugeln!"))
 	await _stop()
 
@@ -1702,6 +1709,16 @@ func _until_finished() -> void:
 		_note_feedback()
 		await get_tree().process_frame
 	_note_feedback()
+
+
+## Whether the banner [param headline] has shown by now: banners wait for each other (B-1812), so one that came during
+## another may show up to a few seconds late.
+func _banner_seen(headline: String) -> bool:
+	var left := 9.0
+	while not _banners.has(headline) and left > 0.0 and not _ended:
+		left -= get_process_delta_time()
+		await get_tree().process_frame
+	return _banners.has(headline)
 
 
 func _stop() -> void:

@@ -170,7 +170,7 @@ func _on_wave_cleared(number: int, bonus: int, flawless: bool) -> void:
 
 func _on_level_ended(_reason: LevelEnd.Reason, record: bool) -> void:
 	if record:
-		_controls.announce("Neuer Rekord!", "", UiKit.GOLD)
+		_controls.announce("Neuer Rekord!", "", UiKit.GOLD, true)
 
 
 func _on_server_message(text: String) -> void:

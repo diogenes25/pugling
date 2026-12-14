@@ -30,6 +30,8 @@ for _ in $(seq 1 ${EXPORT_WAIT_SECONDS:-300}); do
 	kill -0 "$export_pid" 2>/dev/null || break
 	[ "$still" -ge 5 ] && { kill "$export_pid" 2>/dev/null; break; }
 done
+# Out of time without a finished pack: end the export instead of waiting on it for ever.
+if kill -0 "$export_pid" 2>/dev/null; then kill "$export_pid" 2>/dev/null; fi
 wait "$export_pid" 2>/dev/null
 if [ ! -s "$pack" ]; then
 	echo "export failed, see build/testpaket/export.log"
