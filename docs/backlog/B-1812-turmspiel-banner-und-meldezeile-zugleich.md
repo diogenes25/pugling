@@ -1,10 +1,10 @@
 ---
-tags: [typ/story, status/ausformuliert, bereich/turmspiel, rolle/student]
+tags: [typ/story, status/in-arbeit, bereich/turmspiel, rolle/student]
 aliases: []
-status: ausformuliert
+status: in-arbeit
 prio: P3
 art: Frage
-groesse: ""
+groesse: S
 wo: game
 migration: nein
 vertragsbruch: nein
@@ -12,7 +12,7 @@ quelle: B-1047 (geteilt im Nachtlauf d 2026-12-13, docs/pm-sitzung-2026-12-13-d.
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
-wartet_auf: "Vater: Vorrang von Banner und Meldezeile"
+wartet_auf: "Review-Agent über den Sprint-Diff"
 ---
 
 # B-1812 · Turmspiel: Banner und Meldezeile stehen zugleich
@@ -45,13 +45,38 @@ trägt die unmittelbare Antwort auf das Zuordnen („Richtig!“/„Falsch – �
 2. Was hat Vorrang, wenn Banner und **Meldezeile** zugleich kommen: wartet die Meldezeile (Antwort kommt bis zu
    2,8 s später), wartet das Banner, oder bleibt beides und nur die Doppelung bei Rang/Tragkraft fällt weg?
 3. Darf das Banner kleiner werden oder höher rücken, damit es Turmschild und Held nicht verdeckt?
+## Entscheidungen
 
-## Akzeptanzkriterien (Entwurf)
+Entscheidet wie der Vater (Auftrag des Nutzers, Autonomer Modus), nach Empfehlung des Agenten, zum Umstoßen:
 
-1. Nie zwei Banner übereinander; je nach Antwort auf 1 als Warteschlange.
+1. **Banner warten aufeinander (Warteschlange), sie ersetzen sich nicht mehr.** Begründung: ein Banner wie „Tragkraft 2!“ ist
+   ein Lob für etwas, das der Sohn getan hat; es unter „Welle 1 geschafft!“ wegzuwischen nimmt ihm genau das.
+   *Kosten:* höchstens drei warten (das vierte verdrängt das älteste wartende) – sonst kämen Banner Sekunden nach dem
+   Ereignis; ein Banner kann sich um bis zu ~2,8 s je vorherigem Banner verspäten.
+2. **Die Meldezeile wartet nie.** Sie trägt die unmittelbare Antwort („Richtig!“/„Falsch – …“); Banner (30 % der Höhe) und
+   Zeile (16 %) überdecken sich räumlich nicht, beides bleibt gleichzeitig. *Kosten:* zwei Texte konkurrieren um den Blick,
+   wie bisher – hier nicht gelöst.
+3. **Doppelung fällt weg:** Rang und Tragkraft erscheinen nur als Banner (Überschrift + Note tragen denselben Inhalt wie vorher
+   die Zeile). *Kosten:* beim Rang-Aufstieg durch eine richtige Zuordnung fehlt die Zeile „Richtig! …“; das Banner
+   („Steinturm!“ + Neuigkeit) ist die Rückmeldung. Der Turm-Aufstieg per Stufe („Turm steigt auf Stufe N!“) bleibt als Zeile (kein Banner).
+4. **Größe und Lage des Banners bleiben** (Frage 3): Turmschild und Held weichen seit B-1811 selbst aus (`LabelLayout`).
+
+## Akzeptanzkriterien (final)
+
+1. Kommen drei Banner zugleich, zeigt sich zuerst das erste, dann nacheinander die anderen; keines geht ungelesen verloren (bis zu drei wartend).
 2. Rang und Tragkraft erscheinen nicht zugleich als Banner und als Meldezeile mit demselben Inhalt.
+
+## Schätzung
+
+S, `wo: game`, keine Migration, kein Vertragsbruch. Plan: reine Klasse `BannerQueue` (Regeltests) → `Controls.announce` reiht ein,
+`_banner_faded` zeigt das nächste → Doppelmeldungen in `level/feedback.gd` streichen → Smoke-Szenario `_banner_queue`.
+Bestandstests, die die Änderung kippen kann, vorab benannt: `smoke_level.gd` (Tragkraft-Check, `_banners.has("Tragkraft 2!")`; ergänzt um die Negativprobe).
 
 ## Verlauf
 
 - **2026-12-12** (Nachtlauf d) — angelegt durch Teilung von B-1047 und am Code ausformuliert; angehalten: `Frage`,
   die Vorrang-Regel ist eine Produktentscheidung (Freigabe 1).
+- **2026-12-14** (Nachtlauf A) — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Auftrag aus der Eltern-Sitzung `local_152e7a32…`, im Dialog des Nutzers am 2026-12-14 erteilt; Spur A Turmspiel). Entscheidungen 1–4 oben; `ausformuliert → gegrillt → geschaetzt → in-arbeit` in einem Zug (S, Entscheidungen tragen den Bau vollständig).
+- **2026-12-14** — Bau: `ui/banner_queue.gd` (neu), `ui/controls.gd` (`announce`, `_banner_faded`), `level/feedback.gd` (zwei `say` gestrichen), `tests/test_banner_queue.gd` (4 Regeltests), `tests/smoke_level.gd` (Szenario `_banner_queue`, Negativprobe Tragkraft).
+- **2026-12-14** — Rote Proben (Regeltests 169, Basis 0 rot): Kappe 3 → 9: 1 rot (`fourth_waiting…`: erwartet 3, gemessen 5); LIFO statt FIFO: 1 rot (`come_out_in_the_order…`: erwartet „Welle 2 geschafft!“, gemessen „Tragkraft 2!“); Smoke `_banner_queue` ohne Warteschlange (`if false:`): 2 rot (zuerst sichtbar „QA drei“ statt „QA eins“; Reihenfolge nur „QA drei“); Tragkraft-Doppelzeile wieder eingebaut: Smoke `_carry_two` 1 rot (erst nach `_note_feedback()` vor dem Check, vorher war die Probe leer: der Test las `_messages` ohne sie zu füllen, 0 rot gemessen).
+- **2026-12-14** — Rang-Doppelung (`say(rank.news)`) ist **ohne eigene rote Probe**: Banner-Note und Zeile tragen denselben Text, der Smoke (`UiDriver.texts`) kann sie nicht unterscheiden. Nur durch Lesen des Codes belegt, als solches beschriftet.

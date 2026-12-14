@@ -131,15 +131,14 @@ func _rank_up(tower: Tower) -> void:
 	var rank := tower.current()
 	Fx.burst(_scene, Geo.to3(tower.pos, 1.0), Color(0.6, 0.5, 0.4), 60, 1.6)
 	Fx.burst(_scene, Geo.to3(tower.pos, 4.4), UiKit.GOLD, 90, 1.6)
+	# Only the banner: its note is the news, and a feedback line with the same words would say it twice (B-1812).
 	_controls.announce("%s!" % rank.title, rank.news, UiKit.GOLD)
-	_controls.say(rank.news, UiKit.GOLD)
 
 
-## The hero's kills let him carry one word more: a banner and a feedback line (and the level-up sound, see Sounds).
+## The hero's kills let him carry one word more: a banner (and the level-up sound, see Sounds).
 func _on_carry_grew(words: int) -> void:
+	# Banners wait for each other (B-1812), so the wave's banner no longer wipes this one away and a feedback line is not needed.
 	_controls.announce("Tragkraft %d!" % words, "Du kannst jetzt %d Wörter tragen." % words, UiKit.GOLD)
-	# The line too: the last kill of a wave raises the strength, and the wave's banner replaces this one a frame later.
-	_controls.say("Tragkraft %d: du trägst jetzt %d Wörter" % [words, words], UiKit.GOLD)
 
 
 func _on_wave_started(number: int) -> void:
