@@ -40,7 +40,11 @@ fi
 cd build/testpaket
 failed=0
 for scene in smoke_screens smoke_writing smoke_level; do
-	"$GODOT" --headless --main-pack game.pck "res://tests/$scene.tscn" > "$scene.log" 2>&1
+	# smoke_level runs with a fixed frame time: the same game time per frame however loaded the machine is (B-1816).
+	# The other two smokes wait for real frames and turn red with it (smoke_screens: the second back press), so no.
+	fps=""
+	[ "$scene" = smoke_level ] && fps="--fixed-fps 60"
+	"$GODOT" --headless $fps --main-pack game.pck "res://tests/$scene.tscn" > "$scene.log" 2>&1
 	code=$?
 	echo "$scene: exit $code, $(grep -c '^TURM' "$scene.log") log lines, $(grep -c 'ABWEICHUNG\|SCRIPT ERROR' "$scene.log") deviations or script errors"
 	[ "$code" -ne 0 ] && failed=1

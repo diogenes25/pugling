@@ -2,7 +2,9 @@ extends Node
 ## Smoke run of the level on a [FakeApi]: a bot plays all three maps to their goal the way the C# reference run did
 ## (pause, a wrong word, lay down, the right word), then stages the other endings and checks the rules a player
 ## relies on. Every check is logged as "check <what>: ok" or "ABWEICHUNG"; exit code 0 only when none deviated.
-## Run: godot --headless --path . res://tests/smoke_level.tscn
+## Run: godot --headless --fixed-fps 60 --path . res://tests/smoke_level.tscn
+## The fixed frame time keeps the timing checks (recoil, reload, pauses) the same on a loaded machine: without it a slow
+## frame stretches the game time of one step and a check that samples a short moment misses it (B-1816).
 ## With a window and "-- --shots=<folder>" it also saves pictures of the level; "-- --only=<scenario>" runs one.
 
 const LEVEL: PackedScene = preload("res://level/level.tscn")
@@ -60,6 +62,7 @@ func _ready() -> void:
 	for index: int in Catalog.LEVELS.size():
 		await _play_to_goal(index)
 	await _waves()
+	await _banner_queue()
 	await _time_up()
 	await _run_closed()
 	await _castle_falls()
@@ -400,8 +403,10 @@ func _carry_two() -> void:
 		left -= get_process_delta_time()
 		await get_tree().process_frame
 	await _frames(2)
+	_note_feedback()
 	_check("Tragkraft: eigene Abschüsse (%d Punkte) heben sie auf 2, mit Banner" % killed,
-			hero.strength.words() == 2 and hero.strength.points == killed and killed >= 50 and _banners.has("Tragkraft 2!"))
+			hero.strength.words() == 2 and hero.strength.points == killed and killed >= 50 and _banners.has("Tragkraft 2!")
+			and not _messages.has("Tragkraft 2: du trägst jetzt 2 Wörter"))
 	var before := hero.strength.points
 	var tower_kill: Enemy = null
 	left = 30.0
@@ -1099,6 +1104,29 @@ func _until_shots(fired: Array[Projectile], count: int) -> void:
 		_level.tally.lives = 10
 		waited += get_process_delta_time()
 		await get_tree().process_frame
+
+
+## Banners that come together show one after the other and none is wiped away unread (B-1812); the feedback line does
+## not repeat what a banner says.
+func _banner_queue() -> void:
+	await _start(Catalog.LEVELS[0])
+	_level.hero.ground = Vector2(2, 24)
+	_level.tally.lives = 8
+	_banners.clear()
+	_level.controls.announce("QA eins", "", Color.WHITE)
+	_level.controls.announce("QA zwei", "", Color.WHITE)
+	_level.controls.announce("QA drei", "", Color.WHITE)
+	var shown := _level.controls.banner()
+	_check("Banner: von drei zugleich kommenden zeigt sich zuerst der erste („%s“)" % shown, shown == "QA eins")
+	await _seconds(10.0)
+	var order: Array[String] = _banners.filter(func(text: String) -> bool: return text.begins_with("QA "))
+	_check("Banner: alle drei erscheinen, einer nach dem anderen (%s)" % ", ".join(order),
+			order == (["QA eins", "QA zwei", "QA drei"] as Array[String]))
+	_level.toggle_pause()
+	await _frames(2)
+	UiDriver.press(_level, "Aufhören")
+	await _until_finished()
+	await _stop()
 
 
 ## Well stocked towers clear the first wave without a breach: banner, jingle, bonus, repair, then the second wave
