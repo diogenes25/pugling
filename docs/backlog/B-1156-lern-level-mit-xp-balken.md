@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/motivation, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/motivation, rolle/student]
 aliases: [Lern-Level, XP-Balken]
-status: in-arbeit
+status: abgenommen
 prio: P1
 art: Wunsch
 groesse: M
@@ -10,7 +10,7 @@ migration: nein
 vertragsbruch: nein
 quelle: docs/blox-fruits-motivationsplan.md#a-hoher-hebel-überschaubarer-aufwand-zuerst
 grund: ""
-wartet_auf: "B-1882 bis B-1885 behoben oder vom Vater nachrangig gestellt"
+wartet_auf: ""
 ersetzt_durch: []
 ---
 
@@ -174,3 +174,9 @@ Delegation des Nutzers im Dialog am 2026-12-12 (wörtlich in [B-1564](B-1564-lue
 - **2026-12-13** — **angehalten, bleibt `in-arbeit`**: alle AK sind belegt (Tabelle oben, E2E grün), aber vier 🟡 des
   Frontend-Reviews sind offen (B-1882–B-1885), davon zwei sichtbar für Kind bzw. Vater (B-1882, B-1883). Abnahme erst,
   wenn sie behoben sind oder der Vater sie ausdrücklich nachrangig stellt; dazu die Fragen B-1880 und B-1881.
+- **2026-12-14** — abgenommen (Nachtlauf G, Sprint 301, `docs/pm-sitzung-2026-12-14-g.md`): B-1882 bis B-1885 behoben (513a37c4,
+  `frontend-reviewer` ohne 🟡/🔴), B-1880 entschieden und gebaut (Stichtag trägt die XP über, Migration `LearnXpCarried`, dc4ebaa7/1cd1943d),
+  B-1881 verworfen. Belege: Release-Suite 3685/3688, die drei Roten (`SchreibwegMessungTests.Messung_Verlauf`, `ImpersonationTests.Lesegang…`,
+  `ProbeKlausurTests.Antwort_Neben_Uebung…`) allein 57/57 grün (Last, siehe B-1816/B-1852); Vitest 2172/2172 (ein Lauf), E2E
+  `lern-level.spec.ts` + `ansicht-als-kind.spec.ts` 2 passed (Ports 5370/5371). Rollengang: die E2E (Sohn-Runde → Level 2 → Feier einmal);
+  Handy nicht geprüft.

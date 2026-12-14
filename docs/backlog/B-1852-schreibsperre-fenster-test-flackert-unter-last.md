@@ -27,3 +27,6 @@ anders fällt; ungeprüft. Herkunft des Tests: B-1731.
 ## Verlauf
 
 - **2026-12-13** — angelegt aus dem Nachtlauf g (außerhalb seines Reviers, bewusst nicht angefasst).
+- **2026-12-14** — Messung Nachtlauf G: Release-Suite unter Last (53 min 50 s, andere Nachtläufe parallel) 3 rot (`SchreibwegMessungTests.Messung_Verlauf`
+  5 m 22 s, `ImpersonationTests.Lesegang…` 1 m 48 s, `ProbeKlausurTests.Antwort_Neben_Uebung_Loeschen…` 29 s); dieselben drei plus `StichtagTests` allein: 57/57 grün in 44 s.
+  Dieser Test (`SchreibsperreFensterTests`) fiel diesmal nicht. Lastflackern ist bestätigt, die Ursache je Test nicht untersucht: bleibt `idee`.

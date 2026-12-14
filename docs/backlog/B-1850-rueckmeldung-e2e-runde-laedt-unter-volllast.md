@@ -25,3 +25,4 @@ E2E-DB (vgl. Merge-Naht 901b3c7a), ungeprüft.
 ## Verlauf
 
 - **2026-12-13** — angelegt aus dem Nachtlauf g (außerhalb seines Reviers, bewusst nicht angefasst).
+- **2026-12-14** — Nachtlauf G: nicht gemessen (volle E2E-Suite lief nicht, nur zwei Specs allein grün); bleibt `idee`.

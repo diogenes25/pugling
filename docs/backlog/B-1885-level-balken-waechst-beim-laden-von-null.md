@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/motivation, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/motivation, rolle/student]
 aliases: [Level-Balken wächst beim Laden von null]
-status: idee
+status: abgenommen
 prio: P3
 art: Defekt
 wo: frontend
@@ -31,3 +31,4 @@ eigene Story): `t` in den Deps von `refreshLevel` lädt bei Sprachwechsel neu; e
 ## Verlauf
 
 - **2026-12-13** — angelegt aus dem Review von B-1156.
+- **2026-12-14** — behoben und abgenommen in 513a37c4 (Nachtlauf G): Füllstand nur bei geladenem Level, Antworten überholen sich nicht (Zähler), `t` nicht mehr in den Deps; Tests „zeigt vor dem Laden … keinen Füllstand“ (Probe: Fill immer rendern → rot) und „lässt eine ältere Antwort die jüngere nicht überholen“ (Probe → rot). Review: `frontend-reviewer` kein 🟡/🔴 (drei 🟢 ohne Zählung).

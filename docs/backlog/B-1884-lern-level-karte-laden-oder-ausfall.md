@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/vater-web, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/vater-web, rolle/supervisor]
 aliases: [Lern-Level-Karte im Kind-Hub ohne LadenOderAusfall]
-status: idee
+status: abgenommen
 prio: P3
 art: Defekt
 wo: frontend
@@ -31,3 +31,4 @@ Auf `LadenOderAusfall` umstellen wie die Nachbarkarten der Seite; den Fall „Au
 ## Verlauf
 
 - **2026-12-13** — angelegt aus dem Review von B-1156.
+- **2026-12-14** — behoben und abgenommen in 513a37c4 (Nachtlauf G): Karte auf `LadenOderAusfall` + `inhaltBereit`; Test „lässt den Ausfall stehen, während Erneut laden läuft“, gegen den alten Stand (HEAD~) rot (1 failed), mit der Reparatur grün. Review: `frontend-reviewer` kein 🟡/🔴 (drei 🟢 ohne Zählung).

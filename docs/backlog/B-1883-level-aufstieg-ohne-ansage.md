@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/motivation, bereich/a11y, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/motivation, bereich/a11y, rolle/student]
 aliases: [Level-Aufstieg ohne Ansage]
-status: idee
+status: abgenommen
 prio: P2
 art: Defekt
 wo: frontend
@@ -29,3 +29,4 @@ Beim Aufstieg zusätzlich eine `role="status"`-Ansage („Lern-Level N!“), wie
 ## Verlauf
 
 - **2026-12-13** — angelegt aus dem Review von B-1156.
+- **2026-12-14** — behoben und abgenommen in 513a37c4 (Nachtlauf G): `<p role="status" class="sr-only">` in `SohnApp`, Text beim Aufstieg; Test „sagt den Aufstieg an“, Probe `setAnsage` entfernt → rot. Review: `frontend-reviewer` kein 🟡/🔴 (drei 🟢 ohne Zählung).

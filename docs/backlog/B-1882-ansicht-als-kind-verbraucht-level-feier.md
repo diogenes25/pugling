@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/motivation, rolle/student, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/motivation, rolle/student, rolle/supervisor]
 aliases: [Ansicht als Kind verbraucht die Level-Feier]
-status: idee
+status: abgenommen
 prio: P2
 art: Defekt
 wo: frontend
@@ -31,3 +31,4 @@ Test: ein Komponenten- oder E2E-Fall „Ansicht als Kind nach Aufstieg → Marke
 ## Verlauf
 
 - **2026-12-13** — angelegt aus dem Review von B-1156.
+- **2026-12-14** — behoben und abgenommen in 513a37c4 (Nachtlauf G): `useLernLevel`: unter `ansicht` weder Feier noch Marke; `LernLevel.test.tsx` „feiert in der Ansicht als Kind nicht…“, Probe `if (ansicht) return;` entfernt → rot (1 failed). Review: `frontend-reviewer` kein 🟡/🔴 (drei 🟢 ohne Zählung).
