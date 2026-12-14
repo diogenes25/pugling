@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee]
+tags: [typ/story, status/in-arbeit]
 aliases: []
-status: idee
+status: in-arbeit
 prio: P3
 art: Wunsch
 groesse: ""
@@ -9,7 +9,7 @@ wo: "backend"
 migration: ""
 vertragsbruch: ""
 quelle: B-822
-unverifiziert: true
+unverifiziert: false
 grund: ""
 ersetzt_durch: []
 ---
@@ -60,3 +60,4 @@ Migration `TowerGameRuns` ein).
 - 2026-11-22 · `idee` angelegt beim Teilen von B-822 (Entscheidung 8).
 - 2026-11-23 · Kern gebaut (zustandsloser Run, `assign`, Quelle `Game`) für den Prototyp B-853; Münzen, Heartbeat, Minutenlimit offen. Status bewusst unverändert.
 - 2026-11-23 · Rest gebaut: Run-Tabellen (Migration `TowerGameRuns`), Heartbeat, `end` mit Münzen (10/Level, 30/Tag), Minutenlimit je Kind mit Vater-Web; App verdrahtet. Status unverändert bis zur Abnahme am Handy.
+- **2026-12-14** (Nachtlauf A, Triage) — am Code geprüft: `TowerGameController`/`TowerGameService` und `Child.TowerGameMinutesPerDay` stehen auf main; die Story war nur nie auf `in-arbeit` gerückt. Abnahme hängt weiter am Gerät (Heimnetz, echtes Kind) – nicht dieser Lauf.

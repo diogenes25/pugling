@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee]
+tags: [typ/story, status/verworfen]
 aliases: []
-status: idee
+status: verworfen
 prio: P3
 art: Wunsch
 groesse: ""
@@ -9,8 +9,8 @@ wo: ""
 migration: ""
 vertragsbruch: ""
 quelle: B-822
-unverifiziert: true
-grund: ""
+unverifiziert: false
+grund: "gegenstandslos: der C#-Prototyp (Level.cs) ist durch den GDScript-Port (2026-11-27) und die Ausbau-Etappen 1–6 (docs/turm-spiel-ausbau-plan.md) abgelöst; Friedrich/Theodor-Runden am Handy fanden 2026-11-27/28 statt"
 ersetzt_durch: []
 ---
 
@@ -46,3 +46,4 @@ zeigt erst der Rollengang. Engine-freie Logik (`TokenPool`) ist noch ohne Unit-T
 
 - 2026-11-22 · `idee` angelegt beim Teilen von B-822 (Entscheidung 8).
 - 2026-11-23 · Prototyp gebaut und im Emulator gegen eine DB-Kopie mit Friedrich gespielt (vom Nutzer beauftragt). Abnahme durch einen Sohn steht aus; Status bewusst unverändert.
+- **2026-12-14** (Nachtlauf A, Triage) — am Code geprüft: der Prototyp-Code existiert nicht mehr; das Spiel hat Endlos-Wellen, Türme mit Rängen, Zielstick, Lager, Trophäen. `verworfen` (gegenstandslos), nicht `abgenommen`.
