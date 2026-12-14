@@ -1,11 +1,11 @@
 ---
-tags: [typ/story, status/idee, bereich/gamification, bereich/frontend, rolle/student]
+tags: [typ/story, status/in-arbeit, bereich/gamification, bereich/frontend, rolle/student]
 aliases: [Learning Dad Wutsequenz, Vortag verfehlt Animation]
-status: idee
+status: in-arbeit
 prio: P2
 art: Wunsch
 groesse: ""
-wo: ""
+wo: frontend
 migration: ""
 vertragsbruch: ""
 quelle: Nutzer, Sitzung 2026-11-21
@@ -39,3 +39,26 @@ damit mir der Verlust (Malus) spürbar wird und ich heute die Tagesmission angeh
 - Klären, ob es eine Gegenstück-Reaktion gibt (`applause` bzw. `boxing-complete` bei erfüllten Zielen); die Clips
   existieren bereits.
 - Zugänglichkeit: bei „Bewegung reduzieren" greift das Standbild; die Aussage muss zusätzlich als Text im DOM stehen.
+
+## Ist-Stand am Code (2026-12-14)
+
+Das Signal „Vortag verfehlt" gibt es seit B-1692: `student/me/penalty-notice` liefert die seit der letzten Bestätigung gebuchten
+Malusse (Summe + Einträge), `AbbuchungsHinweis` zeigt sie auf der Startseite. Backend und Vertrag brauchen nichts Neues.
+
+## Entscheidungen
+
+1. **Auslöser = die vorhandene Abbuchungs-Karte, kein neues Feld.** Begründung: der Server bucht Malusse ohnehin lazy beim Login
+   und hat damit schon „was wurde abgebucht"; ein zweites Signal könnte der Karte widersprechen. Kosten: die Reaktion kommt nach
+   Login-Buchung, nicht nach Kalendertag – gleichbedeutend, da Buchung = verpasster Tag.
+2. **Genau einmal:** die Karte (und damit der Clip) verschwindet nach „Verstanden", der Clip spielt einmal (`playKey` = neueste Id).
+3. **Eskalation nach Zahl der verpassten Pflichten:** 1 → `become-angry`, 2–3 → `become-monster`, ab 4 → `starts-fight`
+   (`dadReaktion`). Nicht nach Münzhöhe. Kosten: Schwellen sind Schätzwerte, eine Konstante.
+4. **Kein Gegenstück bei erfüllten Zielen** in dieser Etappe (kein Signal, die Truhe feiert das schon) → Idee B-4200.
+5. **Überspringbar** über „Verstanden"; Ton: Dad ist Dekoration (`alt=""`), die Aussage steht als Text, bei „Bewegung
+   reduzieren" greift das Standbild. Friedrich/Theodor-Unterschied bleibt offen (kein Kind-spezifischer Schalter).
+
+## Verlauf
+
+- **2026-12-14** — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Gebaut: `AbbuchungsHinweis` zeigt Dad (`xs`) neben der Summe. Vitest `src/sohn`+`src/components` 991/991;
+  rote Probe: Schwelle 4→5 rot (1/5), feste Stufe statt `dadReaktion` rot (1/5). **Offen:** Rollengang Sohn im Browser
+  (Malus-Kind) und Frontend-Review – darum noch `in-arbeit`, nicht `abgenommen`.

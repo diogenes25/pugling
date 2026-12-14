@@ -935,6 +935,9 @@ th.sortable[aria-sort="ascending"] .th-sort, th.sortable[aria-sort="descending"]
 .meldungs-hinweis { border-color: var(--lime); }
 /* B-1692: die Abbuchung ist eine Nachricht, kein Alarm – Rand wie ein Hinweis, die Liste ohne Aufzählungszeichen. */
 .abbuchungs-hinweis { border-color: var(--gold); }
+/* B-773: Learning Dad neben der Summe. */
+.abbuchungs-kopf { display: flex; align-items: center; gap: 10px; }
+.abbuchungs-kopf p { min-width: 0; }
 /* Aufklapper und Knopf in einer Zeile (kompakt über dem Pfad, B-220); offen nimmt die Liste die volle Breite und der
    Knopf rückt darunter. Der Arcade-Knopf ist sonst 100 % breit und quetschte „Wofür?“ in eine schmale Spalte. */
 .abbuchungs-zeile { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
