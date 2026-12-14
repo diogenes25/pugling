@@ -68,7 +68,7 @@ export function dosisText(p: Pick<DailyTaskCandidate, "dueReviews" | "newWords" 
 /** Warum eine Position heute nicht wählbar ist – aus dem Code, den das Dazulegen beantworten würde. */
 export function sperrGrund(code: string | null | undefined): string {
   if (code === "task_exists_for_position") return "hat heute schon eine Aufgabe";
-  if (code === "task_has_nothing_to_do") return "noch kein Wort eingeführt, und heute ist kein neues Wort mehr frei";
+  if (code === "task_has_nothing_to_do") return "noch kein Wort eingeführt, und heute ist keine neue Karte mehr frei";
   return "heute nicht wählbar";
 }
 
@@ -131,7 +131,7 @@ export function TagesplanerSection({ child, onSaved }: { child: ChildResponse; o
       <h3 className="h-section">Tagesplaner</h3>
       <p className="sub">
         Der Tagesplaner stellt ab 6 Uhr den Lerntag von {child.name} zusammen: fällige Wiederholungen zuerst, was am letzten
-        Lerntag schiefging eine Stufe leichter, neue Wörter im Rahmen der Leitplanken. Im Schattenmodus siehst nur du die
+        Lerntag schiefging eine Stufe leichter, neue Karten im Rahmen der Leitplanken. Im Schattenmodus siehst nur du die
         Pläne – sie ändern nichts an Pflicht, Malus und der App von {child.name}.
       </p>
       <p>
@@ -169,7 +169,7 @@ export function TagesplanerSection({ child, onSaved }: { child: ChildResponse; o
             <article key={plan.day} className="card" aria-label={`Tagesplan ${formatDate(plan.day)}`} style={{ marginTop: 12 }}>
               <h4 style={{ margin: "0 0 4px" }}>{formatDate(plan.day)}</h4>
               <p className="sub" style={{ margin: 0 }}>
-                {planWirkung(plan, child.name)} Erstellt {formatDateTime(plan.createdAt)}; neue Wörter: {plan.newWordsBudget}.
+                {planWirkung(plan, child.name)} Erstellt {formatDateTime(plan.createdAt)}; neue Karten: {plan.newWordsBudget}.
               </p>
               {plan.warnings.map((w) => <p key={w} className="sub">⚠ {w}</p>)}
               {plan.mode === "Enforced" && plan.day === heuteImLerntag() && (
@@ -181,7 +181,7 @@ export function TagesplanerSection({ child, onSaved }: { child: ChildResponse; o
               {plan.tasks.length > 0 && (
                 <table className="table" aria-label={`Aufgaben ${formatDate(plan.day)}`}>
                   <thead>
-                    <tr><th>#</th><th>Fach</th><th>Übung</th><th>Wiederholungen</th><th>Neue Wörter</th><th>Warum</th><th>Eingriff</th></tr>
+                    <tr><th>#</th><th>Fach</th><th>Übung</th><th>Wiederholungen</th><th>Neue Karten</th><th>Warum</th><th>Eingriff</th></tr>
                   </thead>
                   <tbody>
                     {plan.tasks.map((t) => (
@@ -218,7 +218,7 @@ export function TagesplanerSection({ child, onSaved }: { child: ChildResponse; o
 
 /**
  * B-1204: der Vater legt zum heutigen scharfen Plan eine Position eines aktiven Plans dazu – Notbremse, keine Tagesmenge. Was sie
- * verlangt (fällige Wiederholungen, neue Wörter nur aus dem Rest der Tagesobergrenze) und ob sie wählbar ist, rechnet der Server;
+ * verlangt (fällige Wiederholungen, neue Karten nur aus dem Rest der Tagesobergrenze) und ob sie wählbar ist, rechnet der Server;
  * hier steht es nur. Eine Position mit gültiger Aufgabe oder ohne etwas zu tun ist ausgegraut, mit Grund. Nach dem Dazulegen –
  * auch nach einer Ablehnung – lesen Auswahl und Plan neu: ein 409 heißt, die Vorschau ist veraltet.
  */
@@ -247,13 +247,13 @@ function AufgabeDazulegen({ child, onAdded, stand }: { child: ChildResponse; onA
     <div>
       <p className="sub">
         Die Aufgabe zählt zur Pflicht von {child.name} wie jede andere und steht am Ende der Liste. Fällige Wiederholungen
-        kommen immer mit, neue Wörter nur, soweit die Tagesobergrenze noch Platz hat.
+        kommen immer mit, neue Karten nur, soweit die Tagesobergrenze noch Platz hat.
       </p>
       <LadenOderAusfall abfrage={kandidaten} was="Die wählbaren Positionen" schluessel={child.id} />
       {daten && daten.positions.length === 0 && <p className="muted">Heute hat keine Position eines aktiven Plans eine Pflicht.</p>}
       {daten && daten.positions.length > 0 && (
         <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
-          <legend className="sub">Position wählen (neue Wörter heute noch frei: {daten.newWordsLeft})</legend>
+          <legend className="sub">Position wählen (neue Karten heute noch frei: {daten.newWordsLeft})</legend>
           {daten.positions.map((p) => (
             <label key={p.planPositionId} className={p.selectable ? "checkline" : "checkline muted"}>
               <input type="radio" name={gruppe} value={p.planPositionId} disabled={!p.selectable || dazulegen.busy}

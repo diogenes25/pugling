@@ -394,8 +394,8 @@ export function PauseSection({ childId, childName }: { childId: number; childNam
 const LIMIT_FIELDS = [
   { key: "dailyTasksMin", id: "limit-tasks-min", label: "Pflichtaufgaben am Tag – mindestens", min: 1, max: 50 },
   { key: "dailyTasksMax", id: "limit-tasks-max", label: "Pflichtaufgaben am Tag – höchstens", min: 1, max: 50 },
-  { key: "dailyNewWordsMin", id: "limit-words-min", label: "Neue Wörter am Tag – mindestens", min: 1, max: 200 },
-  { key: "dailyNewWordsMax", id: "limit-words-max", label: "Neue Wörter am Tag – höchstens", min: 1, max: 200 },
+  { key: "dailyNewWordsMin", id: "limit-words-min", label: "Neue Karten am Tag – mindestens", min: 1, max: 200 },
+  { key: "dailyNewWordsMax", id: "limit-words-max", label: "Neue Karten am Tag – höchstens", min: 1, max: 200 },
   { key: "penaltyCoinsPerMissedTask", id: "limit-penalty", label: "Malus je verpasster Pflichtaufgabe (🪙)", min: 0, max: 1000 },
 ] as const;
 
@@ -408,7 +408,7 @@ export function leitplankenFehler(values: Record<LimitKey, number>): string | nu
     if (!Number.isInteger(v) || v < f.min || v > f.max) return `${f.label}: erlaubt sind ganze Zahlen von ${f.min} bis ${f.max}.`;
   }
   if (values.dailyTasksMin > values.dailyTasksMax) return "Bei den Pflichtaufgaben liegt „mindestens“ über „höchstens“.";
-  if (values.dailyNewWordsMin > values.dailyNewWordsMax) return "Bei den neuen Wörtern liegt „mindestens“ über „höchstens“.";
+  if (values.dailyNewWordsMin > values.dailyNewWordsMax) return "Bei den neuen Karten liegt „mindestens“ über „höchstens“.";
   return null;
 }
 
@@ -416,7 +416,7 @@ const limitValues = (child: ChildResponse) => Object.fromEntries(
   LIMIT_FIELDS.map((f) => [f.key, child[f.key]?.toString() ?? ""])) as Record<LimitKey, string>;
 
 /**
- * Die Leitplanken des Tagesplaners (B-731): je Kind Boden und Deckel für Pflichtaufgaben und neue Wörter am Tag und der
+ * Die Leitplanken des Tagesplaners (B-731): je Kind Boden und Deckel für Pflichtaufgaben und neue Karten am Tag und der
  * Malus je verpasster Pflichtaufgabe. Der Vater setzt den Rahmen, keine Tagesmengen. Der Tagesplaner (B-734) rechnet mit
  * ihnen, im Schattenmodus aber ohne Wirkung auf Pflicht und Malus – die Maske sagt das, damit niemand nach dem Speichern
  * eine Wirkung sucht. Solange der Planer läuft, lassen sie sich nicht entfernen (der Server lehnt das ab). Angezeigt wird immer der Stand des

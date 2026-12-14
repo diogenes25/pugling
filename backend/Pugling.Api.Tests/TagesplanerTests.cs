@@ -176,7 +176,7 @@ public class TagesplanerTests : IClassFixture<LerntageWebAppFactory>
 
         var plan = await TodayPlanAsync(s);
         Assert.Equal(5, plan.GetProperty("newWordsBudget").GetInt32());
-        Assert.Contains("5 neue Wörter", ReasonOf(plan, s.C));
+        Assert.Contains("5 neue Karten", ReasonOf(plan, s.C));
         Assert.Contains("Klassenarbeit am 01.12., noch 1 Lerntag", ReasonOf(plan, s.C));
     }
 
@@ -430,7 +430,7 @@ public class TagesplanerTests : IClassFixture<LerntageWebAppFactory>
         var plan = await TodayPlanAsync(s);
         Assert.Equal(4, plan.GetProperty("newWordsBudget").GetInt32());
         Assert.DoesNotContain(plan.GetProperty("warnings").EnumerateArray(), w => w.GetString()!.Contains("Klassenarbeit"));
-        Assert.Contains("4 neue Wörter", ReasonOf(plan, e));
+        Assert.Contains("4 neue Karten", ReasonOf(plan, e));
         Assert.DoesNotContain(plan.GetProperty("tasks").EnumerateArray(),
             t => t.GetProperty("planPositionId").GetInt32() == s.C && t.GetProperty("newWords").GetInt32() > 0);
     }
@@ -501,7 +501,7 @@ public class TagesplanerTests : IClassFixture<LerntageWebAppFactory>
 
         var plan = await TodayPlanAsync(s);
         Assert.Equal(3, plan.GetProperty("newWordsBudget").GetInt32());
-        Assert.Contains("3 neue Wörter", ReasonOf(plan, e));
+        Assert.Contains("3 neue Karten", ReasonOf(plan, e));
     }
 
     /// <summary>
@@ -605,7 +605,7 @@ public class TagesplanerTests : IClassFixture<LerntageWebAppFactory>
         Assert.Equal(JsonValueKind.Null, tasks[0].GetProperty("stage").ValueKind);
         Assert.Equal("3 fällige Wiederholungen", tasks[0].GetProperty("reason").GetString());
         Assert.StartsWith("am letzten Lerntag 2 von 2 falsch – eine Stufe leichter", tasks[1].GetProperty("reason").GetString());
-        Assert.Equal("2 neue Wörter (Boden 2, Tempo 0 pro Lerntag)", tasks[2].GetProperty("reason").GetString());
+        Assert.Equal("2 neue Karten (Boden 2, Tempo 0 pro Lerntag)", tasks[2].GetProperty("reason").GetString());
     }
 
     /// <summary>
@@ -918,7 +918,7 @@ public class TagesplanerTests : IClassFixture<LerntageWebAppFactory>
         var plan = await TodayPlanAsync(s);
 
         Assert.DoesNotContain(plan.GetProperty("tasks").EnumerateArray(), t => t.GetProperty("newWords").GetInt32() > 0);
-        Assert.Contains(plan.GetProperty("warnings").EnumerateArray(), w => w.GetString()!.StartsWith("Nur 0 neue Wörter"));
+        Assert.Contains(plan.GetProperty("warnings").EnumerateArray(), w => w.GetString()!.StartsWith("Nur 0 neue Karten"));
     }
 
     /// <summary>

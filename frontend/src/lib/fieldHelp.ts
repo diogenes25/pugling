@@ -563,7 +563,7 @@ export const FIELD_HELP = {
   },
   plannerLimits: {
     title: "Leitplanken des Tagesplaners",
-    text: "Boden und Deckel für Pflichtaufgaben und neue Wörter am Tag: der Tagesplaner bleibt innerhalb dieser Zahlen. "
+    text: "Boden und Deckel für Pflichtaufgaben und neue Karten am Tag: der Tagesplaner bleibt innerhalb dieser Zahlen. "
       + "Der Boden ist mindestens 1 und nie größer als der Deckel. Der Malus wird je verpasster Pflichtaufgabe "
       + "abgezogen (0 heißt: kein Malus). Die Zahlen wirken erst mit dem Tagesplaner.",
   },

@@ -28,7 +28,7 @@ describe("Leitplanken (B-731 AK 6/8)", () => {
   it("prüft Boden, Deckel und Malus wie der Server", () => {
     expect(leitplankenFehler(gesetzt)).toBeNull();
     expect(leitplankenFehler({ ...gesetzt, dailyTasksMin: 0 })).toMatch(/mindestens/);
-    expect(leitplankenFehler({ ...gesetzt, dailyNewWordsMin: 9 })).toMatch(/neuen Wörtern/);
+    expect(leitplankenFehler({ ...gesetzt, dailyNewWordsMin: 9 })).toMatch(/neuen Karten/);
     expect(leitplankenFehler({ ...gesetzt, dailyTasksMin: 6 })).toMatch(/Pflichtaufgaben/);
     expect(leitplankenFehler({ ...gesetzt, penaltyCoinsPerMissedTask: -1 })).toMatch(/0 bis 1000/);
   });
@@ -41,7 +41,7 @@ describe("Leitplanken (B-731 AK 6/8)", () => {
 
     const felder: [string, string][] = [
       ["Pflichtaufgaben am Tag – mindestens", "2"], ["Pflichtaufgaben am Tag – höchstens", "5"],
-      ["Neue Wörter am Tag – mindestens", "3"], ["Neue Wörter am Tag – höchstens", "8"],
+      ["Neue Karten am Tag – mindestens", "3"], ["Neue Karten am Tag – höchstens", "8"],
       ["Malus je verpasster Pflichtaufgabe (🪙)", "4"],
     ];
     for (const [name, wert] of felder) fireEvent.change(screen.getByLabelText(name, { exact: true }), { target: { value: wert } });
@@ -66,7 +66,7 @@ describe("Leitplanken (B-731 AK 6/8)", () => {
 
     const felder: [string, string][] = [
       ["Pflichtaufgaben am Tag – mindestens", "2"], ["Pflichtaufgaben am Tag – höchstens", "5"],
-      ["Neue Wörter am Tag – mindestens", "3"], ["Neue Wörter am Tag – höchstens", "8"],
+      ["Neue Karten am Tag – mindestens", "3"], ["Neue Karten am Tag – höchstens", "8"],
       ["Malus je verpasster Pflichtaufgabe (🪙)", "4"],
     ];
     for (const [name, wert] of felder) fireEvent.change(screen.getByLabelText(name, { exact: true }), { target: { value: wert } });
@@ -75,7 +75,7 @@ describe("Leitplanken (B-731 AK 6/8)", () => {
 
     expect(screen.getByText("Leitplanken gespeichert.")).toBeTruthy();
     expect((screen.getByLabelText("Pflichtaufgaben am Tag – höchstens", { exact: true }) as HTMLInputElement).value).toBe("6");
-    expect((screen.getByLabelText("Neue Wörter am Tag – höchstens", { exact: true }) as HTMLInputElement).value).toBe("8");
+    expect((screen.getByLabelText("Neue Karten am Tag – höchstens", { exact: true }) as HTMLInputElement).value).toBe("8");
   });
 
   // Rot, wenn „Leitplanken entfernen“ ohne Rückfrage schickt: ein Fehlgriff löschte alle fünf Zahlen.
@@ -107,7 +107,7 @@ describe("Leitplanken (B-731 AK 6/8)", () => {
   // AK 8: Rot, wenn die Maske ihren Startwert nicht vom Server liest (leere Felder trotz gespeicherter Leitplanken).
   it("zeigt den gelesenen Stand", () => {
     render(<LeitplankenSection child={kind(gesetzt)} onSaved={() => {}} />);
-    expect((screen.getByLabelText("Neue Wörter am Tag – höchstens", { exact: true }) as HTMLInputElement).value).toBe("8");
+    expect((screen.getByLabelText("Neue Karten am Tag – höchstens", { exact: true }) as HTMLInputElement).value).toBe("8");
     expect(screen.getByRole("button", { name: "Leitplanken entfernen" })).toBeTruthy();
   });
 });

@@ -123,7 +123,7 @@ public class TagesplanerRegelnTests
         Assert.Equal(4, r.NewWordsBudget);
         Assert.Equal(4, r.Tasks[0].NewWords);
         Assert.Equal(7, r.Tasks[0].Candidate.DueReviews);
-        Assert.Contains("4 neue Wörter (Deckel 4, Tempo 50 pro Lerntag)", r.Tasks[0].Reason);
+        Assert.Contains("4 neue Karten (Deckel 4, Tempo 50 pro Lerntag)", r.Tasks[0].Reason);
     }
 
     /// <summary>
@@ -139,7 +139,7 @@ public class TagesplanerRegelnTests
         var slow = DailyPlanRules.Compose([C(1, 1, newAvailable: 10)], limits, tempo: 0.4);
 
         Assert.Equal(3, noTempo.Tasks[0].NewWords);
-        Assert.Contains("3 neue Wörter (Boden 3, noch kein Tempo)", noTempo.Tasks[0].Reason);
+        Assert.Contains("3 neue Karten (Boden 3, noch kein Tempo)", noTempo.Tasks[0].Reason);
         Assert.Equal(3, slow.Tasks[0].NewWords);
         Assert.Contains("(Boden 3, Tempo 0,4 pro Lerntag)", slow.Tasks[0].Reason);
     }
@@ -157,7 +157,7 @@ public class TagesplanerRegelnTests
 
         Assert.Equal([2, 2], r.Tasks.Select(t => t.NewWords));
         Assert.Equal([1, 2], Ids(r));
-        Assert.Contains("Nur 1 neue Wörter verfügbar – weniger als der Boden von 3.", short_.Warnings);
+        Assert.Contains("Nur 1 neue Karten verfügbar – weniger als der Boden von 3.", short_.Warnings);
     }
 
     /// <summary>

@@ -40,7 +40,7 @@ test("Der Vater trägt eine Pause und die Leitplanken ein und liest sie zurück"
 
   const felder: [string, string][] = [
     ["Pflichtaufgaben am Tag – mindestens", "2"], ["Pflichtaufgaben am Tag – höchstens", "5"],
-    ["Neue Wörter am Tag – mindestens", "3"], ["Neue Wörter am Tag – höchstens", "8"],
+    ["Neue Karten am Tag – mindestens", "3"], ["Neue Karten am Tag – höchstens", "8"],
     ["Malus je verpasster Pflichtaufgabe (🪙)", "4"],
   ];
   for (const [feld, wert] of felder) await page.getByLabel(feld, { exact: true }).fill(wert);

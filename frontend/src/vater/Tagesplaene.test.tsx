@@ -28,7 +28,7 @@ const plan: DailyPlan = {
   warnings: ["Nur 1 Positionen in den aktiven Plänen – weniger als der Boden von 2 Aufgaben."],
   tasks: [{
     planPositionId: 7, exerciseId: 9, exerciseTitle: "Unité 5", subjectId: 1, subjectName: "Französisch", order: 1,
-    dueReviews: 3, newWords: 2, stage: null, reason: "3 fällige Wiederholungen; 2 neue Wörter (Boden 2, noch kein Tempo)",
+    dueReviews: 3, newWords: 2, stage: null, reason: "3 fällige Wiederholungen; 2 neue Karten (Boden 2, noch kein Tempo)",
     id: 11, struckAt: null, strikable: false, addedByAdultId: null, addedByName: null, addedByYou: false,
   }],
 };
@@ -73,7 +73,7 @@ describe("Tagesplaner (B-734 AK 11)", () => {
     </AuthProvider>);
 
     const zeile = await screen.findByRole("row", { name: /Unité 5/ });
-    expect(zeile.textContent).toContain("3 fällige Wiederholungen; 2 neue Wörter (Boden 2, noch kein Tempo)");
+    expect(zeile.textContent).toContain("3 fällige Wiederholungen; 2 neue Karten (Boden 2, noch kein Tempo)");
     expect(screen.getByText(/Schattenplan – wirkt nicht/)).toBeTruthy();
     expect(screen.getByText(/weniger als der Boden von 2 Aufgaben/)).toBeTruthy();
     expect((await screen.findByText(/Ohne Plan/)).textContent).toMatch(/27\.11\.2026.*zählen wie eine Pause/);
@@ -316,7 +316,7 @@ describe("Eigene Aufgabe dazulegen (B-1204 AK 9)", () => {
     expect(sperrGrund("task_exists_for_position")).toMatch(/schon eine Aufgabe/);
     expect(dosisText({ dueReviews: 0, newWords: 0, selectable: true })).toBe("üben, nichts fällig, nichts neu");
     expect(dosisText({ dueReviews: 0, newWords: 0, selectable: false })).toBe("nichts fällig, nichts neu");
-    expect(sperrGrund("task_has_nothing_to_do")).toBe("noch kein Wort eingeführt, und heute ist kein neues Wort mehr frei");
+    expect(sperrGrund("task_has_nothing_to_do")).toBe("noch kein Wort eingeführt, und heute ist keine neue Karte mehr frei");
     expect(dazugelegtVon({ addedByAdultId: null, addedByName: null, addedByYou: false })).toBeNull();
     expect(dazugelegtVon({ addedByAdultId: 1, addedByName: "Papa", addedByYou: true })).toBe("von dir dazugelegt");
     expect(dazugelegtVon({ addedByAdultId: 5, addedByName: "Mama", addedByYou: false })).toBe("von Mama dazugelegt");
@@ -338,7 +338,7 @@ describe("Eigene Aufgabe dazulegen (B-1204 AK 9)", () => {
     expect(screen.getByText(/Unité 5 – 3 Wiederholungen, 0 neu/).textContent).toMatch(/schon eine Aufgabe/);
     // B-1820: die abgelehnte leere Zeile sagt nicht „üben“ neben ihrem Grund.
     expect(screen.getByText(/Lektion 4 – /).textContent).toBe(
-      "Latein: Lektion 4 – nichts fällig, nichts neu (noch kein Wort eingeführt, und heute ist kein neues Wort mehr frei)");
+      "Latein: Lektion 4 – nichts fällig, nichts neu (noch kein Wort eingeführt, und heute ist keine neue Karte mehr frei)");
     const knopf = screen.getByRole("button", { name: "Zum heutigen Plan dazulegen" }) as HTMLButtonElement;
     expect(knopf.disabled).toBe(true);
     fireEvent.click(radios[1]);

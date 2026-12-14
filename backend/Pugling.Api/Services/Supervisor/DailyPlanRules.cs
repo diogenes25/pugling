@@ -91,8 +91,8 @@ public static partial class DailyPlanRules
             var days = candidates.Where(c => c.NewWordsNeededPerDay > 0).Min(c => c.ExamLearningDays);
             var nearest = candidates.Where(c => c.NewWordsNeededPerDay > 0).Min(c => c.ExamDate!.Value);
             warnings.Add($"Bis zur Klassenarbeit am {nearest.Day:00}.{nearest.Month:00}. braucht der Stoff "
-                + $"{examNeed} neue Wörter pro Lerntag, der Deckel erlaubt {limits.WordsMax} – bis dahin fehlen etwa "
-                + $"{(examNeed - limits.WordsMax) * Math.Max(1, days)} Wörter.");
+                + $"{examNeed} neue Karten pro Lerntag, der Deckel erlaubt {limits.WordsMax} – bis dahin fehlen etwa "
+                + $"{(examNeed - limits.WordsMax) * Math.Max(1, days)} Karten.");
         }
         if (candidates.Count == 0)
             return new PlannerResult(budget, [], ["Kein aktiver Lehrplan mit Positionen – der Plan bleibt leer."]);
@@ -203,7 +203,7 @@ public static partial class DailyPlanRules
                 : $"{unplayable} Positionen ohne bekannte Wörter bekamen heute keine neuen – ohne Aufgabe, sie hätten nichts zu spielen.");
         var introduced = budget - remaining;
         if (introduced < limits.WordsMin)
-            warnings.Add($"Nur {introduced} neue Wörter verfügbar – weniger als der Boden von {limits.WordsMin}.");
+            warnings.Add($"Nur {introduced} neue Karten verfügbar – weniger als der Boden von {limits.WordsMin}.");
         return new PlannerResult(budget, tasks, warnings);
     }
 
@@ -230,7 +230,7 @@ public static partial class DailyPlanRules
         if (stage is { } s)
             parts.Add($"eine Stufe leichter (Stufe {s} statt {c.DayStage})");
         if (newWords > 0)
-            parts.Add($"{newWords} neue {(newWords == 1 ? "Wort" : "Wörter")} (Rest der Tagesobergrenze)");
+            parts.Add($"{newWords} neue {(newWords == 1 ? "Karte" : "Karten")} (Rest der Tagesobergrenze)");
         return new PlannedTask(c, order, newWords, stage, string.Join("; ", parts));
     }
 
@@ -255,7 +255,7 @@ public static partial class DailyPlanRules
         if (c.MissedYesterday)
             parts.Add("am letzten Lerntag offen geblieben");
         if (newWords > 0)
-            parts.Add($"{newWords} neue {(newWords == 1 ? "Wort" : "Wörter")} ({BudgetSource(budget, tempo, limits, examNeed)})");
+            parts.Add($"{newWords} neue {(newWords == 1 ? "Karte" : "Karten")} ({BudgetSource(budget, tempo, limits, examNeed)})");
         if (c.ExamDate is { } exam)
             parts.Add($"Klassenarbeit am {exam.Day:00}.{exam.Month:00}., noch {c.ExamLearningDays} {(c.ExamLearningDays == 1 ? "Lerntag" : "Lerntage")}");
         if (c.LessonSoon)

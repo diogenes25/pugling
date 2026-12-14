@@ -80,7 +80,7 @@ test("Der Vater liest den Schattenplan mit Begründung, der Tag des Sohns bleibt
 
   const felder: [string, string][] = [
     ["Pflichtaufgaben am Tag – mindestens", "1"], ["Pflichtaufgaben am Tag – höchstens", "4"],
-    ["Neue Wörter am Tag – mindestens", "2"], ["Neue Wörter am Tag – höchstens", "6"],
+    ["Neue Karten am Tag – mindestens", "2"], ["Neue Karten am Tag – höchstens", "6"],
     ["Malus je verpasster Pflichtaufgabe (🪙)", "0"],
   ];
   for (const [feld, wert] of felder) await page.getByLabel(feld, { exact: true }).fill(wert);
@@ -96,7 +96,7 @@ test("Der Vater liest den Schattenplan mit Begründung, der Tag des Sohns bleibt
   const zeile = plan.getByRole("row").filter({ hasText: titel });
   await expect(zeile).toContainText(`Planerfach ${RUN}`);
   // Drei Wörter, nie gezeigt; der Boden von 2 neuen Wörtern ist das Budget, ein neues Kind hat noch kein Tempo.
-  await expect(zeile).toContainText("2 neue Wörter (Boden 2, noch kein Tempo)");
+  await expect(zeile).toContainText("2 neue Karten (Boden 2, noch kein Tempo)");
 
   // Der Server hat den Plan, und der Tag des Sohns antwortet wie vorher.
   const plaene = await (await request.get(`/api/v1/supervisor/children/${childId}/daily-plans`, { headers: vater })).json();

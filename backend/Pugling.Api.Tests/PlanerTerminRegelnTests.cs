@@ -67,7 +67,7 @@ public class PlanerTerminRegelnTests
 
         Assert.Equal(20, r.NewWordsBudget);
         Assert.Equal(20, r.Tasks.Single().NewWords);
-        Assert.Contains(r.Warnings, w => w.Contains("34 neue Wörter pro Lerntag") && w.Contains("fehlen etwa 42 Wörter")
+        Assert.Contains(r.Warnings, w => w.Contains("34 neue Karten pro Lerntag") && w.Contains("fehlen etwa 42 Karten")
             && w.Contains("03.12."));
     }
 
