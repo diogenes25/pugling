@@ -2713,12 +2713,6 @@ namespace Pugling.Api.Data.Migrations
                     b.Property<bool>("LootChestEarned")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int?>("LootStreakAfter")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int?>("LootStreakBefore")
-                        .HasColumnType("INTEGER");
-
                     b.Property<string>("Mode")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -3599,15 +3593,6 @@ namespace Pugling.Api.Data.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<int?>("ImpersonatorAccountId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("LootChestEarned")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int?>("LootStreakAfter")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int?>("LootStreakBefore")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Order")

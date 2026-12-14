@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/motivation, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/motivation, rolle/student]
 aliases: [Beute-Bildschirm]
-status: in-arbeit
+status: abgenommen
 prio: P1
 art: Wunsch
 groesse: L
@@ -120,3 +120,16 @@ Delegation des Nutzers im Dialog am 2026-12-12 (wörtlich in [B-1564](B-1564-lue
   Bekannt: planweite Zielboni können unter der nächsten schließenden Runde landen (Review-Hinweis, bewusst so gelassen).
 - **2026-12-13** — Entscheidungen 8 und 9 im Auftrag des Nutzers („nach deinen eigenen Empfehlungen“) getroffen; Retro-Vorschlag
   übernommen (`docs/nachtlauf.md`, Teilung L × beides).
+- **2026-12-14** — abgenommen (Nachtlauf 2/F, Freigabe des Nutzers, Autonomer Modus). Mutantenprobe gegen `BeuteTests`: die
+  Spalten `LootStreakBefore/After` (beide Tabellen) und `TestAttempts.LootChestEarned` wurden nur geschrieben, nie aus der DB
+  gelesen (die Antwort nutzte die Werte im Speicher; Streak wird bei jedem Schließen neu berechnet) – Mutanten „Test schreibt
+  After statt Before“, „Test schreibt Truhe false“ überlebten 7/7 grün. Entscheidung nach Empfehlung des Agenten: **Spalten
+  streichen statt lesen** (ein Lesepfad für einmalig beantwortete Versuche wäre toter Code; die Serie darf nicht eingefroren
+  werden, siehe Review-Fund 🟡1). Migration `BeuteSerieSpaltenGestrichen` (fünf Spalten weg, `PracticeSessions.LootChestEarned`
+  bleibt – dort liest das zweite Schließen sie), Migrationstest `BeuteSerieSpaltenGestrichenMigrationTests` (Altzeilen mit
+  Werten in den gestrichenen Spalten überleben). Mutant „Abzüge mitzählen“ (Positiv-Filter im `LootService`) überlebte: neuer
+  Test `Beute_Zaehlt_Keine_Abzuege_Auch_Wenn_Sie_Die_Runde_Tragen` (rot 1/8 mit Mutant, grün ohne); `streakBefore` jetzt auch
+  im Test-Submit gepinnt; Mutant „Before = Tag statt Vortag“ rot. Gezielt 110/110 grün (Beute, Schreibweg, SchemaGuard,
+  ConventionGuard, Migration, DocsCapture); E2E `beute.spec.ts` (Rollengang Sohn, Handy-Viewport, eigene Ports 5461/5462)
+  grün. Keine Kopie-Probe der neuen Migration an der echten DB (nur Roh-SQL-Test auf Wegwerf-Datei).
+

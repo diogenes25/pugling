@@ -24,15 +24,23 @@ public class LootService(PuglingDbContext db, PositionProgressService progress)
         (await progress.ChildStreakAsync(childId, day.AddDays(-1), int.MaxValue, ct),
             await progress.ChildStreakAsync(childId, day, int.MaxValue, ct));
 
-    /// <summary>The loot of a practice round, from its stamped credits and its frozen chest and streak.</summary>
-    public Task<LootSummary> OfPracticeAsync(PracticeSession session, int childId, CancellationToken ct) =>
+    /// <summary>
+    /// The loot of a practice round: its stamped credits, the chest it earned (frozen on the round, because the box is
+    /// idempotent) and the streak as the caller just computed it - streaks are read again at every close, never stored.
+    /// </summary>
+    public Task<LootSummary> OfPracticeAsync(PracticeSession session, int childId, bool chestEarned, (int Before, int After) streak,
+        CancellationToken ct) =>
         SummaryAsync(db.ChildPointsEntries.Where(e => e.PracticeSessionId == session.Id), childId, session.Day,
-            session.LootChestEarned, session.LootStreakBefore ?? 0, session.LootStreakAfter ?? 0, ct);
+            chestEarned, streak.Before, streak.After, ct);
 
-    /// <summary>The loot of a test attempt, from its stamped credits and its frozen chest and streak.</summary>
-    public Task<LootSummary> OfTestAsync(TestAttempt attempt, int childId, CancellationToken ct) =>
+    /// <summary>
+    /// The loot of a test attempt: its stamped credits, the chest this submit earned and the streak just computed. An
+    /// attempt completes once, so nothing of this is stored.
+    /// </summary>
+    public Task<LootSummary> OfTestAsync(TestAttempt attempt, int childId, bool chestEarned, (int Before, int After) streak,
+        CancellationToken ct) =>
         SummaryAsync(db.ChildPointsEntries.Where(e => e.TestAttemptId == attempt.Id), childId, attempt.Day,
-            attempt.LootChestEarned, attempt.LootStreakBefore ?? 0, attempt.LootStreakAfter ?? 0, ct);
+            chestEarned, streak.Before, streak.After, ct);
 
     private async Task<LootSummary> SummaryAsync(IQueryable<ChildPointsEntry> credits, int childId, DateOnly day,
         bool chestEarned, int streakBefore, int streakAfter, CancellationToken ct)

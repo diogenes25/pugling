@@ -1260,16 +1260,14 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             // plans are met (B-535, B-606) - not just those of the plan played here. Its result names the round that earned it.
             chestEarned = await dailyBox.EvaluateAndAwardAsync(plan.ChildId, session.Day, ct);
         }
-        // Recomputed at every close, after the evaluations: a resumed round may complete the day later. Written by a bulk
-        // update because an evaluator that lost a race clears the change tracker, which would detach the session.
-        var (streakBefore, streakAfter) = await loot.StreaksAsync(plan.ChildId, session.Day, ct);
+        // The streak is recomputed at every close, after the evaluations: a resumed round may complete the day later. The
+        // chest is the one loot fact kept on the round (a second close must not lose it to the box's idempotency); it is
+        // written by a bulk update because an evaluator that lost a race clears the change tracker, which would detach the session.
+        var streak = await loot.StreaksAsync(plan.ChildId, session.Day, ct);
         await db.PracticeSessions.Where(s => s.Id == session.Id).ExecuteUpdateAsync(u => u
-            .SetProperty(s => s.LootStreakBefore, streakBefore)
-            .SetProperty(s => s.LootStreakAfter, streakAfter)
             .SetProperty(s => s.LootChestEarned, s => s.LootChestEarned || chestEarned), ct);
-        session.LootStreakBefore = streakBefore;
-        session.LootStreakAfter = streakAfter;
         session.LootChestEarned |= chestEarned;
-        return await MapAsync(session, withAttempts: true, ct) with { Loot = await loot.OfPracticeAsync(session, plan.ChildId, ct) };
+        return await MapAsync(session, withAttempts: true, ct)
+            with { Loot = await loot.OfPracticeAsync(session, plan.ChildId, session.LootChestEarned, streak, ct) };
     }
 }

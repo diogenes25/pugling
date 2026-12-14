@@ -137,6 +137,7 @@ public class BeuteTests(PuglingWebAppFactory factory) : IClassFixture<PuglingWeb
         Assert.Equal(credits.Where(c => PointKindCurrency.Of(c.Kind) == Currency.Coins).Sum(c => c.Amount),
             loot.GetProperty("coins").GetInt32());
         JsonAssert.True(loot, "chestEarned");
+        Assert.Equal(0, loot.GetProperty("streakBefore").GetInt32());
         Assert.Equal(1, loot.GetProperty("streakAfter").GetInt32());
     }
 
@@ -245,5 +246,38 @@ public class BeuteTests(PuglingWebAppFactory factory) : IClassFixture<PuglingWeb
         Assert.Null(RoundOf(penalty));
         Assert.Null(RoundOf(foreign));
         Assert.Equal(otherSid, RoundOf(preset));
+    }
+
+    /// <summary>
+    /// Decision 6 (no deductions in the loot): a negative row that names the round - a later correction - stays out of the
+    /// sums and lines. Red when the loot sums every row of the round instead of its credits.
+    /// </summary>
+    [Fact]
+    public async Task Beute_Zaehlt_Keine_Abzuege_Auch_Wenn_Sie_Die_Runde_Tragen()
+    {
+        var (father, child, childId) = await FreshChildAsync("8419");
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father);
+        var (planId, positionId) = TestApi.SeedLeitnerPosition(factory, exerciseId, (int)TestStage.ShowBoth, childId: childId);
+        var sid = await TestApi.StartPositionSessionAsync(child, planId, positionId);
+        (await TestApi.PositionReviewAsync(child, planId, positionId, sid, 0, wasKnown: true)).EnsureSuccessStatusCode();
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            db.ChildPointsEntries.Add(new ChildPointsEntry
+            {
+                ChildId = childId,
+                Amount = -9,
+                Kind = PointKind.GoalPenalty,
+                Reason = "Korrektur",
+                PracticeSessionId = sid,
+            });
+            await db.SaveChangesAsync();
+        }
+
+        var loot = (await EndAsync(child, planId, positionId, sid)).GetProperty("loot");
+
+        Assert.DoesNotContain(loot.GetProperty("lines").EnumerateArray(), l => l.GetProperty("amount").GetInt32() < 0);
+        Assert.Equal(Credits(childId).Where(c => PointKindCurrency.Of(c.Kind) == Currency.Coins).Sum(c => c.Amount),
+            loot.GetProperty("coins").GetInt32());
     }
 }
