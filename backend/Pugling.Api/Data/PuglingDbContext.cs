@@ -89,6 +89,8 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
     // Timetable control
     public DbSet<TimetableEntry> TimetableEntries => Set<TimetableEntry>();
     public DbSet<ChildPause> ChildPauses => Set<ChildPause>();
+    public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
+    public DbSet<PushReminderLog> PushReminderLogs => Set<PushReminderLog>();
     public DbSet<TeacherClass> TeacherClasses => Set<TeacherClass>();
     public DbSet<ClassMembership> ClassMemberships => Set<ClassMembership>();
     public DbSet<DailyEvaluation> DailyEvaluations => Set<DailyEvaluation>();
@@ -895,6 +897,24 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
             // what a timetable is. Deleting a SUBJECT must not - the entry was typed by hand and belongs to
             // the child, while the subject is shared catalog.
             e.HasOne(t => t.Subject).WithMany().HasForeignKey(t => t.SubjectId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // B-3204: a device subscription and a sent-reminder record belong to their account and go with it. The endpoint is
+        // unique (one device, one row); a reminder is recorded once per account, kind and day.
+        modelBuilder.Entity<PushSubscription>(e =>
+        {
+            // Real endpoints run past the 200-character default (FCM ones are 160 to 260), so the lengths are set here.
+            e.Property(s => s.Endpoint).HasMaxLength(1024);
+            e.Property(s => s.P256dh).HasMaxLength(128);
+            e.Property(s => s.Auth).HasMaxLength(128);
+            e.HasIndex(s => s.Endpoint).IsUnique();
+            e.HasIndex(s => s.AccountId);
+            e.HasOne(s => s.Account).WithMany().HasForeignKey(s => s.AccountId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PushReminderLog>(e =>
+        {
+            e.HasIndex(l => new { l.AccountId, l.Kind, l.Day }).IsUnique();
+            e.HasOne(l => l.Account).WithMany().HasForeignKey(l => l.AccountId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // A pause belongs to its child and goes with it (B-731); read per child, by start.
