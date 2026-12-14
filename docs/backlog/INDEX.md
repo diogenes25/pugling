@@ -12,7 +12,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 <!-- backlog-index:start -->
 <!-- Erzeugt von .claude/scripts/backlog-index.sh — nicht von Hand pflegen. -->
 
-### Offen (68)
+### Offen (66)
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -22,71 +22,69 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1561](B-1561-hilfe-leiter-fuer-jede-aufgabe.md) | Hilfe-Leiter für jede Aufgabe: Hilfe, noch eine Hilfe, Auflösung, weiter | Wunsch | `in-arbeit` | P1 | — | beides | — |
 | [B-1448](B-1448-hausaufgaben-check-vor-schulbeginn.md) | Hausaufgaben-Check vor Schulbeginn | Wunsch | `ausformuliert` | P1 | — | backend | — |
 | [B-1811](B-1811-turmspiel-schilder-weichen-einander-und-hud-aus.md) | Turmspiel: Schilder liegen übereinander, auf HUD, Pause-Knopf und Held | Defekt | `in-arbeit` | P2 | M | game | — |
-| [B-3600](B-3600-info-modus-umgeht-das-frei-gate.md) | Der Info-Modus zeigt dem Kind jederzeit alle Lösungen und umgeht damit das Gate von „Frei" | Defekt | `idee` | P2 | S | backend | — |
+| [B-3600](B-3600-info-modus-umgeht-das-frei-gate.md) | Der Info-Modus zeigt dem Kind jederzeit alle Lösungen und umgeht damit das Gate von „Frei" | Defekt | `in-arbeit` | P2 | S | backend | — |
 | [B-1880](B-1880-lern-level-ueber-den-stichtag.md) | Soll das Lern-Level den Stichtag überleben? | Frage | `in-arbeit` | P2 | — | beides | Migration |
 | [B-31](B-31-geraete-vorbehalt-klang.md) | Geräte-Vorbehalt: Klang und Haptik am echten Handy gegenhören | Frage | `geschaetzt` | P2 | XS | frontend | — |
+| [B-1050](B-1050-turmspiel-level-optik-und-einfuehrung.md) | Turmspiel: das Level sieht aus wie ein Prototyp, und der erste Lauf erklärt nichts | Wunsch | `in-arbeit` | P2 | — | game | — |
 | [B-1565](B-1565-vokabel-fehler-mit-beispielsatz.md) | Vokabel-Fehler zeigen mehr als das richtige Wort: Wortart und Beispielsatz | Wunsch | `in-arbeit` | P2 | — | — | — |
 | [B-1566](B-1566-grammatik-erklaerung-je-aufgabe.md) | Grammatik-Erklärung je Aufgabe mit eigenem Beispiel statt derselben Regelzeile | Wunsch | `in-arbeit` | P2 | — | — | — |
 | [B-1622](B-1622-turmspiel-turm-aufstieg-3-4-5-woerter.md) | Turmspiel: Türme steigen nach 3, dann 4, dann 5 … Wörtern auf | Wunsch | `in-arbeit` | P2 | S | beides | — |
+| [B-3100](B-3100-hausaufgabe-stoff-zuordnung.md) | Hausaufgabe zeigt auf einen Stoffbereich: Vorschlag per Regel, der Vater bestätigt | Wunsch | `in-arbeit` | P2 | L | beides | Migration |
 | [B-648](B-648-birkenbihl-jedes-wort-eine-vokabel.md) | Birkenbihl: jedes Wort eines Textes hat eine Vokabel | Wunsch | `in-arbeit` | P2 | L | beides | — |
 | [B-763](B-763-hausaufgaben-sohn-app-karte-und-foto-abgabe.md) | Hausaufgaben in der Sohn-App: Karte mit Frist, Foto aufnehmen und abgeben, Nacharbeit lesen | Wunsch | `in-arbeit` | P2 | M | frontend | — |
+| [B-773](B-773-dad-sequenz-vortag-verfehlt.md) | Learning Dad reagiert auf verfehlte Tagesziele vom Vortag (wütend → Monster → Kampfansage) | Wunsch | `in-arbeit` | P2 | — | frontend | — |
+| [B-781](B-781-lernzeit-anzeige-mit-aktivitaetsnachweis.md) | Lernzeit-Anzeige: wie viele Minuten das Kind heute aktiv geübt hat – ohne dass sich Zeit absitzen lässt | Wunsch | `in-arbeit` | P2 | M | beides | — |
 | [B-882](B-882-stufe-im-positions-bearbeiten.md) | Die Stufe einer bestehenden Position ändern und einen wartenden Aufstieg sehen | Wunsch | `in-arbeit` | P2 | — | beides | — |
 | [B-1220](B-1220-vokabelbestand-nachfuellen.md) | Vokabelbestand nachfüllen: Wortart und Formen für die echte DB | Wunsch | `geschaetzt` | P2 | M | .claude/skills/lehrwerk-aufbereiten | — |
-| [B-781](B-781-lernzeit-anzeige-mit-aktivitaetsnachweis.md) | Lernzeit-Anzeige: wie viele Minuten das Kind heute aktiv geübt hat – ohne dass sich Zeit absitzen lässt | Wunsch | `geschaetzt` | P2 | M | beides | — |
+| [B-1032](B-1032-muenzen-tagessumme-in-der-arcade.md) | Die Münzen des Tages sichtbar machen: Tagessumme in der Arcade, kleine „+1“ gebündelt | Wunsch | `gegrillt` | P2 | — | — | — |
 | [B-1045](B-1045-turmspiel-graue-standardbildschirme.md) | Turmspiel: Anmeldung, Wörterliste und Ergebnis sehen aus wie Godot-Standard | Wunsch | `gegrillt` | P2 | — | game | — |
 | [B-2301](B-2301-vorab-uebung-als-planer-aufgabe.md) | Vorab-Übung als Aufgabe des Tagesplaners | Wunsch | `gegrillt` | P2 | S | backend | Migration |
-| [B-3100](B-3100-hausaufgabe-stoff-zuordnung.md) | Hausaufgabe zeigt auf einen Stoffbereich: Vorschlag per Regel, der Vater bestätigt | Wunsch | `gegrillt` | P2 | L | beides | Migration |
 | [B-3101](B-3101-stand-zum-soll-auswertung.md) | Stand zum Soll in der Auswertung: sichere Wörter durch Wörter des bisherigen Stoffs | Wunsch | `gegrillt` | P2 | M | beides | — |
 | [B-3102](B-3102-tagesziel-tempo-aus-rest-soll.md) | Tempo gegen ein Tagesziel: Rest-Soll durch Tage bis zur nächsten Klassenarbeit | Wunsch | `gegrillt` | P2 | S | beides | — |
-| [B-1032](B-1032-muenzen-tagessumme-in-der-arcade.md) | Die Münzen des Tages sichtbar machen: Tagessumme in der Arcade, kleine „+1“ gebündelt | Wunsch | `idee` | P2 | — | — | — |
-| [B-1050](B-1050-turmspiel-level-optik-und-einfuehrung.md) | Turmspiel: das Level sieht aus wie ein Prototyp, und der erste Lauf erklärt nichts | Wunsch | `idee` | P2 | — | game | — |
 | [B-1155](B-1155-lautes-feedback-bei-richtigen-antworten.md) | Lautes Sofort-Feedback bei richtigen Antworten | Wunsch | `idee` | P2 | — | frontend | — |
 | [B-1157](B-1157-sammelkarten-aus-gemeisterten-vokabeln.md) | Sammelkarten: jede gemeisterte Vokabel wird eine Karte | Wunsch | `idee` | P2 | — | beides | — |
-| [B-773](B-773-dad-sequenz-vortag-verfehlt.md) | Learning Dad reagiert auf verfehlte Tagesziele vom Vortag (wütend → Monster → Kampfansage) | Wunsch | `idee` | P2 | — | — | — |
 | [B-779](B-779-mehr-zufall-und-arcade-mechaniken.md) | Mehr Arcade: Zufallsboxen und Bindungs-Mechaniken über die eine Tagestruhe hinaus | Wunsch | `idee` | P2 | — | — | — |
 | [B-1312](B-1312-landeskunde-zuordnungen-auf-vokabeln.md) | Die sechs Landeskunde-Zuordnungen fragen Vokabeln statt Sachwissen ab | Aufräumen | `in-arbeit` | P2 | S | daten | — |
 | [B-1626](B-1626-turmspiel-lagerschild-auf-tragkraft-leiste.md) | Turmspiel: Das Schild eines eingelagerten Wortes liegt auf der Tragkraft-Leiste des Ritters | Defekt | `in-arbeit` | P3 | S | game | — |
 | [B-1800](B-1800-stumme-lesefehler-im-vater-web.md) | Stumme Lesefehler im Vater-Web: `useAsync` ohne jede Fehleranzeige | Defekt | `in-arbeit` | P3 | — | frontend | — |
-| [B-1801](B-1801-gescheitertes-nachladen-nimmt-formulare-mit.md) | Scheitert ein Nachladen, verschwinden Formulare und Zeilen hinter dem Kasten | Defekt | `in-arbeit` | P3 | — | frontend | — |
 | [B-1850](B-1850-rueckmeldung-e2e-runde-laedt-unter-volllast.md) | Rückmeldungs-E2E bleibt in der vollen Suite bei „Runde wird geladen…“ stehen | Defekt | `idee` | P3 | — | frontend | — |
 | [B-1852](B-1852-schreibsperre-fenster-test-flackert-unter-last.md) | `SchreibsperreFensterTests.Etappe_Hinzufuegen_Neben_Ziel_Loeschen_Endet_Nie_Im_500` flackert unter Last | Defekt | `idee` | P3 | — | backend | — |
 | [B-1813](B-1813-turmspiel-zielstick-ueber-der-burg.md) | Turmspiel: Der Zielstick liegt in der Ecke über der Burg | Frage | `gegrillt` | P3 | — | game | — |
+| [B-1300](B-1300-begruendung-in-kindersprache.md) | Die Begründung an der Aufgabe spricht die Sprache des Kindes | Wunsch | `in-arbeit` | P3 | — | — | — |
 | [B-1433](B-1433-naechtliche-aufgabenplanung-ki-creator.md) | Die Windows-Aufgabenplanung startet nachts Förder-Übung und Zusammenfassung je Kind | Wunsch | `in-arbeit` | P3 | — | betrieb | — |
 | [B-1444](B-1444-webuntis-fachkuerzel-auf-faecher.md) | WebUntis-Fachkürzel werden auf Pugling-Fächer abgebildet | Wunsch | `in-arbeit` | P3 | M | backend | — |
+| [B-1740](B-1740-lesefehler-arcade-uebersetzt.md) | Lesefehler in der Arcade bieten einen erneuten Versuch – übersetzt | Wunsch | `in-arbeit` | P3 | — | frontend | — |
+| [B-1841](B-1841-web-push-erinnerung.md) | Erinnerung per Web-Push vor der Pflicht-Frist | Wunsch | `in-arbeit` | P3 | — | beides | — |
 | [B-2302](B-2302-vorab-uebung-in-der-tageskarte-anzeigen.md) | Die Sohn-Tagesvorschau zeigt die Vorab-Übung | Wunsch | `in-arbeit` | P3 | S | frontend | — |
+| [B-3201](B-3201-stufe-im-bearbeiten-formular-waehlen.md) | Die Stufe einer Position im Bearbeiten-Formular wählen | Wunsch | `in-arbeit` | P3 | S | frontend | — |
+| [B-3202](B-3202-klausur-scan-ablage-server.md) | Klausur scan ablage server | Wunsch | `in-arbeit` | P3 | M | backend | Migration |
+| [B-3203](B-3203-klausur-fehler-erfassen-und-anzeigen.md) | Klausur fehler erfassen und anzeigen | Wunsch | `in-arbeit` | P3 | M | beides | Migration |
+| [B-3204](B-3204-web-push-server-abo-und-versand.md) | Web push server abo und versand | Wunsch | `in-arbeit` | P3 | M | backend | Migration |
+| [B-3205](B-3205-web-push-service-worker-und-abo-knopf.md) | Web push service worker und abo knopf | Wunsch | `in-arbeit` | P3 | M | frontend | — |
+| [B-3300](B-3300-lehrer-konto-oberflaeche-klasse.md) | Ein Lehrer-Konto legt im Frontend eine Klasse an und sieht den Beitrittscode; der Vater tritt mit dem Code bei | Wunsch | `in-arbeit` | P3 | — | frontend | — |
 | [B-851](B-851-vokabel-tuerme-backend-run.md) | Vokabel-Türme: Spiel-Run mit Bewertung je Zuweisung, Münzdeckel und Minutenlimit | Wunsch | `in-arbeit` | P3 | — | backend | — |
 | [B-1761](B-1761-lehrer-auftrag-frist-erledigung.md) | Lehrer erteilt der Klasse einen Auftrag mit Frist und sieht, wer ihn erledigt hat | Wunsch | `gegrillt` | P3 | — | — | — |
 | [B-1762](B-1762-lehrer-auftrag-sichtbar-beim-kind.md) | Das Kind sieht den Lehrer-Auftrag als „von der Schule" markiert | Wunsch | `gegrillt` | P3 | — | — | — |
-| [B-1841](B-1841-web-push-erinnerung.md) | Erinnerung per Web-Push vor der Pflicht-Frist | Wunsch | `gegrillt` | P3 | — | beides | — |
 | [B-684](B-684-korrigierte-klausur-einscannen.md) | Die korrigierte Klausur einscannen: Note und Fehler erfassen | Wunsch | `gegrillt` | P3 | — | — | — |
-| [B-3202](B-3202-klausur-scan-ablage-server.md) | Klausur scan ablage server | Wunsch | `ausformuliert` | P3 | M | backend | Migration |
-| [B-3203](B-3203-klausur-fehler-erfassen-und-anzeigen.md) | Klausur fehler erfassen und anzeigen | Wunsch | `ausformuliert` | P3 | M | beides | Migration |
-| [B-3204](B-3204-web-push-server-abo-und-versand.md) | Web push server abo und versand | Wunsch | `ausformuliert` | P3 | M | backend | Migration |
-| [B-3205](B-3205-web-push-service-worker-und-abo-knopf.md) | Web push service worker und abo knopf | Wunsch | `ausformuliert` | P3 | M | frontend | — |
 | [B-1035](B-1035-turmspiel-eigener-animierter-dad.md) | Turmspiel: ein eigener, komplett animierter Learning Dad als Held | Wunsch | `idee` | P3 | — | game | — |
 | [B-1151](B-1151-falsch-uebersetzt-filtert-die-wortliste.md) | Eine als „falsch übersetzt“ gemeldete Karte landet trotzdem in der nächsten Vokabelübung | Wunsch | `idee` | P3 | — | backend | — |
-| [B-1300](B-1300-begruendung-in-kindersprache.md) | Die Begründung an der Aufgabe spricht die Sprache des Kindes | Wunsch | `idee` | P3 | — | — | — |
 | [B-1443](B-1443-ansicht-als-kind-bonusbereich.md) | In der Ansicht als Kind lässt sich auch der Bonusbereich folgenlos spielen | Wunsch | `idee` | P3 | — | — | — |
-| [B-1740](B-1740-lesefehler-arcade-uebersetzt.md) | Lesefehler in der Arcade bieten einen erneuten Versuch – übersetzt | Wunsch | `idee` | P3 | — | frontend | — |
 | [B-3200](B-3200-aufwaermlauf-ohne-muenzen.md) | Die Vorab-Übung aus der Morgen-Karte spielen, ohne Münzen | Wunsch | `idee` | P3 | M | beides | — |
-| [B-3201](B-3201-stufe-im-bearbeiten-formular-waehlen.md) | Die Stufe einer Position im Bearbeiten-Formular wählen | Wunsch | `idee` | P3 | S | frontend | — |
-| [B-3300](B-3300-lehrer-konto-oberflaeche-klasse.md) | Ein Lehrer-Konto legt im Frontend eine Klasse an und sieht den Beitrittscode; der Vater tritt mit dem Code bei | Wunsch | `idee` | P3 | — | frontend | — |
+| [B-4000](B-4000-klausurfehler-ins-briefing-des-lehrer-agenten.md) | Die Klausurfehler fließen in das Briefing des KI-Creators | Wunsch | `idee` | P3 | S | backend | — |
+| [B-4200](B-4200-muenz-vorhersage-je-uebung.md) | Das Kind sieht vorher, ob eine Übung Münzen bringt – und Dad lobt erfüllte Tage | Wunsch | `idee` | P3 | — | beides | — |
 | [B-587](B-587-einstufungstest-vor-der-vokabel-position.md) | Ein Einstufungstest vor einer Vokabel-Position lässt sicher gewusste Wörter die Einführung überspringen | Wunsch | `idee` | P3 | — | — | — |
 | [B-590](B-590-lehrwerk-bezug-im-vater-plan.md) | Lehrwerk-Bezug und „schon durchgenommen" in Vater-Plan und Lernstand | Wunsch | `idee` | P3 | — | — | — |
 | [B-594](B-594-streak-schutz-und-malus-wiedergutmachung.md) | Streak-Schutz (mit Gems kaufbar) und Wiedergutmachung beim Malus | Wunsch | `idee` | P3 | — | — | — |
 | [B-600](B-600-eingabearten-fuer-regelaufgaben-und-uebersetzung.md) | Eingabearten für Regelaufgaben und Übersetzung | Wunsch | `idee` | P3 | — | — | — |
-| [B-617](B-617-verteilung-aus-dem-lernstand-vorschlagen.md) | Pugling schlägt die Verteilung der Fächer aus dem Lernstand vor | Wunsch | `idee` | P3 | — | — | — |
 | [B-641](B-641-mathe-generator-je-aufgabenmuster.md) | Mathe-Generator: Leitner je Aufgabenmuster statt je Aufgabe | Wunsch | `idee` | P3 | — | — | — |
 | [B-642](B-642-sachaufgaben-als-gefuehrte-schritte.md) | Sachaufgaben als geführte Schritte | Wunsch | `idee` | P3 | — | — | — |
 | [B-852](B-852-vokabel-tuerme-pflicht-anrechnung.md) | Vokabel-Türme: N bestandene Level erfüllen die Pflicht einer Position | Wunsch | `idee` | P3 | — | beides | — |
+| [B-3601](B-3601-frei-modus-testluecken.md) | Das freie Üben (B-821) hat Testlücken bei Rolle, Nacharbeit, nicht eingeführten Karten und Metrik | Aufräumen | `in-arbeit` | P3 | S | backend | — |
 | [B-649](B-649-uebersetzungssaetze-im-vokabelspeicher.md) | Übersetzungssätze im Vokabelspeicher | Aufräumen | `in-arbeit` | P3 | S | backend | — |
 | [B-1153](B-1153-pflichtkalender-liest-ganze-malus-historie.md) | `DutyCalendar.ForChildAsync` liest die ganze Malus- und Tagesplan-Historie des Kindes | Aufräumen | `idee` | P3 | — | backend | — |
-| [B-2100](B-2100-turmspiel-schilder-grenzen-gegen-gezeichnetes-messen.md) | Turmspiel: Schilder-Smoke misst die geplanten Grenzen, nicht das Gezeichnete | Aufräumen | `idee` | P3 | — | game | — |
-| [B-3601](B-3601-frei-modus-testluecken.md) | Das freie Üben (B-821) hat Testlücken bei Rolle, Nacharbeit, nicht eingeführten Karten und Metrik | Aufräumen | `idee` | P3 | S | backend | — |
-| [B-1550](B-1550-nicht-jede-uebung-gibt-muenzen.md) | Nicht für alle Übungen gibt es Münzen | Befund | `idee` | P3 | — | — | — |
 
 <details>
-<summary>Abgenommen (869)</summary>
+<summary>Abgenommen (871)</summary>
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -363,6 +361,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1793](B-1793-detailkarte-klassenarbeit-zwei-speichern.md) | Die Detailkarte einer geplanten Klassenarbeit trägt zwei Speichern | Frage | `abgenommen` | P3 | — | frontend | — |
 | [B-18](B-18-auto-lehrplan-generator.md) | Lehrplan automatisch aus gefilterten Übungen bauen | Wunsch | `abgenommen` | P2 | S | beides | — |
 | [B-180](B-180-zusicherung-haengt-an-scheduling-statt-am-gate.md) | Eine Zusicherung hing an 20 ms Scheduling statt am Gate | Defekt | `abgenommen` | P2 | XS | frontend | — |
+| [B-1801](B-1801-gescheitertes-nachladen-nimmt-formulare-mit.md) | Scheitert ein Nachladen, verschwinden Formulare und Zeilen hinter dem Kasten | Defekt | `abgenommen` | P3 | — | frontend | — |
 | [B-181](B-181-praemisse-der-rennen-klasse-stimmt-nicht.md) | Die Rennen-Klasse nennt nur einen von zwei Fehlermodi — welcher auftritt, entscheidet die Plattform | Defekt | `abgenommen` | P2 | S | backend | — |
 | [B-1810](B-1810-turmspiel-smoke-rot-bei-crlf-checkout.md) | Turmspiel: Der Bild-Smoke ist in einem frischen Windows-Checkout rot | Defekt | `abgenommen` | P3 | XS | game | — |
 | [B-1812](B-1812-turmspiel-banner-und-meldezeile-zugleich.md) | Turmspiel: Banner und Meldezeile stehen zugleich | Frage | `abgenommen` | P3 | S | game | — |
@@ -408,6 +407,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-209](B-209-savednotice-raeumt-nie.md) | „Gespeichert" bleibt über jedem folgenden Bildschirm der Arcade stehen | Defekt | `abgenommen` | P2 | S | frontend | — |
 | [B-21](B-21-ki-creator-foerdermodus.md) | KI-Creator: Fördermodus (`--use-weak`) sprachrein und mit Tests absichern | Wunsch | `abgenommen` | P3 | S | backend | — |
 | [B-210](B-210-dialog-haelt-zwei-wahrheiten-fuer-die-config.md) | „Beschreibung speichern" dreht den gerade gespeicherten Inhalt lautlos zurück | Defekt | `abgenommen` | P1 | M | frontend | — |
+| [B-2100](B-2100-turmspiel-schilder-grenzen-gegen-gezeichnetes-messen.md) | Turmspiel: Schilder-Smoke misst die geplanten Grenzen, nicht das Gezeichnete | Aufräumen | `abgenommen` | P3 | — | game | — |
 | [B-211](B-211-interestchips-zusicherung-kann-nicht-fallen.md) | Eine Zusicherung prüft den Ausgangszustand und kann darum nie fallen | Defekt | `abgenommen` | P3 | XS | frontend | — |
 | [B-212](B-212-fuenfter-meldungsplatz-in-lehrwerke.md) | Auf der Lehrwerke-Seite stehen rot und grün gleichzeitig — der Weg ist nur ein anderer | Defekt | `abgenommen` | P3 | M | frontend | — |
 | [B-214](B-214-store-zeile-per-teilstring-und-position.md) | Die Store-Zeile wird per Teilstring **und** Position gegriffen — dieselbe Bauart wie B-153 | Defekt | `abgenommen` | P3 | XS | frontend | — |
@@ -962,7 +962,7 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 
 </details>
 
-### Wartet auf Zutun von außen (20)
+### Wartet auf Zutun von außen (23)
 
 Diese Stories kommen **im Repo nicht weiter** — es fehlt ein Schritt, den nur ein Mensch
 oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird gerade gebaut".
@@ -985,14 +985,17 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-1626](B-1626-turmspiel-lagerschild-auf-tragkraft-leiste.md) | Turmspiel: Das Schild eines eingelagerten Wortes liegt auf der Tragkraft-Leiste des Ritters | `in-arbeit` | Vater: Runde am Handy |
 | [B-1811](B-1811-turmspiel-schilder-weichen-einander-und-hud-aus.md) | Turmspiel: Schilder liegen übereinander, auf HUD, Pause-Knopf und Held | `in-arbeit` | Vater: Runde am Handy |
 | [B-1813](B-1813-turmspiel-zielstick-ueber-der-burg.md) | Turmspiel: Der Zielstick liegt in der Ecke über der Burg | `gegrillt` | Handy-Runde (Befund prüfen) |
+| [B-2301](B-2301-vorab-uebung-als-planer-aufgabe.md) | Vorab-Übung als Aufgabe des Tagesplaners | `gegrillt` | B-3200 |
 | [B-31](B-31-geraete-vorbehalt-klang.md) | Geräte-Vorbehalt: Klang und Haptik am echten Handy gegenhören | `geschaetzt` | ein echtes Handy — Klang und Haptik sind nicht maschinell zu beurteilen |
+| [B-3204](B-3204-web-push-server-abo-und-versand.md) | Web push server abo und versand | `in-arbeit` | Handy-Probe: echte Zustellung über HTTPS (Tailscale), Reminders:Subject setzen |
+| [B-3205](B-3205-web-push-service-worker-und-abo-knopf.md) | Web push service worker und abo knopf | `in-arbeit` | Handy-Probe: Berechtigung, Zustellung und Klick am Gerät (HTTPS) |
 | [B-648](B-648-birkenbihl-jedes-wort-eine-vokabel.md) | Birkenbihl: jedes Wort eines Textes hat eine Vokabel | `in-arbeit` | "Vater: Freigabe für den Datenlauf AK 6 (Übung |
 | [B-649](B-649-uebersetzungssaetze-im-vokabelspeicher.md) | Übersetzungssätze im Vokabelspeicher | `in-arbeit` | Vater: Freigabe Datenlauf scripts/uebersetzungssaetze-aus-dem-speicher-2026-12-11.ps1 gegen :5200 (erst nach Heimnetz-Start mit B-649) |
 | [B-763](B-763-hausaufgaben-sohn-app-karte-und-foto-abgabe.md) | Hausaufgaben in der Sohn-App: Karte mit Frist, Foto aufnehmen und abgeben, Nacharbeit lesen | `in-arbeit` | Handy-Probe Kamera (Mensch) |
 
 ### Nach der Abnahme entgangen (257)
 
-**Nachgeschaut: 700 von 869 abgenommenen** — und in 220 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 169 sind **unbeobachtet**, nicht sauber.
+**Nachgeschaut: 700 von 871 abgenommenen** — und in 220 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 171 sind **unbeobachtet**, nicht sauber.
 
 | Defekt | Titel | Entgangen bei | Stufe |
 | --- | --- | --- | --- |
@@ -1255,7 +1258,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-993](B-993-leerzeichen-um-den-schraegstrich.md) | Ein Leerzeichen am Schrägstrich kostet die Karte | [B-626] | `abgenommen` |
 
 <details>
-<summary>Nie nachgeschaut (169) — Arbeitsvorrat der Nachschau</summary>
+<summary>Nie nachgeschaut (171) — Arbeitsvorrat der Nachschau</summary>
 
 Abgenommen, aber nach der Abnahme nie wieder angesehen. Wer hier einen Blick tut, setzt
 danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst zählt der Blick nicht.
@@ -1358,6 +1361,7 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-1790](B-1790-runde-erneut-starten-nach-gescheitertem-start.md) | Nach einem gescheiterten Start von Probe oder Mischrunde „Erneut versuchen“ anbieten |
 | [B-1791](B-1791-bereitschaft-pruefbar-als-nicht-berechnet.md) | Der geteilte Bereitschafts-Dienst liefert `HasCheckableCards: false`, obwohl er es nicht berechnet |
 | [B-1793](B-1793-detailkarte-klassenarbeit-zwei-speichern.md) | Die Detailkarte einer geplanten Klassenarbeit trägt zwei Speichern |
+| [B-1801](B-1801-gescheitertes-nachladen-nimmt-formulare-mit.md) | Scheitert ein Nachladen, verschwinden Formulare und Zeilen hinter dem Kasten |
 | [B-1812](B-1812-turmspiel-banner-und-meldezeile-zugleich.md) | Turmspiel: Banner und Meldezeile stehen zugleich |
 | [B-1814](B-1814-turmspiel-export-smoke-haengt-an-adb.md) | Turmspiel: `smoke_export.sh` hängt, wenn der Export einen adb-Server startet |
 | [B-1815](B-1815-turmspiel-schilder-layout-kosten-und-blinder-fleck.md) | Turmspiel: Schilder-Layout – Rechenlast im Gedränge und was der Smoke nicht sieht |
@@ -1371,6 +1375,7 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-1884](B-1884-lern-level-karte-laden-oder-ausfall.md) | Die Lern-Level-Karte im Kind-Hub folgt nicht dem Muster `LadenOderAusfall` |
 | [B-1885](B-1885-level-balken-waechst-beim-laden-von-null.md) | Der Level-Balken wächst bei jedem Laden von 0 % auf |
 | [B-207](B-207-kind-auswahlliste-ist-unkuratiert.md) | Die Auswahlliste des Kindes zeigt jedes Schlagwort, das je irgendwer getippt hat |
+| [B-2100](B-2100-turmspiel-schilder-grenzen-gegen-gezeichnetes-messen.md) | Turmspiel: Schilder-Smoke misst die geplanten Grenzen, nicht das Gezeichnete |
 | [B-220](B-220-learning-queue-im-sohn-dashboard.md) | Eine Learning Queue in der Sohn-Arcade: heute, diese Woche, überfällig |
 | [B-2300](B-2300-vorab-uebung-in-der-tagesvorschau.md) | Vorab-Übung zur offenen Hausaufgabe in der Tagesvorschau |
 | [B-2700](B-2700-bonus-runde-fokus-nach-aufdecken-flackert.md) | `SohnBonus.test.tsx` „nach Aufdecken steht der Fokus auf dem ersten Urteil“ flackert |
@@ -1450,7 +1455,7 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1026](B-1026-sparziel-fang-und-vorlesename.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-1027](B-1027-rueckmeldung-zeigt-spaetere-antwort.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-1028](B-1028-vater-antworten-landen-im-lernstand-des-kindes.md) | `abgenommen` | Abschnitt „Schätzung" |
-| [B-1032](B-1032-muenzen-tagessumme-in-der-arcade.md) | `idee` | `unverifiziert: true`, Abschnitt „Verlauf" |
+| [B-1032](B-1032-muenzen-tagessumme-in-der-arcade.md) | `gegrillt` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien" |
 | [B-1033](B-1033-kuer-positionen-im-tagesplan.md) | `verworfen` | Abschnitt „Verlauf" |
 | [B-1034](B-1034-klassenarbeit-ohne-uebungen-und-der-planer.md) | `verworfen` | Abschnitt „Verlauf" |
 | [B-1038](B-1038-dosis-aus-der-tagesaufgabe.md) | `abgenommen` | Abschnitt „User Story" |
@@ -1464,6 +1469,7 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1046](B-1046-turmspiel-held-bleibt-an-hindernissen-haengen.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-1048](B-1048-turmspiel-woerterliste-doppelt-und-ungruppiert.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-1049](B-1049-turmspiel-anmeldung-kind-nummer.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
+| [B-1050](B-1050-turmspiel-level-optik-und-einfuehrung.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung", Feld `groesse`, Feld `migration`, Feld `vertragsbruch` |
 | [B-1100](B-1100-planer-zaehlt-karten-nicht-woerter.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Schätzung", Feld `groesse`, Feld `migration`, Feld `vertragsbruch` |
 | [B-1102](B-1102-aufgabe-ohne-neue-woerter-an-leerer-position.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung", Feld `groesse`, Feld `migration`, Feld `vertragsbruch` |
 | [B-1150](B-1150-turm-missionstest-faellt-datumsabhaengig.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung", Feld `groesse`, Feld `migration`, Feld `vertragsbruch` |
@@ -1475,7 +1481,7 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1240](B-1240-gestrichen-von-dir-bei-mehreren-betreuern.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung", Feld `groesse` |
 | [B-1246](B-1246-turmspiel-offene-schreibrunde-fortsetzen.md) | `verworfen` | Abschnitt „Verlauf" |
 | [B-1260](B-1260-taeglicher-hausaufgaben-import-aus-webuntis.md) | `abgenommen` | Abschnitt „Schätzung" |
-| [B-1300](B-1300-begruendung-in-kindersprache.md) | `idee` | Abschnitt „Verlauf" |
+| [B-1300](B-1300-begruendung-in-kindersprache.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung", Feld `groesse`, Feld `wo`, Feld `migration`, Feld `vertragsbruch`, Abschnitt „Verlauf" |
 | [B-1321](B-1321-foto-abgabe-anfragegrenze-und-parallele-abgabe.md) | `abgenommen` | Abschnitt „User Story" |
 | [B-1322](B-1322-hausaufgaben-frontend-review-funde.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-1323](B-1323-hausaufgaben-frontend-feinschliff.md) | `abgenommen` | Abschnitt „User Story" |
@@ -1520,7 +1526,7 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1540](B-1540-lueckentext-uebersetzung-als-bezahlter-tipp.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-1546](B-1546-creator-sammelsicht-offener-rueckmeldungen.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung" |
 | [B-1547](B-1547-hausaufgabenkarte-zwei-faelligkeiten.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung" |
-| [B-1550](B-1550-nicht-jede-uebung-gibt-muenzen.md) | `idee` | `art` ist kein bekannter Wert |
+| [B-1550](B-1550-nicht-jede-uebung-gibt-muenzen.md) | `verworfen` | `art` ist kein bekannter Wert |
 | [B-1552](B-1552-ki-creator-rechenaufgaben-mit-rechenweg.md) | `abgenommen` | Abschnitt „Schätzung" |
 | [B-1560](B-1560-rechenweg-muenzen-am-einfuehrungstag.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung" |
 | [B-1561](B-1561-hilfe-leiter-fuer-jede-aufgabe.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung", Feld `groesse`, Feld `migration`, Feld `vertragsbruch` |
@@ -1557,7 +1563,7 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1721](B-1721-katex-tests-wackeln-unter-last.md) | `abgenommen` | Abschnitt „User Story" |
 | [B-1731](B-1731-aendern-einer-gerade-geloeschten-zeile.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Schätzung" |
 | [B-1733](B-1733-verweise-auf-uebung-und-fach-ausserhalb-der-sperre.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Schätzung" |
-| [B-1740](B-1740-lesefehler-arcade-uebersetzt.md) | `idee` | `unverifiziert: true` |
+| [B-1740](B-1740-lesefehler-arcade-uebersetzt.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung", Feld `groesse` |
 | [B-1742](B-1742-loeschen-waehrend-zuweisen-gibt-500.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Schätzung" |
 | [B-1760](B-1760-lehrer-klasse-beitritt-auth-wand.md) | `abgenommen` | Abschnitt „Schätzung", Feld `groesse`, Feld `wo`, Feld `migration`, Feld `vertragsbruch` |
 | [B-1772](B-1772-tagesstufen-buchen-erst-an-der-naechsten-truhe.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung", Feld `groesse`, `art` ist kein bekannter Wert |
@@ -1572,12 +1578,12 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1793](B-1793-detailkarte-klassenarbeit-zwei-speichern.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Schätzung", Feld `groesse`, Feld `migration`, Feld `vertragsbruch` |
 | [B-180](B-180-zusicherung-haengt-an-scheduling-statt-am-gate.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-1800](B-1800-stumme-lesefehler-im-vater-web.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung", Feld `groesse` |
-| [B-1801](B-1801-gescheitertes-nachladen-nimmt-formulare-mit.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung", Feld `groesse` |
+| [B-1801](B-1801-gescheitertes-nachladen-nimmt-formulare-mit.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung", Feld `groesse` |
 | [B-1814](B-1814-turmspiel-export-smoke-haengt-an-adb.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Schätzung" |
 | [B-1815](B-1815-turmspiel-schilder-layout-kosten-und-blinder-fleck.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Schätzung" |
 | [B-1816](B-1816-turmspiel-zeitpruefungen-im-smoke-rot-unter-last.md) | `abgenommen` | Abschnitt „User Story" |
 | [B-182](B-182-reichweite-nur-am-patch-festgenagelt.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
-| [B-1841](B-1841-web-push-erinnerung.md) | `gegrillt` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien" |
+| [B-1841](B-1841-web-push-erinnerung.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung", Feld `groesse`, Feld `migration`, Feld `vertragsbruch` |
 | [B-1851](B-1851-keine-einschaetzung-doppelt-auf-der-karte.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-1860](B-1860-vorbereitungsauswahl-zeigt-gebundene-arbeit.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-1861](B-1861-gebundene-position-ueberlebt-fenster-null.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung", Feld `groesse` |
@@ -1591,6 +1597,7 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-200](B-200-drei-stumme-erfolgspfade.md) | `abgenommen` | Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung" |
 | [B-209](B-209-savednotice-raeumt-nie.md) | `abgenommen` | Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung" |
 | [B-210](B-210-dialog-haelt-zwei-wahrheiten-fuer-die-config.md) | `abgenommen` | Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung" |
+| [B-2100](B-2100-turmspiel-schilder-grenzen-gegen-gezeichnetes-messen.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung", Feld `groesse`, Feld `migration`, Feld `vertragsbruch` |
 | [B-212](B-212-fuenfter-meldungsplatz-in-lehrwerke.md) | `abgenommen` | Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung" |
 | [B-230](B-230-pin-hash-doppelt-gehalten.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Feld `groesse`, Feld `wo`, Feld `migration`, Feld `vertragsbruch` |
 | [B-2300](B-2300-vorab-uebung-in-der-tagesvorschau.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Schätzung" |
@@ -1624,22 +1631,24 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-307](B-307-create-mit-unbekannter-reihe-rohe-404.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-308](B-308-agent-fehlbedienung-plan-exam-profiles.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-309](B-309-leerraum-auf-der-grenze-nur-mit-leerzeichen-belegt.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
-| [B-3100](B-3100-hausaufgabe-stoff-zuordnung.md) | `gegrillt` | Abschnitt „User Story", Abschnitt „Ist-Stand…" |
+| [B-3100](B-3100-hausaufgabe-stoff-zuordnung.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Schätzung" |
 | [B-3101](B-3101-stand-zum-soll-auswertung.md) | `gegrillt` | Abschnitt „User Story", Abschnitt „Ist-Stand…" |
 | [B-3102](B-3102-tagesziel-tempo-aus-rest-soll.md) | `gegrillt` | Abschnitt „User Story", Abschnitt „Ist-Stand…" |
 | [B-313](B-313-agent-unbekannter-typ-je-teil-statt-fehlbedienung.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Schätzung" |
 | [B-315](B-315-arcade-buchungsart-und-facette-ohne-abgleich.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-316](B-316-plural-schluessel-aus-b-304-ohne-fall.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-3200](B-3200-aufwaermlauf-ohne-muenzen.md) | `idee` | `unverifiziert: true` |
-| [B-3201](B-3201-stufe-im-bearbeiten-formular-waehlen.md) | `idee` | `unverifiziert: true` |
-| [B-3202](B-3202-klausur-scan-ablage-server.md) | `ausformuliert` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien" |
-| [B-3203](B-3203-klausur-fehler-erfassen-und-anzeigen.md) | `ausformuliert` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien" |
-| [B-3204](B-3204-web-push-server-abo-und-versand.md) | `ausformuliert` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien" |
-| [B-3205](B-3205-web-push-service-worker-und-abo-knopf.md) | `ausformuliert` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien" |
-| [B-3300](B-3300-lehrer-konto-oberflaeche-klasse.md) | `idee` | `unverifiziert: true` |
+| [B-3201](B-3201-stufe-im-bearbeiten-formular-waehlen.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
+| [B-3202](B-3202-klausur-scan-ablage-server.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
+| [B-3203](B-3203-klausur-fehler-erfassen-und-anzeigen.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
+| [B-3204](B-3204-web-push-server-abo-und-versand.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung" |
+| [B-3205](B-3205-web-push-service-worker-und-abo-knopf.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung" |
+| [B-3300](B-3300-lehrer-konto-oberflaeche-klasse.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung", Feld `groesse` |
 | [B-337](B-337-reuse-folgt-veraltetem-schluessel.md) | `abgenommen` | Abschnitt „User Story" |
 | [B-338](B-338-doppeltes-wort-schreibweise-ungetestet.md) | `abgenommen` | Abschnitt „User Story" |
 | [B-358](B-358-beispielkatalog-proben-restkanten.md) | `abgenommen` | Abschnitt „Ist-Stand…" |
+| [B-3600](B-3600-info-modus-umgeht-das-frei-gate.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung", Feld `migration`, Feld `vertragsbruch` |
+| [B-3601](B-3601-frei-modus-testluecken.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung", Feld `migration`, Feld `vertragsbruch` |
 | [B-3602](B-3602-turmspiel-eigenes-turmmenue.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung" |
 | [B-369](B-369-lesefehler-in-ternaer-form.md) | `abgenommen` | Abschnitt „User Story" |
 | [B-370](B-370-zwei-behauptungen-aus-lauf-r-teil-2.md) | `abgenommen` | Abschnitt „Ist-Stand…" |
@@ -1655,6 +1664,7 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-398](B-398-pflichtfelder-die-optional-gemeint-sind.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Schätzung" |
 | [B-399](B-399-b398-mutantenzeile-ungemessen-und-falsch.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-400](B-400-uebersetzung-sprachpaar-rueckweg-ungetestet.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Schätzung" |
+| [B-4000](B-4000-klausurfehler-ins-briefing-des-lehrer-agenten.md) | `idee` | `unverifiziert: true` |
 | [B-401](B-401-fach-leeren-laesst-uebungen-ohne-fach.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Schätzung" |
 | [B-402](B-402-b291-mutantenzeilen-veraltet.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-403](B-403-reihe-fachwechsel-meldung-ohne-deutschen-text.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Schätzung" |
@@ -1742,9 +1752,9 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-664](B-664-diktat-und-einfuegen-beim-vokabeltippen-erkennen.md) | `abgenommen` | Abschnitt „Entscheidungen", Abschnitt „Schätzung", Feld `groesse`, Feld `migration`, Feld `vertragsbruch` |
 | [B-684](B-684-korrigierte-klausur-einscannen.md) | `gegrillt` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien" |
 | [B-686](B-686-direkt-starten-ohne-kenn-ich-frage.md) | `abgenommen` | Abschnitt „Schätzung" |
-| [B-773](B-773-dad-sequenz-vortag-verfehlt.md) | `idee` | Abschnitt „Verlauf" |
+| [B-773](B-773-dad-sequenz-vortag-verfehlt.md) | `in-arbeit` | Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung", Feld `groesse`, Feld `migration`, Feld `vertragsbruch` |
 | [B-778](B-778-bonus-fokus-ergebnis-und-aufdecken.md) | `abgenommen` | Abschnitt „Ist-Stand…", Abschnitt „Schätzung" |
-| [B-781](B-781-lernzeit-anzeige-mit-aktivitaetsnachweis.md) | `geschaetzt` | Abschnitt „User Story" |
+| [B-781](B-781-lernzeit-anzeige-mit-aktivitaetsnachweis.md) | `in-arbeit` | Abschnitt „User Story" |
 | [B-783](B-783-verlaengerter-plan-holt-abgelaufene-tage-zurueck.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…" |
 | [B-784](B-784-tippfehler-im-ueben-bei-theodor.md) | `verworfen` | Abschnitt „Verlauf" |
 | [B-785](B-785-aufwaermhinweis-verspricht-mehr-ab-der-auswahl.md) | `abgenommen` | Abschnitt „Ist-Stand…", Abschnitt „Schätzung" |
@@ -1771,7 +1781,7 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-992](B-992-buchstabensalat-legt-platzhalter.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung", Feld `groesse`, Feld `migration`, Feld `vertragsbruch` |
 
 <details>
-<summary>Verworfen (106)</summary>
+<summary>Verworfen (108)</summary>
 
 | Id | Story | Grund |
 | --- | --- | --- |
@@ -1800,6 +1810,7 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-1545](B-1545-klassenarbeitstag-ohne-planer.md) | Am Tag der Klassenarbeit steht das Fach der Arbeit nicht vorn, solange der Planer aus ist | entschieden 2026-12-14: der scharfe Planer ist die Antwort, kein zweiter Mechanismus ohne Planer |
 | [B-1548](B-1548-mathe-pflicht-blockiert-tagesabschluss.md) | Eine Mathe-Pflicht lässt sich nicht erfüllen – Friedrich kommt nicht zur Kür | geteilt beim Schätzen: Rechenweg in Spiel und Editor (B-1551), KI-Creator erzeugt Rechenaufgaben (B-1552) → [B-1551, B-1552] |
 | [B-1549](B-1549-aktive-lernzeit-timer-mit-mindestzeit.md) | Aktive Lernzeit als Timer sichtbar machen – und das Tempo daneben, damit niemand Zeit absitzt | zusammengelegt mit B-781 (derselbe Bedarf; Tempo, Vater-Sicht und ein Wert für Kind und Vater sind dort Entscheidungen 4–5) → [B-781] |
+| [B-1550](B-1550-nicht-jede-uebung-gibt-muenzen.md) | Nicht für alle Übungen gibt es Münzen | Beantwortet (Entscheidung nach Empfehlung, 2026-12-14): die Lücken sind gewollt, siehe Entscheidungen; Vorhersage in der Oberfläche als Idee B-4200. |
 | [B-1553](B-1553-soll-stand-aus-hausaufgaben-und-unterrichtsstoff.md) | Der Stand zum Soll: die 100-%-Basis aus dem Unterrichtsstoff ermitteln, den die Hausaufgaben verraten | geteilt → [B-3100, B-3101, B-3102] |
 | [B-1625](B-1625-turmspiel-knoepfe-ragen-in-die-linke-haelfte.md) | Turmspiel: Auf breiten Handys ragen „geben“, „Verbessern“ und die Wortauswahl in die linke Hälfte | Entscheidung nach Empfehlung (Autonomer Modus 2026-12-14): so lassen. Der Laufstick nimmt seit dem Review-Fix in Sprint 203 keinen Finger, der auf einem Knopf landet; die Knopf-Lage ist die Entscheidung des Vaters aus B-1620. Wiederöffnen, falls die Handy-Runde einen echten Fehlgriff zeigt. |
 | [B-1638](B-1638-tageslast-waechst-waehrend-die-kinder-aussteigen.md) | Die Tageslast wächst, während die Kinder aussteigen | beantwortet: Vater-Entscheidung 2026-12-11 (Altlasten beenden + Regel) → Skript tageslast-2026-12-11 und B-1694 |
@@ -1847,6 +1858,7 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-595](B-595-rang-der-nie-sinkt.md) | Ein Rang, der nie sinkt – getrennt vom ausgebbaren Guthaben | ersetzt durch die Notenstufe je Fach (B-682), Entscheidung des Vaters 2026-11-19: der Rang darf sinken, die echte Klausur verifiziert ihn → [B-682] |
 | [B-615](B-615-tagesmission-faechermix-nach-staerke-und-stundenplan.md) | Die Tagesmission mischt die Fächer – gewichtet nach Stärke und Stundenplan | geteilt – Entscheidung 1 (Dreiteilung) beim Schätzen am 2026-11-17 eingelöst: Teil (a) Inhalt, Teil (c) Stundenplan-Pflicht in Backend und Frontend (als Ganzes XL), Teil (b) war schon nach B-616 und von dort nach B-618/B-619 gegangen. Entscheidungen und AKs leben in den Teil-Stories weiter → [B-620, B-621, B-622, B-618, B-619] |
 | [B-616](B-616-faecher-gewichtung-in-prozent.md) | Die Fächer eines Kindes werden prozentual gewichtet und verschieben sich mit dem Lernstand | geteilt – am Code gemessen XL (zwei Tabellen mit Migration, Verteilung an fünf Dosis-Stellen, 0-%-Pflichtregel, Endpunkte, Regler im Vater-Web, Anzeige in der Sohn-App); Schnitt vom Vater am 2026-11-17 gewählt: Backend zuerst, dann Frontend. Entscheidungen und AKs leben in den Teil-Stories weiter → [B-618, B-619] |
+| [B-617](B-617-verteilung-aus-dem-lernstand-vorschlagen.md) | Pugling schlägt die Verteilung der Fächer aus dem Lernstand vor | Voraussetzung B-618/B-616 verworfen (gegenstandslos durch Tagesplaner und Stundenplan) |
 | [B-618](B-618-faecher-verteilung-backend.md) | Die Fächer eines Kindes teilen ein Tagesbudget neuer Wörter in Prozent (Backend) | gegenstandslos durch Tagesplaner (B-730..B-739) und Stundenplan (B-1445..B-1449) |
 | [B-619](B-619-faecher-verteilung-vater-web-und-sohn-app.md) | Der Vater stellt die Fächer-Verteilung mit Reglern ein, und der Sohn sieht sie | gegenstandslos durch Tagesplaner (B-730..B-739) und Stundenplan (B-1445..B-1449) |
 | [B-621](B-621-stundenplan-pflicht-backend.md) | Der Stundenplan erzeugt eine Pflicht: Taktung „Stundenplan“ und Obergrenze je Tag (Backend) | gegenstandslos durch Tagesplaner (B-730..B-739) und Stundenplan (B-1445..B-1449) |
