@@ -166,12 +166,11 @@ public class PlanPositionCrudTests(PuglingWebAppFactory factory) : IClassFixture
         JsonAssert.True(created, "useLeitner");
         JsonAssert.True(created, "requireTypedTest");
 
-        var child = await TestApi.ChildAsync(_factory);
         var baseUrl = TestApi.PracticeBase(planId, positionId);
-        var session = await (await child.PostAsJsonAsync(baseUrl, new { mode = "Info" })).Content.ReadFromJsonAsync<JsonElement>();
+        var session = await (await father.PostAsJsonAsync(baseUrl, new { mode = "Info" })).Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal(2, session.GetProperty("total").GetInt32());
 
-        var cards = await child.GetFromJsonAsync<JsonElement>($"{baseUrl}/{session.GetProperty("id").GetInt32()}/cards");
+        var cards = await father.GetFromJsonAsync<JsonElement>($"{baseUrl}/{session.GetProperty("id").GetInt32()}/cards");
         Assert.Equal(new[] { 0, 1 }, cards.EnumerateArray().Select(card => card.GetProperty("itemIndex").GetInt32()).ToArray());
 
         var patched = await (await father.PatchAsJsonAsync($"/api/v1/supervisor/study-plans/{planId}/positions/{positionId}", new

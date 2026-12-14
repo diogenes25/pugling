@@ -185,10 +185,11 @@ public class ErstbegegnungTests(PuglingWebAppFactory factory) : IClassFixture<Pu
     [Fact]
     public async Task InfoModus_KenntKeineEinfuehrung()
     {
-        var (child, planId, positionId) = await SetupAsync(TestStage.FreeText, introduced: false);
-        var sessionId = await StartAsync(child, planId, positionId, mode: "Info");
+        var (_, planId, positionId) = await SetupAsync(TestStage.FreeText, introduced: false);
+        var supervisor = await TestApi.AdultAsync(factory); // B-3600: Info is the supervisor's preview
+        var sessionId = await StartAsync(supervisor, planId, positionId, mode: "Info");
 
-        Assert.All(await CardsAsync(child, planId, positionId, sessionId), c => JsonAssert.False(c, "introduction"));
+        Assert.All(await CardsAsync(supervisor, planId, positionId, sessionId), c => JsonAssert.False(c, "introduction"));
     }
 
     // A type without a display stage has no way to show a card ungraded - it plays at the day's stage as before.

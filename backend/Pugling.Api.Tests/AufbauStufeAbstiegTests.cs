@@ -92,10 +92,10 @@ public class AufbauStufeAbstiegTests(BerlinWebAppFactory factory) : IClassFixtur
 
     private async Task<string> PlayedPromptAsync(Path p)
     {
-        var started = await p.Child.PostAsJsonAsync(TestApi.PracticeBase(p.PlanId, p.PositionId), new { mode = "Info" });
+        var started = await p.Father.PostAsJsonAsync(TestApi.PracticeBase(p.PlanId, p.PositionId), new { mode = "Info" });
         Assert.True(started.IsSuccessStatusCode, await started.Content.ReadAsStringAsync());
         var sessionId = await TestApi.IdAsync(started);
-        var next = await p.Child.GetFromJsonAsync<JsonElement>(
+        var next = await p.Father.GetFromJsonAsync<JsonElement>(
             $"{TestApi.PracticeBase(p.PlanId, p.PositionId)}/{sessionId}/next");
         return next.GetProperty("card").GetProperty("prompt").GetString()!;
     }

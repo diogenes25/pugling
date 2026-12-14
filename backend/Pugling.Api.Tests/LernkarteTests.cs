@@ -50,7 +50,7 @@ public class LernkarteTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
     private static string Base(Setup s) => TestApi.PracticeBase(s.PlanId, s.PositionId);
 
     private static async Task<int> StartAsync(Setup s, string mode = "Lern") =>
-        await TestApi.IdAsync(await s.Child.PostAsJsonAsync(Base(s), new { mode }));
+        await TestApi.IdAsync(await (mode == "Info" ? s.Father : s.Child).PostAsJsonAsync(Base(s), new { mode }));
 
     private static async Task<JsonElement> NextAsync(Setup s, int sessionId) =>
         (await s.Child.GetFromJsonAsync<JsonElement>($"{Base(s)}/{sessionId}/next")).GetProperty("card");
@@ -315,7 +315,7 @@ public class LernkarteTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
         });
 
         var learn = await NextAsync(s, await StartAsync(s));
-        var info = (await s.Child.GetFromJsonAsync<List<JsonElement>>($"{Base(s)}/{await StartAsync(s, "Info")}/cards"))![0];
+        var info = (await s.Father.GetFromJsonAsync<List<JsonElement>>($"{Base(s)}/{await StartAsync(s, "Info")}/cards"))![0];
 
         Assert.Equal((int)TestStage.LearnCard, learn.GetProperty("stage").GetInt32());
         Assert.Equal((int)TestStage.ShowBoth, info.GetProperty("stage").GetInt32());

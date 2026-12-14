@@ -44,11 +44,11 @@ public class ExerciseChoicesTests(PuglingWebAppFactory factory) : IClassFixture<
             new { title = TestApi.UniqueName("Auswahl-Übung"), orderIndex = 1, rewardPoints = 5, config }));
     }
 
-    private static async Task<JsonElement> CardsAsync(HttpClient child, int planId, int positionId)
+    private static async Task<JsonElement> CardsAsync(HttpClient supervisor, int planId, int positionId)
     {
         var baseUrl = TestApi.PracticeBase(planId, positionId);
-        var sessionId = await TestApi.IdAsync(await child.PostAsJsonAsync(baseUrl, new { mode = "Info" }));
-        return await child.GetFromJsonAsync<JsonElement>($"{baseUrl}/{sessionId}/cards");
+        var sessionId = await TestApi.IdAsync(await supervisor.PostAsJsonAsync(baseUrl, new { mode = "Info" }));
+        return await supervisor.GetFromJsonAsync<JsonElement>($"{baseUrl}/{sessionId}/cards");
     }
 
     private async Task<JsonElement> PlayAsync(string route, object config, int stage)
@@ -57,7 +57,7 @@ public class ExerciseChoicesTests(PuglingWebAppFactory factory) : IClassFixture<
         var exerciseId = await CreateAsync(father, route, config);
         var (planId, positionId) = TestApi.SeedLeitnerPosition(_factory, exerciseId, stage);
         var child = await TestApi.ChildAsync(_factory);
-        return await CardsAsync(child, planId, positionId);
+        return await CardsAsync(father, planId, positionId);
     }
 
     private static string[] ChoicesOf(JsonElement card) =>

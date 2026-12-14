@@ -100,6 +100,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
     [HttpPost]
     [AdmitsImpersonation]
     [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<SessionResponse>> Start(int planId, int positionId, StartPracticeDto dto, CancellationToken ct = default)
@@ -107,6 +108,10 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         var pos = await GetPosition(planId, positionId, ct);
         if (pos is null) return NotFound();
         var today = learningDay.Today;
+        // B-3600: an undefined numeric mode would fall into the non-learn branch; Info shows every solution of the pool at any time
+        // (including never-introduced cards), so it is the supervisor's preview only - the child plays Lern, or Frei once the round is done.
+        if (!Enum.IsDefined(dto.Mode)) return this.ProblemWithCode(ApiErrors.ValidationError, "Unknown play mode.");
+        if (dto.Mode == PlayMode.Info && User.IsStudent()) return Forbid();
         if (dto.Day is { } d && d != today && !User.IsSupervisor())
             return Forbid(); // catching up on other days is for the supervisor only (anti-cheat).
         // Anti-cheat: the child may only play its active, running plan - no cherry-picking easy or expired

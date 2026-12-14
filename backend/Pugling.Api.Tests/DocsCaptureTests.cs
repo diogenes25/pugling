@@ -697,15 +697,19 @@ public class DocsCaptureTests(PuglingWebAppFactory factory) : IClassFixture<Pugl
             $"/api/v1/student/study-plans/{planId}/positions/{positionId}/practice-sessions/{sessionId}/review",
             new { itemIndex = 0, givenAnswer = "hallo" }, HttpStatusCode.OK);
 
-        // Info mode (free practice): all cards at once, but /review writes no feedback (204).
-        var infoSession = await Capture(child, g, "Übungssitzung starten (Info-Modus, freies Üben)", HttpMethod.Post,
+        // Info mode (B-3600: the supervisor's preview only): all cards at once, but /review writes no feedback (204).
+        var infoSession = await Capture(father, g, "Übungssitzung starten (Info-Modus, freies Üben)", HttpMethod.Post,
             $"/api/v1/student/study-plans/{planId}/positions/{positionId}/practice-sessions", new { mode = "Info" }, HttpStatusCode.Created);
         var infoSessionId = infoSession.GetProperty("id").GetInt32();
-        await Capture(child, g, "Karten am Stück (Info-Modus/Offline-Batch)", HttpMethod.Get,
+        await Capture(father, g, "Karten am Stück (Info-Modus/Offline-Batch)", HttpMethod.Get,
             $"/api/v1/student/study-plans/{planId}/positions/{positionId}/practice-sessions/{infoSessionId}/cards", null, HttpStatusCode.OK);
-        await Capture(child, g, "Review im Info-Modus (kein Feedback → 204)", HttpMethod.Post,
+        await Capture(father, g, "Review im Info-Modus (kein Feedback → 204)", HttpMethod.Post,
             $"/api/v1/student/study-plans/{planId}/positions/{positionId}/practice-sessions/{infoSessionId}/review",
             new { itemIndex = 0, givenAnswer = "hallo" }, HttpStatusCode.NoContent);
+
+        await Capture(child, g, "Info-Modus ist nur für den Vater (B-3600)", HttpMethod.Post,
+            $"/api/v1/student/study-plans/{planId}/positions/{positionId}/practice-sessions", new { mode = "Info" },
+            HttpStatusCode.Forbidden, ApiErrors.Forbidden.Code);
 
         // The final test = a class test (strictly server-driven): start (metadata only), fetch a question,
         // answer it (without correctness), submit (grade), submit again (→ test_already_submitted).

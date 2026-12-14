@@ -31,11 +31,11 @@ public class ContentExercisePlayTests(PuglingWebAppFactory factory) : IClassFixt
             new { title = TestApi.UniqueName("Inhalts-Übung"), orderIndex = 1, rewardPoints = 5, config }));
     }
 
-    private static async Task<JsonElement> CardsAsync(HttpClient child, int planId, int positionId)
+    private static async Task<JsonElement> CardsAsync(HttpClient supervisor, int planId, int positionId)
     {
         var baseUrl = TestApi.PracticeBase(planId, positionId);
-        var sessionId = await TestApi.IdAsync(await child.PostAsJsonAsync(baseUrl, new { mode = "Info" }));
-        return await child.GetFromJsonAsync<JsonElement>($"{baseUrl}/{sessionId}/cards");
+        var sessionId = await TestApi.IdAsync(await supervisor.PostAsJsonAsync(baseUrl, new { mode = "Info" }));
+        return await supervisor.GetFromJsonAsync<JsonElement>($"{baseUrl}/{sessionId}/cards");
     }
 
     private async Task<JsonElement> PlayAsync(string route, object config)
@@ -44,7 +44,7 @@ public class ContentExercisePlayTests(PuglingWebAppFactory factory) : IClassFixt
         var exerciseId = await CreateAsync(father, route, config);
         var (planId, positionId) = TestApi.SeedLeitnerPosition(_factory, exerciseId, (int)TestStage.FreeText);
         var child = await TestApi.ChildAsync(_factory);
-        return await CardsAsync(child, planId, positionId);
+        return await CardsAsync(father, planId, positionId);
     }
 
     // ---- Reading: the text belongs on the card, not in the question ----
@@ -125,7 +125,7 @@ public class ContentExercisePlayTests(PuglingWebAppFactory factory) : IClassFixt
         var child = await TestApi.ChildAsync(_factory);
 
         var (audioPlan, audioPos) = TestApi.SeedLeitnerPosition(_factory, exerciseId, (int)TestStage.Audio);
-        var listening = (await CardsAsync(child, audioPlan, audioPos)).EnumerateArray().Single();
+        var listening = (await CardsAsync(father, audioPlan, audioPos)).EnumerateArray().Single();
         // Hearing AND reading the word would make "listen, then type" a reading task. The server decides
         // that, not the renderer - a frontend that hides the prompt itself is an anti-cheat rule in the
         // wrong place.
@@ -133,7 +133,7 @@ public class ContentExercisePlayTests(PuglingWebAppFactory factory) : IClassFixt
         JsonAssert.Null(listening, "prompt");
 
         var (typePlan, typePos) = TestApi.SeedLeitnerPosition(_factory, exerciseId, (int)TestStage.FreeText);
-        var typing = (await CardsAsync(child, typePlan, typePos)).EnumerateArray().Single();
+        var typing = (await CardsAsync(father, typePlan, typePos)).EnumerateArray().Single();
         JsonAssert.NotNull(typing, "prompt");
     }
 
@@ -151,7 +151,7 @@ public class ContentExercisePlayTests(PuglingWebAppFactory factory) : IClassFixt
         var (planId, positionId) = TestApi.SeedLeitnerPosition(_factory, exerciseId, (int)TestStage.Audio);
         var child = await TestApi.ChildAsync(_factory);
 
-        var card = (await CardsAsync(child, planId, positionId)).EnumerateArray().Single();
+        var card = (await CardsAsync(father, planId, positionId)).EnumerateArray().Single();
 
         JsonAssert.Null(card, "audioUrl");
         Assert.Equal("still", card.GetProperty("prompt").GetString());
@@ -177,7 +177,7 @@ public class ContentExercisePlayTests(PuglingWebAppFactory factory) : IClassFixt
         var (planId, positionId) = TestApi.SeedLeitnerPosition(_factory, exerciseId, (int)TestStage.Audio);
         var child = await TestApi.ChildAsync(_factory);
 
-        var card = (await CardsAsync(child, planId, positionId)).EnumerateArray().Single();
+        var card = (await CardsAsync(father, planId, positionId)).EnumerateArray().Single();
 
         JsonAssert.NotNull(card, "prompt");
     }

@@ -56,10 +56,10 @@ public class ClozeDecodingTests(PuglingWebAppFactory factory) : IClassFixture<Pu
     private async Task<JsonElement> CardsAsync(int exerciseId, ClozeStage stage)
     {
         var (planId, positionId) = TestApi.SeedLeitnerPosition(_factory, exerciseId, (int)stage);
-        var child = await TestApi.ChildAsync(_factory);
+        var supervisor = await TestApi.AdultAsync(_factory); // B-3600: Info is the supervisor's preview, not the child's
         var baseUrl = TestApi.PracticeBase(planId, positionId);
-        var sessionId = await TestApi.IdAsync(await child.PostAsJsonAsync(baseUrl, new { mode = "Info" }));
-        return await child.GetFromJsonAsync<JsonElement>($"{baseUrl}/{sessionId}/cards");
+        var sessionId = await TestApi.IdAsync(await supervisor.PostAsJsonAsync(baseUrl, new { mode = "Info" }));
+        return await supervisor.GetFromJsonAsync<JsonElement>($"{baseUrl}/{sessionId}/cards");
     }
 
     private static List<(string Word, string? Gloss, int? VocabularyId)> Decoding(JsonElement card) =>

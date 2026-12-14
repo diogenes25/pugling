@@ -121,6 +121,7 @@ public class DailyEvaluationService(PuglingDbContext db, PositionProgressService
             .Where(d => db.ReviewEvents.Any(r => r.PracticeSession!.StudyPlan!.ChildId == childId && r.PracticeSession.Day == d.Day
                 && r.At > d.CreatedAt))
             .Select(d => d.Day).ToListAsync(ct);
+        // B-3601: a free-practice round (B-821) counts here too - it only triggers a re-read of the day, it books nothing.
         var byRound = await stored
             .Where(d => db.PracticeSessions.Any(s => s.StudyPlan!.ChildId == childId && s.Day == d.Day
                 && (s.StartedAt > d.CreatedAt || s.EndedAt > d.CreatedAt)))

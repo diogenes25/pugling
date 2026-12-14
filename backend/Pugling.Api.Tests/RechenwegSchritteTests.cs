@@ -51,7 +51,7 @@ public class RechenwegSchritteTests(PuglingWebAppFactory factory) : IClassFixtur
             }));
         var (planId, positionId) = TestApi.SeedLeitnerPosition(factory, exerciseId, (int)TestStage.FreeText,
             useLeitner: true, introduced: true);
-        var child = await TestApi.ChildAsync(factory);
+        var child = mode == "Info" ? father : await TestApi.ChildAsync(factory); // B-3600: Info is the supervisor's preview
         var sessionId = (await (await child.PostAsJsonAsync(TestApi.PracticeBase(planId, positionId), new { mode }))
             .Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
         return new Round(child, planId, positionId, sessionId);

@@ -388,7 +388,7 @@ Response — `HTTP 200`:
 
 `POST /api/v1/student/study-plans/4/positions/18/practice-sessions`
 
-Rolle: **child** — `Authorization: Bearer <child-token>`
+Rolle: **father** — `Authorization: Bearer <father-token>`
 
 Request:
 
@@ -424,7 +424,7 @@ Response — `HTTP 201`:
 
 `GET /api/v1/student/study-plans/4/positions/18/practice-sessions/2/cards`
 
-Rolle: **child** — `Authorization: Bearer <child-token>`
+Rolle: **father** — `Authorization: Bearer <father-token>`
 
 Response — `HTTP 200`:
 
@@ -502,7 +502,7 @@ Response — `HTTP 200`:
 
 `POST /api/v1/student/study-plans/4/positions/18/practice-sessions/2/review`
 
-Rolle: **child** — `Authorization: Bearer <child-token>`
+Rolle: **father** — `Authorization: Bearer <father-token>`
 
 Request:
 
@@ -517,6 +517,32 @@ Response — `HTTP 204`:
 
 ```json
 (kein Inhalt)
+```
+
+### Info-Modus ist nur für den Vater (B-3600) — Fehlerfall
+
+`POST /api/v1/student/study-plans/4/positions/18/practice-sessions`
+
+Rolle: **child** — `Authorization: Bearer <child-token>`
+
+Request:
+
+```json
+{
+  "mode": "Info"
+}
+```
+
+Response — `HTTP 403`:
+
+```json
+{
+  "type": "https://pugling.app/errors/forbidden",
+  "title": "Forbidden",
+  "status": 403,
+  "traceId": "<trace-id>",
+  "code": "forbidden"
+}
 ```
 
 ## Test starten (Klausur, ohne Aufgaben-Bulk)
