@@ -1,3 +1,4 @@
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Pugling.Api.Data;
@@ -140,9 +141,10 @@ public class ProbeService(PuglingDbContext db, ClassTestReadinessService readine
             {
                 await db.SaveChangesAsync(ct);
             }
-            catch (DbUpdateException)
+            catch (DbUpdateException e) when (e.InnerException is SqliteException { SqliteExtendedErrorCode: SqliteUniqueViolation })
             {
-                // A parallel start (double tap) won the filtered unique index: resume its round instead of failing.
+                // Only the filtered unique index: any other failure (a foreign key of a deleted exercise) is no double tap and must
+                // surface as the concurrency conflict, not be hidden behind a re-read. A parallel start (double tap) won the filtered unique index: resume its round instead of failing.
                 db.ChangeTracker.Clear();
                 run = await OpenRunAsync(classTestId, ct);
                 if (run is null) throw;
@@ -293,6 +295,8 @@ public class ProbeService(PuglingDbContext db, ClassTestReadinessService readine
     // can vanish mid-round (its exercise deleted) and leave a gap the cursor would stop at.
     private static ProbeCard? CurrentCard(ProbeRun run) =>
         run.Cards.Where(c => !c.Answered).OrderBy(c => c.Order).FirstOrDefault();
+
+    private const int SqliteUniqueViolation = 2067;
 
     private const string StaleDetail = "This mock exam round was started on an earlier day; start a new one.";
 

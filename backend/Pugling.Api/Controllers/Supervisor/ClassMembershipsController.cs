@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Pugling.Api.Auth;
 using Pugling.Api.Data;
@@ -24,6 +25,8 @@ namespace Pugling.Api.Controllers.Supervisor;
 public class ClassMembershipsController(PuglingDbContext db, TimeProvider time) : ControllerBase
 {
     private const int MaxAliasLength = 40;
+    private const int SqliteUniqueViolation = 2067;
+    private const int SqliteForeignKeyViolation = 787;
 
     /// <summary>The classes the child belongs to.</summary>
     [HttpGet]
@@ -78,10 +81,15 @@ public class ClassMembershipsController(PuglingDbContext db, TimeProvider time) 
         {
             await db.SaveChangesAsync(ct);
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException e) when (e.InnerException is SqliteException { SqliteExtendedErrorCode: SqliteUniqueViolation })
         {
             // Two simultaneous joins of the same child ran into the unique (class, child) index: the loser is a duplicate, not a fault.
             return this.ProblemWithCode(ApiErrors.AlreadyInClass, "The child already belongs to this class.");
+        }
+        catch (DbUpdateException e) when (e.InnerException is SqliteException { SqliteExtendedErrorCode: SqliteForeignKeyViolation })
+        {
+            // The teacher deleted the class between the lookup and the insert: it is gone, as if the code never existed.
+            return this.ProblemWithCode(ApiErrors.NotFound, "No class belongs to this code.");
         }
         return CreatedAtAction(nameof(List), new { childId },
             new ClassMembershipResponse(membership.Id, teacherClass.Id, teacherClass.Name, teacherClass.Teacher!.Name, alias, membership.JoinedAt));
