@@ -53,6 +53,16 @@ public record KlassenarbeitDetail(KlassenarbeitResponse Klassenarbeit, IReadOnly
 /// </summary>
 public record KlassenarbeitScanResponse(int Id, DateTime UploadedAt, DateTime ExpiresAt, int Width, int Height, DateTime? DeletedAt);
 
+/// <summary>
+/// One mistake the supervisor entered from the corrected class test (B-3203): free text, its kind, and optionally the catalog
+/// exercise (and card) it belongs to. <c>ExerciseTitle</c> is <c>null</c> without a link or after the exercise was deleted.
+/// </summary>
+public record KlassenarbeitFehlerResponse(int Id, string Text, KlassenarbeitFehlerArt Art, int? ExerciseId, string? ExerciseTitle,
+    int? ItemIndex, DateTime CreatedAt);
+
+/// <summary>Input for entering a mistake; <c>ItemIndex</c> (zero-based card) needs an <c>ExerciseId</c>.</summary>
+public record CreateKlassenarbeitFehlerDto(string Text, KlassenarbeitFehlerArt Art, int? ExerciseId = null, int? ItemIndex = null);
+
 /// <summary>Input for scheduling a class test (or recording one already written).</summary>
 public record CreateClassTestDto(int ChildId, string Title, string? Topic, int? SubjectId, DateOnly ScheduledDate,
     KlassenarbeitStatus? Status, decimal? Grade, string? GradeComment, List<int>? ExerciseIds, List<int>? TagIds,

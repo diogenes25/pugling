@@ -138,6 +138,7 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
     public DbSet<KlassenarbeitExercise> KlassenarbeitExercises => Set<KlassenarbeitExercise>();
     public DbSet<KlassenarbeitTag> KlassenarbeitTags => Set<KlassenarbeitTag>();
     public DbSet<KlassenarbeitScan> KlassenarbeitScans => Set<KlassenarbeitScan>();
+    public DbSet<KlassenarbeitFehler> KlassenarbeitFehlerListe => Set<KlassenarbeitFehler>();
     public DbSet<ProbeRun> ProbeRuns => Set<ProbeRun>();
     public DbSet<ProbeCard> ProbeCards => Set<ProbeCard>();
 
@@ -1241,6 +1242,15 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
         {
             e.HasOne(x => x.Klassenarbeit).WithMany().HasForeignKey(x => x.KlassenarbeitId).OnDelete(DeleteBehavior.Cascade);
             e.HasIndex(x => x.KlassenarbeitId);
+        });
+
+        // Mistakes entered from a corrected test (B-3203): gone with the test; a deleted exercise only loses the link.
+        modelBuilder.Entity<KlassenarbeitFehler>(e =>
+        {
+            e.HasOne(x => x.Klassenarbeit).WithMany().HasForeignKey(x => x.KlassenarbeitId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Exercise).WithMany().HasForeignKey(x => x.ExerciseId).OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(x => x.KlassenarbeitId);
+            e.Property(x => x.Art).HasConversion<string>();
         });
 
         // Class test <-> exercise: every exercise at most once per test.

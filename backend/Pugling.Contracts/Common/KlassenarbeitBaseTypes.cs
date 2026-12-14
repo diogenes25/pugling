@@ -19,3 +19,14 @@ public enum KlassenarbeitStatus
     /// <summary>Cancelled / called off.</summary>
     Cancelled = 2,
 }
+
+/// <summary>What kind of mistake the teacher marked in a corrected class test (B-3203).</summary>
+public enum KlassenarbeitFehlerArt
+{
+    /// <summary>Spelling, accents, grammar endings - the form was wrong.</summary>
+    Spelling = 0,
+    /// <summary>The content was wrong or missing.</summary>
+    Content = 1,
+    /// <summary>Anything else (task misread, ran out of time, …).</summary>
+    Other = 2,
+}

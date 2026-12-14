@@ -384,6 +384,18 @@ public sealed class SupervisorApi(HttpClient http)
     public Task DeleteClassTestScanAsync(int classTestId, int scanId, CancellationToken ct = default) =>
         Http.DeleteAsync($"{Root}/class-tests/{classTestId}/scans/{scanId}", ct);
 
+    /// <summary>The mistakes entered from a corrected class test, in entry order (B-3203).</summary>
+    public Task<IReadOnlyList<KlassenarbeitFehlerResponse>> ListClassTestErrorsAsync(int classTestId, int? take = null, CancellationToken ct = default) =>
+        Http.GetAsync<IReadOnlyList<KlassenarbeitFehlerResponse>>($"{Root}/class-tests/{classTestId}/errors" + PuglingHttp.Query(("take", take)), ct);
+
+    /// <summary>Enters one mistake of a corrected class test (B-3203).</summary>
+    public Task<KlassenarbeitFehlerResponse> AddClassTestErrorAsync(int classTestId, CreateKlassenarbeitFehlerDto dto, CancellationToken ct = default) =>
+        Http.PostAsync<KlassenarbeitFehlerResponse>($"{Root}/class-tests/{classTestId}/errors", dto, ct);
+
+    /// <summary>Removes a mistake.</summary>
+    public Task DeleteClassTestErrorAsync(int classTestId, int errorId, CancellationToken ct = default) =>
+        Http.DeleteAsync($"{Root}/class-tests/{classTestId}/errors/{errorId}", ct);
+
     /// <summary>Updates a class test (among other things, entering the grade afterward – the ungameable reality anchor).</summary>
     public Task<KlassenarbeitResponse> UpdateClassTestAsync(int classTestId, UpdateClassTestDto dto,
         CancellationToken ct = default) =>

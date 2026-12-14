@@ -218,3 +218,30 @@ public class KlassenarbeitScan
     /// <summary>When the file was deleted after the retention period, or <c>null</c> while it is there.</summary>
     public DateTime? DeletedAt { get; set; }
 }
+
+/// <summary>
+/// One mistake entered from the corrected class test (B-3203, B-684 decision 4): what the school really asked and where the
+/// child failed despite good practice figures. Free text first - the optional link to a catalog exercise and card only helps
+/// the teacher agent and survives the exercise's deletion as plain text.
+/// </summary>
+public class KlassenarbeitFehler
+{
+    public int Id { get; set; }
+
+    /// <summary>The class test; the mistake disappears with it.</summary>
+    public int KlassenarbeitId { get; set; }
+    public Klassenarbeit? Klassenarbeit { get; set; }
+
+    public string Text { get; set; } = "";
+
+    public KlassenarbeitFehlerArt Art { get; set; }
+
+    /// <summary>The catalog exercise the mistake belongs to, or <c>null</c>; a deleted exercise leaves the mistake without one (SetNull).</summary>
+    public int? ExerciseId { get; set; }
+    public Exercise? Exercise { get; set; }
+
+    /// <summary>Zero-based card of that exercise; only with <see cref="ExerciseId"/>.</summary>
+    public int? ItemIndex { get; set; }
+
+    public DateTime CreatedAt { get; set; }
+}
