@@ -50,6 +50,16 @@ const ARCADE_BIS_B1740 = new Set<string>([
   "./sohn/SohnWoerter.tsx: words",
 ]);
 
+/** B-1800: Stand der stummen Abfragen im Vater-Web (Ratsche, sinkt nur). Gemessen 2026-12-14 nach Teil 1: 43 → 40. */
+const STUMME_ABFRAGEN_STAND = 40;
+
+function stummeAbfragen(quellen: [string, string][]): string[] {
+  return quellen.flatMap(([datei, text]) =>
+    [...text.matchAll(/const\s+([A-Za-z_$][\w$]*)\s*=\s*useAsync\b/g)]
+      .filter((m) => !new RegExp(`\\b${m[1]}\\.error\\b|abfrage=\\{${m[1]}\\}`).test(text))
+      .map((m) => `${datei}: ${m[1]}`));
+}
+
 /** Die Funde einer Quelle: Zeile, Abfrage und Form (auch vom Selbsttest unten benutzt). */
 function funde(datei: string, text: string): string[] {
   const zeile = (index: number) => text.slice(0, index).split("\n").length;
@@ -69,6 +79,20 @@ describe("Ein gescheitertes Lesen bietet einen erneuten Versuch (B-183, B-369)",
   it("kein Lesefehler steht als nacktes Banner oder hinter dem Platzhalter", () => {
     expect(Object.keys(QUELLEN).length).toBeGreaterThan(50);
     expect(Object.entries(QUELLEN).flatMap(([d, t]) => funde(d, t))).toEqual([]);
+  });
+
+  /**
+   * B-1800, Ratsche: Abfragen des Vater-Webs, deren Ausfall nirgends gelesen wird (weder `x.error` noch `abfrage={x}`) – scheitert das
+   * Laden, steht eine leere Liste ohne Kasten. Der Stand darf nur sinken; wer eine Stelle versorgt, senkt die Zahl mit.
+   */
+  it("stumme Abfragen im Vater-Web: der Stand sinkt nur (B-1800)", () => {
+    expect(stummeAbfragen(Object.entries(QUELLEN).filter(([d]) => d.startsWith("./vater/")))).toHaveLength(STUMME_ABFRAGEN_STAND);
+  });
+
+  it("der Zähler erkennt eine stumme und eine versorgte Abfrage", () => {
+    const stumm = stummeAbfragen([["./vater/X.tsx", "const a = useAsync(() => f(), []);\nreturn <p>{a.data}</p>;"]]);
+    const mit = stummeAbfragen([["./vater/X.tsx", "const a = useAsync(() => f(), []);\n<LadenOderAusfall abfrage={a} was=\"x\" />"]]);
+    expect([stumm.length, mit.length]).toEqual([1, 0]);
   });
 
   // Jede Ausnahme muss noch treffen – sonst ist sie erledigt und gehört aus der Liste (Ratsche).

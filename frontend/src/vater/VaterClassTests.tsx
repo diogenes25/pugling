@@ -436,7 +436,9 @@ function ClassTestDetail({ id, subjectId, onChanged }:
             <input aria-label="Suche im Katalog" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Suche im Katalog…" style={{ maxWidth: 260 }} />
             <button type="submit" className="btn ghost inline-btn" style={{ width: "auto" }}>Suchen</button>
           </form>
-          {found.loading && found.data === null ? <div className="loading">Lade…</div> : found.data && (
+          {/* B-1800: scheitert die Suche, steht der Kasten samt „Erneut laden“ – eine leere Fläche läse der Vater als „nichts gefunden“. */}
+          <LadenOderAusfall abfrage={found} was="Die Übungen des Katalogs" schluessel={`${id}|${subjectId}`} />
+          {inhaltBereit(found) && found.data && (
             found.data.total === 0 ? <p className="muted">Keine passenden Übungen im Katalog.</p> : (
               <ul>
                 {found.data.items.map((e) => (
