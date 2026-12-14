@@ -279,6 +279,16 @@ func banner() -> String:
 	return _banner.text if _banner.modulate.a > 0.0 else ""
 
 
+## The small line under the banner's headline while the banner shows, "" otherwise.
+func banner_note() -> String:
+	return _banner_note.text if _banner.modulate.a > 0.0 else ""
+
+
+## The feedback line while it shows, "" otherwise: what [method say] put there, apart from what a banner says.
+func line() -> String:
+	return _feedback.text if _feedback.modulate.a > 0.0 else ""
+
+
 ## Whether a screen point lies on one of the buttons, so the aim stick leaves that touch to the button.
 func covers(point: Vector2) -> bool:
 	if _pause_menu.visible:

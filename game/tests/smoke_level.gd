@@ -27,6 +27,9 @@ var _spoken: Array[String] = []
 var _spawned: Array[Enemy] = []
 var _shots: Array[String] = []
 var _messages: Array[String] = []
+
+## Every line the feedback line showed, apart from the banner (which `_messages` mixes in through the screen's texts).
+var _lines: Array[String] = []
 var _blasts: int = 0
 var _pauses: Array[bool] = []
 var _min_book_gap: float = INF
@@ -63,6 +66,7 @@ func _ready() -> void:
 		await _play_to_goal(index)
 	await _waves()
 	await _banner_queue()
+	await _record_banner()
 	await _time_up()
 	await _run_closed()
 	await _castle_falls()
@@ -406,7 +410,8 @@ func _carry_two() -> void:
 	_note_feedback()
 	_check("Tragkraft: eigene Abschüsse (%d Punkte) heben sie auf 2, mit Banner" % killed,
 			hero.strength.words() == 2 and hero.strength.points == killed and killed >= 50 and await _banner_seen("Tragkraft 2!")
-			and not _messages.has("Tragkraft 2: du trägst jetzt 2 Wörter"))
+			and not _messages.has("Tragkraft 2: du trägst jetzt 2 Wörter")
+			and not _lines.has("Tragkraft 2!") and not _lines.has("Du kannst jetzt 2 Wörter tragen."))
 	var before := hero.strength.points
 	var tower_kill: Enemy = null
 	left = 30.0
@@ -757,6 +762,19 @@ func _store() -> void:
 	hero.carry(tokens[places])
 	await _frames(2)
 	_check_signs_apart("Lager voll, Wort in der Hand")
+	# A word lying where the carried one is drawn (its sign would land on the hero's pill): it must give way. Without
+	# this the carried words' block is never needed by any sign and the check above stays green if it is dropped.
+	var camera := _level.get("_camera") as Camera3D
+	var head := camera.unproject_position(hero.position + Vector3(0, 3.4, 0))
+	var ray_start := camera.project_ray_origin(head)
+	var ray := camera.project_ray_normal(head)
+	var sign_height := ray_start + ray * ((1.1 - ray_start.y) / ray.y)
+	var under_head := words.lay_down(tokens[places + 1], Vector2(sign_height.x, sign_height.z))
+	under_head.pos = Vector2(sign_height.x, sign_height.z)
+	under_head.node.position = Vector3(sign_height.x, 0.0, sign_height.z)
+	await _frames(2)
+	_check_signs_apart("Wort liegt unter der Hand-Anzeige")
+	words.take(under_head)
 	_check("Lager: ist es voll, heißt der Knopf wieder „ablegen“",
 			UiDriver.find_button(_level, "„lager%d“ ablegen" % places) != null)
 	_level.controls.drop_pressed.emit()
@@ -1124,15 +1142,42 @@ func _banner_queue() -> void:
 			order == (["QA eins", "QA zwei", "QA drei"] as Array[String]))
 	# An urgent banner (the record at the end of a level) replaces the one on the screen and drops the waiting ones.
 	_level.controls.announce("QA lang", "", Color.WHITE)
+	# The old banner has run for 2.5 of its 2.75 seconds when the urgent one replaces it: were its fade not stopped, it
+	# would end a moment later and report "gone" while the urgent one still shows, and the next banner would wipe it away.
+	await _seconds(2.5)
 	_level.controls.announce("QA wartet", "", Color.WHITE)
 	_level.controls.announce("QA dringend", "", Color.WHITE, true)
 	await _frames(2)
 	_check("Banner: ein dringendes ersetzt das laufende und die wartenden (%s)" % _level.controls.banner(),
 			_level.controls.banner() == "QA dringend" and not _banners.has("QA wartet"))
+	await _seconds(2.0)
+	_level.controls.announce("QA nachher", "", Color.WHITE)
+	_check("Banner: ein Banner danach wartet, bis das dringende ausgelaufen ist (%s)" % _level.controls.banner(),
+			_level.controls.banner() == "QA dringend")
+	await _seconds(5.0)
+	_check("Banner: das dringende lässt die wartenden nicht nachkommen, das spätere kommt (%s)" % ", ".join(_banners),
+			not _banners.has("QA wartet") and _banners.has("QA nachher"))
 	_level.toggle_pause()
 	await _frames(2)
 	UiDriver.press(_level, "Aufhören")
 	await _until_finished()
+	await _stop()
+
+
+## The record's banner shows although another banner still runs when the run ends (B-1812): it replaces it instead of
+## waiting behind it, because the result screen comes a moment later.
+func _record_banner() -> void:
+	await _start(Catalog.LEVELS[0])
+	_level.score.words = Balance.RECORD_MIN_WORDS
+	_level.score.kill(Catalog.MINION)
+	_banners.clear()
+	_level.controls.announce("QA läuft", "", Color.WHITE)
+	_level.toggle_pause()
+	await _frames(2)
+	UiDriver.press(_level, "Aufhören")
+	await _until_finished()
+	_check("Rekord: „Neuer Rekord!“ zeigt sich trotz laufendem Banner (Rekord %s, gezeigt: %s)" % [_level.record, ", ".join(_banners)],
+			_level.record and _banners.has("Neuer Rekord!"))
 	await _stop()
 
 
@@ -1397,7 +1442,8 @@ func _upgrade_at_tower() -> void:
 	_note_feedback()
 	_check("Verbessern: die zweite Runde macht Stufe 3 und den Steinturm, groß angekündigt (Stufe %d, %s)" % [tower.level.level,
 			tower.current().title], tower.level.level == 3 and tower.current().title == "Steinturm" and await _banner_seen("Steinturm!")
-			and _messages.has("Der Turm feuert jetzt Kanonenkugeln!"))
+			and _level.controls.banner_note() == "Der Turm feuert jetzt Kanonenkugeln!"
+			and not _lines.has("Der Turm feuert jetzt Kanonenkugeln!"))
 	await _stop()
 
 
@@ -1736,6 +1782,9 @@ func _note_feedback() -> void:
 	for text: String in UiDriver.texts(_level):
 		if not _messages.has(text):
 			_messages.append(text)
+	var line := _level.controls.line()
+	if line != "" and not _lines.has(line):
+		_lines.append(line)
 
 
 func _wait_for_book(other_than: WordBook = null) -> WordBook:
