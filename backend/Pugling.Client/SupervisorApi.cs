@@ -358,6 +358,32 @@ public sealed class SupervisorApi(HttpClient http)
     public Task<KlassenarbeitDetail> GetClassTestAsync(int classTestId, CancellationToken ct = default) =>
         Http.GetAsync<KlassenarbeitDetail>($"{Root}/class-tests/{classTestId}", ct);
 
+    /// <summary>The scanned pages of a corrected class test (B-3202).</summary>
+    public Task<IReadOnlyList<KlassenarbeitScanResponse>> ListClassTestScansAsync(int classTestId, CancellationToken ct = default) =>
+        Http.GetAsync<IReadOnlyList<KlassenarbeitScanResponse>>($"{Root}/class-tests/{classTestId}/scans", ct);
+
+    /// <summary>Adds one to five photographed pages to a class test, at most ten per test (B-3202); the server re-encodes each one.</summary>
+    public async Task<IReadOnlyList<KlassenarbeitScanResponse>> AddClassTestScansAsync(int classTestId,
+        IReadOnlyList<(ReadOnlyMemory<byte> Content, string FileName)> pages, CancellationToken ct = default)
+    {
+        using var form = new MultipartFormDataContent();
+        foreach (var (content, fileName) in pages)
+        {
+            var file = new ReadOnlyMemoryContent(content);
+            file.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream");
+            form.Add(file, "pages", fileName);
+        }
+        return await Http.PostContentAsync<IReadOnlyList<KlassenarbeitScanResponse>>($"{Root}/class-tests/{classTestId}/scans", form, ct);
+    }
+
+    /// <summary>One scanned page as WebP bytes (B-3202) - for a supervisor of the child only.</summary>
+    public Task<byte[]> GetClassTestScanAsync(int classTestId, int scanId, CancellationToken ct = default) =>
+        Http.GetBytesAsync($"{Root}/class-tests/{classTestId}/scans/{scanId}", ct);
+
+    /// <summary>Removes one scanned page with its file.</summary>
+    public Task DeleteClassTestScanAsync(int classTestId, int scanId, CancellationToken ct = default) =>
+        Http.DeleteAsync($"{Root}/class-tests/{classTestId}/scans/{scanId}", ct);
+
     /// <summary>Updates a class test (among other things, entering the grade afterward – the ungameable reality anchor).</summary>
     public Task<KlassenarbeitResponse> UpdateClassTestAsync(int classTestId, UpdateClassTestDto dto,
         CancellationToken ct = default) =>

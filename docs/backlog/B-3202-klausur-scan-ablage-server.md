@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/ausformuliert, bereich/klassenarbeit, rolle/supervisor]
+tags: [typ/story, status/in-arbeit, bereich/klassenarbeit, rolle/supervisor]
 aliases: []
-status: ausformuliert
+status: in-arbeit
 prio: P3
 art: Wunsch
 groesse: M
@@ -21,3 +21,4 @@ Server-Teil von [B-684](B-684-korrigierte-klausur-einscannen.md) (Entscheidungen
 ## Verlauf
 
 - **2026-12-14** — angelegt (Nachtlauf 2/C) aus B-684; Entscheidungen dort.
+- **2026-12-14** — Nachtlauf 3/d (Sonnet), Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten: gebaut (`KlassenarbeitScan`, `ClassTestScanService`, vier Endpunkte unter `supervisor/class-tests/{id}/scans`, Client-Methoden, Migration `KlassenarbeitScans`). Entscheidungen: Upload höchstens fünf Dateien je Aufruf (wie die Hausaufgaben-Grenze, wiederverwendet `HomeworkUploadLimit`), zehn Seiten je Arbeit gezählt ohne gelöschte; Fehlercodes `class_test_scan_limit` (400) und `class_test_scan_deleted` (410); das Löschen der Arbeit entfernt die Dateien nach dem Commit. Vier Tests (`KlausurScanTests`), rote Proben 2/2. **Nicht `abgenommen`:** kein Rollengang (API ohne Oberfläche, Web-Anzeige folgt mit B-3203).

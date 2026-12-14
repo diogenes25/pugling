@@ -197,6 +197,8 @@ const GERMAN_PROBLEM_TEXT: Record<string, string> = {
   homework_not_submitted: "Zu dieser Hausaufgabe liegt keine neue Abgabe vor – annehmen geht erst, wenn das Kind (wieder) abgegeben hat.",
   media_not_an_image: "Die Datei ist kein lesbares Bild.",
   media_upload_too_large: "Die Datei ist zu groß (höchstens 10 MB).",
+  class_test_scan_limit: "Höchstens zehn Seiten je Klassenarbeit (fünf je Upload) – lösche erst eine Seite.",
+  class_test_scan_deleted: "Die Seite ist gelöscht – Pugling löscht Klausur-Scans 90 Tage nach dem Hochladen.",
   homework_photo_deleted: "Das Foto ist gelöscht – Pugling löscht Abgabe-Fotos 30 Tage nach der Annahme.",
   homework_photo_limit: "Höchstens fünf Fotos je Abgabe, bis die Abgabe angenommen oder zurückgegeben ist.",
   // Schulzugang (B-654): jede Meldung nennt, was der Vater am Zugang selbst richten kann.

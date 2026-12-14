@@ -137,6 +137,7 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
     public DbSet<Klassenarbeit> Klassenarbeiten => Set<Klassenarbeit>();
     public DbSet<KlassenarbeitExercise> KlassenarbeitExercises => Set<KlassenarbeitExercise>();
     public DbSet<KlassenarbeitTag> KlassenarbeitTags => Set<KlassenarbeitTag>();
+    public DbSet<KlassenarbeitScan> KlassenarbeitScans => Set<KlassenarbeitScan>();
     public DbSet<ProbeRun> ProbeRuns => Set<ProbeRun>();
     public DbSet<ProbeCard> ProbeCards => Set<ProbeCard>();
 
@@ -1233,6 +1234,13 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
         {
             e.HasOne(c => c.Run).WithMany(r => r.Cards).HasForeignKey(c => c.RunId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(c => c.Exercise).WithMany().HasForeignKey(c => c.ExerciseId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Scanned pages (B-3202) die with their test; the files are removed by the service, not by the cascade.
+        modelBuilder.Entity<KlassenarbeitScan>(e =>
+        {
+            e.HasOne(x => x.Klassenarbeit).WithMany().HasForeignKey(x => x.KlassenarbeitId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => x.KlassenarbeitId);
         });
 
         // Class test <-> exercise: every exercise at most once per test.

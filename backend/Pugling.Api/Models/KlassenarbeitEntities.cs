@@ -188,3 +188,33 @@ public class ProbeCard
     /// <summary>Set on submit; <c>null</c> while open, or when the card was not graded.</summary>
     public bool? WasCorrect { get; set; }
 }
+
+/// <summary>
+/// One scanned page of a written class test (B-3202): the supervisor photographs the corrected test. The file lives in the
+/// photo folder next to the database (<see cref="Services.Shared.HomeworkPhotoStore"/>, the child's sub-folder), never in
+/// the public media. The row outlives the file: 90 days after the upload the file is deleted and <see cref="DeletedAt"/>
+/// says so.
+/// </summary>
+public class KlassenarbeitScan
+{
+    public int Id { get; set; }
+
+    /// <summary>The class test; the scan disappears with it.</summary>
+    public int KlassenarbeitId { get; set; }
+    public Klassenarbeit? Klassenarbeit { get; set; }
+
+    /// <summary>The file name in the child's folder: a fresh GUID, never taken from the upload.</summary>
+    public string FileName { get; set; } = "";
+
+    public int Width { get; set; }
+    public int Height { get; set; }
+
+    /// <summary>Size of the stored (re-encoded) file.</summary>
+    public int Bytes { get; set; }
+
+    /// <summary>Server time of the upload; the retention period counts from here.</summary>
+    public DateTime UploadedAt { get; set; }
+
+    /// <summary>When the file was deleted after the retention period, or <c>null</c> while it is there.</summary>
+    public DateTime? DeletedAt { get; set; }
+}

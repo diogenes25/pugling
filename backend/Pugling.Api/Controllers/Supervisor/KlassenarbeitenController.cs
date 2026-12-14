@@ -21,7 +21,8 @@ namespace Pugling.Api.Controllers.Supervisor;
 [Produces("application/json")]
 [Authorize]
 public class KlassenarbeitenController(PuglingDbContext db, AuthAccess access, ExercisePermissionService perms, LearningDay learningDay,
-    ClassTestPrepService prep, SubjectLevelService levels, ProbeService probes, IOptions<GradingOptions> grading) : ControllerBase
+    ClassTestPrepService prep, SubjectLevelService levels, ProbeService probes, IOptions<GradingOptions> grading,
+    ClassTestScanService scans, MediaImageProcessor images, MediaOptions mediaOptions) : ControllerBase
 {
     /// <summary>Threshold from which a grade counts as "bad" (German scale, higher = worse).</summary>
     private const decimal DefaultBadGrade = 4.0m;
@@ -290,9 +291,12 @@ public class KlassenarbeitenController(PuglingDbContext db, AuthAccess access, E
         }
         // B-1572: a position another test still covers moves to that test, or the delete would orphan it.
         await prep.HandOverAsync(k, learningDay.Today, ct);
+        var scanFiles = await scans.FilesOfAsync(k.Id, ct);
         db.Klassenarbeiten.Remove(k);
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
+        // After the commit: the rows went with the test (cascade), nothing may keep the scanned pages.
+        scans.DeleteFiles(k.ChildId, scanFiles);
         return NoContent();
     }
 
@@ -340,6 +344,99 @@ public class KlassenarbeitenController(PuglingDbContext db, AuthAccess access, E
         db.KlassenarbeitExercises.Remove(link);
         await db.SaveChangesAsync(ct);
         return NoContent();
+    }
+
+    // ---- Scanned pages (B-3202) ----
+
+    /// <summary>
+    /// The scanned pages of the corrected test, in upload order (B-3202). Files older than 90 days are deleted first; their
+    /// rows stay with <c>deletedAt</c>. Supervisor of the child only - the child never reads a scan.
+    /// </summary>
+    [HttpGet("{id:int}/scans")]
+    [Authorize(Roles = Roles.Supervisor)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<IReadOnlyList<KlassenarbeitScanResponse>>> ListScans(int id, CancellationToken ct = default)
+    {
+        var k = await FindOwnedAsync(id, ct);
+        if (k is null) return NotFound();
+        return Ok(await scans.ListAsync(k, ct));
+    }
+
+    /// <summary>
+    /// Adds one to five photographed pages (multipart, field <c>pages</c>) to the test, at most ten per test (B-3202). Each file
+    /// is decoded and re-encoded (metadata such as the location is dropped) and must stay under the media upload limit; the
+    /// files are stored next to the database, never under a public URL. Answers the new pages.
+    /// </summary>
+    [HttpPost("{id:int}/scans")]
+    [Authorize(Roles = Roles.Supervisor)]
+    [Consumes("multipart/form-data")]
+    [HomeworkUploadLimit]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<IReadOnlyList<KlassenarbeitScanResponse>>> AddScans(int id, [FromForm] ClassTestScanForm form,
+        CancellationToken ct = default)
+    {
+        var k = await FindOwnedAsync(id, ct);
+        if (k is null) return NotFound();
+        var files = form.Pages ?? [];
+        // An early way out before decoding five files at the upload limit; the rule across calls holds in AddAsync.
+        if (files.Count > HomeworkService.MaxPhotosPerHandIn)
+            return this.ProblemWithCode(ApiErrors.ClassTestScanLimit, $"At most {HomeworkService.MaxPhotosPerHandIn} pages per upload.");
+        var pages = new List<RenderedVariant>(files.Count);
+        foreach (var file in files)
+        {
+            if (file.Length == 0) return this.ProblemWithCode(ApiErrors.MediaNotAnImage, $"The file '{file.FileName}' is empty.");
+            if (file.Length > mediaOptions.MaxUploadBytes)
+                return this.ProblemWithCode(ApiErrors.MediaUploadTooLarge,
+                    $"The file '{file.FileName}' exceeds the limit of {mediaOptions.MaxUploadBytes / (1024 * 1024)} MB.");
+            using var buffer = new MemoryStream();
+            await file.CopyToAsync(buffer, ct);
+            try
+            {
+                pages.Add(images.ProcessDocument(buffer.GetBuffer().AsSpan(0, (int)buffer.Length), ClassTestScanService.LongestEdge));
+            }
+            catch (ArgumentException e)
+            {
+                return this.ProblemWithCode(ApiErrors.MediaNotAnImage, $"'{file.FileName}': {e.Message}");
+            }
+        }
+        var outcome = await scans.AddAsync(k, pages, ct);
+        if (outcome.Error is { } error) return this.ProblemWithCode(error, outcome.Detail);
+        return StatusCode(StatusCodes.Status201Created, outcome.Value);
+    }
+
+    /// <summary>
+    /// One scanned page as an image (B-3202), for a supervisor of the child only and never public (<c>no-store</c>). A page
+    /// past its retention period answers <c>410 class_test_scan_deleted</c>.
+    /// </summary>
+    [HttpGet("{id:int}/scans/{scanId:int}")]
+    [Authorize(Roles = Roles.Supervisor)]
+    [Produces("image/webp", "application/problem+json")]
+    [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK, "image/webp")]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status410Gone)]
+    public async Task<IActionResult> GetScan(int id, int scanId, CancellationToken ct = default)
+    {
+        var k = await FindOwnedAsync(id, ct);
+        if (k is null) return NotFound();
+        var read = await scans.ReadAsync(k, scanId, ct);
+        if (read.Error is { } error) return this.ProblemWithCode(error, read.Detail);
+        Response.Headers.CacheControl = "no-store";
+        return File(read.Value!, "image/webp");
+    }
+
+    /// <summary>Removes one scanned page with its file.</summary>
+    [HttpDelete("{id:int}/scans/{scanId:int}")]
+    [Authorize(Roles = Roles.Supervisor)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeleteScan(int id, int scanId, CancellationToken ct = default)
+    {
+        var k = await FindOwnedAsync(id, ct);
+        if (k is null) return NotFound();
+        return await scans.DeleteAsync(k, scanId, ct) ? NoContent() : NotFound();
     }
 
     /// <summary>Links a tag to the class test: all exercises marked this way count as relevant. Father only.</summary>
