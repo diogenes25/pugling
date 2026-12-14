@@ -124,6 +124,9 @@ const MAX_MINIONS: int = 50
 const WAVE_CARRIERS: int = 4
 const MAX_CARRIERS: int = 14
 
+## The runs that explain the basics in their first waves' banners (B-1050); later runs show the plain notes.
+const INTRO_RUNS: int = 2
+
 ## The special enemies join later, so the first waves stay simple. From RUNNER_FROM on every RUNNER_EVERY-th small
 ## enemy is a runner, from SHIELD_FROM on every SHIELD_EVERY-th carrier bears a shield, and from HEALER_FROM on a
 ## healer marches in the middle - one more every HEALER_MORE_EVERY waves, at most MAX_HEALERS.

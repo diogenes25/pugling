@@ -2110,6 +2110,14 @@ func _wait_for_book(other_than: WordBook = null) -> WordBook:
 ## readable is measured here (the HUD's place, the buttons, the hero through the camera), not taken from the overlay's
 ## own list: a sign the overlay forgot to keep away would otherwise be forgotten by the check as well.
 func _check_signs_apart(where: String) -> void:
+	# What the last frame painted against what was planned for it (B-2100): read before plan() starts over.
+	var drawn := 0
+	var escaped := 0
+	for sign: Overlay.TowerSign in (_level.get("_overlay") as Overlay).get("_tower_signs").values():
+		drawn += sign.drawn.size()
+		escaped += sign.escaped().size()
+	_check("Schilder %s: nichts wird ausserhalb der geplanten Flaeche gemalt (%d von %d Flaechen)" % [where, escaped, drawn],
+			escaped == 0 and drawn > 0)
 	var screen := get_viewport().get_visible_rect().size
 	var signs := (_level.get("_overlay") as Overlay).plan(screen).signs()
 	var camera := _level.get("_camera") as Camera3D

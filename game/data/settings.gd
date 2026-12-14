@@ -50,6 +50,16 @@ static func map() -> int:
 	return int(_read("map", 0))
 
 
+## How many runs this device has started (B-1050): the first ones explain themselves in their banners.
+static func runs() -> int:
+	return int(_read("runs", 0))
+
+
+## Counts a started run.
+static func count_run() -> void:
+	_write({"runs": runs() + 1})
+
+
 ## The id of the hero's skin worn last.
 static func skin() -> String:
 	return str(_read("skin", ""))

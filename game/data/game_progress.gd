@@ -54,3 +54,35 @@ func read_chest(chest: Dictionary) -> void:
 	chest_needed = int(chest.get("wordsNeeded", 0))
 	chest_ready = bool(chest.get("ready", false))
 	chest_opened = bool(chest.get("openedToday", false))
+
+
+## The line under the trophy bar: how far the next gem step is, "Trophäen-Pfad geschafft!" past the last one, empty
+## when the server sent no path.
+func trophy_note() -> String:
+	var step := path.next(trophies)
+	if step != null:
+		return "noch %d bis +%d Gems" % [step.trophies - trophies, step.gems]
+	if not path.steps.is_empty():
+		return "Trophäen-Pfad geschafft!"
+	return ""
+
+
+## How full the trophy bar is, 0 to 1.
+func trophy_fraction() -> float:
+	return path.progress(trophies)
+
+
+## The line under the chest bar.
+func chest_note() -> String:
+	if chest_ready:
+		return "Spiel-Truhe ist voll – auf der Startseite öffnen!"
+	if chest_opened:
+		return "Spiel-Truhe für heute geöffnet."
+	return "Spiel-Truhe  %d/%d Vokabeln" % [chest_words, chest_needed]
+
+
+## How full the chest bar is, 0 to 1; a chest the server does not need words for counts as full.
+func chest_fraction() -> float:
+	if chest_ready or chest_opened or chest_needed <= 0:
+		return 1.0
+	return clampf(float(chest_words) / float(chest_needed), 0.0, 1.0)

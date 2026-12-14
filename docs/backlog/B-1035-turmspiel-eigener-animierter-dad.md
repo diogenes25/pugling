@@ -43,6 +43,16 @@ genügt; Position, Tragen und Kamera bleiben in `Hero`.
 - Unter welcher Lizenz steht es?
 - Soll es dem App-Dad (blaues Poloshirt, blonde Haare) ähneln?
 
+## Entscheidungen
+
+Entscheidet wie der Vater (Autonomer Modus), nach Empfehlung des Agenten:
+
+1. **Nicht bauen, bis ein Modell vorliegt:** Es fehlt Material, kein Code – `IHeroLook`-Andockstelle und Clips-Liste stehen in der Story. *Kosten:* der Ritter bleibt Held.
+2. **Quelle (Empfehlung):** zuerst ein lizenzklares Low-Poly-Paket im KayKit-Stil prüfen (selber Look, Skelett und Clips fertig), erst danach KI-Generator mit Auto-Rigging; Selbstmodellieren scheidet aus. *Kosten:* ein Paket ist kein „Dad“ – die Ähnlichkeit (blaues Poloshirt, blonde Haare) wäre Textur- bzw. Skin-Arbeit auf dem Fremdmodell.
+3. **Lizenz ist Eintrittsbedingung:** nur Quellen, die Weitergabe im Spiel erlauben (CC0/CC-BY mit Namensnennung im Spiel); sonst nicht aufnehmen.
+4. **Ähnlichkeit zum App-Dad:** als Skin (B-1626-Linie), nicht als eigenes Modell – dann bleibt ein Held mit Wechsel-Optik.
+
 ## Verlauf
 
 - **2026-11-27** — Idee aufgenommen, nachdem der Billboard-Dad im Spiel gegen den Ritter verlor (Commit siehe `git log -- game/Scripts/Heroes`).
+- **2026-12-14** (Nachtlauf 3/a) — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Entscheidungen 1–4; am Code geprüft: `game/Scripts/Heroes` und `IHeroLook` gibt es im GDScript-Spiel nicht mehr; die Andockstelle ist heute `game/heroes/hero_look.gd` (Vorbild `knight_look.gd`) plus der Skin-Katalog `Catalog.skin`. Nicht gebaut (Material fehlt); Status `idee`, `wartet_auf` das Modell.

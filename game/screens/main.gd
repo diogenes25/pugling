@@ -186,6 +186,7 @@ func _start(map: LevelDef, plan_position_id: int) -> void:
 
 
 func _play(run: TowerRun, map: LevelDef) -> void:
+	Settings.count_run()
 	var level: Level = LEVEL.instantiate()
 	level.setup(server, run, map, HeroLevel.of(_trophies), Catalog.skin(Settings.skin()))
 	level.finished.connect(_show_result)
@@ -212,6 +213,10 @@ func _show_result(run_id: int, correct: int, total: int, reason: LevelEnd.Reason
 	result.best = _summary.best
 	result.end = end
 	result.trophies_before = _trophies
+	if end.ok:
+		var overview := await server.overview()
+		if overview.ok:
+			result.progress = GameProgress.from_json(overview.data)
 	if end.ok and end.data.has("trophies"):
 		_trophies = int(end.data["trophies"])
 	result.resend.connect(_show_result.bind(run_id, correct, total, reason))

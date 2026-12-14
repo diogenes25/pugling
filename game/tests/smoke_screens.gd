@@ -239,7 +239,7 @@ Lichtung  ›]", "[Einstellungen]"])
 	_fake.bonus_trophies = 50
 	_press("SPIELEN")
 	await _play_until_result()
-	_expect("ergebnis mit aufstieg", ["+50 Trophäen  (gesamt 98)  ·  Trophäen-Stufe erreicht: +2 Gems", "Dein Held steigt auf Stufe 3!"])
+	_expect("ergebnis mit aufstieg", ["Trophäen-Stufe erreicht!  (Trophäen gesamt 98)", "noch 22 bis +3 Gems", "Spiel-Truhe", "Dein Held steigt auf Stufe 3!"])
 	await UiDriver.shot(get_tree(), "7a-ergebnis-aufstieg")
 	_press("Startseite")
 	await _frames(8)
