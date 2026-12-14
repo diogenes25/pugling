@@ -73,6 +73,8 @@ var _aim: AimStick = AimStick.new()
 var _give_tower: Tower
 var _upgrade_tower: Tower
 var _buy_tower: Tower
+# Set while the tower menu is open (B-3602): the level stands still like in the pause, but the menu's own buttons work.
+var _menu_tower: Tower
 var _clock: float = 0.0
 var _busy: bool = false
 var _over: bool = false
@@ -126,7 +128,9 @@ func _ready() -> void:
 	controls.give_pressed.connect(_assign)
 	controls.choice_given.connect(func(token: TowerToken) -> void: _give_to(_give_tower, token))
 	controls.choice_dropped.connect(_lay_down)
-	controls.upgrade_pressed.connect(func() -> void: open_upgrade(_upgrade_tower))
+	controls.upgrade_pressed.connect(_upgrade_from_menu)
+	controls.tower_menu_pressed.connect(open_tower_menu)
+	controls.tower_menu_closed.connect(close_tower_menu)
 	controls.upgrade_bought.connect(buy_upgrade)
 	controls.store_grow_pressed.connect(buy_store_place)
 	controls.mode_pressed.connect(cycle_mode)
@@ -145,6 +149,9 @@ func _ready() -> void:
 func toggle_pause() -> void:
 	if _over:
 		return
+	if _menu_tower != null:
+		close_tower_menu()
+		return
 	if _writing != null:
 		_writing.cancel()
 		return
@@ -154,6 +161,56 @@ func toggle_pause() -> void:
 	_stick.release()
 	_aim.release()
 	events.pause_changed.emit(_paused)
+
+
+## Opens the tower menu of the tower within reach (B-3602) and returns whether it opened: the upgrades, the aim mode,
+## "Verbessern" and laying a word down live there, not on the main screen. The level holds still like in the pause.
+func open_tower_menu() -> bool:
+	var tower := _menu_candidate()
+	if tower == null or _over or _paused or _writing != null:
+		return false
+	_menu_tower = tower
+	_paused = true
+	_stick.release()
+	_aim.release()
+	_update_context()
+	controls.open_tower_menu(true)
+	controls.layout(get_viewport().get_visible_rect().size)
+	Log.line("turmmenue Turm %d" % towers.slot_of(tower))
+	events.pause_changed.emit(true)
+	return true
+
+
+## Closes the tower menu and lets the level go on.
+func close_tower_menu() -> void:
+	if _menu_tower == null:
+		return
+	_menu_tower = null
+	controls.open_tower_menu(false)
+	if _over:
+		return
+	_paused = false
+	events.pause_changed.emit(false)
+
+
+## "Verbessern" in the menu: the menu closes, the writing mask takes over.
+func _upgrade_from_menu() -> void:
+	var tower := _upgrade_tower
+	close_tower_menu()
+	open_upgrade(tower)
+
+
+## The tower the menu would open for: the nearest one within reach, else one that has its words ready.
+func _menu_candidate() -> Tower:
+	var tower := _buy_tower_or_full()
+	return tower if tower != null else _upgrade_tower
+
+
+## Refreshes what the open menu shows after one of its buttons acted (the level does not update while it stands still).
+func _refresh_menu() -> void:
+	if _menu_tower != null:
+		_update_context()
+		controls.layout(get_viewport().get_visible_rect().size)
 
 
 ## Opens the writing mask that upgrades [param tower] (B-1159) and returns it, or null when it cannot open now (the
@@ -254,6 +311,7 @@ func _process(delta: float) -> void:
 	_overlay.chosen = aim_tower if aim_tower != null else _give_tower
 	_overlay.giving = aim_tower
 	if _paused:
+		controls.layout(get_viewport().get_visible_rect().size)
 		_overlay.queue_redraw()
 		return
 	if not _over:
@@ -465,7 +523,7 @@ func _update_context() -> void:
 	_give_tower = towers.nearest_asking(hero.ground, Balance.TOWER_REACH) if not carrying.is_empty() else null
 	var storing := words.can_store(hero.ground)
 	if carrying.size() == 1:
-		controls.show_carry(carrying[0].word if _give_tower != null else "", carrying[0].word, storing)
+		controls.show_carry(carrying[0].word if _give_tower != null else "", carrying[0].word, storing, _menu_candidate() != null)
 		controls.show_choice([], false, storing)
 	else:
 		controls.show_carry("", "", storing)
@@ -473,6 +531,7 @@ func _update_context() -> void:
 	# "Verbessern" beside a tower that has its words, whether or not the hero carries one.
 	_upgrade_tower = null if _busy else towers.nearest_ready(hero.ground, Balance.TOWER_REACH)
 	controls.show_upgrade(_upgrade_tower != null)
+	controls.show_tower_button(_menu_candidate() != null and _menu_tower == null)
 	# The shop beside a tower that can still take an upgrade; a purchase is refused while the server grades a word, but the
 	# list stays, so it does not flicker with every graded word.
 	_buy_tower = towers.nearest_buyable(hero.ground, Balance.TOWER_REACH)
@@ -510,6 +569,7 @@ func _lay_down(token: TowerToken = null) -> void:
 	hero.look.play(HeroLook.Action.LAY_DOWN)
 	events.word_laid_down.emit(token)
 	controls.refresh_nearby()
+	_refresh_menu()
 
 
 func _assign() -> void:
@@ -577,13 +637,14 @@ func _give_to(tower: Tower, token: TowerToken = null) -> void:
 ## buttons show.
 func buy_upgrade(option: TowerUpgrade) -> bool:
 	var tower := _buy_tower
-	if tower == null or _over or _paused or _busy:
+	if tower == null or _over or (_paused and _menu_tower == null) or _busy:
 		return false
 	if UpgradeShop.buy(tower.bought, option, purse) != UpgradeShop.Refusal.NONE:
 		return false
 	towers.show_reach(tower)
 	Log.line("ausbau Turm %d %s, Münzen %d" % [towers.slot_of(tower), option.id, purse.coins])
 	events.tower_bought.emit(tower, option)
+	_refresh_menu()
 	return true
 
 
@@ -602,10 +663,11 @@ func _buy_tower_or_full() -> Tower:
 ## Sets the next aim mode on the tower the hero stands at (B-953); returns whether one was there.
 func cycle_mode() -> bool:
 	var tower := _buy_tower_or_full()
-	if tower == null or _over or _paused:
+	if tower == null or _over or (_paused and _menu_tower == null):
 		return false
 	tower.mode = TargetMode.next(tower.mode)
 	Log.line("ziel Turm %d %s" % [towers.slot_of(tower), TargetMode.TITLES[tower.mode]])
+	_refresh_menu()
 	return true
 
 

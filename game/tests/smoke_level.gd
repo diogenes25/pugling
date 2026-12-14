@@ -71,6 +71,7 @@ func _ready() -> void:
 	await _banner_queue()
 	await _purse_kills()
 	await _buy_upgrades()
+	await _tower_menu()
 	await _store_grow()
 	await _aim_modes()
 	await _record_banner()
@@ -1189,6 +1190,11 @@ func _buy_upgrades() -> void:
 			others.append(other)
 	_level.hero.ground = tower.pos + Vector2(0, 2.0)
 	await _frames(3)
+	_check("Ausbau: der Hauptbildschirm zeigt am Turm nur den Knopf „Turm“, keine Ausbauten (%s)" % ", ".join(UiDriver.texts(_level.controls)),
+			UiDriver.find_button(_level, "Turm") != null and UiDriver.find_button(_level, "Reichweite") == null
+			and UiDriver.find_button(_level, "Ziel:") == null)
+	_level.controls.tower_menu_pressed.emit()
+	await _frames(3)
 	_check("Ausbau: am Turm stehen die drei Ausbauten mit Preis (%s)" % ", ".join(UiDriver.texts(_level.controls)),
 			UiDriver.find_button(_level, "Reichweite  60") != null and UiDriver.find_button(_level, "Schnellfeuer  60") != null
 			and UiDriver.find_button(_level, "Doppelpfeil  60") != null)
@@ -1216,6 +1222,7 @@ func _buy_upgrades() -> void:
 			and not _level.buy_upgrade(Catalog.UPGRADES[1]) and _level.purse.coins == 80)
 	_check("Ausbau: die Burg nimmt keinen Ausbau (nächster kaufbarer Turm an der Burg: %s)" % str(towers.nearest_buyable(_def_castle(), 0.5)),
 			towers.nearest_buyable(_def_castle(), 0.5) == null)
+	_level.close_tower_menu()
 	# The double arrow: one shot sends two arrows and takes two shots' worth of ammunition.
 	_level.hero.ground = Vector2(2, 24)
 	tower.ammo.count = 100
@@ -1230,6 +1237,68 @@ func _buy_upgrades() -> void:
 	await _frames(1)
 	_check("Ausbau: das Doppelpfeil-Turm schießt zwei Geschosse (%d) und zahlt zwei Schuss (%d)" % [fired[0], 100 - tower.ammo.count],
 			fired[0] == 2 and 100 - tower.ammo.count == 2 * Balance.shot_cost(1))
+	await _stop()
+
+
+## Whether the tower menu offers a button labelled [param text] right now: it opens the menu for a look and closes it again.
+func _menu_offers(text: String) -> bool:
+	if not _level.open_tower_menu():
+		return false
+	await _frames(2)
+	var found := UiDriver.find_button(_level, text) != null
+	_level.close_tower_menu()
+	await _frames(2)
+	return found
+
+
+## The tower menu (B-3602): at a tower the main screen keeps one "Turm" button; the menu holds the upgrades, the aim mode,
+## "Verbessern" and laying a word down, stands the level still while it is open, and closes by "Zurück", a tap beside it
+## and the back button.
+func _tower_menu() -> void:
+	await _start(Catalog.LEVELS[0])
+	var tower := _level.towers.all[1]
+	for other: Tower in _level.towers.all:
+		other.ammo.count = 0
+	_level.hero.ground = Vector2(2, 24)
+	await _frames(3)
+	_check("Turmmenü: fern vom Turm gibt es keinen Turm-Knopf und das Menü öffnet nicht",
+			UiDriver.find_button(_level, "Turm") == null and not _level.open_tower_menu())
+	_level.hero.ground = tower.pos + Vector2(0, 2.0)
+	_level.hero.carry(TowerToken.new("menu0", "menu0"))
+	await _frames(3)
+	_check("Turmmenü: am Turm trägt der Hauptbildschirm weder „ablegen“ noch Ausbauten, nur den Turm-Knopf (%s)" % ", ".join(UiDriver.texts(_level.controls)),
+			UiDriver.find_button(_level, "Turm") != null and UiDriver.find_button(_level, "ablegen") == null
+			and UiDriver.find_button(_level, "Reichweite") == null and UiDriver.find_button(_level, "Ziel:") == null)
+	UiDriver.press(_level, "Turm")
+	await _frames(3)
+	_check("Turmmenü: der Knopf öffnet es, das Level steht still", _level.controls.tower_menu_open() and _level.get("_paused"))
+	var clock: float = _level.tally.elapsed
+	await _frames(6)
+	_check("Turmmenü: solange es offen ist, zählt die Spielzeit nicht", is_equal_approx(clock, _level.tally.elapsed))
+	_check("Turmmenü: darin stehen Ausbauten, Zielmodus und „ablegen“ (%s)" % ", ".join(UiDriver.texts(_level.controls)),
+			UiDriver.find_button(_level, "Reichweite") != null and UiDriver.find_button(_level, "Ziel:") != null
+			and UiDriver.find_button(_level, "ablegen") != null)
+	await UiDriver.shot(get_tree(), "level-turmmenue")
+	_check("Turmmenü: ein Zielstick-Finger wird im Menü abgewiesen",
+			_level.controls.covers(Vector2(1800, 700)))
+	UiDriver.press(_level, "ablegen")
+	await _frames(3)
+	_check("Turmmenü: „ablegen“ legt das Wort ab und der Knopf geht weg", _level.hero.carried.is_empty()
+			and UiDriver.find_button(_level, "ablegen") == null)
+	UiDriver.press(_level, "Zurück")
+	await _frames(3)
+	_check("Turmmenü: „Zurück“ schließt es und das Level läuft", not _level.controls.tower_menu_open() and not _level.get("_paused"))
+	_level.controls.tower_menu_pressed.emit()
+	await _frames(2)
+	_level.controls.tower_menu_closed.emit()
+	await _frames(2)
+	_check("Turmmenü: ein Tipp neben das Panel schließt es", not _level.controls.tower_menu_open() and not _level.get("_paused"))
+	_level.controls.tower_menu_pressed.emit()
+	await _frames(2)
+	_level.toggle_pause()
+	await _frames(2)
+	_check("Turmmenü: die Zurück-Taste schließt es, ohne das Pausenmenü zu öffnen",
+			not _level.controls.tower_menu_open() and not _level.get("_paused"))
 	await _stop()
 
 
@@ -1303,12 +1372,15 @@ func _aim_modes() -> void:
 		other.ammo.count = 0
 	_level.hero.ground = tower.pos + Vector2(0, 2.0)
 	await _frames(3)
+	_level.controls.tower_menu_pressed.emit()
+	await _frames(3)
 	_check("Ziel: der Knopf am Turm zeigt den Standard (%s)" % ", ".join(UiDriver.texts(_level.controls)),
 			UiDriver.find_button(_level, "Ziel: Erster") != null and tower.mode == TargetMode.Mode.FIRST)
 	UiDriver.press(_level, "Ziel:")
 	await _frames(3)
 	_check("Ziel: ein Druck stellt „Letzter“ ein (%s)" % TargetMode.TITLES[tower.mode], tower.mode == TargetMode.Mode.LAST
 			and UiDriver.find_button(_level, "Ziel: Letzter") != null)
+	_level.close_tower_menu()
 	# Wait for a crowd with different hit points on the road.
 	var left := 60.0
 	while _level.enemies.all.size() < 5 and left > 0.0 and not _ended:
@@ -1621,21 +1693,24 @@ func _upgrade_at_tower() -> void:
 			tower.level.upgrade_ready and not towers.all[1].level.upgrade_ready and not towers.castle.level.upgrade_ready)
 	await _stand_at(towers.all[1].pos + Vector2(0, 2.0))
 	await _frames(3)
-	_check("Verbessern: kein Knopf an einem Turm ohne seine Wörter", UiDriver.find_button(_level, "Verbessern") == null)
+	_check("Verbessern: kein Knopf an einem Turm ohne seine Wörter", not await _menu_offers("Verbessern"))
 	# The castle grows as before: even marked ready it offers no writing round.
 	towers.castle.level.upgrade_ready = true
 	await _stand_at(towers.castle.pos + Vector2(0, 3.0))
 	await _frames(3)
-	_check("Verbessern: kein Knopf an der Burg", UiDriver.find_button(_level, "Verbessern") == null)
+	_check("Verbessern: kein Knopf an der Burg", not await _menu_offers("Verbessern"))
 	towers.castle.level.upgrade_ready = false
 	await _stand_at(tower.pos + Vector2(0, 2.0))
 	await _frames(3)
-	_check("Verbessern: am bereiten Turm steht der Knopf", UiDriver.find_button(_level, "Verbessern") != null)
+	_check("Verbessern: am bereiten Turm steht der Knopf im Turmmenü, nicht auf dem Hauptbildschirm",
+			UiDriver.find_button(_level, "Verbessern") == null and await _menu_offers("Verbessern"))
 	# B-1047: the panel of the tower he stands at, with its upgrade sign, stays off the hero and the buttons.
 	_check_signs_apart("am bereiten Turm")
 	await UiDriver.shot(get_tree(), "level-verbessern-knopf")
 	var levels := _level.score.tower_levels
 	var fanfares: int = _sounds.get("level_up", 0)
+	_level.controls.tower_menu_pressed.emit()
+	await _frames(2)
 	UiDriver.press(_level, "Verbessern")
 	await _seconds(1.0)
 	var mask := _open_mask()
@@ -1652,7 +1727,7 @@ func _upgrade_at_tower() -> void:
 			tower.level.level == 2 and tower.level.damage_bonus() == 1 and _level.score.tower_levels == levels + 1
 			and _messages.has("Turm steigt auf Stufe 2!  +1 Schaden") and _sounds.get("level_up", 0) > fanfares)
 	_check("Verbessern: seine Wörter sind verbraucht, Zeichen und Knopf sind weg",
-			_fake.slot_words[0] == 0 and not tower.level.upgrade_ready and UiDriver.find_button(_level, "Verbessern") == null)
+			_fake.slot_words[0] == 0 and not tower.level.upgrade_ready and not await _menu_offers("Verbessern"))
 	_check("Verbessern: danach läuft das Level weiter", not _level.get("_paused"))
 
 	# Four new words and two received by the hand: the next round makes level 3 and the stone tower.
@@ -1662,6 +1737,8 @@ func _upgrade_at_tower() -> void:
 	tower.level.add(1)
 	tower.level.add(1)
 	await _frames(3)
+	_level.controls.tower_menu_pressed.emit()
+	await _frames(2)
 	UiDriver.press(_level, "Verbessern")
 	await _seconds(1.0)
 	mask = _open_mask()

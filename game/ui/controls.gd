@@ -36,6 +36,12 @@ signal mode_pressed
 ## An upgrade of the shop list was pressed (B-1042).
 signal upgrade_bought(option: TowerUpgrade)
 
+## The "Turm" button at a tower was pressed: the tower menu should open (B-3602).
+signal tower_menu_pressed
+
+## The tower menu was closed by its own "Zurück" button or by a tap beside it (B-3602).
+signal tower_menu_closed
+
 const PAUSE_MENU: PackedScene = preload("res://ui/pause_menu.tscn")
 
 var _pick_panel: VBoxContainer = VBoxContainer.new()
@@ -47,6 +53,13 @@ var _shop_panel: VBoxContainer = VBoxContainer.new()
 var _shop_signature: String = ""
 var _shop_buttons: Array[Button] = []
 var _mode: Button = UiKit.button("", Color(0.3, 0.4, 0.6), 24)
+# The tower menu (B-3602): everything that belongs to the tower the hero stands at - upgrades, aim mode, "Verbessern" and
+# laying a word down - lives in this panel, so the main screen keeps only the one "Turm" button.
+var _tower_button: Button = UiKit.button("Turm", Color(0.3, 0.4, 0.6), 28)
+var _menu_root: Control = Control.new()
+var _menu_panel: PanelContainer = PanelContainer.new()
+var _menu_box: VBoxContainer = VBoxContainer.new()
+var _menu_drop: Button = UiKit.button("", Color(0.3, 0.4, 0.6), 26)
 var _store_grow: Button = UiKit.button("", UiKit.GOLD.darkened(0.35), 24)
 var _give: Button = UiKit.button("", UiKit.GO, 34)
 var _drop: Button = UiKit.button("", Color(0.3, 0.4, 0.6), 26)
@@ -77,12 +90,10 @@ func _ready() -> void:
 
 	_shop_panel.add_theme_constant_override("separation", 8)
 	_shop_panel.visible = false
-	add_child(_shop_panel)
 
 	_mode.custom_minimum_size = Vector2(250, 64)
 	_mode.visible = false
 	_mode.pressed.connect(mode_pressed.emit)
-	add_child(_mode)
 
 	_store_grow.custom_minimum_size = Vector2(300, 64)
 	_store_grow.visible = false
@@ -97,7 +108,6 @@ func _ready() -> void:
 	_upgrade.custom_minimum_size = Vector2(260, 110)
 	_upgrade.visible = false
 	_upgrade.pressed.connect(upgrade_pressed.emit)
-	add_child(_upgrade)
 
 	_drop.custom_minimum_size = Vector2(240, 70)
 	_drop.visible = false
@@ -125,9 +135,71 @@ func _ready() -> void:
 	_banner.add_theme_font_size_override("font_size", 92)
 	_banner_note.add_theme_font_size_override("font_size", 40)
 
+	_tower_button.custom_minimum_size = Vector2(250, 64)
+	_tower_button.visible = false
+	_tower_button.pressed.connect(tower_menu_pressed.emit)
+	add_child(_tower_button)
+	_build_tower_menu()
+
 	_pause_menu.resume.connect(pause_pressed.emit)
 	_pause_menu.give_up.connect(give_up_pressed.emit)
 	add_child(_pause_menu)
+
+
+## The tower menu: a dimmed screen (a tap on it closes the menu) with one panel in the middle.
+func _build_tower_menu() -> void:
+	_menu_root.visible = false
+	add_child(_menu_root)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.55)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.gui_input.connect(_on_menu_dim_input)
+	_menu_root.add_child(dim)
+	var style := StyleBoxFlat.new()
+	style.bg_color = UiKit.NIGHT
+	style.border_color = UiKit.GOLD.darkened(0.3)
+	style.set_border_width_all(4)
+	style.set_corner_radius_all(28)
+	style.set_content_margin_all(24)
+	_menu_panel.add_theme_stylebox_override("panel", style)
+	_menu_box.add_theme_constant_override("separation", 14)
+	_menu_panel.add_child(_menu_box)
+	_menu_root.add_child(_menu_panel)
+	var title := UiKit.caption("Turm")
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_menu_box.add_child(title)
+	_menu_box.add_child(_shop_panel)
+	_menu_box.add_child(_mode)
+	_menu_box.add_child(_upgrade)
+	_menu_drop.custom_minimum_size = Vector2(250, 70)
+	_menu_drop.visible = false
+	_menu_drop.pressed.connect(drop_pressed.emit)
+	_menu_box.add_child(_menu_drop)
+	var back := UiKit.button("Zurück", UiKit.GO, 28)
+	back.custom_minimum_size = Vector2(250, 72)
+	back.pressed.connect(tower_menu_closed.emit)
+	_menu_box.add_child(back)
+
+
+func _on_menu_dim_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click != null and click.pressed:
+		tower_menu_closed.emit()
+
+
+## Shows or hides the tower menu.
+func open_tower_menu(opened: bool) -> void:
+	_menu_root.visible = opened
+
+
+## Whether the tower menu is on the screen.
+func tower_menu_open() -> bool:
+	return _menu_root.visible
+
+
+## The main screen's "Turm" button, offered while the hero stands at a tower.
+func show_tower_button(offered: bool) -> void:
+	_tower_button.visible = offered
 
 
 ## Lists the books in reach, nearest first.
@@ -166,13 +238,17 @@ func refresh_nearby() -> void:
 
 ## Shows the give button for a word (or hides it with "") and the lay-down button for the carried word; in the store
 ## (with a free place) it stores the word instead.
-func show_carry(give_word: String, drop_word: String, storing: bool = false) -> void:
+func show_carry(give_word: String, drop_word: String, storing: bool = false, at_tower: bool = false) -> void:
 	_give.visible = give_word != ""
 	if give_word != "":
 		_give.text = "„%s“\ngeben" % give_word
-	_drop.visible = drop_word != ""
+	# At a tower the lay-down button belongs to the tower menu (B-3602); elsewhere it stays on the main screen.
+	_drop.visible = drop_word != "" and not at_tower
+	_menu_drop.visible = drop_word != "" and at_tower
 	if drop_word != "":
-		_drop.text = ("„%s“ einlagern" if storing else "„%s“ ablegen") % drop_word
+		var label := ("„%s“ einlagern" if storing else "„%s“ ablegen") % drop_word
+		_drop.text = label
+		_menu_drop.text = label
 
 
 ## Shows one row per word in [param carried] when he carries more than one (otherwise hides the rows): a give button
@@ -299,6 +375,8 @@ func close() -> void:
 	_give.visible = false
 	_upgrade.visible = false
 	_drop.visible = false
+	_menu_root.visible = false
+	_tower_button.visible = false
 	_choice_panel.visible = false
 	_shop_panel.visible = false
 	_store_grow.visible = false
@@ -375,7 +453,7 @@ func line() -> String:
 
 ## Whether a screen point lies on one of the buttons, so the aim stick leaves that touch to the button.
 func covers(point: Vector2) -> bool:
-	if _pause_menu.visible:
+	if _pause_menu.visible or _menu_root.visible:
 		return true
 	return AimStick.on_button(shown_rects(), point)
 
@@ -383,9 +461,11 @@ func covers(point: Vector2) -> bool:
 ## Where the visible buttons and button lists are on the screen: touches go to them, and no sign may lie under them.
 func shown_rects() -> Array[Rect2]:
 	var shown: Array[Rect2] = []
-	for control: Control in [_give, _upgrade, _drop, _pause, _pick_panel, _choice_panel, _shop_panel, _store_grow, _mode] as Array[Control]:
+	for control: Control in [_give, _drop, _pause, _pick_panel, _choice_panel, _store_grow, _tower_button] as Array[Control]:
 		if control.visible:
 			shown.append(control.get_global_rect())
+	if _menu_root.visible:
+		shown.append(_menu_panel.get_global_rect())
 	return shown
 
 
@@ -399,21 +479,17 @@ func layout(screen: Vector2) -> void:
 	var right := AimStick.buttons_right(screen.x, _give.size.x)
 	_give.position = Vector2(right - _give.size.x, screen.y - _give.size.y - 28)
 	_drop.position = Vector2(right - _drop.size.x, (_give.position.y if _give.visible else screen.y) - _drop.size.y - 18)
-	# "Verbessern" stands left of "geben", on the same line: both belong to the tower the hero stands at.
-	_upgrade.position = Vector2((_give.position.x if _give.visible else right) - _upgrade.size.x - (18 if _give.visible else 0),
-			screen.y - _upgrade.size.y - 28)
 	# The word rows stand where the give button would, growing upwards.
 	_choice_panel.reset_size()
 	_choice_panel.position = Vector2(right - _choice_panel.size.x, screen.y - _choice_panel.size.y - 28)
-	# Above the word rows, not beside them: beside them it would run off the left edge of the screen.
-	if _choice_panel.visible:
-		_upgrade.position = Vector2(right - _upgrade.size.x, _choice_panel.position.y - _upgrade.size.y - 18)
 	# Under the HUD, in the top left: the walking thumb's half, but nothing else is there.
-	_shop_panel.reset_size()
-	_shop_panel.position = Vector2(16, 140)
 	_store_grow.position = Vector2(16, 140)
-	# Under the shop list, or right under the HUD when the tower has nothing left to buy.
-	_mode.position = Vector2(16, (_shop_panel.position.y + _shop_panel.size.y + 10) if _shop_panel.visible else 140.0)
+	_tower_button.position = Vector2(16, 140)
+	# The tower menu fills the screen; its panel stands in the middle.
+	_menu_root.position = Vector2.ZERO
+	_menu_root.size = screen
+	_menu_panel.reset_size()
+	_menu_panel.position = ((screen - _menu_panel.size) / 2.0).floor()
 	_pause.position = Vector2(screen.x - _pause.size.x - 20, 14)
 	_feedback.size = Vector2(screen.x, 60)
 	_feedback.position = Vector2(0, screen.y * 0.16)
