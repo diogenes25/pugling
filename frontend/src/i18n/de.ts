@@ -120,6 +120,8 @@ export const de = {
     dayPreview: {
       label: "Morgen in der Schule",
       noTopic: "kein Thema bekannt",
+      // B-2302: die Vorab-Übung zur offenen Hausaufgabe – ein Vorschlag, keine Pflicht.
+      warmUp: "Zum Aufwärmen: {{title}}",
     },
     // Die nächste Klassenarbeit auf der Startseite (B-750) und die Sicherheit im Vokabelstoff (B-751).
     classTest: {

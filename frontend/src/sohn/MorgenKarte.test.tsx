@@ -25,6 +25,17 @@ describe("MorgenAnzeige", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
+  // B-2302: rot, wenn die Vorab-Übung fehlt oder bei einem Fach ohne `prep` ein Aufwärm-Satz erscheint.
+  it("nennt die Vorab-Übung nur, wo der Server eine trägt", () => {
+    render(<MorgenAnzeige vorschau={{ day: "2026-12-04", lessons: [
+      lesson({ subjectId: 1, subjectName: "Englisch", prep: { exerciseId: 7, exerciseTitle: "Unit 3 Vokabeln", homeworkId: 9 } }),
+      lesson({ subjectId: 2, subjectName: "Mathe" }),
+    ] }} />);
+    expect(screen.getAllByText(/Zum Aufwärmen/)).toHaveLength(1);
+    expect(screen.getByText("Zum Aufwärmen: Unit 3 Vokabeln")).toBeTruthy();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
   // Rot, wenn ohne Stunden morgen eine leere Karte stehen bleibt.
   it("bleibt ohne Stunden weg", () => {
     const { container } = render(<MorgenAnzeige vorschau={{ day: "2026-12-04", lessons: [] }} />);
