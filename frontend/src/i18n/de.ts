@@ -716,6 +716,8 @@ export const de = {
       againWorth: "Noch einmal für Münzen? Im Bonus-Training ist diese Übung heute noch {{percent}} % wert – jede weitere Runde weniger.",
       againNoCoins: "Noch einmal? Im Bonus-Training übst du diese Übung weiter – heute ohne Münzen.",
       againPlay: "🔁 Noch einmal im Bonus-Training",
+      freePlay: "📖 Frei üben – ohne Münzen, nichts zählt",
+      freeUnavailable: "Freies Üben öffnet, sobald die heutige Runde gespielt ist – und nur für Übungen mit Lösungsansicht.",
       againLocked_one: "Noch {{count}} Tagesziel schaffen – danach kannst du Übungen im Bonus-Training für Münzen wiederholen.",
       againLocked_other: "Noch {{count}} Tagesziele schaffen – danach kannst du Übungen im Bonus-Training für Münzen wiederholen.",
       againLockedWeek_one: "Noch {{count}} Wochenziel offen – danach kannst du Übungen im Bonus-Training für Münzen wiederholen.",

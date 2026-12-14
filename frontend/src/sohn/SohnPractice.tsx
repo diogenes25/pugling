@@ -80,6 +80,8 @@ export function SohnPractice() {
   // Einmal gelesen und danach aus dem Verlaufseintrag entfernt (Code-Review): sonst unterdrückte ein späteres „Zurück"
   // auf diese Seite die Feier erneut, obwohl das Kind gar nicht vom Test kommt.
   const location = useLocation();
+  // B-821: `?frei=1` ist das freie Üben nach der erledigten Aufgabe – Karten mit Lösung, nichts wird gewertet oder gezahlt.
+  const frei = new URLSearchParams(useLocation().search).get("frei") === "1";
   const [nachTest] = useState(() => (location.state as { nachTest?: boolean } | null)?.nachTest === true);
   useEffect(() => {
     if ((location.state as { nachTest?: boolean } | null)?.nachTest)
@@ -152,9 +154,9 @@ export function SohnPractice() {
   // zweite blieb bei Cursor 0 offen liegen (B-62). Ein reiner Boolean-Gate reicht dafür nicht - siehe
   // `useOncePerKey`s eigene Dokumentation für den Stolperstein, den diese Reparatur selbst erst aufdeckte.
   useOncePerKey(
-    planId && positionId ? `${planId}:${positionId}:${round}` : null,
+    planId && positionId ? `${planId}:${positionId}:${round}:${frei}` : null,
     async () => {
-      const sess = await api.startSession(planId!, positionId);
+      const sess = await api.startSession(planId!, positionId, frei);
       const due = await api.cards(planId!, positionId, sess.id);
       return { sess, due };
     },
@@ -169,6 +171,8 @@ export function SohnPractice() {
     // 404: Plan oder Position gibt es nicht mehr (Reload nach dem Löschen, B-326) – die Basis korrigiert die Wahl.
     (e) => {
       if (e instanceof ApiError && e.status === 404) { nav("/sohn", { replace: true }); return; }
+      // B-821: eine Übung ohne Anzeigeform der Karte hat kein freies Üben – der Server lehnt den Start ab.
+      if (frei && e instanceof ApiError && e.status === 409) { setError(t("practice.freeUnavailable")); setPhase("error"); return; }
       setError(errorMessage(e)); setPhase("error");
     },
   );
@@ -558,6 +562,12 @@ export function SohnPractice() {
       </div>
       {/* B-660: nichts fällig heißt nicht „fertig für heute“ – noch einmal geht im Bonus-Training. */}
       <NochEinmal planId={planId!} positionId={positionId} />
+      {/* B-821: weiter üben ohne Münzen und ohne Wirkung – jede Karte mit ihrer Lösung (nicht im freien Üben selbst). */}
+      {!frei && (
+        <button type="button" className="btn ghost" onClick={() => nav(`/sohn/practice/${positionId}?frei=1`)}>
+          {t("practice.freePlay")}
+        </button>
+      )}
       {testable && <button type="button" className="btn" onClick={() => nav(`/sohn/test/${positionId}`)}>{t("practice.toTest")}</button>}
       <button type="button" className="btn ghost" onClick={() => nav("/sohn")}>{t("progress.toHome")}</button>
     </div>

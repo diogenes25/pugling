@@ -331,6 +331,8 @@ const GERMAN_PROBLEM_TEXT: Record<string, string> = {
   task_exists_for_position: "Diese Position hat heute schon eine gültige Aufgabe.",
   // B-1760: ein Kind tritt jeder Klasse nur einmal bei; die Oberfläche zum Beitreten folgt, der Satz steht schon bereit.
   already_in_class: "Dieses Kind ist dieser Klasse schon beigetreten.",
+  // B-821: zwei Ursachen, ein Satz – noch Fälliges (oder Nacharbeit) und eine Übung ohne Anzeigeform der Karte.
+  free_practice_unavailable: "Freies Üben öffnet, sobald die heutige Runde gespielt ist – und nur für Übungen, deren Karten sich mit Lösung zeigen lassen.",
   task_has_nothing_to_do: "Dort ist noch kein Wort eingeführt, und heute ist keine neue Karte mehr frei – die Aufgabe hätte nichts zu spielen.",
   purchase_not_open: "Dieser Kauf ist schon storniert.",
   activation_not_pending: "Diese Anfrage ist schon beantwortet.",
@@ -967,8 +969,10 @@ export const api = {
   overviewProgress: (planId: number) => http<ProgressResponse>(`${V1}/student/study-plans/${planId}/overview/progress`),
 
   // ---- Sohn: Position üben (Leitner) ----
-  startSession: (planId: number, positionId: number) =>
-    http<PositionSession>(`${V1}/student/study-plans/${planId}/positions/${positionId}/practice-sessions`, "POST", {}),
+  // B-821: `frei` startet das freie Üben (Lösung zeigen, nichts buchen) statt der Lernrunde.
+  startSession: (planId: number, positionId: number, frei = false) =>
+    http<PositionSession>(`${V1}/student/study-plans/${planId}/positions/${positionId}/practice-sessions`, "POST",
+      frei ? { mode: "Frei" } : {}),
   heartbeat: (planId: number, positionId: number, sessionId: number, seconds: number, active: boolean) =>
     http<PositionSession>(
       `${V1}/student/study-plans/${planId}/positions/${positionId}/practice-sessions/${sessionId}/heartbeat`, "POST", { seconds, active }),
