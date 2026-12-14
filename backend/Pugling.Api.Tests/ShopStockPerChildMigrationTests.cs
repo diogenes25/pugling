@@ -35,14 +35,12 @@ public sealed class ShopStockPerChildMigrationTests
             await using (var db = new PuglingDbContext(options))
             {
                 await db.GetService<IMigrator>().MigrateAsync(Before);
-                var adult = new Adult { Name = "Vater" };
-                db.Add(adult);
-                await db.SaveChangesAsync();
+                var adultId = await LegacyAdultRow.InsertAsync(db, "Vater"); // the Adults table gained columns after this step
                 (a, b) = (await LegacyChildRow.InsertAsync(db, "A"), await LegacyChildRow.InsertAsync(db, "B"));
                 db.SupervisorLinks.AddRange(
-                    new SupervisorLink { SupervisorId = adult.Id, StudentId = a },
-                    new SupervisorLink { SupervisorId = adult.Id, StudentId = b });
-                var article = new ShopArticle { AdultId = adult.Id, ArticleNumber = "M-1", Title = "Zocken" };
+                    new SupervisorLink { SupervisorId = adultId, StudentId = a },
+                    new SupervisorLink { SupervisorId = adultId, StudentId = b });
+                var article = new ShopArticle { AdultId = adultId, ArticleNumber = "M-1", Title = "Zocken" };
                 db.ShopArticles.Add(article);
                 await db.SaveChangesAsync();
 
@@ -59,7 +57,7 @@ public sealed class ShopStockPerChildMigrationTests
                 await PurchaseAsync(db, b, weeklyZero, "2026-11-11 08:00:00", "Owned");
                 await db.Database.ExecuteSqlAsync($"""
                     INSERT INTO ActivationRequests (ChildId, ShopArticleId, SupervisorId, RequestedQuantity, Status, ArticleTitle, UnitType, ActionType, RequestedAt)
-                    VALUES ({a}, {article.Id}, {adult.Id}, 10, 'Pending', 'Zocken', 'Minute', 'Zocken', '2026-11-18 10:00:00')
+                    VALUES ({a}, {article.Id}, {adultId}, 10, 'Pending', 'Zocken', 'Minute', 'Zocken', '2026-11-18 10:00:00')
                     """);
 
                 await db.GetService<IMigrator>().MigrateAsync(Target);

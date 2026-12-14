@@ -54,14 +54,14 @@ public sealed class AufbauStufeMigrationTests
                 exerciseId = await db.Database.SqlQuery<int>($"SELECT Id AS Value FROM Exercises").SingleAsync();
 
                 // Children of the exercise, written with today's model: their tables are unchanged by this step.
-                var adult = new Adult { Name = "Vater" };
+                var adultId = await LegacyAdultRow.InsertAsync(db, "Vater"); // the Adults table gained columns after this step
                 var vocab = new Vocabulary { Key = "en-de:dog", SourceLanguage = "en", TargetLanguage = "de", Word = "dog", Translation = "Hund" };
-                db.AddRange(adult, vocab);
+                db.Add(vocab);
                 await db.SaveChangesAsync();
                 // The child table gained columns after this step, so the child goes in as a raw row.
                 var childId = await LegacyChildRow.InsertAsync(db, "Kind");
                 var item = new ExerciseItem { ExerciseId = exerciseId, OrderIndex = 0, VocabularyId = vocab.Id };
-                var grant = new ExerciseGrant { ExerciseId = exerciseId, CreatorId = adult.Id, Permission = GrantPermission.Owner, GrantedByAdultId = adult.Id };
+                var grant = new ExerciseGrant { ExerciseId = exerciseId, CreatorId = adultId, Permission = GrantPermission.Owner, GrantedByAdultId = adultId };
                 var plan = new StudyPlan { ChildId = childId, Title = "Plan", EndDate = new DateOnly(2026, 12, 31) };
                 db.AddRange(item, grant, plan);
                 await db.SaveChangesAsync();

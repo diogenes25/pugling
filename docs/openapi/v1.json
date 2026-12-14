@@ -56259,7 +56259,7 @@
           "Frei"
         ],
         "type": "string",
-        "description": "Play mode of an exercise session. PlayMode.Info = free practice: content all in a row, the frontend\ndrives the iteration, and **no** learning feedback flows (no grading/points/Leitner, doesn\u0027t count toward\nthe goal). PlayMode.Lern = server-driven: the server holds the cursor \u002B frozen order and grades.\n\nAllowed values: Info, Lern, Frei."
+        "description": "Play mode of an exercise session. PlayMode.Info = the supervisor\u0027s preview (403 for a student): content all in a row, the frontend\ndrives the iteration, and **no** learning feedback flows (no grading/points/Leitner, doesn\u0027t count toward\nthe goal). PlayMode.Lern = server-driven: the server holds the cursor \u002B frozen order and grades.\n\nAllowed values: Info, Lern, Frei."
       },
       "PointKind": {
         "enum": [
@@ -61217,7 +61217,7 @@
             "$ref": "#/components/schemas/PlayMode"
           }
         },
-        "description": "Start payload of a practice session. Mode selects the playback mode (default\nPlayMode.Lern = server-driven with cursor; PlayMode.Frei = free practice after the round\n(409 \u0060free_practice_unavailable\u0060 while cards are due or without a card to show); PlayMode.Info = free practice without\nfeedback). Day only for backfilling (supervisor)."
+        "description": "Start payload of a practice session. Mode selects the playback mode (default\nPlayMode.Lern = server-driven with cursor; PlayMode.Frei = free practice after the round\n(409 \u0060free_practice_unavailable\u0060 while cards are due or without a card to show); PlayMode.Info = the supervisor\u0027s preview without\nfeedback; 403 for a student, also under a \u0022view as child\u0022 token). Day only for backfilling (supervisor)."
       },
       "StartTestDto": {
         "type": "object",

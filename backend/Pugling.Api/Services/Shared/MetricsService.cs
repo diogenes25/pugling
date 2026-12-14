@@ -69,6 +69,8 @@ public class MetricsService(PuglingDbContext db, PositionProgressService progres
                     && t.Day >= lo && t.Day <= hi)
                 .CountAsync(ct),
 
+            // Mission minutes count the heartbeat time of a round (ActiveSeconds). The "learned time" shown to child and father
+            // (B-781) is a different figure on purpose: the gaps between answers, each capped at 60 s. Do not merge them silently.
             ProgressMetric.MinutesPracticed => (await db.PracticeSessions
                 .Where(s => s.StudyPlan!.ChildId == childId && s.Day >= lo && s.Day <= hi && s.Mode != PlayMode.Frei) // B-821: free practice earns no mission minutes
                 .SumAsync(s => (int?)s.ActiveSeconds, ct) ?? 0) / 60,
