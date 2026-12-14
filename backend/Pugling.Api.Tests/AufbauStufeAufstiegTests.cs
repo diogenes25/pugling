@@ -77,10 +77,10 @@ public class AufbauStufeAufstiegTests(BerlinWebAppFactory factory) : IClassFixtu
     // The prompt the child is served now: a free round (no due filter) and its first card.
     private static async Task<string> PlayedPromptAsync(Path p)
     {
-        var started = await p.Child.PostAsJsonAsync(TestApi.PracticeBase(p.PlanId, p.PositionId), new { mode = "Info" });
+        var started = await p.Father.PostAsJsonAsync(TestApi.PracticeBase(p.PlanId, p.PositionId), new { mode = "Info" });
         Assert.True(started.IsSuccessStatusCode, await started.Content.ReadAsStringAsync());
         var sessionId = await TestApi.IdAsync(started);
-        var next = await p.Child.GetFromJsonAsync<JsonElement>(
+        var next = await p.Father.GetFromJsonAsync<JsonElement>(
             $"{TestApi.PracticeBase(p.PlanId, p.PositionId)}/{sessionId}/next");
         return next.GetProperty("card").GetProperty("prompt").GetString()!;
     }
@@ -189,10 +189,10 @@ public class AufbauStufeAufstiegTests(BerlinWebAppFactory factory) : IClassFixtu
         await TestAsync(p.Child, p, "2");
 
         factory.Clock.FreezeAt(Local(15, 23, 50));
-        var started = await p.Child.PostAsJsonAsync(TestApi.PracticeBase(p.PlanId, p.PositionId), new { mode = "Info" });
+        var started = await p.Father.PostAsJsonAsync(TestApi.PracticeBase(p.PlanId, p.PositionId), new { mode = "Info" });
         var sessionId = await TestApi.IdAsync(started);
         factory.Clock.FreezeAt(Local(16, 0, 10));
-        var next = await p.Child.GetFromJsonAsync<JsonElement>(
+        var next = await p.Father.GetFromJsonAsync<JsonElement>(
             $"{TestApi.PracticeBase(p.PlanId, p.PositionId)}/{sessionId}/next");
         Assert.Equal("1 + 1", next.GetProperty("card").GetProperty("prompt").GetString());
     }
@@ -635,7 +635,7 @@ public class AufbauStufeAufstiegTests(BerlinWebAppFactory factory) : IClassFixtu
         var fresh = await TestApi.IdWithKeyAsync(again, "attemptId");
 
         Assert.NotEqual(overtaken, fresh);
-        var next = await p.Child.GetFromJsonAsync<JsonElement>($"{Tests(p)}/{fresh}/next");
+        var next = await p.Father.GetFromJsonAsync<JsonElement>($"{Tests(p)}/{fresh}/next");
         Assert.Equal("2 + 3", next.GetProperty("item").GetProperty("prompt").GetString());
     }
 

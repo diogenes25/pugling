@@ -18,7 +18,7 @@ public enum LearningMethod
 public record StageStep(int DayNumber, int Stage);
 
 /// <summary>
-/// Play mode of an exercise session. <see cref="Info"/> = free practice: content all in a row, the frontend
+/// Play mode of an exercise session. <see cref="Info"/> = the supervisor's preview (403 for a student): content all in a row, the frontend
 /// drives the iteration, and <b>no</b> learning feedback flows (no grading/points/Leitner, doesn't count toward
 /// the goal). <see cref="Lern"/> = server-driven: the server holds the cursor + frozen order and grades.
 /// </summary>

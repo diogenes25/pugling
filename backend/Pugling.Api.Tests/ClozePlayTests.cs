@@ -47,11 +47,11 @@ public class ClozePlayTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
             }));
     }
 
-    private static async Task<JsonElement> CardsAsync(HttpClient child, int planId, int positionId)
+    private static async Task<JsonElement> CardsAsync(HttpClient supervisor, int planId, int positionId)
     {
         var baseUrl = TestApi.PracticeBase(planId, positionId);
-        var sessionId = await TestApi.IdAsync(await child.PostAsJsonAsync(baseUrl, new { mode = "Info" }));
-        return await child.GetFromJsonAsync<JsonElement>($"{baseUrl}/{sessionId}/cards");
+        var sessionId = await TestApi.IdAsync(await supervisor.PostAsJsonAsync(baseUrl, new { mode = "Info" }));
+        return await supervisor.GetFromJsonAsync<JsonElement>($"{baseUrl}/{sessionId}/cards");
     }
 
     // ---- The defect: two gaps, two indistinguishable cards ---- ----
@@ -64,7 +64,7 @@ public class ClozePlayTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
         var (planId, positionId) = TestApi.SeedLeitnerPosition(_factory, exerciseId, (int)ClozeStage.FreeText);
         var child = await TestApi.ChildAsync(_factory);
 
-        var cards = await CardsAsync(child, planId, positionId);
+        var cards = await CardsAsync(father, planId, positionId);
 
         Assert.Equal(2, cards.GetArrayLength());
         // Both cards carry the whole text as their prompt - that is by design, it is one text. What must
@@ -84,7 +84,7 @@ public class ClozePlayTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
 
         var (wordBankPlan, wordBankPos) =
             TestApi.SeedLeitnerPosition(_factory, exerciseId, (int)ClozeStage.TranslationWordBank);
-        var withBank = await CardsAsync(child, wordBankPlan, wordBankPos);
+        var withBank = await CardsAsync(father, wordBankPlan, wordBankPos);
         foreach (var card in withBank.EnumerateArray())
         {
             var choices = card.GetProperty("choices").EnumerateArray().Select(c => c.GetString()).ToList();
@@ -96,7 +96,7 @@ public class ClozePlayTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
         }
 
         var (freePlan, freePos) = TestApi.SeedLeitnerPosition(_factory, exerciseId, (int)ClozeStage.FreeText);
-        var freeText = await CardsAsync(child, freePlan, freePos);
+        var freeText = await CardsAsync(father, freePlan, freePos);
         Assert.All(freeText.EnumerateArray(), card => JsonAssert.Null(card, "choices"));
     }
 
@@ -173,7 +173,7 @@ public class ClozePlayTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
         var (planId, positionId) = TestApi.SeedLeitnerPosition(_factory, exerciseId, (int)TestStage.FreeText);
         var child = await TestApi.ChildAsync(_factory);
 
-        var cards = await CardsAsync(child, planId, positionId);
+        var cards = await CardsAsync(father, planId, positionId);
 
         Assert.All(cards.EnumerateArray(), card => JsonAssert.Null(card, "gapIndex"));
     }
@@ -199,8 +199,8 @@ public class ClozePlayTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
         var (planId, positionId) =
             TestApi.SeedLeitnerPosition(_factory, exerciseId, (int)ClozeStage.TranslationWordBank);
         var child = await TestApi.ChildAsync(_factory);
-
-        var cards = await CardsAsync(child, planId, positionId);
+        var father = await TestApi.AdultAsync(_factory);
+        var cards = await CardsAsync(father, planId, positionId);
 
         Assert.Equal(2, cards.GetArrayLength());
         Assert.Equal([1, 2], cards.EnumerateArray().Select(c => c.GetProperty("gapIndex").GetInt32()).Order());
@@ -215,7 +215,7 @@ public class ClozePlayTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
     {
         var (planId, positionId) =
             TestApi.SeedLeitnerPosition(_factory, exerciseId, (int)ClozeStage.TranslationWordBank);
-        var cards = await CardsAsync(await TestApi.ChildAsync(_factory), planId, positionId);
+        var cards = await CardsAsync(await TestApi.AdultAsync(_factory), planId, positionId);
         return [.. cards.EnumerateArray().Select(c => c.GetProperty("choices").EnumerateArray().Select(x => x.GetString()).ToList())];
     }
 
@@ -337,7 +337,7 @@ public class ClozePlayTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
         var (planId, positionId) =
             TestApi.SeedLeitnerPosition(_factory, exerciseId, (int)ClozeStage.TranslationWordBank);
 
-        var cards = await CardsAsync(await TestApi.ChildAsync(_factory), planId, positionId);
+        var cards = await CardsAsync(await TestApi.AdultAsync(_factory), planId, positionId);
 
         Assert.Equal(2, cards.GetArrayLength());
         Assert.All(cards.EnumerateArray(), card => JsonAssert.Null(card, "choices"));
@@ -548,7 +548,7 @@ public class ClozePlayTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
         });
         var (planId, positionId) = TestApi.SeedLeitnerPosition(_factory, exerciseId, (int)ClozeStage.TranslationFreeText);
 
-        var card = Assert.Single((await CardsAsync(await TestApi.ChildAsync(_factory), planId, positionId)).EnumerateArray());
+        var card = Assert.Single((await CardsAsync(await TestApi.AdultAsync(_factory), planId, positionId)).EnumerateArray());
 
         Assert.Equal("Während des Films schlief ich ein.", card.GetProperty("passage").GetString());
         Assert.False(card.GetProperty("hasHint").GetBoolean());
@@ -570,7 +570,7 @@ public class ClozePlayTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
         });
         var (planId, positionId) = TestApi.SeedLeitnerPosition(_factory, exerciseId, (int)ClozeStage.TranslationFreeText);
 
-        var card = Assert.Single((await CardsAsync(await TestApi.ChildAsync(_factory), planId, positionId)).EnumerateArray());
+        var card = Assert.Single((await CardsAsync(await TestApi.AdultAsync(_factory), planId, positionId)).EnumerateArray());
 
         Assert.Equal("Die Burg ist alt.", card.GetProperty("passage").GetString());
         Assert.False(card.GetProperty("hasHint").GetBoolean());
@@ -592,7 +592,7 @@ public class ClozePlayTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
         });
         var (planId, positionId) = TestApi.SeedLeitnerPosition(_factory, exerciseId, (int)ClozeStage.TranslationFreeText);
 
-        var card = Assert.Single((await CardsAsync(await TestApi.ChildAsync(_factory), planId, positionId)).EnumerateArray());
+        var card = Assert.Single((await CardsAsync(await TestApi.AdultAsync(_factory), planId, positionId)).EnumerateArray());
 
         // B-1540: the stage is "translation + ...", so the meaning is the card's material, not a paid tip.
         Assert.False(card.GetProperty("hasHint").GetBoolean());
@@ -615,7 +615,7 @@ public class ClozePlayTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
         });
         var (planId, positionId) = TestApi.SeedLeitnerPosition(_factory, exerciseId, (int)ClozeStage.FreeText);
 
-        var card = Assert.Single((await CardsAsync(await TestApi.ChildAsync(_factory), planId, positionId)).EnumerateArray());
+        var card = Assert.Single((await CardsAsync(await TestApi.AdultAsync(_factory), planId, positionId)).EnumerateArray());
 
         Assert.True(card.GetProperty("hasHint").GetBoolean());
         JsonAssert.Null(card, "passage");
@@ -667,7 +667,7 @@ public class ClozePlayTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
         });
         var (planId, positionId) = TestApi.SeedLeitnerPosition(_factory, exerciseId, (int)ClozeStage.CueBoxFreeText);
 
-        var cards = await CardsAsync(await TestApi.ChildAsync(_factory), planId, positionId);
+        var cards = await CardsAsync(await TestApi.AdultAsync(_factory), planId, positionId);
 
         Assert.All(cards.EnumerateArray(), card =>
         {

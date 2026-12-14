@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/anti-cheat, rolle/student]
+tags: [typ/story, status/in-arbeit, bereich/anti-cheat, rolle/student]
 aliases: [Info-Modus umgeht das Frei-Gate]
-status: idee
+status: in-arbeit
 prio: P2
 art: Defekt
 groesse: S
@@ -9,7 +9,7 @@ wo: backend
 migration: ""
 vertragsbruch: ""
 quelle: docs/pm-sitzung-2026-12-14-merge2.md
-unverifiziert: true
+unverifiziert: false
 grund: ""
 ersetzt_durch: []
 ---
@@ -28,3 +28,11 @@ Wenn nein: `Info` für `User.IsStudent()` abschalten oder mit demselben Gate bel
 ## Verlauf
 
 - **2026-12-14** — angelegt im Merge-Review von B-821 (🟡 des `pugling-reviewer`), bewusst nicht im Merge geändert.
+- **2026-12-14** — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Am Code nachgeprüft: die Sohn-App
+  startet nur `Lern`/`Frei` (`api.startSession`), `Info` hat keinen Kunden außer 13 Testdateien. Gebaut in Nachtlauf e3 ([Protokoll](../pm-sitzung-2026-12-14-e3.md)), Rest siehe dort.
+
+## Entscheidungen
+
+1. **`Info` ist die Vorschau des Vaters, das Kind bekommt 403.** Begründung: der Modus zeigt jederzeit die Lösung des ganzen Pools; ihn mit dem Frei-Gate zu belegen hieße, einen toten Modus für das Kind zu pflegen. Kosten: 13 Testdateien starten `Info` jetzt über den Vater-Client.
+2. **Ein nicht definierter Modus-Wert ist 400 `validation_error`**, nicht still der Nicht-Lern-Zweig. Kosten: keine.
+3. **Auch der Vater unter „Ansicht als Kind" bekommt 403** (er trägt dort die Student-Rolle); die Vorschau läuft über sein eigenes Token. Gewollt.

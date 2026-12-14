@@ -90,8 +90,9 @@ public class DailyTaskStrikeService(PuglingDbContext db, LearningDay learningDay
                 .Where(e => e.ChildId == childId && e.Day == today && e.Source != ItemReviewSource.Test && e.PlanPositionId != null
                     && positions.Contains(e.PlanPositionId.Value))
                 .Select(e => e.PlanPositionId!.Value).Distinct().ToListAsync(ct));
+            // B-3601: free practice (B-821) is not work done - it must not spare the stick on a position never played.
             touched.UnionWith(await db.PracticeSessions.AsNoTracking()
-                .Where(s => s.Day == today && s.PlanPositionId != null && positions.Contains(s.PlanPositionId.Value))
+                .Where(s => s.Day == today && s.Mode != PlayMode.Frei && s.PlanPositionId != null && positions.Contains(s.PlanPositionId.Value))
                 .Select(s => s.PlanPositionId!.Value).Distinct().ToListAsync(ct));
             touched.UnionWith(await db.TestAttempts.AsNoTracking()
                 .Where(a => a.Day == today && !a.BySupervisor && a.PlanPositionId != null && positions.Contains(a.PlanPositionId.Value))

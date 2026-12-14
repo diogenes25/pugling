@@ -15,7 +15,7 @@ public class KartenstufeTests(PuglingWebAppFactory factory) : IClassFixture<Pugl
     private static readonly (string, string)[] FourWords =
         [("la ville", "die Stadt"), ("la rue", "die Straße"), ("le magasin", "das Geschäft"), ("la gare", "der Bahnhof")];
 
-    private sealed record Setup(HttpClient Child, int ChildId, int PlanId, int PositionId);
+    private sealed record Setup(HttpClient Supervisor, HttpClient Child, int ChildId, int PlanId, int PositionId);
 
     // A fresh child per test: the points assertions read its ledger, and the default child is shared by the fixture.
     private async Task<Setup> SetupAsync(TestStage stage, bool useLeitner = true, bool requireTypedTest = false,
@@ -29,7 +29,7 @@ public class KartenstufeTests(PuglingWebAppFactory factory) : IClassFixture<Pugl
         var (planId, positionId) = TestApi.SeedLeitnerPosition(factory, exerciseId, (int)stage, childId: childId,
             useLeitner: useLeitner, requireTypedTest: requireTypedTest, orderStrategy: order);
         if (maxBox is { } top) SetMaxBox(positionId, top);
-        return new Setup(await TestApi.ChildAsync(factory, childId, pin), childId, planId, positionId);
+        return new Setup(father, await TestApi.ChildAsync(factory, childId, pin), childId, planId, positionId);
     }
 
     private void SetMaxBox(int positionId, int maxBox)
@@ -65,10 +65,10 @@ public class KartenstufeTests(PuglingWebAppFactory factory) : IClassFixture<Pugl
     }
 
     private static async Task<int> StartAsync(Setup s, string mode = "Lern") =>
-        await TestApi.IdAsync(await s.Child.PostAsJsonAsync(TestApi.PracticeBase(s.PlanId, s.PositionId), new { mode }));
+        await TestApi.IdAsync(await (mode == "Info" ? s.Supervisor : s.Child).PostAsJsonAsync(TestApi.PracticeBase(s.PlanId, s.PositionId), new { mode }));
 
     private static async Task<List<JsonElement>> CardsAsync(Setup s, int sessionId) =>
-        (await s.Child.GetFromJsonAsync<List<JsonElement>>($"{TestApi.PracticeBase(s.PlanId, s.PositionId)}/{sessionId}/cards"))!;
+        (await s.Supervisor.GetFromJsonAsync<List<JsonElement>>($"{TestApi.PracticeBase(s.PlanId, s.PositionId)}/{sessionId}/cards"))!;
 
     private static JsonElement CardOf(List<JsonElement> cards, int itemIndex) =>
         cards.Single(c => c.GetProperty("itemIndex").GetInt32() == itemIndex);
@@ -352,7 +352,7 @@ public class KartenstufeTests(PuglingWebAppFactory factory) : IClassFixture<Pugl
             new { name = TestApi.UniqueName("Kalt-Kind"), pin = "4762" }));
         var (planId, positionId) = TestApi.SeedLeitnerPosition(factory, exerciseId, (int)TestStage.FreeText, childId: childId,
             introduced: false);
-        var s = new Setup(await TestApi.ChildAsync(factory, childId, "4762"), childId, planId, positionId);
+        var s = new Setup(father, await TestApi.ChildAsync(factory, childId, "4762"), childId, planId, positionId);
 
         var (_, questions) = await TakeTestAsync(s, s.Child);
         Assert.Equal(4, questions.Count);
@@ -530,7 +530,7 @@ public class KartenstufeTests(PuglingWebAppFactory factory) : IClassFixture<Pugl
             }
             db.SaveChanges();
         }
-        return new Setup(await TestApi.ChildAsync(factory, childId, "4763"), childId, planId, positionId);
+        return new Setup(father, await TestApi.ChildAsync(factory, childId, "4763"), childId, planId, positionId);
     }
 
     // AK 10: the week counts from the actual introduction, not from the day the position joined the plan - a word met

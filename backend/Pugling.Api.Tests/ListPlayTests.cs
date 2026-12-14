@@ -94,11 +94,11 @@ public class ListPlayTests(PuglingWebAppFactory factory) : IClassFixture<Pugling
         return await submit.Content.ReadFromJsonAsync<JsonElement>();
     }
 
-    private static async Task<JsonElement> CardsAsync(HttpClient child, int planId, int positionId)
+    private static async Task<JsonElement> CardsAsync(HttpClient supervisor, int planId, int positionId)
     {
         var baseUrl = TestApi.PracticeBase(planId, positionId);
-        var sessionId = await TestApi.IdAsync(await child.PostAsJsonAsync(baseUrl, new { mode = "Info" }));
-        return await child.GetFromJsonAsync<JsonElement>($"{baseUrl}/{sessionId}/cards");
+        var sessionId = await TestApi.IdAsync(await supervisor.PostAsJsonAsync(baseUrl, new { mode = "Info" }));
+        return await supervisor.GetFromJsonAsync<JsonElement>($"{baseUrl}/{sessionId}/cards");
     }
 
     // ---- E1: the defect – every entry counts, whatever card it arrives on ---- ----
@@ -164,12 +164,12 @@ public class ListPlayTests(PuglingWebAppFactory factory) : IClassFixture<Pugling
 
         var unordered = await CreateListAsync(father, ordered: false);
         var (planA, posA) = TestApi.SeedLeitnerPosition(_factory, unordered, (int)TestStage.FreeText);
-        var setCards = await CardsAsync(child, planA, posA);
+        var setCards = await CardsAsync(father, planA, posA);
         Assert.All(setCards.EnumerateArray(), card => JsonAssert.True(card, "anyOrder"));
 
         var ordered = await CreateListAsync(father, ordered: true);
         var (planB, posB) = TestApi.SeedLeitnerPosition(_factory, ordered, (int)TestStage.FreeText);
-        var sequenceCards = await CardsAsync(child, planB, posB);
+        var sequenceCards = await CardsAsync(father, planB, posB);
         Assert.All(sequenceCards.EnumerateArray(), card => JsonAssert.False(card, "anyOrder"));
         // The ordered card is addressable through its item index - that IS the entry position (E6).
         Assert.Equal([0, 1, 2],

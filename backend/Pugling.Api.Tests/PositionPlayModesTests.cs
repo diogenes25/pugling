@@ -80,16 +80,17 @@ public class PositionPlayModesTests(PuglingWebAppFactory factory) : IClassFixtur
         var child = await TestApi.ChildAsync(_factory);
         var baseUrl = TestApi.PracticeBase(planId, positionId);
 
-        var start = await (await child.PostAsJsonAsync(baseUrl, new { mode = "Info" })).Content.ReadFromJsonAsync<JsonElement>();
+        var supervisor = await TestApi.AdultAsync(_factory); // B-3600: Info is the supervisor's preview
+        var start = await (await supervisor.PostAsJsonAsync(baseUrl, new { mode = "Info" })).Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal("Info", start.GetProperty("mode").GetString());
         var sessionId = start.GetProperty("id").GetInt32();
 
         // All cards can be fetched in one go.
-        var cards = await child.GetFromJsonAsync<JsonElement>($"{baseUrl}/{sessionId}/cards");
+        var cards = await supervisor.GetFromJsonAsync<JsonElement>($"{baseUrl}/{sessionId}/cards");
         Assert.Equal(3, cards.GetArrayLength());
 
         // In info mode /review writes nothing (204) - no progress, no points.
-        var res = await TestApi.PositionReviewAsync(child, planId, positionId, sessionId, 0, givenAnswer: "1");
+        var res = await TestApi.PositionReviewAsync(supervisor, planId, positionId, sessionId, 0, givenAnswer: "1");
         Assert.Equal(HttpStatusCode.NoContent, res.StatusCode);
 
         using var scope = _factory.Services.CreateScope();
@@ -179,9 +180,9 @@ public class PositionPlayModesTests(PuglingWebAppFactory factory) : IClassFixtur
         // Together with LernModus_InhaltsuebungOhneInhalt_VerweilteRunde_ErfuelltDieTagespflicht it forms a
         // pair: the same (question-less) exercise, the same flow, the same dwell time - only the mode differs.
         // So the `false` here hangs SOLELY on the mode filter and the test really checks the info exclusion.
-        var sessionId = await TestApi.IdAsync(await child.PostAsJsonAsync(baseUrl, new { mode = "Info" }));
-        await child.PostAsJsonAsync($"{baseUrl}/{sessionId}/heartbeat", new { seconds = 60, active = true });
-        await child.PostAsJsonAsync($"{baseUrl}/{sessionId}/end", new { });
+        var sessionId = await TestApi.IdAsync(await father.PostAsJsonAsync(baseUrl, new { mode = "Info" })); // B-3600: supervisor preview
+        await father.PostAsJsonAsync($"{baseUrl}/{sessionId}/heartbeat", new { seconds = 60, active = true });
+        await father.PostAsJsonAsync($"{baseUrl}/{sessionId}/end", new { });
 
         var overview = await child.GetFromJsonAsync<JsonElement>($"/api/v1/student/study-plans/{planId}/overview");
         JsonAssert.False(overview.GetProperty("today"), "dutyDone");
@@ -625,8 +626,8 @@ public class PositionPlayModesTests(PuglingWebAppFactory factory) : IClassFixtur
         Assert.Equal(0, lernCards.GetArrayLength());
 
         // An info session: the whole pool stays playable (free repetition), although nothing is due.
-        var info = await TestApi.IdAsync(await child.PostAsJsonAsync(baseUrl, new { mode = "Info" }));
-        var infoCards = await child.GetFromJsonAsync<JsonElement>($"{baseUrl}/{info}/cards");
+        var info = await TestApi.IdAsync(await father.PostAsJsonAsync(baseUrl, new { mode = "Info" }));
+        var infoCards = await father.GetFromJsonAsync<JsonElement>($"{baseUrl}/{info}/cards");
         Assert.Equal(3, infoCards.GetArrayLength());
     }
 

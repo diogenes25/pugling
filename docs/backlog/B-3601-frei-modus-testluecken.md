@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/test, rolle/student]
+tags: [typ/story, status/in-arbeit, bereich/test, rolle/student]
 aliases: [Testlücken freies Üben]
-status: idee
+status: in-arbeit
 prio: P3
 art: Aufräumen
 groesse: S
@@ -9,7 +9,7 @@ wo: backend
 migration: ""
 vertragsbruch: ""
 quelle: docs/pm-sitzung-2026-12-14-merge2.md
-unverifiziert: true
+unverifiziert: false
 grund: ""
 ersetzt_durch: []
 ---
@@ -26,3 +26,7 @@ in Frei 204 ohne die versprochene Lösung (`FreelyShowable` prüfen).
 ## Verlauf
 
 - **2026-12-14** — angelegt im Merge-Review von B-821.
+- **2026-12-14** — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Tests (1)–(6) gebaut in `FreiUebenGateTests`;
+  rote Proben: Info-Gate raus 403→201, Modus-Prüfung raus 400→201, Minuten-Filter raus erwartet 0, gemessen 1. Fremdes Kind ist 403 (nicht 404, wie die Story vermutete).
+  Das 🟢 „Frei zählt als angefasst" ist im Strike-Dienst gefiltert (ohne eigenen Test), in der Tagesauswertung nur kommentiert.
+  Offen: `Review` in Frei auf nicht getippten Stufen (204 ohne Lösung) – nicht angefasst.
