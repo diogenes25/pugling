@@ -177,9 +177,9 @@ public record UpdatePlanDto(string? Title, int? SubjectId, DateOnly? StartDate, 
 /// from a duty the supervisor freed (B-659).
 /// </param>
 /// <param name="BuildLevelFrom">
-/// The learning day from which <see cref="CurrentBuildLevel"/> is played while a raise still waits (B-882): a passed test
+/// The learning day from which <c>currentBuildLevel</c> is played while a raise still waits (B-882): a passed test
 /// raises the level at once, the child plays it from the next day. <c>null</c> = nothing waits, the level plays today.
-/// Sending <see cref="CurrentBuildLevel"/> again in an update while this is set plays the level at once.
+/// Sending <c>currentBuildLevel</c> again in an update while this is set plays the level at once.
 /// </param>
 public record PositionResponse(int Id, int StudyPlanId, int ExerciseId, string ExerciseTitle,
     string ExerciseType, int Order, int? Stage, int? ItemCount, ItemScope Scope, GoalCadence Cadence,
@@ -348,7 +348,8 @@ public record CreateReviewFromWordsDto(List<int> VocabularyIds);
 /// <param name="CompletionBonus">Completion bonus (see <see cref="PositionResponse"/>); <c>0</c> = none. 0 to 1000.</param>
 /// <param name="CurrentBuildLevel">
 /// Moves the position to this level of its build path (B-848, rules as in <see cref="CreatePositionDto"/>). There is no
-/// way back to "no build path" in this story; level 3 plays the target.
+/// way back to "no build path" in this story; level 3 plays the target. While a raise waits for its day (see
+/// <c>buildLevelFrom</c> in the response), sending the level it waits for plays it at once (B-882).
 /// </param>
 /// <param name="SourceKlassenarbeitId">Binds the position to a class test (rules as in <see cref="CreatePositionDto"/>).</param>
 /// <param name="ClearSourceKlassenarbeit">
