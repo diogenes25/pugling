@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/lernen, bereich/auswertung, rolle/supervisor]
+tags: [typ/story, status/verworfen, bereich/lernen, bereich/auswertung, rolle/supervisor]
 aliases: [Soll-Stand, 100-Prozent-Basis, Stoff aus Hausaufgaben, Beherrschung gegen Unterrichtsstoff]
-status: idee
+status: verworfen
 prio: P2
 art: Wunsch
 groesse: ""
@@ -10,8 +10,8 @@ migration: ""
 vertragsbruch: ""
 quelle: Wunsch des Vaters, 2026-12-06 (Auswertung von Friedrich, 92 % Beherrschung bei 1,7 Wörtern je Lerntag)
 unverifiziert: false
-grund: ""
-ersetzt_durch: []
+grund: geteilt
+ersetzt_durch: [B-3100, B-3101, B-3102]
 ---
 
 # B-1553 · Der Stand zum Soll: die 100-%-Basis aus dem Unterrichtsstoff ermitteln, den die Hausaufgaben verraten
@@ -88,3 +88,11 @@ Soll bekannt“ – nie 0 % und nie 100 %.
 3. Ein Kind, das nur wenige Wörter übt, sie aber perfekt kann, steht **niedrig** (Gegenprobe zum heutigen Fehler).
 4. Ein Fach ohne zugeordneten Stoff zeigt „kein Soll bekannt“, nie 0 % und nie 100 %.
 5. Das Tempo wird gegen ein Tagesziel gestellt, das aus dem Rest-Soll und der Zeit bis zur Klassenarbeit folgt.
+
+## Entscheidungen
+
+1. **Geteilt in drei Stories** nach der Abhängigkeit: Zuordnung ([B-3100](B-3100-hausaufgabe-stoff-zuordnung.md)), Stand zum Soll ([B-3101](B-3101-stand-zum-soll-auswertung.md)), Tagesziel ([B-3102](B-3102-tagesziel-tempo-aus-rest-soll.md)). Die Offenen Punkte 1–6 sind dort entschieden: 1 → B-3100 E1–E4, 2 und 3 und 4 → B-3101 E1–E3, 5 → B-3100 E5, 6 → B-3100 E4; das Tempo-Tagesziel aus Punkt 4 → B-3102.
+
+## Verlauf (Nachtlauf)
+
+- **2026-12-14** — Nachtlauf 2/B ([Protokoll](../pm-sitzung-2026-12-14-b2.md)), Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten: zu groß, geteilt und gegrillt (siehe Entscheidung 1); nicht gebaut.

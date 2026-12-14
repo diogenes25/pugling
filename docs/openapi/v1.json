@@ -41811,6 +41811,34 @@
         },
         "description": "One day and subject of a child (B-733). A closed day is stored once and never recomputed; Live marks\ntoday\u0027s row, computed on reading and not stored. A day without a row is a gap (no practice, no duty owed), not a zero."
       },
+      "DailyPlanBonus": {
+        "required": [
+          "exerciseTitle",
+          "planPositionId",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "planPositionId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The position to play.",
+            "format": "int32"
+          },
+          "exerciseTitle": {
+            "type": "string",
+            "description": "Its exercise\u0027s title when the plan was composed."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why the planner suggests it, in words the child reads."
+          }
+        },
+        "description": "The bonus round of a daily plan (B-1205): a position over the day\u0027s ceiling, suggested without any cost."
+      },
       "DailyPlanResponse": {
         "required": [
           "createdAt",
@@ -41858,6 +41886,17 @@
               "$ref": "#/components/schemas/DailyTaskResponse"
             },
             "description": "The day\u0027s tasks in the order the planner ranked them."
+          },
+          "bonus": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The one optional bonus round the planner suggests (B-1205); \u0060null\u0060 when nothing fell over the ceiling.\nIt is no task: no duty, no penalty.",
+                "$ref": "#/components/schemas/DailyPlanBonus"
+              }
+            ]
           }
         },
         "description": "One daily plan of a child (B-734): composed once at the first access from 6 a.m. on its learning day and frozen since - a\nlater read returns the same tasks, however the child\u0027s progress changed."
@@ -56893,6 +56932,13 @@
             "type": "boolean",
             "description": "A \u0060duty\u0060 entry whose position has cards due before today (B-1414): the duty keeps its group -\nthe goal comes first - and the child is told the cards are late. A \u0060cards\u0060 entry says the same by standing under\n\u0022overdue\u0022; false for every other entry.",
             "default": false
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Why the entry stands there, in words the child reads; set for a \u0060bonus\u0060 entry (B-1205), else \u0060null\u0060."
           }
         },
         "description": "One entry of the child\u0027s queue (B-220). Within a group the entries are ordered by PenaltyCoins, highest\nfirst, then by subject; entries without a price come last."

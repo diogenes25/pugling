@@ -23,6 +23,17 @@ public class DailyPlan
     public List<string> Warnings { get; set; } = [];
     public DateTime CreatedAt { get; set; }
     public List<DailyTask> Tasks { get; set; } = [];
+
+    /// <summary>
+    /// The position the planner suggests as the day's one bonus round (B-1205): a position the task ceiling cut. Not a task - it is
+    /// no duty, never costs a penalty and no reader of <see cref="Tasks"/> sees it. <c>null</c> when nothing was cut. No foreign
+    /// key: the plan stays as it was read when the position is deleted.
+    /// </summary>
+    public int? BonusPositionId { get; set; }
+    /// <summary>The exercise title of the bonus position at composing time (snapshot).</summary>
+    public string? BonusExerciseTitle { get; set; }
+    /// <summary>Why the planner suggests it, in words the child can read.</summary>
+    public string? BonusReason { get; set; }
 }
 
 /// <summary>

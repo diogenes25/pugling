@@ -73,7 +73,8 @@ public class ChildDailyPlansController(DailyPlanner planner, DailyTaskStrikeServ
 
     private static DailyPlanResponse Map(DailyPlan p, IReadOnlySet<int> strikable, int? reader) =>
         new(p.Day, p.CreatedAt, p.Mode, p.NewWordsBudget, p.Warnings,
-            [.. p.Tasks.OrderBy(t => t.Order).Select(t => MapTask(t, t.Subject?.Name ?? "", t.AddedByAdult?.Name, strikable.Contains(t.Id), reader))]);
+            [.. p.Tasks.OrderBy(t => t.Order).Select(t => MapTask(t, t.Subject?.Name ?? "", t.AddedByAdult?.Name, strikable.Contains(t.Id), reader))],
+            p.BonusPositionId is { } bonus ? new DailyPlanBonus(bonus, p.BonusExerciseTitle ?? "", p.BonusReason ?? "") : null);
 
     /// <summary>
     /// One task as the supervisor reads it; <paramref name="reader"/> is the reading adult, so a task they added reads "von dir"

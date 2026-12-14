@@ -112,6 +112,28 @@ public class TagesplanerRegelnTests
     }
 
     /// <summary>
+    /// B-1205 decisions 2, 3, 6: the bonus is one of the positions the ceiling cut, the one of the weakest subject; nothing cut,
+    /// no bonus. Red if a kept task becomes the bonus (expected 1 = the cut position, not 2/3), if weakness is ignored (expected
+    /// 1 with 60 %, rank order would give 4), or if a bonus appears without a cut (expected null).
+    /// </summary>
+    [Fact]
+    public void Bonus_ist_die_schwaechste_der_ueber_den_Deckel_gefallenen_Positionen()
+    {
+        var wide = Wide with { TasksMax = 2 };
+        var weak = DailyPlanRules.Compose([C(1, 1, due: 1) with { Weakness = 0.6 }, C(2, 2, due: 9), C(3, 3, due: 5), C(4, 4, due: 3) with { Weakness = 0.1 }],
+            wide, tempo: null);
+        Assert.Equal([2, 3], Ids(weak));
+        Assert.Equal(1, weak.Bonus!.Candidate.PositionId);
+        Assert.Contains("60 % falsch", weak.Bonus.Reason);
+
+        var unknown = DailyPlanRules.Compose([C(1, 1, due: 1), C(2, 2, due: 9), C(3, 3, due: 5), C(4, 4, due: 3)], wide, tempo: null);
+        Assert.Equal(4, unknown.Bonus!.Candidate.PositionId);
+        Assert.DoesNotContain("falsch", unknown.Bonus.Reason);
+
+        Assert.Null(DailyPlanRules.Compose([C(1, 1, due: 1), C(2, 2, due: 9)], wide, tempo: null).Bonus);
+    }
+
+    /// <summary>
     /// AK 2, ceiling of new words: a fast tempo is held at the ceiling, and due reviews next to the new words do not use up
     /// the ceiling. Red if the budget is not clamped, or reviews are subtracted from it.
     /// </summary>

@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/lehrplan, bereich/training, rolle/student, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/lehrplan, bereich/training, rolle/student, rolle/supervisor]
 aliases: [Bonusaufgabe, vorgeschlagenes Bonus-Training]
-status: geschaetzt
+status: abgenommen
 prio: P1
 art: Wunsch
 groesse: M
@@ -11,7 +11,7 @@ vertragsbruch: nein
 quelle: B-738
 grund: ""
 ersetzt_durch: []
-wartet_auf: "Vater: Widerspruch Entscheidung 1 (Bonus-Deckel) und 4 (Fortschritt der Position) – Fragen 4–6 im Verlauf vom 2026-12-06"
+wartet_auf: ""
 ---
 
 # B-1205 · Der scharfe Planer schlägt eine Bonusaufgabe vor
@@ -51,6 +51,22 @@ Entscheidungen des Nutzers (Chat 2026-12-03), Antwort auf die Fragen 1–3 aus d
 1. Eine Bonusaufgabe bucht nur im Rahmen von `BonusDailyCoinCap`; ist der Deckel voll, wird sie nicht vorgeschlagen. *Rot, wenn* eine
    Bonusaufgabe Münzen außerhalb des Deckels bucht.
 2. Eine Bonusaufgabe zählt nicht zur Pflicht und kostet keinen Malus. *Rot, wenn* sie den Tag offen hält.
+
+## Entscheidungen des Nachtlaufs 2/B (2026-12-14)
+
+Auflösung des Widerspruchs zwischen Entscheidung 1 (Deckel, stellvertretend, unbestätigt) und 4 (Fortschritt zählt, vom Vater bestätigt) nach Empfehlung des Agenten:
+
+5. **Entscheidung 4 gewinnt, Entscheidung 1 entfällt.** Die Bonusaufgabe ist ein Vorschlag, die Runde läuft im normalen Üben der Position (Fortschritt zählt, normale Münzen wie überall seit B-657), ohne Bonus-Deckel. Begründung: kein vorhandener Weg erfüllt beide; ein dritter Weg (Bonus-Runde nach der Mischwiederholung) wäre M–L mit neuer Route und Tabelle. Kosten: die Münzen der Runde stehen außerhalb von `BonusDailyCoinCap`, wie jedes normale Üben.
+6. **Der Vorschlag ist keine `DailyTask`,** sondern drei Spalten am `DailyPlan` (`BonusPositionId`, `BonusExerciseTitle`, `BonusReason`, Migration `DailyPlanBonus`). Begründung: so liest keiner der rund zwanzig Leser von `DailyTasks` (Abrechnung, Serie, Stichtag …) sie als Pflicht; AK 2 gilt damit baulich. Schätz-Annahmen 1 und 2 sind ersetzt.
+7. **Auswahl:** unter den Positionen, die der Aufgaben-Deckel abgeschnitten hat (und die der Auffüllschritt nicht zurückholte), die des Fachs mit dem höchsten Anteil falscher Antworten der letzten 28 Tage; sonst gilt die Rangfolge des Planers. Der Planer kennt Schwäche nur je Fach, nicht je Position. Eine Position ohne Antworten hat Schwäche 0, bleibt aber wählbar; eine Position ohne etwas zu spielen (nichts fällig, nichts neu, nichts eingeführt) nicht. Zwei Fächer über dem Deckel: das schwächere. Fällt nichts über den Deckel, gibt es keinen Vorschlag (Entscheidung 3).
+8. **Sichtbarkeit:** nur bei scharfem Planer. Der Sohn sieht den Eintrag in „Heute“ erst, wenn keine Pflicht-Zeile offen ist, und nicht mehr, sobald er heute auf der Position geantwortet hat (eine Runde). Der Vater liest die Zeile am Tagesplan. Hat die Position schon eine Karten- oder Pflicht-Zeile, entfällt der Eintrag.
+
+## Abnahme
+
+- Tests: `TagesplanerRegelnTests.Bonus_ist_die_schwaechste…` (Auswahl, Fallback auf Rang, null ohne Deckelschnitt), `KindQueueTests` (nach der Pflicht, nach gespielter Runde weg, Schattenplan wirkt nicht), vitest `Warteschlange` und `Tagesplaene`. Rote Probe: erwartet 0 Bonus-Einträge bei offener Pflicht und 1 danach; nach der gespielten Runde erwartet 0.
+- Migration `20261214074457_DailyPlanBonus` (drei nullable Spalten), an einer Kopie von `pugling.db.bak-auto-20261214-081947` geprobt.
+- Review (`pugling-reviewer`): kein 🔴; 🟡 Bonus ohne Verbrauch (behoben: verschwindet nach der Runde), 🟡 doppeltes „freiwillig“ (behoben: Grundtext ohne den Zusatz), 🟡 „offene Pflicht“ = Pflicht-Zeilen der Warteschlange und 🟡 „ohne Deckelschnitt kein Bonus“ (beides gewollt und hier dokumentiert).
+- Rollengang: kein Browser; Ersatz = Integrationstests und vitest. Nicht am Gerät gesehen.
 
 ## Schätzung
 
@@ -121,3 +137,4 @@ Entscheidungen des Nutzers (Chat 2026-12-03), Antwort auf die Fragen 1–3 aus d
   nicht offen und kostet keinen Malus“ über die Abrechnung, bei 4b zusätzlich Deckel- und Doppel-Submit-Tests nach Vorbild der
   Mischwiederholung. Dazu die Migration an einer Kopie der echten DB und eine E2E-Spec: der Sohn sieht nach der Pflicht den Vorschlag
   mit Begründung.
+- **2026-12-14** — Nachtlauf 2/B ([Protokoll](../pm-sitzung-2026-12-14-b2.md)), Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten: Widerspruch aufgelöst (Entscheidungen 5–8) und gebaut; **abgenommen**. Frage 4–6 vom 2026-12-06 sind damit beantwortet: 4 → (a), 5 → Fach-Schwäche, 6 → unter den über den Deckel gefallenen.

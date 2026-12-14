@@ -100,6 +100,67 @@ public class KindQueueTests : IClassFixture<PuglingWebAppFactory>
     private static string? DueBy(JsonElement e) =>
         e.GetProperty("dueBy").ValueKind == JsonValueKind.Null ? null : e.GetProperty("dueBy").GetString();
 
+    // An enforced plan makes the duty of its tasks (a position without a task owes nothing), so a duty of the day is a task.
+    private void SeedBonus(Child c, int positionId, PlannerMode mode = PlannerMode.Enforced, int? dutyPosition = null) =>
+        Write(db => db.DailyPlans.Add(new DailyPlan
+        {
+            ChildId = c.Id, Day = Today, Mode = mode, CreatedAt = DateTime.UtcNow,
+            BonusPositionId = positionId, BonusExerciseTitle = "Bonus-Übung", BonusReason = "Grund des Planers.",
+            Tasks = dutyPosition is { } d
+                ? [new DailyTask { PlanPositionId = d, ExerciseId = c.ExerciseId, ExerciseTitle = "Pflicht", Order = 1, Reason = "Pflicht" }]
+                : [],
+        }));
+
+    /// <summary>
+    /// B-1205: the enforced plan's bonus round stands under "today" as a free entry with the planner's reason once no duty is open,
+    /// and never before. Red (expected 0 bonus entries while a duty is open, 1 after) when the bonus ignores the open duty, or is
+    /// missing/charged once the duty is gone.
+    /// </summary>
+    [Fact]
+    public async Task Bonus_Steht_Erst_Nach_Der_Pflicht_Und_Kostet_Nichts()
+    {
+        var c = await ChildAsync();
+        var (dutyPlan, duty) = Position(c, GoalCadence.Daily, penalty: 20);
+        var (_, bonus) = Position(c, GoalCadence.None, penalty: 0);
+        SeedBonus(c, bonus, dutyPosition: duty);
+        SetDueOn(bonus, Today.AddDays(9)); // no card of its own due: only the planner's suggestion leads there
+
+        Assert.DoesNotContain(All(await QueueAsync(c)), e => e.GetProperty("kind").GetString() == "bonus");
+
+        await PassTestAsync(c, dutyPlan, duty);
+        var entry = Assert.Single(Group(await QueueAsync(c), "today"), e => Is(e, "bonus", bonus));
+        Assert.Equal((0, "Bonus-Übung", "Grund des Planers."),
+            (entry.GetProperty("penaltyCoins").GetInt32(), entry.GetProperty("title").GetString(), entry.GetProperty("reason").GetString()));
+    }
+
+    /// <summary>
+    /// B-1205 review: the bonus is one round - after an answer on its position today it leaves the queue. Red (expected 0 bonus
+    /// entries after the answer, 1 before) when the suggestion stays all day.
+    /// </summary>
+    [Fact]
+    public async Task Bonus_Verschwindet_Nach_Der_Gespielten_Runde()
+    {
+        var c = await ChildAsync();
+        var (_, bonus) = Position(c, GoalCadence.None, penalty: 0);
+        SeedBonus(c, bonus);
+        SetDueOn(bonus, Today.AddDays(9));
+        Assert.Single(Group(await QueueAsync(c), "today"), e => Is(e, "bonus", bonus));
+
+        Write(db => db.ItemReviewEvents.Add(new ItemReviewEvent { ChildId = c.Id, PlanPositionId = bonus, Day = Today, At = DateTime.UtcNow }));
+        Assert.DoesNotContain(All(await QueueAsync(c)), e => e.GetProperty("kind").GetString() == "bonus");
+    }
+
+    /// <summary>B-1205: a shadow plan binds nobody, so its bonus is not shown. Red when the bonus ignores the plan's mode.</summary>
+    [Fact]
+    public async Task Bonus_Eines_Schattenplans_Wirkt_Nicht()
+    {
+        var c = await ChildAsync();
+        var (_, bonus) = Position(c, GoalCadence.None, penalty: 0, introduced: false);
+        SeedBonus(c, bonus, PlannerMode.Shadow);
+
+        Assert.DoesNotContain(All(await QueueAsync(c)), e => e.GetProperty("kind").GetString() == "bonus");
+    }
+
     /// <summary>AK 1: an open daily duty is due today with its price. Red when the entry drops the price.</summary>
     [Fact]
     public async Task Tagespflicht_Steht_Unter_Heute_Mit_Preis()

@@ -60,6 +60,16 @@ describe("Warteschlange auf der Startseite", () => {
     expect(within(gruppe("Überfällig")).getByText("Altes Ziel")).toBeTruthy();
   });
 
+  it("zeigt die Bonusrunde des Planers als freiwilligen Eintrag mit ihrem Grund (B-1205)", () => {
+    // Rot, wenn die Art „bonus“ als unbekannt übersprungen wird oder ohne Preis-Pille „freiwillig“ und ohne Grund erscheint.
+    zeige(queue({
+      today: [eintrag({ kind: "bonus", title: "Unité 4", duty: false, cadence: "None", reason: "Heute über dem Tagesziel." })],
+    }));
+    const zeile = within(gruppe("Heute")).getByText("Unité 4").closest(".queue-text")!;
+    expect(zeile.textContent).toContain("Heute über dem Tagesziel.");
+    expect(zeile.textContent).toContain("freiwillig");
+  });
+
   it("überspringt eine unbekannte Art still und zeigt den Rest", () => {
     // Rot, wenn der Block bei einer neuen `kind` bricht oder sie mit leerem Symbol anzeigt.
     zeige(queue({ today: [eintrag({ kind: "classTest", title: "Klassenarbeit Mathe" }), eintrag({ title: "Bekannt" })] }));

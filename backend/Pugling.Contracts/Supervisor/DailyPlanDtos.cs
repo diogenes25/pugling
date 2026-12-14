@@ -28,8 +28,16 @@ public enum PlannerMode
 /// floor and ceiling.</param>
 /// <param name="Warnings">What kept the plan from meeting a limit, e.g. fewer positions than the floor of tasks.</param>
 /// <param name="Tasks">The day's tasks in the order the planner ranked them.</param>
+/// <param name="Bonus">The one optional bonus round the planner suggests (B-1205); <c>null</c> when nothing fell over the ceiling.
+/// It is no task: no duty, no penalty.</param>
 public record DailyPlanResponse(DateOnly Day, DateTime CreatedAt, PlannerMode Mode, int NewWordsBudget,
-    IReadOnlyList<string> Warnings, IReadOnlyList<DailyTaskResponse> Tasks);
+    IReadOnlyList<string> Warnings, IReadOnlyList<DailyTaskResponse> Tasks, DailyPlanBonus? Bonus = null);
+
+/// <summary>The bonus round of a daily plan (B-1205): a position over the day's ceiling, suggested without any cost.</summary>
+/// <param name="PlanPositionId">The position to play.</param>
+/// <param name="ExerciseTitle">Its exercise's title when the plan was composed.</param>
+/// <param name="Reason">Why the planner suggests it, in words the child reads.</param>
+public record DailyPlanBonus(int PlanPositionId, string ExerciseTitle, string Reason);
 
 /// <summary>One task of a daily plan: a position of an active plan with what the planner asks of it and why.</summary>
 /// <param name="PlanPositionId">The position the task plays; <c>null</c> when the position was deleted since.</param>

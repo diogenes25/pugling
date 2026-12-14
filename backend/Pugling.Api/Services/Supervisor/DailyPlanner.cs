@@ -77,6 +77,9 @@ public class DailyPlanner(PuglingDbContext db, LearningDay learningDay, DutyCale
             Mode = child.PlannerMode,
             NewWordsBudget = result.NewWordsBudget,
             Warnings = [.. result.Warnings],
+            BonusPositionId = result.Bonus?.Candidate.PositionId,
+            BonusExerciseTitle = result.Bonus?.Candidate.ExerciseTitle,
+            BonusReason = result.Bonus?.Reason,
             CreatedAt = time.GetUtcNow().UtcDateTime,
             Tasks = [.. result.Tasks.Select(t => new DailyTask
             {

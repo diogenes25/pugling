@@ -25,6 +25,8 @@ public class ChildQueueService(PuglingDbContext db, PositionProgressService prog
         public const string Mission = "mission";
         /// <summary>An objective past its due date.</summary>
         public const string Objective = "objective";
+        /// <summary>The planner's one optional bonus round (B-1205): free, never charged, only once every duty of the day is done.</summary>
+        public const string Bonus = "bonus";
     }
 
     private enum Group { Today, ThisWeek, Overdue }
@@ -62,6 +64,22 @@ public class ChildQueueService(PuglingDbContext db, PositionProgressService prog
                 entries.Add((late ? Group.Overdue : Group.Today,
                     new QueueEntry(Kinds.Cards, s.ExerciseTitle, s.SubjectName, day, duty, 0, cards, GoalCadence.None,
                         s.PositionId, s.PlanId)));
+        }
+
+        // B-1205: the enforced plan's bonus round. After the duties only (no open duty line), and never for a position that is a
+        // duty itself today (a supervisor may have added it by hand) nor one whose cards already stand in the queue.
+        if (!entries.Any(e => e.Entry.Kind == Kinds.Duty))
+        {
+            var bonus = await db.DailyPlans.AsNoTracking()
+                .Where(p => p.ChildId == childId && p.Day == day && p.Mode == PlannerMode.Enforced && p.BonusPositionId != null)
+                .Select(p => new { p.BonusPositionId, p.BonusExerciseTitle, p.BonusReason }).FirstOrDefaultAsync(ct);
+            var s = bonus is null ? null : childDay.Positions.FirstOrDefault(x => x.PositionId == bonus.BonusPositionId);
+            // One round: once the child answered on the bonus position today, the suggestion is used up and leaves the queue.
+            var played = bonus is not null && await db.ItemReviewEvents.AsNoTracking()
+                .AnyAsync(e => e.ChildId == childId && e.PlanPositionId == bonus.BonusPositionId && e.Day == day, ct);
+            if (bonus is not null && s is not null && !played && entries.All(e => e.Entry.PositionId != s.PositionId))
+                entries.Add((Group.Today, new QueueEntry(Kinds.Bonus, bonus.BonusExerciseTitle ?? s.ExerciseTitle, s.SubjectName, day, false, 0, 0,
+                    GoalCadence.None, s.PositionId, s.PlanId, Reason: bonus.BonusReason)));
         }
 
         var (missions, _) = await gamification.MissionStatusesAsync(childId, day, 0, int.MaxValue, ct);

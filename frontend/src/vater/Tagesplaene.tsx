@@ -172,6 +172,8 @@ export function TagesplanerSection({ child, onSaved }: { child: ChildResponse; o
                 {planWirkung(plan, child.name)} Erstellt {formatDateTime(plan.createdAt)}; neue Karten: {plan.newWordsBudget}.
               </p>
               {plan.warnings.map((w) => <p key={w} className="sub">⚠ {w}</p>)}
+              {/* B-1205: die eine freiwillige Bonusrunde – keine Aufgabe, ohne Preis; der Sohn sieht sie erst nach der Pflicht. */}
+              {plan.bonus && <p className="sub">🎁 Bonusrunde (freiwillig, kostet nichts): {plan.bonus.exerciseTitle} – {plan.bonus.reason}</p>}
               {plan.mode === "Enforced" && plan.day === heuteImLerntag() && (
                 <AddPanel label="Eigene Aufgabe dazulegen">
                   <AufgabeDazulegen child={child} onAdded={plans.reload}

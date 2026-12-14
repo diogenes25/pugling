@@ -63,7 +63,11 @@ public sealed record PlannerLimits(int TasksMin, int TasksMax, int WordsMin, int
 public sealed record PlannedTask(PlannerCandidate Candidate, int Order, int NewWords, int? Stage, string Reason);
 
 /// <summary>The composed plan.</summary>
-public sealed record PlannerResult(int NewWordsBudget, IReadOnlyList<PlannedTask> Tasks, IReadOnlyList<string> Warnings);
+public sealed record PlannerResult(int NewWordsBudget, IReadOnlyList<PlannedTask> Tasks, IReadOnlyList<string> Warnings,
+    PlannedBonus? Bonus = null);
+
+/// <summary>The one bonus round the planner suggests (B-1205): a position that fell over the task ceiling, and why.</summary>
+public sealed record PlannedBonus(PlannerCandidate Candidate, string Reason);
 
 /// <summary>
 /// The rules of the day planner (B-734) as a pure function: the same inputs give the same plan - no clock, no randomness,
@@ -204,7 +208,25 @@ public static partial class DailyPlanRules
         var introduced = budget - remaining;
         if (introduced < limits.WordsMin)
             warnings.Add($"Nur {introduced} neue Karten verfügbar – weniger als der Boden von {limits.WordsMin}.");
-        return new PlannerResult(budget, tasks, warnings);
+        return new PlannerResult(budget, tasks, warnings, Bonus(cut, tasks));
+    }
+
+    /// <summary>
+    /// The day's one bonus suggestion (B-1205, decisions 2, 3, 5, 6): among the positions the ceiling cut and the refill did not
+    /// take back, the one of the subject with the most wrong answers lately (the planner knows weakness per subject only; equal
+    /// or unknown weakness falls back to the planner's rank). A position with nothing to play at all (no due card, nothing
+    /// new, nothing introduced) is no suggestion. <c>null</c> when nothing was cut - then there is no suggestion rather than a made-up one.
+    /// </summary>
+    private static PlannedBonus? Bonus(IReadOnlyList<PlannerCandidate> cut, IReadOnlyList<PlannedTask> tasks)
+    {
+        var planned = tasks.Select(t => t.Candidate.PositionId).ToHashSet();
+        var pick = cut.Where(c => !planned.Contains(c.PositionId) && !(c.NewAvailable == 0 && c.DueReviews == 0 && c.Introduced == 0)).Select((c, i) => (c, i))
+            .OrderByDescending(x => x.c.Weakness).ThenBy(x => x.i).Select(x => x.c).FirstOrDefault();
+        if (pick is null) return null;
+        var reason = pick.Weakness > 0
+            ? $"Heute über dem Tagesziel: {pick.ExerciseTitle} – hier hat es zuletzt am meisten gehakt ({(int)Math.Round(pick.Weakness * 100)} % falsch)."
+            : $"Heute über dem Tagesziel: {pick.ExerciseTitle} – wenn du noch Lust hast.";
+        return new PlannedBonus(pick, reason);
     }
 
     /// <summary>

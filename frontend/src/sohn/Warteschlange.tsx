@@ -7,7 +7,7 @@ import { hauptweg, spielPfad } from "./pfad";
 import { arcadeDatum } from "../lib/datum";
 import { bekannteEintraege, queueFrist, type QueueArt, type QueueFrist, type QueueGruppe } from "./tagessicht";
 
-const ICON: Record<QueueArt, string> = { duty: "🎯", cards: "🃏", mission: "🚀", objective: "🏁" };
+const ICON: Record<QueueArt, string> = { duty: "🎯", cards: "🃏", mission: "🚀", objective: "🏁", bonus: "🎁" };
 
 /**
  * Die Warteschlange der Startseite (B-220): was heute, diese Woche und schon überfällig ist, je Gruppe in der Reihenfolge des
@@ -141,7 +141,9 @@ function Eintrag({ eintrag: e, gruppe, day, pos }: {
   const menge = e.kind === "cards" ? t("queue.cards", { count: e.count })
     : e.kind === "duty" && e.count > 0 ? t("queue.dutyCards", { count: e.count })
     : e.kind === "mission" && e.count > 0 ? t("queue.missionLeft", { count: e.count }) : null;
-  const details = [e.subjectName || null, menge, e.cardsOverdue ? t("queue.cardsLate") : null, frist].filter(Boolean).join(" · ");
+  // B-1205: die Bonusrunde trägt den Grund des Planers; eine Pflicht und alles andere kennen keinen.
+  const details = [e.subjectName || null, menge, e.cardsOverdue ? t("queue.cardsLate") : null, frist, e.reason || null]
+    .filter(Boolean).join(" · ");
   // Kür sieht nicht aus wie Pflicht (Entscheidung 6): ohne Preis steht „freiwillig“ daneben – an allem ohne Pflicht und an
   // jeder Kartenzeile, denn die gibt es nur, wo keine Pflicht mehr offen ist (B-1414).
   const preis = e.penaltyCoins > 0 ? t("pfad.penalty", { count: e.penaltyCoins }) : null;

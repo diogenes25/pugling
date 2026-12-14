@@ -48,3 +48,4 @@ zeigt. Erst messen, wenn ein Kind einige Monate verbindlich geplant wurde.
   sind `DailyPlans` leer, `DailyTaskPenalties` 0 Zeilen, alle vier Kinder `PlannerMode = Off` – es gibt nichts zu
   messen. Die drei Fragen an den Vater vom 2026-12-02 bleiben offen.
 - **2026-12-14** — Fragen 1–3 entschieden (Entscheidungen oben); Story bleibt `idee`, bis die Messung möglich ist. Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Nachtlauf b, [Protokoll](../pm-sitzung-2026-12-14-b.md)).
+- **2026-12-14** — Nachtlauf 2/B ([Protokoll](../pm-sitzung-2026-12-14-b2.md)): erneut nachgeschaut, weiterhin **nicht messbar**. Prüfpunkt: Kopie `pugling.db.bak-auto-20261214-081947` (Wegwerf-Server :5423 nach Migration): `DailyPlans` 0 Zeilen; Planer in der echten DB weiter aus. Eine künstliche Messung mit selbst gesäten Zeilen sagt nichts über echte Monate, darum nicht gebaut; Entscheidung 2 gilt.

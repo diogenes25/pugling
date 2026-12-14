@@ -64,6 +64,18 @@ describe("Tagesplaner (B-734 AK 11)", () => {
     expect(neuLaden).toHaveBeenCalled();
   });
 
+  // B-1205. Rot, wenn die Bonusrunde des Plans nicht erscheint oder ohne den Zusatz „kostet nichts“ wie eine Aufgabe wirkt.
+  it("zeigt die freiwillige Bonusrunde des Plans", async () => {
+    vi.spyOn(api, "childDailyPlans").mockResolvedValue([{
+      ...plan, bonus: { planPositionId: 8, exerciseTitle: "Unité 4", reason: "Heute über dem Tagesziel." },
+    }]);
+    vi.spyOn(api, "childMissingDailyPlans").mockResolvedValue([]);
+    render(<AuthProvider>
+      <TagesplanerSection child={kind({ ...gesetzt, plannerMode: "Shadow", plannerSince: "2026-11-25" })} onSaved={vi.fn()} />
+    </AuthProvider>);
+    expect((await screen.findByText(/Bonusrunde/)).textContent).toContain("freiwillig, kostet nichts): Unité 4 – Heute über dem Tagesziel.");
+  });
+
   // Rot, wenn eine Aufgabe ohne ihre Begründung erscheint, die Warnung fehlt oder die Tage ohne Plan nicht gemeldet werden.
   it("zeigt je Aufgabe die Begründung und meldet Tage ohne Plan", async () => {
     vi.spyOn(api, "childDailyPlans").mockResolvedValue([plan]);
