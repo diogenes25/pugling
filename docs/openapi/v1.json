@@ -5941,6 +5941,335 @@
         }
       }
     },
+    "/api/v1/supervisor/class-tests/{id}/scans": {
+      "get": {
+        "tags": [
+          "Supervisor \u2013 Class Tests"
+        ],
+        "summary": "The scanned pages of the corrected test, in upload order (B-3202). Files older than 90 days are deleted first; their\nrows stay with \u0060deletedAt\u0060. Supervisor of the child only - the child never reads a scan.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KlassenarbeitScanResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Supervisor \u2013 Class Tests"
+        ],
+        "summary": "Adds one to five photographed pages (multipart, field \u0060pages\u0060) to the test, at most ten per test (B-3202). Each file\nis decoded and re-encoded (metadata such as the location is dropped) and must stay under the media upload limit; the\nfiles are stored next to the database, never under a public URL. Answers the new pages.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "One to five image files under the field name \u0060pages\u0060; the server re-encodes each one.",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Pages": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/IFormFile"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KlassenarbeitScanResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supervisor/class-tests/{id}/scans/{scanId}": {
+      "get": {
+        "tags": [
+          "Supervisor \u2013 Class Tests"
+        ],
+        "summary": "One scanned page as an image (B-3202), for a supervisor of the child only and never public (\u0060no-store\u0060). A page\npast its retention period answers \u0060410 class_test_scan_deleted\u0060.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "scanId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileContentResult"
+                }
+              },
+              "application/json": {},
+              "application/problem\u002Bjson": {}
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {}
+            }
+          },
+          "410": {
+            "description": "Gone",
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Supervisor \u2013 Class Tests"
+        ],
+        "summary": "Removes one scanned page with its file.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "scanId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/supervisor/class-tests/{id}/tags/{tagId}": {
       "post": {
         "tags": [
@@ -6196,6 +6525,266 @@
           },
           "401": {
             "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supervisor/class-tests/{id}/errors": {
+      "get": {
+        "tags": [
+          "Supervisor \u2013 Class Tests"
+        ],
+        "summary": "The mistakes of the test in the order they were entered (own children only).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The class test.",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "description": "Number of entries to skip (paging).",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "take",
+            "in": "query",
+            "description": "Maximum number of hits (1..500). Total count in the \u0060X-Total-Count\u0060 header.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 100
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Total-Count": {
+                "description": "Total row count before paging (skip/take).",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KlassenarbeitFehlerResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Supervisor \u2013 Class Tests"
+        ],
+        "summary": "Enters a mistake. The text is required (at most 500 characters); an \u0060exerciseId\u0060 must name an existing catalog\nexercise, and an \u0060itemIndex\u0060 needs one. At most 100 mistakes per test.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateKlassenarbeitFehlerDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateKlassenarbeitFehlerDto"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateKlassenarbeitFehlerDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KlassenarbeitFehlerResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supervisor/class-tests/{id}/errors/{errorId}": {
+      "delete": {
+        "tags": [
+          "Supervisor \u2013 Class Tests"
+        ],
+        "summary": "Removes a mistake.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "errorId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
             "content": {
               "application/json": {
                 "schema": {
@@ -17155,7 +17744,7 @@
           "Student \u2013 Position Practice"
         ],
         "summary": "Hands out the hint of a card of this round (B-223). The card no longer carries it (\u0060HasHint\u0060 only), so the\nserver sees every request: the child\u0027s stamps DateOnly? PositionItemProgress.HintedOn with the round\u0027s day, and a\nright answer to the card that day pays half its base coins without the speed bonus. The supervisor reads the text\nwithout a stamp (preview, the same wall as the introduction, B-433); in the view as child the stamp is computed and\ndropped by the ImpersonationWall.",
-        "description": "For the child only rounds of today (\u0060403\u0060 otherwise). Only cards of this round, and only where the card itself shows a hint - the card is built exactly as the round\nserves it, so a stage without a hint (writing turn, cue box) has none to give. \u0060404\u0060 otherwise. The stamp does\nnot ask for the round\u0027s mode: decision 2 counts the child\u0027s first request of the day, so a hint read in free practice\n(Info) costs the learn round of the same day as well - otherwise Info would be the free way to every hint.",
+        "description": "For the child only rounds of today (\u0060403\u0060 otherwise). Only cards of this round, and only where the card itself shows a hint - the card is built exactly as the round\nserves it, so a stage without a hint (writing turn, cue box) has none to give. \u0060404\u0060 otherwise. The stamp does\nnot ask for the round\u0027s mode: decision 2 counts the child\u0027s first request of the day, so a hint read in free practice\n(Info, Frei) costs the learn round of the same day as well - otherwise Info would be the free way to every hint.",
         "parameters": [
           {
             "name": "planId",
@@ -40817,6 +41406,40 @@
         },
         "description": "Creation of a key result (scope \u002B metric \u002B target value \u002B optional title)."
       },
+      "CreateKlassenarbeitFehlerDto": {
+        "required": [
+          "art",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "art": {
+            "$ref": "#/components/schemas/KlassenarbeitFehlerArt"
+          },
+          "exerciseId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "itemIndex": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "Input for entering a mistake; \u0060ItemIndex\u0060 (zero-based card) needs an \u0060ExerciseId\u0060."
+      },
       "CreateMediaAssetDto": {
         "required": [
           "description"
@@ -52440,6 +53063,69 @@
         },
         "description": "Class test with the directly assigned exercises."
       },
+      "KlassenarbeitFehlerArt": {
+        "enum": [
+          "Spelling",
+          "Content",
+          "Other"
+        ],
+        "type": "string",
+        "description": "What kind of mistake the teacher marked in a corrected class test (B-3203).\n\nAllowed values: Spelling, Content, Other."
+      },
+      "KlassenarbeitFehlerResponse": {
+        "required": [
+          "art",
+          "createdAt",
+          "id",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "text": {
+            "type": "string"
+          },
+          "art": {
+            "$ref": "#/components/schemas/KlassenarbeitFehlerArt"
+          },
+          "exerciseId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "exerciseTitle": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "itemIndex": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "One mistake the supervisor entered from the corrected class test (B-3203): free text, its kind, and optionally the catalog\nexercise (and card) it belongs to. \u0060ExerciseTitle\u0060 is \u0060null\u0060 without a link or after the exercise was deleted."
+      },
       "KlassenarbeitResponse": {
         "required": [
           "childId",
@@ -52630,6 +53316,58 @@
           }
         },
         "description": "Class test in list/summary view. The preparation fields (B-752/B-757): \u0060PrepWindowDays\u0060 is the test\u0027s own window\n(\u0060null\u0060 = the default \u0060PrepWindowDefault\u0060, 0 = no preparation duty), \u0060PrepCardsPerDay\u0060 the server\u0027s \u0022about N\ncards a day\u0022 the child plays for the test - the daily duties of its bundle exercises already in the plan plus what the\nduty adds (B-948; \u0060null\u0060 when none arises), \u0060PrepBlockedReason\u0060 why none arises for a planned test\n(ClassTestPrepBlockReasons), \u0060PrepNotExecutableCount\u0060 how many exercises of its bundle the duty leaves\nout because no supervisor of the child may assign them (withdrawn material, B-941; 0 when no duty runs). After the start\nit counts only those a grant still turns into a duty (B-947). \u0060PredictedLevel\u0060 is the child\u0027s grade level in the\ntest\u0027s subject as written on the test day (B-744/B-746), for the supervisor to set beside the grade; \u0060null\u0060 = no\nprediction (the day has not come, nobody used the app on it, no subject or no measured level) - never a stand-in value.\nMock exams (B-1752): ProbeForecastGrade is the forecast grade of the latest day with a mock exam - its first\nround, submitted and graded - and ProbeDays how many days have one; null/0 = no graded mock exam. A round\nleft open does not count. GradeThresholds is the test\u0027s own grading key (B-1753, five lower bounds in percent for\ngrades 1 to 5; null = the default GradeThresholdsDefault); the mock exam grades with it."
+      },
+      "KlassenarbeitScanResponse": {
+        "required": [
+          "expiresAt",
+          "height",
+          "id",
+          "uploadedAt",
+          "width"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "uploadedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "width": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "height": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "deletedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        },
+        "description": "One scanned page of a written class test (B-3202): the photo itself is fetched from \u0060\u2026/scans/{id}\u0060 with a token.\n\u0060ExpiresAt\u0060 is when the file is deleted (90 days after the upload); \u0060DeletedAt\u0060 is set once it is gone - the\nrow stays, so the page count and the errors entered from it (B-3203) outlive the photo."
       },
       "KlassenarbeitStatus": {
         "enum": [
@@ -56928,6 +57666,8 @@
               "cannot_ease",
               "cannot_rate_own_exercise",
               "class_test_not_upcoming",
+              "class_test_scan_deleted",
+              "class_test_scan_limit",
               "concurrency_conflict",
               "conflict",
               "daily_box_none",
@@ -60020,7 +60760,7 @@
             "$ref": "#/components/schemas/PlayMode"
           }
         },
-        "description": "Start payload of a practice session. Mode selects the playback mode (default\nPlayMode.Lern = server-driven with cursor; PlayMode.Info = free practice without\nfeedback). Day only for backfilling (supervisor)."
+        "description": "Start payload of a practice session. Mode selects the playback mode (default\nPlayMode.Lern = server-driven with cursor; PlayMode.Frei = free practice after the round\n(409 \u0060free_practice_unavailable\u0060 while cards are due or without a card to show); PlayMode.Info = free practice without\nfeedback). Day only for backfilling (supervisor)."
       },
       "StartTestDto": {
         "type": "object",

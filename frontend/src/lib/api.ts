@@ -9,7 +9,7 @@ import type {
   CreateAdultDto, AdultResponse, UpdateAdultDto,
   ExerciseDetail, ExercisePreviewAnswer, ExercisePreviewData, ExercisePreviewResult, ExerciseTypeManifest,
   CreateChildTagDto, ExerciseWriteResult,
-  ExerciseSearchParams, ExerciseSharing, ExerciseSummary, MeResponse, TeacherAccount, CreateTeacherDto, UpdateMyAccountDto, ExerciseUsage, KlassenarbeitDetail, KlassenarbeitPractice, KlassenarbeitRepeat,
+  ExerciseSearchParams, ExerciseSharing, ExerciseSummary, MeResponse, TeacherAccount, CreateTeacherDto, UpdateMyAccountDto, ExerciseUsage, KlassenarbeitDetail, KlassenarbeitScan, KlassenarbeitFehler, CreateKlassenarbeitFehlerDto, KlassenarbeitPractice, KlassenarbeitRepeat,
   KlassenarbeitResponse, KlassenarbeitStatus, LoginResponse, MissionDef, UpdateMissionDto, MissionStatus, PlanResponse,
   ChildrenDashboard, ChildrenGlance, ChildrenOverview, OverviewGranularity, CreatePositionDto, CreateReviewFromWordsDto, PositionResponse, PositionReport, UpdatePositionDto, OverviewResponse, PositionSession, PracticeCard, HintResponse,
   ProgressResponse, ReviewInput, ReviewOutcome, TodayResponse, ProgressCurveResponse, QueueResponse, UpcomingClassTest, ClassTestReadiness, DayPreview,
@@ -1174,6 +1174,19 @@ export const api = {
   updateClassTest: (id: number, dto: UpdateKlassenarbeitDto) =>
     http<KlassenarbeitResponse>(`${V1}/supervisor/class-tests/${id}`, "PATCH", dto),
   deleteClassTest: (id: number) => http<void>(`${V1}/supervisor/class-tests/${id}`, "DELETE"),
+  // Korrigierte Arbeit (B-3202/B-3203): Seiten (höchstens fünf je Upload, zehn je Arbeit) und Fehlerliste.
+  classTestScans: (id: number) => http<KlassenarbeitScan[]>(`${V1}/supervisor/class-tests/${id}/scans`),
+  addClassTestScans: (id: number, pages: readonly File[]) => {
+    const form = new FormData();
+    for (const page of pages) form.append("pages", page);
+    return httpForm<KlassenarbeitScan[]>(`${V1}/supervisor/class-tests/${id}/scans`, form);
+  },
+  classTestScanImage: (id: number, scanId: number) => httpObjectUrl(`${V1}/supervisor/class-tests/${id}/scans/${scanId}`),
+  deleteClassTestScan: (id: number, scanId: number) => http<void>(`${V1}/supervisor/class-tests/${id}/scans/${scanId}`, "DELETE"),
+  classTestErrors: (id: number) => http<KlassenarbeitFehler[]>(`${V1}/supervisor/class-tests/${id}/errors?take=100`),
+  addClassTestError: (id: number, dto: CreateKlassenarbeitFehlerDto) =>
+    http<KlassenarbeitFehler>(`${V1}/supervisor/class-tests/${id}/errors`, "POST", dto),
+  deleteClassTestError: (id: number, errorId: number) => http<void>(`${V1}/supervisor/class-tests/${id}/errors/${errorId}`, "DELETE"),
   assignClassTestExercises: (id: number, exerciseIds: number[]) =>
     http<KlassenarbeitDetail>(`${V1}/supervisor/class-tests/${id}/exercises`, "POST", { exerciseIds }),
   unassignClassTestExercise: (id: number, exerciseId: number) =>

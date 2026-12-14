@@ -707,6 +707,11 @@ export type ShopView = S["ShopViewResponse"];
 // ---- Vater: Klassenarbeiten ----
 
 export type KlassenarbeitStatus = S["KlassenarbeitStatus"];
+// Korrigierte Arbeit (B-3202/B-3203): gescannte Seiten und die vom Vater eingetragenen Fehler.
+export type KlassenarbeitScan = S["KlassenarbeitScanResponse"];
+export type KlassenarbeitFehler = S["KlassenarbeitFehlerResponse"];
+export type KlassenarbeitFehlerArt = S["KlassenarbeitFehlerArt"];
+export type CreateKlassenarbeitFehlerDto = S["CreateKlassenarbeitFehlerDto"];
 
 export type TagRef = S["TagRef"];
 
