@@ -7,6 +7,7 @@ import type { TimetableEntry, TimetableImport } from "../lib/types";
  * ohne Gegenstück, und die Liste zeigt, welcher Eintrag aus WebUntis stammt.
  */
 const importSchoolTimetable = vi.fn();
+const importTimetableFile = vi.fn();
 const childTimetable = vi.fn();
 const dayPreview = vi.fn();
 
@@ -18,6 +19,7 @@ vi.mock("../lib/api", async (importOriginal) => {
     api: {
       childTimetable: (...a: unknown[]) => childTimetable(...a),
       importSchoolTimetable: (...a: unknown[]) => importSchoolTimetable(...a),
+      importTimetableFile: (...a: unknown[]) => importTimetableFile(...a),
       dayPreview: (...a: unknown[]) => dayPreview(...a),
     },
   };
@@ -35,6 +37,7 @@ const entry = (over: Partial<TimetableEntry>): TimetableEntry => ({
 beforeEach(() => {
   childTimetable.mockReset().mockResolvedValue([]);
   importSchoolTimetable.mockReset();
+  importTimetableFile.mockReset();
   dayPreview.mockReset().mockResolvedValue({ day: "2026-12-04", lessons: [] });
 });
 
@@ -130,5 +133,34 @@ describe("Stundenplan aus WebUntis", () => {
 
     expect(dayPreview.mock.calls.length).toBeGreaterThan(1);
     expect(screen.getByRole("group", { name: "Morgen in der Schule" }).textContent).toContain("Simple past");
+  });
+});
+
+describe("Stundenplan aus Datei", () => {
+  // Rot, wenn der Dateitext nicht an den Server geht (Aufruf mit anderem Text), die Herkunft „Datei“ fehlt oder die
+  // ausgelassenen Fächer verschwiegen werden.
+  it("liest die gewählte .ics-Datei, meldet Treffer und ausgelassene Fächer", async () => {
+    importTimetableFile.mockResolvedValue({
+      entries: [entry({ id: 2, source: "File" }), entry({ id: 3, subjectName: "Kunst" })], unmatchedSubjects: ["Physik"],
+    } as TimetableImport);
+    render(<TimetableSection childId={7} subjects={[]} />);
+    await settle();
+    const datei = new File(["x"], "plan.ics", { type: "text/calendar" });
+    Object.defineProperty(datei, "text", { value: () => Promise.resolve("BEGIN:VCALENDAR") });
+
+    fireEvent.change(screen.getByLabelText("Stundenplan-Datei (.ics) wählen"), { target: { files: [datei] } });
+    await settle();
+
+    expect(importTimetableFile).toHaveBeenCalledWith(7, "BEGIN:VCALENDAR");
+    expect(screen.getByText(/Aus der Datei übernommen: 1 Eintrag\. Ohne passendes Fach ausgelassen: Physik\./)).toBeTruthy();
+  });
+
+  it("kennzeichnet Datei-Einträge", async () => {
+    childTimetable.mockResolvedValue([entry({ id: 1, source: "File" }), entry({ id: 2, subjectName: "Mathe" })]);
+    render(<TimetableSection childId={7} subjects={[]} />);
+    await settle();
+
+    expect(screen.getByText("Englisch").closest(".token")?.textContent).toContain("Datei");
+    expect(screen.getByText("Mathe").closest(".token")?.textContent).not.toContain("Datei");
   });
 });

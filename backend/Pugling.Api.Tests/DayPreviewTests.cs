@@ -46,7 +46,10 @@ public class DayPreviewTests(SchoolWebAppFactory host) : IClassFixture<SchoolWeb
             .EnsureSuccessStatusCode();
 
     /// <summary>A book of the child in the subject with <paramref name="unitLabel"/> as its current unit; returns the unit id.</summary>
-    private static async Task<int> BookAsync(HttpClient father, int childId, int subjectId, string unitLabel)
+    private static async Task<int> BookAsync(HttpClient father, int childId, int subjectId, string unitLabel) =>
+        (await BookWithSeriesAsync(father, childId, subjectId, unitLabel)).UnitId;
+
+    private static async Task<(int SeriesId, int UnitId)> BookWithSeriesAsync(HttpClient father, int childId, int subjectId, string unitLabel)
     {
         var (seriesId, unitId) = await TestApi.CreateSeriesAndUnitAsync(father, subjectId, unitLabel);
         (await father.PostAsJsonAsync($"/api/v1/supervisor/children/{childId}/textbooks",
@@ -63,11 +66,59 @@ public class DayPreviewTests(SchoolWebAppFactory host) : IClassFixture<SchoolWeb
                 currentUnitId = unitId
             }))
             .EnsureSuccessStatusCode();
-        return unitId;
+        return (seriesId, unitId);
     }
 
     private static JsonElement Lesson(JsonElement preview, string subjectName) =>
         preview.GetProperty("lessons").EnumerateArray().Single(l => l.GetProperty("subjectName").GetString() == subjectName);
+
+    private static async Task<int> ExerciseAsync(HttpClient father, int seriesId, int unitId, string title, int orderIndex) =>
+        await TestApi.IdAsync(await father.PostAsJsonAsync($"/api/v1/creator/textbook-series/{seriesId}/units/{unitId}/arithmetic",
+            new { title, orderIndex, rewardPoints = 10, config = new { problems = new[] { new { prompt = "7 × 6", answer = 42, tolerance = 0 } } } }));
+
+    /// <summary>
+    /// B-2300 (B-1448 part 1): a subject with an open homework gets the first exercise of the current unit as a warm-up; a
+    /// handed-in, overdue or other subject's homework gives none. Red if the warm-up ignores the homework (maths, id 3, would carry
+    /// one without it), the status (Latin: submitted), the due day (Erdkunde: yesterday), or picks the later exercise
+    /// (English must name "Erste", not "Zweite").
+    /// </summary>
+    [Fact]
+    public async Task Offene_Hausaufgabe_Bringt_Eine_Vorab_Uebung_Aus_Der_Aktuellen_Unit()
+    {
+        var (father, childId) = await ChildAsync();
+        var english = await SubjectAsync(father, "Englisch");
+        var latin = await SubjectAsync(father, "Latein");
+        var math = await SubjectAsync(father, "Mathe");
+        var geo = await SubjectAsync(father, "Erdkunde");
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var homeworkUrl = $"/api/v1/supervisor/children/{childId}/homework";
+        int exerciseOf = 0, homeworkOf = 0;
+        foreach (var s in new[] { english, latin, math, geo })
+        {
+            await EnterAsync(father, childId, s.Id, Tomorrow.DayOfWeek);
+            var (series, unit) = await BookWithSeriesAsync(father, childId, s.Id, "Unit 1");
+            await ExerciseAsync(father, series, unit, "Zweite", 2);
+            var first = await ExerciseAsync(father, series, unit, "Erste", 1);
+            if (s == english) exerciseOf = first;
+        }
+        homeworkOf = await TestApi.IdAsync(await father.PostAsJsonAsync(homeworkUrl, new { text = "E", dueOn = today, subjectId = english.Id }));
+        await TestApi.IdAsync(await father.PostAsJsonAsync(homeworkUrl, new { text = "L", dueOn = today, subjectId = latin.Id }));
+        await TestApi.IdAsync(await father.PostAsJsonAsync(homeworkUrl, new { text = "G", dueOn = today.AddDays(-1), subjectId = geo.Id }));
+        using (var scope = _host.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            db.Homeworks.Single(h => h.ChildId == childId && h.SubjectId == latin.Id).Status = Pugling.Contracts.HomeworkStatus.Submitted;
+            await db.SaveChangesAsync();
+        }
+
+        var preview = await JsonAsync(await father.GetAsync(Preview(childId)));
+
+        var prep = Lesson(preview, english.Name).GetProperty("prep");
+        Assert.Equal(("Erste", exerciseOf, homeworkOf), (prep.GetProperty("exerciseTitle").GetString(),
+            prep.GetProperty("exerciseId").GetInt32(), prep.GetProperty("homeworkId").GetInt32()));
+        foreach (var other in new[] { latin, math, geo })
+            Assert.Equal(JsonValueKind.Null, Lesson(preview, other.Name).GetProperty("prep").ValueKind);
+    }
 
     [Fact]
     public async Task Morgen_Zeigt_Faecher_Mit_Thema_Aus_Der_Schule_Sonst_Aus_Der_Unit()

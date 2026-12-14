@@ -92,4 +92,21 @@ public class TimetableController(PuglingDbContext db, SchoolTimetableService sch
         var outcome = await schoolTimetable.ImportAsync(childId, ct);
         return outcome.Error is { } error ? this.ProblemWithCode(error, outcome.Detail) : outcome.Value!;
     }
+
+    /// <summary>
+    /// Takes the timetable over from an iCalendar file (B-1446), the way in when there is no WebUntis access: one entry per
+    /// weekday and subject, marked <c>File</c>. A repeated import replaces only the file's entries; entries made by hand or taken
+    /// from WebUntis stay. Subjects that match no Pugling subject are listed in <c>unmatchedSubjects</c>. An unreadable file
+    /// answers 400 with the line and changes nothing.
+    /// </summary>
+    [HttpPost("file-import")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<TimetableImportResponse>> FileImport(int childId, TimetableFileImportRequest dto, CancellationToken ct)
+    {
+        var outcome = await schoolTimetable.ImportFileAsync(childId, dto.Ics, ct);
+        return outcome.Error is { } error ? this.ProblemWithCode(error, outcome.Detail) : outcome.Value!;
+    }
 }

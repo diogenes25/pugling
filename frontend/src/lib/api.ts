@@ -556,6 +556,9 @@ export const api = {
   // B-1445: Stundenplan aus WebUntis übernehmen; ersetzt nur die WebUntis-Einträge, eigene bleiben.
   importSchoolTimetable: (childId: number) =>
     http<TimetableImport>(`${V1}/supervisor/children/${childId}/timetable/school-import`, "POST"),
+  // B-1446: Stundenplan aus dem Text einer iCalendar-Datei übernehmen; ersetzt nur die Datei-Einträge.
+  importTimetableFile: (childId: number, ics: string) =>
+    http<TimetableImport>(`${V1}/supervisor/children/${childId}/timetable/file-import`, "POST", { ics }),
   // Schulzugang (B-654): WebUntis je Kind. Das Passwort ist nur schreibbar; leer beim Ändern = das gespeicherte bleibt.
   childSchoolAccount: (childId: number) =>
     http<SchoolAccount>(`${V1}/supervisor/children/${childId}/school-account`),

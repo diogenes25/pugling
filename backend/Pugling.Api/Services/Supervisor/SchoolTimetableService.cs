@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Pugling.Api.Data;
 using Pugling.Api.Errors;
@@ -16,6 +17,9 @@ public class SchoolTimetableService(PuglingDbContext db, SchoolHomeworkService s
 {
     /// <summary>How many days from today one import reads - a full school week, so every weekday is seen once.</summary>
     public const int ImportDays = 7;
+
+    /// <summary>The longest file text taken: a school year's timetable is a few kilobytes, so half a megabyte is generous.</summary>
+    public const int MaxFileLength = 512_000;
 
     /// <summary>The longest topic kept; the column's convention length.</summary>
     private const int MaxTopicLength = 200;
@@ -54,17 +58,65 @@ public class SchoolTimetableService(PuglingDbContext db, SchoolHomeworkService s
             if (!slots.TryGetValue(key, out var topic) || topic is null) slots[key] = Truncate(lesson.Text);
         }
 
+        return await ApplyAsync(childId, TimetableSource.WebUntis,
+            slots.ToDictionary(x => x.Key, x => (Time: (string?)null, Topic: x.Value)), seenDays, [.. unmatched], ct);
+    }
+
+    /// <summary>
+    /// Reads the child's timetable from an iCalendar file (B-1446) and writes one entry per weekday and matched subject, marked
+    /// <c>File</c>. A repeated import replaces only the file's entries on the weekdays the file shows lessons on; entries made by
+    /// hand or taken from WebUntis stay. An unreadable file changes nothing and is refused with the line; subjects that match
+    /// no Pugling subject are listed, not guessed.
+    /// </summary>
+    public async Task<SchoolHomeworkService.Outcome<TimetableImportResponse>> ImportFileAsync(int childId, string ics, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(ics) || ics.Length > MaxFileLength)
+            return new(null, ApiErrors.ValidationError, $"The file must hold text of at most {MaxFileLength} characters.");
+        var parsed = IcsTimetableParser.Parse(ics, learningDay.LocalTimeOf);
+        if (parsed.Lessons is not { } lessons)
+            return new(null, ApiErrors.ValidationError, $"Line {parsed.Line}: {parsed.Error}");
+        var subjects = await school.SubjectIdsByNameAsync(ct);
+        var slots = new Dictionary<(DayOfWeek Day, int SubjectId), (string? Time, string? Topic)>();
+        var unmatched = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var lesson in lessons.OrderBy(l => l.Start ?? TimeOnly.MaxValue))
+        {
+            // "Englisch" first; an export often writes "Englisch - Raum 12" or "E, Müller": the part before the first separator is tried too.
+            var subjectId = SchoolHomeworkService.SubjectIdFor(lesson.Subject, [BeforeSeparator(lesson.Subject)], subjects);
+            if (subjectId is null)
+            {
+                unmatched.Add(lesson.Subject);
+                continue;
+            }
+            // Of two lessons of one subject on one weekday, the earlier one gives the time.
+            slots.TryAdd((lesson.Day, subjectId.Value), (lesson.Start?.ToString("HH:mm", CultureInfo.InvariantCulture), null));
+        }
+        return await ApplyAsync(childId, TimetableSource.File, slots, lessons.Select(l => l.Day).ToHashSet(), [.. unmatched], ct);
+    }
+
+    private static string BeforeSeparator(string subject)
+    {
+        var cut = subject.IndexOfAny([',', '-', ':', '(']);
+        return cut > 0 ? subject[..cut].Trim() : subject;
+    }
+
+    // The shared write of every import: replaces the entries of `source` on the seen weekdays, keeps all others (a slot that
+    // another source holds is not entered twice).
+    private async Task<SchoolHomeworkService.Outcome<TimetableImportResponse>> ApplyAsync(int childId, TimetableSource source,
+        Dictionary<(DayOfWeek Day, int SubjectId), (string? Time, string? Topic)> slots, HashSet<DayOfWeek> seenDays,
+        IReadOnlyList<string> unmatched, CancellationToken ct)
+    {
         var existing = await db.TimetableEntries.Where(t => t.ChildId == childId).ToListAsync(ct);
-        var replaced = existing.Where(t => t.Source == TimetableSource.WebUntis && seenDays.Contains(t.DayOfWeek)).ToList();
+        var replaced = existing.Where(t => t.Source == source && seenDays.Contains(t.DayOfWeek)).ToList();
         db.TimetableEntries.RemoveRange(replaced);
         var kept = existing.Except(replaced).Select(t => (t.DayOfWeek, t.SubjectId)).ToHashSet();
-        foreach (var ((day, subjectId), topic) in slots.Where(s => !kept.Contains(s.Key)))
+        foreach (var ((day, subjectId), (time, topic)) in slots.Where(s => !kept.Contains(s.Key)))
             db.TimetableEntries.Add(new TimetableEntry
             {
                 ChildId = childId,
                 SubjectId = subjectId,
                 DayOfWeek = day,
-                Source = TimetableSource.WebUntis,
+                Source = source,
+                TimeOfDay = time,
                 Topic = topic,
             });
         try
@@ -82,7 +134,7 @@ public class SchoolTimetableService(PuglingDbContext db, SchoolHomeworkService s
             .Where(t => t.ChildId == childId)
             .OrderBy(t => t.DayOfWeek).ThenBy(t => t.Subject!.Name)
             .ToListAsync(ct);
-        return new(new TimetableImportResponse([.. entries.Select(Map)], [.. unmatched]));
+        return new(new TimetableImportResponse([.. entries.Select(Map)], unmatched));
     }
 
     /// <summary>The contract form of an entry; the subject must be loaded.</summary>

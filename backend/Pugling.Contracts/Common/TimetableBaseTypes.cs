@@ -7,6 +7,8 @@ public enum TimetableSource
     Manual,
     /// <summary>Taken over from the school's WebUntis (B-1445).</summary>
     WebUntis,
+    /// <summary>Read from an iCalendar file the supervisor uploaded (B-1446).</summary>
+    File,
 }
 
 /// <summary>Where the topic of a lesson in the preview of tomorrow comes from (B-1447).</summary>

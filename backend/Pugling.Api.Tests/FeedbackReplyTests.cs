@@ -419,6 +419,31 @@ public class FeedbackReplyTests(PuglingWebAppFactory factory) : IClassFixture<Pu
     }
 
     /// <summary>
+    /// B-1580 review: the child reads the answer after the reopen was checked; the reopen must not drop the now-read answer.
+    /// Red if the claim guards only status and outcome for a reopen (measured: reopen then returns normally, not 409-class).
+    /// </summary>
+    [Fact]
+    public async Task Gleichzeitig_gelesene_Antwort_wird_nicht_weggeoeffnet()
+    {
+        var k = await KidAsync();
+        var id = await AskAsync(k);
+        await OkJsonAsync(await ReplyAsync(k.Father, id, "Zwei l."));
+
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+        var entry = await db.ExerciseFeedbacks.SingleAsync(f => f.Id == id);
+        Assert.Null(ExerciseFeedbackService.CheckChange(entry, FeedbackStatus.Open, null, null, entry.RepliedByAdultId));
+        WithDb(other => other.ExerciseFeedbacks.Where(f => f.Id == id).ExecuteUpdate(u => u
+            .SetProperty(f => f.SeenByChildAt, DateTime.UtcNow).SetProperty(f => f.ReplySeenAt, DateTime.UtcNow)));
+
+        var thrown = await Record.ExceptionAsync(() => scope.ServiceProvider.GetRequiredService<FeedbackCorrectionService>()
+            .JudgeAsync(entry, FeedbackStatus.Open, null, null, entry.RepliedByAdultId, CancellationToken.None));
+
+        Assert.IsType<DbUpdateConcurrencyException>(thrown);
+        Assert.Equal("Zwei l.", Row(id).ReplyText);
+    }
+
+    /// <summary>
     /// Risk 3: two supervisors answering at once both pass the check; the later write must not land over the first answer.
     /// The race is set up directly (as in <see cref="UrteilWettlaufTests"/>): the entry is read, another answer lands, then
     /// the answer runs with the stale entry. Red if the claim does not check the answer read.

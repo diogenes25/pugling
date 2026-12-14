@@ -402,6 +402,10 @@ public sealed class SupervisorApi(HttpClient http)
     public Task<TimetableImportResponse> ImportSchoolTimetableAsync(int childId, CancellationToken ct = default) =>
         Http.PostAsync<TimetableImportResponse>($"{Root}/children/{childId}/timetable/school-import", null, ct);
 
+    /// <summary>Takes a child's timetable over from the text of an iCalendar file (B-1446).</summary>
+    public Task<TimetableImportResponse> ImportTimetableFileAsync(int childId, TimetableFileImportRequest request, CancellationToken ct = default) =>
+        Http.PostAsync<TimetableImportResponse>($"{Root}/children/{childId}/timetable/file-import", request, ct);
+
     /// <summary>The child's homework with its hand-ins, latest due day first.</summary>
     public Task<IReadOnlyList<HomeworkResponse>> ListHomeworkAsync(int childId, int? take = null, CancellationToken ct = default) =>
         Http.GetAsync<IReadOnlyList<HomeworkResponse>>($"{Root}/children/{childId}/homework" + PuglingHttp.Query(("take", take)), ct);

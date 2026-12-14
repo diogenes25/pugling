@@ -82,3 +82,9 @@ public record TimetableImportResponse(IReadOnlyList<EntryResponse> Entries, IRea
 
 /// <summary>Input for entering a subject on a weekday.</summary>
 public record CreateEntryDto(int SubjectId, DayOfWeek DayOfWeek, string? TimeOfDay);
+
+/// <summary>
+/// An iCalendar file (<c>.ics</c>, e.g. the export of a WebUntis timetable) as text, for the timetable import from a file
+/// (B-1446). Text rather than a multipart upload: the app reads the chosen file and sends its content.
+/// </summary>
+public record TimetableFileImportRequest(string Ics);

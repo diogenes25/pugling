@@ -27,7 +27,9 @@ public class FeedbackCorrectionService(PuglingDbContext db, ExerciseFeedbackServ
         int? adultId, CancellationToken ct)
     {
         // The state the caller checked the change against (CheckChange): the write below only lands where it still holds.
-        var read = new ReadState(entry.Status, entry.Outcome, reply is null ? null : (entry.RepliedAt, entry.ReplySeenAt));
+        // An answer is at stake when one is written - and when reopening drops one (B-1580).
+        var answerAtStake = reply is not null || (status != FeedbackStatus.Done && entry.RepliedAt is not null);
+        var read = new ReadState(entry.Status, entry.Outcome, answerAtStake ? (entry.RepliedAt, entry.ReplySeenAt) : null);
         feedback.SetStatus(entry, status, outcome, reply, adultId);
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         await ClaimAsync(entry, read, ct);
@@ -98,7 +100,7 @@ public class FeedbackCorrectionService(PuglingDbContext db, ExerciseFeedbackServ
     /// entry or the child's "seen" must not fail because a judgement ran at the same time.
     /// </summary>
     /// <remarks>
-    /// With an answer (B-586, risk 3) the row must also still have the answer and its "read" that were checked: two
+    /// With an answer (B-586, risk 3; also when reopening drops one, B-1580) the row must also still have the answer and its "read" that were checked: two
     /// supervisors answering at once both pass the check, and the later one would overwrite the first answer; and an answer
     /// the child acknowledged after the check must not be replaced. The opposite order - the child acknowledging an answer
     /// replaced since it was shown - is held by the acknowledgement itself (<c>FeedbackNoticesController.Seen</c>).
