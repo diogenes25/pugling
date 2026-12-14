@@ -338,6 +338,8 @@ public class SchemaGuardTests
             ["PositionItemProgress.ExerciseId"] = DeleteBehavior.Restrict, // -> Exercise
             ["Praise.ChildId"] = DeleteBehavior.Cascade, // -> Child
             ["Praise.SupervisorId"] = DeleteBehavior.Cascade, // -> Adult
+            ["PushSubscription.AccountId"] = DeleteBehavior.Cascade, // -> Account (B-3204: a device belongs to the account)
+            ["PushReminderLog.AccountId"] = DeleteBehavior.Cascade, // -> Account (B-3204: the sent-record goes with the account)
             // SetNull, so that no second cascade path (plan → position → session/test) arises in SQLite next to
             // plan → session/test; both already hang on the plan.
             ["PracticeSession.PlanPositionId"] = DeleteBehavior.SetNull, // -> PlanPosition
