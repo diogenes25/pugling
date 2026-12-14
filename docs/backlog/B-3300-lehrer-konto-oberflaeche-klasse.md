@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/frontend, bereich/auth, rolle/creator]
+tags: [typ/story, status/in-arbeit, bereich/frontend, bereich/auth, rolle/creator]
 aliases: [Lehrer-Konto UI, Klasse anlegen im Frontend]
-status: idee
+status: in-arbeit
 prio: P3
 art: Wunsch
 groesse: ""
@@ -21,3 +21,4 @@ B-1760 liefert nur die API (Entscheidung 5: kein Frontend). Damit ein echter Leh
 ## Verlauf
 
 - **2026-12-14** — angelegt im Nachtlauf 2/D als Folge von B-1760 (Spur-Regel: andere Funde nur als `idee`).
+- **2026-12-14** — Nachtlauf 3/d (Sonnet), Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten: gebaut. Am Code nachgeprüft: ein Lehrer-Konto (`perspectivesFor("Creator")`) sieht nur die Perspektive Erstellen – `/vater/exercises` (Posteingang aus B-1546) ist also erreichbar; `NEUTRAL_PREFIXES` brauchte keinen Eintrag, weil die neue Seite `/vater/klassen` als Eintrag in „Erstellen" steht. Fläche 1: `VaterKlassen` (anlegen, Code zeigen, neuer Code und Löschen je mit Rückfrage, Mitgliederzahl). Fläche 2: `KlassenBeitritt` im Reiter „Schule" des Kindes (Code + Alias, Liste, Austritt). Vier Vitest-Fälle. **Nicht `abgenommen`:** kein Rollengang im Browser, kein E2E.

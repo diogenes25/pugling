@@ -73,6 +73,14 @@ public class ClassTestScanService(PuglingDbContext db, TimeProvider time, Homewo
             db.ChangeTracker.Clear();
             return new(null, ApiErrors.ConcurrencyConflict, "Another upload arrived at the same time. Please try again.");
         }
+        catch (DbUpdateException)
+        {
+            foreach (var written in added) photoStore.Delete(test.ChildId, written.FileName);
+            db.ChangeTracker.Clear();
+            // A parallel delete of the test (or the child) fails the insert on the foreign key: that is "gone", not a server fault.
+            if (!await db.Klassenarbeiten.AnyAsync(k => k.Id == test.Id, ct)) return new(null, ApiErrors.NotFound, "Class test not found.");
+            throw;
+        }
         catch
         {
             foreach (var written in added) photoStore.Delete(test.ChildId, written.FileName);

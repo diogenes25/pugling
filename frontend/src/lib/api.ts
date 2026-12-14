@@ -9,7 +9,7 @@ import type {
   CreateAdultDto, AdultResponse, UpdateAdultDto,
   ExerciseDetail, ExercisePreviewAnswer, ExercisePreviewData, ExercisePreviewResult, ExerciseTypeManifest,
   CreateChildTagDto, ExerciseWriteResult,
-  ExerciseSearchParams, ExerciseSharing, ExerciseSummary, MeResponse, TeacherAccount, CreateTeacherDto, UpdateMyAccountDto, ExerciseUsage, KlassenarbeitDetail, KlassenarbeitScan, KlassenarbeitFehler, CreateKlassenarbeitFehlerDto, KlassenarbeitPractice, KlassenarbeitRepeat,
+  ExerciseSearchParams, ExerciseSharing, ExerciseSummary, MeResponse, TeacherAccount, CreateTeacherDto, UpdateMyAccountDto, ExerciseUsage, KlassenarbeitDetail, KlassenarbeitScan, KlassenarbeitFehler, SchulKlasse, KlassenMitgliedschaft, CreateKlassenarbeitFehlerDto, KlassenarbeitPractice, KlassenarbeitRepeat,
   KlassenarbeitResponse, KlassenarbeitStatus, LoginResponse, MissionDef, UpdateMissionDto, MissionStatus, PlanResponse,
   ChildrenDashboard, ChildrenGlance, ChildrenOverview, OverviewGranularity, CreatePositionDto, CreateReviewFromWordsDto, PositionResponse, PositionReport, UpdatePositionDto, OverviewResponse, PositionSession, PracticeCard, HintResponse,
   ProgressResponse, ReviewInput, ReviewOutcome, TodayResponse, ProgressCurveResponse, QueueResponse, UpcomingClassTest, ClassTestReadiness, DayPreview,
@@ -1174,6 +1174,16 @@ export const api = {
   updateClassTest: (id: number, dto: UpdateKlassenarbeitDto) =>
     http<KlassenarbeitResponse>(`${V1}/supervisor/class-tests/${id}`, "PATCH", dto),
   deleteClassTest: (id: number) => http<void>(`${V1}/supervisor/class-tests/${id}`, "DELETE"),
+  // Lehrer-Klassen (B-1760, B-3300): der Lehrer legt an und gibt den Code weiter, der Vater löst ihn für sein Kind ein.
+  myClasses: () => http<SchulKlasse[]>(`${V1}/creator/classes`),
+  createClass: (name: string) => http<SchulKlasse>(`${V1}/creator/classes`, "POST", { name }),
+  renewClassCode: (classId: number) => http<SchulKlasse>(`${V1}/creator/classes/${classId}/join-code`, "POST"),
+  deleteClass: (classId: number) => http<void>(`${V1}/creator/classes/${classId}`, "DELETE"),
+  childClassMemberships: (childId: number) => http<KlassenMitgliedschaft[]>(`${V1}/supervisor/children/${childId}/class-memberships`),
+  joinClass: (childId: number, joinCode: string, alias: string) =>
+    http<KlassenMitgliedschaft>(`${V1}/supervisor/children/${childId}/class-memberships`, "POST", { joinCode, alias }),
+  leaveClass: (childId: number, membershipId: number) =>
+    http<void>(`${V1}/supervisor/children/${childId}/class-memberships/${membershipId}`, "DELETE"),
   // Korrigierte Arbeit (B-3202/B-3203): Seiten (höchstens fünf je Upload, zehn je Arbeit) und Fehlerliste.
   classTestScans: (id: number) => http<KlassenarbeitScan[]>(`${V1}/supervisor/class-tests/${id}/scans`),
   addClassTestScans: (id: number, pages: readonly File[]) => {

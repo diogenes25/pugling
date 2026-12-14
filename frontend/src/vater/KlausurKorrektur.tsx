@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Pflicht } from "../components/Pflicht";
 import { StatusBanner } from "../components/StatusBanner";
 import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
 import { api } from "../lib/api";
@@ -40,13 +41,12 @@ function Seiten({ classTestId }: { classTestId: number }) {
 
   async function hochladen(files: FileList | null) {
     const list = files ? Array.from(files) : [];
+    // Leeren in jedem Ausgang: dieselbe Auswahl noch einmal wählen löst sonst kein change-Ereignis aus.
+    if (input.current) input.current.value = "";
     if (list.length === 0) return;
     if (list.length > SEITEN_JE_UPLOAD) { action.fail(`Höchstens ${SEITEN_JE_UPLOAD} Seiten auf einmal.`); return; }
     if (anzahl + list.length > SEITEN_JE_ARBEIT) { action.fail(`Höchstens ${SEITEN_JE_ARBEIT} Seiten je Arbeit – lösche erst eine.`); return; }
-    if (await action.run(() => api.addClassTestScans(classTestId, list), "Seiten gespeichert.")) {
-      if (input.current) input.current.value = "";
-      scans.reload();
-    }
+    if (await action.run(() => api.addClassTestScans(classTestId, list), "Seiten gespeichert.")) scans.reload();
   }
 
   async function loeschen(scan: KlassenarbeitScan) {
@@ -65,7 +65,7 @@ function Seiten({ classTestId }: { classTestId: number }) {
           </p>
           <div className="row" style={{ flexWrap: "wrap", alignItems: "flex-start" }}>
             {(scans.data ?? []).map((s, i) => (
-              <Seite key={s.id} classTestId={classTestId} scan={s} nummer={i + 1} busy={action.busy} onDelete={() => loeschen(s)} />
+              <Seite key={s.id} classTestId={classTestId} scan={s} nummer={i + 1} busy={action.busy} onDelete={() => loeschen(s)} onFehler={scans.reload} />
             ))}
           </div>
           <label className="field" style={{ marginTop: 8 }}>
@@ -80,8 +80,8 @@ function Seiten({ classTestId }: { classTestId: number }) {
   );
 }
 
-function Seite({ classTestId, scan, nummer, busy, onDelete }: {
-  classTestId: number; scan: KlassenarbeitScan; nummer: number; busy: boolean; onDelete: () => void;
+function Seite({ classTestId, scan, nummer, busy, onDelete, onFehler }: {
+  classTestId: number; scan: KlassenarbeitScan; nummer: number; busy: boolean; onDelete: () => void; onFehler: () => void;
 }) {
   const geloescht = scan.deletedAt != null;
   const [versuch, setVersuch] = useState(0);
@@ -96,8 +96,10 @@ function Seite({ classTestId, scan, nummer, busy, onDelete }: {
     let objectUrl: string | null = null;
     api.classTestScanImage(classTestId, scan.id).then(
       (u) => { if (alive) { objectUrl = u; setStand({ schluessel, url: u, fehler: false }); } else URL.revokeObjectURL(u); },
-      () => { if (alive) setStand({ schluessel, url: null, fehler: true }); },
+      () => { if (alive) { setStand({ schluessel, url: null, fehler: true }); onFehler(); } },
     );
+    // `onFehler` bewusst nicht in den Abhängigkeiten: eine neue Funktion je Render lüde das Bild endlos neu.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     return () => { alive = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
   }, [classTestId, scan.id, geloescht, schluessel]);
 
@@ -135,7 +137,7 @@ function Fehler({ classTestId }: { classTestId: number }) {
 
   async function eintragen(e: React.FormEvent) {
     e.preventDefault();
-    if (!text.trim()) { action.fail("Schreib kurz auf, was falsch war."); return; }
+    if (!text.trim()) return;
     if (await action.run(() => api.addClassTestError(classTestId, { text: text.trim(), art }), "Fehler eingetragen.")) {
       setText("");
       fehler.reload();
@@ -172,10 +174,10 @@ function Fehler({ classTestId }: { classTestId: number }) {
           </select>
         </label>
         <label className="field" style={{ flex: 1 }}>
-          <span>Was war falsch?</span>
+          <span>Was war falsch? <Pflicht /></span>
           <input value={text} maxLength={500} onChange={(e) => setText(e.target.value)} placeholder="z. B. Akzent bei „é“ vergessen" />
         </label>
-        <button className="btn" type="submit" disabled={action.busy}>Eintragen</button>
+        <button className="btn" type="submit" disabled={action.busy || !text.trim()}>Eintragen</button>
       </form>
       <StatusBanner message={action.message} />
     </div>

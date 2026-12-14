@@ -21,6 +21,7 @@ import { VaterRewards } from "./VaterRewards";
 import { VaterShop } from "./VaterShop";
 import { VaterKonto } from "./VaterKonto";
 import { VaterClassTests } from "./VaterClassTests";
+import { VaterKlassen } from "./VaterKlassen";
 import { VaterHausaufgabenUebersicht } from "./VaterHausaufgabenUebersicht";
 import { VaterExercises } from "./VaterExercises";
 import { VaterExerciseCreate } from "./VaterExerciseCreate";
@@ -226,6 +227,7 @@ export function VaterApp() {
           <Route path="media" element={<VaterMedia />} />
           <Route path="lehrwerke" element={<VaterLehrwerke />} />
           <Route path="fachlehrer" element={<VaterFachlehrer />} />
+          <Route path="klassen" element={<VaterKlassen />} />
           {/* Ein Rahmen für alle Kind-Seiten: Kinderwechsel und eine Reiterleiste (VaterKindRahmen). */}
           <Route path="kind/:childId" element={<VaterKindRahmen />}>
             <Route index element={<VaterKindStart />} />

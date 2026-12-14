@@ -43,4 +43,4 @@ Plan einfließen.
 ## Verlauf (Nachtlauf 2/C)
 
 - **2026-12-14** — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Gegen den Code geprüft: `HomeworkPhotoStore`/`HomeworkPhoto`/`HomeworkPhotoResult` tragen den Ablageweg; `Klassenarbeit` hat nur `Grade`/`GradeComment`. Entscheidungen 1–6, `idee → gegrillt`; nicht gebaut (zwei Stories, eine Migration, Review-Aufwand über diesen Lauf hinaus).
-
+- **2026-12-14** — Nachtlauf 3/d: Teile B-3202 und B-3203 gebaut (Server + Web); Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Bleibt `gegrillt`, bis beide abgenommen sind (Rollengang fehlt).

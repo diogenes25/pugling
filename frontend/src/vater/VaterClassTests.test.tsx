@@ -184,6 +184,9 @@ describe("Vorbereitungs-Fenster (B-757)", () => {
     vi.spyOn(api, "classTestRepeat").mockResolvedValue({ minBadGrade: 4, sources: [] } as never);
     vi.spyOn(api, "classTestPractice").mockResolvedValue({ daysUntil: 7, exercises: [] } as never);
     vi.spyOn(api, "searchExercises").mockResolvedValue({ items: [], total: 0 } as never);
+    // Das Detail trägt die korrigierte Arbeit (B-3202/B-3203): ihre Abfragen gehören nicht zu diesem Fall.
+    vi.spyOn(api, "classTestScans").mockResolvedValue([]);
+    vi.spyOn(api, "classTestErrors").mockResolvedValue([]);
     const detail = vi.spyOn(api, "classTest")
       .mockResolvedValueOnce({ klassenarbeit: arbeit({ prepWindowDays: 5 }), assignedExercises: [] } as never)
       .mockResolvedValue({ klassenarbeit: arbeit({ prepWindowDays: 3 }), assignedExercises: [] } as never);
@@ -367,6 +370,9 @@ describe("Vorbereitungs-Fenster aufgeräumt (B-1576)", () => {
     vi.spyOn(api, "classTestReadiness").mockResolvedValue(null as never);
     vi.spyOn(api, "classTestPractice").mockResolvedValue({ daysUntil: 7, exercises: [] } as never);
     vi.spyOn(api, "searchExercises").mockResolvedValue({ items: [], total: 0 } as never);
+    // Das Detail trägt die korrigierte Arbeit (B-3202/B-3203): ihre Abfragen gehören nicht zu diesem Fall.
+    vi.spyOn(api, "classTestScans").mockResolvedValue([]);
+    vi.spyOn(api, "classTestErrors").mockResolvedValue([]);
     vi.spyOn(api, "classTest").mockResolvedValue({ klassenarbeit: k, assignedExercises: [] } as never);
     render(<AuthProvider><ClassTestManager childId={1} /></AuthProvider>);
     await act(async () => {});

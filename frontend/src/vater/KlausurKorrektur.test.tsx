@@ -33,22 +33,21 @@ describe("Korrigierte Arbeit des Vaters", () => {
     zeige();
     await screen.findByText("Noch keine Fehler eingetragen.");
     fireEvent.change(screen.getByLabelText("Art"), { target: { value: "Content" } });
-    fireEvent.change(screen.getByLabelText("Was war falsch?"), { target: { value: "  Akzent vergessen " } });
+    fireEvent.change(screen.getByLabelText(/Was war falsch/), { target: { value: "  Akzent vergessen " } });
     fireEvent.click(screen.getByRole("button", { name: "Eintragen" }));
     await waitFor(() => expect(eintragen).toHaveBeenCalledWith(7, { text: "Akzent vergessen", art: "Content" }));
     expect(await screen.findByText("Akzent vergessen")).toBeTruthy();
     expect(liste).toHaveBeenCalledTimes(2);
   });
 
-  it("schickt einen leeren Fehlertext nicht an den Server", async () => {
-    // Rot, wenn der Leer-Check vor dem Absenden fehlt.
+  it("sperrt „Eintragen“ bei leerem Fehlertext", async () => {
+    // Rot, wenn der Knopf bei leerem Text frei ist (Pflichtfeld-Regel B-233).
     vi.spyOn(api, "classTestScans").mockResolvedValue([]);
-    const eintragen = vi.spyOn(api, "addClassTestError");
     zeige();
     await screen.findByText("Noch keine Fehler eingetragen.");
-    fireEvent.click(screen.getByRole("button", { name: "Eintragen" }));
-    expect(await screen.findByText("Schreib kurz auf, was falsch war.")).toBeTruthy();
-    expect(eintragen).not.toHaveBeenCalled();
+    expect((screen.getByRole("button", { name: "Eintragen" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText(/Was war falsch/), { target: { value: "x" } });
+    expect((screen.getByRole("button", { name: "Eintragen" }) as HTMLButtonElement).disabled).toBe(false);
   });
 
   it("zeigt gelöschte Seiten mit Grund statt Bild und zählt sie nicht auf die zehn", async () => {
