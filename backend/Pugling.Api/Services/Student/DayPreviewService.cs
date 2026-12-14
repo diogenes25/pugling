@@ -31,16 +31,38 @@ public class DayPreviewService(PuglingDbContext db, LearningDay learningDay)
             .GroupBy(u => u.SubjectId)
             .ToDictionary(g => g.Key, g => g.First());
 
+        // B-2300: a subject whose homework is still open (nothing handed in, or given back) and not overdue gets a warm-up: the first
+        // exercise of the current unit. The penalty of B-760 stays as it is - this books nothing (B-1448 decision 1).
+        var today = learningDay.Today;
+        var openHomework = (await db.Homeworks.AsNoTracking()
+                .Where(h => h.ChildId == childId && h.SubjectId != null && subjectIds.Contains(h.SubjectId.Value)
+                    && h.DueOn >= today && (h.Status == HomeworkStatus.Open || h.Status == HomeworkStatus.Rework))
+                .OrderBy(h => h.DueOn).ThenBy(h => h.Id)
+                .Select(h => new { SubjectId = h.SubjectId!.Value, h.Id })
+                .ToListAsync(ct))
+            .GroupBy(h => h.SubjectId).ToDictionary(g => g.Key, g => g.First().Id);
+        var unitIds = units.Values.Select(u => u.UnitId).ToList();
+        var firstExercises = (await db.Exercises.AsNoTracking()
+                .Where(e => unitIds.Contains(e.SeriesUnitId))
+                .OrderBy(e => e.OrderIndex).ThenBy(e => e.Id)
+                .Select(e => new { e.SeriesUnitId, e.Id, e.Title })
+                .ToListAsync(ct))
+            .GroupBy(e => e.SeriesUnitId).ToDictionary(g => g.Key, g => g.First());
+        DayPreviewPrepResponse? PrepFor(int subjectId) =>
+            openHomework.TryGetValue(subjectId, out var homeworkId) && units.TryGetValue(subjectId, out var unit)
+                && firstExercises.TryGetValue(unit.UnitId, out var exercise)
+                ? new DayPreviewPrepResponse(exercise.Id, exercise.Title, homeworkId) : null;
+
         var lessons = entries
             .OrderBy(e => e.TimeOfDay ?? "").ThenBy(e => e.SubjectName, StringComparer.CurrentCultureIgnoreCase)
             .Select(e =>
             {
                 if (!string.IsNullOrWhiteSpace(e.Topic) && learningDay.DayOf(e.CreatedAt) >= freshFrom)
                     return new DayPreviewLessonResponse(e.SubjectId, e.SubjectName, e.TimeOfDay, e.Topic, DayPreviewTopicSource.School,
-                        null, null, []);
+                        null, null, [], PrepFor(e.SubjectId));
                 return units.TryGetValue(e.SubjectId, out var unit)
                     ? new DayPreviewLessonResponse(e.SubjectId, e.SubjectName, e.TimeOfDay, unit.Label, DayPreviewTopicSource.Unit,
-                        unit.UnitId, unit.Label, unit.Topics)
+                        unit.UnitId, unit.Label, unit.Topics, PrepFor(e.SubjectId))
                     : new DayPreviewLessonResponse(e.SubjectId, e.SubjectName, e.TimeOfDay, null, DayPreviewTopicSource.None,
                         null, null, []);
             })

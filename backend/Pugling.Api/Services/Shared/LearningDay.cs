@@ -46,6 +46,10 @@ public sealed class LearningDay
     /// <summary>The wall-clock time in the family's zone - for rules that read the hour (time-slot multipliers).</summary>
     public DateTime LocalNow => TimeZoneInfo.ConvertTimeFromUtc(_time.GetUtcNow().UtcDateTime, Zone);
 
+    /// <summary>The wall-clock time in the family's zone of a UTC instant (B-1446: a calendar file's <c>…Z</c> times).</summary>
+    public DateTime LocalTimeOf(DateTime utc) =>
+        TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), Zone);
+
     /// <summary>
     /// The learning day a stored UTC instant falls on. Database columns come back without a kind; they are UTC by
     /// convention, so the kind is set rather than trusted.

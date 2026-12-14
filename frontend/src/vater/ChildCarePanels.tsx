@@ -164,6 +164,9 @@ function MorgenListe({ vorschau, herkunft }: { vorschau: DayPreview; herkunft: R
 }
 
 /** Der Stundenplan: je Wochentag die Fächer. Ein Fach kann pro Tag nur einmal stehen (Server: 409). */
+/** Größer ist keine .ics-Datei eines Stundenplans (Server: 512 000 Zeichen, B-1446). */
+const MAX_ICS_BYTES = 500_000;
+
 export function TimetableSection({ childId, subjects }: { childId: number; subjects: SubjectResponse[] }) {
   const entries = useAsync<TimetableEntry[]>(() => api.childTimetable(childId), [childId]);
   const [subjectId, setSubjectId] = useState<number | "">("");
@@ -197,6 +200,24 @@ export function TimetableSection({ childId, subjects }: { childId: number; subje
     entries.reload();
   }
 
+  // B-1446: übernimmt den Stundenplan aus einer .ics-Datei (der Weg ohne WebUntis-Zugang); ersetzt nur Datei-Einträge.
+  const dateiFeld = useRef<HTMLInputElement>(null);
+  async function importFromFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // dieselbe Datei darf noch einmal gewählt werden
+    if (!file) return;
+    // Ein Stundenplan ist wenige KB groß; der Server nimmt höchstens 512 000 Zeichen – eine falsche, große Datei gar nicht erst lesen.
+    if (file.size > MAX_ICS_BYTES) { action.fail("Die Datei ist zu groß für einen Stundenplan (höchstens 500 KB)."); return; }
+    const r = await action.runFor<TimetableImport>(async () => api.importTimetableFile(childId, await file.text()));
+    if (!r) return;
+    const fromFile = r.entries.filter((x) => x.source === "File").length;
+    const taken = `Aus der Datei übernommen: ${fromFile} ${fromFile === 1 ? "Eintrag" : "Einträge"}.`;
+    action.succeed(r.unmatchedSubjects.length === 0
+      ? taken
+      : `${taken} Ohne passendes Fach ausgelassen: ${r.unmatchedSubjects.join(", ")}.`);
+    entries.reload();
+  }
+
   // Nach Wochentag gruppieren: der Plan wird als Woche gelesen, nicht als flache Liste.
   const byDay = WEEKDAYS
     .map((d) => ({ ...d, items: (entries.data ?? []).filter((e) => e.dayOfWeek === d.value) }))
@@ -215,9 +236,18 @@ export function TimetableSection({ childId, subjects }: { childId: number; subje
           onClick={importFromSchool} aria-describedby={`stundenplan-import-hinweis-${childId}`}>
           Aus WebUntis übernehmen
         </button>
+        <button type="button" className="btn btn-ghost inline-btn" style={{ width: "auto" }} disabled={action.busy}
+          onClick={() => dateiFeld.current?.click()} aria-describedby={`stundenplan-datei-hinweis-${childId}`}>
+          Aus Datei (.ics) übernehmen
+        </button>
+        <input ref={dateiFeld} type="file" accept=".ics,text/calendar" hidden onChange={importFromFile}
+          aria-label="Stundenplan-Datei (.ics) wählen" />
         <span className="muted" id={`stundenplan-import-hinweis-${childId}`}>
           Liest die nächsten sieben Tage aus dem Schulzugang des Kindes. Ersetzt nur Einträge aus WebUntis – was du selbst
           eingetragen hast, bleibt. Ein gelöschter WebUntis-Eintrag kommt mit dem nächsten Import wieder.
+        </span>
+        <span className="muted" id={`stundenplan-datei-hinweis-${childId}`}>
+          Ohne Schulzugang: eine .ics-Datei (Kalender-Export des Stundenplans) einlesen. Ersetzt nur Einträge aus einer Datei.
         </span>
       </div>
       <ListenAusfall was="Die Stundenplan-Einträge" fehler={entries.error} laedt={entries.loading} onRetry={entries.reload} schluessel={childId} />
@@ -232,6 +262,7 @@ export function TimetableSection({ childId, subjects }: { childId: number; subje
                   <span key={e.id} className="token">
                     {e.subjectName}{e.timeOfDay ? ` · ${e.timeOfDay}` : ""}
                     {e.source === "WebUntis" && <span className="muted"> · WebUntis</span>}
+                    {e.source === "File" && <span className="muted"> · Datei</span>}
                     {e.topic && <span className="muted"> · {e.topic}</span>}
                     <button type="button" aria-label={`${e.subjectName} am ${d.label} entfernen`}
                       disabled={action.busy} onClick={() => remove(e)}>×</button>

@@ -45,6 +45,14 @@ describe("Hausaufgaben des Vaters", () => {
     expect(zustandText(hw({ status: "Done", fromSchool: true, rewardCoins: 0 }))).toMatch(/ohne Münzen/);
   });
 
+  it("B-1590: eine offene Hausaufgabe in einer Pause heißt „kein Malus“, ein gebuchter Malus bleibt gebucht", () => {
+    // Rot, wenn `penaltyWaived` den Text nicht ändert (dann verspricht die Liste einen Malus, den der Server nie bucht) –
+    // oder wenn es einen schon gebuchten Malus überschreibt.
+    expect(zustandText(hw({ penaltyWaived: true }))).toBe("offen – kein Malus (Pause)");
+    expect(zustandText(hw({ penaltyWaived: false }))).toBe("offen");
+    expect(zustandText(hw({ penaltyWaived: true, penaltyCharged: true }))).toMatch(/Malus −\d+ gebucht/);
+  });
+
   it("AK 1: legt eine Hausaufgabe mit Fach, Text und Frist an und lädt die Liste neu", async () => {
     // Rot, wenn das Formular den Pflichttext leer durchlässt, das Fach verliert oder die Liste nicht neu lädt.
     const liste = vi.spyOn(api, "childHomework").mockResolvedValue([]);

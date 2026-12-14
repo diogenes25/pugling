@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/training, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/training, rolle/supervisor]
 aliases: [Antwort beim Wiederöffnen]
-status: idee
+status: abgenommen
 prio: P2
 art: Frage
 groesse: S
@@ -11,7 +11,7 @@ vertragsbruch: nein
 quelle: docs/pm-sitzung-2026-12-09-b.md
 grund: ""
 ersetzt_durch: []
-wartet_auf: "Vater: Rückfrage vor „Wieder öffnen“? Und darf ein anderer Betreuer eine gelesene Antwort über das Wiederöffnen ersetzen?"
+wartet_auf: ""
 ---
 
 # B-1580 · „Wieder öffnen“ verwirft die Antwort ans Kind ohne Rückfrage
@@ -37,7 +37,14 @@ stammt oder schon gelesen ist; (b) die Antwort beim Wiederöffnen stehen lassen 
 das Kind wird verworfen“) – oder soll die Antwort beim Wiederöffnen stehen bleiben? Und darf ein anderer Betreuer
 eine schon gelesene Antwort per Wiederöffnen ersetzen (heute ja, siehe Nachtrag), oder lehnt der Server das ab (a)?
 
+## Entscheidungen
+
+1. **Server (a): Wiederöffnen einer beantworteten Meldung wird mit `feedback_replied` (409) abgelehnt, wenn die Antwort von einem anderen Betreuer stammt oder das Kind sie gelesen hat.** Begründung: Wiederöffnen verwirft die Antwort – das ist Ersetzen durch die Hintertür und muss denselben zwei Grenzen folgen wie das Ersetzen (Entscheidung 3 von B-586).
+2. **Vater-Web: Rückfrage „Deine Antwort an das Kind wird verworfen. Wieder öffnen?“, nur wenn eine Antwort da ist.** Kosten: eigene ungelesene Antwort lässt sich weiter wegöffnen; ein Knopf-Klick mehr.
+
 ## Verlauf
 
 - **2026-12-10** — angelegt (Nachtlauf Spur b, Review-Fund zu B-586, [pm-sitzung-2026-12-09-b](../pm-sitzung-2026-12-09-b.md)).
 - **2026-12-10** — Merge-Review der Nachtläufe 2026-12-09 (`pugling-reviewer`, `frontend-reviewer`): Umgehung von Entscheidung 3 über das Wiederöffnen ergänzt, Prio P2; Ist-Stand dokumentiert, nicht geändert ([pm-sitzung-2026-12-09-merge](../pm-sitzung-2026-12-09-merge.md)).
+- **2026-12-14** — Nachtlauf C: Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Gebaut: `CheckChange` + Rückfrage in `VaterRueckmeldungen.tsx`. Bestandstest `Wieder_oeffnen_verwirft_die_Antwort` (`FeedbackReplyTests.cs`) vorab benannt: er las die Antwort vor dem Öffnen – ohne Zählung (Freigabe 13). Neuer Test `Wieder_oeffnen_fremder_oder_gelesener_Antwort_wird_abgelehnt` (rote Probe: Prüfung auf `false` gestellt → 1 von 18 fällt, erwartet ≥1), Frontend-Test zur Rückfrage. **abgenommen** (Reviewer siehe Protokoll).
+- **2026-12-14** — Review (`pugling-reviewer`): 🟡 Die Nebenläufigkeits-Klammer (`ClaimAsync`) deckte das Wiederöffnen nicht – ein Kind, das die Antwort nach der Prüfung liest, hätte sie noch verloren. Behoben (`FeedbackCorrectionService.JudgeAsync`: Antwortstand auch beim Wiederöffnen), Test `Gleichzeitig_gelesene_Antwort_wird_nicht_weggeoeffnet`. Zählt auf den Fünfer-Zähler (1/5, Sprint „Schule“). 🟢 Doku-Hinweise ohne Zählung.

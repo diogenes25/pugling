@@ -226,7 +226,7 @@ describe("Streichen einer Tagesaufgabe (B-1203 AK 6)", () => {
     expect(screen.getByRole("row", { name: /Angefangen/ }).querySelector("button")).toBeNull();
     const weg = screen.getByRole("row", { name: /Weg/ });
     expect(weg.querySelector("button")).toBeNull();
-    expect(weg.textContent).toMatch(/von dir gestrichen 30\.11\.2026/);
+    expect(weg.textContent).toMatch(/gestrichen am 30\.11\.2026/);
   });
 
   // Rot, wenn Streichen ohne Rückfrage liefe, eine andere Aufgabe träfe oder die Liste danach nicht neu läse.

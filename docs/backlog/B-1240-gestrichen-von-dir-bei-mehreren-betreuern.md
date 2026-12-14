@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/lehrplan, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/lehrplan, rolle/supervisor]
 aliases: []
-status: idee
+status: abgenommen
 prio: P3
 art: Frage
 groesse: ""
@@ -29,6 +29,11 @@ streicht der Vater, liest die Mutter „von dir gestrichen“.
 - **B** den Akteur speichern (`StruckBySupervisorId`, Migration) und „von Mama gestrichen“ zeigen.
 - **C** so lassen, weil im Haushalt praktisch nur einer streicht.
 
+## Entscheidungen
+
+1. **Variante A: neutral „gestrichen am …“ / „n gestrichen“.** Begründung: Der Server kennt keinen Akteur; eine Migration für „von Mama gestrichen“ lohnt bei einem Haushalt, in dem praktisch einer streicht, nicht (B wäre ein späteres Wunsch-Item). Kosten: kein Hinweis, wer gestrichen hat.
+
 ## Verlauf
 
 - **2026-11-29** — angelegt aus dem Merge-Review `merge-1129` (Nachtläufe a–d + B-1158).
+- **2026-12-14** — Nachtlauf C: Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Gebaut (`Tagesplaene.tsx`, `VaterAuswertung.tsx`, zwei Unit-Tests, e2e-Matcher nachgezogen; e2e nicht gelaufen). `frontend-reviewer`: ohne Fund. **abgenommen**.

@@ -45,7 +45,9 @@ export function sichtbar(rows: readonly Homework[], heute: string): Homework[] {
 }
 
 /** Die Karte ohne Laden – damit sie ohne gefälschten Server prüfbar ist. */
-export function HausaufgabenAnzeige({ rows, onDone }: { rows: readonly Homework[]; onDone: () => void }) {
+export function HausaufgabenAnzeige({ rows, onDone, heute = heuteImLerntag() }: {
+  rows: readonly Homework[]; onDone: () => void; heute?: string;
+}) {
   const { t, i18n } = useTranslation();
   // Die Abgabe meldet die Hausaufgabe beim Vater – in der Ansicht als Kind gesperrt (B-1442).
   const ansicht = useAnsichtAlsKind();
@@ -64,7 +66,7 @@ export function HausaufgabenAnzeige({ rows, onDone }: { rows: readonly Homework[
               <span className="pill">{h.subjectName ?? t("homework.noSubject")}</span>
               {/* Fremder Text aus der Schule: als Text gerendert, nie als HTML; eine Zeile je Aufgabe. */}
               <span style={{ whiteSpace: "pre-line", flex: "1 1 200px" }}>{h.text}</span>
-              <span className="sub">{t("homework.due", { date: arcadeDatum(h.dueOn, i18n.language) })}</span>
+              <span className="sub">{fristText(h, t, i18n.language, heute)}</span>
             </div>
             {h.status === "Rework" && h.reworkNote && <p className="sub">{t("homework.rework", { note: h.reworkNote })}</p>}
             <Zustand h={h} gesperrt={ansicht} onDone={onDone} />
@@ -74,6 +76,16 @@ export function HausaufgabenAnzeige({ rows, onDone }: { rows: readonly Homework[
       {offen && <AnsichtGesperrt />}
     </section>
   );
+}
+
+/**
+ * Das Schild an der Zeile (B-1547). Eine Schul-Zeile trägt die Schulfrist („fällig 09.12.“) schon in ihrem Text; ihr
+ * `dueOn` ist der Tag, an dem das Kind sie abhaken soll – das Schild sagt das, statt ein zweites „fällig“ daneben zu
+ * stellen. Eine von Hand angelegte Aufgabe hat nur dieses eine Datum und behält „fällig“.
+ */
+export function fristText(h: Homework, t: TFunction, sprache: string, heute: string): string {
+  if (!h.fromSchool) return t("homework.due", { date: arcadeDatum(h.dueOn, sprache) });
+  return h.dueOn <= heute ? t("homework.tickToday") : t("homework.tickUntil", { date: arcadeDatum(h.dueOn, sprache) });
 }
 
 /**

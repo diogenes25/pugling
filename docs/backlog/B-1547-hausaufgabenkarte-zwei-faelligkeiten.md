@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/hausaufgaben, bereich/frontend, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/hausaufgaben, bereich/frontend, rolle/student]
 aliases: [Hausaufgabenkarte zwei Fälligkeiten]
-status: idee
+status: abgenommen
 prio: P3
 art: Wunsch
 groesse: XS
@@ -25,6 +25,11 @@ aber wie ein Widerspruch – welches Datum gilt, und warum kostet heute etwas, d
 Ansatz: das Schild sagt, was heute verlangt ist („heute abhaken“), die Zeile sagt „in der Schule fällig 09.12.“.
 Nur Wortlaut; die Regel bleibt.
 
+## Entscheidungen
+
+1. **Nur Wortlaut: Schul-Zeilen tragen das Schild „heute abhaken“ (bei künftigem `dueOn` „abhaken bis …“), Handaufgaben behalten „fällig“.** Begründung: Die Schulfrist steht schon im WebUntis-Text; das Schild soll nur sagen, was heute verlangt ist. Kosten: Der Knopfname trägt weiter „fällig <dueOn>“ (eindeutig je Zeile), sichtbares Schild und Name sagen Verschiedenes – zulässig, der sichtbare Text steht vorn.
+
 ## Verlauf
 
 - **2026-12-04** — angelegt im PM-Loop (Rollengang Sohn an der Kopie).
+- **2026-12-14** — Nachtlauf C: Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Gebaut (`fristText`, i18n de/en), Rollengang als Komponententest (Ersatz, kein Browser). `frontend-reviewer`: 🟢 überfällige Schul-Zeile ungetestet → nachgezogen. Rote Probe: `fristText` immer „fällig“ → 1 von 18 Tests fällt (erwartet ≥1, gemessen 1). **abgenommen**.

@@ -70,7 +70,7 @@ test("Der Vater streicht eine Aufgabe des scharfen Plans, der Pfad des Sohns ver
     page.once("dialog", (d) => d.accept());
     await tabelle.getByRole("button", { name: `„${gestrichen.exerciseTitle}“ streichen` }).click();
     await expect(page.getByRole("status").filter({ hasText: `„${gestrichen.exerciseTitle}“ gestrichen.` })).toBeVisible();
-    await expect(tabelle.getByRole("row").filter({ hasText: gestrichen.exerciseTitle })).toContainText("von dir gestrichen");
+    await expect(tabelle.getByRole("row").filter({ hasText: gestrichen.exerciseTitle })).toContainText("gestrichen am");
     await expect(tabelle.getByRole("button", { name: `„${geblieben.exerciseTitle}“ streichen` })).toBeEnabled();
 
     // Der Server hält den Eingriff fest – nicht nur die Oberfläche.

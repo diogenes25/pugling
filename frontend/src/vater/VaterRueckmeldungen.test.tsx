@@ -175,6 +175,29 @@ describe("VaterRueckmeldungen", () => {
     expect(screen.queryByText(/Als berechtigt erledigt/)).toBeNull();
   });
 
+  // B-1580: „Wieder öffnen“ verwirft die Antwort ans Kind, darum fragt die Seite vorher – nur, wenn es eine Antwort gibt.
+  // Rot, wenn „Abbrechen“ trotzdem sendet (Fall 1: 1 Aufruf statt 0) oder eine Meldung ohne Antwort (Fall 2) eine
+  // Rückfrage bekommt (Fall 2 rechnet auf 1 Aufruf trotz confirm=false).
+  it("fragt vor Wieder öffnen nur nach, wenn eine Antwort verworfen wird", async () => {
+    vi.spyOn(api, "children").mockResolvedValue([]);
+    vi.spyOn(api, "listFeedback").mockResolvedValue([
+      { ...mitTestAntwort, status: "Done", outcome: "Rejected", replyText: "Zwei l." },
+      { ...mitTestAntwort, id: 13, status: "Done", outcome: "Rejected", replyText: null },
+    ]);
+    vi.stubGlobal("confirm", () => false);
+    const update = vi.spyOn(api, "updateFeedback").mockImplementation(() => new Promise(() => {}));
+    render(<AuthProvider><MemoryRouter><VaterRueckmeldungen /></MemoryRouter></AuthProvider>);
+    await act(async () => {});
+
+    const knoepfe = screen.getAllByRole("button", { name: /^Wieder öffnen:/ });
+    fireEvent.click(knoepfe[0]);
+    await act(async () => {});
+    expect(update).not.toHaveBeenCalled();
+    fireEvent.click(knoepfe[1]);
+    await act(async () => {});
+    expect(update).toHaveBeenCalledTimes(1);
+  });
+
   // B-586 AK 9: die Antwort geht mit „Erledigt“ mit, und während der Anfrage sind Feld und Knöpfe gesperrt. Rot, wenn das
   // Feld fehlt, der Text nicht mitgeschickt wird oder `disabled={busy}` am Feld oder Knopf fehlt.
   it("schickt die Antwort mit Erledigt und sperrt Feld und Knopf währenddessen", async () => {

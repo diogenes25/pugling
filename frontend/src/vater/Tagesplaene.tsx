@@ -194,7 +194,7 @@ export function TagesplanerSection({ child, onSaved }: { child: ChildResponse; o
                         <td>{t.reason}</td>
                         <td>
                           {vermerk(t)}
-                          {t.struckAt ? `von dir gestrichen ${formatDateTime(t.struckAt)}`
+                          {t.struckAt ? `gestrichen am ${formatDateTime(t.struckAt)}`
                             : t.strikable ? (
                               <button type="button" className="btn ghost small" style={{ width: "auto" }}
                                 aria-label={`„${t.exerciseTitle}“ streichen`}

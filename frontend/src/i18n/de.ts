@@ -155,6 +155,9 @@ export const de = {
       label: "Hausaufgaben",
       question: "Hast du deine Hausaufgaben gemacht?",
       due: "fällig {{date}}",
+      // B-1547: Eine Schul-Zeile trägt in ihrem Text die Schulfrist; das Schild nennt nur, was HEUTE verlangt ist.
+      tickToday: "heute abhaken",
+      tickUntil: "abhaken bis {{date}}",
       morePhotos: "Noch ein Foto",
       photoN: "Foto {{n}}",
       photoNTooLarge: "Foto {{n}} – zu groß",
