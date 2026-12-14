@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/training, bereich/backend, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/training, bereich/backend, rolle/student]
 aliases: [Tipp in der Mischrunde, Seitentür Tipp]
-status: idee
+status: abgenommen
 prio: P3
 art: Frage
 groesse: S
@@ -38,3 +38,17 @@ zu haben"). Gefunden vom `pugling-reviewer` im Nachtlauf k (2026-12-04) als 🟡
 
 - **2026-12-04** — angelegt im Nachtlauf k ([Protokoll](../pm-sitzung-2026-12-04-k.md)) aus dem Review von B-223; die
   Produktfrage ist offen, darum `idee` und nicht gebaut.
+- **2026-12-14** — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Nachtlauf E).
+  Gegen den Code nachgeprüft: `MixedReviewService`/`ExtraTrainingService` bauten `ExtraCard.Hint` aus den Facetten.
+
+  ## Entscheidungen
+
+  1. **Mischrunde und Bonus-Training zeigen den Tipp gar nicht.** *Begründung:* beide buchen auf die Fortschrittszeilen
+     der Positionen, und es gibt dort keinen Abruf-Endpunkt, der stempeln könnte; ein neuer Abruf pro Lauf wäre ein
+     eigenes Stück für eine Karte, die ohnehin eine bereits eingeführte, fällige Wiederholung ist. *Kosten:* wer dort
+     auf den Tipp hoffte, hat ihn nicht mehr; Bedeutungen auf „Übersetzung + …“-Stufen bleiben als Material sichtbar (B-1540).
+  2. Die Halbierungs-Frage für Gems entfällt damit.
+
+  **Gebaut, abgenommen** (keine Migration; `ExtraCard.Hint` bleibt im Vertrag, ist immer `null`):
+  `MischrundeWertungTests.Karte_Der_Mischrunde_Traegt_Keinen_Tipp`, `ExtraTrainingTests.Karte_Der_Bonusrunde_Traegt_Keinen_Tipp`.
+  Rote Probe: `Hint: null` → `f.Hint` zurück gemessen **2 von 2** neuen Tests rot. Erste Fassung beider Tests war vakuös (Schreibstufe trägt nie einen Vokabel-Tipp, 0 von 2 rot) – auf Auswahlstufe umgeschrieben (Zähler 2, Test geändert).

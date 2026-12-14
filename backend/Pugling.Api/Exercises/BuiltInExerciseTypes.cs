@@ -194,6 +194,11 @@ public sealed class ClozeExerciseType : ExerciseTypeBase
     /// </summary>
     public override bool ChoicesShareOnePool(int stage) => (ClozeStage)stage == ClozeStage.TranslationWordBank;
 
+    /// <summary>The stages defined as "translation + ..." (B-1540) show the store's translation as material, not as a tip.</summary>
+    public override bool HintIsMaterial(int stage) =>
+        (ClozeStage)stage is ClozeStage.TranslationWordBank or ClozeStage.TranslationFreeText or ClozeStage.LetterBoxes
+            or ClozeStage.LetterScramble or ClozeStage.Choice;
+
     /// <summary>
     /// B-635 (decision 3 of B-632): free text with the translation, then letter boxes, scrambled letters and the choice
     /// per gap - the order of the help, smallest first.

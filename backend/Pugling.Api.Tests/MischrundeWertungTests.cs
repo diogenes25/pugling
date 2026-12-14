@@ -48,6 +48,28 @@ public class MischrundeWertungTests(PuglingWebAppFactory factory) : MischrundeTe
         Read(db => db.ChildPointsEntries.Where(e => e.ChildId == childId && e.Kind == PointKind.ExtraTrainingCoins).Sum(e => e.Amount));
 
     /// <summary>
+    /// B-1520: the mixed round pays by the position's boxes, so a tip read there would be a free way to the full pay of
+    /// the same word in practice. The card carries no tip at all. Red when the card hands the item's hint out again.
+    /// </summary>
+    [Fact]
+    public async Task Karte_Der_Mischrunde_Traegt_Keinen_Tipp()
+    {
+        var k = await KidAsync();
+        var (_, pos) = await PositionAsync(k);
+        var exerciseId = Read(db => db.PlanPositions.Single(p => p.Id == pos).ExerciseId);
+        Db(db => db.ExerciseItems.Where(i => i.ExerciseId == exerciseId).ToList().ForEach(i => i.Hint = "beginnt mit h"));
+        // The choice stage keeps an item's hint; the writing turn never had one, so only here the test can fail.
+        Db(db => db.PlanPositions.Single(p => p.Id == pos).Stage = (int)TestStage.MultipleChoice);
+        SetDue(pos, 0, Today);
+
+        var run = await StartAsync(k);
+
+        var card = CardOf(run, pos).GetProperty("card");
+        Assert.Contains("choices", card.GetRawText(), StringComparison.Ordinal);
+        Assert.DoesNotContain("beginnt mit h", card.GetRawText(), StringComparison.Ordinal);
+    }
+
+    /// <summary>
     /// AK 1: a right card climbs one box in ITS position and gets a new due date there; the same word in another position
     /// of the same exercise keeps its box. The answer also reaches the plan-spanning item history (decision 6). Red if the
     /// round books on another position or on the item progress instead.

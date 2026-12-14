@@ -440,7 +440,7 @@ public class MixedReviewService(PuglingDbContext db, PositionProgressService pro
         var choices = f.Choices is { } c ? c.OrderBy(_ => rng.Next()).ToList() : null;
         // Only a checked hit pays (B-765 decision 3): a self-assessed card announces no coins.
         var rate = typed ? extras.CardRate(exercise, type, items, raw, card.Stage) : 0;
-        return new ExtraCard(item.Index, f.Prompt, f.GapIndex, f.Hint, f.AnswerLength, f.Reveal, f.RevealAlternatives,
+        return new ExtraCard(item.Index, f.Prompt, f.GapIndex, Hint: null, f.AnswerLength, f.Reveal, f.RevealAlternatives,
             choices, f.AudioUrl, f.Passage, f.AnyOrder, f.Decoding, f.AnswerPattern, f.LetterTiles, f.CueBox, rate,
             f.DictationSpokenAnswer, f.DictationLang, PositionPlayService.KeyboardLangOf(exercise), f.SetAnswer, f.AnswerFields, f.AnswerPatterns);
     }

@@ -594,7 +594,29 @@ public class ClozePlayTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
 
         var card = Assert.Single((await CardsAsync(await TestApi.ChildAsync(_factory), planId, positionId)).EnumerateArray());
 
-        // B-223: the card only says it has one; the text ("die Burg") comes from the hint request (TippKostetTests).
+        // B-1540: the stage is "translation + ...", so the meaning is the card's material, not a paid tip.
+        Assert.False(card.GetProperty("hasHint").GetBoolean());
+        Assert.Equal("die Burg", card.GetProperty("passage").GetString());
+    }
+
+    /// <summary>
+    /// B-1540, the other side: on a stage without translation in its definition (free text) the store's meaning stays a
+    /// tip behind the button (B-223) and the card carries no passage. Red if every cloze stage turned the tip into material.
+    /// </summary>
+    [Fact]
+    public async Task Speicherluecke_ohne_Uebersetzungsstufe_behaelt_den_Tipp()
+    {
+        var father = await TestApi.AdultAsync(_factory);
+        var (_, key) = await TestApi.CreateStoreVocabAsync(father, TestApi.UniqueName("castle"), "die Burg");
+        var exerciseId = await CreateClozeAsync(father, new
+        {
+            text = "The {{1}} is old.",
+            gaps = new[] { new { index = 1, answer = "", vocabKey = key, prompt = "  " } },
+        });
+        var (planId, positionId) = TestApi.SeedLeitnerPosition(_factory, exerciseId, (int)ClozeStage.FreeText);
+
+        var card = Assert.Single((await CardsAsync(await TestApi.ChildAsync(_factory), planId, positionId)).EnumerateArray());
+
         Assert.True(card.GetProperty("hasHint").GetBoolean());
         JsonAssert.Null(card, "passage");
     }

@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/training, rolle/student, lerntechnik/vokabeln]
+tags: [typ/story, status/abgenommen, bereich/training, rolle/student, lerntechnik/vokabeln]
 aliases: [sb.'s, jds., Besitz-Platzhalter]
-status: idee
+status: abgenommen
 prio: P3
 art: Wunsch
 groesse: ""
@@ -31,3 +31,13 @@ verlangt der Vergleich es, und die Kästchen machen „sb“ und „s“ zu tipp
 
 - **2026-11-25** — angelegt beim Bau von B-626 (Datenprüfung AK 7). Bewusst nicht mitgebaut: Entscheidung 1 nennt die Liste
   abschließend.
+- **2026-12-14** — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Nachtlauf E).
+
+  ## Entscheidungen
+
+  1. **„sb.'s“, „sth.'s“ (gerade oder typografischer Apostroph) und „jds.“ sind Platzhalter** und dürfen in der Antwort fehlen
+     (`WordListPlaceholders`). *Begründung:* der Besitzer ist wie „sb.“ ein Platzhalter der Wortliste; „'s“ gehört dazu.
+     *Kosten:* „attract attention“ statt „attract sb.'s attention“ gilt als richtig – das ist dieselbe Nachsicht wie bei „sb.“.
+  2. Kästchen und Vergleich folgen derselben Liste, ein zweiter Pfad entsteht nicht.
+
+  **Gebaut:** `AnswerVariantsTests.Platzhalter_Duerfen_Fehlen` (3 neue Fälle) und `Kern_Und_Echte_Woerter_Bleiben_Pflicht` (2 neue Fälle: das lose „s“ und der bloße Kern ohne Rest bleiben falsch).

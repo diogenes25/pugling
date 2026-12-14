@@ -1,7 +1,7 @@
 namespace Pugling.Contracts;
 
 /// <summary>
-/// The word list's slots for a person or thing - "sth.", "sb.", "qn", "qc", "jdn.", "jdm.", "etw." (B-626). An entry
+/// The word list's slots for a person or thing - "sth.", "sb.", "qn", "qc", "jdn.", "jdm.", "jds.", "etw." (B-626) and the owner "sb.'s"/"sth.'s" (B-991). An entry
 /// such as "(to) point sth. out (to sb.)" asks only its core, so the server lets a slot be left out of an answer and keeps
 /// it fixed on the letter boxes, and the creator agent never makes one part of an answer. In the contract because both
 /// sides need the same list - a second copy would drift (as with <see cref="VocabKey"/>).
@@ -11,7 +11,7 @@ public static class WordListPlaceholders
     // Not the abbreviation list of the grader (B-462): "so" is an abbreviation there but a real word here.
     private static readonly HashSet<string> Slots = new(StringComparer.OrdinalIgnoreCase)
     {
-        "sth", "sb", "qn", "qc", "jdn", "jdm", "etw",
+        "sth", "sb", "qn", "qc", "jdn", "jdm", "jds", "etw",
     };
 
     /// <summary>
@@ -21,8 +21,13 @@ public static class WordListPlaceholders
     public static bool IsPlaceholder(string token)
     {
         var parts = token.TrimEnd(',', ';').Split('/');
-        return parts.All(p => Slots.Contains(p.TrimEnd('.')));
+        return parts.All(p => Slots.Contains(WithoutGenitive(p).TrimEnd('.')));
     }
+
+    // B-991: "sb.'s" / "jds." name the owner - the genitive "'s" (straight or typographic apostrophe) belongs to the slot.
+    private static string WithoutGenitive(string part) =>
+        part.EndsWith("'s", StringComparison.OrdinalIgnoreCase) || part.EndsWith("\u2019s", StringComparison.OrdinalIgnoreCase)
+            ? part[..^2] : part;
 
     /// <summary>
     /// Whether any whitespace-delimited word of <paramref name="text"/> is a slot, also one glued to a bracket or quote

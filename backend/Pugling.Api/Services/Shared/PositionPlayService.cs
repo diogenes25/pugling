@@ -990,10 +990,12 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
         var fields = typed ? FieldParts(configJson, items, item, type, stage) : null;
         var dictation = type.AudioReplacesPrompt(stage) && string.IsNullOrWhiteSpace(audioUrl)
             && !string.IsNullOrWhiteSpace(item.DictationLang) && !string.IsNullOrWhiteSpace(item.Answer);
+        // B-1540: on a "translation + ..." stage the meaning is the task's material, not a paid tip.
+        var hintAsMaterial = typed && cueBox is null && type.HintIsMaterial(stage) && !string.IsNullOrWhiteSpace(item.Hint);
         return (
             // A hint the card already shows as its material (an author's gap prompt, B-633) is no hint: behind the tip
             // button it would only repeat what stands above the text.
-            typed && cueBox is null && item.Hint != item.Passage ? item.Hint : null,
+            typed && cueBox is null && !hintAsMaterial && item.Hint != item.Passage ? item.Hint : null,
             letterBoxLength,
             typed ? null : item.Answer,
             // Options only where the solution is withheld. Today every type that offers a pool does so on a
@@ -1017,7 +1019,7 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
             // What the question is about, unabridged: reading text, grammar instruction. No anti-cheat rule
             // applies - it is the material, not the solution. One exception: a gap's own prompt (B-633) is also its
             // hint, and the cue box withholds the asked gap's meaning (B-524) - shown above the text it would name it.
-            cueBox is not null && item.Passage == item.Hint ? null : item.Passage,
+            hintAsMaterial ? item.Hint : cueBox is not null && item.Passage == item.Hint ? null : item.Passage,
             // Whether any not-yet-named answer counts. Like the gap index this is an address, not a secret:
             // the rule lives in the config the child never sees, so withholding it makes the card a guess.
             // The `typed` proviso is the one both graders apply - it must not promise a rule on a stage that

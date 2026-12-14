@@ -67,7 +67,8 @@ public class PositionTestsController(PuglingDbContext db, PositionPlayService pl
         IExerciseType type, int stage, bool typed, int attemptId)
     {
         // Shared anti-cheat projection (reveal/length/choices/audio per stage) - the same rule as the
-        // practice card, minus the hint: the exam measures (B-544). The image is deliberately left out: the exam renders none, and asking for one would
+        // practice card, minus the hint: the exam measures (B-544). The passage stays: on a "translation +" cloze stage
+        // the meaning is the task's material (B-1540), not a tip. The image is deliberately left out: the exam renders none, and asking for one would
         // freeze the child's motif choice as a side effect of taking a test (see MediaSelector).
         var f = PositionPlayService.CardFacets(PositionPlayService.ConfigOf(exercise), items, item, type, stage, typed, attemptId);
         return new TestItem(item.Index, f.Prompt, stage, f.Reveal, f.AnswerLength, f.Choices, f.AudioUrl,
