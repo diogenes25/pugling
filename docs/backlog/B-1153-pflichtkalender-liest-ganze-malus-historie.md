@@ -3,7 +3,7 @@ tags: [typ/story, status/idee, bereich/tagesplaner]
 aliases: [Pflichtkalender liest ganze Malus-Historie]
 status: idee
 prio: P3
-art: Verbesserung
+art: Aufräumen
 groesse: ""
 wo: backend
 migration: ""
@@ -12,7 +12,7 @@ quelle: Merge-Review Nachtlauf Q+R (2026-11-29), Fund 6
 unverifiziert: false
 grund: ""
 ersetzt_durch: []
-wartet_auf: "Vater: Fragen 1–3 vom 2026-12-02 (Art, Zeitpunkt, Fenster)"
+wartet_auf: "Messung an echten Monaten mit scharfem Planer (die echte DB hat noch keinen Planer an)"
 ---
 
 # B-1153 · `DutyCalendar.ForChildAsync` liest die ganze Malus- und Tagesplan-Historie des Kindes
@@ -24,6 +24,13 @@ die Leistung, falsch rechnet dadurch nichts.
 
 Eine Grenze bräuchte von jedem Aufrufer ein Fenster: wie weit die Abrechnung zurückblickt und welchen Zeitraum die Zeitleiste
 zeigt. Erst messen, wenn ein Kind einige Monate verbindlich geplant wurde.
+
+## Entscheidungen
+
+1. **Art: `Aufräumen`** (Leistung, kein falsches Ergebnis). 2. **Erst nach Messung, nicht jetzt.** Begründung: Ohne scharfen Planer sind
+   `DailyPlans` und `DailyTaskPenalties` leer, ein Fenster je Aufrufer ist Arbeit an allen Lesern von `DutyCalendar` für eine Zahl, die
+   keiner kennt. Kosten: bis dahin wächst die Abfrage ungebremst, um höchstens eine Zeile je Aufgabe und verbindlichem Tag. 3. **Wenn
+   gemessen wird:** Fenster je Aufrufer wie am 2026-12-02 vorgeschlagen (Abrechnung 14 Tage, Serie 45 Tage, Zeitachse 92 Tage, Verlauf ganze Planlaufzeit).
 
 ## Verlauf
 
@@ -40,3 +47,4 @@ zeigt. Erst messen, wenn ein Kind einige Monate verbindlich geplant wurde.
   `DutyCalendar.cs:27-38` lesen beide Abfragen weiter ohne Untergrenze; auf der Kopie der echten DB (Stand 2026-12-11)
   sind `DailyPlans` leer, `DailyTaskPenalties` 0 Zeilen, alle vier Kinder `PlannerMode = Off` – es gibt nichts zu
   messen. Die drei Fragen an den Vater vom 2026-12-02 bleiben offen.
+- **2026-12-14** — Fragen 1–3 entschieden (Entscheidungen oben); Story bleibt `idee`, bis die Messung möglich ist. Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Nachtlauf b, [Protokoll](../pm-sitzung-2026-12-14-b.md)).

@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/gamification, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/gamification, rolle/student]
 aliases: [Tagesstufen spät gebucht]
-status: idee
+status: abgenommen
 prio: P3
 art: Verbesserung
 groesse: ""
@@ -9,7 +9,6 @@ wo: backend
 migration: nein
 vertragsbruch: nein
 quelle: docs/pm-sitzung-2026-12-12-merge.md
-unverifiziert: true
 grund: ""
 ersetzt_durch: []
 entgangen_bei: []
@@ -23,3 +22,4 @@ wartet_auf: ""
 ## Verlauf
 
 - **2026-12-12** — angelegt im Review des Merges der Nachtläufe a–d ([Protokoll](../pm-sitzung-2026-12-12-merge.md)), nur am Code gelesen.
+- **2026-12-14** — Nachtlauf b: entschieden (im Kommentar festhalten, keine zweite Naht), Kommentar an `DailyBoxService`. **abgenommen** (reine Doku, Aufräumen).

@@ -746,6 +746,19 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
     }
 
     /// <summary>
+    /// Server cursor after an answer: onto the card just answered (a valid one), one further, then past removed ones - but only
+    /// unless the answer is for a card the cursor has already passed (B-1660: sent twice, a second tab) - that one would skip
+    /// the next card of the round. An answer ahead of the cursor (an offline batch) still moves it on, as before.
+    /// </summary>
+    private static void AdvanceCursor(PracticeSession session, int position, int itemCount)
+    {
+        var cursor = PositionPlayService.SkipRemoved(session.Order, session.Cursor, itemCount);
+        var passed = position >= 0 && position < cursor;
+        if (!passed && cursor < session.Order.Count) cursor++;
+        session.Cursor = PositionPlayService.SkipRemoved(session.Order, cursor, itemCount);
+    }
+
+    /// <summary>
     /// One attempt at <see cref="Review"/>: <c>null</c> when its save lost a concurrent insert (<see cref="TrySaveAnswerAsync"/>)
     /// and nothing was written.
     /// </summary>
@@ -1052,10 +1065,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             }
         }
 
-        // Server cursor: onto the card just answered (a valid one), one further, then skip removed ones.
-        var cursor = PositionPlayService.SkipRemoved(session.Order, session.Cursor, items.Count);
-        if (cursor < session.Order.Count) cursor++;
-        session.Cursor = PositionPlayService.SkipRemoved(session.Order, cursor, items.Count);
+        AdvanceCursor(session, position, items.Count);
 
         if (!await TrySaveAnswerAsync(ct)) return null;
 
@@ -1195,9 +1205,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         var repeats = verdict && !recallCounts && atCursor;
         if (repeats) session.Order = [.. session.Order, index];
 
-        var cursor = PositionPlayService.SkipRemoved(session.Order, session.Cursor, items.Count);
-        if (cursor < session.Order.Count) cursor++;
-        session.Cursor = PositionPlayService.SkipRemoved(session.Order, cursor, items.Count);
+        AdvanceCursor(session, position, items.Count);
         if (!await TrySaveAnswerAsync(ct)) return null;
 
         if (prog.IntroducedAt is { } introducedAt) introduced[index] = new CardProgress(prog.Box, introducedAt, prog.ImprintedAt,

@@ -49,12 +49,16 @@ public sealed class AnsichtAlsKindMigrationTests
                 // child: Children gained a column later (PenaltyNoticeSeen), which this step's table does not have yet.
                 var childId = await LegacyChildRow.InsertAsync(db, "Kind");
                 var start = new DateOnly(2026, 11, 1);
+                // PlanPositions gained SourceBoundBySupervisor after this step (B-1861): the model of today writes it, so the
+                // column stands in for the insert and goes again before the migration adds it for real.
+                await db.Database.ExecuteSqlRawAsync("ALTER TABLE PlanPositions ADD COLUMN SourceBoundBySupervisor INTEGER NOT NULL DEFAULT 0");
                 var plan = new StudyPlan { ChildId = childId, Title = "Plan", SubjectId = subject.Id, StartDate = start, EndDate = start.AddDays(29) };
                 plan.Positions.Add(new PlanPosition { ExerciseId = exercise.Id });
                 db.StudyPlans.Add(plan);
                 await db.SaveChangesAsync();
                 planId = plan.Id;
                 var positionId = plan.Positions.Single().Id;
+                await db.Database.ExecuteSqlRawAsync("ALTER TABLE PlanPositions DROP COLUMN SourceBoundBySupervisor");
                 await db.Database.ExecuteSqlAsync($"""
                     INSERT INTO PracticeSessions (StudyPlanId, PlanPositionId, Day, StartedAt, EndedAt, ActiveSeconds, Mode,
                         "Order", Cursor)

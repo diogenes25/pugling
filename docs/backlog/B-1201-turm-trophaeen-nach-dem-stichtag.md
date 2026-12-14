@@ -9,6 +9,7 @@ quelle: pm-sitzung-2026-11-29-a
 unverifiziert: false
 grund: ""
 ersetzt_durch: []
+wartet_auf: "Bau im Turmspiel-Revier (Migration: Übertrag am Kind)"
 ---
 
 # B-1201 · Sollen die Turm-Trophäen den Stichtag überleben?
@@ -30,6 +31,14 @@ sichtbar. Das Turmspiel gehört nicht in die Spur dieses Laufs. Darum steht hier
 
 Soll die Trophäen-Summe den Stichtag überleben (ein Übertrag am Kind, also eine Migration) oder mit dem Lernstand neu beginnen (heute)?
 
+## Entscheidungen
+
+1. **Die Trophäen-Summe überlebt den Stichtag** (Übertrag am Kind statt Löschen mit den Positionen). Begründung: Trophäen sind
+   verdiente Belohnung, der Stichtag setzt den Lernstand zurück, nicht die Anerkennung; bezahlte Stufen blieben sonst über der Summe
+   stehen (`TowerTrophyReward`, nicht doppelt bezahlt). Kosten: eine Migration (Spalte am Kind) und eine Fortschreibung im
+   Stichtag-Dienst; das Turmspiel liegt in einer anderen Spur – deshalb nicht in dieser Nacht gebaut.
+
 ## Verlauf
 
 - **2026-11-29** — angelegt (Nachtlauf A) aus Fund 3 des Reviews zu B-737; das Verhalten ist an `PlannerCutoffService` dokumentiert.
+- **2026-12-14** — Frage entschieden; Bau gehört in die Turm-Spur. Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Nachtlauf b, [Protokoll](../pm-sitzung-2026-12-14-b.md)).

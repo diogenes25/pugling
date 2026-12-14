@@ -1,13 +1,13 @@
 ---
-tags: [typ/story, status/idee, bereich/lehrplan, rolle/supervisor]
+tags: [typ/story, status/verworfen, bereich/lehrplan, rolle/supervisor]
 aliases: [Planer nach dem Stichtag ausschalten, zurück in den Schattenmodus]
-status: idee
+status: verworfen
 prio: P1
 art: Frage
 wo: beides
 quelle: pm-sitzung-2026-11-29-a
 unverifiziert: false
-grund: ""
+grund: "entschieden 2026-12-14: die Pause ist die Notbremse, der Planer bleibt nach dem Stichtag scharf"
 ersetzt_durch: []
 ---
 
@@ -33,6 +33,16 @@ Gefunden vom `pugling-reviewer` im Review von [B-737](B-737-reset-zum-stichtag.m
 Reicht die Pause als Notbremse? Oder soll der Planer nach dem Stichtag wieder aus- und einschaltbar sein, ohne erneuten Reset? Das zweite
 bräuchte eine dauerhafte Marke „Stichtag gesetzt“ am Kind (Migration), damit das Wiedereinschalten ohne Reset auf „scharf“ geht.
 
+## Entscheidungen
+
+1. **Nach dem Stichtag lässt sich der Planer nicht mehr ausschalten; die Pause (`children/{id}/pauses`) ist die Notbremse.**
+   Begründung: Ein zweiter Stichtag löschte den Lernstand seit dem ersten (siehe `409 planner_already_live`); eine dauerhafte Marke
+   „Stichtag gesetzt“ wäre eine Migration für einen Fall, den keiner braucht, solange ein kranker Tag oder eine Auszeit über die
+   Pause geht. Kosten: kein „zurück in den Schatten“ – wer es doch will, meldet es als eigene Story.
+2. **B-1039 Entscheidung 2 (angebrochene Woche beim Zurückschalten überspringen) bleibt gebaut, aber über die API unerreichbar.**
+   Kosten: toter Pfad im Planer; er ist getestet und schadet nicht.
+
 ## Verlauf
 
 - **2026-11-29** — angelegt (Nachtlauf A); die Sperre ist gebaut und getestet (`StichtagTests.Stichtag_prueft_Rolle_Eigentum_Bestaetigung_und_laeuft_einmal`).
+- **2026-12-14** — Entscheidung: Pause genügt als Notbremse, nichts zu bauen → `verworfen`. Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Nachtlauf b, [Protokoll](../pm-sitzung-2026-12-14-b.md)).

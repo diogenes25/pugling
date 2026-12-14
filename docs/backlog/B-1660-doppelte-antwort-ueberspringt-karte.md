@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/training, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/training, rolle/student]
 aliases: [Doppelte Antwort überspringt Karte]
-status: idee
+status: abgenommen
 prio: P3
 art: Frage
 groesse: ""
@@ -37,3 +37,4 @@ erreichbar also über einen zweiten Tab oder ein Offline-Bündel. Vor der Entsch
   Frage (meist falsch). Gemessen in `TestAntwortWettlaufTests`: zwei gleichzeitige Antworten enden teils mit Cursor 1 und 2,
   teils beide mit Cursor 1 (die zweite las den Versuch vor dem Speichern des ersten und beantwortete dieselbe Frage noch
   einmal). Nicht entschieden – gehört zu dieser Frage.
+- **2026-12-14** — Nachtlauf b: entschieden (Kopie einer Antwort für eine passierte Karte lässt den Cursor stehen; Test: Kopie der zuletzt beantworteten Frage wird nur bestätigt) und gebaut. Rote Probe: Cursor erwartet 1, gemessen 2 (Üben bekannt + Lernkarte). Reviewer fand 🔴 (Test-Wache schluckte Antworten ohne `itemIndex`), 🟡 (`Done`), Selbstfund `ErstbegegnungTests` rot – alle behoben, 3 Tests schicken jetzt `itemIndex`. **abgenommen**; Commit siehe Git-Log des Branches.

@@ -91,7 +91,9 @@ public class DailyBoxService(PuglingDbContext db, PositionProgressService progre
         }
 
         // The earned chest marks the day's goals as met - the moment the day metrics of the award ladder can move. Their
-        // scan is booked here, once a day, rather than at every answer (B-221). After the chest's commit: a cancelled
+        // scan is booked here, once a day, rather than at every answer (B-221).
+        // Known limit (B-1772, decided): a day complete only AFTER its chest (duty met later than the third goal) is booked at
+        // the next day's chest at the earliest. Nothing is booked wrong, only EarnedAt comes late; the display bridges it. After the chest's commit: a cancelled
         // request must not skip it, every later seam of the day stops at the claimed chest.
         await gamification.AwardDayLadderAsync(childId, day, CancellationToken.None);
     }

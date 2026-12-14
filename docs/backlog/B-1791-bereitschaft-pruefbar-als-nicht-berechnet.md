@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/klassenarbeit]
+tags: [typ/story, status/abgenommen, bereich/klassenarbeit]
 aliases: [hasCheckableCards nicht berechnet]
-status: idee
+status: abgenommen
 prio: P3
 art: Aufräumen
 groesse: ""
@@ -9,7 +9,6 @@ wo: backend
 migration: ""
 vertragsbruch: ""
 quelle: docs/pm-sitzung-2026-12-13-b.md
-unverifiziert: true
 grund: ""
 ersetzt_durch: []
 wartet_auf: ""
@@ -27,3 +26,4 @@ weil er die Vertragsform ändert und das Sprint-Ziel ohne ihn gilt.
 ## Verlauf
 
 - **2026-12-12** — angelegt im Nachtlauf b ([Protokoll](../pm-sitzung-2026-12-13-b.md)), Review-Fund 3 zu B-1754.
+- **2026-12-14** — Nachtlauf b: gebaut (`ClassTestReadiness` ohne Flag, `ToResponse` am Kind-Endpunkt), Verhalten unverändert, Suite grün, Reviewer ohne Fund. Commit 55f1a77e. **abgenommen**.

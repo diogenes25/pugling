@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/training, rolle/supervisor, rolle/student]
+tags: [typ/story, status/verworfen, bereich/training, rolle/supervisor, rolle/student]
 aliases: []
-status: idee
+status: verworfen
 prio: P1
 art: Frage
 groesse: ""
@@ -9,7 +9,7 @@ wo: ""
 migration: ""
 vertragsbruch: ""
 quelle: docs/pm-sitzung-2026-12-10.md
-grund: ""
+grund: "beantwortet: Vater-Entscheidung 2026-12-11 (Altlasten beenden + Regel) → Skript tageslast-2026-12-11 und B-1694"
 ersetzt_durch: []
 wartet_auf: ""
 ---
@@ -55,3 +55,4 @@ Oberflächenverbesserung wirkt, solange der Tag 11 Pflichten hat und keine davon
 - **2026-12-11** — Vater hat das Skript am Heimnetz gestartet: Sicherung `pugling.db.bak-vor-tageslast-20261211`, alle 18
   Positionen beendet (264–269, 167, 168, 104–107, 256–261). Danach: Friedrich 5 Tages- / 2 Wochenziele, Theodor 4 / 1,
   Testjunge 5 / 4. Die Regel für künftige Vorbereitungen bleibt [B-1694](B-1694-vorbereitung-endet-nach-der-klassenarbeit.md).
+- **2026-12-14** — Als beantwortet geschlossen: Frage wurde am 2026-12-11 entschieden, 18 Pflichten beendet, Regel B-1694 abgenommen. Die Spielquote bleibt Beobachtung der PM-Sitzungen, keine Story.
