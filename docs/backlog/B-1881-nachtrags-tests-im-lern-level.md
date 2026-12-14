@@ -1,14 +1,14 @@
 ---
-tags: [typ/story, status/idee, bereich/motivation, rolle/supervisor, rolle/student]
+tags: [typ/story, status/verworfen, bereich/motivation, rolle/supervisor, rolle/student]
 aliases: [Nachtrags-Tests im Lern-Level]
-status: idee
+status: verworfen
 prio: P3
 art: Frage
 wo: backend
 migration: nein
 vertragsbruch: nein
 quelle: B-1156
-grund: ""
+grund: "Entscheidung 2026-12-14: bleibt wie entschieden (B-542); kein Defekt, keine Änderung"
 ersetzt_durch: []
 ---
 
@@ -32,7 +32,16 @@ Heute ist das stimmig mit Münzen und Missionen (der Nachtrag zählt für das Ki
 bleibt es so, oder filtert `TestsPassed` künftig `!BySupervisor` (und ggf. die Pflicht-Regel) – dann für alle drei Leser
 zugleich, weil sie dieselbe Zählung teilen.
 
+## Entscheidung (Nachtlauf G, 2026-12-14)
+
+1. **Es bleibt so: Nachtrags- und Selbstcheck-Tests zählen für Lern-Level, Missionen und Leiter.** Begründung: B-542 hat entschieden,
+   dass der Nachtrag des Vaters für das Kind zählt (der Vater trägt nach, was das Kind getan hat); ein Filter `!BySupervisor` träfe
+   drei Leser zugleich und machte das Level inkonsistent zu den Münzen. Die XP-Gewichte sind ohnehin ungemessen (B-1156 Entscheidung 2) –
+   die Zwei-Wochen-Nachschau am Bestand prüft, ob Nachträge das Level verzerren, und erst dann lohnt ein Filter. Kosten: ein Vater könnte
+   per Nachtrag XP „erzeugen“; er hat dazu ohnehin die Münzen in der Hand, es ist kein Anti-Cheat-Loch gegen das Kind.
+
 ## Verlauf
 
 - **2026-12-13** — angelegt aus dem `pugling-reviewer`-Fund 2 zu B-1156 (🟡). In B-1156 als gelesene Regel dokumentiert
   (Service-Doku `LearnLevelService`), nicht geändert: eine Änderung träfe Missionen und Leiter mit.
+- **2026-12-14** — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten: bleibt wie entschieden, verworfen mit Grund (Nachtlauf G).

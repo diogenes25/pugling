@@ -381,6 +381,12 @@ public class StichtagTests : IClassFixture<LerntageWebAppFactory>
             after.GetProperty("level").GetInt32(), after.GetProperty("carriedXp").GetInt32()));
         Assert.Equal((0, 0, 0), (after.GetProperty("correctAnswers").GetInt32(), after.GetProperty("goalsMet").GetInt32(),
             after.GetProperty("testsPassed").GetInt32()));
+
+        // A second cutoff (switched back to off in between) carries the same total over: it replaces the floor, it does not add to it.
+        Write(db => db.Children.Single(c => c.Id == child.Id).PlannerMode = PlannerMode.Off);
+        await OkJsonAsync(await father.PostAsJsonAsync(child.Cutoff, new { confirmation = child.Name }));
+        var again = await (await father.GetAsync(url)).Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal((xp, xp), (again.GetProperty("xp").GetInt32(), again.GetProperty("carriedXp").GetInt32()));
     }
 
     [Fact]

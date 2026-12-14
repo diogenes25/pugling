@@ -1,11 +1,11 @@
 ---
-tags: [typ/story, status/idee, bereich/motivation, rolle/student, rolle/supervisor]
+tags: [typ/story, status/in-arbeit, bereich/motivation, rolle/student, rolle/supervisor]
 aliases: [Lern-Level über den Stichtag]
-status: idee
+status: in-arbeit
 prio: P2
 art: Frage
 wo: beides
-migration: ""
+migration: ja
 vertragsbruch: nein
 quelle: B-1156
 grund: ""
@@ -39,7 +39,22 @@ Zu entscheiden:
 Stand am 2026-12-13: Vertrag (`LearnLevelResponse`) und Service-Doku nennen den Stichtag als einzige Stelle, an der das Level
 fällt. Ob für Theodor und Friedrich der Stichtag schon gelaufen ist, steht im Protokoll `docs/pm-sitzung-2026-12-13-j.md`.
 
+## Entscheidungen (Nachtlauf G, 2026-12-14)
+
+1. **Untergrenze am Kind (Option 1), nicht Zurücksetzen.** `Child.LearnXpCarried` (Migration `LearnXpCarried`, Default 0); der Stichtag
+   schreibt in seiner Transaktion den Gesamtstand (inklusive des schon Mitgenommenen) dorthin, bevor er löscht, die Rechnung addiert ihn.
+   Begründung: B-1156 Entscheidung 4 verspricht „sinkt nie“; Friedrich (Level 7) und Theodor (Level 6) fielen sonst am Stichtag auf
+   Level 1 – für ein Kind, dessen Hebel sichtbarer Fortschritt ist, der falsche Tag für einen Absturz. Die Gerätemarke bleibt gültig,
+   weil das Level nie unter sie fällt. Kosten: eine Migration (Kette verlängert, Bestand unberührt) und eine einzige gespeicherte
+   Zahl neben dem sonst abgeleiteten Level; die Zähler der Antwort gelten ab dem Stichtag, `carriedXp` nennt den Rest.
+2. **Anzeige:** die Antwort bekommt `carriedXp`; der Kind-Hub nennt „N XP aus der Zeit vor dem Stichtag“, damit die Summe zu den Zählern passt.
+
 ## Verlauf
 
 - **2026-12-13** — angelegt aus dem `pugling-reviewer`-Fund 1 zu B-1156 (🟡), als Entscheidung an den Vater (Freigabe 8:
   nicht selbst entschieden).
+- **2026-12-14** — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten: Option 1 (siehe Entscheidungen). Nachtlauf G, `docs/pm-sitzung-2026-12-14-g.md`.
+- **2026-12-14** — gebaut in dc4ebaa7: `StichtagTests.Stichtag_traegt_die_Lern_XP_ueber` (vorher/nachher gleiche XP, `carriedXp` = Altstand,
+  Zähler 0). Rote Proben (Debug): B1 Stichtag schreibt 0 → erwartet rot, gemessen rot (`Expected (50, 1, 50) / Actual (0, 1, 0)`);
+  B2 Rechnung addiert den Übertrag nicht → erwartet rot, gemessen rot (`Actual (0, 1, 50)`). Kind-Hub: Vitest-Fall „nennt die vor dem
+  Stichtag mitgenommenen XP“, Probe (Zweig entfernt) rot. Migration an der Kette verlängert, keine Altzeile berührt (Spalte `INTEGER NOT NULL DEFAULT 0`).
