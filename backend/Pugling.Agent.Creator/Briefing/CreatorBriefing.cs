@@ -34,8 +34,12 @@ public sealed record CreatorBriefing(
     IReadOnlyList<VocabPair> WordPairs,
     IReadOnlyList<UnitWordList> UnitWordLists,
     FeedbackFacts Feedback,
-    int CardedWeakWords = 0)
+    int CardedWeakWords = 0,
+    ClassTestFacts? ClassTests = null)
 {
+    // ClassTests are the mistakes the supervisor entered from the child's last corrected class tests in this subject (B-4000);
+    // null or empty = none known (general mode never carries them).
+
     // CardedWeakWords counts the weak words a school test left out because they have a sentence card already (B-1421): with
     // none left, "no weak words" would be the wrong reason to give.
 
@@ -173,6 +177,13 @@ public sealed record CreatorBriefing(
         {
             text.AppendLine();
             text.Append(Feedback.ToPromptText());
+        }
+
+        var classTestText = ClassTests?.ToPromptText() ?? "";
+        if (classTestText.Length > 0)
+        {
+            text.AppendLine();
+            text.Append(classTestText);
         }
 
         if (ExistingExerciseTitles.Count > 0)

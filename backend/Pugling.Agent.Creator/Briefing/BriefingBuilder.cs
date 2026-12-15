@@ -151,7 +151,8 @@ public sealed class BriefingBuilder(CreatorApi creator, SupervisorApi supervisor
             // word list, and the plan generates instead.
             UnitWordLists: pool.Count >= Drafting.DraftRules.MinItems ? wordLists : [],
             Feedback: feedback,
-            CardedWeakWords: carded);
+            CardedWeakWords: carded,
+            ClassTests: await LoadClassTestMistakesAsync(dressedChild, subject.Id, ct));
     }
 
     /// <summary>
@@ -283,6 +284,34 @@ public sealed class BriefingBuilder(CreatorApi creator, SupervisorApi supervisor
         }
 
         return new FeedbackFacts(notes);
+    }
+
+    /// <summary>
+    /// The mistakes entered from the child's latest written class tests of the subject (B-4000), newest test first. Only with a
+    /// child the content is tailored to: a general run must not carry one child's mistakes into the shared catalog, and only
+    /// then may the agent read supervisor views. A child the account does not supervise (403) simply has none.
+    /// </summary>
+    private async Task<ClassTestFacts> LoadClassTestMistakesAsync(ChildFacts? dressedChild, int subjectId, CancellationToken ct)
+    {
+        if (dressedChild is null) return ClassTestFacts.None;
+        try
+        {
+            var tests = (await supervisor.ListClassTestsAsync(dressedChild.ChildId, ct))
+                .Where(t => t.SubjectId == subjectId && t.Status == KlassenarbeitStatus.Written)
+                .OrderByDescending(t => t.ScheduledDate).ThenByDescending(t => t.Id)
+                .Take(ClassTestFacts.MaxTests);
+            var mistakes = new List<ClassTestMistake>();
+            foreach (var test in tests)
+            {
+                var errors = await supervisor.ListClassTestErrorsAsync(test.Id, ClassTestFacts.MaxMistakes, ct);
+                mistakes.AddRange(errors.Select(e => new ClassTestMistake(e.Art, e.Text, e.ExerciseTitle)));
+            }
+            return new ClassTestFacts(mistakes);
+        }
+        catch (PuglingApiException ex) when (ex.StatusCode is System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.NotFound)
+        {
+            return ClassTestFacts.None;
+        }
     }
 
     // "hello = hallo" where the solution is known, otherwise the prompt alone.
