@@ -40,3 +40,12 @@ Spec `e2e/b1740-arcade-lesefehler.spec.ts` (Plan-Abruf scheitert → übersetzte
 ## Migrationsprobe (nachgeholt)
 
 Frische Wegwerf-DB bis `HomeworkStoff` angelegt, je eine Zeile in `PlanPositions` (RequireTypedTest=1) und `TowerGameRuns` (Won=1, CoinsAwarded=3) eingefuegt, dann `TowerLevelsPerTest` angewendet: `integrity_check` ok, Zeilen unveraendert, neue Spalten 0. Keine echte DB beruehrt; die Probe-DB ist geloescht.
+
+## Mutantenproben (nachgeholt)
+
+- `if (correct) run.Hits++` entfernt: 4 von 7 Faellen in `TowerLevelDutyTests` rot. Wiederhergestellt.
+- PATCH uebernimmt `TowerLevelsPerTest` nicht (Controller Zeile 566): `Einstellung_LaeuftHinUndZurueck_MitGrenzen` rot. Wiederhergestellt.
+
+## Handy (B-851)
+
+APK aus dem Branch gebaut (`game/build/pugling-tower.apk`, 35 MB, gitignored), Wegwerf-API auf :55400 laeuft. Das Aufspielen aufs Handy (`adb push` + `pm install`) wurde vom Berechtigungspruefer abgelehnt; die Freigabe kam nur als Nachricht der Koordinator-Sitzung. Abnahme B-851 und der Turm-Stories offen.
