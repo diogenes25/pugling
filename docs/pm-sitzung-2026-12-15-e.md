@@ -1,0 +1,38 @@
+---
+tags: [typ/protokoll, bereich/pm]
+---
+
+# Nachtlauf r4 / Spur E 2026-12-15 – Turmspiel
+
+Branch `claude/nl-1215-e-turm-8a3dc8`. Freigabe: Autonomer Modus (Nutzer, 2026-12-14), Runde 4 am 2026-12-15 freigegeben; Entscheidungen nach Empfehlung des Agenten.
+
+## B-852 Pflicht-Anrechnung – gebaut, abgenommen bis auf Handy
+
+Entscheidungen 4–8 stehen in der Story (löst die Vertagung vom 2026-12-14 ab). Gebaut:
+
+- `PlanPosition.TowerLevelsPerTest` (0–5), `TowerGameRun.Assignments`/`Hits`; Migration `TowerLevelsPerTest` (nur angehängt, Defaults 0).
+- Planer-Berührpunkt: ein `||` im Prüf-Zweig von `IsGoalMetInAsync`; Regel in `Services/Shared/TowerLevelCredit.cs`.
+- Vater-Web: Feld „Level je Test“ im Positionsformular mit Vorabprüfung; Server verweigert Paarung mit `requireTypedTest` (400).
+- Befund beim Bau: eine Position auf freier Anzeigestufe (Stufe 1) hat keinen Test-Zweig – dort zählt die Anrechnung nicht (gewollt, Anzeige-Tage messen die gespielte Runde). Die Tests laufen darum auf Stufe 3.
+
+**Nicht gebaut:** Anzeige des Pflichtstands für das Kind → B-4701 (`idee`).
+
+### Proben
+
+- Mutant `run.Assignments++` entfernt: `EinBestandenesLevel…` rot (Fassung mit nicht gezähltem Lauf). Wiederhergestellt.
+- `TowerLevelDutyTests` 7/7, `TowerGameTests` grün; Wächter/Migrations-/Vertragsauswahl 121 Tests grün nach einem Fix (`AnsichtAlsKindMigrationTests` legt die neue Spalte wie `SourceBoundBySupervisor` kurz an).
+- Vitest gesamt 2186 grün (vor den drei neuen Fällen), neue 3 Fälle grün, `tsc -b` sauber.
+- Godot headless (`run_tests.gd` nach `--import`): 222 Tests, 0 Fehler. Der Lauf braucht im frischen Worktree zuerst `--import` (sonst fehlt der Klassen-Cache).
+
+### Zähler (vorhergesagt)
+
+Keine neue Route → `FullRunTouchedActions` unverändert. `SchemaGuardTests`: drei neue Spalten (alle mit Default, keine JSON-Spalte); die Wächter liefen grün. Eine Migration, **an einer DB-Kopie nicht geprobt** (nur Migrationstests grün; Probe beim Merge).
+
+## B-1740 Rollengang Sohn
+
+Spec `e2e/b1740-arcade-lesefehler.spec.ts` (Plan-Abruf scheitert → übersetzter Kasten → „Nochmal versuchen“ lädt neu).
+
+## Offen / nicht gebaut
+
+- B-851 Handy-Abnahme (kein Gerät). Migrationsprobe an Kopie. Mutantenprobe für `Hits` und die Positionsspalte nicht einzeln gefahren (Tests binden beide: Hit-Quote-Fall).
+- Retro-Vorschlag: der Vater-Web-Hinweis sollte nennen, dass freie Anzeigestufen die Anrechnung nicht kennen.
