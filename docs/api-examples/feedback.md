@@ -100,7 +100,10 @@ Response — `HTTP 201`:
   "sourceKlassenarbeitId": null,
   "dutyUntil": null,
   "buildLevelFrom": null,
-  "towerLevelsPerTest": 0
+  "towerLevelsPerTest": 0,
+  "seriesName": "Doku-Reihe",
+  "seriesUnitLabel": "Unit 1",
+  "bookPages": null
 }
 ```
 
