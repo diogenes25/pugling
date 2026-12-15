@@ -1,12 +1,12 @@
 ---
-tags: [typ/story, status/gegrillt, bereich/training, bereich/backend, rolle/creator, rolle/supervisor]
+tags: [typ/story, status/in-arbeit, bereich/training, bereich/backend, rolle/creator, rolle/supervisor]
 aliases: [Lehrer-Auftrag, Auftrag mit Frist, Erledigungssicht]
-status: gegrillt
+status: in-arbeit
 prio: P3
 art: Wunsch
 groesse: ""
 wo: ""
-migration: ""
+migration: "LehrerAuftrag"
 vertragsbruch: ""
 quelle: B-09
 grund: ""
@@ -112,3 +112,4 @@ Aus B-09 AK 3–5, an die Entscheidungen vom 2026-10-23 und 2026-11-05 angepasst
   voneinander abhängige Punkte). Vorrang hatten B-1204 und B-1564.
 - **2026-12-14** — Nachtlauf 2/D (Sonnet): gegrillt (Entscheidungen 11–14 nach Empfehlung, Freigabe des Nutzers, Autonomer Modus), **nicht gebaut**: B-1760 steht, aber die Materialisierung berührt `PlanPosition` (Punkte, Malus, Taktung, Frist ohne Pflicht) und braucht eine Join-Tabelle plus Migration – das war in dieser Nacht neben vier anderen Spuren nicht mehr sicher zu bauen und gehört in eine eigene Sitzung mit Plan-Kenntnis. Faktisch L; beim Schätzen nach dem Teilen-Mechanismus in (i) Auftrag + Join-Tabelle + Materialisierung, (ii) Erledigungssicht schneiden.
 - **2026-12-14** — Nachtlauf 3/d: nachgeprüft, nicht gebaut (Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten). Entscheidungen 11–14 gelten; die Materialisierung greift in `PlanPosition` ein (Punkte, Malus, Taktung) und braucht Join-Tabelle + Migration + Plan-Kenntnis – gehört in eine eigene Sitzung, beim Schätzen in (i) Auftrag + Join + Materialisierung und (ii) Erledigungssicht teilen. B-1762 hängt daran und bleibt `gegrillt`.
+- **2026-12-15** — Nachtlauf Runde 4, Spur C (Sonnet): Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Runde 4 am 2026-12-15 freigegeben). Entscheidungen 11–14 gelten. **Teil (i) gebaut** (f9982fdc): `TeacherAssignment` + `AssignmentPosition` (Join, `PlanPosition` unverändert), `AssignmentService` (Materialisierung idempotent, Auswahl nach Interessen/Hash, Satz 3), `ClassAssignmentsController` (`POST/GET creator/classes/{id}/assignments`, `POST …/{id}/materialize`, `GET …/{id}/completions`), Beitritts-Nachlauf in `ClassMembershipsController.Join`. Migration `LehrerAuftrag` (rein additiv: zwei neue Tabellen). Rote Probe: `all && DayOf<=DueDate` → `all` lässt 1 von 4 Tests fallen (erwartet „overdue", gemessen „done"). Tests `LehrerAuftragTests` (4) + `LehrerKlassenTests`/`SchemaGuardTests`/`ProblemTextGuardTests` grün (24). Wächter vorhergesagt und nachgezogen: `FullRunTouchedActions` 393→397 (+4 Routen), `SchemaGuardTests` +6 FK-Zeilen. **Bekannte Lücke zu AK 2:** `PointsGoalMet`, `NewContentPoints`, Combo-/Speed-Bonus und `PenaltyCoins` sind 0, aber die Wiederholungs-Basispunkte (`ScoringService.BasePoints`: `max(2, 8−box)`) buchen weiter – punktfrei ist die Position damit erst nach einem Schalter in `ScoringService` (siehe B-4500). **Teil (ii)** (Frontend/Lehrer-Oberfläche) nicht gebaut; Story bleibt `in-arbeit`, nicht abgenommen (kein Rollengang).
