@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/motivation, rolle/student, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/motivation, rolle/student, rolle/supervisor]
 aliases: [Lern-Level über den Stichtag]
-status: in-arbeit
+status: abgenommen
 prio: P2
 art: Frage
 wo: beides
@@ -59,3 +59,4 @@ fällt. Ob für Theodor und Friedrich der Stichtag schon gelaufen ist, steht im 
   B2 Rechnung addiert den Übertrag nicht → erwartet rot, gemessen rot (`Actual (0, 1, 50)`). Kind-Hub: Vitest-Fall „nennt die vor dem
   Stichtag mitgenommenen XP“, Probe (Zweig entfernt) rot. Migration an der Kette verlängert, keine Altzeile berührt (Spalte `INTEGER NOT NULL DEFAULT 0`).
 - **2026-12-14** — Nachtlauf 3/B: Stand nachgeprüft: Bau dc4ebaa7 liegt auf diesem Branch (`git merge-base --is-ancestor`). Offen bleibt nur der Rollengang im Browser (Stichtag-Lauf mit Kind-Hub „XP aus der Zeit vor dem Stichtag“).
+- **2026-12-15** — Spur B, Runde 4: Rollengang im Browser (Wegwerf-DB): Kind mit 5 richtigen Antworten, echter Stichtag per API (`planner/cutoff`): Level vorher 5 XP / nachher 5 XP, Zähler 0, `carriedXp` 5; Vater-Kind-Übersicht zeigt „5 XP aus der Zeit vor dem Stichtag, dazu 0 richtigen Antworten, 0 erfüllten Pflichten und 0 bestandenen Tests“. **abgenommen.** Hinweis für die Probe: die Level-Metrik zählt `ReviewEvents` (erste Antwort je Karte), eine zweite, richtige Antwort derselben Karte zählt nicht – ich habe die Zeilen in der Wegwerf-DB umgesetzt. Der Balken-Alttext „XP im Level: 5 / 95“ meint „verbleibend“ (Vitest sperrt das), kein Fehler.

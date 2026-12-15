@@ -14,7 +14,8 @@ Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung 
 | B-587 Einstufungstest | Server gebaut (12509dfe, Migration `PositionPlacement`, `PlacementTests`, rote Probe 1/1), `in-arbeit`; Oberfläche als B-4300 `idee`; Migration nicht an DB-Kopie probiert |
 | B-600 Eingabearten | nicht angefasst (offene Produktfrage: Ablenker der Regelaufgabe) |
 | B-773 Dad bei verfehltem Vortag | **abgenommen**: Rollengang im Browser grün, Frontend-Review 🟡 (Standbild-Test) behoben, rote Probe 1/7 |
-| Rollengang B-1880 / B-1300 | **nicht gefahren** (Stichtag-Lauf mit XP, scharfer Tagesplan); bleiben `in-arbeit` |
+| B-1300 Begründung in Kindersprache | **abgenommen**: Rollengang im Browser grün (Kind-Label ohne Boden/Stufe/Prozent) |
+| B-1880 Lern-Level über den Stichtag | **abgenommen**: Rollengang grün (5 XP vor/nach dem Stichtag, Vater-Karte nennt sie) |
 
 ## Zähler
 
