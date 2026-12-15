@@ -97,6 +97,8 @@ public sealed class MeldungBuchtNachMigrationTests
                 var migrator = db.GetService<IMigrator>();
                 await migrator.MigrateAsync(Before);
                 await migrator.MigrateAsync(Target);
+                // Up to the head again: the reads below go through the current model, whose columns later migrations add (B-594 MadeGoodAt).
+                await migrator.MigrateAsync();
             }
 
             await using (var db = new PuglingDbContext(options))

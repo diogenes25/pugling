@@ -239,6 +239,8 @@ public class SchemaGuardTests
             ["DailyTaskPenalty.DailyTaskId"] = DeleteBehavior.Cascade, // -> DailyTask
             ["DailyTaskPenalty.RefundedByFeedbackId"] = DeleteBehavior.SetNull, // -> ExerciseFeedback
             ["StreakShield.ChildId"] = DeleteBehavior.Cascade, // -> Child (B-594: the child's streak shields)
+            ["CollectedCard.ChildId"] = DeleteBehavior.Cascade, // -> Child (B-1157: the child's cards)
+            ["CollectedCard.VocabularyId"] = DeleteBehavior.SetNull, // -> Vocabulary (the card keeps its text snapshot when the word goes)
             ["EvaluatedDay.ChildId"] = DeleteBehavior.Cascade, // -> Child (B-733: marks a closed day as evaluated)
             ["Exercise.AuthorAdultId"] = DeleteBehavior.SetNull, // -> Adult
             // NoAction (B-700): the delete endpoint refuses a target with prerequisites; NO ACTION instead of

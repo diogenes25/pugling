@@ -96,6 +96,7 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
     public DbSet<DailyEvaluation> DailyEvaluations => Set<DailyEvaluation>();
     public DbSet<EvaluatedDay> EvaluatedDays => Set<EvaluatedDay>();
     public DbSet<StreakShield> StreakShields => Set<StreakShield>();
+    public DbSet<CollectedCard> CollectedCards => Set<CollectedCard>();
     public DbSet<DailySummary> DailySummaries => Set<DailySummary>();
     public DbSet<DailyPlan> DailyPlans => Set<DailyPlan>();
     public DbSet<DailyTask> DailyTasks => Set<DailyTask>();
@@ -985,6 +986,13 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
             e.HasOne(p => p.DailyTask).WithMany().HasForeignKey(p => p.DailyTaskId).OnDelete(DeleteBehavior.Cascade);
             // Like the position penalty: the refunding feedback may fade, the refund mark stays.
             e.HasOne(p => p.RefundedByFeedback).WithMany().HasForeignKey(p => p.RefundedByFeedbackId).OnDelete(DeleteBehavior.SetNull);
+        });
+        modelBuilder.Entity<CollectedCard>(e =>
+        {
+            // One card per child and word; a word removed from the catalog leaves its card (the text is a snapshot).
+            e.HasIndex(c => new { c.ChildId, c.VocabularyId }).IsUnique();
+            e.HasOne(c => c.Child).WithMany().HasForeignKey(c => c.ChildId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(c => c.Vocabulary).WithMany().HasForeignKey(c => c.VocabularyId).OnDelete(DeleteBehavior.SetNull);
         });
         modelBuilder.Entity<StreakShield>(e =>
         {

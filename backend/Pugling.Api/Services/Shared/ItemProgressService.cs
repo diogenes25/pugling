@@ -11,7 +11,7 @@ namespace Pugling.Api.Services.Shared;
 /// last answer) and appends an <see cref="ItemReviewEvent"/> to the history. Deliberately without its
 /// own <c>SaveChanges</c>: the calling controllers save bundled together with their remaining writes.
 /// </summary>
-public class ItemProgressService(PuglingDbContext db, TimeProvider time)
+public class ItemProgressService(PuglingDbContext db, TimeProvider time, CardService cards)
 {
     /// <summary>Mastery in percent derived from the Leitner box (box 1 = 0% … MaxBox = 100%; as in the position report).</summary>
     private static int MasteryOf(int box) =>
@@ -78,7 +78,12 @@ public class ItemProgressService(PuglingDbContext db, TimeProvider time)
             .FirstOrDefaultAsync(ct);
         var stoodAt = latest is null ? ((int, DateTime)?)null : (latest.Box, latest.LastAnswerAt);
 
-        if (!countsForMastery) return JumpOf(prior, review, stoodAt, now);
+        if (!countsForMastery)
+        {
+            var stayed = JumpOf(prior, review, stoodAt, now);
+            await WinCardAsync(childId, vocabId, prior, review, stayed, ct);
+            return stayed;
+        }
 
         if (prog is null)
         {
@@ -97,7 +102,18 @@ public class ItemProgressService(PuglingDbContext db, TimeProvider time)
         prog.MasteryPercent = MasteryOf(prog.Box);
         prog.LastAnswerAt = now;
         prog.LastCorrect = wasCorrect;
-        return JumpOf(prior, review, stoodAt, now);
+        var jump = JumpOf(prior, review, stoodAt, now);
+        await WinCardAsync(childId, vocabId, prior, review, jump, ct);
+        return jump;
+    }
+
+    /// <summary>B-1157: a card when the answer lifted the word's grade to the threshold; its rarity reads the mistakes so far.</summary>
+    private async Task WinCardAsync(int childId, int vocabId, List<KnowledgeCalculator.Answer> prior, ItemReviewEvent review,
+        KnowledgeJump jump, CancellationToken ct)
+    {
+        if (jump.To < CardService.GradeThreshold) return;
+        var mistakes = prior.Count(a => !a.WasCorrect) + (review.WasCorrect ? 0 : 1);
+        await cards.WinAsync(childId, vocabId, jump.To, mistakes, ct);
     }
 
     /// <summary>

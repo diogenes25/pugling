@@ -680,6 +680,48 @@ namespace Pugling.Api.Data.Migrations
                     b.ToTable("ClozeTexts");
                 });
 
+            modelBuilder.Entity("Pugling.Api.Models.CollectedCard", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ChildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CollectedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Mistakes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Rarity")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Translation")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("VocabularyId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Word")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VocabularyId");
+
+                    b.HasIndex("ChildId", "VocabularyId")
+                        .IsUnique();
+
+                    b.ToTable("CollectedCards");
+                });
+
             modelBuilder.Entity("Pugling.Api.Models.CreatorProfile", b =>
                 {
                     b.Property<int>("Id")
@@ -4668,6 +4710,24 @@ namespace Pugling.Api.Data.Migrations
                     b.Navigation("Child");
 
                     b.Navigation("Class");
+                });
+
+            modelBuilder.Entity("Pugling.Api.Models.CollectedCard", b =>
+                {
+                    b.HasOne("Pugling.Api.Models.Child", "Child")
+                        .WithMany()
+                        .HasForeignKey("ChildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Pugling.Api.Models.Vocabulary", "Vocabulary")
+                        .WithMany()
+                        .HasForeignKey("VocabularyId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Child");
+
+                    b.Navigation("Vocabulary");
                 });
 
             modelBuilder.Entity("Pugling.Api.Models.CreatorProfile", b =>

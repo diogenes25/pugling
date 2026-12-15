@@ -12324,6 +12324,58 @@
         }
       }
     },
+    "/api/v1/student/children/{childId}/cards": {
+      "get": {
+        "tags": [
+          "Student \u2013 Cards"
+        ],
+        "summary": "The album: the units in which the child holds a card, with their progress and cards, and the total.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardAlbum"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/student/children/{childId}/class-tests/upcoming": {
       "get": {
         "tags": [
@@ -39162,6 +39214,52 @@
         },
         "description": "Adult without PIN (never delivered)."
       },
+      "AlbumUnit": {
+        "required": [
+          "cards",
+          "collected",
+          "label",
+          "total",
+          "unitId"
+        ],
+        "type": "object",
+        "properties": {
+          "unitId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "label": {
+            "type": "string"
+          },
+          "collected": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "cards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CollectedCardView"
+            }
+          }
+        },
+        "description": "A unit\u0027s page of the album: Collected of Total words (the unit\u0027s distinct words)."
+      },
       "AnswerAck": {
         "required": [
           "cursor",
@@ -39987,6 +40085,39 @@
           }
         },
         "description": "Where a position stands on its build path (B-848): level Level of Of, counted over\nthe prerequisites the target has plus the target itself (\u0022Stufe 1 von 3 \u00B7 gerade: W\u00F6rter erkennen\u0022)."
+      },
+      "CardAlbum": {
+        "required": [
+          "collected",
+          "units"
+        ],
+        "type": "object",
+        "properties": {
+          "collected": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AlbumUnit"
+            }
+          }
+        },
+        "description": "The child\u0027s card album (B-1157, stage 1): the units in which it holds at least one card, with their progress, and the totals.\nA card is won when a word\u0027s knowledge grade first reaches the threshold and stays for good."
+      },
+      "CardRarity": {
+        "enum": [
+          "Common",
+          "Rare",
+          "Epic"
+        ],
+        "type": "string",
+        "description": "How hard a word was won (B-1157): by the mistakes on the way to its card - never by chance.\n\nAllowed values: Common, Rare, Epic."
       },
       "CardShownDto": {
         "required": [
@@ -41086,6 +41217,49 @@
           }
         },
         "description": "A cloze building block of the catalog."
+      },
+      "CollectedCardView": {
+        "required": [
+          "collectedAt",
+          "id",
+          "meaning",
+          "mistakes",
+          "rarity",
+          "word"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "word": {
+            "type": "string"
+          },
+          "meaning": {
+            "type": "string"
+          },
+          "rarity": {
+            "$ref": "#/components/schemas/CardRarity"
+          },
+          "collectedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mistakes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "One collected card: the word as it was when it was won (a snapshot - it stays if the catalog word goes). Meaning is\nthe translation, shown because the card exists only once the word is mastered - not a solution to a task (hence not named so)."
       },
       "ContentRating": {
         "enum": [
@@ -66762,6 +66936,9 @@
     },
     {
       "name": "Student \u2013 Bonus Training"
+    },
+    {
+      "name": "Student \u2013 Cards"
     },
     {
       "name": "Student \u2013 Child Progress"
