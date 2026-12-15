@@ -107,7 +107,8 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
             p.SourceKlassenarbeitId, p.DutyUntil,
             // B-882: only while the raise still waits - after its day the level simply plays.
             p.BuildLevelEffectiveOn is { } waits && waits > today ? waits : null,
-            p.TowerLevelsPerTest);
+            p.TowerLevelsPerTest,
+            p.Exercise?.SeriesUnit?.Series?.Name, p.Exercise?.SeriesUnit?.Label, p.Exercise?.BookPages);
     }
 
     /// <summary>All positions of the study plan in their order.</summary>
@@ -116,6 +117,7 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
     {
         var positions = await db.PlanPositions.AsNoTracking()
             .Include(p => p.Exercise).ThenInclude(e => e!.Prerequisites)
+            .Include(p => p.Exercise).ThenInclude(e => e!.SeriesUnit).ThenInclude(u => u!.Series)
             .Where(p => p.StudyPlanId == planId)
             .OrderBy(p => p.Order).ThenBy(p => p.Id)
             .ToListAsync(ct);
@@ -128,6 +130,7 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
     // client's cancellation fizzles out.
     private Task<PlanPosition?> FindAsync(int planId, int positionId, CancellationToken ct) =>
         db.PlanPositions.Include(p => p.Exercise).ThenInclude(e => e!.Prerequisites)
+            .Include(p => p.Exercise).ThenInclude(e => e!.SeriesUnit).ThenInclude(u => u!.Series)
             .FirstOrDefaultAsync(p => p.Id == positionId && p.StudyPlanId == planId, ct);
 
     /*
@@ -301,7 +304,8 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
         // between the two would leave the insert to the foreign key - a 500 instead of the 400 below. On SQLite the
         // transaction begins IMMEDIATE, so whichever comes second waits and then sees the first one's saved state.
         await using var exerciseLock = await db.Database.BeginTransactionAsync(ct);
-        var exercise = await db.Exercises.Include(e => e.Prerequisites).FirstOrDefaultAsync(e => e.Id == dto.ExerciseId, ct);
+        var exercise = await db.Exercises.Include(e => e.Prerequisites).Include(e => e.SeriesUnit).ThenInclude(u => u!.Series)
+            .FirstOrDefaultAsync(e => e.Id == dto.ExerciseId, ct);
         if (exercise is null) return this.ProblemWithCode(ApiErrors.InvalidReference, $"Exercise {dto.ExerciseId} not found.");
         // Inside the lock as well: a class test's delete takes it too, so the link cannot point at a test deleted meanwhile.
         if (dto.SourceKlassenarbeitId is { } sourceTest && await SourceTestProblemAsync(planId, sourceTest, ct) is { } sourceProblem)

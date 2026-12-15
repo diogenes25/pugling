@@ -24,6 +24,7 @@ import { ratingSummary } from "./ExerciseRatingPanel";
 import { ExercisePreviewModal } from "./ExercisePreviewModal";
 import { formatDate, heuteImLerntag } from "../lib/datum";
 import { leiterText } from "./wizardFinish";
+import { lehrwerkBezug } from "./lehrwerkBezug";
 import { aufbauStufeText, aufstiegWartetText, geaenderteStufe, StartLevelField, StufeAendernField } from "./StartLevelField";
 
 /*
@@ -1156,6 +1157,8 @@ function PositionRow({ planId, pos, onChanged, action, vorbereitung, marke }: {
     setEditing(true);
   }
 
+  const bezug = lehrwerkBezug(pos);
+
   async function save() {
     const settingsProblem = positionSettingsProblem(settings);
     if (settingsProblem) { action.fail(settingsProblem); return; }
@@ -1186,6 +1189,7 @@ function PositionRow({ planId, pos, onChanged, action, vorbereitung, marke }: {
           <td>
             {pos.exerciseTitle} <span className="muted">· {typeLabel(pos.exerciseType)}</span>
             {marke && <AuftragsMarke marke={marke} />}
+            {bezug && <div className="muted" data-testid="lehrwerk-bezug">{bezug}</div>}
           </td>
           <td>
             {CADENCE_LABEL[pos.cadence]}

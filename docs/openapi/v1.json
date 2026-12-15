@@ -58099,6 +58099,27 @@
             "description": "Passed tower-game levels that meet the goal like a passed test (B-852); 0 = off.",
             "format": "int32",
             "default": 0
+          },
+          "seriesName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The textbook series of the position\u0027s exercise (B-590); \u0060null\u0060 where it has none."
+          },
+          "seriesUnitLabel": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The unit of that exercise in the series (B-590)."
+          },
+          "bookPages": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The printed page reference of the exercise (B-588); \u0060null\u0060 = none."
           }
         },
         "description": "A position in the study plan: the referenced exercise together with its own goal, points, stage, and Leitner settings."
@@ -64444,9 +64465,27 @@
               "string"
             ],
             "format": "int32"
+          },
+          "levelsRequired": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 0
+          },
+          "levelsPassed": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 0
           }
         },
-        "description": "A vocabulary position of a playable plan. WordCount is the number of words in the exercise; a run\nneeds at least five."
+        "description": "A vocabulary position of a playable plan. WordCount is the number of words in the exercise; a run\nneeds at least five. LevelsRequired is how many passed levels meet the position\u0027s duty in the current\nperiod and LevelsPassed how many the child already holds (B-852, B-4701); 0 required = levels do not\ncount for this position."
       },
       "TowerGameProgress": {
         "required": [
@@ -64622,9 +64661,27 @@
               "string"
             ],
             "format": "int32"
+          },
+          "levelsRequired": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 0
+          },
+          "levelsPassed": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 0
           }
         },
-        "description": "The ended level, by the server\u0027s own count. CoinsAwarded is cut to what is left of today\u0027s cap;\nending a run twice returns the same result and pays nothing more. Wave is the reported wave as\nfar as the server accepted it. TrophiesAwarded are the run\u0027s trophies: the value of every word\nsolved in it plus one per cleared wave, but never more waves than solved words - waves without words pay nothing.\nTrophies is the child\u0027s total afterwards, GemsAwarded what trophy-path steps\nreached with this run paid."
+        "description": "The ended level, by the server\u0027s own count. CoinsAwarded is cut to what is left of today\u0027s cap;\nending a run twice returns the same result and pays nothing more. Wave is the reported wave as\nfar as the server accepted it. TrophiesAwarded are the run\u0027s trophies: the value of every word\nsolved in it plus one per cleared wave, but never more waves than solved words - waves without words pay nothing.\nTrophies is the child\u0027s total afterwards, GemsAwarded what trophy-path steps\nreached with this run paid. LevelsRequired/LevelsPassed are the position\u0027s duty in\nlevels after this run, as in TowerGamePosition (B-4701)."
       },
       "TowerRunResponse": {
         "required": [

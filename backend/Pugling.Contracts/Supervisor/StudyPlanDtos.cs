@@ -182,6 +182,9 @@ public record UpdatePlanDto(string? Title, int? SubjectId, DateOnly? StartDate, 
 /// Sending <c>currentBuildLevel</c> again in an update while this is set plays the level at once.
 /// </param>
 /// <param name="TowerLevelsPerTest">Passed tower-game levels that meet the goal like a passed test (B-852); 0 = off.</param>
+/// <param name="SeriesName">The textbook series of the position's exercise (B-590); <c>null</c> where it has none.</param>
+/// <param name="SeriesUnitLabel">The unit of that exercise in the series (B-590).</param>
+/// <param name="BookPages">The printed page reference of the exercise (B-588); <c>null</c> = none.</param>
 public record PositionResponse(int Id, int StudyPlanId, int ExerciseId, string ExerciseTitle,
     string ExerciseType, int Order, int? Stage, int? ItemCount, ItemScope Scope, GoalCadence Cadence,
     PracticeOrder OrderStrategy, int? GoalThreshold, bool RequireTypedTest, bool UseLeitner, int MaxBox,
@@ -191,7 +194,7 @@ public record PositionResponse(int Id, int StudyPlanId, int ExerciseId, string E
     bool ForgivingDemotion = false, bool Remediation = false, int CompletionBonus = 0, DateOnly? CompletedOn = null,
     int? CurrentBuildLevel = null, BuildPath? Build = null, bool AccentLenient = true, int? TaskNewWordsToday = null,
     int? SourceKlassenarbeitId = null, DateOnly? DutyUntil = null, DateOnly? BuildLevelFrom = null,
-    int TowerLevelsPerTest = 0);
+    int TowerLevelsPerTest = 0, string? SeriesName = null, string? SeriesUnitLabel = null, string? BookPages = null);
 
 /// <summary>What carries a position's goal - the honest answer to "how strictly is this duty checked?" (B-550).</summary>
 public enum LearningCheckKind
