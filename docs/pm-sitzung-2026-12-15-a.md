@@ -27,3 +27,6 @@ Rest B-2301 gebaut (Commit `15174121`): Tabelle `PrepReminder`, Migration `PrepR
 Rote Probe: Statusfilter der Warteschlange entfernt → `Vorab_Uebung_Wird_Vorgemerkt…` fiel (erwartet 1, gemessen 1), zurückgesetzt.
 Tests: DayPreview/KindQueue/SchemaGuard/ContractDocument/ConventionGuard 97/97 grün; Frontend `Warteschlange`+`SohnProbe` 41/41 (im Volllauf von `src/sohn` fielen unter Last wechselnd 1–2 Fokus-Tests der Probeklausur, einzeln grün).
 Zähler: keine neue Route (`FullRunTouchedActions`, Array-GET-Pin unverändert); SchemaGuard: drei Fremdschlüssel-Zeilen ergänzt. Offen: Rollengang im Browser, Migrationsprobe an Kopie.
+
+## Nachtrag 2: B-1448/B-2301 abgenommen
+Migration `PrepReminder` an Kopie der Seed-DB: Down→Up, `integrity_check` ok, `foreign_key_check` leer, Zeilenzahl Children 2→2 (Tabelle `PrepReminders` war leer; Daten der Bestandstabellen unberührt). Rollengang im Browser (API 55000, Vite 55001, Wegwerf-DB mit Enforced-Plan, offener Hausaufgabe, Vormerkung): Eintrag in „Heute" sichtbar, Link `/sohn/warm-up/1`. Folgen des Links nicht gefahren (Warm-up selbst in B-3200 abgenommen). Nebenwirkung der Probe: ein Pfad-Fehler (`/c/...` als Connection-String) legte `C:\c\Users\…\pugling-keys` an; Löschen wurde von der Sicherheitsprüfung verweigert, bitte von Hand entfernen.

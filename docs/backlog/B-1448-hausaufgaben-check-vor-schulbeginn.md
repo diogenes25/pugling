@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/lehrplan, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/lehrplan, rolle/supervisor]
 aliases: [Hausaufgaben-Check vor Schulbeginn]
-status: in-arbeit
+status: abgenommen
 prio: P1
 art: Wunsch
 wo: backend
@@ -79,3 +79,4 @@ Wie diese Übung entsteht und wie sie in den Tag kommt, ist im Code an keiner St
 - **2026-12-15** — Nachtlauf 2026-12-15 Spur A: Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. AK 1 und 3 sind mit B-2300 (Ermitteln) und B-3200 (spielbar, ohne Münzen, in der Morgen-Karte am Vortag) erfüllt; AK 2 gilt (nichts wird gebucht, Test prüft: keine Lauf-Zeile, kein Ledger-Eintrag). **Entscheidung 5:** Der Einbau als Warteschlangen-Eintrag am Tag selbst (B-2301, Entscheidung 4 „Aufgabe des Tagesplaners“) bleibt eigene Story; die Morgen-Karte ist der Weg „beim Öffnen der App am Vortag“ (Entscheidung 2). Offen: Rollengang im Browser.
 
 - 2026-12-15 Auftrag des Nutzers im Chat: „Baue B-1448 jetzt“. Gebaut wird der Rest (B-2301 Entscheidungen 2–4): Tabelle `PrepReminder` (Migration `PrepReminder`, nur CreateTable), Vormerkung beim Öffnen der Tagesvorschau (idempotent über den Unique-Key), Warteschlangen-Art `prep` am Tag selbst (nur scharfer Planer, nur solange die Hausaufgabe offen ist, ohne Preis), Link auf `warm-up/{Übung}` (B-3200). Test `Vorab_Uebung_Wird_Vorgemerkt_Und_Steht_In_Der_Warteschlange_Von_Morgen`. Offen: Rollengang im Browser, Probe der Migration an einer DB-Kopie.
+- 2026-12-15 Rollengang (Wegwerf-DB, Browser): Warteschlange „Heute" zeigt die Vorab-Übung mit Hinweis, „freiwillig" und Link `/sohn/warm-up/{Übung}`; Migration `PrepReminder` an Kopie geprobt (Down/Up, `integrity_check` ok, `foreign_key_check` leer, Kind-Zeilen erhalten). Abgenommen.
