@@ -82,7 +82,7 @@ describe("Startseite über zwei Pläne", () => {
     dailyGoalsTotal: takt(positions, (p) => p.cadence === "Daily" || p.cadence === "UntilDone").length,
     dailyGoalsMet: takt(positions, (p) => (p.cadence === "Daily" || p.cadence === "UntilDone") && p.goalMet).length,
     weeklyGoalsTotal: takt(positions, (p) => p.cadence === "Weekly").length,
-    learnedSeconds: 0, learnedCorrect: 0, weeklyGoalsMet: takt(positions, (p) => p.cadence === "Weekly" && p.goalMet).length, ...ziele,
+    learnedSeconds: 0, learnedCorrect: 0, coinsToday: 0, madeGoodCoins: 0, weeklyGoalsMet: takt(positions, (p) => p.cadence === "Weekly" && p.goalMet).length, ...ziele,
   });
 
   /*
@@ -222,7 +222,7 @@ describe("Warteschlange auf der Startseite", () => {
     currentStreak: 0, positions: [position({ positionId: 4, exerciseTitle: "Pfad-Knoten" })],
     dailyBox: { claimedToday: false, openedToday: false, waiting: 0, coinsAwarded: null, gemsAwarded: null, streakAtClaim: 0 },
     rewardGoalsTotal: 1, rewardGoalsMet: 0, rewardGoalsNeeded: 1, rewardCadence: "Daily",
-    dailyGoalsTotal: 1, dailyGoalsMet: 0, weeklyGoalsTotal: 0, weeklyGoalsMet: 0, learnedSeconds: 0, learnedCorrect: 0,
+    dailyGoalsTotal: 1, dailyGoalsMet: 0, weeklyGoalsTotal: 0, weeklyGoalsMet: 0, learnedSeconds: 0, learnedCorrect: 0, coinsToday: 0, madeGoodCoins: 0,
   });
 
   it("zeigt den Block mit dem Eintrag des Servers", async () => {

@@ -108,6 +108,11 @@ export const en = {
       penalty_other: "or −{{count}} coins",
     },
     // B-781: the day's learning time - display only, no duty.
+    coinsToday: {
+      label: "Coins today",
+      total: "Today in total +{{count}} 🪙",
+      madeGood: "Made good: +{{count}} 🪙 – half of yesterday's penalty back, because today is done",
+    },
     learnTime: {
       label: "Learning time today",
       minutes: "{{count}} min",

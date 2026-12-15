@@ -71,7 +71,7 @@ const { SohnPractice, NACH_BLATT_MS } = await import("./SohnPractice");
 /** B-1154: die Beute, die der Mock-Server bei `end` meldet – 10 Basis-Münzen, wie eine richtige Karte des Mocks bringt. */
 const LOOT_10: LootSummary = {
   coins: 10, gems: 0, lines: [{ kind: "Base", currency: "Coins", amount: 10 }], chestEarned: false, goalsToChest: 0,
-  streakBefore: 0, streakAfter: 0,
+  streakBefore: 0, streakAfter: 0, coinsToday: 10,
 };
 
 /** Eine getippte Karte (`reveal: null`) ohne Auswahl und ohne Kästchen – also mit dem freien Textfeld. */

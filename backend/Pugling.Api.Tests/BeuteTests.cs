@@ -84,6 +84,11 @@ public class BeuteTests(PuglingWebAppFactory factory) : IClassFixture<PuglingWeb
         Assert.Equal(0, loot.GetProperty("goalsToChest").GetInt32());
         Assert.Equal(0, loot.GetProperty("streakBefore").GetInt32());
         Assert.Equal(1, loot.GetProperty("streakAfter").GetInt32());
+        // B-1032: the loot carries the day's earned-coin sum - the figure of the start page. Red if the field stays 0 (the child's
+        // day has booked coins by now) or is computed from the round alone.
+        var coinsToday = (await child.GetFromJsonAsync<JsonElement>($"/api/v1/student/children/{childId}/today")).GetProperty("coinsToday").GetInt32();
+        Assert.True(coinsToday > 0);
+        Assert.Equal(coinsToday, loot.GetProperty("coinsToday").GetInt32());
 
         // AK 1, second call: the cleanup's close after the loot screen's own - nothing booked, the same loot, the same end.
         var second = await EndAsync(child, planId, positionId, sid);

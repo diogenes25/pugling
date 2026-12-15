@@ -1,3 +1,4 @@
+import { zeigtEinzeln } from "../lib/muenzen";
 import { useId, useRef, useState, type ReactNode, type Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { Mascot } from "../components/Mascot";
@@ -388,7 +389,8 @@ export function RueckmeldungsBlatt({ r, weiterRef, onWeiter }: {
           : r.teilweise ? t("lektion.partlyRight")
           : r.falschGeschrieben ? t("test.misspelled") : t("lektion.almost")}</b>
         {/* Ansicht als Kind (B-1442): dieselben Münzen wie beim Kind, aber nicht gebucht – und kein Termin, der nicht gilt. */}
-        {r.richtig && r.muenzen > 0 && <span className="pill gold" style={{ marginLeft: "auto" }}>
+        {/* B-1032: kleine Beträge erscheinen erst gebündelt am Rundenende. */}
+        {r.richtig && zeigtEinzeln(r.muenzen) && <span className="pill gold" style={{ marginLeft: "auto" }}>
           +{r.muenzen} 🪙{ansicht && <> ({t("ansicht.notCounted")})</>}</span>}
       </div>
       {r.richtig ? (

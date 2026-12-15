@@ -1003,6 +1003,9 @@ namespace Pugling.Api.Data.Migrations
                     b.Property<int>("DailyTaskId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime?>("MadeGoodAt")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("Points")
                         .HasColumnType("INTEGER");
 
@@ -2695,6 +2698,9 @@ namespace Pugling.Api.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<DateOnly>("Day")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("MadeGoodAt")
                         .HasColumnType("TEXT");
 
                     b.Property<DateOnly>("PeriodStart")

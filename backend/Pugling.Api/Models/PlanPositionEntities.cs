@@ -302,6 +302,13 @@ public class PositionGoalPenalty
     /// </summary>
     public DateTime? RefundedAt { get; set; }
 
+    /// <summary>
+    /// When half of the penalty was given back because the child met the whole duty of the day after (B-594, make-good). Set once;
+    /// the row stays, or the settlement would book the penalty again. Independent of <see cref="RefundedAt"/>: a penalty already
+    /// taken back in full is not made good again.
+    /// </summary>
+    public DateTime? MadeGoodAt { get; set; }
+
     /// <summary>The feedback whose confirmation took the penalty back; may fade.</summary>
     public int? RefundedByFeedbackId { get; set; }
     public ExerciseFeedback? RefundedByFeedback { get; set; }

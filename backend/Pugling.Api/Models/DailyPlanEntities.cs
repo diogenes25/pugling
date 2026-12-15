@@ -100,6 +100,8 @@ public class DailyTaskPenalty
     /// the settlement would book the penalty again.
     /// </summary>
     public DateTime? RefundedAt { get; set; }
+    /// <summary>When half of the penalty was given back for the next day's met duty (B-594); like <see cref="PositionGoalPenalty.MadeGoodAt"/>.</summary>
+    public DateTime? MadeGoodAt { get; set; }
     /// <summary>The feedback whose confirmation took the penalty back; may fade.</summary>
     public int? RefundedByFeedbackId { get; set; }
     public ExerciseFeedback? RefundedByFeedback { get; set; }

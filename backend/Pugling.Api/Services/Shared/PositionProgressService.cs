@@ -1308,6 +1308,79 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
     }
 
     /// <summary>
+    /// Make-good (B-594): a child that meets the <b>whole duty of today</b> gets half (rounded down, per penalty) of the penalties
+    /// booked for <b>yesterday</b> back, once per penalty (<c>MadeGoodAt</c>). Nothing is caught up for an old day - the lever hangs
+    /// on today's own learning, so "foreign days only the father" stays true - and only the day right before counts, so a run of
+    /// penalties cannot be cleared at once. A penalty already taken back in full (<c>RefundedAt</c>) is left alone. Booked as a
+    /// positive <see cref="PointKind.GoalPenalty"/> entry, which is no earned coin; credits need no funds check, the stamp is bumped anyway.
+    /// </summary>
+    /// <param name="childId">The child.</param>
+    /// <param name="today">The child's learning day.</param>
+    /// <param name="dutyDone">Today's duty is met and there was a goal (<c>ChildDay.DutyDone</c> with <c>GoalsTotal &gt; 0</c>).</param>
+    /// <param name="ct">Cancellation.</param>
+    /// <returns>The coins given back today so far - also by an earlier call of the same day, so the child still sees them.</returns>
+    public async Task<int> MakeGoodAsync(int childId, DateOnly today, bool dutyDone, CancellationToken ct)
+    {
+        var dayStart = learningDay.StartUtc(today);
+        if (dutyDone)
+        {
+            var yesterday = today.AddDays(-1);
+            var now = time.GetUtcNow().UtcDateTime;
+            var positionRows = await db.PositionGoalPenalties.Include(p => p.PlanPosition).ThenInclude(p => p!.Exercise)
+                .Where(p => p.PlanPosition!.StudyPlan!.ChildId == childId && p.Day == yesterday && p.RefundedAt == null
+                    && p.MadeGoodAt == null && p.Points >= 2)
+                .ToListAsync(ct);
+            var taskRows = await db.DailyTaskPenalties.Include(p => p.DailyTask)
+                .Where(p => p.DailyTask!.DailyPlan!.ChildId == childId && p.DailyTask.DailyPlan.Day == yesterday && p.RefundedAt == null
+                    && p.MadeGoodAt == null && p.Points >= 2)
+                .ToListAsync(ct);
+            if (positionRows.Count + taskRows.Count > 0)
+            {
+                foreach (var row in positionRows)
+                {
+                    row.MadeGoodAt = now;
+                    db.ChildPointsEntries.Add(MakeGoodEntry(childId, row.Points / 2, row.PlanPosition?.Exercise?.Title ?? "", now));
+                }
+                foreach (var row in taskRows)
+                {
+                    row.MadeGoodAt = now;
+                    db.ChildPointsEntries.Add(MakeGoodEntry(childId, row.Points / 2, row.DailyTask?.ExerciseTitle ?? "", now));
+                }
+                // The shared wallet's serialization point: a credit does not need it, but a parallel purchase must read the new balance.
+                var child = await db.Children.FirstAsync(c => c.Id == childId, ct);
+                child.ConcurrencyStamp = Guid.NewGuid();
+                try
+                {
+                    await db.SaveChangesAsync(ct);
+                }
+                catch (DbUpdateException)
+                {
+                    // A parallel read made it good first - benign, the rows carry the mark.
+                    db.ChangeTracker.Clear();
+                }
+            }
+        }
+
+        // What stands today (the mark of this learning day), summed from the ledger side: both tables, half of each.
+        var madeToday = await db.PositionGoalPenalties.AsNoTracking()
+            .Where(p => p.PlanPosition!.StudyPlan!.ChildId == childId && p.MadeGoodAt >= dayStart)
+            .Select(p => p.Points / 2).ToListAsync(ct);
+        var madeTaskToday = await db.DailyTaskPenalties.AsNoTracking()
+            .Where(p => p.DailyTask!.DailyPlan!.ChildId == childId && p.MadeGoodAt >= dayStart)
+            .Select(p => p.Points / 2).ToListAsync(ct);
+        return madeToday.Sum() + madeTaskToday.Sum();
+    }
+
+    private static ChildPointsEntry MakeGoodEntry(int childId, int amount, string title, DateTime now) => new()
+    {
+        ChildId = childId,
+        Kind = PointKind.GoalPenalty,
+        Amount = amount,
+        Reason = $"[{title}] Wiedergutmachung: halber Malus zurück, weil der Tag danach geschafft ist",
+        CreatedAt = now,
+    };
+
+    /// <summary>
     /// Adds - unsaved - a penalty for every task of an enforced plan left open at the end of its day (B-1037): the child's amount per
     /// missed task, once per task (<see cref="DailyTaskPenalty"/>, unique). Only closed days of the look-back, only a day that still
     /// owes a duty (a pause entered afterwards frees it), only a task not struck by the supervisor (B-1203), only a task the child could play - its position still there and its plan

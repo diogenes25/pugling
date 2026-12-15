@@ -120,6 +120,11 @@ export const de = {
       penalty_other: "sonst −{{count}} Münzen",
     },
     // B-781: die Lernzeit des Tages – nur Anzeige, keine Pflicht.
+    coinsToday: {
+      label: "Münzen heute",
+      total: "Heute insgesamt +{{count}} 🪙",
+      madeGood: "Wiedergutgemacht: +{{count}} 🪙 – der halbe Malus von gestern, weil heute alles geschafft ist",
+    },
     learnTime: {
       label: "Lernzeit heute",
       minutes: "{{count}} min",

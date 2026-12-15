@@ -9,7 +9,7 @@ namespace Pugling.Api.Services.Student;
 /// credits stamped with the round (<see cref="LedgerRunStamp"/>) plus the chest and streak frozen at its first close.
 /// Reads only - the wallet invariant is untouched.
 /// </summary>
-public class LootService(PuglingDbContext db, PositionProgressService progress)
+public class LootService(PuglingDbContext db, PositionProgressService progress, WalletService wallet)
 {
     /// <summary>Has the child's chest of <paramref name="day"/> been earned (waiting or opened)?</summary>
     public Task<bool> ChestEarnedAsync(int childId, DateOnly day, CancellationToken ct) =>
@@ -54,7 +54,9 @@ public class LootService(PuglingDbContext db, PositionProgressService progress)
         var lines = sums.OrderBy(s => s.Kind).Select(s => new LootLine(s.Kind, PointKindCurrency.Of(s.Kind), s.Amount)).ToList();
         var coins = lines.Where(l => l.Currency == Currency.Coins).Sum(l => l.Amount);
         var gems = lines.Where(l => l.Currency == Currency.Gems).Sum(l => l.Amount);
-        return new LootSummary(coins, gems, lines, chestEarned, await GoalsToChestAsync(childId, day, ct), streakBefore, streakAfter);
+        var coinsToday = (await wallet.EarnedCoinsByDayAsync(childId, day, day, ct)).GetValueOrDefault(day);
+        return new LootSummary(coins, gems, lines, chestEarned, await GoalsToChestAsync(childId, day, ct), streakBefore, streakAfter,
+            coinsToday);
     }
 
     // The gap to the chest, read live: an earned chest (here or earlier that day) leaves nothing to announce.

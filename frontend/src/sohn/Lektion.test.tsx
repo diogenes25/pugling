@@ -179,13 +179,19 @@ describe("Blatt", () => {
 
   it("zeigt bei richtig Münzen, Boni und die nächste Fälligkeit", () => {
     // Rot, wenn ein Bonus oder die Fälligkeit im Blatt fehlte – beides stand vorher im Toast bzw. unter der Karte.
-    const blatt = zeige(r({ comboBonus: 1, tempoBonus: 3, faelligAm: "2026-11-16" }));
+    const blatt = zeige(r({ muenzen: 3, comboBonus: 1, tempoBonus: 3, faelligAm: "2026-11-16" }));
     expect(blatt.className).toContain("richtig");
-    expect(blatt.textContent).toContain("+2 🪙");
+    expect(blatt.textContent).toContain("+3 🪙");
     expect(blatt.textContent).toContain("Combo +1 🪙 · Tempo +3 🪙");
     // Jahresunabhängig (B-1417): „16.11.“ im laufenden Lernjahr, sonst „16.11.2026“ – beide beginnen so; das Jahr-Verhalten
     // selbst prüft datum.test.ts.
     expect(blatt.textContent).toContain("Nächste Fälligkeit: 16.11.");
+  });
+
+  it("zeigt ein kleines „+2“ nicht je Antwort, ein „+3“ schon (B-1032)", () => {
+    // Rot, wenn die Schwelle fehlt (dann stünde „+2 🪙“ da) oder zu hoch liegt (dann fehlte „+3 🪙“).
+    expect(zeige(r({ muenzen: 2 })).textContent).not.toContain("🪙");
+    expect(zeige(r({ muenzen: 3 })).textContent).toContain("+3 🪙");
   });
 
   it("zeigt bei richtig UND falsch den Sprung des Wissensgrads, ohne Sprung keine Zeile (B-1158)", () => {

@@ -11,10 +11,12 @@ namespace Pugling.Contracts.Student;
 /// 0 once it is earned or when the day has no reward goals. <paramref name="StreakBefore"/> is the streak carried into
 /// the round's day, <paramref name="StreakAfter"/> the streak including that day (0 while the day's duty is still open);
 /// both frozen at the round's first close, so a second close reports the same loot.
+/// <paramref name="CoinsToday"/> (B-1032) is the day's earned-coin sum of the round's day - read live, the same number as
+/// <c>TodayResponse.CoinsToday</c> - so the round end shows what the day brought, not only this round.
 /// </para>
 /// </summary>
 public record LootSummary(int Coins, int Gems, IReadOnlyList<LootLine> Lines, bool ChestEarned, int GoalsToChest,
-    int StreakBefore, int StreakAfter);
+    int StreakBefore, int StreakAfter, int CoinsToday);
 
 /// <summary>
 /// One kind of credit in a round's loot (B-1154): the sum of its ledger entries under the round, with the currency the

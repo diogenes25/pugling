@@ -4,9 +4,9 @@ import { api } from "../lib/api";
 import type { LootSummary, TodayResponse } from "../lib/types";
 import { BeuteBild, TagesBeute, beuteAusLoot } from "./BeuteBild";
 
-const LEER: LootSummary = { coins: 0, gems: 0, lines: [], chestEarned: false, goalsToChest: 0, streakBefore: 0, streakAfter: 0 };
+const LEER: LootSummary = { coins: 0, gems: 0, lines: [], chestEarned: false, goalsToChest: 0, streakBefore: 0, streakAfter: 0, coinsToday: 0 };
 const VOLL: LootSummary = {
-  coins: 30, gems: 7, chestEarned: true, goalsToChest: 0, streakBefore: 4, streakAfter: 5,
+  coins: 30, gems: 7, chestEarned: true, goalsToChest: 0, streakBefore: 4, streakAfter: 5, coinsToday: 30,
   lines: [
     { kind: "Base", currency: "Coins", amount: 10 },
     { kind: "Mission", currency: "Gems", amount: 7 },
@@ -17,6 +17,16 @@ const VOLL: LootSummary = {
 /** B-1154: das Beute-Bild. Je Fall steht, welche Änderung ihn rot macht. */
 describe("BeuteBild", () => {
   afterEach(() => vi.restoreAllMocks());
+
+  // B-1032. Rot, wenn die Tagessumme fehlt (Runde 10 von 178), oder wenn sie auch dann erscheint, wenn die Runde den ganzen Tag
+  // ausmacht (30 von 30 – dann wiederholte die Zeile nur die Kachel).
+  it("nennt die Münzen des Tages, sobald sie mehr sind als die der Runde", () => {
+    const { unmount } = render(<BeuteBild beute={beuteAusLoot({ ...VOLL, coins: 10, coinsToday: 178 })} onChest={() => {}} />);
+    expect(screen.getByText("Heute insgesamt +178 🪙")).toBeTruthy();
+    unmount();
+    render(<BeuteBild beute={beuteAusLoot({ ...VOLL, coins: 30, coinsToday: 30 })} onChest={() => {}} />);
+    expect(screen.queryByText(/Heute insgesamt/)).toBeNull();
+  });
 
   // AK 4/5: rot, wenn Münzen, Gems, eine Zeile nach Art, die Truhe oder die gewachsene Serie fehlen oder der Truhen-Knopf
   // nicht zur Startseite führt (Ankündigung statt Öffnen).

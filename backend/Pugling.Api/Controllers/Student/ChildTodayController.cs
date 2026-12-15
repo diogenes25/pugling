@@ -17,7 +17,7 @@ namespace Pugling.Api.Controllers.Student;
 [Authorize]
 [ServiceFilter(typeof(ChildOwnershipFilter))]
 public class ChildTodayController(PositionProgressService progress, DailyBoxService dailyBox, LearningDay learningDay,
-    DailyPlanner planner, DailyEvaluationService evaluation) : ControllerBase
+    DailyPlanner planner, DailyEvaluationService evaluation, WalletService wallet) : ControllerBase
 {
     /// <summary>
     /// Today's duties of all active, running plans of the child: goals met and open, whether the day's rewards are
@@ -38,10 +38,14 @@ public class ChildTodayController(PositionProgressService progress, DailyBoxServ
         // B-1206: the reason stands at a task in force only; every other position keeps TaskReason = null.
         var reasons = await planner.TaskReasonsAsync(childId, today, ct);
         var (learnedSeconds, learnedCorrect) = await evaluation.LearnTimeAsync(childId, today, ct);
+        // B-1032: one definition of "earned" with the father's overview (B-954), read from the ledger.
+        var coinsToday = (await wallet.EarnedCoinsByDayAsync(childId, today, today, ct)).GetValueOrDefault(today);
+        // B-594: the day after a penalty, a met duty gives half of it back - derived from state, idempotent through the rows' mark.
+        var madeGood = await progress.MakeGoodAsync(childId, today, day.DutyDone && day.GoalsTotal > 0, ct);
         var positions = day.Positions
             .Select(p => reasons.TryGetValue(p.PositionId, out var reason) ? p with { TaskReason = reason } : p).ToList();
         return new TodayResponse(childId, today, day.DutyDone, day.GoalsTotal, day.GoalsMet, day.Outstanding,
             day.RewardsUnlocked, streak, positions, box, day.RewardGoalsTotal, day.RewardGoalsMet, day.RewardCadence,
-            day.RewardGoalsNeeded, day.DailyGoalsTotal, day.DailyGoalsMet, day.WeeklyGoalsTotal, day.WeeklyGoalsMet, learnedSeconds, learnedCorrect);
+            day.RewardGoalsNeeded, day.DailyGoalsTotal, day.DailyGoalsMet, day.WeeklyGoalsTotal, day.WeeklyGoalsMet, learnedSeconds, learnedCorrect, coinsToday, madeGood);
     }
 }

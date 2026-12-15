@@ -22,6 +22,8 @@ export interface BeuteDaten {
   streakBefore: number | null;
   /** Karten, die die Runde neu eingeführt hat (der Server sagt es je Karte). */
   introduced: number;
+  /** Die Münzen des ganzen Tages (B-1032), vom Server; `null`, wenn der Tagesstand fehlt. */
+  coinsToday?: number | null;
 }
 
 /** Die Beute einer Übungsrunde oder eines Tests – direkt aus der Server-Antwort. */
@@ -29,6 +31,7 @@ export function beuteAusLoot(loot: LootSummary, introduced = 0): BeuteDaten {
   return {
     coins: loot.coins, gems: loot.gems, lines: loot.lines, chestEarned: loot.chestEarned,
     goalsToChest: loot.goalsToChest, streakAfter: loot.streakAfter, streakBefore: loot.streakBefore, introduced,
+    coinsToday: loot.coinsToday,
   };
 }
 
@@ -41,6 +44,7 @@ export function beuteAusTag(coins: number | null, today: TodayResponse | null): 
   return {
     coins, gems: 0, lines: [], chestEarned: false, goalsToChest: today ? offen : null,
     streakAfter: today?.currentStreak ?? null, streakBefore: null, introduced: 0,
+    coinsToday: today?.coinsToday ?? null,
   };
 }
 
@@ -52,7 +56,9 @@ const artVon = (kind: string): (typeof ARTEN)[number] | "other" =>
 
 export function BeuteBild({ beute, onChest }: { beute: BeuteDaten; onChest: () => void }) {
   const { t } = useTranslation();
-  const { coins, gems, lines, chestEarned, goalsToChest, streakAfter, streakBefore, introduced } = beute;
+  const { coins, gems, lines, chestEarned, goalsToChest, streakAfter, streakBefore, introduced, coinsToday } = beute;
+  // Die Tagessumme nur, wenn sie mehr sagt als die Kachel der Runde (B-1032).
+  const tagesSumme = coinsToday != null && coinsToday > 0 && coinsToday !== coins ? coinsToday : null;
   const serieOffen = (streakAfter ?? 0) === 0 && (streakBefore ?? 0) > 0;
   const serie = serieOffen ? streakBefore! : streakAfter ?? 0;
   const zeigtSonst = (coins ?? 0) > 0 || gems > 0 || chestEarned || (goalsToChest ?? 0) > 0 || serie > 0 || introduced > 0;
@@ -65,6 +71,7 @@ export function BeuteBild({ beute, onChest }: { beute: BeuteDaten; onChest: () =
           {gems > 0 && <div className="card">💎<span>+{gems}</span></div>}
         </div>
       )}
+      {tagesSumme !== null && <p className="sub" style={{ textAlign: "center" }}>{t("coinsToday.total", { count: tagesSumme })}</p>}
       {/* Die Arten, sobald mehr als das Lernen selbst drin ist – sonst wiederholte die Zeile nur die Münz-Kachel. */}
       {lines.some((l) => l.kind !== "Base") && (
         <ul className="beute-zeilen">

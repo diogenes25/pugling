@@ -28,6 +28,7 @@ import { MeldungsHinweis } from "./KartenMeldung";
 import { KlassenarbeitKarte } from "./KlassenarbeitKarte";
 import { MorgenKarte } from "./MorgenKarte";
 import { LernzeitKarte } from "./LernzeitKarte";
+import { MuenzenHeute } from "./MuenzenHeute";
 import { HausaufgabenKarte } from "./HausaufgabenKarte";
 import { SparzielStart } from "./Sparziel";
 import { LobOverlay } from "./LobOverlay";
@@ -165,6 +166,9 @@ export function SohnHome() {
       {/* Scheitert das Neuladen (etwa nach `daily_box_none`), bleibt die alte Übersicht stehen – der Fehler muss
           trotzdem sichtbar sein, sonst wartet das Kind auf einen Stand, der nie kommt. */}
       <NeuLadenFehler fehler={sicht.error} laedt={sicht.loading} onRetry={sicht.reload} />
+
+      {/* B-1032: die Münzen des Tages als eine Summe, nicht als Folge kleiner „+1“. */}
+      <MuenzenHeute muenzen={today.coinsToday} wiedergutgemacht={today.madeGoodCoins} />
 
       {/* B-220: was heute, diese Woche und schon überfällig ist – nach der Tagespflicht, vor den Fach-Pfaden. */}
       {warteschlange.data && <Warteschlange queue={warteschlange.data} positions={today.positions} />}

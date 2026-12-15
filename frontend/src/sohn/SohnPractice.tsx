@@ -1,3 +1,4 @@
+import { zeigtEinzeln } from "../lib/muenzen";
 import { useEffect, useId, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -372,7 +373,7 @@ export function SohnPractice() {
             setToast(abschluss > 0
               ? `${t("lektion.right")} ${t("practice.allTasksDone")} ${t("practice.completionBonus", { bonus: abschluss })}${zaehltNicht}`
               : outcome?.taskDone ? `${t("lektion.right")} ${t("practice.taskDone")}`
-              : feedback.awarded > 0 ? `${t("lektion.right")} +${feedback.awarded} 🪙${zaehltNicht}` : t("lektion.right"));
+              : zeigtEinzeln(feedback.awarded) ? `${t("lektion.right")} +${feedback.awarded} 🪙${zaehltNicht}` : t("lektion.right"));
             setPhase("blatt");
           }
         } else if (feedback.kind === "wrong" && getippt) {
