@@ -13,10 +13,25 @@ namespace Pugling.Contracts.Student;
 /// both frozen at the round's first close, so a second close reports the same loot.
 /// <paramref name="CoinsToday"/> (B-1032) is the day's earned-coin sum of the round's day - read live, the same number as
 /// <c>TodayResponse.CoinsToday</c> - so the round end shows what the day brought, not only this round.
+/// <paramref name="Chests"/> (B-779) lists the mini chests of the round in the order they fell - the one place their rarity shows.
 /// </para>
 /// </summary>
 public record LootSummary(int Coins, int Gems, IReadOnlyList<LootLine> Lines, bool ChestEarned, int GoalsToChest,
-    int StreakBefore, int StreakAfter, int CoinsToday);
+    int StreakBefore, int StreakAfter, int CoinsToday, IReadOnlyList<MiniChestLoot> Chests);
+
+/// <summary>How rare a mini chest fell (B-779).</summary>
+public enum MiniChestRarity
+{
+    /// <summary>The usual chest: less than the answer it replaces.</summary>
+    Common,
+    /// <summary>More than the answer it replaces.</summary>
+    Rare,
+    /// <summary>A multiple of it, plus one gem.</summary>
+    Epic,
+}
+
+/// <summary>One mini chest of a round (B-779): its rarity and what it paid (<paramref name="Gems"/> only when epic).</summary>
+public record MiniChestLoot(MiniChestRarity Rarity, int Coins, int Gems);
 
 /// <summary>
 /// One kind of credit in a round's loot (B-1154): the sum of its ledger entries under the round, with the currency the

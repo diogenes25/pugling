@@ -91,4 +91,8 @@ public enum PointKind
     TowerChestGems = 21,
     /// <summary>Redemption of gems for a streak shield (B-594, negative entry).</summary>
     StreakShieldPurchase = 22,
+    /// <summary>Coins of a mini chest (B-779): replaces the base of every tenth right answer of a round, same expected value.</summary>
+    MiniChest = 23,
+    /// <summary>The extra gem of an epic mini chest (B-779).</summary>
+    MiniChestGems = 24,
 }

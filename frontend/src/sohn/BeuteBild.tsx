@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../lib/api";
-import type { LootLine, LootSummary, TodayResponse } from "../lib/types";
+import type { LootLine, LootSummary, MiniChestLoot, TodayResponse } from "../lib/types";
 
 /**
  * B-1154: was eine Runde gebracht hat, als ein Bild am Rundenende. Alle Zahlen kommen vom Server – die Beute der Runde
@@ -24,6 +24,8 @@ export interface BeuteDaten {
   introduced: number;
   /** Die Münzen des ganzen Tages (B-1032), vom Server; `null`, wenn der Tagesstand fehlt. */
   coinsToday?: number | null;
+  /** Die Mini-Kisten der Runde (B-779), in der Reihenfolge, in der sie fielen. */
+  chests?: MiniChestLoot[];
 }
 
 /** Die Beute einer Übungsrunde oder eines Tests – direkt aus der Server-Antwort. */
@@ -31,7 +33,7 @@ export function beuteAusLoot(loot: LootSummary, introduced = 0): BeuteDaten {
   return {
     coins: loot.coins, gems: loot.gems, lines: loot.lines, chestEarned: loot.chestEarned,
     goalsToChest: loot.goalsToChest, streakAfter: loot.streakAfter, streakBefore: loot.streakBefore, introduced,
-    coinsToday: loot.coinsToday,
+    coinsToday: loot.coinsToday, chests: loot.chests,
   };
 }
 
@@ -57,6 +59,9 @@ const artVon = (kind: string): (typeof ARTEN)[number] | "other" =>
 export function BeuteBild({ beute, onChest }: { beute: BeuteDaten; onChest: () => void }) {
   const { t } = useTranslation();
   const { coins, gems, lines, chestEarned, goalsToChest, streakAfter, streakBefore, introduced, coinsToday } = beute;
+  const chests = beute.chests ?? [];
+  // Die Kisten stehen mit ihrer Seltenheit in der eigenen Liste; als Zeile nach Art wiederholte sie nur die Summe.
+  const zeilen = lines.filter((l) => l.kind !== "MiniChest" && l.kind !== "MiniChestGems");
   // Die Tagessumme nur, wenn sie mehr sagt als die Kachel der Runde (B-1032).
   const tagesSumme = coinsToday != null && coinsToday > 0 && coinsToday !== coins ? coinsToday : null;
   const serieOffen = (streakAfter ?? 0) === 0 && (streakBefore ?? 0) > 0;
@@ -73,12 +78,22 @@ export function BeuteBild({ beute, onChest }: { beute: BeuteDaten; onChest: () =
       )}
       {tagesSumme !== null && <p className="sub" style={{ textAlign: "center" }}>{t("coinsToday.total", { count: tagesSumme })}</p>}
       {/* Die Arten, sobald mehr als das Lernen selbst drin ist – sonst wiederholte die Zeile nur die Münz-Kachel. */}
-      {lines.some((l) => l.kind !== "Base") && (
+      {zeilen.some((l) => l.kind !== "Base") && (
         <ul className="beute-zeilen">
-          {lines.map((l) => (
+          {zeilen.map((l) => (
             <li key={l.kind}>
               {t(`beute.kind.${artVon(l.kind)}`)}{" "}
               <b>+{l.amount} {l.currency === "Gems" ? "💎" : "🪙"}</b>
+            </li>
+          ))}
+        </ul>
+      )}
+      {chests.length > 0 && (
+        <ul className="beute-zeilen" aria-label={t("beute.miniChests")}>
+          {chests.map((c, i) => (
+            <li key={i} data-testid="mini-kiste">
+              🎁 {t("beute.miniChest")} <b>+{c.coins} 🪙{c.gems > 0 ? ` +${c.gems} 💎` : ""}</b>{" "}
+              <span className="sub">({t(`beute.rarity.${c.rarity}`)})</span>
             </li>
           ))}
         </ul>

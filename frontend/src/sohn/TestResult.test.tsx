@@ -31,7 +31,7 @@ describe("TestResult", () => {
     const onHome = vi.fn();
     render(<TestResult onHome={onHome} onRetry={() => {}} onPractice={() => {}} result={{
       ...base, passed: true, items: listItems,
-      loot: { coins: 20, gems: 0, chestEarned: true, goalsToChest: 0, streakBefore: 0, streakAfter: 1, coinsToday: 20,
+      loot: { coins: 20, gems: 0, chestEarned: true, goalsToChest: 0, streakBefore: 0, streakAfter: 1, coinsToday: 20, chests: [],
         lines: [{ kind: "Goal", currency: "Coins", amount: 20 }] },
     }} />);
 

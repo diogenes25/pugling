@@ -694,7 +694,8 @@ Response — `HTTP 200`:
     "goalsToChest": 1,
     "streakBefore": 0,
     "streakAfter": 0,
-    "coinsToday": 25
+    "coinsToday": 25,
+    "chests": []
   }
 }
 ```

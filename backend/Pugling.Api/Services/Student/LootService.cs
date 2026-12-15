@@ -31,7 +31,7 @@ public class LootService(PuglingDbContext db, PositionProgressService progress, 
     public Task<LootSummary> OfPracticeAsync(PracticeSession session, int childId, bool chestEarned, (int Before, int After) streak,
         CancellationToken ct) =>
         SummaryAsync(db.ChildPointsEntries.Where(e => e.PracticeSessionId == session.Id), childId, session.Day,
-            chestEarned, streak.Before, streak.After, ct);
+            chestEarned, streak.Before, streak.After, session.Id, ct);
 
     /// <summary>
     /// The loot of a test attempt: its stamped credits, the chest this submit earned and the streak just computed. An
@@ -40,10 +40,10 @@ public class LootService(PuglingDbContext db, PositionProgressService progress, 
     public Task<LootSummary> OfTestAsync(TestAttempt attempt, int childId, bool chestEarned, (int Before, int After) streak,
         CancellationToken ct) =>
         SummaryAsync(db.ChildPointsEntries.Where(e => e.TestAttemptId == attempt.Id), childId, attempt.Day,
-            chestEarned, streak.Before, streak.After, ct);
+            chestEarned, streak.Before, streak.After, null, ct);
 
     private async Task<LootSummary> SummaryAsync(IQueryable<ChildPointsEntry> credits, int childId, DateOnly day,
-        bool chestEarned, int streakBefore, int streakAfter, CancellationToken ct)
+        bool chestEarned, int streakBefore, int streakAfter, int? sessionId, CancellationToken ct)
     {
         // Credits only, also where a later correction stamped something else: the loot shows no deductions (decision 6).
         var sums = await credits.AsNoTracking()
@@ -55,8 +55,20 @@ public class LootService(PuglingDbContext db, PositionProgressService progress, 
         var coins = lines.Where(l => l.Currency == Currency.Coins).Sum(l => l.Amount);
         var gems = lines.Where(l => l.Currency == Currency.Gems).Sum(l => l.Amount);
         var coinsToday = (await wallet.EarnedCoinsByDayAsync(childId, day, day, ct)).GetValueOrDefault(day);
+        // B-779: the round's mini chests in the order they fell; the rarity is redrawn from the same seed that paid them.
+        var chests = new List<MiniChestLoot>();
+        if (sessionId is { } sid)
+        {
+            var paid = await credits.AsNoTracking().Where(e => e.ChildId == childId && e.Kind == PointKind.MiniChest)
+                .OrderBy(e => e.Id).Select(e => e.Amount).ToListAsync(ct);
+            for (var i = 0; i < paid.Count; i++)
+            {
+                var rarity = MiniChest.RarityOf(sid, (i + 1) * MiniChest.EveryHits);
+                chests.Add(new MiniChestLoot(rarity, paid[i], rarity == MiniChestRarity.Epic ? 1 : 0));
+            }
+        }
         return new LootSummary(coins, gems, lines, chestEarned, await GoalsToChestAsync(childId, day, ct), streakBefore, streakAfter,
-            coinsToday);
+            coinsToday, chests);
     }
 
     // The gap to the chest, read live: an earned chest (here or earlier that day) leaves nothing to announce.

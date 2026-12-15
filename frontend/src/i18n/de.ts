@@ -335,6 +335,8 @@ export const de = {
       TowerTrophyGems: "Vokabel-Türme: Trophäen-Stufe",
       TowerChestGems: "Vokabel-Türme: Spiel-Truhe",
       StreakShieldPurchase: "Streak-Schutz gekauft",
+      MiniChest: "Mini-Kiste",
+      MiniChestGems: "Mini-Kiste: Gem",
     },
     // Bonus-Training: Extra-Übungen zum aktuellen Thema, offen nach der Tagespflicht.
     bonus: {
@@ -724,6 +726,9 @@ export const de = {
       streakOpen_one: "🔥 Serie: {{count}} Tag – schaff heute deine Ziele, dann wächst sie",
       streakOpen_other: "🔥 Serie: {{count}} Tage – schaff heute deine Ziele, dann wächst sie",
       fallback: "Runde geschafft – jede Runde bringt dich weiter.",
+      miniChests: "Mini-Kisten der Runde",
+      miniChest: "Mini-Kiste",
+      rarity: { Common: "gewöhnlich", Rare: "selten", Epic: "episch" },
       kind: {
         Base: "Lernen",
         Combo: "Combo",

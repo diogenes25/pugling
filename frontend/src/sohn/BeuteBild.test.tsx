@@ -4,9 +4,9 @@ import { api } from "../lib/api";
 import type { LootSummary, TodayResponse } from "../lib/types";
 import { BeuteBild, TagesBeute, beuteAusLoot } from "./BeuteBild";
 
-const LEER: LootSummary = { coins: 0, gems: 0, lines: [], chestEarned: false, goalsToChest: 0, streakBefore: 0, streakAfter: 0, coinsToday: 0 };
+const LEER: LootSummary = { coins: 0, gems: 0, lines: [], chestEarned: false, goalsToChest: 0, streakBefore: 0, streakAfter: 0, coinsToday: 0, chests: [] };
 const VOLL: LootSummary = {
-  coins: 30, gems: 7, chestEarned: true, goalsToChest: 0, streakBefore: 4, streakAfter: 5, coinsToday: 30,
+  coins: 30, gems: 7, chestEarned: true, goalsToChest: 0, streakBefore: 4, streakAfter: 5, coinsToday: 30, chests: [],
   lines: [
     { kind: "Base", currency: "Coins", amount: 10 },
     { kind: "Mission", currency: "Gems", amount: 7 },
@@ -85,5 +85,35 @@ describe("BeuteBild", () => {
 
     expect(screen.getByText("+12")).toBeTruthy();
     expect(screen.queryByText(/bis zur Truhe/)).toBeNull();
+  });
+});
+
+/**
+ * B-779: die Mini-Kisten stehen im Beute-Bild mit Seltenheit – eine Zeile je Kiste, die Münzen der Kiste nicht noch einmal als
+ * Zeile nach Art. Rot, wenn die Liste fehlt, die Seltenheit nicht dasteht, das Gem der epischen Kiste fehlt oder die Kiste
+ * zusätzlich als „Bonus“-Zeile erscheint.
+ */
+describe("Mini-Kisten im Beute-Bild", () => {
+  it("nennt jede Kiste mit Münzen und Seltenheit, ohne Doppelzeile", () => {
+    const loot: LootSummary = {
+      ...VOLL, coins: 40, gems: 1, lines: [
+        { kind: "Base", currency: "Coins", amount: 10 },
+        { kind: "MiniChest", currency: "Coins", amount: 30 },
+        { kind: "MiniChestGems", currency: "Gems", amount: 1 },
+      ],
+      chests: [{ rarity: "Epic", coins: 30, gems: 1 }, { rarity: "Common", coins: 3, gems: 0 }],
+    };
+    render(<BeuteBild beute={beuteAusLoot(loot)} onChest={() => {}} />);
+    const kisten = screen.getAllByTestId("mini-kiste");
+    expect(kisten).toHaveLength(2);
+    expect(kisten[0].textContent).toContain("+30 🪙 +1 💎");
+    expect(kisten[0].textContent).toContain("episch");
+    expect(kisten[1].textContent).toContain("gewöhnlich");
+    expect(screen.queryByText("Bonus")).toBeNull();
+  });
+
+  it("zeigt ohne Kisten keine Liste", () => {
+    render(<BeuteBild beute={beuteAusLoot(VOLL)} onChest={() => {}} />);
+    expect(screen.queryByTestId("mini-kiste")).toBeNull();
   });
 });

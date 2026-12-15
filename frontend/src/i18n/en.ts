@@ -308,6 +308,8 @@ export const en = {
       TowerTrophyGems: "Vokabel-Türme: trophy step",
       TowerChestGems: "Vokabel-Türme: game chest",
       StreakShieldPurchase: "Streak shield bought",
+      MiniChest: "Mini chest",
+      MiniChestGems: "Mini chest: gem",
     },
     bonus: {
       title: "Bonus training",
@@ -682,6 +684,9 @@ export const en = {
       streakOpen_one: "🔥 Streak: {{count}} day – finish today's goals and it grows",
       streakOpen_other: "🔥 Streak: {{count}} days – finish today's goals and it grows",
       fallback: "Round done – every round takes you further.",
+      miniChests: "Mini chests of the round",
+      miniChest: "Mini chest",
+      rarity: { Common: "common", Rare: "rare", Epic: "epic" },
       kind: {
         Base: "Learning",
         Combo: "Combo",

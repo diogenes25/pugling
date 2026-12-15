@@ -953,6 +953,8 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             if (r.AccentSlip) continue;
             if (r.WasCorrect) prevStreak++; else break;
         }
+        // B-779: the right answers so far, counted BEFORE the new event joins the round - the mini chest hangs on this count.
+        var hitsBefore = session.Reviews.Count(r => r.WasCorrect);
         // Answer time and timestamp come from the SAME clock (TimeProvider): the gap between two answers is the
         // basis of the fast-answer bonus including its anti-farming lower bound of one second. A rule in the
         // second range cannot be tested against the wall clock - a test would have to push two requests through
@@ -1038,9 +1040,22 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             // B-223: the hint requested for this card on the round's day halves the pay; one from another day costs nothing.
             var score = scoring.ScoreReview(cfg, isNew, preBox, prog.Box, wasCorrect, combo,
                 hinted: prog.HintedOn == session.Day, learningDay.LocalNow, elapsedSeconds);
-            foreach (var c in score.Contributions)
-                db.ChildPointsEntries.Add(new ChildPointsEntry { ChildId = plan.ChildId, Kind = c.Kind, Amount = c.Amount, Reason = c.Reason, CreatedAt = now });
+            var contributions = score.Contributions.ToList();
             awarded = score.BasePoints;
+            // B-779: every tenth right answer of the round pays a mini chest instead of its fixed base (same expected value);
+            // shown at the round's end, so the answer itself reports nothing.
+            if (wasCorrect && MiniChest.Falls(hitsBefore + 1) && score.BasePoints > 0)
+            {
+                var chest = MiniChest.Draw(sessionId, hitsBefore + 1, score.BasePoints);
+                contributions.RemoveAll(c => c.Kind == PointKind.Base);
+                contributions.Add(new ScoringService.Contribution(PointKind.MiniChest, chest.Coins,
+                    $"[{cfg.Label}] Mini-Kiste ({chest.Rarity})"));
+                if (chest.Gems > 0)
+                    contributions.Add(new ScoringService.Contribution(PointKind.MiniChestGems, chest.Gems, $"[{cfg.Label}] Mini-Kiste (Epic): 1 Gem"));
+                awarded = 0;
+            }
+            foreach (var c in contributions)
+                db.ChildPointsEntries.Add(new ChildPointsEntry { ChildId = plan.ChildId, Kind = c.Kind, Amount = c.Amount, Reason = c.Reason, CreatedAt = now });
             comboBonus = score.ComboBonus;
             speedBonus = score.SpeedBonus;
 

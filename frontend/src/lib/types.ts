@@ -765,6 +765,7 @@ export type ItemOutcome = S["ItemOutcome"];
 export type TestSubmitResponse = S["SubmitResponse"];
 // B-1154: die Beute einer Runde (Übung `end`, Test-Submit).
 export type LootSummary = S["LootSummary"];
+export type MiniChestLoot = S["MiniChestLoot"];
 export type LootLine = S["LootLine"];
 // Bonus-Training: Extra-Übungen zum aktuellen Thema nach erfüllter Tagespflicht.
 export type ExtraTrainingOverview = S["ExtraTrainingOverview"];
