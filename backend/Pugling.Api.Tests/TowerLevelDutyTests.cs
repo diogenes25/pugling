@@ -4,8 +4,6 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Pugling.Api.Data;
-using Pugling.Api.Models;
-using Pugling.Api.Services.Shared;
 
 namespace Pugling.Api.Tests;
 
@@ -25,7 +23,7 @@ public class TowerLevelDutyTests(PuglingWebAppFactory factory) : IClassFixture<P
     {
         var father = await TestApi.AdultAsync(factory);
         var exerciseId = await TestApi.CreateVocabExerciseAsync(father, Words);
-        var (_, positionId) = TestApi.SeedLeitnerPosition(factory, exerciseId, stage: 1, goalThreshold: threshold,
+        var (_, positionId) = TestApi.SeedLeitnerPosition(factory, exerciseId, stage: 3, goalThreshold: threshold,
             requireTypedTest: typed);
         using (var scope = factory.Services.CreateScope())
         {
@@ -64,6 +62,15 @@ public class TowerLevelDutyTests(PuglingWebAppFactory factory) : IClassFixture<P
             .IsGoalMetAsync(pos, pos.StudyPlan!, scope.ServiceProvider.GetRequiredService<LearningDay>().Today);
     }
 
+    private string Dump(int positionId)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+        var p = db.PlanPositions.Single(x => x.Id == positionId);
+        return $"pos n={p.TowerLevelsPerTest} typed={p.RequireTypedTest} cad={p.Cadence} until={p.DutyUntil} bl={p.CurrentBuildLevel} thr={p.GoalThreshold} today={scope.ServiceProvider.GetRequiredService<LearningDay>().Today} runs: "
+            + string.Join("; ", db.TowerGameRuns.Where(r => r.PlanPositionId == positionId).AsEnumerable().Select(r => $"day={r.Day} ended={r.EndedAt != null} won={r.Won} a={r.Assignments} h={r.Hits}"));
+    }
+
     [Fact]
     public async Task EinBestandenesLevel_ErfuelltDiePflicht_NurWennDieAnrechnungAn_Ist()
     {
@@ -76,7 +83,7 @@ public class TowerLevelDutyTests(PuglingWebAppFactory factory) : IClassFixture<P
         Assert.False(await GoalMetAsync(on));
         await PlayLevelAsync(child, on, misses: 0);
         // Red without the credit in IsGoalMetAsync, or if the run counters were not raised (Assignments stays 0).
-        Assert.True(await GoalMetAsync(on));
+        Assert.True(await GoalMetAsync(on), Dump(on));
     }
 
     [Fact]

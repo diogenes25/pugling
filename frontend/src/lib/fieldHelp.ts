@@ -135,6 +135,12 @@ export const FIELD_HELP = {
     text: "Münzen, die es genau einmal gibt, wenn die letzte Aufgabe der Nacharbeit frei getippt richtig war. Danach "
       + "verschwindet die Position aus der Tagesmission. 0 = kein Bonus.",
   },
+  towerLevelsPerTest: {
+    title: "Level je Test (Vokabel-Türme)",
+    text: "So viele im Handyspiel bestandene Level (gewonnen, Trefferquote mindestens die Bestehensgrenze) ersetzen in der "
+      + "Pflichtperiode den Test. 0 = aus. Gilt nicht mit „nur getippte Tests“ und nicht, solange die Position noch eine "
+      + "Vorstufe des Bauwegs spielt. Der Lernstand steigt im Spiel nicht schneller als im Üben.",
+  },
   accentLenient: {
     title: "Akzentfehler halb werten",
     text: "Nur im Üben: Ist ein Wort bis auf einen Akzent richtig („ecole“ statt „école“, „Madchen“ statt „Mädchen“), "
