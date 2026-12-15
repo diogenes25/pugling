@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/gegrillt, bereich/auswertung, rolle/supervisor]
+tags: [typ/story, status/in-arbeit, bereich/auswertung, rolle/supervisor]
 aliases: [Stand zum Soll]
-status: gegrillt
+status: in-arbeit
 prio: P2
 art: Wunsch
 groesse: M
@@ -37,3 +37,4 @@ Die Auswertung zeigt je Vokabelfach **„x von y Wörtern sicher“** gegen den 
 
 - **2026-12-14** — Nachtlauf 2/B ([Protokoll](../pm-sitzung-2026-12-14-b2.md)): aus [B-1553](B-1553-soll-stand-aus-hausaufgaben-und-unterrichtsstoff.md) geteilt und gegrillt, Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Nicht gebaut: zu groß für diese Nacht, die Teile bauen aufeinander auf (B-3100 → B-3101 → B-3102).
 - **2026-12-14** — Nachtlauf 3/B: nicht begonnen; baut auf die bestätigte Zuordnung aus B-3100, deren Oberfläche noch ohne Setzen von Hand ist. Nächster Schritt: Zähler „x von y“ aus `ClassTestReadinessService` über die bestätigten Wortbereiche.
+- **2026-12-15** — Nachtlauf 2026-12-15 Spur A: Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Am Code nachgeprüft: B-3100 liefert die bestätigte Zuordnung (`Homework.StoffSeriesUnitId/-WordFrom/-WordTo`), `ItemProgress.WeakBelowPercent` = 50 ist die Schwelle der Klassenarbeits-Bereitschaft. Gebaut: `TargetStatusService` + `GET supervisor/children/{id}/evaluations/target-status` (je Fach mit bestätigtem Stoff „x von y“, Fächer ohne Stoff fehlen), Vater-Auswertung „Stand zum Soll je Fach“ mit „kein Soll bekannt“; Wortnummer n = n-tes eindeutige Wort der Unit in Übungs- und Item-Reihenfolge (deckt sich mit `WordCountAsync`). Test `Stand_zaehlt_die_Vereinigung_der_bestaetigten_Bereiche_und_nur_diese` grün (62 von 63 im Lauf, der eine rote Wächter war der gepinnte Zähler ungepagter Array-GETs, 41 → 42, nicht vorhergesagt, zählt 1). **Offen:** der Heute-Blick je Kind (Entscheidung 3, zweiter Teil) ist nicht gebaut; rote Probe und Rollengang stehen aus.

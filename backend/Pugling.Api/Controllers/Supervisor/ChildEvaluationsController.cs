@@ -17,7 +17,8 @@ namespace Pugling.Api.Controllers.Supervisor;
 [Produces("application/json")]
 [Authorize(Roles = Roles.Supervisor)]
 [ServiceFilter(typeof(ChildOwnershipFilter))]
-public class ChildEvaluationsController(DailyEvaluationService evaluations, DailySummaryService summaries, LearningDay learningDay)
+public class ChildEvaluationsController(DailyEvaluationService evaluations, DailySummaryService summaries, LearningDay learningDay,
+    TargetStatusService targets)
     : ControllerBase
 {
     /// <summary>
@@ -48,6 +49,15 @@ public class ChildEvaluationsController(DailyEvaluationService evaluations, Dail
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<EvaluationProfileResponse>> Profile(int childId, CancellationToken ct = default) =>
         await evaluations.ProfileAsync(childId, ct);
+
+    /// <summary>
+    /// The child's standing against the stuff taught so far, per vocabulary subject (B-3101): "x of y words secure" over the words
+    /// the supervisor confirmed as taught (B-3100). Subjects without a confirmed assignment are left out - they have no target.
+    /// </summary>
+    [HttpGet("target-status")]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<IReadOnlyList<SubjectTargetResponse>>> TargetStatus(int childId, CancellationToken ct) =>
+        Ok(await targets.ForChildAsync(childId, ct));
 
     /// <summary>
     /// The words the child got wrong from <paramref name="from"/> to <paramref name="to"/> (default: the last 28 days), most

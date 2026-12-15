@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  VERLAUF_OHNE_FILTER, fehlerartText, linienPfad, pflichtText, sollZeile, tagesZusammenfassung, tagesplanText, verlaufFenster,
+  VERLAUF_OHNE_FILTER, fehlerartText, linienPfad, pflichtText, sollZeile, stoffZeile, tagesZusammenfassung, tagesplanText, verlaufFenster,
   verlaufFiltern, verlaufLinien, verlaufTage,
 } from "./VaterAuswertung";
 import type { ClassTestReadiness, DailyEvaluation, UpcomingClassTest } from "../lib/types";
@@ -140,5 +140,14 @@ describe("sollZeile", () => {
     expect(sollZeile(test, stand({}))).toContain("30 von 100 Wörtern sicher (30 %)");
     expect(sollZeile(test, stand({ totalItems: null, secureItems: null }))).toContain("keine Messung");
     expect(sollZeile(test, null)).toContain("nicht lesbar");
+  });
+});
+
+describe("stoffZeile", () => {
+  // Rot, wenn „x von y“ vertauscht ist, die Quote des Stoffs statt der Zähler steht oder ein Fach ohne Stoff eine Zahl bekommt.
+  it("nennt sichere von allen Wörtern des bestätigten Stoffs und sonst „kein Soll bekannt“", () => {
+    expect(stoffZeile("Englisch", { subjectId: 1, subjectName: "Englisch", totalWords: 100, secureWords: 31, weakBelowPercent: 50 }))
+      .toBe("Englisch: 31 von 100 Wörtern sicher (Stoff bis heute)");
+    expect(stoffZeile("Latein", undefined)).toBe("Latein: kein Soll bekannt");
   });
 });

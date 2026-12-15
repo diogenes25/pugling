@@ -8,7 +8,7 @@ import { MathText } from "../components/MathText";
 import { formatDate, formatDateTime, heuteImLerntag } from "../lib/datum";
 import { tempoJeMinute } from "../lib/lernzeit";
 import type {
-  ChildResponse, ClassTestReadiness, DailyEvaluation, EvaluationProfile, Paged, ProblemWord, ProfileWindow, UpcomingClassTest,
+  ChildResponse, ClassTestReadiness, SubjectTarget, DailyEvaluation, EvaluationProfile, Paged, ProblemWord, ProfileWindow, UpcomingClassTest,
 } from "../lib/types";
 
 /**
@@ -204,24 +204,43 @@ export function sollZeile(t: UpcomingClassTest, r: ClassTestReadiness | null): s
 }
 
 /**
+ * Stand zum Soll eines Fachs (B-3101): „x von y Wörtern sicher“ gegen den bestätigten Stoff bis heute. Ohne bestätigten Stoff
+ * steht „kein Soll bekannt“ – nie 0 % und nie 100 %, denn ohne Nenner gibt es keine Zahl.
+ */
+export function stoffZeile(fach: string, t: SubjectTarget | undefined): string {
+  if (!t) return `${fach}: kein Soll bekannt`;
+  return `${fach}: ${t.secureWords} von ${t.totalWords} Wörtern sicher (Stoff bis heute)`;
+}
+
+/**
  * What the child should know versus what he knows: for every upcoming class test the share of its words that are secure.
  * A word never practised counts as not secure, so a child who drills three words perfectly still shows a low stand.
  * The accuracy column of the profile cannot say this – it only looks at what was practised.
  */
-function SollStand({ childId }: { childId: number }) {
+function SollStand({ childId, faecher }: { childId: number; faecher: { id: number | null | undefined; name: string }[] }) {
+  const stoff = useAsync<SubjectTarget[]>(() => api.childTargetStatus(childId), [childId]);
   const stand = useAsync<{ test: UpcomingClassTest; readiness: ClassTestReadiness | null }[]>(async () => {
     const tests = await api.upcomingClassTests(childId);
     return Promise.all(tests.map(async (test) => ({
       test, readiness: await api.classTestReadiness(childId, test.id).catch(() => null),
     })));
   }, [childId]);
-  if (!stand.data || stand.data.length === 0) return null;
+  const tests = stand.data ?? [];
+  const faecherMitName = faecher.filter((f) => f.id != null && f.name);
+  if (tests.length === 0 && faecherMitName.length === 0) return null;
   return (
     <div style={{ marginBottom: 12 }}>
       <h4 className="h-sub" style={{ marginBottom: 4 }}>Stand zum Soll</h4>
-      <ul style={{ margin: 0, paddingLeft: 18 }} aria-label="Stand zum Soll je Klassenarbeit">
-        {stand.data.map(({ test, readiness }) => <li key={test.id}>{sollZeile(test, readiness)}</li>)}
-      </ul>
+      {faecherMitName.length > 0 && stoff.data && (
+        <ul style={{ margin: 0, paddingLeft: 18 }} aria-label="Stand zum Soll je Fach">
+          {faecherMitName.map((f) => <li key={f.id}>{stoffZeile(f.name, stoff.data?.find((t) => t.subjectId === f.id))}</li>)}
+        </ul>
+      )}
+      {tests.length > 0 && (
+        <ul style={{ margin: 0, paddingLeft: 18 }} aria-label="Stand zum Soll je Klassenarbeit">
+          {tests.map(({ test, readiness }) => <li key={test.id}>{sollZeile(test, readiness)}</li>)}
+        </ul>
+      )}
     </div>
   );
 }
@@ -243,7 +262,7 @@ function Profil({ childId, rows, from, to }: { childId: number; rows: DailyEvalu
       {profile.data && subjects.length === 0 && (
         <p className="muted">Noch keine ausgewerteten Tage in den letzten 28 Tagen.</p>
       )}
-      <SollStand childId={childId} />
+      <SollStand childId={childId} faecher={subjects.map((x) => ({ id: x.subjectId, name: x.subjectName }))} />
       {s && w && (
         <>
           <div className="row" style={{ gap: 12, flexWrap: "wrap", marginBottom: 8 }}>

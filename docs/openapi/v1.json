@@ -2096,6 +2096,71 @@
         }
       }
     },
+    "/api/v1/supervisor/children/{childId}/evaluations/target-status": {
+      "get": {
+        "tags": [
+          "Supervisor \u2013 Evaluations"
+        ],
+        "summary": "The child\u0027s standing against the stuff taught so far, per vocabulary subject (B-3101): \u0022x of y words secure\u0022 over the words\nthe supervisor confirmed as taught (B-3100). Subjects without a confirmed assignment are left out - they have no target.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SubjectTargetResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/supervisor/children/{childId}/evaluations/problem-words": {
       "get": {
         "tags": [
@@ -14636,6 +14701,170 @@
           },
           "409": {
             "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/student/children/{childId}/warm-up/{exerciseId}/runs": {
+      "post": {
+        "tags": [
+          "Student \u2013 Bonus Training"
+        ],
+        "summary": "Starts the warm-up of tomorrow\u0027s lesson (B-3200): the prep exercise named by \u0060day-preview\u0060, for no coins and no\nlearning state. Nothing is stored; \u0060404\u0060 for any exercise tomorrow\u0027s preview does not name as prep.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "exerciseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExtraRunResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/student/children/{childId}/warm-up/{exerciseId}/check": {
+      "post": {
+        "tags": [
+          "Student \u2013 Bonus Training"
+        ],
+        "summary": "Grades a warm-up and shows its solutions in hindsight; books nothing and can be repeated.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "exerciseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitExtraRunDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitExtraRunDto"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitExtraRunDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExtraRunResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/json": {
                 "schema": {
@@ -61489,6 +61718,59 @@
           }
         },
         "description": "A school subject in the shared catalog. Every creator may read it; IsOwn says\nwhether this caller may also rename or delete it, so a client can show the difference instead of\nletting the user find out through a 403."
+      },
+      "SubjectTargetResponse": {
+        "required": [
+          "secureWords",
+          "subjectId",
+          "subjectName",
+          "totalWords",
+          "weakBelowPercent"
+        ],
+        "type": "object",
+        "properties": {
+          "subjectId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The subject.",
+            "format": "int32"
+          },
+          "subjectName": {
+            "type": "string",
+            "description": "Its name."
+          },
+          "totalWords": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Distinct words of the confirmed stuff; always above 0 in a listed subject.",
+            "format": "int32"
+          },
+          "secureWords": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Of those, the words whose mastery reaches the threshold of the class-test readiness (not weak).",
+            "format": "int32"
+          },
+          "weakBelowPercent": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "That threshold in percent; a word is secure from this mastery on.",
+            "format": "int32"
+          }
+        },
+        "description": "How far a child stands against the stuff taught so far in one vocabulary subject (B-3101): \u0022SecureWords of\nTotalWords\u0022. The stuff is the union of the supervisor-confirmed assignments of the subject\u0027s homework\n(B-3100); a class test is no upper bound. Only subjects with a confirmed assignment appear - a subject without one has no\ntarget (\u0022no target known\u0022), never 0 % or 100 %."
       },
       "SubmitDto": {
         "type": "object",

@@ -97,3 +97,16 @@ public record ErrorKindCount(string Kind, int Count);
 public record ProblemWordResponse(
     int VocabularyId, int? SubjectId, string SubjectName, string Front, string Back, int WrongAnswers, int CorrectAnswers,
     IReadOnlyDictionary<string, int> ErrorKinds, string? LastWrongAnswer, DateTime LastWrongAt, int Box, int MasteryPercent);
+
+/// <summary>
+/// How far a child stands against the stuff taught so far in one vocabulary subject (B-3101): "<paramref name="SecureWords"/> of
+/// <paramref name="TotalWords"/>". The stuff is the union of the supervisor-confirmed assignments of the subject's homework
+/// (B-3100); a class test is no upper bound. Only subjects with a confirmed assignment appear - a subject without one has no
+/// target ("no target known"), never 0 % or 100 %.
+/// </summary>
+/// <param name="SubjectId">The subject.</param>
+/// <param name="SubjectName">Its name.</param>
+/// <param name="TotalWords">Distinct words of the confirmed stuff; always above 0 in a listed subject.</param>
+/// <param name="SecureWords">Of those, the words whose mastery reaches the threshold of the class-test readiness (not weak).</param>
+/// <param name="WeakBelowPercent">That threshold in percent; a word is secure from this mastery on.</param>
+public record SubjectTargetResponse(int SubjectId, string SubjectName, int TotalWords, int SecureWords, int WeakBelowPercent);
