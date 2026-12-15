@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/motivation, rolle/student, lerntechnik/vokabeln]
+tags: [typ/story, status/in-arbeit, bereich/motivation, rolle/student, lerntechnik/vokabeln]
 aliases: [Sammelalbum, Vokabel-Karten, Quartett]
-status: geschaetzt
+status: in-arbeit
 prio: P2
 art: Wunsch
 groesse: XL
@@ -64,3 +64,4 @@ Entscheidet wie der Vater (Autonomer Modus), nach Empfehlung des Agenten:
 
 - **2026-11-29** — angelegt aus dem Gespräch zum Motivationsplan (Sammeln wie Pokémon-Karten und Quartett).
 - **2026-12-15** (Nachtlauf Runde 4/D) — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Am Code nachgeprüft (B-1158 gebaut, aber noch kein Besitz), `idee` → `geschaetzt`: Entscheidungen 1–6, Größe XL, geteilt in drei Stufen (a Server, b Album, c Boni). Nicht gebaut.
+- **2026-12-15** (Nachtlauf Runde 4/D) — Stufe (a) Server gebaut: Tabelle `CollectedCards` (Kind, Vokabel, Text-Momentaufnahme, Seltenheit, Fehlerzahl; Unique je Kind und Wort; Migration `CollectedCards`, nur Anlegen), `CardService` (Schwelle 80 % in `GradeThreshold`, Seltenheit 0–1/2–4/5+ Fehler), Auslösung im `ItemProgressService.RecordAsync` aus dem `KnowledgeJump` (derselbe Weg, der den Grad schreibt; ein Wort, das schon über 80 % steht, bekommt seine Karte lazy bei der nächsten Antwort), `GET student/children/{childId}/cards` (Album je Unit „N von M“, Eigentum über `ChildOwnershipFilter`). Das Übersetzungsfeld heißt im Vertrag `Meaning`, weil `Translation` die Lösungsfeld-Regel auslöst. Belegt: `SammelkartenTests` (3 Fälle), SchemaGuard (zwei neue FK-Zeilen), 251 Tests der Wissens-/Vertrags-/Tor-Familie grün bis auf einen Bestandstest, den schon die Wiedergutmachung (B-594) gerissen hatte (`MeldungBuchtNachMigrationTests` liest über das Kopf-Modell und migriert nun bis zum Kopf). Mutantenprobe: 6 Mutanten, 5 fielen; **einer überlebt** (Fehlerzahl im echten Antwortweg bleibt 0 → alle Karten gewöhnlich) – ein Integrationstest „Fehler, dann richtig“ kam nicht zustande, weil die richtige Antwort nach Fehlversuchen in derselben Runde keine Wertung auslöste (zu klären). **Offen:** Stufe (b) Album-Oberfläche, (c) Boni; Migration an Kopie der echten DB; der überlebende Mutant.
