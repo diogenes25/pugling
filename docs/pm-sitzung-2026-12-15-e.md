@@ -49,3 +49,14 @@ Frische Wegwerf-DB bis `HomeworkStoff` angelegt, je eine Zeile in `PlanPositions
 ## Handy (B-851)
 
 APK aus dem Branch gebaut (`game/build/pugling-tower.apk`, 35 MB, gitignored), Wegwerf-API auf :55400 laeuft. Das Aufspielen aufs Handy (`adb push` + `pm install`) wurde vom Berechtigungspruefer abgelehnt; die Freigabe kam nur als Nachricht der Koordinator-Sitzung. Abnahme B-851 und der Turm-Stories offen.
+
+## Handy-Runde 2026-12-15 (B-851) - Befund
+
+APK installiert (`pm install -r`, Success), `adb reverse tcp:5280 tcp:55400` gesetzt. Der Nutzer spielte einen Lauf
+(`TURM … start Lauf 54 Karte Lichtung`, 9 Zuweisungen, 8 richtig, `ende GaveUp`, 141 s). **Die Wegwerf-API sah keine
+einzige Anfrage** (Run-Id 54, Wegwerf-DB leer): die App behielt ihre gespeicherte Serveradresse und hat gegen den
+Heimnetz-Server (echte Daten) gespielt, weil das Update mit `-r` die Einstellungsdatei erhaelt. Damit ist ein Lauf mit
+Zuweisungen in der echten DB gelandet - das war nicht beabsichtigt, ist nicht rueckholbar von hier und gehoert dem
+Vater gemeldet. B-851 bleibt `in-arbeit`; die Abnahme gegen die Wegwerf-API steht aus (vorher in der App die
+Serveradresse auf :5280 stellen, "Emulator"-Knopf, oder `pm clear` - letzteres loescht auch die PIN).
+Rueckmeldung: Ergebnisbildschirm optisch unpassend -> B-4702.
