@@ -214,13 +214,24 @@ export function stoffZeile(fach: string, t: SubjectTarget | undefined): string {
 }
 
 /**
+ * Die Fächer der Zeile „Stand zum Soll je Fach“: die des Profils und jedes Fach mit bestätigtem Stoff, auch ohne ausgewertete
+ * Tage (Rollengang 2026-12-15: bei leerem Profil fehlte die Zeile trotz Stoff).
+ */
+export function stoffFaecher(faecher: { id: number | null | undefined; name: string }[], stoff: SubjectTarget[] | null) {
+  return [
+    ...faecher.filter((f) => f.id != null && f.name),
+    ...(stoff ?? []).filter((t) => !faecher.some((f) => f.id === t.subjectId)).map((t) => ({ id: t.subjectId, name: t.subjectName })),
+  ];
+}
+
+/**
  * Das Tagesziel (B-3102): Rest des Stoffs je Lerntag bis zur nächsten Klassenarbeit des Fachs. Ohne Klassenarbeit gibt es keins –
  * ohne Frist ist „je Tag“ nicht ableitbar; dann bleibt das Tempo ohne Maßstab.
  */
 export function tagesziel(t: SubjectTarget | undefined): string {
   if (!t || t.dailyTarget == null || t.learningDaysLeft == null || !t.nextClassTestOn) return "";
   return t.dailyTarget === 0 ? "Soll erfüllt"
-    : `Ziel ${t.dailyTarget} Wörter je Lerntag (${t.learningDaysLeft} Lerntage bis ${formatDate(t.nextClassTestOn)})`;
+    : `Ziel ${t.dailyTarget} ${t.dailyTarget === 1 ? "Wort" : "Wörter"} je Lerntag (${t.learningDaysLeft} ${t.learningDaysLeft === 1 ? "Lerntag" : "Lerntage"} bis ${formatDate(t.nextClassTestOn)})`;
 }
 
 /**
@@ -236,7 +247,7 @@ function SollStand({ childId, faecher, stoff }: { childId: number; faecher: { id
     })));
   }, [childId]);
   const tests = stand.data ?? [];
-  const faecherMitName = faecher.filter((f) => f.id != null && f.name);
+  const faecherMitName = stoffFaecher(faecher, stoff);
   if (tests.length === 0 && faecherMitName.length === 0) return null;
   return (
     <div style={{ marginBottom: 12 }}>
