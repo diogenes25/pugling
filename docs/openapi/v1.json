@@ -42307,6 +42307,16 @@
             ],
             "description": "Binds the position to a class test it prepares (B-1694, see PositionResponse); a daily or weekly duty then\nowes nothing from the test day on. The test must belong to the plan\u0027s child and, where both carry one, to the plan\u0027s\nsubject (\u0060validation_error\u0060). \u0060null\u0060 = no link.",
             "format": "int32"
+          },
+          "towerLevelsPerTest": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "Passed tower-game levels that meet the goal like a passed test (B-852), 0 to 5; \u0060null\u0060 or 0 = off. A level passes\nwhen it is won and its hit rate reaches the threshold. Refused (\u0060validation_error\u0060) together with\n\u0060requireTypedTest\u0060: a level picks words, it types none.",
+            "format": "int32"
           }
         },
         "description": "Creating a position. Empty override fields inherit the exercise\u0027s suggestion (hybrid principle):\nstage/item count then stay \u0060null\u0060 and are resolved from the exercise defaults only when played;\nthe points/bonus fields are prefilled from the exercise\u0027s bonus suggestion."
@@ -56713,6 +56723,16 @@
             ],
             "description": "The learning day from which \u0060currentBuildLevel\u0060 is played while a raise still waits (B-882): a passed test\nraises the level at once, the child plays it from the next day. \u0060null\u0060 = nothing waits, the level plays today.\nSending \u0060currentBuildLevel\u0060 again in an update while this is set plays the level at once.",
             "format": "date"
+          },
+          "towerLevelsPerTest": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Passed tower-game levels that meet the goal like a passed test (B-852); 0 = off.",
+            "format": "int32",
+            "default": 0
           }
         },
         "description": "A position in the study plan: the referenced exercise together with its own goal, points, stage, and Leitner settings."
@@ -64895,6 +64915,16 @@
             "type": "boolean",
             "description": "Removes the link to the class test (B-1694). Ends nothing: a running end set by the link goes with it and the duty runs\non without an end; an end already past stays. Wins over \u0060sourceKlassenarbeitId\u0060 if both arrive together.",
             "default": false
+          },
+          "towerLevelsPerTest": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "As in CreatePositionDto; \u0060null\u0060 = unchanged, 0 switches it off.",
+            "format": "int32"
           }
         },
         "description": "Partial change to the overrides/goals/points. The referenced exercise is immutable\n(progress indices).\n\n**PATCH semantics:** a \u0060null\u0060 means \u0022not specified\u0022 for *every* field \u2013 the previous\nvalue stays. It does **not** mean \u0022reset to default\u0022; that needs an explicit \u0060Clear\u0060 switch, and\nfive fields have one: bool UpdatePositionDto.ClearTimeSlots, bool UpdatePositionDto.ClearStage, bool UpdatePositionDto.ClearItemCount,\nbool UpdatePositionDto.ClearGoalThreshold and bool UpdatePositionDto.ClearSourceKlassenarbeit. The two list fields \u0060BoxIntervalDays\u0060 and \u0060StageSchedule\u0060 take an\n**empty** list as \u0022back to the method default\u0022 instead (like \u0060TimeSlots\u0060). The other fields cannot be\nemptied: they are mandatory or carry \u0022off\u0022 as a value of their own (0)."
