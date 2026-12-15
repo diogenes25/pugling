@@ -81,4 +81,52 @@ public class WiedergutmachungTests(PuglingWebAppFactory factory) : IClassFixture
         Assert.Equal([5, 4], rows.Select(r => r.Points));
         Assert.Equal([true, false], rows.Select(r => r.MadeGoodAt != null));
     }
+
+    /// <summary>
+    /// A plan-task penalty of yesterday (7 coins) gives back 3 once the duty is met; one already marked is not paid again, and a
+    /// mark that lies after today (from another learning day) does not count into today's sum. Red if the task table is not
+    /// read for the mark (the marked row pays again: 6 not 3) or if the sum has no upper day bound (the future mark adds 3).
+    /// </summary>
+    [Fact]
+    public async Task Tagesplan_Strafe_Zahlt_Einmal_Und_Eine_Fremde_Marke_Zaehlt_Nicht()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var childId = await TestApi.IdAsync(await father.PostAsJsonAsync("/api/v1/supervisor/children",
+            new { name = TestApi.UniqueName("Gutmach-Task"), pin = "9547" }));
+        var child = await TestApi.ChildAsync(factory, childId, "9547");
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father);
+        var (planId, positionId) = TestApi.SeedLeitnerPosition(factory, exerciseId, (int)TestStage.FreeText, childId: childId);
+        var todayUrl = $"/api/v1/student/children/{childId}/today";
+        var day = DateOnly.Parse((await child.GetFromJsonAsync<JsonElement>(todayUrl)).GetProperty("day").GetString()!);
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            var plan = new DailyPlan { ChildId = childId, Day = day.AddDays(-1), CreatedAt = DateTime.UtcNow };
+            DailyTask Task(int order) => new() { DailyPlan = plan, ExerciseId = exerciseId, ExerciseTitle = "Aufgabe", Order = order };
+            db.DailyTaskPenalties.Add(new DailyTaskPenalty { DailyTask = Task(1), Points = 7, AppliedAt = DateTime.UtcNow });
+            // Yesterday's penalty already given back (marked): must not pay a second time.
+            db.DailyTaskPenalties.Add(new DailyTaskPenalty
+            {
+                DailyTask = Task(2), Points = 5, AppliedAt = DateTime.UtcNow, MadeGoodAt = DateTime.UtcNow.AddDays(-1),
+            });
+            // A position penalty whose mark lies after today: not part of today's sum.
+            db.PositionGoalPenalties.Add(new PositionGoalPenalty
+            {
+                PlanPositionId = positionId, Cadence = GoalCadence.Daily, PeriodStart = day.AddDays(-5), Day = day.AddDays(-5), Points = 8,
+                MadeGoodAt = DateTime.UtcNow.AddDays(3),
+            });
+            db.SaveChanges();
+        }
+
+        var testsUrl = $"/api/v1/student/study-plans/{planId}/positions/{positionId}/tests";
+        var attemptId = await TestApi.IdWithKeyAsync(await child.PostAsJsonAsync(testsUrl, new { }), "attemptId");
+        await child.PostAsJsonAsync($"{testsUrl}/{attemptId}/submit", new
+        {
+            answers = new[] { new { itemIndex = 0, givenAnswer = "hello" }, new { itemIndex = 1, givenAnswer = "goodbye" } },
+        });
+        var met = await child.GetFromJsonAsync<JsonElement>(todayUrl);
+        Assert.Equal(3, met.GetProperty("madeGoodCoins").GetInt32());
+        Assert.Equal([3], Credits(childId).Select(c => c.Amount));
+    }
 }

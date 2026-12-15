@@ -16,7 +16,7 @@ public class StreakSchutzTests(PuglingWebAppFactory factory) : IClassFixture<Pug
 {
     private static readonly DateOnly Wednesday = new(2026, 12, 2);
 
-    private async Task<(HttpClient Child, int ChildId, int PlanId, int PositionId)> SetupAsync()
+    private async Task<(HttpClient Child, int ChildId, int PlanId, int PositionId, HttpClient Father)> SetupAsync()
     {
         factory.Clock.FreezeAt(new DateTimeOffset(2026, 12, 2, 12, 0, 0, TimeSpan.Zero));
         var father = await TestApi.AdultAsync(factory);
@@ -33,7 +33,7 @@ public class StreakSchutzTests(PuglingWebAppFactory factory) : IClassFixture<Pug
             plan.ActivatedAt = start;
             db.PlanPositions.Single(p => p.Id == positionId).CreatedAt = start.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
         });
-        return (child, childId, planId, positionId);
+        return (child, childId, planId, positionId, father);
     }
 
     private void Write(Action<PuglingDbContext> change)
@@ -59,11 +59,11 @@ public class StreakSchutzTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         ChildId = childId, Amount = amount, Kind = PointKind.ManualGems, Reason = "Test", CreatedAt = DateTime.UtcNow,
     }));
 
-    private async Task<int> StreakAsync(int childId)
+    private async Task<int> StreakAsync(int childId, DateOnly? on = null)
     {
         using var scope = factory.Services.CreateScope();
         var progress = scope.ServiceProvider.GetRequiredService<PositionProgressService>();
-        return await progress.ChildStreakAsync(childId, Wednesday, int.MaxValue, CancellationToken.None);
+        return await progress.ChildStreakAsync(childId, on ?? Wednesday, int.MaxValue, CancellationToken.None);
     }
 
     /// <summary>
@@ -74,7 +74,7 @@ public class StreakSchutzTests(PuglingWebAppFactory factory) : IClassFixture<Pug
     [Fact]
     public async Task Gekaufter_Schutz_Deckt_Den_Verpassten_Tag_Und_Die_Serie_Springt_Darueber()
     {
-        var (child, childId, planId, positionId) = await SetupAsync();
+        var (child, childId, planId, positionId, father) = await SetupAsync();
         PassedTest(planId, positionId, Wednesday.AddDays(-2));
         PassedTest(planId, positionId, Wednesday);
         Assert.Equal(1, await StreakAsync(childId));
@@ -97,6 +97,18 @@ public class StreakSchutzTests(PuglingWebAppFactory factory) : IClassFixture<Pug
 
         await child.GetFromJsonAsync<JsonElement>($"/api/v1/student/children/{childId}/today");
         Assert.Equal(2, await StreakAsync(childId));
+
+        // The father's overview names the covered day from the day after on - and not on the covered day itself.
+        Assert.Equal("2026-12-01", await ShieldDayOnAsync(father, childId, "2026-12-02"));
+        Assert.Null(await ShieldDayOnAsync(father, childId, "2026-12-01"));
+        Assert.Null(await ShieldDayOnAsync(father, childId, "2026-12-09"));
+    }
+
+    private static async Task<string?> ShieldDayOnAsync(HttpClient father, int childId, string date)
+    {
+        var board = await father.GetFromJsonAsync<JsonElement>($"/api/v1/supervisor/children/daily-overview?date={date}");
+        var row = board.GetProperty("children").EnumerateArray().Single(c => c.GetProperty("childId").GetInt32() == childId);
+        return row.GetProperty("shieldCoveredDay").GetString();
     }
 
     /// <summary>
@@ -106,7 +118,7 @@ public class StreakSchutzTests(PuglingWebAppFactory factory) : IClassFixture<Pug
     [Fact]
     public async Task Ohne_Laufende_Serie_Bleibt_Der_Schutz_Bereit()
     {
-        var (child, childId, planId, positionId) = await SetupAsync();
+        var (child, childId, planId, positionId, _) = await SetupAsync();
         PassedTest(planId, positionId, Wednesday);
         Gems(childId, 20);
         await child.PostAsJsonAsync("/api/v1/student/me/streak-shield/purchase", new { });
@@ -125,7 +137,7 @@ public class StreakSchutzTests(PuglingWebAppFactory factory) : IClassFixture<Pug
     [Fact]
     public async Task Kauf_Braucht_Gems_Und_Erlaubt_Nur_Einen_Bereiten()
     {
-        var (child, childId, _, _) = await SetupAsync();
+        var (child, childId, _, _, _) = await SetupAsync();
         var poor = await child.PostAsJsonAsync("/api/v1/student/me/streak-shield/purchase", new { });
         Assert.Equal(HttpStatusCode.BadRequest, poor.StatusCode);
 
@@ -139,5 +151,31 @@ public class StreakSchutzTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         Assert.Equal([-15], await db.ChildPointsEntries.AsNoTracking()
             .Where(e => e.ChildId == childId && e.Kind == PointKind.StreakShieldPurchase).Select(e => e.Amount).ToListAsync());
         Assert.Equal(1, await db.StreakShields.CountAsync(x => x.ChildId == childId));
+    }
+
+    /// <summary>
+    /// A used shield never covers a second day: Tuesday is covered, then Thursday is missed with no new shield - the streak
+    /// of Friday is 1 (Friday only; Thursday stays a break). Red if the consumption picks a used shield again (the day moves
+    /// from Tuesday to Thursday and the count changes).
+    /// </summary>
+    [Fact]
+    public async Task Ein_Verbrauchter_Schutz_Deckt_Keinen_Zweiten_Tag()
+    {
+        var (child, childId, planId, positionId, _) = await SetupAsync();
+        PassedTest(planId, positionId, Wednesday.AddDays(-2));
+        PassedTest(planId, positionId, Wednesday);
+        Gems(childId, 20);
+        await child.PostAsJsonAsync("/api/v1/student/me/streak-shield/purchase", new { });
+        await child.GetFromJsonAsync<JsonElement>($"/api/v1/student/children/{childId}/today");
+        Assert.Equal(2, await StreakAsync(childId));
+
+        var friday = Wednesday.AddDays(2);
+        factory.Clock.FreezeAt(new DateTimeOffset(2026, 12, 4, 12, 0, 0, TimeSpan.Zero));
+        PassedTest(planId, positionId, friday);
+        await child.GetFromJsonAsync<JsonElement>($"/api/v1/student/children/{childId}/today");
+
+        Assert.Equal(1, await StreakAsync(childId, friday));
+        var state = await child.GetFromJsonAsync<JsonElement>("/api/v1/student/me/streak-shield");
+        Assert.Equal("2026-12-01", state.GetProperty("lastCoveredDay").GetString());
     }
 }
