@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/hausaufgaben, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/hausaufgaben, rolle/student]
 aliases: [Aufwärmlauf ohne Münzen]
-status: idee
+status: abgenommen
 prio: P3
 art: Wunsch
 groesse: M
@@ -24,3 +24,14 @@ Anti-Cheat: Antworten nur nach Abgabe zeigen wie sonst; kein Lernstand-Schreiben
 ## Verlauf
 
 - **2026-12-14** — angelegt (Nachtlauf 2/C) als Teil aus B-2302; nicht ausformuliert.
+
+## Entscheidungen
+
+1. **Zustandsloser Lauf statt Lauf-Tabelle.** `POST …/warm-up/{exerciseId}/runs` liefert Karten (`runId` immer 0, alle Münzen 0), `POST …/check` wertet und zeigt die Lösungen. Begründung: ohne Zeile keine Migration, nichts Fortsetzbares, kein Weg zu Münzen oder Leitner. Kosten: `check` ohne Antworten zeigt alle Lösungen – bei einem Aufwärmen ohne Münzen und ohne Lernstand ohne Folge.
+2. **Freigegeben ist genau die `prep`-Übung von morgen** (aus `DayPreviewService`); jede andere → 404. Nur das Kind spielt (Vater 403).
+3. **Form = erste Form des Bonus-Trainings** (Vokabeln als Karteikarte, sonst die geprüfte Stufe); wo die Übung keine geprüfte Form hat, 404.
+
+## Verlauf
+
+- **2026-12-15** — Nachtlauf Runde 4, Spur B ([Protokoll](../pm-sitzung-2026-12-15-b.md)): Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Gebaut: `WarmUpService`/`WarmUpController`, Frontend `SohnBonusRun aufwaermen`, Link in `MorgenKarte`. Tests: `DayPreviewTests` 7/7 grün, Vitest 41/41. Rote Proben: Prep-Prüfung entfernt → 1 von 7 fällt (erwartet ≥1, gemessen 1); Frontend-Modus auf den Bonus-Pfad umgebogen → 1 von 39 fällt (erwartet ≥1, gemessen 1).
+- **2026-12-15** — Rollengang im Browser (eigene Ports 55100/55101, Wegwerf-DB): Kind meldet sich an, Morgen-Karte zeigt „Zum Aufwärmen“ mit Link, Lauf `/sohn/warmup/13`, 42 getippt → „1 / 1 richtig“, Münzen bleiben 0. Gefunden und behoben: Rück-Knopf sagte „Zurück zum Bonus-Training“, Hinweis „keine Münzen *mehr*“ → eigene Texte `dayPreview.warmUpBack/warmUpHint`. **abgenommen**.

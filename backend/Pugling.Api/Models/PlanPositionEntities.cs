@@ -185,6 +185,11 @@ public class PlanPosition
     /// </summary>
     public bool Remediation { get; set; }
     /// <summary>
+    /// The learning day the child sat the one-off placement test of this position (B-587), or <c>null</c> = not yet. Set when the
+    /// test is graded, so a second sitting is refused: the first one shows the solutions, and a retry would use them.
+    /// </summary>
+    public DateOnly? PlacedOn { get; set; }
+    /// <summary>
     /// One-off coins for the last remediation task done (B-636), booked once via <see cref="PositionCompletionBonus"/> and
     /// only on <see cref="GoalCadence.UntilDone"/>. 0 = none.
     /// </summary>

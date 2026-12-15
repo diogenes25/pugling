@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/gamification, bereich/frontend, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/gamification, bereich/frontend, rolle/student]
 aliases: [Learning Dad Wutsequenz, Vortag verfehlt Animation]
-status: in-arbeit
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: ""
@@ -62,3 +62,4 @@ Malusse (Summe + Einträge), `AbbuchungsHinweis` zeigt sie auf der Startseite. B
 - **2026-12-14** — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Gebaut: `AbbuchungsHinweis` zeigt Dad (`xs`) neben der Summe. Vitest `src/sohn`+`src/components` 991/991;
   rote Probe: Schwelle 4→5 rot (1/5), feste Stufe statt `dadReaktion` rot (1/5). **Offen:** Rollengang Sohn im Browser
   (Malus-Kind) und Frontend-Review – darum noch `in-arbeit`, nicht `abgenommen`.
+- **2026-12-15** — Spur B, Runde 4: Rollengang im Browser (eigene Ports 55100/55101, Wegwerf-DB, zwei `GoalPenalty`-Zeilen direkt eingetragen): Startseite zeigt „10 Münzen abgezogen“ mit Dad und „Wofür? (2 Aufgaben)“; „Verstanden“ räumt die Karte weg, sie bleibt nach Neuladen weg (erster Versuch scheiterte am zu frühen Neuladen, nicht am Code). `frontend-reviewer` (lesend): kein 🔴, ein 🟡 – „reduzierte Bewegung → Standbild“ war nicht getestet. Behoben: Fall „zeigt Dad bei reduzierter Bewegung als Standbild, sonst animiert“; rote Probe (`reducedMotion` fest `false`) → 1 von 7 fällt (erwartet ≥1, gemessen 1). 🟢-Hinweise (Selektor `img[alt='']`, Inline-Style) ohne Zählung; Obergrenze der Einträge im Server nicht geprüft. **abgenommen.** Nicht im Browser belegt: welcher Dad-Clip bei zwei Pflichten spielt (nur durch Vitest).

@@ -127,6 +127,76 @@ public class DayPreviewTests(SchoolWebAppFactory host) : IClassFixture<SchoolWeb
             Assert.Equal(JsonValueKind.Null, Lesson(preview, other.Name).GetProperty("prep").ValueKind);
     }
 
+    /// <summary>
+    /// B-3200: the warm-up named by <c>prep</c> is playable by the child - cards, then a check - and pays and books nothing. Red if the
+    /// warm-up runs through the bonus path (coins awarded, a run row), if it grades nothing (correct stays 0 for the right answer), if
+    /// any exercise of the unit may be played (the second one must answer 404), or if the father may play (403).
+    /// </summary>
+    [Fact]
+    public async Task Vorab_Uebung_Laesst_Sich_Spielen_Ohne_Muenzen_Und_Ohne_Buchung()
+    {
+        var (father, childId) = await ChildAsync();
+        var english = await SubjectAsync(father, "Englisch");
+        await EnterAsync(father, childId, english.Id, Tomorrow.DayOfWeek);
+        var (series, unit) = await BookWithSeriesAsync(father, childId, english.Id, "Unit 1");
+        var second = await ExerciseAsync(father, series, unit, "Zweite", 2);
+        var first = await ExerciseAsync(father, series, unit, "Erste", 1);
+        await TestApi.IdAsync(await father.PostAsJsonAsync($"/api/v1/supervisor/children/{childId}/homework",
+            new { text = "E", dueOn = Tomorrow, subjectId = english.Id }));
+        var child = await TestApi.ChildAsync(_host, childId, "1357");
+        var url = $"/api/v1/student/children/{childId}/warm-up";
+
+        var run = await JsonAsync(await child.PostAsync($"{url}/{first}/runs", null));
+        Assert.Equal((0, 1, 0), (run.GetProperty("runId").GetInt32(), run.GetProperty("cards").GetArrayLength(),
+            run.GetProperty("cards")[0].GetProperty("coinsPerHit").GetInt32()));
+        var wrong = await JsonAsync(await child.PostAsJsonAsync($"{url}/{first}/check",
+            new { answers = new[] { new { itemIndex = 0, givenAnswer = "41" } } }));
+        var right = await JsonAsync(await child.PostAsJsonAsync($"{url}/{first}/check",
+            new { answers = new[] { new { itemIndex = 0, givenAnswer = "42" } } }));
+
+        Assert.Equal((0, 1, 0, 0), (wrong.GetProperty("correct").GetInt32(), right.GetProperty("correct").GetInt32(),
+            right.GetProperty("coinsAwarded").GetInt32(), wrong.GetProperty("coinsAwarded").GetInt32()));
+        Assert.Equal(HttpStatusCode.NotFound, (await child.PostAsync($"{url}/{second}/runs", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await father.PostAsync($"{url}/{first}/runs", null)).StatusCode);
+        using var scope = _host.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+        Assert.False(db.ExtraTrainingRuns.Any(r => r.ChildId == childId));
+        Assert.False(db.ChildPointsEntries.Any(e => e.ChildId == childId));
+    }
+
+    /// <summary>
+    /// B-2301: on the school day itself the same warm-up is offered again - <c>today=true</c> reads today's lessons (a stateless reading,
+    /// nothing stored), the default still reads tomorrow's, and the warm-up path plays it. Red if <c>today</c> is ignored (the day-view
+    /// shows tomorrow's empty timetable), if the warm-up only accepts tomorrow's prep (404 on the morning), or if the reading writes a
+    /// run or a coin entry.
+    /// </summary>
+    [Fact]
+    public async Task Am_Schultag_Selbst_Bleibt_Die_Vorab_Uebung_Spielbar()
+    {
+        var (father, childId) = await ChildAsync();
+        var english = await SubjectAsync(father, "Englisch");
+        var today = Tomorrow.AddDays(-1);
+        // Lessons only today: tomorrow's timetable stays empty, so tomorrow's preview cannot be what plays the warm-up.
+        await EnterAsync(father, childId, english.Id, today.DayOfWeek);
+        var (series, unit) = await BookWithSeriesAsync(father, childId, english.Id, "Unit 1");
+        var first = await ExerciseAsync(father, series, unit, "Erste", 1);
+        await TestApi.IdAsync(await father.PostAsJsonAsync($"/api/v1/supervisor/children/{childId}/homework",
+            new { text = "E", dueOn = today, subjectId = english.Id }));
+        var child = await TestApi.ChildAsync(_host, childId, "1357");
+
+        var morning = await JsonAsync(await child.GetAsync($"{Preview(childId)}?today=true"));
+        var evening = await JsonAsync(await child.GetAsync(Preview(childId)));
+        var run = await child.PostAsync($"/api/v1/student/children/{childId}/warm-up/{first}/runs", null);
+
+        Assert.Equal(today, DateOnly.Parse(morning.GetProperty("day").GetString()!));
+        Assert.Equal(first, morning.GetProperty("lessons")[0].GetProperty("prep").GetProperty("exerciseId").GetInt32());
+        Assert.Equal(0, evening.GetProperty("lessons").GetArrayLength());
+        Assert.Equal(HttpStatusCode.OK, run.StatusCode);
+        using var scope = _host.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+        Assert.False(db.ExtraTrainingRuns.Any(r => r.ChildId == childId));
+    }
+
     [Fact]
     public async Task Morgen_Zeigt_Faecher_Mit_Thema_Aus_Der_Schule_Sonst_Aus_Der_Unit()
     {

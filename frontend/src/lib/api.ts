@@ -214,6 +214,7 @@ const GERMAN_PROBLEM_TEXT: Record<string, string> = {
   // B-552: nennt nur die Sperre – welche Stufe getippt prüft, steht in der Feldhilfe.
   typed_test_unreachable: "„Nur getippte Tests zählen“ braucht eine getippte Stufe – auf Selbsteinschätzung wäre die Pflicht nie erreichbar.",
   extra_run_completed: "Diese Bonus-Runde ist schon abgegeben.",
+  placement_unavailable: "Den Einstufungstest gibt es hier nicht mehr oder nicht für diese Übung – du hast ihn schon gemacht oder schon Wörter gelernt.",
   extra_run_stale: "Diese Übung wurde geändert, seit du angefangen hast – fang sie im Bonus-Training neu an.",
   extra_cap_reached: "Dein Bonus-Deckel ist voll – diese Übung würde dir jetzt nur die Lösungen zeigen, ohne Münzen. Darum geht sie gerade nicht.",
   daily_box_none: "Gerade wartet keine Truhe auf dich.",
@@ -1034,6 +1035,11 @@ export const api = {
     http<ExtraRunResponse>(`${V1}/student/children/${childId}/extra-training/${exerciseId}/runs`, "POST"),
   submitExtraRun: (childId: number, runId: number, answers: ExtraAnswer[]) =>
     http<ExtraRunResult>(`${V1}/student/children/${childId}/extra-training/runs/${runId}/submit`, "POST", { answers }),
+  // ---- Sohn: Aufwärmen mit der Vorab-Übung von morgen (B-3200): ohne Münzen, ohne Buchung ----
+  startWarmUp: (childId: number, exerciseId: number) =>
+    http<ExtraRunResponse>(`${V1}/student/children/${childId}/warm-up/${exerciseId}/runs`, "POST"),
+  checkWarmUp: (childId: number, exerciseId: number, answers: ExtraAnswer[]) =>
+    http<ExtraRunResult>(`${V1}/student/children/${childId}/warm-up/${exerciseId}/check`, "POST", { answers }),
   // ---- Sohn: Probeklausur (B-1750) ----
   // Über das Bündel einer Klassenarbeit: Start/Fortsetzen, Antwort auf die Karte am Cursor, Abgabe.
   startProbe: (childId: number, classTestId: number) =>
@@ -1074,7 +1080,8 @@ export const api = {
     http<UpcomingClassTest[]>(`${V1}/student/children/${childId}/class-tests/upcoming`),
   classTestReadiness: (childId: number, classTestId: number) =>
     http<ClassTestReadiness>(`${V1}/student/children/${childId}/class-tests/${classTestId}/readiness`),
-  dayPreview: (childId: number) => http<DayPreview>(`${V1}/student/children/${childId}/day-preview`),
+  dayPreview: (childId: number, today = false) =>
+    http<DayPreview>(`${V1}/student/children/${childId}/day-preview${today ? "?today=true" : ""}`),
 
   // ---- Sohn: Tagestruhe (B-527) ----
   // Verdient beim Abschluss der Tagesziele, gebucht erst hier: der Server öffnet die älteste wartende Truhe.

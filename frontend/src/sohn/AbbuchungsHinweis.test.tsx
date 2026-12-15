@@ -86,4 +86,21 @@ describe("AbbuchungsHinweis", () => {
     await act(async () => {});
     expect((container.querySelector(".abbuchungs-kopf img") as HTMLImageElement).getAttribute("src")).toContain("starts_fight");
   });
+  // B-773 (Review): bei „Bewegung reduzieren“ steht Dad still. Rot, wenn die Karte die Animation trotzdem lädt (dann endet das
+  // Bild nicht auf `_still.png`); der Gegenfall hält fest, dass ohne die Einstellung die Animation läuft – sonst bliebe der erste Fall
+  // auch grün, wenn Dad immer stillstünde.
+  it("zeigt Dad bei reduzierter Bewegung als Standbild, sonst animiert", async () => {
+    vi.spyOn(api, "myPenaltyNotice").mockResolvedValue(ZWEI);
+    const quelle = async (reduziert: boolean) => {
+      vi.stubGlobal("matchMedia", (query: string) => ({ matches: reduziert && query.includes("reduce"), addEventListener() {}, removeEventListener() {} }));
+      const { container, unmount } = render(<AbbuchungsHinweis childId={3} />);
+      await act(async () => {});
+      const src = (container.querySelector("img[alt='']") as HTMLImageElement).getAttribute("src")!;
+      unmount();
+      return src;
+    };
+    expect(await quelle(true)).toContain("_still.png");
+    expect(await quelle(false)).not.toContain("_still.png");
+    vi.unstubAllGlobals();
+  });
 });
