@@ -80,7 +80,13 @@ describe("Klassen", () => {
     const erledigung = vi.spyOn(api, "assignmentCompletions").mockResolvedValue([
       { alias: "Theo", status: "overdue", positions: 3, passed: 1, completedAt: null },
     ]);
-    render(<AuthProvider><VaterKlassen /></AuthProvider>);
+    const { container } = render(<AuthProvider><VaterKlassen /></AuthProvider>);
+    // Die Aufträge laden erst beim Aufklappen (B-1761 ii): ohne Aufklappen kein Abruf.
+    await screen.findByText("8b Latein");
+    expect(api.classAssignments).not.toHaveBeenCalled();
+    const details = container.querySelector("details")!;
+    details.open = true;
+    fireEvent(details, new Event("toggle"));
     fireEvent.click(await screen.findByRole("button", { name: "Erledigung zu Unit 1 zeigen" }));
     expect(await screen.findByText("Frist verpasst")).toBeTruthy();
     expect(screen.getByText("Theo")).toBeTruthy();

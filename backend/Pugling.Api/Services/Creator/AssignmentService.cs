@@ -15,7 +15,7 @@ public class AssignmentService(PuglingDbContext db, LearningDay learningDay, Tim
 
     /// <summary>
     /// Materialises <paramref name="assignment"/> for the members (all of the class, or just <paramref name="onlyChildId"/>).
-    /// A child that already holds positions of the assignment, or has no running plan in the subject, is skipped. Saves itself.
+    /// A child that already holds positions of the assignment, or has no active plan in the subject (one that starts later gets its positions now and plays them from its start), is skipped. Saves itself.
     /// </summary>
     public async Task<int> MaterializeAsync(TeacherAssignment assignment, int? onlyChildId, CancellationToken ct)
     {
@@ -26,7 +26,7 @@ public class AssignmentService(PuglingDbContext db, LearningDay learningDay, Tim
         foreach (var childId in childIds)
         {
             if (await db.AssignmentPositions.AnyAsync(p => p.AssignmentId == assignment.Id && p.ChildId == childId, ct)) continue;
-            // The plan the father steers in this subject: running (B-539 allows one active plan per subject).
+            // The plan the father steers in this subject: active and not ended (B-539 allows one active plan per subject).
             var plan = await db.StudyPlans.Where(p => p.ChildId == childId && p.Active && p.SubjectId == assignment.SubjectId
                     && (p.EndDate == null || p.EndDate >= today))
                 .OrderByDescending(p => p.Id).FirstOrDefaultAsync(ct);

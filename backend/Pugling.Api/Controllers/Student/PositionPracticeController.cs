@@ -226,11 +226,11 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
     private static bool IsSelfClaimRung(IExerciseType type, int dayStage, int stage) =>
         stage != dayStage && !type.IsTypedStage(stage) && !type.IsDisplayOnlyStage(stage) && !type.IsLearnCardStage(stage);
 
-    /// <summary>The position's point settings for <see cref="ScoringService"/>; the label names plan and exercise in the ledger.</summary>
     /// <summary>Is this position a teacher assignment (B-1761)? Those pay no points of any kind.</summary>
     private Task<bool> IsAssignmentPositionAsync(int positionId, CancellationToken ct) =>
         db.AssignmentPositions.AsNoTracking().AnyAsync(a => a.PlanPositionId == positionId, ct);
 
+    /// <summary>The position's point settings for <see cref="ScoringService"/>; the label names plan and exercise in the ledger.</summary>
     private static ScoringService.ScoreConfig ScoreConfigOf(StudyPlan plan, PlanPosition pos, DateOnly day) =>
         new($"{plan.Title} · {PositionPlayService.PlayedExercise(pos, day)!.Title}", pos.NewContentPoints, pos.ComboThreshold, pos.ComboBonusPoints,
             pos.SpeedThresholdSeconds, pos.SpeedBonusPoints, pos.TimeSlots);

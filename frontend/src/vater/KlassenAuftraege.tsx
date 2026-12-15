@@ -54,14 +54,14 @@ function NeuerAuftrag({ klasse, onCreated }: { klasse: SchulKlasse; onCreated: (
         <span>Lehrwerk <Pflicht /></span>
         <select value={seriesId} disabled={!subjectId} onChange={(e) => { setSeriesId(e.target.value); setUnitId(""); }}>
           <option value="">– wählen –</option>
-          {(reihen.data ?? []).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+          {(reihen.stale ? [] : reihen.data ?? []).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
         </select>
       </label>
       <label className="field">
         <span>Unit <Pflicht /></span>
         <select value={unitId} disabled={!seriesId} onChange={(e) => setUnitId(e.target.value)}>
           <option value="">– wählen –</option>
-          {(units.data ?? []).map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}
+          {(units.stale ? [] : units.data ?? []).map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}
         </select>
       </label>
       <label className="field">
@@ -124,13 +124,22 @@ function AuftragZeile({ klasse, auftrag, onChanged }: { klasse: SchulKlasse; auf
   );
 }
 
-/** Aufträge einer Klasse (B-1761 ii): zugeklappt, damit die Klassenkarte nur ein Speichern trägt. */
+/** Aufträge einer Klasse (B-1761 ii): zugeklappt, damit die Klassenkarte nur ein Speichern trägt – und erst beim Aufklappen geladen. */
 export function KlassenAuftraege({ klasse }: { klasse: SchulKlasse }) {
+  const [offen, setOffen] = useState(false);
+  return (
+    <details onToggle={(e) => setOffen(e.currentTarget.open)}>
+      <summary>Aufträge</summary>
+      {offen && <AuftraegeInhalt klasse={klasse} />}
+    </details>
+  );
+}
+
+function AuftraegeInhalt({ klasse }: { klasse: SchulKlasse }) {
   const liste = useAsync<LehrerAuftrag[]>(() => api.classAssignments(klasse.id), [klasse.id]);
   const ausfall = <LadenOderAusfall abfrage={liste} was="Die Aufträge" />;
   return (
-    <details>
-      <summary>Aufträge</summary>
+    <>
       {ausfall}
       {inhaltBereit(liste) && ((liste.data ?? []).length === 0 ? <p className="muted">Noch kein Auftrag erteilt.</p> : (
         <ul className="plain">
@@ -138,6 +147,6 @@ export function KlassenAuftraege({ klasse }: { klasse: SchulKlasse }) {
         </ul>
       ))}
       <NeuerAuftrag klasse={klasse} onCreated={liste.reload} />
-    </details>
+    </>
   );
 }

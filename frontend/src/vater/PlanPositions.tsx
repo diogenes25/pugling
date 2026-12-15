@@ -1101,10 +1101,10 @@ function AddPosition({ planId, onAdded, vorbereitung }: { planId: number; onAdde
 }
 
 /** Eine Positionszeile mit Inline-Bearbeiten (Ziel/Punkte/Leitner) und Entfernen (409-bewusst). */
-/** Das Kennzeichen „vom Lehrer“ (B-1762): Klasse und Frist des Auftrags, aus dem die Position stammt. */
+/** Das Kennzeichen „von der Schule“ (B-1762): Klasse und Frist des Auftrags, aus dem die Position stammt. */
 export function AuftragsMarke({ marke }: { marke: PlanAuftragsMarke }) {
-  return <span className="pill" style={{ marginLeft: 8 }} title="Diese Position stammt aus dem Auftrag einer Lehrerin und zahlt keine Münzen.">
-    vom Lehrer: {marke.className} · bis {formatDate(marke.dueDate)}
+  return <span className="pill" style={{ marginLeft: 8 }} title="Diese Position stammt aus einem Schulauftrag und zahlt keine Münzen.">
+    von der Schule: {marke.className} · bis {formatDate(marke.dueDate)}
   </span>;
 }
 
