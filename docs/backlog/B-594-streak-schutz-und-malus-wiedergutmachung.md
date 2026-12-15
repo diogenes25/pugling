@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/gamification, bereich/punkte, rolle/student, rolle/supervisor]
+tags: [typ/story, status/in-arbeit, bereich/gamification, bereich/punkte, rolle/student, rolle/supervisor]
 aliases: [Streak-Schutz, Malus wiedergutmachen, Nachholen]
-status: geschaetzt
+status: in-arbeit
 prio: P3
 art: Wunsch
 groesse: M
@@ -61,3 +61,5 @@ Etappe A: **Größe M**, `wo: beides`, Migration ja (`MadeGoodAt` auf `PositionG
 
 - **2026-11-16** — angelegt aus dem Marktvergleich Belohnungs-Apps (Quick-Win 3).
 - **2026-12-15** (Nachtlauf Runde 4/D) — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Am Code nachgeprüft (Serie ist berechnet, Rücknahme besteht nur ganz über B-768), `idee` → `geschaetzt`: Entscheidungen 1–6, Etappe A Größe M, Etappe B Größe L.
+- **2026-12-15** (Nachtlauf Runde 4/D) — Etappe A gebaut (Commit `b2d958c2`, Migration `PenaltyMadeGood`: `MadeGoodAt` auf `PositionGoalPenalties` und `DailyTaskPenalties`): `PositionProgressService.MakeGoodAsync`, ausgelöst im `GET student/children/{id}/today`, `TodayResponse.MadeGoodCoins`, Zeile in der Karte „Münzen heute“. Rote Probe: halbe Strafe → ganze Strafe: erwartet 2, gemessen 5. `WiedergutmachungTests` grün (ein erster Lauf riss an meinem Test: zwei Strafen am selben Tag verletzen den Eindeutigkeitsindex, Test korrigiert). Entscheidung 6 verengt: der Vater sieht die Gutschrift im Konto-Journal (Text „Wiedergutmachung …“); eine eigene Zeile in der Tagesübersicht fehlt noch. **Offen:** Etappe B (Streak-Schutz), Vater-Zeile, Migration nicht an einer Kopie der echten DB geprobt (nur die Wegwerf-DB des E2E-Laufs hat die Kette samt neuer Glieder angewandt), kein Rollengang im Browser für die Gutschrift-Zeile.
+

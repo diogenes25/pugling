@@ -1,13 +1,13 @@
 ---
-tags: [typ/story, status/gegrillt, bereich/gamification, bereich/frontend, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/gamification, bereich/frontend, rolle/student]
 aliases: [Münz-Tagessumme, „+1“ bündeln]
-status: gegrillt
+status: abgenommen
 prio: P2
 art: Wunsch
-groesse: ""
-wo: ""
-migration: ""
-vertragsbruch: ""
+groesse: M
+wo: beides
+migration: nein
+vertragsbruch: nein
 quelle: B-780
 grund: ""
 ersetzt_durch: []
@@ -42,3 +42,5 @@ Entscheidet wie der Vater (Autonomer Modus), nach Empfehlung des Agenten:
 
 ## Verlauf
 - **2026-12-14** (Nachtlauf 3/a) — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Entscheidungen 1–5, Status `gegrillt` (am Code: die Sohn-Antwort `today` trägt noch kein `coinsToday`, `bonus.coinsToday` zeigt nur den Bonus-Deckel). Nicht gebaut: Sohn-Web wird von anderen Spuren dieser Runde geändert.
+- **2026-12-15** (Nachtlauf Runde 4/D) — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Entscheidungen 1–4 gelten; 5 erledigt: gebaut nach dem Merge der Vorrunde). Am Code nachgeprüft: `TodayResponse` trug kein `coinsToday`. Gebaut (Commit `b2d958c2`): `TodayResponse.CoinsToday` und `LootSummary.CoinsToday` (beide aus `WalletService.EarnedCoinsByDayAsync`, dieselbe Zahl wie die Vaterliste), Karte „Münzen heute“ auf der Sohn-Startseite, Zeile „Heute insgesamt“ im Beute-Bild, Beträge unter 3 Münzen (`KLEINBETRAG`) erscheinen nicht mehr je Antwort (Blatt und Toast). Belegt: `MuenzenTagessummeTests` (7 erwartet; Vaterliste gleich) und `BeuteTests` grün (14 von 14 mit Vertragstests), Vitest `src/sohn` 825 von 825 grün vor dem Bündeln-Nachtrag, danach die betroffenen Dateien grün; Rollengang als E2E `tagessumme-karte.spec.ts` (eigene Ports 55300/55301, grün, 2 von 2 mit `beute.spec.ts`; ein erster Lauf riss an einer Wettlaufstelle der Klick-Schleife unter Last). Rote Proben: Spezifikationen nennen die Änderung je Fall; für die Summe: ohne Tagesschnitt 27 statt 7, ohne Art-Filter 24 statt 7 (im Test beschrieben, nicht einzeln gefahren).
+
