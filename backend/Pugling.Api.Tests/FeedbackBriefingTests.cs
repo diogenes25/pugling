@@ -113,6 +113,30 @@ public class FeedbackBriefingTests(PuglingWebAppFactory factory) : IClassFixture
     }
 
     /// <summary>
+    /// B-1151: a card a child reported as wrongly translated is not drawn into the next exercise's word slice - the briefing
+    /// names it as "do not reuse", so the builder must not also hand it over as a required word. The child who reported it
+    /// and a run without any report differ: the unreported run still carries the word. Red if the builder slices the pool
+    /// before the reports are read (the word returns in <c>WordPairs</c>).
+    /// </summary>
+    [Fact]
+    public async Task Eine_gemeldete_Fehluebersetzung_kommt_nicht_in_die_Wortscheibe()
+    {
+        var unit = await UnitAsync("Scheibe");
+        var withReport = await ChildAsync(unit.ExerciseId);
+        await ReportAsync(withReport.Child, withReport.FeedbackUrl, 1, "WrongTranslation");
+        var request = Request(unit, null) with { TypeKey = "Vocabulary", ItemCount = 2 };
+
+        var briefing = await Builder.BuildAsync(request with { ChildId = withReport.ChildId });
+
+        Assert.DoesNotContain(briefing.WordPairs, p => p.Word == "goodbye" || p.Word == "tschüss");
+        Assert.Contains(briefing.WordPairs, p => p.Word == "hello");
+        // Control: another unit whose card nobody reported still hands over both words.
+        var clean = await UnitAsync("Scheibe-ohne");
+        var unreported = await Builder.BuildAsync(Request(clean, null) with { TypeKey = "Vocabulary", ItemCount = 2 });
+        Assert.Contains(unreported.WordPairs, p => p.Word == "goodbye" || p.Word == "tschüss");
+    }
+
+    /// <summary>
     /// AK 3: a report marked done still counts - it is experience, not open work. Red if only open reports are read.
     /// </summary>
     [Fact]

@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/agent, rolle/creator]
+tags: [typ/story, status/abgenommen, bereich/agent, rolle/creator]
 aliases: [Gemeldete Fehlübersetzung aus der Scheibe]
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Wunsch
 groesse: ""
@@ -34,3 +34,4 @@ Urteil des Vaters geschehen darf (B-623 E3: keine automatische Reparatur). Aus d
 ## Verlauf
 
 - **2026-12-15** — Spur B, Runde 4: Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Gebaut: `WithoutReported` + Aufruf im `BriefingBuilder` vor der Scheibe. Test `Eine_als_falsch_uebersetzt_gemeldete_Karte_faellt_aus_der_Scheibe`, `CreatorAgentTests` 195/195. Rote Probe (Reason-Filter entfernt): 1 von 2 fällt (erwartet ≥1, gemessen 1). **Lücke:** der Einbau im `BriefingBuilder` selbst (Feedback vor der Scheibe laden) ist nur durch die Suite, nicht durch einen eigenen Fall belegt → bleibt `in-arbeit`.
+- **2026-12-15** — Lücke geschlossen: `FeedbackBriefingTests.Eine_gemeldete_Fehluebersetzung_kommt_nicht_in_die_Wortscheibe` (echter Builder gegen die Test-API: ein Kind meldet „goodbye = tschüss“, `WordPairs` trägt das Wort nicht mehr, die Kontrolleinheit ohne Meldung schon). Rote Probe (`slicePool = pool`) → 1 von 14 fällt (erwartet ≥1, gemessen 1). Ein Konsolen-Agent hat keine Oberfläche, ein Rollengang im Browser entfällt. **abgenommen.**
