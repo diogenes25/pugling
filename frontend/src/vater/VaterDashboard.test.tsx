@@ -495,7 +495,7 @@ describe("Wiedergutmachung und Streak-Schutz (B-594)", () => {
 describe("Stand zum Soll im Heute-Blick (B-3101)", () => {
   const kind = (childId: number, name: string) => ({
     childId, name, activePlans: 1, goalsTotal: 1, goalsMet: 0, coinsToday: 0, dutyDone: false, practiced: false, answersToday: 0,
-    dailyGoalsTotal: 1, dailyGoalsMet: 0, weeklyGoalsTotal: 0, weeklyGoalsMet: 0,
+    dailyGoalsTotal: 1, dailyGoalsMet: 0, weeklyGoalsTotal: 0, weeklyGoalsMet: 0, madeGoodCoins: 0,
   });
 
   it("zeigt je Kind seinen eigenen Stand und ohne Stoff „kein Soll bekannt“", async () => {
