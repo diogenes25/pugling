@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/gegrillt, bereich/auswertung, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/auswertung, rolle/supervisor]
 aliases: [Tagesziel Tempo]
-status: gegrillt
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: S
@@ -35,3 +35,6 @@ Das Tempo „Wörter je Lerntag“ steht gegen ein **Tagesziel** = Rest-Soll ÷ 
 
 - **2026-12-14** — Nachtlauf 2/B ([Protokoll](../pm-sitzung-2026-12-14-b2.md)): aus [B-1553](B-1553-soll-stand-aus-hausaufgaben-und-unterrichtsstoff.md) geteilt und gegrillt, Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Nicht gebaut: zu groß für diese Nacht, die Teile bauen aufeinander auf (B-3100 → B-3101 → B-3102).
 - **2026-12-14** — Nachtlauf 3/B: nicht begonnen; baut auf B-3101.
+- **2026-12-15** — Nachtlauf 2026-12-15 Spur A: Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Gebaut im selben `target-status` wie B-3101 (additive Felder `nextClassTestOn`, `learningDaysLeft`, `dailyTarget`): Rest = Soll − sicher, geteilt durch die Pflichttage (`ChildDutyDays.IsDutyDay`: Pausen und freier Sonntag zählen nicht) von heute bis **vor** dem Tag der nächsten geplanten Klassenarbeit des Fachs, aufgerundet; ohne Klassenarbeit kein Ziel. Entscheidung (neu): der Tag der Arbeit selbst zählt nicht als Lerntag; heute zählt. Test `Tagesziel_teilt_den_Rest_durch_Lerntage_bis_zur_Klassenarbeit` (3 Kalendertage, 1 Pause → 2 Lerntage → Ziel 3; Kalendertage gäben 2). Oberfläche: Zeile in „Stand zum Soll je Fach“ und unter dem Tempo im Profil. 65 von 65 grün (Lauf mit Wächtern), Frontend 836 grün.
+
+- 2026-12-15 Rollengang (Browser, Wegwerf-DB, Port 55000/55001): Auswertung zeigt ‚Ziel 1 Wort je Lerntag (5 Lerntage bis 20.12.2026)‘; Einzahl-Fehler und leeres Profil im Rollengang gefunden und behoben (91b7eef1). Abgenommen. Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten.

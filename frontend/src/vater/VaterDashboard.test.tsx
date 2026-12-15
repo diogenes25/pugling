@@ -61,6 +61,7 @@ beforeEach(() => {
   vi.spyOn(api, "childrenGlance").mockResolvedValue(blick);
   vi.spyOn(api, "childrenOverview").mockResolvedValue({ children: [] } as unknown as ChildrenOverview);
   vi.spyOn(api, "listFeedback").mockResolvedValue([]);
+  vi.spyOn(api, "childTargetStatus").mockResolvedValue([]);
 });
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); localStorage.removeItem("pugling.session"); });
 
@@ -484,5 +485,31 @@ describe("Wiedergutmachung und Streak-Schutz (B-594)", () => {
   it("schweigt ohne beides", async () => {
     const kind = await lies({});
     expect(within(kind).queryByTestId("vater-schutz-zeile")).toBeNull();
+  });
+});
+
+/**
+ * B-3101 Entscheidung 3: der Heute-Blick nennt je Kind „x von y Wörtern sicher“ gegen den bestätigten Stoff, ohne Stoff „kein Soll
+ * bekannt“. Rot, wenn die Zeile fehlt, eine Prozentzahl ohne Nenner nennt oder ein Kind die Zeile des anderen zeigt.
+ */
+describe("Stand zum Soll im Heute-Blick (B-3101)", () => {
+  const kind = (childId: number, name: string) => ({
+    childId, name, activePlans: 1, goalsTotal: 1, goalsMet: 0, coinsToday: 0, dutyDone: false, practiced: false, answersToday: 0,
+    dailyGoalsTotal: 1, dailyGoalsMet: 0, weeklyGoalsTotal: 0, weeklyGoalsMet: 0,
+  });
+
+  it("zeigt je Kind seinen eigenen Stand und ohne Stoff „kein Soll bekannt“", async () => {
+    vi.spyOn(api, "allActivations").mockResolvedValue({ items: [], total: 0 });
+    vi.spyOn(api, "childrenDaily").mockResolvedValue({ date: "2026-11-20", children: [kind(5, "Mit Stoff"), kind(6, "Ohne Stoff")] } as unknown as ChildrenDashboard);
+    vi.spyOn(api, "childrenGlance").mockResolvedValue({ date: "2026-11-20", children: [] } as unknown as ChildrenGlance);
+    vi.spyOn(api, "childTargetStatus").mockImplementation(async (id: number) => id === 5
+      ? [{ subjectId: 1, subjectName: "Englisch", totalWords: 100, secureWords: 31, weakBelowPercent: 50 }] : []);
+    await zeige();
+
+    const [mit, ohne] = within(screen.getByRole("list", { name: "Kinder heute" })).getAllByRole("listitem");
+    expect(mit.textContent).toContain("Englisch: 31 von 100 Wörtern sicher");
+    expect(mit.textContent).not.toContain("kein Soll bekannt");
+    expect(ohne.textContent).toContain("kein Soll bekannt");
+    expect(ohne.textContent).not.toContain("31 von 100");
   });
 });

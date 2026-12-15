@@ -69,7 +69,7 @@ export function fachStand(positions: readonly PositionStatus[]): FachStand {
  */
 
 /** Die Eintragsarten, die die Startseite kennt. Der Vertrag hält `kind` offen: eine neue Art kommt ohne Vertragsbruch. */
-export const QUEUE_ARTEN = ["duty", "cards", "mission", "objective", "bonus"] as const;
+export const QUEUE_ARTEN = ["duty", "cards", "mission", "objective", "bonus", "prep"] as const;
 export type QueueArt = (typeof QUEUE_ARTEN)[number];
 
 const istBekannt = (kind: string): kind is QueueArt => (QUEUE_ARTEN as readonly string[]).includes(kind);

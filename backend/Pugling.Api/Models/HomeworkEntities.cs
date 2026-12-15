@@ -115,3 +115,25 @@ public class HomeworkPenalty
 
     public DateTime AppliedAt { get; set; }
 }
+
+/// <summary>
+/// The warm-up the day preview named for a day (B-2301): remembered when the child opens tomorrow's preview, so the queue of that
+/// day can offer it. Not a duty and no penalty - the queue reads it only while the homework is still open. The unique key makes
+/// opening the preview twice idempotent.
+/// </summary>
+public class PrepReminder
+{
+    public int Id { get; set; }
+
+    public int ChildId { get; set; }
+    public Child? Child { get; set; }
+
+    /// <summary>The learning day the warm-up is meant for (the day after the preview was opened).</summary>
+    public DateOnly Day { get; set; }
+
+    public int ExerciseId { get; set; }
+    public Exercise? Exercise { get; set; }
+
+    public int HomeworkId { get; set; }
+    public Homework? Homework { get; set; }
+}

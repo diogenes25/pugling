@@ -27,6 +27,8 @@ public class ChildQueueService(PuglingDbContext db, PositionProgressService prog
         public const string Objective = "objective";
         /// <summary>The planner's one optional bonus round (B-1205): free, never charged, only once every duty of the day is done.</summary>
         public const string Bonus = "bonus";
+        /// <summary>The warm-up for a lesson whose homework is still open (B-2301): free, no duty, stateless to play.</summary>
+        public const string Prep = "prep";
     }
 
     private enum Group { Today, ThisWeek, Overdue }
@@ -80,6 +82,23 @@ public class ChildQueueService(PuglingDbContext db, PositionProgressService prog
             if (bonus is not null && s is not null && !played && entries.All(e => e.Entry.PositionId != s.PositionId))
                 entries.Add((Group.Today, new QueueEntry(Kinds.Bonus, bonus.BonusExerciseTitle ?? s.ExerciseTitle, s.SubjectName, day, false, 0, 0,
                     GoalCadence.None, s.PositionId, s.PlanId, Reason: bonus.BonusReason)));
+        }
+
+        // B-2301: the warm-up the child's preview of yesterday named for today - only under the enforced planner (like the bonus),
+        // and only while the homework is still open: a handed-in one takes it off the queue when read.
+        var enforced = await db.DailyPlans.AsNoTracking()
+            .AnyAsync(p => p.ChildId == childId && p.Day == day && p.Mode == PlannerMode.Enforced, ct);
+        if (enforced)
+        {
+            var preps = await db.PrepReminders.AsNoTracking()
+                .Where(r => r.ChildId == childId && r.Day == day
+                    && (r.Homework!.Status == HomeworkStatus.Open || r.Homework.Status == HomeworkStatus.Rework))
+                .OrderBy(r => r.Id)
+                .Select(r => new { r.ExerciseId, r.Exercise!.Title, SubjectName = r.Homework!.Subject != null ? r.Homework.Subject.Name : "" })
+                .ToListAsync(ct);
+            foreach (var r in preps)
+                entries.Add((Group.Today, new QueueEntry(Kinds.Prep, r.Title, r.SubjectName, day, false, 0, 0, GoalCadence.None,
+                    ExerciseId: r.ExerciseId)));
         }
 
         var (missions, _) = await gamification.MissionStatusesAsync(childId, day, 0, int.MaxValue, ct);

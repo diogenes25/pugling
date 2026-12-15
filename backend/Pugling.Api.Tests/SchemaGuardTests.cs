@@ -270,6 +270,9 @@ public class SchemaGuardTests
             // B-761: the photo rows go with the hand-in; the files are removed by HomeworkService, never by the cascade.
             ["HomeworkPhoto.SubmissionId"] = DeleteBehavior.Cascade, // -> HomeworkSubmission
             ["HomeworkPenalty.HomeworkId"] = DeleteBehavior.Cascade, // -> Homework (the ledger entry stays)
+            ["PrepReminder.ChildId"] = DeleteBehavior.Cascade, // -> Child (B-2301)
+            ["PrepReminder.ExerciseId"] = DeleteBehavior.Cascade, // -> Exercise
+            ["PrepReminder.HomeworkId"] = DeleteBehavior.Cascade, // -> Homework
             ["HomeworkSubmission.HomeworkId"] = DeleteBehavior.Cascade, // -> Homework
             ["ExerciseGrant.CreatorId"] = DeleteBehavior.Cascade, // -> Adult
             ["ExerciseGrant.ExerciseId"] = DeleteBehavior.Cascade, // -> Exercise

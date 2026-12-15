@@ -158,6 +158,7 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
     public DbSet<HomeworkSubmission> HomeworkSubmissions => Set<HomeworkSubmission>();
     public DbSet<HomeworkPhoto> HomeworkPhotos => Set<HomeworkPhoto>();
     public DbSet<HomeworkPenalty> HomeworkPenalties => Set<HomeworkPenalty>();
+    public DbSet<PrepReminder> PrepReminders => Set<PrepReminder>();
     public DbSet<SchoolAccount> SchoolAccounts => Set<SchoolAccount>();
     public DbSet<SchoolHomeworkImport> SchoolHomeworkImports => Set<SchoolHomeworkImport>();
     public DbSet<SchoolHomeworkCheck> SchoolHomeworkChecks => Set<SchoolHomeworkCheck>();
@@ -1409,6 +1410,15 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
         {
             e.HasOne(p => p.Homework).WithMany().HasForeignKey(p => p.HomeworkId).OnDelete(DeleteBehavior.Cascade);
             e.HasIndex(p => p.HomeworkId).IsUnique();
+        });
+
+        // The remembered warm-up of a day (B-2301): gone with the child, the exercise or the homework; one per child, day and exercise.
+        modelBuilder.Entity<PrepReminder>(e =>
+        {
+            e.HasOne(r => r.Child).WithMany().HasForeignKey(r => r.ChildId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(r => r.Exercise).WithMany().HasForeignKey(r => r.ExerciseId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(r => r.Homework).WithMany().HasForeignKey(r => r.HomeworkId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(r => new { r.ChildId, r.Day, r.ExerciseId }).IsUnique();
         });
 
         // A child's WebUntis access (B-654): one row per child, keyed by it, gone with it.

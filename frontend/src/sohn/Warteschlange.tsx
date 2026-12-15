@@ -7,7 +7,7 @@ import { hauptweg, spielPfad } from "./pfad";
 import { arcadeDatum } from "../lib/datum";
 import { bekannteEintraege, queueFrist, type QueueArt, type QueueFrist, type QueueGruppe } from "./tagessicht";
 
-const ICON: Record<QueueArt, string> = { duty: "🎯", cards: "🃏", mission: "🚀", objective: "🏁", bonus: "🎁" };
+const ICON: Record<QueueArt, string> = { duty: "🎯", cards: "🃏", mission: "🚀", objective: "🏁", bonus: "🎁", prep: "🔥" };
 
 /**
  * Die Warteschlange der Startseite (B-220): was heute, diese Woche und schon überfällig ist, je Gruppe in der Reihenfolge des
@@ -53,7 +53,7 @@ export function Warteschlange({ queue, positions }: { queue: QueueResponse; posi
             </h3>
             <ul id={listeId} className="queue-liste" hidden={!offen[g.key]}>
               {offen[g.key] && g.eintraege.map((e, i) => (
-                <li key={`${e.kind}-${e.positionId ?? e.missionId ?? e.objectiveId ?? i}`}>
+                <li key={`${e.kind}-${e.positionId ?? e.missionId ?? e.objectiveId ?? e.exerciseId ?? i}`}>
                   <Eintrag eintrag={e} gruppe={g.key} day={queue.day}
                     pos={e.positionId != null ? positions.find((p) => p.positionId === e.positionId) : undefined} />
                 </li>
@@ -142,7 +142,8 @@ function Eintrag({ eintrag: e, gruppe, day, pos }: {
     : e.kind === "duty" && e.count > 0 ? t("queue.dutyCards", { count: e.count })
     : e.kind === "mission" && e.count > 0 ? t("queue.missionLeft", { count: e.count }) : null;
   // B-1205: die Bonusrunde trägt den Grund des Planers; eine Pflicht und alles andere kennen keinen.
-  const details = [e.subjectName || null, menge, e.cardsOverdue ? t("queue.cardsLate") : null, frist, e.reason || null]
+  const details = [e.subjectName || null, menge, e.cardsOverdue ? t("queue.cardsLate") : null, frist, e.reason || null,
+    e.kind === "prep" ? t("queue.prepHint") : null]
     .filter(Boolean).join(" · ");
   // Kür sieht nicht aus wie Pflicht (Entscheidung 6): ohne Preis steht „freiwillig“ daneben – an allem ohne Pflicht und an
   // jeder Kartenzeile, denn die gibt es nur, wo keine Pflicht mehr offen ist (B-1414).
@@ -162,6 +163,15 @@ function Eintrag({ eintrag: e, gruppe, day, pos }: {
     </>
   );
 
+  // B-2301: das Aufwärmen führt in den zustandslosen Lauf ohne Münzen – kein Knoten, keine Pflicht.
+  if (e.kind === "prep" && e.exerciseId != null) {
+    return (
+      <Link to={`/sohn/warmup/${e.exerciseId}`} className="queue-eintrag"
+        aria-label={[e.title, details, freiwillig].filter(Boolean).join(", ")}>
+        {inhalt}
+      </Link>
+    );
+  }
   // Wie ein Knoten auf dem Pfad (B-606): erst den Plan der Position merken, dann in ihren Weg.
   if (pos) {
     return (

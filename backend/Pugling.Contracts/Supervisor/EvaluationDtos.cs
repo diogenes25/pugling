@@ -97,3 +97,20 @@ public record ErrorKindCount(string Kind, int Count);
 public record ProblemWordResponse(
     int VocabularyId, int? SubjectId, string SubjectName, string Front, string Back, int WrongAnswers, int CorrectAnswers,
     IReadOnlyDictionary<string, int> ErrorKinds, string? LastWrongAnswer, DateTime LastWrongAt, int Box, int MasteryPercent);
+
+/// <summary>
+/// How far a child stands against the stuff taught so far in one vocabulary subject (B-3101): "<paramref name="SecureWords"/> of
+/// <paramref name="TotalWords"/>". The stuff is the union of the supervisor-confirmed assignments of the subject's homework
+/// (B-3100); a class test is no upper bound. Only subjects with a confirmed assignment appear - a subject without one has no
+/// target ("no target known"), never 0 % or 100 %.
+/// </summary>
+/// <param name="SubjectId">The subject.</param>
+/// <param name="SubjectName">Its name.</param>
+/// <param name="TotalWords">Distinct words of the confirmed stuff; always above 0 in a listed subject.</param>
+/// <param name="SecureWords">Of those, the words whose mastery reaches the threshold of the class-test readiness (not weak).</param>
+/// <param name="WeakBelowPercent">That threshold in percent; a word is secure from this mastery on.</param>
+/// <param name="NextClassTestOn">Day of the subject's next planned class test (B-3102); <c>null</c> = none planned, then there is no daily target.</param>
+/// <param name="LearningDaysLeft">Learning days from today up to the day before that test, pauses and a free Sunday left out (the child's duty days, not the calendar); <c>null</c> without a class test.</param>
+/// <param name="DailyTarget">Words still to make secure per learning day: the rest of the target divided by <paramref name="LearningDaysLeft"/>, rounded up; 0 when nothing is left; <c>null</c> without a class test or without a learning day left.</param>
+public record SubjectTargetResponse(int SubjectId, string SubjectName, int TotalWords, int SecureWords, int WeakBelowPercent,
+    DateOnly? NextClassTestOn = null, int? LearningDaysLeft = null, int? DailyTarget = null);

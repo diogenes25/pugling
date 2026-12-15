@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  VERLAUF_OHNE_FILTER, fehlerartText, linienPfad, pflichtText, sollZeile, tagesZusammenfassung, tagesplanText, verlaufFenster,
+  VERLAUF_OHNE_FILTER, fehlerartText, linienPfad, pflichtText, sollZeile, stoffFaecher, stoffZeile, tagesziel, tagesZusammenfassung, tagesplanText, verlaufFenster,
   verlaufFiltern, verlaufLinien, verlaufTage,
 } from "./VaterAuswertung";
 import type { ClassTestReadiness, DailyEvaluation, UpcomingClassTest } from "../lib/types";
@@ -140,5 +140,38 @@ describe("sollZeile", () => {
     expect(sollZeile(test, stand({}))).toContain("30 von 100 Wörtern sicher (30 %)");
     expect(sollZeile(test, stand({ totalItems: null, secureItems: null }))).toContain("keine Messung");
     expect(sollZeile(test, null)).toContain("nicht lesbar");
+  });
+});
+
+describe("stoffZeile", () => {
+  // Rot, wenn „x von y“ vertauscht ist, die Quote des Stoffs statt der Zähler steht oder ein Fach ohne Stoff eine Zahl bekommt.
+  it("nennt sichere von allen Wörtern des bestätigten Stoffs und sonst „kein Soll bekannt“", () => {
+    expect(stoffZeile("Englisch", { subjectId: 1, subjectName: "Englisch", totalWords: 100, secureWords: 31, weakBelowPercent: 50 }))
+      .toBe("Englisch: 31 von 100 Wörtern sicher (Stoff bis heute)");
+    expect(stoffZeile("Latein", undefined)).toBe("Latein: kein Soll bekannt");
+  });
+});
+
+describe("tagesziel", () => {
+  const basis = { subjectId: 1, subjectName: "Englisch", totalWords: 100, secureWords: 60, weakBelowPercent: 50 };
+  // Rot, wenn ohne Klassenarbeit ein Ziel erfunden wird, ein erfülltes Soll als „0 Wörter je Lerntag“ steht oder die Lerntage fehlen.
+  it("nennt das Ziel nur mit Klassenarbeit und sagt „Soll erfüllt“ bei nichts mehr offen", () => {
+    expect(tagesziel(basis)).toBe("");
+    expect(tagesziel({ ...basis, nextClassTestOn: "2026-12-20", learningDaysLeft: 4, dailyTarget: 10 }))
+      .toBe("Ziel 10 Wörter je Lerntag (4 Lerntage bis 20.12.2026)");
+    expect(tagesziel({ ...basis, nextClassTestOn: "2026-12-20", learningDaysLeft: 4, dailyTarget: 0 })).toBe("Soll erfüllt");
+    expect(tagesziel({ ...basis, nextClassTestOn: "2026-12-20", learningDaysLeft: 1, dailyTarget: 1 }))
+      .toBe("Ziel 1 Wort je Lerntag (1 Lerntag bis 20.12.2026)");
+    expect(stoffZeile("Englisch", { ...basis, nextClassTestOn: "2026-12-20", learningDaysLeft: 4, dailyTarget: 10 })).toContain("Ziel 10");
+  });
+});
+
+describe("stoffFaecher", () => {
+  const stoff = { subjectId: 5, subjectName: "Englisch", totalWords: 4, secureWords: 0, weakBelowPercent: 50 };
+  // Rot, wenn ein Fach mit Stoff bei leerem Profil fehlt oder ein Profil-Fach mit Stoff doppelt erscheint.
+  it("nimmt Fächer mit Stoff auch ohne Profil auf und führt keines doppelt", () => {
+    expect(stoffFaecher([], [stoff])).toEqual([{ id: 5, name: "Englisch" }]);
+    expect(stoffFaecher([{ id: 5, name: "Englisch" }, { id: 6, name: "Latein" }], [stoff]).map((f) => f.id)).toEqual([5, 6]);
+    expect(stoffFaecher([{ id: null, name: "ohne" }], null)).toEqual([]);
   });
 });

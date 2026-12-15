@@ -309,6 +309,7 @@ export type PlannerCutoff = S["PlannerCutoffResponse"];
 export type DailyTask = S["DailyTaskResponse"];
 export type PlannerMode = S["PlannerMode"];
 export type EvaluationProfile = S["EvaluationProfileResponse"];
+export type SubjectTarget = S["SubjectTargetResponse"];
 export type ProfileWindow = S["ProfileWindow"];
 export type ProblemWord = S["ProblemWordResponse"];
 export type CreateChildPauseDto = S["CreateChildPauseDto"];

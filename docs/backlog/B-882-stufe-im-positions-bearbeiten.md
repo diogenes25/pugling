@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/frontend, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/frontend, rolle/supervisor]
 aliases: [Stufe im Bearbeiten, wartender Aufstieg sichtbar]
-status: in-arbeit
+status: abgenommen
 prio: P2
 art: Wunsch
 groesse: ""
@@ -55,3 +55,6 @@ Zwei Lücken an derselben Stelle des Vater-Webs, beide aus Reviews des Aufbau-We
 
 - **2026-12-14** — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Gebaut: Vertrag `BuildLevelFrom`, `PlanPositionsController` (Map + `raiseWaits`), Web (Pille + „Jetzt spielen“, `aufstiegWartetText`). Test `Wartender_Aufstieg_Ist_Sichtbar_Und_Laesst_Sich_Vorziehen`; Bestandstests `AufbauStufe*` 39/39, Vertragstore 125/125. Rote Probe (`|| raiseWaits` entfernt): erwartet `(2, null)`, gemessen `(2, 16.07.2027)`. Vitest `StartLevelField`/`PlanPositions` 106/106. Rollengang nicht im Browser. Keine Migration (Feld nur im Vertrag). `in-arbeit` bis B-3201 (Auswahlfeld).
 - **2026-12-14** — Nachtlauf 3/B: Auswahlfeld gebaut (B-3201); es fehlt nur noch der Rollengang im Browser, dann `abgenommen`.
+
+- 2026-12-15 Rollengang: Start-Stufe-Feld grün (siehe B-3201). Der Pfad ‚höhere Stufe ab …/Jetzt spielen‘ (wartende Beförderung) braucht einen bestandenen Kindertest und wurde im Browser nicht erreicht – bleibt in-arbeit.
+- 2026-12-15 Rollengang grün (Wegwerf-DB, Übung mit Vorstufe, wartender Aufstieg gesetzt): Zeile zeigt „höhere Stufe ab 16.12.2026“ und „Jetzt spielen“; bei offener Runde 409 mit deutschem Text, nach Beenden der Runde „Die höhere Stufe wird ab jetzt gespielt.“, Zeile „Stufe 2 von 2“. Abgenommen.

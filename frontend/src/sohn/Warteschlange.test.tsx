@@ -70,6 +70,17 @@ describe("Warteschlange auf der Startseite", () => {
     expect(zeile.textContent).toContain("freiwillig");
   });
 
+  it("führt das Aufwärmen in den Lauf ohne Münzen (B-2301)", () => {
+    // Rot, wenn die Art „prep“ übersprungen wird oder der Eintrag nicht auf warmup/{Übung} zeigt.
+    zeige(queue({
+      today: [eintrag({ kind: "prep", title: "Wörter Unit 3", duty: false, cadence: "None", exerciseId: 13, subjectName: "Englisch" })],
+    }));
+    const link = within(gruppe("Heute")).getByText("Wörter Unit 3").closest("a")!;
+    expect(link.getAttribute("href")).toBe("/sohn/warmup/13");
+    expect(link.textContent).toContain("Zum Aufwärmen vor der nächsten Stunde");
+    expect(link.textContent).toContain("freiwillig");
+  });
+
   it("überspringt eine unbekannte Art still und zeigt den Rest", () => {
     // Rot, wenn der Block bei einer neuen `kind` bricht oder sie mit leerem Symbol anzeigt.
     zeige(queue({ today: [eintrag({ kind: "classTest", title: "Klassenarbeit Mathe" }), eintrag({ title: "Bekannt" })] }));
