@@ -1033,6 +1033,11 @@ export const api = {
     http<ExtraRunResponse>(`${V1}/student/children/${childId}/extra-training/${exerciseId}/runs`, "POST"),
   submitExtraRun: (childId: number, runId: number, answers: ExtraAnswer[]) =>
     http<ExtraRunResult>(`${V1}/student/children/${childId}/extra-training/runs/${runId}/submit`, "POST", { answers }),
+  // ---- Sohn: Aufwärmen mit der Vorab-Übung von morgen (B-3200): ohne Münzen, ohne Buchung ----
+  startWarmUp: (childId: number, exerciseId: number) =>
+    http<ExtraRunResponse>(`${V1}/student/children/${childId}/warm-up/${exerciseId}/runs`, "POST"),
+  checkWarmUp: (childId: number, exerciseId: number, answers: ExtraAnswer[]) =>
+    http<ExtraRunResult>(`${V1}/student/children/${childId}/warm-up/${exerciseId}/check`, "POST", { answers }),
   // ---- Sohn: Probeklausur (B-1750) ----
   // Über das Bündel einer Klassenarbeit: Start/Fortsetzen, Antwort auf die Karte am Cursor, Abgabe.
   startProbe: (childId: number, classTestId: number) =>

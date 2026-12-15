@@ -232,6 +232,7 @@ function SohnShell({ childId, ansichtName }: { childId: number; ansichtName?: st
             <Route path="bonus/misch" element={<SohnMischrunde />} />
             <Route path="probe/:classTestId" element={<SohnProbe />} />
             <Route path="bonus/:exerciseId" element={<SohnBonusRun />} />
+            <Route path="warmup/:exerciseId" element={<SohnBonusRun aufwaermen />} />
             <Route path="*" element={<Navigate to="/sohn" replace />} />
           </Routes>
 

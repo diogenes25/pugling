@@ -132,6 +132,9 @@ export const de = {
       noTopic: "kein Thema bekannt",
       // B-2302: die Vorab-Übung zur offenen Hausaufgabe – ein Vorschlag, keine Pflicht.
       warmUp: "Zum Aufwärmen: {{title}}",
+      // B-3200: der Knopf zur Vorab-Übung und der Satz im Ergebnis – ohne Münzen, ohne Wertung im Lernstand.
+      warmUpPlay: "Aufwärmen",
+      warmUpDone: "Aufwärmen geschafft – das war ohne Münzen, nur zum Warmwerden.",
     },
     // Die nächste Klassenarbeit auf der Startseite (B-750) und die Sicherheit im Vokabelstoff (B-751).
     classTest: {

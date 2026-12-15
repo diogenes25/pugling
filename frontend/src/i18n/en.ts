@@ -118,6 +118,8 @@ export const en = {
       label: "Tomorrow at school",
       noTopic: "no topic known",
       warmUp: "To warm up: {{title}}",
+      warmUpPlay: "Warm up",
+      warmUpDone: "Warm-up done – no coins, just to get going.",
     },
     classTest: {
       label: "Next class test",

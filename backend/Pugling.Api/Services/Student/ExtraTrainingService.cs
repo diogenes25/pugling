@@ -309,7 +309,7 @@ public class ExtraTrainingService(PuglingDbContext db, PositionProgressService p
     private const string CapReachedDetail = "Today's bonus coin cap is reached; this exercise would show its solutions for no coins.";
 
     // Everything but vocabulary plays the same checked stage on every run; vocabulary climbs a form per run instead.
-    private static bool IsFixedForm(Exercise exercise) => exercise.Type != ExerciseTypeKeys.Vocabulary;
+    internal static bool IsFixedForm(Exercise exercise) => exercise.Type != ExerciseTypeKeys.Vocabulary;
 
     /// <summary>
     /// What the next completed run of an exercise is worth today, in percent of its hits (B-538): 100, 50, 25, then 0 -
@@ -418,7 +418,7 @@ public class ExtraTrainingService(PuglingDbContext db, PositionProgressService p
     // The form of the next run, or null when the exercise has no checked form to be paid for. Vocabulary climbs with
     // its completed runs; everything else plays its author's stage, or the type's most telling one, on every run - and
     // only where that stage is checked, because a self-assessed fixed form would be the cheapest coins there are.
-    private (ExtraForm Form, int Stage)? FormFor(Exercise exercise, IExerciseType type, bool climbs,
+    internal (ExtraForm Form, int Stage)? FormFor(Exercise exercise, IExerciseType type, bool climbs,
         IReadOnlyList<ContentItem> items, int completedRuns)
     {
         if (climbs)
@@ -475,7 +475,7 @@ public class ExtraTrainingService(PuglingDbContext db, PositionProgressService p
 
     // The cards in an order of their own per run, and the options shuffled per run as well: the shared projection
     // places the right option by the atom's index, which a child replaying the same words would learn as a position.
-    private ExtraRunResponse BuildRun(ExtraTrainingRun run, Exercise exercise, IExerciseType type,
+    internal ExtraRunResponse BuildRun(ExtraTrainingRun run, Exercise exercise, IExerciseType type,
         IReadOnlyList<ContentItem> items, int runPercent)
     {
         var typed = type.IsTypedStage(run.Stage);

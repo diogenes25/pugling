@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import "../lib/i18n";
 import type { DayPreview } from "../lib/types";
@@ -13,10 +14,10 @@ const lesson = (over: Partial<DayPreview["lessons"][number]>): DayPreview["lesso
 describe("MorgenAnzeige", () => {
   // Rot, wenn das Thema fehlt oder ein Fach ohne Thema einen leeren Platz statt des Hinweises zeigt.
   it("zeigt je Fach das Thema oder den Hinweis", () => {
-    render(<MorgenAnzeige vorschau={{ day: "2026-12-04", lessons: [
+    render(<MemoryRouter><MorgenAnzeige vorschau={{ day: "2026-12-04", lessons: [
       lesson({ subjectId: 1, subjectName: "Englisch", topic: "Simple past", topicSource: "School" }),
       lesson({ subjectId: 2, subjectName: "Mathe" }),
-    ] }} />);
+    ] }} /></MemoryRouter>);
 
     const karte = screen.getByRole("region", { name: "Morgen in der Schule" });
     expect(karte.textContent).toContain("Simple past");
@@ -27,18 +28,21 @@ describe("MorgenAnzeige", () => {
 
   // B-2302: rot, wenn die Vorab-Übung fehlt oder bei einem Fach ohne `prep` ein Aufwärm-Satz erscheint.
   it("nennt die Vorab-Übung nur, wo der Server eine trägt", () => {
-    render(<MorgenAnzeige vorschau={{ day: "2026-12-04", lessons: [
+    render(<MemoryRouter><MorgenAnzeige vorschau={{ day: "2026-12-04", lessons: [
       lesson({ subjectId: 1, subjectName: "Englisch", prep: { exerciseId: 7, exerciseTitle: "Unit 3 Vokabeln", homeworkId: 9 } }),
       lesson({ subjectId: 2, subjectName: "Mathe" }),
-    ] }} />);
+    ] }} /></MemoryRouter>);
     expect(screen.getAllByText(/Zum Aufwärmen/)).toHaveLength(1);
     expect(screen.getByText("Zum Aufwärmen: Unit 3 Vokabeln")).toBeTruthy();
-    expect(screen.queryByRole("button")).toBeNull();
+    // B-3200: der Link führt in den Aufwärmlauf der Übung – ohne ihn wäre die Übung wieder nur lesbar. Genau einer: Mathe trägt keinen.
+    const links = screen.getAllByRole("link", { name: "Aufwärmen" });
+    expect(links).toHaveLength(1);
+    expect(links[0].getAttribute("href")).toBe("/sohn/warmup/7");
   });
 
   // Rot, wenn ohne Stunden morgen eine leere Karte stehen bleibt.
   it("bleibt ohne Stunden weg", () => {
-    const { container } = render(<MorgenAnzeige vorschau={{ day: "2026-12-04", lessons: [] }} />);
+    const { container } = render(<MemoryRouter><MorgenAnzeige vorschau={{ day: "2026-12-04", lessons: [] }} /></MemoryRouter>);
     expect(container.textContent).toBe("");
   });
 });
