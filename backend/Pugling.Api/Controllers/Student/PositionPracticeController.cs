@@ -226,6 +226,10 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
     private static bool IsSelfClaimRung(IExerciseType type, int dayStage, int stage) =>
         stage != dayStage && !type.IsTypedStage(stage) && !type.IsDisplayOnlyStage(stage) && !type.IsLearnCardStage(stage);
 
+    /// <summary>Is this position a teacher assignment (B-1761)? Those pay no points of any kind.</summary>
+    private Task<bool> IsAssignmentPositionAsync(int positionId, CancellationToken ct) =>
+        db.AssignmentPositions.AsNoTracking().AnyAsync(a => a.PlanPositionId == positionId, ct);
+
     /// <summary>The position's point settings for <see cref="ScoringService"/>; the label names plan and exercise in the ledger.</summary>
     private static ScoringService.ScoreConfig ScoreConfigOf(StudyPlan plan, PlanPosition pos, DateOnly day) =>
         new($"{plan.Title} · {PositionPlayService.PlayedExercise(pos, day)!.Title}", pos.NewContentPoints, pos.ComboThreshold, pos.ComboBonusPoints,
@@ -1040,26 +1044,32 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             // B-223: the hint requested for this card on the round's day halves the pay; one from another day costs nothing.
             var score = scoring.ScoreReview(cfg, isNew, preBox, prog.Box, wasCorrect, combo,
                 hinted: prog.HintedOn == session.Day, learningDay.LocalNow, elapsedSeconds);
-            var contributions = score.Contributions.ToList();
-            awarded = score.BasePoints;
-            // B-779: every tenth right answer of the round pays a mini chest instead of its fixed base (same expected value);
-            // shown at the round's end, so the answer itself reports nothing.
-            if (wasCorrect && MiniChest.Falls(hitsBefore + 1) && score.BasePoints > 0)
+            // B-1761: a teacher-assigned position pays nothing - the assignment is a duty without coins, so no repetition,
+            // combo or speed row either (the position's own points are already 0, but the repetition base is not configurable).
+            var pointFree = await IsAssignmentPositionAsync(pos.Id, ct);
+            if (!pointFree)
             {
-                var chest = MiniChest.Draw(sessionId, hitsBefore + 1, score.BasePoints);
-                contributions.RemoveAll(c => c.Kind == PointKind.Base);
-                contributions.Add(new ScoringService.Contribution(PointKind.MiniChest, chest.Coins,
-                    $"[{cfg.Label}] Mini-Kiste ({chest.Rarity})"));
-                if (chest.Gems > 0)
-                    contributions.Add(new ScoringService.Contribution(PointKind.MiniChestGems, chest.Gems, $"[{cfg.Label}] Mini-Kiste (Epic): 1 Gem"));
-                awarded = 0;
+                var contributions = score.Contributions.ToList();
+                awarded = score.BasePoints;
+                // B-779: every tenth right answer of the round pays a mini chest instead of its fixed base (same expected value);
+                // shown at the round's end, so the answer itself reports nothing.
+                if (wasCorrect && MiniChest.Falls(hitsBefore + 1) && score.BasePoints > 0)
+                {
+                    var chest = MiniChest.Draw(sessionId, hitsBefore + 1, score.BasePoints);
+                    contributions.RemoveAll(c => c.Kind == PointKind.Base);
+                    contributions.Add(new ScoringService.Contribution(PointKind.MiniChest, chest.Coins,
+                        $"[{cfg.Label}] Mini-Kiste ({chest.Rarity})"));
+                    if (chest.Gems > 0)
+                        contributions.Add(new ScoringService.Contribution(PointKind.MiniChestGems, chest.Gems, $"[{cfg.Label}] Mini-Kiste (Epic): 1 Gem"));
+                    awarded = 0;
+                }
+                foreach (var c in contributions)
+                    db.ChildPointsEntries.Add(new ChildPointsEntry { ChildId = plan.ChildId, Kind = c.Kind, Amount = c.Amount, Reason = c.Reason, CreatedAt = now });
+                comboBonus = score.ComboBonus;
+                speedBonus = score.SpeedBonus;
             }
-            foreach (var c in contributions)
-                db.ChildPointsEntries.Add(new ChildPointsEntry { ChildId = plan.ChildId, Kind = c.Kind, Amount = c.Amount, Reason = c.Reason, CreatedAt = now });
-            comboBonus = score.ComboBonus;
-            speedBonus = score.SpeedBonus;
 
-            if (score.Total > 0)
+            if (!pointFree && score.Total > 0)
                 // The CREDITED entry, not the card it arrived on: in set mode those differ, and the card index is
                 // the one value the booking has nothing to do with.
                 logger.LogInformation(
@@ -1079,7 +1089,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             // reviewed today, and ApplyReview has just stamped today. The combo does not grow on a claim. Like a checked
             // hit it pays on a supervisor's catch-up too (B-542: the catch-up records for the child) - unlike the learn
             // card, whose preview by the supervisor introduces nothing and so learns nothing to pay for.
-            if (wasCorrect && !typedAfterIntroduction)
+            if (wasCorrect && !typedAfterIntroduction && !await IsAssignmentPositionAsync(pos.Id, ct))
             {
                 var claim = ScoringService.ScoreClaim(ScoreConfigOf(plan, pos, session.Day));
                 db.ChildPointsEntries.Add(new ChildPointsEntry { ChildId = plan.ChildId, Kind = claim.Kind, Amount = claim.Amount, Reason = claim.Reason, CreatedAt = now });
@@ -1214,6 +1224,8 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         {
             var learnt = scoring.ScoreNewWordRecall(ScoreConfigOf(plan, pos, session.Day), learningDay.LocalNow);
             // A position may set its new-content points to 0, and a time slot may round them down to 0: no empty row.
+            // A teacher-assigned position (B-1761) pays nothing at all.
+            if (await IsAssignmentPositionAsync(pos.Id, ct)) learnt = learnt with { Amount = 0 };
             if (learnt.Amount > 0)
                 db.ChildPointsEntries.Add(new ChildPointsEntry { ChildId = plan.ChildId, Kind = learnt.Kind, Amount = learnt.Amount, Reason = learnt.Reason, CreatedAt = now });
             prog.NewBonusPaidAt = now;

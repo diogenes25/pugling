@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../lib/api";
 import { AuthProvider } from "../lib/auth";
 import type { KlassenMitgliedschaft, SchulKlasse } from "../lib/types";
@@ -16,6 +16,11 @@ const mitglied = (over: Partial<KlassenMitgliedschaft> = {}): KlassenMitgliedsch
 /* B-3300 – Klassen des Lehrers und Beitritt des Vaters. Je Fall steht, was ihn rot macht. */
 describe("Klassen", () => {
   afterEach(() => vi.restoreAllMocks());
+  beforeEach(() => {
+    // Die Klassenkarte lädt ihre Aufträge mit; ohne Vorgabe ginge der Aufruf ins Netz.
+    vi.spyOn(api, "classAssignments").mockResolvedValue([]);
+    vi.spyOn(api, "subjects").mockResolvedValue([]);
+  });
 
   it("ein Lehrer-Konto erreicht die Klassen: sie stehen in der Perspektive, die es hat", () => {
     // Rot, wenn „Klassen" aus der Erstellen-Perspektive fällt – ein Konto nur mit Creator-Rolle sähe die Seite nie.
@@ -63,5 +68,30 @@ describe("Klassen", () => {
     fireEvent.click(screen.getByRole("button", { name: "Beitreten" }));
     await waitFor(() => expect(beitritt).toHaveBeenCalledWith(4, "ABCD2345", "Theo"));
     expect(await screen.findByText(/der Lehrer sieht „Theo“/)).toBeTruthy();
+  });
+
+  it("zeigt die Erledigung je Kind unter dem Alias und lässt den Auftrag nur mit Unit und Frist zu", async () => {
+    // Rot, wenn der Statuscode roh statt auf Deutsch erscheint, der Alias fehlt oder der Knopf ohne Unit/Frist frei ist.
+    vi.spyOn(api, "myClasses").mockResolvedValue([klasse()]);
+    vi.spyOn(api, "classAssignments").mockResolvedValue([
+      { id: 9, classId: 3, seriesUnitId: 4, unitLabel: "Unit 1", subjectName: "Englisch", dueDate: "2026-12-20", createdAt: "2026-12-15T08:00:00Z",
+        done: 0, open: 0, overdue: 1, pending: 0 },
+    ]);
+    const erledigung = vi.spyOn(api, "assignmentCompletions").mockResolvedValue([
+      { alias: "Theo", status: "overdue", positions: 3, passed: 1, completedAt: null },
+    ]);
+    const { container } = render(<AuthProvider><VaterKlassen /></AuthProvider>);
+    // Die Aufträge laden erst beim Aufklappen (B-1761 ii): ohne Aufklappen kein Abruf.
+    await screen.findByText("8b Latein");
+    expect(api.classAssignments).not.toHaveBeenCalled();
+    const details = container.querySelector("details")!;
+    details.open = true;
+    fireEvent(details, new Event("toggle"));
+    fireEvent.click(await screen.findByRole("button", { name: "Erledigung zu Unit 1 zeigen" }));
+    expect(await screen.findByText("Frist verpasst")).toBeTruthy();
+    expect(screen.getByText("Theo")).toBeTruthy();
+    expect(screen.getByText("1 / 3")).toBeTruthy();
+    expect(erledigung).toHaveBeenCalledWith(3, 9);
+    expect((screen.getByRole("button", { name: "Auftrag erteilen" }) as HTMLButtonElement).disabled).toBe(true);
   });
 });

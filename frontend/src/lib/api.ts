@@ -12,7 +12,7 @@ import type {
   ExerciseSearchParams, ExerciseSharing, ExerciseSummary, MeResponse, TeacherAccount, CreateTeacherDto, UpdateMyAccountDto, ExerciseUsage, KlassenarbeitDetail, KlassenarbeitScan, KlassenarbeitFehler, SchulKlasse, KlassenMitgliedschaft, CreateKlassenarbeitFehlerDto, KlassenarbeitPractice, KlassenarbeitRepeat,
   KlassenarbeitResponse, KlassenarbeitStatus, LoginResponse, MissionDef, UpdateMissionDto, MissionStatus, PlanResponse,
   ChildrenDashboard, ChildrenGlance, ChildrenOverview, OverviewGranularity, CreatePositionDto, CreateReviewFromWordsDto, PositionResponse, PositionReport, UpdatePositionDto, OverviewResponse, PositionSession, PracticeCard, HintResponse,
-  ProgressResponse, ReviewInput, ReviewOutcome, TodayResponse, ProgressCurveResponse, QueueResponse, UpcomingClassTest, ClassTestReadiness, DayPreview,
+  ProgressResponse, LehrerAuftrag, AuftragErledigung, SchulAuftragKind, PlanAuftragsMarke, ReviewInput, ReviewOutcome, TodayResponse, ProgressCurveResponse, QueueResponse, UpcomingClassTest, ClassTestReadiness, DayPreview,
   SkinState, StreakShield, SubjectResponse,
   TestAttemptResponse, TestNextResponse, TestAnswerAck, TestSubmitResponse,
   ExtraTrainingOverview, TowerGameOverview, ExtraRunResponse, ExtraAnswer, ExtraRunResult, MixedReviewOverview, MixedReviewRunResponse, MixedReviewAnswer, MixedReviewResult, ProbeRunResponse, ProbeAnswerDto, ProbeResult, DailyBoxOpened, UpdateKlassenarbeitDto, UpdatePlanDto, UpdateVocabularyDto,
@@ -1066,6 +1066,8 @@ export const api = {
   // ---- Sohn: Klassenarbeiten (B-750/B-751) ----
   // Nur geplante ab heute, früheste zuerst; die Note bleibt beim Vater.
   // Eigene Hausaufgaben (B-760); die Abgabe ist das „Ja, erledigt“ (B-1260).
+  mySchoolAssignments: () => http<SchulAuftragKind[]>(`${V1}/student/school-assignments`),
+  planAssignmentMarks: (planId: number) => http<PlanAuftragsMarke[]>(`${V1}/supervisor/study-plans/${planId}/assignment-marks`),
   myHomework: (take: number) => http<Homework[]>(`${V1}/student/homework?take=${take}`),
   /** Abgabe mit einem bis fünf Fotos vom Heft (B-761/B-763); ohne Foto zählt keine Abgabe. */
   submitMyHomework: (homeworkId: number, photos: readonly File[]) => {
@@ -1200,6 +1202,13 @@ export const api = {
   createClass: (name: string) => http<SchulKlasse>(`${V1}/creator/classes`, "POST", { name }),
   renewClassCode: (classId: number) => http<SchulKlasse>(`${V1}/creator/classes/${classId}/join-code`, "POST"),
   deleteClass: (classId: number) => http<void>(`${V1}/creator/classes/${classId}`, "DELETE"),
+  classAssignments: (classId: number) => http<LehrerAuftrag[]>(`${V1}/creator/classes/${classId}/assignments`),
+  createClassAssignment: (classId: number, seriesUnitId: number, dueDate: string) =>
+    http<LehrerAuftrag>(`${V1}/creator/classes/${classId}/assignments`, "POST", { seriesUnitId, dueDate }),
+  materializeAssignment: (classId: number, id: number) =>
+    http<LehrerAuftrag>(`${V1}/creator/classes/${classId}/assignments/${id}/materialize`, "POST"),
+  assignmentCompletions: (classId: number, id: number) =>
+    http<AuftragErledigung[]>(`${V1}/creator/classes/${classId}/assignments/${id}/completions`),
   childClassMemberships: (childId: number) => http<KlassenMitgliedschaft[]>(`${V1}/supervisor/children/${childId}/class-memberships`),
   joinClass: (childId: number, joinCode: string, alias: string) =>
     http<KlassenMitgliedschaft>(`${V1}/supervisor/children/${childId}/class-memberships`, "POST", { joinCode, alias }),

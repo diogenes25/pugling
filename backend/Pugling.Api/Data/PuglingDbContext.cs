@@ -93,6 +93,8 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
     public DbSet<PushReminderLog> PushReminderLogs => Set<PushReminderLog>();
     public DbSet<TeacherClass> TeacherClasses => Set<TeacherClass>();
     public DbSet<ClassMembership> ClassMemberships => Set<ClassMembership>();
+    public DbSet<TeacherAssignment> TeacherAssignments => Set<TeacherAssignment>();
+    public DbSet<AssignmentPosition> AssignmentPositions => Set<AssignmentPosition>();
     public DbSet<DailyEvaluation> DailyEvaluations => Set<DailyEvaluation>();
     public DbSet<EvaluatedDay> EvaluatedDays => Set<EvaluatedDay>();
     public DbSet<StreakShield> StreakShields => Set<StreakShield>();
@@ -943,6 +945,27 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
             e.HasIndex(m => m.ChildId);
             e.HasOne(m => m.Class).WithMany(c => c.Memberships).HasForeignKey(m => m.ClassId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(m => m.Child).WithMany().HasForeignKey(m => m.ChildId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // B-1761: an assignment goes with its class, its unit and its subject (a deleted catalog row ends the order; the positions
+        // already made stay in the plans, only their join rows go). A join row goes with its assignment, its child AND its
+        // position; SQLite has no multiple-cascade-path restriction (the SupervisorLink pattern).
+        modelBuilder.Entity<TeacherAssignment>(e =>
+        {
+            e.HasIndex(a => a.ClassId);
+            e.HasOne(a => a.Class).WithMany().HasForeignKey(a => a.ClassId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(a => a.SeriesUnit).WithMany().HasForeignKey(a => a.SeriesUnitId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(a => a.Subject).WithMany().HasForeignKey(a => a.SubjectId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<AssignmentPosition>(e =>
+        {
+            e.HasIndex(p => new { p.AssignmentId, p.PlanPositionId }).IsUnique();
+            e.HasIndex(p => new { p.AssignmentId, p.ChildId });
+            e.HasIndex(p => p.PlanPositionId);
+            e.HasIndex(p => p.ChildId);
+            e.HasOne(p => p.Assignment).WithMany(a => a.Positions).HasForeignKey(p => p.AssignmentId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(p => p.Child).WithMany().HasForeignKey(p => p.ChildId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(p => p.PlanPosition).WithMany().HasForeignKey(p => p.PlanPositionId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // B-733: one row per child, day and subject. Two FILTERED uniques because SQLite treats NULLs as distinct - a single

@@ -35,3 +35,42 @@ public class ClassMembership
     public int JoinedByAdultId { get; set; }
     public DateTime JoinedAt { get; set; } = DateTime.UtcNow;
 }
+
+/// <summary>
+/// A teacher's assignment to a whole class (B-1761): one unit of a textbook series with a due date. The server turns it into
+/// point-free positions in each member's active plan of the unit's subject (<see cref="AssignmentPosition"/>); the teacher
+/// never writes into a plan. "Done" means every materialised position has a passed final test by the due day - the due date
+/// lives here, not on the position (which keeps no cadence) and not in <c>Objective.DueDate</c>.
+/// </summary>
+public class TeacherAssignment
+{
+    public int Id { get; set; }
+    public int ClassId { get; set; }
+    public TeacherClass? Class { get; set; }
+    /// <summary>The unit whose exercises are handed out.</summary>
+    public int SeriesUnitId { get; set; }
+    public SeriesUnit? SeriesUnit { get; set; }
+    /// <summary>The subject of the unit's series at creation: the plan a child needs to receive the assignment.</summary>
+    public int SubjectId { get; set; }
+    public Subject? Subject { get; set; }
+    /// <summary>The last learning day on which a passed test still counts as in time.</summary>
+    public DateOnly DueDate { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public List<AssignmentPosition> Positions { get; set; } = new();
+}
+
+/// <summary>
+/// Marks a plan position as made by an assignment (B-1761). A join row instead of a column on <see cref="PlanPosition"/>: the
+/// assignment is the teacher's, the position the supervisor's plan, and the plan queries need not know the teacher. The row
+/// goes when the position goes (cascade), which returns the child to "pending" for that assignment.
+/// </summary>
+public class AssignmentPosition
+{
+    public int Id { get; set; }
+    public int AssignmentId { get; set; }
+    public TeacherAssignment? Assignment { get; set; }
+    public int ChildId { get; set; }
+    public Child? Child { get; set; }
+    public int PlanPositionId { get; set; }
+    public PlanPosition? PlanPosition { get; set; }
+}

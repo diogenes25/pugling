@@ -273,6 +273,7 @@ if (builder.Configuration.GetValue("Planner:BackgroundEnabled", true))
 // The preparation duty before a class test (B-752): reconciled on the child's login, right before the penalty settlement.
 builder.Services.Configure<ClassTestPrepOptions>(builder.Configuration.GetSection(ClassTestPrepOptions.SectionName));
 builder.Services.AddScoped<ClassTestPrepService>();
+builder.Services.AddScoped<AssignmentService>();
 builder.Services.AddScoped<ClassTestScanService>();
 // Learning report per position: "which word sits and which does not" (box/mastery + test hit rate).
 builder.Services.AddScoped<PositionReportService>();

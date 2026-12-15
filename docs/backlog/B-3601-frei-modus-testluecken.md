@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/test, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/test, rolle/student]
 aliases: [Testlücken freies Üben]
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Aufräumen
 groesse: S
@@ -30,3 +30,5 @@ in Frei 204 ohne die versprochene Lösung (`FreelyShowable` prüfen).
   rote Proben: Info-Gate raus 403→201, Modus-Prüfung raus 400→201, Minuten-Filter raus erwartet 0, gemessen 1. Fremdes Kind ist 403 (nicht 404, wie die Story vermutete).
   Das 🟢 „Frei zählt als angefasst" ist im Strike-Dienst gefiltert (ohne eigenen Test), in der Tagesauswertung nur kommentiert.
   Offen: `Review` in Frei auf nicht getippten Stufen (204 ohne Lösung) – nicht angefasst.
+- **2026-12-15** — Runde 4 Spur C: `FreiUebenGateTests` 8/8 grün; kein UI. Bleibt `in-arbeit` (offener Punkt „Review in Frei auf nicht getippten Stufen“ ungeklärt).
+- **2026-12-15** — Abnahme (Runde 4 Spur C): Tests (1)–(6) in `FreiUebenGateTests` 8/8 grün, Info-/Frei-Gate zusätzlich live gemessen (siehe B-3600). Der offene Punkt „Review in Frei auf nicht getippten Stufen“ ist keine Testlücke, sondern ein möglicher Defekt und steht jetzt als [B-4501](B-4501-review-in-frei-auf-nicht-getippten-stufen.md). Abgenommen.

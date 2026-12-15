@@ -27,6 +27,7 @@ import type { TruhenZiele } from "./pfad";
 import { MeldungsHinweis } from "./KartenMeldung";
 import { KlassenarbeitKarte } from "./KlassenarbeitKarte";
 import { HeuteAufwaermen, MorgenKarte } from "./MorgenKarte";
+import { SchulAuftragKarte } from "./SchulAuftragKarte";
 import { LernzeitKarte } from "./LernzeitKarte";
 import { MuenzenHeute } from "./MuenzenHeute";
 import { HausaufgabenKarte } from "./HausaufgabenKarte";
@@ -101,6 +102,7 @@ export function SohnHome() {
         <NeuLadenFehler fehler={warteschlange.error} laedt={warteschlange.loading} onRetry={warteschlange.reload}
           text="queue.loadFailed" />
         <HausaufgabenKarte childId={childId} />
+        <SchulAuftragKarte childId={childId} />
         <KlassenarbeitKarte childId={childId} zurProbe={zurProbe} />
         <HeuteAufwaermen childId={childId} />
         <MorgenKarte childId={childId} />
@@ -178,6 +180,7 @@ export function SohnHome() {
         text="queue.loadFailed" />
       {/* B-1260/B-763: die Hausaufgaben, je Aufgabe mit Foto-Abgabe – vor dem Lernstoff, nach der Tagespflicht. */}
       <HausaufgabenKarte childId={childId} />
+      <SchulAuftragKarte childId={childId} />
 
       {/* B-750: wofür das Kind gerade lernt – über dem Pfad, aber nach der Tagespflicht. */}
       <KlassenarbeitKarte childId={childId} zurProbe={zurProbe} />
