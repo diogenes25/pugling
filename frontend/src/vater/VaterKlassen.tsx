@@ -8,6 +8,7 @@ import type { SchulKlasse } from "../lib/types";
 import { confirmAction } from "../lib/ui";
 import { useAction } from "../lib/useAction";
 import { useAsync } from "../lib/useAsync";
+import { KlassenAuftraege } from "./KlassenAuftraege";
 
 /** Längster Klassenname, den der Server annimmt (B-1760). */
 export const KLASSENNAME_MAX = 80;
@@ -62,6 +63,7 @@ export function VaterKlassen() {
                   <button type="button" className="btn ghost small" style={{ width: "auto" }} disabled={action.busy}
                     onClick={() => void loeschen(k)} aria-label={`Klasse ${k.name} löschen`}>Löschen</button>
                 </div>
+                <KlassenAuftraege klasse={k} />
               </li>
             ))}
           </ul>

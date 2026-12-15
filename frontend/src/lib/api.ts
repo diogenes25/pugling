@@ -12,7 +12,7 @@ import type {
   ExerciseSearchParams, ExerciseSharing, ExerciseSummary, MeResponse, TeacherAccount, CreateTeacherDto, UpdateMyAccountDto, ExerciseUsage, KlassenarbeitDetail, KlassenarbeitScan, KlassenarbeitFehler, SchulKlasse, KlassenMitgliedschaft, CreateKlassenarbeitFehlerDto, KlassenarbeitPractice, KlassenarbeitRepeat,
   KlassenarbeitResponse, KlassenarbeitStatus, LoginResponse, MissionDef, UpdateMissionDto, MissionStatus, PlanResponse,
   ChildrenDashboard, ChildrenGlance, ChildrenOverview, OverviewGranularity, CreatePositionDto, CreateReviewFromWordsDto, PositionResponse, PositionReport, UpdatePositionDto, OverviewResponse, PositionSession, PracticeCard, HintResponse,
-  ProgressResponse, ReviewInput, ReviewOutcome, TodayResponse, ProgressCurveResponse, QueueResponse, UpcomingClassTest, ClassTestReadiness, DayPreview,
+  ProgressResponse, LehrerAuftrag, AuftragErledigung, ReviewInput, ReviewOutcome, TodayResponse, ProgressCurveResponse, QueueResponse, UpcomingClassTest, ClassTestReadiness, DayPreview,
   SkinState, SubjectResponse,
   TestAttemptResponse, TestNextResponse, TestAnswerAck, TestSubmitResponse,
   ExtraTrainingOverview, TowerGameOverview, ExtraRunResponse, ExtraAnswer, ExtraRunResult, MixedReviewOverview, MixedReviewRunResponse, MixedReviewAnswer, MixedReviewResult, ProbeRunResponse, ProbeAnswerDto, ProbeResult, DailyBoxOpened, UpdateKlassenarbeitDto, UpdatePlanDto, UpdateVocabularyDto,
@@ -1190,6 +1190,13 @@ export const api = {
   createClass: (name: string) => http<SchulKlasse>(`${V1}/creator/classes`, "POST", { name }),
   renewClassCode: (classId: number) => http<SchulKlasse>(`${V1}/creator/classes/${classId}/join-code`, "POST"),
   deleteClass: (classId: number) => http<void>(`${V1}/creator/classes/${classId}`, "DELETE"),
+  classAssignments: (classId: number) => http<LehrerAuftrag[]>(`${V1}/creator/classes/${classId}/assignments`),
+  createClassAssignment: (classId: number, seriesUnitId: number, dueDate: string) =>
+    http<LehrerAuftrag>(`${V1}/creator/classes/${classId}/assignments`, "POST", { seriesUnitId, dueDate }),
+  materializeAssignment: (classId: number, id: number) =>
+    http<LehrerAuftrag>(`${V1}/creator/classes/${classId}/assignments/${id}/materialize`, "POST"),
+  assignmentCompletions: (classId: number, id: number) =>
+    http<AuftragErledigung[]>(`${V1}/creator/classes/${classId}/assignments/${id}/completions`),
   childClassMemberships: (childId: number) => http<KlassenMitgliedschaft[]>(`${V1}/supervisor/children/${childId}/class-memberships`),
   joinClass: (childId: number, joinCode: string, alias: string) =>
     http<KlassenMitgliedschaft>(`${V1}/supervisor/children/${childId}/class-memberships`, "POST", { joinCode, alias }),
