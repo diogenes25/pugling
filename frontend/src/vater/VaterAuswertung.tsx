@@ -281,6 +281,8 @@ function Profil({ childId, rows, from, to }: { childId: number; rows: DailyEvalu
       <h3 id="profil-titel" className="h-sub">Profil je Fach</h3>
       <ListenAusfall was="Das Profil" fehler={profile.error} laedt={profile.loading && profile.data === null}
         onRetry={profile.reload} schluessel={childId} />
+      <ListenAusfall was="Der Stand zum Soll" fehler={stoff.error} laedt={stoff.loading && stoff.data === null}
+        onRetry={stoff.reload} schluessel={childId} />
       {profile.data && subjects.length === 0 && (
         <p className="muted">Noch keine ausgewerteten Tage in den letzten 28 Tagen.</p>
       )}
