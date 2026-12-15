@@ -36,3 +36,7 @@ Spec `e2e/b1740-arcade-lesefehler.spec.ts` (Plan-Abruf scheitert → übersetzte
 
 - B-851 Handy-Abnahme (kein Gerät). Migrationsprobe an Kopie. Mutantenprobe für `Hits` und die Positionsspalte nicht einzeln gefahren (Tests binden beide: Hit-Quote-Fall).
 - Retro-Vorschlag: der Vater-Web-Hinweis sollte nennen, dass freie Anzeigestufen die Anrechnung nicht kennen.
+
+## Migrationsprobe (nachgeholt)
+
+Frische Wegwerf-DB bis `HomeworkStoff` angelegt, je eine Zeile in `PlanPositions` (RequireTypedTest=1) und `TowerGameRuns` (Won=1, CoinsAwarded=3) eingefuegt, dann `TowerLevelsPerTest` angewendet: `integrity_check` ok, Zeilen unveraendert, neue Spalten 0. Keine echte DB beruehrt; die Probe-DB ist geloescht.
