@@ -164,6 +164,39 @@ public class DayPreviewTests(SchoolWebAppFactory host) : IClassFixture<SchoolWeb
         Assert.False(db.ChildPointsEntries.Any(e => e.ChildId == childId));
     }
 
+    /// <summary>
+    /// B-2301: on the school day itself the same warm-up is offered again - <c>today=true</c> reads today's lessons (a stateless reading,
+    /// nothing stored), the default still reads tomorrow's, and the warm-up path plays it. Red if <c>today</c> is ignored (the day-view
+    /// shows tomorrow's empty timetable), if the warm-up only accepts tomorrow's prep (404 on the morning), or if the reading writes a
+    /// run or a coin entry.
+    /// </summary>
+    [Fact]
+    public async Task Am_Schultag_Selbst_Bleibt_Die_Vorab_Uebung_Spielbar()
+    {
+        var (father, childId) = await ChildAsync();
+        var english = await SubjectAsync(father, "Englisch");
+        var today = Tomorrow.AddDays(-1);
+        // Lessons only today: tomorrow's timetable stays empty, so tomorrow's preview cannot be what plays the warm-up.
+        await EnterAsync(father, childId, english.Id, today.DayOfWeek);
+        var (series, unit) = await BookWithSeriesAsync(father, childId, english.Id, "Unit 1");
+        var first = await ExerciseAsync(father, series, unit, "Erste", 1);
+        await TestApi.IdAsync(await father.PostAsJsonAsync($"/api/v1/supervisor/children/{childId}/homework",
+            new { text = "E", dueOn = today, subjectId = english.Id }));
+        var child = await TestApi.ChildAsync(_host, childId, "1357");
+
+        var morning = await JsonAsync(await child.GetAsync($"{Preview(childId)}?today=true"));
+        var evening = await JsonAsync(await child.GetAsync(Preview(childId)));
+        var run = await child.PostAsync($"/api/v1/student/children/{childId}/warm-up/{first}/runs", null);
+
+        Assert.Equal(today, DateOnly.Parse(morning.GetProperty("day").GetString()!));
+        Assert.Equal(first, morning.GetProperty("lessons")[0].GetProperty("prep").GetProperty("exerciseId").GetInt32());
+        Assert.Equal(0, evening.GetProperty("lessons").GetArrayLength());
+        Assert.Equal(HttpStatusCode.OK, run.StatusCode);
+        using var scope = _host.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+        Assert.False(db.ExtraTrainingRuns.Any(r => r.ChildId == childId));
+    }
+
     [Fact]
     public async Task Morgen_Zeigt_Faecher_Mit_Thema_Aus_Der_Schule_Sonst_Aus_Der_Unit()
     {

@@ -26,7 +26,7 @@ import { notenstufeText } from "./notenstufe";
 import type { TruhenZiele } from "./pfad";
 import { MeldungsHinweis } from "./KartenMeldung";
 import { KlassenarbeitKarte } from "./KlassenarbeitKarte";
-import { MorgenKarte } from "./MorgenKarte";
+import { HeuteAufwaermen, MorgenKarte } from "./MorgenKarte";
 import { LernzeitKarte } from "./LernzeitKarte";
 import { HausaufgabenKarte } from "./HausaufgabenKarte";
 import { SparzielStart } from "./Sparziel";
@@ -101,6 +101,7 @@ export function SohnHome() {
           text="queue.loadFailed" />
         <HausaufgabenKarte childId={childId} />
         <KlassenarbeitKarte childId={childId} zurProbe={zurProbe} />
+        <HeuteAufwaermen childId={childId} />
         <MorgenKarte childId={childId} />
         {!ansicht && <button type="button" className="btn ghost" onClick={signOut}>{t("home.signOut")}</button>}
       </div>
@@ -176,6 +177,7 @@ export function SohnHome() {
 
       {/* B-750: wofür das Kind gerade lernt – über dem Pfad, aber nach der Tagespflicht. */}
       <KlassenarbeitKarte childId={childId} zurProbe={zurProbe} />
+      <HeuteAufwaermen childId={childId} />
       <MorgenKarte childId={childId} />
 
       {/* B-593: wofür das Kind spart – ein Streifen über dem Pfad, nicht im Lernfluss (Entscheidung 4). */}

@@ -1079,7 +1079,8 @@ export const api = {
     http<UpcomingClassTest[]>(`${V1}/student/children/${childId}/class-tests/upcoming`),
   classTestReadiness: (childId: number, classTestId: number) =>
     http<ClassTestReadiness>(`${V1}/student/children/${childId}/class-tests/${classTestId}/readiness`),
-  dayPreview: (childId: number) => http<DayPreview>(`${V1}/student/children/${childId}/day-preview`),
+  dayPreview: (childId: number, today = false) =>
+    http<DayPreview>(`${V1}/student/children/${childId}/day-preview${today ? "?today=true" : ""}`),
 
   // ---- Sohn: Tagestruhe (B-527) ----
   // Verdient beim Abschluss der Tagesziele, gebucht erst hier: der Server öffnet die älteste wartende Truhe.

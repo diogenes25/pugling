@@ -129,13 +129,15 @@ export const de = {
     // Morgen in der Schule (B-1447): Fächer des nächsten Tages mit ihrem Thema.
     dayPreview: {
       label: "Morgen in der Schule",
+      // B-2301: am Schultag selbst steht die Vorab-Übung noch einmal oben auf der Startseite.
+      todayLabel: "Heute zum Aufwärmen",
       noTopic: "kein Thema bekannt",
       // B-2302: die Vorab-Übung zur offenen Hausaufgabe – ein Vorschlag, keine Pflicht.
       warmUp: "Zum Aufwärmen: {{title}}",
       // B-3200: der Knopf zur Vorab-Übung und der Satz im Ergebnis – ohne Münzen, ohne Wertung im Lernstand.
       warmUpPlay: "Aufwärmen",
       warmUpBack: "Zurück zur Startseite",
-      warmUpHint: "Zum Aufwärmen für morgen – das bringt keine Münzen und zählt nicht im Lernstand.",
+      warmUpHint: "Zum Aufwärmen für die Schule – das bringt keine Münzen und zählt nicht im Lernstand.",
       warmUpDone: "Aufwärmen geschafft – das war ohne Münzen, nur zum Warmwerden.",
     },
     // Die nächste Klassenarbeit auf der Startseite (B-750) und die Sicherheit im Vokabelstoff (B-751).

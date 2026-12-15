@@ -28,3 +28,9 @@ Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung 
 
 - Wegwerf-Dateien des Rollengangs (`rg.log`, Schlüsselordner, Vite-Log) lagen im Arbeitsbaum und gerieten per `git add -A` kurz in einen Commit; Rollengang-Ausgaben außerhalb des Repos ablegen (`$TEMP`) oder per Ignore-Muster abdecken.
 - Eine laufende eigene API sperrt die Debug-DLLs und lässt `dotnet test` scheitern; vor Tests stoppen.
+
+## Nachtrag (zweite Hälfte)
+
+- **B-1151 abgenommen** (7d481853): Integrationstest `FeedbackBriefingTests.Eine_gemeldete_Fehluebersetzung_kommt_nicht_in_die_Wortscheibe`, rote Probe 1/14.
+- **B-2301 abgenommen** ohne Tabelle und ohne Migration (Entscheidungen 5–6 der Story): Query `today` an der bestehenden Route, Aufwärmlauf akzeptiert heute oder morgen, Karte „Heute zum Aufwärmen“; Rollengang grün. Zähler: keine neue Route, `FullRunTouchedActions` unverändert (+4 bleibt Gesamtvorhersage der Spur).
+- Offen in der Spur: B-587 Oberfläche (B-4300), B-600.

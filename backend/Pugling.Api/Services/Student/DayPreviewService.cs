@@ -11,9 +11,17 @@ namespace Pugling.Api.Services.Student;
 public class DayPreviewService(PuglingDbContext db, LearningDay learningDay)
 {
     /// <summary>Tomorrow's lessons of the child, by time text and subject name.</summary>
-    public async Task<DayPreviewResponse> TomorrowAsync(int childId, CancellationToken ct)
+    public Task<DayPreviewResponse> TomorrowAsync(int childId, CancellationToken ct) =>
+        ForDayAsync(childId, learningDay.Today.AddDays(1), ct);
+
+    /// <summary>
+    /// Today's lessons (B-2301): the morning reminder of the warm-up. It is the same reading as the evening before, not a stored
+    /// copy of it - a homework handed in since drops out by itself, and nothing is written when the child merely looks.
+    /// </summary>
+    public Task<DayPreviewResponse> TodayAsync(int childId, CancellationToken ct) => ForDayAsync(childId, learningDay.Today, ct);
+
+    private async Task<DayPreviewResponse> ForDayAsync(int childId, DateOnly day, CancellationToken ct)
     {
-        var day = learningDay.Today.AddDays(1);
         var entries = await db.TimetableEntries.AsNoTracking()
             .Where(t => t.ChildId == childId && t.DayOfWeek == day.DayOfWeek)
             .Select(t => new { t.SubjectId, SubjectName = t.Subject!.Name, t.TimeOfDay, t.Topic, t.CreatedAt })

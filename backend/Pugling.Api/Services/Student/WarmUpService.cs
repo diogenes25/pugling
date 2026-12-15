@@ -60,11 +60,13 @@ public class WarmUpService(PuglingDbContext db, DayPreviewService dayPreview, Ex
 
     private record Plan(Exercise Exercise, IExerciseType Type, IReadOnlyList<ContentItem> Items, ExtraForm Form, int Stage);
 
-    // Only tomorrow's prep of this child may be played: the preview is the single source of what a warm-up is.
+    // Only the prep of tomorrow's lessons (the evening before) or of today's (the morning of) may be played: the preview is the
+    // single source of what a warm-up is.
     private async Task<Plan?> PlanAsync(int childId, int exerciseId, CancellationToken ct)
     {
-        var preview = await dayPreview.TomorrowAsync(childId, ct);
-        if (!preview.Lessons.Any(l => l.Prep?.ExerciseId == exerciseId)) return null;
+        var offered = (await dayPreview.TomorrowAsync(childId, ct)).Lessons.Any(l => l.Prep?.ExerciseId == exerciseId)
+            || (await dayPreview.TodayAsync(childId, ct)).Lessons.Any(l => l.Prep?.ExerciseId == exerciseId);
+        if (!offered) return null;
         var exercise = await db.Exercises.AsNoTracking().FirstOrDefaultAsync(e => e.Id == exerciseId, ct);
         if (exercise is null || registry.ByKey(exercise.Type) is not { } type) return null;
         var items = await content.ItemsOfAsync(exercise, ct: ct);

@@ -3,7 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import "../lib/i18n";
 import type { DayPreview } from "../lib/types";
-import { MorgenAnzeige } from "./MorgenKarte";
+import { HeuteAufwaermenAnzeige, MorgenAnzeige } from "./MorgenKarte";
 
 /** B-1447: die Karte „Morgen in der Schule“ auf der Startseite des Kindes. */
 const lesson = (over: Partial<DayPreview["lessons"][number]>): DayPreview["lessons"][number] => ({
@@ -44,5 +44,25 @@ describe("MorgenAnzeige", () => {
   it("bleibt ohne Stunden weg", () => {
     const { container } = render(<MemoryRouter><MorgenAnzeige vorschau={{ day: "2026-12-04", lessons: [] }} /></MemoryRouter>);
     expect(container.textContent).toBe("");
+  });
+});
+
+describe("HeuteAufwaermenAnzeige", () => {
+  // B-2301: rot, wenn ein Fach ohne Vorab-Übung auftaucht (Mathe) oder der Link nicht in den Aufwärmlauf der Übung führt.
+  it("zeigt nur Fächer mit Vorab-Übung und führt in den Aufwärmlauf", () => {
+    render(<MemoryRouter><HeuteAufwaermenAnzeige vorschau={{ day: "2026-12-04", lessons: [
+      lesson({ subjectId: 1, subjectName: "Englisch", prep: { exerciseId: 7, exerciseTitle: "Unit 3 Vokabeln", homeworkId: 9 } }),
+      lesson({ subjectId: 2, subjectName: "Mathe" }),
+    ] }} /></MemoryRouter>);
+    const karte = screen.getByRole("region", { name: "Heute zum Aufwärmen" });
+    expect(karte.textContent).toContain("Unit 3 Vokabeln");
+    expect(karte.textContent).not.toContain("Mathe");
+    expect(screen.getByRole("link", { name: "Aufwärmen" }).getAttribute("href")).toBe("/sohn/warmup/7");
+  });
+
+  // B-2301: rot, wenn die Karte ohne eine einzige Vorab-Übung trotzdem eine leere Überschrift zeigt.
+  it("bleibt weg, wenn keine Stunde eine Vorab-Übung trägt", () => {
+    const { container } = render(<MemoryRouter><HeuteAufwaermenAnzeige vorschau={{ day: "2026-12-04", lessons: [lesson({})] }} /></MemoryRouter>);
+    expect(container.innerHTML).toBe("");
   });
 });

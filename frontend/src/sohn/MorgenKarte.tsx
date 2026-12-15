@@ -16,6 +16,36 @@ export function MorgenKarte({ childId }: { childId: number }) {
   return <MorgenAnzeige vorschau={vorschau.data} />;
 }
 
+/**
+ * „Heute zum Aufwärmen“ (B-2301): am Schultag selbst noch einmal die Vorab-Übungen der Stunden von heute – dieselbe Lesung wie am
+ * Vorabend, nichts gespeichert; eine inzwischen abgegebene Hausaufgabe fällt von selbst heraus. Ohne Vorab-Übung steht nichts da.
+ */
+export function HeuteAufwaermen({ childId }: { childId: number }) {
+  const vorschau = useAsync<DayPreview>(() => api.dayPreview(childId, true), [childId]);
+  if (!vorschau.data || vorschau.stale) return null;
+  return <HeuteAufwaermenAnzeige vorschau={vorschau.data} />;
+}
+
+/** Die Karte ohne Laden – prüfbar ohne gefälschten Server. */
+export function HeuteAufwaermenAnzeige({ vorschau }: { vorschau: DayPreview }) {
+  const { t } = useTranslation();
+  const mitUebung = vorschau.lessons.filter((l) => l.prep);
+  if (mitUebung.length === 0) return null;
+  return (
+    <section className="card morgen-karte" aria-label={t("dayPreview.todayLabel")}>
+      <div className="row"><span aria-hidden="true">🔥</span><b>{t("dayPreview.todayLabel")}</b></div>
+      <ul style={{ listStyle: "none", padding: 0, margin: "6px 0 0", display: "flex", flexDirection: "column", gap: 6 }}>
+        {mitUebung.map((l) => (
+          <li key={l.subjectId}>
+            <span className="pill cyan">{l.subjectName}</span> {l.prep!.exerciseTitle}{" "}
+            <Link to={`/sohn/warmup/${l.prep!.exerciseId}`}>{t("dayPreview.warmUpPlay")}</Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /** Die Karte ohne Laden – prüfbar ohne gefälschten Server. */
 export function MorgenAnzeige({ vorschau }: { vorschau: DayPreview }) {
   const { t } = useTranslation();

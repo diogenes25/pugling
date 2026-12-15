@@ -116,11 +116,12 @@ export const en = {
     },
     dayPreview: {
       label: "Tomorrow at school",
+      todayLabel: "Warm-up for today",
       noTopic: "no topic known",
       warmUp: "To warm up: {{title}}",
       warmUpPlay: "Warm up",
       warmUpBack: "Back to start",
-      warmUpHint: "A warm-up for tomorrow – no coins, and it does not count towards your progress.",
+      warmUpHint: "A warm-up for school – no coins, and it does not count towards your progress.",
       warmUpDone: "Warm-up done – no coins, just to get going.",
     },
     classTest: {
