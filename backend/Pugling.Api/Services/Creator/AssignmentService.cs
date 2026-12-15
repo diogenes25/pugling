@@ -13,11 +13,30 @@ public class AssignmentService(PuglingDbContext db, LearningDay learningDay, Tim
     /// <summary>How many exercises of the unit each child gets.</summary>
     public const int SetSize = 3;
 
+    // Never evicted on purpose (a semaphore is a few bytes; removing one in the finally would race a waiter). One run per assignment at a time: the "already holds positions" check and the insert are two steps, and a double click on
+    // "materialize" (or a join racing it) would otherwise hand a child two sets - the unique index cannot see it, each run
+    // creates new positions. The lock is per process, like the whole app.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, SemaphoreSlim> Locks = new();
+
     /// <summary>
     /// Materialises <paramref name="assignment"/> for the members (all of the class, or just <paramref name="onlyChildId"/>).
     /// A child that already holds positions of the assignment, or has no active plan in the subject (one that starts later gets its positions now and plays them from its start), is skipped. Saves itself.
     /// </summary>
     public async Task<int> MaterializeAsync(TeacherAssignment assignment, int? onlyChildId, CancellationToken ct)
+    {
+        var gate = Locks.GetOrAdd(assignment.Id, _ => new SemaphoreSlim(1, 1));
+        await gate.WaitAsync(ct);
+        try
+        {
+            return await MaterializeLockedAsync(assignment, onlyChildId, ct);
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
+
+    private async Task<int> MaterializeLockedAsync(TeacherAssignment assignment, int? onlyChildId, CancellationToken ct)
     {
         var today = learningDay.Today;
         var childIds = await db.ClassMemberships.Where(m => m.ClassId == assignment.ClassId && (onlyChildId == null || m.ChildId == onlyChildId))
@@ -79,13 +98,23 @@ public class AssignmentService(PuglingDbContext db, LearningDay learningDay, Tim
             .Take(SetSize).ToList();
 
     /// <summary>Each member's state for the assignment, under the alias the parent chose.</summary>
-    public async Task<List<AssignmentCompletionResponse>> CompletionsAsync(TeacherAssignment a, CancellationToken ct)
+    public async Task<List<AssignmentCompletionResponse>> CompletionsAsync(TeacherAssignment a, CancellationToken ct) =>
+        (await CompletionsManyAsync([a], ct))[a.Id];
+
+    /// <summary>
+    /// <see cref="CompletionsAsync"/> for several assignments of ONE class with a fixed number of queries (members, positions,
+    /// passed tests) instead of three per assignment.
+    /// </summary>
+    public async Task<Dictionary<int, List<AssignmentCompletionResponse>>> CompletionsManyAsync(IReadOnlyList<TeacherAssignment> assignments, CancellationToken ct)
     {
-        var today = learningDay.Today;
-        var members = await db.ClassMemberships.AsNoTracking().Where(m => m.ClassId == a.ClassId)
-            .OrderBy(m => m.Alias).ThenBy(m => m.Id).Select(m => new { m.ChildId, m.Alias }).ToListAsync(ct);
-        var positions = await db.AssignmentPositions.AsNoTracking().Where(p => p.AssignmentId == a.Id)
-            .Select(p => new { p.ChildId, p.PlanPositionId }).ToListAsync(ct);
+        var result = new Dictionary<int, List<AssignmentCompletionResponse>>();
+        if (assignments.Count == 0) return result;
+        var classIds = assignments.Select(a => a.ClassId).Distinct().ToList();
+        var assignmentIds = assignments.Select(a => a.Id).ToList();
+        var members = await db.ClassMemberships.AsNoTracking().Where(m => classIds.Contains(m.ClassId))
+            .OrderBy(m => m.Alias).ThenBy(m => m.Id).Select(m => new { m.ClassId, m.ChildId, m.Alias }).ToListAsync(ct);
+        var positions = await db.AssignmentPositions.AsNoTracking().Where(p => assignmentIds.Contains(p.AssignmentId))
+            .Select(p => new { p.AssignmentId, p.ChildId, p.PlanPositionId }).ToListAsync(ct);
         var ids = positions.Select(p => p.PlanPositionId).ToList();
         // First passed completion per position; the view-as-child attempts are hidden by the global filter, supervisor catch-ups do not count.
         var passed = (await db.TestAttempts.AsNoTracking()
@@ -93,16 +122,19 @@ public class AssignmentService(PuglingDbContext db, LearningDay learningDay, Tim
                 .Select(t => new { Id = t.PlanPositionId!.Value, At = t.CompletedAt!.Value }).ToListAsync(ct))
             .GroupBy(t => t.Id).ToDictionary(g => g.Key, g => g.Min(t => t.At));
 
-        var result = new List<AssignmentCompletionResponse>();
-        foreach (var m in members)
+        foreach (var a in assignments)
         {
-            var mine = positions.Where(p => p.ChildId == m.ChildId).Select(p => p.PlanPositionId).ToList();
-            if (mine.Count == 0) { result.Add(new(m.Alias, AssignmentStatus.Pending, 0, 0, null)); continue; }
-            var done = mine.Count(passed.ContainsKey);
-            var all = done == mine.Count;
-            DateTime? completedAt = all ? mine.Max(id => passed[id]) : null;
-            var status = StatusOf(all, completedAt, a.DueDate);
-            result.Add(new(m.Alias, status, mine.Count, done, completedAt));
+            var rows = new List<AssignmentCompletionResponse>();
+            foreach (var m in members.Where(m => m.ClassId == a.ClassId))
+            {
+                var mine = positions.Where(p => p.AssignmentId == a.Id && p.ChildId == m.ChildId).Select(p => p.PlanPositionId).ToList();
+                if (mine.Count == 0) { rows.Add(new(m.Alias, AssignmentStatus.Pending, 0, 0, null)); continue; }
+                var done = mine.Count(passed.ContainsKey);
+                var all = done == mine.Count;
+                DateTime? completedAt = all ? mine.Max(id => passed[id]) : null;
+                rows.Add(new(m.Alias, StatusOf(all, completedAt, a.DueDate), mine.Count, done, completedAt));
+            }
+            result[a.Id] = rows;
         }
         return result;
     }

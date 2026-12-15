@@ -18,21 +18,25 @@ namespace Pugling.Api.Controllers.Creator;
 [Tags("Creator – Class assignments")]
 [Produces("application/json")]
 [Authorize(Roles = Roles.Creator)]
-public class ClassAssignmentsController(PuglingDbContext db, AssignmentService assignments, TimeProvider time) : ControllerBase
+public class ClassAssignmentsController(PuglingDbContext db, AssignmentService assignments, TimeProvider time, ILogger<ClassAssignmentsController> logger) : ControllerBase
 {
+    // One create per class at a time: the duplicate check and the insert are two steps, and a double click would pass both
+    // checks (no unique index: a new one would need a migration over possible existing duplicates). Per process, like the app.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, SemaphoreSlim> CreateLocks = new();
+
     private Task<bool> OwnsClassAsync(int classId, CancellationToken ct)
     {
         var teacherId = User.AdultId()!.Value;
         return db.TeacherClasses.AnyAsync(c => c.Id == classId && c.TeacherId == teacherId, ct);
     }
 
-    private async Task<AssignmentResponse> MapAsync(TeacherAssignment a, CancellationToken ct)
-    {
-        var rows = await assignments.CompletionsAsync(a, ct);
-        return new(a.Id, a.ClassId, a.SeriesUnitId, a.SeriesUnit!.Label, a.Subject!.Name, a.DueDate, a.CreatedAt,
+    private async Task<AssignmentResponse> MapAsync(TeacherAssignment a, CancellationToken ct) =>
+        Summary(a, await assignments.CompletionsAsync(a, ct));
+
+    private static AssignmentResponse Summary(TeacherAssignment a, List<AssignmentCompletionResponse> rows) =>
+        new(a.Id, a.ClassId, a.SeriesUnitId, a.SeriesUnit!.Label, a.Subject!.Name, a.DueDate, a.CreatedAt,
             rows.Count(r => r.Status == AssignmentStatus.Done), rows.Count(r => r.Status == AssignmentStatus.Open),
             rows.Count(r => r.Status == AssignmentStatus.Overdue), rows.Count(r => r.Status == AssignmentStatus.Pending));
-    }
 
     /// <summary>The class's assignments, newest first.</summary>
     [HttpGet]
@@ -42,9 +46,9 @@ public class ClassAssignmentsController(PuglingDbContext db, AssignmentService a
         if (!await OwnsClassAsync(classId, ct)) return NotFound();
         var rows = await db.TeacherAssignments.Include(a => a.SeriesUnit).Include(a => a.Subject)
             .Where(a => a.ClassId == classId).OrderByDescending(a => a.CreatedAt).ThenByDescending(a => a.Id).Take(200).ToListAsync(ct);
-        var result = new List<AssignmentResponse>();
-        foreach (var a in rows) result.Add(await MapAsync(a, ct));
-        return result;
+        // One batch for the whole list instead of three queries per assignment.
+        var all = await assignments.CompletionsManyAsync(rows, ct);
+        return rows.Select(a => Summary(a, all[a.Id])).ToList();
     }
 
     /// <summary>Gives the class an assignment and materialises it for every member with a running plan in the unit's subject.</summary>
@@ -55,10 +59,27 @@ public class ClassAssignmentsController(PuglingDbContext db, AssignmentService a
     public async Task<ActionResult<AssignmentResponse>> Create(int classId, CreateAssignmentDto dto, CancellationToken ct)
     {
         if (!await OwnsClassAsync(classId, ct)) return NotFound();
+        var gate = CreateLocks.GetOrAdd(classId, _ => new SemaphoreSlim(1, 1));
+        await gate.WaitAsync(ct);
+        try
+        {
+            return await CreateLockedAsync(classId, dto, ct);
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
+
+    private async Task<ActionResult<AssignmentResponse>> CreateLockedAsync(int classId, CreateAssignmentDto dto, CancellationToken ct)
+    {
         var unit = await db.SeriesUnits.Include(u => u.Series).FirstOrDefaultAsync(u => u.Id == dto.SeriesUnitId, ct);
         if (unit is null) return this.ProblemWithCode(ApiErrors.ValidationError, "The unit does not exist.");
         if (unit.Series?.SubjectId is not { } subjectId)
             return this.ProblemWithCode(ApiErrors.ValidationError, "The unit's series has no subject, so no plan can receive the assignment.");
+        // The same unit twice would find every exercise already in the plan and leave the children pending for good.
+        if (await db.TeacherAssignments.AnyAsync(a => a.ClassId == classId && a.SeriesUnitId == unit.Id, ct))
+            return this.ProblemWithCode(ApiErrors.AssignmentExists, "The class already has an assignment for this unit.");
         var assignment = new TeacherAssignment
         {
             ClassId = classId, SeriesUnitId = unit.Id, SubjectId = subjectId, DueDate = dto.DueDate,
@@ -66,7 +87,26 @@ public class ClassAssignmentsController(PuglingDbContext db, AssignmentService a
         };
         db.TeacherAssignments.Add(assignment);
         await db.SaveChangesAsync(ct);
-        await assignments.MaterializeAsync(assignment, null, ct);
+        try
+        {
+            await assignments.MaterializeAsync(assignment, null, ct);
+        }
+        catch
+        {
+            // An assignment without its positions would stay behind with the client seeing a 500: take it back (after the
+            // commit, so a client abort does not decide about the clean-up).
+            db.ChangeTracker.Clear();
+            try
+            {
+                await db.TeacherAssignments.Where(a => a.Id == assignment.Id).ExecuteDeleteAsync(CancellationToken.None);
+            }
+            catch (Exception cleanup)
+            {
+                // The original failure is the one to report; a failed clean-up stays in the log only.
+                logger.LogWarning(cleanup, "Could not take back assignment {AssignmentId} after its materialisation failed.", assignment.Id);
+            }
+            throw;
+        }
         await db.Entry(assignment).Reference(a => a.SeriesUnit).LoadAsync(ct);
         await db.Entry(assignment).Reference(a => a.Subject).LoadAsync(ct);
         return CreatedAtAction(nameof(List), new { classId }, await MapAsync(assignment, ct));

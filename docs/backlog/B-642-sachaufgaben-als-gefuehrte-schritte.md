@@ -29,3 +29,15 @@ Sachzusammenhang Sinn?“ (die −77 Jahre im Picasso-Rätsel, die negative Kant
 - **2026-12-14** — Nachtlauf 3/d: erneut nachgeprüft, nicht gebaut; Befund aus 2/D gilt (XL, neuer Übungstyp, hängt an B-640).
 - **2026-12-15** — Nachtlauf Runde 4, Spur C: nachgeprüft, nicht gebaut (Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten). **Entscheidung 1:** B-642 bleibt `idee`, weil seine Voraussetzung B-640 (Annahme von Mathe durch das Kind) ein Beobachtungsurteil ist, das kein Nachtlauf fällen kann; vorher zu bauen hieße einen XL-Typ auf Verdacht zu errichten. Kosten: Mathe bleibt Rechen-Drill, bis der Vater B-640 bestätigt. Zuschnitt steht oben (Teilen beim Schätzen).
 - **2026-12-15** — Fortsetzung Spur C (Auftrag des Koordinators: bauen), erneut nachgeprüft, **nicht gebaut** (Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten). **Entscheidung 2:** B-640 ist inzwischen durch B-710–B-712 ersetzt und abgenommen (der Typ „Gleichung lösen“ steht), aber „Mathe wird vom Kind angenommen“ ist weiter unbeobachtet – die Story nennt genau das als Bedingung, und `unverifiziert: true` gilt weiter. Der Bau ist XL (neues Leitner-Atom je Aufgabenmuster bzw. neuer Typ mit geführten Schritten, Eingriff in Spielbarkeit der Positionen und Server-Manifest) und im selben Zug mit Spur E/Üben an derselben Fläche nicht sicher. Kosten: Mathe bleibt Rechen-Drill plus Gleichungs-Typ. Zuschnitt für den Bau steht in der Story (Teilen beim Schätzen); er braucht eine Sitzung mit Plan-Kenntnis und die Bestätigung des Vaters, dass Mathe läuft.
+
+## Entscheidungen
+
+*Freigabe des Nutzers (Autonomer Modus) 2026-12-15, Entscheidung nach Empfehlung des Agenten.*
+
+1. **Baut auf [B-5101](B-5101-generierte-typen-in-positionen-spielbar.md) auf**, nicht mehr auf B-640: der neue Übungstyp „geführte Schritte“ braucht dieselbe Öffnung des Positions-Spiels für nicht-tabellarische Inhalte. Vorher gebaut stünde er auf einem eigenen Sonderweg.
+2. **Zuschnitt beim Schätzen: zwei Stories** – (a) Typ-Gerüst mit Schritten Ansatz wählen und Ergebnis eintippen (nach `/neuer-uebungstyp`), (b) die Rückschau „ergibt das im Sachzusammenhang Sinn?“ mit Plausibilitätsprüfung. Die Sortieraufgabe (Lösungskärtchen) bleibt ein eigener Typ und gehört nicht hierher. Kosten: (a) allein liefert schon eine nutzbare Sachaufgabe, (b) ist Politur.
+3. Heute nicht gebaut (Abhängigkeit B-5101).
+
+## Verlauf (Fortsetzung)
+
+- **2026-12-15** — Nachtlauf Runde 4, Spur f (Sonnet): Freigabe des Nutzers (Autonomer Modus) 2026-12-15, Entscheidung nach Empfehlung des Agenten. Entscheidungen 1–3; bleibt `idee`.

@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/backend, bereich/anti-cheat, rolle/student]
+tags: [typ/story, status/verworfen, bereich/backend, bereich/anti-cheat, rolle/student]
 aliases: [Review in Frei ohne Lösung]
-status: idee
+status: verworfen
 prio: P3
 art: Defekt
 groesse: ""
@@ -10,7 +10,8 @@ migration: ""
 vertragsbruch: ""
 quelle: B-3601
 unverifiziert: true
-grund: ""
+grund: >
+  Kein Defekt: In Info und Frei beantwortet Review bewusst 204 ohne Ergebnis (PositionPracticeController, FreiUebenGateTests.Frei_Bucht_Weder_Muenzen_Noch_Leitner_Noch_Missionsminuten pinnt es). Die Lösung kommt im Frei-Modus nicht über Review, sondern über die Karte selbst: der Cards-Endpunkt liefert nur Karten, die FreelyShowable zeigt (nicht getippte Stufe oder Lernkarte, also mit Lösung auf der Karte); getippte Karten werden ausgelassen (Frei_Zeigt_Keine_Nie_Eingefuehrte_Karte, B-821).
 ersetzt_durch: []
 ---
 
@@ -24,3 +25,4 @@ reproduzieren.
 ## Verlauf
 
 - **2026-12-15** — angelegt in Nachtlauf Runde 4, Spur C, beim Abnehmen von B-3601 (der Punkt gehört nicht zu den Testlücken).
+- **2026-12-15** — Nachtlauf Runde 4, Spur f (Sonnet), **Freigabe des Nutzers (Autonomer Modus) 2026-12-15, Entscheidung nach Empfehlung des Agenten.** **Nachprüfung am Code:** `PositionPracticeController.ReviewOnceAsync` gibt für `PlayMode.Info or Frei` `NoContent()` zurück, getestet in `FreiUebenGateTests` (Review → 204, keine Münzen/Leitner). `FreelyShowable` (`PositionPlayService.cs:550`) lässt Karten, die noch getippt gefragt würden, aus dem Kartenstapel weg; was bleibt, zeigt seine Lösung auf der Karte. **Entscheidung 1:** verworfen – Review in Frei muss nichts liefern, weil das Kind nichts abgibt. Kosten: keine. Die Prämisse „Review soll die Lösung herausgeben“ wäre sogar ein Rückschritt (ein zweiter Lösungsweg neben der Karte, Lösungsfeld-Regel).
