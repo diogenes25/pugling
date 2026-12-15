@@ -219,6 +219,9 @@ public class SchemaGuardTests
             ["ChildPointsEntry.ChildId"] = DeleteBehavior.Cascade, // -> Child
             ["ChildPointsEntry.PracticeSessionId"] = DeleteBehavior.SetNull, // -> PracticeSession (B-1154: the wallet outlives the round)
             ["ChildPointsEntry.TestAttemptId"] = DeleteBehavior.SetNull, // -> TestAttempt (B-1154)
+            ["AssignmentPosition.AssignmentId"] = DeleteBehavior.Cascade, // -> TeacherAssignment (B-1761)
+            ["AssignmentPosition.ChildId"] = DeleteBehavior.Cascade, // -> Child
+            ["AssignmentPosition.PlanPositionId"] = DeleteBehavior.Cascade, // -> PlanPosition (a deleted position returns the child to "pending")
             ["ChildSubjectLevel.ChildId"] = DeleteBehavior.Cascade, // -> Child
             ["ChildSubjectLevel.SubjectId"] = DeleteBehavior.Cascade, // -> Subject (derived level; without material it measures nothing, B-741)
             ["ClassMembership.ChildId"] = DeleteBehavior.Cascade, // -> Child (B-1760: a membership is the child's consent record)
@@ -387,6 +390,9 @@ public class SchemaGuardTests
             // B-13: the owner may go, the subject stays - every other creator's series and plans still name it.
             ["Subject.OwnerAdultId"] = DeleteBehavior.SetNull, // -> Adult
             ["SupervisorLink.StudentId"] = DeleteBehavior.Cascade, // -> Child
+            ["TeacherAssignment.ClassId"] = DeleteBehavior.Cascade, // -> TeacherClass (B-1761)
+            ["TeacherAssignment.SeriesUnitId"] = DeleteBehavior.Cascade, // -> SeriesUnit
+            ["TeacherAssignment.SubjectId"] = DeleteBehavior.Cascade, // -> Subject
             ["TeacherClass.TeacherId"] = DeleteBehavior.Cascade, // -> Adult (B-1760: a class is the teacher's and goes with them)
             ["SupervisorLink.SupervisorId"] = DeleteBehavior.Cascade, // -> Adult
             ["Tag.ChildId"] = DeleteBehavior.Cascade, // -> Child

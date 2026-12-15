@@ -246,6 +246,35 @@ namespace Pugling.Api.Data.Migrations
                     b.ToTable("Adults");
                 });
 
+            modelBuilder.Entity("Pugling.Api.Models.AssignmentPosition", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AssignmentId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ChildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("PlanPositionId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChildId");
+
+                    b.HasIndex("PlanPositionId");
+
+                    b.HasIndex("AssignmentId", "ChildId");
+
+                    b.HasIndex("AssignmentId", "PlanPositionId")
+                        .IsUnique();
+
+                    b.ToTable("AssignmentPositions");
+                });
+
             modelBuilder.Entity("Pugling.Api.Models.Child", b =>
                 {
                     b.Property<int>("Id")
@@ -3759,6 +3788,38 @@ namespace Pugling.Api.Data.Migrations
                     b.ToTable("Tags");
                 });
 
+            modelBuilder.Entity("Pugling.Api.Models.TeacherAssignment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ClassId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("DueDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SeriesUnitId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SubjectId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClassId");
+
+                    b.HasIndex("SeriesUnitId");
+
+                    b.HasIndex("SubjectId");
+
+                    b.ToTable("TeacherAssignments");
+                });
+
             modelBuilder.Entity("Pugling.Api.Models.TeacherClass", b =>
                 {
                     b.Property<int>("Id")
@@ -4487,6 +4548,33 @@ namespace Pugling.Api.Data.Migrations
                     b.Navigation("Child");
 
                     b.Navigation("ShopArticle");
+                });
+
+            modelBuilder.Entity("Pugling.Api.Models.AssignmentPosition", b =>
+                {
+                    b.HasOne("Pugling.Api.Models.TeacherAssignment", "Assignment")
+                        .WithMany("Positions")
+                        .HasForeignKey("AssignmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Pugling.Api.Models.Child", "Child")
+                        .WithMany()
+                        .HasForeignKey("ChildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Pugling.Api.Models.PlanPosition", "PlanPosition")
+                        .WithMany()
+                        .HasForeignKey("PlanPositionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Assignment");
+
+                    b.Navigation("Child");
+
+                    b.Navigation("PlanPosition");
                 });
 
             modelBuilder.Entity("Pugling.Api.Models.Child", b =>
@@ -5870,6 +5958,33 @@ namespace Pugling.Api.Data.Migrations
                     b.Navigation("Child");
                 });
 
+            modelBuilder.Entity("Pugling.Api.Models.TeacherAssignment", b =>
+                {
+                    b.HasOne("Pugling.Api.Models.TeacherClass", "Class")
+                        .WithMany()
+                        .HasForeignKey("ClassId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Pugling.Api.Models.SeriesUnit", "SeriesUnit")
+                        .WithMany()
+                        .HasForeignKey("SeriesUnitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Pugling.Api.Models.Subject", "Subject")
+                        .WithMany()
+                        .HasForeignKey("SubjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Class");
+
+                    b.Navigation("SeriesUnit");
+
+                    b.Navigation("Subject");
+                });
+
             modelBuilder.Entity("Pugling.Api.Models.TeacherClass", b =>
                 {
                     b.HasOne("Pugling.Api.Models.Adult", "Teacher")
@@ -6266,6 +6381,11 @@ namespace Pugling.Api.Data.Migrations
                     b.Navigation("ExerciseTags");
 
                     b.Navigation("VocabularyTags");
+                });
+
+            modelBuilder.Entity("Pugling.Api.Models.TeacherAssignment", b =>
+                {
+                    b.Navigation("Positions");
                 });
 
             modelBuilder.Entity("Pugling.Api.Models.TeacherClass", b =>

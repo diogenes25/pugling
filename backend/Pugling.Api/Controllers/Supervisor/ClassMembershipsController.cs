@@ -22,7 +22,7 @@ namespace Pugling.Api.Controllers.Supervisor;
 [Produces("application/json")]
 [Authorize(Roles = Roles.Supervisor)]
 [ServiceFilter(typeof(ChildOwnershipFilter))]
-public class ClassMembershipsController(PuglingDbContext db, TimeProvider time) : ControllerBase
+public class ClassMembershipsController(PuglingDbContext db, TimeProvider time, AssignmentService assignments) : ControllerBase
 {
     private const int MaxAliasLength = 40;
     private const int SqliteUniqueViolation = 2067;
@@ -91,6 +91,9 @@ public class ClassMembershipsController(PuglingDbContext db, TimeProvider time) 
             // The teacher deleted the class between the lookup and the insert: it is gone, as if the code never existed.
             return this.ProblemWithCode(ApiErrors.NotFound, "No class belongs to this code.");
         }
+        // B-1761: a child that joins late receives the class's earlier assignments (decision 13).
+        foreach (var assignment in await db.TeacherAssignments.Where(a => a.ClassId == teacherClass.Id).ToListAsync(ct))
+            await assignments.MaterializeAsync(assignment, childId, ct);
         return CreatedAtAction(nameof(List), new { childId },
             new ClassMembershipResponse(membership.Id, teacherClass.Id, teacherClass.Name, teacherClass.Teacher!.Name, alias, membership.JoinedAt));
     }
