@@ -127,6 +127,46 @@ public class DayPreviewTests(SchoolWebAppFactory host) : IClassFixture<SchoolWeb
             Assert.Equal(JsonValueKind.Null, Lesson(preview, other.Name).GetProperty("prep").ValueKind);
     }
 
+    /// <summary>
+    /// B-3200: the prep exercise can be played as a warm-up for nothing. Red if it books coins or learning state (the run table and
+    /// the child's points must stay empty), if the check says anything but the right answer is right, or if any exercise other
+    /// than tomorrow's prep ("Zweite", same unit) can be started here - that would be a back door around the bonus lock.
+    /// </summary>
+    [Fact]
+    public async Task Vorab_Uebung_Laesst_Sich_Ohne_Muenzen_Spielen_Und_Nur_Diese()
+    {
+        var (father, childId) = await ChildAsync();
+        var english = await SubjectAsync(father, "Englisch");
+        await EnterAsync(father, childId, english.Id, Tomorrow.DayOfWeek);
+        var (series, unit) = await BookWithSeriesAsync(father, childId, english.Id, "Unit 1");
+        var other = await ExerciseAsync(father, series, unit, "Zweite", 2);
+        var prep = await ExerciseAsync(father, series, unit, "Erste", 1);
+        await TestApi.IdAsync(await father.PostAsJsonAsync($"/api/v1/supervisor/children/{childId}/homework",
+            new { text = "E", dueOn = DateOnly.FromDateTime(_host.Clock.GetUtcNow().UtcDateTime), subjectId = english.Id }));
+        var child = await TestApi.ChildAsync(_host, childId, "1357");
+        var url = $"/api/v1/student/children/{childId}/warm-up";
+
+        var run = await JsonAsync(await child.PostAsync($"{url}/{prep}/runs", null));
+        Assert.Equal((0, 0, 1), (run.GetProperty("runId").GetInt32(), run.GetProperty("coinsPerHit").GetInt32(),
+            run.GetProperty("cards").GetArrayLength()));
+        var itemIndex = run.GetProperty("cards")[0].GetProperty("itemIndex").GetInt32();
+
+        var right = await JsonAsync(await child.PostAsJsonAsync($"{url}/{prep}/check",
+            new { answers = new[] { new { itemIndex, givenAnswer = "42" } } }));
+        Assert.Equal((1, 1, 0), (right.GetProperty("total").GetInt32(), right.GetProperty("correct").GetInt32(),
+            right.GetProperty("coinsAwarded").GetInt32()));
+        var wrong = await JsonAsync(await child.PostAsJsonAsync($"{url}/{prep}/check",
+            new { answers = new[] { new { itemIndex, givenAnswer = "41" } } }));
+        Assert.Equal(0, wrong.GetProperty("correct").GetInt32());
+
+        Assert.Equal(HttpStatusCode.NotFound, (await child.PostAsync($"{url}/{other}/runs", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await child.PostAsJsonAsync($"{url}/{other}/check",
+            new { answers = new[] { new { itemIndex, givenAnswer = "42" } } })).StatusCode);
+        using var scope = _host.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+        Assert.Equal((0, 0), (db.ExtraTrainingRuns.Count(r => r.ChildId == childId), db.ChildPointsEntries.Count(e => e.ChildId == childId)));
+    }
+
     [Fact]
     public async Task Morgen_Zeigt_Faecher_Mit_Thema_Aus_Der_Schule_Sonst_Aus_Der_Unit()
     {

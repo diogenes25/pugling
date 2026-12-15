@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { api } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
@@ -27,8 +28,8 @@ export function MorgenAnzeige({ vorschau }: { vorschau: DayPreview }) {
           <li key={l.subjectId}>
             <span className="pill cyan">{l.subjectName}</span>
             {l.topic ? <span> {l.topic}</span> : <span className="sub"> {t("dayPreview.noTopic")}</span>}
-            {/* B-2302: nur lesen – spielbar ist die Übung noch nicht (B-3200); ein Knopf ohne Weg wäre ein toter Knopf. */}
-            {l.prep && <div className="sub">{t("dayPreview.warmUp", { title: l.prep.exerciseTitle })}</div>}
+            {/* B-3200: spielbar ohne Münzen und ohne Lernstand – ein Weg, kein Zwang. */}
+            {l.prep && <div className="sub"><Link to={`/sohn/warm-up/${l.prep.exerciseId}`}>{t("dayPreview.warmUp", { title: l.prep.exerciseTitle })}</Link></div>}
           </li>
         ))}
       </ul>

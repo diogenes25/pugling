@@ -15,7 +15,7 @@ import type {
   ProgressResponse, ReviewInput, ReviewOutcome, TodayResponse, ProgressCurveResponse, QueueResponse, UpcomingClassTest, ClassTestReadiness, DayPreview,
   SkinState, SubjectResponse,
   TestAttemptResponse, TestNextResponse, TestAnswerAck, TestSubmitResponse,
-  ExtraTrainingOverview, TowerGameOverview, ExtraRunResponse, ExtraAnswer, ExtraRunResult, MixedReviewOverview, MixedReviewRunResponse, MixedReviewAnswer, MixedReviewResult, ProbeRunResponse, ProbeAnswerDto, ProbeResult, DailyBoxOpened, UpdateKlassenarbeitDto, UpdatePlanDto, UpdateVocabularyDto,
+  ExtraTrainingOverview, SubjectTarget, TowerGameOverview, ExtraRunResponse, ExtraAnswer, ExtraRunResult, MixedReviewOverview, MixedReviewRunResponse, MixedReviewAnswer, MixedReviewResult, ProbeRunResponse, ProbeAnswerDto, ProbeResult, DailyBoxOpened, UpdateKlassenarbeitDto, UpdatePlanDto, UpdateVocabularyDto,
   VocabBatchResult, VocabularyResponse, VocabTagResponse, ChildTagResponse, Wallet, WalletBalance, PushSettings, WeekCoins, SavingsGoal, MyPraise, PenaltyNotice, Praise, WalletEntry, ChildPointsEntry, Currency,
   Paged, VocabularySearchParams, VocabItemInput, VocabItemResponse, VocabLookupResponse,
   SeriesUnitProgress, ExerciseProgress, ItemHistoryEntry, ItemProgressResponse, SubjectProgress, WordMastery,
@@ -646,6 +646,8 @@ export const api = {
     http<string[]>(`${V1}/supervisor/children/${childId}/daily-plans/missing`),
   childEvaluationProfile: (childId: number) =>
     http<EvaluationProfile>(`${V1}/supervisor/children/${childId}/evaluations/profile`),
+  childTargetStatus: (childId: number) =>
+    http<SubjectTarget[]>(`${V1}/supervisor/children/${childId}/evaluations/target-status`),
   childProblemWords: (childId: number, p: { skip?: number; take?: number } = {}) => {
     const q = new URLSearchParams();
     appendPaging(q, p);
@@ -1073,6 +1075,10 @@ export const api = {
     http<UpcomingClassTest[]>(`${V1}/student/children/${childId}/class-tests/upcoming`),
   classTestReadiness: (childId: number, classTestId: number) =>
     http<ClassTestReadiness>(`${V1}/student/children/${childId}/class-tests/${classTestId}/readiness`),
+  startWarmUp: (childId: number, exerciseId: number) =>
+    http<ExtraRunResponse>(`${V1}/student/children/${childId}/warm-up/${exerciseId}/runs`, "POST"),
+  checkWarmUp: (childId: number, exerciseId: number, answers: ExtraAnswer[]) =>
+    http<ExtraRunResult>(`${V1}/student/children/${childId}/warm-up/${exerciseId}/check`, "POST", { answers }),
   dayPreview: (childId: number) => http<DayPreview>(`${V1}/student/children/${childId}/day-preview`),
 
   // ---- Sohn: Tagestruhe (B-527) ----

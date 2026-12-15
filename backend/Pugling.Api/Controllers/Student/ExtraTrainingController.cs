@@ -65,4 +65,31 @@ public class ExtraTrainingController(ExtraTrainingService extras) : ControllerBa
         var outcome = await extras.SubmitAsync(childId, runId, dto.Answers, ct);
         return outcome.Value is { } result ? result : this.ProblemWithCode(outcome.Error!.Value, outcome.Detail!);
     }
+
+    /// <summary>
+    /// Starts the warm-up of tomorrow's lesson (B-3200): the prep exercise named by <c>day-preview</c>, for no coins and no
+    /// learning state. Nothing is stored; <c>404</c> for any exercise tomorrow's preview does not name as prep.
+    /// </summary>
+    [HttpPost("/" + ApiRoutes.Student + "/children/{childId:int}/warm-up/{exerciseId:int}/runs")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ExtraRunResponse>> StartWarmUp(int childId, int exerciseId, CancellationToken ct)
+    {
+        if (!User.IsStudent()) return Forbid();
+        var outcome = await extras.WarmUpStartAsync(childId, exerciseId, ct);
+        return outcome.Value is { } run ? run : this.ProblemWithCode(outcome.Error!.Value, outcome.Detail!);
+    }
+
+    /// <summary>Grades a warm-up and shows its solutions in hindsight; books nothing and can be repeated.</summary>
+    [HttpPost("/" + ApiRoutes.Student + "/children/{childId:int}/warm-up/{exerciseId:int}/check")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ExtraRunResult>> CheckWarmUp(int childId, int exerciseId, SubmitExtraRunDto dto, CancellationToken ct)
+    {
+        if (!User.IsStudent()) return Forbid();
+        var outcome = await extras.WarmUpCheckAsync(childId, exerciseId, dto.Answers, ct);
+        return outcome.Value is { } result ? result : this.ProblemWithCode(outcome.Error!.Value, outcome.Detail!);
+    }
 }

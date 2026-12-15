@@ -28,7 +28,7 @@ namespace Pugling.Api.Services.Student;
 /// </summary>
 public class ExtraTrainingService(PuglingDbContext db, PositionProgressService progress, ExerciseContentResolver content,
     ExercisePreviewService preview, ExerciseTypeRegistry registry, IOptions<ExtraTrainingOptions> options,
-    TimeProvider time, LearningDay learningDay)
+    TimeProvider time, LearningDay learningDay, DayPreviewService dayPreview)
 {
     private readonly ExtraTrainingOptions opts = options.Value;
 
@@ -243,6 +243,59 @@ public class ExtraTrainingService(PuglingDbContext db, PositionProgressService p
             [.. graded.Items.Select(i => new ExtraItemOutcome(i.ItemIndex, i.Prompt, i.Expected, i.GivenAnswer, i.WasCorrect, i.GapIndex,
                 i.FieldResults))],
             perHit, percent, earned, hitCoins));
+    }
+
+    /// <summary>
+    /// The warm-up of tomorrow's lesson (B-3200): the prep exercise the day preview names, played once for nothing - no coins,
+    /// no cap, no learning state, no stored run. The run is rebuilt from the content on every call, so there is nothing to
+    /// resume or to halve. Only an exercise tomorrow's preview names as prep may be played here; any other id is a 404, or this
+    /// would be a back door around the bonus training's lock.
+    /// </summary>
+    public async Task<Outcome<ExtraRunResponse>> WarmUpStartAsync(int childId, int exerciseId, CancellationToken ct)
+    {
+        if (await WarmUpExerciseAsync(childId, exerciseId, ct) is not { } warm)
+            return Outcome<ExtraRunResponse>.Fail(ApiErrors.NotFound, "The exercise is not tomorrow's warm-up.");
+        // The id seeds the card order and the option shuffle only; the response carries no run id.
+        var run = new ExtraTrainingRun { Id = exerciseId, Form = warm.Form, Stage = warm.Stage };
+        var built = BuildRun(run, warm.Exercise, warm.Type, warm.Items, 0);
+        return new Outcome<ExtraRunResponse>(built with
+        {
+            RunId = 0, CoinsPerHit = 0, RunPercent = 0, CoinsLeftToday = 0,
+            Cards = [.. built.Cards.Select(c => c with { CoinsPerHit = 0 })],
+        });
+    }
+
+    /// <summary>Grades a warm-up and writes nothing: the result carries no coins and the exercise's solutions, shown in hindsight.</summary>
+    public async Task<Outcome<ExtraRunResult>> WarmUpCheckAsync(int childId, int exerciseId, IReadOnlyList<ExtraAnswer> answers,
+        CancellationToken ct)
+    {
+        if (await WarmUpExerciseAsync(childId, exerciseId, ct) is not { } warm)
+            return Outcome<ExtraRunResult>.Fail(ApiErrors.NotFound, "The exercise is not tomorrow's warm-up.");
+        var graded = await preview.CheckAsync(warm.Exercise,
+            [.. answers.Select(a => new PreviewAnswer(a.ItemIndex, a.GivenAnswer, a.WasKnown, a.GivenParts))], warm.Stage, ct);
+        if (graded is null)
+            return Outcome<ExtraRunResult>.Fail(ApiErrors.NotFound, "The exercise has no content to grade any more.");
+        return new Outcome<ExtraRunResult>(new ExtraRunResult(0, warm.Form, graded.Total, graded.Correct, 0, false, 0, null,
+            [.. graded.Items.Select(i => new ExtraItemOutcome(i.ItemIndex, i.Prompt, i.Expected, i.GivenAnswer, i.WasCorrect, i.GapIndex,
+                i.FieldResults))],
+            0, 0, 0));
+    }
+
+    private record WarmUpEntry(Exercise Exercise, IExerciseType Type, int Stage, ExtraForm Form, IReadOnlyList<ContentItem> Items);
+
+    // The exercise when tomorrow's preview names it as a prep; vocabulary is asked as a self-assessment (no pressure), anything
+    // else at its checked stage or the type's most telling one.
+    private async Task<WarmUpEntry?> WarmUpExerciseAsync(int childId, int exerciseId, CancellationToken ct)
+    {
+        var tomorrow = await dayPreview.TomorrowAsync(childId, ct);
+        if (!tomorrow.Lessons.Any(l => l.Prep?.ExerciseId == exerciseId)) return null;
+        var exercise = await db.Exercises.AsNoTracking().FirstOrDefaultAsync(e => e.Id == exerciseId, ct);
+        if (exercise is null || registry.ByKey(exercise.Type) is not { } type) return null;
+        var items = await content.ItemsOfAsync(exercise, ct: ct);
+        if (items.Count == 0) return null;
+        if (!IsFixedForm(exercise)) return new WarmUpEntry(exercise, type, (int)TestStage.SelfAssess, ExtraForm.SelfAssess, items);
+        var stage = FixedCheckedStage(exercise, type) ?? type.PreviewStage;
+        return new WarmUpEntry(exercise, type, stage, type.IsTypedStage(stage) ? ExtraForm.Typed : ExtraForm.SelfAssess, items);
     }
 
     /// <summary>
