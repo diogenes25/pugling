@@ -45,10 +45,12 @@ public record TowerGameChestOpened(int GemsAwarded, TowerGameChestState Chest);
 
 /// <summary>
 /// A vocabulary position of a playable plan. <paramref name="WordCount"/> is the number of words in the exercise; a run
-/// needs at least five.
+/// needs at least five. <paramref name="LevelsRequired"/> is how many passed levels meet the position's duty in the current
+/// period and <paramref name="LevelsPassed"/> how many the child already holds (B-852, B-4701); 0 required = levels do not
+/// count for this position.
 /// </summary>
 public record TowerGamePosition(int PlanPositionId, string PlanTitle, string? SubjectName, string ExerciseTitle,
-    int WordCount);
+    int WordCount, int LevelsRequired = 0, int LevelsPassed = 0);
 
 /// <summary>Starts a tower-game run from the vocabulary of one plan position.</summary>
 public record StartTowerRunDto(int PlanPositionId);
@@ -180,7 +182,8 @@ public record EndTowerRunDto(int Wave);
 /// far as the server accepted it. <paramref name="TrophiesAwarded"/> are the run's trophies: the value of every word
 /// solved in it plus one per cleared wave, but never more waves than solved words - waves without words pay nothing.
 /// <paramref name="Trophies"/> is the child's total afterwards, <paramref name="GemsAwarded"/> what trophy-path steps
-/// reached with this run paid.
+/// reached with this run paid. <paramref name="LevelsRequired"/>/<paramref name="LevelsPassed"/> are the position's duty in
+/// levels after this run, as in <see cref="TowerGamePosition"/> (B-4701).
 /// </summary>
 public record TowerRunEndResult(bool Won, int Solved, int Goal, int CoinsAwarded, int CoinsToday, int DailyCoinCap,
-    int Wave, int TrophiesAwarded, int Trophies, int GemsAwarded);
+    int Wave, int TrophiesAwarded, int Trophies, int GemsAwarded, int LevelsRequired = 0, int LevelsPassed = 0);

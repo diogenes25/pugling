@@ -97,11 +97,24 @@ public partial class TowerGameService(PuglingDbContext db, IDataProtectionProvid
                 p.Order,
             })
             .ToListAsync(ct);
-        return new TowerGameOverview([.. rows.Where(r => r.Words >= MinWords)
-            .OrderBy(r => r.SubjectName).ThenBy(r => r.StudyPlanId).ThenBy(r => r.Order)
-            .Select(r => new TowerGamePosition(r.Id, r.PlanTitle, r.SubjectName, r.ExerciseTitle, r.Words))],
+        var listed = rows.Where(r => r.Words >= MinWords)
+            .OrderBy(r => r.SubjectName).ThenBy(r => r.StudyPlanId).ThenBy(r => r.Order).ToList();
+        var levels = new Dictionary<int, (int Required, int Passed)>();
+        foreach (var r in listed) levels[r.Id] = await LevelsAsync(r.Id, today, ct);
+        return new TowerGameOverview([.. listed.Select(r => new TowerGamePosition(r.Id, r.PlanTitle, r.SubjectName, r.ExerciseTitle,
+            r.Words, levels[r.Id].Required, levels[r.Id].Passed))],
             await PlayedSecondsAsync(childId, today, ct), await LimitSecondsAsync(childId, ct),
             await CoinsTodayAsync(childId, today, ct), opts.DailyCoinCap, await ProgressAsync(childId, today, ct));
+    }
+
+    /// <summary>
+    /// The position's duty in passed levels for the current period (B-4701): what the game shows next to the position and after
+    /// a level. 0/0 when the position is gone or levels do not count for it.
+    /// </summary>
+    private async Task<(int Required, int Passed)> LevelsAsync(int planPositionId, DateOnly today, CancellationToken ct)
+    {
+        var pos = await db.PlanPositions.AsNoTracking().FirstOrDefaultAsync(p => p.Id == planPositionId, ct);
+        return pos is null ? (0, 0) : await TowerLevelCredit.ProgressOnAsync(db, pos, today, ct);
     }
 
     /// <summary>Trophies, trophy path, game streak and today's game chest of the child - a pure read.</summary>
@@ -429,10 +442,14 @@ public partial class TowerGameService(PuglingDbContext db, IDataProtectionProvid
         var solved = run.Items.Count(i => i.SolvedAt is not null);
         var goal = Math.Min(Goal, run.Items.Count);
         if (run.EndedAt is { } endedAt)
+        {
+            var (required, passed) = await LevelsAsync(run.PlanPositionId, today, ct);
             return new TowerRunEndResult(run.Won, solved, goal, run.CoinsAwarded, await CoinsTodayAsync(childId, today, ct),
                 opts.DailyCoinCap, run.Wave, run.Trophies, await TrophiesAsync(childId, ct),
                 // The steps this run reached carry its end as their time stamp.
-                await db.TowerTrophyRewards.Where(r => r.ChildId == childId && r.AwardedAt == endedAt).SumAsync(r => r.Gems, ct));
+                await db.TowerTrophyRewards.Where(r => r.ChildId == childId && r.AwardedAt == endedAt).SumAsync(r => r.Gems, ct),
+                required, passed);
+        }
 
         var child = await db.Children.FirstAsync(c => c.Id == childId, ct);
         var coinsBefore = await CoinsTodayAsync(childId, today, ct);
@@ -486,8 +503,10 @@ public partial class TowerGameService(PuglingDbContext db, IDataProtectionProvid
         }
         // The run is on record now: missions on tower metrics (words, wave, new words) are checked at this seam.
         await gamification.EvaluateAndAwardAsync(childId, today, ct);
+        // After the save: this very run counts towards the levels it reports.
+        var (levelsRequired, levelsPassed) = await LevelsAsync(run.PlanPositionId, today, ct);
         return new TowerRunEndResult(run.Won, solved, goal, run.CoinsAwarded, coinsBefore + run.CoinsAwarded,
-            opts.DailyCoinCap, run.Wave, run.Trophies, trophies, gems);
+            opts.DailyCoinCap, run.Wave, run.Trophies, trophies, gems, levelsRequired, levelsPassed);
     }
 
     /// <summary>

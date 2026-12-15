@@ -34,7 +34,10 @@ public class TowerLevelDutyTests(PuglingWebAppFactory factory) : IClassFixture<P
     }
 
     /// <summary>Plays one level to its end: <paramref name="misses"/> wrong assignments first, then every word right.</summary>
-    private static async Task<int> PlayLevelAsync(HttpClient child, int positionId, int misses)
+    private static async Task<int> PlayLevelAsync(HttpClient child, int positionId, int misses) =>
+        (await PlayLevelResultAsync(child, positionId, misses)).RunId;
+
+    private static async Task<(int RunId, TowerRunEndResult End)> PlayLevelResultAsync(HttpClient child, int positionId, int misses)
     {
         var run = (await (await child.PostAsJsonAsync($"{Base()}/runs", new StartTowerRunDto(positionId)))
             .Content.ReadFromJsonAsync<TowerRunResponse>())!;
@@ -48,9 +51,14 @@ public class TowerLevelDutyTests(PuglingWebAppFactory factory) : IClassFixture<P
             Assert.True((await (await child.PostAsJsonAsync($"{Base()}/assign",
                 new AssignTowerTokenDto(run.RunId, Token(front), Tower(back))))
                 .Content.ReadFromJsonAsync<TowerAssignResult>())!.Correct);
-        Assert.Equal(HttpStatusCode.OK, (await child.PostAsync($"{Base()}/runs/{run.RunId}/end", null)).StatusCode);
-        return run.RunId;
+        var ended = await child.PostAsync($"{Base()}/runs/{run.RunId}/end", null);
+        Assert.Equal(HttpStatusCode.OK, ended.StatusCode);
+        return (run.RunId, (await ended.Content.ReadFromJsonAsync<TowerRunEndResult>())!);
     }
+
+    private static async Task<TowerGamePosition> ListedAsync(HttpClient child, int positionId) =>
+        (await (await child.GetAsync(Base())).Content.ReadFromJsonAsync<TowerGameOverview>())!
+            .Positions.Single(p => p.PlanPositionId == positionId);
 
     private async Task<bool> GoalMetAsync(int positionId)
     {
@@ -84,6 +92,37 @@ public class TowerLevelDutyTests(PuglingWebAppFactory factory) : IClassFixture<P
         await PlayLevelAsync(child, on, misses: 0);
         // Red without the credit in IsGoalMetAsync, or if the run counters were not raised (Assignments stays 0).
         Assert.True(await GoalMetAsync(on), Dump(on));
+    }
+
+    /// <summary>
+    /// B-4701: the game shows "passed of required" - in the overview and in the result of the level that just ended (that level
+    /// already counts), the same number again when the end is repeated, and 0 required where levels do not count (switch off or
+    /// typed test). Red if the overview or the end result lacks the numbers, if the fresh end counts before the run is saved
+    /// (it would say 0 after the first level), or if a position without the credit reports a requirement.
+    /// </summary>
+    [Fact]
+    public async Task Das_Spiel_Nennt_Bestandene_Und_Geforderte_Level()
+    {
+        var (child, positionId) = await PositionAsync(levels: 2);
+        var before = await ListedAsync(child, positionId);
+        Assert.Equal((2, 0), (before.LevelsRequired, before.LevelsPassed));
+
+        var (runId, first) = await PlayLevelResultAsync(child, positionId, misses: 0);
+        Assert.Equal((2, 1), (first.LevelsRequired, first.LevelsPassed));
+        var again = (await (await child.PostAsync($"{Base()}/runs/{runId}/end", null)).Content.ReadFromJsonAsync<TowerRunEndResult>())!;
+        Assert.Equal((2, 1), (again.LevelsRequired, again.LevelsPassed));
+        var (_, second) = await PlayLevelResultAsync(child, positionId, misses: 0);
+        Assert.Equal((2, 2), (second.LevelsRequired, second.LevelsPassed));
+        Assert.Equal((2, 2), ((await ListedAsync(child, positionId)).LevelsRequired, (await ListedAsync(child, positionId)).LevelsPassed));
+
+        // A lost-quality level (50 %) does not count towards the numbers either: the bar is the same as for the duty.
+        var (_, off) = await PositionAsync(levels: 0);
+        Assert.Equal((0, 0), ((await ListedAsync(child, off)).LevelsRequired, (await ListedAsync(child, off)).LevelsPassed));
+        var (_, typed) = await PositionAsync(levels: 2, typed: true);
+        Assert.Equal(0, (await ListedAsync(child, typed)).LevelsRequired);
+        var (_, weak) = await PositionAsync(levels: 1);
+        var (_, poor) = await PlayLevelResultAsync(child, weak, misses: 6);
+        Assert.Equal((1, 0), (poor.LevelsRequired, poor.LevelsPassed));
     }
 
     [Fact]
