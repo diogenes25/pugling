@@ -1,15 +1,15 @@
 ---
-tags: [typ/story, status/idee, bereich/training, rolle/student, rolle/supervisor]
+tags: [typ/story, status/in-arbeit, bereich/training, rolle/student, rolle/supervisor]
 aliases: [Einstufungstest, Vortest, bekannte Wörter überspringen]
-status: idee
+status: in-arbeit
 prio: P3
 art: Wunsch
 groesse: ""
-wo: ""
-migration: ""
+wo: beides
+migration: ja
 vertragsbruch: ""
 quelle: docs/sofatutor-vergleich-plan.md
-unverifiziert: true
+unverifiziert: false
 grund: ""
 ersetzt_durch: []
 ---
@@ -50,3 +50,16 @@ Zu klären beim Ausformulieren:
 - **2026-11-15** — angelegt (Quelle: sofatutor-Vergleich, Etappe 2 des Übernahmeplans; Sammel-Story [B-585](B-585-sofatutor-vergleich-sammel-story.md)).
 - **2026-11-15** — umnummeriert von B-547 auf B-587: die Id war auf `origin/main` schon vergeben (main belegt bis B-552, der Backlog-Lauf vom 2026-11-15 bis B-584). Inhalt unverändert.
 - **2026-12-14** — Nachtlauf 2/D (Sonnet): nachgeprüft, nicht gebaut. Berührt Positions-Spiel, Leitner-Startkasten, Tagesdosis und Anti-Cheat (getippt, einmal je Position) – Spur der Lern-Ebene (Spur E), nicht der Creator-Ebene. Fünf offene Fragen der Story bleiben (Startkasten, Umfang, ItemProgress, Münzen).
+
+## Entscheidungen (Spur B, Runde 4, Autonomer Modus)
+
+1. **Geteilt: Server zuerst, Oberfläche danach (neue Story B-4300, `idee`).** Der Server-Teil trägt Anti-Cheat und Lernstand; ohne ihn wäre eine Oberfläche leer.
+2. **Anti-Cheat:** nur getippt (Stufe Freitext, keine Selbsteinschätzung), **einmal je Position** (`PlanPosition.PlacedOn`, gesetzt beim Auswerten – der erste Durchgang zeigt die Lösungen, ein zweiter würde sie benutzen), nur für eine schlichte Vokabelposition ohne Bauweg und Nacharbeit, nur solange kein Wort der Position eingeführt ist.
+3. **Umfang:** höchstens 20 Wörter, fester Zufallsauszug je Position (gleiche Karten bei Neuladen). Kein Abbruch nach N Fehlern – der Test ist ohnehin kurz.
+4. **Startkasten 3** (Intervall 2 Tage), `IntroducedAt`/`ImprintedAt` = Vortag: das Wort kostet keine Tagesdosis und kommt nicht als Lernkarte, aber nach zwei Tagen in der Wiederholung. Kein Neu-Wort-Bonus (`NewBonusPaidAt` gesetzt). Der plan-übergreifende `ItemProgress` bleibt unberührt (der Test ist kein Lernen, nur ein Überspringen).
+5. **Münzen:** keine für den Test (Raten lohnte sich). Fehlende Antwort = falsch.
+6. Kosten: ein glücklich geratenes Wort überspringt die Einführung, kommt aber nach zwei Tagen wieder; die Pflicht wird nicht billiger, weil Pflichtziele aus Wiederholungen gezählt werden, nicht aus Einführungen.
+
+## Verlauf
+
+- **2026-12-15** — Spur B, Runde 4: Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Server gebaut: Migration `PositionPlacement` (eine nullable Spalte), `PlacementService`, `PositionPlacementController` (`placement/start`, `placement/check`), Test `PlacementTests`. Rote Probe (`PlacedOn` nicht gesetzt): 1 von 1 fällt (erwartet ≥1, gemessen 1). Tore `SchemaGuardTests`/`ConventionGuardTests`/`ProblemTextGuardTests` grün (65/65 mit dem Test). Migration nicht an einer DB-Kopie angewendet (nur eine nullable Spalte). **Offen:** Oberfläche (B-4300), Nachweis, dass die übersprungenen Wörter in der nächsten Übungsrunde wirklich fehlen (nur Zeilen geprüft), Vorhersage `FullRunTouchedActions` +2.

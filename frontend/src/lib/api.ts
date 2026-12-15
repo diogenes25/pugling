@@ -214,6 +214,7 @@ const GERMAN_PROBLEM_TEXT: Record<string, string> = {
   // B-552: nennt nur die Sperre – welche Stufe getippt prüft, steht in der Feldhilfe.
   typed_test_unreachable: "„Nur getippte Tests zählen“ braucht eine getippte Stufe – auf Selbsteinschätzung wäre die Pflicht nie erreichbar.",
   extra_run_completed: "Diese Bonus-Runde ist schon abgegeben.",
+  placement_unavailable: "Den Einstufungstest gibt es hier nicht mehr oder nicht für diese Übung – du hast ihn schon gemacht oder schon Wörter gelernt.",
   extra_run_stale: "Diese Übung wurde geändert, seit du angefangen hast – fang sie im Bonus-Training neu an.",
   extra_cap_reached: "Dein Bonus-Deckel ist voll – diese Übung würde dir jetzt nur die Lösungen zeigen, ohne Münzen. Darum geht sie gerade nicht.",
   daily_box_none: "Gerade wartet keine Truhe auf dich.",

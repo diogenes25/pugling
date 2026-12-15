@@ -331,6 +331,8 @@ public static class ApiErrors
     /// Setting the password again repairs it (409).
     /// </summary>
     public static readonly ApiError SchoolSecretLost = new("school_secret_lost", 409, "The stored school password is unreadable.");
+    /// <summary>The position takes no placement test (B-587): already sat, not a vocabulary list, or words already introduced (409).</summary>
+    public static readonly ApiError PlacementUnavailable = new("placement_unavailable", 409, "The placement test is not available for this position.");
     /// <summary>The bonus run has already been submitted (409).</summary>
     public static readonly ApiError ExtraRunCompleted = new("extra_run_completed", 409, "Bonus run already submitted.");
     /// <summary>

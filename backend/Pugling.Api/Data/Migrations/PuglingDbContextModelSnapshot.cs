@@ -2604,6 +2604,9 @@ namespace Pugling.Api.Data.Migrations
                     b.Property<int>("PenaltyCoins")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateOnly?>("PlacedOn")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("PointsGoalMet")
                         .HasColumnType("INTEGER");
 
