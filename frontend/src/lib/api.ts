@@ -12,7 +12,7 @@ import type {
   ExerciseSearchParams, ExerciseSharing, ExerciseSummary, MeResponse, TeacherAccount, CreateTeacherDto, UpdateMyAccountDto, ExerciseUsage, KlassenarbeitDetail, KlassenarbeitScan, KlassenarbeitFehler, SchulKlasse, KlassenMitgliedschaft, CreateKlassenarbeitFehlerDto, KlassenarbeitPractice, KlassenarbeitRepeat,
   KlassenarbeitResponse, KlassenarbeitStatus, LoginResponse, MissionDef, UpdateMissionDto, MissionStatus, PlanResponse,
   ChildrenDashboard, ChildrenGlance, ChildrenOverview, OverviewGranularity, CreatePositionDto, CreateReviewFromWordsDto, PositionResponse, PositionReport, UpdatePositionDto, OverviewResponse, PositionSession, PracticeCard, HintResponse,
-  ProgressResponse, LehrerAuftrag, AuftragErledigung, ReviewInput, ReviewOutcome, TodayResponse, ProgressCurveResponse, QueueResponse, UpcomingClassTest, ClassTestReadiness, DayPreview,
+  ProgressResponse, LehrerAuftrag, AuftragErledigung, SchulAuftragKind, PlanAuftragsMarke, ReviewInput, ReviewOutcome, TodayResponse, ProgressCurveResponse, QueueResponse, UpcomingClassTest, ClassTestReadiness, DayPreview,
   SkinState, SubjectResponse,
   TestAttemptResponse, TestNextResponse, TestAnswerAck, TestSubmitResponse,
   ExtraTrainingOverview, TowerGameOverview, ExtraRunResponse, ExtraAnswer, ExtraRunResult, MixedReviewOverview, MixedReviewRunResponse, MixedReviewAnswer, MixedReviewResult, ProbeRunResponse, ProbeAnswerDto, ProbeResult, DailyBoxOpened, UpdateKlassenarbeitDto, UpdatePlanDto, UpdateVocabularyDto,
@@ -1059,6 +1059,8 @@ export const api = {
   // ---- Sohn: Klassenarbeiten (B-750/B-751) ----
   // Nur geplante ab heute, früheste zuerst; die Note bleibt beim Vater.
   // Eigene Hausaufgaben (B-760); die Abgabe ist das „Ja, erledigt“ (B-1260).
+  mySchoolAssignments: () => http<SchulAuftragKind[]>(`${V1}/student/school-assignments`),
+  planAssignmentMarks: (planId: number) => http<PlanAuftragsMarke[]>(`${V1}/supervisor/study-plans/${planId}/assignment-marks`),
   myHomework: (take: number) => http<Homework[]>(`${V1}/student/homework?take=${take}`),
   /** Abgabe mit einem bis fünf Fotos vom Heft (B-761/B-763); ohne Foto zählt keine Abgabe. */
   submitMyHomework: (homeworkId: number, photos: readonly File[]) => {

@@ -711,6 +711,8 @@ export type ShopView = S["ShopViewResponse"];
 export type KlassenarbeitStatus = S["KlassenarbeitStatus"];
 // Lehrer-Klassen (B-1760/B-3300): die Klasse des Lehrers, ihre Beitritts-Mitgliedschaft am Kind.
 export type SchulKlasse = S["ClassResponse"];
+export type SchulAuftragKind = S["SchoolAssignmentResponse"];
+export type PlanAuftragsMarke = S["PlanAssignmentMark"];
 export type LehrerAuftrag = S["AssignmentResponse"];
 export type AuftragErledigung = S["AssignmentCompletionResponse"];
 export type KlassenMitgliedschaft = S["ClassMembershipResponse"];

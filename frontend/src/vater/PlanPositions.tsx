@@ -16,7 +16,7 @@ import { FieldLabel, InfoHint } from "../components/InfoHint";
 import { auswahlNachFilterwechsel, auswahlNachUmsortieren, NICHT_ZUWEISBAR_GRUND } from "./wizardSearch";
 import type {
   CreatePositionDto, ExercisePreviewStage, ItemReport, KlassenarbeitResponse, LearningCheck, ExerciseSummary, GoalCadence, ItemScope,
-  PositionReport, PositionResponse, Paged,
+  PlanAuftragsMarke, PositionReport, PositionResponse, Paged,
   PracticeOrder, ScoringTimeSlot, SubjectResponse, UpdatePositionDto,
 } from "../lib/types";
 import { ExerciseFilterBar, type ExerciseFilter } from "./ExerciseFilterBar";
@@ -94,6 +94,9 @@ export interface PlanKontext { childId: number; subjectId: number | null }
 
 export function PlanPositions({ planId, plan }: { planId: number; plan?: PlanKontext }) {
   const positions = useAsync<PositionResponse[]>(() => api.positions(planId), [planId]);
+  // B-1762: welche Positionen aus dem Auftrag einer Lehrerin stammen – ein Kennzeichen an der Zeile, kein Eingriff in die Position.
+  const marken = useAsync<PlanAuftragsMarke[]>(() => api.planAssignmentMarks(planId), [planId]);
+  const markeVon = (positionId: number) => marken.stale ? undefined : marken.data?.find((m) => m.positionId === positionId);
   /*
    * B-1694: die Arbeiten des Kindes für die Auswahl „Vorbereitung auf …“. Ohne Plan-Kontext (Tests, die nur die
    * Tabelle prüfen) gibt es die Auswahl nicht. Geladen wird **ohne** Statusfilter (B-1860): eine gebundene Arbeit, die
@@ -123,6 +126,8 @@ export function PlanPositions({ planId, plan }: { planId: number; plan?: PlanKon
           (`showPlaceholder`), sonst tauschte die Wiederholung den Ausfall gegen „Lade…" (B-216). */}
       <ListenAusfall was="Die Positionen des Plans" fehler={positions.error} laedt={positions.loading}
         onRetry={positions.reload} schluessel={planId} />
+      <ListenAusfall was="Die Herkunft der Positionen" fehler={marken.error} laedt={marken.loading}
+        onRetry={marken.reload} schluessel={planId} />
       <ListenAusfall was="Die Klassenarbeiten des Kindes" fehler={arbeiten.error} laedt={arbeiten.loading}
         onRetry={arbeiten.reload} schluessel={plan?.childId} />
       {positions.showPlaceholder ? <div className="loading">Lade Positionen…</div> : positions.data === null ? null : (
@@ -132,7 +137,7 @@ export function PlanPositions({ planId, plan }: { planId: number; plan?: PlanKon
             <tbody>
               {positions.data?.map((p) => (
                 <PositionRow key={p.id} planId={planId} pos={p} onChanged={positions.reload} action={action}
-                  vorbereitung={vorbereitung} />
+                  vorbereitung={vorbereitung} marke={markeVon(p.id)} />
               ))}
               {positions.data?.length === 0 && (
                 <tr><td colSpan={6} className="muted">Noch keine Übungen im Plan – füge unten eine aus dem Katalog hinzu.</td></tr>
@@ -1096,8 +1101,16 @@ function AddPosition({ planId, onAdded, vorbereitung }: { planId: number; onAdde
 }
 
 /** Eine Positionszeile mit Inline-Bearbeiten (Ziel/Punkte/Leitner) und Entfernen (409-bewusst). */
-function PositionRow({ planId, pos, onChanged, action, vorbereitung }: {
+/** Das Kennzeichen „vom Lehrer“ (B-1762): Klasse und Frist des Auftrags, aus dem die Position stammt. */
+export function AuftragsMarke({ marke }: { marke: PlanAuftragsMarke }) {
+  return <span className="pill" style={{ marginLeft: 8 }} title="Diese Position stammt aus dem Auftrag einer Lehrerin und zahlt keine Münzen.">
+    vom Lehrer: {marke.className} · bis {formatDate(marke.dueDate)}
+  </span>;
+}
+
+function PositionRow({ planId, pos, onChanged, action, vorbereitung, marke }: {
   planId: number; pos: PositionResponse; onChanged: () => void; action: ActionState; vorbereitung?: VorbereitungsDaten;
+  marke?: PlanAuftragsMarke;
 }) {
   const types = useExerciseTypes();
   const typeLabel = types.label;
@@ -1157,6 +1170,7 @@ function PositionRow({ planId, pos, onChanged, action, vorbereitung }: {
           <td className="num">{pos.order + 1}</td>
           <td>
             {pos.exerciseTitle} <span className="muted">· {typeLabel(pos.exerciseType)}</span>
+            {marke && <AuftragsMarke marke={marke} />}
           </td>
           <td>
             {CADENCE_LABEL[pos.cadence]}
@@ -1219,7 +1233,7 @@ function PositionRow({ planId, pos, onChanged, action, vorbereitung }: {
   return (
     <tr>
       <td className="num">{pos.order + 1}</td>
-      <td>{pos.exerciseTitle} <span className="muted">· {typeLabel(pos.exerciseType)}</span></td>
+      <td>{pos.exerciseTitle} <span className="muted">· {typeLabel(pos.exerciseType)}</span>{marke && <AuftragsMarke marke={marke} />}</td>
       <td colSpan={3}>
         {pos.currentBuildLevel != null && (
           <StufeAendernField exerciseId={pos.exerciseId} value={stufe} onChange={setStufe} disabled={action.busy} />

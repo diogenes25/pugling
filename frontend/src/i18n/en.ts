@@ -146,6 +146,15 @@ export const en = {
       practiceRound: "Your first mock exam already counts as today's forecast – this one was practice.",
       voluntary: "The mock exam is voluntary and earns no coins – it shows you where you stand.",
     },
+    schoolAssignment: {
+      label: "From school",
+      due: "due {{date}}",
+      open: "open",
+      done: "done",
+      overdue: "Past the due date – it costs nothing, do it anyway",
+      passed: "passed",
+      notYet: "still open",
+    },
     homework: {
       label: "Homework",
       question: "Have you done your homework?",

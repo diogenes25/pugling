@@ -163,6 +163,15 @@ export const de = {
       voluntary: "Die Probeklausur ist freiwillig und bringt keine Münzen – sie zeigt dir, wo du stehst.",
     },
     // Die Hausaufgaben (B-1260, B-763): vom Vater angelegte gibt das Kind mit Foto ab, die aus der Schule bestätigt es mit „Ja, erledigt“.
+    schoolAssignment: {
+      label: "Von der Schule",
+      due: "fällig {{date}}",
+      open: "offen",
+      done: "erledigt",
+      overdue: "Frist verpasst – es kostet nichts, mach es trotzdem",
+      passed: "bestanden",
+      notYet: "noch offen",
+    },
     homework: {
       label: "Hausaufgaben",
       question: "Hast du deine Hausaufgaben gemacht?",
