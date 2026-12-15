@@ -11,12 +11,14 @@ Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung 
 | B-1155 lautes Feedback | **verworfen**: im Üben schon vorhanden (Ton, Haptik, Combo, „+N 🪙“) |
 | B-1151 Fehlübersetzung filtert Scheibe | gebaut (fda741b7), `in-arbeit`: Rote Probe 1/2; Einbau im `BriefingBuilder` ohne eigenen Fall |
 | B-2301 Vorab-Übung als Planer-Aufgabe | nicht gebaut (Migration `PrepReminder` + Warteschlangen-Lesestelle + Kind-UI); Weg über `warm-up` steht jetzt |
-| B-587 Einstufungstest, B-600 Eingabearten | nicht angefasst: fünf bzw. offene Produktfragen, L-Größe, Spur der Lern-Ebene |
-| Rollengang B-1880 / B-773 / B-1300 | **nicht gefahren**: je eigene Datenlage (Stichtag-Lauf, Malus-Kind, scharfer Tagesplan); bleiben `in-arbeit` |
+| B-587 Einstufungstest | Server gebaut (12509dfe, Migration `PositionPlacement`, `PlacementTests`, rote Probe 1/1), `in-arbeit`; Oberfläche als B-4300 `idee`; Migration nicht an DB-Kopie probiert |
+| B-600 Eingabearten | nicht angefasst (offene Produktfrage: Ablenker der Regelaufgabe) |
+| B-773 Dad bei verfehltem Vortag | **abgenommen**: Rollengang im Browser grün, Frontend-Review 🟡 (Standbild-Test) behoben, rote Probe 1/7 |
+| Rollengang B-1880 / B-1300 | **nicht gefahren** (Stichtag-Lauf mit XP, scharfer Tagesplan); bleiben `in-arbeit` |
 
 ## Zähler
 
-- `EndpointCoverageGuard.FullRunTouchedActions` **+2** (warm-up `runs`, `check`). Keine Migration, keine neue 409-Meldung.
+- `EndpointCoverageGuard.FullRunTouchedActions` **+4** (warm-up `runs`/`check`, placement `start`/`check`). Eine Migration (`PositionPlacement`), ein neuer 409-Code `placement_unavailable` mit deutschem Text.
 - Fünfer-Zähler: 0 Funde mit Reviewer-Einstufung; ein eigener Fund (überflüssiges `using`, rot im Build) ohne Zählung (Kosmetik).
 - Betroffene Bestandstests: `MorgenKarte.test.tsx` (Router + Link), `SohnBonus.test.tsx` (nur ergänzt).
 - Reviewer-Agenten und Vollsuite nicht gefahren.
