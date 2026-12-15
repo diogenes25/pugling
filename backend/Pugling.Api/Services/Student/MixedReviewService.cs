@@ -171,6 +171,10 @@ public class MixedReviewService(PuglingDbContext db, PositionProgressService pro
             .Where(r => r.PlanPositionId is not null && r.ItemIndex is not null)
             .Select(r => (r.PlanPositionId!.Value, r.ItemIndex!.Value)).ToHashSet();
 
+        // B-4502: a teacher's assignment is point-free (B-1761), so the cards of its positions move their boxes but pay nothing here either.
+        var assignmentPositions = (await db.AssignmentPositions.AsNoTracking().Where(a => positionIds.Contains(a.PlanPositionId))
+            .Select(a => a.PlanPositionId).ToListAsync(ct)).ToHashSet();
+
         var byCard = new Dictionary<int, MixedReviewAnswer>();
         // B-625: the fields of a card with several parts are graded and stored as one joined text.
         foreach (var a in answers) byCard[a.CardId] = a with { GivenAnswer = AnswerGrader.Joined(a.GivenAnswer, a.GivenParts), GivenParts = null };
@@ -268,7 +272,7 @@ public class MixedReviewService(PuglingDbContext db, PositionProgressService pro
 
             // Decision 5: a hit pays only when it leaves the card due in the future - with intervals of 0 days it would
             // be due again at once and could be paid twice the same day - and only on the card's first review of the day.
-            if (verified && verdict.WasCorrect && prog.DueOn > today && !seenToday)
+            if (verified && verdict.WasCorrect && prog.DueOn > today && !seenToday && !assignmentPositions.Contains(pos.Id))
                 earned[card.Id] = extras.CardRate(exercise, type, items, items[card.ItemIndex], card.Stage);
         }
 

@@ -59421,6 +59421,7 @@
             "enum": [
               "activation_not_pending",
               "already_in_class",
+              "assignment_exists",
               "bad_request",
               "build_level_in_play",
               "cannot_ease",

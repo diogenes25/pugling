@@ -28,3 +28,16 @@ trägt. Bis dahin lässt sich eine Auswahl über Lückentext oder Leseverständn
 
 - **2026-11-16** — angelegt aus B-599, Entscheidung 9.
 - **2026-12-14** — Nachtlauf 2/D (Sonnet): nachgeprüft, nicht gebaut. Berührt das Stufen-Gerüst von `Grammar`/`Translation` im Server-Manifest und die Sohn-Oberfläche (Eingabearten) – Spur E; die Frage nach den Ablenkern einer Regelaufgabe ist offen (eigene je Aufgabe wie beim Leseverständnis oder abgeleitet).
+
+## Entscheidungen
+
+*Freigabe des Nutzers (Autonomer Modus) 2026-12-15, Entscheidung nach Empfehlung des Agenten.*
+
+1. **Nur die Auswahl kommt dazu** (Antwort aus Optionen antippen). Kästen und Buchstaben-Salat gelten für Wörter, nicht für ganze Sätze: ein Satz aus Kästen ist eine Wortordnungs-Übung (eigener Typ), kein Eingabemodus. Kosten: Regelaufgaben und Übersetzung bleiben für Schreib-Stufen Freitext.
+2. **Ablenker sind eigene je Aufgabe**, wie beim Leseverständnis – nicht abgeleitet. Abgeleitete Ablenker aus Nachbaraufgaben wären bei Regeln oft ebenfalls richtig (zwei gültige Antworten) und damit ein Fehler im Spiel. Kosten: der Creator pflegt je Aufgabe 2–3 falsche Antworten; bestehende 18 Übungen bleiben bis zur Pflege ohne Auswahlstufe (kein Stufen-Zwang, Server-Manifest nennt die Stufe nur bei vorhandenen Ablenkern).
+3. **Das Stufen-Gerüst aus B-599 trägt unverändert** (Manifest, Station, Stufenplan) – ungeprüft am Code, beim Schätzen zuerst nachlesen. Trägt es nicht, wird die Story geteilt, nicht das Gerüst umgebaut.
+4. **Größe L, `wo: beides`**: im Nachtlauf als zwei Sprints (Server mit Manifest/Ablenker-Feld, dann Oberfläche in Vater-Editor und Sohn-Üben). Heute nicht gebaut: die Fläche (Stufen von `Grammar`/`Translation` im Manifest, Sohn-Üben) wird von Spur E parallel angefasst, und eine Schätzung ohne den Befund aus 3 wäre geraten. Kosten: kein Bau in dieser Nacht.
+
+## Verlauf (Fortsetzung)
+
+- **2026-12-15** — Nachtlauf Runde 4, Spur f (Sonnet): Freigabe des Nutzers (Autonomer Modus) 2026-12-15, Entscheidung nach Empfehlung des Agenten. Nachgeprüft: Freitext-Eingabe von `Grammar`/`Translation` unverändert, keine Auswahlstufe vorhanden. Entscheidungen 1–4 oben; Stufe bleibt `idee` (nicht geschätzt, weil Entscheidung 3 offen am Code liegt).

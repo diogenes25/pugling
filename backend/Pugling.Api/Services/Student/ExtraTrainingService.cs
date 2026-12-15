@@ -208,7 +208,12 @@ public class ExtraTrainingService(PuglingDbContext db, PositionProgressService p
         // every forward card as a choice, and a tap must not earn what writing earns.
         var cardRates = await CardRatesAsync(run.Exercise, run.Stage, ct);
         var hitCoins = graded.Items.Where(i => i.WasCorrect).Sum(i => cardRates.GetValueOrDefault(i.ItemIndex, perHit));
-        var earned = hitCoins * percent / 100;
+        // B-4502: an exercise the child holds only through a teacher's assignment is point-free (B-1761); a plan of its own that holds it too pays as ever.
+        var ownPosition = await db.PlanPositions.AsNoTracking().Where(p => p.ExerciseId == run.ExerciseId && p.StudyPlan!.ChildId == childId)
+            .AnyAsync(p => !db.AssignmentPositions.Any(a => a.PlanPositionId == p.Id), ct);
+        var assignedOnly = !ownPosition && await db.AssignmentPositions.AsNoTracking()
+            .AnyAsync(a => a.ChildId == childId && a.PlanPosition!.ExerciseId == run.ExerciseId, ct);
+        var earned = assignedOnly ? 0 : hitCoins * percent / 100;
         var coins = Math.Min(earned, left);
 
         var now = time.GetUtcNow().UtcDateTime;
