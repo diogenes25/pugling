@@ -61768,6 +61768,34 @@
             ],
             "description": "That threshold in percent; a word is secure from this mastery on.",
             "format": "int32"
+          },
+          "nextClassTestOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Day of the subject\u0027s next planned class test (B-3102); \u0060null\u0060 = none planned, then there is no daily target.",
+            "format": "date"
+          },
+          "learningDaysLeft": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "Learning days from today up to the day before that test, pauses and a free Sunday left out (the child\u0027s duty days, not the calendar); \u0060null\u0060 without a class test.",
+            "format": "int32"
+          },
+          "dailyTarget": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "Words still to make secure per learning day: the rest of the target divided by LearningDaysLeft, rounded up; 0 when nothing is left; \u0060null\u0060 without a class test or without a learning day left.",
+            "format": "int32"
           }
         },
         "description": "How far a child stands against the stuff taught so far in one vocabulary subject (B-3101): \u0022SecureWords of\nTotalWords\u0022. The stuff is the union of the supervisor-confirmed assignments of the subject\u0027s homework\n(B-3100); a class test is no upper bound. Only subjects with a confirmed assignment appear - a subject without one has no\ntarget (\u0022no target known\u0022), never 0 % or 100 %."

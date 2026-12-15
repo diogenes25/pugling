@@ -9,7 +9,8 @@ namespace Pugling.Api.Services.Supervisor;
 /// confirmed as taught are secure. One rule for "secure" with the class-test readiness (<see cref="ItemProgress.WeakBelowPercent"/>),
 /// so the two numbers cannot disagree about the same word; the hit rate stays a separate figure beside it.
 /// </summary>
-public class TargetStatusService(PuglingDbContext db, ExerciseTypeRegistry types)
+public class TargetStatusService(PuglingDbContext db, ExerciseTypeRegistry types, ClassTestReadinessService classTests,
+    DutyCalendar duty, LearningDay learningDay)
 {
     /// <summary>
     /// The subjects of the child that have a confirmed assignment, with the secure count of their words. The stuff of a subject is
@@ -41,6 +42,14 @@ public class TargetStatusService(PuglingDbContext db, ExerciseTypeRegistry types
         var wordsOfUnit = items.GroupBy(i => i.SeriesUnitId).ToDictionary(g => g.Key,
             g => g.GroupBy(i => i.VocabularyId).Select(w => (VocabularyId: w.Key, Mastery: w.Average(i => mastery.GetValueOrDefault(i.Id)))).ToList());
 
+        // B-3102: the next planned class test per subject; the learning days are the child's duty days (weekday rule and pauses),
+        // never the calendar - the Sunday and a pause cannot be learnt on, so counting them would shrink the daily target.
+        var today = learningDay.Today;
+        var nextTests = (await classTests.Upcoming(childId, today).Where(k => k.SubjectId != null)
+                .Select(k => new { SubjectId = k.SubjectId!.Value, k.ScheduledDate }).ToListAsync(ct))
+            .GroupBy(k => k.SubjectId).ToDictionary(g => g.Key, g => g.Min(k => k.ScheduledDate));
+        var dutyDays = await duty.ForChildAsync(childId, ct);
+
         var result = new List<SubjectTargetResponse>();
         foreach (var subject in assigned.GroupBy(a => a.SubjectId).OrderBy(g => g.First().SubjectName))
         {
@@ -55,8 +64,16 @@ public class TargetStatusService(PuglingDbContext db, ExerciseTypeRegistry types
             }
             // Nothing resolvable (unit without vocabulary, range beyond a shrunken list): no target, not "0 of 0".
             if (words.Count == 0) continue;
-            result.Add(new SubjectTargetResponse(subject.Key, subject.First().SubjectName, words.Count,
-                words.Values.Count(m => m >= ItemProgress.WeakBelowPercent), ItemProgress.WeakBelowPercent));
+            var secure = words.Values.Count(m => m >= ItemProgress.WeakBelowPercent);
+            DateOnly? testOn = nextTests.TryGetValue(subject.Key, out var d) ? d : null;
+            int? daysLeft = null, dailyTarget = null;
+            if (testOn is { } on)
+            {
+                daysLeft = Enumerable.Range(0, Math.Max(0, on.DayNumber - today.DayNumber)).Count(i => dutyDays.IsDutyDay(today.AddDays(i)));
+                if (daysLeft > 0) dailyTarget = (int)Math.Ceiling((words.Count - secure) / (double)daysLeft.Value);
+            }
+            result.Add(new SubjectTargetResponse(subject.Key, subject.First().SubjectName, words.Count, secure,
+                ItemProgress.WeakBelowPercent, testOn, daysLeft, dailyTarget));
         }
         return result;
     }

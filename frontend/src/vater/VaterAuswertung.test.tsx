@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  VERLAUF_OHNE_FILTER, fehlerartText, linienPfad, pflichtText, sollZeile, stoffZeile, tagesZusammenfassung, tagesplanText, verlaufFenster,
+  VERLAUF_OHNE_FILTER, fehlerartText, linienPfad, pflichtText, sollZeile, stoffZeile, tagesziel, tagesZusammenfassung, tagesplanText, verlaufFenster,
   verlaufFiltern, verlaufLinien, verlaufTage,
 } from "./VaterAuswertung";
 import type { ClassTestReadiness, DailyEvaluation, UpcomingClassTest } from "../lib/types";
@@ -149,5 +149,17 @@ describe("stoffZeile", () => {
     expect(stoffZeile("Englisch", { subjectId: 1, subjectName: "Englisch", totalWords: 100, secureWords: 31, weakBelowPercent: 50 }))
       .toBe("Englisch: 31 von 100 Wörtern sicher (Stoff bis heute)");
     expect(stoffZeile("Latein", undefined)).toBe("Latein: kein Soll bekannt");
+  });
+});
+
+describe("tagesziel", () => {
+  const basis = { subjectId: 1, subjectName: "Englisch", totalWords: 100, secureWords: 60, weakBelowPercent: 50 };
+  // Rot, wenn ohne Klassenarbeit ein Ziel erfunden wird, ein erfülltes Soll als „0 Wörter je Lerntag“ steht oder die Lerntage fehlen.
+  it("nennt das Ziel nur mit Klassenarbeit und sagt „Soll erfüllt“ bei nichts mehr offen", () => {
+    expect(tagesziel(basis)).toBe("");
+    expect(tagesziel({ ...basis, nextClassTestOn: "2026-12-20", learningDaysLeft: 4, dailyTarget: 10 }))
+      .toBe("Ziel 10 Wörter je Lerntag (4 Lerntage bis 20.12.2026)");
+    expect(tagesziel({ ...basis, nextClassTestOn: "2026-12-20", learningDaysLeft: 4, dailyTarget: 0 })).toBe("Soll erfüllt");
+    expect(stoffZeile("Englisch", { ...basis, nextClassTestOn: "2026-12-20", learningDaysLeft: 4, dailyTarget: 10 })).toContain("Ziel 10");
   });
 });

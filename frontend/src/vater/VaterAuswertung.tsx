@@ -209,7 +209,18 @@ export function sollZeile(t: UpcomingClassTest, r: ClassTestReadiness | null): s
  */
 export function stoffZeile(fach: string, t: SubjectTarget | undefined): string {
   if (!t) return `${fach}: kein Soll bekannt`;
-  return `${fach}: ${t.secureWords} von ${t.totalWords} Wörtern sicher (Stoff bis heute)`;
+  const stand = `${fach}: ${t.secureWords} von ${t.totalWords} Wörtern sicher (Stoff bis heute)`;
+  return t.dailyTarget == null ? stand : `${stand} · ${tagesziel(t)}`;
+}
+
+/**
+ * Das Tagesziel (B-3102): Rest des Stoffs je Lerntag bis zur nächsten Klassenarbeit des Fachs. Ohne Klassenarbeit gibt es keins –
+ * ohne Frist ist „je Tag“ nicht ableitbar; dann bleibt das Tempo ohne Maßstab.
+ */
+export function tagesziel(t: SubjectTarget | undefined): string {
+  if (!t || t.dailyTarget == null || t.learningDaysLeft == null || !t.nextClassTestOn) return "";
+  return t.dailyTarget === 0 ? "Soll erfüllt"
+    : `Ziel ${t.dailyTarget} Wörter je Lerntag (${t.learningDaysLeft} Lerntage bis ${formatDate(t.nextClassTestOn)})`;
 }
 
 /**
@@ -217,8 +228,7 @@ export function stoffZeile(fach: string, t: SubjectTarget | undefined): string {
  * A word never practised counts as not secure, so a child who drills three words perfectly still shows a low stand.
  * The accuracy column of the profile cannot say this – it only looks at what was practised.
  */
-function SollStand({ childId, faecher }: { childId: number; faecher: { id: number | null | undefined; name: string }[] }) {
-  const stoff = useAsync<SubjectTarget[]>(() => api.childTargetStatus(childId), [childId]);
+function SollStand({ childId, faecher, stoff }: { childId: number; faecher: { id: number | null | undefined; name: string }[]; stoff: SubjectTarget[] | null }) {
   const stand = useAsync<{ test: UpcomingClassTest; readiness: ClassTestReadiness | null }[]>(async () => {
     const tests = await api.upcomingClassTests(childId);
     return Promise.all(tests.map(async (test) => ({
@@ -231,9 +241,9 @@ function SollStand({ childId, faecher }: { childId: number; faecher: { id: numbe
   return (
     <div style={{ marginBottom: 12 }}>
       <h4 className="h-sub" style={{ marginBottom: 4 }}>Stand zum Soll</h4>
-      {faecherMitName.length > 0 && stoff.data && (
+      {faecherMitName.length > 0 && stoff && (
         <ul style={{ margin: 0, paddingLeft: 18 }} aria-label="Stand zum Soll je Fach">
-          {faecherMitName.map((f) => <li key={f.id}>{stoffZeile(f.name, stoff.data?.find((t) => t.subjectId === f.id))}</li>)}
+          {faecherMitName.map((f) => <li key={f.id}>{stoffZeile(f.name, stoff.find((t) => t.subjectId === f.id))}</li>)}
         </ul>
       )}
       {tests.length > 0 && (
@@ -247,6 +257,7 @@ function SollStand({ childId, faecher }: { childId: number; faecher: { id: numbe
 
 function Profil({ childId, rows, from, to }: { childId: number; rows: DailyEvaluation[] | null; from: string; to: string }) {
   const profile = useAsync<EvaluationProfile>(() => api.childEvaluationProfile(childId), [childId]);
+  const stoff = useAsync<SubjectTarget[]>(() => api.childTargetStatus(childId), [childId]);
   // One subject and one window at a time: the table was two rows per subject and grew with every subject taught.
   const [fach, setFach] = useState<string | null>(null);
   const [fenster, setFenster] = useState<"7" | "28">("28");
@@ -262,7 +273,7 @@ function Profil({ childId, rows, from, to }: { childId: number; rows: DailyEvalu
       {profile.data && subjects.length === 0 && (
         <p className="muted">Noch keine ausgewerteten Tage in den letzten 28 Tagen.</p>
       )}
-      <SollStand childId={childId} faecher={subjects.map((x) => ({ id: x.subjectId, name: x.subjectName }))} />
+      <SollStand childId={childId} stoff={stoff.data} faecher={subjects.map((x) => ({ id: x.subjectId, name: x.subjectName }))} />
       {s && w && (
         <>
           <div className="row" style={{ gap: 12, flexWrap: "wrap", marginBottom: 8 }}>
@@ -290,7 +301,11 @@ function Profil({ childId, rows, from, to }: { childId: number; rows: DailyEvalu
               <tr>
                 <td>{w.learningDays}</td>
                 <td>{w.correctAnswers + w.wrongAnswers === 0 ? "–" : `${w.masteryPercent} %`}</td>
-                <td title="Gefestigte Wörter je Lerntag – nicht je Kalendertag">{w.learningDays === 0 ? "–" : `${w.tempoPerLearningDay} Wörter`}</td>
+                <td title="Gefestigte Wörter je Lerntag – nicht je Kalendertag">{w.learningDays === 0 ? "–" : `${w.tempoPerLearningDay} Wörter`}
+                  {tagesziel(stoff.data?.find((t) => t.subjectId === s.subjectId)) && (
+                    <div className="muted" style={{ fontSize: 13 }}>{tagesziel(stoff.data?.find((t) => t.subjectId === s.subjectId))}</div>
+                  )}
+                </td>
                 <td title="Tage mit allen Tagespflichten erfüllt">
                   {w.resiliencePercent == null ? "–" : `${w.resiliencePercent} % (${w.dutyDaysMet}/${w.dutyDays})`}
                 </td>
