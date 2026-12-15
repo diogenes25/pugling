@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/frontend, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/frontend, rolle/student]
 aliases: [Vorab-Übung in der Tageskarte]
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Wunsch
 groesse: S
@@ -33,3 +33,4 @@ Eine Produktfrage bleibt: Soll das Kind die Übung dort direkt spielen (außerha
 
 - **2026-12-14** — Nachtlauf 2/C: Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Gebaut: `MorgenKarte.tsx` + i18n de/en (`dayPreview.warmUp`), Test `nennt die Vorab-Übung nur, wo der Server eine trägt`. Rote Probe: Zeile hinter `false &&` → 1 von 3 fällt (erwartet ≥1, gemessen 1). Rollengang: nicht im Browser (Ersatz: Vitest). Bleibt `in-arbeit` bis B-3200 das Spielen liefert.
 
+- **2026-12-15** — Spur B: B-3200 liefert das Spielen, der Link steht in der Karte (`MorgenKarte.test.tsx`, Rollengang bei B-3200). **abgenommen**.

@@ -134,6 +134,8 @@ export const de = {
       warmUp: "Zum Aufwärmen: {{title}}",
       // B-3200: der Knopf zur Vorab-Übung und der Satz im Ergebnis – ohne Münzen, ohne Wertung im Lernstand.
       warmUpPlay: "Aufwärmen",
+      warmUpBack: "Zurück zur Startseite",
+      warmUpHint: "Zum Aufwärmen für morgen – das bringt keine Münzen und zählt nicht im Lernstand.",
       warmUpDone: "Aufwärmen geschafft – das war ohne Münzen, nur zum Warmwerden.",
     },
     // Die nächste Klassenarbeit auf der Startseite (B-750) und die Sicherheit im Vokabelstoff (B-751).

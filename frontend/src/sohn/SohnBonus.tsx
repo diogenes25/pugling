@@ -209,6 +209,7 @@ export function SohnBonusRun({ aufwaermen = false }: { aufwaermen?: boolean } = 
   const formText = useFormText();
   // B-3200: das Aufwärmen kommt von der Startseite und kehrt dorthin zurück; seine Antworten liegen je Übung (Lauf-Id ist immer 0).
   const zurueck = aufwaermen ? "/sohn" : "/sohn/bonus";
+  const zurueckText = aufwaermen ? t("dayPreview.warmUpBack") : t("bonus.back");
   const slot = (r: ExtraRunResponse) => (aufwaermen ? -exerciseId : r.runId);
 
   const [run, setRun] = useState<ExtraRunResponse | null>(null);
@@ -318,7 +319,7 @@ export function SohnBonusRun({ aufwaermen = false }: { aufwaermen?: boolean } = 
   function view() {
     if (error) return (
       <div className="sohn-body"><div className="error-box" role="alert" tabIndex={-1} ref={errorBox}>{error}</div>
-        <button type="button" className="btn ghost" onClick={() => nav(zurueck)}>{t("bonus.back")}</button></div>
+        <button type="button" className="btn ghost" onClick={() => nav(zurueck)}>{zurueckText}</button></div>
     );
     // Selbst eingeschätzte Runden zahlen nichts je Treffer – dort gäbe es keine Rechnung, nur Nullen.
     const zahlt = result != null && result.coinsPerHit > 0;
@@ -360,13 +361,13 @@ export function SohnBonusRun({ aufwaermen = false }: { aufwaermen?: boolean } = 
               </p>
             )}
           </div>
-          <button type="button" className="btn gold" onClick={() => nav(zurueck)}>{t("bonus.back")}</button>
+          <button type="button" className="btn gold" onClick={() => nav(zurueck)}>{zurueckText}</button>
         </div>
       </div>
     );
     if (!run || !card) return (
       <div className="sohn-body"><div className="loading">{run ? t("bonus.submitting") : t("bonus.loading")}</div>
-        <button type="button" className="btn ghost" onClick={() => nav(zurueck)}>{t("bonus.back")}</button></div>
+        <button type="button" className="btn ghost" onClick={() => nav(zurueck)}>{zurueckText}</button></div>
     );
 
     const form = aufgabenform(card, diktatStimme !== null);
@@ -379,7 +380,8 @@ export function SohnBonusRun({ aufwaermen = false }: { aufwaermen?: boolean } = 
         zaehler={t("bonus.cardOf", { n: cursor + 1, total: run.cards.length })} anteil={cursor / run.cards.length}
         anweisung={t(form.anweisung)}
         // B-862: auch ein leerer Tagesdeckel (0 oder aufgebraucht) zahlt nichts, egal was die Runde wert wäre.
-        hinweis={run.runPercent === 0 || run.coinsLeftToday === 0 ? t("bonus.hintNoWorth")
+        hinweis={aufwaermen ? t("dayPreview.warmUpHint")
+          : run.runPercent === 0 || run.coinsLeftToday === 0 ? t("bonus.hintNoWorth")
           // B-657: auch die Karteikarte zahlt – ihr Hinweis bittet trotzdem um eine ehrliche Einschätzung.
           : run.form === "SelfAssess" && run.runPercent === 100 ? t("bonus.hintSelf", { coins: card.coinsPerHit })
           // B-538: die Runde nennt ihren heutigen Wert, nicht den vollen Satz – sonst verspräche der Hinweis zu viel.

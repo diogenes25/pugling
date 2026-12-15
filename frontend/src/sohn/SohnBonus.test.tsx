@@ -12,6 +12,8 @@ vi.mock("../lib/auth", () => ({ useAuth: () => ({ signOut: () => {} }) }));
 
 const extraTraining = vi.fn<(childId: number) => Promise<ExtraTrainingOverview>>();
 const startExtraRun = vi.fn<(childId: number, exerciseId: number) => Promise<ExtraRunResponse>>();
+const startWarmUp = vi.fn<(childId: number, exerciseId: number) => Promise<ExtraRunResponse>>();
+const checkWarmUp = vi.fn<(childId: number, exerciseId: number, answers: ExtraAnswer[]) => Promise<ExtraRunResult>>();
 const submitExtraRun = vi.fn<(childId: number, runId: number, answers: ExtraAnswer[]) => Promise<ExtraRunResult>>();
 vi.mock("../lib/api", async (importOriginal) => {
   const original = await importOriginal<typeof import("../lib/api")>();
@@ -21,6 +23,8 @@ vi.mock("../lib/api", async (importOriginal) => {
       ...original.api,
       extraTraining: (childId: number) => extraTraining(childId),
       startExtraRun: (childId: number, exerciseId: number) => startExtraRun(childId, exerciseId),
+      startWarmUp: (childId: number, exerciseId: number) => startWarmUp(childId, exerciseId),
+      checkWarmUp: (childId: number, exerciseId: number, answers: ExtraAnswer[]) => checkWarmUp(childId, exerciseId, answers),
       submitExtraRun: (childId: number, runId: number, answers: ExtraAnswer[]) => submitExtraRun(childId, runId, answers),
       // B-766: the overview also loads the mixed review's entry; here it has nothing due, so it stays away.
       mixedReview: () => Promise.resolve({ unlocked: true, lockReason: null, outstanding: [], dueCards: 0, roundSize: 10,
@@ -683,5 +687,40 @@ describe("Bonus-Versprechen am leeren Deckel (B-862)", () => {
     fireEvent.click(screen.getByRole("button", { name: /Aufdecken/ }));
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Gewusst" })); });
     expect(await screen.findByText(satz)).toBeTruthy();
+  });
+});
+
+/*
+ * B-3200 – das Aufwärmen der Vorab-Übung: dieselbe Runde, aber über die Aufwärm-Routen, ohne Münzen-Sprache und mit dem Rückweg
+ * zur Startseite. Rot, wenn der Modus den Bonus-Pfad ruft (startExtraRun statt startWarmUp), vom Bonus-Training spricht oder
+ * „keine Münzen mehr“ sagt, als hätte es je welche gegeben.
+ */
+describe("Aufwärmen (B-3200)", () => {
+  it("läuft über die Aufwärm-Routen und endet ohne Münzen-Sprache", async () => {
+    startExtraRun.mockClear(); submitExtraRun.mockClear();
+    startWarmUp.mockResolvedValue({
+      runId: 0, exerciseId: 5, title: "Aufwärmung", type: "Arithmetic", form: "Typed", stage: 1, typed: true,
+      coinsPerHit: 0, runPercent: 0, coinsLeftToday: 0, cards: [{ itemIndex: 0, coinsPerHit: 0, prompt: "7 mal 6" }],
+    } as unknown as ExtraRunResponse);
+    checkWarmUp.mockResolvedValue({
+      runId: 0, form: "Typed", total: 1, correct: 1, coinsAwarded: 0, capReached: false, coinsToday: 0, dailyCoinCap: null,
+      items: [{ itemIndex: 0, prompt: "7 mal 6", expected: "42", givenAnswer: "42", wasCorrect: true }],
+      coinsPerHit: 0, runPercent: 0, coinsEarned: 0,
+    } as unknown as ExtraRunResult);
+    render(
+      <MemoryRouter initialEntries={["/sohn/warmup/5"]}>
+        <Routes><Route path="/sohn/warmup/:exerciseId" element={<SohnBonusRun aufwaermen />} /></Routes>
+      </MemoryRouter>,
+    );
+    await screen.findByText("7 mal 6");
+    expect(screen.getByText(/bringt keine Münzen und zählt nicht im Lernstand/)).toBeTruthy();
+    expect(screen.queryByText(/keine Münzen mehr/)).toBeNull();
+    fireEvent.change(screen.getByPlaceholderText("Lösung…"), { target: { value: "42" } });
+    fireEvent.click(screen.getByRole("button", { name: /Weiter/ }));
+    await screen.findByText(/Aufwärmen geschafft/);
+    expect(screen.getByRole("button", { name: "Zurück zur Startseite" })).toBeTruthy();
+    expect(startExtraRun).not.toHaveBeenCalled();
+    expect(submitExtraRun).not.toHaveBeenCalled();
+    expect(checkWarmUp).toHaveBeenCalledWith(7, 5, [expect.objectContaining({ itemIndex: 0 })]);
   });
 });
