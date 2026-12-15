@@ -33,3 +33,6 @@ Migration `PrepReminder` an Kopie der Seed-DB: Down→Up, `integrity_check` ok, 
 
 ## Nachtrag 3: B-3101 abgenommen, B-4100 miterledigt
 Heute-Blick je Kind: `SollZeilen` in `VaterDashboard.tsx`, Absätze statt Liste (die Karten-Liste bleibt flach). Rote Probe gefallen, Browser-Rollengang grün. Frontend `src/vater` 903/903. Keine neue Route, keine Migration.
+
+## Nachtrag 4: B-781 und B-882 abgenommen
+B-781 per API-Durchlauf (Kopiersperre der Arcade verhindert Tippen per Treiber): 65 s aus 3 + 70 (gedeckelt 60) + 2, Kind „1 min“, Vater 65 s. B-882 im Browser: wartender Aufstieg sichtbar, Vorziehen mit Sperre bei offener Runde. Die mitlaufende Uhr im Üben blieb ungeprüft (nur Vitest). Keine Codeänderung, keine Migration.
