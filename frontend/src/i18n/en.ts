@@ -89,6 +89,7 @@ export const en = {
       missionLeft_one: "{{count}} to go",
       missionLeft_other: "{{count}} to go",
       voluntary: "optional",
+      prepHint: "A warm-up before the next lesson",
       groupCount_one: "{{count}} entry",
       groupCount_other: "{{count}} entries",
     },

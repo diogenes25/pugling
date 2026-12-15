@@ -59089,6 +59089,16 @@
               "string"
             ],
             "description": "Why the entry stands there, in words the child reads; set for a \u0060bonus\u0060 entry (B-1205), else \u0060null\u0060."
+          },
+          "exerciseId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The exercise of a \u0060prep\u0060 entry (B-2301): the warm-up the child plays at \u0060warm-up/{exerciseId}\u0060; else \u0060null\u0060.",
+            "format": "int32"
           }
         },
         "description": "One entry of the child\u0027s queue (B-220). Within a group the entries are ordered by PenaltyCoins, highest\nfirst, then by subject; entries without a price come last."

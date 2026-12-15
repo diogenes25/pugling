@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Pugling.Api.Data;
+using Pugling.Api.Models;
 
 namespace Pugling.Api.Tests;
 
@@ -165,6 +166,51 @@ public class DayPreviewTests(SchoolWebAppFactory host) : IClassFixture<SchoolWeb
         using var scope = _host.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
         Assert.Equal((0, 0), (db.ExtraTrainingRuns.Count(r => r.ChildId == childId), db.ChildPointsEntries.Count(e => e.ChildId == childId)));
+    }
+
+    /// <summary>
+    /// B-2301: opening the preview remembers the warm-up for tomorrow (once, however often it is opened), and tomorrow's queue
+    /// offers it as a free <c>prep</c> entry - only under the enforced planner and only while the homework is open. Red (expected
+    /// 1 reminder, then 1 queue entry, then 0 after a hand-in or under a shadow plan) when the preview does not write the reminder,
+    /// writes it twice, or the queue ignores the planner mode or the homework status.
+    /// </summary>
+    [Fact]
+    public async Task Vorab_Uebung_Wird_Vorgemerkt_Und_Steht_In_Der_Warteschlange_Von_Morgen()
+    {
+        var (father, childId) = await ChildAsync();
+        var english = await SubjectAsync(father, "Englisch");
+        await EnterAsync(father, childId, english.Id, Tomorrow.DayOfWeek);
+        var (series, unit) = await BookWithSeriesAsync(father, childId, english.Id, "Unit 1");
+        var prep = await ExerciseAsync(father, series, unit, "Erste", 1);
+        await TestApi.IdAsync(await father.PostAsJsonAsync($"/api/v1/supervisor/children/{childId}/homework",
+            new { text = "E", dueOn = Tomorrow, subjectId = english.Id }));
+        var child = await TestApi.ChildAsync(_host, childId, "1357");
+
+        await JsonAsync(await child.GetAsync(Preview(childId)));
+        await JsonAsync(await child.GetAsync(Preview(childId)));
+
+        using var scope = _host.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+        var queue = scope.ServiceProvider.GetRequiredService<Pugling.Api.Services.Student.ChildQueueService>();
+        var reminder = Assert.Single(db.PrepReminders.Where(r => r.ChildId == childId));
+        Assert.Equal((Tomorrow, prep), (reminder.Day, reminder.ExerciseId));
+
+        // Without a plan of that day (planner off) the queue offers nothing.
+        Assert.DoesNotContain((await queue.ComputeAsync(childId, Tomorrow, default)).Today, e => e.Kind == "prep");
+
+        var plan = new DailyPlan { ChildId = childId, Day = Tomorrow, Mode = PlannerMode.Shadow, CreatedAt = DateTime.UtcNow };
+        db.DailyPlans.Add(plan);
+        await db.SaveChangesAsync();
+        Assert.DoesNotContain((await queue.ComputeAsync(childId, Tomorrow, default)).Today, e => e.Kind == "prep");
+
+        plan.Mode = PlannerMode.Enforced;
+        await db.SaveChangesAsync();
+        var entry = Assert.Single((await queue.ComputeAsync(childId, Tomorrow, default)).Today, e => e.Kind == "prep");
+        Assert.Equal((prep, 0, false), (entry.ExerciseId, entry.PenaltyCoins, entry.Duty));
+
+        db.Homeworks.Single(h => h.ChildId == childId).Status = Pugling.Contracts.HomeworkStatus.Submitted;
+        await db.SaveChangesAsync();
+        Assert.DoesNotContain((await queue.ComputeAsync(childId, Tomorrow, default)).Today, e => e.Kind == "prep");
     }
 
     [Fact]

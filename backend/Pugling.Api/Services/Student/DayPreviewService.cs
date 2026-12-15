@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Pugling.Api.Data;
+using Pugling.Api.Models;
 
 namespace Pugling.Api.Services.Student;
 
@@ -67,6 +68,25 @@ public class DayPreviewService(PuglingDbContext db, LearningDay learningDay)
                         null, null, []);
             })
             .ToList();
+        await RememberPrepAsync(childId, day, lessons, ct);
         return new DayPreviewResponse(day, lessons);
+    }
+
+    // B-2301: opening the preview remembers the warm-ups for the day they are meant for, so that day's queue can offer them.
+    // Idempotent: the unique key is the guarantee, a parallel open that lost the race simply finds the row there.
+    private async Task RememberPrepAsync(int childId, DateOnly day, List<DayPreviewLessonResponse> lessons, CancellationToken ct)
+    {
+        var preps = lessons.Where(l => l.Prep is not null).Select(l => l.Prep!).DistinctBy(p => p.ExerciseId).ToList();
+        if (preps.Count == 0) return;
+        var known = await db.PrepReminders.Where(r => r.ChildId == childId && r.Day == day).Select(r => r.ExerciseId).ToListAsync(ct);
+        var fresh = preps.Where(p => !known.Contains(p.ExerciseId)).ToList();
+        if (fresh.Count == 0) return;
+        foreach (var p in fresh)
+            db.PrepReminders.Add(new PrepReminder { ChildId = childId, Day = day, ExerciseId = p.ExerciseId, HomeworkId = p.HomeworkId });
+        try { await db.SaveChangesAsync(ct); }
+        catch (DbUpdateException)
+        {
+            foreach (var e in db.ChangeTracker.Entries<PrepReminder>().ToList()) e.State = EntityState.Detached;
+        }
     }
 }

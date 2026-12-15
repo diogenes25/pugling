@@ -2907,6 +2907,36 @@ namespace Pugling.Api.Data.Migrations
                     b.ToTable("Praises");
                 });
 
+            modelBuilder.Entity("Pugling.Api.Models.PrepReminder", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ChildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ExerciseId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("HomeworkId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExerciseId");
+
+                    b.HasIndex("HomeworkId");
+
+                    b.HasIndex("ChildId", "Day", "ExerciseId")
+                        .IsUnique();
+
+                    b.ToTable("PrepReminders");
+                });
+
             modelBuilder.Entity("Pugling.Api.Models.ProbeCard", b =>
                 {
                     b.Property<int>("Id")
@@ -5521,6 +5551,33 @@ namespace Pugling.Api.Data.Migrations
                     b.Navigation("Child");
 
                     b.Navigation("Supervisor");
+                });
+
+            modelBuilder.Entity("Pugling.Api.Models.PrepReminder", b =>
+                {
+                    b.HasOne("Pugling.Api.Models.Child", "Child")
+                        .WithMany()
+                        .HasForeignKey("ChildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Pugling.Api.Models.Exercise", "Exercise")
+                        .WithMany()
+                        .HasForeignKey("ExerciseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Pugling.Api.Models.Homework", "Homework")
+                        .WithMany()
+                        .HasForeignKey("HomeworkId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Child");
+
+                    b.Navigation("Exercise");
+
+                    b.Navigation("Homework");
                 });
 
             modelBuilder.Entity("Pugling.Api.Models.ProbeCard", b =>

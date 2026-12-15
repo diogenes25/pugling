@@ -93,9 +93,10 @@ public record QueueResponse(int ChildId, DateOnly Day, IReadOnlyList<QueueEntry>
 /// the goal comes first - and the child is told the cards are late. A <c>cards</c> entry says the same by standing under
 /// "overdue"; false for every other entry.</param>
 /// <param name="Reason">Why the entry stands there, in words the child reads; set for a <c>bonus</c> entry (B-1205), else <c>null</c>.</param>
+/// <param name="ExerciseId">The exercise of a <c>prep</c> entry (B-2301): the warm-up the child plays at <c>warm-up/{exerciseId}</c>; else <c>null</c>.</param>
 public record QueueEntry(string Kind, string Title, string SubjectName, DateOnly? DueBy, bool Duty, int PenaltyCoins, int Count,
     GoalCadence Cadence, int? PositionId = null, int? PlanId = null, int? MissionId = null, int? ObjectiveId = null,
-    bool CardsOverdue = false, string? Reason = null);
+    bool CardsOverdue = false, string? Reason = null, int? ExerciseId = null);
 
 /// <summary>Day-by-day progress over the entire run (completed days, goals reached, points). An open plan (no end date, B-735) is read up to today, so <c>TotalDays</c> counts the days run so far and grows each day.</summary>
 public record ProgressResponse(int PlanId, DateOnly StartDate, DateOnly? EndDate, int DaysComplete,
