@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/anti-cheat, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/anti-cheat, rolle/student]
 aliases: [Info-Modus umgeht das Frei-Gate]
-status: in-arbeit
+status: abgenommen
 prio: P2
 art: Defekt
 groesse: S
@@ -37,3 +37,4 @@ Wenn nein: `Info` für `User.IsStudent()` abschalten oder mit demselben Gate bel
 2. **Ein nicht definierter Modus-Wert ist 400 `validation_error`**, nicht still der Nicht-Lern-Zweig. Kosten: keine.
 3. **Auch der Vater unter „Ansicht als Kind" bekommt 403** (er trägt dort die Student-Rolle); die Vorschau läuft über sein eigenes Token. Gewollt.
 - **2026-12-15** — Runde 4 Spur C: kein UI, der „Gang“ ist der Testlauf: `FreiUebenGateTests` 8/8 grün. Bleibt `in-arbeit`, weil ein Rollengang des Vaters (Info-Vorschau über sein Token im Browser) nicht gefahren wurde.
+- **2026-12-15** — Rollengang (Runde 4 Spur C, Wegwerf-DB, API 55200) gegen den laufenden Server, mit Vater- und Kind-Token auf derselben Mathe-/Vokabelposition: Info → Vater 201, Kind 403 `forbidden`; undefinierter Modus `7` → 400 für beide; Frei → Kind 409 `free_practice_unavailable`. Die Sohn-App startet `Info` nicht, ein UI gibt es dafür nicht – der Gang ist der Aufruf. Abgenommen.
