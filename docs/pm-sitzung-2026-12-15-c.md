@@ -25,4 +25,4 @@ Branch `claude/nl-1215-c-lehrer-67a174`. Sonnet 5.5.
 - **Betroffene Bestandstests:** keine rot geworden. Gelaufen: `LehrerKlassenTests`, `SchemaGuardTests`, `ProblemTextGuardTests`, `FreiUebenGateTests`. Die volle Suite nicht gefahren.
 - **Vorhergesagte Zähler:** `FullRunTouchedActions` 393→397 (+4 Routen, nachgezogen), `SchemaGuardTests` +6 FK-Zeilen (nachgezogen). Keine neue 409-Meldung.
 - **Fünfer-Zähler:** 0 Funde (kein Reviewer-Lauf – Reviewer nicht gefahren, kein Selbst-Check beschriftet außer den Tests).
-- **Offen:** B-1761 (ii) Oberfläche, B-1762, B-4500, Mutantenprobe der neuen Join-Tabelle gegen Lesen aus der DB (die Tests lesen `AssignmentPositions` per DB, nicht aus dem Speicher), Migrationsprobe an einer Kopie mit Daten.
+- **Offen:** B-1761 (ii) gebaut (`KlassenAuftraege.tsx`), ohne Browser-Rollengang, nicht abgenommen; B-1762, B-4500, Mutantenprobe der neuen Join-Tabelle gegen Lesen aus der DB (die Tests lesen `AssignmentPositions` per DB, nicht aus dem Speicher), Migrationsprobe an einer Kopie mit Daten.
