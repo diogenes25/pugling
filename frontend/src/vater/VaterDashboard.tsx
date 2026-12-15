@@ -9,9 +9,10 @@ import { unitAmount } from "../lib/shop";
 import { formatDate } from "../lib/datum";
 import { ChildrenTimeline } from "./ChildrenTimeline";
 import { LobPanel } from "./LobPanel";
+import { stoffZeile } from "./VaterAuswertung";
 import { bestaetigeFreigabe, entscheideEinloesung } from "./einloesungen";
 import { useAuth } from "../lib/auth";
-import type { ActivationRequest, ChildDay, ChildGlance, ChildrenDashboard, ChildrenGlance, FeedbackEntry, Paged } from "../lib/types";
+import type { ActivationRequest, ChildDay, SubjectTarget, ChildGlance, ChildrenDashboard, ChildrenGlance, FeedbackEntry, Paged } from "../lib/types";
 import {
   AMPEL, AUSSICHT, TAGESAUSGANG, chanceText, drohtText, hausaufgabenText, hausaufgabenWarnung, klassenarbeitText, kursText,
   letzterTagText, lernstandText, zieleText,
@@ -176,6 +177,7 @@ function HeuteKind({ c, blick, heute }: { c: ChildDay; blick?: ChildGlance; heut
           onClick={() => setLoben((o) => !o)}>👏 Loben</button>
       </div>
       {blick && <BlickZeilen c={c} blick={blick} heute={heute} />}
+      <SollZeilen childId={c.childId} />
       <p className="muted vater-heute-zahlen" style={{ margin: "8px 0 0", fontSize: 14 }}>
         {/* „Münzen heute" heißt die Zahl auch im Kind-Hub (B-954): dasselbe Wort für dieselbe Zahl. */}
         Heute {c.answersToday} {c.answersToday === 1 ? "Antwort" : "Antworten"}
@@ -185,6 +187,23 @@ function HeuteKind({ c, blick, heute }: { c: ChildDay; blick?: ChildGlance; heut
       </p>
       {loben && <LobPanel id={`lob-panel-${c.childId}`} childId={c.childId} name={c.name} />}
     </li>
+  );
+}
+
+/**
+ * Stand zum Soll je Kind (B-3101 Entscheidung 3): je Fach mit bestätigtem Stoff „x von y Wörtern sicher“, ohne Stoff eine
+ * Zeile „kein Soll bekannt“ – nie eine Prozentzahl ohne Nenner. Die Zeile lädt für sich: ihr Ausfall nimmt dem Blick nichts.
+ */
+function SollZeilen({ childId }: { childId: number }) {
+  const stand = useAsync<SubjectTarget[]>(() => api.childTargetStatus(childId), [childId]);
+  if (stand.error) return <ListenAusfall was="Der Stand zum Soll" fehler={stand.error} laedt={stand.loading} onRetry={stand.reload} />;
+  if (!stand.data) return null;
+  // Absätze statt einer Liste: „Kinder heute“ bleibt flach, je Kind genau ein Listeneintrag.
+  const zeilen = stand.data.length === 0 ? ["Stand zum Soll: kein Soll bekannt"] : stand.data.map((t) => stoffZeile(t.subjectName, t));
+  return (
+    <div className="blick-soll" role="group" aria-label="Stand zum Soll">
+      {zeilen.map((z) => <p key={z} className="muted" style={{ margin: "8px 0 0", fontSize: 14 }}><span aria-hidden="true">📚</span> {z}</p>)}
+    </div>
   );
 }
 

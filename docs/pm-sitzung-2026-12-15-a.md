@@ -30,3 +30,6 @@ Zähler: keine neue Route (`FullRunTouchedActions`, Array-GET-Pin unverändert);
 
 ## Nachtrag 2: B-1448/B-2301 abgenommen
 Migration `PrepReminder` an Kopie der Seed-DB: Down→Up, `integrity_check` ok, `foreign_key_check` leer, Zeilenzahl Children 2→2 (Tabelle `PrepReminders` war leer; Daten der Bestandstabellen unberührt). Rollengang im Browser (API 55000, Vite 55001, Wegwerf-DB mit Enforced-Plan, offener Hausaufgabe, Vormerkung): Eintrag in „Heute" sichtbar, Link `/sohn/warm-up/1`. Folgen des Links nicht gefahren (Warm-up selbst in B-3200 abgenommen). Nebenwirkung der Probe: ein Pfad-Fehler (`/c/...` als Connection-String) legte `C:\c\Users\…\pugling-keys` an; Löschen wurde von der Sicherheitsprüfung verweigert, bitte von Hand entfernen.
+
+## Nachtrag 3: B-3101 abgenommen, B-4100 miterledigt
+Heute-Blick je Kind: `SollZeilen` in `VaterDashboard.tsx`, Absätze statt Liste (die Karten-Liste bleibt flach). Rote Probe gefallen, Browser-Rollengang grün. Frontend `src/vater` 903/903. Keine neue Route, keine Migration.
