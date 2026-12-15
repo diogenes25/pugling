@@ -9,7 +9,7 @@ Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Runde 4 am 2026-12-15 freigeg
 | Story | Ergebnis |
 | --- | --- |
 | B-1032 Münzen-Tagessumme | gebaut und `abgenommen` (Rollengang `tagessumme-karte.spec.ts` grün) |
-| B-594 Streak-Schutz/Wiedergutmachung | `geschaetzt` → `in-arbeit`: Etappe A (Wiedergutmachung) gebaut, Etappe B offen |
+| B-594 Streak-Schutz/Wiedergutmachung | `geschaetzt` → `abgenommen`: Etappe A und B gebaut, Vater-Zeile, Preis (15 bleibt), Mutantenprobe, Migrationen an Wegwerf-DB, E2E-Rollengang |
 | B-779 mehr Arcade-Zufall | `geschaetzt` (Größe L), nicht gebaut |
 | B-1157 Sammelkarten | `geschaetzt` (XL, in drei Stufen geteilt), nicht gebaut |
 | B-1045, B-1050 Rollengang | **nicht abgenommen**: Godot-Spiel, keine Godot-Konsole auf der Maschine, Browser-Gang nicht möglich; Befund in beiden Stories |
@@ -34,6 +34,6 @@ Etappe A: keine neue Route, keine neue Fremdschlüsselbeziehung. Etappe B: zwei 
 
 ## Offen / Retro-Vorschlag
 
-- B-594: Etappe B gebaut (Streak-Schutz, Migration `StreakShield`, Preis 15 Gems vorläufig); offen Vater-Zeile, Rollengang, Preismessung; B-779 und B-1157 bauen (Server vor Oberfläche).
+- B-594: abgenommen (siehe Story); neuer Zähler: `ChildDay` trägt zwei Felder mehr, eine neue Route-Familie ist nicht dazugekommen. B-779 und B-1157 bauen (Server vor Oberfläche).
 - Vorschlag: neue E2E-Specs nicht unter dem Namen einer vorhandenen Datei anlegen (`muenzen-heute.spec.ts` gehört B-955 und wurde fast überschrieben, rechtzeitig per `git checkout` zurückgeholt).
 - Volle Release-Suite und Mutantenprobe der neuen Spalten nicht gefahren; die Spalten werden über zwei getrennte Anfragen gelesen (der Test fällt, wenn die Marke nicht aus der DB kommt).
