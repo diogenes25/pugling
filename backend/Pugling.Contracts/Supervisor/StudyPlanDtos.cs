@@ -181,6 +181,7 @@ public record UpdatePlanDto(string? Title, int? SubjectId, DateOnly? StartDate, 
 /// raises the level at once, the child plays it from the next day. <c>null</c> = nothing waits, the level plays today.
 /// Sending <c>currentBuildLevel</c> again in an update while this is set plays the level at once.
 /// </param>
+/// <param name="TowerLevelsPerTest">Passed tower-game levels that meet the goal like a passed test (B-852); 0 = off.</param>
 public record PositionResponse(int Id, int StudyPlanId, int ExerciseId, string ExerciseTitle,
     string ExerciseType, int Order, int? Stage, int? ItemCount, ItemScope Scope, GoalCadence Cadence,
     PracticeOrder OrderStrategy, int? GoalThreshold, bool RequireTypedTest, bool UseLeitner, int MaxBox,
@@ -189,7 +190,8 @@ public record PositionResponse(int Id, int StudyPlanId, int ExerciseId, string E
     List<ScoringTimeSlot>? TimeSlots, int NewItemsPerDay, int DailyDoseInForce, LearningCheck? LearningCheck = null,
     bool ForgivingDemotion = false, bool Remediation = false, int CompletionBonus = 0, DateOnly? CompletedOn = null,
     int? CurrentBuildLevel = null, BuildPath? Build = null, bool AccentLenient = true, int? TaskNewWordsToday = null,
-    int? SourceKlassenarbeitId = null, DateOnly? DutyUntil = null, DateOnly? BuildLevelFrom = null);
+    int? SourceKlassenarbeitId = null, DateOnly? DutyUntil = null, DateOnly? BuildLevelFrom = null,
+    int TowerLevelsPerTest = 0);
 
 /// <summary>What carries a position's goal - the honest answer to "how strictly is this duty checked?" (B-550).</summary>
 public enum LearningCheckKind
@@ -270,13 +272,19 @@ public record LearningCheck(LearningCheckKind Kind, int? TypedFromDay = null);
 /// owes nothing from the test day on. The test must belong to the plan's child and, where both carry one, to the plan's
 /// subject (<c>validation_error</c>). <c>null</c> = no link.
 /// </param>
+/// <param name="TowerLevelsPerTest">
+/// Passed tower-game levels that meet the goal like a passed test (B-852), 0 to 5; <c>null</c> or 0 = off. A level passes
+/// when it is won and its hit rate reaches the threshold. Refused (<c>validation_error</c>) together with
+/// <c>requireTypedTest</c>: a level picks words, it types none.
+/// </param>
 public record CreatePositionDto(int ExerciseId, int? Order, int? Stage, int? ItemCount, ItemScope? Scope,
     GoalCadence? Cadence, PracticeOrder? OrderStrategy, int? GoalThreshold, bool? RequireTypedTest,
     bool? UseLeitner, int? MaxBox, List<int>? BoxIntervalDays, List<StageStep>? StageSchedule,
     int? PointsGoalMet, int? PenaltyCoins, int? NewContentPoints, int? ComboThreshold, int? ComboBonusPoints,
     int? SpeedThresholdSeconds, int? SpeedBonusPoints, List<ScoringTimeSlot>? TimeSlots = null,
     int? NewItemsPerDay = null, bool? ForgivingDemotion = null, bool? Remediation = null, int? CompletionBonus = null,
-    int? CurrentBuildLevel = null, bool? AccentLenient = null, bool? AllowShortList = null, int? SourceKlassenarbeitId = null);
+    int? CurrentBuildLevel = null, bool? AccentLenient = null, bool? AllowShortList = null, int? SourceKlassenarbeitId = null,
+    int? TowerLevelsPerTest = null);
 
 /// <summary>
 /// The weak words of the plan's child to review daily (B-584): ids of vocabulary store entries the child already has
@@ -356,6 +364,7 @@ public record CreateReviewFromWordsDto(List<int> VocabularyIds);
 /// Removes the link to the class test (B-1694). Ends nothing: a running end set by the link goes with it and the duty runs
 /// on without an end; an end already past stays. Wins over <c>sourceKlassenarbeitId</c> if both arrive together.
 /// </param>
+/// <param name="TowerLevelsPerTest">As in <see cref="CreatePositionDto"/>; <c>null</c> = unchanged, 0 switches it off.</param>
 public record UpdatePositionDto(int? Order, int? Stage, int? ItemCount, ItemScope? Scope,
     GoalCadence? Cadence, PracticeOrder? OrderStrategy, int? GoalThreshold, bool? RequireTypedTest,
     bool? UseLeitner, int? MaxBox, List<int>? BoxIntervalDays, List<StageStep>? StageSchedule,
@@ -364,4 +373,4 @@ public record UpdatePositionDto(int? Order, int? Stage, int? ItemCount, ItemScop
     bool ClearTimeSlots = false, int? NewItemsPerDay = null, bool ClearStage = false,
     bool ClearItemCount = false, bool ClearGoalThreshold = false, bool? ForgivingDemotion = null, bool? Remediation = null,
     int? CompletionBonus = null, int? CurrentBuildLevel = null, bool? AccentLenient = null, int? SourceKlassenarbeitId = null,
-    bool ClearSourceKlassenarbeit = false);
+    bool ClearSourceKlassenarbeit = false, int? TowerLevelsPerTest = null);

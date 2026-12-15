@@ -374,6 +374,8 @@ public partial class TowerGameService(PuglingDbContext db, IDataProtectionProvid
             ItemReviewSource.Game, run.PlanPositionId, today, countsForMastery, accentSlip: false,
             // B-732: a tower is a pick among the words on the board, never typed - no error kind.
             errorKind: null, ct);
+        run.Assignments++;
+        if (correct) run.Hits++;
         if (correct)
         {
             runItem.SolvedAt ??= time.GetUtcNow().UtcDateTime;

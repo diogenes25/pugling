@@ -1,0 +1,173 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Pugling.Api.Data;
+using Pugling.Api.Models;
+using Pugling.Api.Services.Shared;
+
+namespace Pugling.Api.Tests;
+
+/// <summary>
+/// Passed tower levels as a stand-in for a passed test (B-852): N levels won with a hit rate at the test threshold meet the
+/// duty of a position, never with a typed test, never from runs before the counters, and the setting round-trips through
+/// the supervisor API with its bounds.
+/// </summary>
+public class TowerLevelDutyTests(PuglingWebAppFactory factory) : IClassFixture<PuglingWebAppFactory>
+{
+    private static readonly (string Front, string Back)[] Words =
+        [("dog", "Hund"), ("cat", "Katze"), ("house", "Haus"), ("tree", "Baum"), ("water", "Wasser"), ("bread", "Brot")];
+
+    private static string Base() => "/api/v1/student/children/1/tower-game";
+
+    private async Task<(HttpClient child, int positionId)> PositionAsync(int levels, int? threshold = null, bool typed = false)
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, Words);
+        var (_, positionId) = TestApi.SeedLeitnerPosition(factory, exerciseId, stage: 1, goalThreshold: threshold,
+            requireTypedTest: typed);
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            await db.PlanPositions.Where(p => p.Id == positionId).ExecuteUpdateAsync(s => s.SetProperty(p => p.TowerLevelsPerTest, levels));
+        }
+        return (await TestApi.ChildAsync(factory), positionId);
+    }
+
+    /// <summary>Plays one level to its end: <paramref name="misses"/> wrong assignments first, then every word right.</summary>
+    private static async Task<int> PlayLevelAsync(HttpClient child, int positionId, int misses)
+    {
+        var run = (await (await child.PostAsJsonAsync($"{Base()}/runs", new StartTowerRunDto(positionId)))
+            .Content.ReadFromJsonAsync<TowerRunResponse>())!;
+        string Token(string w) => run.Tokens.Single(t => t.Word == w).TokenId;
+        string Tower(string m) => run.Towers.Single(t => t.Prompt == m).TowerId;
+        for (var i = 0; i < misses; i++)
+            Assert.False((await (await child.PostAsJsonAsync($"{Base()}/assign",
+                new AssignTowerTokenDto(run.RunId, Token("cat"), Tower("Hund"))))
+                .Content.ReadFromJsonAsync<TowerAssignResult>())!.Correct);
+        foreach (var (front, back) in Words)
+            Assert.True((await (await child.PostAsJsonAsync($"{Base()}/assign",
+                new AssignTowerTokenDto(run.RunId, Token(front), Tower(back))))
+                .Content.ReadFromJsonAsync<TowerAssignResult>())!.Correct);
+        Assert.Equal(HttpStatusCode.OK, (await child.PostAsync($"{Base()}/runs/{run.RunId}/end", null)).StatusCode);
+        return run.RunId;
+    }
+
+    private async Task<bool> GoalMetAsync(int positionId)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+        var pos = db.PlanPositions.Include(x => x.Exercise).ThenInclude(e => e!.Prerequisites).Include(x => x.StudyPlan)
+            .Single(x => x.Id == positionId);
+        return await scope.ServiceProvider.GetRequiredService<PositionProgressService>()
+            .IsGoalMetAsync(pos, pos.StudyPlan!, scope.ServiceProvider.GetRequiredService<LearningDay>().Today);
+    }
+
+    [Fact]
+    public async Task EinBestandenesLevel_ErfuelltDiePflicht_NurWennDieAnrechnungAn_Ist()
+    {
+        var (child, off) = await PositionAsync(levels: 0);
+        await PlayLevelAsync(child, off, misses: 0);
+        // Red if the credit ignored the switch: a position that never asked for it would count the level.
+        Assert.False(await GoalMetAsync(off));
+
+        var (_, on) = await PositionAsync(levels: 1);
+        Assert.False(await GoalMetAsync(on));
+        await PlayLevelAsync(child, on, misses: 0);
+        // Red without the credit in IsGoalMetAsync, or if the run counters were not raised (Assignments stays 0).
+        Assert.True(await GoalMetAsync(on));
+    }
+
+    [Fact]
+    public async Task ZweiLevelGefordert_EinesReichtNicht()
+    {
+        var (child, positionId) = await PositionAsync(levels: 2);
+        await PlayLevelAsync(child, positionId, misses: 0);
+        // Red if one level met a duty of two.
+        Assert.False(await GoalMetAsync(positionId));
+        await PlayLevelAsync(child, positionId, misses: 0);
+        Assert.True(await GoalMetAsync(positionId));
+    }
+
+    [Fact]
+    public async Task EinLevelUnterDerTrefferquote_ZaehltNicht_BeiNiedrigererSchwelleSchon()
+    {
+        // Six words right, six wrong: 50 % - under the default 80 %, at a 50 % threshold the level passes.
+        var (child, strict) = await PositionAsync(levels: 1);
+        await PlayLevelAsync(child, strict, misses: 6);
+        // Red if a won level counted whatever its hit rate was.
+        Assert.False(await GoalMetAsync(strict));
+
+        var (_, lenient) = await PositionAsync(levels: 1, threshold: 50);
+        await PlayLevelAsync(child, lenient, misses: 6);
+        // Red if the bar were not the position's own threshold.
+        Assert.True(await GoalMetAsync(lenient));
+    }
+
+    [Fact]
+    public async Task BeiGetipptemTest_ZaehltKeinLevel()
+    {
+        var (child, positionId) = await PositionAsync(levels: 1, typed: true);
+        await PlayLevelAsync(child, positionId, misses: 0);
+        // Red if the typed-test rule did not shut the credit: a level types nothing.
+        Assert.False(await GoalMetAsync(positionId));
+    }
+
+    [Fact]
+    public async Task EinLevelVorDenZaehlern_ZaehltNie()
+    {
+        var (child, positionId) = await PositionAsync(levels: 1);
+        var runId = await PlayLevelAsync(child, positionId, misses: 0);
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            await db.TowerGameRuns.Where(r => r.Id == runId).ExecuteUpdateAsync(s => s.SetProperty(r => r.Assignments, 0).SetProperty(r => r.Hits, 0));
+        }
+
+        // Red if a run without a graded record could pass: 0 hits against 0 assignments is no hit rate.
+        Assert.False(await GoalMetAsync(positionId));
+    }
+
+    [Fact]
+    public async Task EinLevelAufEinerVorstufeDesBauwegs_ZaehltNicht()
+    {
+        var (child, positionId) = await PositionAsync(levels: 1);
+        await PlayLevelAsync(child, positionId, misses: 0);
+        Assert.True(await GoalMetAsync(positionId));
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            await db.PlanPositions.Where(p => p.Id == positionId).ExecuteUpdateAsync(s => s.SetProperty(p => p.CurrentBuildLevel, 1));
+        }
+
+        // Red if the game's target exercise could meet a duty while the position still plays a prerequisite.
+        Assert.False(await GoalMetAsync(positionId));
+    }
+
+    [Fact]
+    public async Task Einstellung_LaeuftHinUndZurueck_MitGrenzen()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, Words);
+        var planId = await TestApi.CreateEmptyPlanAsync(father);
+        var url = $"/api/v1/supervisor/study-plans/{planId}";
+        var create = await father.PostAsJsonAsync($"{url}/positions", new { exerciseId, cadence = "Daily", requireTypedTest = false, towerLevelsPerTest = 2 });
+        Assert.Equal(HttpStatusCode.Created, create.StatusCode);
+        var pos = await create.Content.ReadFromJsonAsync<JsonElement>();
+        // Red if the field were not stored or not mapped back.
+        Assert.Equal(2, pos.GetProperty("towerLevelsPerTest").GetInt32());
+        var positionId = pos.GetProperty("id").GetInt32();
+
+        var patched = await father.PatchAsJsonAsync($"{url}/positions/{positionId}", new { towerLevelsPerTest = 3 });
+        Assert.Equal(3, (await patched.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("towerLevelsPerTest").GetInt32());
+        var off = await father.PatchAsJsonAsync($"{url}/positions/{positionId}", new { towerLevelsPerTest = 0 });
+        Assert.Equal(0, (await off.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("towerLevelsPerTest").GetInt32());
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await father.PatchAsJsonAsync($"{url}/positions/{positionId}", new { towerLevelsPerTest = 6 })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await father.PatchAsJsonAsync($"{url}/positions/{positionId}", new { towerLevelsPerTest = -1 })).StatusCode);
+        // Red if the typed-test pairing were not refused: the setting would sit there and never count.
+        Assert.Equal(HttpStatusCode.BadRequest, (await father.PatchAsJsonAsync($"{url}/positions/{positionId}",
+            new { towerLevelsPerTest = 1, requireTypedTest = true })).StatusCode);
+    }
+}
