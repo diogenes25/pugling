@@ -30,7 +30,7 @@ Keine neue Route → `FullRunTouchedActions` unverändert. `SchemaGuardTests`: d
 
 ## B-1740 Rollengang Sohn
 
-Spec `e2e/b1740-arcade-lesefehler.spec.ts` (Plan-Abruf scheitert → übersetzter Kasten → „Nochmal versuchen“ lädt neu).
+Spec `e2e/b1740-arcade-lesefehler.spec.ts` (Plan-Abruf scheitert → übersetzter Kasten → „Nochmal versuchen“ lädt neu): grün auf eigenen Ports 55400/55401 (1/1). Eintritt per Klick, `goto` verliert die Anmeldung. Rote Probe nicht gefahren.
 
 ## Offen / nicht gebaut
 
