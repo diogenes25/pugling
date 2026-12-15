@@ -54,6 +54,8 @@ public sealed class AnsichtAlsKindMigrationTests
                 await db.Database.ExecuteSqlRawAsync("ALTER TABLE PlanPositions ADD COLUMN SourceBoundBySupervisor INTEGER NOT NULL DEFAULT 0");
                 // Likewise TowerLevelsPerTest (B-852).
                 await db.Database.ExecuteSqlRawAsync("ALTER TABLE PlanPositions ADD COLUMN TowerLevelsPerTest INTEGER NOT NULL DEFAULT 0");
+                // And PlacedOn (B-587).
+                await db.Database.ExecuteSqlRawAsync("ALTER TABLE PlanPositions ADD COLUMN PlacedOn TEXT NULL");
                 var plan = new StudyPlan { ChildId = childId, Title = "Plan", SubjectId = subject.Id, StartDate = start, EndDate = start.AddDays(29) };
                 plan.Positions.Add(new PlanPosition { ExerciseId = exercise.Id });
                 db.StudyPlans.Add(plan);
@@ -62,6 +64,7 @@ public sealed class AnsichtAlsKindMigrationTests
                 var positionId = plan.Positions.Single().Id;
                 await db.Database.ExecuteSqlRawAsync("ALTER TABLE PlanPositions DROP COLUMN SourceBoundBySupervisor");
                 await db.Database.ExecuteSqlRawAsync("ALTER TABLE PlanPositions DROP COLUMN TowerLevelsPerTest");
+                await db.Database.ExecuteSqlRawAsync("ALTER TABLE PlanPositions DROP COLUMN PlacedOn");
                 await db.Database.ExecuteSqlAsync($"""
                     INSERT INTO PracticeSessions (StudyPlanId, PlanPositionId, Day, StartedAt, EndedAt, ActiveSeconds, Mode,
                         "Order", Cursor)

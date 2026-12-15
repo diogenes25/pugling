@@ -99,7 +99,8 @@ Response — `HTTP 201`:
   "taskNewWordsToday": null,
   "sourceKlassenarbeitId": null,
   "dutyUntil": null,
-  "buildLevelFrom": null
+  "buildLevelFrom": null,
+  "towerLevelsPerTest": 0
 }
 ```
 
