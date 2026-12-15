@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee]
+tags: [typ/story, status/in-arbeit]
 aliases: []
-status: idee
+status: in-arbeit
 prio: P3
 art: Wunsch
 groesse: ""
@@ -25,3 +25,12 @@ und Godot-Anzeige braucht (Handy-Abnahme, B-851).
 ## Verlauf
 
 - **2026-12-15** — angelegt aus B-852 Entscheidung 8 (Nachtlauf r4 / Spur E).
+
+## Entscheidungen (Spur g, 2026-12-15)
+
+1. **Teilen in drei Schichten:** Server (hier gebaut), Godot-Anzeige → [B-5201](B-5201-godot-pflicht-level-anzeige.md) (Handy), Tagesmission-Zeile im Kinder-Web → [B-5202](B-5202-tagesmission-pflicht-level.md). Kosten: die Story ist erst mit allen dreien nutzbar; Vorteil: API-First, der Server ist abnehmbar.
+2. **Felder an `TowerGamePosition` und `TowerRunEndResult`: `LevelsRequired`/`LevelsPassed`** (additiv, Default 0). 0 required = Level zählen hier nicht (Anrechnung aus, getippter Test, Vorstufe, freie Position). Die Regel teilt sich `TowerLevelCredit.ProgressAsync` mit der Pflichtprüfung – Anzeige und Erfüllung können nicht auseinanderlaufen. Das Level-Ende rechnet **nach** dem Speichern, der eigene Lauf zählt mit.
+
+## Verlauf (Spur g, 2026-12-15)
+
+- Freigabe des Nutzers (Autonomer Modus) 2026-12-15, Entscheidung nach Empfehlung des Agenten. Server gebaut (d8d6e94a, N+1 im Review behoben). `TowerLevelDutyTests` 8/8 (neuer Fall `Das_Spiel_Nennt_Bestandene_Und_Geforderte_Level`), TowerGame 28/28, Wächter/Vertrag 108/108. Rote Probe: Level-Ende liefert (0,0) → erwartet (2,1), gemessen (0,0). Backend-Review: 🟡 Periode an Tagesplaner-Tagen → [B-5208](B-5208-tower-level-periode-tagesplaner.md) (Defekt, nicht behoben), 🟡 N+1 behoben. Bleibt `in-arbeit`: Anzeige in Godot und Tagesmission offen (B-5201/B-5202), B-5208 vorher.

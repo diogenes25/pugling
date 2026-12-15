@@ -1,0 +1,24 @@
+---
+tags: [typ/story, status/idee, bereich/turmspiel, rolle/supervisor, rolle/student]
+aliases: []
+status: idee
+prio: P3
+art: Wunsch
+groesse: XL
+wo: beides
+migration: nein
+vertragsbruch: nein
+quelle: "B-1443 (Spur g, Nachtlauf 2026-12-15)"
+unverifiziert: false
+grund: ""
+ersetzt_durch: []
+wartet_auf: ""
+---
+
+# B-5204 · Ansicht als Kind: das Turmspiel folgenlos spielbar
+
+Aus [B-1443](B-1443-ansicht-als-kind-bonusbereich.md): zehn schreibende Endpunkte (Start, Zuordnen, Ende, Truhe, Skin, …) mit eigenen Buchungen (Gems, Truhen, Trophäen, Turm-Fortschritt). Wegen der Größe und weil die Abnahme die Handy-Runde braucht, bewusst zuletzt; erst nach [B-5203](B-5203-ansicht-als-kind-mischrunde-extra.md) (gleiche Wand-Mechanik, `TowerGameRun` als eigener Lauf). Noch nicht gegrillt.
+
+## Verlauf
+
+- **2026-12-15** — angelegt in Spur g beim Teilen von B-1443.

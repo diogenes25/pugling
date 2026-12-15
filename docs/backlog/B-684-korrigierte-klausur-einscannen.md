@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/gegrillt, bereich/klassenarbeit, bereich/medien, rolle/supervisor, rolle/creator]
+tags: [typ/story, status/abgenommen, bereich/klassenarbeit, bereich/medien, rolle/supervisor, rolle/creator]
 aliases: [Klausur-Scan, Klausur einscannen]
-status: gegrillt
+status: abgenommen
 prio: P3
 art: Wunsch
 groesse: ""
@@ -44,3 +44,7 @@ Plan einfließen.
 
 - **2026-12-14** — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Gegen den Code geprüft: `HomeworkPhotoStore`/`HomeworkPhoto`/`HomeworkPhotoResult` tragen den Ablageweg; `Klassenarbeit` hat nur `Grade`/`GradeComment`. Entscheidungen 1–6, `idee → gegrillt`; nicht gebaut (zwei Stories, eine Migration, Review-Aufwand über diesen Lauf hinaus).
 - **2026-12-14** — Nachtlauf 3/d: Teile B-3202 und B-3203 gebaut (Server + Web); Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Bleibt `gegrillt`, bis beide abgenommen sind (Rollengang fehlt).
+
+## Verlauf (Spur g, 2026-12-15)
+
+- Freigabe des Nutzers (Autonomer Modus) 2026-12-15, Entscheidung nach Empfehlung des Agenten. Nachgeschaut: B-3202 (Scan-Ablage) und B-3203 (Fehler erfassen/anzeigen) sind abgenommen (Rollengang 2026-12-15); der Rest der Entscheidung 4, „Fehler fließen ins Briefing des Lehrer-Agenten“, ist mit B-4000 gebaut. Damit sind Entscheidungen 1–6 erfüllt. **Abgenommen.**

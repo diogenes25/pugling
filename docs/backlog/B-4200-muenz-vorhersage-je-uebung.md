@@ -24,3 +24,12 @@ bzw. war der Vortag erfüllt) – Ist-Stand am Code steht aus.
 ## Verlauf
 
 - **2026-12-14** — angelegt aus B-1550/B-773.
+
+## Entscheidungen (Spur g, 2026-12-15)
+
+1. **Teil 1 „Vorhersage: bringt diese Runde Münzen?“ wird nicht gebaut.** Die Vorhersage müsste Einführungstag, Frei-Modus, Probe, Tagesdeckel und Anti-Cheat je Karte nachrechnen; eine falsche Zusage („gibt Münzen“) schadet bei Friedrichs Motivation mehr als die gelegentliche leere Übung. Kosten: die Lücke bleibt Befund, nicht Anzeige. → bleibt als Idee ohne Priorität (P3), nicht verworfen.
+2. **Teil 2 „Dad klatscht bei erfülltem Vortag“** → [B-5206](B-5206-dad-applaus-vortag-erfuellt.md) mit eigenen Entscheidungen.
+
+## Verlauf
+
+- **2026-12-15** — Freigabe des Nutzers (Autonomer Modus) 2026-12-15, Entscheidung nach Empfehlung des Agenten. Geteilt, nichts gebaut; Teil 2 ausgelagert, Teil 1 begründet zurückgestellt.

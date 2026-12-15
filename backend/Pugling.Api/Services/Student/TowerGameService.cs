@@ -99,8 +99,10 @@ public partial class TowerGameService(PuglingDbContext db, IDataProtectionProvid
             .ToListAsync(ct);
         var listed = rows.Where(r => r.Words >= MinWords)
             .OrderBy(r => r.SubjectName).ThenBy(r => r.StudyPlanId).ThenBy(r => r.Order).ToList();
+        var ids = listed.Select(r => r.Id).ToList();
+        var positions = await db.PlanPositions.AsNoTracking().Where(p => ids.Contains(p.Id)).ToDictionaryAsync(p => p.Id, ct);
         var levels = new Dictionary<int, (int Required, int Passed)>();
-        foreach (var r in listed) levels[r.Id] = await LevelsAsync(r.Id, today, ct);
+        foreach (var r in listed) levels[r.Id] = await TowerLevelCredit.ProgressOnAsync(db, positions[r.Id], today, ct);
         return new TowerGameOverview([.. listed.Select(r => new TowerGamePosition(r.Id, r.PlanTitle, r.SubjectName, r.ExerciseTitle,
             r.Words, levels[r.Id].Required, levels[r.Id].Passed))],
             await PlayedSecondsAsync(childId, today, ct), await LimitSecondsAsync(childId, ct),
