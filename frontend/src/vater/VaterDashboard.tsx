@@ -183,6 +183,13 @@ function HeuteKind({ c, blick, heute }: { c: ChildDay; blick?: ChildGlance; heut
               weeklyTotal: c.weeklyGoalsTotal, weeklyMet: c.weeklyGoalsMet })}
         {" · "}Münzen heute: {c.coinsToday}
       </p>
+      {(c.madeGoodCoins > 0 || c.shieldCoveredDay) && (
+        <p className="muted" data-testid="vater-schutz-zeile" style={{ margin: "4px 0 0", fontSize: 14 }}>
+          {c.madeGoodCoins > 0 && <>Wiedergutgemacht: +{c.madeGoodCoins} 🪙 (halber Malus von gestern zurück)</>}
+          {c.madeGoodCoins > 0 && c.shieldCoveredDay && " · "}
+          {c.shieldCoveredDay && <>🛡️ Streak-Schutz deckte den {c.shieldCoveredDay.split("-").reverse().slice(0, 2).join(".")}.</>}
+        </p>
+      )}
       {loben && <LobPanel id={`lob-panel-${c.childId}`} childId={c.childId} name={c.name} />}
     </li>
   );

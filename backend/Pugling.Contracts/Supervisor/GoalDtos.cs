@@ -42,10 +42,12 @@ public record UpdateKeyResultRequest(KeyResultMetric? Metric, int? TargetValue, 
 /// <c>DailyGoalsTotal</c>/<c>DailyGoalsMet</c> are the goals due today (daily and "daily until done"),
 /// <c>WeeklyGoalsTotal</c>/<c>WeeklyGoalsMet</c> those due this week; together they make up <c>GoalsTotal</c>/<c>GoalsMet</c>.
 /// The same split as the child's <c>TodayResponse</c>, so father and child read the same figures (B-1636).
+/// <c>MadeGoodCoins</c> (B-594) is what a met duty gave back of the day before's penalties that day - not part of <c>CoinsToday</c>;
+/// <c>ShieldCoveredDay</c> is the day a streak shield covered within the week before, null when none did.
 /// </summary>
 public record ChildDay(int ChildId, string Name, int ActivePlans, int GoalsTotal, int GoalsMet,
     int CoinsToday, bool DutyDone, bool Practiced, int AnswersToday,
-    int DailyGoalsTotal, int DailyGoalsMet, int WeeklyGoalsTotal, int WeeklyGoalsMet);
+    int DailyGoalsTotal, int DailyGoalsMet, int WeeklyGoalsTotal, int WeeklyGoalsMet, int MadeGoodCoins, DateOnly? ShieldCoveredDay);
 
 /// <summary>The daily overview across all children of a supervisor.</summary>
 public record Dashboard(DateOnly Date, IReadOnlyList<ChildDay> Children);

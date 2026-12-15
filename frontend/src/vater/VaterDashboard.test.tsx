@@ -77,7 +77,7 @@ const zeige = async () => {
 describe("Ziele heute und diese Woche (B-1636)", () => {
   const zeile = (over: Partial<ChildrenDashboard["children"][number]>) => ({
     childId: 5, name: "Wochenkind", activePlans: 1, goalsTotal: 1, goalsMet: 0, coinsToday: 0, dutyDone: false,
-    practiced: false, answersToday: 0, dailyGoalsTotal: 0, dailyGoalsMet: 0, weeklyGoalsTotal: 1, weeklyGoalsMet: 0, ...over,
+    practiced: false, answersToday: 0, dailyGoalsTotal: 0, dailyGoalsMet: 0, weeklyGoalsTotal: 1, weeklyGoalsMet: 0, madeGoodCoins: 0, ...over,
   });
 
   it("zeigt bei nur Wochenzielen die Woche und kein „kein Tagesziel“", async () => {
@@ -113,7 +113,7 @@ describe("Ziele heute und diese Woche (B-1636)", () => {
 describe("Tagesziel geschafft trotz offenem Wochenziel (B-1693)", () => {
   const zeile = (over: Partial<ChildrenDashboard["children"][number]>) => ({
     childId: 5, name: "Wochenkind", activePlans: 1, goalsTotal: 4, goalsMet: 3, coinsToday: 0, dutyDone: false,
-    practiced: true, answersToday: 9, dailyGoalsTotal: 3, dailyGoalsMet: 3, weeklyGoalsTotal: 1, weeklyGoalsMet: 0, ...over,
+    practiced: true, answersToday: 9, dailyGoalsTotal: 3, dailyGoalsMet: 3, weeklyGoalsTotal: 1, weeklyGoalsMet: 0, madeGoodCoins: 0, ...over,
   });
   const zeigeKind = async (over: Partial<ChildrenDashboard["children"][number]>) => {
     vi.spyOn(api, "allActivations").mockResolvedValue({ items: [], total: 0 });
@@ -454,5 +454,35 @@ describe("Loben aus „Heute“ (B-377)", () => {
     const [neu, alt] = within(screen.getByRole("list", { name: "Deine Lobe an Theodor" })).getAllByRole("listitem");
     expect(neu.textContent).toContain("gelesen am 24.11.2026");
     expect(alt.textContent).toContain("noch nicht gelesen");
+  });
+});
+
+/*
+ * B-594: der Vater sieht, warum eine Abbuchung vom Vortag zurückgenommen wirkt – die Gutschrift und den verbrauchten Streak-Schutz.
+ * Rot, wenn die Zeile fehlt, wenn sie bei 0 Münzen ohne Schutz trotzdem steht oder wenn der Schutz-Tag fehlt.
+ */
+describe("Wiedergutmachung und Streak-Schutz (B-594)", () => {
+  const zeile = (over: Partial<ChildrenDashboard["children"][number]>) => ({
+    childId: 5, name: "Schutzkind", activePlans: 1, goalsTotal: 1, goalsMet: 1, coinsToday: 4, dutyDone: true,
+    practiced: true, answersToday: 3, dailyGoalsTotal: 1, dailyGoalsMet: 1, weeklyGoalsTotal: 0, weeklyGoalsMet: 0, madeGoodCoins: 0, ...over,
+  });
+  const lies = async (over: Partial<ChildrenDashboard["children"][number]>) => {
+    vi.spyOn(api, "allActivations").mockResolvedValue({ items: [], total: 0 });
+    vi.spyOn(api, "childrenDaily").mockResolvedValue({ date: "2026-12-15", children: [zeile(over)] } as unknown as ChildrenDashboard);
+    vi.spyOn(api, "childrenGlance").mockResolvedValue({ date: "2026-12-15", children: [] } as unknown as ChildrenGlance);
+    await zeige();
+    return within(screen.getByRole("list", { name: "Kinder heute" })).getAllByRole("listitem")[0];
+  };
+
+  it("nennt Gutschrift und Schutz-Tag", async () => {
+    const kind = await lies({ madeGoodCoins: 3, shieldCoveredDay: "2026-12-12" });
+    const z = within(kind).getByTestId("vater-schutz-zeile").textContent;
+    expect(z).toContain("+3");
+    expect(z).toContain("12.12.");
+  });
+
+  it("schweigt ohne beides", async () => {
+    const kind = await lies({});
+    expect(within(kind).queryByTestId("vater-schutz-zeile")).toBeNull();
   });
 });

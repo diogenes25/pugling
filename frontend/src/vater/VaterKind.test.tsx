@@ -60,9 +60,9 @@ describe("Kind-Hub – Münzen-Begriffe (B-955)", () => {
     date: "2026-12-03",
     children: [
       { childId: 6, name: "Theodor", activePlans: 1, goalsTotal: 2, goalsMet: 2, coinsToday: 40, dutyDone: true, practiced: true, answersToday: 9,
-        dailyGoalsTotal: 2, dailyGoalsMet: 2, weeklyGoalsTotal: 0, weeklyGoalsMet: 0 },
+        dailyGoalsTotal: 2, dailyGoalsMet: 2, weeklyGoalsTotal: 0, weeklyGoalsMet: 0, madeGoodCoins: 0 },
       { childId: 7, name: "Theo", activePlans: 1, goalsTotal: 2, goalsMet: 1, coinsToday: 12, dutyDone: false, practiced: true, answersToday: 4,
-        dailyGoalsTotal: 2, dailyGoalsMet: 1, weeklyGoalsTotal: 0, weeklyGoalsMet: 0 },
+        dailyGoalsTotal: 2, dailyGoalsMet: 1, weeklyGoalsTotal: 0, weeklyGoalsMet: 0, madeGoodCoins: 0 },
     ],
   });
 

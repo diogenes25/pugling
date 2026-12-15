@@ -1361,7 +1361,6 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
     /// <returns>The coins given back today so far - also by an earlier call of the same day, so the child still sees them.</returns>
     public async Task<int> MakeGoodAsync(int childId, DateOnly today, bool dutyDone, CancellationToken ct)
     {
-        var dayStart = learningDay.StartUtc(today);
         if (dutyDone)
         {
             var yesterday = today.AddDays(-1);
@@ -1401,12 +1400,31 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
             }
         }
 
-        // What stands today (the mark of this learning day), summed from the ledger side: both tables, half of each.
+        return await MadeGoodOfDayAsync(childId, today, ct);
+    }
+
+    /// <summary>The day a streak shield covered within the week before <paramref name="day"/> (B-594), for the father's overview; null when none did.</summary>
+    public async Task<DateOnly?> ShieldCoveredDayAsync(int childId, DateOnly day, CancellationToken ct)
+    {
+        var from = day.AddDays(-7);
+        return await db.StreakShields.AsNoTracking()
+            .Where(s => s.ChildId == childId && s.UsedOnDay >= from && s.UsedOnDay < day)
+            .OrderByDescending(s => s.UsedOnDay).Select(s => s.UsedOnDay).FirstOrDefaultAsync(ct);
+    }
+
+    /// <summary>
+    /// What was credited back on a learning day (B-594), read from the marks of the penalty rows - no booking. The child's day view and the
+    /// father's overview share it, so both read one number.
+    /// </summary>
+    public async Task<int> MadeGoodOfDayAsync(int childId, DateOnly day, CancellationToken ct)
+    {
+        var dayStart = learningDay.StartUtc(day);
+        var dayEnd = learningDay.StartUtc(day.AddDays(1));
         var madeToday = await db.PositionGoalPenalties.AsNoTracking()
-            .Where(p => p.PlanPosition!.StudyPlan!.ChildId == childId && p.MadeGoodAt >= dayStart)
+            .Where(p => p.PlanPosition!.StudyPlan!.ChildId == childId && p.MadeGoodAt >= dayStart && p.MadeGoodAt < dayEnd)
             .Select(p => p.Points / 2).ToListAsync(ct);
         var madeTaskToday = await db.DailyTaskPenalties.AsNoTracking()
-            .Where(p => p.DailyTask!.DailyPlan!.ChildId == childId && p.MadeGoodAt >= dayStart)
+            .Where(p => p.DailyTask!.DailyPlan!.ChildId == childId && p.MadeGoodAt >= dayStart && p.MadeGoodAt < dayEnd)
             .Select(p => p.Points / 2).ToListAsync(ct);
         return madeToday.Sum() + madeTaskToday.Sum();
     }

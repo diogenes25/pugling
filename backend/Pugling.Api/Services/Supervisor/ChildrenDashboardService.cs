@@ -33,7 +33,8 @@ public class ChildrenDashboardService(PuglingDbContext db, PositionProgressServi
             // settled at login books earned coins without any learning that day (B-954).
             rows.Add(new ChildDay(child.Id, child.Name, day.Plans.Count, day.GoalsTotal, day.GoalsMet, coins,
                 day.DutyDone, day.GoalsMet > 0 || answers > 0, answers,
-                day.DailyGoalsTotal, day.DailyGoalsMet, day.WeeklyGoalsTotal, day.WeeklyGoalsMet));
+                day.DailyGoalsTotal, day.DailyGoalsMet, day.WeeklyGoalsTotal, day.WeeklyGoalsMet,
+                await progress.MadeGoodOfDayAsync(child.Id, date, ct), await progress.ShieldCoveredDayAsync(child.Id, date, ct)));
         }
 
         return new Dashboard(date, rows);
