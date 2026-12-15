@@ -1828,6 +1828,28 @@ public class CreatorAgentTests(PuglingWebAppFactory factory) : IClassFixture<Pug
     }
 
     /// <summary>
+    /// B-1151: a pair reported as wrongly translated leaves the slice's candidates - in either direction of the report's
+    /// "a = b" - while other reasons and other pairs stay. Red if the filter ignores the reason (the "TooHard" pair b would go),
+    /// matches one direction only (the reversed note for c would not drop it), or does not run before the slice (the slice
+    /// would still start with a).
+    /// </summary>
+    [Fact]
+    public void Eine_als_falsch_uebersetzt_gemeldete_Karte_faellt_aus_der_Scheibe()
+    {
+        VocabPair[] pool = [new("a", "A", 1), new("b", "B", 2), new("c", "C", 3), new("d", "D", 4)];
+        FeedbackNote[] notes = [
+            new(FeedbackReason.WrongTranslation, "T", "a = A", 1),
+            new(FeedbackReason.WrongTranslation, "T", "C = c", 1),
+            new(FeedbackReason.TooHard, "T", "b = B", 1)];
+
+        var usable = UnitVocabulary.WithoutReported(pool, notes);
+
+        Assert.Equal(["b", "d"], usable.Select(p => p.Word));
+        Assert.Equal(["b", "d"], UnitVocabulary.Slice(usable, [], 2, 0).Select(p => p.Word));
+        Assert.Same(pool, UnitVocabulary.WithoutReported(pool, []));
+    }
+
+    /// <summary>
     /// Which words an exercise gets: weak words of the unit first, then the next slice per part, wrapping at the end.
     /// Red if <c>Slice</c> ignores the part (part 1 equals part 0), stops wrapping (part 2 comes back short), or
     /// drops the weak words.

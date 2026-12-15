@@ -102,10 +102,15 @@ public sealed class BriefingBuilder(CreatorApi creator, SupervisorApi supervisor
         // From weak words it is a sentence card per word (B-1421): filling up from the unit would return the very words the
         // selection left out, so the slice is the weak words alone and the pipeline shortens the test to them.
         IReadOnlyList<string> weakWords = [.. (child?.WeakWords ?? []).Select(w => w.Word)];
+        // B-1151: a pair a child reported as wrongly translated is not offered to a new slice. Read before the dressing below
+        // only needs the child as it is, so the feedback is loaded here once and carried into the briefing.
+        var dressedForFeedback = request.General ? null : child;
+        var feedback = await LoadFeedbackAsync(existing, child, dressedForFeedback, ct);
+        var slicePool = UnitVocabulary.WithoutReported(pool, feedback.Notes);
         var wordPairs = request.SchoolTest && request.UseWeakWords
-            ? UnitVocabulary.WeakOnly(pool, weakWords, request.ItemCount)
+            ? UnitVocabulary.WeakOnly(slicePool, weakWords, request.ItemCount)
             : WordTypes.Contains(request.TypeKey) || request.SchoolTest
-            ? UnitVocabulary.Slice(pool, weakWords, request.ItemCount, request.Part)
+            ? UnitVocabulary.Slice(slicePool, weakWords, request.ItemCount, request.Part)
             : [];
         // The unit's new grammar first: a plan rotates its grammar parts over this list from the top (B-471).
         var grammarLabels = targetUnit.GrammarTopicIds.Count == 0
@@ -117,7 +122,7 @@ public sealed class BriefingBuilder(CreatorApi creator, SupervisorApi supervisor
 
         // The same `--general` reading as the Child line below: what the briefing carries decides, not what
         // was typed - so a general exercise built from a child's material is dressed by --interests.
-        var dressedChild = request.General ? null : child;
+        var dressedChild = dressedForFeedback;
         var dressing = await ResolveInterestTagsAsync(request, dressedChild, ct);
 
         return new CreatorBriefing(
@@ -145,7 +150,7 @@ public sealed class BriefingBuilder(CreatorApi creator, SupervisorApi supervisor
             // The same threshold the vocabulary strategy applies to a slice: a list too short for one exercise is no
             // word list, and the plan generates instead.
             UnitWordLists: pool.Count >= Drafting.DraftRules.MinItems ? wordLists : [],
-            Feedback: await LoadFeedbackAsync(existing, child, dressedChild, ct),
+            Feedback: feedback,
             CardedWeakWords: carded);
     }
 

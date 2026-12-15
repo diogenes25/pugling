@@ -45,6 +45,21 @@ public static class UnitVocabulary
     }
 
     /// <summary>
+    /// The pool without the pairs a child reported as wrongly translated (B-1151). The C# slice, not the model, fixes the word
+    /// pairs of a vocabulary exercise (B-460), so a "do not reuse" rule in the prompt cannot reach them - the pair has to leave the
+    /// slice's candidates. Only the slice drops it: the store entry and the book's own lists stay as they are, because whether the
+    /// translation is wrong is the adult's call (B-623 decision 3); the briefing reports what was left out. A report names its
+    /// card as "word = translation" or the other way round, depending on the direction it was asked in.
+    /// </summary>
+    public static IReadOnlyList<VocabPair> WithoutReported(IReadOnlyList<VocabPair> pool, IReadOnlyList<FeedbackNote> notes)
+    {
+        var reported = notes.Where(n => n.Reason == FeedbackReason.WrongTranslation && n.Card is not null)
+            .Select(n => n.Card!.Trim()).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (reported.Count == 0) return pool;
+        return [.. pool.Where(p => !reported.Contains($"{p.Word} = {p.Translation}") && !reported.Contains($"{p.Translation} = {p.Word}"))];
+    }
+
+    /// <summary>
     /// Only the unit's pairs among <paramref name="weakWords"/>, at most <paramref name="count"/> - nothing filled up from
     /// the rest of the list. A sentence-card school test from weak words (B-1421) must not bring back the sure words or
     /// the words with a card that the selection left out.
