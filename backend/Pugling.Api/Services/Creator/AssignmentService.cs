@@ -101,10 +101,45 @@ public class AssignmentService(PuglingDbContext db, LearningDay learningDay, Tim
             var done = mine.Count(passed.ContainsKey);
             var all = done == mine.Count;
             DateTime? completedAt = all ? mine.Max(id => passed[id]) : null;
-            var status = all && learningDay.DayOf(completedAt!.Value) <= a.DueDate ? AssignmentStatus.Done
-                : today > a.DueDate ? AssignmentStatus.Overdue : AssignmentStatus.Open;
+            var status = StatusOf(all, completedAt, a.DueDate);
             result.Add(new(m.Alias, status, mine.Count, done, completedAt));
         }
         return result;
     }
+
+    /// <summary>Done only if every test passed on or before the due day; past the due day anything else is overdue, never "done".</summary>
+    private string StatusOf(bool all, DateTime? completedAt, DateOnly due) =>
+        all && learningDay.DayOf(completedAt!.Value) <= due ? AssignmentStatus.Done
+        : learningDay.Today > due ? AssignmentStatus.Overdue : AssignmentStatus.Open;
+
+    /// <summary>The child's own view (B-1762): its assignments, nearest due day first, each with its positions and state.</summary>
+    public async Task<List<SchoolAssignmentResponse>> ForChildAsync(int childId, CancellationToken ct)
+    {
+        var rows = await db.AssignmentPositions.AsNoTracking().Where(p => p.ChildId == childId)
+            .Select(p => new
+            {
+                p.AssignmentId, p.PlanPositionId, PlanId = p.PlanPosition!.StudyPlanId, Title = p.PlanPosition.Exercise!.Title,
+                Class = p.Assignment!.Class!.Name, Subject = p.Assignment.Subject!.Name, Unit = p.Assignment.SeriesUnit!.Label, p.Assignment.DueDate,
+            }).ToListAsync(ct);
+        var ids = rows.Select(r => r.PlanPositionId).ToList();
+        var passed = (await db.TestAttempts.AsNoTracking()
+                .Where(t => t.PlanPositionId != null && ids.Contains(t.PlanPositionId.Value) && t.Passed && !t.BySupervisor && t.CompletedAt != null)
+                .Select(t => new { Id = t.PlanPositionId!.Value, At = t.CompletedAt!.Value }).ToListAsync(ct))
+            .GroupBy(t => t.Id).ToDictionary(g => g.Key, g => g.Min(t => t.At));
+        return rows.GroupBy(r => r.AssignmentId).Select(g =>
+            {
+                var first = g.First();
+                var all = g.All(r => passed.ContainsKey(r.PlanPositionId));
+                DateTime? completedAt = all ? g.Max(r => passed[r.PlanPositionId]) : null;
+                return new SchoolAssignmentResponse(g.Key, first.Class, first.Subject, first.Unit, first.DueDate, StatusOf(all, completedAt, first.DueDate),
+                    g.OrderBy(r => r.PlanPositionId).Select(r => new SchoolAssignmentPosition(r.PlanId, r.PlanPositionId, r.Title, passed.ContainsKey(r.PlanPositionId))).ToList());
+            })
+            .OrderBy(a => a.DueDate).ThenBy(a => a.AssignmentId).ToList();
+    }
+
+    /// <summary>The positions of a plan that stem from a class assignment, for the father's plan view (B-1762).</summary>
+    public Task<List<PlanAssignmentMark>> MarksOfPlanAsync(int planId, CancellationToken ct) =>
+        db.AssignmentPositions.AsNoTracking().Where(p => p.PlanPosition!.StudyPlanId == planId)
+            .OrderBy(p => p.PlanPositionId)
+            .Select(p => new PlanAssignmentMark(p.PlanPositionId, p.AssignmentId, p.Assignment!.Class!.Name, p.Assignment.DueDate)).ToListAsync(ct);
 }

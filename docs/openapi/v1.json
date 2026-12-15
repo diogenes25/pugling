@@ -8151,6 +8151,71 @@
         }
       }
     },
+    "/api/v1/supervisor/study-plans/{planId}/assignment-marks": {
+      "get": {
+        "tags": [
+          "Supervisor \u2013 Plan Positions"
+        ],
+        "summary": "The marked positions of the plan with class and due day; empty if none stems from a teacher.",
+        "parameters": [
+          {
+            "name": "planId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlanAssignmentMark"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/supervisor/study-plans/{planId}/positions": {
       "get": {
         "tags": [
@@ -18928,6 +18993,49 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SubmitResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/student/school-assignments": {
+      "get": {
+        "tags": [
+          "Student \u2013 School assignments"
+        ],
+        "summary": "The own school assignments, nearest due day first. Only the child\u0027s token reads them here.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SchoolAssignmentResponse"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -56450,6 +56558,41 @@
         },
         "description": "The penalties booked since the child last confirmed the notice, oldest first. \u0060Total\u0060 is their sum (negative or 0);\nno entries means nothing to show. The confirmation sends back the newest id shown (\u0060UpToEntryId\u0060)."
       },
+      "PlanAssignmentMark": {
+        "required": [
+          "assignmentId",
+          "className",
+          "dueDate",
+          "positionId"
+        ],
+        "type": "object",
+        "properties": {
+          "positionId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "assignmentId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "className": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "description": "Marks a position of a plan as coming from a teacher\u0027s class assignment (B-1762): the class and the due day."
+      },
       "PlannerCutoffDto": {
         "type": "object",
         "properties": {
@@ -60355,6 +60498,85 @@
           }
         },
         "description": "A child\u0027s WebUntis access as the supervisor sees it - never with the password."
+      },
+      "SchoolAssignmentPosition": {
+        "required": [
+          "exerciseTitle",
+          "passed",
+          "planId",
+          "positionId"
+        ],
+        "type": "object",
+        "properties": {
+          "planId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "positionId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "exerciseTitle": {
+            "type": "string"
+          },
+          "passed": {
+            "type": "boolean"
+          }
+        },
+        "description": "One exercise of a school assignment in the child\u0027s own plan (B-1762)."
+      },
+      "SchoolAssignmentResponse": {
+        "required": [
+          "assignmentId",
+          "className",
+          "dueDate",
+          "positions",
+          "status",
+          "subjectName",
+          "unitLabel"
+        ],
+        "type": "object",
+        "properties": {
+          "assignmentId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "className": {
+            "type": "string"
+          },
+          "subjectName": {
+            "type": "string"
+          },
+          "unitLabel": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string"
+          },
+          "positions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SchoolAssignmentPosition"
+            }
+          }
+        },
+        "description": "What a teacher\u0027s class assignment (B-1761) means for the child: where it comes from, until when, and how far it is.\nStatus is one of \u0060open\u0060, \u0060done\u0060, \u0060overdue\u0060 (see \u0060AssignmentStatus\u0060); an overdue\nassignment costs no coins, it only reads late. The class name is the only origin shown - the teacher stays unnamed."
       },
       "SchoolHomeworkCheckResponse": {
         "required": [
@@ -67043,6 +67265,9 @@
     },
     {
       "name": "Student \u2013 Progress"
+    },
+    {
+      "name": "Student \u2013 School assignments"
     },
     {
       "name": "Student \u2013 Shop"

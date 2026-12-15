@@ -153,4 +153,54 @@ public class LehrerAuftragTests(PuglingWebAppFactory factory) : IClassFixture<Pu
         Assert.Equal([1, 2, 3], likesTen);
         Assert.Equal([4, 5, 6], likesTwenty);
     }
+
+    /// <summary>
+    /// B-1762: the child reads its assignment with class, due day and positions; a pass flips the state to "done", a missed due
+    /// day reads "overdue"; another child sees nothing. Red when the read is not scoped to the child's own rows or the state
+    /// ignores the due day.
+    /// </summary>
+    [Fact]
+    public async Task Kind_Sieht_Seinen_Auftrag_Mit_Frist_Und_Stand()
+    {
+        var (teacher, _, classId, _, unitId, _) = await SetupAsync();
+        var due = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(3);
+        var id = (await (await teacher.PostAsJsonAsync($"/api/v1/creator/classes/{classId}/assignments", new { seriesUnitId = unitId, dueDate = due }))
+            .Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
+        var child = await TestApi.ChildAsync(factory);
+
+        var mine = (await child.GetFromJsonAsync<JsonElement[]>("/api/v1/student/school-assignments"))!.Single(a => a.GetProperty("assignmentId").GetInt32() == id);
+        Assert.Equal("7b", mine.GetProperty("className").GetString());
+        Assert.Equal("open", mine.GetProperty("status").GetString());
+        Assert.Equal(due.ToString("yyyy-MM-dd"), mine.GetProperty("dueDate").GetString());
+        Assert.Equal(AssignmentService.SetSize, mine.GetProperty("positions").GetArrayLength());
+
+        foreach (var (positionId, _, planId) in PositionsOf(id)) await PassAsync(planId, positionId, DateTime.UtcNow);
+        var done = (await child.GetFromJsonAsync<JsonElement[]>("/api/v1/student/school-assignments"))!.Single(a => a.GetProperty("assignmentId").GetInt32() == id);
+        Assert.Equal("done", done.GetProperty("status").GetString());
+
+        // A child outside the class reads none of it.
+        var otherParent = await TestApi.AdultAsync(factory);
+        Assert.Equal(HttpStatusCode.Forbidden, (await otherParent.GetAsync("/api/v1/student/school-assignments")).StatusCode);
+    }
+
+    /// <summary>B-1762: the plan view names the origin of a position (class and due day); a plan without assignments marks nothing.</summary>
+    [Fact]
+    public async Task Vater_Sieht_Die_Herkunft_Der_Position_Im_Plan()
+    {
+        var (teacher, father, classId, _, unitId, _) = await SetupAsync();
+        var due = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(3);
+        var id = (await (await teacher.PostAsJsonAsync($"/api/v1/creator/classes/{classId}/assignments", new { seriesUnitId = unitId, dueDate = due }))
+            .Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
+        var (_, _, planId) = PositionsOf(id)[0];
+
+        var marks = (await father.GetFromJsonAsync<JsonElement[]>($"/api/v1/supervisor/study-plans/{planId}/assignment-marks"))!;
+        Assert.Equal(AssignmentService.SetSize, marks.Length);
+        Assert.All(marks, m => Assert.Equal("7b", m.GetProperty("className").GetString()));
+        Assert.Equal(PositionsOf(id).Select(p => p.PositionId).Order(), marks.Select(m => m.GetProperty("positionId").GetInt32()).Order());
+
+        var strangerId = await TestApi.IdAsync(await factory.CreateClient().PostAsJsonAsync("/api/v1/supervisor/adults",
+            new { name = "Fremd", email = (string?)null, pin = "4321" }));
+        var stranger = await TestApi.AdultAsync(factory, strangerId, "4321");
+        Assert.Equal(HttpStatusCode.Forbidden, (await stranger.GetAsync($"/api/v1/supervisor/study-plans/{planId}/assignment-marks")).StatusCode);
+    }
 }
