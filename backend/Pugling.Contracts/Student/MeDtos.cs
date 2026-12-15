@@ -67,3 +67,9 @@ public record ShopViewResponse(int Coins, int Gems,
 
 /// <summary>Input for the activation request: how many units from the inventory should be redeemed.</summary>
 public record ActivateDto(int Quantity);
+
+/// <summary>
+/// The child's streak shield (B-594): bought with gems, covers the first missed duty day of a running streak. <paramref name="Ready"/>
+/// while one is waiting, <paramref name="CanBuy"/> when none waits, none was bought this week and the gems suffice.
+/// </summary>
+public record StreakShieldResponse(bool Ready, int Price, bool CanBuy, int Gems, DateOnly? LastCoveredDay);

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../lib/api";
+import type { StreakShield } from "../lib/types";
 import { useErrorMessage } from "../lib/chromeText";
 import { useAuth } from "../lib/auth";
 import { useAction } from "../lib/useAction";
@@ -21,6 +22,7 @@ export function SohnSkins() {
   const [owned, setOwned] = useState<string[]>([]);
   const [selected, setSelected] = useState<string>(skin.id);
   const [ready, setReady] = useState(false);
+  const [shield, setShield] = useState<StreakShield | null>(null);
   // Eigener Fehler fürs erste Laden, getrennt von `action` (B-49): `action` gilt für die Mutation
   // `choose`, nicht für das Lesen des Anfangszustands.
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -36,7 +38,16 @@ export function SohnSkins() {
     api.skins().then((s) => { setOwned(s.owned); setSelected(s.selected); })
       .catch((e) => setLoadError(errorMessage(e)))
       .finally(() => setReady(true));
+    api.streakShield().then(setShield).catch(() => { /* ohne Schutz-Karte weiter */ });
   }, []);
+
+  async function buyShield() {
+    if (!shield || !confirmAction(t("skins.shieldConfirm", { cost: shield.price }))) return;
+    await action.run(async () => {
+      setShield(await api.purchaseStreakShield());
+      refreshWallet();
+    }, t("skins.shieldBought"));
+  }
 
   async function choose(id: string) {
     if (!ready) return; // erst handeln, wenn der Server-Besitz geladen ist
@@ -65,6 +76,19 @@ export function SohnSkins() {
 
       <Mascot skin={skin} mood="hyped" size={100} />
       <AnsichtGesperrt />
+
+      {shield && (
+        <section className="card" aria-label={t("skins.shieldTitle")} style={{ margin: "10px 0" }}>
+          <div className="row">
+            <strong>🛡️ {t("skins.shieldTitle")}</strong>
+            {shield.ready
+              ? <span className="pill lime" style={{ marginLeft: "auto" }}>{t("skins.shieldReady")}</span>
+              : <button type="button" className="btn" style={{ marginLeft: "auto" }} onClick={buyShield}
+                  disabled={action.busy || ansicht || !shield.canBuy}>{t("skins.shieldBuy", { cost: shield.price })}</button>}
+          </div>
+          <p className="sub">{t("skins.shieldIntro")}</p>
+        </section>
+      )}
 
       {loadError ? <div className="banner err">{loadError}</div>
       : !ready ? <div className="loading">{t("skins.loading")}</div> : (

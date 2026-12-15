@@ -828,6 +828,7 @@ export type Wallet = S["ChildPointsResponse"];
 
 /** Skin-Zustand des Kindes vom Server: Gem-Stand, ausgerüsteter und freigeschaltete Skins. */
 export type SkinState = S["SkinStateResponse"];
+export type StreakShield = S["StreakShieldResponse"];
 
 // ---- Anmerkungen beim Testen (api/v1/remarks) ----
 

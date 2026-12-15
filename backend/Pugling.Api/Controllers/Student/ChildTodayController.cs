@@ -33,6 +33,7 @@ public class ChildTodayController(PositionProgressService progress, DailyBoxServ
         // B-734: the first access from 6 a.m. makes today's plan; in shadow mode the response does not carry it.
         await planner.TryEnsureTodayAsync(childId, ct);
         var day = await progress.ComputeChildDayAsync(childId, today, ct);
+        await progress.ConsumeStreakShieldAsync(childId, today, ct); // before the count: a covered day keeps the streak
         var streak = await progress.ChildStreakAsync(childId, today, int.MaxValue, ct);
         var box = await dailyBox.StatusAsync(childId, today, ct);
         // B-1206: the reason stands at a task in force only; every other position keeps TaskReason = null.

@@ -58,6 +58,8 @@ public static class ApiErrors
     public static readonly ApiError SkinAlreadyUnlocked = new("skin_already_unlocked", 409, "Skin already unlocked.");
     /// <summary>Skin is not (yet) unlocked – cannot be equipped (400).</summary>
     public static readonly ApiError SkinNotUnlocked = new("skin_not_unlocked", 400, "Skin not unlocked.");
+    /// <summary>A streak shield is already ready or one was bought within the week (409).</summary>
+    public static readonly ApiError StreakShieldUnavailable = new("streak_shield_unavailable", 409, "Streak shield not available.");
     /// <summary>Not enough gems for the skin purchase (400).</summary>
     public static readonly ApiError InsufficientGems = new("insufficient_gems", 400, "Not enough gems.");
     /// <summary>Not enough coins for the shop purchase (400).</summary>

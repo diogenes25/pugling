@@ -334,6 +334,7 @@ export const de = {
       HomeworkCoins: "Hausaufgabe angenommen",
       TowerTrophyGems: "Vokabel-Türme: Trophäen-Stufe",
       TowerChestGems: "Vokabel-Türme: Spiel-Truhe",
+      StreakShieldPurchase: "Streak-Schutz gekauft",
     },
     // Bonus-Training: Extra-Übungen zum aktuellen Thema, offen nach der Tagespflicht.
     bonus: {
@@ -499,6 +500,12 @@ export const de = {
       },
     },
     skins: {
+      shieldTitle: "Streak-Schutz",
+      shieldIntro: "Verpasst du einen Lerntag, rettet der Schutz deine Serie. Er gilt für den ersten verpassten Tag, die Münzen dafür sind trotzdem weg. Einer ist bereit, höchstens einer pro Woche.",
+      shieldReady: "bereit",
+      shieldBuy: "Kaufen für 💎 {{cost}}",
+      shieldConfirm: "Streak-Schutz für {{cost}} Gems kaufen?",
+      shieldBought: "Streak-Schutz gekauft.",
       title: "Charaktere",
       intro: "Schalte Skins mit 💎 Gems frei, die du durch Boni beim Lernen verdienst (Combos, schnelle Antworten, Missionen). Dein Held erscheint überall in der App – auch auf anderen Geräten.",
       loading: "Lade Charaktere…",
@@ -863,6 +870,7 @@ export const de = {
       interest_wish_limit_reached: "Deine Liste mit eigenen Interessen ist voll.",
       concurrency_conflict: "Das hat sich gerade mit einer anderen Änderung überschnitten und wurde nicht gespeichert. Versuch es noch einmal.",
       insufficient_gems: "Dafür reichen deine Gems noch nicht.",
+      streak_shield_unavailable: "Du hast schon einen Streak-Schutz oder diese Woche einen gekauft.",
       insufficient_coins: "Dafür reichen deine Münzen noch nicht.",
       shop_listing_inactive: "Dieses Angebot gibt es gerade nicht.",
       insufficient_inventory: "Von diesem Artikel ist nicht mehr genug im Inventar.",

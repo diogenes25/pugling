@@ -857,6 +857,10 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
         var positions = new Dictionary<int, List<PlanPosition>>();
         var dutyDays = await calendar.ForChildAsync(childId, ct);
         var firstDay = plans.Min(p => p.StartDate);
+        // A day a streak shield covered (B-594) steps over like a pause: it neither counts nor ends the streak.
+        var shielded = (await db.StreakShields.AsNoTracking()
+            .Where(x => x.ChildId == childId && x.UsedOnDay != null)
+            .Select(x => x.UsedOnDay!.Value).ToListAsync(ct)).ToHashSet();
         var streak = 0;
         for (var day = today; streak < maxDays && day >= firstDay; day = day.AddDays(-1))
         {
@@ -872,10 +876,46 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
                 // An open duty of an active plan already decides the day; an inactive one can only add to it.
                 if (state is { Active: true, HasDuty: true, Done: false }) break;
             }
-            if (!IsCompleteDay(states)) break;
+            if (!IsCompleteDay(states))
+            {
+                if (shielded.Contains(day)) continue;
+                break;
+            }
             streak++;
         }
         return streak;
+    }
+
+    /// <summary>Gem price of a streak shield (B-594); a first guess to be set after a gem measurement.</summary>
+    public const int StreakShieldGemPrice = 15;
+
+    /// <summary>
+    /// Lets a ready streak shield (B-594) cover the last duty day before <paramref name="today"/> when that day was missed
+    /// while a streak ran into it. Idempotent: a covered day is never covered twice, and without a running streak the shield
+    /// is kept. Lazy like the penalties (there is no scheduler): the child's day view calls it before counting the streak.
+    /// Returns the covered day, or <c>null</c> when nothing was covered.
+    /// </summary>
+    public async Task<DateOnly?> ConsumeStreakShieldAsync(int childId, DateOnly today, CancellationToken ct)
+    {
+        var shield = await db.StreakShields.Where(x => x.ChildId == childId && x.UsedOnDay == null)
+            .OrderBy(x => x.Id).FirstOrDefaultAsync(ct);
+        if (shield is null) return null;
+
+        var dutyDays = await calendar.ForChildAsync(childId, ct);
+        DateOnly? missed = null;
+        for (var d = today.AddDays(-1); d >= today.AddDays(-7); d = d.AddDays(-1))
+            if (dutyDays.DayOwesDuty(d)) { missed = d; break; }
+        if (missed is not { } day) return null;
+
+        // Complete day: nothing to cover. Otherwise a streak must have run into it - a shield is no use on an empty record.
+        if (await ChildStreakAsync(childId, day, 1, ct) > 0) return null;
+        if (await ChildStreakAsync(childId, day.AddDays(-1), 1, ct) == 0) return null;
+        if (await db.StreakShields.AnyAsync(x => x.ChildId == childId && x.UsedOnDay == day, ct)) return null;
+
+        shield.UsedOnDay = day;
+        try { await db.SaveChangesAsync(ct); }
+        catch (DbUpdateException) { db.ChangeTracker.Clear(); return null; }
+        return day;
     }
 
     /// <summary>

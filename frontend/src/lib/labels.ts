@@ -27,6 +27,7 @@ const POINT_KIND_LABELS: Record<PointKind, string> = {
   HomeworkCoins: "Hausaufgabe angenommen",
   TowerTrophyGems: "Vokabel-Türme: Trophäen-Stufe",
   TowerChestGems: "Vokabel-Türme: Spiel-Truhe",
+  StreakShieldPurchase: "Streak-Schutz gekauft",
 };
 /**
  * Die Beschriftungs-Art einer Buchung: die Art selbst, außer bei einem **positiven** Malus-Eintrag – das ist die Rücknahme

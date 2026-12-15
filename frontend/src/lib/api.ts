@@ -13,7 +13,7 @@ import type {
   KlassenarbeitResponse, KlassenarbeitStatus, LoginResponse, MissionDef, UpdateMissionDto, MissionStatus, PlanResponse,
   ChildrenDashboard, ChildrenGlance, ChildrenOverview, OverviewGranularity, CreatePositionDto, CreateReviewFromWordsDto, PositionResponse, PositionReport, UpdatePositionDto, OverviewResponse, PositionSession, PracticeCard, HintResponse,
   ProgressResponse, ReviewInput, ReviewOutcome, TodayResponse, ProgressCurveResponse, QueueResponse, UpcomingClassTest, ClassTestReadiness, DayPreview,
-  SkinState, SubjectResponse,
+  SkinState, StreakShield, SubjectResponse,
   TestAttemptResponse, TestNextResponse, TestAnswerAck, TestSubmitResponse,
   ExtraTrainingOverview, TowerGameOverview, ExtraRunResponse, ExtraAnswer, ExtraRunResult, MixedReviewOverview, MixedReviewRunResponse, MixedReviewAnswer, MixedReviewResult, ProbeRunResponse, ProbeAnswerDto, ProbeResult, DailyBoxOpened, UpdateKlassenarbeitDto, UpdatePlanDto, UpdateVocabularyDto,
   VocabBatchResult, VocabularyResponse, VocabTagResponse, ChildTagResponse, Wallet, WalletBalance, PushSettings, WeekCoins, SavingsGoal, MyPraise, PenaltyNotice, Praise, WalletEntry, ChildPointsEntry, Currency,
@@ -360,6 +360,7 @@ const GERMAN_PROBLEM_TEXT: Record<string, string> = {
   // erreicht nur das Kind; `insufficient_inventory` auch der Vater beim Genehmigen (ShopController), darum ohne „du“ – das
   // Vater-Web setzt dort einen eigenen Satz mit Artikel und Folge (VaterShop `decide`, B-504).
   insufficient_gems: "Dafür reichen deine Gems noch nicht.",
+  streak_shield_unavailable: "Du hast schon einen Streak-Schutz oder diese Woche einen gekauft.",
   insufficient_coins: "Dafür reichen deine Münzen noch nicht.",
   shop_listing_inactive: "Dieses Angebot gibt es gerade nicht.",
   insufficient_inventory: "Von diesem Artikel ist nicht mehr genug im Inventar.",
@@ -1135,6 +1136,8 @@ export const api = {
   // ---- Sohn: Skins (Besitz server-autoritativ; Kauf bucht Münzen ab) ----
   skins: () => http<SkinState>(`${V1}/student/me/skins`),
   purchaseSkin: (skinId: string) => http<SkinState>(`${V1}/student/me/skins/${skinId}/purchase`, "POST", {}),
+  streakShield: () => http<StreakShield>(`${V1}/student/me/streak-shield`),
+  purchaseStreakShield: () => http<StreakShield>(`${V1}/student/me/streak-shield/purchase`, "POST", {}),
   equipSkin: (skinId: string) => http<SkinState>(`${V1}/student/me/skins/${skinId}/equip`, "POST", {}),
 
   // ---- Vater: Missionen (Belohnungsziele) je Kind verwalten ----

@@ -58,6 +58,21 @@ public class EvaluatedDay
 }
 
 /// <summary>
+/// A streak shield bought with gems (B-594 stage B). It is ready while <see cref="UsedOnDay"/> is empty; the first missed duty
+/// day of a running streak consumes it, and the streak count then steps over that day instead of ending there (the penalty of
+/// the day stays). At most one ready shield per child and one bought per week - the purchase endpoint enforces both.
+/// </summary>
+public class StreakShield
+{
+    public int Id { get; set; }
+    public int ChildId { get; set; }
+    public Child? Child { get; set; }
+    public DateTime BoughtAt { get; set; }
+    /// <summary>The missed day the shield covered; <c>null</c> while it is still ready.</summary>
+    public DateOnly? UsedOnDay { get; set; }
+}
+
+/// <summary>
 /// A few sentences about one evaluated day of a child (B-739), written by the AI creator on the supervisor's account and shown
 /// beside the day's figures, never instead of them. Its own row per child and day rather than a column of the per-subject
 /// <see cref="DailyEvaluation"/>: a day has several subject rows, and a reopened day (B-1028) deletes and rewrites those rows,

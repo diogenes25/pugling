@@ -15458,6 +15458,106 @@
         }
       }
     },
+    "/api/v1/student/me/streak-shield": {
+      "get": {
+        "tags": [
+          "Student \u2013 Me"
+        ],
+        "summary": "The child\u0027s streak shield: ready or not, its gem price and whether one can be bought now (B-594).",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StreakShieldResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/student/me/streak-shield/purchase": {
+      "post": {
+        "tags": [
+          "Student \u2013 Me"
+        ],
+        "summary": "Buys a streak shield for gems (B-594): one ready at a time and one per week, so a shield stays a rare rescue and\nnot a way to skip days. \u0060409 streak_shield_unavailable\u0060 when one is ready or bought within the week,\n\u0060400 insufficient_gems\u0060 when the gems fall short. The concurrency stamp is bumped like for a skin.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StreakShieldResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/student/me/skins/{skinId}/equip": {
       "post": {
         "tags": [
@@ -56293,10 +56393,11 @@
           "TowerGameCoins",
           "HomeworkCoins",
           "TowerTrophyGems",
-          "TowerChestGems"
+          "TowerChestGems",
+          "StreakShieldPurchase"
         ],
         "type": "string",
-        "description": "Category of a points ledger entry \u2013 makes bonuses evaluable/cappable (e.g. \u0022how many points\ncame from combo vs. time of day?\u0022). PointKind.Base is the default for legacy entries.\n\nAllowed values: Base, Manual, Combo, Speed, Mission, Achievement, SkinPurchase, Goal, ShopCoins, ShopGems, ManualGems, GoalPenalty, ObjectiveCoins, ObjectiveGems, DailyBoxCoins, DailyBoxGems, ExtraTrainingCoins, RemediationBonus, TowerGameCoins, HomeworkCoins, TowerTrophyGems, TowerChestGems."
+        "description": "Category of a points ledger entry \u2013 makes bonuses evaluable/cappable (e.g. \u0022how many points\ncame from combo vs. time of day?\u0022). PointKind.Base is the default for legacy entries.\n\nAllowed values: Base, Manual, Combo, Speed, Mission, Achievement, SkinPurchase, Goal, ShopCoins, ShopGems, ManualGems, GoalPenalty, ObjectiveCoins, ObjectiveGems, DailyBoxCoins, DailyBoxGems, ExtraTrainingCoins, RemediationBonus, TowerGameCoins, HomeworkCoins, TowerTrophyGems, TowerChestGems, StreakShieldPurchase."
       },
       "PointsEntryDto": {
         "required": [
@@ -58124,6 +58225,7 @@
               "skin_already_unlocked",
               "skin_not_unlocked",
               "stage_not_testable",
+              "streak_shield_unavailable",
               "subject_in_use",
               "tag_locked_by_class_test",
               "task_exists_for_position",
@@ -61266,6 +61368,47 @@
           }
         },
         "description": "Starts a tower-game run from the vocabulary of one plan position."
+      },
+      "StreakShieldResponse": {
+        "required": [
+          "canBuy",
+          "gems",
+          "price",
+          "ready"
+        ],
+        "type": "object",
+        "properties": {
+          "ready": {
+            "type": "boolean"
+          },
+          "price": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "canBuy": {
+            "type": "boolean"
+          },
+          "gems": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "lastCoveredDay": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          }
+        },
+        "description": "The child\u0027s streak shield (B-594): bought with gems, covers the first missed duty day of a running streak. Ready\nwhile one is waiting, CanBuy when none waits, none was bought this week and the gems suffice."
       },
       "StringSegment": {
         "required": [

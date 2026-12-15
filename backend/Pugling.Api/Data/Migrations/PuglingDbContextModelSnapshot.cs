@@ -3627,6 +3627,29 @@ namespace Pugling.Api.Data.Migrations
                     b.ToTable("ShopPurchases");
                 });
 
+            modelBuilder.Entity("Pugling.Api.Models.StreakShield", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("BoughtAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ChildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly?>("UsedOnDay")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChildId", "UsedOnDay")
+                        .IsUnique();
+
+                    b.ToTable("StreakShields");
+                });
+
             modelBuilder.Entity("Pugling.Api.Models.StudyPlan", b =>
                 {
                     b.Property<int>("Id")
@@ -5809,6 +5832,17 @@ namespace Pugling.Api.Data.Migrations
                     b.Navigation("Child");
 
                     b.Navigation("ShopListing");
+                });
+
+            modelBuilder.Entity("Pugling.Api.Models.StreakShield", b =>
+                {
+                    b.HasOne("Pugling.Api.Models.Child", "Child")
+                        .WithMany()
+                        .HasForeignKey("ChildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Child");
                 });
 
             modelBuilder.Entity("Pugling.Api.Models.StudyPlan", b =>

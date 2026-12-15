@@ -89,4 +89,6 @@ public enum PointKind
     TowerTrophyGems = 20,
     /// <summary>Gems from the tower game's own chest, which fills with correct assignments and opens once per day.</summary>
     TowerChestGems = 21,
+    /// <summary>Redemption of gems for a streak shield (B-594, negative entry).</summary>
+    StreakShieldPurchase = 22,
 }

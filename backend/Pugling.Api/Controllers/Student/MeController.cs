@@ -249,6 +249,70 @@ public class MeController(PuglingDbContext db, GamificationService gamification,
         return await SkinStateAsync(cid.Value, ct);
     }
 
+    /// <summary>The child's streak shield: ready or not, its gem price and whether one can be bought now (B-594).</summary>
+    [HttpGet("streak-shield")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<ActionResult<StreakShieldResponse>> StreakShield(CancellationToken ct = default)
+    {
+        var cid = User.ChildId();
+        if (cid is null) return Forbid();
+        return await StreakShieldStateAsync(cid.Value, ct);
+    }
+
+    /// <summary>
+    /// Buys a streak shield for gems (B-594): one ready at a time and one per week, so a shield stays a rare rescue and
+    /// not a way to skip days. <c>409 streak_shield_unavailable</c> when one is ready or bought within the week,
+    /// <c>400 insufficient_gems</c> when the gems fall short. The concurrency stamp is bumped like for a skin.
+    /// </summary>
+    [HttpPost("streak-shield/purchase")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<StreakShieldResponse>> PurchaseStreakShield(CancellationToken ct = default)
+    {
+        var cid = User.ChildId();
+        if (cid is null) return Forbid();
+        var child = await db.Children.FirstOrDefaultAsync(c => c.Id == cid, ct);
+        if (child is null) return Forbid();
+
+        var now = time.GetUtcNow().UtcDateTime;
+        var state = await StreakShieldStateAsync(cid.Value, ct);
+        if (state.Ready || await db.StreakShields.AnyAsync(x => x.ChildId == cid && x.BoughtAt > now.AddDays(-7), ct))
+            return this.ProblemWithCode(ApiErrors.StreakShieldUnavailable, "A streak shield is ready or was bought within the week.");
+        var price = PositionProgressService.StreakShieldGemPrice;
+        if (state.Gems < price)
+            return this.ProblemWithCode(ApiErrors.InsufficientGems, $"Not enough gems: {state.Gems}/{price} for a streak shield.");
+
+        db.ChildPointsEntries.Add(new ChildPointsEntry
+        {
+            ChildId = cid.Value,
+            Amount = -price,
+            Kind = PointKind.StreakShieldPurchase,
+            Reason = "Streak-Schutz gekauft",
+            CreatedAt = now,
+        });
+        db.StreakShields.Add(new StreakShield { ChildId = cid.Value, BoughtAt = now });
+        child.ConcurrencyStamp = Guid.NewGuid();
+
+        if (!await TrySaveAsync(ct))
+            return this.ProblemWithCode(ApiErrors.ConcurrencyConflict, "Purchase conflicted with a concurrent action — please try again.");
+        return await StreakShieldStateAsync(cid.Value, ct);
+    }
+
+    private async Task<StreakShieldResponse> StreakShieldStateAsync(int childId, CancellationToken ct)
+    {
+        var shields = await db.StreakShields.AsNoTracking().Where(x => x.ChildId == childId).ToListAsync(ct);
+        var gems = await wallet.GemsAsync(childId, ct);
+        var ready = shields.Any(x => x.UsedOnDay == null);
+        var now = time.GetUtcNow().UtcDateTime;
+        var canBuy = !ready && shields.All(x => x.BoughtAt <= now.AddDays(-7))
+            && gems >= PositionProgressService.StreakShieldGemPrice;
+        return new StreakShieldResponse(ready, PositionProgressService.StreakShieldGemPrice, canBuy, gems,
+            shields.Max(x => x.UsedOnDay));
+    }
+
     /// <summary>Equips an already unlocked skin (persisted on the child across devices).</summary>
     [HttpPost("skins/{skinId}/equip")]
     [ProducesResponseType(StatusCodes.Status200OK)]

@@ -307,6 +307,7 @@ export const en = {
       HomeworkCoins: "Homework accepted",
       TowerTrophyGems: "Vokabel-Türme: trophy step",
       TowerChestGems: "Vokabel-Türme: game chest",
+      StreakShieldPurchase: "Streak shield bought",
     },
     bonus: {
       title: "Bonus training",
@@ -469,6 +470,12 @@ export const en = {
       },
     },
     skins: {
+      shieldTitle: "Streak shield",
+      shieldIntro: "If you miss a learning day, the shield saves your streak. It covers the first missed day; the coins for it are still gone. One at a time, one per week at most.",
+      shieldReady: "ready",
+      shieldBuy: "Buy for 💎 {{cost}}",
+      shieldConfirm: "Buy a streak shield for {{cost}} gems?",
+      shieldBought: "Streak shield bought.",
       title: "Characters",
       intro: "Unlock skins with 💎 gems, which you earn through bonuses while learning (combos, fast answers, missions). Your hero shows up everywhere in the app – on other devices too.",
       loading: "Loading characters…",
@@ -818,6 +825,7 @@ export const en = {
       interest_wish_limit_reached: "You can't add any more interests of your own.",
       concurrency_conflict: "That clashed with another change and wasn't saved. Try again.",
       insufficient_gems: "You don't have enough gems for this yet.",
+      streak_shield_unavailable: "You already have a streak shield or bought one this week.",
       insufficient_coins: "You don't have enough coins for this yet.",
       shop_listing_inactive: "This offer isn't available right now.",
       insufficient_inventory: "There isn't enough of this item left in the inventory.",

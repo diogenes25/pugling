@@ -26,7 +26,7 @@ Commits: `0e95d14d` (Stories), `b2d958c2` (Bau).
 
 ## Vorhergesagte Zähler
 
-Keine neue Route, keine neue Fremdschlüsselbeziehung: `FullRunTouchedActions` und die `SchemaGuardTests`-Listen unverändert. Neue 409-Meldungen: keine.
+Etappe A: keine neue Route, keine neue Fremdschlüsselbeziehung. Etappe B: zwei neue Student-Routen, eine FK-Zeile (`StreakShield.ChildId`, eingetragen), ein neuer 409-Code (deutscher Text in `api.ts`/`de.ts`; Docs-Capture listet ihn als nicht mitgeschnitten). Neue 409-Meldungen: keine.
 
 ## Fünfer-Zähler
 
@@ -34,6 +34,6 @@ Keine neue Route, keine neue Fremdschlüsselbeziehung: `FullRunTouchedActions` u
 
 ## Offen / Retro-Vorschlag
 
-- B-594 Etappe B, Vater-Zeile für die Wiedergutmachung; B-779 und B-1157 bauen (Server vor Oberfläche).
+- B-594: Etappe B gebaut (Streak-Schutz, Migration `StreakShield`, Preis 15 Gems vorläufig); offen Vater-Zeile, Rollengang, Preismessung; B-779 und B-1157 bauen (Server vor Oberfläche).
 - Vorschlag: neue E2E-Specs nicht unter dem Namen einer vorhandenen Datei anlegen (`muenzen-heute.spec.ts` gehört B-955 und wurde fast überschrieben, rechtzeitig per `git checkout` zurückgeholt).
 - Volle Release-Suite und Mutantenprobe der neuen Spalten nicht gefahren; die Spalten werden über zwei getrennte Anfragen gelesen (der Test fällt, wenn die Marke nicht aus der DB kommt).

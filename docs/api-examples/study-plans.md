@@ -693,7 +693,8 @@ Response — `HTTP 200`:
     "chestEarned": false,
     "goalsToChest": 1,
     "streakBefore": 0,
-    "streakAfter": 0
+    "streakAfter": 0,
+    "coinsToday": 25
   }
 }
 ```

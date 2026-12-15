@@ -95,6 +95,7 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
     public DbSet<ClassMembership> ClassMemberships => Set<ClassMembership>();
     public DbSet<DailyEvaluation> DailyEvaluations => Set<DailyEvaluation>();
     public DbSet<EvaluatedDay> EvaluatedDays => Set<EvaluatedDay>();
+    public DbSet<StreakShield> StreakShields => Set<StreakShield>();
     public DbSet<DailySummary> DailySummaries => Set<DailySummary>();
     public DbSet<DailyPlan> DailyPlans => Set<DailyPlan>();
     public DbSet<DailyTask> DailyTasks => Set<DailyTask>();
@@ -984,6 +985,12 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
             e.HasOne(p => p.DailyTask).WithMany().HasForeignKey(p => p.DailyTaskId).OnDelete(DeleteBehavior.Cascade);
             // Like the position penalty: the refunding feedback may fade, the refund mark stays.
             e.HasOne(p => p.RefundedByFeedback).WithMany().HasForeignKey(p => p.RefundedByFeedbackId).OnDelete(DeleteBehavior.SetNull);
+        });
+        modelBuilder.Entity<StreakShield>(e =>
+        {
+            // A day is covered once; several ready shields (NULL day) never collide in SQLite.
+            e.HasIndex(x => new { x.ChildId, x.UsedOnDay }).IsUnique();
+            e.HasOne(x => x.Child).WithMany().HasForeignKey(x => x.ChildId).OnDelete(DeleteBehavior.Cascade);
         });
         modelBuilder.Entity<EvaluatedDay>(e =>
         {
