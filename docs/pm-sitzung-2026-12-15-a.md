@@ -21,3 +21,9 @@ Migrationen: keine. `UnpaginatedArrayGetCount` 41→42 (nicht vorhergesagt, 1 Fu
 
 ## Retro-Vorschlag
 Neue Listen-GETs beim Planen gegen den Array-GET-Pin prüfen.
+
+## Nachtrag: B-1448 gebaut (Auftrag des Nutzers im Chat)
+Rest B-2301 gebaut (Commit `15174121`): Tabelle `PrepReminder`, Migration `PrepReminder` (nur CreateTable, **an einer DB-Kopie noch nicht geprobt**), Vormerkung beim Öffnen der Tagesvorschau, Warteschlangen-Art `prep` (scharfer Planer, offene Hausaufgabe, ohne Preis), Link auf `warm-up/{Übung}`.
+Rote Probe: Statusfilter der Warteschlange entfernt → `Vorab_Uebung_Wird_Vorgemerkt…` fiel (erwartet 1, gemessen 1), zurückgesetzt.
+Tests: DayPreview/KindQueue/SchemaGuard/ContractDocument/ConventionGuard 97/97 grün; Frontend `Warteschlange`+`SohnProbe` 41/41 (im Volllauf von `src/sohn` fielen unter Last wechselnd 1–2 Fokus-Tests der Probeklausur, einzeln grün).
+Zähler: keine neue Route (`FullRunTouchedActions`, Array-GET-Pin unverändert); SchemaGuard: drei Fremdschlüssel-Zeilen ergänzt. Offen: Rollengang im Browser, Migrationsprobe an Kopie.
