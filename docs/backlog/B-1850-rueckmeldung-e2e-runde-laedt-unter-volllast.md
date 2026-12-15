@@ -28,3 +28,8 @@ E2E-DB (vgl. Merge-Naht 901b3c7a), ungeprüft.
 - **2026-12-14** — Nachtlauf G: nicht gemessen (volle E2E-Suite lief nicht, nur zwei Specs allein grün); bleibt `idee`.
 - **2026-12-14** — Nachtlauf 2/C: nicht gemessen. Die volle E2E-Suite braucht unter Parallellast eine Stunde und eigene Ports/DB; in dieser Spur nicht gefahren (Auftrag: keine volle Suite). Bleibt `idee`.
 - **2026-12-14** — Nachtlauf 3/C: nicht gemessen; zwei Messungen ohne Befund liegen vor, keine neue Vermutung, die Volllast ohne Stunde Parallelbetrieb prüfbar machte. Bleibt `idee`.
+- **2026-12-15** (Nachtlauf h) — Freigabe des Nutzers (Autonomer Modus) 2026-12-15, Entscheidung nach Empfehlung des Agenten. Nachgeprüft: kein neues Rot seit 2026-12-13, und eine volle E2E-Suite unter Last (eine Stunde, eigene Ports) ist in dieser Spur nicht gefahren worden (Auftrag: keine Handy-/Heimnetz-Läufe, Suite nicht voll). Ohne Messung keine Ursache, ohne Ursache keine Änderung. Bleibt `idee`.
+
+## Entscheidungen
+
+1. **Nicht durch längere Wartezeit kaschieren:** die 10 s auf „Deine Antwort“ bleiben; erst wenn ein Rot reproduziert ist (Konsole/Netz der Seite), wird die Ursache behoben. *Kosten:* ein Flackern bleibt möglich.
