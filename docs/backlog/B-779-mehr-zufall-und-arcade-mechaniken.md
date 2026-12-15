@@ -1,15 +1,14 @@
 ---
-tags: [typ/story, status/idee, bereich/gamification, rolle/student]
+tags: [typ/story, status/geschaetzt, bereich/gamification, rolle/student]
 aliases: [Mehr Arcade, Zufallsboxen ausbauen]
-status: idee
+status: geschaetzt
 prio: P2
 art: Wunsch
-groesse: ""
-wo: ""
-migration: ""
-vertragsbruch: ""
+groesse: L
+wo: beides
+migration: offen
+vertragsbruch: nein
 quelle: "Feedback der Söhne, vom Vater weitergegeben am 2026-11-21 (Sitzung)"
-unverifiziert: true
 grund: ""
 ersetzt_durch: []
 ---
@@ -35,6 +34,37 @@ Antworten, erfüllte Pflicht), nie an bloßer Verweildauer oder am Öffnen der A
 genau das Absitzen, das [B-781](B-781-lernzeit-anzeige-mit-aktivitaetsnachweis.md) verhindern soll. Kein
 Echtgeld, keine kaufbaren Kisten.
 
+## Ist-Stand am Code (2026-12-15)
+
+- Die einzige Zufallsquelle ist die Tagestruhe: `DailyBoxService` (`backend/Pugling.Api/Services/Student/DailyBoxService.cs:22`), Sätze in `appsettings.json:53` (`Gamification:DailyBox`). Zwischen den Übungen fällt nichts Zufälliges an; die Beute einer Runde (`LootService`) ist reine Summe der gebuchten Posten.
+- Die Münzmenge je Lernminute ist bereits großzügig (B-780: Theodor ≈ 11, Friedrich ≈ 25); der Vater will **das Gefühl, nicht die Menge** (B-1032, Entscheidung vom 2026-11-26).
+
+## Die echte Lücke
+
+Die Söhne wollen „Arcade“: etwas, das beim Üben überrascht. Bisher überrascht nur die Truhe einmal am Tag.
+
+## Entscheidungen
+
+Entscheidet wie der Vater (Autonomer Modus), nach Empfehlung des Agenten:
+
+1. **Leitplanke gilt:** jeder Zufall hängt an Lernleistung (richtige Antworten in einer Runde), nie an Verweildauer oder App-Öffnen; kein Echtgeld, keine kaufbaren Kisten.
+2. **Die erwartete Münzmenge je Lernminute steigt nicht.** Eine Mini-Kiste **ersetzt** feste Beträge (sie hat denselben Erwartungswert wie das, was sie ersetzt) und kommt nicht obendrauf. *Kosten:* weniger „geschenkt“-Gefühl, dafür bleibt B-780 unberührt; der Erwartungswert braucht einen eigenen Test.
+3. **Erste Mechanik: die Mini-Kiste der 10. richtigen Antwort** einer Runde (nicht „in Folge“ – ein Fehler soll die Serie nicht zerstören). Inhalt gewöhnlich 70 % / selten 25 % / episch 5 % (Münzen, bei „episch“ zusätzlich ein Gem), Erwartungswert = 10 Münzen. Der Zufall wird **vom Server je Runde und Zählstand festgelegt** (deterministisch aus Runden-Id und Zählstand) – kein Neuwürfeln durch erneutes Absenden. *Kosten:* „Gefälschte“ Zufälligkeit ist nicht möglich, aber auch nicht beliebig nachrechenbar.
+4. **Gezeigt wird gebündelt am Rundenende** (zu B-1032 passend): das Beute-Bild nennt „Mini-Kiste: +12 🪙 (selten)“; je Antwort leuchtet nichts auf. *Kosten:* der Lauf selbst bleibt ruhig – die Überraschung kommt gesammelt.
+5. **Nicht in dieser Runde:** Beinahe-Treffer (Glücksspiel-Muster, ein Kinderschutzthema), Glücksrad, Treffer-Serien-Multiplikator (hebt die Menge, siehe 2).
+
+## Akzeptanzkriterien (final)
+
+1. Die 10. richtige Antwort einer Runde löst genau eine Mini-Kiste aus; Antwort 20 eine zweite; ein erneutes Senden derselben Antwort keine weitere.
+2. Der Erwartungswert über viele Runden gleicht dem ersetzten Betrag (Test über die Verteilung, nicht über eine Zufallszahl).
+3. Das Rundenende nennt die Mini-Kisten mit Seltenheit; im Verlauf je Antwort steht nichts.
+4. Wallet-Stempel gebumpt; die Buchung trägt die Rundenmarke (`PracticeSessionId`), damit das Beute-Bild sie summiert.
+
+## Schätzung
+
+**Größe L**, `wo: beides` (Server zuerst: Auslösung, Verteilung, Buchung; danach Beute-Bild), Migration offen (ein Zähler an `PracticeSession` genügt, wenn die Kisten nach Zählstand abgeleitet werden), Vertragsbruch nein (neue Zeile in `LootLine`). Risiken: Erwartungswert und Datenschutz des Zufalls; `LootService` summiert nach `PointKind` – eine neue Art braucht `PointKindCurrency`-Eintrag und deutschen Text. Wird im Nachtlauf als zwei Sprints gebaut (Server, dann Oberfläche). Nicht gebaut in Runde 4 (Spur D): L mit Wallet-Pfad, nach B-1032/B-594 an der Reihe.
+
 ## Verlauf
 
 - **2026-11-21** — angelegt (Quelle: Kinder-Feedback, vom Vater in der Sitzung weitergegeben).
+- **2026-12-15** (Nachtlauf Runde 4/D) — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Am Code nachgeprüft (einzige Zufallsquelle `DailyBoxService`), `idee` → `geschaetzt`: Entscheidungen 1–5, Größe L. Nicht gebaut.

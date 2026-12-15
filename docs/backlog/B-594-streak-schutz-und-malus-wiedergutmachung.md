@@ -1,15 +1,14 @@
 ---
-tags: [typ/story, status/idee, bereich/gamification, bereich/punkte, rolle/student, rolle/supervisor]
+tags: [typ/story, status/geschaetzt, bereich/gamification, bereich/punkte, rolle/student, rolle/supervisor]
 aliases: [Streak-Schutz, Malus wiedergutmachen, Nachholen]
-status: idee
+status: geschaetzt
 prio: P3
 art: Wunsch
-groesse: ""
-wo: ""
-migration: ""
-vertragsbruch: ""
+groesse: M
+wo: beides
+migration: ja
+vertragsbruch: nein
 quelle: Marktvergleich Belohnungs-Apps (Sitzung 2026-11-16, Quick-Win 3)
-unverifiziert: true
 grund: ""
 ersetzt_durch: []
 ---
@@ -24,6 +23,41 @@ verpasste Pflicht binnen 24 Stunden nach, bekommt es einen Teil der `PenaltyCoin
 dass Strafen ohne Ausweg nach einer Strafserie zum Abbruch führen. Vorab zu klären, wie sich beides mit dem
 Anti-Cheat (fremde Tage nur der Vater) verträgt.
 
+## Ist-Stand am Code (2026-12-15)
+
+- Die Serie wird **berechnet**, nicht gespeichert: `PositionProgressService.ChildStreakAsync` (`backend/Pugling.Api/Services/Shared/PositionProgressService.cs:849`) zählt zurück, solange die Tagespflicht erfüllt war. Ein Streak-Schutz brauchte deshalb einen gespeicherten „Schutztag“, den die Rechnung als erfüllt liest (neue Tabelle, Migration).
+- Der Malus bucht `SettleClosedPeriodsAsync` (`PositionProgressService.cs:1210`, Positionsstrafe `PositionGoalPenalty`) und `AddMissedTaskPenaltiesAsync` (Tagesplan, `DailyTaskPenalty`), beide als negativer `GoalPenalty`-Eintrag samt `child.ConcurrencyStamp`-Bump. Eine **Rücknahme gibt es schon**, aber nur ganz und nur über eine bestätigte Rückmeldung (`RefundedAt`, B-768).
+- Gems geben heute nur Skins (`Child.OwnedSkins`, `AdminEntities.cs:195`).
+- „Nachholen“ eines alten Tages gibt es für das Kind nicht (fremde Tage nur der Vater, Anti-Cheat).
+
+## Die echte Lücke
+
+Nach einem verpassten Tag kostet jeder weitere Tag nur noch Mühe ohne Aussicht, den Schaden zu mindern („Strafe ohne Ausweg“); die Serie ist nach einem Ausfall weg.
+
+## Entscheidungen
+
+Entscheidet wie der Vater (Autonomer Modus), nach Empfehlung des Agenten:
+
+1. **Zwei Etappen, Wiedergutmachung zuerst (A), Streak-Schutz danach (B).** A braucht keine neue Währungsnutzung und keine Änderung der Serien-Rechnung. *Kosten:* die Serie bleibt nach einem Ausfall zunächst weg.
+2. **Wiedergutmachung ist an das Lernen von heute gebunden, nicht an das Nachholen von gestern:** erfüllt das Kind die **ganze Tagespflicht des Folgetags** (`DutyDone` mit mindestens einem Ziel), bekommt es die **Hälfte (abgerundet) der am Vortag gebuchten Strafen** zurück, je Strafe einmal. Kein Nachholen alter Tage (Anti-Cheat bleibt), und nur der **unmittelbare Vortag** – eine Strafserie lässt sich nicht auf einmal auslösen. *Kosten:* der Stick wird um die Hälfte weicher; ein Kind kann absichtlich verpassen und zurückholen – es zahlt dann immer noch die Hälfte und lernt am Folgetag.
+3. **Buchung als positiver `GoalPenalty`-Eintrag** (wie die Rücknahme in B-768; zählt nicht als „verdient“), markiert an der Strafzeile (`MadeGoodAt`, je Tabelle der Strafen), mit `child.ConcurrencyStamp`-Bump. *Kosten:* zwei neue nullable Spalten, eine Migration.
+4. **Auslösung zustandsabgeleitet beim Lesen der Tagessicht des Kindes** (`GET student/children/{id}/today`, idempotent über `MadeGoodAt`); die Antwort nennt `madeGoodCoins` und die Tagessicht zeigt „Wiedergutgemacht +N 🪙“. *Kosten:* ein GET mit Nebenwirkung – wie `planner.TryEnsureTodayAsync` dort schon.
+5. **Streak-Schutz (B) mit Gems, einer je Woche kaufbar, verbraucht sich beim ersten verpassten Tag** und zählt dort als erfüllt (neue Tabelle `StreakShield`: Kind, Tag, Verbrauch). Der Preis steht erst nach einer Gem-Messung fest. *Kosten:* die Serien-Rechnung hängt dann an gespeichertem Zustand; Migration.
+6. **Der Vater sieht beides** in der Tagesübersicht (Wiedergutgemacht-Münzen, verbrauchter Schutz) – sonst wirkte die Abbuchung vom Vortag rückgängig, ohne dass er weiß warum.
+
+## Akzeptanzkriterien (final)
+
+1. Strafe am Vortag, Folgetag-Pflicht erfüllt: Gutschrift = halbe Strafe (abgerundet), einmal; zweites Lesen bucht nichts.
+2. Folgetag-Pflicht offen: keine Gutschrift. Strafe älter als der Vortag: keine Gutschrift.
+3. Tagesplan-Strafe und Positionsstrafe werden gleich behandelt; eine bereits zurückgenommene Strafe (`RefundedAt`) nicht noch einmal.
+4. Das Konto stimmt (Summe der Buchungen) und der Stempel ist gebumpt (Wallet-Invariante).
+5. Sohn-Tagessicht zeigt die Gutschrift; Vater-Übersicht ebenso.
+
+## Schätzung
+
+Etappe A: **Größe M**, `wo: beides`, Migration ja (`MadeGoodAt` auf `PositionGoalPenalties` und `DailyTaskPenalties`), Vertragsbruch nein (neue Felder). Etappe B: **Größe L**, Migration ja (`StreakShields`), Vertragsbruch nein. Risiken: der Auslöser liegt im GET der Tagessicht (Zugriff durch den Vater löst ebenfalls aus – gewollt, der Zustand ist ableitbar); die halbe Strafe muss je Strafzeile gerechnet werden (nicht auf die Summe), sonst rundet sie anders. Testweg: Integrationstest mit gesetzter Strafzeile und erfülltem Folgetag; rote Proben `/2` → `*1`, Vortagsschnitt, `MadeGoodAt` nicht gesetzt (zweites Lesen bucht doppelt); Mutantenprobe der neuen Spalte.
+
 ## Verlauf
 
 - **2026-11-16** — angelegt aus dem Marktvergleich Belohnungs-Apps (Quick-Win 3).
+- **2026-12-15** (Nachtlauf Runde 4/D) — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Am Code nachgeprüft (Serie ist berechnet, Rücknahme besteht nur ganz über B-768), `idee` → `geschaetzt`: Entscheidungen 1–6, Etappe A Größe M, Etappe B Größe L.

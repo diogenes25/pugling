@@ -1,15 +1,14 @@
 ---
-tags: [typ/story, status/idee, bereich/motivation, rolle/student, lerntechnik/vokabeln]
+tags: [typ/story, status/geschaetzt, bereich/motivation, rolle/student, lerntechnik/vokabeln]
 aliases: [Sammelalbum, Vokabel-Karten, Quartett]
-status: idee
+status: geschaetzt
 prio: P2
 art: Wunsch
-groesse: ""
+groesse: XL
 wo: beides
-migration: ""
-vertragsbruch: ""
+migration: ja
+vertragsbruch: nein
 quelle: docs/blox-fruits-motivationsplan.md#b-mittlerer-hebel
-unverifiziert: true
 grund: ""
 ersetzt_durch: []
 ---
@@ -29,6 +28,39 @@ Offen für die Recherche: Bildquelle (KI-Creator zeichnet Bilder zu Vokabeln), V
 Schemaänderung (Migration an die Kette, die Bestandsdaten der echten DB mitnimmt). Ist-Stand am Code steht aus.
 Hängt an [B-1158](B-1158-wissens-prozent-je-vokabel.md).
 
+## Ist-Stand am Code (2026-12-15)
+
+- Das Maß „gemeistert“ steht seit B-1158: `KnowledgeCalculator` (`backend/Pugling.Api/Services/Shared/KnowledgeCalculator.cs:11`) und `KnowledgeService` (`KnowledgeService.cs:10`) rechnen den Wissensgrad je Vokabel; er **sinkt** nach der Leitner-Fälligkeit (B-1158, Entscheidung 3), eine freigeschaltete Karte soll aber bleiben – dafür braucht es einen **gespeicherten Besitz** (Tabelle), die Rechnung allein trägt ihn nicht.
+- Es gibt noch keine Karte, kein Album, keine Tabelle; Skins (`Child.OwnedSkins`, `AdminEntities.cs:195`) sind ein anderer Besitz. Das verworfene Sammelalbum für Gems (B-376) war ein Kauf-Album; hier entsteht die Karte aus Lernen, nicht aus Gems.
+- Bilder zu Vokabeln kann der KI-Creator zeichnen (`images`), sie sind aber nicht für jede Vokabel da.
+
+## Die echte Lücke
+
+Gemeisterte Wörter verschwinden unsichtbar in der Statistik; es gibt nichts, das das Kind „besitzt“ und weitersammeln will.
+
+## Entscheidungen
+
+Entscheidet wie der Vater (Autonomer Modus), nach Empfehlung des Agenten:
+
+1. **Eine Karte entsteht, wenn der Wissensgrad der Vokabel 80 % erreicht** (Zahl in der Konfiguration, die Rangfolge ist die Entscheidung) und **bleibt für immer** – auch wenn der Grad später „wackelt“. *Kosten:* Karte ≠ aktueller Wissensstand; die Anzeige darf „wackelt“ zeigen, die Karte bleibt.
+2. **Gespeichert wird der Besitz** (`CollectedCards`: Kind, Vokabel-Eintrag, `CollectedAt`, Seltenheit), nicht berechnet. *Kosten:* Migration; ein Rückbau eines Worts im Katalog lässt die Karte stehen (Eintrag bleibt als Text-Momentaufnahme).
+3. **Seltenheit aus der Schwierigkeit, nicht aus dem Zufall:** gewöhnlich / selten / episch nach der Zahl der Fehler auf dem Weg zur Karte (0–1 / 2–4 / ab 5). Zufall gibt es nur später bei Glanz-Varianten (Etappe 2 der Story). *Kosten:* „episch“ bekommt, wer sich am meisten abmühte – das ist gewollt.
+4. **Etappe 1 ohne Bild:** die Karte zeigt Wort, Übersetzung, Unit und Seltenheit; Bilder kommen aus dem KI-Creator nur dort, wo vorhanden. *Kosten:* weniger „Sammelkarte“-Gefühl zu Beginn.
+5. **Album je Unit** mit Fortschritt („Unité 5: 14 von 39“) in der Sohn-App; keine Tauschfunktion, keine Duelle in Etappe 1.
+6. **Aufteilung (XL → drei Stories):** (a) Server: Besitz, Auslösung bei der Antwort, Album-Endpunkt; (b) Album-Oberfläche; (c) Set-Boni und Glanz-Varianten (erst nach Messung, ob das Album zieht).
+
+## Akzeptanzkriterien (final, Etappe 1)
+
+1. Erreicht eine Vokabel 80 %, entsteht genau eine Karte; weiteres Üben und ein späterer Abfall ändern sie nicht.
+2. Das Album nennt je Unit „N von M“ aus Server-Zahlen; M zählt die Vokabeln der Unit.
+3. Der Sohn sieht nur seine Karten (Ownership), der Vater die seines Kindes.
+4. Kein Zufall bei der Frage, ob eine Karte entsteht.
+
+## Schätzung
+
+**Größe XL** (vor der Teilung), nach der Teilung: (a) L, (b) M. `wo: beides`, Migration ja, Vertragsbruch nein. Risiken: Auslösung hängt am Pfad, der den Wissensgrad schreibt (kein zweiter Zähler); Schema-Wächter (`SchemaGuardTests`-Listen) für die neue Tabelle; Mutantenprobe der neuen Spalten. Im Nachtlauf wird XL nicht gebaut – geteilt, nicht gebaut.
+
 ## Verlauf
 
 - **2026-11-29** — angelegt aus dem Gespräch zum Motivationsplan (Sammeln wie Pokémon-Karten und Quartett).
+- **2026-12-15** (Nachtlauf Runde 4/D) — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Am Code nachgeprüft (B-1158 gebaut, aber noch kein Besitz), `idee` → `geschaetzt`: Entscheidungen 1–6, Größe XL, geteilt in drei Stufen (a Server, b Album, c Boni). Nicht gebaut.
