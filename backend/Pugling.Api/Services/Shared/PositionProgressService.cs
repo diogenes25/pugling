@@ -290,7 +290,8 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
         return await db.TestAttempts.Where(TestAttempt.CountsAsPassed).AnyAsync(t =>
             t.PlanPositionId == pos.Id && t.Day >= from && t.Day <= to
             && t.CompletedAt != null && (!pos.RequireTypedTest || t.Graded)
-            && (t.BuildLevel == null || t.BuildLevel >= Exercise.BuildLevelTarget), ct);
+            && (t.BuildLevel == null || t.BuildLevel >= Exercise.BuildLevelTarget), ct)
+            || await TowerLevelCredit.MetAsync(db, pos, day, from, to, ct); // B-852
     }
 
     /// <summary>

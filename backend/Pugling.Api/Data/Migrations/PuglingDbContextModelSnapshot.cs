@@ -2718,6 +2718,9 @@ namespace Pugling.Api.Data.Migrations
                     b.Property<string>("TimeSlots")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("TowerLevelsPerTest")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool>("UseLeitner")
                         .HasColumnType("INTEGER");
 
@@ -4257,6 +4260,9 @@ namespace Pugling.Api.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("Assignments")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("ChildId")
                         .HasColumnType("INTEGER");
 
@@ -4268,6 +4274,9 @@ namespace Pugling.Api.Data.Migrations
 
                     b.Property<DateTime?>("EndedAt")
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("Hits")
+                        .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("LastBeatAt")
                         .HasColumnType("TEXT");

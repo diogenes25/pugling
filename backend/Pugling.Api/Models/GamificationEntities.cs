@@ -192,6 +192,10 @@ public class TowerGameRun
     /// <summary>Whether the server counted enough solved towers when the run ended.</summary>
     public bool Won { get; set; }
     public int CoinsAwarded { get; set; }
+    /// <summary>Assignments the server graded in this run, right or wrong (B-852); 0 for runs from before the counter.</summary>
+    public int Assignments { get; set; }
+    /// <summary>The right ones among <see cref="Assignments"/>; with them the hit rate of a level that can meet a duty.</summary>
+    public int Hits { get; set; }
     /// <summary>The wave the app reported at the end, cut to what the counted play time makes plausible; 0 while the run is open.</summary>
     public int Wave { get; set; }
     /// <summary>Trophies the run earned, booked at the end by the server's count; the child's total is the sum over its runs.</summary>

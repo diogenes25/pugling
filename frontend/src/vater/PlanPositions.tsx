@@ -194,6 +194,8 @@ export interface PositionSettings {
   /** B-636: einmalige Münzen, wenn die letzte Aufgabe einer Nacharbeit „bis erledigt“ geschafft ist; 0 = keiner. */
   completionBonus: number;
   requireTypedTest: boolean;
+  /** B-852: bestandene Vokabel-Türme-Level, die die Pflicht wie ein bestandener Test erfüllen; 0 = aus. Nie mit „nur getippte Tests“. */
+  towerLevelsPerTest: number;
   /*
    * Die Abfrageform des Tests (B-16) als String: "" = „Standard der Übung" (`null`), sonst ein Wert aus den
    * Manifest-Stufen des Typs. Eine Zahl, die nicht in der Liste steht, ist im Formular gar nicht wählbar.
@@ -321,6 +323,8 @@ function timeSlotOf(s: PositionSettings): ScoringTimeSlot[] | null {
 
 /** Dieselbe Grenze wie am Server (`MaxCompletionBonus`) – ohne sie käme die englische Server-Meldung an (B-652). */
 export const MAX_COMPLETION_BONUS = 1000;
+/** Dieselbe Grenze wie am Server (`TowerLevelsProblem`, B-852). */
+export const MAX_TOWER_LEVELS = 5;
 
 /** Was das Speichern einer Position vorab ablehnt – eine Stelle für beide Formulare (Hinzufügen, Bearbeiten). */
 export function positionSettingsProblem(s: PositionSettings): string | null {
@@ -328,6 +332,10 @@ export function positionSettingsProblem(s: PositionSettings): string | null {
   if (s.cadence === "UntilDone"
     && !(Number.isInteger(s.completionBonus) && s.completionBonus >= 0 && s.completionBonus <= MAX_COMPLETION_BONUS))
     return `Abschlussbonus: bitte eine ganze Zahl von 0 bis ${MAX_COMPLETION_BONUS}.`;
+  if (!(Number.isInteger(s.towerLevelsPerTest) && s.towerLevelsPerTest >= 0 && s.towerLevelsPerTest <= MAX_TOWER_LEVELS))
+    return `Level je Test: bitte eine ganze Zahl von 0 bis ${MAX_TOWER_LEVELS}.`;
+  if (s.towerLevelsPerTest > 0 && s.requireTypedTest)
+    return "Level je Test lässt sich nicht mit „nur getippte Tests“ verbinden: ein Level tippt nichts.";
   return timeSlotProblem(s);
 }
 
@@ -381,7 +389,7 @@ export function defaultSettings(): PositionSettings {
     orderStrategy: "WeakestFirst", pointsGoalMet: 20, penaltyCoins: 0,
     // Leer = Vorschlag der Übung übernehmen (siehe PositionSettings).
     newContentPoints: "", comboThreshold: "", comboBonusPoints: "",
-    useLeitner: false, forgivingDemotion: false, accentLenient: true, remediation: false, completionBonus: 0, requireTypedTest: false,
+    useLeitner: false, forgivingDemotion: false, accentLenient: true, remediation: false, completionBonus: 0, requireTypedTest: false, towerLevelsPerTest: 0,
     stage: "", stageStored: null, itemCountStored: null, goalThresholdStored: null, scope: "All", speedThresholdSeconds: "", speedBonusPoints: "",
     // Kein Fenster: eine Tageszeit ist eine Aussage über den Familienalltag, kein Vorschlag der Übung.
     timeSlotStart: "", timeSlotEnd: "", timeSlotMultiplier: "", timeSlotName: "", timeSlotStored: null,
@@ -409,6 +417,7 @@ export function settingsFrom(pos: PositionResponse): PositionSettings {
     remediation: pos.remediation ?? false,
     completionBonus: pos.completionBonus ?? 0,
     requireTypedTest: pos.requireTypedTest,
+    towerLevelsPerTest: pos.towerLevelsPerTest ?? 0,
     stage: pos.stage?.toString() ?? "",
     stageStored: pos.stage ?? null,
     itemCountStored: pos.itemCount ?? null,
@@ -469,6 +478,7 @@ export function settingsToDto(s: PositionSettings): Omit<CreatePositionDto, "exe
     // Wert würde unsichtbar gespeichert. Gespeichert wird, was zu sehen ist.
     completionBonus: s.cadence === "UntilDone" ? s.completionBonus : 0,
     requireTypedTest: s.requireTypedTest,
+    towerLevelsPerTest: s.towerLevelsPerTest,
     stage: numOrNull(s.stage),
     scope: s.scope,
     speedThresholdSeconds: numOrNull(s.speedThresholdSeconds),
@@ -666,6 +676,11 @@ function PositionFields({ value, onChange, stages, nacharbeit = false, staged = 
         </label>
         <InfoHint topic="requireTypedTest" />
       </span>
+      <div className="field" style={{ maxWidth: 150 }}>
+        <FieldLabel htmlFor={`${uid}-tower-levels`} topic="towerLevelsPerTest">Level je Test <span aria-hidden="true">🏰</span></FieldLabel>
+        <input id={`${uid}-tower-levels`} type="number" min={0} max={MAX_TOWER_LEVELS} value={value.towerLevelsPerTest}
+          onChange={(e) => up("towerLevelsPerTest", Number(e.target.value))} />
+      </div>
       {/* Ein schon gesetzter Schalter bleibt sichtbar, auch wenn das Manifest noch lädt – sonst ließe er sich nicht abschalten. */}
       {(nacharbeit || value.remediation) && (
         <span className="label-row">

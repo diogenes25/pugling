@@ -122,6 +122,12 @@ public class PlanPosition
     /// Prevents mere clicking/selecting. Only relevant for test-capable methods.
     /// </summary>
     public bool RequireTypedTest { get; set; }
+    /// <summary>
+    /// Passed tower-game levels that meet the goal of a checkable position like a passed test (B-852); 0 = off. Never counts
+    /// with <see cref="RequireTypedTest"/> (a level picks a word, it types nothing) and never while the position still plays a
+    /// build prerequisite (the game always plays the target exercise). Counted by <c>TowerLevelCredit</c>.
+    /// </summary>
+    public int TowerLevelsPerTest { get; set; }
 
     // --- Points (default from the exercise's bonus suggestion, overridable per position here) ---
     /// <summary>Points for reaching the position's goal within its period.</summary>

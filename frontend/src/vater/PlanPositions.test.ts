@@ -24,7 +24,7 @@ const LEER: PositionSettings = {
   cadence: "Daily", goalThreshold: "", itemCount: "", newItemsPerDay: "", orderStrategy: "WeakestFirst",
   pointsGoalMet: 20, penaltyCoins: 0,
   newContentPoints: "", comboThreshold: "", comboBonusPoints: "",
-  useLeitner: true, forgivingDemotion: false, accentLenient: true, remediation: false, completionBonus: 0, requireTypedTest: false,
+  useLeitner: true, forgivingDemotion: false, accentLenient: true, remediation: false, completionBonus: 0, requireTypedTest: false, towerLevelsPerTest: 0,
   stage: "", stageStored: null, itemCountStored: null, goalThresholdStored: null, scope: "All", speedThresholdSeconds: "", speedBonusPoints: "",
   timeSlotStart: "", timeSlotEnd: "", timeSlotMultiplier: "", timeSlotName: "", timeSlotStored: null,
   sourceKlassenarbeitId: null, sourceKlassenarbeitStored: null,
@@ -572,5 +572,29 @@ describe("Nacharbeit bis erledigt", () => {
     const name = (st: number) => ({ 1: "Freitext", 4: "Kästchen" } as Record<number, string>)[st] ?? `Stufe ${st}`;
     expect(stufenZaehler([{ stage: 1, count: 2 }, { stage: 4, count: 1 }], name)).toBe("Freitext ×2 · Kästchen ×1");
     expect(stufenZaehler([], name)).toBe("—");
+  });
+});
+
+describe("Level je Test (B-852)", () => {
+  const roh = { ...gespeichertRoh, towerLevelsPerTest: 3 } as unknown as PositionResponse;
+
+  // Rot, wenn das Feld beim Zurücklesen oder beim Speichern verloren geht (Editor beidseitig).
+  it("läuft vom Server ins Formular und im Update-DTO zurück", () => {
+    const s = settingsFrom(roh);
+    expect(s.towerLevelsPerTest).toBe(3);
+    expect(settingsToUpdateDto(s).towerLevelsPerTest).toBe(3);
+  });
+
+  // Rot, wenn ein älterer Server ohne das Feld das Formular auf `undefined` setzt.
+  it("fehlt das Feld im Server-Stand, steht das Formular auf 0", () => {
+    expect(settingsFrom(gespeichertRoh as unknown as PositionResponse).towerLevelsPerTest).toBe(0);
+  });
+
+  // Rot, wenn die Vorab-Prüfung die Server-Grenzen (0 bis 5, nie mit getipptem Test) nicht kennt.
+  it("lehnt Werte außerhalb von 0 bis 5 und die Paarung mit „nur getippt“ vorab ab", () => {
+    expect(positionSettingsProblem({ ...LEER, towerLevelsPerTest: 6 })).toMatch(/Level je Test/);
+    expect(positionSettingsProblem({ ...LEER, towerLevelsPerTest: 1.5 })).toMatch(/Level je Test/);
+    expect(positionSettingsProblem({ ...LEER, towerLevelsPerTest: 2, requireTypedTest: true })).toMatch(/getippte/);
+    expect(positionSettingsProblem({ ...LEER, towerLevelsPerTest: 2 })).toBeNull();
   });
 });

@@ -106,7 +106,8 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
             PositionPlayService.BuildPathOf(p, today), p.AccentLenient, task is not null ? dose : null,
             p.SourceKlassenarbeitId, p.DutyUntil,
             // B-882: only while the raise still waits - after its day the level simply plays.
-            p.BuildLevelEffectiveOn is { } waits && waits > today ? waits : null);
+            p.BuildLevelEffectiveOn is { } waits && waits > today ? waits : null,
+            p.TowerLevelsPerTest);
     }
 
     /// <summary>All positions of the study plan in their order.</summary>
@@ -138,6 +139,15 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
         goalThreshold is null or (>= 1 and <= 100)
             ? null
             : "goalThreshold is a pass percentage and must be between 1 and 100 (omit it for the default of 80).";
+
+    // B-852: a level picks words and types none, so it cannot stand in for a test that must be typed.
+    private static string? TowerLevelsProblem(int? levels, bool requireTypedTest) => levels switch
+    {
+        null or 0 => null,
+        < 0 or > 5 => "towerLevelsPerTest must be between 0 and 5 (0 = off).",
+        _ when requireTypedTest => "towerLevelsPerTest cannot be combined with requireTypedTest: a tower level picks words, it types none.",
+        _ => null,
+    };
 
     /// <summary>Upper bound of a time-slot factor - beyond this it is a typo, not a setting.</summary>
     private const double MaxMultiplier = 10.0;
@@ -311,6 +321,8 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
         // Only checkable once the exercise (and thus its type) is known - unlike the threshold above.
         if (StageProblem(exercise, dto.Stage, dto.StageSchedule) is { } stageProblem)
             return this.ProblemWithCode(ApiErrors.ValidationError, stageProblem);
+        if (TowerLevelsProblem(dto.TowerLevelsPerTest, dto.RequireTypedTest ?? exercise.DefaultRequireTypedTest) is { } towerProblem)
+            return this.ProblemWithCode(ApiErrors.ValidationError, towerProblem);
         // The EFFECTIVE value (position override, otherwise the exercise's own default) - an unfulfillable
         // setting must not slip through just because the position itself left it unset (B-93).
         var effectiveRequireTypedTest = dto.RequireTypedTest ?? exercise.DefaultRequireTypedTest;
@@ -370,6 +382,7 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
             // B-624 decision 4: lenient unless the father asks for strict accents.
             AccentLenient = dto.AccentLenient ?? true,
             CompletionBonus = dto.CompletionBonus ?? 0,
+            TowerLevelsPerTest = dto.TowerLevelsPerTest ?? 0,
             // Empty means "method default" here as in the PATCH (B-547) - no third state next to "default" and "own".
             BoxIntervalDays = dto.BoxIntervalDays is { Count: > 0 } intervals ? intervals : null,
             StageSchedule = dto.StageSchedule is { Count: > 0 } schedule ? schedule : null,
@@ -457,6 +470,10 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
             return this.ProblemWithCode(ApiErrors.ValidationError, stageProblem);
         if (RequireTypedTestValidation.ProblemText(types.ByKey(exercise.Type), dto.RequireTypedTest) is { } typedProblem)
             return this.ProblemWithCode(ApiErrors.ValidationError, typedProblem);
+        // Only when this PATCH changes one half of the pair (the father's form resends both with every save).
+        if ((dto.TowerLevelsPerTest is not null || dto.RequireTypedTest is true)
+            && TowerLevelsProblem(dto.TowerLevelsPerTest ?? pos.TowerLevelsPerTest, dto.RequireTypedTest ?? pos.RequireTypedTest) is { } towerProblem)
+            return this.ProblemWithCode(ApiErrors.ValidationError, towerProblem);
         // Judged on the combination after the PATCH, but only when this PATCH changes one of its halves (B-552): an older
         // position holding an unreachable combination must stay editable in everything else (points, penalty ...). A
         // CHANGE, not a sent field: the father's form sends requireTypedTest and the stage with every save, so a check on
@@ -546,6 +563,7 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
         if (dto.GoalThreshold is not null) pos.GoalThreshold = dto.GoalThreshold;
         if (dto.ClearGoalThreshold) pos.GoalThreshold = null;
         if (dto.RequireTypedTest is not null) pos.RequireTypedTest = dto.RequireTypedTest.Value;
+        if (dto.TowerLevelsPerTest is not null) pos.TowerLevelsPerTest = dto.TowerLevelsPerTest.Value;
         if (dto.UseLeitner is not null) pos.UseLeitner = dto.UseLeitner.Value;
         if (dto.MaxBox is > 0) pos.MaxBox = dto.MaxBox.Value;
         if (dto.ForgivingDemotion is not null) pos.ForgivingDemotion = dto.ForgivingDemotion.Value;
