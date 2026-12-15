@@ -53,11 +53,11 @@ test("Tagessumme: erst keine Karte, nach der Runde „Münzen heute“ mit der S
   await expect(page).toHaveURL(new RegExp(`/sohn/practice/${positionId}$`));
 
   const ende = page.getByRole("heading", { name: "RUNDE FERTIG!" });
+  // Das Rundenende kann zwischen Prüfung und Klick eintreten (langsamer Server): ein verpasster Klick ist dann kein Fehler.
   for (let i = 0; i < WORDS.length * 2 && !(await ende.isVisible()); i++) {
     const weiter = page.getByRole("button", { name: /^Weiter/ }).first();
     await expect(weiter.or(ende)).toBeVisible();
-    if (await ende.isVisible()) break;
-    await weiter.click();
+    await weiter.click({ timeout: 5_000 }).catch(() => {});
   }
   await expect(ende).toBeVisible();
 
