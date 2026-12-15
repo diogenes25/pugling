@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/backend, bereich/belohnung]
+tags: [typ/story, status/abgenommen, bereich/backend, bereich/belohnung]
 aliases: [Punktfreie Position, Lehrer-Auftrag ohne Punkte]
-status: idee
+status: abgenommen
 prio: P3
 art: Defekt
 groesse: ""
@@ -9,7 +9,7 @@ wo: ""
 migration: ""
 vertragsbruch: ""
 quelle: B-1761
-unverifiziert: true
+unverifiziert: false
 grund: ""
 ersetzt_durch: []
 ---
@@ -25,3 +25,4 @@ entscheiden: ein Schalter an der Position (Spalte, Migration) oder die Prüfung 
 ## Verlauf
 
 - **2026-12-15** — angelegt in Nachtlauf Runde 4, Spur C.
+- **2026-12-15** — behoben und abgenommen mit [B-1761](B-1761-lehrer-auftrag-frist-erledigung.md): Prüfung über die Join-Tabelle (zweite der beiden Lösungen), im Spiel statt nur am Code gemessen (gewöhnliche Position zahlt 7, Auftragsposition 0).
