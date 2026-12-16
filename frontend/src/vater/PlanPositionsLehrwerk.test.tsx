@@ -45,3 +45,18 @@ describe("Lehrwerk-Bezug in der Positionszeile (B-590)", () => {
     expect(screen.queryByTestId("lehrwerk-bezug")).toBeNull();
   });
 });
+
+describe("Marke „im Schulstoff“ (B-5207)", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("zeigt die Marke nur, wo der Server inSchoolStuff meldet", async () => {
+    // Rot, wenn die Zeile die Marke nie rendert oder sie ohne das Feld zeigt.
+    await zeige(position({ inSchoolStuff: true }));
+    expect(screen.getByTestId("im-schulstoff").textContent).toBe("im Schulstoff");
+  });
+
+  it("zeigt keine Marke ohne Hausaufgaben-Stoff", async () => {
+    await zeige(position({ inSchoolStuff: false }));
+    expect(screen.queryByTestId("im-schulstoff")).toBeNull();
+  });
+});

@@ -1190,6 +1190,7 @@ function PositionRow({ planId, pos, onChanged, action, vorbereitung, marke }: {
             {pos.exerciseTitle} <span className="muted">· {typeLabel(pos.exerciseType)}</span>
             {marke && <AuftragsMarke marke={marke} />}
             {bezug && <div className="muted" data-testid="lehrwerk-bezug">{bezug}</div>}
+            {pos.inSchoolStuff && <span className="pill" data-testid="im-schulstoff">im Schulstoff</span>}
           </td>
           <td>
             {CADENCE_LABEL[pos.cadence]}

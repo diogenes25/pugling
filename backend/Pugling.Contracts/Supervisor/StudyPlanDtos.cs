@@ -185,6 +185,10 @@ public record UpdatePlanDto(string? Title, int? SubjectId, DateOnly? StartDate, 
 /// <param name="SeriesName">The textbook series of the position's exercise (B-590); <c>null</c> where it has none.</param>
 /// <param name="SeriesUnitLabel">The unit of that exercise in the series (B-590).</param>
 /// <param name="BookPages">The printed page reference of the exercise (B-588); <c>null</c> = none.</param>
+/// <param name="InSchoolStuff">
+/// The exercise's unit is the unit of a confirmed homework of the child due in the last 28 days (B-5207) - display only,
+/// no effect on duty or coins; <c>false</c> where the child has no confirmed homework stuff.
+/// </param>
 public record PositionResponse(int Id, int StudyPlanId, int ExerciseId, string ExerciseTitle,
     string ExerciseType, int Order, int? Stage, int? ItemCount, ItemScope Scope, GoalCadence Cadence,
     PracticeOrder OrderStrategy, int? GoalThreshold, bool RequireTypedTest, bool UseLeitner, int MaxBox,
@@ -194,7 +198,8 @@ public record PositionResponse(int Id, int StudyPlanId, int ExerciseId, string E
     bool ForgivingDemotion = false, bool Remediation = false, int CompletionBonus = 0, DateOnly? CompletedOn = null,
     int? CurrentBuildLevel = null, BuildPath? Build = null, bool AccentLenient = true, int? TaskNewWordsToday = null,
     int? SourceKlassenarbeitId = null, DateOnly? DutyUntil = null, DateOnly? BuildLevelFrom = null,
-    int TowerLevelsPerTest = 0, string? SeriesName = null, string? SeriesUnitLabel = null, string? BookPages = null);
+    int TowerLevelsPerTest = 0, string? SeriesName = null, string? SeriesUnitLabel = null, string? BookPages = null,
+    bool InSchoolStuff = false);
 
 /// <summary>What carries a position's goal - the honest answer to "how strictly is this duty checked?" (B-550).</summary>
 public enum LearningCheckKind
