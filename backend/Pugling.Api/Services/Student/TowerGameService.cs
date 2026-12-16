@@ -462,7 +462,9 @@ public partial class TowerGameService(PuglingDbContext db, IDataProtectionProvid
         // A writing round still open when the level ends is left (B-1159 decision 5).
         await LeaveOpenRoundsAsync(run, now, ct);
         run.Won = solved >= goal;
-        run.CoinsAwarded = run.Won ? Math.Clamp(opts.DailyCoinCap - coinsBefore, 0, opts.CoinsPerWin) : 0;
+        // A teacher's assignment position is point-free (B-1761, B-5209): the level still counts as play, but pays no coins.
+        var pointFree = await db.AssignmentPositions.AsNoTracking().AnyAsync(a => a.PlanPositionId == run.PlanPositionId, ct);
+        run.CoinsAwarded = run.Won && !pointFree ? Math.Clamp(opts.DailyCoinCap - coinsBefore, 0, opts.CoinsPerWin) : 0;
         run.Wave = AcceptedWave(reportedWave, run.PlayedSeconds, opts.MinSecondsPerWave);
         run.Trophies = RunTrophies(run.Items.Where(i => i.SolvedAt is not null).Select(i => i.Value), run.Wave);
         var trophies = trophiesBefore + run.Trophies;

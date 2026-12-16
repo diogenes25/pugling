@@ -244,6 +244,33 @@ public class TowerGameTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
     }
 
     [Fact]
+    public async Task GewonnenAufAuftragsposition_ZahltKeineMuenzen_ObwohlDerLevelZaehlt()
+    {
+        ResetTowerGame();
+        var (child, positionId, run) = await StartAsync();
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            var exercise = db.PlanPositions.Where(p => p.Id == positionId).Select(p => p.Exercise!).Single();
+            var unit = db.SeriesUnits.Single(u => u.Id == exercise.SeriesUnitId);
+            var subjectId = db.TextbookSeries.Where(s => s.Id == unit.SeriesId).Select(s => s.SubjectId).Single()!.Value;
+            var cls = new TeacherClass { Teacher = new Adult { Name = TestApi.UniqueName("Lehrerin") }, Name = "7b", JoinCode = TestApi.UniqueName("C").ToUpperInvariant() };
+            var a = new TeacherAssignment { Class = cls, SeriesUnitId = unit.Id, SubjectId = subjectId, DueDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(5) };
+            a.Positions.Add(new AssignmentPosition { ChildId = 1, PlanPositionId = positionId });
+            db.TeacherAssignments.Add(a);
+            db.SaveChanges();
+        }
+        await SolveAllAsync(child, run);
+
+        var end = await EndAsync(child, run);
+
+        // Red without the point-free check in EndAsync: the won level would pay the full 10 coins.
+        Assert.True(end.Won);
+        Assert.Equal(0, end.CoinsAwarded);
+        Assert.Equal(0, LedgerCoins());
+    }
+
+    [Fact]
     public async Task DerselbeTreffer_ZaehltNurEinmal_UndVerlorenZahltNichts()
     {
         ResetTowerGame();
