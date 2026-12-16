@@ -303,6 +303,9 @@ namespace Pugling.Api.Data.Migrations
                     b.Property<int?>("DailyNewWordsMin")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("DailyStudyMinutes")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int?>("DailyTasksMax")
                         .HasColumnType("INTEGER");
 
@@ -369,6 +372,9 @@ namespace Pugling.Api.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("TEXT");
+
+                    b.Property<int?>("StudyTimePenaltyCoins")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int?>("TowerGameMinutesPerDay")
                         .HasColumnType("INTEGER");
@@ -3807,6 +3813,35 @@ namespace Pugling.Api.Data.Migrations
                     b.ToTable("StudyPlans");
                 });
 
+            modelBuilder.Entity("Pugling.Api.Models.StudyTimePenalty", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("AppliedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ChildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("DoneSeconds")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Points")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChildId", "Day")
+                        .IsUnique();
+
+                    b.ToTable("StudyTimePenalties");
+                });
+
             modelBuilder.Entity("Pugling.Api.Models.Subject", b =>
                 {
                     b.Property<int>("Id")
@@ -6085,6 +6120,17 @@ namespace Pugling.Api.Data.Migrations
                     b.Navigation("SeriesUnit");
 
                     b.Navigation("Subject");
+                });
+
+            modelBuilder.Entity("Pugling.Api.Models.StudyTimePenalty", b =>
+                {
+                    b.HasOne("Pugling.Api.Models.Child", "Child")
+                        .WithMany()
+                        .HasForeignKey("ChildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Child");
                 });
 
             modelBuilder.Entity("Pugling.Api.Models.Subject", b =>

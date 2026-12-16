@@ -261,6 +261,7 @@ public class GamificationTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         var child = await TestApi.ChildAsync(factory);
 
         // Credit 120 active seconds (= 2 minutes, ProgressMetric.MinutesPracticed = sum/60) …
+        TestApi.BackdateSession(factory, sid, 600);
         (await child.PostAsJsonAsync($"{TestApi.PracticeBase(planId, positionId)}/{sid}/heartbeat",
             new { seconds = 120, active = true })).EnsureSuccessStatusCode();
         // … the mission evaluation runs when the session ends.

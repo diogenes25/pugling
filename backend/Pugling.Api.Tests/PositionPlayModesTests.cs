@@ -181,6 +181,7 @@ public class PositionPlayModesTests(PuglingWebAppFactory factory) : IClassFixtur
         // pair: the same (question-less) exercise, the same flow, the same dwell time - only the mode differs.
         // So the `false` here hangs SOLELY on the mode filter and the test really checks the info exclusion.
         var sessionId = await TestApi.IdAsync(await father.PostAsJsonAsync(baseUrl, new { mode = "Info" })); // B-3600: supervisor preview
+        TestApi.BackdateSession(_factory, sessionId, 600);
         await father.PostAsJsonAsync($"{baseUrl}/{sessionId}/heartbeat", new { seconds = 60, active = true });
         await father.PostAsJsonAsync($"{baseUrl}/{sessionId}/end", new { });
 
@@ -231,6 +232,7 @@ public class PositionPlayModesTests(PuglingWebAppFactory factory) : IClassFixtur
         // A learn session with real activity but NO card played. That used to fulfill the obligation and
         // trigger the goal points: open a round, walk away, collect coins.
         var sessionId = await TestApi.IdAsync(await child.PostAsJsonAsync(baseUrl, new { mode = "Lern" }));
+        TestApi.BackdateSession(_factory, sessionId, 600);
         await child.PostAsJsonAsync($"{baseUrl}/{sessionId}/heartbeat", new { seconds = 60, active = true });
         await child.PostAsJsonAsync($"{baseUrl}/{sessionId}/end", new { });
 
@@ -336,6 +338,7 @@ public class PositionPlayModesTests(PuglingWebAppFactory factory) : IClassFixtur
         var baseUrl = TestApi.PracticeBase(planId, positionId);
 
         var sessionId = await TestApi.IdAsync(await child.PostAsJsonAsync(baseUrl, new { mode = "Lern" }));
+        TestApi.BackdateSession(_factory, sessionId, 600);
         await child.PostAsJsonAsync($"{baseUrl}/{sessionId}/heartbeat", new { seconds = 60, active = true });
         await child.PostAsJsonAsync($"{baseUrl}/{sessionId}/end", new { });
 

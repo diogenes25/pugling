@@ -436,6 +436,7 @@ public class PositionPracticeFlowTests(PuglingWebAppFactory factory) : IClassFix
         var child = await TestApi.ChildAsync(_factory);
         var sessionUrl = $"{TestApi.PracticeBase(planId, positionId)}/{await TestApi.StartPositionSessionAsync(child, planId, positionId)}";
 
+        TestApi.BackdateSession(_factory, int.Parse(sessionUrl.Split('/')[^1], System.Globalization.CultureInfo.InvariantCulture), 60);
         var beat = await (await child.PostAsJsonAsync($"{sessionUrl}/heartbeat", new { seconds = 5, active = true }))
             .Content.ReadFromJsonAsync<JsonElement>();
 

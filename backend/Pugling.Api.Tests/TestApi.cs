@@ -478,4 +478,17 @@ internal static class TestApi
         int itemIndex, string? givenAnswer = null, bool? wasKnown = null) =>
         child.PostAsJsonAsync($"{PracticeBase(planId, positionId)}/{sessionId}/review",
             new { itemIndex, givenAnswer, wasKnown });
+
+    /// <summary>
+    /// Moves the start of a practice round back by <paramref name="seconds"/>. The heartbeat credits at most the wall-clock time
+    /// since the round began (B-5212), so a test that credits time with one beat must first let that time pass.
+    /// </summary>
+    public static void BackdateSession(WebApplicationFactory<Program> f, int sessionId, int seconds)
+    {
+        using var scope = f.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+        var session = db.PracticeSessions.Single(s => s.Id == sessionId);
+        session.StartedAt = session.StartedAt.AddSeconds(-seconds);
+        db.SaveChanges();
+    }
 }

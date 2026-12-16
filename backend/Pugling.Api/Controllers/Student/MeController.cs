@@ -22,8 +22,26 @@ namespace Pugling.Api.Controllers.Student;
 public class MeController(PuglingDbContext db, GamificationService gamification,
     WalletService wallet, ShopService shop, PositionProgressService progress, TimeProvider time, LearningDay learningDay,
     ClassTestPrepService classTestPrep, HomeworkService homework, SavingsGoalService savingsGoal, PraiseService praise,
-    LearnLevelService learnLevel) : ControllerBase
+    LearnLevelService learnLevel, StudyTimeService studyTime) : ControllerBase
 {
+    /// <summary>
+    /// Today's practice time against the daily minimum (B-5212): what is owed, what the child did and what is left. Only
+    /// active practice in Pugling counts, the tower game does not.
+    /// </summary>
+    [HttpGet("study-time")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<ActionResult<StudyTimeResponse>> StudyTimeToday(CancellationToken ct)
+    {
+        var cid = User.ChildId();
+        if (cid is null) return Forbid();
+
+        var day = learningDay.Today;
+        var status = await studyTime.StatusAsync(cid.Value, day, ct);
+        var (minutes, penalty) = await studyTime.AmountsAsync(cid.Value, ct);
+        return new StudyTimeResponse(day, minutes, penalty, status.DoneSeconds, status.RemainingSeconds, status.Met);
+    }
+
     /// <summary>Own wallet balance (coins + gems). The individual ledger entries live under <c>points/entries</c>.</summary>
     [HttpGet("points")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -508,6 +526,7 @@ public class MeController(PuglingDbContext db, GamificationService gamification,
         await classTestPrep.ReconcileAsync(cid.Value, learningDay.Today, ct); // B-752: as on login, before the settlement
         await progress.SettleClosedPeriodsAsync(cid.Value, learningDay.Today, ct);
         await homework.SettleAsync(cid.Value, learningDay.Today, ct); // B-760: the homework penalty, for the same reason
+        await studyTime.SettleAsync(cid.Value, learningDay.Today, ct); // B-5212: likewise the minimum-time penalty
 
         var result = await shop.PurchaseAsync(cid.Value, listingId, time.GetUtcNow().UtcDateTime, ct);
         return result.Error switch

@@ -4263,6 +4263,158 @@
         }
       }
     },
+    "/api/v1/supervisor/children/{childId}/study-time": {
+      "get": {
+        "tags": [
+          "Supervisor \u2013 Planner"
+        ],
+        "summary": "Today\u0027s standing against the minimum; 404 for a child you do not supervise.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyTimeResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Supervisor \u2013 Planner"
+        ],
+        "summary": "Replaces the child\u0027s minimum time and its penalty; \u0060null\u0060 falls back to the server default, 0 minutes switches\nthe minimum off. Answers with today\u0027s standing under the new values.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetStudyTimeDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetStudyTimeDto"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/SetStudyTimeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyTimeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/supervisor/children/{childId}/subject-levels": {
       "get": {
         "tags": [
@@ -14936,6 +15088,46 @@
         }
       }
     },
+    "/api/v1/student/me/study-time": {
+      "get": {
+        "tags": [
+          "Student \u2013 Me"
+        ],
+        "summary": "Today\u0027s practice time against the daily minimum (B-5212): what is owed, what the child did and what is left. Only\nactive practice in Pugling counts, the tower game does not.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyTimeResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/student/me/points": {
       "get": {
         "tags": [
@@ -19599,7 +19791,7 @@
         "tags": [
           "Student \u2013 Tower Game"
         ],
-        "summary": "Starts a level from the position\u0027s words: towers (meanings) and tokens (words) with opaque ids and no mapping\nbetween them; the words are frozen on the run. \u0060404\u0060 when the position is not a playable vocabulary position\nof the child with at least five words, \u0060409 tower_game_time_limit\u0060 once today\u0027s minutes are used up.",
+        "summary": "Starts a level from the position\u0027s words: towers (meanings) and tokens (words) with opaque ids and no mapping\nbetween them; the words are frozen on the run. \u0060404\u0060 when the position is not a playable vocabulary position\nof the child with at least five words, \u0060409 tower_game_time_limit\u0060 once today\u0027s minutes are used up.\nPosition \u0060-1\u0060 starts the free run from the child\u0027s own weakest words (B-5216); \u0060404\u0060 when it knows too few.",
         "parameters": [
           {
             "name": "childId",
@@ -62099,6 +62291,30 @@
         },
         "description": "Sets one child\u0027s own stock of a listing (the supervisor\u0027s manual \u0022fill up\u0022)."
       },
+      "SetStudyTimeDto": {
+        "type": "object",
+        "properties": {
+          "dailyMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "penaltyCoins": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "Sets the minimum practice time of a child (B-5212) as a whole: both values are replaced, \u0060null\u0060 means \u0022the server\ndefault\u0022 (30 minutes, 5 coins), 0 minutes switches the minimum off and 0 coins makes a shortfall free. Minutes up to 600,\ncoins up to 1000, otherwise \u0060validation_error\u0060."
+      },
       "ShopArticleDto": {
         "required": [
           "actionType",
@@ -62755,7 +62971,7 @@
             "format": "int32"
           }
         },
-        "description": "Starts a tower-game run from the vocabulary of one plan position."
+        "description": "Starts a tower-game run from the vocabulary of one plan position; \u0060-1\u0060 starts the free run from the child\u0027s own\nweakest words (B-5216)."
       },
       "StreakShieldResponse": {
         "required": [
@@ -62838,6 +63054,65 @@
             "type": "boolean"
           }
         }
+      },
+      "StudyTimeResponse": {
+        "required": [
+          "day",
+          "doneSeconds",
+          "met",
+          "penaltyCoins",
+          "remainingSeconds",
+          "requiredMinutes"
+        ],
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "description": "The learning day (German time, B-730).",
+            "format": "date"
+          },
+          "requiredMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Minutes owed a day; 0 = no minimum.",
+            "format": "int32"
+          },
+          "penaltyCoins": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Coins a day under the minimum costs; only billed while the planner is enforced.",
+            "format": "int32"
+          },
+          "doneSeconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Active practice seconds of the day so far.",
+            "format": "int32"
+          },
+          "remainingSeconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Seconds still missing; 0 once the minimum is met.",
+            "format": "int32"
+          },
+          "met": {
+            "type": "boolean",
+            "description": "Whether the day\u0027s minimum is met."
+          }
+        },
+        "description": "The minimum practice time of a child on one learning day (B-5212): what it owes, what it did and what is still missing.\nOnly the active seconds of practice in Pugling count, the tower game does not."
       },
       "SubjectLevelResponse": {
         "required": [
@@ -64484,9 +64759,13 @@
             ],
             "format": "int32",
             "default": 0
+          },
+          "free": {
+            "type": "boolean",
+            "default": false
           }
         },
-        "description": "A vocabulary position of a playable plan. WordCount is the number of words in the exercise; a run\nneeds at least five. LevelsRequired is how many passed levels meet the position\u0027s duty in the current\nperiod and LevelsPassed how many the child already holds (B-852, B-4701); 0 required = levels do not\ncount for this position."
+        "description": "A vocabulary position of a playable plan. WordCount is the number of words in the exercise; a run\nneeds at least five. LevelsRequired is how many passed levels meet the position\u0027s duty in the current\nperiod and LevelsPassed how many the child already holds (B-852, B-4701); 0 required = levels do not\ncount for this position. Free marks the free run (B-5216): no plan position (PlanPositionId is 0), the words are the child\u0027s own weakest ones; it is offered whenever enough words are known,\nalso when no plan is playable."
       },
       "TowerGameProgress": {
         "required": [
@@ -68183,6 +68462,9 @@
     },
     {
       "name": "Supervisor \u2013 Plan Positions"
+    },
+    {
+      "name": "Supervisor \u2013 Planner"
     },
     {
       "name": "Supervisor \u2013 Plans"

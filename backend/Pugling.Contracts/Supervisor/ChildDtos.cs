@@ -81,3 +81,22 @@ public record ChildPointsResponse(int ChildId, int Coins, int Gems, IEnumerable<
 /// <param name="Reason">Free-text justification for the ledger; required (not blank) for a deduction.</param>
 /// <param name="Currency">Target currency of the entry (default coins).</param>
 public record PointsEntryDto(int Amount, string Reason, Currency Currency = Currency.Coins);
+
+/// <summary>
+/// The minimum practice time of a child on one learning day (B-5212): what it owes, what it did and what is still missing.
+/// Only the active seconds of practice in Pugling count, the tower game does not.
+/// </summary>
+/// <param name="Day">The learning day (German time, B-730).</param>
+/// <param name="RequiredMinutes">Minutes owed a day; 0 = no minimum.</param>
+/// <param name="PenaltyCoins">Coins a day under the minimum costs; only billed while the planner is enforced.</param>
+/// <param name="DoneSeconds">Active practice seconds of the day so far.</param>
+/// <param name="RemainingSeconds">Seconds still missing; 0 once the minimum is met.</param>
+/// <param name="Met">Whether the day's minimum is met.</param>
+public record StudyTimeResponse(DateOnly Day, int RequiredMinutes, int PenaltyCoins, int DoneSeconds, int RemainingSeconds, bool Met);
+
+/// <summary>
+/// Sets the minimum practice time of a child (B-5212) as a whole: both values are replaced, <c>null</c> means "the server
+/// default" (30 minutes, 5 coins), 0 minutes switches the minimum off and 0 coins makes a shortfall free. Minutes up to 600,
+/// coins up to 1000, otherwise <c>validation_error</c>.
+/// </summary>
+public record SetStudyTimeDto(int? DailyMinutes, int? PenaltyCoins);

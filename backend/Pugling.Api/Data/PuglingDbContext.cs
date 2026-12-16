@@ -158,6 +158,7 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
     public DbSet<HomeworkSubmission> HomeworkSubmissions => Set<HomeworkSubmission>();
     public DbSet<HomeworkPhoto> HomeworkPhotos => Set<HomeworkPhoto>();
     public DbSet<HomeworkPenalty> HomeworkPenalties => Set<HomeworkPenalty>();
+    public DbSet<StudyTimePenalty> StudyTimePenalties => Set<StudyTimePenalty>();
     public DbSet<PrepReminder> PrepReminders => Set<PrepReminder>();
     public DbSet<SchoolAccount> SchoolAccounts => Set<SchoolAccount>();
     public DbSet<SchoolHomeworkImport> SchoolHomeworkImports => Set<SchoolHomeworkImport>();
@@ -1410,6 +1411,13 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
         {
             e.HasOne(p => p.Homework).WithMany().HasForeignKey(p => p.HomeworkId).OnDelete(DeleteBehavior.Cascade);
             e.HasIndex(p => p.HomeworkId).IsUnique();
+        });
+
+        // One penalty per child and day at most: the unique index keeps two parallel logins from charging a day twice (B-5212).
+        modelBuilder.Entity<StudyTimePenalty>(e =>
+        {
+            e.HasOne(p => p.Child).WithMany().HasForeignKey(p => p.ChildId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(p => new { p.ChildId, p.Day }).IsUnique();
         });
 
         // The remembered warm-up of a day (B-2301): gone with the child, the exercise or the homework; one per child, day and exercise.

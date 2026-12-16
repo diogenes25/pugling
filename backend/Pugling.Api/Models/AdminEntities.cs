@@ -118,6 +118,18 @@ public class Child
     /// </summary>
     public int? HomeworkPenaltyCoins { get; set; }
 
+    /// <summary>
+    /// Minutes of active practice this child owes in Pugling every day (B-5212), set by the supervisor; <c>null</c> = the server
+    /// default (<c>Gamification:StudyTime:MinutesPerDay</c>), 0 = no minimum time. Only judged while the planner is enforced.
+    /// </summary>
+    public int? DailyStudyMinutes { get; set; }
+
+    /// <summary>
+    /// Coins a day under the minimum time costs this child (B-5212); <c>null</c> = the server default
+    /// (<c>Gamification:StudyTime:PenaltyCoins</c>), 0 = the shortfall costs nothing.
+    /// </summary>
+    public int? StudyTimePenaltyCoins { get; set; }
+
     // B-731: the supervisor's limits for the day planner (B-734). All five empty = the planner is not set up for this
     // child. The floors are never 0 and never above their ceiling (checked in the controller).
 

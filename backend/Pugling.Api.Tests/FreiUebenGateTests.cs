@@ -140,6 +140,7 @@ public class FreiUebenGateTests(PuglingWebAppFactory factory) : IClassFixture<Pu
         var sessionId = start.GetProperty("id").GetInt32();
         var review = await TestApi.PositionReviewAsync(s.Child, s.PlanId, s.PositionId, sessionId, 0, wasKnown: true);
         Assert.Equal(HttpStatusCode.NoContent, review.StatusCode);
+        TestApi.BackdateSession(factory, sessionId, 600);
         (await s.Child.PostAsJsonAsync($"{s.Url}/{sessionId}/heartbeat", new { seconds = 60, active = true })).EnsureSuccessStatusCode();
 
         var after = Read(db => (

@@ -20,7 +20,7 @@ public class AuthController(PuglingDbContext db, TokenService tokens, AccountSer
     Services.Shared.PositionProgressService progress, Services.Shared.ObjectiveRewardService objectiveRewards, LearningDay learningDay,
     Services.Student.SubjectLevelService subjectLevels,
     Services.Shared.ClassTestPrepService classTestPrep, Services.Shared.HomeworkService homework,
-    Services.Supervisor.DailyPlanner planner) : ControllerBase
+    Services.Supervisor.DailyPlanner planner, Services.Shared.StudyTimeService studyTime) : ControllerBase
 {
     /// <summary>
     /// The <b>primary tier</b> for UI routing – where the user belongs after logging in.
@@ -90,6 +90,8 @@ public class AuthController(PuglingDbContext db, TokenService tokens, AccountSer
         await progress.SettleClosedPeriodsAsync(child.Id, today, ct);
         // B-760: the penalty of a homework handed in nothing by its due day, at the same seam as the duty's.
         await homework.SettleAsync(child.Id, today, ct);
+        // B-5212: the penalty of a day under the minimum practice time, at the same seam.
+        await studyTime.SettleAsync(child.Id, today, ct);
         // B-761: photos of homework accepted 30 days ago are deleted - lazily, there is no timer.
         await homework.PurgeExpiredPhotosAsync(child.Id, ct);
         // Likewise credit the earned rewards of reached big goals idempotently (the carrot), so the child has

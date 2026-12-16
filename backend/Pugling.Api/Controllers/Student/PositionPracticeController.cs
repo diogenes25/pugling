@@ -362,7 +362,14 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
     {
         var session = await GetSession(planId, positionId, sessionId, ct);
         if (session is null) return NotFound();
-        if (dto.Active && dto.Seconds > 0) session.ActiveSeconds += Math.Clamp(dto.Seconds, 0, MaxHeartbeatSeconds);
+        if (dto.Active && dto.Seconds > 0)
+        {
+            // The credited time can never exceed the wall-clock time since the round began: the daily minimum (B-5212) costs coins,
+            // and a script looping beats of 120 s would otherwise buy half an hour in a second. Never lowers a stored value.
+            var elapsed = (int)Math.Max(0, (time.GetUtcNow().UtcDateTime - session.StartedAt).TotalSeconds);
+            session.ActiveSeconds = Math.Max(session.ActiveSeconds,
+                Math.Min(session.ActiveSeconds + Math.Clamp(dto.Seconds, 0, MaxHeartbeatSeconds), elapsed));
+        }
         await db.SaveChangesAsync(ct);
         return await MapAsync(session, withAttempts: false, ct);
     }
@@ -1328,6 +1335,7 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             .SetProperty(s => s.LootChestEarned, s => s.LootChestEarned || chestEarned), ct);
         session.LootChestEarned |= chestEarned;
         return await MapAsync(session, withAttempts: true, ct)
-            with { Loot = await loot.OfPracticeAsync(session, plan.ChildId, session.LootChestEarned, streak, ct) };
+            with
+        { Loot = await loot.OfPracticeAsync(session, plan.ChildId, session.LootChestEarned, streak, ct) };
     }
 }

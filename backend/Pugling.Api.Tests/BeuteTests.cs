@@ -65,6 +65,7 @@ public class BeuteTests(PuglingWebAppFactory factory) : IClassFixture<PuglingWeb
         var sid = await TestApi.StartPositionSessionAsync(child, planId, positionId);
         (await TestApi.PositionReviewAsync(child, planId, positionId, sid, 0, wasKnown: true)).EnsureSuccessStatusCode();
         (await TestApi.PositionReviewAsync(child, planId, positionId, sid, 1, wasKnown: true)).EnsureSuccessStatusCode();
+        TestApi.BackdateSession(factory, sid, 600);
         (await child.PostAsJsonAsync($"{TestApi.PracticeBase(planId, positionId)}/{sid}/heartbeat",
             new { seconds = 120, active = true })).EnsureSuccessStatusCode();
 

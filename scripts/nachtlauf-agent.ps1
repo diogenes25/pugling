@@ -26,7 +26,7 @@ foreach ($child in $Children) {
     foreach ($verb in @(@('summary'), @('create', '--mode', 'weakness'))) {
         $runArgs = @('run', '--project', 'backend/Pugling.Agent.Creator', '--') + $verb + @('--child', $child)
         if ($DryRun) { $runArgs += '--dry-run' }
-        & dotnet @args
+        & dotnet @runArgs
         $code = $LASTEXITCODE
         $state = switch ($code) { 0 { 'ok' } 3 { 'nichts zu tun' } default { 'FEHLER' } }
         Add-Content -Path $log -Value ('{0:s} child={1} {2} exit={3} {4}' -f (Get-Date), $child, ($verb -join ' '), $code, $state)

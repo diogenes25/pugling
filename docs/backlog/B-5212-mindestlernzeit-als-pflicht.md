@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/tagesplaner]
+tags: [typ/story, status/in-arbeit, bereich/tagesplaner]
 aliases: [Mindestlernzeit, halbe Stunde Pflicht]
-status: geschaetzt
+status: in-arbeit
 prio: P1
 art: Wunsch
 groesse: M
@@ -89,8 +89,32 @@ drei Stunden spielen. Es gibt weder Zeitkonto je Tag noch einen Malus dafür.
 nichts, Stichtag), Mutantenprobe auf Summe und Idempotenzschlüssel; danach `/smoke-test` für Login → Abrechnung. Migration vor dem
 Heimnetz-Start an einer DB-Kopie proben.
 
+## Umsetzung (Backend, 2026-12-16)
+
+- **Wo:** `StudyTimeService` (Summe, Restzeit, lazy Abrechnung), Entität `StudyTimePenalty` (unique `(ChildId, Day)`), Felder
+  `Child.DailyStudyMinutes` / `Child.StudyTimePenaltyCoins` (nullable = Serverstandard 30 Min / 5 Münzen, `Gamification:StudyTime`),
+  Migration `StudyTimeMinimum`. Abgerechnet beim Login und beim Shop-Kauf, neben Pflicht- und Hausaufgaben-Malus.
+- **Einstellen:** `PUT supervisor/children/{id}/study-time` ersetzt beide Werte als Ganzes (`null` = Standard, 0 Min = aus,
+  0 Münzen = kostenlos); Lesen: `GET` am selben Pfad und `GET student/me/study-time`. Bewusst PUT statt PATCH: kein Clear-Schalter nötig.
+- **Nicht aus der Story, aber so gebaut:** Gerechnet wird nur bei `PlannerMode == Enforced` und ab `PlannerSince` (der Tag der
+  Umstellung zählt mit). Bis der Vater den Planer scharf stellt, kostet die Mindestzeit also nichts, und das Einschalten
+  rechnet nie die Vergangenheit ab. Tage in einer Pause kosten nichts (wie bei der Hausaufgabe); Sonntag zählt mit (Entscheidung 2).
+- **Risiko aus der Schätzung geklärt:** Es gibt genau eine Stelle, die Sitzungen anlegt (`PositionPracticeController`), und das
+  Frontend schickt den Heartbeat aus `SohnPractice`; alle Sitzungsarten (Lern, Info, Frei) tragen also `ActiveSeconds`.
+- **Probe:** 18 Tests, sieben Mutanten (Grenze, Pause, Stichtag, Wallet-Stempel, Kind-Filter, eigene Minuten, eigene Münzen) je von
+  mindestens einem Test erkannt; Migration an einer Kopie der echten Sicherung geprobt (4 Kinder erhalten, FK-Prüfung leer).
+- **Review (pugling-reviewer, kein Blocker):** Fund 1 behoben - der Heartbeat war nur je Schlag auf 120 s geklemmt, eine Schleife
+  hätte die halbe Stunde in einer Sekunde gekauft. Jetzt gutgeschrieben wird höchstens die Echtzeit seit Rundenstart
+  (`PositionPracticeController.Heartbeat`, ohne neue Spalte); sechs bestehende Tests, die Zeit ohne vergangene Zeit gutschrieben,
+  datieren den Start jetzt mit `TestApi.BackdateSession` zurück. Fund 2 (Stellvertreter-Runden) war schon durch den globalen
+  Query-Filter auf `PracticeSession` gedeckt, der Test hält das fest. Fund 3 (Tests) ergänzt: Shop-Kauf, Rollen, nur ein gesetzter Wert.
+- **Bewusst offen:** Heartbeat auf eine bereits beendete Runde wird nicht abgelehnt (die Echtzeit-Grenze deckelt die Gutschrift
+  auch dann nur grob, nämlich bis zum Zeitpunkt des Schlags); eine Runde über Mitternacht zählt ganz für ihren Starttag.
+- **Offen:** AK 3 im Frontend (Restzeit in Aufgabenliste und Startseite) und die Einstellung im Vater-Formular; Rollengang.
+
 ## Verlauf
 
 - **2026-12-16** — angelegt (Quelle: Handy-Test, Vater).
 - **2026-12-16** — gegrillt (Entscheidungen 1–5).
 - **2026-12-16** — geschätzt (M).
+- **2026-12-16** — Backend gebaut (in-arbeit), Frontend und Rollengang offen.

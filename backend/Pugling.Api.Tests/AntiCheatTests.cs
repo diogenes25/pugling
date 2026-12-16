@@ -24,6 +24,7 @@ public class AntiCheatTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
         var father = await TestApi.AdultAsync(factory);
         var sid = await TestApi.StartPositionSessionAsync(father, planId, positionId);
 
+        TestApi.BackdateSession(factory, sid, 3600);
         var hb = await father.PostAsJsonAsync(
             $"{TestApi.PracticeBase(planId, positionId)}/{sid}/heartbeat", new { seconds = 1200, active = true });
         var session = await hb.Content.ReadFromJsonAsync<JsonElement>();

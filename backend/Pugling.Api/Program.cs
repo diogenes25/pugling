@@ -244,6 +244,8 @@ builder.Services.AddScoped<ExerciseFeedbackService>();
 builder.Services.AddScoped<FeedbackCorrectionService>();
 builder.Services.AddScoped<HomeworkStoffService>();
 builder.Services.AddScoped<HomeworkService>();
+builder.Services.Configure<StudyTimeOptions>(builder.Configuration.GetSection(StudyTimeOptions.SectionName));
+builder.Services.AddScoped<StudyTimeService>();
 // B-761: the homework photos beside the database - a folder, so stateless.
 builder.Services.AddSingleton<HomeworkPhotoStore>();
 // Goal/points engine of the position model: the done rule per check mode + idempotent goal points.
@@ -265,7 +267,9 @@ builder.Services.AddSingleton<VapidKeys>();
 builder.Services.AddHttpClient<IPushSender, WebPushSender>(c => c.Timeout = TimeSpan.FromSeconds(15))
     .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
     {
-        AllowAutoRedirect = false, UseCookies = false, ConnectCallback = PushEndpoint.ConnectAsync,
+        AllowAutoRedirect = false,
+        UseCookies = false,
+        ConnectCallback = PushEndpoint.ConnectAsync,
     });
 builder.Services.AddScoped<PushReminderService>();
 // B-734: the day planner's timer; off in the test hosts, where it would run in every integration test.
