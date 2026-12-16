@@ -703,12 +703,12 @@ describe("SohnPractice, falsche Antwort", () => {
       .mockResolvedValueOnce({ ...outcome(true, "des"), explanation: "de + les wird zu des" });
     renderPractice();
     await answerTyped("à le");
-    expect(document.querySelector(".lektion-blatt")!.textContent).toContain("💡 Regel: à + le wird zu au");
+    expect(document.querySelector(".lektion-blatt")!.textContent).toContain("💡 Zum Merken: à + le wird zu au");
 
     fireEvent.click(screen.getByRole("button", { name: de.sohn.practice.next }));
     await screen.findByText("zwei");
     await answerTyped("des");
-    expect(document.querySelector(".lektion-blatt")!.textContent).toContain("💡 Regel: de + les wird zu des");
+    expect(document.querySelector(".lektion-blatt")!.textContent).toContain("💡 Zum Merken: de + les wird zu des");
   });
 
   // B-530 AK 7: „Weiter" auf dem Blatt meldet die nächste Karte als sichtbar – genau einmal, und nennt sie (Code-Review:

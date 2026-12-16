@@ -26,3 +26,12 @@ Bei Pos. 216 (me/te/nous/vous) zeigen drei verschiedene Aufgaben dieselbe Regelz
   [B-1561](B-1561-hilfe-leiter-fuer-jede-aufgabe.md) gegen das prüfen, was Friedrich dann tatsächlich sieht – vorher entschiede das
   Grillen gegen einen Stand, den das Kind nie gesehen hat.
 - **2026-12-14** — Nachtlauf 2/D (Sonnet), Freigabe des Nutzers (Autonomer Modus), Entscheidung nach Empfehlung des Agenten: **Creator-Seite gebaut**. Grammatik: der Prompt verlangt je Aufgabe einen Hinweis zu genau diesem Fall, und dieselbe Regelzeile unter zwei Aufgaben ist ein Regelverstoß (Reparatur-Runde, `GrammarStrategy`) – das ist Friedrichs Pos. 216. Übersetzung: optionale Erklärung je Satz (`TranslationDraftItem.Explanation` → `TranslationItem.Explanation`). Bestandstest `Uebersetzung_und_Grammatik_entstehen_ebenfalls_selbstgetestet` pinnte zwei gleiche Hinweise und wurde angepasst (zählt 1, Fünfer-Zähler 2). Proben siehe B-1565. Offen: Sohn-Anzeige (Spur E), bestehende Übungen bleiben, bis sie neu erzeugt werden.
+- **2026-12-17** — Nachtlauf Spur e (Sonnet), Freigabe des Nutzers (Autonomer Modus) 2026-12-16, Entscheidung nach Empfehlung des Agenten.
+  **Am Code nachgeprüft:** die Sohn-Anzeige gibt es schon – `Lektion.tsx` zeigt `explanation` des Reviews bei richtig, falsch und
+  Aufgeben (Vokabeln: `ExerciseItem.Explanation` über `ExerciseContentResolver`; Regelaufgaben: `RuleHint`). Per Rollengang als Sohn
+  gegen eine Wegwerf-Instanz belegt: falsche Vokabelantwort liefert `explanation` („m. – En hiver, il neige. …“), die Regelaufgabe
+  ihren je Aufgabe eigenen Hinweis. Gebaut wurde nur, was fehlte: das Etikett „💡 Regel:“ sagte bei einem Vokabel-Beispielsatz das
+  Falsche, jetzt „💡 Zum Merken:“ (en „To remember:“). Betroffene Bestandstests (vorhergesagt): `Lektion.test.tsx:263-264`,
+  `SohnPractice.test.tsx:706,711` – angepasst, 140/140 grün.
+  **Offen:** Bestehende Übungen tragen die Felder erst nach neuer Erzeugung oder dem Datenlauf von B-1561; für Wörter ohne gepflegte
+  Erklärung leitet der Server nichts ab (Wortart/Geschlecht aus dem Vokabelspeicher) → als Idee B-3700.

@@ -237,3 +237,12 @@ geschenkt, weil die Leiter schon gebaut ist.
   bleibt; (2) die Auflösung verlangt serverseitig den Tipp (wo vorhanden) und die leichtere Form / alle Schritte, sonst 409;
   (3) die angehängte Karte wird wieder angehängt, bis sie ohne Hilfe richtig kommt. Protokoll und Proben:
   `docs/pm-sitzung-2026-12-16-hilfe.md`. **Offen:** Rollengang, E2E-Spec, Datenlauf (`wartet_auf`).
+- **2026-12-17** — Nachtlauf Spur e (Sonnet), Freigabe des Nutzers (Autonomer Modus) 2026-12-16, Entscheidung nach Empfehlung des Agenten.
+  **Rollengang als Sohn per API gegen eine Wegwerf-Instanz** (Port 5450, frische DB, eigene Regelübung mit Tipp, eigener Plan):
+  Aufgeben ohne Hilfe → `409 give_up_too_early`; nach Tipp allein → weiter 409; nach Tipp + „leichter“ (`stage` 101, Wortanfang `m_`) →
+  Aufgeben `200`, `expected: "me"`, `explanation` = Regelhinweis, `repeatsAtEnd: true`, `awarded: 0`. Das deckt Frage 3 des Vaters
+  (Auflösung erst nach Hilfe 1+2) am echten HTTP-Weg. Frontend: `Lektion.test.tsx`/`SohnPractice.test.tsx` 140/140 grün.
+  **Nicht gemacht:** die Vaterprobe an der Arcade nach dem Heimnetz-Neustart (kein Heimnetz-Lauf erlaubt); die E2E-Spec
+  `frontend/e2e/hilfe-leiter.spec.ts` ist geschrieben und kam im ersten Lauf bis Schritt 2 (Selektor danach korrigiert), die
+  Wiederholungen scheiterten am Start des Servers unter Last (`Timed out waiting … webServer`) – **nicht grün gelaufen**.
+  **Abnahme angehalten** (`wartet_auf`: E2E-Spec grün + Vaterprobe an der Arcade nach Heimnetz-Neustart + Datenlauf).

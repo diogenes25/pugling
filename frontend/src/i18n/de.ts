@@ -667,7 +667,7 @@ export const de = {
       partlyRight: "Fast! Nicht alle Formen stimmen:",
       fieldOf: "{{name}}, Feld {{n}} von {{total}}",
       fieldEmpty: "(leer)",
-      rule: "💡 Regel: {{text}}",
+      rule: "💡 Zum Merken: {{text}}",
       right: "Richtig.",
       comboPlus: "Combo +{{count}} 🪙",
       speedPlus: "Tempo +{{count}} 🪙",
