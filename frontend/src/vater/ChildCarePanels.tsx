@@ -255,6 +255,8 @@ export function TimetableSection({ childId, subjects }: { childId: number; subje
         <input ref={dateiFeld} type="file" accept=".ics,text/calendar" hidden onChange={importFromFile}
           aria-label="Stundenplan-Datei (.ics) wählen" />
       </div>
+      {/* B-1445/B-1446: the outcome sits right under the buttons that cause it - below the week list it was off screen. */}
+      <StatusBanner message={action.message} />
       <ListenAusfall was="Die Stundenplan-Einträge" fehler={entries.error} laedt={entries.loading} onRetry={entries.reload} schluessel={childId} />
       {entries.data && (byDay.length === 0
         ? <p className="muted">Noch nichts eingetragen.</p>
@@ -310,7 +312,6 @@ export function TimetableSection({ childId, subjects }: { childId: number; subje
           </form>
         </AddPanel>
       )}
-      <StatusBanner message={action.message} />
     </section>
   );
 }

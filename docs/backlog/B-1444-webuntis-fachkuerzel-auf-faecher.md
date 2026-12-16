@@ -253,3 +253,4 @@ Kein L: keine Migration, kein Vertrag, kein Frontend.
   drei Mathematik-Hausaufgaben hängen weiter an keinem Fach (der Import ordnet beim Anlegen zu, nicht nachträglich);
   AK 3 belegt erst der nächste Import.
 - **2026-12-16** — Vater gibt den Datenlauf frei; er läuft über `scripts/datenlauf-2026-12-16.ps1` (Sicherung, Vorprüfung, PIN einmal), vom Vater am Heimnetz-Server auszuführen. `wartet_auf` bleibt, bis der Lauf bestätigt ist.
+- **2026-12-16** — Nachtlauf Spur c ([Protokoll](../pm-sitzung-2026-12-16b-c.md)): Freigabe des Nutzers (Autonomer Modus) 2026-12-16, Entscheidung nach Empfehlung des Agenten. Nachgeprüft: der Bau ist vollständig (Verlauf 2026-12-03); offen ist nur der Datenschritt am echten Bestand (AK 1 und 3), den der Vater über `scripts/datenlauf-2026-12-16.ps1` am Heimnetz auslöst. Nichts mehr zu bauen, `wartet_auf` bleibt.
