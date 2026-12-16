@@ -93,7 +93,7 @@ public class SammelkartenTests(PuglingWebAppFactory factory) : IClassFixture<Pug
     }
 
     /// <summary>
-    /// The mistakes on the way come from the real answer path: five counted misses, then a free-typed hit, make an epic card that
+    /// The mistakes on the way come from the answer-recording service (called directly: a round repeats a missed word without scoring it, so the HTTP path cannot reach five counted misses): five counted misses, then a free-typed hit, make an epic card that
     /// carries five mistakes. Red if the mistake count handed to the card stays 0 (every card common, the mutant that survived
     /// the first build) or counts the hit as a mistake.
     /// </summary>
