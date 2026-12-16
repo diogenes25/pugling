@@ -1,3 +1,4 @@
+import { ListenAusfall } from "../components/ListenAusfall";
 import { useId, useState } from "react";
 import { reiheFilter } from "./VaterExercises";
 import { Link, useParams } from "react-router-dom";
@@ -105,6 +106,9 @@ export function VaterZiele() {
         <Link to={`/vater/kind/${childId}/lernstand`}>Lernstand</Link>.
       </p>
 
+      {/* Name und Fächer speisen Kopf und Auswahl der Ziele: ein Kasten, Retry lädt die gescheiterten (B-1800). */}
+      <ListenAusfall was="Das Kind und die Fächer" fehler={child.error ?? subjects.error} laedt={child.loading || subjects.loading}
+        onRetry={() => { if (child.error) child.reload(); if (subjects.error) subjects.reload(); }} schluessel={childId} />
       <Objectives childId={childId} subjects={subjects.data ?? []} />
     </>
   );
@@ -147,6 +151,10 @@ function ScopePicker({ value, onChange, subjects }: {
 
   return (
     <>
+      <ListenAusfall was="Die Reihen, Units und Übungen" fehler={series.error ?? units.error ?? exercises.error}
+        laedt={series.loading || units.loading || exercises.loading}
+        onRetry={() => { for (const q of [series, units, exercises]) if (q.error) q.reload(); }}
+        schluessel={`${value.subjectId}|${value.seriesId}|${value.seriesUnitId}`} style={{ gridColumn: "1 / -1" }} />
       <div className="field">
         <label htmlFor={`${uid}-subject`}>Fach</label>
         <select id={`${uid}-subject`} value={value.subjectId}

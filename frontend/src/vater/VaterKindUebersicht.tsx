@@ -35,6 +35,7 @@ export function VaterKindUebersicht() {
 
   return (
     <section aria-label="Übersicht">
+      <ListenAusfall was="Name und Kontostand des Kindes" fehler={child.error} laedt={child.loading} onRetry={child.reload} schluessel={childId} />
       {c && (
         <div className="row" style={{ marginBottom: 8, flexWrap: "wrap" }}>
           <h2 className="h-section">{c.name}</h2>

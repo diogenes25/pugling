@@ -77,6 +77,8 @@ export function VaterPlanCreate() {
         hinzu – Ziel (Tag/Woche), Punkte, Stufe und Leitner stellst du je Übung ein.
       </p>
 
+      <ListenAusfall was="Die Kinder und Fächer" fehler={children.error ?? subjects.error} laedt={children.loading || subjects.loading}
+        onRetry={() => { if (children.error) children.reload(); if (subjects.error) subjects.reload(); }} schluessel={session!.id} />
       <section className="card">
         <div className="form-grid">
           <div className="field"><label htmlFor="plan-title">Titel</label><input id="plan-title" title="Titel" value={title} onChange={(e) => setTitle(e.target.value)} /></div>

@@ -1,3 +1,4 @@
+import { ListenAusfall } from "../components/ListenAusfall";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { StatusBanner } from "../components/StatusBanner";
@@ -54,6 +55,7 @@ export function VaterKinder() {
       <section>
         <h2 className="h-section">Kinder</h2>
         <LadenOderAusfall abfrage={children} was="Deine Kinder" schluessel={adultId} />
+        <ListenAusfall was="Die Pläne (für den Hinweis „noch kein Plan“)" fehler={plans.error} laedt={plans.loading} onRetry={plans.reload} schluessel={adultId} />
         {inhaltBereit(children) && (
           <div style={{ overflowX: "auto" }}>
             <table className="table">

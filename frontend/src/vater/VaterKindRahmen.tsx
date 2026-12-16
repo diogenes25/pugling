@@ -1,3 +1,4 @@
+import { ListenAusfall } from "../components/ListenAusfall";
 import { Fragment } from "react";
 import { Link, Outlet, matchPath, useLocation, useNavigate, useParams } from "react-router-dom";
 import { api } from "../lib/api";
@@ -56,6 +57,7 @@ export function VaterKindRahmen() {
           style={{ width: "auto", textDecoration: "none", textAlign: "center" }}>Alle Kinder</Link>
       </div>
 
+      <ListenAusfall was="Die Kinder zum Wechseln" fehler={children.error} laedt={children.loading} onRetry={children.reload} />
       <nav className="section-tabs" aria-label={`Bereiche von ${name}`}>
         <Link to={base} className={`section-tab${onUebersicht ? " active" : ""}`} aria-current={onUebersicht ? "page" : undefined}>
           🏠 Übersicht

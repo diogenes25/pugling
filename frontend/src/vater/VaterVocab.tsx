@@ -1,3 +1,4 @@
+import { ListenAusfall } from "../components/ListenAusfall";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { StatusBanner } from "../components/StatusBanner";
@@ -251,6 +252,10 @@ export function VaterVocab() {
       </section>
 
       <section>
+        {/* Kinder und Tags speisen Auswahl und Tag-Felder: ein Kasten, Retry lädt die gescheiterten (B-1800). */}
+        <ListenAusfall was="Die Kinder und Tags" fehler={children.error ?? globalTags.error ?? childTagOpts.error}
+          laedt={children.loading || globalTags.loading || childTagOpts.loading}
+          onRetry={() => { for (const q of [children, globalTags, childTagOpts]) if (q.error) q.reload(); }} schluessel={childId} />
         <div className="row" style={{ alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           <h2 className="h-section" style={{ margin: 0 }}>
             Vokabel-Store <span className="muted">{srcLang?.flag}→{tgtLang?.flag}</span> {list.data ? `(${list.data.total})` : ""}

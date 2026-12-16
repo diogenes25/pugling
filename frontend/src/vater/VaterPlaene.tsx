@@ -1,3 +1,4 @@
+import { ListenAusfall } from "../components/ListenAusfall";
 import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
@@ -51,6 +52,9 @@ export function VaterPlaene() {
           + Neuer Plan
         </Link>
       </div>
+      {/* Kinder- und Fächernamen der Liste: ohne sie stünde „#3“ da, ohne Grund (B-1800). */}
+      <ListenAusfall was="Die Kinder und Fächer" fehler={children.error ?? subjects.error} laedt={children.loading || subjects.loading}
+        onRetry={() => { if (children.error) children.reload(); if (subjects.error) subjects.reload(); }} />
       <p className="sub">
         Ein Lehrplan verbindet <strong>fertige Übungen</strong> mit einem <strong>Kind</strong> und macht
         daraus eine Pflicht: Rhythmus, Bestehensgrenze, Punkte – und optional den Münz-Malus, wenn die
