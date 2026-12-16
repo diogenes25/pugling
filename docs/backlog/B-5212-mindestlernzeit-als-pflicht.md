@@ -1,15 +1,16 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/tagesplaner]
+tags: [typ/story, status/abgenommen, bereich/tagesplaner]
 aliases: [Mindestlernzeit, halbe Stunde Pflicht]
-status: in-arbeit
+status: abgenommen
 prio: P1
 art: Wunsch
 groesse: M
-wo: "backend"
+wo: "backend, frontend"
 migration: ja
 vertragsbruch: nein
 quelle: "Sitzung 2026-12-16 (Vater, Handy-Test als Testjunge)"
 unverifiziert: false
+nachgeschaut: ""
 grund: ""
 ersetzt_durch: []
 ---
@@ -110,7 +111,18 @@ Heimnetz-Start an einer DB-Kopie proben.
   Query-Filter auf `PracticeSession` gedeckt, der Test hält das fest. Fund 3 (Tests) ergänzt: Shop-Kauf, Rollen, nur ein gesetzter Wert.
 - **Bewusst offen:** Heartbeat auf eine bereits beendete Runde wird nicht abgelehnt (die Echtzeit-Grenze deckelt die Gutschrift
   auch dann nur grob, nämlich bis zum Zeitpunkt des Schlags); eine Runde über Mitternacht zählt ganz für ihren Starttag.
-- **Offen:** AK 3 im Frontend (Restzeit in Aufgabenliste und Startseite) und die Einstellung im Vater-Formular; Rollengang.
+- **Frontend (Nachtlauf Spur C, 2026-12-16):** `MindestzeitKarte` (Restzeit über `student/me/study-time`, direkt über der
+  Warteschlange der Startseite, mit und ohne Position) und `StudyTimeSection` im Reiter Einstellungen des Vater-Kindes. Die
+  „Aufgabenliste“ aus AK 3 ist die Warteschlange der Startseite; eine eigene gibt es nicht. Bei Abruffehler und in der
+  Vater-Vorschau „Ansicht als Kind“ (403) bleibt die Karte weg. Die Mindestzeit ist nur bei scharfem Planer ein Malus, die
+  Karte nennt deshalb keine Münzen.
+- **Belege:** Backend `StudyTimeTests` 23/23 grün (Release); Frontend vitest 2298 grün (201 Dateien, voller Lauf), danach
+  `VaterKind.test.tsx` 12/12; Mutantenprobe je Test bestätigt (floor/round, 0 = aus, `met`, 0→null, Reset, Grenzen 600/1000);
+  E2E `mindestlernzeit.spec.ts` grün auf Port 5203/5183 (Vater stellt 45 Min/3 Münzen ein → Kind liest „Noch 45 min üben“ →
+  Vater stellt 0 ein → Kind sieht keine Karte); das ist der Rollengang Vater→Kind an der laufenden App. Reviewer:
+  `pugling-reviewer` (Backend) und `frontend-reviewer` (kein Blocker, Kleinigkeiten behoben). Commits `48a4ab31` (Backend),
+  `55ffb87a`, `49946380` (Frontend). **Nicht gelaufen:** die volle Backend-Suite in dieser Spur (Frontend-Commits berühren kein
+  C#); sie läuft beim Merge des Koordinators.
 
 ## Verlauf
 
@@ -118,3 +130,4 @@ Heimnetz-Start an einer DB-Kopie proben.
 - **2026-12-16** — gegrillt (Entscheidungen 1–5).
 - **2026-12-16** — geschätzt (M).
 - **2026-12-16** — Backend gebaut (in-arbeit), Frontend und Rollengang offen.
+- **2026-12-16** — Frontend gebaut, Rollengang per E2E, abgenommen (Nachtlauf Spur C).
