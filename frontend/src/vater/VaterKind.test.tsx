@@ -90,7 +90,6 @@ describe("Kind-Hub – Münzen-Begriffe (B-955)", () => {
     return <>{pill}{ausfall}</>;
   }
 
-
   // AK 2. Rot, wenn der Bonus-Abschnitt wieder „Heute verdient“ sagt – dasselbe Wort wie die Tagessumme anderswo.
   it("nennt die Bonus-Zahl „Bonus-Münzen heute“", async () => {
     vi.spyOn(api, "extraTraining").mockResolvedValue({ coinsToday: 3, dailyCoinCap: 10, exercises: [] } as unknown as ExtraTrainingOverview);
@@ -149,6 +148,20 @@ describe("Kind-Einstellungen – Mindestlernzeit (B-5212)", () => {
     await screen.findByText(absatz("Heute geübt"));
     fireEvent.click(screen.getByRole("button", { name: "Auf Vorgabe zurück" }));
     await vi.waitFor(() => expect(setzen).toHaveBeenCalledWith(7, { dailyMinutes: null, penaltyCoins: null }));
+  });
+
+  // Rot, wenn die Münz-Obergrenze 1000 fehlt oder ein unveränderter Stand speicherbar bleibt.
+  it("sperrt „Speichern“ über 1000 Münzen und ohne Änderung", async () => {
+    vi.spyOn(api, "studyTime").mockResolvedValue(stand());
+    zeigeZeit();
+    const feld = await screen.findByLabelText("Malus je verpasstem Tag (Münzen)");
+    await vi.waitFor(() => expect((feld as HTMLInputElement).value).toBe("5"));
+    const knopf = screen.getByRole("button", { name: "Speichern" }) as HTMLButtonElement;
+    expect(knopf.disabled).toBe(true);
+    fireEvent.change(feld, { target: { value: "1001" } });
+    expect(knopf.disabled).toBe(true);
+    fireEvent.change(feld, { target: { value: "6" } });
+    expect(knopf.disabled).toBe(false);
   });
 
   // Rot, wenn die Obergrenze 600 nicht geprüft wird und der Server erst mit 400 antwortet.

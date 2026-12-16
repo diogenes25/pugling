@@ -1140,13 +1140,13 @@ export const api = {
     return httpPaged<Objective>(`${V1}/student/me/objectives${qs ? `?${qs}` : ""}`);
   },
 
-  // Die eigene Notenstufe je Vokabel-Fach (B-742/B-743). Der erste Abruf des Tages bewertet neu (träge, kein Planer).
   /** B-5212: heutige Übungszeit gegen die Mindestzeit (nur Kind). */
   myStudyTime: () => http<StudyTimeResponse>(`${V1}/student/me/study-time`),
   /** B-5212: Mindestzeit und Malus eines Kindes lesen/setzen (Vater); PUT ersetzt beide Werte als Ganzes, null = Vorgabe. */
   studyTime: (childId: number) => http<StudyTimeResponse>(`${V1}/supervisor/children/${childId}/study-time`),
   setStudyTime: (childId: number, dto: SetStudyTimeDto) =>
     http<StudyTimeResponse>(`${V1}/supervisor/children/${childId}/study-time`, "PUT", dto),
+  // Die eigene Notenstufe je Vokabel-Fach (B-742/B-743). Der erste Abruf des Tages bewertet neu (träge, kein Planer).
   mySubjectLevels: () => http<SubjectLevel[]>(`${V1}/student/me/subject-levels`),
   // Dieselben Zahlen für den Vater, je Kind (nie mehrere Kinder nebeneinander, B-682 Entscheidung 6).
   childSubjectLevels: (childId: number) => http<SubjectLevel[]>(`${V1}/supervisor/children/${childId}/subject-levels`),
