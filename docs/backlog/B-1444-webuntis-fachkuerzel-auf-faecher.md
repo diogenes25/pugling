@@ -252,3 +252,4 @@ Kein L: keine Migration, kein Vertrag, kein Frontend.
   1 Zeile). Die freien Beschriftungen `TextbookSeries.SubjectName` („Mathe“, 2 Reihen) bleiben. Die schon importierten
   drei Mathematik-Hausaufgaben hängen weiter an keinem Fach (der Import ordnet beim Anlegen zu, nicht nachträglich);
   AK 3 belegt erst der nächste Import.
+- **2026-12-16** — Vater gibt den Datenlauf frei; er läuft über `scripts/datenlauf-2026-12-16.ps1` (Sicherung, Vorprüfung, PIN einmal), vom Vater am Heimnetz-Server auszuführen. `wartet_auf` bleibt, bis der Lauf bestätigt ist.

@@ -230,3 +230,4 @@ fünf Aufrufer und zwei Leser für Dosis und Planer hat, die je einzeln entschie
   der echten DB ist der Datenlauf angekommen – die Übungen 142–145 (Kapitel III) tragen in 50 von 50 Aufgaben einen
   Rechenweg; Friedrichs Pos. 211 zeigt „0 von 13 eingeprägt“ (Einführungskarten stehen an), der Abschlusstest (Stufe 2,
   4 Aufgaben) lief ohne Rechenweg und bestand. Eine Einführungskarte selbst habe ich nicht im Browser geöffnet. Kein Fund.
+- **2026-12-16** — Vater gibt den Datenlauf frei; er läuft über `scripts/datenlauf-2026-12-16.ps1` (Sicherung, Vorprüfung, PIN einmal), vom Vater am Heimnetz-Server auszuführen. `wartet_auf` bleibt, bis der Lauf bestätigt ist.

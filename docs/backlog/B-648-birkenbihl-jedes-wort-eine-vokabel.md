@@ -191,3 +191,4 @@ Aussage („jedes Wort hat eine Vokabel“) und werden zusammen abgenommen.
   weg. Offen nur AK 6 (Übung #3 vollständig verknüpfen, Datenlauf an der Kopie und dann an der echten DB) – das ist Datenarbeit mit
   Freigabe des Vaters. Nebenbefund ohne Zählung: ist die Grundform im Bestand „unbestimmt“, bekommt eine Pluralform Verb-Angaben
   (`spiders`) – Datenfrage, gehört zu B-1220.
+- **2026-12-16** — Vater: Nachtlauf bereitet AK 6 vor (Zählung an einer Kopie der echten DB, Vorlage für die Freigabe); der echte Lauf braucht danach erneut seine Freigabe.

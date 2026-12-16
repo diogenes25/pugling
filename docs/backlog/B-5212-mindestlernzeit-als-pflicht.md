@@ -1,0 +1,96 @@
+---
+tags: [typ/story, status/geschaetzt, bereich/tagesplaner]
+aliases: [Mindestlernzeit, halbe Stunde Pflicht]
+status: geschaetzt
+prio: P1
+art: Wunsch
+groesse: M
+wo: "backend"
+migration: ja
+vertragsbruch: nein
+quelle: "Sitzung 2026-12-16 (Vater, Handy-Test als Testjunge)"
+unverifiziert: false
+grund: ""
+ersetzt_durch: []
+---
+
+# B-5212 · Mindestlernzeit als tägliche Pflicht (Standard 30 Minuten)
+
+## User Story
+
+Als Vater möchte ich, dass jedes Kind täglich mindestens eine halbe Stunde in Pugling lernt, damit das Handy-Spielen nicht
+mehr an der Schule vorbeigeht. Verpasst es die Zeit, kostet das Münzen wie ein verpasstes Tagesziel.
+
+## Ist-Stand am Code
+
+- Der Planer begrenzt nur Stückzahlen: `PlannerLimits(TasksMin, TasksMax, WordsMin, WordsMax)` in
+  `Services/Supervisor/DailyPlanRules.cs:60`. Eine Zeit-Untergrenze gibt es nicht.
+- Aktive Übungszeit wird schon gemessen: `PositionPracticeController.Heartbeat` addiert `ActiveSeconds` je `PracticeSession`,
+  gedeckelt auf 120 s je Heartbeat (`PositionPracticeController.cs:32`, `:365`).
+- Das Turmspiel zählt seine Spielzeit getrennt (`TowerGameService.PlayedSecondsAsync`/`LimitSecondsAsync`); das ist eine Obergrenze.
+- `PlannerMode` steht je Kind standardmäßig auf `Off` (`Models/AdminEntities.cs:136`). Ohne `Enforced` gibt es weder Pflicht noch Malus.
+- Abgerechnet wird lazy beim Login (`PositionProgressService.SettleClosedPeriodsAsync`), es gibt keinen Scheduler.
+
+## Die echte Lücke
+
+Die Pflicht kennt Aufgaben, aber keine Zeit. Ein Kind kann die Tagesziele mit wenigen Minuten erfüllen und danach
+drei Stunden spielen. Es gibt weder Zeitkonto je Tag noch einen Malus dafür.
+
+## Entscheidungen (Vater, 2026-12-16)
+
+1. **Was zählt:** nur aktive Übungszeit in Pugling aus den Heartbeats, ohne Turmspiel, ohne Erklärtexte und Hausaufgaben-Foto.
+   *Begründung:* messbar mit dem, was der Server schon clampt, und schwer zu umgehen. *Kosten:* Lesen von Stoffnotizen zählt nicht.
+2. **Höhe:** 30 Minuten an allen 7 Tagen, je Kind einstellbar. *Begründung:* „jeden Tag", auch Wochenende und Ferien.
+   *Kosten:* ein neues Feld je Kind (Migration), keine Wochentags-Tabelle.
+3. **Folge einer verpassten Zeit:** Münz-Malus wie bei Tagesplan-Pflichten, abgerechnet lazy beim Login über den bestehenden Weg;
+   Betrag je Kind einstellbar. *Begründung:* das Kernprinzip „verpasst kostet Münzen". *Kosten:* neuer Buchungsgrund im Ledger,
+   Schuld erlaubt wie beim bestehenden Malus.
+4. **Turmspiel bleibt immer frei,** keine Sperre bis zur erfüllten Zeit. *Begründung:* „Das Turmspiel muss immer funktionieren"
+   ([B-5216](B-5216-turmspiel-immer-spielbar.md)). *Kosten:* Allein der Malus hält das Kind an der Pflicht.
+5. **Freies Üben zählt mit** ([B-5215](B-5215-jederzeit-ein-fach-ueben.md)): jede aktive Übungszeit in Pugling.
+
+## Zurückgestellt
+
+- Zeitzählung offline: hängt an [B-5210](B-5210-turmspiel-offline-pakete-und-sync.md) (Heartbeats im Ausgangskorb).
+
+## Akzeptanzkriterien
+
+1. Pro Kind gibt es eine Mindestlernzeit je Tag (Standard 30 Min, per Supervisor-API einstellbar, 0 = aus).
+2. Die Tageszeit ist die Summe von `ActiveSeconds` aller Übungs-Sitzungen des Lerntags (`LearningDay`); Turmzeit zählt nicht.
+3. Das Kind sieht die Restzeit des Tages in Aufgabenliste und Startseite.
+4. Ein Lerntag unter der Mindestzeit bucht beim nächsten Login einen Münz-Malus, idempotent je Kind und Tag.
+5. Die Buchung bumpt `child.ConcurrencyStamp` (Wallet-Invariante).
+6. Ein Integrationstest je Fall: Zeit erfüllt, Zeit verpasst, Turmzeit zählt nicht, zweite Abrechnung bucht nichts.
+
+## Schätzung
+
+**Größe M** (2–3 Arbeitstage): Backend allein, dazu eine Zeile Restzeit im Frontend.
+
+- **Migration ja:** zwei Felder am `Child` (`DailyStudyMinutes`, `StudyTimePenaltyCoins`, Muster `HomeworkPenaltyCoins`) und eine
+  Tabelle `StudyTimePenalty` mit Unique-Schlüssel `(ChildId, Day)` als Idempotenz, wie `HomeworkPenalty`. Schema-Tore G1–G9 brauchen
+  je eine bewusste Zeile; Bestandszeilen bekommen den Standard per `UPDATE` in der Migration, kein DB-Default (G9).
+- **Vertragsbruch nein:** neue Felder und ein neuer Lesewert (Tageszeit/Restzeit), alles additiv.
+
+**Angriffsplan (Backend zuerst):**
+1. Felder, Migration und `StudyTimePenalty`; Supervisor-API zum Einstellen (PATCH-Semantik, `ClearDailyStudyMinutes` falls null „aus" heißt).
+2. `StudyTimeService`: Summe `ActiveSeconds` über die Übungs-Sitzungen des Lerntags; Abrechnung an denselben Nahtstellen wie
+   `SettleClosedPeriodsAsync` (Login `AuthController.cs:90`, `MeController.cs:509`, `PlannerCutoffService.cs:51`).
+3. Buchung als `PointKind.GoalPenalty`, `ConcurrencyStamp` bumpen, `DbUpdateException` wie `HomeworkService.SettleAsync` abfangen.
+4. Restzeit in der Warteschlangen-Antwort und auf der Startseite.
+
+**Risiken:**
+- Es ist nicht belegt, welche Sitzungsarten `ActiveSeconds` tragen (Üben je Position ja; Mischrunde, Extra-Training, Aufwärmen
+  nicht geprüft). Zählen sie nicht, verlieren Kinder Zeit, die sie gelernt haben. **Erster Schritt: je Sitzungsart prüfen.**
+- Der Heartbeat kommt nur vom Frontend; ein Handy im Hintergrund schickt keinen. Gewollt (nur aktive Zeit), muss aber getestet sein.
+- Rückwirkung: der erste Login nach Einführung darf nicht Tage davor abrechnen (Stichtag wie `DutySinceActivatedAt`).
+- Malus allein hält die Kinder an der Pflicht (Turm bleibt frei, Entscheidung 4).
+
+**Testweg:** Integrationstests in `Pugling.Api.Tests` je Fall (erfüllt, verpasst, Turmzeit zählt nicht, zweite Abrechnung bucht
+nichts, Stichtag), Mutantenprobe auf Summe und Idempotenzschlüssel; danach `/smoke-test` für Login → Abrechnung. Migration vor dem
+Heimnetz-Start an einer DB-Kopie proben.
+
+## Verlauf
+
+- **2026-12-16** — angelegt (Quelle: Handy-Test, Vater).
+- **2026-12-16** — gegrillt (Entscheidungen 1–5).
+- **2026-12-16** — geschätzt (M).

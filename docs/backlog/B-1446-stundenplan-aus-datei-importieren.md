@@ -8,7 +8,7 @@ wo: beides
 quelle: docs/plan-stundenplan-tagesvorbereitung.md (Chat 2026-12-03, Schritt 1 N2)
 grund: ""
 ersetzt_durch: []
-wartet_auf: "Mensch: Beispieldatei aus dem echten WebUntis-Export gegen den Parser halten (Fachnamen im SUMMARY); Klick-Rollengang Vater-Web (Knopf Aus Datei übernehmen)"
+wartet_auf: "Mensch: Klick-Rollengang Vater-Web (Knopf Aus Datei übernehmen)"
 ---
 
 # B-1446 · Stundenplan aus Datei importieren
@@ -66,3 +66,4 @@ Ein zweiter Eingangsweg in dieselben Einträge, der eine Datei liest – welches
 - **2026-12-14** — Nachtlauf C: Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Entscheidungen 2–5. Gebaut: `IcsTimetableParser`, `SchoolTimetableService.ImportFileAsync` (gemeinsamer Schreibweg `ApplyAsync`), `POST …/timetable/file-import`, Client-Methode, Vater-Web-Knopf. Tests: 4 Backend (Parser, Ersetzungsregel, unlesbare Datei mit Zeile 7, fremdes Kind 404) + 2 Frontend. Ratsche `EndpointCoverageGuard.FullRunTouchedActions` 362 → 363 (eine neue Route, vorhergesagt, ohne Zählung). Keine Migration. Stufe `in-arbeit`: Beispieldatei des echten Exports und Klick-Rollengang stehen aus.
 - **2026-12-14** — Review (`pugling-reviewer`, `frontend-reviewer`): behoben `[RequestSizeLimit]` am Endpunkt, `RRULE;BYDAY` einer Wochenregel (Parser-Test), Client-Größenbremse 500 KB (Test). Rote Probe der Quellbedingung (`t.Source == source` → WebUntis): 1 von 4 fällt (erwartet ≥1). Offen, nicht gebaut: `TZID` fremder Zone wird nicht umgerechnet (dokumentiert); Hinweistexte der zwei Import-Knöpfe stehen nebeneinander.
 - **2026-12-14** — Nachtlauf 2/C: Restpunkt Hinweistexte behoben: jeder Import-Knopf steht mit seinem Hinweis in einer eigenen Spalte (`ChildCarePanels.tsx`); `aria-describedby` und Ids unverändert, `stundenplanImport.test.tsx` 9/9 grün. Layout nicht im Browser gesehen. Bleibt `in-arbeit`: echte Beispieldatei und Klick-Rollengang stehen aus (Mensch).
+- **2026-12-16** — Vater: WebUntis bietet bei ihnen keinen iCal-Export, eine echte Beispieldatei gibt es nicht. Der Parser bleibt gegen RFC 5545 belegt, nicht gegen einen echten Export; Wert der Story fraglich, solange B-1445 (WebUntis lesen) trägt. Entscheidung über Abnahme oder Verwerfen steht beim Vater.

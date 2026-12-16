@@ -57,3 +57,4 @@ DB (Anker: der Datenteil von E6). `migration: nein`, `vertragsbruch: nein`, `wo:
 - **2026-11-29** — aus B-647 abgetrennt (Nachtlauf C): der Code-Teil ist dort gebaut, dieser Teil braucht die
   Stichprobe des Vaters und läuft nicht unbeaufsichtigt. Stufe `geschaetzt` mit den Entscheidungen von B-647;
   `wartet_auf` die Stichprobe.
+- **2026-12-16** — Vater: Nachtlauf füllt die Grammatik-Spalten der TSVs (Angriffsplan 1) und probt an der Kopie (Plan 2–3); die Stichprobe je Buch und der Lauf gegen die echte DB bleiben beim Vater.
