@@ -36,4 +36,4 @@ Abschlusstest und Leitner nicht eigens gegangen (außerhalb der Zeit, Umfeld von
 ## Offenes
 
 - E2E-Spec grün fahren (`PUGLING_E2E_API_PORT=… PUGLING_E2E_WEB_PORT=…`, ruhige Maschine); Vaterprobe nach Heimnetz-Neustart; Datenlauf.
-- B-3700 (Idee). `tsc -b` im Worktree gegen die Junction ist langsam/unzuverlässig (Hinweis der Spur B).
+- B-3700 (Idee). `tsc -b` im Worktree (Junction auf node_modules) lief durch: 0 Fehler, dauert aber über 5 Minuten.
