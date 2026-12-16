@@ -781,7 +781,9 @@ Response — `HTTP 200`:
         "subjectName": "Doku-Fach",
         "imprintedCount": 0,
         "build": null,
-        "taskReason": null
+        "taskReason": null,
+        "levelsRequired": 0,
+        "levelsPassed": 0
       }
     ],
     "rewardsUnlocked": true
