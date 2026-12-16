@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { StatusBanner } from "../components/StatusBanner";
+import { ListenAusfall } from "../components/ListenAusfall";
 import { Pflicht } from "../components/Pflicht";
 import { FieldLabel } from "../components/InfoHint";
 import { api } from "../lib/api";
@@ -105,6 +106,7 @@ export function ClassTestManager({ childId }: { childId: number }) {
       <section>
         <h3 className="h-section">Neue Klassenarbeit</h3>
         <form className="form-grid" onSubmit={create} style={{ alignItems: "end" }}>
+          <ListenAusfall was="Die Fächer" fehler={subjects.error} laedt={subjects.loading} onRetry={subjects.reload} style={{ gridColumn: "1 / -1" }} />
           <div className="field" style={{ minWidth: 200 }}><label htmlFor="ct-title">Titel <Pflicht /></label>
             <input id="ct-title" value={form.title} onChange={(e) => up("title", e.target.value)} placeholder="Vokabeltest Unité 3" /></div>
           <div className="field" style={{ minWidth: 160 }}><label htmlFor="ct-topic">Thema (optional)</label>

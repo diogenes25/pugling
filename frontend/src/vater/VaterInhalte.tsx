@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useAsync } from "../lib/useAsync";
+import { ListenAusfall } from "../components/ListenAusfall";
 import type { Paged, ExerciseSummary, SubjectResponse } from "../lib/types";
 
 /**
@@ -41,6 +42,9 @@ export function VaterInhalte() {
       </p>
 
       <section className="card">
+        {/* Zwei Zahlen, ein Kasten: scheitert eine, bliebe sonst „…“ ohne Grund stehen (B-1800). */}
+        <ListenAusfall was="Die Zahlen der Werkstatt" fehler={mine.error ?? subjects.error} laedt={mine.loading || subjects.loading}
+          onRetry={() => { if (mine.error) mine.reload(); if (subjects.error) subjects.reload(); }} />
         <div className="row" style={{ gap: 18, flexWrap: "wrap" }}>
           <span><strong>{mine.data?.total ?? "…"}</strong> <span className="muted">eigene Übungen</span></span>
           <span><strong>{subjects.data?.length ?? "…"}</strong> <span className="muted">Fächer im Katalog</span></span>

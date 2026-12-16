@@ -43,8 +43,8 @@ const ARCADE_ABSICHTLICH_STILL = new Set<string>([
   "./sohn/MyObjectives.tsx: objectives",
 ]);
 
-/** B-1800: Stand der stummen Abfragen im Vater-Web (Ratsche, sinkt nur). Gemessen 2026-12-14 nach Teil 1: 43 → 40. */
-const STUMME_ABFRAGEN_STAND = 40;
+/** B-1800: Stand der stummen Abfragen im Vater-Web (Ratsche, sinkt nur). Gemessen 2026-12-14 nach Teil 1: 43 → 40; Teil 2, Paket 1 (2026-12-16): 40 → 27. */
+const STUMME_ABFRAGEN_STAND = 27;
 
 function stummeAbfragen(quellen: [string, string][]): string[] {
   return quellen.flatMap(([datei, text]) =>

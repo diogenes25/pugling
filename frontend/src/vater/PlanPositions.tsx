@@ -928,6 +928,7 @@ function AddPosition({ planId, onAdded, vorbereitung }: { planId: number; onAdde
     <>
     <form className="card" onSubmit={add} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
       {/* Umfangreiche Filterleiste statt flachem Pulldown: Fach/Reihe/Unit/Klasse/Schulart/Typ/Art/Freitext. */}
+      <ListenAusfall was="Die Fächer" fehler={subjects.error} laedt={subjects.loading} onRetry={subjects.reload} />
       <ExerciseFilterBar value={filter} onChange={setFilter} subjects={subjects.data ?? []} />
 
       <div className="field">

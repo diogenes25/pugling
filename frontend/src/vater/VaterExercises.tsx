@@ -160,6 +160,9 @@ export function VaterExercises() {
     <section className="card">
       <h3 style={{ marginTop: 0 }}>Suchen</h3>
       <ListenAusfall was="Die Fächer" fehler={subjects.error} laedt={subjects.loading} onRetry={subjects.reload} />
+      {/* Reihen und Units: ein Kasten, der erste gescheiterte Abruf steht für beide (B-1800). */}
+      <ListenAusfall was="Die Reihen und Units" fehler={series.error ?? units.error} laedt={series.loading || units.loading}
+        onRetry={() => { if (series.error) series.reload(); if (units.error) units.reload(); }} schluessel={`${subjectId}|${seriesId}`} />
       <div className="form-grid">
         <div className="field">
           <label htmlFor="ex-subject">Fach</label>
