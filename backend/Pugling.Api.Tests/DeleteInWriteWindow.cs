@@ -20,6 +20,18 @@ public sealed class DeleteInWriteWindow(Func<DbCommand, bool> checkSeen, Func<Ta
 {
     private bool _sawCheck;
 
+    /// <summary>
+    /// What opened the window, for a failure message (B-1852): the command that counted as the check and the one that fired
+    /// the delete. A case that answers 404 because the delete ran too early names the wrong trigger here.
+    /// </summary>
+    public string Trace { get; private set; } = "window never saw the check";
+
+    private static string Short(string text)
+    {
+        var flat = text.ReplaceLineEndings(" ");
+        return flat[..Math.Min(flat.Length, 120)];
+    }
+
     public bool Armed { get; set; }
 
     /// <summary>Fire at the next command of any kind, not only one that writes or runs inside a transaction.</summary>
@@ -28,8 +40,9 @@ public sealed class DeleteInWriteWindow(Func<DbCommand, bool> checkSeen, Func<Ta
     /// <summary>The delete once it started; <c>null</c> means the window never opened and the case proves nothing.</summary>
     public Task<HttpResponseMessage>? Deleting { get; private set; }
 
-    private async Task FireAsync()
+    private async Task FireAsync(string trigger)
     {
+        Trace += $" | fired by: {trigger} (thread {Environment.CurrentManagedThreadId})";
         Deleting = Task.Run(delete, CancellationToken.None);
         await Task.WhenAny(Deleting, Task.Delay(TimeSpan.FromSeconds(3), CancellationToken.None));
     }
@@ -45,10 +58,14 @@ public sealed class DeleteInWriteWindow(Func<DbCommand, bool> checkSeen, Func<Ta
         if (!Armed || Deleting is not null) return;
         if (_sawCheck)
         {
-            if (FireOnAnyCommand || command.Transaction is not null || IsWrite(command)) await FireAsync();
+            if (FireOnAnyCommand || command.Transaction is not null || IsWrite(command))
+                await FireAsync($"{Short(command.CommandText)} [tx={command.Transaction is not null}]");
         }
         else if (checkSeen(command))
+        {
             _sawCheck = true;
+            Trace = $"check: {Short(command.CommandText)} [tx={command.Transaction is not null}]";
+        }
     }
 
     public override async ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(DbCommand command,
@@ -75,7 +92,7 @@ public sealed class DeleteInWriteWindow(Func<DbCommand, bool> checkSeen, Func<Ta
     async ValueTask<InterceptionResult<DbTransaction>> IDbTransactionInterceptor.TransactionStartingAsync(DbConnection connection,
         TransactionStartingEventData eventData, InterceptionResult<DbTransaction> result, CancellationToken cancellationToken)
     {
-        if (Armed && Deleting is null && _sawCheck) await FireAsync();
+        if (Armed && Deleting is null && _sawCheck) await FireAsync("transaction starting");
         return result;
     }
 }

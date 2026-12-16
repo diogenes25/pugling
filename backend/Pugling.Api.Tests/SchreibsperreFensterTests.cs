@@ -39,12 +39,17 @@ public class SchreibsperreFensterTests(PuglingWebAppFactory factory) : IClassFix
         window.Armed = true;
         var written = await write(client);
         Assert.True(window.Deleting is not null, "the delete must have started inside the writer's request");
-        return (written, await window.Deleting!);
+        var deleted = await window.Deleting!;
+        LastTrace = window.Trace;
+        return (written, deleted);
     }
 
-    private static async Task AssertPairAsync(HttpResponseMessage written, HttpStatusCode expected, HttpResponseMessage deleted)
+    private string LastTrace = "";
+
+    private async Task AssertPairAsync(HttpResponseMessage written, HttpStatusCode expected, HttpResponseMessage deleted)
     {
-        Assert.True(written.StatusCode == expected, $"write {written.StatusCode}: {await written.Content.ReadAsStringAsync()}");
+        Assert.True(written.StatusCode == expected,
+            $"write {written.StatusCode}: {await written.Content.ReadAsStringAsync()} - window: {LastTrace}");
         Assert.True(deleted.StatusCode == HttpStatusCode.NoContent, $"delete {deleted.StatusCode}: {await deleted.Content.ReadAsStringAsync()}");
     }
 
