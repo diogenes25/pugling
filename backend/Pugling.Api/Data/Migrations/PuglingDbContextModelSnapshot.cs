@@ -4281,7 +4281,7 @@ namespace Pugling.Api.Data.Migrations
                     b.Property<DateTime>("LastBeatAt")
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("PlanPositionId")
+                    b.Property<int?>("PlanPositionId")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("PlayedSeconds")
@@ -6291,8 +6291,7 @@ namespace Pugling.Api.Data.Migrations
                     b.HasOne("Pugling.Api.Models.PlanPosition", "PlanPosition")
                         .WithMany()
                         .HasForeignKey("PlanPositionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("Child");
 

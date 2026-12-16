@@ -178,7 +178,11 @@ public class TowerGameRun
     public int Id { get; set; }
     public int ChildId { get; set; }
     public Child? Child { get; set; }
-    public int PlanPositionId { get; set; }
+    /// <summary>
+    /// The position the run plays; <c>null</c> for a free run (B-5216): its words come from the child's own learning state,
+    /// frozen in <see cref="Items"/>, and it counts toward no position's levels.
+    /// </summary>
+    public int? PlanPositionId { get; set; }
     public PlanPosition? PlanPosition { get; set; }
     /// <summary>Learning day the run was started on - the day its play time counts against.</summary>
     public DateOnly Day { get; set; }

@@ -40,6 +40,12 @@ public partial class TowerGameService(PuglingDbContext db, IDataProtectionProvid
     /// <summary>A run needs at least as many words as towers on the field, or there is nothing to tell apart.</summary>
     public const int MinWords = TowerSlots;
     /// <summary>
+    /// The position id a client sends to start a free run (B-5216): no plan position, the words come from the child's own
+    /// learning state. No real position has a negative id, so the same start call serves both. It is not 0 because the game
+    /// reads 0 as "nothing chosen yet" and would then pick the free run before the child's first real position.
+    /// </summary>
+    public const int FreePlayPositionId = -1;
+    /// <summary>
     /// Upper bound of the tower places a map may have (B-1159). The game names a tower by its place among the map's
     /// spots, and a map decides how many it has (the largest has six) - <see cref="TowerSlots"/> is not that number.
     /// </summary>
@@ -102,8 +108,13 @@ public partial class TowerGameService(PuglingDbContext db, IDataProtectionProvid
         var ids = listed.Select(r => r.Id).ToList();
         var positions = await db.PlanPositions.AsNoTracking().Where(p => ids.Contains(p.Id)).ToDictionaryAsync(p => p.Id, ct);
         var levels = await TowerLevelCredit.ProgressOnManyAsync(db, [.. positions.Values], today, ct);
-        return new TowerGameOverview([.. listed.Select(r => new TowerGamePosition(r.Id, r.PlanTitle, r.SubjectName, r.ExerciseTitle,
-            r.Words, levels[r.Id].Required, levels[r.Id].Passed))],
+        List<TowerGamePosition> entries = [.. listed.Select(r => new TowerGamePosition(r.Id, r.PlanTitle, r.SubjectName, r.ExerciseTitle,
+            r.Words, levels[r.Id].Required, levels[r.Id].Passed))];
+        // B-5216: the game is never empty - a child whose plans ended (or hold too few words) can still play its own weak words.
+        var free = await FreeWordsAsync(childId, ct);
+        if (free.Count >= MinWords) entries.Add(new TowerGamePosition(FreePlayPositionId, "Freies Spiel", null, "Deine schwächsten Wörter",
+            free.Count, Free: true));
+        return new TowerGameOverview(entries,
             await PlayedSecondsAsync(childId, today, ct), await LimitSecondsAsync(childId, ct),
             await CoinsTodayAsync(childId, today, ct), opts.DailyCoinCap, await ProgressAsync(childId, today, ct));
     }
@@ -112,8 +123,10 @@ public partial class TowerGameService(PuglingDbContext db, IDataProtectionProvid
     /// The position's duty in passed levels for the current period (B-4701): what the game shows next to the position and after
     /// a level. 0/0 when the position is gone or levels do not count for it.
     /// </summary>
-    private async Task<(int Required, int Passed)> LevelsAsync(int planPositionId, DateOnly today, CancellationToken ct)
+    private async Task<(int Required, int Passed)> LevelsAsync(int? planPositionId, DateOnly today, CancellationToken ct)
     {
+        // A free run (B-5216) counts toward no position's levels.
+        if (planPositionId is null) return (0, 0);
         var pos = await db.PlanPositions.AsNoTracking().FirstOrDefaultAsync(p => p.Id == planPositionId, ct);
         return pos is null ? (0, 0) : await TowerLevelCredit.ProgressOnAsync(db, pos, today, ct);
     }
@@ -294,8 +307,9 @@ public partial class TowerGameService(PuglingDbContext db, IDataProtectionProvid
     /// </summary>
     public async Task<Outcome<TowerRunResponse>> StartAsync(int childId, int planPositionId, CancellationToken ct)
     {
-        if (!await PlayableAsync(childId, planPositionId, ct)) return NoPosition<TowerRunResponse>();
-        var words = await WordsAsync(planPositionId, ct);
+        var free = planPositionId == FreePlayPositionId;
+        if (!free && !await PlayableAsync(childId, planPositionId, ct)) return NoPosition<TowerRunResponse>();
+        var words = free ? await FreeWordsAsync(childId, ct) : await WordsAsync(planPositionId, ct);
         if (words.Count < MinWords) return NoPosition<TowerRunResponse>();
 
         var today = learningDay.Today;
@@ -309,10 +323,12 @@ public partial class TowerGameService(PuglingDbContext db, IDataProtectionProvid
             .Where(p => p.ChildId == childId && itemIds.Contains(p.ItemId))
             .ToDictionaryAsync(p => p.ItemId, p => p.Box, ct);
 
+        // A free run's words are already the weakest first (FreeWordsAsync): the choice stays deterministic, only the order of
+        // the towers on the field is shuffled.
         var towerOrder = words
             .OrderBy(w => boxes.ContainsKey(w.ItemId) ? 0 : 1)
             .ThenBy(w => boxes.GetValueOrDefault(w.ItemId))
-            .ThenBy(_ => Random.Shared.Next())
+            .ThenBy(w => free ? w.ItemId : Random.Shared.Next())
             .Take(MaxTowers)
             .OrderBy(_ => Random.Shared.Next())
             .ToList();
@@ -322,7 +338,7 @@ public partial class TowerGameService(PuglingDbContext db, IDataProtectionProvid
         var run = new TowerGameRun
         {
             ChildId = childId,
-            PlanPositionId = planPositionId,
+            PlanPositionId = free ? null : planPositionId,
             Day = today,
             StartedAt = now,
             LastBeatAt = now,
@@ -336,7 +352,7 @@ public partial class TowerGameService(PuglingDbContext db, IDataProtectionProvid
         db.TowerGameRuns.Add(run);
         await db.SaveChangesAsync(ct);
 
-        return new TowerRunResponse(run.Id, planPositionId, Math.Min(Goal, towerOrder.Count), TowerSlots,
+        return new TowerRunResponse(run.Id, free ? FreePlayPositionId : planPositionId, Math.Min(Goal, towerOrder.Count), TowerSlots,
             [.. towerOrder.Select(w => new TowerTarget(Seal(childId, run.Id, w.ItemId, 'T'), w.Meaning,
                 WordValue(boxes.TryGetValue(w.ItemId, out var box) ? box : null)))],
             [.. tokenOrder.Select(w => new TowerToken(Seal(childId, run.Id, w.ItemId, 'K'), w.Foreign,
@@ -367,7 +383,7 @@ public partial class TowerGameService(PuglingDbContext db, IDataProtectionProvid
             return Outcome<TowerAssignResult>.Fail(ApiErrors.TowerGameRunClosed, "This level is over.");
         if (!await PlayableAsync(childId, run.PlanPositionId, ct)) return Outcome<TowerAssignResult>.NotFound;
 
-        var words = await WordsAsync(run.PlanPositionId, ct);
+        var words = await RunWordsAsync(run, ct);
         var tower = words.FirstOrDefault(w => w.ItemId == towerItem);
         var token = words.FirstOrDefault(w => w.ItemId == tokenItem);
         var runItem = run.Items.FirstOrDefault(i => i.ExerciseItemId == towerItem);
@@ -462,8 +478,13 @@ public partial class TowerGameService(PuglingDbContext db, IDataProtectionProvid
         await LeaveOpenRoundsAsync(run, now, ct);
         run.Won = solved >= goal;
         // A teacher's assignment position is point-free (B-1761, B-5209): the level still counts as play, but pays no coins.
-        var pointFree = await db.AssignmentPositions.AsNoTracking().AnyAsync(a => a.PlanPositionId == run.PlanPositionId, ct);
-        run.CoinsAwarded = run.Won && !pointFree ? Math.Clamp(opts.DailyCoinCap - coinsBefore, 0, opts.CoinsPerWin) : 0;
+        var pointFree = run.PlanPositionId is not null
+            && await db.AssignmentPositions.AsNoTracking().AnyAsync(a => a.PlanPositionId == run.PlanPositionId, ct);
+        // A free run (B-5216) pays half the coins of a level (rounded down; 0 where a level pays 1): it never counts toward a duty, so
+        // the practice in a plan stays worth more. Trophies and path gems are not halved - they follow the learned words. Its
+        // words never come from a teacher's assignment, so no point-free check is needed there.
+        var perWin = run.PlanPositionId is null ? opts.CoinsPerWin / 2 : opts.CoinsPerWin;
+        run.CoinsAwarded = run.Won && !pointFree ? Math.Clamp(opts.DailyCoinCap - coinsBefore, 0, perWin) : 0;
         run.Wave = AcceptedWave(reportedWave, run.PlayedSeconds, opts.MinSecondsPerWave);
         run.Trophies = RunTrophies(run.Items.Where(i => i.SolvedAt is not null).Select(i => i.Value), run.Wave);
         var trophies = trophiesBefore + run.Trophies;
@@ -532,7 +553,7 @@ public partial class TowerGameService(PuglingDbContext db, IDataProtectionProvid
     }
 
     private static Outcome<T> NoPosition<T>() where T : class =>
-        Outcome<T>.Fail(ApiErrors.NotFound, "No playable vocabulary position with at least five words.");
+        Outcome<T>.Fail(ApiErrors.NotFound, "No playable vocabulary position with at least five words, and not enough learned words for a free run.");
 
     private async Task<bool> TimeUpAsync(int childId, CancellationToken ct) =>
         await PlayedSecondsAsync(childId, learningDay.Today, ct)
@@ -556,8 +577,10 @@ public partial class TowerGameService(PuglingDbContext db, IDataProtectionProvid
             && e.CreatedAt >= from && e.CreatedAt < to).SumAsync(e => e.Amount, ct);
     }
 
-    private async Task<bool> PlayableAsync(int childId, int planPositionId, CancellationToken ct)
+    private async Task<bool> PlayableAsync(int childId, int? planPositionId, CancellationToken ct)
     {
+        // A free run (B-5216) has no plan to be active: its words were frozen on the run from the child's own learning state.
+        if (planPositionId is null) return true;
         var today = learningDay.Today;
         return await db.PlanPositions.AsNoTracking().AnyAsync(p => p.Id == planPositionId
             && p.StudyPlan!.ChildId == childId && p.StudyPlan.Active
@@ -574,6 +597,56 @@ public partial class TowerGameService(PuglingDbContext db, IDataProtectionProvid
                 (i, v) => new Word(i.Id, i.ExerciseId, v.Id, v.Word, v.Translation, v.SourceLanguage))
             .ToListAsync(ct);
         return [.. rows.Where(w => !string.IsNullOrWhiteSpace(w.Foreign) && !string.IsNullOrWhiteSpace(w.Meaning))];
+    }
+
+    /// <summary>
+    /// The words a run plays: its position's exercise, or - for a free run - exactly the words frozen on the run. Frozen
+    /// words are the anti-cheat of a free run: a client can only assign what the server put on the run.
+    /// </summary>
+    private async Task<List<Word>> RunWordsAsync(TowerGameRun run, CancellationToken ct)
+    {
+        if (run.PlanPositionId is { } positionId) return await WordsAsync(positionId, ct);
+        var ids = run.Items.Select(i => i.ExerciseItemId).ToList();
+        var rows = await db.ExerciseItems.AsNoTracking()
+            .Where(i => ids.Contains(i.Id))
+            .Join(db.Vocabularies.AsNoTracking(), i => i.VocabularyId, v => v.Id,
+                (i, v) => new Word(i.Id, i.ExerciseId, v.Id, v.Word, v.Translation, v.SourceLanguage))
+            .ToListAsync(ct);
+        return [.. rows.Where(w => !string.IsNullOrWhiteSpace(w.Foreign) && !string.IsNullOrWhiteSpace(w.Meaning))];
+    }
+
+    /// <summary>
+    /// The words of a free run (B-5216): what the child already met, weakest box first, then the words of the unit it
+    /// currently learns, so a child who knows nothing yet still has a game. Words of a teacher's assignment stay out - those
+    /// positions are point-free (B-5209), and a free run pays coins. Ordered by (box, item id): the same state gives the same words.
+    /// </summary>
+    private async Task<List<Word>> FreeWordsAsync(int childId, CancellationToken ct)
+    {
+        var assigned = db.AssignmentPositions.AsNoTracking().Where(a => a.ChildId == childId)
+            .Select(a => a.PlanPosition!.ExerciseId);
+        var known = await (
+            from p in db.ItemProgress.AsNoTracking().Where(p => p.ChildId == childId)
+            join i in db.ExerciseItems.AsNoTracking() on p.ItemId equals i.Id
+            join v in db.Vocabularies.AsNoTracking() on i.VocabularyId equals v.Id
+            where v.Word.Trim() != "" && v.Translation.Trim() != "" && !assigned.Contains(i.ExerciseId)
+            orderby p.Box, p.ItemId
+            select new Word(i.Id, i.ExerciseId, v.Id, v.Word, v.Translation, v.SourceLanguage))
+            .Take(MaxTowers).ToListAsync(ct);
+        if (known.Count >= MinWords) return known;
+
+        var unitIds = await db.Textbooks.AsNoTracking().Where(t => t.ChildId == childId && t.CurrentUnitId != null)
+            .Select(t => t.CurrentUnitId!.Value).ToListAsync(ct);
+        if (unitIds.Count == 0) return known;
+        var taken = known.Select(w => w.ItemId).ToList();
+        var fill = await (
+            from i in db.ExerciseItems.AsNoTracking()
+            join v in db.Vocabularies.AsNoTracking() on i.VocabularyId equals v.Id
+            where unitIds.Contains(i.Exercise!.SeriesUnitId) && !taken.Contains(i.Id)
+                && v.Word.Trim() != "" && v.Translation.Trim() != "" && !assigned.Contains(i.ExerciseId)
+            orderby i.Id
+            select new Word(i.Id, i.ExerciseId, v.Id, v.Word, v.Translation, v.SourceLanguage))
+            .Take(MaxTowers - known.Count).ToListAsync(ct);
+        return [.. known, .. fill];
     }
 
     private string Seal(int childId, int runId, int itemId, char role)

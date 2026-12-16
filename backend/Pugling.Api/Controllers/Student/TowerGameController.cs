@@ -30,6 +30,7 @@ public class TowerGameController(TowerGameService game) : ControllerBase
     /// Starts a level from the position's words: towers (meanings) and tokens (words) with opaque ids and no mapping
     /// between them; the words are frozen on the run. <c>404</c> when the position is not a playable vocabulary position
     /// of the child with at least five words, <c>409 tower_game_time_limit</c> once today's minutes are used up.
+    /// Position <c>-1</c> starts the free run from the child's own weakest words (B-5216); <c>404</c> when it knows too few.
     /// </summary>
     [HttpPost("runs")]
     [ProducesResponseType(StatusCodes.Status200OK)]

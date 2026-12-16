@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/turmspiel]
+tags: [typ/story, status/in-arbeit, bereich/turmspiel]
 aliases: [Turm ohne Positionen, Turm-Fallback]
-status: geschaetzt
+status: in-arbeit
 prio: P1
 art: Defekt
 groesse: M
@@ -27,8 +27,11 @@ dass dabei Münzen und Vokabelwissen wachsen, ohne dass die Spielzeit die Puglin
   (`TowerGameService.cs:41`, `:100`). Ein Start ohne genug Wörter endet in `NoPosition` (`:299`).
 - Das Spiel hängt damit an Plan-Positionen, nicht am Wissen des Kindes. Der plan-übergreifende Lernstand (`ItemProgress`, je Kind und
   `ItemId`) bleibt ungenutzt.
-- Am 2026-12-16 ließ sich das Spiel beim Testjungen (Kind 4) nicht starten. Die genaue Ursache (Plan inaktiv, Zeitraum, zu kleine
-  Übung) ist **nicht belegt**; sie ist erster Schritt der Umsetzung.
+- **Ursache belegt (Kopie der Sicherung vom 2026-12-16, Kind 4):** die beiden aktiven Pläne des Testjungen (17 Englisch, 18
+  Französisch) endeten am 2026-12-14 und 2026-12-15; `OverviewAsync` verlangt `today <= EndDate` und listete darum nichts. Kein
+  Wortzahl-Fehler. Dasselbe trifft die echten Kinder, sobald ihre Pläne enden (Pläne 13–16 laufen bis 2026-12-20).
+- **Die „3 freiwilligen Sachen" waren die drei täglichen Turm-Missionen** (Mission 8, 12, 16: `TowerWordsCorrect`, `TowerBestWave`,
+  `TowerNewWordsCorrect`); Missionen haben keine Pflicht und zeigen darum „freiwillig". Sie waren unerfüllbar, solange das Spiel leer war.
 
 ## Die echte Lücke
 
@@ -81,7 +84,7 @@ der Lernstand lässt sich also ohne Position buchen, der Lauf braucht die Änder
 - **wo beides:** das Godot-Spiel zeigt den neuen Eintrag und startet über den neuen Endpunkt.
 
 **Angriffsplan (Backend zuerst):**
-1. Ursache beim Testjungen belegen (Plan, Zeitraum, Wortzahl), per Test festnageln.
+1. ~~Ursache beim Testjungen belegen~~ erledigt (siehe Ist-Stand: abgelaufene Pläne).
 2. Migration; `WordsAsync` für den Rückfall: schwächste Wörter aus `ItemProgress` (ohne Position), sonst Unit-Wörter aus
    `Textbook.CurrentUnit`; Auswahl deterministisch (kein `Random.Shared` für die Wortwahl, Reihenfolge der Türme darf zufällig bleiben).
 3. `EndAsync`: Münzen halb (`CoinsPerWin / 2`) in der Tageskappe, Lernstand buchen, Trophäen/Gems unberührt, Spielzeit **nicht** in
@@ -103,3 +106,15 @@ halbe Münzen, Tageskappe, Auftragswörter ausgeschlossen; rote Probe ohne Rück
 - **2026-12-16** — angelegt (Quelle: Handy-Test, Vater).
 - **2026-12-16** — gegrillt (Entscheidungen 1–5).
 - **2026-12-16** — geschätzt (M).
+- **2026-12-16** — gebaut (Backend): `TowerGameRun.PlanPositionId` nullable (Migration `TowerFreeRun`, an einer Kopie der heutigen Sicherung
+  geprobt: 57 Läufe, 1732 Lauf-Wörter, 56 Runden bleiben, FK-Prüfung leer). Freies Spiel startet mit Position **-1** (nicht 0: das Spiel liest 0
+  als „nichts gewählt" und würde das freie Spiel vor der ersten echten Position wählen); die Übersicht führt es als Eintrag `Free: true`, das
+  Godot-Spiel bleibt unverändert. Wörter: Lernstand schwächste zuerst (deterministisch nach Box, Item-Id), sonst aktuelle Unit; Auftragswörter
+  ausgeschlossen; halbe Münzen in der Tageskappe; kein Level-Credit, kein Strike-Schutz. `TowerFreeRunTests` 5/5, rote Proben (Ausschluss, Reihenfolge,
+  Münzen, Unit-Füllung) je ein Fall fällt. Die Plan-Pflicht „Türme wachsen nur durch Schreiben" (B-1159) und Schreib-Upgrades im freien Spiel sind
+  nicht eigens belegt. Offen bis `abgenommen`: Reviewer, Handy-Runde mit Testjunge (-1-Eintrag in der Wortwahl), Rollengang.
+- **2026-12-16** — Review (`pugling-reviewer`): kein Blocker, kein Anti-Cheat-Bruch. Nachgezogen: Test „Unit-Füllung schließt Auftragswörter aus" und Test
+  „zahlt nur den Rest der Tageskappe" (je rote Probe: Ausschluss im Fill entfernt → fällt; Deckel ignoriert → fällt), `TowerFreeRunTests` 7/7.
+  Bewusst offen (kein Test, Fund 1 des Reviews): Strike-Schutz durch einen Freilauf (`DailyTaskStrikeService`), Level-Credit neben einem Positionslauf
+  (`TowerLevelCredit`, der Filter ist durch EF ohnehin redundant) und Schreibrunde im Freilauf; Trophäen und Pfad-Gems werden nicht halbiert
+  (Kommentar im Code), `CoinsPerWin / 2` rundet ab.

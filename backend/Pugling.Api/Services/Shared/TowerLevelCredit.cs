@@ -79,7 +79,7 @@ public static class TowerLevelCredit
         var from = windows.Values.Min(w => w.From);
         var to = windows.Values.Max(w => w.To);
         var runs = await db.TowerGameRuns.AsNoTracking()
-            .Where(r => ids.Contains(r.PlanPositionId) && r.Day >= from && r.Day <= to && r.EndedAt != null && r.Won && r.Assignments > 0)
+            .Where(r => r.PlanPositionId != null && ids.Contains(r.PlanPositionId.Value) && r.Day >= from && r.Day <= to && r.EndedAt != null && r.Won && r.Assignments > 0)
             .Select(r => new { r.PlanPositionId, r.Day, r.Hits, r.Assignments })
             .ToListAsync(ct);
         foreach (var (id, (pos, wFrom, wTo)) in windows)

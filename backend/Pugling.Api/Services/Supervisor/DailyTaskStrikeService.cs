@@ -98,8 +98,9 @@ public class DailyTaskStrikeService(PuglingDbContext db, LearningDay learningDay
                 .Where(a => a.Day == today && !a.BySupervisor && a.PlanPositionId != null && positions.Contains(a.PlanPositionId.Value))
                 .Select(a => a.PlanPositionId!.Value).Distinct().ToListAsync(ct));
             touched.UnionWith(await db.TowerGameRuns.AsNoTracking()
-                .Where(r => r.ChildId == childId && r.Day == today && positions.Contains(r.PlanPositionId))
-                .Select(r => r.PlanPositionId).Distinct().ToListAsync(ct));
+                // A free run (B-5216) has no position: it spares no task's stick.
+                .Where(r => r.ChildId == childId && r.Day == today && r.PlanPositionId != null && positions.Contains(r.PlanPositionId.Value))
+                .Select(r => r.PlanPositionId!.Value).Distinct().ToListAsync(ct));
         }
         return tasks.Where(t => t.DoneAt != null || (t.PlanPositionId is { } p && touched.Contains(p))).Select(t => t.Id).ToHashSet();
     }
