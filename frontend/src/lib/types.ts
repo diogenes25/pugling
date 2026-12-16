@@ -775,6 +775,8 @@ export type LootLine = S["LootLine"];
 // Bonus-Training: Extra-Übungen zum aktuellen Thema nach erfüllter Tagespflicht.
 export type ExtraTrainingOverview = S["ExtraTrainingOverview"];
 export type TowerGameOverview = S["TowerGameOverview"];
+export type StudyTimeResponse = S["StudyTimeResponse"];
+export type SetStudyTimeDto = S["SetStudyTimeDto"];
 export type ExtraExercise = S["ExtraExercise"];
 export type ExtraForm = S["ExtraForm"];
 export type ExtraRunResponse = S["ExtraRunResponse"];

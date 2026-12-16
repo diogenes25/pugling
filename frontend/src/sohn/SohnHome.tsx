@@ -29,6 +29,7 @@ import { KlassenarbeitKarte } from "./KlassenarbeitKarte";
 import { HeuteAufwaermen, MorgenKarte } from "./MorgenKarte";
 import { SchulAuftragKarte } from "./SchulAuftragKarte";
 import { LernzeitKarte } from "./LernzeitKarte";
+import { MindestzeitKarte } from "./MindestzeitKarte";
 import { MuenzenHeute } from "./MuenzenHeute";
 import { HausaufgabenKarte } from "./HausaufgabenKarte";
 import { SparzielStart } from "./Sparziel";
@@ -97,6 +98,7 @@ export function SohnHome() {
         </div>
         {/* B-1415: Missionen und Ziele hängen am Kind, nicht am Plan – ohne Plan steht die Warteschlange nur, wenn sie etwas
             trägt; ein „Nichts offen“ unter „Noch keine Mission“ wäre doppelt. */}
+        <MindestzeitKarte />
         {warteschlange.data && [warteschlange.data.today, warteschlange.data.thisWeek, warteschlange.data.overdue]
           .some((g) => bekannteEintraege(g).length > 0) && <Warteschlange queue={warteschlange.data} positions={[]} />}
         <NeuLadenFehler fehler={warteschlange.error} laedt={warteschlange.loading} onRetry={warteschlange.reload}
@@ -174,6 +176,8 @@ export function SohnHome() {
       <MuenzenHeute muenzen={today.coinsToday} wiedergutgemacht={today.madeGoodCoins} />
 
       {/* B-220: was heute, diese Woche und schon überfällig ist – nach der Tagespflicht, vor den Fach-Pfaden. */}
+      {/* B-5212: die Restzeit der Mindestübungszeit steht direkt über der Aufgabenliste. */}
+      <MindestzeitKarte />
       {warteschlange.data && <Warteschlange queue={warteschlange.data} positions={today.positions} />}
       {/* B-1410: derselbe Kasten wie beim Neuladen der Tagessicht – er überlebt das Tippen auf „Nochmal versuchen“. */}
       <NeuLadenFehler fehler={warteschlange.error} laedt={warteschlange.loading} onRetry={warteschlange.reload}

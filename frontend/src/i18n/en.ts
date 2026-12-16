@@ -114,6 +114,11 @@ export const en = {
       total: "Today in total +{{count}} 🪙",
       madeGood: "Made good: +{{count}} 🪙 – half of yesterday's penalty back, because today is done",
     },
+    studyMinimum: {
+      label: "Minimum time today",
+      remaining: "{{count}} min of practice to go",
+      done: "Minimum time reached ✓",
+    },
     learnTime: {
       label: "Learning time today",
       minutes: "{{count}} min",

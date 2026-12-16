@@ -580,6 +580,14 @@ export const FIELD_HELP = {
       + "laufendes darf noch bis zu 5 Minuten zu Ende gespielt werden. Leer lassen heißt: Vorgabe des "
       + "Servers (20 Minuten). 0 heißt: das Spiel ist aus. Erlaubt sind 0 bis 240.",
   },
+  studyMinimum: {
+    title: "Mindestlernzeit",
+    text: "So viele Minuten am Tag soll dein Kind mindestens in Pugling üben, an allen sieben Tagen. Gezählt wird nur "
+      + "aktive Übungszeit – nicht das Turmspiel, nicht Lesen von Erklärtexten. Wer an einem Tag darunter bleibt, verliert "
+      + "beim nächsten Login den eingestellten Malus in Münzen, aber nur, solange der Tagesplaner scharf ist (nicht in der "
+      + "Vorschau) und nicht in einer Pause. 0 Minuten schaltet die Mindestzeit aus, 0 Münzen macht sie kostenlos. "
+      + "„Auf Vorgabe zurück“ setzt beide Werte auf die des Servers (30 Minuten, 5 Münzen).",
+  },
   interestFacet: {
     title: "Art des Interesses",
     text: "Ob es um ein Thema geht (Pokémon, Fußball) oder um einen Stil (Comic, Foto). Beides wird bei der "

@@ -20,7 +20,7 @@ import { confirmAction } from "../lib/ui";
 import { useAsync } from "../lib/useAsync";
 import type {
   ChildInterestResponse, ChildrenDashboard, ChildResponse, ContentRating, ExtraTrainingOverview, Gender, InterestFacet,
-  InterestTagResponse, SavingsGoal, SchoolType, SubjectResponse, TowerGameOverview, UpdateChildDto,
+  InterestTagResponse, SavingsGoal, SchoolType, StudyTimeResponse, SubjectResponse, TowerGameOverview, UpdateChildDto,
 } from "../lib/types";
 import { ListenAusfall } from "../components/ListenAusfall";
 import { LadenOderAusfall, inhaltBereit } from "../components/LadenOderAusfall";
@@ -147,6 +147,7 @@ export function VaterKind() {
         <RatingSection child={me} onSaved={child.reload} />
         {/* `key`: das Feld hält seinen Wert lokal – beim Wechsel des Kindes darf es nicht den Wert des vorigen tragen. */}
         <BonusSection key={me.id} child={me} onSaved={child.reload} />
+        <StudyTimeSection key={`study-${me.id}`} child={me} />
         <TowerGameSection key={`tower-${me.id}`} child={me} onSaved={child.reload} />
       </SectionPanel>
 
@@ -484,6 +485,79 @@ export function TowerGameSection({ child, onSaved }: { child: ChildResponse; onS
         )}
       </form>
       {!valid && <p className="sub">Erlaubt sind ganze Zahlen von 0 bis 240.</p>}
+      <StatusBanner message={action.message} style={{ marginTop: 0 }} />
+    </section>
+  );
+}
+
+/**
+ * Die Mindestlernzeit je Tag und der Malus einer verpassten Zeit (B-5212). Beide Zahlen gehören zusammen und gehen als Ganzes
+ * per PUT an den Server (`null` = Vorgabe); die Felder zeigen darum die geltenden Werte, nicht „leer = Vorgabe“. Der Malus
+ * wird nur bei scharfem Tagesplaner abgebucht – der Abschnitt sagt es, damit „0 Münzen verloren“ nicht überrascht.
+ */
+export function StudyTimeSection({ child }: { child: ChildResponse }) {
+  const stand = useAsync<StudyTimeResponse>(() => api.studyTime(child.id), [child.id]);
+  const [minuten, setMinuten] = useState("");
+  const [muenzen, setMuenzen] = useState("");
+  const [badInput, setBadInput] = useState(false);
+  const action = useAction();
+  const data = stand.data;
+  // Die Felder übernehmen den Serverstand, sobald er da ist und nach jedem Speichern.
+  useEffect(() => {
+    if (!data) return;
+    setMinuten(String(data.requiredMinutes));
+    setMuenzen(String(data.penaltyCoins));
+  }, [data]);
+
+  const ganz = (text: string, max: number) => {
+    if (text.trim() === "") return null;
+    const n = Number(text);
+    return Number.isInteger(n) && n >= 0 && n <= max ? n : null;
+  };
+  const min = ganz(minuten, 600);
+  const muenz = ganz(muenzen, 1000);
+  const valid = !badInput && min !== null && muenz !== null;
+  const unveraendert = !!data && min === data.requiredMinutes && muenz === data.penaltyCoins;
+
+  async function save(dto: { dailyMinutes: number | null; penaltyCoins: number | null }, meldung: string) {
+    if (await action.run(() => api.setStudyTime(child.id, dto), meldung)) stand.reload();
+  }
+
+  return (
+    <section>
+      <h3 className="h-section">Mindestlernzeit</h3>
+      <p className="sub">
+        {child.name} soll jeden Tag mindestens so lange in Pugling üben; das Turmspiel zählt nicht. Bleibt ein Tag darunter,
+        kostet das Münzen – abgebucht beim nächsten Login, solange der Tagesplaner scharf ist.
+      </p>
+      <ListenAusfall was="Der heutige Stand der Lernzeit" fehler={stand.error} laedt={stand.loading} onRetry={stand.reload} schluessel={child.id} />
+      {data && (
+        <p className="sub">
+          Heute geübt: <strong>{Math.floor(data.doneSeconds / 60)}</strong> von {data.requiredMinutes} Minuten
+          {data.requiredMinutes === 0 && " (Mindestzeit aus)"}
+        </p>
+      )}
+      <form className="row" style={{ alignItems: "flex-end", gap: 8, flexWrap: "wrap" }}
+        onSubmit={(e) => { e.preventDefault(); if (valid && !unveraendert) void save({ dailyMinutes: min, penaltyCoins: muenz }, "Mindestlernzeit gespeichert."); }}>
+        <div className="field" style={{ maxWidth: 200, marginBottom: 0 }}>
+          <FieldLabel htmlFor="study-minutes" topic="studyMinimum">Minuten je Tag</FieldLabel>
+          <input id="study-minutes" type="number" min={0} max={600} step={1} inputMode="numeric" value={minuten}
+            onChange={(e) => { setMinuten(e.target.value); setBadInput(e.target.validity.badInput); }}
+            aria-invalid={ganz(minuten, 600) === null || undefined} />
+        </div>
+        <div className="field" style={{ maxWidth: 200, marginBottom: 0 }}>
+          <label htmlFor="study-coins">Malus je verpasstem Tag (Münzen)</label>
+          <input id="study-coins" type="number" min={0} max={1000} step={1} inputMode="numeric" value={muenzen}
+            onChange={(e) => { setMuenzen(e.target.value); setBadInput(e.target.validity.badInput); }}
+            aria-invalid={ganz(muenzen, 1000) === null || undefined} />
+        </div>
+        <button type="submit" className="btn small" style={{ width: "auto" }} disabled={action.busy || !valid || unveraendert || !data}>Speichern</button>
+        <button type="button" className="btn ghost small" style={{ width: "auto" }} disabled={action.busy || !data}
+          onClick={() => void save({ dailyMinutes: null, penaltyCoins: null }, "Vorgabe gilt wieder.")}>
+          Auf Vorgabe zurück
+        </button>
+      </form>
+      {!valid && <p className="sub">Erlaubt sind ganze Zahlen: Minuten von 0 bis 600, Münzen von 0 bis 1000.</p>}
       <StatusBanner message={action.message} style={{ marginTop: 0 }} />
     </section>
   );
