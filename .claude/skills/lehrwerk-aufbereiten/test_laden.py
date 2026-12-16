@@ -66,6 +66,19 @@ class Lueckentext(unittest.TestCase):
         self.assertNotIn("markup", config)
 
 
+class Konsole(unittest.TestCase):
+    def test_ausgabe_mit_zeichen_ausserhalb_der_codepage_stuerzt_nicht_ab(self):
+        # Rot ohne tolerante_ausgabe(): UnicodeEncodeError beim Drucken des Makrons (access-5, Unit 2) auf einer cp1252-Konsole.
+        import io
+        roh = io.BytesIO()
+        konsole = io.TextIOWrapper(roh, encoding="cp1252")
+        with mock.patch("sys.stdout", konsole), mock.patch("sys.stderr", konsole):
+            laden.tolerante_ausgabe()
+            print("  Hinweis: gr\u00e4n\u0101")
+            konsole.flush()
+        self.assertEqual(roh.getvalue().strip(), "Hinweis: gr\u00e4n\\u0101".encode("cp1252"))
+
+
 class FakeApi:
     """Records the calls; GET of an exercise detail answers with the page stored on the server."""
 

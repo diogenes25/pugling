@@ -726,7 +726,15 @@ def child_setup(api, book, subject, sid, unit_ids, cid):
     print(f"Klassenarbeit {planned[0]['id']}: {test['titel']}, {len(lists)} Wortlisten")
 
 
+def tolerante_ausgabe():
+    """A Windows console (cp1252) cannot encode e.g. the macron of a Latin word; a warning must not crash the check."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")
+
+
 def main():
+    tolerante_ausgabe()
     ap = argparse.ArgumentParser(description="Lehrwerk-Ordner prüfen und über die API laden.")
     ap.add_argument("ordner")
     ap.add_argument("--pruefen", action="store_true", help="nur prüfen, keine API")
