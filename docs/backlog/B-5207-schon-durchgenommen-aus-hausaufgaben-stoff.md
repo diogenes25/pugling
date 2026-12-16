@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/training, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/training, rolle/supervisor]
 aliases: []
-status: idee
+status: abgenommen
 prio: P3
 art: Wunsch
 groesse: S
@@ -26,3 +26,4 @@ Zweite Hälfte von [B-590](B-590-lehrwerk-bezug-im-vater-plan.md): „schon durc
 ## Verlauf
 
 - **2026-12-15** — angelegt in Spur g aus B-590; Freigabe des Nutzers (Autonomer Modus) 2026-12-15, Entscheidung nach Empfehlung des Agenten.
+- **2026-12-16** (Nachtlauf 1, Spur D) — Freigabe des Nutzers (Autonomer Modus), Entscheidungen 1–3 gelten. Gebaut: `PositionResponse.InSchoolStuff`, Marke „im Schulstoff“ im Vater-Plan. `SchoolStuffMarkTests` 3/3, Vitest 4/4, rote Probe Zeitfenster; Rollengang-Ersatz Integrations- und Render-Test. **Abgenommen.**

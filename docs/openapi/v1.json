@@ -58312,6 +58312,11 @@
               "string"
             ],
             "description": "The printed page reference of the exercise (B-588); \u0060null\u0060 = none."
+          },
+          "inSchoolStuff": {
+            "type": "boolean",
+            "description": "The exercise\u0027s unit is the unit of a confirmed homework of the child due in the last 28 days (B-5207) - display only,\nno effect on duty or coins; \u0060false\u0060 where the child has no confirmed homework stuff.",
+            "default": false
           }
         },
         "description": "A position in the study plan: the referenced exercise together with its own goal, points, stage, and Leitner settings."

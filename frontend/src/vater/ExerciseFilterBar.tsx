@@ -2,6 +2,7 @@ import { api } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
 import { SCHOOL_TYPES } from "../lib/labels";
 import { useExerciseTypes } from "../lib/exerciseTypes";
+import { ListenAusfall } from "../components/ListenAusfall";
 import type { CategoryResponse, GrammarTopicResponse, SchoolType, SeriesUnitResponse, SubjectResponse, TextbookSeriesResponse } from "../lib/types";
 
 /**
@@ -48,6 +49,9 @@ export function ExerciseFilterBar({ value, onChange, subjects }: {
   const topics = useAsync<GrammarTopicResponse[]>(
     () => (value.subjectId ? api.grammarTopics(value.subjectId) : Promise.resolve([])), [value.subjectId]);
 
+  // Vier Auswahllisten, ein Kasten (B-1800): der erste gescheiterte Abruf steht für alle, „Erneut laden“ wiederholt die gescheiterten.
+  const facetten = [series, units, categories, topics];
+
   const set = (patch: Partial<ExerciseFilter>) => onChange({ ...value, ...patch });
   // Fachwechsel macht die fachabhängigen Facetten (Reihe/Unit, Art) hinfällig → mit zurücksetzen.
   const setSubject = (subjectId?: number) => {
@@ -59,6 +63,9 @@ export function ExerciseFilterBar({ value, onChange, subjects }: {
 
   return (
     <div className="row" style={{ gap: 8, alignItems: "flex-end", flexWrap: "wrap" }}>
+      <ListenAusfall was="Die Filter-Auswahl (Reihen, Units, Arten, Grammatik-Themen)" fehler={series.error ?? units.error ?? categories.error ?? topics.error}
+        laedt={facetten.some((f) => f.loading)} onRetry={() => facetten.forEach((f) => { if (f.error) f.reload(); })}
+        schluessel={`${value.subjectId ?? ""}|${seriesId}`} style={{ flexBasis: "100%" }} />
       <div className="field" style={{ minWidth: 150 }}>
         <label>Fach</label>
         <select aria-label="Fach-Filter" value={value.subjectId ?? ""}

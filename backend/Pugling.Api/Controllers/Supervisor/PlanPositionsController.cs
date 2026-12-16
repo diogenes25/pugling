@@ -86,11 +86,29 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
     private async Task<PositionResponse> MapAsync(PlanPosition p, CancellationToken ct)
     {
         var today = learningDay.Today;
-        return Map(p, today, await play.EnforcedTaskNewWordsAsync([p.Id], today, ct));
+        return Map(p, today, await play.EnforcedTaskNewWordsAsync([p.Id], today, ct), await SchoolStuffUnitIdsAsync(p.StudyPlanId, today, ct));
+    }
+
+    /// <summary>How far back a confirmed homework still counts as "the school's current material" (B-5207 decision 1).</summary>
+    private const int SchoolStuffDays = 28;
+
+    /// <summary>
+    /// The units the plan's child was set homework on lately (B-5207): only a confirmed assignment (<c>StoffSeriesUnitId</c>)
+    /// counts - a suggestion read from the text never does - and only one due within the last <see cref="SchoolStuffDays"/> days.
+    /// One query per read of a plan.
+    /// </summary>
+    private async Task<IReadOnlySet<int>> SchoolStuffUnitIdsAsync(int planId, DateOnly today, CancellationToken ct)
+    {
+        var since = today.AddDays(-SchoolStuffDays);
+        var ids = await db.Homeworks.AsNoTracking()
+            .Where(h => h.StoffSeriesUnitId != null && h.DueOn >= since
+                && h.ChildId == db.StudyPlans.Where(sp => sp.Id == planId).Select(sp => sp.ChildId).FirstOrDefault())
+            .Select(h => h.StoffSeriesUnitId!.Value).Distinct().ToListAsync(ct);
+        return ids.ToHashSet();
     }
 
     // `tasks`: today's enforced task per position (B-1038), whose new words the play applies instead of the position's dose.
-    private PositionResponse Map(PlanPosition p, DateOnly today, IReadOnlyDictionary<int, int> tasks)
+    private PositionResponse Map(PlanPosition p, DateOnly today, IReadOnlyDictionary<int, int> tasks, IReadOnlySet<int> stuffUnits)
     {
         var task = tasks.TryGetValue(p.Id, out var n) ? n : (int?)null;
         var dose = PositionPlayService.DoseInForce(p, types, today, task);
@@ -108,7 +126,8 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
             // B-882: only while the raise still waits - after its day the level simply plays.
             p.BuildLevelEffectiveOn is { } waits && waits > today ? waits : null,
             p.TowerLevelsPerTest,
-            p.Exercise?.SeriesUnit?.Series?.Name, p.Exercise?.SeriesUnit?.Label, p.Exercise?.BookPages);
+            p.Exercise?.SeriesUnit?.Series?.Name, p.Exercise?.SeriesUnit?.Label, p.Exercise?.BookPages,
+            p.Exercise is { SeriesUnitId: var unitId } && stuffUnits.Contains(unitId));
     }
 
     /// <summary>All positions of the study plan in their order.</summary>
@@ -123,7 +142,8 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
             .ToListAsync(ct);
         var today = learningDay.Today;
         var tasks = await play.EnforcedTaskNewWordsAsync([.. positions.Select(p => p.Id)], today, ct);
-        return positions.Select(p => Map(p, today, tasks));
+        var stuffUnits = await SchoolStuffUnitIdsAsync(planId, today, ct);
+        return positions.Select(p => Map(p, today, tasks, stuffUnits));
     }
 
     // No default for `ct` (as in IsUnfilledAsync): it would make the call site look correct while the

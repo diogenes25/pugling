@@ -239,7 +239,7 @@ export function tagesziel(t: SubjectTarget | undefined): string {
  * A word never practised counts as not secure, so a child who drills three words perfectly still shows a low stand.
  * The accuracy column of the profile cannot say this – it only looks at what was practised.
  */
-function SollStand({ childId, faecher, stoff }: { childId: number; faecher: { id: number | null | undefined; name: string }[]; stoff: SubjectTarget[] | null }) {
+export function SollStand({ childId, faecher, stoff }: { childId: number; faecher: { id: number | null | undefined; name: string }[]; stoff: SubjectTarget[] | null }) {
   const stand = useAsync<{ test: UpcomingClassTest; readiness: ClassTestReadiness | null }[]>(async () => {
     const tests = await api.upcomingClassTests(childId);
     return Promise.all(tests.map(async (test) => ({
@@ -248,6 +248,8 @@ function SollStand({ childId, faecher, stoff }: { childId: number; faecher: { id
   }, [childId]);
   const tests = stand.data ?? [];
   const faecherMitName = stoffFaecher(faecher, stoff);
+  // Ohne das stünde bei einem Ausfall gar nichts da – „keine Klassenarbeit“ und „nicht ladbar“ sähen gleich aus (B-1800).
+  if (stand.error) return <ListenAusfall was="Der Stand zum Soll" fehler={stand.error} laedt={stand.loading} onRetry={stand.reload} schluessel={childId} />;
   if (tests.length === 0 && faecherMitName.length === 0) return null;
   return (
     <div style={{ marginBottom: 12 }}>

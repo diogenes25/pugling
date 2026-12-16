@@ -928,6 +928,7 @@ function AddPosition({ planId, onAdded, vorbereitung }: { planId: number; onAdde
     <>
     <form className="card" onSubmit={add} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
       {/* Umfangreiche Filterleiste statt flachem Pulldown: Fach/Reihe/Unit/Klasse/Schulart/Typ/Art/Freitext. */}
+      <ListenAusfall was="Die Fächer" fehler={subjects.error} laedt={subjects.loading} onRetry={subjects.reload} />
       <ExerciseFilterBar value={filter} onChange={setFilter} subjects={subjects.data ?? []} />
 
       <div className="field">
@@ -1190,6 +1191,7 @@ function PositionRow({ planId, pos, onChanged, action, vorbereitung, marke }: {
             {pos.exerciseTitle} <span className="muted">· {typeLabel(pos.exerciseType)}</span>
             {marke && <AuftragsMarke marke={marke} />}
             {bezug && <div className="muted" data-testid="lehrwerk-bezug">{bezug}</div>}
+            {pos.inSchoolStuff && <span className="pill" data-testid="im-schulstoff">im Schulstoff</span>}
           </td>
           <td>
             {CADENCE_LABEL[pos.cadence]}

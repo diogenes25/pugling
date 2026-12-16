@@ -212,6 +212,10 @@ export function VaterExerciseCreate() {
 
     {/* Ohne Manifest keine Route, ohne Route kein Anlegen – der Grund gehört vor das Formular (B-215). */}
     <ListenAusfall was="Die Übungstypen" fehler={types.error} laedt={types.loading} onRetry={types.reload} />
+    {/* Fach, Reihen und Units speisen die Auswahl unten: ein Kasten für die ersten gescheiterten Abrufe (B-1800). */}
+    <ListenAusfall was="Die Fächer, Reihen und Units" fehler={subjects.error ?? series.error ?? units.error}
+      laedt={subjects.loading || series.loading || units.loading}
+      onRetry={() => { for (const q of [subjects, series, units]) if (q.error) q.reload(); }} schluessel={`${subjectId}|${seriesId}`} />
 
     <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 18 }}>
       {/* Fach (nur Filter) & Lehrwerk-Reihe/Unit – Auswahl, nicht Anlegen (das gehört in den Katalog). */}

@@ -127,6 +127,7 @@ export function VaterKind() {
             passende Bilder werden dann gar nicht erst gezeigt.
           </p>
           <ListenAusfall was="Die Interessen des Kindes" fehler={interests.error} laedt={interests.loading} onRetry={interests.reload} schluessel={childId} />
+          <ListenAusfall was="Die Interessen-Vorschläge" fehler={tags.error} laedt={tags.loading} onRetry={tags.reload} />
           {/*
             Auf `data` prüfen, nicht auf `loading`: nach dem Speichern lädt die Liste neu, und ein
             Platzhalter würde den Editor kurz aus dem DOM nehmen. Er verlöre dabei seinen Zustand –
@@ -742,10 +743,12 @@ export function useMuenzenHeute(childId: number): { pill: React.ReactNode; ausfa
  * Das Sparziel des Kindes (B-593), nur lesend: was es sich ausgesucht hat und wie weit es noch ist. Gesetzt wird es vom
  * Kind; der Vater bewegt es über seinen Shop (Preis, Bestand, Angebot aus). Ohne Ziel steht nichts da.
  */
-function SparzielZeile({ childId }: { childId: number }) {
+export function SparzielZeile({ childId }: { childId: number }) {
   const goal = useAsync<SavingsGoal | undefined>(() => api.childSavingsGoal(childId), [childId]);
   const g = goal.data;
   // `stale`: nach dem Wechsel zu einem anderen Kind stünde sonst kurz das Ziel des vorigen da (B-170).
+  // Ein Ausfall darf nicht wie „kein Sparziel gesetzt“ aussehen (B-1800).
+  if (goal.error) return <ListenAusfall was="Das Sparziel" fehler={goal.error} laedt={goal.loading} onRetry={goal.reload} schluessel={childId} />;
   if (!g || goal.stale) return null;
   const coins = g.missingCoins ?? 0;
   const gems = g.missingGems ?? 0;

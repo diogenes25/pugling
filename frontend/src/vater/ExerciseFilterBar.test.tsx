@@ -46,3 +46,21 @@ describe("ExerciseFilterBar – Reihe", () => {
     expect(changes[changes.length - 1]).toMatchObject({ subjectId: 2, seriesId: undefined });
   });
 });
+
+describe("ExerciseFilterBar – gescheiterte Auswahllisten (B-1800)", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  // Rot, wenn der Kasten fehlt: Art-Auswahl bliebe nach dem Ausfall leer, ohne Grund und ohne „Erneut laden“.
+  it("nennt den Ausfall einer Facette und lädt sie erneut", async () => {
+    vi.spyOn(api, "textbookSeries").mockResolvedValue([]);
+    vi.spyOn(api, "seriesUnits").mockResolvedValue([]);
+    vi.spyOn(api, "grammarTopics").mockResolvedValue([]);
+    vi.spyOn(api, "exerciseTypes").mockResolvedValue([]);
+    const kategorien = vi.spyOn(api, "categories").mockRejectedValueOnce(new Error("Server weg")).mockResolvedValue([]);
+    render(<AuthProvider><ExerciseFilterBar value={{ subjectId: 1 }} onChange={() => {}} subjects={[ENGLISH]} /></AuthProvider>);
+
+    expect((await screen.findByRole("alert")).textContent).toContain("Die Filter-Auswahl");
+    fireEvent.click(screen.getByRole("button", { name: "Erneut laden" }));
+    await vi.waitFor(() => expect(kategorien).toHaveBeenCalledTimes(2));
+  });
+});
