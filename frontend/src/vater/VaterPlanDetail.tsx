@@ -92,6 +92,8 @@ export function VaterPlanDetail() {
       {editing && <PlanEditForm plan={p} childName={child.data?.name} busy={action.busy}
         onSave={(dto) => mutate(() => api.updatePlan(id, dto), "Änderungen gespeichert.")} />}
 
+      <ListenAusfall was="Der Fortschritt und der Kindname" fehler={prog.error ?? child.error} laedt={prog.loading || child.loading}
+        onRetry={() => { if (prog.error) prog.reload(); if (child.error) child.reload(); }} schluessel={id} />
       {prog.data && (
         <section className="vater-grid">
           <div className="card"><div className="muted" title="Summe der Zielboni der Positionen">Punkte im Plan</div><div className="h-section">{prog.data.totalPoints}</div></div>

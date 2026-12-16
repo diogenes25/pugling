@@ -43,14 +43,33 @@ const ARCADE_ABSICHTLICH_STILL = new Set<string>([
   "./sohn/MyObjectives.tsx: objectives",
 ]);
 
-/** B-1800: Stand der stummen Abfragen im Vater-Web (Ratsche, sinkt nur). Gemessen 2026-12-14 nach Teil 1: 43 → 40; Teil 2, Paket 1 (2026-12-16): 40 → 27; Paket 2: 27 → 13. */
-const STUMME_ABFRAGEN_STAND = 13;
+/** B-1800: Stand der stummen Abfragen im Vater-Web (Ratsche, sinkt nur). Gemessen 2026-12-14 nach Teil 1: 43 → 40; Teil 2, Paket 1 (2026-12-16): 40 → 27; Paket 2: 27 → 13; Paket 3: 13 → 0 (3 begründete Ausnahmen). */
+const STUMME_ABFRAGEN_STAND = 0;
 
-function stummeAbfragen(quellen: [string, string][]): string[] {
+/**
+ * Bewusst still im Vater-Web (B-1800): Zusatzzeilen, deren Kasten je Karte oder je Zeile Lärm wären, und Abfragen, die die Datei über
+ * eine Auswahl weiterreicht, die der Zähler nicht lesen kann. Schlüssel `Datei: Abfrage`, je mit Grund.
+ */
+const VATER_ABSICHTLICH_STILL = new Set<string>([
+  // Eine Zusatzzeile („x von y Wörtern sicher“) je Klassenarbeits-Karte; ein Kasten je Karte wäre bei einem Ausfall ein Dutzend gleicher Meldungen.
+  "./vater/VaterClassTests.tsx: stand",
+  // `konto = isTeacher ? teacher : adult` geht an `LadenOderAusfall`: der Zähler sieht die Auswahl nicht, die Senke liest beide.
+  "./vater/VaterProfil.tsx: adult",
+  "./vater/VaterProfil.tsx: teacher",
+]);
+
+/** Alle `useAsync`-Variablen, deren Datei ihren Ausfall nirgends liest – vor den begründeten Ausnahmen. */
+function rohStumme(quellen: [string, string][]): string[] {
   return quellen.flatMap(([datei, text]) =>
     [...text.matchAll(/const\s+([A-Za-z_$][\w$]*)\s*=\s*useAsync\b/g)]
-      .filter((m) => !new RegExp(`\\b${m[1]}\\.error\\b|abfrage=\\{${m[1]}\\}`).test(text))
+      // `{ ...x, data }` reicht die ganze Abfrage an die Senke weiter (B-170); das zählt wie `abfrage={x}`. Eng gefasst: ein
+      // `[...x.data]` liest den Ausfall nicht.
+      .filter((m) => !new RegExp(`\\b${m[1]}\\.error\\b|abfrage=\\{${m[1]}\\}|\\{\\s*\\.\\.\\.${m[1]}\\s*,\\s*data\\b`).test(text))
       .map((m) => `${datei}: ${m[1]}`));
+}
+
+function stummeAbfragen(quellen: [string, string][]): string[] {
+  return rohStumme(quellen).filter((schluessel) => !VATER_ABSICHTLICH_STILL.has(schluessel));
 }
 
 /** Die Funde einer Quelle: Zeile, Abfrage und Form (auch vom Selbsttest unten benutzt). */
@@ -79,6 +98,23 @@ describe("Ein gescheitertes Lesen bietet einen erneuten Versuch (B-183, B-369)",
    */
   it("stumme Abfragen im Vater-Web: der Stand sinkt nur (B-1800)", () => {
     expect(stummeAbfragen(Object.entries(QUELLEN).filter(([d]) => d.startsWith("./vater/")))).toHaveLength(STUMME_ABFRAGEN_STAND);
+  });
+
+  it("eine ganz weitergereichte Abfrage zählt als versorgt", () => {
+    // Rot, wenn der Zähler `{ ...x, data }` nicht kennt (dann stünden ChildrenTimeline und Hausaufgaben-Übersicht als stumm da).
+    const weiter = stummeAbfragen([["./vater/X.tsx", "const a = useAsync(() => f(), []);\n<LadenOderAusfall abfrage={{ ...a, data: null }} />"]]);
+    expect(weiter).toEqual([]);
+  });
+
+  // Jede Ausnahme des Vater-Webs muss noch eine stumme Abfrage treffen – sonst ist sie erledigt und gehört aus der Liste.
+  it("jede Vater-Ausnahme trifft noch eine stumme Abfrage", () => {
+    const roh = rohStumme(Object.entries(QUELLEN).filter(([d]) => d.startsWith("./vater/")));
+    expect([...VATER_ABSICHTLICH_STILL].filter((k) => !roh.includes(k))).toEqual([]);
+  });
+
+  it("ein Spread der Daten liest den Ausfall nicht", () => {
+    // Rot, wenn der Zähler jedes `...x` als Weitergabe der Abfrage liest.
+    expect(stummeAbfragen([["./vater/X.tsx", "const a = useAsync(() => f(), []);\nconst l = [...a.data];"]])).toHaveLength(1);
   });
 
   it("der Zähler erkennt eine stumme und eine versorgte Abfrage", () => {

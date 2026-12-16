@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { StatusBanner } from "../components/StatusBanner";
+import { ListenAusfall } from "../components/ListenAusfall";
 import { FieldLabel, InfoHint } from "../components/InfoHint";
 import { PAGE_SIZE, Pager } from "../components/ListControls";
 import { api } from "../lib/api";
@@ -389,6 +390,8 @@ function ListingManager({ article }: { article: ShopArticle }) {
         <div className="field" style={{ maxWidth: 110 }}><FieldLabel htmlFor={`${uid}-gem`} topic="shopGemPrice">Preis 💎</FieldLabel>
           <input id={`${uid}-gem`} type="number" min={0} value={form.gemPrice} onChange={(e) => up("gemPrice", Number(e.target.value))} /></div>
         <RefillFields uid={uid} plan={plan} onChange={setPlan} />
+        {/* Scheitert die Kinderliste, fehlte sonst die Zielgruppen-Wahl stumm – mit einem Kind sieht das genauso aus (B-1800). */}
+        <ListenAusfall was="Die Kinder für die Zielgruppe" fehler={kids.error} laedt={kids.loading} onRetry={kids.reload} style={{ flexBasis: "100%" }} />
         <AudienceField uid={uid} kids={children} value={audience} onChange={setAudience} />
         <button type="submit" className="btn inline-btn" style={{ width: "auto" }} disabled={action.busy || planIncomplete(plan)}>{action.busy ? "Lege an…" : "Angebot anlegen"}</button>
       </form>

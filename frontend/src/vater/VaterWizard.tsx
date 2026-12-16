@@ -648,6 +648,8 @@ export function VaterWizard() {
                 {grammarTopics.data?.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
               </select>
             </div>
+            <ListenAusfall was="Die Grammatik-Themen" fehler={grammarTopics.error} laedt={grammarTopics.loading} onRetry={grammarTopics.reload}
+              schluessel={subjectId} style={{ flexBasis: "100%" }} />
             <div className="field" style={{ maxWidth: 180 }}>
               <label htmlFor="wiz-type">Typ</label>
               <select id="wiz-type" value={typeKey} onChange={(e) => setTypeKey(e.target.value)}>

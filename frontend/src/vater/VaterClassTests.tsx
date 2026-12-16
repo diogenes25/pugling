@@ -478,6 +478,7 @@ function ClassTestDetail({ id, subjectId, onChanged }:
               (B-134). Das allererste Laden kann stumm bleiben – dieselbe Abwägung wie bei der Seitenanzeige. */}
           <TruncationHint shown={found.data?.items.length ?? 0} total={found.data?.total ?? 0} />
 
+          <ListenAusfall was="Die Übungen zum Vorbereiten" fehler={practice.error} laedt={practice.loading} onRetry={practice.reload} schluessel={id} />
           {practice.data && (
             <>
               <h4 className="h-section" style={{ marginTop: 10 }}>Zum Vorbereiten relevant ({practice.data.exercises.length})</h4>
