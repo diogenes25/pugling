@@ -44,12 +44,21 @@ test("ein frei getipptes Wort wird eine Karte und steht im Album der Unit", asyn
   expect(kind.ok(), await kind.text()).toBeTruthy();
   const kindKopf = { Authorization: `Bearer ${(await kind.json()).token}` };
   const base = `/api/v1/student/study-plans/${planId}/positions/${positionId}/practice-sessions`;
-  const sessionId = await postId(request, base, kindKopf, {});
-  const review = await request.post(`${base}/${sessionId}/review`, { headers: kindKopf, data: { itemIndex: 0, givenAnswer: WORDS[0][1] } });
-  expect(review.ok(), await review.text()).toBeTruthy();
+  // Eine eigene Runde je Versuch: ein Fehlversuch derselben Runde wertet die Wiederholung nicht (Anti-Farming).
+  const review = async (answer: string) => {
+    const sessionId = await postId(request, base, kindKopf, {});
+    const res = await request.post(`${base}/${sessionId}/review`, { headers: kindKopf, data: { itemIndex: 0, givenAnswer: answer } });
+    expect(res.ok(), await res.text()).toBeTruthy();
+    return res.json();
+  };
+  // Der Server fragt hier die Vorderseite ab („expected: dog“): frei getippt und richtig → Wissensgrad 100.
+  // Die erste Begegnung ist eine Lernkarte (Gewicht 60, unter der Schwelle); erst die zweite Runde fragt frei ab.
+  await review(WORDS[0][0]);
+  const antwort = await review(WORDS[0][0]);
+  expect(antwort.knowledge.to).toBeGreaterThanOrEqual(80);
 
   await sohnLogin(page, { id: String(childId), pin });
-  await page.goto("/sohn/progress");
+  await page.getByRole("link", { name: /Erfolge/ }).click();
   await page.getByRole("link", { name: /Mein Album/ }).click();
   await expect(page).toHaveURL(/\/sohn\/album$/);
   const seite = page.getByRole("region", { name: `Album-Unit ${RUN}` });

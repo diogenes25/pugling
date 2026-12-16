@@ -19,7 +19,7 @@ Branch `claude/nachtlauf-1216b-a-belohnung-1ae33a`. Rolle: Vater (Autonomer Modu
 - Rote Probe Fehlerzahl: `WinAsync(…, 0, …)` fest → erwartet (5, Epic), gemessen Common/0, rot; zurückgespielt, `SammelkartenTests` 4/4 grün.
 - `SohnAlbum.test.tsx` 2/2; Vitest gesamt 2311 grün + 1 Zeitüberschreitung im ersten Lauf (Last), zweiter Lauf ohne rote Zeile; `tsc -b` ohne Ausgabe.
 - Nachgeschaut: Behauptung des Backend-Reviewers „`prior` ohne ungespeicherte Zeilen“ gegen `ItemProgressService.cs:146-150` gelesen – `AnswersOfWordAsync` nimmt `ChangeTracker`-Zeilen mit; Befund trifft nicht zu.
-- Rollengang: E2E `album.spec.ts` (Kind tippt Wort frei per API, Album über die Oberfläche: „1 von 3“, „gewöhnlich“) – Ergebnis siehe Abschluss unten.
+- Rollengang: E2E `album.spec.ts` grün (1 passed, 1,8 min, Ports 5412/5413, Wegwerf-DB): Kind tippt das Wort in zwei Runden (Lernkarte, dann freie Abfrage; `knowledge.to` ≥ 80), Album über die Erfolge-Seite zeigt „1 von 3“ und „gewöhnlich“. Vier Fehlversuche davor waren Spec-Fehler (`goto` verliert die Sitzung, Antwort ist die Vorderseite, erste Runde ist eine Lernkarte), kein Produktfehler.
 
 ## Fünfer-Zähler
 
