@@ -1,7 +1,7 @@
 ---
 id: B-5209
 titel: Turmspiel zahlt Münzen auch auf Auftragspositionen (B-1761 lückenhaft)
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: defekt
 wartet_auf: ""
@@ -17,4 +17,4 @@ Zweiter Fund: `TowerGameService`-Overview ruft `TowerLevelCredit.ProgressOnAsync
 
 ## Verlauf
 - 2026-12-16: Erster Fund am Code bestätigt und behoben: `TowerGameService.EndAsync` zahlt auf Auftragspositionen keine Münzen mehr (Level zählt weiter, Trophäen/Gems unberührt). Test `GewonnenAufAuftragsposition_ZahltKeineMuenzen_ObwohlDerLevelZaehlt`, rote Probe: ohne die Prüfung fällt er (1 von 1). `TowerGame`/`TowerLevelDuty` 49/49 grün; volle Suite nicht erneut gefahren.
-- Offen: der N+1 in der Overview (`ProgressOnAsync` je Position) – bleibt `idee`.
+- 2026-12-16: N+1 behoben: `TowerLevelCredit.ProgressOnManyAsync` liest die Läufe aller Positionen mit einer Abfrage. Probe: Positionen vermischen → fällt (1 von 2). Zeitraum je Position nur bei gemischter Daily/Weekly-Liste relevant, nicht festgenagelt.

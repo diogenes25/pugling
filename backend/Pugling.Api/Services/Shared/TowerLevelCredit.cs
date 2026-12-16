@@ -32,8 +32,7 @@ public static class TowerLevelCredit
     public static async Task<(int Required, int Passed)> ProgressAsync(PuglingDbContext db, PlanPosition pos, DateOnly day,
         DateOnly from, DateOnly to, CancellationToken ct)
     {
-        if (pos.TowerLevelsPerTest <= 0 || pos.RequireTypedTest) return (0, 0);
-        if (PositionPlayService.PlayedBuildLevel(pos, day) is { } level && level < Exercise.BuildLevelTarget) return (0, 0);
+        if (!CreditOn(pos, day)) return (0, 0);
         var percent = PositionProgressService.TestPassPercent(pos);
         var passed = await db.TowerGameRuns.AsNoTracking()
             .CountAsync(r => r.PlanPositionId == pos.Id && r.Day >= from && r.Day <= to
@@ -51,4 +50,44 @@ public static class TowerLevelCredit
             ? ProgressAsync(db, pos, day, cadence == GoalCadence.Weekly ? PositionProgressService.WeekMonday(day) : day,
                 cadence == GoalCadence.Weekly ? PositionProgressService.WeekMonday(day).AddDays(6) : day, ct)
             : Task.FromResult((0, 0));
+
+    /// <summary>Whether levels count for the position on <paramref name="day"/> at all (see <see cref="ProgressAsync"/>).</summary>
+    private static bool CreditOn(PlanPosition pos, DateOnly day) =>
+        pos.TowerLevelsPerTest > 0 && !pos.RequireTypedTest
+        && !(PositionPlayService.PlayedBuildLevel(pos, day) is { } level && level < Exercise.BuildLevelTarget);
+
+    /// <summary>
+    /// <see cref="ProgressOnAsync"/> for many positions with ONE query (the game's overview lists every position): the runs of all
+    /// positions in the widest period are read once and judged per position in memory, by the same rule as
+    /// <see cref="ProgressAsync"/>.
+    /// </summary>
+    public static async Task<Dictionary<int, (int Required, int Passed)>> ProgressOnManyAsync(PuglingDbContext db,
+        IReadOnlyCollection<PlanPosition> positions, DateOnly day, CancellationToken ct)
+    {
+        var result = positions.ToDictionary(p => p.Id, _ => (0, 0));
+        var windows = new Dictionary<int, (PlanPosition Pos, DateOnly From, DateOnly To)>();
+        foreach (var pos in positions)
+        {
+            var cadence = PositionProgressService.DutyCadenceOn(pos, day);
+            if (!CreditOn(pos, day) || cadence is not (GoalCadence.Daily or GoalCadence.Weekly)) continue;
+            var weekly = cadence == GoalCadence.Weekly;
+            windows[pos.Id] = (pos, weekly ? PositionProgressService.WeekMonday(day) : day,
+                weekly ? PositionProgressService.WeekMonday(day).AddDays(6) : day);
+        }
+        if (windows.Count == 0) return result;
+        var ids = windows.Keys.ToList();
+        var from = windows.Values.Min(w => w.From);
+        var to = windows.Values.Max(w => w.To);
+        var runs = await db.TowerGameRuns.AsNoTracking()
+            .Where(r => ids.Contains(r.PlanPositionId) && r.Day >= from && r.Day <= to && r.EndedAt != null && r.Won && r.Assignments > 0)
+            .Select(r => new { r.PlanPositionId, r.Day, r.Hits, r.Assignments })
+            .ToListAsync(ct);
+        foreach (var (id, (pos, wFrom, wTo)) in windows)
+        {
+            var percent = PositionProgressService.TestPassPercent(pos);
+            var passed = runs.Count(r => r.PlanPositionId == id && r.Day >= wFrom && r.Day <= wTo && r.Hits * 100 >= percent * r.Assignments);
+            result[id] = (pos.TowerLevelsPerTest, passed);
+        }
+        return result;
+    }
 }

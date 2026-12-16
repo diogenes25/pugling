@@ -161,6 +161,24 @@ public class TowerLevelDutyTests(PuglingWebAppFactory factory) : IClassFixture<P
     }
 
     [Fact]
+    public async Task Uebersicht_ZaehltJeDieEigenenLevelImEigenenZeitraum()
+    {
+        var (child, old) = await PositionAsync(levels: 1);
+        var (_, fresh) = await PositionAsync(levels: 1);
+        var oldRun = await PlayLevelAsync(child, old, misses: 0);
+        await PlayLevelAsync(child, fresh, misses: 0);
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            await db.TowerGameRuns.Where(r => r.Id == oldRun).ExecuteUpdateAsync(s => s.SetProperty(r => r.Day, r => r.Day.AddDays(-30)));
+        }
+
+        // Red if the batched read mixed positions' runs (the fresh level would count for both). The period is cut by the shared query; the per-position window only matters for mixed daily/weekly lists and is not pinned here.
+        Assert.Equal(0, (await ListedAsync(child, old)).LevelsPassed);
+        Assert.Equal(1, (await ListedAsync(child, fresh)).LevelsPassed);
+    }
+
+    [Fact]
     public async Task EinLevelVorDenZaehlern_ZaehltNie()
     {
         var (child, positionId) = await PositionAsync(levels: 1);
