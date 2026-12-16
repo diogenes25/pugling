@@ -91,4 +91,34 @@ public class SammelkartenTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         var res = await other.GetAsync($"/api/v1/student/children/{childId}/cards");
         Assert.True(res.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Forbidden, res.StatusCode.ToString());
     }
+
+    /// <summary>
+    /// The mistakes on the way come from the real answer path: five counted misses, then a free-typed hit, make an epic card that
+    /// carries five mistakes. Red if the mistake count handed to the card stays 0 (every card common, the mutant that survived
+    /// the first build) or counts the hit as a mistake.
+    /// </summary>
+    [Fact]
+    public async Task Fuenf_Fehler_Vor_Dem_Treffer_Machen_Die_Karte_Episch()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var tag = Guid.NewGuid().ToString("N")[..6];
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father, ($"mühe{tag}", "effort"));
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+        var item = await db.ExerciseItems.AsNoTracking().SingleAsync(i => i.ExerciseId == exerciseId);
+        var content = new ContentItem(0, "effort", $"mühe{tag}", [$"mühe{tag}"], ItemId: item.Id, VocabularyId: item.VocabularyId);
+        var progress = scope.ServiceProvider.GetRequiredService<ItemProgressService>();
+        var day = DateOnly.FromDateTime(DateTime.UtcNow);
+        for (var k = 0; k < 5; k++)
+            await progress.RecordAsync(1, exerciseId, content, wasCorrect: false, (int)TestStage.FreeText, "falsch", ItemReviewSource.Practice,
+                null, day, countsForMastery: true, accentSlip: false, errorKind: AnswerErrorKind.WrongWord);
+        await db.SaveChangesAsync();
+        Assert.Empty(db.CollectedCards.Where(c => c.ChildId == 1 && c.VocabularyId == item.VocabularyId));
+        await progress.RecordAsync(1, exerciseId, content, wasCorrect: true, (int)TestStage.FreeText, $"mühe{tag}", ItemReviewSource.Practice,
+            null, day, countsForMastery: true, accentSlip: false, errorKind: null);
+        await db.SaveChangesAsync();
+
+        var card = await db.CollectedCards.AsNoTracking().SingleAsync(c => c.ChildId == 1 && c.VocabularyId == item.VocabularyId);
+        Assert.Equal((5, CardRarity.Epic), (card.Mistakes, card.Rarity));
+    }
 }
