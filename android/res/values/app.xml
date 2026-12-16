@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pugling</string>
+    <string name="download_started">Download läuft – siehe Benachrichtigung.</string>
+
+    <!-- Same colour as the web app's theme_color, so start-up shows no white flash. -->
+    <color name="night">#0f1030</color>
+
+    <style name="App" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/night</item>
+        <item name="android:statusBarColor">@color/night</item>
+        <item name="android:navigationBarColor">@color/night</item>
+    </style>
+</resources>

@@ -111,6 +111,31 @@ meldet sich dort einmal neu an; der Lernstand liegt in der Datenbank und bleibt.
 
 Die Anmeldung gilt 12 Stunden – das Kind meldet sich also jeden Tag neu mit Helden-Nummer und PIN an.
 
+## Pugling als eigene App, wenn Chrome gesperrt bleiben soll (B-5211)
+
+Die über Chrome installierte App (voriger Abschnitt) ist ein Fenster von Chrome: Sperrt Family Link Chrome, läuft sie
+nicht. Die **Android-Hülle** unter `android/` zeigt dieselbe Web-App im eigenen WebView und braucht Chrome nicht.
+
+1. **Bauen** (einmal, und wieder nur, wenn sich die Adresse oder die Hülle ändert – Änderungen an Pugling selbst kommen
+   weiter über den Server): `./android/bauen.ps1` nimmt die Tailscale-Adresse des Rechners; ohne Tailscale die
+   Adresse im WLAN angeben, etwa `./android/bauen.ps1 -Url http://192.168.178.20:5200/sohn`.
+2. **Installieren:** Handy per USB anschließen (USB-Debugging an), dann `./android/installieren.ps1`.
+3. **Family Link:** Kind → *Apps* → Pugling → **„Immer erlaubt“**; Chrome kann gesperrt werden. Die alte, über Chrome
+   installierte Pugling-App vom Handy entfernen, sonst stehen zwei gleichnamige Symbole da.
+
+Was anders ist als im Browser:
+
+- **Vorlesen** kommt von der Sprachausgabe des Handys. Fehlt dort die Stimme einer Sprache, fehlt der Vorlese-Knopf:
+  Android-Einstellungen → *Sprachausgabe* → Sprachdaten für Französisch/Englisch laden.
+- **Benachrichtigungen** (Web-Push) gibt es in der Hülle nicht; der Schalter meldet „nicht unterstützt“.
+- **Fremde Adressen** öffnet die Hülle nicht – sie ist kein Browser.
+- Über `http://` (ohne Tailscale) gibt es keinen Zwischenspeicher: ohne Verbindung zum Rechner bleibt die Seite
+  „nicht erreichbar“.
+- Der Signaturschlüssel liegt unter `android/pugling.keystore` (nicht im Repo). Geht er verloren, muss die App einmal
+  deinstalliert und neu installiert werden; das Kind meldet sich neu an, der Lernstand bleibt.
+
+Voraussetzung ist Android 10 oder neuer. SDK und JDK sind dieselben wie beim Turmspiel.
+
 ## Was im Heimnetz sonst noch erreichbar ist
 
 Die API-Dokumentation (`/swagger`, `/scalar/v1`) wird auch in `Production` ausgeliefert. Sie zeigt nur die
