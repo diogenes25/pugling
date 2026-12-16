@@ -294,7 +294,7 @@ export const en = {
       aboutMe: "🙂 This is me – what I like",
       playTower: "🏰 Play the tower game in the browser",
       installTower: "📲 Install the tower game",
-      installTowerHint: "Open the file once it has downloaded. If the phone asks about \"unknown apps\", allow it once for Chrome.",
+      installTowerHint: "Open the file once it has downloaded. If the phone asks about \"unknown apps\", allow it once for the app it names.",
       history: "History",
       noEntries: "No transactions yet.",
     },

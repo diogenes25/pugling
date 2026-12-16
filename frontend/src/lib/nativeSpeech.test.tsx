@@ -38,7 +38,14 @@ describe("installNativeSpeech", () => {
   it("zeigt keinen Knopf, wenn das Gerät die Sprache nicht spricht", () => {
     huelle(["de-DE"]);
     installNativeSpeech();
-    render(<SpeakButton text="la gare" lang="fr" label="Vorlesen" />);
+    render(
+      <StrictMode>
+        <SpeakButton text="der Bahnhof" lang="de" label="Deutsch" />
+        <SpeakButton text="la gare" lang="fr" label="Vorlesen" />
+      </StrictMode>,
+    );
+    // Der deutsche Knopf belegt, dass die Hülle spricht – sonst fehlte der französische auch ohne jede Hülle.
+    expect(screen.getByRole("button", { name: "Deutsch" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Vorlesen" })).toBeNull();
   });
 

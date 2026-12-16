@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">Pugling</string>
     <string name="download_started">Download läuft – siehe Benachrichtigung.</string>
+    <string name="choose_again">Das hat nicht geklappt – bitte noch einmal auswählen. Ein neues Foto liegt in der Galerie.</string>
 
     <!-- Same colour as the web app's theme_color, so start-up shows no white flash. -->
     <color name="night">#0f1030</color>

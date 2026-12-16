@@ -322,7 +322,7 @@ export const de = {
       aboutMe: "🙂 Das bin ich – was ich mag",
       playTower: "🏰 Turm-Spiel im Browser spielen",
       installTower: "📲 Turm-Spiel installieren",
-      installTowerHint: "Nach dem Laden die Datei öffnen. Fragt das Handy nach „Unbekannte Apps“, einmal für Chrome erlauben.",
+      installTowerHint: "Nach dem Laden die Datei öffnen. Fragt das Handy nach „Unbekannte Apps“, einmal für die dort genannte App erlauben.",
       history: "Verlauf",
       noEntries: "Noch keine Buchungen.",
     },

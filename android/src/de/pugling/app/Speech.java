@@ -2,11 +2,13 @@ package de.pugling.app;
 
 import android.content.Context;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 
 import org.json.JSONArray;
 
+import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 
@@ -37,8 +39,17 @@ final class Speech implements TextToSpeech.OnInitListener {
         JSONArray tags = new JSONArray();
         if (!ready) return tags.toString();
         try {
-            Set<Locale> locales = tts.getAvailableLanguages();
-            if (locales != null) for (Locale locale : locales) tags.put(locale.toLanguageTag());
+            Set<Voice> voices = tts.getVoices();
+            if (voices == null) return tags.toString();
+            Set<String> seen = new HashSet<>();
+            for (Voice voice : voices) {
+                // Only voices that speak right now, offline: a listed but not downloaded voice would show a mute button.
+                Set<String> features = voice.getFeatures();
+                boolean missing = features != null && features.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED);
+                if (missing || voice.isNetworkConnectionRequired()) continue;
+                String tag = voice.getLocale().toLanguageTag();
+                if (seen.add(tag)) tags.put(tag);
+            }
         } catch (RuntimeException e) {
             // Some engines throw here instead of returning nothing; no voices means no speak button.
         }
@@ -48,7 +59,8 @@ final class Speech implements TextToSpeech.OnInitListener {
     @JavascriptInterface
     public void speak(String text, String lang) {
         if (!ready || text == null || lang == null) return;
-        tts.setLanguage(Locale.forLanguageTag(lang));
+        // Silence beats the wrong voice: without the language the engine would read the word with its default one.
+        if (tts.setLanguage(Locale.forLanguageTag(lang)) < TextToSpeech.LANG_AVAILABLE) return;
         // QUEUE_FLUSH: a second tap starts over instead of queueing behind the running utterance.
         tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "pugling");
     }

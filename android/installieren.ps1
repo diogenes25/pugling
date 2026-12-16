@@ -19,9 +19,14 @@ if (-not (Test-Path $apk)) { Write-Warning "Keine APK unter $apk – erst ./andr
 $device = if ($Serial) { @('-s', $Serial) } else { @() }
 
 & $adb @device push $apk /data/local/tmp/pugling.apk
-if ($LASTEXITCODE -ne 0) { Write-Warning 'Kein Gerät erreichbar (adb devices).'; return }
+if ($LASTEXITCODE -ne 0) {
+    Write-Warning 'Übertragen fehlgeschlagen: kein Gerät erreichbar, oder mehrere verbunden – dann -Serial angeben (adb devices).'
+    return
+}
 & $adb @device shell pm install -r /data/local/tmp/pugling.apk
-if ($LASTEXITCODE -ne 0) { Write-Warning 'Installation fehlgeschlagen.'; return }
+$installed = $LASTEXITCODE -eq 0
+# Auch nach einer gescheiterten Installation bleibt keine Datei auf dem Handy liegen.
 & $adb @device shell rm /data/local/tmp/pugling.apk
+if (-not $installed) { Write-Warning 'Installation fehlgeschlagen.'; return }
 & $adb @device shell monkey -p de.pugling.app -c android.intent.category.LAUNCHER 1 | Out-Null
 'Pugling ist installiert und gestartet.'

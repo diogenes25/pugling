@@ -6,6 +6,7 @@ import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
@@ -26,6 +27,7 @@ import android.widget.Toast;
  */
 public final class MainActivity extends Activity {
     private static final int FILE_REQUEST = 1;
+    private static final String STATE_PENDING_PHOTO = "pendingPhoto";
 
     private static final String OFFLINE_PAGE =
         "<!doctype html><html lang='de'><meta name='viewport' content='width=device-width,initial-scale=1'>"
@@ -41,6 +43,10 @@ public final class MainActivity extends Activity {
     private Speech speech;
     private ValueCallback<Uri[]> pendingFiles;
     private Uri pendingPhoto;
+    /** The offline page is on screen: back leaves the app instead of retrying the failed address. */
+    private boolean offline;
+    /** The main-frame load that is running has failed; its "finished" callback must not count as a success. */
+    private boolean loadFailed;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,6 +66,7 @@ public final class MainActivity extends Activity {
         web.setWebChromeClient(new Chooser());
         web.setDownloadListener((url, userAgent, disposition, mime, length) -> download(url, disposition, mime));
 
+        if (savedInstanceState != null) pendingPhoto = savedInstanceState.getParcelable(STATE_PENDING_PHOTO);
         if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) web.loadUrl(Config.START_URL);
     }
 
@@ -67,6 +74,8 @@ public final class MainActivity extends Activity {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         web.saveState(outState);
+        // The camera often pushes this app out of memory; the prepared gallery row must survive that.
+        outState.putParcelable(STATE_PENDING_PHOTO, pendingPhoto);
     }
 
     @Override
@@ -78,15 +87,23 @@ public final class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (web.canGoBack()) web.goBack();
+        // Behind the offline page lies only the failed address: going back would fail again and never leave the app.
+        if (!offline && web.canGoBack()) web.goBack();
         else super.onBackPressed();
     }
 
     /** True for addresses on the home server; everything else stays unreachable from inside the app. */
     private boolean isHome(Uri uri) {
-        return start.getScheme().equalsIgnoreCase(uri.getScheme())
-            && start.getHost().equalsIgnoreCase(uri.getHost())
-            && start.getPort() == uri.getPort();
+        if (!start.getHost().equalsIgnoreCase(uri.getHost())) return false;
+        // A server that upgrades http to https is still the home server.
+        if ("http".equalsIgnoreCase(start.getScheme()) && "https".equalsIgnoreCase(uri.getScheme())) return true;
+        return start.getScheme().equalsIgnoreCase(uri.getScheme()) && port(start) == port(uri);
+    }
+
+    /** The port an address really uses: ":443" spelled out is the same place as no port on https. */
+    private static int port(Uri uri) {
+        if (uri.getPort() != -1) return uri.getPort();
+        return "https".equalsIgnoreCase(uri.getScheme()) ? 443 : 80;
     }
 
     private final class Pages extends WebViewClient {
@@ -97,8 +114,24 @@ public final class MainActivity extends Activity {
         }
 
         @Override
+        public void onPageStarted(WebView view, String url, Bitmap favicon) {
+            if (isHome(Uri.parse(url))) loadFailed = false;
+        }
+
+        @Override
+        public void onPageFinished(WebView view, String url) {
+            // A failed load reports "finished" too, hence the flag.
+            if (!offline || loadFailed || !isHome(Uri.parse(url))) return;
+            offline = false;
+            // Drops the offline page and the failed attempts, so back leaves the app from the start page again.
+            view.clearHistory();
+        }
+
+        @Override
         public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
             if (!request.isForMainFrame()) return;
+            loadFailed = true;
+            offline = true;
             view.loadDataWithBaseURL(null, String.format(OFFLINE_PAGE, Config.START_URL), "text/html", "utf-8", null);
         }
     }
@@ -107,9 +140,8 @@ public final class MainActivity extends Activity {
         @Override
         public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
             // A callback that never gets an answer blocks the page's file input for good.
-            if (pendingFiles != null) pendingFiles.onReceiveValue(null);
+            finishChooser(null);
             pendingFiles = callback;
-            pendingPhoto = null;
 
             boolean images = false;
             for (String type : params.getAcceptTypes()) images |= type.startsWith("image/");
@@ -159,6 +191,15 @@ public final class MainActivity extends Activity {
         }
 
         ClipData clip = data == null ? null : data.getClipData();
+        if (pendingFiles == null) {
+            // The app was killed while the chooser was open and the page has reloaded: nobody is left to take the file.
+            boolean fromCamera = (clip == null || clip.getItemCount() == 0) && (data == null || data.getData() == null);
+            // A photo just taken stays in the gallery, where the child can pick it; an unused row is removed.
+            if (fromCamera) pendingPhoto = null;
+            finishChooser(null);
+            Toast.makeText(this, R.string.choose_again, Toast.LENGTH_LONG).show();
+            return;
+        }
         if (clip != null && clip.getItemCount() > 0) {
             Uri[] picked = new Uri[clip.getItemCount()];
             for (int i = 0; i < picked.length; i++) picked[i] = clip.getItemAt(i).getUri();
