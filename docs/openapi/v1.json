@@ -59677,6 +59677,7 @@
               "feedback_without_test_answer",
               "forbidden",
               "free_practice_unavailable",
+              "give_up_too_early",
               "grammar_topic_in_use",
               "homework_accepted",
               "homework_done",

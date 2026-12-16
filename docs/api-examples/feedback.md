@@ -103,7 +103,8 @@ Response — `HTTP 201`:
   "towerLevelsPerTest": 0,
   "seriesName": "Doku-Reihe",
   "seriesUnitLabel": "Unit 1",
-  "bookPages": null
+  "bookPages": null,
+  "inSchoolStuff": false
 }
 ```
 

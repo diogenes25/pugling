@@ -185,6 +185,7 @@ const GERMAN_PROBLEM_TEXT: Record<string, string> = {
   // Ohne Zahl: die Grenze ist die des Servers (Manifest `minWordsToAssign`), eine Kopie hier liefe ihr davon (B-1453).
   vocabulary_list_too_short: "Diese Vokabelliste ist für einen Lehrplan zu kurz.",
   no_checkable_content: "Diese Übung hat keine einzeln prüfbaren Aufgaben.",
+  give_up_too_early: "Erst den Tipp und die leichtere Form nutzen, dann darfst du aufgeben.",
   // B-1442: das Netz unter den gesperrten Knöpfen – ein übersehener Schreibweg zeigt diesen Satz statt der Rohzeile.
   impersonation_read_only: "In der Ansicht als Kind nicht verfügbar.",
   // Bonus-Training: die Sperre nennt, was zuerst kommt – sonst wäre sie ein Schloss ohne Weg hinaus.

@@ -528,8 +528,7 @@ export function StudyTimeSection({ child }: { child: ChildResponse }) {
     <section>
       <h3 className="h-section">Mindestlernzeit</h3>
       <p className="sub">
-        {child.name} soll jeden Tag mindestens so lange in Pugling üben; das Turmspiel zählt nicht. Bleibt ein Tag darunter,
-        kostet das Münzen – abgebucht beim nächsten Login, solange der Tagesplaner scharf ist.
+        Mindestzeit je Tag und Malus für {child.name} – Näheres unter ⓘ.
       </p>
       <ListenAusfall was="Der heutige Stand der Lernzeit" fehler={stand.error} laedt={stand.loading} onRetry={stand.reload} schluessel={child.id} />
       {data && (
@@ -547,7 +546,7 @@ export function StudyTimeSection({ child }: { child: ChildResponse }) {
             aria-invalid={ganz(minuten, 600) === null || undefined} />
         </div>
         <div className="field" style={{ maxWidth: 200, marginBottom: 0 }}>
-          <label htmlFor="study-coins">Malus je verpasstem Tag (Münzen)</label>
+          <FieldLabel htmlFor="study-coins" topic="studyMinimum">Malus je verpasstem Tag (Münzen)</FieldLabel>
           <input id="study-coins" type="number" min={0} max={1000} step={1} inputMode="numeric" value={muenzen}
             onChange={(e) => { setMuenzen(e.target.value); setBadInput(e.target.validity.badInput); }}
             aria-invalid={ganz(muenzen, 1000) === null || undefined} />
