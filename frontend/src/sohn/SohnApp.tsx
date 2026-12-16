@@ -12,6 +12,7 @@ import { SohnPractice } from "./SohnPractice";
 import { SohnTest } from "./SohnTest";
 import { SohnProgress } from "./SohnProgress";
 import { SohnSkins } from "./SohnSkins";
+import { SohnAlbum } from "./SohnAlbum";
 import { SohnShop } from "./SohnShop";
 import { SohnKonto } from "./SohnKonto";
 import { SohnInterests } from "./SohnInterests";
@@ -225,6 +226,7 @@ function SohnShell({ childId, ansichtName }: { childId: number; ansichtName?: st
             <Route path="woerter" element={<SohnWoerter />} />
             <Route path="shop" element={<SohnShop />} />
             <Route path="skins" element={<SohnSkins />} />
+            <Route path="album" element={<SohnAlbum />} />
             <Route path="konto" element={<SohnKonto />} />
             <Route path="ich" element={<SohnInterests />} />
             <Route path="dad" element={<DadShowcase />} />

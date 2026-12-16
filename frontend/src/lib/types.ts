@@ -838,6 +838,11 @@ export type Wallet = S["ChildPointsResponse"];
 export type SkinState = S["SkinStateResponse"];
 export type StreakShield = S["StreakShieldResponse"];
 
+// ---- Sammelkarten (B-1157) ----
+export type CardAlbum = S["CardAlbum"];
+export type AlbumUnit = S["AlbumUnit"];
+export type CollectedCardView = S["CollectedCardView"];
+
 // ---- Anmerkungen beim Testen (api/v1/remarks) ----
 
 /** Einordnung einer Anmerkung. `Unspecified` ist der Regelfall – der Nachbereitungs-Skill zieht sie nach. */

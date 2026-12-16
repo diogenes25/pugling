@@ -426,6 +426,7 @@ export const en = {
     },
     progress: {
       myWords: "📚 My words",
+      myAlbum: "🃏 My album",
       noPlan: "First choose a mission on the path.",
       choosePlan: "Choose plan",
       toHome: "Back to the path",
@@ -490,6 +491,17 @@ export const en = {
         TowerBestWave: "Towers: best wave",
         TowerNewWordsCorrect: "Towers: new words",
       },
+    },
+    album: {
+      title: "My album",
+      intro: "Every word you know really well becomes a card - and it stays yours for good. The more you struggled, the rarer the card.",
+      loading: "Loading your album…",
+      total_one: "{{count}} card collected",
+      total_other: "{{count}} cards collected",
+      unitProgress: "{{collected}} of {{total}}",
+      empty: "No card yet. Practise a word until you know it well - that is your first one.",
+      back: "Back to trophies",
+      rarity: { Common: "common", Rare: "rare", Epic: "epic" },
     },
     skins: {
       shieldTitle: "Streak shield",

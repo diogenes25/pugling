@@ -13,7 +13,7 @@ import type {
   KlassenarbeitResponse, KlassenarbeitStatus, LoginResponse, MissionDef, UpdateMissionDto, MissionStatus, PlanResponse,
   ChildrenDashboard, ChildrenGlance, ChildrenOverview, OverviewGranularity, CreatePositionDto, CreateReviewFromWordsDto, PositionResponse, PositionReport, UpdatePositionDto, OverviewResponse, PositionSession, PracticeCard, HintResponse,
   ProgressResponse, LehrerAuftrag, AuftragErledigung, SchulAuftragKind, PlanAuftragsMarke, ReviewInput, ReviewOutcome, TodayResponse, ProgressCurveResponse, QueueResponse, UpcomingClassTest, ClassTestReadiness, DayPreview,
-  SkinState, StreakShield, SubjectResponse,
+  CardAlbum, SkinState, StreakShield, SubjectResponse,
   TestAttemptResponse, TestNextResponse, TestAnswerAck, TestSubmitResponse,
   ExtraTrainingOverview, StudyTimeResponse, SetStudyTimeDto, SubjectTarget, TowerGameOverview, ExtraRunResponse, ExtraAnswer, ExtraRunResult, MixedReviewOverview, MixedReviewRunResponse, MixedReviewAnswer, MixedReviewResult, ProbeRunResponse, ProbeAnswerDto, ProbeResult, DailyBoxOpened, UpdateKlassenarbeitDto, UpdatePlanDto, UpdateVocabularyDto,
   VocabBatchResult, VocabularyResponse, VocabTagResponse, ChildTagResponse, Wallet, WalletBalance, PushSettings, WeekCoins, SavingsGoal, MyPraise, PenaltyNotice, Praise, WalletEntry, ChildPointsEntry, Currency,
@@ -1155,6 +1155,7 @@ export const api = {
   // ---- Sohn: Skins (Besitz server-autoritativ; Kauf bucht Münzen ab) ----
   skins: () => http<SkinState>(`${V1}/student/me/skins`),
   purchaseSkin: (skinId: string) => http<SkinState>(`${V1}/student/me/skins/${skinId}/purchase`, "POST", {}),
+  cardAlbum: (childId: number) => http<CardAlbum>(`${V1}/student/children/${childId}/cards`),
   streakShield: () => http<StreakShield>(`${V1}/student/me/streak-shield`),
   purchaseStreakShield: () => http<StreakShield>(`${V1}/student/me/streak-shield/purchase`, "POST", {}),
   equipSkin: (skinId: string) => http<SkinState>(`${V1}/student/me/skins/${skinId}/equip`, "POST", {}),

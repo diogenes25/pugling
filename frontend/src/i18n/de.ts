@@ -456,6 +456,7 @@ export const de = {
     },
     progress: {
       myWords: "📚 Meine Wörter",
+      myAlbum: "🃏 Mein Album",
       noPlan: "Wähle zuerst eine Mission auf dem Pfad.",
       choosePlan: "Plan wählen",
       toHome: "Zum Pfad",
@@ -522,6 +523,17 @@ export const de = {
         TowerBestWave: "Türme: beste Welle",
         TowerNewWordsCorrect: "Türme: neue Wörter",
       },
+    },
+    album: {
+      title: "Mein Album",
+      intro: "Jedes Wort, das du richtig gut kannst, wird eine Karte – und bleibt für immer deine. Je mehr du dich abgemüht hast, desto seltener die Karte.",
+      loading: "Lade dein Album…",
+      total_one: "{{count}} Karte gesammelt",
+      total_other: "{{count}} Karten gesammelt",
+      unitProgress: "{{collected}} von {{total}}",
+      empty: "Noch keine Karte. Übe ein Wort, bis du es sicher kannst – dann ist es deine erste.",
+      back: "Zu den Erfolgen",
+      rarity: { Common: "gewöhnlich", Rare: "selten", Epic: "episch" },
     },
     skins: {
       shieldTitle: "Streak-Schutz",

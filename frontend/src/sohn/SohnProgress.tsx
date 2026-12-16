@@ -163,6 +163,7 @@ function ProgressForPlan({ planId }: { planId: number }) {
       {/* B-221: die feste Leiter unter den Abzeichen des Vaters – sie gilt für jedes Kind, auch ohne ein einziges Abzeichen. */}
       <LadderPanel />
 
+      <Link to="/sohn/album" className="btn ghost" style={{ textDecoration: "none" }}>{t("progress.myAlbum")}</Link>
       <Link to="/sohn/woerter" className="btn ghost" style={{ textDecoration: "none" }}>{t("progress.myWords")}</Link>
       <Link to="/sohn" className="btn gold" style={{ textDecoration: "none" }}>{t("progress.toMission")}</Link>
     </div>
