@@ -304,12 +304,13 @@ public class RemediationPositionTests(PuglingWebAppFactory factory) : IClassFixt
     }
 
     /// <summary>
-    /// B-1561, stage 2 (anti-farming): a card eased in an ordinary learn round shows right and pays nothing, and its box
-    /// stays - the help must not be the cheap way to coins or up the boxes. Red if an eased hit is scored outside a
-    /// remediation; the control card answered without help pays and climbs.
+    /// B-1561, stage 2 (anti-farming): a card eased in an ordinary learn round shows right and pays half (decision of
+    /// 2026-12-16), and its box stays - the help must not be the cheap way up the boxes or to the full coins. Red if an
+    /// eased hit is scored like a free one (the box moves, the full amount is paid); the control card answered without help
+    /// pays in full and climbs.
     /// </summary>
     [Fact]
-    public async Task Leichter_geschaltete_Luecke_zahlt_nichts_und_bewegt_keinen_Kasten()
+    public async Task Leichter_geschaltete_Luecke_zahlt_die_Haelfte_und_bewegt_keinen_Kasten()
     {
         string[] answers = ["eastwards", "asleep", "as soon as"];
         var father = await TestApi.AdultAsync(factory);
@@ -328,10 +329,11 @@ public class RemediationPositionTests(PuglingWebAppFactory factory) : IClassFixt
         var alone = await ReviewAsync(child, planId, positionId, sessionId, other, answers[other]);
 
         JsonAssert.True(helped, "wasCorrect");
-        Assert.Equal(0, helped.GetProperty("awarded").GetInt32());
+        var full = alone.GetProperty("awarded").GetInt32();
+        Assert.True(full > 0);
+        Assert.InRange(helped.GetProperty("awarded").GetInt32(), 1, full / 2);
         Assert.Equal(boxBefore, Progress(positionId, index)?.Box ?? 1);
         JsonAssert.False(helped, "taskDone");
-        Assert.True(alone.GetProperty("awarded").GetInt32() > 0);
         Assert.True(Progress(positionId, other)!.Box > otherBoxBefore);
     }
 

@@ -655,7 +655,7 @@ describe("SohnPractice, falsche Antwort", () => {
   // Rot, wenn das Blatt Münzen zeigt, die es nicht gab: eine nicht wertbare Karte (nicht fällig, heute schon gewertet)
   // darf keinen Gewinn vortäuschen.
   it("zeigt auf dem Blatt keine Münzen, wenn die Antwort richtig, aber nichts wert war", async () => {
-    review.mockResolvedValueOnce({ ...outcome(true, null), awarded: 0 });
+    review.mockResolvedValueOnce({ ...outcome(true, null), awarded: 2 });
     renderPractice();
     await answerTyped("die Stadt");
 
@@ -1275,14 +1275,14 @@ describe("SohnPractice, Aufgeben mit Auflösung", () => {
   });
 });
 
-/** B-1561, Etappe 2: ein Treffer auf einer leichter geschalteten Karte zahlt nichts – das Blatt sagt, warum. */
+/** B-1561, Etappe 2: ein Treffer auf einer leichter geschalteten Karte zahlt die halben Münzen – das Blatt sagt, warum. */
 describe("SohnPractice, mit Hilfe gelöst", () => {
   beforeEach(async () => { await setLanguage("de"); });
 
   // Rot, wenn die Zeile fehlte (ein Treffer ohne Münzen und ohne Grund) oder an jedem Treffer stünde.
   it("sagt nur nach einer leichter geschalteten Karte, dass es ohne Hilfe Münzen gibt", async () => {
     cards.mockImplementation(() => Promise.resolve([{ ...card(0, "eins"), eased: true }, card(1, "zwei")]));
-    review.mockResolvedValueOnce({ ...outcome(true, null), awarded: 0 }).mockResolvedValueOnce(outcome(true, null));
+    review.mockResolvedValueOnce({ ...outcome(true, null), awarded: 2 }).mockResolvedValueOnce(outcome(true, null));
     renderPractice();
     await answerTyped("one");
     expect(screen.getByText(de.sohn.lektion.withHelp)).toBeTruthy();
