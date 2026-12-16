@@ -60,6 +60,10 @@ namespace Pugling.Contracts.Shared;
 /// <c>TaskReason</c> (B-1206) is why the position is due today: the reason of its task in today's enforced day plan, set only in the
 /// child's day view (<c>student/children/{id}/today</c>). <c>null</c> = no task in force there - no plan, a shadow plan or a struck task.
 /// </para>
+/// <para>
+/// <c>LevelsRequired</c>/<c>LevelsPassed</c> (B-5202): the tower-game levels the position asks for in the period its duty runs in
+/// and how many the child has passed - the same numbers the game shows (<c>TowerLevelCredit</c>). 0/0 where levels do not count.
+/// </para>
 /// </summary>
 public record PositionStatus(
     int PositionId, int ExerciseId, string ExerciseTitle, string ExerciseType, string Renderer,
@@ -67,7 +71,7 @@ public record PositionStatus(
     bool GoalMet, double GoalProgress, int DueCount, int PoolSize, int PointsGoalMet, int IntroducedCount,
     int PenaltyCoins, bool OwesDuty, int SeriesUnitId, string SeriesUnitLabel, string SeriesName = "", string? BookPages = null,
     int PlanId = 0, string PlanTitle = "", string SubjectName = "", int ImprintedCount = 0, BuildPath? Build = null,
-    string? TaskReason = null);
+    string? TaskReason = null, int LevelsRequired = 0, int LevelsPassed = 0);
 
 /// <summary>
 /// Where a position stands on its build path (B-848): level <paramref name="Level"/> of <paramref name="Of"/>, counted over

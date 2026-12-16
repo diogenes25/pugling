@@ -461,6 +461,10 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
             // Testable is about TODAY, not just about the type: on a free display stage (B-96) the exam
             // answers 400, so a client that offered its test button would send the child into a dead end.
             var testable = IsTestable(pos, plan, day);
+            // B-5202: asked only where the credit is on, since this runs once per day of a history.
+            var (levelsRequired, levelsPassed) = pos.TowerLevelsPerTest > 0
+                ? await TowerLevelCredit.ProgressOnAsync(db, pos, day, cadence, ct)
+                : (0, 0);
 
             statuses.Add(new PositionStatus(
                 pos.Id, played?.Id ?? pos.ExerciseId, played?.Title ?? "", played?.Type.ToString() ?? "",
@@ -475,7 +479,8 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
                 // B-643: the golden ring - imprinted words, or introduced ones where a content needs no learn card.
                 introducedByPosition[pos.Id].Count(p => p.ItemIndex < poolSize && (p.Imprinted
                     || type is null || !PositionPlayService.NeedsImprint(type, items[p.ItemIndex]))),
-                PositionPlayService.BuildPathOf(pos, day)));
+                PositionPlayService.BuildPathOf(pos, day),
+                LevelsRequired: levelsRequired, LevelsPassed: levelsPassed));
         }
 
         // The day's obligation = every position with a goal (daily today / weekly this week) done.

@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/turmspiel, bereich/training, rolle/student]
+tags: [typ/story, status/in-arbeit, bereich/turmspiel, bereich/training, rolle/student]
 aliases: []
-status: idee
+status: in-arbeit
 prio: P3
 art: Wunsch
 groesse: S
@@ -22,3 +22,4 @@ Gegenstück zu [B-5201](B-5201-godot-pflicht-level-anzeige.md) im Kinder-Web: `P
 ## Verlauf
 
 - **2026-12-15** — angelegt in Spur g aus B-4701 (Teil 3: Tagesmission); nicht gebaut, weil der Vertrag `PositionStatus` an vielen Stellen gepinnt ist und die Spur Sohn-Üben (f) dieselben Pfad-Dateien anfasst.
+- **2026-12-16** — Backend und Vertrag gebaut (Nachtlauf turm): `PositionStatus` bekommt additiv `LevelsRequired`/`LevelsPassed` (Defaults 0, Positionsliste zählt nur, wo `TowerLevelsPerTest > 0`, wegen der Tagesschleife im Verlauf), Quelle `TowerLevelCredit.ProgressOnAsync` mit der Kadenz des Tages (B-5208). Test `Die_Tagesuebersicht_Nennt_Level_Der_Pflicht`. Oberfläche (Zeile „Türme: 1 von 2 Level“ im Pfad) nicht gebaut: `SohnHome.tsx` gehört der Kinder-Web-Spur, hier nur Vertrag. Neue Folgestory siehe B-5300.

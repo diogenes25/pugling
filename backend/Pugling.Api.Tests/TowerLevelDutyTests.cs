@@ -4,6 +4,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Pugling.Api.Data;
+using Pugling.Api.Models;
 
 namespace Pugling.Api.Tests;
 
@@ -123,6 +124,79 @@ public class TowerLevelDutyTests(PuglingWebAppFactory factory) : IClassFixture<P
         var (_, weak) = await PositionAsync(levels: 1);
         var (_, poor) = await PlayLevelResultAsync(child, weak, misses: 6);
         Assert.Equal((1, 0), (poor.LevelsRequired, poor.LevelsPassed));
+    }
+
+    /// <summary>
+    /// B-5208: on a day the planner's enforced tasks judge, the game shows the period the engine reads - a daily one, whatever the
+    /// position's own cadence. A free position holding today's task shows its levels (2 required); a position without a task owes
+    /// nothing that day and shows 0. Red when the overview reads the position's own cadence (free -> 0, taskless daily -> 2).
+    /// </summary>
+    [Fact]
+    public async Task An_Planer_Tagen_Zaehlt_Das_Spiel_Die_Periode_Der_Aufgabe()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var child = await TestApi.ChildAsync(factory);
+        async Task<int> NewAsync(GoalCadence cadence)
+        {
+            var exerciseId = await TestApi.CreateVocabExerciseAsync(father, Words);
+            var (_, id) = TestApi.SeedLeitnerPosition(factory, exerciseId, stage: 3, cadence: cadence);
+            using var scope = factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            await db.PlanPositions.Where(p => p.Id == id).ExecuteUpdateAsync(s => s.SetProperty(p => p.TowerLevelsPerTest, 2));
+            return id;
+        }
+        var free = await NewAsync(GoalCadence.None);
+        var taskless = await NewAsync(GoalCadence.Daily);
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            var today = scope.ServiceProvider.GetRequiredService<LearningDay>().Today;
+            var kid = db.Children.Single(c => c.Id == 1);
+            kid.PlannerMode = PlannerMode.Enforced;
+            kid.PlannerSince = today;
+            db.DailyPlans.Add(new DailyPlan
+            {
+                ChildId = 1,
+                Day = today,
+                Mode = PlannerMode.Enforced,
+                NewWordsBudget = 2,
+                CreatedAt = DateTime.UtcNow,
+                Tasks = [new DailyTask { PlanPositionId = free, ExerciseId = TestApi.ExerciseOf(db, free), ExerciseTitle = "Aufgabe", Order = 1, Reason = "Test" }],
+            });
+            await db.SaveChangesAsync();
+        }
+
+        try
+        {
+            Assert.Equal(2, (await ListedAsync(child, free)).LevelsRequired);
+            Assert.Equal(0, (await ListedAsync(child, taskless)).LevelsRequired);
+        }
+        finally
+        {
+            // The class shares one child: leave no enforced day behind for the other cases.
+            using var scope = factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            await db.DailyPlans.Where(p => p.ChildId == 1).ExecuteDeleteAsync();
+            await db.Children.Where(c => c.Id == 1).ExecuteUpdateAsync(c => c.SetProperty(x => x.PlannerMode, PlannerMode.Off).SetProperty(x => x.PlannerSince, (DateOnly?)null));
+        }
+    }
+
+    /// <summary>
+    /// B-5202: the day view names the levels the position asks for and the child has passed, the numbers the game shows; a position
+    /// without the credit stays 0/0. Red when the status leaves the fields at their default (2/1 reads 0/0) or counts a position
+    /// whose credit is off.
+    /// </summary>
+    [Fact]
+    public async Task Die_Tagesuebersicht_Nennt_Level_Der_Pflicht()
+    {
+        var (child, on) = await PositionAsync(levels: 2);
+        var (_, off) = await PositionAsync(levels: 0);
+        await PlayLevelAsync(child, on, misses: 0);
+
+        var today = (await (await child.GetAsync("/api/v1/student/children/1/today")).Content.ReadFromJsonAsync<JsonElement>());
+        JsonElement Pos(int id) => today.GetProperty("positions").EnumerateArray().Single(p => p.GetProperty("positionId").GetInt32() == id);
+        Assert.Equal((2, 1), (Pos(on).GetProperty("levelsRequired").GetInt32(), Pos(on).GetProperty("levelsPassed").GetInt32()));
+        Assert.Equal((0, 0), (Pos(off).GetProperty("levelsRequired").GetInt32(), Pos(off).GetProperty("levelsPassed").GetInt32()));
     }
 
     [Fact]

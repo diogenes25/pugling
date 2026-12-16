@@ -42,11 +42,14 @@ public static class TowerLevelCredit
 
     /// <summary>
     /// <see cref="ProgressAsync"/> for the period the position's duty runs in on <paramref name="day"/> - what the game shows the
-    /// child (B-4701). A free position and a "daily, until done" remediation judge no period by levels, so they show nothing.
+    /// child (B-4701). <paramref name="cadence"/> is the one the duty engine judges the day by
+    /// (<see cref="PositionProgressService.CadenceOn"/>, B-5208): on a day the planner's tasks judge, that is a daily period whatever
+    /// the position's own cadence, so the game cannot show "x of y this week" while the engine only reads the day. A free position
+    /// and a "daily, until done" remediation judge no period by levels, so they show nothing.
     /// </summary>
     public static Task<(int Required, int Passed)> ProgressOnAsync(PuglingDbContext db, PlanPosition pos, DateOnly day,
-        CancellationToken ct) =>
-        PositionProgressService.DutyCadenceOn(pos, day) is var cadence && cadence is GoalCadence.Daily or GoalCadence.Weekly
+        GoalCadence cadence, CancellationToken ct) =>
+        cadence is GoalCadence.Daily or GoalCadence.Weekly
             ? ProgressAsync(db, pos, day, cadence == GoalCadence.Weekly ? PositionProgressService.WeekMonday(day) : day,
                 cadence == GoalCadence.Weekly ? PositionProgressService.WeekMonday(day).AddDays(6) : day, ct)
             : Task.FromResult((0, 0));
@@ -59,16 +62,16 @@ public static class TowerLevelCredit
     /// <summary>
     /// <see cref="ProgressOnAsync"/> for many positions with ONE query (the game's overview lists every position): the runs of all
     /// positions in the widest period are read once and judged per position in memory, by the same rule as
-    /// <see cref="ProgressAsync"/>.
+    /// <see cref="ProgressAsync"/>. <paramref name="cadenceOf"/> names the cadence the engine judges each position by on the day.
     /// </summary>
     public static async Task<Dictionary<int, (int Required, int Passed)>> ProgressOnManyAsync(PuglingDbContext db,
-        IReadOnlyCollection<PlanPosition> positions, DateOnly day, CancellationToken ct)
+        IReadOnlyCollection<PlanPosition> positions, DateOnly day, Func<PlanPosition, GoalCadence> cadenceOf, CancellationToken ct)
     {
         var result = positions.ToDictionary(p => p.Id, _ => (0, 0));
         var windows = new Dictionary<int, (PlanPosition Pos, DateOnly From, DateOnly To)>();
         foreach (var pos in positions)
         {
-            var cadence = PositionProgressService.DutyCadenceOn(pos, day);
+            var cadence = cadenceOf(pos);
             if (!CreditOn(pos, day) || cadence is not (GoalCadence.Daily or GoalCadence.Weekly)) continue;
             var weekly = cadence == GoalCadence.Weekly;
             windows[pos.Id] = (pos, weekly ? PositionProgressService.WeekMonday(day) : day,

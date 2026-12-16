@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/turmspiel, rolle/student]
+tags: [typ/story, status/in-arbeit, bereich/turmspiel, rolle/student]
 aliases: []
-status: idee
+status: in-arbeit
 prio: P3
 art: Defekt
 groesse: S
@@ -22,3 +22,4 @@ wartet_auf: ""
 ## Verlauf
 
 - **2026-12-15** — gefunden vom Backend-Reviewer (🟡) in Spur g; nicht behoben: braucht `ChildDutyDays` im `TowerGameService` und gehört vor die Godot-Anzeige B-5201.
+- **2026-12-16** — gegen den Code geprüft (Befund stimmt: `ProgressOnAsync` las `DutyCadenceOn`) und gebaut: `TowerLevelCredit.ProgressOnAsync/ProgressOnManyAsync` nehmen die Kadenz von außen, `TowerGameService` reicht `PositionProgressService.CadenceOn` (mit `ChildDutyDays`) durch; Übersicht und Level-Ende zeigen damit dieselbe Periode, die `IsGoalMetInAsync` urteilt. Test `An_Planer_Tagen_Zaehlt_Das_Spiel_Die_Periode_Der_Aufgabe` (rote Probe: Übersicht auf `DutyCadenceOn` zurück → freie Position mit Tages-Task zeigt 0 statt 2). `TowerLevelDutyTests`/`TowerFree*`/`TowerGame*` 59 grün. Keine Migration. Offen bis `abgenommen`: Reviewer, Rollengang.
