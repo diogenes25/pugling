@@ -114,11 +114,11 @@ public class HilfeLeiterTests(PuglingWebAppFactory factory) : IClassFixture<Pugl
     }
 
     /// <summary>
-    /// Anti-farming: the sorted sentence is right and pays nothing, and its box stays. Red if an eased hit of a type
-    /// without remediation is scored.
+    /// Anti-farming: the sorted sentence is right and pays half (B-1561, decision of 2026-12-16): more than nothing, at most
+    /// half of what the same sentence pays typed without help. Red if an eased hit is paid in full or not at all.
     /// </summary>
     [Fact]
-    public async Task Sortierter_Satz_Ist_Richtig_Und_Zahlt_Nichts()
+    public async Task Sortierter_Satz_Ist_Richtig_Und_Zahlt_Die_Haelfte()
     {
         var r = await RoundAsync(translation: true);
         await EasierAsync(r);
@@ -128,7 +128,13 @@ public class HilfeLeiterTests(PuglingWebAppFactory factory) : IClassFixture<Pugl
         var outcome = await res.Content.ReadFromJsonAsync<JsonElement>();
 
         JsonAssert.True(outcome, "wasCorrect");
-        Assert.Equal(0, outcome.GetProperty("awarded").GetInt32());
+
+        var control = await RoundAsync(translation: true);
+        var plain = await control.Child.PostAsJsonAsync($"{control.Base}/review",
+            new { itemIndex = 0, givenAnswer = "Je suis très fatigué." });
+        var full = (await plain.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("awarded").GetInt32();
+        Assert.True(full > 0);
+        Assert.InRange(outcome.GetProperty("awarded").GetInt32(), 1, full / 2);
     }
 
     /// <summary>

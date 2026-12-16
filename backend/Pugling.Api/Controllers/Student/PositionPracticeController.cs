@@ -294,6 +294,17 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         && !type.GradesAsSet(configJson);
 
     /// <summary>
+    /// B-1561: the solution is the last rung of the help ladder, so it opens only after the easier rungs the card offers: no
+    /// step of the worked solution left to uncover, and - where the card can be made easier - made easier once. A repeat of
+    /// a card given up before is open at once: the child has seen the solution, which is the failed attempt the ladder
+    /// otherwise asks for. The hint (the first rung) is checked in Review, where the card's progress row says whether it was
+    /// taken. Shared by the card's flag and Review, so the button the child sees and the answer the server accepts agree.
+    /// </summary>
+    private static bool GiveUpOpen(PracticeSession session, int position, bool canEase, bool canShowStep) =>
+        IsRepeat(session, position)
+        || (!canShowStep && (!canEase || session.EasedStages?.ContainsKey(position) == true));
+
+    /// <summary>
     /// B-1561: the steps of the worked solution this card may uncover and how many it has - <c>null</c> steps where the
     /// card has none to give: outside a learn round, on a card that is not asked, or for a type without steps. Shared by
     /// the card and the "step" call, so the button the child sees and the call it makes cannot disagree. A card made
@@ -424,7 +435,9 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             SolvedGapsOf(pos, type, session, introduced, items, index, f.GapIndex), f.SetAnswer, f.AnswerFields, f.AnswerPatterns,
             // B-1551: the worked solution only where the card shows its result anyway - never on a card that asks for it.
             type.IsDisplayOnlyStage(stage) ? item.Steps : null,
-            CanGiveUp(type, PositionPlayService.ConfigOf(exercise), session, stage), f.WordTiles,
+            CanGiveUp(type, PositionPlayService.ConfigOf(exercise), session, stage)
+                && GiveUpOpen(session, position, canEase, helpSteps is not null && stepsShown < helpSteps.Count),
+            f.WordTiles,
             stepsShown > 0 ? [.. helpSteps!.Take(stepsShown)] : null, helpSteps is not null && stepsShown < helpSteps.Count),
             f.Hint);
     }
@@ -917,6 +930,12 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
 
         // Outside set mode the credited atom is always the card's own, so `prog` is never null there.
         var prog = creditedIndex is { } credited ? await play.ProgressForAsync(pos, session.Day, credited, ct) : null;
+        // B-1561: the solution comes after the help before it (decision of 2026-12-16): the hint the card has, and the easier
+        // form or the steps it offers - else 409. Only the child's own round: the supervisor's catch-up has no hint stamp.
+        if (gaveUp && User.IsStudent() && position >= 0 && position < session.Order.Count
+            && BuildCardWithHint(pos, type, dayStage, session, introduced, items, position) is var asked
+            && (!asked.Card.CanGiveUp || (asked.Hint is not null && !IsRepeat(session, position) && prog?.HintedOn != session.Day)))
+            return this.ProblemWithCode(ApiErrors.GiveUpTooEarly, "Take the hint and make the card easier before the solution.");
         // B-433: a review with no answer at all on an atom introduced today and never checked is no verdict. The card
         // the child was served was an introduction that asked for nothing; the atom was introduced elsewhere since
         // (a second tab), so the server now sees an asked card. Judging the empty "next" as wrong would be unfair and
@@ -954,6 +973,10 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         // token coin (B-657, below). It still moves the box, or the card would never reach the rungs where it is checked.
         var scored = prog is not null && (typed || !pos.RequireTypedTest) && due && !alreadyScoredToday && !displayOnly
             && !selfClaimRung && !noVerdict && !eased && !typedAfterIntroduction;
+        // B-1561: a right answer given with help pays half (see below) - on a card that is due and was not paid today, outside a
+        // remediation round, whose bonus pays for the task.
+        var paysHalf = eased && typed && !setMode && !displayOnly && wasCorrect && !half && prog is not null && due
+            && !alreadyScoredToday && !noVerdict && !IsRemediationRound(pos, session, type);
         var climbs = (selfClaimRung || typedAfterIntroduction) && pos.UseLeitner && prog is not null && due && !alreadyScoredToday && !noVerdict;
 
         // Combo/answer time BEFORE adding the new review (EF fixup would otherwise count it in).
@@ -1031,6 +1054,22 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
             // new-content points, which wait for the first right answer), the combo stays where it was.
             combo = prevStreak;
             if (pos.UseLeitner) play.ApplyAccentSlip(pos, prog, session.Day, now);
+        }
+        else if (paysHalf && prog is not null)
+        {
+            // B-1561 (decision of 2026-12-16): a card solved with the easier form or the steps pays half the base, as with the
+            // hint, and no speed bonus - nothing for the new-content points, which wait for the first free right answer. The
+            // box stays where it is and the stamp keeps the card from paying twice today; no combo and no mini chest.
+            var cfg = ScoreConfigOf(plan, pos, session.Day);
+            var score = scoring.ScoreReview(cfg, isNew: false, prog.Box, prog.Box, wasCorrect: true, combo: 0, hinted: true,
+                learningDay.LocalNow, elapsedSeconds);
+            if (!await IsAssignmentPositionAsync(pos.Id, ct))
+            {
+                awarded = score.BasePoints;
+                foreach (var c in score.Contributions)
+                    db.ChildPointsEntries.Add(new ChildPointsEntry { ChildId = plan.ChildId, Kind = c.Kind, Amount = c.Amount, Reason = c.Reason, CreatedAt = now });
+            }
+            prog.LastReviewedAt = now;
         }
         else if (scored && prog is not null)
         {
@@ -1113,7 +1152,11 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         // child's card as well (B-542), and without it the father's copied solution would pay the child in full.
         if (gaveUp && prog is not null) prog.LastReviewedAt = now;
         var repeatsAsLearnCard = type.IntroductionStage is { } learnStage && type.IsLearnCardStage(learnStage);
-        var repeats = gaveUp && position == session.Cursor && !IsRemediationRound(pos, session, type) && !repeatsAsLearnCard;
+        // A given-up card counts only when it comes back right and without help: a miss or an eased answer on the repeat appends
+        // it once more (decision of 2026-12-16; the round is not met before). Only appended places are repeats (IsRepeat).
+        var returnedRight = (wasCorrect || half) && !eased;
+        var repeats = (gaveUp || (position >= 0 && IsRepeat(session, position) && !returnedRight)) && position == session.Cursor
+            && !IsRemediationRound(pos, session, type) && !repeatsAsLearnCard;
         if (repeats) session.Order = [.. session.Order, dto.ItemIndex];
 
         // B-635: a remediation task counts its solutions per stage, and it is done only by a free answer that was right -

@@ -272,6 +272,11 @@ public static class ApiErrors
     /// its type or round has no easier form to offer (409).
     /// </summary>
     public static readonly ApiError CannotEase = new("cannot_ease", 409, "This card cannot be made easier.");
+    /// <summary>
+    /// The card was given up before the help in front of it was used (B-1561): the hint it has, the easier form or the steps
+    /// it offers (409).
+    /// </summary>
+    public static readonly ApiError GiveUpTooEarly = new("give_up_too_early", 409, "Use the help before the solution.");
     /// <summary>Test has already been submitted (400).</summary>
     public static readonly ApiError TestAlreadySubmitted = new("test_already_submitted", 400, "Test already submitted.");
     /// <summary>The bonus training is locked until today's daily goals are done (B-535; all goals when no plan has daily ones, B-611) (409).</summary>

@@ -128,11 +128,12 @@ public class RechenwegSchritteTests(PuglingWebAppFactory factory) : IClassFixtur
     }
 
     /// <summary>
-    /// Anti-farming: a right answer after a step pays nothing and the box stays; the next card, answered without a step,
-    /// pays and climbs. Red if the step leaves no trace the grading reads.
+    /// Anti-farming: a right answer after a step pays half (B-1561, decision of 2026-12-16) and the box stays; the next card,
+    /// answered without a step, pays in full and climbs. Red if the step leaves no trace the grading reads (then it pays
+    /// the full amount, or nothing).
     /// </summary>
     [Fact]
-    public async Task Mit_Schritt_Geloest_Zahlt_Nichts_Und_Bewegt_Keinen_Kasten()
+    public async Task Mit_Schritt_Geloest_Zahlt_Die_Haelfte_Und_Bewegt_Keinen_Kasten()
     {
         var r = await RoundAsync();
         var boxBefore = BoxOf(r, 0);
@@ -143,9 +144,11 @@ public class RechenwegSchritteTests(PuglingWebAppFactory factory) : IClassFixtur
         var alone = await ReviewAsync(r, 1, "42");
 
         JsonAssert.True(helped, "wasCorrect");
-        Assert.Equal(0, helped.GetProperty("awarded").GetInt32());
+        var full = alone.GetProperty("awarded").GetInt32();
+        Assert.True(full > 0);
+        // Half of the base, rounded down, and no speed bonus: never more than half of what the unhelped card paid.
+        Assert.InRange(helped.GetProperty("awarded").GetInt32(), 1, full / 2);
         Assert.Equal(boxBefore, BoxOf(r, 0));
-        Assert.True(alone.GetProperty("awarded").GetInt32() > 0);
         Assert.True(BoxOf(r, 1) > otherBoxBefore);
     }
 

@@ -67,6 +67,23 @@ public class AufgebenTests(PuglingWebAppFactory factory) : IClassFixture<Pugling
 
     private static readonly string[] Answers = ["au", "des"];
 
+    private static async Task<HttpResponseMessage> HintAsync(Round r, int index) =>
+        await r.Child.PostAsync($"{r.Base}/cards/{index}/hint", null);
+
+    private static async Task<HttpResponseMessage> EasierAsync(Round r, int index) =>
+        await r.Child.PostAsJsonAsync($"{r.Base}/easier", new { itemIndex = index });
+
+    /// <summary>The help in front of the solution (B-1561, decision of 2026-12-16): the hint, then the easier form.</summary>
+    private static async Task HelpBeforeAsync(Round r, int index)
+    {
+        (await HintAsync(r, index)).EnsureSuccessStatusCode();
+        (await EasierAsync(r, index)).EnsureSuccessStatusCode();
+    }
+
+    private static async Task<HttpResponseMessage> RawReviewAsync(Round r, int itemIndex, string? givenAnswer = null,
+        bool gaveUp = false) =>
+        await r.Child.PostAsJsonAsync($"{r.Base}/review", new { itemIndex, givenAnswer, gaveUp });
+
     private static async Task<JsonElement> CurrentCardAsync(Round r) =>
         (await r.Child.GetFromJsonAsync<JsonElement>($"{r.Base}/next")).GetProperty("card");
 
@@ -87,8 +104,11 @@ public class AufgebenTests(PuglingWebAppFactory factory) : IClassFixture<Pugling
     {
         var r = await RoundAsync(useLeitner: true);
         var first = await CurrentCardAsync(r);
-        JsonAssert.True(first, "canGiveUp");
         var index = first.GetProperty("itemIndex").GetInt32();
+        // The solution is the last rung: the card offers it only after the hint and the easier form.
+        JsonAssert.False(first, "canGiveUp");
+        await HelpBeforeAsync(r, index);
+        JsonAssert.True(await CurrentCardAsync(r), "canGiveUp");
 
         var gaveUp = await ReviewAsync(r, index, gaveUp: true);
 
@@ -115,6 +135,7 @@ public class AufgebenTests(PuglingWebAppFactory factory) : IClassFixture<Pugling
     {
         var r = await RoundAsync(useLeitner: false);
         var index = (await CurrentCardAsync(r)).GetProperty("itemIndex").GetInt32();
+        await HelpBeforeAsync(r, index);
 
         var gaveUp = await ReviewAsync(r, index, gaveUp: true);
         var other = gaveUp.GetProperty("next").GetProperty("itemIndex").GetInt32();
@@ -139,6 +160,7 @@ public class AufgebenTests(PuglingWebAppFactory factory) : IClassFixture<Pugling
         var r = await RoundAsync(useLeitner: false, asSupervisor: true);
         var index = (await CurrentCardAsync(r)).GetProperty("itemIndex").GetInt32();
 
+        // The supervisor's catch-up has no hint stamp and no ladder to climb: the order of help binds the child's round only.
         var gaveUp = await ReviewAsync(r, index, gaveUp: true);
         JsonAssert.True(gaveUp, "repeatsAtEnd");
         var other = gaveUp.GetProperty("next").GetProperty("itemIndex").GetInt32();
@@ -160,11 +182,84 @@ public class AufgebenTests(PuglingWebAppFactory factory) : IClassFixture<Pugling
     {
         var r = await RoundAsync(useLeitner: true);
         var index = (await CurrentCardAsync(r)).GetProperty("itemIndex").GetInt32();
+        await HelpBeforeAsync(r, index);
 
         var outcome = await ReviewAsync(r, index, Answers[index], gaveUp: true);
 
         JsonAssert.False(outcome, "wasCorrect");
         Assert.Equal(0, outcome.GetProperty("awarded").GetInt32());
+    }
+
+    /// <summary>
+    /// The order of help (decision of 2026-12-16): giving up before the hint or before the easier form is a 409 and writes
+    /// nothing - the card stays the current one; with both taken the same request resolves. Red when Review does not read the
+    /// order: the first request would show the solution at once. Each half is its own case, so dropping either check turns
+    /// one of the two refusals into a solution.
+    /// </summary>
+    [Fact]
+    public async Task Aufgeben_Verlangt_Erst_Den_Tipp_Und_Die_Leichtere_Form()
+    {
+        var r = await RoundAsync(useLeitner: true);
+        var index = (await CurrentCardAsync(r)).GetProperty("itemIndex").GetInt32();
+
+        var tooEarly = await RawReviewAsync(r, index, gaveUp: true);
+        Assert.Equal(System.Net.HttpStatusCode.Conflict, tooEarly.StatusCode);
+        Assert.Contains("give_up_too_early", await tooEarly.Content.ReadAsStringAsync());
+
+        // Only the easier form: the hint is still missing.
+        (await EasierAsync(r, index)).EnsureSuccessStatusCode();
+        Assert.Equal(System.Net.HttpStatusCode.Conflict, (await RawReviewAsync(r, index, gaveUp: true)).StatusCode);
+
+        // The card is untouched by the refusals: still the current one.
+        Assert.Equal(index, (await CurrentCardAsync(r)).GetProperty("itemIndex").GetInt32());
+
+        (await HintAsync(r, index)).EnsureSuccessStatusCode();
+        var gaveUp = await ReviewAsync(r, index, gaveUp: true);
+        JsonAssert.True(gaveUp, "repeatsAtEnd");
+    }
+
+    /// <summary>
+    /// The other half of the order: only the hint is taken, the easier form is not. Red when the easier rung is not part of
+    /// the order (the hint alone would open the solution).
+    /// </summary>
+    [Fact]
+    public async Task Aufgeben_Nur_Mit_Tipp_Ohne_Leichtere_Form_Ist_Zu_Frueh()
+    {
+        var r = await RoundAsync(useLeitner: true);
+        var index = (await CurrentCardAsync(r)).GetProperty("itemIndex").GetInt32();
+        (await HintAsync(r, index)).EnsureSuccessStatusCode();
+
+        var res = await RawReviewAsync(r, index, gaveUp: true);
+
+        Assert.Equal(System.Net.HttpStatusCode.Conflict, res.StatusCode);
+        JsonAssert.False(await CurrentCardAsync(r), "canGiveUp");
+    }
+
+    /// <summary>
+    /// A card given up counts only when it comes back right and without help: a miss on the repeat appends it once more,
+    /// and the round is over only after the right answer. Red when only the give-up itself appends a repeat: the wrong
+    /// answer would end the round with the task not done.
+    /// </summary>
+    [Fact]
+    public async Task Aufgegebene_Karte_Zaehlt_Erst_Beim_Richtigen_Wiederkommen()
+    {
+        var r = await RoundAsync(useLeitner: false);
+        var index = (await CurrentCardAsync(r)).GetProperty("itemIndex").GetInt32();
+        await HelpBeforeAsync(r, index);
+        var gaveUp = await ReviewAsync(r, index, gaveUp: true);
+        var other = gaveUp.GetProperty("next").GetProperty("itemIndex").GetInt32();
+        await ReviewAsync(r, other, Answers[other]);
+
+        var wrongOnReturn = await ReviewAsync(r, index, "falsch");
+        JsonAssert.False(wrongOnReturn, "wasCorrect");
+        JsonAssert.True(wrongOnReturn, "repeatsAtEnd");
+        JsonAssert.False(wrongOnReturn, "done");
+        Assert.Equal(index, wrongOnReturn.GetProperty("next").GetProperty("itemIndex").GetInt32());
+
+        var rightOnReturn = await ReviewAsync(r, index, Answers[index]);
+        JsonAssert.True(rightOnReturn, "wasCorrect");
+        JsonAssert.False(rightOnReturn, "repeatsAtEnd");
+        JsonAssert.True(rightOnReturn, "done");
     }
 
     /// <summary>
