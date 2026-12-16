@@ -126,6 +126,11 @@ export const de = {
       total: "Heute insgesamt +{{count}} 🪙",
       madeGood: "Wiedergutgemacht: +{{count}} 🪙 – der halbe Malus von gestern, weil heute alles geschafft ist",
     },
+    studyMinimum: {
+      label: "Mindestzeit heute",
+      remaining: "Noch {{count}} min üben",
+      done: "Mindestzeit geschafft ✓",
+    },
     learnTime: {
       label: "Lernzeit heute",
       minutes: "{{count}} min",
