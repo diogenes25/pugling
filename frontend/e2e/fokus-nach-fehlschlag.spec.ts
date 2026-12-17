@@ -7,7 +7,8 @@ import { pfadStart, sohnLogin } from "./helpers";
  * einem Knopf, der während des Abrufs `disabled` ist, den Fokus (er fällt auf <body>); happy-dom tut das nicht, die
  * Vitest-Fälle stellen es nur nach.
  *
- * Der Stoff entsteht über die API (ein Lückentext mit Speicher-Lücke, Stufe 3: getippt, mit Tipp und „leichter“). Den
+ * Der Stoff entsteht über die API (ein Lückentext mit Speicher-Lücke, Stufe 4 Freitext: getippt, mit Tipp und „leichter“ –
+ * auf Stufe 3 ist die Bedeutung seit B-1540 Material und kein Tipp). Den
  * Fehlschlag liefert `page.route` – der echte Server schaltet sonst leichter.
  *
  * Was jeder Schritt prüft – und welche Änderung ihn rot macht:
@@ -52,7 +53,7 @@ test("Fehlschlag von „leichter“ und „Tipp“: der Fokus kommt auf den Knop
   const planId = await postId(request, "/api/v1/supervisor/study-plans", headers,
     { childId, subjectId, title: `Fokus-Plan ${RUN}`, durationDays: 7, active: true });
   await postId(request, `/api/v1/supervisor/study-plans/${planId}/positions`, headers,
-    { exerciseId, stage: 3, cadence: "Daily", useLeitner: true, orderStrategy: "Serial" });
+    { exerciseId, stage: 4, cadence: "Daily", useLeitner: true, orderStrategy: "Serial" });
 
   const problem = (code: string, title: string, status: number) => ({
     status, contentType: "application/problem+json", body: JSON.stringify({ title, status, code }),

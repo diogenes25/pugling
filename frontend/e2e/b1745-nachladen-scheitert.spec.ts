@@ -3,15 +3,16 @@ import { createChild, vaterLogin } from "./helpers";
 
 /*
  * B-1745 – Rollengang Vater, Sprint 230 (PM-Sitzung 2026-12-13-c). Der Kind-Hub (`VaterKind`) lädt das Kind nach dem
- * Speichern der Stammdaten neu. Scheitert genau dieses Nachladen, ersetzt der Kasten die Fläche; drückt der Vater
- * „Erneut laden“, muss der Kasten stehen bleiben, bis die Antwort da ist.
+ * Speichern der Stammdaten neu. Scheitert genau dieses Nachladen, steht seit B-1801 der Kasten ÜBER der Fläche – die
+ * Formulare bleiben samt ihrem Zustand stehen. Drückt der Vater „Erneut laden“, muss der Kasten stehen bleiben, bis die
+ * Antwort da ist.
  *
  * Was jeder Schritt prüft – und welche Änderung ihn rot macht:
- * 1. Speichern, das Nachladen scheitert: Kasten mit „Erneut laden“.
- * 2. Während der Wiederholung: Kasten mit „Lädt…“, Fokus im Kasten – rot, wenn die frühe Rückgabe wieder an
- *    `inhaltBereit` statt an `useInhaltBereit` hängt (dann kehrte die Fläche mit den alten Daten zurück und nahm den Kasten
- *    samt Fokus mit).
- * 3. Gelingt sie, steht die Fläche mit dem gespeicherten Namen wieder, der Kasten ist weg.
+ * 1. Speichern, das Nachladen scheitert: Kasten mit „Erneut laden“, das Formular mit dem eingetippten Namen bleibt – rot,
+ *    wenn der Kasten die Fläche wieder ersetzt (B-1801 rückwärts).
+ * 2. Während der Wiederholung: Kasten mit „Lädt…“, Fokus im Kasten – rot, wenn der Start der Wiederholung den Kasten
+ *    abräumt (der Fehler nicht über den Start gehalten wird, B-1745) und der Fokus mit ihm verschwindet.
+ * 3. Gelingt sie, steht der gespeicherte Name im Formular, der Kasten ist weg.
  */
 
 test("Kind-Hub: scheitert das Nachladen nach dem Speichern, hält der Kasten die Wiederholung aus", async ({ page }) => {
@@ -44,13 +45,14 @@ test("Kind-Hub: scheitert das Nachladen nach dem Speichern, hält der Kasten die
   await stammdaten.getByRole("button", { name: "Speichern" }).click();
   const kasten = page.getByRole("alert").filter({ hasText: "Die Angaben zum Kind konnten nicht geladen werden" });
   await expect(kasten).toBeVisible();
+  await expect(page.locator("#kd-name")).toHaveValue(`${name} neu`);
 
-  // 2. Wiederholung, die Antwort hängt: der Kasten bleibt, die Fläche kehrt nicht zurück.
+  // 2. Wiederholung, die Antwort hängt: der Kasten bleibt, die Fläche darunter auch.
   modus = "festhalten";
   await kasten.getByRole("button", { name: "Erneut laden" }).click();
   await expect(kasten.getByRole("button", { name: "Lädt…" })).toBeDisabled();
   await expect(kasten).toBeFocused();
-  await expect(page.locator("#kd-name")).toHaveCount(0);
+  await expect(page.locator("#kd-name")).toHaveValue(`${name} neu`);
   await expect.poll(() => loslassen !== null).toBe(true);
 
   // 3. Sie gelingt.

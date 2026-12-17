@@ -3,7 +3,8 @@ import { pfadStart, sohnLogin, tippen, vaterLogin } from "./helpers";
 
 /*
  * B-223 – der Tipp kostet (zugleich der Rollengang Sohn + Vater). Der Stoff entsteht über die API: ein Lückentext mit einer
- * Speicher-Lücke auf der Übersetzungsstufe – dort ist der Tipp die deutsche Bedeutung, und ein Lückentext kennt keine
+ * Speicher-Lücke auf der Freitext-Stufe (4) – dort ist der Tipp die deutsche Bedeutung (auf den Stufen „Übersetzung + …“ ist sie
+ * seit B-1540 offenes Material, kein Tipp), und ein Lückentext kennt keine
  * Lernkarte, die Karte kommt also sofort getippt.
  *
  * Was jeder Schritt prüft – und welche Änderung ihn rot macht:
@@ -52,7 +53,7 @@ test("Tipp kostet: der Sohn holt ihn, der Vater sieht die halbe Buchung", async 
   const planId = await postId(request, "/api/v1/supervisor/study-plans", headers,
     { childId, subjectId, title: `Tipp-Plan ${RUN}`, durationDays: 7, active: true });
   await postId(request, `/api/v1/supervisor/study-plans/${planId}/positions`, headers,
-    { exerciseId, stage: 3, cadence: "Daily", useLeitner: true, orderStrategy: "Serial" });
+    { exerciseId, stage: 4, cadence: "Daily", useLeitner: true, orderStrategy: "Serial" });
 
   // ---------- Sohn ----------
   const sohnCtx = await browser.newContext();

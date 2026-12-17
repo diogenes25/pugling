@@ -64,7 +64,8 @@ test("Tagesziel geschafft: das Kind öffnet die Truhe auf dem Pfad, die Münzen 
   // Bereit: die Truhe leuchtet und hat einen Knopf; ihr Inhalt ist noch nicht zu sehen.
   await expect(truhe).toHaveClass(/bereit/);
   await expect(truhe).not.toContainText("Münzen");
-  const hud = page.locator(".sohn-hud b.tabnum").first();
+  // Der Münz-Chip, nicht der erste Zähler im HUD: vorn steht seit dem Lern-Level dessen Stufe.
+  const hud = page.locator(".sohn-hud .chip").filter({ hasText: "🪙" }).locator("b.tabnum");
   await expect(hud).toHaveText(/^-?\d+$/);
   const vorher = Number(await hud.textContent());
 

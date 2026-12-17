@@ -12,9 +12,9 @@ import { formatDate, heuteImLerntag } from "../src/lib/datum";
  * bevor er den heutigen baut. Eigene Familie: Planer-Vater (#4, PIN 0002) mit Planer-Kind (PIN 3333). Die Naht baut den Plan
  * zur Startzeit für den Starttag; ein Lauf über Mitternacht findet für den neuen Tag keinen Plan und scheitert mit diesem Grund.
  *
- * Verglichen wird die Begründung des Vaters mit der des Sohns. Der Sohn bekommt die kindgerechte Fassung
- * (`DailyPlanRules.ChildReason`); für das frische Planer-Kind ohne Fehler sind beide gleich – bewusst, und mit Ansage, falls
- * sich das ändert.
+ * Der Sohn bekommt die kindgerechte Fassung der Begründung (`DailyPlanRules.ChildReason`, seit B-1300 ohne Boden, Deckel und
+ * Tempo – also nicht mehr der Text des Vaters). Erwartet wird darum, was die Tagessicht des Kindes (`student/children/{id}/today`,
+ * `taskReason`) je Übung liefert: dieselbe Quelle, aus der der Pfad liest.
  *
  * Rot, wenn die Naht keinen scharfen Plan mit zwei Aufgaben liefert, eine Begründung nicht an ihrer Übung auf dem Pfad
  * steht, das Streichen nicht an den Server geht oder der Pfad die Begründung einer gestrichenen Aufgabe weiter zeigt.
@@ -48,6 +48,17 @@ test("Der Vater streicht eine Aufgabe des scharfen Plans, der Pfad des Sohns ver
   const [gestrichen, geblieben] = heute!.tasks;
   expect(geblieben, "Die Naht soll mindestens zwei Aufgaben liefern: eine zum Streichen, eine, die bleibt.").toBeTruthy();
   expect(gestrichen.reason, "Beide Begründungen sind gleich – dann unterscheidet der Pfad die Aufgaben nicht.").not.toBe(geblieben.reason);
+  // Die Fassung des Kindes je Übung, aus seiner Tagessicht.
+  const sicht = await lies<{ positions: { exerciseTitle: string; taskReason: string | null }[] }>(
+    request, `/api/v1/student/children/${childId}/today`, vater);
+  const kindGrund = (titel: string) => {
+    const grund = sicht.positions.find((p) => p.exerciseTitle === titel)?.taskReason;
+    expect(grund, `Die Tagessicht des Kindes nennt für „${titel}“ keine Begründung.`).toBeTruthy();
+    return grund!;
+  };
+  const gestrichenGrund = kindGrund(gestrichen.exerciseTitle);
+  const gebliebenGrund = kindGrund(geblieben.exerciseTitle);
+  expect(gestrichenGrund, "Beide Kind-Begründungen sind gleich – dann unterscheidet der Pfad die Aufgaben nicht.").not.toBe(gebliebenGrund);
 
   const sohnCtx = await browser.newContext();
   try {
@@ -59,8 +70,8 @@ test("Der Vater streicht eine Aufgabe des scharfen Plans, der Pfad des Sohns ver
     // Der Sohn sieht an jeder Aufgabe ihre Begründung (B-1206).
     await sohnLogin(sohn, { id: childId, pin: CHILD_PIN });
     await expect(sohn.locator(".pfad-grund")).toHaveCount(heute!.tasks.length);
-    await expect(grundVon(gestrichen.exerciseTitle)).toHaveText(gestrichen.reason);
-    await expect(grundVon(geblieben.exerciseTitle)).toHaveText(geblieben.reason);
+    await expect(grundVon(gestrichen.exerciseTitle)).toHaveText(gestrichenGrund);
+    await expect(grundVon(geblieben.exerciseTitle)).toHaveText(gebliebenGrund);
 
     // Der Vater streicht die erste Aufgabe im Kind-Hub (B-1203).
     await vaterLogin(page, FATHER);
@@ -79,7 +90,7 @@ test("Der Vater streicht eine Aufgabe des scharfen Plans, der Pfad des Sohns ver
 
     // Der Pfad des Sohns trägt die Begründung danach nur noch an der Übung, die geblieben ist.
     await sohn.reload();
-    await expect(grundVon(geblieben.exerciseTitle)).toHaveText(geblieben.reason);
+    await expect(grundVon(geblieben.exerciseTitle)).toHaveText(gebliebenGrund);
     // Die gestrichene Übung ist keine Pflicht mehr und steht im zugeklappten Zusatz-Teil des Fachs: erst aufklappen und den
     // Knoten sehen, sonst wäre „keine Begründung“ nur „nicht gezeigt“.
     await sohn.locator(".fach-zusatz-kopf").click();

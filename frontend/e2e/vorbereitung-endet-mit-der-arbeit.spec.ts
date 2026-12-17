@@ -65,7 +65,8 @@ test("Vater bindet Wochenziele an Klassenarbeiten, nach der Arbeit ist es für d
   expect(optionen).toContain(`VE-Arbeit ${RUN} am ${formatDate(lerntagIn(10))}`);
   expect(optionen.some((o) => o.includes(`VE-Gestern ${RUN}`))).toBe(false); // nur künftige Arbeiten
   await auswahl.selectOption({ label: `VE-Arbeit ${RUN} am ${formatDate(lerntagIn(10))}` });
-  await page.getByRole("button", { name: "OK" }).click();
+  // exact: ohne träfe „OK“ auch die Erklärung zu „Level je Test (Vokabel-Türme)“ – „Vok“ enthält „ok“.
+  await page.getByRole("button", { name: "OK", exact: true }).click();
   await expect(page.getByRole("row", { name: new RegExp(vorUebung) }))
     .toContainText(`Pflicht bis ${formatDate(lerntagIn(9))}`);
 
