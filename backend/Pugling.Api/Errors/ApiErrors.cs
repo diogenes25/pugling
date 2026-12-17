@@ -330,6 +330,8 @@ public static class ApiErrors
     public static readonly ApiError SchoolAccountMissing = new("school_account_missing", 409, "No school access set up.");
     /// <summary>The school rejected the stored login (B-654): user name, password or school name are wrong - set them anew (409).</summary>
     public static readonly ApiError SchoolLoginFailed = new("school_login_failed", 409, "The school rejected the login.");
+    /// <summary>The school does not know the student id of the access (B-3501): check it in the school access (409).</summary>
+    public static readonly ApiError SchoolStudentIdRejected = new("school_student_id_rejected", 409, "The school does not know the student id.");
     /// <summary>
     /// The school's WebUntis did not answer, timed out or answered in a form the connector does not read (B-654). Nothing on
     /// the Pugling side is wrong; try again later (502).

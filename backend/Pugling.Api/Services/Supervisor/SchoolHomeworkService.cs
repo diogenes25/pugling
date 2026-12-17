@@ -209,9 +209,13 @@ public class SchoolHomeworkService(PuglingDbContext db, IDataProtectionProvider 
         {
             // The cause stays in the log (its texts never carry the password); the API answers with the code only.
             logger.LogWarning(ex, "WebUntis fetch for child {ChildId} failed: {Failure}", childId, ex.Failure);
-            var (error, detail) = ex.Failure == SchoolConnectorFailure.LoginFailed
-                ? (ApiErrors.SchoolLoginFailed, LoginFailedDetail)
-                : (ApiErrors.SchoolUnreachable, "The school's WebUntis is not reachable right now. Try again later.");
+            var (error, detail) = ex.Failure switch
+            {
+                SchoolConnectorFailure.LoginFailed => (ApiErrors.SchoolLoginFailed, LoginFailedDetail),
+                SchoolConnectorFailure.StudentIdRejected => (ApiErrors.SchoolStudentIdRejected,
+                    "The school does not know the student id of this access. Check the student id in the school access; if it is right, the login may lack the right to see the timetable."),
+                _ => (ApiErrors.SchoolUnreachable, "The school's WebUntis is not reachable right now. Try again later."),
+            };
             await NoteAsync(account, error.Code, CancellationToken.None);
             return Fail<(SchoolAccount, T)>(error, detail);
         }

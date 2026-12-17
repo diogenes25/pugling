@@ -77,6 +77,8 @@ public enum SchoolConnectorFailure
     LoginFailed,
     /// <summary>No answer, a timeout, or an answer the connector cannot read.</summary>
     Unreachable,
+    /// <summary>The login worked but the school does not know the student id of the access (RPC error -8509, B-3501).</summary>
+    StudentIdRejected,
 }
 
 /// <summary>A failed fetch from WebUntis; never carries the password.</summary>
