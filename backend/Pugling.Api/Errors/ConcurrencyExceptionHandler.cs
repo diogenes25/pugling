@@ -30,12 +30,22 @@ public sealed class ConcurrencyExceptionHandler(IProblemDetailsService problems,
     private const int SqliteForeignKeyViolation = 787;
 
     /// <summary>
+    /// B-3300: two answers at once to the same word both won its card; the unique index (child, word) let one through. The card
+    /// is a side effect of the answer, so the loser says "try again" (the retry finds the card) instead of a 500. Only this
+    /// one index: any other unique violation stays a bug.
+    /// </summary>
+    private static bool IsCardRace(Exception exception) =>
+        exception is DbUpdateException { InnerException: SqliteException { SqliteExtendedErrorCode: 2067 } inner }
+        && inner.Message.Contains("CollectedCards.", StringComparison.Ordinal);
+
+    /// <summary>
     /// Handles <see cref="DbUpdateConcurrencyException"/> and a foreign-key abort; every other exception goes on to the 500 path.
     /// </summary>
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
         var lostRace = exception is DbUpdateConcurrencyException
-            || exception is DbUpdateException { InnerException: SqliteException { SqliteExtendedErrorCode: SqliteForeignKeyViolation } };
+            || exception is DbUpdateException { InnerException: SqliteException { SqliteExtendedErrorCode: SqliteForeignKeyViolation } }
+            || IsCardRace(exception);
         if (!lostRace || httpContext.Response.HasStarted) return false;
 
         // A warning, not an error: a lost race is expected under parallel use, but it should stay visible in the log.

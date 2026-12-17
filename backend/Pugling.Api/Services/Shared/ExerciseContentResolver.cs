@@ -102,7 +102,7 @@ public class ExerciseContentResolver(PuglingDbContext db, ExerciseContentProvide
                 r.Hint ?? ArticleHint(v), AudioUrl: v.PronunciationAudioUrl, ItemId: r.Id, VocabularyId: r.VocabularyId,
                 ImageUrl: picked?.Url, ImageAlt: picked?.Alt,
                 // B-583: why the answer is what it is - the review outcome hands it out after the answer, never the card.
-                Explanation: r.Explanation,
+                Explanation: r.Explanation ?? WordClassNote(v),
                 // B-252: the device may read the word aloud only where nobody recorded it, and only in a known language -
                 // a German voice reading "la gare" teaches a wrong pronunciation.
                 SpeechLang: string.IsNullOrWhiteSpace(v.PronunciationAudioUrl) && !string.IsNullOrWhiteSpace(v.SourceLanguage)
@@ -145,6 +145,27 @@ public class ExerciseContentResolver(PuglingDbContext db, ExerciseContentProvide
     /// </summary>
     internal static bool MayDropArticle(PartOfSpeech partOfSpeech) =>
         partOfSpeech is PartOfSpeech.Noun or PartOfSpeech.Other;
+
+    /// <summary>
+    /// B-3700: the fallback explanation of a vocabulary item whose author wrote none - word class and gender from the store
+    /// ("Nomen, maskulin"), so a miss never ends at the bare solution. It rides the same channel as the written explanation:
+    /// handed out with the review outcome, after the answer, never on the card. A word without a known class gets none.
+    /// German product text like the explanations themselves (the sons are German-speaking).
+    /// </summary>
+    internal static string? WordClassNote(Vocabulary v) => v.PartOfSpeech switch
+    {
+        PartOfSpeech.Noun => v.Noun?.Genus switch
+        {
+            Genus.Masculine => "Nomen, maskulin",
+            Genus.Feminine => "Nomen, feminin",
+            Genus.Neuter => "Nomen, neutrum",
+            _ => null,
+        },
+        PartOfSpeech.Verb => "Verb",
+        PartOfSpeech.Adjective => "Adjektiv",
+        PartOfSpeech.Adverb => "Adverb",
+        _ => null,
+    };
 
     /// <summary>
     /// The derived hint of a store entry: the article its translation starts with ("die" for "die Stadt"), a clue to the
