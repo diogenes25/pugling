@@ -33,6 +33,7 @@ public class MixedReviewController(MixedReviewService mixed) : ControllerBase
     /// position the round may draw from.
     /// </summary>
     [HttpPost("runs")]
+    [AdmitsImpersonation]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -51,6 +52,7 @@ public class MixedReviewController(MixedReviewService mixed) : ControllerBase
     /// <c>409 extra_training_locked</c> when the goals the bonus training waits for are not met (any more).
     /// </summary>
     [HttpPost("runs/{runId:int}/submit")]
+    [AdmitsImpersonation]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

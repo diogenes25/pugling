@@ -22,3 +22,7 @@ Aus [B-1443](B-1443-ansicht-als-kind-bonusbereich.md): zehn schreibende Endpunkt
 ## Verlauf
 
 - **2026-12-15** — angelegt in Spur g beim Teilen von B-1443.
+
+## Verlauf (Spur d)
+
+- **2026-12-17** (Nachtlauf d) — Freigabe des Nutzers (Autonomer Modus) 2026-12-17, Entscheidung nach Empfehlung des Agenten. **Nicht gebaut, bleibt `idee`.** Am Code nachgeprüft: zehn schreibende Turmspiel-Endpunkte, eigene Buchungen (Gems, Truhen, Trophäen, Turm-Fortschritt, Beute) und die Abnahme braucht das Handy; XL wird im Nachtlauf nicht gebaut. Vorschlag fürs spätere Grillen: erst „ein Level in der Ansicht anschauen, ohne Buchung“ (TowerGameRun als eigener Lauf mit `Impersonated`), Truhen/Skins/Trophäen bleiben gesperrt; mit der Handy-Runde zusammen schätzen.

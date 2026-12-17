@@ -39,6 +39,7 @@ vi.mock("../lib/api", async (importOriginal) => {
 
 const { ApiError } = await import("../lib/api");
 const { BonusEinstieg, SohnBonus, SohnBonusRun } = await import("./SohnBonus");
+const { AnsichtAlsKindProvider } = await import("./AnsichtAlsKind");
 
 afterEach(() => sessionStorage.clear());
 
@@ -98,6 +99,48 @@ const zeige = async (coinsToday: number, dailyCoinCap: number | null) => {
  * B-538 AK 6 – der Vorrat zeigt, was der nächste Lauf heute wert ist, und eine Übung, die heute nichts mehr bringt, bietet
  * keinen Start an.
  */
+/* B-5203 – die Ansicht als Kind spielt den Bonusbereich: die Übung hat ihren Link und der Bereich keinen „gesperrt“-Satz mehr. */
+describe("Bonus-Übersicht – Ansicht als Kind (B-5203)", () => {
+  it("bietet das Spielen an und sagt nicht mehr „nicht verfügbar“", async () => {
+    // Rot, wenn die Zeile in der Ansicht ihren Spielen-Link verliert oder der alte Sperrsatz wieder unter dem Kopf steht.
+    extraTraining.mockResolvedValue({
+      unlocked: true, lockReason: null, outstanding: [], goalsMissing: 0, rewardCadence: "Daily", coinsToday: 0, dailyCoinCap: 90,
+      exercises: [uebung({ exerciseId: 1, title: "Tiere" })],
+    } as ExtraTrainingOverview);
+    render(<AnsichtAlsKindProvider value><MemoryRouter><SohnBonus /></MemoryRouter></AnsichtAlsKindProvider>);
+    await screen.findByText("Tiere");
+
+    expect(screen.getByRole("link", { name: "Spielen: Tiere" })).toBeTruthy();
+    expect(screen.queryByText("In der Ansicht als Kind nicht verfügbar.")).toBeNull();
+  });
+});
+
+describe("Bonus-Runde – Ergebnis in der Ansicht als Kind (B-5203)", () => {
+  it("nennt die Münzen mit dem Zusatz „zählt nicht“", async () => {
+    // Rot, wenn das Ergebnis der Bonus-Runde die Münzen ohne den Zusatz nennt: der Vater hielte sie für gebucht.
+    startExtraRun.mockResolvedValue({
+      runId: 600, exerciseId: 2, title: "Rechnen", type: "Arithmetic", form: "Typed", stage: 1, typed: true, coinsPerHit: 3,
+      runPercent: 100, cards: [{ itemIndex: 0, coinsPerHit: 3, prompt: "1 + 1" }],
+    } as unknown as ExtraRunResponse);
+    submitExtraRun.mockResolvedValue({
+      runId: 600, form: "Typed", total: 1, correct: 1, coinsAwarded: 3, capReached: false, coinsToday: 3, dailyCoinCap: null,
+      coinsPerHit: 3, runPercent: 100, coinsEarned: 3, coinsForHits: 3,
+      items: [{ itemIndex: 0, prompt: "1 + 1", expected: "2", givenAnswer: "2", wasCorrect: true }],
+    } as ExtraRunResult);
+    extraTraining.mockResolvedValue({ unlocked: true, lockReason: null, outstanding: [], goalsMissing: 0, rewardCadence: "Daily", coinsToday: 3, dailyCoinCap: null, exercises: [] } as ExtraTrainingOverview);
+    sessionStorage.setItem("pugling.bonus.run.600", JSON.stringify([{ itemIndex: 0, givenAnswer: "2" }]));
+    render(
+      <AnsichtAlsKindProvider value>
+        <MemoryRouter initialEntries={["/sohn/bonus/2"]}>
+          <Routes><Route path="/sohn/bonus/:exerciseId" element={<SohnBonusRun />} /></Routes>
+        </MemoryRouter>
+      </AnsichtAlsKindProvider>,
+    );
+    await screen.findByText("1 / 1 richtig");
+    expect(screen.getByText("+3 🪙 verdient (zählt nicht)")).toBeTruthy();
+  });
+});
+
 describe("Bonus-Übersicht – Wert des nächsten Laufs (B-538)", () => {
   it("nennt den Prozentwert ab der zweiten Runde und sperrt eine Übung, die heute nichts mehr bringt", async () => {
     // Rot, wenn die Zeile `nextRunPercent` nicht zeigt (dann fehlte „heute noch 50 % wert“), ihn auch bei 100 % zeigte,

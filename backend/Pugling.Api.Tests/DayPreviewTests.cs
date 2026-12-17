@@ -285,6 +285,38 @@ public class DayPreviewTests(SchoolWebAppFactory host) : IClassFixture<SchoolWeb
     }
 
     [Fact]
+    public async Task Stunden_Stehen_In_Schulreihenfolge_Nicht_Alphabetisch()
+    {
+        var (father, childId) = await ChildAsync();
+        // B-3500: "10. Stunde" sorted before "3. Stunde" as text. Rot: ordering by the raw text gives 10, 3, 8.
+        var third = await SubjectAsync(father, "Aaa");
+        var tenth = await SubjectAsync(father, "Bbb");
+        var clock = await SubjectAsync(father, "Ccc");
+        await EnterAsync(father, childId, tenth.Id, Tomorrow.DayOfWeek, "10. Stunde");
+        await EnterAsync(father, childId, third.Id, Tomorrow.DayOfWeek, "3. Stunde");
+        await EnterAsync(father, childId, clock.Id, Tomorrow.DayOfWeek, "08:00");
+
+        var preview = await JsonAsync(await father.GetAsync(Preview(childId)));
+
+        var names = preview.GetProperty("lessons").EnumerateArray().Select(l => l.GetProperty("subjectName").GetString()).ToList();
+        Assert.Equal([third.Name, tenth.Name, clock.Name], names);
+        // The father's list follows the same order within the weekday.
+        var list = await JsonAsync(await father.GetAsync(Timetable(childId)));
+        Assert.Equal(names, list.EnumerateArray().Select(e => e.GetProperty("subjectName").GetString()).ToList());
+    }
+
+    [Theory]
+    [InlineData("3. Stunde", "10. Stunde")]
+    [InlineData("1./2. Stunde", "3. Stunde")]
+    [InlineData("10. Stunde", "08:00")]
+    [InlineData("08:00", "09:30")]
+    [InlineData("9:30", "10:00")]
+    [InlineData("10:00", "Nachmittag")]
+    [InlineData("Nachmittag", null)]
+    public void Der_Schluessel_Ordnet_Die_Beispiele(string earlier, string? later) =>
+        Assert.True(Comparer<(int, int, string)>.Default.Compare(LessonOrder.Key(earlier), LessonOrder.Key(later)) < 0);
+
+    [Fact]
     public async Task Ohne_Stunden_Morgen_Ist_Die_Liste_Leer()
     {
         var (father, childId) = await ChildAsync();

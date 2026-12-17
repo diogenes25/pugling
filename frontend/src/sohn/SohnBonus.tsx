@@ -20,7 +20,7 @@ import { useVoiceFor } from "../components/SpeakButton";
 import { Antwortflaeche, Aufgabe, LektionsRahmen } from "./Lektion";
 import { SelfAssessAnswer } from "./SohnTest";
 import { MischrundeEinstieg } from "./SohnMischrunde";
-import { AnsichtGesperrt, useAnsichtAlsKind } from "./AnsichtAlsKind";
+import { useAnsichtAlsKind } from "./AnsichtAlsKind";
 import type { ExtraAnswer, ExtraExercise, ExtraForm, ExtraRunResponse, ExtraRunResult, ExtraTrainingOverview } from "../lib/types";
 
 /*
@@ -144,9 +144,6 @@ export function SohnBonus() {
       ) : (
         <>
           {capReached && <div className="card" style={{ borderColor: "var(--gold)" }}><p className="sub" style={{ margin: 0 }}>{t(capZero ? "bonus.capZero" : "bonus.capReached")}</p></div>}
-          {/* Ansicht als Kind (B-1442): der Bonusbereich ist zu sehen, aber nicht zu spielen – er bucht eigene Münzen
-              (folgenlos spielbar wird er erst mit B-1443). */}
-          <AnsichtGesperrt />
           {/* B-766: die Mischrunde steht neben den Bonus-Übungen – nur im offenen Zweig, gesperrt zeigt die Seite den Grund. */}
           <MischrundeEinstieg />
           {o.exercises.length === 0 && <div className="card"><p className="sub" style={{ margin: 0 }}>{t("bonus.empty")}</p></div>}
@@ -166,7 +163,6 @@ function BonusZeile({ e, capReached, capZero }: { e: ExtraExercise; capReached: 
   const { t } = useTranslation();
   const formText = useFormText();
   const wartetAufMorgen = capReached && !e.repeatable && !e.done;
-  const ansicht = useAnsichtAlsKind();
   return (
     <div className={`card bonus-zeile${e.done ? " erledigt" : ""}`}>
       <div className="row">
@@ -185,7 +181,7 @@ function BonusZeile({ e, capReached, capZero }: { e: ExtraExercise; capReached: 
         {e.repeatable && e.completedRuns > 0 && <> · {t("bonus.played", { count: e.completedRuns })}</>}
       </div>
       {wartetAufMorgen && <div className="sub"><b>{t(capZero ? "bonus.oneShotNoCoins" : "bonus.oneShotTomorrow")}</b></div>}
-      {!(e.done && !e.repeatable) && !wartetAufMorgen && !ansicht && (
+      {!(e.done && !e.repeatable) && !wartetAufMorgen && (
         <Link to={`/sohn/bonus/${e.exerciseId}`} className="btn lime small" style={{ textDecoration: "none", textAlign: "center" }}
           aria-label={`${e.openRunId != null ? t("bonus.resume") : t("bonus.play")}: ${e.title}`}>
           {e.openRunId != null ? t("bonus.resume") : t("bonus.play")}
@@ -212,6 +208,8 @@ export function SohnBonusRun({ aufwaermen = false, einstufung = false }: { aufwa
   const nav = useNavigate();
   const errorMessage = useErrorMessage();
   const formText = useFormText();
+  // B-5203: in der Ansicht als Kind rechnet die Runde, bucht aber nichts – die Zahl ist die, die das Kind bekäme.
+  const zaehltNicht = useAnsichtAlsKind() ? ` (${t("ansicht.notCounted")})` : "";
   // B-3200: das Aufwärmen kommt von der Startseite und kehrt dorthin zurück; seine Antworten liegen je Übung (Lauf-Id ist immer 0).
   const zurueck = ohneMuenzen ? "/sohn" : "/sohn/bonus";
   const zurueckText = einstufung ? t("placement.back") : aufwaermen ? t("dayPreview.warmUpBack") : t("bonus.back");
@@ -337,7 +335,7 @@ export function SohnBonusRun({ aufwaermen = false, einstufung = false }: { aufwa
           <Mascot skin={skin} mood={result.coinsAwarded > 0 ? "hyped" : "happy"} size={84} />
           <p className="sub">{einstufung ? t(result.correct > 0 ? "placement.doneSome" : "placement.doneNone", { count: result.correct })
             : aufwaermen ? t("dayPreview.warmUpDone")
-            : result.coinsAwarded > 0 ? t("bonus.earned", { coins: result.coinsAwarded }) : t("bonus.noCoins")}</p>
+            : result.coinsAwarded > 0 ? t("bonus.earned", { coins: result.coinsAwarded }) + zaehltNicht : t("bonus.noCoins")}</p>
           {!ohneMuenzen && result.capReached && <p className="sub">{t("bonus.capCut")}</p>}
           {!ohneMuenzen && <TagesBeute coins={null} childId={childId} onChest={() => nav("/sohn")} />}
           {next && next.repeatable && next.nextForm !== result.form && (

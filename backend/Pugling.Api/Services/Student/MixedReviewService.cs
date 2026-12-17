@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using System.Security.Claims;
+using Pugling.Api.Auth;
 using Pugling.Api.Data;
 using Pugling.Api.Errors;
 using Pugling.Api.Models;
@@ -22,9 +24,16 @@ public class MixedReviewService(PuglingDbContext db, PositionProgressService pro
     ExerciseContentResolver content, ExerciseTypeRegistry registry, ExtraTrainingService extras,
     ExercisePreviewService preview, ItemProgressService itemProgress, IOptions<ExtraTrainingOptions> options,
     TimeProvider time, LearningDay learningDay, AnswerGrader grader,
-    AnswerErrorClassifier classifier)
+    AnswerErrorClassifier classifier, IHttpContextAccessor http)
 {
     private readonly ExtraTrainingOptions opts = options.Value;
+
+    // B-5203: under a "view as child" token the round this caller drives is the view's own, never the child's.
+    private ClaimsPrincipal? Viewer => http.HttpContext?.User is { } u && u.IsImpersonating() ? u : null;
+
+    private IQueryable<MixedReviewRun> OwnRuns => Viewer is { } v
+        ? db.MixedReviewRuns.IgnoreQueryFilters().OwnViewRuns(v.AccountId())
+        : db.MixedReviewRuns;
 
     /// <summary>Outcome of a start or submit: either the value or the error to answer with.</summary>
     public record Outcome<T>(T? Value, ApiError? Error = null, string? Detail = null) where T : class
@@ -43,7 +52,7 @@ public class MixedReviewService(PuglingDbContext db, PositionProgressService pro
         var day = await progress.ComputeChildDayAsync(childId, today, ct);
         var gate = ExtraTrainingService.GateOf(day);
         var due = gate.Plans.Count == 0 ? 0 : (await SelectAsync(day, today, ct)).Count;
-        var openId = await db.MixedReviewRuns.AsNoTracking()
+        var openId = await OwnRuns.AsNoTracking()
             .Where(r => r.ChildId == childId && r.CompletedAt == null && r.Day == today)
             .Select(r => (int?)r.Id).FirstOrDefaultAsync(ct);
         var childCap = await db.Children.AsNoTracking().Where(c => c.Id == childId).Select(c => c.BonusDailyCoinCap).FirstAsync(ct);
@@ -77,7 +86,14 @@ public class MixedReviewService(PuglingDbContext db, PositionProgressService pro
                 return Outcome<MixedReviewRunResponse>.Fail(ApiErrors.MixedReviewEmpty,
                     "No card is due in a position the mixed review may draw from right now.");
 
-            run = new MixedReviewRun { ChildId = childId, Day = today, StartedAt = time.GetUtcNow().UtcDateTime };
+            run = new MixedReviewRun
+            {
+                ChildId = childId,
+                Day = today,
+                StartedAt = time.GetUtcNow().UtcDateTime,
+                Impersonated = Viewer is not null,
+                ImpersonatorAccountId = Viewer?.AccountId(),
+            };
             run.Cards.AddRange(picked.Select((c, order) => new MixedReviewCard
             {
                 PlanPositionId = c.Position.Id,
@@ -122,7 +138,7 @@ public class MixedReviewService(PuglingDbContext db, PositionProgressService pro
         // The child first: its stamp is the serialization point, and it only protects what is read AFTER it - loaded last,
         // a second submit of the same round (double tap) would read it as still open and pay it twice.
         var child = await db.Children.FirstAsync(c => c.Id == childId, ct);
-        var run = await db.MixedReviewRuns.Include(r => r.Cards)
+        var run = await OwnRuns.Include(r => r.Cards)
             .FirstOrDefaultAsync(r => r.Id == runId && r.ChildId == childId, ct);
         if (run is null) return Outcome<MixedReviewResult>.Fail(ApiErrors.NotFound, "Mixed review round not found.");
         if (run.CompletedAt is not null)
@@ -332,7 +348,7 @@ public class MixedReviewService(PuglingDbContext db, PositionProgressService pro
     }
 
     private Task<MixedReviewRun?> OpenRunAsync(int childId, CancellationToken ct) =>
-        db.MixedReviewRuns.Include(r => r.Cards)
+        OwnRuns.Include(r => r.Cards)
             .FirstOrDefaultAsync(r => r.ChildId == childId && r.CompletedAt == null, ct);
 
     /// <summary>A card a round may ask: the position, its plan, the exercise it plays today with its items, and the stage.</summary>

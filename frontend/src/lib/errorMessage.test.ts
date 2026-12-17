@@ -156,6 +156,7 @@ describe("errorMessage – deutsche Fassung fachlicher Codes", () => {
     // B-654: der Schulzugang – jeder Satz nennt, was am Zugang selbst zu richten ist.
     ["school_account_missing", "kein Schulzugang"],
     ["school_login_failed", "Anmeldung abgelehnt"],
+    ["school_student_id_rejected", "Schüler-Id"],
     ["school_unreachable", "nicht erreichbar"],
     ["school_secret_lost", "nicht mehr lesbar"],
   ])("übersetzt %s", (code, keyword) => {

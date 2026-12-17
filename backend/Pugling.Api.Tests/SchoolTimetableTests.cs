@@ -197,6 +197,21 @@ public class SchoolTimetableTests(SchoolWebAppFactory host) : IClassFixture<Scho
     }
 
     [Fact]
+    public async Task Falsche_Schueler_Id_Hat_Einen_Eigenen_Code_Und_Sperrt_Den_Zugang_Nicht()
+    {
+        var (father, childId) = await ChildWithAccessAsync();
+        _fake.NextTimetable = (_, _, _, _) =>
+            throw new SchoolConnectorException(SchoolConnectorFailure.StudentIdRejected, "unknown id");
+        await AssertProblemAsync(await father.PostAsync(Import(childId), null), HttpStatusCode.Conflict, "school_student_id_rejected");
+
+        // Not a rejected login: the next import asks the school again (the id may have been fixed) and succeeds.
+        var calls = _fake.Calls;
+        _fake.NextTimetable = (_, _, _, _) => [];
+        (await father.PostAsync(Import(childId), null)).EnsureSuccessStatusCode();
+        Assert.Equal(calls + 1, _fake.Calls);
+    }
+
+    [Fact]
     public async Task Ohne_Zugang_Kommt_Der_Code_Des_Hausaufgaben_Abrufs()
     {
         var (father, childId) = await ChildWithAccessAsync(withAccess: false);

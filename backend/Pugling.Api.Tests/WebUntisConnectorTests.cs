@@ -371,6 +371,18 @@ public class WebUntisConnectorTests
         Assert.Contains("eltern.test", Login.ToString(), StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("""{ "error": { "code": -8509, "message": "no right for element" } }""", SchoolConnectorFailure.StudentIdRejected)]
+    [InlineData("""{ "error": { "code": -8509.5 } }""", SchoolConnectorFailure.Unreachable)]
+    [InlineData("""{ "error": { "code": -32601, "message": "x" } }""", SchoolConnectorFailure.Unreachable)]
+    [InlineData("""{ "error": "-8509" }""", SchoolConnectorFailure.Unreachable)]
+    public void Stundenplan_Fehler_8509_Ist_Die_Schueler_Id_Sonst_Nicht_Erreichbar(string body, SchoolConnectorFailure expected)
+    {
+        // B-3501: only the element error names the student id; any other RPC error stays "try later".
+        var ex = Assert.Throws<SchoolConnectorException>(() => WebUntisTimetableParser.Parse(body));
+        Assert.Equal(expected, ex.Failure);
+    }
+
     /// <summary>Shape of the JSON-RPC <c>getTimetable</c> answer (B-1445), made up after the documented interface.</summary>
     private const string TimetableFixture = """
         {
@@ -401,7 +413,6 @@ public class WebUntisConnectorTests
     }
 
     [Theory]
-    [InlineData("""{"jsonrpc":"2.0","id":"pugling","error":{"code":-8509,"message":"no right"}}""")]
     [InlineData("""{"jsonrpc":"2.0","id":"pugling","result":{"x":1}}""")]
     [InlineData("""{"jsonrpc":"2.0","id":"pugling","result":[{"su":[{"name":"E"}]}]}""")]
     [InlineData("[]")]

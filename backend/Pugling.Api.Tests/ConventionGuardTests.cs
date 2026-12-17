@@ -585,7 +585,7 @@ public class ConventionGuardTests
     /// only the practice and test paths are contained: their run is stamped <c>Impersonated</c> and loaded through the
     /// impersonation-aware query, and <c>ImpersonationTests</c> proves they leave no trace. Marking another action would
     /// open a booking path under the child's name without anything noticing, so the set is pinned here. Extending it
-    /// means containing the new path first (see B-1443 for the bonus area), then naming it below.
+    /// means containing the new path first (the tower game and the daily box are still open, B-5204/B-5205), then naming it below.
     /// </summary>
     [Fact]
     public void Nur_Die_Eingehegten_Spielwege_Lassen_Die_Ansicht_Als_Kind_Schreiben()
@@ -595,6 +595,9 @@ public class ConventionGuardTests
             "PositionPracticeController.Start", "PositionPracticeController.Shown", "PositionPracticeController.Heartbeat",
             "PositionPracticeController.Easier", "PositionPracticeController.Step", "PositionPracticeController.Hint", "PositionPracticeController.Review", "PositionPracticeController.End",
             "PositionTestsController.Start", "PositionTestsController.Answer", "PositionTestsController.Submit",
+            // B-5203: the bonus runs stamp their run Impersonated and book nothing under a view token.
+            "ExtraTrainingController.Start", "ExtraTrainingController.Submit",
+            "MixedReviewController.Start", "MixedReviewController.Submit",
         };
 
         var admitted = new List<string>();

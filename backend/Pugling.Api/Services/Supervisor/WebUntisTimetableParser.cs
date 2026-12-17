@@ -13,6 +13,9 @@ namespace Pugling.Api.Services.Supervisor;
 /// </summary>
 public static class WebUntisTimetableParser
 {
+    /// <summary>The JSON-RPC error code of <c>getTimetable</c> for an unknown element (student id).</summary>
+    private const int InvalidElementCode = -8509;
+
     /// <summary>Parses the body into the lessons of the timetable, cancelled ones without their text.</summary>
     /// <exception cref="SchoolConnectorException">An RPC error or a body in an unknown form (reported as unreachable).</exception>
     public static IReadOnlyList<WebUntisLesson> Parse(string body)
@@ -24,7 +27,14 @@ public static class WebUntisTimetableParser
             if (root.ValueKind != JsonValueKind.Object) throw Unreadable("the answer is no object");
             // An RPC error here (no right to the element, too many requests) is not a rejected login: the login before it
             // succeeded, so the stored access must not be locked out over it.
-            if (root.TryGetProperty("error", out _)) throw Unreadable("an error instead of the timetable");
+            if (root.TryGetProperty("error", out var rpcError))
+            {
+                // -8509 names the element (the student id of the access) - a wrong id does not heal by waiting (B-3501).
+                if (rpcError.ValueKind == JsonValueKind.Object && rpcError.TryGetProperty("code", out var code)
+                    && code.ValueKind == JsonValueKind.Number && code.TryGetInt32(out var n) && n == InvalidElementCode)
+                    throw new SchoolConnectorException(SchoolConnectorFailure.StudentIdRejected, "WebUntis does not know the student id.");
+                throw Unreadable("an error instead of the timetable");
+            }
             if (!root.TryGetProperty("result", out var result) || result.ValueKind != JsonValueKind.Array)
                 throw Unreadable("no result list");
 

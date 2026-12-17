@@ -43,8 +43,6 @@ export function MischrundeEinstieg() {
   const action = useAction(errorMessage);
   const overview = useAsync<MixedReviewOverview>(() => api.mixedReview(childId), [childId]);
   const o = overview.data;
-  // Der Start schreibt eine Runde und bucht am Ende – in der Ansicht als Kind gesperrt; den Hinweis trägt die Bonus-Seite.
-  const ansicht = useAnsichtAlsKind();
   // Beiwerk des Bonus-Trainings: ohne Antwort (Ladefehler) bleibt der Einstieg einfach weg.
   const zeigen = o != null && o.unlocked && (o.dueCards > 0 || o.openRunId != null);
 
@@ -62,7 +60,7 @@ export function MischrundeEinstieg() {
             {/* Eine offene Runde, deren Karten inzwischen im Plan geübt wurden, zählt keine fälligen mehr. */}
             {o.dueCards > 0 ? t("mix.teaser", { count: Math.min(o.dueCards, o.roundSize) }) : t("mix.teaserOpen")}
           </div>
-          <button type="button" className="btn lime small" onClick={() => void starten()} disabled={action.busy || ansicht}>
+          <button type="button" className="btn lime small" onClick={() => void starten()} disabled={action.busy}>
             {o.openRunId != null ? t("mix.resume") : t("mix.start")}
           </button>
         </div>
@@ -263,6 +261,8 @@ export function Ergebnis({ result, getippt, titleRef, onZurueck, skin, childId, 
   skin: Parameters<typeof Mascot>[0]["skin"];
 }) {
   const { t } = useTranslation();
+  // B-5203: in der Ansicht als Kind rechnet die Runde, bucht aber nichts – die Zahl ist die, die das Kind bekäme.
+  const zaehltNicht = useAnsichtAlsKind() ? ` (${t("ansicht.notCounted")})` : "";
   const ohneMuenzen = result.coinsAwarded === 0;
   const grund = !ohneMuenzen ? null
     : result.dailyCoinCap === 0 ? t("mix.reasonCapZero")
@@ -276,7 +276,7 @@ export function Ergebnis({ result, getippt, titleRef, onZurueck, skin, childId, 
       <div className="victory">
         <div className="vtitle win" ref={titleRef} tabIndex={-1}>{t("bonus.resultTitle", { correct: result.correct, total: result.total })}</div>
         <Mascot skin={skin} mood={result.coinsAwarded > 0 ? "hyped" : "happy"} size={84} />
-        <p className="sub">{ohneMuenzen ? grund : t("bonus.earned", { coins: result.coinsAwarded })}</p>
+        <p className="sub">{ohneMuenzen ? grund : t("bonus.earned", { coins: result.coinsAwarded }) + zaehltNicht}</p>
         {!ohneMuenzen && result.capReached && <p className="sub">{t("bonus.capCut")}</p>}
         <TagesBeute coins={null} childId={childId} onChest={onChest} />
         <p className="sub mischrunde-deckel">

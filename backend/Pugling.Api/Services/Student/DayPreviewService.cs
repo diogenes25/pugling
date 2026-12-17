@@ -63,7 +63,7 @@ public class DayPreviewService(PuglingDbContext db, LearningDay learningDay)
                 ? new DayPreviewPrepResponse(exercise.Id, exercise.Title, homeworkId) : null;
 
         var lessons = entries
-            .OrderBy(e => e.TimeOfDay ?? "").ThenBy(e => e.SubjectName, StringComparer.CurrentCultureIgnoreCase)
+            .OrderBy(e => LessonOrder.Key(e.TimeOfDay)).ThenBy(e => e.SubjectName, StringComparer.CurrentCultureIgnoreCase)
             .Select(e =>
             {
                 if (!string.IsNullOrWhiteSpace(e.Topic) && learningDay.DayOf(e.CreatedAt) >= freshFrom)
