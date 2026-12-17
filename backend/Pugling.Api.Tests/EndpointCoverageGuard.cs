@@ -22,12 +22,12 @@ namespace Pugling.Api.Tests;
 public sealed class EndpointCoverageGuard : IAsyncDisposable
 {
     /// <summary>
-    /// Actions successfully touched in a complete run (measured 2026-12-13: 371, B-1204). Serves as
+    /// Actions successfully touched in a complete run (measured 2026-12-17: 411). Serves as
     /// <b>partial-run detection</b>, not a ratio: the actual check is the list of untouched
     /// actions against <see cref="Exceptions"/>. If coverage increases, the countermeasure below
     /// requires updating this value accordingly.
     /// </summary>
-    private const int FullRunTouchedActions = 399;
+    private const int FullRunTouchedActions = 411;
 
     /// <summary>
     /// From what percentage of the full inventory the guard judges at all.

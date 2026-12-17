@@ -128,6 +128,10 @@ export function SohnPractice() {
   // B-223: der Tipp der aktuellen Karte, erst auf Anfrage vom Server (`null` = nicht geholt); Tempo-Modus (persistiert)
   // blendet eine Countdown-Leiste ein.
   const [hintText, setHintText] = useState<string | null>(null);
+  // B-1561: ob der Tipp dieser Karte schon geholt ist. Übersteht „leichter“ (das den Text der alten Form leert): der Server
+  // stempelt den Tipp je Karte und Tag, nicht je Form – sonst müsste das Kind nach „leichter“ ein zweites Mal „Tipp“ drücken,
+  // bevor es aufgeben darf.
+  const [tippGenommen, setTippGenommen] = useState(false);
   const [tempo, setTempo] = useState(() => localStorage.getItem("pugling.tempo") === "1");
 
   function toggleTempo() {
@@ -293,6 +297,7 @@ export function SohnPractice() {
     setPhase("loading");
     setCards([]);
     vorDemSchalten.current = new Map();
+    setTippGenommen(false);
     setIdx(0);
     setEarned(0);
     setBeute(undefined);
@@ -503,6 +508,7 @@ export function SohnPractice() {
     if (phase === "blatt") ruheBis.current = performance.now() + NACH_BLATT_MS;
     setTypedAnswer("");
     setHintText(null);
+    setTippGenommen(false);
     setBlatt(null);
     setToast(null);
     setFailed(null);
@@ -625,9 +631,9 @@ export function SohnPractice() {
   // B-625: bei mehreren Feldern gehen die Teile einzeln und verbunden zum Server.
   const submitTyped = (antwort: GetippteAntwort) => { if (!failed) judge(card, antwort); };
   // B-1561: erst die Hilfe davor, dann die Auflösung – hat die Karte einen Tipp, erscheint „Ich komme nicht weiter“ erst,
-  // wenn er aufgedeckt ist; hat sie noch einen Schritt des Rechenwegs, erst nach dem letzten. Ob die Karte das Aufgeben
+  // wenn er aufgedeckt ist (auch auf einer früheren Form derselben Karte); hat sie noch einen Schritt des Rechenwegs, erst nach dem letzten. Ob die Karte das Aufgeben
   // kennt, sagt der Server (`canGiveUp`).
-  const kannAufgeben = !!card.canGiveUp && (!card.hasHint || hintText !== null) && !card.canShowStep;
+  const kannAufgeben = !!card.canGiveUp && (!card.hasHint || tippGenommen) && !card.canShowStep;
 
   /*
    * B-223: der Tipp kommt vom Server und kostet beim Kind die Hälfte der Münzen dieser Karte – der Server zählt ihn, nicht
@@ -642,6 +648,7 @@ export function SohnPractice() {
         const { hint } = await api.hint(planId, positionId, session.current!.id, card.itemIndex);
         fokusNachTipp.current = true;
         setHintText(hint);
+        setTippGenommen(true);
       } catch (e) {
         // Ein 404 heißt, Karte und Server sind sich über `hasHint` uneins – dafür ein Satz des Kindes statt des englischen
         // Serversatzes; alles andere (Netz, Plan beendet) sagt `errorMessage`.

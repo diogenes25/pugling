@@ -1273,6 +1273,26 @@ describe("SohnPractice, Aufgeben mit Auflösung", () => {
 
     expect(await screen.findByRole("button", { name: de.sohn.practice.giveUp })).toBeTruthy();
   });
+
+  // Die Leiter Tipp → leichter → Auflösung: „leichter“ leert den Tipp-Text der alten Form, der Tipp ist aber genommen (der
+  // Server stempelt je Karte und Tag). Rot, wenn das Aufgeben wieder am sichtbaren Tipp-Text hinge – dann verlangte die
+  // Karte nach „leichter“ einen zweiten Tipp.
+  it("bietet das Aufgeben nach Tipp und „leichter“ an, ohne einen zweiten Tipp", async () => {
+    const frisch = { ...card(0, "eins"), hasHint: true, canGiveUp: false, canEase: true };
+    cards.mockImplementation(() => Promise.resolve([frisch]));
+    hint.mockResolvedValue({ hint: "beginnt mit o" });
+    easier.mockResolvedValue({ ...frisch, canGiveUp: true, canEase: false, eased: true });
+    renderPractice();
+
+    fireEvent.click(await screen.findByRole("button", { name: de.sohn.practice.hint }));
+    await waitFor(() => expect(hint).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole("button", { name: de.sohn.practice.giveUp })).toBeNull();
+
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: de.sohn.practice.easier })); });
+
+    expect(await screen.findByRole("button", { name: de.sohn.practice.giveUp })).toBeTruthy();
+    expect(hint).toHaveBeenCalledTimes(1);
+  });
 });
 
 /** B-1561, Etappe 2: ein Treffer auf einer leichter geschalteten Karte zahlt die halben Münzen – das Blatt sagt, warum. */
