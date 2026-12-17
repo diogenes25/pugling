@@ -260,8 +260,8 @@ describe("Blatt", () => {
   // Erklärung nicht zeigt oder nur bei einem der beiden Urteile.
   it("zeigt die Erklärung bei falsch und bei richtig", () => {
     expect(zeige(r({ richtig: false, gegeben: "à le", loesung: "au", erklaerung: "à + le wird zu au" })).textContent)
-      .toContain("💡 Regel: à + le wird zu au");
-    expect(zeige(r({ erklaerung: "de + les wird zu des" })).textContent).toContain("💡 Regel: de + les wird zu des");
+      .toContain("💡 Zum Merken: à + le wird zu au");
+    expect(zeige(r({ erklaerung: "de + les wird zu des" })).textContent).toContain("💡 Zum Merken: de + les wird zu des");
   });
 
   // B-529 AK 5: ohne Erklärung keine leere Zeile. Rot, wenn die Zeile auch ohne Inhalt gerendert würde.

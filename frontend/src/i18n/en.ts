@@ -641,7 +641,7 @@ export const en = {
       partlyRight: "Almost! Not every form is right:",
       fieldOf: "{{name}}, field {{n}} of {{total}}",
       fieldEmpty: "(empty)",
-      rule: "💡 Rule: {{text}}",
+      rule: "💡 To remember: {{text}}",
       right: "Correct.",
       comboPlus: "Combo +{{count}} 🪙",
       speedPlus: "Speed +{{count}} 🪙",
