@@ -417,7 +417,10 @@ public class ExtraTrainingService(PuglingDbContext db, PositionProgressService p
     /// pays on it and the mock exam (B-1750) grades on it, so both ask the same form.
     /// </summary>
     public static int? FixedCheckedStage(Exercise exercise, IExerciseType type) =>
-        exercise.DefaultStage is { } own && type.IsTypedStage(own) ? own
+        // A generated exercise needs a learning day for fresh numbers, and these paths have none: they would pay for the
+        // one fixed instance of the reference day, which a child can learn by heart (B-5101).
+        type is IDailyItemsExerciseType daily && daily.IsGenerated(exercise.ConfigJson) ? null
+        : exercise.DefaultStage is { } own && type.IsTypedStage(own) ? own
             : type.IsTypedStage(type.PreviewStage) ? type.PreviewStage : null;
 
     // The form of the next run, or null when the exercise has no checked form to be paid for. Vocabulary climbs with

@@ -110,8 +110,11 @@ public sealed class QuadraticEquationExerciseType : ExerciseTypeBase, IDailyItem
     /// <summary>The atoms for a caller without a learning day (see <see cref="DailySeed.ReferenceDay"/>).</summary>
     public override IReadOnlyList<ContentItem> ItemsOf(string configJson) => ItemsOn(configJson, DailySeed.ReferenceDay);
 
+    /// <inheritdoc/>
+    public bool IsGenerated(string configJson) => Deserialize<QuadraticEquationConfig>(configJson).Patterns.Count > 0;
+
     /// <summary>
-    /// The fixed equations first (index = list position, as before), then one atom per distinct pattern in pattern order
+    /// The fixed equations first (index = list position, as before), then one atom per distinct pattern in the author's order
     /// (B-5103), each with the equation <see cref="QuadraticEquationGenerator"/> draws for <paramref name="day"/>. The seed
     /// is a pure function of config, day and pattern, so grading re-derives what the card showed.
     /// </summary>
@@ -119,9 +122,9 @@ public sealed class QuadraticEquationExerciseType : ExerciseTypeBase, IDailyItem
     {
         var c = Deserialize<QuadraticEquationConfig>(configJson);
         var items = c.Equations.Select((e, i) => ItemOf(i, e)).ToList();
-        foreach (var pattern in c.Patterns.Distinct().Order())
+        foreach (var pattern in c.Patterns.Distinct())
         {
-            var equation = QuadraticEquationGenerator.Generate(pattern, new Random(DailySeed.Of(configJson, day, pattern.ToString())));
+            var equation = QuadraticEquationGenerator.Generate(pattern, new Random(DailySeed.Of("quadratic", day, pattern.ToString())));
             items.Add(ItemOf(items.Count, equation));
         }
         return items;

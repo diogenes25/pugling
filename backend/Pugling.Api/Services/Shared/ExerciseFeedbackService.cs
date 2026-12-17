@@ -10,7 +10,7 @@ namespace Pugling.Api.Services.Shared;
 /// the supervisor's full list, the creator's counted reasons and the child's done notices. Writes only
 /// <see cref="ExerciseFeedback"/> rows: no learning state, points, duty or session is touched (B-623, decision 6).
 /// </summary>
-public class ExerciseFeedbackService(PuglingDbContext db, PositionPlayService play, TimeProvider time)
+public class ExerciseFeedbackService(PuglingDbContext db, PositionPlayService play, TimeProvider time, LearningDay learningDay)
 {
     /// <summary>Upper bound of one report's free text.</summary>
     public const int MaxTextLength = 500;
@@ -135,15 +135,17 @@ public class ExerciseFeedbackService(PuglingDbContext db, PositionPlayService pl
             .ThenByDescending(f => f.LastReportedAt).ThenByDescending(f => f.Id);
         var rows = await (take is { } n ? query.Take(n) : query).ToListAsync(ct);
 
-        var cards = new Dictionary<int, IReadOnlyList<ContentItem>>();
+        var cards = new Dictionary<(int ExerciseId, DateOnly Day), IReadOnlyList<ContentItem>>();
         var result = new List<FeedbackResponse>(rows.Count);
         foreach (var f in rows)
         {
             ContentItem? card = null;
             if (f.ItemIndex is { } index && f.Exercise is { } exercise)
             {
-                if (!cards.TryGetValue(exercise.Id, out var items))
-                    cards[exercise.Id] = items = await play.ItemsOfAsync(BareExercise(exercise), default, ct: ct);
+                // The card as it was on the day of the report: a generated exercise shows other numbers every day.
+                var reportDay = learningDay.DayOf(f.CreatedAt);
+                if (!cards.TryGetValue((exercise.Id, reportDay), out var items))
+                    cards[(exercise.Id, reportDay)] = items = await play.ItemsOfAsync(BareExercise(exercise), reportDay, ct: ct);
                 card = items.ElementAtOrDefault(index);
             }
             result.Add(new FeedbackResponse(f.Id, f.ChildId, f.Child?.Name ?? "", f.PlanPosition?.StudyPlanId,
@@ -353,15 +355,17 @@ public class ExerciseFeedbackService(PuglingDbContext db, PositionPlayService pl
             .Where(f => f.ChildId == childId && f.Status == FeedbackStatus.Done && f.SeenByChildAt == null)
             .OrderByDescending(f => f.DoneAt).ThenByDescending(f => f.Id)
             .ToListAsync(ct);
-        var cards = new Dictionary<int, IReadOnlyList<ContentItem>>();
+        var cards = new Dictionary<(int ExerciseId, DateOnly Day), IReadOnlyList<ContentItem>>();
         var notices = new List<FeedbackNotice>(rows.Count);
         foreach (var f in rows)
         {
             string? cue = null;
             if (f.ItemIndex is { } index && f.Exercise is { } exercise)
             {
-                if (!cards.TryGetValue(exercise.Id, out var items))
-                    cards[exercise.Id] = items = await play.ItemsOfAsync(BareExercise(exercise), default, ct: ct);
+                // The card as it was on the day of the report: a generated exercise shows other numbers every day.
+                var reportDay = learningDay.DayOf(f.CreatedAt);
+                if (!cards.TryGetValue((exercise.Id, reportDay), out var items))
+                    cards[(exercise.Id, reportDay)] = items = await play.ItemsOfAsync(BareExercise(exercise), reportDay, ct: ct);
                 cue = items.ElementAtOrDefault(index)?.Prompt;
             }
             var heldBack = ReplyHeldBack(f, underTest);

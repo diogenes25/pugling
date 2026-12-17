@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/training, bereich/backend, rolle/student]
+tags: [typ/story, status/verworfen, bereich/training, bereich/backend, rolle/student]
 aliases: [Leitner je Aufgabenmuster]
-status: in-arbeit
+status: verworfen
 prio: P3
 art: Wunsch
 groesse: M
@@ -10,8 +10,8 @@ migration: ""
 vertragsbruch: ""
 quelle: B-641
 unverifiziert: false
-grund: ""
-ersetzt_durch: []
+grund: "Zusammengelegt in B-5101: das Muster ist dort von Anfang an das Leitner-Atom, es bleibt nichts zu bauen."
+ersetzt_durch: [B-5101]
 ---
 
 # B-5102 · Leitner-Atom ist das Aufgabenmuster, nicht die feste Aufgabe

@@ -11,6 +11,13 @@ public interface IDailyItemsExerciseType : IExerciseType
 {
     /// <summary>The pattern atoms with the problems of <paramref name="day"/>; the index of an atom is its position in the list.</summary>
     IReadOnlyList<ContentItem> ItemsOn(string configJson, DateOnly day);
+
+    /// <summary>
+    /// Does this config hand out generated atoms at all? A drill always does; an equation exercise only once it names
+    /// patterns - its fixed equations alone are as stable as any other type's. Paths without a learning day (bonus training,
+    /// mock exam, warm-up) must not pay on a generated exercise: they would show one fixed instance for ever.
+    /// </summary>
+    bool IsGenerated(string configJson);
 }
 
 /// <summary>The deterministic seed of a generated problem.</summary>
@@ -23,13 +30,13 @@ public static class DailySeed
     public static readonly DateOnly ReferenceDay = new(2000, 1, 1);
 
     /// <summary>
-    /// Seed of the problem of one pattern on one day. FNV-1a over config, day and pattern - identical on every run and
+    /// Seed of the problem of one pattern on one day. FNV-1a over the <paramref name="rules"/> that shape the numbers (not the whole config: adding a pattern must not redraw the others), day and pattern - identical on every run and
     /// machine, unlike <c>string.GetHashCode</c>. A <paramref name="pinned"/> seed of the config wins over the day: the
     /// author asked for reproducible numbers.
     /// </summary>
-    public static int Of(string configJson, DateOnly day, string pattern, int? pinned = null)
+    public static int Of(string rules, DateOnly day, string pattern, int? pinned = null)
     {
-        var text = pinned is { } p ? $"{p}|{pattern}" : $"{configJson}|{day.DayNumber}|{pattern}";
+        var text = pinned is { } p ? $"{p}|{pattern}" : $"{rules}|{day.DayNumber}|{pattern}";
         var hash = 2166136261u;
         foreach (var c in text) hash = unchecked((hash ^ c) * 16777619u);
         return (int)(hash & 0x7fffffff);

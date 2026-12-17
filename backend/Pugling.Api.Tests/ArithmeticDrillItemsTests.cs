@@ -1,4 +1,5 @@
 using Pugling.Api.Exercises;
+using Pugling.Api.Models;
 
 namespace Pugling.Api.Tests;
 
@@ -11,18 +12,19 @@ public class ArithmeticDrillItemsTests
     private static string Config(string operations = "0,2", string extra = "") =>
         $$"""{"operations":[{{operations}}],"minOperand":2,"maxOperand":99,"problemCount":5{{extra}}}""";
 
-    // One atom per distinct operation, in operation order, whatever order the author listed them in and however often.
-    // Red when the atoms follow the author's list (an edit that reorders it would shift every child's box) or when the
-    // duplicate Addition becomes a second atom.
+    // One atom per distinct operation, in the author's list order, repeats dropped. Appending an operation leaves earlier
+    // indices alone; red when the atoms are sorted (an appended Addition would take index 0 and inherit the Leitner box of
+    // the multiplication) or when the duplicate Addition becomes a second atom.
     [Fact]
-    public void Ein_Atom_Je_Rechenart_In_Fester_Reihenfolge()
+    public void Ein_Atom_Je_Rechenart_In_Listenreihenfolge_Anhaengen_Verschiebt_Nichts()
     {
         var items = Drill.ItemsOn(Config("3,0,0,1"), Monday);
         Assert.Equal(3, items.Count);
-        Assert.Equal([0, 1, 2], items.Select(i => i.Index));
-        Assert.Contains("+", items[0].Prompt);
-        Assert.Contains("−", items[1].Prompt);
-        Assert.Contains("÷", items[2].Prompt);
+        Assert.Contains("÷", items[0].Prompt);
+        Assert.Contains("+", items[1].Prompt);
+        Assert.Contains("−", items[2].Prompt);
+        var appended = Drill.ItemsOn(Config("3,0,1,2"), Monday);
+        Assert.Equal(items.Select(i => i.Prompt), appended.Take(3).Select(i => i.Prompt));
     }
 
     // The same day yields the same problems (grading re-derives what was shown), another day other numbers. Red when the
@@ -77,5 +79,20 @@ public class ArithmeticDrillItemsTests
             .ToList();
         Assert.Contains(quotients, n => n.Value != Math.Truncate(n.Value));
         Assert.All(quotients, n => Assert.Equal(n.Value == Math.Truncate(n.Value) ? 0m : 0.005m, n.Tolerance));
+    }
+
+    // The paths without a learning day (bonus training, mock exam, warm-up) must not offer a generated exercise: they would
+    // pay for one fixed instance. A quadratic exercise is excluded only once it names patterns. Red when either type slips
+    // through (a child could learn the one instance by heart and farm coins) or the fixed equations get excluded too.
+    [Fact]
+    public void Wege_Ohne_Lerntag_Bieten_Erzeugte_Uebungen_Nicht_An()
+    {
+        var drill = new Exercise { Type = ExerciseTypeKeys.ArithmeticDrill, ConfigJson = Config() };
+        Assert.Null(Pugling.Api.Services.Student.ExtraTrainingService.FixedCheckedStage(drill, Drill));
+        var quadratic = new QuadraticEquationExerciseType();
+        var fixedOnly = new Exercise { Type = ExerciseTypeKeys.QuadraticEquation, ConfigJson = """{"equations":[{"a":1,"b":-6,"c":8}]}""" };
+        var generated = new Exercise { Type = ExerciseTypeKeys.QuadraticEquation, ConfigJson = """{"patterns":[2]}""" };
+        Assert.NotNull(Pugling.Api.Services.Student.ExtraTrainingService.FixedCheckedStage(fixedOnly, quadratic));
+        Assert.Null(Pugling.Api.Services.Student.ExtraTrainingService.FixedCheckedStage(generated, quadratic));
     }
 }

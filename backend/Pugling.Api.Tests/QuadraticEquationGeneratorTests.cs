@@ -53,18 +53,18 @@ public class QuadraticEquationGeneratorTests
 
     // Fixed equations keep their indices, patterns follow in pattern order, repeated patterns count once - and a
     // pattern's atom answers "keine Lösung" for the empty set. Red when generated atoms go before fixed ones (every
-    // existing box would move) or follow the author's list order.
+    // existing box would move) or are sorted (an appended pattern would take a middle index).
     [Fact]
-    public void Feste_Gleichungen_Zuerst_Dann_Die_Muster_In_Musterreihenfolge()
+    public void Feste_Gleichungen_Zuerst_Dann_Die_Muster_In_Listenreihenfolge()
     {
         var config = """{"equations":[{"a":1,"b":-6,"c":8,"tolerance":0.01}],"patterns":[4,0,4,2]}""";
         var items = Type.ItemsOn(config, Monday);
         Assert.Equal(4, items.Count);
         Assert.Equal([0, 1, 2, 3], items.Select(i => i.Index));
         Assert.Equal("2;4", items[0].Answer);
-        Assert.Equal(items[1].Equation, QuadraticEquationGenerator.Generate(QuadraticPattern.PureSquare,
-            new Random(DailySeed.Of(config, Monday, nameof(QuadraticPattern.PureSquare)))));
-        Assert.Equal("keine Lösung", items[3].Answer);
+        Assert.Equal("keine Lösung", items[1].Answer);
+        Assert.Equal(items[2].Equation, QuadraticEquationGenerator.Generate(QuadraticPattern.PureSquare,
+            new Random(DailySeed.Of("quadratic", Monday, nameof(QuadraticPattern.PureSquare)))));
     }
 
     // Same day, same equations (grading re-derives the card); another day, other numbers. Red when the day is not in the seed.

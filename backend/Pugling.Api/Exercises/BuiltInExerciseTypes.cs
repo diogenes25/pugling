@@ -554,9 +554,12 @@ public sealed class ArithmeticDrillExerciseType(ArithmeticProblemGenerator gener
     /// <summary>The pattern atoms for a caller that has no learning day (see <see cref="DailySeed.ReferenceDay"/>).</summary>
     public override IReadOnlyList<ContentItem> ItemsOf(string configJson) => ItemsOn(configJson, DailySeed.ReferenceDay);
 
+    /// <inheritdoc/>
+    public bool IsGenerated(string configJson) => true;
+
     /// <summary>
-    /// B-5101/B-5102: one atom per configured operation (the pattern), in operation order - a position plays the drill
-    /// pattern by pattern and Leitner keeps its box on the pattern. The problem of the day is generated from a seed of
+    /// B-5101/B-5102: one atom per configured operation (the pattern), in the author's list order with repeats dropped - an
+    /// operation appended later takes the next index and leaves every earned box where it is. The problem of the day is generated from a seed of
     /// config, day and operation (<see cref="DailySeed"/>), so the grader re-derives exactly what was shown. The catalog
     /// endpoints (<c>generate</c>, <c>check</c>) keep their own seed-bound sets.
     /// </summary>
@@ -565,10 +568,10 @@ public sealed class ArithmeticDrillExerciseType(ArithmeticProblemGenerator gener
         var config = Deserialize<ArithmeticDrillConfig>(configJson);
         // A config the catalog would reject (no operation, inverted range) has no atoms rather than throwing in a play path.
         if (Validate(config) is not null) return [];
-        return [.. config.Operations.Distinct().Order().Select((operation, i) =>
+        return [.. config.Operations.Distinct().Select((operation, i) =>
         {
             var problem = generator.GenerateFor(operation, config,
-                new Random(DailySeed.Of(configJson, day, operation.ToString(), config.Seed)));
+                new Random(DailySeed.Of($"{config.MinOperand}|{config.MaxOperand}|{config.AllowNegativeResults}|{config.DivisionMustBeWhole}", day, operation.ToString(), config.Seed)));
             var answer = problem.Answer.ToString(CultureInfo.InvariantCulture);
             // A whole result is graded exactly; a rounded quotient (two decimals) gets the catalog check's half-cent leeway.
             var tolerance = problem.Answer == Math.Truncate(problem.Answer) ? 0m : 0.005m;
