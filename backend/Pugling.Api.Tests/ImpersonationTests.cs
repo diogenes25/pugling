@@ -167,7 +167,7 @@ public class ImpersonationTests(PuglingWebAppFactory factory) : IClassFixture<Pu
     }
 
     /// <summary>
-    /// AK 6: outside the admitted play paths every write is refused with its own code - shop, savings goal, bonus round,
+    /// AK 6: outside the admitted play paths every write is refused with its own code - shop, savings goal, tower game,
     /// remarks - so the child's surface can show it as not available. Red when the write filter is not registered or
     /// admits more than the play paths.
     /// </summary>
@@ -180,7 +180,7 @@ public class ImpersonationTests(PuglingWebAppFactory factory) : IClassFixture<Pu
         {
             await s.View.PostAsJsonAsync("/api/v1/student/me/shop/listings/1/purchase", new { }),
             await s.View.PutAsJsonAsync("/api/v1/student/me/savings-goal", new { listingId = 1 }),
-            await s.View.PostAsJsonAsync("/api/v1/student/children/1/mixed-review/runs", new { }),
+            await s.View.PostAsJsonAsync("/api/v1/student/children/1/tower-game/runs", new { }),
             await s.View.PostAsJsonAsync("/api/v1/remarks", new { text = "aus der Ansicht" }),
             await s.View.PostAsJsonAsync($"{TestApi.PracticeBase(s.PlanId, s.PositionId)}/1/cards/0/image/reshuffle", new { }),
         };

@@ -225,6 +225,18 @@ public static class ViewRunQueries
             : attempts.Where(_ => false);
 }
 
+/// <summary>Query helpers for the "view as child" bonus runs (B-5203); same rules as <see cref="ViewRunQueries"/>.</summary>
+public static class ViewBonusRunQueries
+{
+    /// <summary>One view's bonus runs; the source must ignore the query filter. Without an account the view owns nothing.</summary>
+    public static IQueryable<ExtraTrainingRun> OwnViewRuns(this IQueryable<ExtraTrainingRun> runs, int? accountId) =>
+        accountId is { } id ? runs.Where(r => r.Impersonated && r.ImpersonatorAccountId == id) : runs.Where(_ => false);
+
+    /// <summary>One view's mixed review rounds; the source must ignore the query filter. Without an account the view owns nothing.</summary>
+    public static IQueryable<MixedReviewRun> OwnViewRuns(this IQueryable<MixedReviewRun> runs, int? accountId) =>
+        accountId is { } id ? runs.Where(r => r.Impersonated && r.ImpersonatorAccountId == id) : runs.Where(_ => false);
+}
+
 /// <summary>
 /// A single review within a practice session (type-agnostic). Deliberately narrow: only
 /// <see cref="WasCorrect"/> and <see cref="At"/> are read – from them come the combo streak and the answer

@@ -36,6 +36,7 @@ public class ExtraTrainingController(ExtraTrainingService extras) : ControllerBa
     /// open - once today's coin cap is full, so it does not show its solutions for nothing.
     /// </summary>
     [HttpPost("{exerciseId:int}/runs")]
+    [AdmitsImpersonation]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -55,6 +56,7 @@ public class ExtraTrainingController(ExtraTrainingService extras) : ControllerBa
     /// <c>409 extra_training_locked</c> when today's daily goals are not met (any more).
     /// </summary>
     [HttpPost("runs/{runId:int}/submit")]
+    [AdmitsImpersonation]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

@@ -1106,7 +1106,11 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
         // exercise: the coins stay in the ledger, the run is only the play log.
         modelBuilder.Entity<ExtraTrainingRun>(e =>
         {
-            e.HasIndex(r => new { r.ChildId, r.ExerciseId }).IsUnique().HasFilter("[CompletedAt] IS NULL");
+            // One open run per (child, exercise) - and one per view (B-5203): NULL is never equal in SQLite, so the child's
+            // runs and a view's runs each need their own filtered index.
+            e.HasIndex(r => new { r.ChildId, r.ExerciseId }).IsUnique().HasFilter("[CompletedAt] IS NULL AND [Impersonated] = 0");
+            e.HasIndex(r => new { r.ChildId, r.ExerciseId, r.ImpersonatorAccountId }).IsUnique()
+                .HasFilter("[CompletedAt] IS NULL AND [Impersonated] = 1");
             e.HasIndex(r => new { r.ChildId, r.Day });
             e.HasOne(r => r.Child).WithMany().HasForeignKey(r => r.ChildId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(r => r.Exercise).WithMany().HasForeignKey(r => r.ExerciseId).OnDelete(DeleteBehavior.Cascade);
@@ -1159,7 +1163,9 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
         // the answers in the item history; a card dies with its round, position or exercise.
         modelBuilder.Entity<MixedReviewRun>(e =>
         {
-            e.HasIndex(r => r.ChildId).IsUnique().HasFilter("[CompletedAt] IS NULL");
+            e.HasIndex(r => r.ChildId).IsUnique().HasFilter("[CompletedAt] IS NULL AND [Impersonated] = 0");
+            e.HasIndex(r => new { r.ChildId, r.ImpersonatorAccountId }).IsUnique()
+                .HasFilter("[CompletedAt] IS NULL AND [Impersonated] = 1");
             e.HasIndex(r => new { r.ChildId, r.Day });
             e.HasOne(r => r.Child).WithMany().HasForeignKey(r => r.ChildId).OnDelete(DeleteBehavior.Cascade);
         });
@@ -1522,6 +1528,11 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
         modelBuilder.Entity<TestAttempt>().HasQueryFilter(t => !t.Impersonated);
         modelBuilder.Entity<ReviewEvent>().HasQueryFilter(r => !r.PracticeSession!.Impersonated);
         modelBuilder.Entity<TestItemResult>().HasQueryFilter(r => !r.TestAttempt!.Impersonated);
+        // B-5203: the bonus runs of a view are hidden the same way - the daily cap, the halving per exercise and the open-run
+        // lookups of the child never see them.
+        modelBuilder.Entity<ExtraTrainingRun>().HasQueryFilter(r => !r.Impersonated);
+        modelBuilder.Entity<MixedReviewRun>().HasQueryFilter(r => !r.Impersonated);
+        modelBuilder.Entity<MixedReviewCard>().HasQueryFilter(c => !c.Run!.Impersonated);
     }
 
     /// <summary>

@@ -165,6 +165,13 @@ public class ExtraTrainingRun
     public string? ContentHash { get; set; }
     public int CorrectCount { get; set; }
     public int CoinsAwarded { get; set; }
+    /// <summary>
+    /// Played by a supervisor in the "view as child" mode (B-5203) instead of the child; hidden from every reader by a
+    /// global query filter, like <see cref="PracticeSession.Impersonated"/>. Only the play service loads it on purpose.
+    /// </summary>
+    public bool Impersonated { get; set; }
+    /// <summary>The account of the view that played an <see cref="Impersonated"/> run (each view resumes only its own); no foreign key, like <see cref="PracticeSession.ImpersonatorAccountId"/>.</summary>
+    public int? ImpersonatorAccountId { get; set; }
 }
 
 /// <summary>
@@ -319,6 +326,13 @@ public class MixedReviewRun
     public int CorrectCount { get; set; }
     /// <summary>Coins booked for the round - part of the bonus cap the bonus training shares (B-765).</summary>
     public int CoinsAwarded { get; set; }
+    /// <summary>
+    /// Played by a supervisor in the "view as child" mode (B-5203) instead of the child; hidden from every reader by a
+    /// global query filter, like <see cref="PracticeSession.Impersonated"/>. Only the play service loads it on purpose.
+    /// </summary>
+    public bool Impersonated { get; set; }
+    /// <summary>The account of the view that played an <see cref="Impersonated"/> run (each view resumes only its own); no foreign key, like <see cref="PracticeSession.ImpersonatorAccountId"/>.</summary>
+    public int? ImpersonatorAccountId { get; set; }
     public List<MixedReviewCard> Cards { get; set; } = [];
 }
 

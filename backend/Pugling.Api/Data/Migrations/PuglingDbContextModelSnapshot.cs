@@ -1563,6 +1563,12 @@ namespace Pugling.Api.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("Impersonated")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("ImpersonatorAccountId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("ItemCount")
                         .HasColumnType("INTEGER");
 
@@ -1583,7 +1589,11 @@ namespace Pugling.Api.Data.Migrations
 
                     b.HasIndex("ChildId", "ExerciseId")
                         .IsUnique()
-                        .HasFilter("[CompletedAt] IS NULL");
+                        .HasFilter("[CompletedAt] IS NULL AND [Impersonated] = 0");
+
+                    b.HasIndex("ChildId", "ExerciseId", "ImpersonatorAccountId")
+                        .IsUnique()
+                        .HasFilter("[CompletedAt] IS NULL AND [Impersonated] = 1");
 
                     b.ToTable("ExtraTrainingRuns");
                 });
@@ -2513,6 +2523,12 @@ namespace Pugling.Api.Data.Migrations
                     b.Property<DateOnly>("Day")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("Impersonated")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("ImpersonatorAccountId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime>("StartedAt")
                         .HasColumnType("TEXT");
 
@@ -2520,9 +2536,13 @@ namespace Pugling.Api.Data.Migrations
 
                     b.HasIndex("ChildId")
                         .IsUnique()
-                        .HasFilter("[CompletedAt] IS NULL");
+                        .HasFilter("[CompletedAt] IS NULL AND [Impersonated] = 0");
 
                     b.HasIndex("ChildId", "Day");
+
+                    b.HasIndex("ChildId", "ImpersonatorAccountId")
+                        .IsUnique()
+                        .HasFilter("[CompletedAt] IS NULL AND [Impersonated] = 1");
 
                     b.ToTable("MixedReviewRuns");
                 });

@@ -1,7 +1,9 @@
+using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Pugling.Api.Auth;
 using Pugling.Api.Data;
 using Pugling.Api.Errors;
 using Pugling.Api.Models;
@@ -28,9 +30,18 @@ namespace Pugling.Api.Services.Student;
 /// </summary>
 public class ExtraTrainingService(PuglingDbContext db, PositionProgressService progress, ExerciseContentResolver content,
     ExercisePreviewService preview, ExerciseTypeRegistry registry, IOptions<ExtraTrainingOptions> options,
-    TimeProvider time, LearningDay learningDay)
+    TimeProvider time, LearningDay learningDay, IHttpContextAccessor http)
 {
     private readonly ExtraTrainingOptions opts = options.Value;
+
+    // B-5203: under a "view as child" token the runs this caller drives are the view's own throwaway runs, never the child's.
+    // The model's query filter hides them from every other read - the cap, the halving per exercise and the child's open runs.
+    private ClaimsPrincipal? Viewer => http.HttpContext?.User is { } u && u.IsImpersonating() ? u : null;
+
+    /// <summary>The runs this caller may drive: the view's own under a view token, else the child's (the filter hides the views').</summary>
+    private IQueryable<ExtraTrainingRun> OwnRuns => Viewer is { } v
+        ? db.ExtraTrainingRuns.IgnoreQueryFilters().OwnViewRuns(v.AccountId())
+        : db.ExtraTrainingRuns;
 
     /// <summary>A choice needs distractors: with fewer atoms the options would give the answer away.</summary>
     private const int MinItemsForChoice = 4;
@@ -90,7 +101,7 @@ public class ExtraTrainingService(PuglingDbContext db, PositionProgressService p
             return Outcome<ExtraRunResponse>.Fail(ApiErrors.ExtraCapReached, CapReachedDetail);
 
         var run = entry.Row.OpenRunId is { } openId
-            ? await db.ExtraTrainingRuns.FirstAsync(r => r.Id == openId, ct)
+            ? await OwnRuns.FirstAsync(r => r.Id == openId, ct)
             : null;
         var fingerprint = ContentFingerprint(entry.Exercise, entry.Items);
         // B-545: an open run whose exercise changed since asks questions the key no longer matches - start it afresh.
@@ -113,6 +124,8 @@ public class ExtraTrainingService(PuglingDbContext db, PositionProgressService p
                 StartedAt = time.GetUtcNow().UtcDateTime,
                 ItemCount = entry.Items.Count,
                 ContentHash = fingerprint,
+                Impersonated = Viewer is not null,
+                ImpersonatorAccountId = Viewer?.AccountId(),
             };
             db.ExtraTrainingRuns.Add(run);
             try
@@ -124,7 +137,7 @@ public class ExtraTrainingService(PuglingDbContext db, PositionProgressService p
                 // A parallel start (double tap) won the filtered unique index: resume its run instead of failing.
                 // Any other cause (the exercise deleted meanwhile) has no open run to resume and stays an error.
                 db.ChangeTracker.Clear();
-                run = await db.ExtraTrainingRuns.FirstOrDefaultAsync(r => r.ChildId == childId && r.ExerciseId == exerciseId
+                run = await OwnRuns.FirstOrDefaultAsync(r => r.ChildId == childId && r.ExerciseId == exerciseId
                     && r.CompletedAt == null, ct);
                 if (run is null) throw;
             }
@@ -149,7 +162,7 @@ public class ExtraTrainingService(PuglingDbContext db, PositionProgressService p
         // stamp the first one had just written, and book the coins a second time.
         var child = await db.Children.FirstAsync(c => c.Id == childId, ct);
 
-        var run = await db.ExtraTrainingRuns.Include(r => r.Exercise)
+        var run = await OwnRuns.Include(r => r.Exercise)
             .FirstOrDefaultAsync(r => r.Id == runId && r.ChildId == childId, ct);
         if (run?.Exercise is null) return Outcome<ExtraRunResult>.Fail(ApiErrors.NotFound, "Bonus run not found.");
         if (run.CompletedAt is not null)
@@ -380,7 +393,11 @@ public class ExtraTrainingService(PuglingDbContext db, PositionProgressService p
         var completed = runs.Where(r => r.CompletedAt != null).GroupBy(r => r.ExerciseId).ToDictionary(g => g.Key, g => g.Count());
         var completedToday = runs.Where(r => r.CompletedAt != null && r.Day == today).GroupBy(r => r.ExerciseId)
             .ToDictionary(g => g.Key, g => g.Count());
-        var open = runs.Where(r => r.CompletedAt == null).ToDictionary(r => r.ExerciseId, r => r.Id);
+        // The open run is the caller's own: under a view token the view's, whose runs the filtered query above never sees.
+        var open = Viewer is null
+            ? runs.Where(r => r.CompletedAt == null).ToDictionary(r => r.ExerciseId, r => r.Id)
+            : (await OwnRuns.AsNoTracking().Where(r => r.ChildId == childId && r.CompletedAt == null)
+                .Select(r => new { r.ExerciseId, r.Id }).ToListAsync(ct)).ToDictionary(r => r.ExerciseId, r => r.Id);
 
         var pool = new List<PoolEntry>();
         foreach (var exercise in exercises)

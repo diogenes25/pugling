@@ -7,7 +7,7 @@ namespace Pugling.Api.Auth;
 
 /// <summary>
 /// The database side of "view as child" (B-1442): under such a token a save writes only the supervisor's own run - the
-/// practice session or test attempt stamped <c>Impersonated</c> and its answers - and silently drops every other change.
+/// practice session, test attempt, bonus run or mixed review round stamped <c>Impersonated</c> and its answers - and silently drops every other change.
 /// <para>
 /// Why drop instead of switching each booking off: a review touches the child's world at a dozen places (coins, box, due
 /// date, introduction, new-word bonus, plan-wide learning state), and one forgotten <c>if</c> would book. Here the play
@@ -68,6 +68,9 @@ public sealed class ImpersonationWall(IHttpContextAccessor http, ILogger<Imperso
     {
         PracticeSession s => s.Impersonated,
         TestAttempt t => t.Impersonated,
+        ExtraTrainingRun r => r.Impersonated,
+        MixedReviewRun r => r.Impersonated,
+        MixedReviewCard c => RunOf<MixedReviewRun>(entry, c.Run, c.RunId)?.Impersonated == true,
         ReviewEvent r => RunOf<PracticeSession>(entry, r.PracticeSession, r.PracticeSessionId)?.Impersonated == true,
         TestItemResult r => RunOf<TestAttempt>(entry, r.TestAttempt, r.TestAttemptId)?.Impersonated == true,
         _ => false,
