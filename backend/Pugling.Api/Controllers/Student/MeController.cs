@@ -455,6 +455,22 @@ public class MeController(PuglingDbContext db, GamificationService gamification,
     }
 
     /// <summary>
+    /// The verdict on the last learning day that owed a duty (B-5206): <c>allMet</c> when every task in force was met - the cue
+    /// for the father's applause. 204 when that day had no duty to applaud. Stateless: the client remembers the day it clapped.
+    /// </summary>
+    [HttpGet("day-praise")]
+    [Tags("Student – Points")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<ActionResult<DayPraiseResponse>> DayPraise([FromServices] DayPraiseService praiseService, CancellationToken ct)
+    {
+        var cid = User.ChildId();
+        if (cid is null) return Forbid();
+        return await praiseService.GetAsync(cid.Value, ct) is { } verdict ? verdict : NoContent();
+    }
+
+    /// <summary>
     /// Own savings goal (B-593): the pinned listing with the missing coins (from the real balance, debts included) and
     /// a forecast "at your pace, about N days". 204 when no goal is set. A goal whose listing was deactivated, deleted
     /// or left the child's shop stays readable with <c>available: false</c>.

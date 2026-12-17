@@ -94,7 +94,7 @@ public class ChildQueueService(PuglingDbContext db, PositionProgressService prog
                 .Where(r => r.ChildId == childId && r.Day == day
                     && (r.Homework!.Status == HomeworkStatus.Open || r.Homework.Status == HomeworkStatus.Rework))
                 // The homework is a task of today's plan (B-5213): the duty line already carries it, the warm-up would list it twice.
-                .Where(r => !db.DailyTasks.Any(t => t.HomeworkId == r.HomeworkId && t.DailyPlan!.ChildId == childId
+                .Where(r => !db.DailyTasks.Any(t => t.HomeworkId == r.HomeworkId && t.ExerciseId == r.ExerciseId && t.DailyPlan!.ChildId == childId
                     && t.DailyPlan.Day == day && t.StruckAt == null))
                 .OrderBy(r => r.Id)
                 .Select(r => new { r.ExerciseId, r.Exercise!.Title, SubjectName = r.Homework!.Subject != null ? r.Homework.Subject.Name : "" })

@@ -256,9 +256,6 @@ public class DailyPlanner(PuglingDbContext db, LearningDay learningDay, DutyCale
                     continue;
                 // The first position of the child's plans that plays the homework's confirmed unit carries it (B-5213); a position
                 // two homeworks name carries the nearer due day, and a homework is carried once (the first position by order).
-                var homework = homeworks.Where(h => h.UnitId == played.SeriesUnitId && !carriedHomework.Contains(h.Id))
-                    .OrderBy(h => h.DueOn).ThenBy(h => h.Id).FirstOrDefault();
-                if (homework is not null) carriedHomework.Add(homework.Id);
                 var pool = play.PoolSize(pos, day, (await play.ItemsOfAsync(pos, day, ct: ct)).Count);
                 var introduced = await db.PositionItemProgress.AsNoTracking()
                     .Where(p => p.PlanPositionId == pos.Id && p.ExerciseId == played.Id && p.ItemIndex < pool
@@ -278,6 +275,13 @@ public class DailyPlanner(PuglingDbContext db, LearningDay learningDay, DutyCale
                 var failedTest = lastLearningDay is { } yt && await db.TestAttempts.AsNoTracking()
                     .AnyAsync(t => t.PlanPositionId == pos.Id && t.Day == yt && t.CompletedAt != null && t.Graded
                         && !t.BySupervisor && !(t.PassedAfterCorrection ?? t.Passed), ct);
+                // Only a position with something to play carries it: a cold one is dropped by the rules, which would leave the homework
+                // without a task although a later position of the unit could play it.
+                var homework = (introduced.Count > 0 || newAvailable > 0)
+                    ? homeworks.Where(h => h.UnitId == played.SeriesUnitId && !carriedHomework.Contains(h.Id))
+                        .OrderBy(h => h.DueOn).ThenBy(h => h.Id).FirstOrDefault()
+                    : null;
+                if (homework is not null) carriedHomework.Add(homework.Id);
                 var stage = PositionPlayService.StageForDay(pos, plan, day, type);
                 var subjectId = plan.SubjectId ?? played.SeriesUnit?.Series?.SubjectId;
                 // A test that names this exercise sets the pace; one without material only orders the position by its date (B-1034).

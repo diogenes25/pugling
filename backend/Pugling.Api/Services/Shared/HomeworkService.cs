@@ -293,6 +293,11 @@ public class HomeworkService(PuglingDbContext db, TimeProvider time, LearningDay
         var files = await db.HomeworkPhotos.AsNoTracking()
             .Where(p => p.DeletedAt == null && p.Submission!.HomeworkId == homeworkId && p.Submission.Homework!.ChildId == childId)
             .Select(p => p.FileName).ToListAsync(ct);
+        // The tasks that prepared it owe nothing once it is gone (B-5213): the delete nulls their link, which would make them
+        // penalty-bearing planner tasks after the fact. Struck, they stay as the day's record (B-1203).
+        var now = time.GetUtcNow().UtcDateTime;
+        await db.DailyTasks.Where(t => t.HomeworkId == homeworkId && t.StruckAt == null && t.Homework!.ChildId == childId)
+            .ExecuteUpdateAsync(u => u.SetProperty(t => t.StruckAt, now), ct);
         if (await db.Homeworks.Where(h => h.Id == homeworkId && h.ChildId == childId).ExecuteDeleteAsync(ct) == 0) return false;
         // After the commit: the rows are gone, nothing may keep the files.
         foreach (var file in files) photoStore.Delete(childId, file);
