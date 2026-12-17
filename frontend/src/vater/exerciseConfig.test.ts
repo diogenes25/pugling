@@ -321,7 +321,9 @@ describe("Gleichung lösen (B-710)", () => {
     expect(config).toEqual({ equations: [], patterns: ["Vieta", "NoSolution"] });
     const state = configToEditorState("QuadraticEquation", config as Record<string, unknown>);
     expect(state.extra).toEqual({ patterns: ["Vieta", "NoSolution"] });
-    expect(state.rows).toEqual([emptyRow("QuadraticEquation")]);
+    // Ohne Zeile geladen: wählt der Vater alle Muster ab, bliebe sonst eine unberührte Zeile als ungewolltes x² = 0 übrig.
+    expect(state.rows).toEqual([]);
+    expect(contentProblem("QuadraticEquation", state.rows, { patterns: [] }, 0)).toMatch(/Gleichung oder ein Muster/);
     // Ohne Muster bleibt die Zeile eine Gleichung (Bestandsverhalten) und es steht kein `patterns` im Vertrag.
     expect(buildTypeConfig("QuadraticEquation", [emptyRow("QuadraticEquation")], {})).toEqual({ equations: [{ a: 1, b: 0, c: 0, tolerance: 0.01 }] });
   });

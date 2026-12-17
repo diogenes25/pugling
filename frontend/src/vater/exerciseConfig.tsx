@@ -443,12 +443,15 @@ export function configToEditorState(type: ExerciseTypeKey, config: unknown): { r
           prompt: p.prompt ?? "", answer: num(p.answer), tolerance: num(p.tolerance ?? 0), steps: str(p.steps),
         })),
         {});
-    case "QuadraticEquation":
-      return fallback(
-        list(c.equations).map((e): QuadraticEquationRow => ({
-          a: num(e.a), b: num(e.b), c: num(e.c), tolerance: num(e.tolerance ?? 0.01),
-        })),
-        { patterns: list(c.patterns) as unknown as QuadraticPattern[] } satisfies QuadraticEquationExtra);
+    case "QuadraticEquation": {
+      const rows = list(c.equations).map((e): QuadraticEquationRow => ({
+        a: num(e.a), b: num(e.b), c: num(e.c), tolerance: num(e.tolerance ?? 0.01),
+      }));
+      const extra = { patterns: list(c.patterns) as unknown as QuadraticPattern[] } satisfies QuadraticEquationExtra;
+      // Eine reine Muster-Übung lädt ohne Zeile: eine unberührte Anfangszeile käme nach dem Abwählen aller Muster als
+      // ungewolltes x² = 0 zurück (Review B-5103).
+      return extra.patterns.length > 0 ? { rows, extra } : fallback(rows, extra);
+    }
     case "ArithmeticDrill":
       return { rows: [], extra: {
         operations: (list(c.operations) as unknown as ArithmeticOperation[]).length > 0
