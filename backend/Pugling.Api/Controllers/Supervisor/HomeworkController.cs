@@ -35,6 +35,16 @@ public class HomeworkController(PuglingDbContext db, HomeworkService homework) :
         return Ok(await homework.ListAsync(childId, take, ct));
     }
 
+    /// <summary>
+    /// The homeworks with a confirmed unit on which the child has no position to play (B-6200): the order the exercise creator
+    /// (skill <c>ki-creator</c>, <c>create</c>/<c>assign</c>) works off. Derived and read-only - it empties by itself once a position
+    /// on the unit exists; until then the homework stays a warm-up.
+    /// </summary>
+    [HttpGet("exercise-requests")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<HomeworkExerciseRequestResponse>>> ExerciseRequests(int childId, CancellationToken ct) =>
+        Ok(await homework.ExerciseRequestsAsync(childId, ct));
+
     /// <summary>Sets a homework. A due day already over is allowed for the record; such a homework costs no penalty.</summary>
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]

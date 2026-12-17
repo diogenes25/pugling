@@ -40,3 +40,7 @@ Reviewer-Funde 🟡: Preis in den Ansichten, Löschen macht Aufgabe strafbar, Tr
 ## Retro (nur Vorschlag)
 
 Ein Pflichtlesen: jede neue „Preis"-Quelle (`PriceOn`, `TaskPenaltyCoinsOn`) gegen den Buchungsweg prüfen – der Doppel-Malus-Fund kam vom Reviewer, nicht vom Test.
+
+## Nachtrag: B-6200 Schnitt 2 (schlank, in-arbeit)
+
+Gebaut ohne Migration: Entwurf des nächsten Pflichttags (`GET …/daily-plans/next`, nie gespeichert) und abgeleiteter KI-Auftrag (`GET …/homework/exercise-requests`). Reviewer: 2 🟡 (Fachname fehlte im Entwurf – behoben; Auftrag schließt bei „Position existiert“ – bewusst, dokumentiert), 2 🟢 als Doku übernommen. Zähler damit 6 (Grenze 5 überschritten nach Freigabe 11 – hier angehalten). Pins: Array-GET-Zähler 47, `FullRunTouchedActions` 414. 107 gezielte Tests grün, Volllauf nicht gelaufen.

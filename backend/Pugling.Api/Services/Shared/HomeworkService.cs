@@ -54,6 +54,27 @@ public class HomeworkService(PuglingDbContext db, TimeProvider time, LearningDay
 
     private HomeworkOptions Options => options.Value;
 
+    /// <summary>
+    /// The homeworks the exercise creator is to make an exercise for (B-6200): not handed in (open or given back), not yet due, a
+    /// confirmed unit - and no position on that unit in any of the child's active plans. "A position exists" is deliberately the
+    /// whole test: a free or not yet begun position is the supervisor's own choice, not a gap to fill. Derived on every read, so the
+    /// order closes by itself the moment a position exists and no state can go stale; until then the homework stays a warm-up
+    /// (B-2301). Nearest due day first.
+    /// </summary>
+    public async Task<IReadOnlyList<HomeworkExerciseRequestResponse>> ExerciseRequestsAsync(int childId, CancellationToken ct)
+    {
+        var today = learningDay.Today;
+        return await db.Homeworks.AsNoTracking()
+            .Where(h => h.ChildId == childId && h.StoffSeriesUnitId != null && h.DueOn >= today
+                && (h.Status == HomeworkStatus.Open || h.Status == HomeworkStatus.Rework)
+                && !db.PlanPositions.Any(p => p.StudyPlan!.ChildId == childId && p.StudyPlan.Active
+                    && p.Exercise!.SeriesUnitId == h.StoffSeriesUnitId))
+            .OrderBy(h => h.DueOn).ThenBy(h => h.Id)
+            .Select(h => new HomeworkExerciseRequestResponse(h.Id, h.StoffSeriesUnitId!.Value, h.StoffWordFrom, h.StoffWordTo,
+                h.Text, h.DueOn, h.SubjectId))
+            .ToListAsync(ct);
+    }
+
     /// <summary>The child's homework, latest due day first; <paramref name="take"/> bounds the list (none = all).</summary>
     public async Task<IReadOnlyList<HomeworkResponse>> ListAsync(int childId, int? take, CancellationToken ct)
     {

@@ -375,6 +375,89 @@ public class TagesplanerTests : IClassFixture<LerntageWebAppFactory>
     }
 
     /// <summary>
+    /// B-6200: a homework due Wednesday opens its window on Tuesday, so today's frozen plan stays [A] (ceiling of one task) while the
+    /// draft of the next duty day already leads with C and names the due day. The draft is never stored: after reading it no plan
+    /// of Tuesday exists, and a homework set after it moves the draft on the next read. Red if the draft is not composed for the
+    /// next duty day (it would read [A]), or is stored (a Tuesday plan row would exist), or is cached (the second read would stay).
+    /// </summary>
+    [Fact]
+    public async Task Entwurf_fuer_den_naechsten_Pflichttag_folgt_der_neuesten_Hausaufgabe_und_wird_nicht_gespeichert()
+    {
+        var s = await SetupAsync(switchOn: false);
+        var limits = await s.Father.PatchAsJsonAsync($"/api/v1/supervisor/children/{s.ChildId}", new { dailyTasksMax = 1 });
+        Assert.True(limits.IsSuccessStatusCode, await limits.Content.ReadAsStringAsync());
+        await SwitchAsync(s, "Shadow");
+        var url = $"/api/v1/supervisor/children/{s.ChildId}/daily-plans/next";
+
+        var before = await OkJsonAsync(await s.Father.GetAsync(url));
+        Assert.Equal("2026-12-01", before.GetProperty("day").GetString());
+        Assert.Equal([s.A], before.GetProperty("tasks").EnumerateArray().Select(t => t.GetProperty("planPositionId").GetInt32()));
+
+        AddHomework(s, Today.AddDays(2));
+        var after = await OkJsonAsync(await s.Father.GetAsync(url));
+
+        Assert.Equal([s.C], after.GetProperty("tasks").EnumerateArray().Select(t => t.GetProperty("planPositionId").GetInt32()));
+        Assert.Contains("Hausaufgabe fällig am 02.12.", ReasonOf(after, s.C));
+        Assert.All(after.GetProperty("tasks").EnumerateArray(), t => Assert.NotEqual("", t.GetProperty("subjectName").GetString()));
+        Assert.Equal([s.A], (await TodayPlanAsync(s)).GetProperty("tasks").EnumerateArray().Select(t => t.GetProperty("planPositionId").GetInt32()));
+        Assert.Empty(Read(db => db.DailyPlans.Where(p => p.ChildId == s.ChildId && p.Day == Today.AddDays(1)).ToList()));
+    }
+
+    /// <summary>
+    /// B-6200: with the planner off there is no draft (204). Red if the route skips the mode check (200 with tasks).
+    /// </summary>
+    [Fact]
+    public async Task Entwurf_gibt_es_nur_bei_eingeschaltetem_Planer()
+    {
+        var s = await SetupAsync(switchOn: false);
+
+        var off = await s.Father.GetAsync($"/api/v1/supervisor/children/{s.ChildId}/daily-plans/next");
+
+        Assert.Equal(HttpStatusCode.NoContent, off.StatusCode);
+    }
+
+    /// <summary>
+    /// B-6200: a homework whose confirmed unit has a position in an active plan is no order for the exercise creator; one whose unit
+    /// has none is, and a handed-in one is not. Red if the list ignores the child's positions (both listed), reads unconfirmed
+    /// units, or ignores the status.
+    /// </summary>
+    [Fact]
+    public async Task Auftrag_fuer_den_KI_Creator_nennt_nur_Hausaufgaben_ohne_spielbare_Unit()
+    {
+        var s = await SetupAsync(switchOn: false);
+        AddHomework(s, Today.AddDays(1));
+        Write(db =>
+        {
+            var unit = db.Exercises.Where(e => e.Id == TestApi.ExerciseOf(db, s.C)).Select(e => e.SeriesUnit!).Single();
+            var empty = new SeriesUnit { SeriesId = unit.SeriesId, Label = "Unit ohne Übung", OrderIndex = 99 };
+            db.SeriesUnits.Add(empty);
+            db.SaveChanges();
+            db.Homeworks.Add(new Homework
+            {
+                ChildId = s.ChildId, Text = "Neue Wörter", DueOn = Today.AddDays(3), CreatedAt = At(Today, 1).UtcDateTime,
+                StoffSeriesUnitId = empty.Id, StoffWordFrom = 1, StoffWordTo = 10,
+            });
+            db.Homeworks.Add(new Homework
+            {
+                ChildId = s.ChildId, Text = "Abgegeben", DueOn = Today.AddDays(3), CreatedAt = At(Today, 1).UtcDateTime,
+                StoffSeriesUnitId = empty.Id, Status = HomeworkStatus.Submitted,
+            });
+            db.Homeworks.Add(new Homework
+            {
+                ChildId = s.ChildId, Text = "Ohne Stoff", DueOn = Today.AddDays(3), CreatedAt = At(Today, 1).UtcDateTime,
+            });
+        });
+
+        var requests = (await OkJsonAsync(await s.Father.GetAsync(
+            $"/api/v1/supervisor/children/{s.ChildId}/homework/exercise-requests"))).EnumerateArray().ToList();
+
+        var only = Assert.Single(requests);
+        Assert.Equal("Neue Wörter", only.GetProperty("text").GetString());
+        Assert.Equal(1, only.GetProperty("wordFrom").GetInt32());
+        Assert.Equal(10, only.GetProperty("wordTo").GetInt32());
+    }
+
+    /// <summary>
     /// B-1449 AK 5 over the real data, at a ceiling of one task: A (due reviews) leads the daily work. A test naming C's exercise
     /// in its preparation window puts C first and cuts A; the same test with its window not yet begun (or off) gives no
     /// precedence. Red if the planner does not read the window (both cases alike), or reads a bundle without its window.

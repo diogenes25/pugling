@@ -93,6 +93,14 @@ public sealed class SupervisorApi(HttpClient http)
     public Task<IReadOnlyList<DateOnly>> ListMissingDailyPlansAsync(int childId, CancellationToken ct = default) =>
         Http.GetAsync<IReadOnlyList<DateOnly>>($"{Root}/children/{childId}/daily-plans/missing", ct);
 
+    /// <summary>The draft of the child's next duty day, never stored; <c>null</c> when the planner is off or no duty day is near (B-6200).</summary>
+    public Task<DailyPlanResponse?> GetNextDailyPlanAsync(int childId, CancellationToken ct = default) =>
+        Http.GetOptionalAsync<DailyPlanResponse>($"{Root}/children/{childId}/daily-plans/next", ct);
+
+    /// <summary>The homeworks whose confirmed unit has no position to play: the order of the exercise creator (B-6200).</summary>
+    public Task<IReadOnlyList<HomeworkExerciseRequestResponse>> ListHomeworkExerciseRequestsAsync(int childId, CancellationToken ct = default) =>
+        Http.GetAsync<IReadOnlyList<HomeworkExerciseRequestResponse>>($"{Root}/children/{childId}/homework/exercise-requests", ct);
+
     /// <summary>Sets the cutoff day (B-737): resets the child's learning state and plans and switches its planner to enforced.</summary>
     public Task<PlannerCutoffResponse> SetPlannerCutoffAsync(int childId, PlannerCutoffDto dto, CancellationToken ct = default) =>
         Http.PostAsync<PlannerCutoffResponse>($"{Root}/children/{childId}/planner/cutoff", dto, ct);
