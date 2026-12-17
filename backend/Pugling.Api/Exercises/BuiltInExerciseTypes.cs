@@ -542,7 +542,7 @@ public sealed class ArithmeticExerciseType : ExerciseTypeBase
 /// (<see cref="IGeneratingExerciseType"/>) and re-checked server-side from the same seed.
 /// </summary>
 public sealed class ArithmeticDrillExerciseType(ArithmeticProblemGenerator generator)
-    : ExerciseTypeBase, IGeneratingExerciseType
+    : ExerciseTypeBase, IGeneratingExerciseType, IDailyItemsExerciseType
 {
     /// <inheritdoc/>
     public override string Key => ExerciseTypeKeys.ArithmeticDrill;
@@ -551,9 +551,30 @@ public sealed class ArithmeticDrillExerciseType(ArithmeticProblemGenerator gener
         ExerciseTypeKeys.ArithmeticDrill, "Rechen-Drill", "arithmetic", 1, "arithmetic-drill",
         ExerciseCheckMode.CatalogGenerateCheck, null, null, ["generated", "seed"]);
 
-    // Tasks are generated per request - no fixed, individually addressable contents.
-    /// <inheritdoc/>
-    public override IReadOnlyList<ContentItem> ItemsOf(string configJson) => [];
+    /// <summary>The pattern atoms for a caller that has no learning day (see <see cref="DailySeed.ReferenceDay"/>).</summary>
+    public override IReadOnlyList<ContentItem> ItemsOf(string configJson) => ItemsOn(configJson, DailySeed.ReferenceDay);
+
+    /// <summary>
+    /// B-5101/B-5102: one atom per configured operation (the pattern), in operation order - a position plays the drill
+    /// pattern by pattern and Leitner keeps its box on the pattern. The problem of the day is generated from a seed of
+    /// config, day and operation (<see cref="DailySeed"/>), so the grader re-derives exactly what was shown. The catalog
+    /// endpoints (<c>generate</c>, <c>check</c>) keep their own seed-bound sets.
+    /// </summary>
+    public IReadOnlyList<ContentItem> ItemsOn(string configJson, DateOnly day)
+    {
+        var config = Deserialize<ArithmeticDrillConfig>(configJson);
+        // A config the catalog would reject (no operation, inverted range) has no atoms rather than throwing in a play path.
+        if (Validate(config) is not null) return [];
+        return [.. config.Operations.Distinct().Order().Select((operation, i) =>
+        {
+            var problem = generator.GenerateFor(operation, config,
+                new Random(DailySeed.Of(configJson, day, operation.ToString(), config.Seed)));
+            var answer = problem.Answer.ToString(CultureInfo.InvariantCulture);
+            // A whole result is graded exactly; a rounded quotient (two decimals) gets the catalog check's half-cent leeway.
+            var tolerance = problem.Answer == Math.Truncate(problem.Answer) ? 0m : 0.005m;
+            return new ContentItem(i, problem.Prompt, answer, [answer], Numeric: new NumericTarget(problem.Answer, tolerance));
+        })];
+    }
 
     /// <summary>Checks the config bounds; error message or <c>null</c> if everything is fine.</summary>
     public static string? Validate(ArithmeticDrillConfig c) =>

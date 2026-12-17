@@ -30,6 +30,14 @@ public class ArithmeticProblemGenerator
         return problems;
     }
 
+    /// <summary>One problem of the given operation within the configuration's ranges (B-5102: the pattern's problem for a day).</summary>
+    public GeneratedProblem GenerateFor(ArithmeticOperation operation, ArithmeticDrillConfig config, Random random)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        ArgumentNullException.ThrowIfNull(random);
+        return Create(operation, config, random);
+    }
+
     private static GeneratedProblem Create(ArithmeticOperation operation, ArithmeticDrillConfig config, Random random) =>
         operation switch
         {
