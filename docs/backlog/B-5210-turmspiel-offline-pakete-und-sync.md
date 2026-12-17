@@ -86,3 +86,4 @@ Die Münzfrage und die Anti-Cheat-Ausnahme (Lösungen auf dem Gerät) betreffen 
 
 - **2026-12-16** — um den App-weiten Umfang erweitert (Handy-Test, Vater); siehe B-5212, B-5213, B-5215, B-5216.
 - **2026-12-16** — angelegt (Quelle: Aufwandsanalyse in der Sitzung; Vater entschied: immer aus Paket spielen, Offline trotzdem bauen).
+- **2026-12-17** (Nachtlauf a) — Freigabe des Nutzers (Autonomer Modus) 2026-12-17, Entscheidung nach Empfehlung des Agenten. Faktisch XL (7–20 Arbeitstage, Server + Godot + Web, Lösungen auf dem Gerät): im Nachtlauf nicht gebaut, geteilt in [B-6101](B-6101-offline-paket-endpunkt.md) (Pack, Server), [B-6102](B-6102-offline-sync-endpunkt.md) (Sync, Server, Migration) und [B-6103](B-6103-offline-spiel-und-web-cache.md) (Spiel/Web, Gerät). Diese Story bleibt `idee` als Klammer.

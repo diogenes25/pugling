@@ -32,3 +32,4 @@ Entscheidet wie der Vater (Autonomer Modus), nach Empfehlung des Agenten:
 ## Verlauf
 
 - **2026-12-15** (Nachtlauf h) — Freigabe des Nutzers (Autonomer Modus) 2026-12-15, Entscheidung nach Empfehlung des Agenten. Nicht gebaut, Status `idee`, `wartet_auf`: Screenshot des Ergebnisbildschirms vom Gerät mit Markierung der störenden Elemente (Handy-Probe, Spur-Grenze).
+- **2026-12-17** (Nachtlauf a) — Freigabe des Nutzers (Autonomer Modus) 2026-12-17, Entscheidung nach Empfehlung des Agenten. Nachgeprüft: `wartet_auf` (Geräte-Screenshot mit Markierung) unverändert; Entscheidung 1 gilt, nicht angefasst.

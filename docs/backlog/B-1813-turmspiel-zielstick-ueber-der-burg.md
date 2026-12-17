@@ -69,3 +69,4 @@ Bleibt `gegrillt` mit `wartet_auf: Handy-Runde` – bauen kann erst die Beobacht
 - **2026-12-12** (Nachtlauf d) — angelegt durch Teilung von B-1047 und am Code ausformuliert; angehalten: `Frage`
   (Freigabe 1), braucht zuerst eine Handy-Runde.
 - **2026-12-14** (Nachtlauf A) — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Auftrag aus der Eltern-Sitzung `local_152e7a32…`, im Dialog des Nutzers am 2026-12-14 erteilt; Spur A Turmspiel). Entscheidungen 1–2; keine Änderung am Code, bewusst nicht geschätzt (hängt an der Handy-Runde, die dieser Lauf nicht fahren darf).
+- **2026-12-17** (Nachtlauf a) — Freigabe des Nutzers (Autonomer Modus) 2026-12-17, Entscheidung nach Empfehlung des Agenten. Nachgeprüft: `wartet_auf: Handy-Runde` gilt unverändert; nicht angefasst.
