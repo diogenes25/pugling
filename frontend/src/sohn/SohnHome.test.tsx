@@ -50,6 +50,20 @@ describe("Knoten auf dem Lernpfad", () => {
     expect(gruende[0].textContent).toBe("2 fällige Wiederholungen");
   });
 
+  it("zeigt die Turm-Level der Pflicht nur, wenn die Position welche verlangt (B-5300)", () => {
+    // Rot, wenn die Zeile bei levelsRequired 0 erscheint („0 von 0“) oder fehlt, wo die Pflicht Level verlangt – oder wenn
+    // der Stand über das Ziel hinaus zählt (3 von 2).
+    const { container } = zeige([
+      position({ positionId: 1, exerciseTitle: "Mit Level", levelsRequired: 3, levelsPassed: 1 }),
+      position({ positionId: 2, exerciseTitle: "Ohne Level", levelsRequired: 0, levelsPassed: 0 }),
+      position({ positionId: 3, exerciseTitle: "Zu viele", levelsRequired: 2, levelsPassed: 5 }),
+    ]);
+    const zeilen = Array.from(container.querySelectorAll(".pfad-level")).map((e) => e.textContent);
+    expect(zeilen).toEqual(["Türme: 1 von 3 Level", "Türme: 2 von 2 Level"]);
+    expect(knoten("Mit Level").getAttribute("aria-label")).toContain("Türme: 1 von 3 Level");
+    expect(knoten("Ohne Level").getAttribute("aria-label")).not.toContain("Türme:");
+  });
+
   it("gibt einer freien Position kein Häkchen, einer erfüllten Pflicht schon", () => {
     // B-467. Rot, wenn der Knoten `goalMet` ungeprüft zeigt – oder wenn das Häkchen ganz wegfällt.
     zeige([

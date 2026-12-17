@@ -427,6 +427,10 @@ function Knoten({ pos, naechste, jetzt }: { pos: PositionStatus; naechste: boole
 
   // Der Vorlesename trägt, was das Auge am Knoten sieht: Titel, „als Nächstes dran“ (das sichtbare START ist
   // Schmuck und versteckt), Takt, Stand, Frist und Preis.
+  // B-5300: die Turm-Level, die die Pflicht dieser Position in ihrer Periode verlangt – nur wenn sie welche verlangt.
+  const levelsText = (pos.levelsRequired ?? 0) > 0
+    ? t("pfad.levels", { passed: Math.min(pos.levelsPassed ?? 0, pos.levelsRequired ?? 0), required: pos.levelsRequired })
+    : null;
   const name = [
     pos.exerciseTitle,
     naechste ? t("pfad.next") : null,
@@ -437,6 +441,7 @@ function Knoten({ pos, naechste, jetzt }: { pos: PositionStatus; naechste: boole
     f ? fristText(f) : null,
     f && pos.penaltyCoins > 0 ? t("pfad.penalty", { count: pos.penaltyCoins }) : null,
     pos.taskReason ? t("pfad.reason", { reason: pos.taskReason }) : null,
+    levelsText,
   ].filter(Boolean).join(", ");
 
   return (
@@ -461,6 +466,7 @@ function Knoten({ pos, naechste, jetzt }: { pos: PositionStatus; naechste: boole
       <span className="pfad-titel" aria-hidden="true">{pos.exerciseTitle}</span>
       {/* B-1206: warum die Aufgabe heute dran ist – nur an einer Aufgabe des geltenden (scharfen) Tagesplans. */}
       {pos.taskReason && <span className="pfad-grund" aria-hidden="true">{pos.taskReason}</span>}
+      {levelsText && <span className="pfad-grund pfad-level" aria-hidden="true">{levelsText}</span>}
       <FristZeile pos={pos} jetzt={jetzt} versteckt />
     </>
   );

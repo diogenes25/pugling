@@ -95,6 +95,7 @@ export const en = {
     },
     pfad: {
       reason: "Why today: {{reason}}",
+      levels: "Towers: {{passed}} of {{required}} levels",
       section: "Section {{number}}",
       start: "START",
       next: "up next",

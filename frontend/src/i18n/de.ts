@@ -106,6 +106,7 @@ export const de = {
     // Der Lernpfad auf der Startseite (B-525).
     pfad: {
       reason: "Warum heute: {{reason}}",
+      levels: "Türme: {{passed}} von {{required}} Level",
       section: "Abschnitt {{number}}",
       start: "START",
       next: "als Nächstes dran",
