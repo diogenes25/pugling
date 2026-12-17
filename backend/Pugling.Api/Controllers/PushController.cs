@@ -53,7 +53,10 @@ public class PushController(PuglingDbContext db, VapidKeys keys, TimeProvider ti
         if (row is null)
             db.PushSubscriptions.Add(new PushSubscription
             {
-                AccountId = accountId, Endpoint = request.Endpoint!, P256dh = request.P256dh, Auth = request.Auth,
+                AccountId = accountId,
+                Endpoint = request.Endpoint!,
+                P256dh = request.P256dh,
+                Auth = request.Auth,
                 CreatedAt = time.GetUtcNow().UtcDateTime,
             });
         else
