@@ -489,6 +489,9 @@ internal static class TestApi
         var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
         var session = db.PracticeSessions.Single(s => s.Id == sessionId);
         session.StartedAt = session.StartedAt.AddSeconds(-seconds);
+        // The child's last credited beat (B-5212) bounds the next one as well; "this much time passed" moves it along.
+        var child = db.Children.Single(c => c.Id == db.StudyPlans.Single(p => p.Id == session.StudyPlanId).ChildId);
+        if (child.LastPracticeBeatAt is { } beat) child.LastPracticeBeatAt = beat.AddSeconds(-seconds);
         db.SaveChanges();
     }
 }

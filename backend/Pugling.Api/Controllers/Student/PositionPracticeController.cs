@@ -25,12 +25,9 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
     PositionProgressService progress, GamificationService gamification, AnswerGrader grader,
     ItemProgressService itemProgress, MediaSelector selector, ILogger<PositionPracticeController> logger,
     TimeProvider time, LearningDay learningDay, DailyBoxService dailyBox, AnswerErrorClassifier classifier,
-    LedgerRunScope ledgerRun, LootService loot)
+    LedgerRunScope ledgerRun, LootService loot, StudyTimeService studyTime)
     : ControllerBase
 {
-    /// <summary>Upper bound of the seconds creditable per heartbeat (anti time cheat).</summary>
-    private const int MaxHeartbeatSeconds = 120;
-
     // Not static (B-114 follow-up): Testable needs `progress`, and PlanPosition/StudyPlan are only
     // reliably present when the caller loaded them - see `GetSession`'s Includes and `Start`'s assignment.
     // `withAttempts` is false only for the heartbeat (B-522 review): it fires every few seconds, and the count costs a
@@ -373,14 +370,8 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
     {
         var session = await GetSession(planId, positionId, sessionId, ct);
         if (session is null) return NotFound();
-        if (dto.Active && dto.Seconds > 0)
-        {
-            // The credited time can never exceed the wall-clock time since the round began: the daily minimum (B-5212) costs coins,
-            // and a script looping beats of 120 s would otherwise buy half an hour in a second. Never lowers a stored value.
-            var elapsed = (int)Math.Max(0, (time.GetUtcNow().UtcDateTime - session.StartedAt).TotalSeconds);
-            session.ActiveSeconds = Math.Max(session.ActiveSeconds,
-                Math.Min(session.ActiveSeconds + Math.Clamp(dto.Seconds, 0, MaxHeartbeatSeconds), elapsed));
-        }
+        // Capped per beat and by the wall clock since the child's previous beat: the daily minimum (B-5212) costs coins.
+        if (dto.Active && dto.Seconds > 0) await studyTime.CreditBeatAsync(session, dto.Seconds, ct);
         await db.SaveChangesAsync(ct);
         return await MapAsync(session, withAttempts: false, ct);
     }
@@ -974,7 +965,8 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         var scored = prog is not null && (typed || !pos.RequireTypedTest) && due && !alreadyScoredToday && !displayOnly
             && !selfClaimRung && !noVerdict && !eased && !typedAfterIntroduction;
         // B-1561: a right answer given with help pays half (see below) - on a card that is due and was not paid today, outside a
-        // remediation round, whose bonus pays for the task.
+        // remediation round, whose bonus pays for the task. Not limited to the child's own round on purpose: a supervisor's
+        // catch-up records for the child and pays a checked hit in full (B-542), so an eased one pays half there as well.
         var paysHalf = eased && typed && !setMode && !displayOnly && wasCorrect && !half && prog is not null && due
             && !alreadyScoredToday && !noVerdict && !IsRemediationRound(pos, session, type);
         var climbs = (selfClaimRung || typedAfterIntroduction) && pos.UseLeitner && prog is not null && due && !alreadyScoredToday && !noVerdict;
@@ -1153,9 +1145,11 @@ public class PositionPracticeController(PuglingDbContext db, PositionPlayService
         if (gaveUp && prog is not null) prog.LastReviewedAt = now;
         var repeatsAsLearnCard = type.IntroductionStage is { } learnStage && type.IsLearnCardStage(learnStage);
         // A given-up card counts only when it comes back right and without help: a miss or an eased answer on the repeat appends
-        // it once more (decision of 2026-12-16; the round is not met before). Only appended places are repeats (IsRepeat).
+        // it once more (decision of 2026-12-16; the round is not met before). Only appended places are repeats (IsRepeat). An
+        // answer that is no verdict at all (B-433) or a card that asks nothing is no miss, so it does not grow the round.
         var returnedRight = (wasCorrect || half) && !eased;
-        var repeats = (gaveUp || (position >= 0 && IsRepeat(session, position) && !returnedRight)) && position == session.Cursor
+        var missedRepeat = position >= 0 && IsRepeat(session, position) && !returnedRight && !noVerdict && !displayOnly;
+        var repeats = (gaveUp || missedRepeat) && position == session.Cursor
             && !IsRemediationRound(pos, session, type) && !repeatsAsLearnCard;
         if (repeats) session.Order = [.. session.Order, dto.ItemIndex];
 

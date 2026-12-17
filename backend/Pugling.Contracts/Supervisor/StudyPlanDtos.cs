@@ -186,7 +186,7 @@ public record UpdatePlanDto(string? Title, int? SubjectId, DateOnly? StartDate, 
 /// <param name="SeriesUnitLabel">The unit of that exercise in the series (B-590).</param>
 /// <param name="BookPages">The printed page reference of the exercise (B-588); <c>null</c> = none.</param>
 /// <param name="InSchoolStuff">
-/// The exercise's unit is the unit of a confirmed homework of the child due in the last 28 days (B-5207) - display only,
+/// The exercise's unit is the unit of a confirmed homework of the child due no earlier than 28 days ago, upcoming ones included (B-5207) - display only,
 /// no effect on duty or coins; <c>false</c> where the child has no confirmed homework stuff.
 /// </param>
 public record PositionResponse(int Id, int StudyPlanId, int ExerciseId, string ExerciseTitle,

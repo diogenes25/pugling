@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Pugling.Api.Data;
 using Pugling.Api.Models;
 
@@ -43,6 +44,9 @@ public class StudyTimeTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
         child.PlannerSince = since;
         child.DailyStudyMinutes = minutes;
         child.StudyTimePenaltyCoins = coins;
+        // A day is owed only under an active, running plan: the child's plan covers every day the tests settle.
+        foreach (var plan in db.StudyPlans.Where(p => p.ChildId == childId))
+            (plan.Active, plan.StartDate, plan.EndDate) = (true, since.AddDays(-60), null);
     });
 
     private void Practice(int planId, DateOnly day, int seconds, PlayMode mode = PlayMode.Lern, bool impersonated = false) =>
@@ -392,5 +396,98 @@ public class StudyTimeTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
         // Red if the purchase did not settle first: 50 coins would cover 45, though two missed days cost 10.
         Assert.Equal(2, Penalties(childId).Count);
         Assert.False(buy.IsSuccessStatusCode, "the purchase must see the balance after the penalty");
+    }
+
+    [Fact]
+    public async Task VorDemTagDerInbetriebnahme_WirdNichtsNachgeholt()
+    {
+        var (_, childId, _) = await FreshChildAsync("8140");
+        Enforce(childId, since: Today.AddDays(-5));
+        using var scope = factory.Services.CreateScope();
+        var sp = scope.ServiceProvider;
+        var service = new StudyTimeService(sp.GetRequiredService<PuglingDbContext>(), sp.GetRequiredService<TimeProvider>(),
+            sp.GetRequiredService<DutyCalendar>(), Options.Create(new StudyTimeOptions { InForceFrom = Today.AddDays(-1) }));
+
+        await service.SettleAsync(childId, Today, CancellationToken.None);
+
+        // Red if the go-live floor were ignored: a planner enforced before the minimum existed would bill five days of no rule.
+        Assert.Equal([Today.AddDays(-1)], Penalties(childId).Select(p => p.Day));
+    }
+
+    [Fact]
+    public async Task OhneAktivenLaufendenPlan_KostetDerTagNichts()
+    {
+        var (_, childId, _) = await FreshChildAsync("8141");
+        var (_, inactiveId, _) = await FreshChildAsync("8142");
+        Enforce(childId, since: Today.AddDays(-4));
+        Enforce(inactiveId, since: Today.AddDays(-4));
+        Db(db =>
+        {
+            db.StudyPlans.Single(p => p.ChildId == childId).EndDate = Today.AddDays(-3);
+            db.StudyPlans.Single(p => p.ChildId == inactiveId).Active = false;
+        });
+
+        await SettleAsync(childId, Today);
+        await SettleAsync(inactiveId, Today);
+
+        // Red if a day without a plan were billed: with nothing to practice the child could not meet the minimum.
+        Assert.Equal([Today.AddDays(-4), Today.AddDays(-3)], Penalties(childId).Select(p => p.Day));
+        Assert.Empty(Penalties(inactiveId));
+    }
+
+    [Fact]
+    public async Task VaterAendertDieWerte_GeschlosseneTageNachAltenWerten_NeueErstAbHeute()
+    {
+        var (father, childId, planId) = await FreshChildAsync("8143");
+        DateOnly today;
+        using (var scope = factory.Services.CreateScope())
+            today = scope.ServiceProvider.GetRequiredService<LearningDay>().Today;
+        Enforce(childId, since: today.AddDays(-2));
+        Practice(planId, today.AddDays(-1), 35 * 60);
+
+        (await father.PutAsJsonAsync($"/api/v1/supervisor/children/{childId}/study-time", new SetStudyTimeDto(45, 8)))
+            .EnsureSuccessStatusCode();
+        var closed = Penalties(childId);
+        await SettleAsync(childId, today.AddDays(2));
+
+        // Red if the closed days waited for the new values: yesterday's 35 of the old 30 minutes would cost 8 coins, the empty
+        // day 8 instead of 5.
+        Assert.Equal([(today.AddDays(-2), 5)], closed.Select(p => (p.Day, p.Points)));
+        Assert.Equal(today, WithDb(db => db.Children.Single(c => c.Id == childId).StudyTimeSince));
+        // Red if the new values did not apply from today on.
+        Assert.Equal([(today.AddDays(-2), 5), (today, 8), (today.AddDays(1), 8)], Penalties(childId).Select(p => (p.Day, p.Points)));
+    }
+
+    [Fact]
+    public async Task Heartbeat_EineLiegengelasseneRunde_BringtNurEinenBeat_ParalleleRundenTeilenDieZeit()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var (_, childId, _) = await FreshChildAsync("8144");
+        var exerciseId = await TestApi.CreateVocabExerciseAsync(father);
+        var (planId, positionId) = TestApi.SeedLeitnerPosition(factory, exerciseId, (int)TestStage.ShowBoth, childId: childId);
+        var child = await TestApi.ChildAsync(factory, childId, "8144");
+        var first = await TestApi.StartPositionSessionAsync(child, planId, positionId);
+        TestApi.BackdateSession(factory, first, 3600);
+        var second = WithDb(db =>
+        {
+            var s = db.PracticeSessions.Single(x => x.Id == first);
+            var copy = new PracticeSession { StudyPlanId = s.StudyPlanId, PlanPositionId = s.PlanPositionId, Day = s.Day, StartedAt = s.StartedAt };
+            db.PracticeSessions.Add(copy);
+            db.SaveChanges();
+            return copy.Id;
+        });
+        string Url(int sid) => $"{TestApi.PracticeBase(planId, positionId)}/{sid}/heartbeat";
+        int Active(int sid) => WithDb(db => db.PracticeSessions.Single(x => x.Id == sid).ActiveSeconds);
+
+        // A round open for an hour, then a script beating it 15 times...
+        for (var i = 0; i < 15; i++)
+            (await child.PostAsJsonAsync(Url(first), new { seconds = 120, active = true })).EnsureSuccessStatusCode();
+        // ... and a second round of the same hour beaten right after.
+        (await child.PostAsJsonAsync(Url(second), new { seconds = 120, active = true })).EnsureSuccessStatusCode();
+
+        // Red if the cap counted from the round's start: the idle hour would let the 15 beats credit 1800 s.
+        Assert.InRange(Active(first), 120, 130);
+        // Red if the cap were per round: the parallel round would credit another 120 s of the same wall-clock time.
+        Assert.InRange(Active(second), 0, 10);
     }
 }

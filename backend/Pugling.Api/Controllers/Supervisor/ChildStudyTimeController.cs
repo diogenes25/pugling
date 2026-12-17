@@ -1,8 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Pugling.Api.Auth;
-using Pugling.Api.Data;
 using Pugling.Api.Errors;
 
 namespace Pugling.Api.Controllers.Supervisor;
@@ -19,7 +17,7 @@ namespace Pugling.Api.Controllers.Supervisor;
 [Produces("application/json")]
 [Authorize(Roles = Roles.Supervisor)]
 [ServiceFilter(typeof(ChildOwnershipFilter))]
-public class ChildStudyTimeController(PuglingDbContext db, StudyTimeService studyTime, LearningDay learningDay) : ControllerBase
+public class ChildStudyTimeController(StudyTimeService studyTime, LearningDay learningDay) : ControllerBase
 {
     /// <summary>Largest minimum a supervisor may set: ten hours is more than a day of school leaves.</summary>
     private const int MaxMinutes = 600;
@@ -36,7 +34,8 @@ public class ChildStudyTimeController(PuglingDbContext db, StudyTimeService stud
 
     /// <summary>
     /// Replaces the child's minimum time and its penalty; <c>null</c> falls back to the server default, 0 minutes switches
-    /// the minimum off. Answers with today's standing under the new values.
+    /// the minimum off. The closed days are settled under the old values first; new values apply from today on. Answers with
+    /// today's standing under the new values.
     /// </summary>
     [HttpPut]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -49,10 +48,7 @@ public class ChildStudyTimeController(PuglingDbContext db, StudyTimeService stud
         if (dto.PenaltyCoins is < 0 or > MaxPenaltyCoins)
             return this.ProblemWithCode(ApiErrors.ValidationError, $"PenaltyCoins must be between 0 and {MaxPenaltyCoins}.");
 
-        var child = await db.Children.FirstAsync(c => c.Id == childId, ct);
-        child.DailyStudyMinutes = dto.DailyMinutes;
-        child.StudyTimePenaltyCoins = dto.PenaltyCoins;
-        await db.SaveChangesAsync(ct);
+        await studyTime.SetAmountsAsync(childId, dto.DailyMinutes, dto.PenaltyCoins, learningDay.Today, ct);
         return await ReadAsync(childId, ct);
     }
 

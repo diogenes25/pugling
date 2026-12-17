@@ -183,6 +183,9 @@ public sealed class PuglingWebAppFactory : PuglingWebAppFactoryBase
         builder.UseSetting("Gamification:DailyBox:MaxCoins", "20");
         builder.UseSetting("Gamification:DailyBox:MinGems", "2");
         builder.UseSetting("Gamification:DailyBox:MaxGems", "2");
+        // Third source of wall-clock dependence: the minimum practice time bills from its go-live day on (B-5212). The tests
+        // settle fixed days long before it, and with the configured day a test's outcome would flip on the date it runs.
+        builder.UseSetting("Gamification:StudyTime:InForceFrom", "2000-01-01");
     }
 }
 

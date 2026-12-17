@@ -94,7 +94,8 @@ public class PlanPositionsController(PuglingDbContext db, ExercisePermissionServ
 
     /// <summary>
     /// The units the plan's child was set homework on lately (B-5207): only a confirmed assignment (<c>StoffSeriesUnitId</c>)
-    /// counts - a suggestion read from the text never does - and only one due within the last <see cref="SchoolStuffDays"/> days.
+    /// counts - a suggestion read from the text never does - and only one due no earlier than <see cref="SchoolStuffDays"/> days
+    /// ago; one still due later is the school's current material too.
     /// One query per read of a plan.
     /// </summary>
     private async Task<IReadOnlySet<int>> SchoolStuffUnitIdsAsync(int planId, DateOnly today, CancellationToken ct)

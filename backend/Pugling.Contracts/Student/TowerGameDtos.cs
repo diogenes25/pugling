@@ -48,7 +48,7 @@ public record TowerGameChestOpened(int GemsAwarded, TowerGameChestState Chest);
 /// needs at least five. <paramref name="LevelsRequired"/> is how many passed levels meet the position's duty in the current
 /// period and <paramref name="LevelsPassed"/> how many the child already holds (B-852, B-4701); 0 required = levels do not
 /// count for this position. <paramref name="Free"/> marks the free run (B-5216): no plan position (<paramref
-/// name="PlanPositionId"/> is 0), the words are the child's own weakest ones; it is offered whenever enough words are known,
+/// name="PlanPositionId"/> is -1), the words are the child's own weakest ones; it is offered whenever enough words are known,
 /// also when no plan is playable.
 /// </summary>
 public record TowerGamePosition(int PlanPositionId, string PlanTitle, string? SubjectName, string ExerciseTitle,

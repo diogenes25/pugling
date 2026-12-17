@@ -329,6 +329,9 @@ namespace Pugling.Api.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTime?>("LastPracticeBeatAt")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("LearnXpCarried")
                         .HasColumnType("INTEGER");
 
@@ -375,6 +378,9 @@ namespace Pugling.Api.Data.Migrations
 
                     b.Property<int?>("StudyTimePenaltyCoins")
                         .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly?>("StudyTimeSince")
+                        .HasColumnType("TEXT");
 
                     b.Property<int?>("TowerGameMinutesPerDay")
                         .HasColumnType("INTEGER");

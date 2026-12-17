@@ -130,6 +130,19 @@ public class Child
     /// </summary>
     public int? StudyTimePenaltyCoins { get; set; }
 
+    /// <summary>
+    /// First learning day the minimum practice time is judged under the amounts in force (B-5212); <c>null</c> = from the day the
+    /// planner was enforced. Moved forward whenever the supervisor changes the amounts, so a new minimum never bills a closed day,
+    /// and set for every child that existed when the minimum arrived, so its arrival bills no day before it.
+    /// </summary>
+    public DateOnly? StudyTimeSince { get; set; }
+
+    /// <summary>
+    /// When the child's last practice heartbeat was credited (B-5212), across all its rounds: a beat credits at most the time
+    /// since then, so idle or parallel rounds cannot add up to more than the wall clock. <c>null</c> = no beat yet.
+    /// </summary>
+    public DateTime? LastPracticeBeatAt { get; set; }
+
     // B-731: the supervisor's limits for the day planner (B-734). All five empty = the planner is not set up for this
     // child. The floors are never 0 and never above their ceiling (checked in the controller).
 
