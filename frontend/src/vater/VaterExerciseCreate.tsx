@@ -362,7 +362,7 @@ export function VaterExerciseCreate() {
 const LIST_SLICE = 50;
 
 /** Vokabel-Inhalt: wählt Store-Vokabeln (Komplextyp) per Id statt inline-Wörter; erlaubt „einfach anlegen". */
-function VocabRefPicker({ selected, setSelected, extra, setExtra }: {
+export function VocabRefPicker({ selected, setSelected, extra, setExtra }: {
   selected: { key: string; vocabularyId: number }[];
   setSelected: (updater: (k: { key: string; vocabularyId: number }[]) => { key: string; vocabularyId: number }[]) => void;
   extra: Row;
@@ -415,6 +415,8 @@ function VocabRefPicker({ selected, setSelected, extra, setExtra }: {
       translationAlternatives: nonEmpty(qAlts) ?? null, reuseExisting: true,
     }));
     if (!v) return;
+    // A reused word can sit beyond the store list's one page; without its label the chip would show the raw key.
+    setPastedLabels((cur) => ({ ...cur, [v.key]: `${v.word}→${v.translation}` }));
     setSelected((cur) => (cur.some((s) => s.key === v.key) ? cur : [...cur, { key: v.key, vocabularyId: v.id }]));
     setQWord(""); setQTrans(""); setQAlts([]); store.reload();
   }
