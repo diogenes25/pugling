@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/hausaufgaben, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/hausaufgaben, rolle/supervisor]
 aliases: [WebUntis falsche Schüler-Id]
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Wunsch
 groesse: ""
@@ -30,3 +30,5 @@ eigener Fehlercode samt deutschem Text („Schüler-Id prüfen"), wie `school_lo
 ## Verlauf
 
 - **2026-12-17** (Nachtlauf d) — Freigabe des Nutzers (Autonomer Modus) 2026-12-17, Entscheidung nach Empfehlung des Agenten. Am Code nachgeprüft: Stundenplan-Parser warf bei jedem RPC-Fehler `Unreachable`; ein Bestandstest (`Stundenplan_In_Fremder_Form_Ist_Unreachable`) pinnte `-8509` ausdrücklich so – gewollte Verhaltensänderung, Zeile ausgenommen (Fund, zählt 1). Gebaut: Enum, Parser, Service-Abbildung, `ApiErrors`, `GERMAN_PROBLEM_TEXT`. Neue Tests: Parser-Theorie (4 Fälle), Import-Test „sperrt nicht“. Rote Probe: vor dem Bau lieferte der Parser für `-8509` `Unreachable` (Bestandstest lief so grün; nach dem Bau Actual `StudentIdRejected` am alten Fall = rot, damit belegt). Neuer Code ohne DocsCapture-Treffer: Zeile im Code-Index folgt beim nächsten Suite-Lauf. Abnahme nach Review am Lauf-Ende.
+
+- **2026-12-17** (Nachtlauf d, Abnahme) — Freigabe des Nutzers (Autonomer Modus) 2026-12-17, Entscheidung nach Empfehlung des Agenten. Review: pugling-reviewer und frontend-reviewer ohne 🔴/🟡 (🟢: der deutsche Text nennt zwei Ursachen – bewusst, weil `-8509` beides meinen kann). Rollengang: kein Browser im Lauf, Ersatz sind die Integrationstests bzw. Komponententests dieser Story (benannt oben); Nachprüfung am echten Kind-/Vater-Web bleibt dem Morgen.

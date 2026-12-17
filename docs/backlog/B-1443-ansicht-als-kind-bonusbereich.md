@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/idee, bereich/training, rolle/supervisor, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/training, rolle/supervisor, rolle/student]
 aliases: [Ansicht als Kind im Bonusbereich]
-status: idee
+status: abgenommen
 prio: P3
 art: Wunsch
 groesse: ""
@@ -40,3 +40,5 @@ Box); das Turmspiel allein hat zehn schreibende Endpunkte.
 ## Verlauf (Spur d)
 
 - **2026-12-17** (Nachtlauf d) — Freigabe des Nutzers (Autonomer Modus) 2026-12-17, Entscheidung nach Empfehlung des Agenten. Mischrunde und Extra-Training sind über B-5203 gebaut; die Story trägt weiter nur die Verweise: Turmspiel → B-5204 (idee, XL, Handy), Tagesbox → B-5205 (verworfen). Sie schließt, wenn B-5203 abgenommen ist.
+
+- **2026-12-17** (Nachtlauf d, Abnahme) — Freigabe des Nutzers (Autonomer Modus) 2026-12-17, Entscheidung nach Empfehlung des Agenten. Schließt mit B-5203; Rest in B-5204 (idee) und B-5205 (verworfen). Rollengang: kein Browser im Lauf, Ersatz sind die Integrationstests bzw. Komponententests dieser Story (benannt oben); Nachprüfung am echten Kind-/Vater-Web bleibt dem Morgen.

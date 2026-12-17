@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/turmspiel, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/turmspiel, rolle/student]
 aliases: []
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Wunsch
 groesse: S
@@ -35,3 +35,5 @@ Gegenstück im Frontend zu [B-5202](B-5202-tagesmission-pflicht-level.md): `Posi
 ## Godot-Folgestory
 
 Der Godot-Teil von B-5216 (Eintrag „Freies Spiel“ mit Id −1 in Wortwahl, Handy-Probe) bleibt: **ungeprüft, braucht Handy** – siehe B-5216, Abschnitt Verlauf.
+
+- **2026-12-17** (Nachtlauf d, Abnahme) — Freigabe des Nutzers (Autonomer Modus) 2026-12-17, Entscheidung nach Empfehlung des Agenten. Review: frontend-reviewer ohne Fund (a11y: Zeile `aria-hidden`, im Vorlesenamen des Knotens; Tests je Fall rot gemessen). Rollengang: kein Browser im Lauf, Ersatz sind die Integrationstests bzw. Komponententests dieser Story (benannt oben); Nachprüfung am echten Kind-/Vater-Web bleibt dem Morgen.

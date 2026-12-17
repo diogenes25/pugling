@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/lehrplan, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/lehrplan, rolle/supervisor]
 aliases: [Stundenplan nach Stundennummer sortieren]
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Defekt
 groesse: ""
@@ -28,3 +28,5 @@ Zu klären beim Ausformulieren: die führende Zahl aus dem Text lesen (auch „1
 ## Verlauf
 
 - **2026-12-17** (Nachtlauf d) — Freigabe des Nutzers (Autonomer Modus) 2026-12-17, Entscheidung nach Empfehlung des Agenten. Am Code nachgeprüft: Vorschau ordnete `OrderBy(TimeOfDay ?? "")` (Text), Vater-Liste nach Fachname. Gebaut: `LessonOrder.Key`, Vorschau + zwei Listen. Rote Probe: Vorschau mit Text-Sortierung → erwartet „Aaa“ (3. Stunde) zuerst, gemessen „Ccc“ (08:00); mit Schlüssel 33/33 grün (DayPreview/TagsRatingsTimetable/StundenplanDateiImport). Abnahme nach Review am Lauf-Ende.
+
+- **2026-12-17** (Nachtlauf d, Abnahme) — Freigabe des Nutzers (Autonomer Modus) 2026-12-17, Entscheidung nach Empfehlung des Agenten. Review: pugling-reviewer ohne Fund (Randfälle „1./2. Stunde“, „10“, leer gelesen). Rollengang: kein Browser im Lauf, Ersatz sind die Integrationstests bzw. Komponententests dieser Story (benannt oben); Nachprüfung am echten Kind-/Vater-Web bleibt dem Morgen.

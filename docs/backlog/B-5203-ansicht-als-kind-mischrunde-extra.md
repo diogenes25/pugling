@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/training, rolle/supervisor, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/training, rolle/supervisor, rolle/student]
 aliases: []
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Wunsch
 groesse: L
@@ -42,3 +42,5 @@ Geschätzt M–L, `wo: beides`, Migration ja → im Nachtlauf als zwei Sprints (
 ## Verlauf (Fortsetzung)
 
 - **2026-12-17** (Nachtlauf d) — Freigabe des Nutzers (Autonomer Modus) 2026-12-17, Entscheidung nach Empfehlung des Agenten. Am Code nachgeprüft: Wand und Abfragefilter trugen nur Übungs- und Test-Läufe; Start und Abgabe beider Controller waren nicht freigegeben. Gebaut in zwei Sprints. **Server:** Migration `AnsichtBonusLaeufe`, Spalten `Impersonated`/`ImpersonatorAccountId` an `MixedReviewRuns`/`ExtraTrainingRuns`, Abfragefilter (auch `MixedReviewCards`), Wand, vier Aktionen auf der Freigabeliste samt gepinnter Liste in `ConventionGuardTests`; neue Tests `AnsichtBonusTests` (3) und `AnsichtBonusLaeufeMigrationTests` (1); 233 grün (Mischrunde, ExtraTraining, Impersonation, Schema-/Konventionstore, alle Migrationstests). **Oberfläche:** Startknöpfe frei, „(zählt nicht)“ am Ergebnis, alter Sperrsatz im Bonusbereich weg; 66 Tests grün, ganze Frontend-Suite 2317/2318 (ein unbeteiligter Filter-Test fiel einmal unter Last und lief einzeln grün). Rote Proben: Abfragefilter der drei Entitäten entfernt → 3 von 3 neuen Backend-Tests rot; Ansichts-Zweig von `OwnRuns` entfernt (Bonus) → 1 von 3 rot (offene Läufe nicht getrennt); Migration ohne `[Impersonated] = 0` im Kinder-Index → Migrationstest rot (UNIQUE constraint failed MixedReviewRuns.ChildId); Startknopf wieder gesperrt → 3 Frontend-Tests rot. Bestandstest angepasst (vorhergesagt: die Ansicht-Sperrliste nutzte den Mischrunden-Start als Beispiel einer gesperrten Aktion, jetzt Turmspiel-Start). Abnahme nach Review am Lauf-Ende.
+
+- **2026-12-17** (Nachtlauf d, Abnahme) — Freigabe des Nutzers (Autonomer Modus) 2026-12-17, Entscheidung nach Empfehlung des Agenten. Review: pugling-reviewer ohne 🔴/🟡 (🟢: View-Token ohne `aid` praktisch unerreichbar; Planer-Cutoff löscht offene Ansichts-Runden nicht, der Start räumt sie am Folgetag); frontend-reviewer 🟡 „Suffix im Ergebnis der Bonus-Runde ohne Test“ → behoben (Test `Bonus-Runde – Ergebnis in der Ansicht als Kind`, 41/41 grün; zählt 1 auf den Zähler). Rollengang: kein Browser im Lauf, Ersatz sind die Integrationstests bzw. Komponententests dieser Story (benannt oben); Nachprüfung am echten Kind-/Vater-Web bleibt dem Morgen.
