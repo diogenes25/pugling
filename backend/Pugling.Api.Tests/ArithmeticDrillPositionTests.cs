@@ -58,4 +58,15 @@ public class ArithmeticDrillPositionTests(PuglingWebAppFactory factory) : IClass
         var right = await TestApi.PositionReviewAsync(child, planId, positionId, sessionId, index, givenAnswer: Solve(prompt));
         Assert.True((await right.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("wasCorrect").GetBoolean());
     }
+
+    // B-5101 AK 2: the father's test mode now shows the drill - one task per pattern - where it used to answer
+    // no_checkable_content. Red while the drill has no atoms.
+    [Fact]
+    public async Task Vorschau_Zeigt_Eine_Aufgabe_Je_Muster()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        var id = await DrillAsync(father, "Addition", "Division");
+        var data = await father.GetFromJsonAsync<JsonElement>($"/api/v1/creator/exercises/{id}/preview");
+        Assert.Equal(2, data.GetProperty("items").GetArrayLength());
+    }
 }

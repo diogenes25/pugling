@@ -9,7 +9,7 @@ namespace Pugling.Api.Exercises;
 /// is graded by the shared <see cref="AnswerGrader"/> through <see cref="ContentItem.NumericSet"/> - so the catalog check,
 /// the test mode and playing in a position cannot grade the same answer differently.
 /// </summary>
-public sealed class QuadraticEquationExerciseType : ExerciseTypeBase
+public sealed class QuadraticEquationExerciseType : ExerciseTypeBase, IDailyItemsExerciseType
 {
     /// <summary>
     /// The atom's description of the answer's text form ("2;4", "keine Lösung", B-710 decision 9) - the form the grader
@@ -81,9 +81,8 @@ public sealed class QuadraticEquationExerciseType : ExerciseTypeBase
     public override IReadOnlyList<string>? Choices(string configJson, IReadOnlyList<ContentItem> items, ContentItem item, int stage)
     {
         if ((QuadraticEquationStage)stage != QuadraticEquationStage.Distractors || item.NumericSet is null) return null;
-        var equations = Deserialize<QuadraticEquationConfig>(configJson).Equations;
-        if (item.Index < 0 || item.Index >= equations.Count) return null;
-        var equation = equations[item.Index];
+        // The atom carries its equation: a generated one exists only for its day, and the config cannot name it.
+        if (item.Equation is not { } equation) return null;
         var options = new List<string> { item.Answer };
         foreach (var set in QuadraticEquationSolver.WrongSets(equation))
         {
@@ -108,11 +107,24 @@ public sealed class QuadraticEquationExerciseType : ExerciseTypeBase
         return hash;
     }
 
-    /// <inheritdoc/>
-    public override IReadOnlyList<ContentItem> ItemsOf(string configJson)
+    /// <summary>The atoms for a caller without a learning day (see <see cref="DailySeed.ReferenceDay"/>).</summary>
+    public override IReadOnlyList<ContentItem> ItemsOf(string configJson) => ItemsOn(configJson, DailySeed.ReferenceDay);
+
+    /// <summary>
+    /// The fixed equations first (index = list position, as before), then one atom per distinct pattern in pattern order
+    /// (B-5103), each with the equation <see cref="QuadraticEquationGenerator"/> draws for <paramref name="day"/>. The seed
+    /// is a pure function of config, day and pattern, so grading re-derives what the card showed.
+    /// </summary>
+    public IReadOnlyList<ContentItem> ItemsOn(string configJson, DateOnly day)
     {
         var c = Deserialize<QuadraticEquationConfig>(configJson);
-        return [.. c.Equations.Select((e, i) => ItemOf(i, e))];
+        var items = c.Equations.Select((e, i) => ItemOf(i, e)).ToList();
+        foreach (var pattern in c.Patterns.Distinct().Order())
+        {
+            var equation = QuadraticEquationGenerator.Generate(pattern, new Random(DailySeed.Of(configJson, day, pattern.ToString())));
+            items.Add(ItemOf(items.Count, equation));
+        }
+        return items;
     }
 
     /// <summary>The atom of one equation; an equation the validation would reject (a = 0) has no set, and no answer
@@ -120,11 +132,11 @@ public sealed class QuadraticEquationExerciseType : ExerciseTypeBase
     internal static ContentItem ItemOf(int index, QuadraticEquation equation)
     {
         if (equation.A == 0)
-            return new ContentItem(index, QuadraticEquationSolver.Prompt(equation), "", []);
+            return new ContentItem(index, QuadraticEquationSolver.Prompt(equation), "", [], Equation: equation);
         var set = QuadraticEquationSolver.Solve(equation.A, equation.B, equation.C);
         var answer = QuadraticEquationSolver.FormatSet(set, equation.Tolerance);
         return new ContentItem(index, QuadraticEquationSolver.Prompt(equation), answer, [answer], Hint: SeparatorHint,
-            NumericSet: new NumericSetTarget(set, equation.Tolerance));
+            NumericSet: new NumericSetTarget(set, equation.Tolerance), Equation: equation);
     }
 
     /// <inheritdoc/>
@@ -146,7 +158,8 @@ public sealed class QuadraticEquationExerciseType : ExerciseTypeBase
     /// </summary>
     public static string? Validate(QuadraticEquationConfig config)
     {
-        if (config.Equations.Count == 0) return "At least one equation is required.";
+        if (config.Equations.Count == 0 && config.Patterns.Count == 0) return "At least one equation or pattern is required.";
+        if (config.Patterns.Any(p => !Enum.IsDefined(p))) return "Unknown pattern.";
         for (var i = 0; i < config.Equations.Count; i++)
         {
             var e = config.Equations[i];
