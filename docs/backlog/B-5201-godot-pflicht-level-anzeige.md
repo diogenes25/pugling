@@ -24,3 +24,4 @@ Nicht in der Nacht gebaut: Godot-Szenen sind nur mit der Handy-Runde abnehmbar (
 ## Verlauf
 
 - **2026-12-15** — angelegt in Spur g aus B-4701 (Teil 2, Godot-Anzeige).
+- **2026-12-17** (Nachtlauf a) — Freigabe des Nutzers (Autonomer Modus) 2026-12-17, Entscheidung nach Empfehlung des Agenten. Nachgeprüft: Server-Felder `LevelsRequired`/`LevelsPassed` stehen (B-4701, `TowerLevelDutyTests` grün); die Godot-Anzeige ist blind nicht prüfbar (kein Godot hier, Handy-Grenze). Nicht gebaut, bleibt `idee`.

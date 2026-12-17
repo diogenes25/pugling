@@ -34,3 +34,4 @@ und Godot-Anzeige braucht (Handy-Abnahme, B-851).
 ## Verlauf (Spur g, 2026-12-15)
 
 - Freigabe des Nutzers (Autonomer Modus) 2026-12-15, Entscheidung nach Empfehlung des Agenten. Server gebaut (d8d6e94a, N+1 im Review behoben). `TowerLevelDutyTests` 8/8 (neuer Fall `Das_Spiel_Nennt_Bestandene_Und_Geforderte_Level`), TowerGame 28/28, Wächter/Vertrag 108/108. Rote Probe: Level-Ende liefert (0,0) → erwartet (2,1), gemessen (0,0). Backend-Review: 🟡 Periode an Tagesplaner-Tagen → [B-5208](B-5208-tower-level-periode-tagesplaner.md) (Defekt, nicht behoben), 🟡 N+1 behoben. Bleibt `in-arbeit`: Anzeige in Godot und Tagesmission offen (B-5201/B-5202), B-5208 vorher.
+- **2026-12-17** (Nachtlauf a) — Freigabe des Nutzers (Autonomer Modus) 2026-12-17, Entscheidung nach Empfehlung des Agenten. Nachgeprüft: Server steht, Anzeigen hängen an B-5201 (Godot, Handy) und B-5202; nichts zu tun. Bleibt `in-arbeit`.

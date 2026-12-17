@@ -61,3 +61,4 @@ Link gesperrt bleiben kann und Pugling trotzdem „Immer erlaubt“ ist.
 - **Nicht geprüft:** Anmeldung und Üben gegen eine echte API, ein wirklich hochgeladenes Foto, der APK-Download des
   Turmspiels, `/turm/` im WebView, HTTPS über Tailscale (Service Worker) – und die eigentliche Frage, ob Family Link
   die App führt und „Immer erlaubt“ zulässt. Das ist die Probe am Kinderhandy; bis dahin bleibt die Story `in-arbeit`.
+- **2026-12-17** (Nachtlauf a) — Freigabe des Nutzers (Autonomer Modus) 2026-12-17, Entscheidung nach Empfehlung des Agenten. Nachgeprüft: Gerät nötig (Probe am Kinderhandy), nicht angefasst; bleibt `in-arbeit`.
