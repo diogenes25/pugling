@@ -60338,7 +60338,8 @@
       },
       "QuadraticEquationConfig": {
         "required": [
-          "equations"
+          "equations",
+          "patterns"
         ],
         "type": "object",
         "properties": {
@@ -60347,10 +60348,28 @@
             "items": {
               "$ref": "#/components/schemas/QuadraticEquation"
             },
-            "description": "The equations - the graded content atoms of the exercise, one solution set each."
+            "description": "The fixed equations - graded content atoms of the exercise, one solution set each."
+          },
+          "patterns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuadraticPattern"
+            },
+            "description": "Task patterns (B-5103): each adds one atom after the fixed equations, whose numbers the server draws fresh every\nlearning day, backwards from smooth solutions. The Leitner box then sits on the pattern, not on one fixed equation."
           }
         },
         "description": "Quadratic equations to solve (B-710): the author enters only the coefficients, the server computes the solution set.\nThere is deliberately no solution field - the set comes from the solver, so it cannot contradict the coefficients."
+      },
+      "QuadraticPattern": {
+        "enum": [
+          "PureSquare",
+          "MissingAbsolute",
+          "Vieta",
+          "PqFormula",
+          "NoSolution"
+        ],
+        "type": "string",
+        "description": "A pattern of quadratic equation a generator draws fresh numbers for (B-5103). The order is the atom order of the\nexercise - append new values, never reorder, or a child\u0027s box would move to another pattern.\n\nAllowed values: PureSquare, MissingAbsolute, Vieta, PqFormula, NoSolution."
       },
       "Question": {
         "required": [

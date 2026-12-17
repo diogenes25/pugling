@@ -396,7 +396,7 @@ public class PositionPlayService(PuglingDbContext db, ExerciseContentResolver co
     /// </summary>
     public async Task<IReadOnlyList<ContentItem>> ItemsOfAsync(PlanPosition pos, DateOnly day, int? childId = null,
         CancellationToken ct = default) =>
-        PlayedExercise(pos, day) is { } ex ? await content.ItemsOfAsync(ex, childId, ct) : [];
+        PlayedExercise(pos, day) is { } ex ? await content.ItemsOfAsync(ex, childId, ct, day) : [];
 
     /// <summary>
     /// May the child play this plan today (practice/test)? Only an active plan within its

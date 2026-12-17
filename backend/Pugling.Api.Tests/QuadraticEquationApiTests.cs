@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
+using Pugling.Api.Data;
 using Pugling.Api.Exercises;
 using Pugling.Api.Models;
 
@@ -222,6 +224,50 @@ public class QuadraticEquationApiTests(PuglingWebAppFactory factory) : IClassFix
             new { answers = new[] { new { itemIndex = 0, givenAnswer = "4;2" } } });
         Assert.True(submit.IsSuccessStatusCode, await submit.Content.ReadAsStringAsync());
         Assert.Equal(1, (await submit.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("correctItems").GetInt32());
+    }
+
+    // B-5103 AK: a config of patterns is accepted, the child plays the pattern atom, the card shows the day's equation and the
+    // typed set is graded against exactly that equation, and the Leitner row sits on the pattern's index. Red when a
+    // pattern-only config is refused, the play path finds no atom, or grading derives another equation than the card showed.
+    [Fact]
+    public async Task Sohn_Spielt_Ein_Muster_Und_Der_Kasten_Haengt_Am_Muster()
+    {
+        var (father, seriesId, unitId) = await UnitAsync();
+        var res = await father.PostAsJsonAsync(Base(seriesId, unitId), new
+        {
+            title = "Muster",
+            orderIndex = 1,
+            rewardPoints = 10,
+            config = new { patterns = new[] { "Vieta", "NoSolution" } },
+        });
+        var id = await TestApi.IdAsync(res);
+        var (planId, positionId) = TestApi.SeedLeitnerPosition(factory, id, stage: (int)QuadraticEquationStage.Direct);
+        var child = await TestApi.ChildAsync(factory);
+        var sessionId = await TestApi.StartPositionSessionAsync(child, planId, positionId);
+
+        var card = (await child.GetFromJsonAsync<JsonElement>($"{TestApi.PracticeBase(planId, positionId)}/{sessionId}/next")).GetProperty("card");
+        var index = card.GetProperty("itemIndex").GetInt32();
+        string answer;
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            var exercise = db.Exercises.Single(e => e.Id == id);
+            var today = scope.ServiceProvider.GetRequiredService<LearningDay>().Today;
+            var atom = scope.ServiceProvider.GetRequiredService<ExerciseTypeRegistry>().Require(exercise.Type)
+                .ItemsOf(exercise.ConfigJson).Count;
+            Assert.Equal(2, atom);
+            var shown = ((IDailyItemsExerciseType)scope.ServiceProvider.GetRequiredService<ExerciseTypeRegistry>().Require(exercise.Type))
+                .ItemsOn(exercise.ConfigJson, today)[index];
+            Assert.Equal(shown.Prompt, card.GetProperty("prompt").GetString());
+            answer = shown.Answer;
+        }
+
+        var right = await TestApi.PositionReviewAsync(child, planId, positionId, sessionId, index, givenAnswer: answer);
+        Assert.True((await right.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("wasCorrect").GetBoolean());
+        using var check = factory.Services.CreateScope();
+        var rows = check.ServiceProvider.GetRequiredService<PuglingDbContext>().PositionItemProgress
+            .Where(p => p.PlanPositionId == positionId).ToList();
+        Assert.Equal(index, Assert.Single(rows, r => r.ReviewCount == 1).ItemIndex);
     }
 
     // Every string value of a JSON tree - the card is judged by what it carries anywhere, not by one field name.

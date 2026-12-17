@@ -24,10 +24,16 @@ public class ExerciseContentResolver(PuglingDbContext db, ExerciseContentProvide
     /// the matching one be picked from several renditions. Child-neutral callers (preview, evaluation, goal
     /// computation) omit it and get the same items without an image – deliberately explicit rather than
     /// implicit via a loaded navigation, otherwise the image would hinge on a forgotten <c>Include</c>.
+    /// <paramref name="day"/> is the learning day of the round that asks (B-5101); only the generated types read it.
     /// </summary>
     public async Task<IReadOnlyList<ContentItem>> ItemsOfAsync(Exercise exercise, int? childId = null,
-        CancellationToken ct = default)
+        CancellationToken ct = default, DateOnly? day = null)
     {
+        // B-5101: a type that generates its numbers per learning day gets the day of the round that asks; every other
+        // caller reads the type's reference day. Same day in, same problems out - what was shown is what is graded.
+        if (day is { } d && registry.ByKey(exercise.Type) is IDailyItemsExerciseType daily)
+            return daily.ItemsOn(exercise.ConfigJson, d);
+
         // The branch follows the type's StoreResolution capability (enum-free); the DB logic stays here.
         switch (registry.ByKey(exercise.Type)?.StoreResolution)
         {

@@ -484,6 +484,7 @@ export type ExerciseTypeManifest = S["ExerciseTypeManifest"];
 
 /** Rechenarten des Rechen-Drills (der Server wählt je Aufgabe zufällig eine der erlaubten). */
 export type ArithmeticOperation = S["ArithmeticOperation"];
+export type QuadraticPattern = S["QuadraticPattern"];
 
 // ---- Vokabel-Items einer Übung (eigene Ebene, stabil identifiziert) ----
 

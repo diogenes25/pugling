@@ -194,10 +194,9 @@ public class ExerciseContentProviderTests
 
     [Theory]
     [InlineData(ExerciseTypeKeys.Essay)]
-    [InlineData(ExerciseTypeKeys.ArithmeticDrill)]
     public void OhneFesteItems_LiefertLeereListe(string type)
     {
-        // Essay = free text; ArithmeticDrill = generated per request - neither has countable contents.
+        // Essay = free text - no countable contents. (The drill is no longer empty since B-5101: one atom per pattern.)
         Assert.Empty(_provider.ItemsOf(type, "{}"));
     }
 

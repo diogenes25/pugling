@@ -236,8 +236,31 @@ public record ArithmeticProblem(string Prompt, decimal Answer, decimal Tolerance
 /// </summary>
 public class QuadraticEquationConfig
 {
-    /// <summary>The equations - the graded content atoms of the exercise, one solution set each.</summary>
+    /// <summary>The fixed equations - graded content atoms of the exercise, one solution set each.</summary>
     public List<QuadraticEquation> Equations { get; set; } = new();
+    /// <summary>
+    /// Task patterns (B-5103): each adds one atom after the fixed equations, whose numbers the server draws fresh every
+    /// learning day, backwards from smooth solutions. The Leitner box then sits on the pattern, not on one fixed equation.
+    /// </summary>
+    public List<QuadraticPattern> Patterns { get; set; } = new();
+}
+
+/// <summary>
+/// A pattern of quadratic equation a generator draws fresh numbers for (B-5103). The order is the atom order of the
+/// exercise - append new values, never reorder, or a child's box would move to another pattern.
+/// </summary>
+public enum QuadraticPattern
+{
+    /// <summary>Pure quadratic <c>x² = e</c>: two opposite integer solutions.</summary>
+    PureSquare,
+    /// <summary>No absolute term <c>x² - d·x = 0</c>: the solutions are 0 and d.</summary>
+    MissingAbsolute,
+    /// <summary>Integer solutions of <c>x² + p·x + q = 0</c> (Vieta), neither of them 0.</summary>
+    Vieta,
+    /// <summary>Normal form with halves as solutions - the pq formula with decimals in p and q.</summary>
+    PqFormula,
+    /// <summary>A negative discriminant: the set of solutions is empty.</summary>
+    NoSolution,
 }
 /// <summary>
 /// One equation in normal form <c>A·x² + B·x + C = 0</c> with <c>A ≠ 0</c>. <see cref="Tolerance"/> is the leeway per

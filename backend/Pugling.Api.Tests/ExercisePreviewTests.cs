@@ -292,7 +292,8 @@ public class ExercisePreviewTests(PuglingWebAppFactory factory) : IClassFixture<
 
     /// <summary>
     /// B-15 AC 3: the view hook stays null for every other type. Two atom-less cases that must keep their 400:
-    /// a reading text without questions (same type family, no view) and the arithmetic drill (own generate path).
+    /// a reading text without questions (same type family, no view). The arithmetic drill left this list with B-5101: it
+    /// now has one atom per pattern, so its preview shows them (see <c>ArithmeticDrillPositionTests</c>).
     /// This asserts the state before B-15, so on its own it cannot fail; it turns red only under the mutant
     /// "the base <c>StaticView</c> returns a view for every type" (measured 2026-10-23) - a guard, not proof of B-15.
     /// </summary>
@@ -308,19 +309,8 @@ public class ExercisePreviewTests(PuglingWebAppFactory factory) : IClassFixture<
             rewardPoints = 5,
             config = new { text = "A short text without questions.", questions = Array.Empty<object>() },
         }));
-        var drill = await TestApi.IdAsync(await father.PostAsJsonAsync($"{basis}/arithmetic-drill", new
-        {
-            title = "Kopfrechnen",
-            orderIndex = 2,
-            rewardPoints = 10,
-            config = new { operations = new[] { "Addition" }, minOperand = 2, maxOperand = 9, problemCount = 4 },
-        }));
-
-        foreach (var id in new[] { reading, drill })
-        {
-            var res = await father.GetAsync($"/api/v1/creator/exercises/{id}/preview");
-            Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
-            Assert.Equal("no_checkable_content", (await res.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
-        }
+        var res = await father.GetAsync($"/api/v1/creator/exercises/{reading}/preview");
+        Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+        Assert.Equal("no_checkable_content", (await res.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
     }
 }
