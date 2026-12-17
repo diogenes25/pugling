@@ -1645,6 +1645,64 @@
         }
       }
     },
+    "/api/v1/supervisor/children/{childId}/daily-plans/next": {
+      "get": {
+        "tags": [
+          "Supervisor \u2013 Daily plans"
+        ],
+        "summary": "The draft of the next duty day after today (B-6200), composed from what is known now and never stored: it follows the newest\nhomework on every read, and the day\u0027s own plan is made at its first access from 6 a.m. and frozen, so a change made before\nthe day begins is in the plan and one made after is an added task without a penalty. 204 when the planner is off or no duty\nday falls in the next week.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyPlanResponse"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/supervisor/children/{childId}/daily-tasks/candidates": {
       "get": {
         "tags": [
@@ -5088,6 +5146,61 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supervisor/children/{childId}/homework/exercise-requests": {
+      "get": {
+        "tags": [
+          "Supervisor \u2013 Homework"
+        ],
+        "summary": "The homeworks with a confirmed unit on which the child has no position to play (B-6200): the order the exercise creator\n(skill \u0060ki-creator\u0060, \u0060create\u0060/\u0060assign\u0060) works off. Derived and read-only - it empties by itself once a position\non the unit exists; until then the homework stays a warm-up.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HomeworkExerciseRequestResponse"
+                  }
                 }
               }
             }
@@ -16254,6 +16367,52 @@
           "required": true
         },
         "responses": {
+          "204": {
+            "description": "No Content",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/student/me/day-praise": {
+      "get": {
+        "tags": [
+          "Student \u2013 Points"
+        ],
+        "summary": "The verdict on the last learning day that owed a duty (B-5206): \u0060allMet\u0060 when every task in force was met - the cue\nfor the father\u0027s applause. 204 when that day had no duty to applaud. Stateless: the client remembers the day it clapped.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DayPraiseResponse"
+                }
+              }
+            }
+          },
           "204": {
             "description": "No Content",
             "content": {
@@ -45360,6 +45519,23 @@
         },
         "description": "Daily rollup of a study plan across its positions. bool DayOverview.DutyDone counts every goal (daily and weekly) and\ndrives streak and evaluation; bool DayOverview.RewardsUnlocked counts only the daily goals - or every goal when the\nplan has no daily one - and gates the daily box and the bonus training (B-535): a week of hard grammar must not\nlock seven days of rewards. Three met daily goals open it, all on a day with fewer (B-1562). Per plan only: the child\u0027s\nbox and bonus read the threshold over all active plans (B-611), so three plans with one met goal each are open together\nwhile each plan alone says false."
       },
+      "DayPraiseResponse": {
+        "required": [
+          "allMet",
+          "day"
+        ],
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "allMet": {
+            "type": "boolean"
+          }
+        },
+        "description": "The verdict on the last learning day with a duty (B-5206): \u0060AllMet\u0060 is true when every task in force was met. The\nclient applauds once per \u0060Day\u0060 and remembers it; the server keeps no state."
+      },
       "DayPreviewLessonResponse": {
         "required": [
           "subjectId",
@@ -53891,6 +54067,75 @@
         },
         "description": "A logged answer event from the item history."
       },
+      "HomeworkExerciseRequestResponse": {
+        "required": [
+          "dueOn",
+          "homeworkId",
+          "seriesUnitId",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "homeworkId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The homework.",
+            "format": "int32"
+          },
+          "seriesUnitId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The confirmed unit the exercise is to be made for.",
+            "format": "int32"
+          },
+          "wordFrom": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "First confirmed word (1-based), or \u0060null\u0060 for the whole unit.",
+            "format": "int32"
+          },
+          "wordTo": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "Last confirmed word (inclusive), or \u0060null\u0060.",
+            "format": "int32"
+          },
+          "text": {
+            "type": "string",
+            "description": "What the homework says."
+          },
+          "dueOn": {
+            "type": "string",
+            "description": "Its due day.",
+            "format": "date"
+          },
+          "subjectId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The subject, or \u0060null\u0060.",
+            "format": "int32"
+          }
+        },
+        "description": "A homework whose confirmed unit the child has nothing to play on (B-6200): the order for the exercise creator. Read-only and\nderived, so it closes by itself once a position on the unit exists."
+      },
       "HomeworkPhotoResponse": {
         "required": [
           "height",
@@ -59736,6 +59981,7 @@
               "school_account_missing",
               "school_login_failed",
               "school_secret_lost",
+              "school_student_id_rejected",
               "school_unreachable",
               "series_subject_in_use",
               "series_without_subject",
