@@ -35,6 +35,7 @@ vi.mock("../lib/api", async (importOriginal) => {
 
 const { ApiError } = await import("../lib/api");
 const { BonusEinstieg, SohnBonus, SohnBonusRun } = await import("./SohnBonus");
+const { AnsichtAlsKindProvider } = await import("./AnsichtAlsKind");
 
 afterEach(() => sessionStorage.clear());
 
@@ -94,6 +95,22 @@ const zeige = async (coinsToday: number, dailyCoinCap: number | null) => {
  * B-538 AK 6 – der Vorrat zeigt, was der nächste Lauf heute wert ist, und eine Übung, die heute nichts mehr bringt, bietet
  * keinen Start an.
  */
+/* B-5203 – die Ansicht als Kind spielt den Bonusbereich: die Übung hat ihren Link und der Bereich keinen „gesperrt“-Satz mehr. */
+describe("Bonus-Übersicht – Ansicht als Kind (B-5203)", () => {
+  it("bietet das Spielen an und sagt nicht mehr „nicht verfügbar“", async () => {
+    // Rot, wenn die Zeile in der Ansicht ihren Spielen-Link verliert oder der alte Sperrsatz wieder unter dem Kopf steht.
+    extraTraining.mockResolvedValue({
+      unlocked: true, lockReason: null, outstanding: [], goalsMissing: 0, rewardCadence: "Daily", coinsToday: 0, dailyCoinCap: 90,
+      exercises: [uebung({ exerciseId: 1, title: "Tiere" })],
+    } as ExtraTrainingOverview);
+    render(<AnsichtAlsKindProvider value><MemoryRouter><SohnBonus /></MemoryRouter></AnsichtAlsKindProvider>);
+    await screen.findByText("Tiere");
+
+    expect(screen.getByRole("link", { name: "Spielen: Tiere" })).toBeTruthy();
+    expect(screen.queryByText("In der Ansicht als Kind nicht verfügbar.")).toBeNull();
+  });
+});
+
 describe("Bonus-Übersicht – Wert des nächsten Laufs (B-538)", () => {
   it("nennt den Prozentwert ab der zweiten Runde und sperrt eine Übung, die heute nichts mehr bringt", async () => {
     // Rot, wenn die Zeile `nextRunPercent` nicht zeigt (dann fehlte „heute noch 50 % wert“), ihn auch bei 100 % zeigte,

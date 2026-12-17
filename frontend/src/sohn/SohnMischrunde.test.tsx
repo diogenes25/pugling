@@ -32,6 +32,7 @@ vi.mock("../lib/api", async (importOriginal) => {
 const { ApiError } = await import("../lib/api");
 const { SohnBonus } = await import("./SohnBonus");
 const { MischrundeEinstieg, Ergebnis, SohnMischrunde } = await import("./SohnMischrunde");
+const { AnsichtAlsKindProvider } = await import("./AnsichtAlsKind");
 
 afterEach(() => { vi.clearAllMocks(); sessionStorage.clear(); });
 
@@ -122,6 +123,23 @@ const ergebnis = (over: Partial<MixedReviewResult>): MixedReviewResult => ({
   ],
   ...over,
 } as MixedReviewResult);
+
+/* B-5203 – in der Ansicht als Kind ist die Mischrunde spielbar, ihr Ergebnis sagt, dass es nicht zählt. */
+describe("Mischrunde – Ansicht als Kind (B-5203)", () => {
+  it("lässt den Start offen und nennt die Münzen ohne Zählung", async () => {
+    // Rot, wenn der Startknopf in der Ansicht wieder gesperrt ist (die Bonus-Runde wäre für den Vater unerreichbar) oder
+    // das Ergebnis die Münzen ohne den Zusatz „zählt nicht“ nennt (der Vater hielte sie für gebucht).
+    extraTraining.mockResolvedValue(bonus(true));
+    mixedReview.mockResolvedValue(misch({ dueCards: 3 }));
+    const { unmount } = render(<AnsichtAlsKindProvider value><MemoryRouter><SohnBonus /></MemoryRouter></AnsichtAlsKindProvider>);
+    const knopf = await screen.findByRole("button", { name: START });
+    expect((knopf as HTMLButtonElement).disabled).toBe(false);
+    unmount();
+
+    render(<AnsichtAlsKindProvider value><Ergebnis result={ergebnis({})} getippt={[1, 2]} onZurueck={() => {}} skin={DEFAULT_SKIN} /></AnsichtAlsKindProvider>);
+    expect(screen.getByText("+6 🪙 verdient (zählt nicht)")).toBeTruthy();
+  });
+});
 
 /* B-766 AK 3 – das Ergebnis zeigt Münzen und Deckelstand; ohne Münzen steht der Grund. */
 describe("Mischrunde – Ergebnis mit Deckelstand (B-766 AK 3)", () => {
