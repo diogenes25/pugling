@@ -63,6 +63,24 @@ public class OwnershipTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
         Assert.Equal(HttpStatusCode.NotFound, (await father1.GetAsync($"/api/v1/supervisor/children/{child2}")).StatusCode);
     }
 
+    /// <summary>
+    /// B-6200 routes: another adult's child answers 404 on the planner draft and the creator order list. Red if either action
+    /// loses the class-level ChildOwnershipFilter (it would answer 200/204 for a stranger's child).
+    /// </summary>
+    [Theory]
+    [InlineData("daily-plans/next")]
+    [InlineData("homework/exercise-requests")]
+    public async Task FremdesKind_Liefert_404_bei_Entwurf_und_KI_Auftrag(string route)
+    {
+        var id2 = await RegisterFatherAsync("2222");
+        var father2 = await TestApi.AdultAsync(factory, id2, "2222");
+        var child2 = await TestApi.IdAsync(await father2.PostAsJsonAsync("/api/v1/supervisor/children", new { name = "Kind2" }));
+
+        var father1 = await TestApi.AdultAsync(factory);
+
+        Assert.Equal(HttpStatusCode.NotFound, (await father1.GetAsync($"/api/v1/supervisor/children/{child2}/{route}")).StatusCode);
+    }
+
     [Fact]
     public async Task FremderVater_KannPlanNichtSehen_403()
     {
