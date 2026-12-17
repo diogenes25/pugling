@@ -134,6 +134,8 @@ public class SchoolTimetableService(PuglingDbContext db, SchoolHomeworkService s
             .Where(t => t.ChildId == childId)
             .OrderBy(t => t.DayOfWeek).ThenBy(t => t.Subject!.Name)
             .ToListAsync(ct);
+        // Within a weekday the school day's order (B-3500); the stable sort keeps the subject-name order for equal times.
+        entries = [.. entries.OrderBy(t => t.DayOfWeek).ThenBy(t => LessonOrder.Key(t.TimeOfDay))];
         return new(new TimetableImportResponse([.. entries.Select(Map)], unmatched));
     }
 

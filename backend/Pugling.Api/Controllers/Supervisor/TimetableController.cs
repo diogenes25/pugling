@@ -33,6 +33,8 @@ public class TimetableController(PuglingDbContext db, SchoolTimetableService sch
             .Where(t => t.ChildId == childId)
             .OrderBy(t => t.DayOfWeek).ThenBy(t => t.Subject!.Name)
             .ToListAsync(ct);
+        // Within a weekday the school day's order (B-3500); the stable sort keeps the subject-name order for equal times.
+        entries = [.. entries.OrderBy(t => t.DayOfWeek).ThenBy(t => LessonOrder.Key(t.TimeOfDay))];
         return entries.Select(Map).ToList();
     }
 
