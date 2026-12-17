@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/lehrplan, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/lehrplan, rolle/supervisor]
 aliases: [Tagesvorschau morgen je Kind]
-status: in-arbeit
+status: abgenommen
 prio: P1
 art: Wunsch
 groesse: M
@@ -9,7 +9,6 @@ wo: beides
 migration: nein
 vertragsbruch: nein
 quelle: docs/plan-stundenplan-tagesvorbereitung.md (Chat 2026-12-03, Schritt 2 N3)
-wartet_auf: "Mensch: Klick-Rollengang Vater-Web („Morgen in der Schule“ im Stundenplan) und Sohn-App (Karte auf der Startseite)"
 grund: ""
 ersetzt_durch: []
 ---
@@ -141,3 +140,4 @@ Freitag ist die Vorschau leer.
 - **2026-12-03** — Abnahme-Stand: volle Suite `dotnet test Pugling.sln -c Release` **3277 / 3277 grün** (9 min, aus dem
   Worktree), `dotnet build Pugling.sln` 0 Fehler, `dotnet format Pugling.sln --verify-no-changes` sauber, Vitest 1758 grün,
   `tsc -b` sauber; Reviewer `pugling-reviewer` und `frontend-reviewer` gelaufen, Funde eingearbeitet. **Bleibt `in-arbeit`:** der Rollengang der Oberfläche fehlt (volle Regel).
+- **2026-12-16** — Nachtlauf Spur c ([Protokoll](../pm-sitzung-2026-12-16b-c.md)): Freigabe des Nutzers (Autonomer Modus) 2026-12-16, Entscheidung nach Empfehlung des Agenten. **Klick-Rollengang gefahren** (Wegwerf-Instanz Port 5430/5431, Browser-Pane): Vater-Web `?bereich=schule` zeigt „Morgen in der Schule (17.12.2026)“ mit Latein (Thema der Schule), Englisch (Unit 3 Sport, Buch) und Mathe (kein Thema bekannt); die Sohn-Startseite zeigt dieselbe Karte mit Fach-Chips. Ohne Plan beim Kind erscheint die Karte ebenfalls. Leerfall (Wochenende) bleibt durch `MorgenKarte.test.tsx` belegt. **abgenommen.**

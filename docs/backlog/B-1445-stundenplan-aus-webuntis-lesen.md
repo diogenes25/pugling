@@ -9,7 +9,7 @@ wo: beides
 migration: ja
 vertragsbruch: nein
 quelle: docs/plan-stundenplan-tagesvorbereitung.md (Chat 2026-12-03, Schritt 1 N1)
-wartet_auf: "Mensch: Klick-Rollengang Vater-Web (Knopf „Aus WebUntis übernehmen“, Herkunft/Thema am Eintrag); Probe gegen den echten WebUntis-Zugang, sobald einer hinterlegt ist"
+wartet_auf: "Probe gegen den echten WebUntis-Zugang (liefert die Schule `getTimetable` dem Elternlogin?) – Datenlauf mit dem Vater"
 grund: ""
 ersetzt_durch: []
 ---
@@ -166,3 +166,4 @@ Story verlangt nur, dass der Vater nicht von Hand pflegt; ein Knopfdruck erfüll
 - **2026-12-03** — Abnahme-Stand: volle Suite `dotnet test Pugling.sln -c Release` **3277 / 3277 grün** (9 min, aus dem
   Worktree), `dotnet build Pugling.sln` 0 Fehler, `dotnet format Pugling.sln --verify-no-changes` sauber, Vitest 1758 grün,
   `tsc -b` sauber; Reviewer `pugling-reviewer` und `frontend-reviewer` gelaufen, Funde eingearbeitet. **Bleibt `in-arbeit`:** der Rollengang der Oberfläche fehlt (volle Regel), dazu die Probe gegen echtes WebUntis.
+- **2026-12-16** — Nachtlauf Spur c ([Protokoll](../pm-sitzung-2026-12-16b-c.md)): Freigabe des Nutzers (Autonomer Modus) 2026-12-16, Entscheidung nach Empfehlung des Agenten. **Klick-Rollengang gefahren** (Wegwerf-Instanz, Schulzugang auf `nessa.localhost` mit `WebUntis:AllowedHostSuffix=localhost`, kein Netzverkehr): Knopf „Aus WebUntis übernehmen“ → 502, Meldung „WebUntis der Schule ist gerade nicht erreichbar. Später noch einmal abrufen.“ sichtbar; Herkunft „· WebUntis“ und Thema am Eintrag lesbar (Zeile per DB gesetzt, der Erfolgspfad des Knopfs selbst ist nur durch Vitest und die Backend-Tests belegt). **Befund und Fix:** die Rückmeldung stand erst hinter der Wochenliste, außerhalb des Bildschirms – jetzt direkt unter den Import-Knöpfen (`ChildCarePanels.tsx`, Test `meldet das Ergebnis direkt unter den Import-Knöpfen…`, rote Probe 1 von 10). **Bleibt `in-arbeit`** nur wegen Risiko 1 der Schätzung (echter Endpunkt ungeprüft); alle Akzeptanzkriterien sind gegen die dokumentierte Form belegt, mehr kann ohne echten Zugang nicht geprüft werden. Folge-Ideen: B-3500, B-3501.

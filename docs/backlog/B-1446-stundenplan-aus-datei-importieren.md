@@ -1,14 +1,13 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/lehrplan, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/lehrplan, rolle/supervisor]
 aliases: [Stundenplan aus Datei importieren]
-status: in-arbeit
+status: abgenommen
 prio: P1
 art: Wunsch
 wo: beides
 quelle: docs/plan-stundenplan-tagesvorbereitung.md (Chat 2026-12-03, Schritt 1 N2)
 grund: ""
 ersetzt_durch: []
-wartet_auf: "Mensch: Klick-Rollengang Vater-Web (Knopf Aus Datei übernehmen)"
 ---
 
 # B-1446 · Stundenplan aus Datei importieren
@@ -67,3 +66,4 @@ Ein zweiter Eingangsweg in dieselben Einträge, der eine Datei liest – welches
 - **2026-12-14** — Review (`pugling-reviewer`, `frontend-reviewer`): behoben `[RequestSizeLimit]` am Endpunkt, `RRULE;BYDAY` einer Wochenregel (Parser-Test), Client-Größenbremse 500 KB (Test). Rote Probe der Quellbedingung (`t.Source == source` → WebUntis): 1 von 4 fällt (erwartet ≥1). Offen, nicht gebaut: `TZID` fremder Zone wird nicht umgerechnet (dokumentiert); Hinweistexte der zwei Import-Knöpfe stehen nebeneinander.
 - **2026-12-14** — Nachtlauf 2/C: Restpunkt Hinweistexte behoben: jeder Import-Knopf steht mit seinem Hinweis in einer eigenen Spalte (`ChildCarePanels.tsx`); `aria-describedby` und Ids unverändert, `stundenplanImport.test.tsx` 9/9 grün. Layout nicht im Browser gesehen. Bleibt `in-arbeit`: echte Beispieldatei und Klick-Rollengang stehen aus (Mensch).
 - **2026-12-16** — Vater: WebUntis bietet bei ihnen keinen iCal-Export, eine echte Beispieldatei gibt es nicht. Der Parser bleibt gegen RFC 5545 belegt, nicht gegen einen echten Export; Wert der Story fraglich, solange B-1445 (WebUntis lesen) trägt. Entscheidung über Abnahme oder Verwerfen steht beim Vater.
+- **2026-12-16** — Nachtlauf Spur c ([Protokoll](../pm-sitzung-2026-12-16b-c.md)): Freigabe des Nutzers (Autonomer Modus) 2026-12-16, Entscheidung nach Empfehlung des Agenten. **Klick-Rollengang gefahren:** Knopf „Aus Datei (.ics) übernehmen“, eine erfundene `.ics` mit Mathe/Kunst/Latein eingelesen → grüne Meldung „Aus der Datei übernommen: 2 Einträge. Ohne passendes Fach ausgelassen: Kunst.“, die Einträge stehen mit „· Datei“ und Uhrzeit im Wochenmuster, Handeinträge und WebUntis-Eintrag blieben. **Entscheidung 6 (in der Rolle des Vaters):** abgenommen als Rückfallweg. Begründung: gebaut, getestet, ein Kalender-Export (RFC 5545) lässt sich aus jedem Kalenderprogramm erzeugen – auch wenn WebUntis bei ihnen keinen Export bietet; er ist der Ausweg, falls B-1445 an der Schule nicht trägt. Kosten: bis eine echte Datei vorliegt, ist nur der Standard belegt, nicht ein konkreter Export; wird nach einem Jahr kein Weg genutzt, ist der Parser Totlast und kann gehen.

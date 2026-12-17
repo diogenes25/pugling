@@ -70,6 +70,20 @@ describe("Stundenplan aus WebUntis", () => {
     expect(screen.getByText("Englisch").closest(".token")?.textContent).not.toContain("WebUntis");
   });
 
+  // Rot, wenn die Rückmeldung wieder hinter der Wochenliste steht: der Klick-Rollengang (2026-12-16) fand sie dort außerhalb des Bildschirms.
+  it("meldet das Ergebnis direkt unter den Import-Knöpfen, vor der Wochenliste", async () => {
+    childTimetable.mockResolvedValue([entry({ id: 1 })]);
+    importSchoolTimetable.mockResolvedValue({ entries: [entry({ id: 2, source: "WebUntis" })], unmatchedSubjects: [] } as TimetableImport);
+    render(<TimetableSection childId={7} subjects={[]} />);
+    await settle();
+    fireEvent.click(screen.getByRole("button", { name: "Aus WebUntis übernehmen" }));
+    await settle();
+
+    const meldung = screen.getByText(/Aus WebUntis übernommen: 1 Eintrag\./);
+    const liste = screen.getByText("Montag");
+    expect(meldung.compareDocumentPosition(liste) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   // Rot, wenn das Thema der Schule nur im Tooltip steht oder fehlt: am Handy und per Tastatur wäre es unerreichbar.
   it("zeigt das Thema der Schule sichtbar", async () => {
     childTimetable.mockResolvedValue([entry({ id: 2, source: "WebUntis", topic: "Unit 3 Grammar" })]);
