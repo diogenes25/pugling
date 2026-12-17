@@ -36,3 +36,7 @@ Box); das Turmspiel allein hat zehn schreibende Endpunkte.
 
 - **2026-12-15** — Freigabe des Nutzers (Autonomer Modus) 2026-12-15, Entscheidung nach Empfehlung des Agenten. Geteilt statt gebaut (Migration, Tor und zwei Sprints passen nicht neben fünf Stories dieser Spur).
 - **2026-12-16** (Nachtlauf 1b, Spur b) — Freigabe des Nutzers (Autonomer Modus) 2026-12-16, Entscheidung nach Empfehlung des Agenten: **nicht gebaut.** Geteilt bleibt geteilt (B-5203/B-5204/B-5205 tragen den Inhalt); eine eigene Spalte `Impersonated` je Weg und das Turmspiel mit zehn Endpunkten sind nicht „klein“, und das Turmspiel braucht die Handy-Gegenprobe. Die Story trägt nur noch die Verweise.
+
+## Verlauf (Spur d)
+
+- **2026-12-17** (Nachtlauf d) — Freigabe des Nutzers (Autonomer Modus) 2026-12-17, Entscheidung nach Empfehlung des Agenten. Mischrunde und Extra-Training sind über B-5203 gebaut; die Story trägt weiter nur die Verweise: Turmspiel → B-5204 (idee, XL, Handy), Tagesbox → B-5205 (verworfen). Sie schließt, wenn B-5203 abgenommen ist.
