@@ -1,13 +1,14 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/training, rolle/student, rolle/supervisor]
+tags: [typ/story, status/abgenommen, bereich/training, rolle/student, rolle/supervisor]
 aliases: [Einstufungstest, Vortest, bekannte Wörter überspringen]
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Wunsch
 groesse: ""
 wo: beides
 migration: ja
 vertragsbruch: ""
+nachgeschaut: ""
 quelle: docs/sofatutor-vergleich-plan.md
 unverifiziert: false
 grund: ""
@@ -63,3 +64,5 @@ Zu klären beim Ausformulieren:
 ## Verlauf (Fortsetzung)
 
 - **2026-12-15** — Spur B, Runde 4: Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Server gebaut: Migration `PositionPlacement` (eine nullable Spalte), `PlacementService`, `PositionPlacementController` (`placement/start`, `placement/check`), Test `PlacementTests`. Rote Probe (`PlacedOn` nicht gesetzt): 1 von 1 fällt (erwartet ≥1, gemessen 1). Tore `SchemaGuardTests`/`ConventionGuardTests`/`ProblemTextGuardTests` grün (65/65 mit dem Test). Migration nicht an einer DB-Kopie angewendet (nur eine nullable Spalte). **Offen:** Oberfläche (B-4300), Nachweis, dass die übersprungenen Wörter in der nächsten Übungsrunde wirklich fehlen (nur Zeilen geprüft), Vorhersage `FullRunTouchedActions` +2.
+
+- **2026-12-17** — Nachtlauf Spur c (Sonnet), Freigabe des Nutzers (Autonomer Modus) 2026-12-17, Entscheidung nach Empfehlung des Agenten. Oberfläche gebaut als [B-4300](B-4300-einstufungstest-oberflaeche.md). **Nachweis des offenen Punkts:** `PlacementTests` startet nach dem Test eine Lernrunde auf einer Leitner-Position und liest `total` – 2 (nur die zwei Fehlversuche), nicht 5; die drei bekannten Wörter stehen mit Fälligkeit in vier Tagen im Fortschritt und fehlen in der Runde. Dabei gefunden: auf einer Position **ohne Leitner** (`UseLeitner = false`) ist jedes Wort an jedem Tag fällig – dort spielt die Runde auch die bekannten Wörter (so ist die Leitner-lose Position gebaut, kein Fehler des Tests). Die Vorhersage `FullRunTouchedActions` +2 ist offen geblieben: die beiden Routen stehen in keiner Liste, die Ratsche meldete beim Lauf der Wächter (188/188 grün) nichts – nicht mehr nötig. Abgenommen mit B-4300 (Server + Oberfläche).

@@ -50,6 +50,18 @@ describe("Knoten auf dem Lernpfad", () => {
     expect(gruende[0].textContent).toBe("2 fällige Wiederholungen");
   });
 
+  it("bietet den Einstufungstest nur an, wo der Server ihn anbietet (B-4300)", () => {
+    // Rot, wenn der Link immer oder nie steht (placementOffered ignoriert) oder auf die falsche Route zeigt.
+    zeige([
+      position({ positionId: 4, planId: 2, exerciseTitle: "Neue Liste", placementOffered: true }),
+      position({ positionId: 5, planId: 2, exerciseTitle: "Alte Liste", placementOffered: false }),
+    ]);
+    const angebote = screen.getAllByRole("link", { name: /^Schon gekonnt/ });
+    expect(angebote).toHaveLength(1);
+    expect(angebote[0].getAttribute("href")).toBe("/sohn/einstufung/2/4");
+    expect(angebote[0].getAttribute("aria-label")).toBe("Schon gekonnt? Teste dich: Neue Liste");
+  });
+
   it("gibt einer freien Position kein Häkchen, einer erfüllten Pflicht schon", () => {
     // B-467. Rot, wenn der Knoten `goalMet` ungeprüft zeigt – oder wenn das Häkchen ganz wegfällt.
     zeige([

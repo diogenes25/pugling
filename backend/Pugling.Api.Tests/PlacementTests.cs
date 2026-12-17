@@ -27,6 +27,10 @@ public class PlacementTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
         Assert.True(created.IsSuccessStatusCode, await created.Content.ReadAsStringAsync());
         var positionId = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
 
+        // B-4300: the child's day view offers the test exactly while it can be sat. Red when the flag is always false (never
+        // offered) or never cleared (offered after the 409).
+        Assert.True(await OfferedAsync(child, positionId));
+
         Assert.Equal(HttpStatusCode.Forbidden, (await father.PostAsync($"{Url(planId, positionId)}/start", null)).StatusCode);
         var run = await (await child.PostAsync($"{Url(planId, positionId)}/start", null)).Content.ReadFromJsonAsync<JsonElement>();
         var cards = run.GetProperty("cards").EnumerateArray().ToList();
@@ -57,9 +61,51 @@ public class PlacementTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
         Assert.Equal(today, db.PlanPositions.Single(p => p.Id == positionId).PlacedOn);
         Assert.Equal(coinsBefore, await ChildEntriesAsync());
 
+        Assert.False(await OfferedAsync(child, positionId));
+
+        // B-587 open point: the known words are really missing from the next round - only the two misses are left to learn.
+        // Red when a hit is not marked introduced: the round would hold all five words.
+        // Only a Leitner position hides words that are not due; a plain one plays the whole list every round.
+        using (var leitner = factory.Services.CreateScope())
+        {
+            var ldb = leitner.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            ldb.PlanPositions.Single(p => p.Id == positionId).UseLeitner = true;
+            await ldb.SaveChangesAsync();
+        }
+        var sessionId = await TestApi.StartPositionSessionAsync(child, planId, positionId);
+        var session = await child.GetFromJsonAsync<JsonElement>(
+            $"/api/v1/student/study-plans/{planId}/positions/{positionId}/practice-sessions/{sessionId}");
+        Assert.Equal(2, session.GetProperty("total").GetInt32());
+
+        // B-4300 review: progress on ANY exercise of the position closes the offer, as the start endpoint reads it. Red when the flag
+        // counts only the played exercise's progress: a row of another exercise would leave the offer on and start answers 409.
+        var otherExerciseId = await TestApi.CreateVocabExerciseAsync(father, TestApi.AssignableVocab);
+        using (var other = factory.Services.CreateScope())
+        {
+            var odb = other.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            var pos = odb.PlanPositions.Single(p => p.Id == positionId);
+            pos.PlacedOn = null;
+            odb.PositionItemProgress.RemoveRange(odb.PositionItemProgress.Where(p => p.PlanPositionId == positionId));
+            odb.PositionItemProgress.Add(new Pugling.Api.Models.PositionItemProgress
+            {
+                PlanPositionId = positionId, ExerciseId = otherExerciseId, ItemIndex = 0, IntroducedAt = today,
+            });
+            await odb.SaveChangesAsync();
+        }
+        Assert.False(await OfferedAsync(child, positionId));
+        var startAfter = await child.PostAsync($"{Url(planId, positionId)}/start", null);
+        Assert.Equal(HttpStatusCode.Conflict, startAfter.StatusCode);
+
         var again = await child.PostAsync($"{Url(planId, positionId)}/start", null);
         Assert.Equal(HttpStatusCode.Conflict, again.StatusCode);
         Assert.Equal("placement_unavailable", (await again.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+    }
+
+    private static async Task<bool> OfferedAsync(HttpClient child, int positionId)
+    {
+        var today = await child.GetFromJsonAsync<JsonElement>("/api/v1/student/children/1/today");
+        return today.GetProperty("positions").EnumerateArray().Single(p => p.GetProperty("positionId").GetInt32() == positionId)
+            .GetProperty("placementOffered").GetBoolean();
     }
 
     private async Task<int> ChildEntriesAsync()

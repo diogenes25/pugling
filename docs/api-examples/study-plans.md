@@ -784,7 +784,8 @@ Response — `HTTP 200`:
         "build": null,
         "taskReason": null,
         "levelsRequired": 0,
-        "levelsPassed": 0
+        "levelsPassed": 0,
+        "placementOffered": false
       }
     ],
     "rewardsUnlocked": true

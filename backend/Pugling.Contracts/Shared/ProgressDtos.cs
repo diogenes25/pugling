@@ -64,6 +64,11 @@ namespace Pugling.Contracts.Shared;
 /// <c>LevelsRequired</c>/<c>LevelsPassed</c> (B-5202): the tower-game levels the position asks for in the period its duty runs in
 /// and how many the child has passed - the same numbers the game shows (<c>TowerLevelCredit</c>). 0/0 where levels do not count.
 /// </para>
+/// <para>
+/// <c>PlacementOffered</c> (B-4300): the child may still sit the placement test of this position (B-587) - the same conditions
+/// the start endpoint checks, so the offer never leads to <c>409 placement_unavailable</c>. Meant for today's view of the child; on a
+/// past day of a history it is computed against that day and means nothing.
+/// </para>
 /// </summary>
 public record PositionStatus(
     int PositionId, int ExerciseId, string ExerciseTitle, string ExerciseType, string Renderer,
@@ -71,7 +76,7 @@ public record PositionStatus(
     bool GoalMet, double GoalProgress, int DueCount, int PoolSize, int PointsGoalMet, int IntroducedCount,
     int PenaltyCoins, bool OwesDuty, int SeriesUnitId, string SeriesUnitLabel, string SeriesName = "", string? BookPages = null,
     int PlanId = 0, string PlanTitle = "", string SubjectName = "", int ImprintedCount = 0, BuildPath? Build = null,
-    string? TaskReason = null, int LevelsRequired = 0, int LevelsPassed = 0);
+    string? TaskReason = null, int LevelsRequired = 0, int LevelsPassed = 0, bool PlacementOffered = false);
 
 /// <summary>
 /// Where a position stands on its build path (B-848): level <paramref name="Level"/> of <paramref name="Of"/>, counted over

@@ -275,6 +275,20 @@ public class SchreibsperreNachzugTests(PuglingWebAppFactory factory) : IClassFix
     }
 
     /// <summary>
+    /// B-3300: the card's unique index (child, word) lost to a parallel answer: 409 instead of 500. Red: the sink leaves every
+    /// unique violation (2067) to the 500. The other unique index stays a 500 (see the theory above).
+    /// </summary>
+    [Fact]
+    public async Task Senke_Beantwortet_Karten_Rennen_Mit_409()
+    {
+        var (handled, status, _) = await HandleAsync(new DbUpdateException("save",
+            new SqliteException("SQLite Error 19: 'UNIQUE constraint failed: CollectedCards.ChildId, CollectedCards.VocabularyId'.", 19, 2067)));
+
+        Assert.True(handled);
+        Assert.Equal(StatusCodes.Status409Conflict, status);
+    }
+
+    /// <summary>
     /// B-1784 AK 4: a writer that still checks outside the lock - a remark's exercise context (deferred in B-1733) - meets a
     /// parallel exercise delete: 409 and 204. Red: without the sink the insert's foreign key answers 500.
     /// </summary>

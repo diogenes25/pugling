@@ -1,5 +1,7 @@
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Pugling.Api.Models;
 
 namespace Pugling.Api.Tests;
@@ -102,6 +104,39 @@ public class VokabelErklaerungTests(PuglingWebAppFactory factory) : IClassFixtur
         var attemptId = JsonDocument.Parse(startText).RootElement.GetProperty("attemptId").GetInt32();
         var submitted = await child.PostAsJsonAsync($"{tests}/{attemptId}/submit", new { answers = new[] { new { itemIndex = 0, givenAnswer = "der Bahnhof" } } });
         Assert.DoesNotContain(Why, await submitted.Content.ReadAsStringAsync());
+    }
+
+    /// <summary>
+    /// B-3700: without a written explanation the miss shows the word class from the store; a written one wins; a word of no
+    /// known class gets none. Red when the fallback is dropped (null on a noun), always applied (the written one replaced), or
+    /// handed out for "Other".
+    /// </summary>
+    [Theory]
+    [InlineData(PartOfSpeech.Noun, Genus.Masculine, null, "Nomen, maskulin")]
+    [InlineData(PartOfSpeech.Noun, Genus.Feminine, null, "Nomen, feminin")]
+    [InlineData(PartOfSpeech.Verb, null, null, "Verb")]
+    [InlineData(PartOfSpeech.Noun, Genus.Masculine, Why, Why)]
+    [InlineData(PartOfSpeech.Other, null, null, null)]
+    [InlineData(PartOfSpeech.Noun, null, null, null)]
+    public async Task Ohne_Erklaerung_Zeigt_Der_Fehler_Die_Wortart(PartOfSpeech pos, Genus? genus, string? written, string? expected)
+    {
+        var s = await ExerciseAsync(explanation: written);
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<Pugling.Api.Data.PuglingDbContext>();
+            var vocab = await db.Vocabularies.Where(v => db.ExerciseItems.Any(i => i.ExerciseId == s.ExerciseId && i.VocabularyId == v.Id)).SingleAsync();
+            vocab.PartOfSpeech = pos;
+            vocab.Noun = genus is null ? null : new NounInfo { Genus = genus };
+            await db.SaveChangesAsync();
+        }
+        var (child, planId, positionId, sessionId) = await PlayAsync(s);
+
+        var wrong = await (await TestApi.PositionReviewAsync(child, planId, positionId, sessionId, 0, givenAnswer: "falsch"))
+            .Content.ReadFromJsonAsync<JsonElement>();
+        JsonAssert.False(wrong, "wasCorrect");
+        var got = wrong.GetProperty("explanation");
+        if (expected is null) Assert.Equal(JsonValueKind.Null, got.ValueKind);
+        else Assert.Equal(expected, got.GetString());
     }
 
     /// <summary>AK 2: a hit gets it too. Red when only misses are explained.</summary>

@@ -10,7 +10,7 @@ migration: ""
 vertragsbruch: ""
 quelle: "Friedrich-Testdurchlauf 2026-12-08 (Kopie der DB, API-Seite)"
 unverifiziert: true
-wartet_auf: "Spur E (Sohn-Anzeige) und Abnahme von B-1561"
+wartet_auf: "Abnahme von B-1561 (Arcade-Probe des Vaters)"
 grund: ""
 ersetzt_durch: []
 ---
@@ -35,3 +35,5 @@ Nach einer falschen Vokabelantwort erscheint nur das richtige Wort (z. B. "l'hiv
   `SohnPractice.test.tsx:706,711` – angepasst, 140/140 grün.
   **Offen:** Bestehende Übungen tragen die Felder erst nach neuer Erzeugung oder dem Datenlauf von B-1561; für Wörter ohne gepflegte
   Erklärung leitet der Server nichts ab (Wortart/Geschlecht aus dem Vokabelspeicher) → als Idee B-3700.
+
+- **2026-12-17** — Nachtlauf Spur c (Sonnet), Freigabe des Nutzers (Autonomer Modus) 2026-12-17, Entscheidung nach Empfehlung des Agenten. **Rest geschlossen, was der Nachtlauf schließen kann:** B-3700 liefert jetzt auch für Wörter ohne gepflegte Erklärung Wortart und Geschlecht (abgenommen). Übrig bleibt allein, was Friedrich nach der Abnahme von [B-1561](B-1561-hilfe-leiter-fuer-jede-aufgabe.md) tatsächlich sieht – Beobachtung des Vaters. Bleibt `in-arbeit`, `wartet_auf` unverändert auf diese Abnahme.

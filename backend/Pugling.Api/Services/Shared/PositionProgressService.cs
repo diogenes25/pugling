@@ -466,6 +466,13 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
                 ? await TowerLevelCredit.ProgressOnAsync(db, pos, day, cadence, ct)
                 : (0, 0);
 
+            // B-4300: only a plain vocabulary position nothing of which is introduced yet (PlacementService.SetupAsync). The
+            // introduced check is asked of the position on every exercise, as the start endpoint does - the day's lookup above
+            // counts the played exercise only - and only for the few positions that pass the cheap conditions.
+            var placementOffered = pos.PlacedOn is null && pos.Exercise is { Type: ExerciseTypeKeys.Vocabulary } && pos.CurrentBuildLevel is null
+                && !pos.Remediation && items.Count > 0 && PositionPlayService.PlanPlayableForChild(plan, day)
+                && !await db.PositionItemProgress.AnyAsync(p => p.PlanPositionId == pos.Id && p.IntroducedAt != null, ct);
+
             statuses.Add(new PositionStatus(
                 pos.Id, played?.Id ?? pos.ExerciseId, played?.Title ?? "", played?.Type.ToString() ?? "",
                 manifest?.Renderer ?? "", pos.Order, cadence, checkMode, pos.UseLeitner,
@@ -480,7 +487,9 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
                 introducedByPosition[pos.Id].Count(p => p.ItemIndex < poolSize && (p.Imprinted
                     || type is null || !PositionPlayService.NeedsImprint(type, items[p.ItemIndex]))),
                 PositionPlayService.BuildPathOf(pos, day),
-                LevelsRequired: levelsRequired, LevelsPassed: levelsPassed));
+                LevelsRequired: levelsRequired, LevelsPassed: levelsPassed,
+                // B-4300: only a plain vocabulary position nothing of which is introduced yet (PlacementService.SetupAsync).
+                PlacementOffered: placementOffered));
         }
 
         // The day's obligation = every position with a goal (daily today / weekly this week) done.

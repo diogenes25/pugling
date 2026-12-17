@@ -199,18 +199,24 @@ function BonusZeile({ e, capReached, capZero }: { e: ExtraExercise; capReached: 
  * Eine Bonus-Runde: alle Karten nacheinander, abgegeben wird am Stück. Kein Blatt nach jeder Karte – gewertet wird
  * erst am Ende, wie im Test, damit eine Runde nicht Karte für Karte verrät, was richtig war.
  */
-export function SohnBonusRun({ aufwaermen = false }: { aufwaermen?: boolean } = {}) {
+export function SohnBonusRun({ aufwaermen = false, einstufung = false }: { aufwaermen?: boolean; einstufung?: boolean } = {}) {
   const { t } = useTranslation();
   const { childId, skin, refreshWallet, celebrate } = useSohn();
-  const { exerciseId: raw } = useParams();
-  const exerciseId = Number(raw);
+  const { exerciseId: raw, planId: rawPlan, positionId: rawPosition } = useParams();
+  // B-4300: der Einstufungstest läuft je Position (Plan + Position in der Route), nicht je Übung.
+  const planId = Number(rawPlan);
+  const positionId = Number(rawPosition);
+  const exerciseId = einstufung ? positionId : Number(raw);
+  // Das Aufwärmen und der Einstufungstest zahlen nichts und kehren zur Startseite zurück.
+  const ohneMuenzen = aufwaermen || einstufung;
   const nav = useNavigate();
   const errorMessage = useErrorMessage();
   const formText = useFormText();
   // B-3200: das Aufwärmen kommt von der Startseite und kehrt dorthin zurück; seine Antworten liegen je Übung (Lauf-Id ist immer 0).
-  const zurueck = aufwaermen ? "/sohn" : "/sohn/bonus";
-  const zurueckText = aufwaermen ? t("dayPreview.warmUpBack") : t("bonus.back");
-  const slot = (r: ExtraRunResponse) => (aufwaermen ? -exerciseId : r.runId);
+  const zurueck = ohneMuenzen ? "/sohn" : "/sohn/bonus";
+  const zurueckText = einstufung ? t("placement.back") : aufwaermen ? t("dayPreview.warmUpBack") : t("bonus.back");
+  // Der Einstufungstest hat Lauf-Id 0 wie das Aufwärmen; sein Schlüssel liegt weit unter dem der Übungs-Ids, damit beide nie kollidieren.
+  const slot = (r: ExtraRunResponse) => (einstufung ? -(1_000_000 + positionId) : aufwaermen ? -exerciseId : r.runId);
 
   const [run, setRun] = useState<ExtraRunResponse | null>(null);
   const [cursor, setCursor] = useState(0);
@@ -235,7 +241,7 @@ export function SohnBonusRun({ aufwaermen = false }: { aufwaermen?: boolean } = 
   useEffect(() => {
     if (startedFor.current === exerciseId) return;
     startedFor.current = exerciseId;
-    (aufwaermen ? api.startWarmUp(childId, exerciseId) : api.startExtraRun(childId, exerciseId)).then((r) => {
+    (einstufung ? api.startPlacement(planId, positionId) : aufwaermen ? api.startWarmUp(childId, exerciseId) : api.startExtraRun(childId, exerciseId)).then((r) => {
       // Die Runde bleibt beim Server offen und kommt mit denselben Karten zurück; die schon gegebenen Antworten liegen
       // nur hier – ohne sie hieße „Weiterspielen“ in Wahrheit „von vorn“.
       const saved = loadAnswers(slot(r)).filter((a) => r.cards.some((c) => c.itemIndex === a.itemIndex));
@@ -249,7 +255,8 @@ export function SohnBonusRun({ aufwaermen = false }: { aufwaermen?: boolean } = 
     await action.run(async () => {
       let res: ExtraRunResult;
       try {
-        res = aufwaermen ? await api.checkWarmUp(childId, exerciseId, all) : await api.submitExtraRun(childId, r.runId, all);
+        res = einstufung ? await api.checkPlacement(planId, positionId, all)
+          : aufwaermen ? await api.checkWarmUp(childId, exerciseId, all) : await api.submitExtraRun(childId, r.runId, all);
       } catch (e) {
         // B-545: der Server hat die Runde verworfen – ihre gespeicherten Antworten gehören zu Karten, die es nicht mehr gibt.
         if (e instanceof ApiError && e.code === "extra_run_stale") clearAnswers(slot(r));
@@ -257,11 +264,11 @@ export function SohnBonusRun({ aufwaermen = false }: { aufwaermen?: boolean } = 
         throw e;
       }
       clearAnswers(slot(r));
-      if (!aufwaermen) refreshWallet();
+      if (!ohneMuenzen) refreshWallet();
       if (gone.current) return;
       setResult(res);
       // B-3200: das Aufwärmen zahlt nichts und hat keine „nächste Runde“.
-      if (aufwaermen) return;
+      if (ohneMuenzen) return;
       if (res.coinsAwarded > 0) celebrate("small", "⭐", undefined, `+${res.coinsAwarded} 🪙`);
       // Was die nächste Runde fragt, weiß nur der Server – eine Zugabe: scheitert sie, bleibt das Ergebnis stehen.
       api.extraTraining(childId).then(
@@ -322,16 +329,17 @@ export function SohnBonusRun({ aufwaermen = false }: { aufwaermen?: boolean } = 
         <button type="button" className="btn ghost" onClick={() => nav(zurueck)}>{zurueckText}</button></div>
     );
     // Selbst eingeschätzte Runden zahlen nichts je Treffer – dort gäbe es keine Rechnung, nur Nullen.
-    const zahlt = result != null && result.coinsPerHit > 0;
+    const zahlt = !ohneMuenzen && result != null && result.coinsPerHit > 0;
     if (result) return (
       <div className="sohn-body">
         <div className="victory">
           <div className="vtitle win" ref={resultTitleRef} tabIndex={-1}>{t("bonus.resultTitle", { correct: result.correct, total: result.total })}</div>
           <Mascot skin={skin} mood={result.coinsAwarded > 0 ? "hyped" : "happy"} size={84} />
-          <p className="sub">{aufwaermen ? t("dayPreview.warmUpDone")
+          <p className="sub">{einstufung ? t(result.correct > 0 ? "placement.doneSome" : "placement.doneNone", { count: result.correct })
+            : aufwaermen ? t("dayPreview.warmUpDone")
             : result.coinsAwarded > 0 ? t("bonus.earned", { coins: result.coinsAwarded }) : t("bonus.noCoins")}</p>
-          {result.capReached && <p className="sub">{t("bonus.capCut")}</p>}
-          {!aufwaermen && <TagesBeute coins={null} childId={childId} onChest={() => nav("/sohn")} />}
+          {!ohneMuenzen && result.capReached && <p className="sub">{t("bonus.capCut")}</p>}
+          {!ohneMuenzen && <TagesBeute coins={null} childId={childId} onChest={() => nav("/sohn")} />}
           {next && next.repeatable && next.nextForm !== result.form && (
             // B-862: am vollen Deckel nennt die Vorschau nur die Form – ein Satz je Treffer zahlte dort nichts.
             <p className="sub">{t("bonus.nextHarder", {
@@ -380,7 +388,7 @@ export function SohnBonusRun({ aufwaermen = false }: { aufwaermen?: boolean } = 
         zaehler={t("bonus.cardOf", { n: cursor + 1, total: run.cards.length })} anteil={cursor / run.cards.length}
         anweisung={t(form.anweisung)}
         // B-862: auch ein leerer Tagesdeckel (0 oder aufgebraucht) zahlt nichts, egal was die Runde wert wäre.
-        hinweis={aufwaermen ? t("dayPreview.warmUpHint")
+        hinweis={einstufung ? t("placement.hint") : aufwaermen ? t("dayPreview.warmUpHint")
           : run.runPercent === 0 || run.coinsLeftToday === 0 ? t("bonus.hintNoWorth")
           // B-657: auch die Karteikarte zahlt – ihr Hinweis bittet trotzdem um eine ehrliche Einschätzung.
           : run.form === "SelfAssess" && run.runPercent === 100 ? t("bonus.hintSelf", { coins: card.coinsPerHit })

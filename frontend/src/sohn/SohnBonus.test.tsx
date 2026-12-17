@@ -14,6 +14,8 @@ const extraTraining = vi.fn<(childId: number) => Promise<ExtraTrainingOverview>>
 const startExtraRun = vi.fn<(childId: number, exerciseId: number) => Promise<ExtraRunResponse>>();
 const startWarmUp = vi.fn<(childId: number, exerciseId: number) => Promise<ExtraRunResponse>>();
 const checkWarmUp = vi.fn<(childId: number, exerciseId: number, answers: ExtraAnswer[]) => Promise<ExtraRunResult>>();
+const startPlacement = vi.fn<(planId: number, positionId: number) => Promise<ExtraRunResponse>>();
+const checkPlacement = vi.fn<(planId: number, positionId: number, answers: ExtraAnswer[]) => Promise<ExtraRunResult>>();
 const submitExtraRun = vi.fn<(childId: number, runId: number, answers: ExtraAnswer[]) => Promise<ExtraRunResult>>();
 vi.mock("../lib/api", async (importOriginal) => {
   const original = await importOriginal<typeof import("../lib/api")>();
@@ -25,6 +27,8 @@ vi.mock("../lib/api", async (importOriginal) => {
       startExtraRun: (childId: number, exerciseId: number) => startExtraRun(childId, exerciseId),
       startWarmUp: (childId: number, exerciseId: number) => startWarmUp(childId, exerciseId),
       checkWarmUp: (childId: number, exerciseId: number, answers: ExtraAnswer[]) => checkWarmUp(childId, exerciseId, answers),
+      startPlacement: (planId: number, positionId: number) => startPlacement(planId, positionId),
+      checkPlacement: (planId: number, positionId: number, answers: ExtraAnswer[]) => checkPlacement(planId, positionId, answers),
       submitExtraRun: (childId: number, runId: number, answers: ExtraAnswer[]) => submitExtraRun(childId, runId, answers),
       // B-766: the overview also loads the mixed review's entry; here it has nothing due, so it stays away.
       mixedReview: () => Promise.resolve({ unlocked: true, lockReason: null, outstanding: [], dueCards: 0, roundSize: 10,
@@ -722,5 +726,52 @@ describe("Aufwärmen (B-3200)", () => {
     expect(startExtraRun).not.toHaveBeenCalled();
     expect(submitExtraRun).not.toHaveBeenCalled();
     expect(checkWarmUp).toHaveBeenCalledWith(7, 5, [expect.objectContaining({ itemIndex: 0 })]);
+  });
+});
+
+/*
+ * B-4300 – der Einstufungstest einer Vokabel-Position: dieselbe Runde über die Einstufungs-Routen (Plan + Position, nicht Übung),
+ * ohne Münzen-Sprache, Ergebnis „N Wörter kannst du schon“. Rot, wenn der Modus den Bonus- oder Aufwärm-Pfad ruft, die
+ * Positions-Id als Übungs-Id benutzt (Aufruf mit 5 statt 3/9), von Münzen spricht oder den Rückweg ins Bonus-Training legt.
+ */
+describe("Einstufungstest (B-4300)", () => {
+  const lauf = () => startPlacement.mockResolvedValue({
+    runId: 0, exerciseId: 5, title: "Tiere", type: "Vocabulary", form: "Typed", stage: 1, typed: true,
+    coinsPerHit: 0, runPercent: 0, coinsLeftToday: 0, cards: [{ itemIndex: 0, coinsPerHit: 0, prompt: "la maison" }],
+  } as unknown as ExtraRunResponse);
+  const ergebnis = (correct: number) => checkPlacement.mockResolvedValue({
+    runId: 0, form: "Typed", total: 1, correct, coinsAwarded: 0, capReached: false, coinsToday: 0, dailyCoinCap: null,
+    items: [{ itemIndex: 0, prompt: "la maison", expected: "das Haus", givenAnswer: "das Haus", wasCorrect: correct > 0 }],
+    coinsPerHit: 0, runPercent: 0, coinsEarned: 0,
+  } as unknown as ExtraRunResult);
+  const spiele = async () => {
+    render(
+      <MemoryRouter initialEntries={["/sohn/einstufung/3/9"]}>
+        <Routes><Route path="/sohn/einstufung/:planId/:positionId" element={<SohnBonusRun einstufung />} /></Routes>
+      </MemoryRouter>,
+    );
+    await screen.findByText("la maison");
+    fireEvent.change(screen.getByPlaceholderText("Lösung…"), { target: { value: "das Haus" } });
+    fireEvent.click(screen.getByRole("button", { name: /Weiter/ }));
+  };
+
+  it("läuft über die Einstufungs-Routen und nennt, wie viele Wörter das Kind schon kann", async () => {
+    startExtraRun.mockClear(); submitExtraRun.mockClear(); startWarmUp.mockClear(); checkWarmUp.mockClear();
+    lauf(); ergebnis(1);
+    await spiele();
+    await screen.findByText(/1 Wort kannst du schon/);
+    expect(screen.getByRole("button", { name: "Zurück zur Startseite" })).toBeTruthy();
+    expect(startPlacement).toHaveBeenCalledWith(3, 9);
+    expect(checkPlacement).toHaveBeenCalledWith(3, 9, [expect.objectContaining({ itemIndex: 0 })]);
+    for (const f of [startExtraRun, submitExtraRun, startWarmUp, checkWarmUp]) expect(f).not.toHaveBeenCalled();
+    expect(screen.queryByText(/Münzen verdient/)).toBeNull();
+  });
+
+  it("macht bei null Treffern keinen Mut-Satz mit Zahl", async () => {
+    // Rot, wenn die Fallunterscheidung fehlt: dann stünde „0 Wörter kannst du schon“ im Ergebnis.
+    lauf(); ergebnis(0);
+    await spiele();
+    await screen.findByText(/Kein Problem/);
+    expect(screen.queryByText(/kannst du schon/)).toBeNull();
   });
 });

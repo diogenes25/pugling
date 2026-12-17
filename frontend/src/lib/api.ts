@@ -1044,6 +1044,11 @@ export const api = {
     http<ExtraRunResponse>(`${V1}/student/children/${childId}/warm-up/${exerciseId}/runs`, "POST"),
   checkWarmUp: (childId: number, exerciseId: number, answers: ExtraAnswer[]) =>
     http<ExtraRunResult>(`${V1}/student/children/${childId}/warm-up/${exerciseId}/check`, "POST", { answers }),
+  // ---- Sohn: Einstufungstest einer Vokabel-Position (B-587, B-4300) ----
+  startPlacement: (planId: number, positionId: number) =>
+    http<ExtraRunResponse>(`${V1}/student/study-plans/${planId}/positions/${positionId}/placement/start`, "POST"),
+  checkPlacement: (planId: number, positionId: number, answers: ExtraAnswer[]) =>
+    http<ExtraRunResult>(`${V1}/student/study-plans/${planId}/positions/${positionId}/placement/check`, "POST", { answers }),
   // ---- Sohn: Probeklausur (B-1750) ----
   // Über das Bündel einer Klassenarbeit: Start/Fortsetzen, Antwort auf die Karte am Cursor, Abgabe.
   startProbe: (childId: number, classTestId: number) =>

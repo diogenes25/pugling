@@ -41,3 +41,5 @@ Sachzusammenhang Sinn?“ (die −77 Jahre im Picasso-Rätsel, die negative Kant
 ## Verlauf (Fortsetzung)
 
 - **2026-12-15** — Nachtlauf Runde 4, Spur f (Sonnet): Freigabe des Nutzers (Autonomer Modus) 2026-12-15, Entscheidung nach Empfehlung des Agenten. Entscheidungen 1–3; bleibt `idee`.
+
+- **2026-12-17** — Nachtlauf Spur c (Sonnet), Freigabe des Nutzers (Autonomer Modus) 2026-12-17, Entscheidung nach Empfehlung des Agenten. Nachgeprüft: Entscheidung 1 gilt – die Voraussetzung B-5101 steht weiter auf `idee` (`B-5101-generierte-typen-in-positionen-spielbar.md`), also gibt es die Öffnung des Positions-Spiels für nicht-tabellarische Inhalte noch nicht. Nicht gebaut. Bleibt `idee`.
