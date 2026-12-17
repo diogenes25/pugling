@@ -462,6 +462,11 @@ function Knoten({ pos, naechste, jetzt }: { pos: PositionStatus; naechste: boole
       {/* B-1206: warum die Aufgabe heute dran ist – nur an einer Aufgabe des geltenden (scharfen) Tagesplans. */}
       {pos.taskReason && <span className="pfad-grund" aria-hidden="true">{pos.taskReason}</span>}
       <FristZeile pos={pos} jetzt={jetzt} versteckt />
+      {/* B-4300: der Einstufungstest steht nur, solange der Server ihn zulässt (`placementOffered`) – ein Tipp führt nie in ein 409. */}
+      {pos.placementOffered && pos.planId && (
+        <Link to={`/sohn/einstufung/${pos.planId}/${pos.positionId}`} className="pfad-einstufung"
+          aria-label={t("placement.offerName", { title: pos.exerciseTitle })}>{t("placement.offer")}</Link>
+      )}
     </>
   );
 }

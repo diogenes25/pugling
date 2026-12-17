@@ -137,6 +137,14 @@ export const de = {
       none: "noch keine Antwort",
       pace: "{{pace}} richtig je Minute",
     },
+    // Einstufungstest einer Vokabel-Position (B-4300): ohne Münzen, wer es schon kann, lernt es nicht neu.
+    placement: {
+      offer: "🎯 Schon gekonnt? Teste dich",
+      offerName: "Einstufungstest: {{title}}",
+      hint: "Tippe, was du schon sicher kannst – das bringt keine Münzen. Was du weißt, musst du nicht neu lernen; es kommt später zur Wiederholung.",
+      doneSome: "{{count}} Wörter kannst du schon – die lernst du nicht neu, sie kommen später zur Wiederholung.",
+      doneNone: "Kein Problem – du lernst die Wörter jetzt der Reihe nach.",
+    },
     // Morgen in der Schule (B-1447): Fächer des nächsten Tages mit ihrem Thema.
     dayPreview: {
       label: "Morgen in der Schule",

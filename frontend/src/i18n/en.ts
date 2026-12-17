@@ -125,6 +125,14 @@ export const en = {
       none: "no answer yet",
       pace: "{{pace}} right per minute",
     },
+    // Placement test of a vocabulary position (B-4300): no coins; what you know you do not learn again.
+    placement: {
+      offer: "🎯 Know it already? Test yourself",
+      offerName: "Placement test: {{title}}",
+      hint: "Type what you already know for sure – no coins. What you know you will not learn again; it comes back later for review.",
+      doneSome: "You already know {{count}} words – you will not learn them again, they come back later for review.",
+      doneNone: "No problem – you will learn the words one by one now.",
+    },
     dayPreview: {
       label: "Tomorrow at school",
       todayLabel: "Warm-up for today",
