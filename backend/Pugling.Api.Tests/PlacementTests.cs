@@ -77,6 +77,25 @@ public class PlacementTests(PuglingWebAppFactory factory) : IClassFixture<Puglin
             $"/api/v1/student/study-plans/{planId}/positions/{positionId}/practice-sessions/{sessionId}");
         Assert.Equal(2, session.GetProperty("total").GetInt32());
 
+        // B-4300 review: progress on ANY exercise of the position closes the offer, as the start endpoint reads it. Red when the flag
+        // counts only the played exercise's progress: a row of another exercise would leave the offer on and start answers 409.
+        var otherExerciseId = await TestApi.CreateVocabExerciseAsync(father, TestApi.AssignableVocab);
+        using (var other = factory.Services.CreateScope())
+        {
+            var odb = other.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            var pos = odb.PlanPositions.Single(p => p.Id == positionId);
+            pos.PlacedOn = null;
+            odb.PositionItemProgress.RemoveRange(odb.PositionItemProgress.Where(p => p.PlanPositionId == positionId));
+            odb.PositionItemProgress.Add(new Pugling.Api.Models.PositionItemProgress
+            {
+                PlanPositionId = positionId, ExerciseId = otherExerciseId, ItemIndex = 0, IntroducedAt = today,
+            });
+            await odb.SaveChangesAsync();
+        }
+        Assert.False(await OfferedAsync(child, positionId));
+        var startAfter = await child.PostAsync($"{Url(planId, positionId)}/start", null);
+        Assert.Equal(HttpStatusCode.Conflict, startAfter.StatusCode);
+
         var again = await child.PostAsync($"{Url(planId, positionId)}/start", null);
         Assert.Equal(HttpStatusCode.Conflict, again.StatusCode);
         Assert.Equal("placement_unavailable", (await again.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());

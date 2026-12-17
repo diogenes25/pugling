@@ -66,7 +66,8 @@ namespace Pugling.Contracts.Shared;
 /// </para>
 /// <para>
 /// <c>PlacementOffered</c> (B-4300): the child may still sit the placement test of this position (B-587) - the same conditions
-/// the start endpoint checks, so the offer never leads to <c>409 placement_unavailable</c>.
+/// the start endpoint checks, so the offer never leads to <c>409 placement_unavailable</c>. Meant for today's view of the child; on a
+/// past day of a history it is computed against that day and means nothing.
 /// </para>
 /// </summary>
 public record PositionStatus(

@@ -759,7 +759,7 @@ describe("Einstufungstest (B-4300)", () => {
     startExtraRun.mockClear(); submitExtraRun.mockClear(); startWarmUp.mockClear(); checkWarmUp.mockClear();
     lauf(); ergebnis(1);
     await spiele();
-    await screen.findByText(/1 Wörter kannst du schon/);
+    await screen.findByText(/1 Wort kannst du schon/);
     expect(screen.getByRole("button", { name: "Zurück zur Startseite" })).toBeTruthy();
     expect(startPlacement).toHaveBeenCalledWith(3, 9);
     expect(checkPlacement).toHaveBeenCalledWith(3, 9, [expect.objectContaining({ itemIndex: 0 })]);

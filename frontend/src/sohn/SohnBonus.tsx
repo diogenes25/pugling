@@ -329,7 +329,7 @@ export function SohnBonusRun({ aufwaermen = false, einstufung = false }: { aufwa
         <button type="button" className="btn ghost" onClick={() => nav(zurueck)}>{zurueckText}</button></div>
     );
     // Selbst eingeschätzte Runden zahlen nichts je Treffer – dort gäbe es keine Rechnung, nur Nullen.
-    const zahlt = result != null && result.coinsPerHit > 0;
+    const zahlt = !ohneMuenzen && result != null && result.coinsPerHit > 0;
     if (result) return (
       <div className="sohn-body">
         <div className="victory">
@@ -338,7 +338,7 @@ export function SohnBonusRun({ aufwaermen = false, einstufung = false }: { aufwa
           <p className="sub">{einstufung ? t(result.correct > 0 ? "placement.doneSome" : "placement.doneNone", { count: result.correct })
             : aufwaermen ? t("dayPreview.warmUpDone")
             : result.coinsAwarded > 0 ? t("bonus.earned", { coins: result.coinsAwarded }) : t("bonus.noCoins")}</p>
-          {result.capReached && <p className="sub">{t("bonus.capCut")}</p>}
+          {!ohneMuenzen && result.capReached && <p className="sub">{t("bonus.capCut")}</p>}
           {!ohneMuenzen && <TagesBeute coins={null} childId={childId} onChest={() => nav("/sohn")} />}
           {next && next.repeatable && next.nextForm !== result.form && (
             // B-862: am vollen Deckel nennt die Vorschau nur die Form – ein Satz je Treffer zahlte dort nichts.

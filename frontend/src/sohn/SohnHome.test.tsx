@@ -56,10 +56,10 @@ describe("Knoten auf dem Lernpfad", () => {
       position({ positionId: 4, planId: 2, exerciseTitle: "Neue Liste", placementOffered: true }),
       position({ positionId: 5, planId: 2, exerciseTitle: "Alte Liste", placementOffered: false }),
     ]);
-    const angebote = screen.getAllByRole("link", { name: /^Einstufungstest/ });
+    const angebote = screen.getAllByRole("link", { name: /^Schon gekonnt/ });
     expect(angebote).toHaveLength(1);
     expect(angebote[0].getAttribute("href")).toBe("/sohn/einstufung/2/4");
-    expect(angebote[0].getAttribute("aria-label")).toBe("Einstufungstest: Neue Liste");
+    expect(angebote[0].getAttribute("aria-label")).toBe("Schon gekonnt? Teste dich: Neue Liste");
   });
 
   it("gibt einer freien Position kein Häkchen, einer erfüllten Pflicht schon", () => {
