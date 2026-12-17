@@ -4328,7 +4328,7 @@
         "tags": [
           "Supervisor \u2013 Planner"
         ],
-        "summary": "Replaces the child\u0027s minimum time and its penalty; \u0060null\u0060 falls back to the server default, 0 minutes switches\nthe minimum off. Answers with today\u0027s standing under the new values.",
+        "summary": "Replaces the child\u0027s minimum time and its penalty; \u0060null\u0060 falls back to the server default, 0 minutes switches\nthe minimum off. The closed days are settled under the old values first; new values apply from today on. Answers with\ntoday\u0027s standing under the new values.",
         "parameters": [
           {
             "name": "childId",
@@ -58315,7 +58315,7 @@
           },
           "inSchoolStuff": {
             "type": "boolean",
-            "description": "The exercise\u0027s unit is the unit of a confirmed homework of the child due in the last 28 days (B-5207) - display only,\nno effect on duty or coins; \u0060false\u0060 where the child has no confirmed homework stuff.",
+            "description": "The exercise\u0027s unit is the unit of a confirmed homework of the child due no earlier than 28 days ago, upcoming ones included (B-5207) - display only,\nno effect on duty or coins; \u0060false\u0060 where the child has no confirmed homework stuff.",
             "default": false
           }
         },
@@ -64789,7 +64789,7 @@
             "default": false
           }
         },
-        "description": "A vocabulary position of a playable plan. WordCount is the number of words in the exercise; a run\nneeds at least five. LevelsRequired is how many passed levels meet the position\u0027s duty in the current\nperiod and LevelsPassed how many the child already holds (B-852, B-4701); 0 required = levels do not\ncount for this position. Free marks the free run (B-5216): no plan position (PlanPositionId is 0), the words are the child\u0027s own weakest ones; it is offered whenever enough words are known,\nalso when no plan is playable."
+        "description": "A vocabulary position of a playable plan. WordCount is the number of words in the exercise; a run\nneeds at least five. LevelsRequired is how many passed levels meet the position\u0027s duty in the current\nperiod and LevelsPassed how many the child already holds (B-852, B-4701); 0 required = levels do not\ncount for this position. Free marks the free run (B-5216): no plan position (PlanPositionId is -1), the words are the child\u0027s own weakest ones; it is offered whenever enough words are known,\nalso when no plan is playable."
       },
       "TowerGameProgress": {
         "required": [
