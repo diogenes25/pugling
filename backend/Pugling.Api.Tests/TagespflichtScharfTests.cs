@@ -536,6 +536,32 @@ public class TagespflichtScharfTests : IClassFixture<LerntageWebAppFactory>
     }
 
     /// <summary>
+    /// B-5213: Friday's open tasks are D (the planner's own) and W (carries a homework). Settled, only D costs the amount: the
+    /// homework's own "not handed in" penalty is the one price of W, never a second. Red if the settlement charges the homework
+    /// task too (two penalty days, two ledger entries).
+    /// </summary>
+    [Fact]
+    public async Task Hausaufgaben_Aufgabe_Kostet_Keinen_Eigenen_Malus()
+    {
+        var s = await SetupAsync();
+        Enforce(s, Thursday, penalty: 3);
+        DayPlan(s, Friday, PlannerMode.Enforced, s.D, s.W);
+        Write(db =>
+        {
+            var homework = new Homework { ChildId = s.ChildId, Text = "Vokabeln", DueOn = Friday, CreatedAt = Thursday.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc) };
+            db.Homeworks.Add(homework);
+            db.SaveChanges();
+            db.DailyTasks.Single(t => t.PlanPositionId == s.W && t.DailyPlan!.ChildId == s.ChildId).HomeworkId = homework.Id;
+        });
+
+        await SettleAsync(s);
+
+        Assert.Equal([Friday], TaskPenaltyDays(s));
+        Assert.Single(PenaltyLedger(s));
+        Assert.Equal(s.D, Read(db => db.DailyTaskPenalties.Where(p => p.DailyTask!.DailyPlan!.ChildId == s.ChildId).Select(p => p.DailyTask!.PlanPositionId).Single()));
+    }
+
+    /// <summary>
     /// B-736 AK 3: a task stamped done costs nothing, even without a met goal in the trail - the stamp is read first. Red when the
     /// settlement ignores <c>DoneAt</c>.
     /// </summary>

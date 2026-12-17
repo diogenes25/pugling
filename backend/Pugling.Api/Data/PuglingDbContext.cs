@@ -1003,6 +1003,8 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
             e.HasOne(t => t.Subject).WithMany().HasForeignKey(t => t.SubjectId).OnDelete(DeleteBehavior.SetNull);
             // A deleted adult leaves the task in force; it then reads like a planner task, the day's record stays.
             e.HasOne(t => t.AddedByAdult).WithMany().HasForeignKey(t => t.AddedByAdultId).OnDelete(DeleteBehavior.SetNull);
+            // A deleted homework leaves the task as the record of the day (B-5213).
+            e.HasOne(t => t.Homework).WithMany().HasForeignKey(t => t.HomeworkId).OnDelete(DeleteBehavior.SetNull);
         });
         modelBuilder.Entity<DailyTaskPenalty>(e =>
         {

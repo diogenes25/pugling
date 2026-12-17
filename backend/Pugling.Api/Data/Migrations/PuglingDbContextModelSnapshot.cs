@@ -1038,6 +1038,9 @@ namespace Pugling.Api.Data.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("HomeworkId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("NewWords")
                         .HasColumnType("INTEGER");
 
@@ -1066,6 +1069,8 @@ namespace Pugling.Api.Data.Migrations
                     b.HasIndex("AddedByAdultId");
 
                     b.HasIndex("DailyPlanId");
+
+                    b.HasIndex("HomeworkId");
 
                     b.HasIndex("PlanPositionId");
 
@@ -4989,6 +4994,11 @@ namespace Pugling.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Pugling.Api.Models.Homework", "Homework")
+                        .WithMany()
+                        .HasForeignKey("HomeworkId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Pugling.Api.Models.PlanPosition", "PlanPosition")
                         .WithMany()
                         .HasForeignKey("PlanPositionId")
@@ -5002,6 +5012,8 @@ namespace Pugling.Api.Data.Migrations
                     b.Navigation("AddedByAdult");
 
                     b.Navigation("DailyPlan");
+
+                    b.Navigation("Homework");
 
                     b.Navigation("PlanPosition");
 

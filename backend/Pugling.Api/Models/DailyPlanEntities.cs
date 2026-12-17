@@ -81,6 +81,12 @@ public class DailyTask
     /// </summary>
     public int? AddedByAdultId { get; set; }
     public Adult? AddedByAdult { get; set; }
+    /// <summary>
+    /// The school homework this task prepares (B-5213); <c>null</c> = a task of the planner's own. Such a task owes no penalty of its
+    /// own: the homework's "not handed in" penalty on its due day is the one price, so the child never pays twice for one thing.
+    /// </summary>
+    public int? HomeworkId { get; set; }
+    public Homework? Homework { get; set; }
 }
 
 /// <summary>

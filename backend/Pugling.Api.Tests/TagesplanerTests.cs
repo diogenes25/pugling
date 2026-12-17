@@ -333,6 +333,47 @@ public class TagesplanerTests : IClassFixture<LerntageWebAppFactory>
         Assert.DoesNotContain(plan.GetProperty("warnings").EnumerateArray(), w => w.GetString()!.Contains("Klassenarbeit"));
     }
 
+    // A school homework of the child whose confirmed stuff is the unit of C's exercise (B-5213), due on `due`.
+    private void AddHomework(Setup s, DateOnly due, bool confirmed = true, HomeworkStatus status = HomeworkStatus.Open) => Write(db =>
+        db.Homeworks.Add(new Homework
+        {
+            ChildId = s.ChildId,
+            Text = "Vokabeln",
+            DueOn = due,
+            CreatedAt = At(Today, 1).UtcDateTime,
+            Status = status,
+            StoffSeriesUnitId = confirmed ? db.Exercises.Where(e => e.Id == TestApi.ExerciseOf(db, s.C)).Select(e => e.SeriesUnitId).Single() : null,
+        }));
+
+    /// <summary>
+    /// B-5213: a homework due tomorrow puts the position that plays its unit first, over the ceiling of one task (A with due reviews
+    /// would lead otherwise), names the due day, and the task carries the homework. A homework due beyond the window (Wednesday
+    /// 2 Dec: the window opens on the last duty day before, Tuesday), one without a confirmed unit and one handed in change
+    /// nothing. Red if the planner does not read homeworks (all four give [A]) or reads one outside its window or status.
+    /// </summary>
+    [Theory]
+    [InlineData(1, true, HomeworkStatus.Open, true)]
+    [InlineData(1, true, HomeworkStatus.Rework, true)]
+    [InlineData(2, true, HomeworkStatus.Open, false)]
+    [InlineData(1, false, HomeworkStatus.Open, false)]
+    [InlineData(1, true, HomeworkStatus.Submitted, false)]
+    public async Task Hausaufgabe_im_Fenster_geht_vor_die_Tagesuebung(int dueInDays, bool confirmed, HomeworkStatus status, bool precedes)
+    {
+        var s = await SetupAsync(switchOn: false);
+        var limits = await s.Father.PatchAsJsonAsync($"/api/v1/supervisor/children/{s.ChildId}", new { dailyTasksMax = 1 });
+        Assert.True(limits.IsSuccessStatusCode, await limits.Content.ReadAsStringAsync());
+        AddHomework(s, Today.AddDays(dueInDays), confirmed, status);
+        await SwitchAsync(s, "Shadow");
+
+        var plan = await TodayPlanAsync(s);
+        var tasks = plan.GetProperty("tasks").EnumerateArray().ToList();
+
+        Assert.Equal(precedes ? [s.C] : [s.A], tasks.Select(t => t.GetProperty("planPositionId").GetInt32()));
+        if (precedes) Assert.Contains("Hausaufgabe fällig am 01.12.", ReasonOf(plan, s.C));
+        var stored = Read(db => db.DailyTasks.Where(t => t.DailyPlan!.ChildId == s.ChildId).Select(t => t.HomeworkId).ToList());
+        Assert.Equal(precedes, stored.Single() is not null);
+    }
+
     /// <summary>
     /// B-1449 AK 5 over the real data, at a ceiling of one task: A (due reviews) leads the daily work. A test naming C's exercise
     /// in its preparation window puts C first and cuts A; the same test with its window not yet begun (or off) gives no
