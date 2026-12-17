@@ -132,6 +132,7 @@ export const en = {
       hint: "Type what you already know for sure – no coins. What you know you will not learn again; it comes back later for review.",
       doneSome_one: "You already know {{count}} word – you will not learn it again, it comes back later for review.",
       doneSome_other: "You already know {{count}} words – you will not learn them again, they come back later for review.",
+      back: "Back to start",
       doneNone: "No problem – you will learn the words one by one now.",
     },
     dayPreview: {

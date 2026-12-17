@@ -214,7 +214,7 @@ export function SohnBonusRun({ aufwaermen = false, einstufung = false }: { aufwa
   const formText = useFormText();
   // B-3200: das Aufwärmen kommt von der Startseite und kehrt dorthin zurück; seine Antworten liegen je Übung (Lauf-Id ist immer 0).
   const zurueck = ohneMuenzen ? "/sohn" : "/sohn/bonus";
-  const zurueckText = ohneMuenzen ? t("dayPreview.warmUpBack") : t("bonus.back");
+  const zurueckText = einstufung ? t("placement.back") : aufwaermen ? t("dayPreview.warmUpBack") : t("bonus.back");
   // Der Einstufungstest hat Lauf-Id 0 wie das Aufwärmen; sein Schlüssel liegt weit unter dem der Übungs-Ids, damit beide nie kollidieren.
   const slot = (r: ExtraRunResponse) => (einstufung ? -(1_000_000 + positionId) : aufwaermen ? -exerciseId : r.runId);
 

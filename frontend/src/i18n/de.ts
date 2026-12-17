@@ -144,6 +144,7 @@ export const de = {
       hint: "Tippe, was du schon sicher kannst – das bringt keine Münzen. Was du weißt, musst du nicht neu lernen; es kommt später zur Wiederholung.",
       doneSome_one: "{{count}} Wort kannst du schon – das lernst du nicht neu, es kommt später zur Wiederholung.",
       doneSome_other: "{{count}} Wörter kannst du schon – die lernst du nicht neu, sie kommen später zur Wiederholung.",
+      back: "Zurück zur Startseite",
       doneNone: "Kein Problem – du lernst die Wörter jetzt der Reihe nach.",
     },
     // Morgen in der Schule (B-1447): Fächer des nächsten Tages mit ihrem Thema.
