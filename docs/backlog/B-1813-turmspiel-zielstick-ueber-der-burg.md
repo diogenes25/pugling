@@ -44,6 +44,7 @@ noch so aussieht.
 1. Besteht der Befund am Handy noch (nach B-1620 und der neuen Knopf-Lage)?
 2. Wenn ja: rückt die Kamera so, dass die Burg nicht in der rechten unteren Ecke liegt, wird der Stick-Hinweis
    durchsichtiger, oder bleibt es (die Leben stehen im HUD)?
+
 ## Entscheidungen
 
 Entscheidet wie der Vater (Autonomer Modus), nach Empfehlung des Agenten:

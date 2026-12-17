@@ -90,7 +90,6 @@ Der innere Teil – dem Kind Frist und Preis zeigen – ist erledigt.
    noch belohnt (B-681), wäre „Sohn hat nicht geübt" eine Meldung für den Lehrer-Agenten. Empfehlung: den Empfänger
    offen halten; die Rollenfrage entscheidet der Nutzer dort.
 
-
 ## Nachprüfung am Code (2026-12-12)
 
 Der Ist-Stand oben ist an drei tragenden Stellen überholt (Recherche-Agent, Kernbelege nachgeprüft):

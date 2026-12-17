@@ -84,6 +84,7 @@ der Lernstand lässt sich also ohne Position buchen, der Lauf braucht die Änder
 - **wo beides:** das Godot-Spiel zeigt den neuen Eintrag und startet über den neuen Endpunkt.
 
 **Angriffsplan (Backend zuerst):**
+
 1. ~~Ursache beim Testjungen belegen~~ erledigt (siehe Ist-Stand: abgelaufene Pläne).
 2. Migration; `WordsAsync` für den Rückfall: schwächste Wörter aus `ItemProgress` (ohne Position), sonst Unit-Wörter aus
    `Textbook.CurrentUnit`; Auswahl deterministisch (kein `Random.Shared` für die Wortwahl, Reihenfolge der Türme darf zufällig bleiben).
@@ -92,6 +93,7 @@ der Lernstand lässt sich also ohne Position buchen, der Lauf braucht die Änder
 4. Übersicht: Eintrag „freies Spiel"; Godot-Spiel und `TowerServer`-Umsetzungen kennen den Eintrag.
 
 **Risiken:**
+
 - Anti-Cheat: Auswahl und Münzen ohne Position umgehen die Auftragsregel von B-5209 (Auftragspositionen punktfrei). Der Rückfall
   darf nicht der Weg sein, auf Auftragswörtern Münzen zu holen: Wörter von Auftragspositionen im Rückfall ausschließen oder punktfrei zählen.
 - Pflicht „Türme wachsen nur durch Schreiben" (B-1159) und Schreib-Upgrades hängen an Positions-Stufen; im Rückfall ohne Position

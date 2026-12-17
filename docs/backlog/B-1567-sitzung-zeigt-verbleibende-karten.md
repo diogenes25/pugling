@@ -72,6 +72,7 @@ Angriffsplan: nur Frontend-Anzeige; falls `Total` nicht reicht, ist das eine Bac
 |---|---|---|---|---|
 | Z1 | frontend/src/sohn/SohnPractice.tsx:599 (Zähler ohne `- idx`) | red | red |  |
 | Z2 | SohnPractice.tsx:291 (Hinweis nie gesetzt) | red | red |  |
+
 - **2026-12-08** — Rundgang als Friedrich (Kopie, Position 202): Start „noch 20 Karten“, nach einer „Nochmal“-Karte „noch 19 Karten“ – Sitzung `Total` 20, `Cursor` 1. Hinweis-Region leer, weil eine Selbsteinschätzungs-Karte nicht ans Rundenende kommt (`repeatsAtEnd` false); den Hinweis selbst zeigt die E2E-Spec `lernkarte-leichter.spec.ts` (Lernkarte mit Hilfe). Auf der Kopie nicht gesehen.
 - **2026-12-09** — Rollengang an der Kopie (Browser als Friedrich, Vorbereitungs-Position 270 „Unité 6 · Wörter
   Découvertes“): Start „NOCH 10 KARTEN“, nach der Einprägekarte „noch 9“, Abruf „aus dem Kopf“ absichtlich falsch →

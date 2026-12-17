@@ -31,6 +31,7 @@ als bereits versuchter Platz und ist sofort aufgebbar (`IsRepeat`). Der Nachtrag
   Volle Suite nicht gefahren (Parallellast, Vorgabe).
 
 ## Offenes
+
 - Rollengang an der laufenden Arcade und E2E-Spec fehlen weiter; `abgenommen` damit nicht gesetzt (Story bleibt `in-arbeit`).
 - Der Mutant „Hilfe voll bezahlt" wird im Rechenweg-Test nicht gefangen (nur im Übersetzungs-Test).
 - `tsc` im Worktree meldet 155 Fehler (Junction auf node_modules des Haupt-Checkouts, Typen alt); `dotnet format

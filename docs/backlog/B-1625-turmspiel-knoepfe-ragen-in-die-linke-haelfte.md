@@ -25,6 +25,7 @@ Im Emulator (`pl-test`) sichtbar: die Auswahlzeilen beginnen bei x 850 von 2400.
 Seit dem Review-Fix in Sprint 203 nimmt der Laufstick keinen Finger an, der auf einem Knopf landet; ein Tipp auf
 „geben“ lässt den Ritter also nicht mehr weglaufen. Offen ist nur, ob der Vater die Knöpfe dort haben will oder
 lieber näher an der Mitte, etwa in zwei Reihen. **Frage an den Vater:** So lassen oder umstellen?
+
 ## Entscheidungen
 
 1. **So lassen.** Begründung: der gemeldete Schaden („Tipp auf ‚geben‘ lässt den Ritter weglaufen“) ist seit dem Review-Fix in Sprint 203

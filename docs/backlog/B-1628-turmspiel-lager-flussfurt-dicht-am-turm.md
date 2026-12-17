@@ -21,6 +21,7 @@ Nach der Regel aus B-1621 steht das Lager auf dem freien Platz, der der Kartenmi
 Flussfurt ist das (16, 20,5), 9,7 von der Mitte, links vom Fluss und direkt neben einem Turm: im Emulator überlappen
 Lagerkreis und Turmkreis, der Ritter steht oft an beiden zugleich. Die Regel ist erfüllt, aber „in der Mitte“ wirkt
 es dort nicht. **Frage an den Vater:** So lassen, einen Abstand zu Türmen verlangen oder den Platz von Hand setzen?
+
 ## Ist-Stand am Code
 
 - `game/world/store_place.gd:12` (vorher): `TOWER_CLEARANCE = 2.0` über dem Lagerradius – Lagerkreis und Turmplatz berühren sich nicht,

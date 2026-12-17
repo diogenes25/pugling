@@ -36,6 +36,7 @@ einem Build" (pm-loop Step 5) gilt; in einem Nachtlauf mit parallelen Spuren lä
 
 Zeitprüfungen nach Spielzeit statt Bildern messen (Ereignis-Zähler statt Abtastung, vgl. B-602), oder die
 Smokes mit fester Bildzeit (`--fixed-fps`) fahren – letzteres ändert, was „Spielzeit" im Smoke heißt.
+
 ## Ist-Stand am Code
 
 - `game/tests/smoke_level.gd:_ready` setzt `Engine.time_scale = 5.0`; ohne feste Bildzeit ist `delta` die echte Zeit seit dem letzten Bild ×5.
@@ -61,7 +62,6 @@ Smokes mit fester Bildzeit (`--fixed-fps`) fahren – letzteres ändert, was „
 XS, `wo: game`, keine Migration.
 
 ## Verlauf
-
 
 - **2026-12-14** (Nachtlauf A) — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Auftrag aus der Eltern-Sitzung `local_152e7a32…`, im Dialog des Nutzers am 2026-12-14 erteilt; Spur A Turmspiel). Entscheidungen 1–2; `idee → in-arbeit` in einem Zug (XS).
 - **2026-12-14** — Rote Probe mit **erzwungener, wiederholbarer Last**: Godot und drei Rechenprozesse auf denselben einen Kern gebunden (`ProcessorAffinity`, andere Spuren bleiben unbehelligt). Ohne `--fixed-fps`: **2 Abweichungen** („Waffen: die Kanone springt beim Schuss zurück“ Rückstoß 0.00; „Held Stufe 5 lädt in 1,6 s“ gemessen 1.86 s – dieselben beiden, die die Story nannte). Mit `--fixed-fps 60` unter derselben Last: **0 Abweichungen** (erwartet 0). Ein einzelner Lauf je Seite; die beiden Fälle der Story sind genau die, die rot wurden.

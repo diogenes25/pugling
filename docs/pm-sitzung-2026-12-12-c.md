@@ -99,6 +99,7 @@ erste Karte eine getippte Funktionsgleichung – keine Arbeit ohne Fach oder Bü
 Frontend 2 × 🟡. Mit dem Wächterfund (Freigabe 11, gilt als 🟡) steht Sprint 1 bei **6 – mehr als fünf: die Abbruchbedingung
 der Nacht ist erreicht** (`docs/nachtlauf.md`, „Wann der Lauf endet“). B-1610 war zu diesem Zeitpunkt schon gebaut und
 gemessen; es wird nur noch zu Ende geprüft und committet, keine weitere Story begonnen. Alle Funde behoben:
+
 1. Eine Runde blieb stehen, wenn eine Übung (Kaskade löscht ihre Karten) oder ein Wort mitten in der Runde verschwand – die
    aktuelle Karte ist jetzt „die erste unbeantwortete nach Reihenfolge“, verschwundener Inhalt wird ohne Antwort übergangen.
 2. Eine Runde, deren Übungen alle seit dem Start geändert wurden, ergab Note 6 als Tagesprognose – jetzt `null` ohne

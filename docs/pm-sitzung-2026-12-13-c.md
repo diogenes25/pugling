@@ -30,6 +30,7 @@ schon geladen war.
 **Umfang:** B-1744, B-1745.
 
 **Entwickler-Brief:**
+
 - **Senke:** `components/LadenOderAusfall.tsx`. B-1745 fügt dort `useInhaltBereit(abfrage, schluessel)` hinzu
   (`inhaltBereit` + `useGemerkterFehler`); `inhaltBereit` und `LadenOderAusfall` bleiben unverändert – **rückwärtskompatibel**,
   keine Sohn-Seite importiert die Datei (`grep` über `src/sohn`: 0 Treffer).
@@ -88,6 +89,7 @@ Rote Probe zum 🟡 2: Wächter gegen den alten `VaterKatalog.tsx` (aus `HEAD`) 
 | W3 | `src/lesefehler.test.ts:64` | red | red |
 
   Grundlinie nach dem Zurückspielen: green.
+
 - **E2E-Mutanten** (Specs `b1744-…`, `b1745-…`, `wiederholknopf-bleibt`, Ports 5213/5313, Grundlinie 4 passed):
 
 | Mutante | Stelle | erwartet | gemessen |
@@ -100,6 +102,7 @@ Rote Probe zum 🟡 2: Wächter gegen den alten `VaterKatalog.tsx` (aus `HEAD`) 
 | E5 | `src/vater/PlanPositions.tsx:957` | red | red |
 
   Grundlinie nach dem Zurückspielen: green.
+
 - **Breite E2E-Auswahl** der berührten Seiten (29 Specs, u. a. `erste-ladung-scheitert`, `lesefehler-erneut-laden`,
   `ausfall-wird-genannt`, `katalog-arten`, `bilder`, `lehrwerk-bearbeiten`, `interessen`, `notenstufe`, `tagesplan-eingriff`,
   `verlag-*`): **41 passed, 1 skipped** (`tagesplan-schatten` überspringt sich vor 6 Uhr deutscher Zeit), gezählt an der

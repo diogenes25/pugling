@@ -51,6 +51,7 @@ Link gesperrt bleiben kann und Pugling trotzdem „Immer erlaubt“ ist.
 - Family Link führt die App und lässt „Immer erlaubt“ zu (Probe am Kinderhandy, Vater).
 
 ## Verlauf
+
 - 2026-12-16: Gebaut (`android/`, `frontend/src/lib/nativeSpeech.ts`), Anleitung in docs/heimnetz.md. Probe im Emulator
   `pl-test` (Android 16, WebView 156) gegen `vite preview`: Die Arcade-Anmeldeseite erscheint; `speechSynthesis` fehlt im
   WebView wirklich (`'speechSynthesis' in Window.prototype` → false), über die Brücke liefert es de/en/fr-Stimmen und

@@ -72,6 +72,7 @@ dass eine Position, ein Plan oder eine Lernstandszeile der Söhne verloren geht.
 | M3 jede Übersetzung bleibt ungebunden | `ExerciseControllers.cs:501` | red | red |
 
   Grundlinie nach dem Zurückspielen: grün.
+
 - B-1312: Datendatei `scripts/landeskunde-vokabeln-2026-12-11.json` aus der Kopie erzeugt (jedes Wort genau einmal in den Wortlisten
   der Unit gefunden, Sprache geprüft, rechte Seiten je Übung verschieden, Paaranzahl gleich), Skript
   `scripts/landeskunde-vokabeln-2026-12-11.ps1`.
@@ -94,6 +95,7 @@ dass eine Position, ein Plan oder eine Lernstandszeile der Söhne verloren geht.
   Lauf 1: Zuordnungen „6 Übungen, 43 Paare“ geschrieben; Übersetzungen 11 Übungen gelöst, 113 gelöscht. Lauf 2: „schon
   umgeschrieben“ ×6, „davon mit Speicher-Bindung: 0 … Gelöscht: 0“ (AK 4 beider Stories). Danach `matching/95/check` als Creator
   mit den neuen rechten Seiten: 7/7, 100 %.
+
 - Erster Lauf der Suite (Stand vor den Review-Fixes): **zählt nicht** – er meldete „Passed 1404, Total 1404“ und war damit
   abgeschnitten (die volle Suite hat 3511 Tests). Ich hatte seinen Testhost für hängend gehalten (~9 s CPU) und beendet; die Arbeit
   lief im xUnit-Kindprozess `Pugling.Api.Tests.exe` (2377 s CPU), den ich danach ebenfalls beendete. Lehre: unter Last den
@@ -105,7 +107,7 @@ dass eine Position, ein Plan oder eine Lernstandszeile der Söhne verloren geht.
 
 | Fund | Stufe | Behebung | Zählung |
 | --- | --- | --- | --- |
-| B-649-Skript löschte **jeden** unbenutzten Eintrag mit Quellsprache `de` – auch einen von Hand angelegten oder getaggten (Cascade auf `VocabularyTag`, `VocabTagLink`, `MediaLink`, `ChildMediaPick`) | 🟡 | Kandidat nur, wenn `targetLanguage|word` ein Satzpaar einer `de`-Übersetzung ist; ein Eintrag mit Tag bleibt | **1** (Skript-Code) |
+| B-649-Skript löschte **jeden** unbenutzten Eintrag mit Quellsprache `de` – auch einen von Hand angelegten oder getaggten (Cascade auf `VocabularyTag`, `VocabTagLink`, `MediaLink`, `ChildMediaPick`) | 🟡 | Kandidat nur, wenn `targetLanguage\|word` ein Satzpaar einer `de`-Übersetzung ist; ein Eintrag mit Tag bleibt | **1** (Skript-Code) |
 | Schreibrecht nicht vor dem ersten `PUT` geprüft (403 mitten im Lauf) | 🟢 | beide Skripte prüfen `isOwn` vor der Sicherung | ohne Zählung |
 | Landeskunde-Skript prüft `seriesId` nicht (404 mitten im Lauf) | 🟢 | Vorprüfung vergleicht `seriesId` | ohne Zählung |
 | Meldung „required to create translation pairs in the store“ falsch für `de`-Paare | 🟢 | umformuliert („… for translation pairs without a vocabularyId“), kein Test erwartete den alten Text (gegrept) | ohne Zählung |

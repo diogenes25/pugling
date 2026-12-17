@@ -132,4 +132,3 @@ Delegation des Nutzers im Dialog am 2026-12-12 (wörtlich in [B-1564](B-1564-lue
   im Test-Submit gepinnt; Mutant „Before = Tag statt Vortag“ rot. Gezielt 110/110 grün (Beute, Schreibweg, SchemaGuard,
   ConventionGuard, Migration, DocsCapture); E2E `beute.spec.ts` (Rollengang Sohn, Handy-Viewport, eigene Ports 5461/5462)
   grün. Keine Kopie-Probe der neuen Migration an der echten DB (nur Roh-SQL-Test auf Wegwerf-Datei).
-

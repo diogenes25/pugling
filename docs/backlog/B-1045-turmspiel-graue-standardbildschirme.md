@@ -28,6 +28,7 @@ die Bausteine der Startseite (`ui/ui_kit.gd`, `ui/chip.gd`, `ui/icon.gd`, `scree
 
 **Wunsch:** Ergebnis zuerst (Sterne/Trophäen einzeln einblenden, Punkte hochzählen, Fortschritt zur nächsten
 Trophäen-Stufe und zur Spiel-Truhe als Balken), dann Wörterliste (siehe auch B-1048), zuletzt die Anmeldung.
+
 ## Ist-Stand am Code (2026-12-14)
 
 - `game/screens/result.gd:46–61`: das Ergebnis ist eine Folge von `add_text(…, 24–34)` auf `Page` (`game/screens/page.gd:27`) – Punkte,

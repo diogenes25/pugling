@@ -65,7 +65,7 @@ ignorieren kann.
 
 **Größe: S** — eine Leseabfrage, zwei Antwortfelder, eine Zelle.
 
-**Risiken**
+### Risiken
 
 - *Quelle der Wahrheit:* die Tageszeilen baut heute `ProbeService` für `GET …/probes` (`ProbeDayForecast`,
   `backend/Pugling.Contracts/Student/ProbeDtos.cs:44`). Die Vater-Liste darf dieselbe Regel („erste gewertete Runde des
@@ -79,7 +79,7 @@ ignorieren kann.
   im Brief als vorhergesagte Zeilen nennen. Wo `KlassenarbeitResponse` sonst steht (`RepeatResponse.Sources`,
   `KlassenarbeitDetail`), füllt derselbe Mapper.
 
-**Angriffsplan**
+### Angriffsplan
 
 1. Backend: `ProbeService.LatestForecastsAsync(classTestIds)` → je Arbeit (Note des jüngsten Probetags, Zahl der
    Probetage); `KlassenarbeitResponse` + `int? ProbeForecastGrade`, `int ProbeDays` (ohne Default), gefüllt in

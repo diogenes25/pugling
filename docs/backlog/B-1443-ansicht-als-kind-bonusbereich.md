@@ -32,7 +32,7 @@ Box); das Turmspiel allein hat zehn schreibende Endpunkte.
 
 1. **B-1442 ist abgenommen**, die Vorbedingung gilt. Geteilt: Mischrunde + Extra-Training → [B-5203](B-5203-ansicht-als-kind-mischrunde-extra.md) (gegrillt), Turmspiel → [B-5204](B-5204-ansicht-als-kind-turmspiel.md), Tagesbox → [B-5205](B-5205-ansicht-als-kind-tagesbox.md) (Empfehlung: verwerfen). Begründung: die Wand verwirft nur Fremdes, ein eigener Lauf braucht je Weg eine Spalte `Impersonated`; Turmspiel hat zehn Endpunkte und braucht das Handy.
 
-## Verlauf
+## Verlauf (Fortsetzung)
 
 - **2026-12-15** — Freigabe des Nutzers (Autonomer Modus) 2026-12-15, Entscheidung nach Empfehlung des Agenten. Geteilt statt gebaut (Migration, Tor und zwei Sprints passen nicht neben fünf Stories dieser Spur).
 - **2026-12-16** (Nachtlauf 1b, Spur b) — Freigabe des Nutzers (Autonomer Modus) 2026-12-16, Entscheidung nach Empfehlung des Agenten: **nicht gebaut.** Geteilt bleibt geteilt (B-5203/B-5204/B-5205 tragen den Inhalt); eine eigene Spalte `Impersonated` je Weg und das Turmspiel mit zehn Endpunkten sind nicht „klein“, und das Turmspiel braucht die Handy-Gegenprobe. Die Story trägt nur noch die Verweise.

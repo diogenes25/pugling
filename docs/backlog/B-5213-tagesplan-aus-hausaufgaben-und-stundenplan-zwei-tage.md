@@ -85,6 +85,7 @@ bereit, die Abgabe bleibt der Beleg. Das ist eine Auslegung von Entscheidung 1, 
 - **Vertragsbruch nein:** additiv (Fälligkeit und Entwurf als neue Felder der Tagesplan-Antwort).
 
 **Angriffsplan (Backend zuerst):**
+
 1. Planer-Eingang: `PlannerCandidate` bekommt die Hausaufgabe des Tages (Fach, Fälligkeit, Stoff) → Pflicht-Kandidat vor allen
    anderen außer Klassenarbeit, jenseits der Aufgaben-Obergrenze wie `PrepBundle` (B-1449).
 2. Zuordnung Stoff → vorhandene Übung (Unit, Wortbereich); fehlt sie, Auftrag für den KI-Creator (`assign`/`create`).
@@ -93,6 +94,7 @@ bereit, die Abgabe bleibt der Beleg. Das ist eine Auslegung von Entscheidung 1, 
 5. Erst danach: `Enforced` für die Kinder (Vater schaltet um, Probe an Kopie).
 
 **Risiken:**
+
 - Doppel-Malus (siehe oben) und die Abgrenzung zur Aufwärm-Erinnerung `Prep` (B-2301): dieselbe Hausaufgabe darf nicht in
   der Liste doppelt stehen.
 - KI-Übungen ungeprüft vor dem Spielen; Nacht-Erzeugung hängt an Ollama (lokal) und Qualität des Hausaufgaben-Textes.

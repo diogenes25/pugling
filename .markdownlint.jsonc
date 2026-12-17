@@ -17,5 +17,10 @@
 
   // In CLAUDE.md trägt `+` an zwei Stellen eine Zeilenfortsetzung, keine Liste – MD004 würde das
   // als Stilbruch melden und ein "Reparieren" verfälschte den Satz.
-  "MD004": false
+  "MD004": false,
+
+  // Entscheidungen im Backlog und in den PM-Protokollen werden über Abschnitte hinweg weitergezählt
+  // („4. …" nach einem Absatz) und anderswo zitiert („Entscheidung 6"). MD029 verlangt einen Neustart bei 1,
+  // und sein Reparieren nummerierte um – die Verweise zeigten danach auf die falsche Entscheidung.
+  "MD029": false
 }

@@ -71,6 +71,7 @@ Bestandstest kippte: Vitest 2129/2129 im ersten Gesamtlauf (vorher 2121 + 8 neue
 `OwnershipMatrix`-Zeile nötig.
 
 **Fünfer-Zähler Sprint 300:**
+
 1. Eigener Fund beim ersten Lauf von `LernLevelTests`: „fremder Vater“ war per `TestApi.AdultAsync(factory)` derselbe
    Adult 1 → Test registriert jetzt einen echten fremden Vater. Behebung ändert einen Test → zählt (Freigabe 11).
 2. Eigener Fund vor der Mutanten-Probe: im Gewichte-Test ergaben „gespeichertes `Passed`“ und „nach Korrektur“ zufällig
@@ -97,6 +98,7 @@ unter 420 px dichtere Chips): 360/375/393 px ohne Überlauf, bei üblichem Münz
 1 passed (2.4m). **Zähler 5.**
 🟡2–🟡5 bewusst nicht behoben, weil jede weitere Code-Behebung die Grenze von Freigabe 3 (> 5) risse und den ganzen Lauf
 beendete. Angelegt als Defekte:
+
 - [B-1882](backlog/B-1882-ansicht-als-kind-verbraucht-level-feier.md): Ansicht als Kind verbraucht die Feier.
 - [B-1883](backlog/B-1883-level-aufstieg-ohne-ansage.md): Aufstieg ohne Ansage.
 - [B-1884](backlog/B-1884-lern-level-karte-laden-oder-ausfall.md): Kind-Hub-Karte ohne `LadenOderAusfall`.
@@ -104,6 +106,7 @@ beendete. Angelegt als Defekte:
 
 **Rollengang an der Kopie** (`kopie-server.sh … 5210`, nach dem letzten Edit gestartet, Migrationen eingespielt, per PID
 beendet):
+
 - **Sohn** (Friedrich, `auth/child`): `GET student/me/level` liefert Level 7, 2285 XP (185 von 700 im Level; 435 richtige
   Antworten, 45 Pflichten, 56 Tests), genau die Zahlen der Vater-Sicht. Die Supervisor-Route weist ihn mit 403 ab.
   Bildschirm-Durchgang mit Chip und Feier: die E2E `lern-level.spec.ts` gegen echtes UI und echten Server – 1 passed

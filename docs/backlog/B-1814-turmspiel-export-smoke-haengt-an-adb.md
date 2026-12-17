@@ -48,7 +48,7 @@ Paket. Bewusst nicht in Sprint 240: dessen Ziel (Smokes zählen Engine-Fehler) i
 1. Hängt der Konsolen-Starter nach dem Schreiben des Pakets, läuft das Skript trotzdem in Sekunden weiter.
 2. Ein fehlendes Paket meldet weiter „export failed".
 
-## Verlauf
+## Verlauf (Fortsetzung)
 
 - **2026-12-14** (Nachtlauf A) — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Auftrag der Eltern-Sitzung `local_152e7a32…`, im Dialog des Nutzers am 2026-12-14 erteilt; Spur A, `art: Defekt` ist ohnehin autonom grillbar, Freigabe 1). Direkt bis `geschaetzt` gezogen (XS, `wo: game`, keine Migration).
 - **2026-12-14** — Rote Probe mit Stand-in für den Godot-Starter (schreibt das Paket, schläft dann 120 s): altes Skript

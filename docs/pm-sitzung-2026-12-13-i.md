@@ -67,7 +67,6 @@ die Zahlen kommen vom Server und enthalten den Zielbonus und â€žTruhe verdient!â
 
 ## Verlauf
 
-
 ### Bau
 
 Backend (Senke `LedgerRunStamp`, `LootService`, `end`/Submit melden `loot`, Migration `BeuteSitzungsReferenz`), danach

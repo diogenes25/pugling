@@ -33,7 +33,7 @@ Bewusst nicht in B-955 mitgenommen: die Entscheidung dort betraf nur den Chip de
 - **2026-12-03** — angelegt im Nachtlauf h beim Grillen von B-955.
 - **2026-12-14** — Nachtlauf 2/B ([Protokoll](../pm-sitzung-2026-12-14-b2.md)), Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten: Entscheidung 1 getroffen und gebaut (`VaterPlanDetail.tsx`, `e2e/full-flow.spec.ts` zieht nach). Rollengang: reine Beschriftung, Ersatz = E2E-Zusicherung `full-flow` (Text nur nachgezogen, nicht gelaufen, siehe Protokoll).
 
-## Entscheidungen
+## Entscheidungen (Fortsetzung)
 
 Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten:
 

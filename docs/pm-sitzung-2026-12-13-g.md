@@ -22,6 +22,7 @@ Karten widersprechen der Kurs-Ampel nicht, die Drohzahl gleicht der Buchung dana
 ### Entwickler-Brief
 
 **Quelle der Wahrheit (Senken):**
+
 - *Letzter Pflichttag* (B-748 E1/E2): dieselben Tage wie die Kurs-Ampel – `ChildrenDashboardService.ChildDaysAsync` im Fenster
   today−7…today−1, das der Glance-Service schon lädt. Gewählt wird der jüngste Tag, der ein Wochen-Lerntag ist
   (`ChildDutyDays.IsWeekday`, wird dafür öffentlich), Ausgang aus `DutyDone`: `true` → Done, `false` → Missed, `null` → Pause.
@@ -37,6 +38,7 @@ Karten widersprechen der Kurs-Ampel nicht, die Drohzahl gleicht der Buchung dana
   Tages-/Wochenpflicht mit. Sonntag/Pause (`!IsDutyDay(today)`) → 0/`null`; Wochenbetrag erst ab Freitag, sonst `null`.
 
 **Drei Nachbarn je neuem Feld:**
+
 - *Schreiber* des Preises: `SettleClosedPeriodsAsync` (Positions-Malus) und die Tagesaufgaben-Buchung (`TaskPenaltyCoinsOn`,
   B-1037/B-1041) – die Anzeige liest dieselbe Quelle; der Regressionstest vergleicht Anzeige vor Mitternacht mit Buchung danach
   (B-592 AK 3) und Abzug mit/ohne Abruf (AK 5).
@@ -54,6 +56,7 @@ Karten widersprechen der Kurs-Ampel nicht, die Drohzahl gleicht der Buchung dana
 Meldung. Lösungsfeld-Regel: keine Felder `Answer`/`Solution`/…; die Glance ist Supervisor-gegated.
 
 **Vorhergesagte Pflichtzeilen und Bestandstests (Freigaben 12/13):**
+
 - `frontend/src/vater/VaterDashboard.test.tsx:29-38` – die Blick-Fixtur kennt die neuen Felder nicht; sie bekommt `lastDutyDay`,
   `level`, `duty.penaltyCoinsToday/penaltyCoinsWeek` und an der Arbeit `expectedGrade/outlook/expectedGradeSource`.
 - `backend/Pugling.Api/Services/Shared/PositionProgressService.cs:780` `PlanDayGoals` – interner Record bekommt zwei Felder
@@ -72,6 +75,7 @@ erwartete Note, Malus) → Integrationstests (neue Datei `VaterMorgenblickTests.
 ## Iteration 1 — umgesetzt
 
 **Backend (API-First, additiv):**
+
 - `ChildrenGlanceDtos.cs`: `ChildGlance` + `LastDutyDay` (`GlanceLastDay`: Datum, `Done`/`Missed`/`Pause`) und `Level`
   (`GlanceLevel`: Fach, Notenstufe); `GlanceClassTest` + `ExpectedGrade`, `Outlook` (`Good`/`Shaky`/`AtRisk`),
   `ExpectedGradeSource` (`SubjectLevel`); `GlanceDuty` + `PenaltyCoinsToday`, `PenaltyCoinsThisWeek` (nur Fr–So).

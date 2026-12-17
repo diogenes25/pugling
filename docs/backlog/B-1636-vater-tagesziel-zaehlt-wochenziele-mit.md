@@ -99,7 +99,6 @@ Ursache: `VaterDashboard.tsx:187` beschriftet `goalsTotal` aus `supervisor/child
 der Vater hält die Tageslast für größer, als sie ist. Dieselbe Klasse Fehler hat B-612 für die Sohn-Startseite behoben
 (der Server liefert die Zahl, der Client rechnet nicht).
 
-
 ## Verlauf
 
 - **2026-12-10** — angelegt (PM-Sitzung 2026-12-10, Rollengang Vater/Sohn an der DB-Kopie).

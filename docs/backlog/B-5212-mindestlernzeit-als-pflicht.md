@@ -73,6 +73,7 @@ drei Stunden spielen. Es gibt weder Zeitkonto je Tag noch einen Malus dafür.
 - **Vertragsbruch nein:** neue Felder und ein neuer Lesewert (Tageszeit/Restzeit), alles additiv.
 
 **Angriffsplan (Backend zuerst):**
+
 1. Felder, Migration und `StudyTimePenalty`; Supervisor-API zum Einstellen (PATCH-Semantik, `ClearDailyStudyMinutes` falls null „aus" heißt).
 2. `StudyTimeService`: Summe `ActiveSeconds` über die Übungs-Sitzungen des Lerntags; Abrechnung an denselben Nahtstellen wie
    `SettleClosedPeriodsAsync` (Login `AuthController.cs:90`, `MeController.cs:509`, `PlannerCutoffService.cs:51`).
@@ -80,6 +81,7 @@ drei Stunden spielen. Es gibt weder Zeitkonto je Tag noch einen Malus dafür.
 4. Restzeit in der Warteschlangen-Antwort und auf der Startseite.
 
 **Risiken:**
+
 - Es ist nicht belegt, welche Sitzungsarten `ActiveSeconds` tragen (Üben je Position ja; Mischrunde, Extra-Training, Aufwärmen
   nicht geprüft). Zählen sie nicht, verlieren Kinder Zeit, die sie gelernt haben. **Erster Schritt: je Sitzungsart prüfen.**
 - Der Heartbeat kommt nur vom Frontend; ein Handy im Hintergrund schickt keinen. Gewollt (nur aktive Zeit), muss aber getestet sein.

@@ -55,7 +55,7 @@ Schlüssel (nicht fünf streng fallende Grenzen) → 400; die Notenstufe (B-682)
 
 **Größe: M** — Schema, Schreibweg mit Prüfung, ein Leser an zwei Stellen, Vater-Formular.
 
-**Risiken**
+### Risiken
 
 - *Migration (echte DB):* eine nullbare Spalte an `Klassenarbeit` (`Models/KlassenarbeitEntities.cs`), `null` = Default
   – vorhandene Zeilen bleiben unberührt. Als JSON-Liste braucht sie einen `ValueComparer` (Tor G7); fünf einzelne
@@ -69,7 +69,7 @@ Schlüssel (nicht fünf streng fallende Grenzen) → 400; die Notenstufe (B-682)
   Entscheidung 2). Mit B-1752 liest auch die Vater-Liste über dieselbe Stelle.
 - *Reihenfolge zu B-1752:* unabhängig baubar; wer zuerst kommt, legt die geteilte Note-Stelle fest.
 
-**Angriffsplan**
+### Angriffsplan
 
 1. Backend: Spalte + Migration; `UpdateClassTestDto` + Schlüssel/`ResetGradeKey`; Prüfung über `GradeKey.IsValid`;
    `KlassenarbeitResponse` trägt den wirksamen Schlüssel (und ob er der Default ist) fürs Formular.

@@ -104,6 +104,7 @@ widerlegten sie in Minuten, die Reparatur traf darum den Baustein statt die Wart
 nicht alle Schreiber derselben Beziehung. Der Brief nannte „Nachbarn“, aber als Liste der bekannten, nicht als Grep.
 
 **Vorschlag (nicht gelandet, Freigabe nötig):**
+
 - (b1) `mutant-probe.py` meldet bei „ungemessen (kompiliert nicht)“ zusätzlich, ob die tsc-Meldung `TS6133`/`TS6196`
   (unbenutzt) ist, und schlägt die Form `x && null` vor.
 - (b2) Für Sperr-Stories („X löschen gegen Y anlegen“) verlangt der Entwickler-Brief unter *Nachbarn* den Grep nach **jedem**
@@ -162,6 +163,7 @@ Wiederholung stehen, statt einem „Lade…“ zu weichen.
 bis der Reviewer sie am Inhalt vermisste. `Write` meldete „updated“ statt „created“; das war das Signal.
 
 **Vorschlag (nicht gelandet, Freigabe nötig):**
+
 - (b3) Neue E2E-Specs bekommen den Story-Namen im Dateinamen (`b369-…spec.ts`) oder werden vor dem Schreiben per `ls` geprüft;
   als Regel in `frontend/CLAUDE.md` unter „Eine Fläche je E2E-Spec“.
 
@@ -187,4 +189,3 @@ bis der Reviewer sie am Inhalt vermisste. `Write` meldete „updated“ statt �
      überträgt sich nicht auf die neue Id.
   2. Retro-Vorschläge b1–b3 (Hinweis der Mutanten-Probe auf `noUnused`, Grep aller Fremdschlüssel-Schreiber im Brief,
      E2E-Dateinamen vor dem Schreiben prüfen) – landen lassen?
-

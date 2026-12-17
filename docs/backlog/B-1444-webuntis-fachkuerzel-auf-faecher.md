@@ -223,6 +223,7 @@ Kein L: keine Migration, kein Vertrag, kein Frontend.
 | M13 Langnamen doppelt | backend/Pugling.Api/Services/Supervisor/WebUntisHomeworkParser.cs:82 | red | red |  |
 
   Grundlinie nach dem Zurückspielen grün.
+
 - **2026-12-03** — Volle Suite aus dem Worktree (`dotnet test Pugling.sln -c Release`): 3336 bestanden, 0 fehlgeschlagen,
   `exit=1` allein durch `EndpointCoverageGuard` (Assembly-Cleanup): 360 Actions berührt, Ratsche `FullRunTouchedActions = 357`.
   Schon auf `HEAD` so – die Ratsche stammt aus `84cf9253`, danach brachten `2331ee92` und `418e8115` neue Routen; dieser Diff

@@ -111,7 +111,6 @@ unter 0,5 s; `student/children/{id}/today` je Kind 0,13–0,21 s.
 
 Der Vater („was er im UI nicht sieht, gibt es für ihn nicht“) öffnet die Seite am Handy und sieht nichts.
 
-
 ## Verlauf
 
 - **2026-12-10** — angelegt (PM-Sitzung 2026-12-10, Rollengang Vater an der DB-Kopie).

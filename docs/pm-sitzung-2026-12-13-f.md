@@ -161,6 +161,7 @@ Friedrichs Reihe 6 `fr`. Spec auf `fr`/`de` korrigiert und erneut gefahren: **ok
 aus „könnte bei Abkürzungen schneiden“ wurde eine Zahl (0 von 345), und der Umbau, den der Reviewer vorschlug, blieb aus.
 
 **Was lief schlecht:**
+
 - Der Brief hielt „Kartenwechsel ⇒ neues Objekt“ fest und schloss daraus den Objekt-Schlüssel; die Umkehrung „neues Objekt ⇒
   Kartenwechsel“ prüfte er nicht. `SohnPractice` ersetzt dieselbe Karte bei „leichter“ und neuem Bild – Fund 2.
 - Zwei E2E-Läufe verloren (je ~3 min): die Startfrist der API (`playwright.config.ts`, 120 s) reicht unter der Last von fünf
@@ -168,6 +169,7 @@ aus „könnte bei Abkürzungen schneiden“ wurde eine Zahl (0 von 345), und de
   committeten Konfiguration (Frist 400 s), danach gelöscht.
 
 **Vorschläge (nicht gelandet, Freigabe nötig – Freigabe 3):**
+
 - (f1) `playwright.config.ts` liest die Startfrist aus `PUGLING_E2E_START_TIMEOUT` (Vorgabe 120 s), wie die Ports (B-485) –
   statt einer Wegwerf-Konfiguration je Spur.
 - (f2) Für Zustand „je Karte“ verlangt der Entwickler-Brief den Grep nach **jedem** Schreiber des Kartenobjekts

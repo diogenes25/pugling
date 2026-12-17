@@ -60,6 +60,6 @@ Zu klären beim Ausformulieren:
 5. **Münzen:** keine für den Test (Raten lohnte sich). Fehlende Antwort = falsch.
 6. Kosten: ein glücklich geratenes Wort überspringt die Einführung, kommt aber nach zwei Tagen wieder; die Pflicht wird nicht billiger, weil Pflichtziele aus Wiederholungen gezählt werden, nicht aus Einführungen.
 
-## Verlauf
+## Verlauf (Fortsetzung)
 
 - **2026-12-15** — Spur B, Runde 4: Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Server gebaut: Migration `PositionPlacement` (eine nullable Spalte), `PlacementService`, `PositionPlacementController` (`placement/start`, `placement/check`), Test `PlacementTests`. Rote Probe (`PlacedOn` nicht gesetzt): 1 von 1 fällt (erwartet ≥1, gemessen 1). Tore `SchemaGuardTests`/`ConventionGuardTests`/`ProblemTextGuardTests` grün (65/65 mit dem Test). Migration nicht an einer DB-Kopie angewendet (nur eine nullable Spalte). **Offen:** Oberfläche (B-4300), Nachweis, dass die übersprungenen Wörter in der nächsten Übungsrunde wirklich fehlen (nur Zeilen geprüft), Vorhersage `FullRunTouchedActions` +2.

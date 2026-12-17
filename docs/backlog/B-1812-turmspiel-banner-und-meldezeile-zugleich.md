@@ -45,6 +45,7 @@ trägt die unmittelbare Antwort auf das Zuordnen („Richtig!“/„Falsch – �
 2. Was hat Vorrang, wenn Banner und **Meldezeile** zugleich kommen: wartet die Meldezeile (Antwort kommt bis zu
    2,8 s später), wartet das Banner, oder bleibt beides und nur die Doppelung bei Rang/Tragkraft fällt weg?
 3. Darf das Banner kleiner werden oder höher rücken, damit es Turmschild und Held nicht verdeckt?
+
 ## Entscheidungen
 
 Entscheidet wie der Vater (Auftrag des Nutzers, Autonomer Modus), nach Empfehlung des Agenten, zum Umstoßen:

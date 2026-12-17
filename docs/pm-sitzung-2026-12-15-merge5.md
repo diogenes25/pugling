@@ -9,7 +9,9 @@ Worktree `merge-1215b`, Reihenfolge g, f, h; alle ohne Konflikt. Keine Migration
 - Regenerierte Doku (`docs/api-examples`, openapi-examples) mitcommittet.
 
 ## Offen
+
 B-5208, B-5201/B-5202 (Godot-Anzeige), B-5203..B-5207, B-600/B-641/B-642 (gegrillt), Handy-/Echtdatenstories.
 
 ## Retro (nur Vorschlag)
+
 Flacker-Stories erst mit Rot-Meldung im Wortlaut ausformulieren (Spur h fand keinen Rotlauf).

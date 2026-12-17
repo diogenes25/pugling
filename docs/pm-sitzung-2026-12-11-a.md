@@ -78,6 +78,7 @@ der Entwickler bekommt aus `DayPreviewTests` zu jeder Uhrzeit dasselbe Ergebnis.
 
   Grundlinie nach dem Zurückspielen: green. M1 fällt nur an `A_closed_preparation_position_is_not_lifted`, M2 nur an
   `A_preparation_position_of_a_test_moved_to_another_subject_is_not_lifted` (`fails` im Probe-Skript geprüft).
+
 - **B-1651 ohne Mutante:** eine Mutante „Einfrieren entfernt“ bliebe tagsüber grün; der Beleg ist strukturell (ein
   Zeitpunkt für Test und Server) plus die rote Probe oben.
 

@@ -163,6 +163,7 @@ API, Daten-Ansicht per SQLite auf der Kopie.
 ## Retrospektive
 
 **Nachschau:** Vorsprint dieses Themas = Nachtlauf a vom 2026-12-09 (B-1562, B-1563, B-1567, B-1568).
+
 - B-1563 nachgeschaut: `PreparationFirstAsync` (`PositionProgressService.cs:608-637`) gegen `ClassTestBundlesInWindowAsync`
   (`PositionPlayService.cs:809-822`, Fensterregel identisch mit `ClassTestPrepService.InWindow`). **Zwei Entgleitungen:**
   die Test-Fixture in die Standard-DB (B-1581, in diesem Sprint abgenommen) und die `made`-Hälfte, die jede Position einer
@@ -263,6 +264,7 @@ Grundlinie nach dem Zurückspielen: grün.
 ## Sprint 2 — Retrospektive
 
 **Nachschau** (Vorsprint = Sprint 1 dieses Laufs, gleiches Thema):
+
 - B-1574 nachgeschaut – Prüfpunkt Grenze 60 an Server (`MaxWindowDays`, `ClassTestPrepService.cs:55`) und Oberfläche
   (`MAX_FENSTER`, jetzt eine Prüfung in beiden Formularen). Kein Befund.
 - B-1572 nachgeschaut – Prüfpunkt weitere Schreiber von `SubjectId`/`PrepStartedOn`: die Oberfläche schickt nur Note/Status

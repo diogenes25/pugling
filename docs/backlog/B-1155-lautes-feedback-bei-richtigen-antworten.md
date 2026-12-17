@@ -38,6 +38,6 @@ nicht ein zweites Mal; hier bleiben Floater, Combo-Zähler und Ton.
 
 1. **Nicht bauen, verwerfen.** Das Gewünschte (Ton, Bewegung, Zahl, Combo vor Text) steht im Üben; ein zweiter Floater läge doppelt über der Feier. Kosten: Wer ein „+XP“-Schweben je Karte will, formuliert das neu (dann gegen den Ist-Stand und B-1158).
 
-## Verlauf
+## Verlauf (Fortsetzung)
 
 - **2026-12-15** — Spur B, Runde 4: Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Ist-Stand am Code geprüft (Behauptung „Boni sichtbar machen“ gegen `SohnPractice.tsx:347–375`, `Celebration.tsx`, `feedback.ts`): schon vorhanden → `verworfen`.

@@ -11,11 +11,14 @@ Kein Push, kein Merge, keine Heimnetz-/Handy-Läufe, keine Migration.
 | B-1157, B-779, B-594 | **unberührt** | B-1157/B-779 sind Etappen-Epen (Schema, Bildquelle, Mechanik-Design), B-594 braucht Gem-Ökonomie + Anti-Cheat-Klärung; je ein eigener Lauf |
 
 ## Entscheidungen (B-773)
+
 Stehen nummeriert in der Story (Auslöser = vorhandene Karte; einmal; Eskalation nach Anzahl; kein Gegenstück jetzt; Dad nur Dekoration).
 
 ## Offen
+
 - Rollengang Sohn mit Malus-Kind im Browser/E2E (Dad sichtbar, Standbild bei reduzierter Bewegung).
 - B-1157/B-779/B-594 als eigene Läufe.
 
 ## Retro (nur Vorschlag)
+
 Vor dem Ausformulieren einer „Signal fehlt"-Story erst die jüngsten Stories der Nachbarspur nach demselben Signal durchsuchen: B-773 hielt das Signal für fehlend, B-1692 lieferte es schon.

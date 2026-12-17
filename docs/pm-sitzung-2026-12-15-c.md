@@ -52,4 +52,3 @@ Branch `claude/nl-1215-c-lehrer-67a174`. Sonnet 5.5.
 - **Wächter (nachgezogen, aber die volle Suite lief nicht):** `FullRunTouchedActions` 393 → 399 (+6 Routen: 4 Aufträge, 2 Lese-Endpunkte); `SchemaGuardTests` +6 FK-Zeilen; `UnpaginatedArrayGetCount` 41 → 45 (die zuvor **nicht** vorhergesagten vier Listen-GETs). Die Zahl 399 ist aus der Summe der Routen hergeleitet, nicht in einem Volllauf gemessen.
 - **Bestehende Tests betroffen:** keiner fiel rot; im Frontend `lesefehler.test.ts` (stumme Abfragen) zwang die Auswahl-Abfragen der Auftragsmaske in `LadenOderAusfall`; `Klassen.test.tsx` mockt jetzt `classAssignments`/`subjects`.
 - **Offen:** Herkunftsfilter im Plan (B-1762 Entscheidung 4), B-4501 (Review in Frei, ungeprüft), B-641/B-642, Hörprobe/Handy nicht berührt, ein Volllauf der Suite und ein Review durch `pugling-reviewer`/`frontend-reviewer` stehen aus (Koordinator).
-

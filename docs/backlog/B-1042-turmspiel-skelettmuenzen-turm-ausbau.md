@@ -82,6 +82,7 @@ besprochen ist.
    Kaufmenü, das das Spiel nicht anhält, darf keine Welle kosten.
 9. **Balance:** Die Messungen in `game/tests/test_balance.gd` (wie weit Held, Burg und Türme allein kommen) müssen
    mit Ausbauten neu gefahren werden.
+
 ## Ist-Stand am Code (2026-12-14)
 
 - Türme wachsen nur durch Lernen/Treffer: `game/core/tower_level.gd`; Ränge `game/data/tower_rank.gd` (Feld `volley:39` besteht schon), Geschoss-Feld `splash` in `game/data/projectile_kind.gd:37`.

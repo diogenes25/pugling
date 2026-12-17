@@ -32,6 +32,7 @@ darum keine Migration. Das Ende rechnet nur `ClassTestPrepService.AlignSpansAsyn
 Ende, er ruft nach dem Binden den Abgleich (`ReconcileAsync`) auf. Damit gibt es eine Senke und keine zweite Regel.
 
 **Reihenfolge:**
+
 1. **Vertrag** (`Pugling.Contracts/Supervisor/StudyPlanDtos.cs`): `CreatePositionDto.SourceKlassenarbeitId`,
    `UpdatePositionDto.SourceKlassenarbeitId` + `ClearSourceKlassenarbeit`, `PositionResponse.SourceKlassenarbeitId` +
    `DutyUntil`. Alle Felder optional und am Ende der Liste, damit kein Aufrufer bricht (additiv, kein Vertragsbruch).
@@ -63,6 +64,7 @@ Ende, er ruft nach dem Binden den Abgleich (`ReconcileAsync`) auf. Damit gibt es
    Kindes, passend zum Fach des Plans), an der Position die Anzeige „Pflicht bis …“.
 
 **Drei Nachbarn je Senke bzw. neu gelesenem Feld:**
+
 - *Andere Schreiber von `SourceKlassenarbeitId`/`DutyUntil`:* `AddPositionsAsync` (Start/Nachziehen), `HandOverAsync`,
   `AlignSpansAsync`, `CloseDutyAsync`, der Taktungswechsel im PATCH (leert die Spanne bei echtem Wechsel) und das
   `SetNull` beim Löschen. Der PATCH-Wechsel Daily→Weekly an einer gebundenen Position leert die Spanne; der Abgleich
@@ -74,6 +76,7 @@ Ende, er ruft nach dem Binden den Abgleich (`ReconcileAsync`) auf. Damit gibt es
   Das Binden ruft ihn jetzt selbst auf. Ein Test bindet vor dem Login und einer nach dem Login.
 
 **Wächter-Checkliste, vorhergesagt (Freigaben 12/13):**
+
 - `EndpointCoverageGuard.FullRunTouchedActions` (`EndpointCoverageGuard.cs:30`, 371): **keine neue Route**, die Ratsche
   bleibt bei 371.
 - Kein neuer Fehlercode (`validation_error` gibt es), also kein Eintrag in `GERMAN_PROBLEM_TEXT`/`ProblemTextGuardTests`.
@@ -113,6 +116,7 @@ Bearbeiten), dazu die Anzeige „Pflicht bis …“ an der Zeile. Reine Funktion
 `pflichtBisText`, eine Feldhilfe `vorbereitungAuf`.
 
 **Fünfer-Zähler (Sprint 280):**
+
 1. 🟡 Eigener Fund, Bestandstest nicht vorhergesagt: `VorbereitungsPflichtTests.Beendete_Pflicht_Laesst_Sich_Ueber_Kuer_Neu_Beginnen`
    (`VorbereitungsPflichtTests.cs:299`) erwartete, dass eine nach der Arbeit wiederbelebte Pflicht ohne Ende läuft. Sie trägt
    weiter den Bezug und endet darum mit der Arbeit (Entscheidung 1/AK 2). Schon vorher hätte der nächste Login sie nach B-758
@@ -132,6 +136,7 @@ Bearbeiten), dazu die Anzeige „Pflicht bis …“ an der Zeile. Reine Funktion
    Arbeit hätte das jede andere Einstellung der Position gesperrt, denn das Formular schickt den Bezug immer mit. Jetzt wird
    nur ein **geänderter** Bezug geprüft. Regressionstest `Unveraenderter_Bezug_Sperrt_Andere_Einstellungen_Nicht`.
    **Zähler 5.**
+
 - 🟢 `pugling-reviewer` Fund 3, ohne Zählung: Eine gestartete eigene Arbeit urteilt jetzt über `SubjectFits` wie der Bezug
   selbst. Ein Plan ohne Fach behält so seinen Bezug. Test `Gestartete_Eigene_Arbeit_Haelt_Die_Position_Im_Plan_Ohne_Fach`.
 - 🟢 `pugling-reviewer` Fund 4, ohne Zählung und ohne Änderung: Nach POST/PATCH gleicht `ReconcileLinkedAsync` das ganze

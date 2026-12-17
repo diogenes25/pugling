@@ -215,6 +215,7 @@ Prüfungen. Außerhalb des Diffs gelesen (nicht gezählt): `HomeworkController`,
 (`idee`, unverifiziert). **Zähler Sprint 2: 0.**
 
 **Rollengang** an der Kopie (:5201, frische Kopie, `scratchpad/lauf-a/rollengang2.py`): alle 22 Schritte OK.
+
 - Normalfall: Plan anlegen (Kind 4, inaktiv) 201, Unit setzen 200, Lehrbuch mit Reihe und Unit 201, Fach setzen 200,
   Profil 201, Reihe setzen 200, Kategorie 201, Grammatik-Thema 201, erneut 200 (idempotent).
 - Unbekannte Verweise: 400 `invalid_reference` bzw. 404. Doppelte Namen: 409 `duplicate_profile_name` /
@@ -261,6 +262,7 @@ Das Tor aus (EA) zu bauen hieße Halt nach Freigabe 3, darum hier nicht.
 - **Fremde Reviere:** nicht berührt (kein Frontend, keine Gamification- oder Probeklausur-Dateien).
 
 **Offene Fragen an den Vater:**
+
 1. Vorschlag (EA): Soll ein Schema-Tor jeden Fremdschlüssel auf `Subject`, `TextbookSeries`, `SeriesUnit` und
    `Exercise` an einen Fensterfall oder eine begründete Ausnahme binden? Das ist ein neues Tor, also deine
    Entscheidung. Es würde B-1733 vollständig machen.

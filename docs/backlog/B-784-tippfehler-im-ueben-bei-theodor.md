@@ -27,6 +27,7 @@ trägt seine Meldung eine neue Entscheidung (etwa nur im Üben, nie im Test)?
 
 Offen, bevor die Story ausformuliert wird: ob die Karte „Falsch geschrieben“ schon zeigt (`AnswerGrader.IsMisspelled`),
 und ob Theodor die Kennzeichnung sieht oder nur den Fehlerkasten.
+
 - **2026-12-14** — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Nachtlauf 2/E).
 
   ## Entscheidungen

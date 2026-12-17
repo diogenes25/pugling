@@ -143,6 +143,7 @@ voll, und die Karte selbst verrät den Tipp-Text nicht mehr.
 
   Grundlinie nach dem Zurückspielen: green.
   Erster Lauf (15 rot, Grundlinie danach grün):
+
   | Mutante | Stelle | erwartet | gemessen | Anmerkung |
   |---|---|---|---|---|
   | M1 AK1 hasHint ohne Tipp | backend/Pugling.Api/Controllers/Student/PositionPracticeController.cs:337 | red | red |  |

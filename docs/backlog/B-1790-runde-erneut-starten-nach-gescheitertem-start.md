@@ -50,7 +50,7 @@ neuer Versuch dasselbe sagt)?
 
 **Größe: S** — nur Frontend, keine API-Änderung.
 
-**Risiken**
+### Risiken
 
 - *Was ist „vorübergehend“?* `http` wirft bei Server-Antworten `ApiError(status, …)` (`frontend/src/lib/api.ts:162`,
   `:449`), bei fehlendem Netz den nackten `fetch`-Fehler (kein `ApiError`). Die Regel gehört in **eine** Funktion
@@ -62,7 +62,7 @@ neuer Versuch dasselbe sagt)?
   `useAction`-Sperre hält den Doppelklick (in Sprint 221 gemessen: sie allein verwirft den zweiten Lauf).
 - *Mischrunde mit mitgegebener Runde:* scheitert nie am Start (kein POST) – der Knopf erscheint dort gar nicht erst.
 
-**Angriffsplan**
+### Angriffsplan
 
 1. `istVoruebergehend(e)` in `frontend/src/sohn/` (oder `lib/`), Unit-Test je Klasse: kein `ApiError`, 500, 503, 408,
    429 → ja; 400/404/409 mit Code → nein.

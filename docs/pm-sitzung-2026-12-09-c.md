@@ -49,6 +49,7 @@ vom Vater mit Foto –, ohne dass ihm in einer Pause ein Malus gedroht wird, und
 **Umfang:** B-761 (Abschluss), B-763 (nur `PenaltyWaived` und Knopfnamen, keine Abnahme), B-1321, B-1323.
 
 **Entwickler-Brief:**
+
 - *Quelle der Wahrheit:* `HomeworkService` (Status, Herkunft, Pause über `DutyCalendar`); das Frontend zeigt nur.
 - *Reihenfolge:* Backend zuerst (`PenaltyWaived` am `HomeworkResponse`, B-1321 Filter und Stempel, Seed-Naht), dann Vertrag
   erzeugen, dann Karte (Knopfnamen, `penaltyWaived`, Fokus) und Vater-Liste (Lösch-Meldung, `AbgabeFoto`), zuletzt E2E.
@@ -68,6 +69,7 @@ vom Vater mit Foto –, ohne dass ihm in einer Pause ein Malus gedroht wird, und
 ## Iteration 1 — umgesetzt
 
 **Backend (API-First):**
+
 - `HomeworkResponse.PenaltyWaived` (B-763 E 5): dieselbe Pausen-Bedingung wie `IsMissed` (`dutyDays.InPause(DueOn)`), nie
   zusammen mit `PenaltyCharged`; beim Lesen berechnet, eine später eingetragene Pause zählt.
 - B-1321: `HomeworkUploadLimitAttribute` (Ressourcen-Filter) setzt Anfrage- und Multipart-Grenze aus `Media:MaxUploadBytes`
@@ -98,6 +100,7 @@ Kein Blocker. Behebbare Funde, gezählt nach Freigabe 3 (vorhergesagte Zeilen na
    Mutanten H1, H2 und V5 sind rot.
 
 **4 von höchstens 5** – die Nacht läuft nach Freigabe 3 weiter. Die 🟢-Hinweise sind nicht gezählt:
+
 - Die Lösch-Meldung verschwindet bei der nächsten Änderung: gebaut.
 - „Kein Malus (Pause)“ in der Vater-Liste ist eine Produktfrage → [B-1590](backlog/B-1590-vater-hausaufgaben-malus-in-der-pause.md).
 - Ein `ForChildAsync` je `OneAsync`, die Seed-Id 5 fest in der Spec und das „, “ außerhalb von `t()`: notiert, nicht gebaut.
@@ -137,6 +140,7 @@ Kein Blocker. Behebbare Funde, gezählt nach Freigabe 3 (vorhergesagte Zeilen na
 | H2 Doppelpunkt bleibt im Namen | lib/hausaufgabe.ts:13 | red | red |
 
 **Rollengang** (maschinell, Server von Playwright nach der letzten Änderung gestartet):
+
 - **Sohn** — *abgenommen* (maschinell, kein O-Ton): Er bestätigt Mathe, Englisch bleibt offen. Jeder Knopf nennt Fach und
   Frist. Gefahren durch `schul-hausaufgabe.spec.ts` und `hausaufgabe.spec.ts`.
 - **Vater** — *abgenommen:* Die Schul-Hausaufgabe steht als „vom Kind erledigt (aus der Schule, ohne Münzen)“ ohne
@@ -156,6 +160,7 @@ Kein Blocker. Behebbare Funde, gezählt nach Freigabe 3 (vorhergesagte Zeilen na
 **Was lief:** Die Entscheidungen aus der Vater-Runde vom 2026-12-02 trugen. Der Sprint brauchte keine Rückfrage.
 
 **Was hakte:**
+
 1. *Python im Textmodus schreibt unter Windows CRLF.* Das kostete einen Review-Fund. Abhilfe ohne Tor: Ich schreibe
    byteweise mit LF, und die Lehre steht unter den Werkzeug-Lehren.
 2. *Ein hohler Test:* Die Multipart-Grenze gilt je Abschnitt, und der TestServer begrenzt nichts, also konnte der erste

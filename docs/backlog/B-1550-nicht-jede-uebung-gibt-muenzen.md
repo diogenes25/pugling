@@ -45,6 +45,6 @@ WebUntis-Hausaufgabe „Ja, erledigt" ohne Prüfung. Münzen kommen aus richtige
 2. **Vorhersage in der Oberfläche** („diese Runde bringt Münzen") nicht jetzt: Das Backend müsste je Position wissen, ob die
    nächste Karte zahlt – Aufwand und Fehlerrisiko stehen nicht im Verhältnis; Vater: „nicht schlimm". → Idee B-4200.
 
-## Verlauf
+## Verlauf (Fortsetzung)
 
 - **2026-12-14** — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Verworfen als beantwortet; Folge B-4200.

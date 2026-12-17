@@ -11,7 +11,7 @@ Freigaben 1–13 aus `docs/nachtlauf.md`; Auftrag des Nutzers vom 2026-12-14: Wu
 
 - **B-1882–B-1885** (513a37c4): Hook `useLernLevel`; Ansicht als Kind feiert/schreibt nichts; `role=status`-Ansage; Hub-Karte auf `LadenOderAusfall`; Balken erst mit Level; Antworten überholen sich nicht; `t` nicht in Deps. Review kein 🟡/🔴.
 - **B-1880** (dc4ebaa7, 1cd1943d): Entscheidung nach Empfehlung – Untergrenze am Kind. Migration **`LearnXpCarried`** (Spalte `Children.LearnXpCarried`, `INTEGER NOT NULL DEFAULT 0`), Vertrag `carriedXp`, Hub-Zeile. Rote Proben: B1 0 statt 50, B2 `0 vs 50`, B3 (Aufsummieren beim zweiten Stichtag) `100 statt 50`.
-- **B-1881**: verworfen (bleibt, B-542). 
+- **B-1881**: verworfen (bleibt, B-542).
 - **B-2700** (f42fc56a): Flackern von `SohnBonus.test.tsx` gemessen (9/30 → 0/40), echter Fokus-Rennfall in `SohnBonus.tsx`.
 - **B-1156** abgenommen.
 

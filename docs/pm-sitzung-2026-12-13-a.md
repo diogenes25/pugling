@@ -206,6 +206,7 @@ B-1780–1783 – jede Runde findet weitere Schreiber mit Prüfung außerhalb de
 (Grep nach `AnyAsync` vor `SaveChanges`) und die Menge der Schreiber nicht abgeschlossen ist.
 
 **Vorschlag (nur vorgeschlagen, Freigabe: Retro-Mechanismen nicht selbst einbauen):**
+
 - **(EC) Senke für verschwundene Verweise:** analog zu B-1731 ein `IExceptionHandler` für `DbUpdateException` mit
   SQLite-Fehler 787 (FOREIGN KEY) → `409` mit eigenem Code (z. B. `reference_vanished`, „neu laden“). Das beendet die
   500-Klasse für **alle** künftigen Schreiber auf einmal; die Einzel-Sperren bleiben nötig, wo der Schreiber ein
@@ -304,6 +305,7 @@ breit hört). `DeleteInWriteWindow` bekam `FireOnAnyCommand` (für das Fenster *
 ## Iteration Sprint 211 — umgesetzt
 
 **Backend:**
+
 - `SchoolHomeworkImportService`: frühe Rückgabe ohne Kandidaten, dann Sperre nach dem Abruf. Unter ihr wird geprüft,
   was schon übernommen ist, und die Fächer werden ein zweites Mal gelesen (ein gelöschtes wird `null`). Der Fang ist
   auf 2067/1555/787 verengt.
@@ -337,6 +339,7 @@ Release-Lauf der Fenster- und Nachbarklassen (`SchreibsperreNachzugTests`, `Schu
 der Testdatei nachgezogen).
 
 **Funde Sprint 211:**
+
 - **Fund 1 (Selbst-Fund, Test, gezählt):** Die erste Probe ließ Import AK 2 auch beim Mutanten ohne zweiten Blick auf
   die Fächer rot werden. Die Ursache: `SchoolHomeworkService.FetchAsync` liest die Import-Tabelle schon vor der Sperre
   (`:116`), das Fenster öffnete sich also bei der Sperre statt unter ihr, und AK 2 prüfte dasselbe wie AK 1. Jetzt öffnet
@@ -394,6 +397,7 @@ unterscheiden“, die ich ohne den Nachbarn `prep.ReconcileAsync` getroffen hatt
 Bündels nicht. Kein Fund kam von außerhalb der Schleife.
 
 **Vorschlag (nur vorgeschlagen, Freigabe):**
+
 - **(EE) `DeleteInWriteWindow` meldet, wo es feuerte:** eine Eigenschaft `FiredUnderLock` (gesetzt, wenn das Feuern in
   einem Befehl *innerhalb* einer Transaktion geschah, nicht bei deren Start oder bei einem Schreiben ohne Transaktion).
   Ein Fall, der „das Löschen wartet auf die Sperre“ behauptet, sichert `Assert.True(window.FiredUnderLock)` zu – dann

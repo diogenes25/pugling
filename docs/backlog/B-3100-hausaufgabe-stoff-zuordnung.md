@@ -33,7 +33,6 @@ Eine Hausaufgabe (`Homework`, nur Freitext) bekommt eine **bestätigte Zuordnung
 2. Ein Text ohne treffende Regel liefert keinen Vorschlag und keine Zuordnung.
 3. Migration verlängert die Kette; vorhandene Hausaufgaben bleiben unverändert (Zuordnung leer).
 
-
 ## Verlauf
 
 - **2026-12-14** — Nachtlauf 2/B ([Protokoll](../pm-sitzung-2026-12-14-b2.md)): aus [B-1553](B-1553-soll-stand-aus-hausaufgaben-und-unterrichtsstoff.md) geteilt und gegrillt, Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Nicht gebaut: zu groß für diese Nacht, die Teile bauen aufeinander auf (B-3100 → B-3101 → B-3102).

@@ -223,6 +223,7 @@ exit 0. Nicht vom Brief vorhergesagt → **Fünfer-Zähler Sprint 221: 1** (eige
 
 **Review `frontend-reviewer`:** keine Blocker; alle B-1773-Fälle nachgerechnet (doppelte Unterbrechung, `encourage`-Folge,
 Zeitgeber-Pfad, „Reihe nicht leer ⇒ etwas läuft“) halten.
+
 - 🟡 Start-Tests nicht unter `<StrictMode>` (frontend/CLAUDE.md, B-650) → je ein Fall „startet unter StrictMode genau
   einmal“ in beiden Seiten, `probeSeite` rendert jetzt unter StrictMode. Gemessen: das Ref-Gate `started` allein zu
   entfernen bleibt grün (M9/M10) – die Sperre von `useAction` verwirft den zweiten Lauf schon. Die Fälle sind darum als

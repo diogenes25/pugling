@@ -132,6 +132,7 @@ Entwurf, final erst nach dem Grillen.
 - [ ] In der App: mehrere Buchstaben tragen, am Turm einzeln in ein Feld setzen, vertauschen und
   zurücknehmen; feste Zeichen der Maske (Leerzeichen, Bindestrich) sind vorbelegt.
 - [ ] Ein Sohn spielt ein Level im Buchstaben-Modus an der echten Instanz durch (Rollengang).
+
 ## Entscheidungen
 
 1. **Nicht bauen: das Schreiben ist schon im Spiel.** Der Turm steigt per Schreibrunde auf (`game/ui/controls.gd` „Verbessern“ → `game/ui/writing_mask.gd`, Smoke `smoke_writing`; Tests in `game/tests/smoke_level.gd` „Verbessern: der Knopf öffnet die Schreibmaske“). Das Gegenstück zur Teststufe „Buchstabenkästchen“ (Story, Supervisor-Satz) ist damit vorhanden; die Spielart „Monster lassen Buchstaben fallen“ wäre eine zweite, teure Mechanik (ein Inventar von Buchstaben, Platz am Turm, Vertauschen).

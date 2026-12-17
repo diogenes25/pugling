@@ -30,7 +30,6 @@ Das Tempo „Wörter je Lerntag“ steht gegen ein **Tagesziel** = Rest-Soll ÷ 
 1. Rest 40 Wörter, 4 Lerntage → Ziel 10 je Tag. *Rot, wenn* Kalender- statt Lerntage zählen.
 2. Ohne Klassenarbeit steht kein Ziel.
 
-
 ## Verlauf
 
 - **2026-12-14** — Nachtlauf 2/B ([Protokoll](../pm-sitzung-2026-12-14-b2.md)): aus [B-1553](B-1553-soll-stand-aus-hausaufgaben-und-unterrichtsstoff.md) geteilt und gegrillt, Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten. Nicht gebaut: zu groß für diese Nacht, die Teile bauen aufeinander auf (B-3100 → B-3101 → B-3102).
