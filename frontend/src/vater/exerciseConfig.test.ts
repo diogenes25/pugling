@@ -313,6 +313,24 @@ describe("Gleichung lösen (B-710)", () => {
     ]);
   });
 
+  // B-5103: Muster überleben den Rundlauf, und neben ihnen ist die unberührte Anfangszeile keine Gleichung (sonst käme ein
+  // ungewolltes x² = 0 als feste Karte mit). Rot, wenn `patterns` beim Speichern oder Laden verloren geht (stiller
+  // Datenverlust beim nächsten Bearbeiten) oder die Anfangszeile als Gleichung hinausgeht.
+  it("Muster überleben den Rundlauf; die unberührte Zeile ist neben ihnen keine Gleichung", () => {
+    const config = buildTypeConfig("QuadraticEquation", [emptyRow("QuadraticEquation")], { patterns: ["Vieta", "NoSolution"] });
+    expect(config).toEqual({ equations: [], patterns: ["Vieta", "NoSolution"] });
+    const state = configToEditorState("QuadraticEquation", config as Record<string, unknown>);
+    expect(state.extra).toEqual({ patterns: ["Vieta", "NoSolution"] });
+    expect(state.rows).toEqual([emptyRow("QuadraticEquation")]);
+    // Ohne Muster bleibt die Zeile eine Gleichung (Bestandsverhalten) und es steht kein `patterns` im Vertrag.
+    expect(buildTypeConfig("QuadraticEquation", [emptyRow("QuadraticEquation")], {})).toEqual({ equations: [{ a: 1, b: 0, c: 0, tolerance: 0.01 }] });
+  });
+
+  it("Muster allein genügen dem Pflichtcheck; ohne beides fehlt etwas", () => {
+    expect(contentProblem("QuadraticEquation", [emptyRow("QuadraticEquation")], { patterns: ["PureSquare"] }, 0)).toBeNull();
+    expect(contentProblem("QuadraticEquation", [], {}, 0)).toMatch(/Gleichung oder ein Muster/);
+  });
+
   // Kein Lösungsfeld im Vertrag (Entscheidung 7): der Server lehnt `answer` mit unknown_field ab. Rot, wenn der Editor
   // ein Lösungsfeld mitschickt.
   it("schickt kein Lösungsfeld", () => {

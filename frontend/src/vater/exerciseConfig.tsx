@@ -7,7 +7,7 @@ import type { HelpTopic } from "../lib/fieldHelp";
 import { LANGUAGES } from "../lib/languages";
 import { DEFAULT_GAP_LANGS, GapDecodingEditor, gapDecodingSentence, gapSolutions, type GapLangs, type GapPair } from "./GapDecodingEditor";
 import { normalizeAnswer } from "../lib/answerNormalize";
-import type { ArithmeticOperation, ExerciseTypeKey } from "../lib/types";
+import type { ArithmeticOperation, ExerciseTypeKey, QuadraticPattern } from "../lib/types";
 
 /*
  * Die typ-spezifische Inhalts-Maschinerie einer Übung – geteilt zwischen Anlegen (VaterExercises) und
@@ -46,6 +46,8 @@ interface VocabularyExtra { direction: string; sourceLang: string; targetLang: s
 interface ArithmeticRow { prompt: string; answer: string; tolerance: string; steps: string }
 /** B-710: nur die Koeffizienten von a·x² + b·x + c = 0 und die Toleranz – die Lösungsmenge rechnet der Server. */
 interface QuadraticEquationRow { a: string; b: string; c: string; tolerance: string }
+/** B-5103: die Muster, für die der Server täglich frische Gleichungen zieht – neben (oder statt) fester Gleichungen. */
+interface QuadraticEquationExtra { patterns: QuadraticPattern[] }
 interface ArithmeticDrillExtra {
   operations: ArithmeticOperation[]; minOperand: string; maxOperand: string; problemCount: string;
   allowNegativeResults: boolean; divisionMustBeWhole: boolean; seed: string;
@@ -144,6 +146,19 @@ export function DefaultStageSelect({ id, stages, value, onChange }: {
   );
 }
 
+/** Reihenfolge = Reihenfolge der Karten beim Kind (und des Leitner-Stands je Muster); der Server sortiert gleich. */
+export const QUADRATIC_PATTERNS: { value: QuadraticPattern; label: string; example: string }[] = [
+  { value: "PureSquare", label: "Reinquadratisch", example: "x² = e" },
+  { value: "MissingAbsolute", label: "Ohne absolutes Glied", example: "x² − d·x = 0" },
+  { value: "Vieta", label: "Ganzzahlig (Vieta)", example: "x² + p·x + q = 0" },
+  { value: "PqFormula", label: "pq-Formel mit Halben", example: "x² + 1,5x − 1 = 0" },
+  { value: "NoSolution", label: "Keine Lösung", example: "x² + 4 = 0" },
+];
+
+/** Die unberührte Anfangszeile des Editors – neben gewählten Mustern ist sie keine Gleichung, sondern leer. */
+const isPristineEquation = (r: QuadraticEquationRow) =>
+  decimalText(r.a) === "1" && decimalText(r.b) === "" && decimalText(r.c) === "";
+
 export const ARITHMETIC_OPERATIONS: { value: ArithmeticOperation; label: string }[] = [
   { value: "Addition", label: "+ Addition" },
   { value: "Subtraction", label: "− Subtraktion" },
@@ -220,6 +235,7 @@ export function emptyExtra(type: ExerciseTypeKey): Row {
     case "Vocabulary": return { direction: "front-to-back", sourceLang: "en", targetLang: "de", articleRequired: false } satisfies VocabularyExtra;
     // Partial on purpose: `instruction` has no meaningful initial value, it arrives once the Vater types it.
     case "List": return { ordered: false } satisfies Partial<ListExtra>;
+    case "QuadraticEquation": return { patterns: [] } satisfies QuadraticEquationExtra;
     case "Translation": return { sourceLang: "en", targetLang: "de" } satisfies TranslationExtra;
     // Vorbelegt wie Übersetzung: eine neue Birkenbihl-Übung trägt von Anfang an zwei gültige Codes (B-17).
     case "Birkenbihl": return { learningLang: "en", nativeLang: "de" } satisfies BirkenbihlExtra;
@@ -267,12 +283,14 @@ export function buildTypeConfig(
       })) };
     }
     case "QuadraticEquation": {
-      const items = rows as QuadraticEquationRow[];
+      const patterns = (extra as Partial<QuadraticEquationExtra>).patterns ?? [];
+      // Mit Mustern ist die unberührte Anfangszeile keine Gleichung (B-5103), sonst gäbe es ein ungewolltes x² = 0.
+      const items = (rows as QuadraticEquationRow[]).filter((r) => patterns.length === 0 || !isPristineEquation(r));
       // Leere Felder sind 0 (ein fehlendes Glied der Gleichung); die Toleranz fällt leer auf die Vorgabe 0,01 zurück.
       return { equations: items.map((r) => ({
         a: numOr(decimalText(r.a), 0), b: numOr(decimalText(r.b), 0), c: numOr(decimalText(r.c), 0),
         tolerance: numOr(decimalText(r.tolerance), 0.01),
-      })) };
+      })), ...(patterns.length > 0 ? { patterns } : {}) };
     }
     case "ArithmeticDrill": {
       const cfg = extra as ArithmeticDrillExtra;
@@ -430,7 +448,7 @@ export function configToEditorState(type: ExerciseTypeKey, config: unknown): { r
         list(c.equations).map((e): QuadraticEquationRow => ({
           a: num(e.a), b: num(e.b), c: num(e.c), tolerance: num(e.tolerance ?? 0.01),
         })),
-        {});
+        { patterns: list(c.patterns) as unknown as QuadraticPattern[] } satisfies QuadraticEquationExtra);
     case "ArithmeticDrill":
       return { rows: [], extra: {
         operations: (list(c.operations) as unknown as ArithmeticOperation[]).length > 0
@@ -557,6 +575,7 @@ export function ConfigEditor({ type, rows, extra, setExtra, patchRow, addRow, re
   const ex = (patch: Row) => setExtra((e) => ({ ...e, ...patch }));
   // Name der Kästchen-Gruppe „Rechenarten" (B-236).
   const operationsId = useId();
+  const patternsId = useId();
   // B-1543: the four free-standing preview lines describe their field, as `RowField` does - a keyboard user hears them.
   const clozeTextId = useId();
   const clozePreviewId = useId();
@@ -674,6 +693,27 @@ export function ConfigEditor({ type, rows, extra, setExtra, patchRow, addRow, re
           </p>
         </div>
       )}
+      {type === "QuadraticEquation" && (
+        <div className="field" role="group" aria-labelledby={patternsId}>
+          <label id={patternsId}>Muster mit täglich neuen Zahlen</label>
+          <div className="row" style={{ gap: 14, flexWrap: "wrap" }}>
+            {QUADRATIC_PATTERNS.map((p) => {
+              const cur = (extra.patterns as QuadraticPattern[] | undefined) ?? [];
+              const on = cur.includes(p.value);
+              return (
+                <label key={p.value} className="checkline">
+                  <input type="checkbox" checked={on}
+                    onChange={() => ex({ patterns: on ? cur.filter((x) => x !== p.value) : [...cur, p.value] })} /> {p.label} <span className="sub">({p.example})</span>
+                </label>
+              );
+            })}
+          </div>
+          <span className="sub">
+            Jedes Muster ist eine eigene Karte; der Server zieht dafür jeden Tag neue, glatte Zahlen – gemerkt wird das
+            Verfahren, nicht die Aufgabe. Feste Gleichungen darunter bleiben daneben bestehen.
+          </span>
+        </div>
+      )}
       {type === "ArithmeticDrill" && (
         <>
           <div className="field" role="group" aria-labelledby={operationsId}>
@@ -691,7 +731,10 @@ export function ConfigEditor({ type, rows, extra, setExtra, patchRow, addRow, re
                 );
               })}
             </div>
-            <span className="sub">Je Aufgabe wird zufällig eine der erlaubten Arten gewählt.</span>
+            <span className="sub">
+              Im Drill-Durchlauf wählt der Server je Aufgabe zufällig eine der Arten. In einem Plan ist jede Art eine eigene
+              Karte mit täglich neuen Zahlen – der Lernstand hängt an der Rechenart.
+            </span>
           </div>
           <div className="row" style={{ gap: 10, alignItems: "flex-end", flexWrap: "wrap" }}>
             <div className="field" style={{ maxWidth: 130 }}>
@@ -972,10 +1015,12 @@ export function contentProblem(type: ExerciseTypeKey, rows: Row[], extra: Row, v
     case "Vocabulary": return vocabCount === 0 ? "Bitte mindestens eine Vokabel wählen." : null;
     case "Arithmetic": return !r.prompt || r.answer === "" ? "Bitte mindestens eine Aufgabe mit Lösung angeben." : null;
     case "QuadraticEquation": {
-      if (rows.length === 0) return "Bitte mindestens eine Gleichung angeben.";
+      const patterns = (extra.patterns as QuadraticPattern[] | undefined) ?? [];
+      if (rows.length === 0 && patterns.length === 0) return "Bitte mindestens eine Gleichung oder ein Muster angeben.";
       // Keine Zahl ginge als `null` hinaus und scheiterte am Server ohne lesbare Meldung – darum hier, je Feld.
       const keineZahl = (v: unknown) => decimalText(v) !== "" && !Number.isFinite(Number(decimalText(v)));
       for (const [i, row] of rows.entries()) {
+        if (patterns.length > 0 && isPristineEquation(row as QuadraticEquationRow)) continue;
         const feld = (["a", "b", "c", "tolerance"] as const).find((k) => keineZahl(row[k]));
         if (feld) return `Gleichung ${i + 1}: ${feld === "tolerance" ? "die Toleranz" : feld} ist keine Zahl.`;
         if (!Number(decimalText(row.a))) return `Gleichung ${i + 1}: a darf nicht 0 sein – ohne x² ist es keine quadratische Gleichung.`;
