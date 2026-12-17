@@ -62,6 +62,15 @@ describe("Knoten auf dem Lernpfad", () => {
     expect(angebote[0].getAttribute("aria-label")).toBe("Schon gekonnt? Teste dich: Neue Liste");
   });
 
+  it("verbirgt den Einstufungstest in der Ansicht als Kind (B-4300)", async () => {
+    // Rot, wenn der Link dort wieder steht: der Start ist in der Ansicht geschlossen (impersonation_read_only), der Vater landete in einer Fehlermeldung.
+    const { AnsichtAlsKindProvider } = await import("./AnsichtAlsKind");
+    render(<MemoryRouter><AnsichtAlsKindProvider value={true}>
+      <Pfad positions={[position({ positionId: 4, planId: 2, exerciseTitle: "Neue Liste", placementOffered: true })]} jetzt={JETZT} />
+    </AnsichtAlsKindProvider></MemoryRouter>);
+    expect(screen.queryByRole("link", { name: /^Schon gekonnt/ })).toBeNull();
+  });
+
   it("zeigt die Turm-Level der Pflicht nur, wenn die Position welche verlangt (B-5300)", () => {
     // Rot, wenn die Zeile bei levelsRequired 0 erscheint („0 von 0“) oder fehlt, wo die Pflicht Level verlangt – oder wenn
     // der Stand über das Ziel hinaus zählt (3 von 2).

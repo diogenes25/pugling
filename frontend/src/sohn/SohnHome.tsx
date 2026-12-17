@@ -420,6 +420,7 @@ function Knoten({ pos, naechste, jetzt }: { pos: PositionStatus; naechste: boole
   const { t } = useTranslation();
   const { setPlanId } = useSohn();
   const fristText = useFristText();
+  const ansichtAlsKind = useAnsichtAlsKind();
   const anteil = kennenlernAnteil(pos);
   const ziel = zielAnteil(pos);
   const erfuellt = pflichtErfuellt(pos);
@@ -468,8 +469,8 @@ function Knoten({ pos, naechste, jetzt }: { pos: PositionStatus; naechste: boole
       {pos.taskReason && <span className="pfad-grund" aria-hidden="true">{pos.taskReason}</span>}
       {levelsText && <span className="pfad-grund pfad-level" aria-hidden="true">{levelsText}</span>}
       <FristZeile pos={pos} jetzt={jetzt} versteckt />
-      {/* B-4300: der Einstufungstest steht nur, solange der Server ihn zulässt (`placementOffered`) – ein Tipp führt nie in ein 409. */}
-      {pos.placementOffered && pos.planId && (
+      {/* B-4300: der Einstufungstest steht nur, solange der Server ihn zulässt (`placementOffered`) – ein Tipp führt nie in ein 409. In der Ansicht als Kind fehlt er: der Start ist dort geschlossen (`impersonation_read_only`). */}
+      {pos.placementOffered && pos.planId && !ansichtAlsKind && (
         <Link to={`/sohn/einstufung/${pos.planId}/${pos.positionId}`} className="pfad-einstufung"
           aria-label={t("placement.offerName", { title: pos.exerciseTitle })}><span aria-hidden="true">🎯 </span>{t("placement.offer")}</Link>
       )}
