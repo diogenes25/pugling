@@ -45,3 +45,4 @@ Die Liste zeigt, was **dran ist**.
 ## Verlauf
 
 - **2026-12-16** — angelegt (Quelle: Handy-Test, Vater).
+- **2026-12-17** — Freigabe des Nutzers (Autonomer Modus) 2026-12-17, Entscheidung nach Empfehlung des Agenten (Spur b): reine Kinder-Web-Story (`wo: frontend`, Tab „Üben“ mit Fächerliste und nächster Übung je Fach) – gehört zur Sohn-Üben-Spur (c), kein Backend nötig, die Daten liefert die Tagesübersicht (`student/children/{id}/today`, je Position `SubjectName`). Nicht von Spur b gebaut; bleibt `idee`.

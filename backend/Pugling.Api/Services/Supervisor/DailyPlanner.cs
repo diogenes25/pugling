@@ -67,14 +67,52 @@ public class DailyPlanner(PuglingDbContext db, LearningDay learningDay, DutyCale
         var dutyDays = await calendar.ForChildAsync(childId, ct);
         if (!dutyDays.IsDutyDay(today)) return null;
 
-        var candidates = await CandidatesAsync(childId, today, dutyDays, ct);
-        var result = DailyPlanRules.Compose(candidates, new PlannerLimits(tasksMin, tasksMax, wordsMin, wordsMax),
-            await TempoAsync(childId, today, ct));
-        var plan = new DailyPlan
+        return await SaveOrLoadAsync(await BuildPlanAsync(childId, child.PlannerMode, today, dutyDays,
+            new PlannerLimits(tasksMin, tasksMax, wordsMin, wordsMax), ct), ct);
+    }
+
+    /// <summary>
+    /// The plan the planner would make for the next duty day after today, from what is known now - never stored (B-6200). It is a
+    /// draft that follows the newest homework by being recomposed on every read; the stored plan of that day is made at its first
+    /// access from 6 a.m. and frozen, so "draft until the day begins, frozen after" needs no flag on the plan and no row that the
+    /// penalty, the evaluation or the queue would have to learn to skip. <c>null</c> when the planner is off or no duty day
+    /// falls within the next week. A task left open today shows as carried over: it is what tomorrow would ask if today ended now (before today's plan is made there is nothing to carry). Reading it may write the evaluation rows of closed days, as composing a plan does - idempotent.
+    /// </summary>
+    public async Task<DailyPlan?> PreviewNextDutyDayAsync(int childId, CancellationToken ct)
+    {
+        var child = await db.Children.AsNoTracking().FirstOrDefaultAsync(c => c.Id == childId, ct);
+        if (child is not
+            {
+                PlannerMode: not PlannerMode.Off, DailyTasksMin: { } tasksMin, DailyTasksMax: { } tasksMax,
+                DailyNewWordsMin: { } wordsMin, DailyNewWordsMax: { } wordsMax
+            })
+            return null;
+        var dutyDays = await calendar.ForChildAsync(childId, ct);
+        var today = learningDay.Today;
+        DateOnly? next = null;
+        for (var d = today.AddDays(1); d <= today.AddDays(7) && next is null; d = d.AddDays(1))
+            if (dutyDays.IsDutyDay(d)) next = d;
+        if (next is not { } day) return null;
+        var draft = await BuildPlanAsync(childId, child.PlannerMode, day, dutyDays, new PlannerLimits(tasksMin, tasksMax, wordsMin, wordsMax), ct);
+        // The stored path loads the subject with each task; the draft reads like it, or the same day would show two names.
+        var ids = draft.Tasks.Select(t => t.SubjectId).OfType<int>().Distinct().ToList();
+        var names = await db.Subjects.AsNoTracking().Where(sub => ids.Contains(sub.Id)).ToDictionaryAsync(sub => sub.Id, ct);
+        foreach (var task in draft.Tasks)
+            if (task.SubjectId is { } sid && names.TryGetValue(sid, out var subject)) task.Subject = subject;
+        return draft;
+    }
+
+    // Composes (without storing) the plan of one child and day; the one path of the stored plan and of the draft.
+    private async Task<DailyPlan> BuildPlanAsync(int childId, PlannerMode mode, DateOnly day, ChildDutyDays dutyDays,
+        PlannerLimits limits, CancellationToken ct)
+    {
+        var candidates = await CandidatesAsync(childId, day, dutyDays, ct);
+        var result = DailyPlanRules.Compose(candidates, limits, await TempoAsync(childId, day, ct));
+        return new DailyPlan
         {
             ChildId = childId,
-            Day = today,
-            Mode = child.PlannerMode,
+            Day = day,
+            Mode = mode,
             NewWordsBudget = result.NewWordsBudget,
             Warnings = [.. result.Warnings],
             BonusPositionId = result.Bonus?.Candidate.PositionId,
@@ -86,9 +124,9 @@ public class DailyPlanner(PuglingDbContext db, LearningDay learningDay, DutyCale
                 PlanPositionId = t.Candidate.PositionId, ExerciseId = t.Candidate.ExerciseId,
                 ExerciseTitle = t.Candidate.ExerciseTitle, SubjectId = t.Candidate.SubjectId, Order = t.Order,
                 DueReviews = t.Candidate.DueReviews, NewWords = t.NewWords, Stage = t.Stage, Reason = t.Reason,
+                HomeworkId = t.Candidate.HomeworkId,
             })],
         };
-        return await SaveOrLoadAsync(plan, ct);
     }
 
     /// <summary>
@@ -226,6 +264,7 @@ public class DailyPlanner(PuglingDbContext db, LearningDay learningDay, DutyCale
         var exams = await ExamsAsync(childId, day, ct);
         var lessonSubjects = await LessonSubjectsAsync(childId, day, ct);
         var weakness = await WeaknessAsync(childId, day, ct);
+        var homeworks = await HomeworksAsync(childId, day, dutyDays, ct);
         // Tasks of the last learning day left open come back first (B-1037), in either mode: the shadow plan shows what would apply.
         // Unstamped is only the candidate: a goal met on a path that books no stamp (a round never closed) is judged below.
         var missed = lastLearningDay is { } md
@@ -242,6 +281,7 @@ public class DailyPlanner(PuglingDbContext db, LearningDay learningDay, DutyCale
         // Per candidate: its pool and how many of its words it introduced itself - the inputs of the exam count per exercise below.
         var pools = new Dictionary<int, (int Pool, int Introduced)>();
         var order = 0;
+        var carriedHomework = new HashSet<int>();
         foreach (var plan in plans)
         {
             // Only a duty becomes a task: a free position stays free, also one whose duty ended (DutyUntil) or has not begun, and a
@@ -251,6 +291,8 @@ public class DailyPlanner(PuglingDbContext db, LearningDay learningDay, DutyCale
                 order++;
                 if (PositionPlayService.PlayedExercise(pos, day) is not { } played || play.TypeOf(played) is not { } type)
                     continue;
+                // The first position of the child's plans that plays the homework's confirmed unit carries it (B-5213); a position
+                // two homeworks name carries the nearer due day, and a homework is carried once (the first position by order).
                 var pool = play.PoolSize(pos, day, (await play.ItemsOfAsync(pos, day, ct: ct)).Count);
                 var introduced = await db.PositionItemProgress.AsNoTracking()
                     .Where(p => p.PlanPositionId == pos.Id && p.ExerciseId == played.Id && p.ItemIndex < pool
@@ -270,6 +312,13 @@ public class DailyPlanner(PuglingDbContext db, LearningDay learningDay, DutyCale
                 var failedTest = lastLearningDay is { } yt && await db.TestAttempts.AsNoTracking()
                     .AnyAsync(t => t.PlanPositionId == pos.Id && t.Day == yt && t.CompletedAt != null && t.Graded
                         && !t.BySupervisor && !(t.PassedAfterCorrection ?? t.Passed), ct);
+                // Only a position with something to play carries it: a cold one is dropped by the rules, which would leave the homework
+                // without a task although a later position of the unit could play it.
+                var homework = (introduced.Count > 0 || newAvailable > 0)
+                    ? homeworks.Where(h => h.UnitId == played.SeriesUnitId && !carriedHomework.Contains(h.Id))
+                        .OrderBy(h => h.DueOn).ThenBy(h => h.Id).FirstOrDefault()
+                    : null;
+                if (homework is not null) carriedHomework.Add(homework.Id);
                 var stage = PositionPlayService.StageForDay(pos, plan, day, type);
                 var subjectId = plan.SubjectId ?? played.SeriesUnit?.Series?.SubjectId;
                 // A test that names this exercise sets the pace; one without material only orders the position by its date (B-1034).
@@ -281,7 +330,8 @@ public class DailyPlanner(PuglingDbContext db, LearningDay learningDay, DutyCale
                     stage, EasierStage(type, stage), examDate, examDate is { } ed ? LearningDaysUntil(day, ed, dutyDays) : 0,
                     subjectId is { } sid && lessonSubjects.Contains(sid), subjectId is { } wid ? weakness.GetValueOrDefault(wid) : 0, named is not null,
                     missed.Contains(pos.Id) && !await progress.IsTaskMetAsync(pos, plan, lastLearningDay!.Value, ct),
-                    Introduced: introduced.Count, PrepBundle: exams.Any(e => e.InWindow && e.Names(played.Id, subjectId))));
+                    Introduced: introduced.Count, PrepBundle: exams.Any(e => e.InWindow && e.Names(played.Id, subjectId)),
+                    HomeworkId: homework?.Id, HomeworkDueOn: homework?.DueOn));
                 pools[pos.Id] = (pool, introduced.Count);
             }
         }
@@ -363,6 +413,21 @@ public class DailyPlanner(PuglingDbContext db, LearningDay learningDay, DutyCale
         for (var d = day; d < exam; d = d.AddDays(1))
             if (dutyDays.IsDutyDay(d)) days++;
         return Math.Max(1, days);
+    }
+
+    /// <summary>An open school homework with a confirmed unit whose window covers the planned day.</summary>
+    private sealed record HomeworkStuff(int Id, int UnitId, DateOnly DueOn);
+
+    // The homeworks not handed in (open or given back) with a confirmed unit, from the last duty day before the due day up to the
+    // due day itself (B-5213): the task stands the day before and the penalty falls only on the due day, so the child may work ahead.
+    private async Task<List<HomeworkStuff>> HomeworksAsync(int childId, DateOnly day, ChildDutyDays dutyDays, CancellationToken ct)
+    {
+        var rows = await db.Homeworks.AsNoTracking()
+            .Where(h => h.ChildId == childId && h.StoffSeriesUnitId != null && h.DueOn >= day && h.DueOn <= day.AddDays(14)
+                && (h.Status == HomeworkStatus.Open || h.Status == HomeworkStatus.Rework))
+            .Select(h => new { h.Id, Unit = h.StoffSeriesUnitId!.Value, h.DueOn }).ToListAsync(ct);
+        return [.. rows.Where(h => day >= (LastDutyDayBefore(h.DueOn, dutyDays) ?? h.DueOn))
+            .Select(h => new HomeworkStuff(h.Id, h.Unit, h.DueOn))];
     }
 
     // Subjects with a timetable lesson on the planned day or the day after (the day before a lesson is its preparation).

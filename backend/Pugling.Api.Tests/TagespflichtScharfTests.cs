@@ -536,6 +536,89 @@ public class TagespflichtScharfTests : IClassFixture<LerntageWebAppFactory>
     }
 
     /// <summary>
+    /// B-5213: Friday's open tasks are D (the planner's own) and W (carries a homework). Settled, only D costs the amount: the
+    /// homework's own "not handed in" penalty is the one price of W, never a second. Red if the settlement charges the homework
+    /// task too (two penalty days, two ledger entries).
+    /// </summary>
+    [Fact]
+    public async Task Hausaufgaben_Aufgabe_Kostet_Keinen_Eigenen_Malus()
+    {
+        var s = await SetupAsync();
+        Enforce(s, Thursday, penalty: 3);
+        DayPlan(s, Friday, PlannerMode.Enforced, s.D, s.W);
+        Write(db =>
+        {
+            var homework = new Homework { ChildId = s.ChildId, Text = "Vokabeln", DueOn = Friday, CreatedAt = Thursday.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc) };
+            db.Homeworks.Add(homework);
+            db.SaveChanges();
+            db.DailyTasks.Single(t => t.PlanPositionId == s.W && t.DailyPlan!.ChildId == s.ChildId).HomeworkId = homework.Id;
+        });
+
+        // The views name no price for it either: one price, the homework's.
+        var calendar = await ServiceAsync<DutyCalendar, ChildDutyDays>(c => c.ForChildAsync(s.ChildId, CancellationToken.None));
+        Assert.Equal(0, calendar.TaskPenaltyCoinsOn(Friday, s.W));
+        Assert.Equal(3, calendar.TaskPenaltyCoinsOn(Friday, s.D));
+
+        await SettleAsync(s);
+
+        Assert.Equal([Friday], TaskPenaltyDays(s));
+        Assert.Single(PenaltyLedger(s));
+        Assert.Equal(s.D, Read(db => db.DailyTaskPenalties.Where(p => p.DailyTask!.DailyPlan!.ChildId == s.ChildId).Select(p => p.DailyTask!.PlanPositionId).Single()));
+    }
+
+    /// <summary>
+    /// B-5213 review: deleting the homework must not turn its task into a penalty-bearing planner task (the delete nulls the link).
+    /// Red if the delete leaves the task unstruck: the settlement then charges D's amount for W (two penalty days).
+    /// </summary>
+    [Fact]
+    public async Task Geloeschte_Hausaufgabe_Macht_Ihre_Aufgabe_Nicht_Strafbar()
+    {
+        var s = await SetupAsync();
+        Enforce(s, Thursday, penalty: 3);
+        DayPlan(s, Friday, PlannerMode.Enforced, s.D, s.W);
+        var homeworkId = 0;
+        Write(db =>
+        {
+            var homework = new Homework { ChildId = s.ChildId, Text = "Vokabeln", DueOn = Friday, CreatedAt = Thursday.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc) };
+            db.Homeworks.Add(homework);
+            db.SaveChanges();
+            homeworkId = homework.Id;
+            db.DailyTasks.Single(t => t.PlanPositionId == s.W && t.DailyPlan!.ChildId == s.ChildId).HomeworkId = homework.Id;
+        });
+
+        Assert.True(await ServiceAsync<HomeworkService, bool>(h => h.DeleteAsync(s.ChildId, homeworkId, CancellationToken.None)));
+        await SettleAsync(s);
+
+        Assert.Equal([Friday], TaskPenaltyDays(s));
+        Assert.Single(PenaltyLedger(s));
+    }
+
+    /// <summary>
+    /// B-5206: the applause cue reads the last duty day (Saturday): not met while one of its two tasks is open, met when both are,
+    /// and nothing for a struck-only day or a day without an enforced plan. Red if the verdict ignores an open task (true early),
+    /// reads a struck task (false at the end) or answers without a plan (a verdict instead of null).
+    /// </summary>
+    [Fact]
+    public async Task Tageslob_Nennt_Den_Letzten_Pflichttag_Und_Ob_Alles_Erfuellt_War()
+    {
+        var s = await SetupAsync();
+        Enforce(s, Thursday, penalty: 3);
+        Task<DayPraiseResponse?> Verdict() => ServiceAsync<DayPraiseService, DayPraiseResponse?>(p => p.GetAsync(s.ChildId, CancellationToken.None));
+        Assert.Null(await Verdict());
+
+        DayPlan(s, Saturday, PlannerMode.Enforced, s.D, s.W);
+        Write(db => db.DailyTasks.Single(t => t.PlanPositionId == s.W && t.DailyPlan!.ChildId == s.ChildId).DoneAt = DateTime.UtcNow);
+        Assert.Equal(new DayPraiseResponse(Saturday, false), await Verdict());
+
+        // D carries no stamp: a passed test of its goal decides (the rule the settlement charges by).
+        Test(s, s.D, Saturday);
+        Assert.Equal(new DayPraiseResponse(Saturday, true), await Verdict());
+
+        Write(db => db.DailyTasks.Where(t => t.DailyPlan!.ChildId == s.ChildId).ExecuteUpdate(u => u.SetProperty(t => t.StruckAt, DateTime.UtcNow)));
+        Assert.Null(await Verdict());
+    }
+
+    /// <summary>
     /// B-736 AK 3: a task stamped done costs nothing, even without a met goal in the trail - the stamp is read first. Red when the
     /// settlement ignores <c>DoneAt</c>.
     /// </summary>

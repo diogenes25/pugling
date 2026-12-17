@@ -33,3 +33,4 @@ bzw. war der Vortag erfüllt) – Ist-Stand am Code steht aus.
 ## Verlauf (Fortsetzung)
 
 - **2026-12-15** — Freigabe des Nutzers (Autonomer Modus) 2026-12-15, Entscheidung nach Empfehlung des Agenten. Geteilt, nichts gebaut; Teil 2 ausgelagert, Teil 1 begründet zurückgestellt.
+- **2026-12-17** — Freigabe des Nutzers (Autonomer Modus) 2026-12-17, Entscheidung nach Empfehlung des Agenten (Spur b): am Code nachgeprüft, nichts weiter zu bauen – Teil 2 ist als Backend in B-5206 gelandet, Teil 1 bleibt begründet zurückgestellt (Entscheidung 1 vom 2026-12-15 bestätigt: eine falsche Zusage „gibt Münzen“ schadet mehr als die leere Übung).

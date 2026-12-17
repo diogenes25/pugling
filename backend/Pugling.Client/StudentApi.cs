@@ -113,6 +113,10 @@ public sealed class StudentApi(HttpClient http)
     public Task<PenaltyNoticeResponse> GetMyPenaltyNoticeAsync(CancellationToken ct = default) =>
         Http.GetAsync<PenaltyNoticeResponse>($"{Root}/me/penalty-notice", ct);
 
+    /// <summary>The verdict on the last learning day with a duty (B-5206), or <c>null</c> when it owed nothing to applaud.</summary>
+    public Task<DayPraiseResponse?> GetMyDayPraiseAsync(CancellationToken ct = default) =>
+        Http.GetOptionalAsync<DayPraiseResponse>($"{Root}/me/day-praise", ct);
+
     /// <summary>Confirms the penalty notice up to the newest id it showed (B-1692).</summary>
     public Task MarkMyPenaltyNoticeSeenAsync(MarkPenaltyNoticeSeenDto dto, CancellationToken ct = default) =>
         Http.SendAsync(HttpMethod.Post, $"{Root}/me/penalty-notice/seen", dto, ct);

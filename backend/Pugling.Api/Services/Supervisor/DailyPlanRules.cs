@@ -32,12 +32,21 @@ namespace Pugling.Api.Services.Supervisor;
 /// <param name="Introduced">Words of the pool the position introduced already; <c>null</c> = not known (treated as some).</param>
 /// <param name="PrepBundle">The exercise is in the bundle of a class test whose preparation window covers the planned day
 /// (B-1449): the position always is in the plan, before every other task, and the ceiling of tasks never cuts it.</param>
+/// <param name="HomeworkId">The school homework whose confirmed stuff the position plays (B-5213); <c>null</c> = none.</param>
+/// <param name="HomeworkDueOn">That homework's due day: the task is a duty without a penalty of its own - a homework not handed in
+/// by its due day costs the homework penalty, never a second one - and goes first like a preparation bundle.</param>
 public sealed record PlannerCandidate(int PositionId, int ExerciseId, string ExerciseTitle, int? SubjectId, int Order,
     int DueReviews, int NewAvailable, int WrongYesterday, int CorrectYesterday, bool FailedTestYesterday, int DayStage,
     int? EasierStage, DateOnly? ExamDate = null, int ExamLearningDays = 0, bool LessonSoon = false, double Weakness = 0,
     bool ExamPresses = true, bool MissedYesterday = false, int? ExamNewAvailable = null, int? Introduced = null,
-    bool PrepBundle = false)
+    bool PrepBundle = false, int? HomeworkId = null, DateOnly? HomeworkDueOn = null)
 {
+    /// <summary>
+    /// Goes before every other task and is never cut by the ceiling: a class test's preparation bundle (B-1449) or the stuff of a
+    /// school homework due within its window (B-5213).
+    /// </summary>
+    public bool Priority => PrepBundle || HomeworkDueOn is not null;
+
     /// <summary>
     /// A position that introduces its cards but has not met one yet: without new words its round and its test are empty, so a
     /// task there could never be met and would only cost the missed-task penalty.
@@ -106,8 +115,8 @@ public static partial class DailyPlanRules
         // Among the rest the nearer test leads, then a lesson today or tomorrow, then the weaker subject (B-680), then the plan's order.
         var ordered = candidates.OrderBy(c => c.ExamDate ?? DateOnly.MaxValue).ThenByDescending(c => c.LessonSoon)
             .ThenByDescending(c => c.Weakness).ThenBy(c => c.Order).ThenBy(c => c.PositionId).ToList();
-        var byPlan = ordered.Where(c => !c.PrepBundle).ToList();
-        var ranked = ordered.Where(c => c.PrepBundle)
+        var byPlan = ordered.Where(c => !c.Priority).ToList();
+        var ranked = ordered.Where(c => c.Priority)
             .Concat(byPlan.Where(c => c.DueReviews > 0).OrderByDescending(c => c.DueReviews).ThenBy(c => c.Order)
             .ThenBy(c => c.PositionId)
             .Concat(byPlan.Where(c => c.DueReviews == 0 && (c.Failed || c.MissedYesterday)))
@@ -121,7 +130,7 @@ public static partial class DailyPlanRules
         foreach (var c in ranked)
         {
             // A position a class test presses is always in: its own pace is part of the budget, not what is left over.
-            var needed = c.PrepBundle || c.DueReviews > 0 || c.Failed || c.MissedYesterday || c.NewWordsNeededPerDay > 0
+            var needed = c.Priority || c.DueReviews > 0 || c.Failed || c.MissedYesterday || c.NewWordsNeededPerDay > 0
                 || (placed < budget && c.NewAvailable > 0);
             if (!needed) continue;
             chosen.Add(c);
@@ -144,9 +153,9 @@ public static partial class DailyPlanRules
         {
             // The bundle is never cut (B-1449, decision 1): the other tasks share what is left of the ceiling. The bundle ranks
             // first, so this differs from a plain cut only when the bundle alone is larger than the ceiling.
-            var bundle = chosen.Count(c => c.PrepBundle);
-            var kept = ranked.Where(c => chosen.Contains(c) && c.PrepBundle)
-                .Concat(ranked.Where(c => chosen.Contains(c) && !c.PrepBundle).Take(Math.Max(0, limits.TasksMax - bundle))).ToList();
+            var bundle = chosen.Count(c => c.Priority);
+            var kept = ranked.Where(c => chosen.Contains(c) && c.Priority)
+                .Concat(ranked.Where(c => chosen.Contains(c) && !c.Priority).Take(Math.Max(0, limits.TasksMax - bundle))).ToList();
             cut = [.. ranked.Where(c => chosen.Contains(c) && !kept.Contains(c))];
             chosen = kept;
         }
@@ -195,7 +204,7 @@ public static partial class DailyPlanRules
                 Reason(c, newWords, stage, budget, tempo, limits, examNeed, filled.Contains(c.PositionId))));
         }
         // The warnings tell what the plan holds, after the drop of unplayable positions and the refill.
-        var bundleTasks = tasks.Count(t => t.Candidate.PrepBundle);
+        var bundleTasks = tasks.Count(t => t.Candidate.Priority);
         if (bundleTasks > limits.TasksMax)
             warnings.Add($"Die Vorbereitung auf die Klassenarbeit braucht allein {bundleTasks} Aufgaben – mehr als der Deckel von "
                 + $"{limits.TasksMax}; sie steht trotzdem vollständig im Plan.");
@@ -263,6 +272,8 @@ public static partial class DailyPlanRules
         var parts = new List<string>();
         if (c.PrepBundle)
             parts.Add("Vorbereitung auf die Klassenarbeit – geht vor");
+        if (c.HomeworkDueOn is { } hw)
+            parts.Add($"Hausaufgabe fällig am {hw.Day:00}.{hw.Month:00}.");
         if (c.DueReviews > 0)
             parts.Add(c.DueReviews == 1 ? "1 fällige Wiederholung" : $"{c.DueReviews} fällige Wiederholungen");
         if (c.Failed)

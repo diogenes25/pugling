@@ -203,7 +203,9 @@ public class ConventionGuardTests
     // 41 since B-3202: the scanned pages of one class test - at most ClassTestScanService.MaxPagesPerTest by design.
     // 46 since B-3101 (+1) and B-1761/B-1762 (+4, teacher assignments, school assignments, marked positions): the target status of one child - one row per vocabulary subject with a confirmed homework assignment, so
     // bounded by the subjects it learns.
-    private const int UnpaginatedArrayGetCount = 46;
+    // 47 since B-6200: the exercise-creator orders of one child - open homeworks with a confirmed unit and no position, not yet
+    // due: a handful per child, and an order that cannot be paged away (a cut would hide one).
+    private const int UnpaginatedArrayGetCount = 47;
 
     [Fact]
     public void Unpaginierte_Array_GETs_Sind_Gepinnt()

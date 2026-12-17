@@ -17,3 +17,9 @@ public record PenaltyNoticeResponse(int Total, int? UpToEntryId, IReadOnlyList<P
 /// the page was open is never confirmed unseen.
 /// </summary>
 public record MarkPenaltyNoticeSeenDto(int UpToEntryId);
+
+/// <summary>
+/// The verdict on the last learning day with a duty (B-5206): <c>AllMet</c> is true when every task in force was met. The
+/// client applauds once per <c>Day</c> and remembers it; the server keeps no state.
+/// </summary>
+public record DayPraiseResponse(DateOnly Day, bool AllMet);

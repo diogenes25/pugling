@@ -197,6 +197,7 @@ builder.Services.AddScoped<ShopService>();
 builder.Services.AddScoped<SavingsGoalService>();
 builder.Services.AddScoped<PraiseService>();
 builder.Services.AddScoped<PenaltyNoticeService>();
+builder.Services.AddScoped<DayPraiseService>();
 builder.Services.AddScoped<MetricsService>();
 builder.Services.AddScoped<LearnLevelService>();
 builder.Services.AddScoped<GamificationService>();

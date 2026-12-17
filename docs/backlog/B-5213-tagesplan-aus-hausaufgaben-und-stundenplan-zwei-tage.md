@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/geschaetzt, bereich/tagesplaner]
+tags: [typ/story, status/in-arbeit, bereich/tagesplaner]
 aliases: [Plan folgt Hausaufgaben, Zwei-Tage-Plan]
-status: geschaetzt
+status: in-arbeit
 prio: P1
 art: Wunsch
 groesse: L
@@ -110,3 +110,19 @@ Hausaufgabe → Warteschlange; Rollengang Vater/Sohn an der laufenden App vor `a
 - **2026-12-16** — gegrillt (Entscheidungen 1–4).
 - **2026-12-16** — geschätzt (L).
 - **2026-12-16** — Vater entscheidet die zurückgestellte Entwurfsregel: **der Entwurf für morgen folgt der neuesten Hausaufgabe, bis der Tag beginnt;** danach ist er eingefroren, spätere Änderungen kommen als Zusatz ohne Malus. Offener Punkt „Zwei-Tage-Entwurfsregel“ damit geschlossen.
+- **2026-12-17** — Freigabe des Nutzers (Autonomer Modus) 2026-12-17, Entscheidung nach Empfehlung des Agenten (Spur b, Nachtlauf).
+- **2026-12-17** — Nachprüfung am Code: Ist-Stand stimmt (Planer kannte `Homework` nicht, `LessonSoon` nur Sortierung). Schnitt 1 gebaut (Hausaufgabe → Pflichtposition, ohne eigenen Malus); Schnitt 2 (Zwei-Tage-Entwurf, KI-Auftrag) bleibt offen.
+- **2026-12-17** — Rote Probe: Malus-Ausnahme (`HomeworkId == null` in `AddMissedTaskPenaltiesAsync`) entfernt → `Hausaufgaben_Aufgabe_Kostet_Keinen_Eigenen_Malus` erwartet 1 Strafzeile, gemessen 2.
+
+## Entscheidungen (Agent, Autonomer Modus 2026-12-17)
+
+5. **Schnitt 1 zuerst, Zwei-Tage-Entwurf und KI-Auftrag später.** *Begründung:* Die Story empfiehlt zwei Schnitte; Schnitt 1 ist ohne Ollama und ohne Echtdaten prüfbar. *Kosten:* Solange Schnitt 2 fehlt, steht die Hausaufgabe erst im Plan des Tages, an dem der Tagesplan nach dem Import entsteht (frühestens am Vortag, wenn der Import vor 6 Uhr lief; sonst am Fälligkeitstag).
+6. **Zuordnung Stoff → Übung über die bestätigte Unit** (`Homework.StoffSeriesUnitId` = `Exercise.SeriesUnitId` der gespielten Übung des ersten passenden Positions-Eintrags nach Plan-Reihenfolge); der Wortbereich (`StoffWordFrom/To`) wird noch nicht eingeengt. *Begründung:* kleinster ehrlicher Schnitt; Freitext ohne bestätigte Unit bleibt Aufwärmen. *Kosten:* Bei Wortbereich spielt die Position die ganze Dosis der Übung.
+7. **Vorrang wie das Klassenarbeits-Bündel** (`PlannerCandidate.Priority`): vor allem anderen, nie vom Deckel geschnitten. *Begründung:* die Pflicht muss ins Gepäck, Deckel-Kürzung würde sie lautlos fallenlassen. *Kosten:* Ein Tag mit vielen Hausaufgaben sprengt den Deckel (Warnung existiert).
+8. **Fenster:** vom letzten Lerntag vor der Fälligkeit bis zum Fälligkeitstag; abgegeben/angenommen (`Submitted`/`Accepted`) erzeugt nichts. Aufwärm-Erinnerung (`Prep`) entfällt für eine Hausaufgabe, die heute Aufgabe ist (Dedupe in `ChildQueueService`).
+9. **Migration `DailyTaskHomework`:** nullable `DailyTasks.HomeworkId` (FK `SetNull`), keine Rückfüllung nötig; Bestandszeilen bleiben `NULL` = Planer-Aufgabe.
+
+## Stand Schnitt 1
+
+Gebaut: `DailyTask.HomeworkId`, `PlannerCandidate.HomeworkId/HomeworkDueOn/Priority`, `DailyPlanner.HomeworksAsync`, Malus-Ausnahme, Queue-Dedupe. Tests: `PlanerHausaufgabeTests` (Regeln), `TagesplanerTests.Hausaufgabe_im_Fenster_geht_vor_die_Tagesuebung` (5 Fälle), `TagespflichtScharfTests.Hausaufgaben_Aufgabe_Kostet_Keinen_Eigenen_Malus`; `SchemaGuardTests`-FK-Zeile vorhergesagt nachgezogen (ohne Zählung). Offen: Anzeige „fällig am …" im Frontend (Begründungstext trägt es bereits), Schnitt 2, `Enforced` schaltet der Vater.
+- **2026-12-17** — Review (`pugling-reviewer`) ae92a066: vier 🟡, alle behoben (Zähler 4 von 5): (1) die Ansichten nannten für die Hausaufgaben-Aufgabe den Betrag des Kindes → `EnforcedDuty.HomeworkTasks`, Preis 0 (Test `Hausaufgaben_Aufgabe_Kostet_Keinen_Eigenen_Malus` prüft jetzt `TaskPenaltyCoinsOn`: 0 statt 3); (2) Löschen der Hausaufgabe nullte den Link und machte die Aufgabe nachträglich strafbar → `HomeworkService.DeleteAsync` streicht ihre Aufgaben (rote Probe: erwartet 1 Strafzeile, gemessen 2, `Geloeschte_Hausaufgabe_Macht_Ihre_Aufgabe_Nicht_Strafbar`); (3) nur eine Position mit Spielbarem trägt die Hausaufgabe (kalte wird von den Regeln verworfen); (4) Warm-up-Dedupe zusätzlich nach Übung. Offen laut Reviewer: eine eingereichte Hausaufgabe lässt ihre ungespielte Aufgabe als verpasst (Serie/Truhe) stehen, ohne Münzverlust – bewusst so, Pflichtposition bleibt Pflicht; für Schnitt 2 zu entscheiden.

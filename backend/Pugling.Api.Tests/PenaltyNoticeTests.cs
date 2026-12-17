@@ -137,4 +137,17 @@ public class PenaltyNoticeTests(PuglingWebAppFactory factory) : IClassFixture<Pu
         using var scope = factory.Services.CreateScope();
         return scope.ServiceProvider.GetRequiredService<PuglingDbContext>().Children.Single(c => c.Id == childId).ConcurrencyStamp;
     }
+
+    /// <summary>
+    /// B-5206: the day-praise route answers a child without any duty day with 204 and the father with 403 (the route is the
+    /// child's own). Red if the route is missing (404) or lets the supervisor in.
+    /// </summary>
+    [Fact]
+    public async Task Tageslob_Ohne_Pflichttag_Ist_204_Und_Nur_Fuers_Kind()
+    {
+        var kid = await KidAsync("4913");
+
+        Assert.Equal(HttpStatusCode.NoContent, (await kid.Client.GetAsync("/api/v1/student/me/day-praise")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await kid.Father.GetAsync("/api/v1/student/me/day-praise")).StatusCode);
+    }
 }

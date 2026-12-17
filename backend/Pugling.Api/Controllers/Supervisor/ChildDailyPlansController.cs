@@ -62,6 +62,21 @@ public class ChildDailyPlansController(DailyPlanner planner, DailyTaskStrikeServ
         return await planner.MissingDaysAsync(childId, start, end, ct);
     }
 
+    /// <summary>
+    /// The draft of the next duty day after today (B-6200), composed from what is known now and never stored: it follows the newest
+    /// homework on every read, and the day's own plan is made at its first access from 6 a.m. and frozen, so a change made before
+    /// the day begins is in the plan and one made after is an added task without a penalty. 204 when the planner is off or no duty
+    /// day falls in the next week.
+    /// </summary>
+    [HttpGet("next")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<ActionResult<DailyPlanResponse>> Next(int childId, CancellationToken ct)
+    {
+        if (await planner.PreviewNextDutyDayAsync(childId, ct) is not { } draft) return NoContent();
+        return Map(draft, new HashSet<int>(), User.AdultId());
+    }
+
     private (DateOnly From, DateOnly To, ActionResult? Problem) Range(DateOnly? from, DateOnly? to)
     {
         var end = to ?? learningDay.Today;

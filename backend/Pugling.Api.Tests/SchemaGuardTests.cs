@@ -237,6 +237,7 @@ public class SchemaGuardTests
             ["DailyTask.AddedByAdultId"] = DeleteBehavior.SetNull, // -> Adult
             ["DailyTask.DailyPlanId"] = DeleteBehavior.Cascade, // -> DailyPlan
             // The plan records what the supervisor was shown: a deleted position or subject leaves the task standing.
+            ["DailyTask.HomeworkId"] = DeleteBehavior.SetNull, // -> Homework
             ["DailyTask.PlanPositionId"] = DeleteBehavior.SetNull, // -> PlanPosition
             ["DailyTask.SubjectId"] = DeleteBehavior.SetNull, // -> Subject
             ["DailyTaskPenalty.DailyTaskId"] = DeleteBehavior.Cascade, // -> DailyTask

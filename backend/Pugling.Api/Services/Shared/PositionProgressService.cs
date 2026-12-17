@@ -1462,7 +1462,8 @@ public class PositionProgressService(PuglingDbContext db, PositionPlayService pl
             .Include(t => t.PlanPosition).ThenInclude(p => p!.Exercise).ThenInclude(e => e!.Prerequisites)
             .Where(t => t.DailyPlan!.ChildId == child.Id && t.DailyPlan.Mode == PlannerMode.Enforced
                 && t.DailyPlan.Day >= floor && t.DailyPlan.Day < today && t.DoneAt == null && t.StruckAt == null && t.PlanPositionId != null
-                && !db.DailyTaskPenalties.Any(p => p.DailyTaskId == t.Id))
+                // A homework task owes no penalty of its own (B-5213): the homework's penalty on its due day is the price.
+                && t.HomeworkId == null && !db.DailyTaskPenalties.Any(p => p.DailyTaskId == t.Id))
             .ToListAsync(ct);
         var coins = 0;
         foreach (var task in tasks)

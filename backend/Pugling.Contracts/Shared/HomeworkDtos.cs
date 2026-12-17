@@ -58,3 +58,17 @@ public record HomeworkSubmissionResponse(int Id, DateTime SubmittedAt, bool InTi
 /// <param name="DeletedAt">When the file was deleted after the retention period (30 days after acceptance), or <c>null</c>
 /// while it can be fetched. The hand-in keeps counting either way.</param>
 public record HomeworkPhotoResponse(int Id, DateTime UploadedAt, int Width, int Height, DateTime? DeletedAt);
+
+/// <summary>
+/// A homework whose confirmed unit the child has nothing to play on (B-6200): the order for the exercise creator. Read-only and
+/// derived, so it closes by itself once a position on the unit exists.
+/// </summary>
+/// <param name="HomeworkId">The homework.</param>
+/// <param name="SeriesUnitId">The confirmed unit the exercise is to be made for.</param>
+/// <param name="WordFrom">First confirmed word (1-based), or <c>null</c> for the whole unit.</param>
+/// <param name="WordTo">Last confirmed word (inclusive), or <c>null</c>.</param>
+/// <param name="Text">What the homework says.</param>
+/// <param name="DueOn">Its due day.</param>
+/// <param name="SubjectId">The subject, or <c>null</c>.</param>
+public record HomeworkExerciseRequestResponse(int HomeworkId, int SeriesUnitId, int? WordFrom, int? WordTo, string Text,
+    DateOnly DueOn, int? SubjectId);
