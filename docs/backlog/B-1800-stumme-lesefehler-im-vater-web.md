@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/frontend, rolle/vater]
+tags: [typ/story, status/abgenommen, bereich/frontend, rolle/vater]
 aliases: [Stumme Lesefehler, useAsync ohne Fehleranzeige]
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Defekt
 groesse: ""
@@ -49,3 +49,8 @@ Teil 1 kann als eigener kleiner Sprint laufen, Teil 2 und 3 danach.
 - **2026-12-14** (Nachtlauf 2/C) — Freigabe des Nutzers (Autonomer Modus) 2026-12-14, Entscheidung nach Empfehlung des Agenten (Sichtung vom 2026-12-13 gilt). Teil 1 gebaut: Katalogsuche der Klassenarbeit (`LadenOderAusfall`) und Vokabel-Store plus Tag-Auswahl im Übung-Anlegen (`LadenOderAusfall`/`ListenAusfall`). Teil 3: Ratsche `stumme Abfragen im Vater-Web` in `lesefehler.test.ts`, Stand 43 → 40 (gemessen mit demselben Zähler). Rote Probe: Datei `VaterClassTests.tsx` auf HEAD zurück → 41 statt 40. Teil 2 (Auswahlfelder, 40 Stellen) bleibt offen; `in-arbeit`.
 - **2026-12-14** (Nachtlauf 3/C) — Teil 2 (40 Auswahlfelder) nicht angefasst: die Spur gehörte dem Push; Stand der Ratsche weiter 40. Bleibt `in-arbeit`.
 - **2026-12-16** (Nachtlauf 1, Spur D) — Freigabe des Nutzers (Autonomer Modus), Sichtung vom 2026-12-13 gilt. Teil 2 in drei Paketen (13 + 14 + 13 Stellen): jede stumme Abfrage zeigt ihren Ausfall über `ListenAusfall` (je Seite ein geteilter Kasten), Wächter-Stand 40 → 0 mit drei begründeten Ausnahmen (`VATER_ABSICHTLICH_STILL`) und der Weitergabe `{ ...x, data }` als versorgt. Vitest 203/2299 grün, rote Proben je Paket. **Offen:** Rollengang im Browser, daher weiter `in-arbeit`; `ScopePicker` zeigt den Ausfall je Lernziel mehrfach.
+- **2026-12-16** (Nachtlauf 1b, Spur b) — Freigabe des Nutzers (Autonomer Modus) 2026-12-16, Entscheidung nach Empfehlung des Agenten. Am Code nachgeprüft: Wächter `lesefehler.test.ts` steht bei 0 stummen Abfragen. Rollengang als E2E (`b1800-auswahlfelder-fallen-aus.spec.ts`, Ports 5420/5421, Wegwerf-DB): Fächer der Übungsliste fallen aus → Kasten, „Erneut laden“ → Kasten weg; Plan-Seite zeigt den Ausfall genau einmal. Rote Probe: `ListenAusfall` in `VaterExercises` auskommentiert → 1 von 2 Fällen rot. **abgenommen.**
+
+## Entscheidungen (Nachtlauf 1b, 2026-12-16)
+
+1. **`ScopePicker` bleibt je Instanz mit eigenem Kasten.** Er lädt erst nach gewähltem Fach; ein mehrfacher Kasten erscheint nur, wenn mehrere Wähler ein Fach haben *und* die Reihen-Abfrage scheitert – jeder Kasten gehört dann zu seiner eigenen Wahl. Kosten: eine wiederholte Meldung im seltenen Doppelfall; Abfragen nach oben ziehen hieße, den Wähler von den Lernziel-Karten zu entkoppeln.
