@@ -1,24 +1,49 @@
-# Merge Nachtläufe a–f, 2026-12-17
+---
+tags: [typ/pm-sitzung, bereich/prozess]
+---
 
-Sechs parallele Spuren (Protokolle `pm-sitzung-2026-12-16b-a` … `-f`) in `merge-2026-12-17` zusammengeführt.
+# Merge der Nachtläufe a–e vom 2026-12-17
+
+Koordinator-Sitzung, Worktree `merge-1217` von main (042ea987). Reihenfolge: e, b, c, d, a.
+
+## Spuren
+
+| Spur | Branch | Ergebnis |
+| --- | --- | --- |
+| a Turm | `…-a-db62a2` | nur Doku; keine Godot-Konsole, B-5210 geteilt (B-6101–6103) |
+| b Planer | `…-b-620f4e` | B-6200 gebaut (in-arbeit), Migration `DailyTaskHomework` |
+| c Sohn-Üben | `…-c-11ea42` | B-3300, B-3700, B-4300, B-587 abgenommen |
+| d Schule/Vater-Web | `…-d-5291e9` | B-3500, B-3501, B-5300, B-5203 abgenommen, B-5205 verworfen; Migration `AnsichtBonusLaeufe` |
+| e Generator | `…-e-0daea8` | B-5101, B-5103 abgenommen, B-5102 mit B-5101 zusammengelegt |
 
 ## Nähte
 
-- Reihenfolge a, d, e, f, c, b; alle sechs Merges ohne Konflikt. Die Spuren berührten fast disjunkte Dateien
-  (Backend: nur Testhilfen `DeleteInWriteWindow`, `SammelkartenTests`, `PushController`-Format).
-- Keine Migration, keine neue Route: `has-pending-model-changes` meldet nichts, Migrationsprobe an einer DB-Kopie entfällt.
+- Konflikt B-600 (Verlaufszeilen von c und e): beide behalten.
+- Konflikt `SohnBonus.tsx` (c `einstufung`/`ohneMuenzen` gegen d `zaehltNicht`): beide Zweige vereint, Frontend-Review bestätigt die Auflösung.
+- Konflikt `SohnHome.test.tsx` (B-4300 und B-5300): beide Tests behalten.
 
-## Prüfung
+## Review-Funde (behoben)
 
-- `dotnet build Pugling.sln -c Release`: 0 Fehler.
-- Release-Suite am letzten Stand: 3942 von 3942 grün (17 min 9 s). Ein erster Lauf endete ohne Ergebnis mit Exit 4 und wurde wiederholt.
-- `gen-contract`, `tsc -b`: sauber. `vitest run`: 2313 von 2313 grün (205 Dateien).
-- `pugling-reviewer` und `frontend-reviewer`: keine 🔴/🟡 (ein 🟢: lange erste `<summary>`-Zeile in `SammelkartenTests`).
-- E2E im Merge nicht erneut gefahren; die drei neuen Specs (`album`, `hilfe-leiter`, `b1800-…`) liefen in ihren Spuren grün bzw. `hilfe-leiter` ungelaufen (Spur e) – bei der nächsten E2E-Runde mitfahren.
+- 🟡 Einstufungs-Link stand in der Ansicht als Kind, der Start ist dort geschlossen (`impersonation_read_only`): Link ausgeblendet, Test mit roter Probe (1 von 1).
+- 🟡 Fehlender Eigentums-Test für `daily-plans/next` und `homework/exercise-requests`: ergänzt (`OwnershipTests`).
 
-## Offen
+## Offen (nicht gelandet)
 
-- Vater: B-1433 einrichten, B-1220 Grammatik-Spalten, B-1312 Datenlauf, B-1561 Arcade-Probe, B-1445 echter WebUntis.
-- Migration `CollectedCards` (Spur a, Stufe a) wartet auf Heimnetz-Start und Kopie-Probe.
-- Neue Ideen: B-3300, B-3500, B-3501, B-3700.
-- Retro-Vorschlag: Vite-Start im E2E hat festes 60-s-Timeout (Spur a).
+- Aufwärmen in der Ansicht als Kind scheitert ebenfalls an `impersonation_read_only` (`MorgenKarte`, `Warteschlange`): vorbestehend.
+- Wächter gegen `ItemsOfAsync` ohne Lerntag in Schüler-Pfaden; `day` steht hinter dem Default-`ct`.
+- `PlacementOffered` fragt je Vokabel-Position einzeln ab (N+1); Streichen und Löschen einer Hausaufgabe ohne Transaktion.
+- `arithmetic-drill`-Bestandsübungen liefern jetzt Atome: beim Heimnetz-Start beobachten.
+- GET `daily-plans/next` kann Auswertungszeilen vergangener Tage schreiben (dokumentiert).
+- Handy-Runde B-5216, Godot-Konsole auf dieser Maschine.
+
+## Prüfung am letzten Stand
+
+- `dotnet test Pugling.sln -c Release`: 4000 von 4000 grün, allein gefahren (der erste Lauf war durch eine parallel vom Reviewer gestartete zweite Suite verfälscht und wurde verworfen).
+- `tsc -b` sauber, `vitest` 2326 von 2326 (ein Lauf mit zwei Fokus-Tests rot, einzeln und im Wiederholungslauf grün).
+- E2E auf Ports 5461/5462: `einstufung.spec.ts`, `ansicht-als-kind.spec.ts` grün.
+- Migrationen `TowerFreeRun` … `AnsichtBonusLaeufe` an einer Kopie der echten DB: `integrity_check` ok, `foreign_key_check` leer, Zeilenzahlen gleich (Kinder 4, Positionen 260).
+
+## Retro-Vorschläge
+
+- Reviewer-Briefs sagen ausdrücklich: keine eigene Test-Suite im selben Worktree starten.
+- Turm-Stories vor dem Spur-Schnitt auf eine vorhandene Godot-Konsole prüfen.
