@@ -17,7 +17,7 @@ Freigabe des Nutzers (Autonomer Modus) 2026-12-17, Entscheidung nach Empfehlung 
 
 ## Zähler (Fünfer)
 
-4: Frontend 🟡 (stilles x²=0), Feedback-Tag 🟡, Wege ohne Lerntag 🟡, Index-Reihenfolge 🟡. Ohne Zählung: Seed hasht nur Regeln (🟢, billig). Die Kette endete nicht am Zähler; ich habe nach der Kette keine weitere Story gebaut (Grund: Rest der Sitzung ging in Review und Behebung).
+4: Frontend 🟡 (stilles x²=0), Feedback-Tag 🟡, Wege ohne Lerntag 🟡, Index-Reihenfolge 🟡. Ohne Zählung: Seed hasht nur Regeln (🟢, billig). Die Kette endete nicht am Zähler (4 von höchstens 5). Nachgezogen wurde in einem zweiten Anlauf nur die Prüfung der Creator-Stories (siehe unten); gebaut wurde keine weitere.
 
 ## Nachgeschaut
 
@@ -31,4 +31,12 @@ Freigabe des Nutzers (Autonomer Modus) 2026-12-17, Entscheidung nach Empfehlung 
 
 ## Offen
 
-Volle Suite und E2E nicht gefahren (Parallellast). Keine Handy-/Echtdaten-Läufe. Weitere Creator-Stories nicht nachgezogen.
+Volle Suite und E2E nicht gefahren (Parallellast). Keine Handy-/Echtdaten-Läufe. 
+## Nachzug weiterer Creator-Stories (zweiter Anlauf)
+
+Gescannt: `idee`/`gegrillt`/`geschaetzt` mit Katalog-/Creator-Bezug. Nicht gebaut:
+- B-1220 (Vater/Datenlauf, ausdrücklich ausgenommen).
+- B-642 (XL, neuer Typ; Bestätigung „Mathe wird angenommen“ weiter unbeobachtet; Entscheidung 1 der Story verweist nun auf B-5101, das steht).
+- B-600 (L, zwei Sprints): Entscheidung 3 am Code geprüft. `StageOptions` ist nur bei Rechen-Drill-nahen Typen und Vokabeln gesetzt (`QuadraticEquationExerciseType`, `VocabularyExerciseType`); `Grammar`/`Translation` erben die leere Liste. Eine Auswahlstufe braucht Stufenwahl im Manifest *und* in der Sohn-Übungsoberfläche (Spur c). Nicht in dieser Spur bauen; Stufe bleibt `idee`.
+- B-3700 (Sohn-Üben-Rückmeldung, Spur c).
+Es gab keine Creator-Story ohne Vater, Datenlauf oder fremde Spur. Keine Zählung im Fünfer-Zähler.

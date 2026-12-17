@@ -41,3 +41,5 @@ trägt. Bis dahin lässt sich eine Auswahl über Lückentext oder Leseverständn
 ## Verlauf (Fortsetzung)
 
 - **2026-12-15** — Nachtlauf Runde 4, Spur f (Sonnet): Freigabe des Nutzers (Autonomer Modus) 2026-12-15, Entscheidung nach Empfehlung des Agenten. Nachgeprüft: Freitext-Eingabe von `Grammar`/`Translation` unverändert, keine Auswahlstufe vorhanden. Entscheidungen 1–4 oben; Stufe bleibt `idee` (nicht geschätzt, weil Entscheidung 3 offen am Code liegt).
+
+- **2026-12-17** — Nachtlauf Spur e: Freigabe des Nutzers (Autonomer Modus) 2026-12-17, Entscheidung nach Empfehlung des Agenten. Entscheidung 3 am Code geprüft: `StageOptions` ist bei `Grammar`/`Translation` leer (geerbt), das Gerüst steht nur bei Vokabeln und Gleichung lösen; die Auswahlstufe braucht Stufenwahl in der Sohn-Oberfläche (Spur c). Nicht gebaut; bleibt `idee`, Größe L bestätigt.
