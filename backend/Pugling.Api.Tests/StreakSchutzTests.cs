@@ -49,14 +49,27 @@ public class StreakSchutzTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         var at = day.ToDateTime(new TimeOnly(10, 0), DateTimeKind.Utc);
         db.TestAttempts.Add(new TestAttempt
         {
-            StudyPlanId = planId, PlanPositionId = positionId, Day = day, StageValue = (int)TestStage.FreeText,
-            Graded = true, StartedAt = at, CompletedAt = at, TotalItems = 2, CorrectItems = 2, ScorePercent = 100, Passed = true,
+            StudyPlanId = planId,
+            PlanPositionId = positionId,
+            Day = day,
+            StageValue = (int)TestStage.FreeText,
+            Graded = true,
+            StartedAt = at,
+            CompletedAt = at,
+            TotalItems = 2,
+            CorrectItems = 2,
+            ScorePercent = 100,
+            Passed = true,
         });
     });
 
     private void Gems(int childId, int amount) => Write(db => db.ChildPointsEntries.Add(new ChildPointsEntry
     {
-        ChildId = childId, Amount = amount, Kind = PointKind.ManualGems, Reason = "Test", CreatedAt = DateTime.UtcNow,
+        ChildId = childId,
+        Amount = amount,
+        Kind = PointKind.ManualGems,
+        Reason = "Test",
+        CreatedAt = DateTime.UtcNow,
     }));
 
     private async Task<int> StreakAsync(int childId, DateOnly? on = null)

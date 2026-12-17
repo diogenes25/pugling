@@ -44,7 +44,11 @@ public class WiedergutmachungTests(PuglingWebAppFactory factory) : IClassFixture
             var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
             void Penalty(DateOnly on, int points) => db.PositionGoalPenalties.Add(new PositionGoalPenalty
             {
-                PlanPositionId = positionId, Cadence = GoalCadence.Daily, PeriodStart = on, Day = on, Points = points,
+                PlanPositionId = positionId,
+                Cadence = GoalCadence.Daily,
+                PeriodStart = on,
+                Day = on,
+                Points = points,
             });
             Penalty(day.AddDays(-1), 5);
             Penalty(day.AddDays(-2), 4);
@@ -108,12 +112,19 @@ public class WiedergutmachungTests(PuglingWebAppFactory factory) : IClassFixture
             // Yesterday's penalty already given back (marked): must not pay a second time.
             db.DailyTaskPenalties.Add(new DailyTaskPenalty
             {
-                DailyTask = Task(2), Points = 5, AppliedAt = DateTime.UtcNow, MadeGoodAt = DateTime.UtcNow.AddDays(-1),
+                DailyTask = Task(2),
+                Points = 5,
+                AppliedAt = DateTime.UtcNow,
+                MadeGoodAt = DateTime.UtcNow.AddDays(-1),
             });
             // A position penalty whose mark lies after today: not part of today's sum.
             db.PositionGoalPenalties.Add(new PositionGoalPenalty
             {
-                PlanPositionId = positionId, Cadence = GoalCadence.Daily, PeriodStart = day.AddDays(-5), Day = day.AddDays(-5), Points = 8,
+                PlanPositionId = positionId,
+                Cadence = GoalCadence.Daily,
+                PeriodStart = day.AddDays(-5),
+                Day = day.AddDays(-5),
+                Points = 8,
                 MadeGoodAt = DateTime.UtcNow.AddDays(3),
             });
             db.SaveChanges();

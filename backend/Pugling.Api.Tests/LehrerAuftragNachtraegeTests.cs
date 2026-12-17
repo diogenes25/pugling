@@ -96,7 +96,9 @@ public class LehrerAuftragNachtraegeTests(PuglingWebAppFactory factory) : Mischr
         for (var i = 1; i <= 4; i++)
             await k.Father.PostAsJsonAsync($"/api/v1/creator/textbook-series/{seriesId}/units/{unitId}/arithmetic", new
             {
-                title = $"Rechnen {i}", orderIndex = i, rewardPoints = 10,
+                title = $"Rechnen {i}",
+                orderIndex = i,
+                rewardPoints = 10,
                 config = new { problems = new[] { new { prompt = $"{i} + 1", answer = i + 1, tolerance = 0 } } },
             });
         if (withPlan)
@@ -122,7 +124,12 @@ public class LehrerAuftragNachtraegeTests(PuglingWebAppFactory factory) : Mischr
         var subjectId = Read(db => db.TeacherAssignments.Single(x => x.Id == id).SubjectId);
         Db(db => db.StudyPlans.Add(new StudyPlan
         {
-            ChildId = childId, Title = "Spaet", SubjectId = subjectId, Active = true, StartDate = Today.AddDays(-1), EndDate = Today.AddDays(30),
+            ChildId = childId,
+            Title = "Spaet",
+            SubjectId = subjectId,
+            Active = true,
+            StartDate = Today.AddDays(-1),
+            EndDate = Today.AddDays(30),
         }));
 
         var calls = Enumerable.Range(0, 4).Select(_ => teacher.PostAsync($"/api/v1/creator/classes/{classId}/assignments/{id}/materialize", null));

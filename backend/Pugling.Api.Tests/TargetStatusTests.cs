@@ -27,17 +27,28 @@ public class TargetStatusTests(PuglingWebAppFactory factory) : IClassFixture<Pug
         var (seriesId, unitId) = await TestApi.CreateSeriesAndUnitAsync(father, subjectId, "Unit 3 – Growing up");
         var exerciseId = await TestApi.IdAsync(await father.PostAsJsonAsync($"/api/v1/creator/textbook-series/{seriesId}/units/{unitId}/vocabulary", new
         {
-            title = "Wörter", orderIndex = 1, rewardPoints = 10,
+            title = "Wörter",
+            orderIndex = 1,
+            rewardPoints = 10,
             config = new
             {
-                direction = "front-to-back", sourceLang = "en", targetLang = "de",
+                direction = "front-to-back",
+                sourceLang = "en",
+                targetLang = "de",
                 items = new[] { "a", "b", "c", "d", "e", "f" }.Select(w => new { front = w + "x", back = w + "y" }),
             },
         }));
         (await father.PostAsJsonAsync($"/api/v1/supervisor/children/{childId}/textbooks", new
         {
-            title = TestApi.UniqueName("Buch"), subjectName = (string?)null, subjectId, grade = (int?)null, publisher = (string?)null,
-            isbn = (string?)null, currentChapter = (string?)null, seriesId, currentUnitId = unitId,
+            title = TestApi.UniqueName("Buch"),
+            subjectName = (string?)null,
+            subjectId,
+            grade = (int?)null,
+            publisher = (string?)null,
+            isbn = (string?)null,
+            currentChapter = (string?)null,
+            seriesId,
+            currentUnitId = unitId,
         })).EnsureSuccessStatusCode();
         return (father, childId, subjectId, exerciseId, otherSubject, unitId);
     }
@@ -69,8 +80,14 @@ public class TargetStatusTests(PuglingWebAppFactory factory) : IClassFixture<Pug
             var items = db.ExerciseItems.Where(i => i.ExerciseId == exerciseId).OrderBy(i => i.OrderIndex).ToList();
             var mastery = new[] { 100, 20, 0, 100, 100, 100 };
             for (var n = 0; n < items.Count; n++)
-                db.ItemProgress.Add(new ItemProgress { ChildId = childId, ItemId = items[n].Id, ExerciseId = exerciseId,
-                    VocabularyId = items[n].VocabularyId, MasteryPercent = mastery[n] });
+                db.ItemProgress.Add(new ItemProgress
+                {
+                    ChildId = childId,
+                    ItemId = items[n].Id,
+                    ExerciseId = exerciseId,
+                    VocabularyId = items[n].VocabularyId,
+                    MasteryPercent = mastery[n]
+                });
             await db.SaveChangesAsync();
         }
 

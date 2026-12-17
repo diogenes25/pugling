@@ -82,7 +82,10 @@ public class ClassAssignmentsController(PuglingDbContext db, AssignmentService a
             return this.ProblemWithCode(ApiErrors.AssignmentExists, "The class already has an assignment for this unit.");
         var assignment = new TeacherAssignment
         {
-            ClassId = classId, SeriesUnitId = unit.Id, SubjectId = subjectId, DueDate = dto.DueDate,
+            ClassId = classId,
+            SeriesUnitId = unit.Id,
+            SubjectId = subjectId,
+            DueDate = dto.DueDate,
             CreatedAt = time.GetUtcNow().UtcDateTime,
         };
         db.TeacherAssignments.Add(assignment);

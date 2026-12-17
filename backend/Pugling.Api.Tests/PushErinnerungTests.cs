@@ -94,7 +94,11 @@ public class PushErinnerungTests(PushWebAppFactory factory) : IClassFixture<Push
         if (openTask)
             db.DailyPlans.Add(new DailyPlan
             {
-                ChildId = childId, Day = day, Mode = child.PlannerMode, NewWordsBudget = 2, CreatedAt = At(day, 6).UtcDateTime,
+                ChildId = childId,
+                Day = day,
+                Mode = child.PlannerMode,
+                NewWordsBudget = 2,
+                CreatedAt = At(day, 6).UtcDateTime,
                 Tasks = [new DailyTask { PlanPositionId = positionId, ExerciseId = exerciseId, ExerciseTitle = "Aufgabe", Order = 1, Reason = "Test" }],
             });
         db.SaveChanges();
@@ -322,7 +326,9 @@ public class WebPushCryptoTests
         var pub = B(publicKey);
         return ECDiffieHellman.Create(new ECParameters
         {
-            Curve = ECCurve.NamedCurves.nistP256, D = B(d), Q = new ECPoint { X = pub[1..33], Y = pub[33..65] },
+            Curve = ECCurve.NamedCurves.nistP256,
+            D = B(d),
+            Q = new ECPoint { X = pub[1..33], Y = pub[33..65] },
         });
     }
 

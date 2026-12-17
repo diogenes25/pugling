@@ -74,9 +74,19 @@ public class AssignmentService(PuglingDbContext db, LearningDay learningDay, Tim
                 // Point-free and without duty: no goal reward, no new-content points, no penalty, no cadence (decisions 6, 9).
                 var position = new PlanPosition
                 {
-                    StudyPlanId = plan.Id, ExerciseId = exercise.Id, Order = order++, CreatedAt = now, DutySince = learningDay.DayOf(now),
-                    Cadence = GoalCadence.None, PointsGoalMet = 0, NewContentPoints = 0, ComboBonusPoints = 0, SpeedBonusPoints = 0,
-                    PenaltyCoins = 0, UseLeitner = exercise.DefaultUseLeitner, RequireTypedTest = exercise.DefaultRequireTypedTest,
+                    StudyPlanId = plan.Id,
+                    ExerciseId = exercise.Id,
+                    Order = order++,
+                    CreatedAt = now,
+                    DutySince = learningDay.DayOf(now),
+                    Cadence = GoalCadence.None,
+                    PointsGoalMet = 0,
+                    NewContentPoints = 0,
+                    ComboBonusPoints = 0,
+                    SpeedBonusPoints = 0,
+                    PenaltyCoins = 0,
+                    UseLeitner = exercise.DefaultUseLeitner,
+                    RequireTypedTest = exercise.DefaultRequireTypedTest,
                 };
                 db.AssignmentPositions.Add(new AssignmentPosition { AssignmentId = assignment.Id, ChildId = childId, PlanPosition = position });
                 made++;
@@ -150,8 +160,14 @@ public class AssignmentService(PuglingDbContext db, LearningDay learningDay, Tim
         var rows = await db.AssignmentPositions.AsNoTracking().Where(p => p.ChildId == childId)
             .Select(p => new
             {
-                p.AssignmentId, p.PlanPositionId, PlanId = p.PlanPosition!.StudyPlanId, Title = p.PlanPosition.Exercise!.Title,
-                Class = p.Assignment!.Class!.Name, Subject = p.Assignment.Subject!.Name, Unit = p.Assignment.SeriesUnit!.Label, p.Assignment.DueDate,
+                p.AssignmentId,
+                p.PlanPositionId,
+                PlanId = p.PlanPosition!.StudyPlanId,
+                Title = p.PlanPosition.Exercise!.Title,
+                Class = p.Assignment!.Class!.Name,
+                Subject = p.Assignment.Subject!.Name,
+                Unit = p.Assignment.SeriesUnit!.Label,
+                p.Assignment.DueDate,
             }).ToListAsync(ct);
         var ids = rows.Select(r => r.PlanPositionId).ToList();
         var passed = (await db.TestAttempts.AsNoTracking()

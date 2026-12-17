@@ -104,8 +104,13 @@ public class KindQueueTests : IClassFixture<PuglingWebAppFactory>
     private void SeedBonus(Child c, int positionId, PlannerMode mode = PlannerMode.Enforced, int? dutyPosition = null) =>
         Write(db => db.DailyPlans.Add(new DailyPlan
         {
-            ChildId = c.Id, Day = Today, Mode = mode, CreatedAt = DateTime.UtcNow,
-            BonusPositionId = positionId, BonusExerciseTitle = "Bonus-Übung", BonusReason = "Grund des Planers.",
+            ChildId = c.Id,
+            Day = Today,
+            Mode = mode,
+            CreatedAt = DateTime.UtcNow,
+            BonusPositionId = positionId,
+            BonusExerciseTitle = "Bonus-Übung",
+            BonusReason = "Grund des Planers.",
             Tasks = dutyPosition is { } d
                 ? [new DailyTask { PlanPositionId = d, ExerciseId = c.ExerciseId, ExerciseTitle = "Pflicht", Order = 1, Reason = "Pflicht" }]
                 : [],

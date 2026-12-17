@@ -74,7 +74,11 @@ public class LernzeitTests(PuglingWebAppFactory factory) : IClassFixture<Pugling
                 db.ReviewEvents.Add(new ReviewEvent { PracticeSession = answered, WasCorrect = true, At = At(start, seconds) });
             db.PracticeSessions.Add(new PracticeSession
             {
-                StudyPlanId = planId, PlanPositionId = positionId, Day = day, StartedAt = start.AddHours(1), ActiveSeconds = 500,
+                StudyPlanId = planId,
+                PlanPositionId = positionId,
+                Day = day,
+                StartedAt = start.AddHours(1),
+                ActiveSeconds = 500,
             });
         });
 

@@ -77,8 +77,14 @@ public static class IcsTimetableParser
         if (parts.GetValueOrDefault("FREQ") != "WEEKLY" || !parts.TryGetValue("BYDAY", out var byDay)) return [startDay];
         var days = byDay.Split(',').Select(d => d.Trim() switch
         {
-            "MO" => DayOfWeek.Monday, "TU" => DayOfWeek.Tuesday, "WE" => DayOfWeek.Wednesday, "TH" => DayOfWeek.Thursday,
-            "FR" => DayOfWeek.Friday, "SA" => DayOfWeek.Saturday, "SU" => DayOfWeek.Sunday, _ => (DayOfWeek?)null,
+            "MO" => DayOfWeek.Monday,
+            "TU" => DayOfWeek.Tuesday,
+            "WE" => DayOfWeek.Wednesday,
+            "TH" => DayOfWeek.Thursday,
+            "FR" => DayOfWeek.Friday,
+            "SA" => DayOfWeek.Saturday,
+            "SU" => DayOfWeek.Sunday,
+            _ => (DayOfWeek?)null,
         }).OfType<DayOfWeek>().Distinct().ToList();
         return days.Count == 0 ? [startDay] : days;
     }

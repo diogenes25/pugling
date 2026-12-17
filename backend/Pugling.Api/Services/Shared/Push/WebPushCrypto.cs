@@ -100,7 +100,9 @@ public static class WebPushCrypto
         var claims = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(
             System.Text.Json.JsonSerializer.Serialize(new
             {
-                aud = endpoint.GetLeftPart(UriPartial.Authority), exp = now.AddHours(12).ToUnixTimeSeconds(), sub = subject,
+                aud = endpoint.GetLeftPart(UriPartial.Authority),
+                exp = now.AddHours(12).ToUnixTimeSeconds(),
+                sub = subject,
             })));
         var signingInput = $"{header}.{claims}";
         // IEEE P1363 = the raw r||s a JWT wants (not DER).

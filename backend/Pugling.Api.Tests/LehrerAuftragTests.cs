@@ -25,7 +25,9 @@ public class LehrerAuftragTests(PuglingWebAppFactory factory) : IClassFixture<Pu
         for (var i = 1; i <= 4; i++)
             await father.PostAsJsonAsync($"/api/v1/creator/textbook-series/{seriesId}/units/{unitId}/arithmetic", new
             {
-                title = $"Rechnen {i}", orderIndex = i, rewardPoints = 10,
+                title = $"Rechnen {i}",
+                orderIndex = i,
+                rewardPoints = 10,
                 config = new { problems = new[] { new { prompt = $"{i} + 1", answer = i + 1, tolerance = 0 } } },
             });
         if (withPlan)
@@ -52,8 +54,17 @@ public class LehrerAuftragTests(PuglingWebAppFactory factory) : IClassFixture<Pu
         var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
         db.TestAttempts.Add(new TestAttempt
         {
-            StudyPlanId = planId, PlanPositionId = positionId, Day = DateOnly.FromDateTime(at), StageValue = 4, Graded = true,
-            StartedAt = at, CompletedAt = at, TotalItems = 1, CorrectItems = 1, ScorePercent = 100, Passed = true,
+            StudyPlanId = planId,
+            PlanPositionId = positionId,
+            Day = DateOnly.FromDateTime(at),
+            StageValue = 4,
+            Graded = true,
+            StartedAt = at,
+            CompletedAt = at,
+            TotalItems = 1,
+            CorrectItems = 1,
+            ScorePercent = 100,
+            Passed = true,
         });
         await db.SaveChangesAsync();
     }

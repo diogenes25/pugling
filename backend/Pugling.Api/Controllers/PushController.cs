@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Pugling.Api.Auth;
@@ -7,7 +8,6 @@ using Pugling.Api.Data;
 using Pugling.Api.Errors;
 using Pugling.Api.Models;
 using Pugling.Api.Services.Shared.Push;
-using Microsoft.AspNetCore.WebUtilities;
 
 namespace Pugling.Api.Controllers;
 

@@ -48,14 +48,23 @@ public class HomeworkStoffTests(PuglingWebAppFactory factory) : IClassFixture<Pu
             rewardPoints = 10,
             config = new
             {
-                direction = "front-to-back", sourceLang = "en", targetLang = "de",
+                direction = "front-to-back",
+                sourceLang = "en",
+                targetLang = "de",
                 items = new[] { "a", "b", "c", "d", "e", "f" }.Select(w => new { front = w + "x", back = w + "y" }),
             },
         })).EnsureSuccessStatusCode();
         (await father.PostAsJsonAsync($"/api/v1/supervisor/children/{childId}/textbooks", new
         {
-            title = TestApi.UniqueName("Buch"), subjectName = (string?)null, subjectId, grade = (int?)null, publisher = (string?)null,
-            isbn = (string?)null, currentChapter = (string?)null, seriesId, currentUnitId = unitId,
+            title = TestApi.UniqueName("Buch"),
+            subjectName = (string?)null,
+            subjectId,
+            grade = (int?)null,
+            publisher = (string?)null,
+            isbn = (string?)null,
+            currentChapter = (string?)null,
+            seriesId,
+            currentUnitId = unitId,
         })).EnsureSuccessStatusCode();
         return new Setup(father, childId, subjectId, seriesId, unitId);
     }
@@ -122,8 +131,15 @@ public class HomeworkStoffTests(PuglingWebAppFactory factory) : IClassFixture<Pu
         var (latinSeries, latinUnit) = await TestApi.CreateSeriesAndUnitAsync(s.Father, otherSubject, "Unit 1");
         (await s.Father.PostAsJsonAsync($"/api/v1/supervisor/children/{s.ChildId}/textbooks", new
         {
-            title = TestApi.UniqueName("Buch"), subjectName = (string?)null, subjectId = otherSubject, grade = (int?)null, publisher = (string?)null,
-            isbn = (string?)null, currentChapter = (string?)null, seriesId = latinSeries, currentUnitId = latinUnit,
+            title = TestApi.UniqueName("Buch"),
+            subjectName = (string?)null,
+            subjectId = otherSubject,
+            grade = (int?)null,
+            publisher = (string?)null,
+            isbn = (string?)null,
+            currentChapter = (string?)null,
+            seriesId = latinSeries,
+            currentUnitId = latinUnit,
         })).EnsureSuccessStatusCode();
         Assert.False((await s.Father.PutAsJsonAsync(url, new { seriesUnitId = latinUnit })).IsSuccessStatusCode);
 
@@ -145,7 +161,12 @@ public class HomeworkStoffTests(PuglingWebAppFactory factory) : IClassFixture<Pu
         var s = await SetupAsync();
         (await s.Father.PostAsJsonAsync($"/api/v1/creator/textbook-series/{s.SeriesId}/units", new
         {
-            label = "Unit 3 – Revision", grade = (int?)null, orderIndex = 2, topics = (string?)null, grammar = (string?)null, vocabularyNotes = (string?)null,
+            label = "Unit 3 – Revision",
+            grade = (int?)null,
+            orderIndex = 2,
+            topics = (string?)null,
+            grammar = (string?)null,
+            vocabularyNotes = (string?)null,
         })).EnsureSuccessStatusCode();
         var created = await JsonAsync(await SetAsync(s, "Kapitel 3, Vokabeln 1 bis 5"));
         Assert.Equal(JsonValueKind.Null, created.GetProperty("stoffSuggestion").ValueKind);

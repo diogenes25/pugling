@@ -31,8 +31,13 @@ public class CardService(PuglingDbContext db, TimeProvider time)
         if (word is null) return;
         db.CollectedCards.Add(new CollectedCard
         {
-            ChildId = childId, VocabularyId = vocabularyId, Word = word.Word, Translation = word.Translation,
-            CollectedAt = time.GetUtcNow().UtcDateTime, Rarity = RarityOf(mistakes), Mistakes = mistakes,
+            ChildId = childId,
+            VocabularyId = vocabularyId,
+            Word = word.Word,
+            Translation = word.Translation,
+            CollectedAt = time.GetUtcNow().UtcDateTime,
+            Rarity = RarityOf(mistakes),
+            Mistakes = mistakes,
         });
     }
 
