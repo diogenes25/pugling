@@ -515,7 +515,7 @@ export const en = {
       back: "Back to trophies",
       rarity: { Common: "common", Rare: "rare", Epic: "epic" },
       shiny: "shiny",
-      setComplete: "Page complete! 🎉",
+      setComplete: "Page complete!",
       bonusClaim: "Claim {{coins}} coins",
       bonusClaimed: "Bonus claimed",
       bonusDone: "{{coins}} coins credited for the complete page.",

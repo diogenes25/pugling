@@ -31,9 +31,17 @@ export function SohnAlbum() {
   // Seiten, deren Bonus in dieser Sitzung geholt wurde: sofort „geholt“, ohne das Album neu zu laden.
   const [geholt, setGeholt] = useState<ReadonlySet<number>>(new Set());
 
-  async function bonusHolen(unitId: number, coins: number) {
-    const res = await action.runFor(() => api.claimCardSetBonus(childId, unitId), t("album.bonusDone", { coins }));
-    if (res) { setGeholt((s) => new Set(s).add(unitId)); refreshWallet(); }
+  async function bonusHolen(unitId: number) {
+    const res = await action.runFor(() => api.claimCardSetBonus(childId, unitId));
+    if (!res) {
+      // Auf einem anderen Gerät schon geholt (oder die Seite hat sich geändert): den wahren Stand holen, damit der Knopf nicht
+      // bei jedem Klick wieder in dieselbe Absage führt.
+      album.reload();
+      return;
+    }
+    action.succeed(t("album.bonusDone", { coins: res.coins }));
+    setGeholt((s) => new Set(s).add(unitId));
+    refreshWallet();
   }
 
   return (
@@ -57,9 +65,9 @@ export function SohnAlbum() {
                 ? <p className="sub"><span className="pill lime">{t("album.bonusClaimed")}</span></p>
                 : (
                   <div className="row" style={{ gap: 8, margin: "8px 0 0" }}>
-                    <b>{t("album.setComplete")}</b>
+                    <span aria-hidden="true">🎉 </span><b>{t("album.setComplete")}</b>
                     <button type="button" className="btn gold" style={{ marginLeft: "auto" }}
-                      disabled={action.busy || ansicht} onClick={() => bonusHolen(u.unitId, u.bonusCoins)}>
+                      disabled={action.busy || ansicht} onClick={() => bonusHolen(u.unitId)}>
                       {t("album.bonusClaim", { coins: u.bonusCoins })}
                     </button>
                     <AnsichtGesperrt />

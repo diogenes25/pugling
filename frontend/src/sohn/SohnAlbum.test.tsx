@@ -2,6 +2,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { SohnAlbum } from "./SohnAlbum";
+import { AnsichtAlsKindProvider } from "./AnsichtAlsKind";
+import { ApiError } from "../lib/api";
 
 vi.mock("../lib/auth", () => ({ useAuth: () => ({ signOut: () => {} }) }));
 const refreshWallet = vi.fn();
@@ -43,6 +45,26 @@ describe("SohnAlbum (B-1157)", () => {
     expect(await screen.findByText("Bonus geholt")).toBeTruthy();
     expect(claim).toHaveBeenCalledWith(7, 3);
     expect(refreshWallet).toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: /Münzen holen/ })).toBeNull();
+  });
+
+  it("sperrt den Knopf in der Ansicht als Kind – der Vater bucht keine Münzen am Kindergerät", async () => {
+    cardAlbum.mockResolvedValue({
+      collected: 5,
+      units: [{ unitId: 3, label: "Unité 1", collected: 5, total: 5, complete: true, bonusCoins: 25, bonusClaimed: false, cards: [] }],
+    });
+    render(<MemoryRouter><AnsichtAlsKindProvider value={true}><SohnAlbum /></AnsichtAlsKindProvider></MemoryRouter>);
+    expect((await screen.findByRole("button", { name: "25 Münzen holen" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("lädt das Album neu, wenn der Bonus schon geholt war, statt den Knopf stehen zu lassen", async () => {
+    const offen = { collected: 5, units: [{ unitId: 3, label: "Unité 1", collected: 5, total: 5, complete: true, bonusCoins: 25, bonusClaimed: false, cards: [] }] };
+    cardAlbum.mockReset();
+    cardAlbum.mockResolvedValueOnce(offen).mockResolvedValue({ ...offen, units: [{ ...offen.units[0], bonusClaimed: true }] });
+    claim.mockRejectedValue(new ApiError(409, "Set bonus already claimed.", undefined, "card_set_claimed"));
+    renderAlbum();
+    fireEvent.click(await screen.findByRole("button", { name: "25 Münzen holen" }));
+    expect(await screen.findByText("Bonus geholt")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Münzen holen/ })).toBeNull();
   });
 
