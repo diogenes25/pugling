@@ -17899,6 +17899,68 @@
         }
       }
     },
+    "/api/v1/student/children/{childId}/offline/pack": {
+      "get": {
+        "tags": [
+          "Student \u2013 Offline Pack"
+        ],
+        "summary": "Builds a pack valid for 72 hours: every vocabulary position of an active plan with at least five words, each word\nwith its sealed reference, the learnt word, its meaning and the spellings the device may accept. A deliberate\nexception to the solution-field gate: a device that plays offline must hold the answers, so the pack is never given\nto the supervisor\u0027s view as the child, and the sync grades every answer again. \u0060403\u0060 for anyone but the child itself.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfflinePackResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/student/study-plans/{planId}/overview": {
       "get": {
         "tags": [
@@ -57555,6 +57617,130 @@
         },
         "description": "Evaluated objective incl. key results and roll-up."
       },
+      "OfflinePackPosition": {
+        "required": [
+          "exerciseTitle",
+          "planPositionId",
+          "planTitle",
+          "words"
+        ],
+        "type": "object",
+        "properties": {
+          "planPositionId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "planTitle": {
+            "type": "string"
+          },
+          "subjectName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "exerciseTitle": {
+            "type": "string"
+          },
+          "words": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OfflinePackWord"
+            }
+          }
+        },
+        "description": "A vocabulary position with its words. PlanPositionId is the id the online game uses."
+      },
+      "OfflinePackResponse": {
+        "required": [
+          "issuedAt",
+          "packId",
+          "positions",
+          "validUntil",
+          "validitySeconds"
+        ],
+        "type": "object",
+        "properties": {
+          "packId": {
+            "type": "string"
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "validitySeconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "positions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OfflinePackPosition"
+            }
+          }
+        },
+        "description": "The offline pack of a child. PackId is a sealed token (child, issue time, nonce) the device sends\nback with its answers; the server reads it, the device must not. The pack is valid until ValidUntil\n(72 hours after IssuedAt): answers given inside that window are accepted at sync time, at any later time."
+      },
+      "OfflinePackWord": {
+        "required": [
+          "accepted",
+          "foreign",
+          "translation",
+          "value",
+          "wordRef"
+        ],
+        "type": "object",
+        "properties": {
+          "wordRef": {
+            "type": "string"
+          },
+          "foreign": {
+            "type": "string"
+          },
+          "translation": {
+            "type": "string"
+          },
+          "accepted": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "value": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "speechLang": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "articleOptionalIn": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "One word of a pack. WordRef is a sealed reference bound to the child and the pack: the sync accepts\nonly references of the pack it names, so a device cannot report an answer for a word it was not given.\nForeign is the learnt word (what a writing round asks for), Translation its meaning\nin German; Accepted are the spellings the device may accept at once (the server grades again at\nsync with the same rule as online). Value is the tower value (3 new/weak, 2, 1) at issue time;\nArticleOptionalIn is the language code in which a leading article may be dropped, or \u0060null\u0060."
+      },
       "OpenFeedbackExercise": {
         "required": [
           "exerciseId",
@@ -68833,6 +69019,9 @@
     },
     {
       "name": "Student \u2013 Objectives"
+    },
+    {
+      "name": "Student \u2013 Offline Pack"
     },
     {
       "name": "Student \u2013 Placement Test"

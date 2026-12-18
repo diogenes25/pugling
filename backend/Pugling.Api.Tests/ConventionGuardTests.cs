@@ -573,6 +573,9 @@ public class ConventionGuardTests
         ["RemarksController.GetOne"] = "RemarkDto.Answer is a dev note's reply, and MaySeeAnswers blanks it for a student.",
         ["RemarksController.List"] = "RemarkDto.Answer is a dev note's reply, and MaySeeAnswers blanks it for a student.",
         ["RemarksController.Update"] = "RemarkDto.Answer is a dev note's reply, and MaySeeAnswers blanks it for a student.",
+        ["OfflinePackController.Pack"] =
+            "B-6101: a device that plays offline must hold the answers (B-5210 decision 1); the pack is the child's own "
+            + "(403 for anyone else), valid 72 h, and the sync grades every answer again.",
         ["ChildVocabularyProgressController.ByWord"] =
             "WordMasteryResponse.Translation is the child's own progress; the query reads ItemProgress filtered "
             + "by ChildId, so a row exists only for a word the child has already answered.",

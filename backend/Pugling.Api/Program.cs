@@ -215,6 +215,7 @@ builder.Services.AddScoped<ChildQueueService>();
 builder.Services.Configure<TowerGameOptions>(builder.Configuration.GetSection(TowerGameOptions.SectionName));
 builder.Services.Configure<HomeworkOptions>(builder.Configuration.GetSection(HomeworkOptions.SectionName));
 builder.Services.AddScoped<TowerGameService>();
+builder.Services.AddScoped<OfflinePackService>();
 // Data Protection encrypts the tower game's item references (B-851) and the children's school passwords (B-654). The key
 // ring lives next to the database (or at DataProtection:KeysPath) so that a backup of the database folder carries it: without
 // it a stored school password is unreadable. Deliberately not the user profile - a service account or a moved instance
