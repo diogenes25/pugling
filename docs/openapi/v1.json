@@ -17961,6 +17961,108 @@
         }
       }
     },
+    "/api/v1/student/children/{childId}/offline/sync": {
+      "post": {
+        "tags": [
+          "Student \u2013 Offline Pack"
+        ],
+        "summary": "Reports what the device played from a pack (B-6102): levels and written answers, each with an id the device made up.\nThe server grades again with the rule of the online game and books like online (learning state, coins under the daily\ncap, trophies, gems); the same id twice books nothing twice. A rejected report books nothing and says why in the result.\n\u0060409 offline_pack_unreadable\u0060 when the pack id cannot be read, \u0060400 validation_error\u0060 over the limits,\n\u0060403\u0060 for anyone but the child itself.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OfflineSyncRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OfflineSyncRequest"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/OfflineSyncRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfflineSyncResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/student/study-plans/{planId}/overview": {
       "get": {
         "tags": [
@@ -57617,6 +57719,69 @@
         },
         "description": "Evaluated objective incl. key results and roll-up."
       },
+      "OfflineAssignReport": {
+        "required": [
+          "at",
+          "tokenWordRef",
+          "towerWordRef"
+        ],
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "towerWordRef": {
+            "type": "string"
+          },
+          "tokenWordRef": {
+            "type": "string"
+          }
+        },
+        "description": "One assignment of a level: the pack references of the tower\u0027s word and of the dropped token\u0027s word."
+      },
+      "OfflineLevelReport": {
+        "required": [
+          "assignments",
+          "levelId",
+          "planPositionId",
+          "startedAt",
+          "wave"
+        ],
+        "type": "object",
+        "properties": {
+          "levelId": {
+            "type": "string"
+          },
+          "planPositionId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "wave": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "assignments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OfflineAssignReport"
+            }
+          }
+        },
+        "description": "A level played offline. Wave is the wave reached (counted only as far as the play time covers it);\nthe server decides by its own count of correct assignments whether the level was won and what it pays."
+      },
       "OfflinePackPosition": {
         "required": [
           "exerciseTitle",
@@ -57740,6 +57905,129 @@
           }
         },
         "description": "One word of a pack. WordRef is a sealed reference bound to the child and the pack: the sync accepts\nonly references of the pack it names, so a device cannot report an answer for a word it was not given.\nForeign is the learnt word (what a writing round asks for), Translation its meaning\nin German; Accepted are the spellings the device may accept at once (the server grades again at\nsync with the same rule as online). Value is the tower value (3 new/weak, 2, 1) at issue time;\nArticleOptionalIn is the language code in which a leading article may be dropped, or \u0060null\u0060."
+      },
+      "OfflineSyncItemResult": {
+        "required": [
+          "clientId",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/OfflineSyncStatus"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "level": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TowerRunEndResult"
+              }
+            ]
+          },
+          "correct": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          }
+        },
+        "description": "The outcome for one report. Reason is a stable code for a rejection: \u0060validation_error\u0060,\n\u0060no_answers\u0060, \u0060outside_pack_window\u0060, \u0060unknown_position\u0060, \u0060position_not_playable\u0060 (plan inactive or not running on the\nday played), \u0060too_few_words\u0060, \u0060unknown_word\u0060, \u0060time_limit_reached\u0060 (the day\u0027s minutes, grace included, are used up) or the\ncode of a collided payout such as \u0060concurrency_conflict\u0060 - the device sends that one again. A level id and a written-answer id share\none namespace per child: the same id for both kinds answers the second as \u0060Duplicate\u0060.\nLevel is the end result of an applied level, Correct the grade of an applied written answer."
+      },
+      "OfflineSyncRequest": {
+        "required": [
+          "packId"
+        ],
+        "type": "object",
+        "properties": {
+          "packId": {
+            "type": "string"
+          },
+          "levels": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/OfflineLevelReport"
+            }
+          },
+          "writings": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/OfflineWritingReport"
+            }
+          }
+        },
+        "description": "What a device reports after playing from a pack (B-6102): whole levels and written answers, each with an id the device\nmade up. Sending the same id again books nothing again. At most 50 levels, 500 assignments per level and 500 written answers."
+      },
+      "OfflineSyncResponse": {
+        "required": [
+          "results"
+        ],
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OfflineSyncItemResult"
+            }
+          }
+        },
+        "description": "The outcome of a sync, one entry per reported level and written answer, in the order sent."
+      },
+      "OfflineSyncStatus": {
+        "enum": [
+          "Applied",
+          "Duplicate",
+          "Rejected"
+        ],
+        "type": "string",
+        "description": "What the sync did with one report.\n\nAllowed values: Applied, Duplicate, Rejected."
+      },
+      "OfflineWritingReport": {
+        "required": [
+          "answerId",
+          "at",
+          "ease",
+          "wordRef"
+        ],
+        "type": "object",
+        "properties": {
+          "answerId": {
+            "type": "string"
+          },
+          "wordRef": {
+            "type": "string"
+          },
+          "given": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ease": {
+            "$ref": "#/components/schemas/TowerUpgradeEase"
+          }
+        },
+        "description": "A written answer to the word WordRef, with the help chosen before it."
       },
       "OpenFeedbackExercise": {
         "required": [
@@ -60147,6 +60435,7 @@
               "not_author",
               "not_found",
               "not_owner",
+              "offline_pack_unreadable",
               "placement_unavailable",
               "plan_has_data",
               "plan_inactive",

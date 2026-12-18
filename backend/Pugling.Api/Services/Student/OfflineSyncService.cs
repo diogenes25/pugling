@@ -61,7 +61,7 @@ public class OfflineSyncService(PuglingDbContext db, OfflinePackService packs, T
     }
 
     private bool InWindow(OfflinePackService.OpenedPack pack, DateTime at) =>
-        at >= pack.IssuedAt && at <= pack.ValidUntil && at <= time.GetUtcNow().UtcDateTime + ClockSkew;
+        at.ToUniversalTime() >= pack.IssuedAt && at.ToUniversalTime() <= pack.ValidUntil && at.ToUniversalTime() <= time.GetUtcNow().UtcDateTime + ClockSkew;
 
     private static OfflineSyncItemResult Rejected(string id, string reason) => new(id, OfflineSyncStatus.Rejected, reason);
 
@@ -79,10 +79,16 @@ public class OfflineSyncService(PuglingDbContext db, OfflinePackService packs, T
         if (!InWindow(pack, report.StartedAt) || assignments.Any(a => !InWindow(pack, a.At)))
             return Rejected(id, "outside_pack_window");
 
-        var exerciseId = await db.PlanPositions.AsNoTracking()
+        // The position must be playable on the day the level was played, like at an online start: an active plan that runs then.
+        var startedDay = learningDay.DayOf(report.StartedAt);
+        var position = await db.PlanPositions.AsNoTracking()
             .Where(p => p.Id == report.PlanPositionId && p.StudyPlan!.ChildId == childId)
-            .Select(p => (int?)p.ExerciseId).FirstOrDefaultAsync(ct);
-        if (exerciseId is null) return Rejected(id, "unknown_position");
+            .Select(p => new { p.ExerciseId, p.StudyPlan!.Active, p.StudyPlan.StartDate, p.StudyPlan.EndDate })
+            .FirstOrDefaultAsync(ct);
+        if (position is null) return Rejected(id, "unknown_position");
+        if (!position.Active || position.StartDate > startedDay || (position.EndDate is { } planEnd && startedDay > planEnd))
+            return Rejected(id, "position_not_playable");
+        var exerciseId = (int?)position.ExerciseId;
         var words = await WordsOfExerciseAsync(exerciseId.Value, ct);
         if (words.Count < TowerGameService.MinWords) return Rejected(id, "too_few_words");
         var byItem = words.ToDictionary(w => w.ItemId);
@@ -101,8 +107,13 @@ public class OfflineSyncService(PuglingDbContext db, OfflinePackService packs, T
         var boxes = await db.ItemProgress.AsNoTracking()
             .Where(p => p.ChildId == childId && byItem.Keys.Contains(p.ItemId)).ToDictionaryAsync(p => p.ItemId, p => p.Box, ct);
         var now = time.GetUtcNow().UtcDateTime;
-        var startedDay = learningDay.DayOf(report.StartedAt);
         var seconds = (int)Math.Clamp((graded[^1].At - report.StartedAt).TotalSeconds, 0, graded.Count * opts.MaxSecondsPerBeat);
+        // The minute limit of the day the level was played on holds offline too (online it is checked at the start): the
+        // time of a level is the device's claim, so what the day's runs already hold plus this level must fit limit + grace.
+        var limit = ((await db.Children.AsNoTracking().Where(c => c.Id == childId).Select(c => c.TowerGameMinutesPerDay)
+            .FirstAsync(ct)) ?? opts.MinutesPerDay) * 60 + opts.GraceMinutes * 60;
+        var used = await db.TowerGameRuns.Where(r => r.ChildId == childId && r.Day == startedDay).SumAsync(r => r.PlayedSeconds, ct);
+        if (used + seconds > limit) return Rejected(id, "time_limit_reached");
         var run = new TowerGameRun
         {
             ChildId = childId,

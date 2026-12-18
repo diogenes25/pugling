@@ -59,8 +59,11 @@ public enum OfflineSyncStatus
 }
 
 /// <summary>
-/// The outcome for one report. <paramref name="Reason"/> is a stable code for a rejection (<c>outside_pack_window</c>,
-/// <c>unknown_position</c>, <c>unknown_word</c>, <c>too_few_answers</c>, <c>concurrency_conflict</c> - try again).
+/// The outcome for one report. <paramref name="Reason"/> is a stable code for a rejection: <c>validation_error</c>,
+/// <c>no_answers</c>, <c>outside_pack_window</c>, <c>unknown_position</c>, <c>position_not_playable</c> (plan inactive or not running on the
+/// day played), <c>too_few_words</c>, <c>unknown_word</c>, <c>time_limit_reached</c> (the day's minutes, grace included, are used up) or the
+/// code of a collided payout such as <c>concurrency_conflict</c> - the device sends that one again. A level id and a written-answer id share
+/// one namespace per child: the same id for both kinds answers the second as <c>Duplicate</c>.
 /// <paramref name="Level"/> is the end result of an applied level, <paramref name="Correct"/> the grade of an applied written answer.
 /// </summary>
 public record OfflineSyncItemResult(string ClientId, OfflineSyncStatus Status, string? Reason = null,

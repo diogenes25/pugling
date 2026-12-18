@@ -198,4 +198,47 @@ public class OfflineSyncTests(PuglingWebAppFactory factory) : IClassFixture<Pugl
             [.. Enumerable.Range(0, OfflineSyncService.MaxLevels + 1).Select(i => new OfflineLevelReport($"l{i}", 1, DateTime.UtcNow, 1, []))]);
         Assert.Equal(HttpStatusCode.BadRequest, (await child.PostAsJsonAsync($"{Base}/sync", tooMany, Json)).StatusCode);
     }
+
+    [Fact]
+    public async Task Level_AufInaktiverPosition_UndBeiAufgebrauchterTageszeit_WirdAbgelehnt()
+    {
+        var (child, positionId, pack, position) = await PackAsync();
+
+        // The day's minutes are used up: a run of today already holds more than limit + grace.
+        int runId;
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            var run = new TowerGameRun
+            {
+                ChildId = 1,
+                Day = DateOnly.FromDateTime(DateTime.UtcNow),
+                StartedAt = DateTime.UtcNow,
+                LastBeatAt = DateTime.UtcNow,
+                EndedAt = DateTime.UtcNow,
+                PlayedSeconds = 24 * 3600
+            };
+            db.TowerGameRuns.Add(run);
+            await db.SaveChangesAsync();
+            runId = run.Id;
+        }
+        try
+        {
+            var tooLong = (await SyncOkAsync(child, new OfflineSyncRequest(pack.PackId, [PerfectLevel("lvl-time", position)]))).Results.Single();
+            // Red if the offline path skipped the minute limit: the claimed time was only clamped per answer.
+            Assert.Equal("time_limit_reached", tooLong.Reason);
+        }
+        finally
+        {
+            using var scope = factory.Services.CreateScope();
+            await scope.ServiceProvider.GetRequiredService<PuglingDbContext>().TowerGameRuns.Where(r => r.Id == runId).ExecuteDeleteAsync();
+        }
+
+        // The plan is switched off after the pack was issued: the position is no longer playable.
+        using (var scope = factory.Services.CreateScope())
+            await scope.ServiceProvider.GetRequiredService<PuglingDbContext>().StudyPlans
+                .Where(p => p.Positions.Any(x => x.Id == positionId)).ExecuteUpdateAsync(u => u.SetProperty(p => p.Active, false));
+        var inactive = (await SyncOkAsync(child, new OfflineSyncRequest(pack.PackId, [PerfectLevel("lvl-inactive", position)]))).Results.Single();
+        Assert.Equal("position_not_playable", inactive.Reason);
+    }
 }
