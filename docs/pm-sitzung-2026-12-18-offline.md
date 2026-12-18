@@ -15,7 +15,11 @@ Branch `claude/nachtlauf-2026-12-18-offline-f309ae`. Freigabe des Nutzers (Auton
 | B-6103 Spiel/Web-Cache | `idee`, unberührt (game/ und Web nicht angefasst) | |
 | B-7201, B-7202 | neu als `idee` | Freies Spiel im Paket; Client-Methoden, Impersonations-Test, Restrisiko |
 
-## Fünfer-Zähler: 2 von 5
+## Nachtrag nach dem Merge-Review (Advisor)
+
+Zähler 3 (Mindestzeit) und 4 (Run-Items an das Paket gebunden): Spielzeit eines Levels ≥ Antworten × 3 s (`MinSecondsPerAssignment`), damit das Tageslimit auch bei gleichen Zeitstempeln greift und so Trophäen/Gems eines Tages begrenzt; ein Level hat höchstens die 150 Wörter des Pakets. Rote Proben: Mindestzeit entfernt → 1 von 6 rot; Take(150) entfernt → 1 von 1 rot. Die Spielbarkeits-Prüfung bleibt eine Kopie von `TowerGameService.PlayableAsync` (Tagesparameter bräuchte eine Änderung dort; Kommentar im Code). Schema unberührt.
+
+## Fünfer-Zähler: 4 von 5 (2 aus dem Lauf, 2 aus dem Merge-Review)
 
 Reviewer `pugling-reviewer`: keine 🔴. 🟡 Zeitlimit offline nicht geprüft → behoben (Code + Test). 🟡 Position nicht auf Spielbarkeit am Spieltag geprüft → behoben (Code + Test). 🟡 Schreibantworten ohne Bindung an ein gelöstes Wort → als Restrisiko entschieden (B-6102 Entscheidung 5, B-7202), keine Code-Änderung. 🟢 Ablehnungsgründe in der DTO-Doku, gemeinsamer Id-Namensraum, UTC-Normalisierung → behoben, ohne Zählung. Vorhergesagt, ohne Zählung: `SchemaGuardTests` zwei Zeilen (`OfflineSyncRecord.ChildId`, `.TowerGameRunId`), `ProblemTextGuard` → deutscher Text in `GERMAN_PROBLEM_TEXT`.
 

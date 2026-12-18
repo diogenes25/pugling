@@ -241,4 +241,71 @@ public class OfflineSyncTests(PuglingWebAppFactory factory) : IClassFixture<Pugl
         var inactive = (await SyncOkAsync(child, new OfflineSyncRequest(pack.PackId, [PerfectLevel("lvl-inactive", position)]))).Results.Single();
         Assert.Equal("position_not_playable", inactive.Reason);
     }
+
+    [Fact]
+    public async Task Level_MitGleichenZeitstempeln_ZaehltTrotzdemMindestzeit_UndFuelltDasTageslimit()
+    {
+        var (child, positionId, pack, position) = await PackAsync();
+        var at = DateTime.UtcNow;
+        var level = new OfflineLevelReport("lvl-instant", positionId, at, 1,
+            [.. position.Words.Select(w => new OfflineAssignReport(at, w.WordRef, w.WordRef))]);
+
+        Assert.Equal(OfflineSyncStatus.Applied, (await SyncOkAsync(child, new OfflineSyncRequest(pack.PackId, [level]))).Results.Single().Status);
+
+        // Red if the time came only from the device's stamps: all equal, so 0 seconds and the limit never fills.
+        var played = Count(db => db.TowerGameRuns.Where(r => r.ChildId == 1 && r.PlanPositionId == positionId && r.PlayedSeconds
+            == Words.Length * OfflineSyncService.MinSecondsPerAssignment));
+        Assert.Equal(1, played);
+
+        // The day holds 1500 s (20 min + 5 min grace): with 1490 used, the 18 s of the next level no longer fit.
+        int runId;
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PuglingDbContext>();
+            var run = new TowerGameRun
+            {
+                ChildId = 1,
+                Day = DateOnly.FromDateTime(DateTime.UtcNow),
+                StartedAt = DateTime.UtcNow,
+                LastBeatAt = DateTime.UtcNow,
+                EndedAt = DateTime.UtcNow,
+                PlayedSeconds = 1490
+            };
+            db.TowerGameRuns.Add(run);
+            await db.SaveChangesAsync();
+            runId = run.Id;
+        }
+        try
+        {
+            var second = level with { LevelId = "lvl-instant-2" };
+            Assert.Equal("time_limit_reached", (await SyncOkAsync(child, new OfflineSyncRequest(pack.PackId, [second]))).Results.Single().Reason);
+        }
+        finally
+        {
+            using var scope = factory.Services.CreateScope();
+            await scope.ServiceProvider.GetRequiredService<PuglingDbContext>().TowerGameRuns.Where(r => r.Id == runId).ExecuteDeleteAsync();
+        }
+    }
+
+    [Fact]
+    public async Task Level_HatHoechstensSoVieleTuermeWieDasPaketWoerterTrug()
+    {
+        var father = await TestApi.AdultAsync(factory);
+        (string Front, string Back)[] many = [.. Enumerable.Range(1, 160).Select(i => ($"word{i:000}", $"Wort{i:000}"))];
+        var exerciseId = await TestApi.CreateLongVocabExerciseAsync(factory, father, "en", "de", many);
+        var positionId = TestApi.SeedLeitnerPosition(factory, exerciseId, stage: 1).Item2;
+        var child = await TestApi.ChildAsync(factory);
+        var pack = (await child.GetFromJsonAsync<OfflinePackResponse>($"{Base}/pack"))!;
+        var position = pack.Positions.Single(p => p.PlanPositionId == positionId);
+        Assert.Equal(150, position.Words.Count);
+
+        var at = DateTime.UtcNow;
+        var result = (await SyncOkAsync(child, new OfflineSyncRequest(pack.PackId,
+            [new OfflineLevelReport("lvl-big", positionId, at, 1,
+                [.. position.Words.Select(w => new OfflineAssignReport(at, w.WordRef, w.WordRef))])]))).Results.Single();
+
+        Assert.Equal(OfflineSyncStatus.Applied, result.Status);
+        // Red if the run froze all 160 words: more towers to solve than the pack ever handed out.
+        Assert.Equal(150, Count(db => db.TowerGameRunItems.Where(i => i.Run!.PlanPositionId == positionId)));
+    }
 }
