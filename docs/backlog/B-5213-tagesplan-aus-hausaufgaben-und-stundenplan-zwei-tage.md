@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/tagesplaner]
+tags: [typ/story, status/abgenommen, bereich/tagesplaner]
 aliases: [Plan folgt Hausaufgaben, Zwei-Tage-Plan]
-status: in-arbeit
+status: abgenommen
 prio: P1
 art: Wunsch
 groesse: L
@@ -126,3 +126,5 @@ Hausaufgabe → Warteschlange; Rollengang Vater/Sohn an der laufenden App vor `a
 
 Gebaut: `DailyTask.HomeworkId`, `PlannerCandidate.HomeworkId/HomeworkDueOn/Priority`, `DailyPlanner.HomeworksAsync`, Malus-Ausnahme, Queue-Dedupe. Tests: `PlanerHausaufgabeTests` (Regeln), `TagesplanerTests.Hausaufgabe_im_Fenster_geht_vor_die_Tagesuebung` (5 Fälle), `TagespflichtScharfTests.Hausaufgaben_Aufgabe_Kostet_Keinen_Eigenen_Malus`; `SchemaGuardTests`-FK-Zeile vorhergesagt nachgezogen (ohne Zählung). Offen: Anzeige „fällig am …" im Frontend (Begründungstext trägt es bereits), Schnitt 2, `Enforced` schaltet der Vater.
 - **2026-12-17** — Review (`pugling-reviewer`) ae92a066: vier 🟡, alle behoben (Zähler 4 von 5): (1) die Ansichten nannten für die Hausaufgaben-Aufgabe den Betrag des Kindes → `EnforcedDuty.HomeworkTasks`, Preis 0 (Test `Hausaufgaben_Aufgabe_Kostet_Keinen_Eigenen_Malus` prüft jetzt `TaskPenaltyCoinsOn`: 0 statt 3); (2) Löschen der Hausaufgabe nullte den Link und machte die Aufgabe nachträglich strafbar → `HomeworkService.DeleteAsync` streicht ihre Aufgaben (rote Probe: erwartet 1 Strafzeile, gemessen 2, `Geloeschte_Hausaufgabe_Macht_Ihre_Aufgabe_Nicht_Strafbar`); (3) nur eine Position mit Spielbarem trägt die Hausaufgabe (kalte wird von den Regeln verworfen); (4) Warm-up-Dedupe zusätzlich nach Übung. Offen laut Reviewer: eine eingereichte Hausaufgabe lässt ihre ungespielte Aufgabe als verpasst (Serie/Truhe) stehen, ohne Münzverlust – bewusst so, Pflichtposition bleibt Pflicht; für Schnitt 2 zu entscheiden.
+
+- **2026-12-18** — Freigabe des Nutzers (Autonomer Modus) 2026-12-18, Entscheidung nach Empfehlung des Agenten. Schnitt 2 steht mit [B-6200](B-6200-planer-zwei-tage-entwurf-und-ki-auftrag.md) (abgenommen): Entwurf für morgen (abgeleitet statt gespeichert, Abweichung von Entscheidung 3 „Entwurfskennzeichen“ begründet dort), KI-Auftrag abgeleitet, Anzeige im Vater-Web. Die zurückgestellte Frage der eingereichten Hausaufgabe ist in B-6200 Entscheidung 4 entschieden, die KI-Prüfung nach B-7101 ausgelagert. `Enforced` für die Kinder schaltet der Vater, nicht die Story. **abgenommen.**

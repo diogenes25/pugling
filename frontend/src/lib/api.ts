@@ -1126,9 +1126,9 @@ export const api = {
   clearMySavingsGoal: () => http<void>(`${V1}/student/me/savings-goal`, "DELETE"),
   myPraise: () => http<MyPraise[]>(`${V1}/student/me/praise`),
   markPraiseSeen: (ids: number[]) => http<void>(`${V1}/student/me/praise/seen`, "POST", { ids }),
-  // B-1692: die Abbuchungen seit der letzten Bestätigung; bestätigt wird bis zur neuesten gezeigten Id.
   // B-5206: war der letzte Pflichttag voll erfüllt? 204 → `undefined` (kein Pflichttag).
   myDayPraise: () => http<DayPraise | undefined>(`${V1}/student/me/day-praise`),
+  // B-1692: die Abbuchungen seit der letzten Bestätigung; bestätigt wird bis zur neuesten gezeigten Id.
   myPenaltyNotice: () => http<PenaltyNotice>(`${V1}/student/me/penalty-notice`),
   markPenaltyNoticeSeen: (upToEntryId: number) =>
     http<void>(`${V1}/student/me/penalty-notice/seen`, "POST", { upToEntryId }),

@@ -137,7 +137,7 @@ export function SohnHome() {
       <InterestIntroCard />
       <MeldungsHinweis childId={childId} />
       <AbbuchungsHinweis childId={childId} />
-        <TagesLob childId={childId} />
+      <TagesLob childId={childId} />
 
       <div className="row">
         <Mascot skin={skin} mood={mood} size={84} />

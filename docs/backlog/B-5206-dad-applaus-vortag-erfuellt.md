@@ -1,7 +1,7 @@
 ---
-tags: [typ/story, status/in-arbeit, bereich/belohnung, rolle/student]
+tags: [typ/story, status/abgenommen, bereich/belohnung, rolle/student]
 aliases: []
-status: in-arbeit
+status: abgenommen
 prio: P3
 art: Wunsch
 groesse: S
@@ -27,3 +27,5 @@ Gegenstück zur Abbuchungs-Karte ([B-773](B-773-dad-sequenz-vortag-verfehlt.md))
 
 - **2026-12-15** — angelegt in Spur g aus B-4200 Teil 2; Entscheidungen 1–3 nach Empfehlung, Freigabe des Nutzers (Autonomer Modus) 2026-12-17, Entscheidung nach Empfehlung des Agenten.
 - **2026-12-17** — Backend gebaut (Spur b): `GET student/me/day-praise` → `DayPraiseResponse(Day, AllMet)` oder 204; zustandslos (`DayPraiseService`), Client `GetMyDayPraiseAsync`. Gilt für den letzten Pflichttag mit mindestens einer nicht gestrichenen Aufgabe eines Enforced-Plans; „erfüllt“ = `DoneAt` oder `IsTaskMetAsync`. Fund beim Bau: ohne `Include(Exercise)` urteilt die Zielregel falsch (Test rot, dann behoben). Tests `Tageslob_Nennt_…` und `Tageslob_Ohne_Pflichttag_Ist_204_Und_Nur_Fuers_Kind`; Ratsche `FullRunTouchedActions` 411 → 412 (neue Route). Oberfläche (Klatschen, `localStorage`) offen: Kind-Web, Spur c.
+
+- **2026-12-18** — Freigabe des Nutzers (Autonomer Modus) 2026-12-18, Entscheidung nach Empfehlung des Agenten. Kind-Web gebaut: `sohn/TagesLob.tsx` (Clip `applause`, `localStorage`-Marke je Kind, einmal je Tag und Gerät, in der Ansicht als Kind keine Marke), eingehängt in `SohnHome`, i18n de/en, `api.myDayPraise`. 4 Tests; rote Probe: Marke nicht schreiben → 1 von 4 rot (erwartet 0). Review `frontend-reviewer`: kein 🔴/🟡, vier 🟢 (Einrückung, Kommentarreihenfolge) behoben ohne Zählung. Handy-Optik des Clips offen (Handy-Runde). **abgenommen.**
