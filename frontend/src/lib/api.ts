@@ -179,6 +179,8 @@ export class ApiError extends Error {
  * Grund ausgenommen ist, hält `ProblemTextGuardTests` (B-411).
  */
 const GERMAN_PROBLEM_TEXT: Record<string, string> = {
+  // B-6102: das Offline-Paket des Geräts ist nicht lesbar (neuer Schlüssel, fremdes Kind) – die Antworten bleiben auf dem Gerät.
+  offline_pack_unreadable: "Das Offline-Paket ist nicht mehr gültig. Bitte ein neues laden.",
   exercise_empty:
     "Diese Übung hat noch keine Inhalte.",
   // B-596: der Satz nennt nur die Sperre – den Ausweg („Trotzdem zuweisen“) bieten das Hinzufügen-Panel und der Assistent.

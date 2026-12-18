@@ -26,3 +26,45 @@ public record OfflinePackPosition(int PlanPositionId, string PlanTitle, string? 
 /// </summary>
 public record OfflinePackWord(string WordRef, string Foreign, string Translation, IReadOnlyList<string> Accepted, int Value,
     string? SpeechLang = null, string? ArticleOptionalIn = null);
+
+/// <summary>
+/// What a device reports after playing from a pack (B-6102): whole levels and written answers, each with an id the device
+/// made up. Sending the same id again books nothing again. At most 50 levels, 500 assignments per level and 500 written answers.
+/// </summary>
+public record OfflineSyncRequest(string PackId, IReadOnlyList<OfflineLevelReport>? Levels = null,
+    IReadOnlyList<OfflineWritingReport>? Writings = null);
+
+/// <summary>
+/// A level played offline. <paramref name="Wave"/> is the wave reached (counted only as far as the play time covers it);
+/// the server decides by its own count of correct assignments whether the level was won and what it pays.
+/// </summary>
+public record OfflineLevelReport(string LevelId, int PlanPositionId, DateTime StartedAt, int Wave,
+    IReadOnlyList<OfflineAssignReport> Assignments);
+
+/// <summary>One assignment of a level: the pack references of the tower's word and of the dropped token's word.</summary>
+public record OfflineAssignReport(DateTime At, string TowerWordRef, string TokenWordRef);
+
+/// <summary>A written answer to the word <paramref name="WordRef"/>, with the help chosen before it.</summary>
+public record OfflineWritingReport(string AnswerId, string WordRef, string? Given, DateTime At, TowerUpgradeEase Ease);
+
+/// <summary>What the sync did with one report.</summary>
+public enum OfflineSyncStatus
+{
+    /// <summary>Graded and booked.</summary>
+    Applied,
+    /// <summary>The id was reported before; nothing was booked again.</summary>
+    Duplicate,
+    /// <summary>Not accepted, see <see cref="OfflineSyncItemResult.Reason"/>; nothing of it was booked.</summary>
+    Rejected,
+}
+
+/// <summary>
+/// The outcome for one report. <paramref name="Reason"/> is a stable code for a rejection (<c>outside_pack_window</c>,
+/// <c>unknown_position</c>, <c>unknown_word</c>, <c>too_few_answers</c>, <c>concurrency_conflict</c> - try again).
+/// <paramref name="Level"/> is the end result of an applied level, <paramref name="Correct"/> the grade of an applied written answer.
+/// </summary>
+public record OfflineSyncItemResult(string ClientId, OfflineSyncStatus Status, string? Reason = null,
+    TowerRunEndResult? Level = null, bool? Correct = null);
+
+/// <summary>The outcome of a sync, one entry per reported level and written answer, in the order sent.</summary>
+public record OfflineSyncResponse(IReadOnlyList<OfflineSyncItemResult> Results);

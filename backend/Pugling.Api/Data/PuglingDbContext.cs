@@ -117,6 +117,7 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
     /// <summary>Grade level per (child, vocabulary subject), B-741.</summary>
     public DbSet<ChildSubjectLevel> ChildSubjectLevels => Set<ChildSubjectLevel>();
     public DbSet<TowerGameRun> TowerGameRuns => Set<TowerGameRun>();
+    public DbSet<OfflineSyncRecord> OfflineSyncRecords => Set<OfflineSyncRecord>();
     public DbSet<TowerGameRunItem> TowerGameRunItems => Set<TowerGameRunItem>();
     public DbSet<TowerTrophyReward> TowerTrophyRewards => Set<TowerTrophyReward>();
     public DbSet<TowerGameChest> TowerGameChests => Set<TowerGameChest>();
@@ -1153,6 +1154,14 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
         {
             e.HasIndex(r => new { r.ChildId, r.Trophies }).IsUnique();
             e.HasOne(r => r.Child).WithMany().HasForeignKey(r => r.ChildId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<OfflineSyncRecord>(e =>
+        {
+            e.HasIndex(r => new { r.ChildId, r.ClientId }).IsUnique();
+            e.Property(r => r.ClientId).HasMaxLength(64);
+            e.Property(r => r.PackNonce).HasMaxLength(64);
+            e.HasOne(r => r.Child).WithMany().HasForeignKey(r => r.ChildId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(r => r.TowerGameRun).WithMany().HasForeignKey(r => r.TowerGameRunId).OnDelete(DeleteBehavior.SetNull);
         });
         modelBuilder.Entity<TowerGameChest>(e =>
         {

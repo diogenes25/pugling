@@ -590,3 +590,33 @@ public class Praise
     /// <summary>When the child closed the overlay with "Thanks!"; <c>null</c> = unread. Set once, never overwritten.</summary>
     public DateTime? SeenAt { get; set; }
 }
+
+/// <summary>What an offline sync reports: a whole level, or one written answer.</summary>
+public enum OfflineSyncKind
+{
+    /// <summary>A level played from the pack; it becomes a closed <see cref="TowerGameRun"/>.</summary>
+    Level,
+    /// <summary>One written answer for a word of the pack.</summary>
+    Writing,
+}
+
+/// <summary>
+/// The idempotency record of the offline sync (B-6102): one row per level or written answer a device reported, keyed by
+/// the id the device made up. A second report with the same <see cref="ClientId"/> finds the row and books nothing;
+/// the unique index (child, client id) also stops two parallel syncs from booking the same level twice.
+/// </summary>
+public class OfflineSyncRecord
+{
+    public int Id { get; set; }
+    public int ChildId { get; set; }
+    public Child? Child { get; set; }
+    /// <summary>The device's own id of the level or answer (at most 64 characters).</summary>
+    public string ClientId { get; set; } = "";
+    public OfflineSyncKind Kind { get; set; }
+    /// <summary>The nonce of the pack the report was played from.</summary>
+    public string PackNonce { get; set; } = "";
+    /// <summary>The run a reported level became; <c>null</c> for a written answer, or once a planner cutoff deleted the run.</summary>
+    public int? TowerGameRunId { get; set; }
+    public TowerGameRun? TowerGameRun { get; set; }
+    public DateTime SyncedAt { get; set; }
+}

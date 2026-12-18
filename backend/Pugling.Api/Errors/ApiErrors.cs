@@ -295,6 +295,8 @@ public static class ApiErrors
     public static readonly ApiError TowerGameRunClosed = new("tower_game_run_closed", 409, "Tower game run is closed.");
     /// <summary>The tower game's chest cannot be opened: it is not full yet, or today's chest is already opened (409).</summary>
     public static readonly ApiError TowerGameChestNone = new("tower_game_chest_none", 409, "No game chest to open.");
+    /// <summary>The offline pack named by a sync cannot be read: forged, of another child, or sealed with a key ring the server no longer has (B-6102, 409).</summary>
+    public static readonly ApiError OfflinePackUnreadable = new("offline_pack_unreadable", 409, "Offline pack cannot be read.");
     /// <summary>The tower holds too few words to start a writing round (B-1159, B-1245, 409).</summary>
     public static readonly ApiError TowerUpgradeNotReady = new("tower_upgrade_not_ready", 409, "Tower cannot be upgraded yet.");
     /// <summary>

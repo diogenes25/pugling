@@ -2632,6 +2632,45 @@ namespace Pugling.Api.Data.Migrations
                     b.ToTable("ObjectiveRewards");
                 });
 
+            modelBuilder.Entity("Pugling.Api.Models.OfflineSyncRecord", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ChildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ClientId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PackNonce")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("SyncedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("TowerGameRunId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TowerGameRunId");
+
+                    b.HasIndex("ChildId", "ClientId")
+                        .IsUnique();
+
+                    b.ToTable("OfflineSyncRecords");
+                });
+
             modelBuilder.Entity("Pugling.Api.Models.PlanPosition", b =>
                 {
                     b.Property<int>("Id")
@@ -5691,6 +5730,24 @@ namespace Pugling.Api.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Objective");
+                });
+
+            modelBuilder.Entity("Pugling.Api.Models.OfflineSyncRecord", b =>
+                {
+                    b.HasOne("Pugling.Api.Models.Child", "Child")
+                        .WithMany()
+                        .HasForeignKey("ChildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Pugling.Api.Models.TowerGameRun", "TowerGameRun")
+                        .WithMany()
+                        .HasForeignKey("TowerGameRunId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Child");
+
+                    b.Navigation("TowerGameRun");
                 });
 
             modelBuilder.Entity("Pugling.Api.Models.PlanPosition", b =>

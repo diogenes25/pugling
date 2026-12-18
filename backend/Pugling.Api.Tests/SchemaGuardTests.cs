@@ -341,6 +341,8 @@ public class SchemaGuardTests
             ["Objective.ChildId"] = DeleteBehavior.Cascade, // -> Child
             ["ObjectiveReward.ObjectiveId"] = DeleteBehavior.Cascade, // -> Objective
             // Restrict: an exercise sitting in a study plan is not deleted along with it (409 instead of loss).
+            ["OfflineSyncRecord.ChildId"] = DeleteBehavior.Cascade, // -> Child (the bookings stay in the ledger and the item history)
+            ["OfflineSyncRecord.TowerGameRunId"] = DeleteBehavior.SetNull, // -> TowerGameRun (a planner cutoff deletes runs; the record keeps the level reported)
             ["PlanPosition.ExerciseId"] = DeleteBehavior.Restrict, // -> Exercise
             ["PlanPosition.SourceKlassenarbeitId"] = DeleteBehavior.SetNull, // -> Klassenarbeit (B-752: the position outlives the test)
             ["PlanPosition.StudyPlanId"] = DeleteBehavior.Cascade, // -> StudyPlan
