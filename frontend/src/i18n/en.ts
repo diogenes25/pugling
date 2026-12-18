@@ -687,6 +687,7 @@ export const en = {
       titleMany: "You got praised!",
       thanks: "Thanks!",
     },
+    tageslob: { title: "All tasks from last time done – Learning Dad applauds!", ok: "Thanks" },
     abbuchung: {
       title_one: "Since your last visit: {{count}} coin deducted",
       title_other: "Since your last visit: {{count}} coins deducted",

@@ -728,6 +728,7 @@ export const de = {
       titleMany: "Du wurdest gelobt!",
       thanks: "Danke!",
     },
+    tageslob: { title: "Alle Aufgaben vom letzten Mal erledigt – Learning Dad klatscht!", ok: "Danke" },
     // B-1692: was beim Öffnen nach verpassten Tagen abgebucht wurde. Die Gründe sind Ledger-Texte und reisen unübersetzt.
     abbuchung: {
       title_one: "Seit deinem letzten Besuch: {{count}} Münze abgezogen",

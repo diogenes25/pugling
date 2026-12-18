@@ -292,6 +292,7 @@ export type SchoolHomework = S["SchoolHomeworkResponse"];
 export type SchoolHomeworkCheck = S["SchoolHomeworkCheckResponse"];
 // Hausaufgabe am Kind (B-760) und der tägliche Import aus WebUntis (B-1260): je Fach eine, fällig heute.
 export type Homework = S["HomeworkResponse"];
+export type HomeworkExerciseRequest = S["HomeworkExerciseRequestResponse"];
 export type HomeworkStoff = S["HomeworkStoffResponse"];
 export type SetHomeworkStoffDto = S["SetHomeworkStoffDto"];
 export type HomeworkStatus = Homework["status"];
@@ -825,6 +826,8 @@ export type WeekCoins = S["WeekCoinsResponse"];
 export type SavingsGoal = S["SavingsGoalResponse"];
 /** B-377: ein ungelesenes Lob aus Kindsicht (mit Absendername). */
 export type MyPraise = S["MyPraiseResponse"];
+/** B-5206: der letzte Pflichttag und ob er voll erfüllt war. */
+export type DayPraise = S["DayPraiseResponse"];
 /** B-1692: die seit der letzten Bestätigung gebuchten Malusse mit Summe. */
 export type PenaltyNotice = S["PenaltyNoticeResponse"];
 /** B-377: ein gesendetes Lob aus Sicht des Absenders (mit „gelesen am“). */

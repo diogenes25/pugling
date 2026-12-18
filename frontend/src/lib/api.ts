@@ -1,7 +1,7 @@
 import type {
   AchievementDef, UpdateAchievementDto, AchievementLadderStatus, AchievementStatus, LearnLevel, AnswerDto, CategoryResponse, ChildResponse, CreateAchievementDto,
   CreateChildDto, CreateExercisePayload, CreateKlassenarbeitDto, CreateMissionDto, CreatePlanDto, CreateVocabularyDto,
-  UpdateChildDto, SupervisorLink, SupervisorRelation, TimetableEntry, TimetableImport, CreateTimetableEntryDto, SchoolAccount, SetSchoolAccountDto, SchoolHomework, SchoolHomeworkCheck, SchoolHomeworkImport, Homework, CreateHomeworkDto, SetHomeworkStoffDto, ChildPause, CreateChildPauseDto, DailyEvaluation, DailyPlan, DailyTask, DailyTaskCandidates, PlannerCutoff, EvaluationProfile, ProblemWord,
+  UpdateChildDto, SupervisorLink, SupervisorRelation, TimetableEntry, TimetableImport, CreateTimetableEntryDto, SchoolAccount, SetSchoolAccountDto, SchoolHomework, SchoolHomeworkCheck, SchoolHomeworkImport, Homework, HomeworkExerciseRequest, CreateHomeworkDto, SetHomeworkStoffDto, ChildPause, CreateChildPauseDto, DailyEvaluation, DailyPlan, DailyTask, DailyTaskCandidates, PlannerCutoff, EvaluationProfile, ProblemWord,
   ClozeResponse, CreateClozeDto, UpdateClozeDto,
   ExerciseGrant, ExerciseRating, GrantPermission,
   CreateFeedbackDto, ExerciseFeedbackSummary, OpenFeedbackExercise, FeedbackEntry, FeedbackNotice, FeedbackReceipt,
@@ -16,7 +16,7 @@ import type {
   CardAlbum, CardSetBonusClaimed, SkinState, StreakShield, SubjectResponse,
   TestAttemptResponse, TestNextResponse, TestAnswerAck, TestSubmitResponse,
   ExtraTrainingOverview, StudyTimeResponse, SetStudyTimeDto, SubjectTarget, TowerGameOverview, ExtraRunResponse, ExtraAnswer, ExtraRunResult, MixedReviewOverview, MixedReviewRunResponse, MixedReviewAnswer, MixedReviewResult, ProbeRunResponse, ProbeAnswerDto, ProbeResult, DailyBoxOpened, UpdateKlassenarbeitDto, UpdatePlanDto, UpdateVocabularyDto,
-  VocabBatchResult, VocabularyResponse, VocabTagResponse, ChildTagResponse, Wallet, WalletBalance, PushSettings, WeekCoins, SavingsGoal, MyPraise, PenaltyNotice, Praise, WalletEntry, ChildPointsEntry, Currency,
+  VocabBatchResult, VocabularyResponse, VocabTagResponse, ChildTagResponse, Wallet, WalletBalance, PushSettings, WeekCoins, SavingsGoal, MyPraise, PenaltyNotice, DayPraise, Praise, WalletEntry, ChildPointsEntry, Currency,
   Paged, VocabularySearchParams, VocabItemInput, VocabItemResponse, VocabLookupResponse,
   SeriesUnitProgress, ExerciseProgress, ItemHistoryEntry, ItemProgressResponse, SubjectProgress, WordMastery,
   SubjectLevel,
@@ -652,6 +652,12 @@ export const api = {
     http<DailyTaskCandidates>(`${V1}/supervisor/children/${childId}/daily-tasks/candidates`),
   addDailyTask: (childId: number, planPositionId: number) =>
     http<DailyTask>(`${V1}/supervisor/children/${childId}/daily-tasks`, "POST", { planPositionId }),
+  // B-6200: der Entwurf des nächsten Pflichttags (nie gespeichert; 204 → `undefined`, wenn der Planer aus ist) und die Hausaufgaben,
+  // zu denen noch keine Übung bereitsteht (Auftrag für den KI-Creator, abgeleitet).
+  childNextDailyPlan: (childId: number) =>
+    http<DailyPlan | undefined>(`${V1}/supervisor/children/${childId}/daily-plans/next`),
+  childHomeworkExerciseRequests: (childId: number) =>
+    http<HomeworkExerciseRequest[]>(`${V1}/supervisor/children/${childId}/homework/exercise-requests`),
   childMissingDailyPlans: (childId: number) =>
     http<string[]>(`${V1}/supervisor/children/${childId}/daily-plans/missing`),
   childEvaluationProfile: (childId: number) =>
@@ -1125,6 +1131,8 @@ export const api = {
   clearMySavingsGoal: () => http<void>(`${V1}/student/me/savings-goal`, "DELETE"),
   myPraise: () => http<MyPraise[]>(`${V1}/student/me/praise`),
   markPraiseSeen: (ids: number[]) => http<void>(`${V1}/student/me/praise/seen`, "POST", { ids }),
+  // B-5206: war der letzte Pflichttag voll erfüllt? 204 → `undefined` (kein Pflichttag).
+  myDayPraise: () => http<DayPraise | undefined>(`${V1}/student/me/day-praise`),
   // B-1692: die Abbuchungen seit der letzten Bestätigung; bestätigt wird bis zur neuesten gezeigten Id.
   myPenaltyNotice: () => http<PenaltyNotice>(`${V1}/student/me/penalty-notice`),
   markPenaltyNoticeSeen: (upToEntryId: number) =>
