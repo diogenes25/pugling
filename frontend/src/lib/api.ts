@@ -16,7 +16,7 @@ import type {
   CardAlbum, SkinState, StreakShield, SubjectResponse,
   TestAttemptResponse, TestNextResponse, TestAnswerAck, TestSubmitResponse,
   ExtraTrainingOverview, StudyTimeResponse, SetStudyTimeDto, SubjectTarget, TowerGameOverview, ExtraRunResponse, ExtraAnswer, ExtraRunResult, MixedReviewOverview, MixedReviewRunResponse, MixedReviewAnswer, MixedReviewResult, ProbeRunResponse, ProbeAnswerDto, ProbeResult, DailyBoxOpened, UpdateKlassenarbeitDto, UpdatePlanDto, UpdateVocabularyDto,
-  VocabBatchResult, VocabularyResponse, VocabTagResponse, ChildTagResponse, Wallet, WalletBalance, PushSettings, WeekCoins, SavingsGoal, MyPraise, PenaltyNotice, Praise, WalletEntry, ChildPointsEntry, Currency,
+  VocabBatchResult, VocabularyResponse, VocabTagResponse, ChildTagResponse, Wallet, WalletBalance, PushSettings, WeekCoins, SavingsGoal, MyPraise, PenaltyNotice, DayPraise, Praise, WalletEntry, ChildPointsEntry, Currency,
   Paged, VocabularySearchParams, VocabItemInput, VocabItemResponse, VocabLookupResponse,
   SeriesUnitProgress, ExerciseProgress, ItemHistoryEntry, ItemProgressResponse, SubjectProgress, WordMastery,
   SubjectLevel,
@@ -1127,6 +1127,8 @@ export const api = {
   myPraise: () => http<MyPraise[]>(`${V1}/student/me/praise`),
   markPraiseSeen: (ids: number[]) => http<void>(`${V1}/student/me/praise/seen`, "POST", { ids }),
   // B-1692: die Abbuchungen seit der letzten Bestätigung; bestätigt wird bis zur neuesten gezeigten Id.
+  // B-5206: war der letzte Pflichttag voll erfüllt? 204 → `undefined` (kein Pflichttag).
+  myDayPraise: () => http<DayPraise | undefined>(`${V1}/student/me/day-praise`),
   myPenaltyNotice: () => http<PenaltyNotice>(`${V1}/student/me/penalty-notice`),
   markPenaltyNoticeSeen: (upToEntryId: number) =>
     http<void>(`${V1}/student/me/penalty-notice/seen`, "POST", { upToEntryId }),

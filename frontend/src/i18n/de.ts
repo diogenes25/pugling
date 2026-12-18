@@ -723,6 +723,7 @@ export const de = {
       thanks: "Danke!",
     },
     // B-1692: was beim Öffnen nach verpassten Tagen abgebucht wurde. Die Gründe sind Ledger-Texte und reisen unübersetzt.
+    tageslob: { title: "Alle Aufgaben vom letzten Mal erledigt – Learning Dad klatscht!", ok: "Danke" },
     abbuchung: {
       title_one: "Seit deinem letzten Besuch: {{count}} Münze abgezogen",
       title_other: "Seit deinem letzten Besuch: {{count}} Münzen abgezogen",
