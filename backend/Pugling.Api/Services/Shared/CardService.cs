@@ -142,8 +142,9 @@ public class CardService(PuglingDbContext db, TimeProvider time)
         }
         catch (DbUpdateException)
         {
-            // The unique (child, unit) row: a parallel tap booked first.
+            // Only the unique (child, unit) row means "a parallel tap booked first"; any other failure surfaces as itself.
             db.ChangeTracker.Clear();
+            if (!await db.CardSetBonuses.AnyAsync(b => b.ChildId == childId && b.SeriesUnitId == unitId, ct)) throw;
             return new ClaimOutcome(null, ApiErrors.CardSetClaimed, "The bonus of this album page was claimed already.");
         }
         return new ClaimOutcome(new CardSetBonusClaimed(unitId, SetBonusCoins));

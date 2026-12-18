@@ -546,6 +546,11 @@ export const de = {
       empty: "Noch keine Karte. Übe ein Wort, bis du es sicher kannst – dann ist es deine erste.",
       back: "Zu den Erfolgen",
       rarity: { Common: "gewöhnlich", Rare: "selten", Epic: "episch" },
+      shiny: "glänzend",
+      setComplete: "Seite komplett! 🎉",
+      bonusClaim: "{{coins}} Münzen holen",
+      bonusClaimed: "Bonus geholt",
+      bonusDone: "{{coins}} Münzen für die komplette Seite gutgeschrieben.",
     },
     skins: {
       shieldTitle: "Streak-Schutz",

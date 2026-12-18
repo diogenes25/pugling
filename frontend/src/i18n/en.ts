@@ -514,6 +514,11 @@ export const en = {
       empty: "No card yet. Practise a word until you know it well - that is your first one.",
       back: "Back to trophies",
       rarity: { Common: "common", Rare: "rare", Epic: "epic" },
+      shiny: "shiny",
+      setComplete: "Page complete! 🎉",
+      bonusClaim: "Claim {{coins}} coins",
+      bonusClaimed: "Bonus claimed",
+      bonusDone: "{{coins}} coins credited for the complete page.",
     },
     skins: {
       shieldTitle: "Streak shield",
