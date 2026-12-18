@@ -12,15 +12,13 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 <!-- backlog-index:start -->
 <!-- Erzeugt von .claude/scripts/backlog-index.sh — nicht von Hand pflegen. -->
 
-### Offen (47)
+### Offen (46)
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [B-5216](B-5216-turmspiel-immer-spielbar.md) | Das Turmspiel muss immer spielbar sein: Wörter aus dem Vokabelwissen, wenn keine Position reicht | Defekt | `in-arbeit` | P1 | M | beides | Migration |
 | [B-1445](B-1445-stundenplan-aus-webuntis-lesen.md) | Stundenplan aus WebUntis lesen | Wunsch | `in-arbeit` | P1 | M | beides | Migration |
 | [B-1561](B-1561-hilfe-leiter-fuer-jede-aufgabe.md) | Hilfe-Leiter für jede Aufgabe: Hilfe, noch eine Hilfe, Auflösung, weiter | Wunsch | `in-arbeit` | P1 | — | beides | — |
-| [B-5213](B-5213-tagesplan-aus-hausaufgaben-und-stundenplan-zwei-tage.md) | Tagesaufgaben folgen Hausaufgaben und Stundenplan, täglich aktualisiert, Stoff für zwei Tage | Wunsch | `in-arbeit` | P1 | L | backend | Migration |
-| [B-6200](B-6200-planer-zwei-tage-entwurf-und-ki-auftrag.md) | Planer: Entwurf für morgen und KI-Auftrag für Hausaufgaben ohne Übung | Wunsch | `in-arbeit` | P1 | L | backend | — |
 | [B-1811](B-1811-turmspiel-schilder-weichen-einander-und-hud-aus.md) | Turmspiel: Schilder liegen übereinander, auf HUD, Pause-Knopf und Held | Defekt | `in-arbeit` | P2 | M | game | — |
 | [B-31](B-31-geraete-vorbehalt-klang.md) | Geräte-Vorbehalt: Klang und Haptik am echten Handy gegenhören | Frage | `geschaetzt` | P2 | XS | frontend | — |
 | [B-1050](B-1050-turmspiel-level-optik-und-einfuehrung.md) | Turmspiel: das Level sieht aus wie ein Prototyp, und der erste Lauf erklärt nichts | Wunsch | `in-arbeit` | P2 | — | game | — |
@@ -36,12 +34,9 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-1045](B-1045-turmspiel-graue-standardbildschirme.md) | Turmspiel: Anmeldung, Wörterliste und Ergebnis sehen aus wie Godot-Standard | Wunsch | `gegrillt` | P2 | — | game | — |
 | [B-5210](B-5210-turmspiel-offline-pakete-und-sync.md) | Turm-App offline-fähig: Pakete laden, immer aus dem Paket spielen, später synchronisieren | Wunsch | `idee` | P2 | — | beides | — |
 | [B-5215](B-5215-jederzeit-ein-fach-ueben.md) | Jederzeit ein Fach üben: feste Einstiegsstelle statt „freiwillig"-Zeilen in der Warteschlange | Wunsch | `idee` | P2 | — | frontend | — |
-| [B-6101](B-6101-offline-paket-endpunkt.md) | Offline-Paket: Server liefert Wörter, versiegelte IDs und Gültigkeit | Wunsch | `idee` | P2 | — | backend | — |
-| [B-6102](B-6102-offline-sync-endpunkt.md) | Offline-Paket: idempotenter Sync rechnet mit dem echten Grader nach | Wunsch | `idee` | P2 | — | backend | Migration |
 | [B-6103](B-6103-offline-spiel-und-web-cache.md) | Offline-Paket: Spiel und Kinder-Web spielen aus dem Paket | Wunsch | `idee` | P2 | — | beides | — |
 | [B-1312](B-1312-landeskunde-zuordnungen-auf-vokabeln.md) | Die sechs Landeskunde-Zuordnungen fragen Vokabeln statt Sachwissen ab | Aufräumen | `in-arbeit` | P2 | S | daten | — |
 | [B-1626](B-1626-turmspiel-lagerschild-auf-tragkraft-leiste.md) | Turmspiel: Das Schild eines eingelagerten Wortes liegt auf der Tragkraft-Leiste des Ritters | Defekt | `in-arbeit` | P3 | S | game | — |
-| [B-5208](B-5208-tower-level-periode-tagesplaner.md) | Level-Zähler des Spiels nimmt an Tagesplaner-Tagen die falsche Periode | Defekt | `in-arbeit` | P3 | S | backend | — |
 | [B-1850](B-1850-rueckmeldung-e2e-runde-laedt-unter-volllast.md) | Rückmeldungs-E2E bleibt in der vollen Suite bei „Runde wird geladen…“ stehen | Defekt | `idee` | P3 | — | frontend | — |
 | [B-1852](B-1852-schreibsperre-fenster-test-flackert-unter-last.md) | `SchreibsperreFensterTests.Etappe_Hinzufuegen_Neben_Ziel_Loeschen_Endet_Nie_Im_500` flackert unter Last | Defekt | `idee` | P3 | — | backend | — |
 | [B-1813](B-1813-turmspiel-zielstick-ueber-der-burg.md) | Turmspiel: Der Zielstick liegt in der Ecke über der Burg | Frage | `gegrillt` | P3 | — | game | — |
@@ -52,7 +47,6 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-3205](B-3205-web-push-service-worker-und-abo-knopf.md) | Web push service worker und abo knopf | Wunsch | `in-arbeit` | P3 | M | frontend | — |
 | [B-4701](B-4701-vokabel-tuerme-pflichtstand-sichtbar.md) | Vokabel-Türme: das Kind sieht, wie viele Level seine Pflicht noch braucht | Wunsch | `in-arbeit` | P3 | — | beides | — |
 | [B-5202](B-5202-tagesmission-pflicht-level.md) | Tagesmission: die Positionszeile nennt „Level x von y“ für die Pflicht | Wunsch | `in-arbeit` | P3 | S | beides | — |
-| [B-5206](B-5206-dad-applaus-vortag-erfuellt.md) | Learning Dad klatscht, wenn der Vortag erfüllt war | Wunsch | `in-arbeit` | P3 | S | beides | — |
 | [B-851](B-851-vokabel-tuerme-backend-run.md) | Vokabel-Türme: Spiel-Run mit Bewertung je Zuweisung, Münzdeckel und Minutenlimit | Wunsch | `in-arbeit` | P3 | — | backend | — |
 | [B-852](B-852-vokabel-tuerme-pflicht-anrechnung.md) | Vokabel-Türme: N bestandene Level erfüllen die Pflicht einer Position | Wunsch | `in-arbeit` | P3 | M | beides | Migration |
 | [B-1035](B-1035-turmspiel-eigener-animierter-dad.md) | Turmspiel: ein eigener, komplett animierter Learning Dad als Held | Wunsch | `idee` | P3 | — | game | — |
@@ -62,10 +56,15 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-5204](B-5204-ansicht-als-kind-turmspiel.md) | Ansicht als Kind: das Turmspiel folgenlos spielbar | Wunsch | `idee` | P3 | XL | beides | — |
 | [B-600](B-600-eingabearten-fuer-regelaufgaben-und-uebersetzung.md) | Eingabearten für Regelaufgaben und Übersetzung | Wunsch | `idee` | P3 | — | — | — |
 | [B-642](B-642-sachaufgaben-als-gefuehrte-schritte.md) | Sachaufgaben als geführte Schritte | Wunsch | `idee` | P3 | — | — | — |
+| [B-7100](B-7100-abgegebene-hausaufgabe-erfuellt-ihre-pflichtaufgabe.md) | Abgegebene Hausaufgabe erfüllt ihre Pflichtaufgabe | Wunsch | `idee` | P3 | M | backend | — |
+| [B-7101](B-7101-ki-uebung-pruefen-und-agent-verdrahten.md) | KI-Übung für Hausaufgaben prüfen und den Agenten verdrahten | Wunsch | `idee` | P3 | M | backend | — |
+| [B-7201](B-7201-freies-spiel-im-offline-paket.md) | Freies Spiel (B-5216) im Offline-Paket | Wunsch | `idee` | P3 | — | backend | — |
+| [B-7202](B-7202-offline-sync-client-und-restrisiken.md) | Offline-Sync: Client-Methoden, Impersonations-Test, Restrisiko Schreibantworten | Wunsch | `idee` | P3 | — | backend | — |
 | [B-649](B-649-uebersetzungssaetze-im-vokabelspeicher.md) | Übersetzungssätze im Vokabelspeicher | Aufräumen | `in-arbeit` | P3 | S | backend | — |
+| [B-7102](B-7102-tower-level-test-weekly-mit-tages-task.md) | Testfall Weekly-Position mit Tages-Task im Level-Zähler | Aufräumen | `idee` | P3 | M | backend | — |
 
 <details>
-<summary>Abgenommen (918)</summary>
+<summary>Abgenommen (924)</summary>
 
 | Id | Story | Art | Stufe | Prio | Größe | Wo | Kostet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -741,10 +740,13 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-52](B-52-testabdeckung-paket.md) | Sammel-Story: das Testabdeckungs-Paket | Aufräumen | `abgenommen` | P2 | L | beides | — |
 | [B-520](B-520-nachschau-reste-sprint-59.md) | Nachschau-Reste Sprint 59: eine Zone, die als „undefined" zurückkommt, und eine Zusicherung ohne Wirkung | Defekt | `abgenommen` | P3 | XS | frontend | — |
 | [B-5203](B-5203-ansicht-als-kind-mischrunde-extra.md) | Ansicht als Kind: Mischrunde und Extra-Training folgenlos spielbar | Wunsch | `abgenommen` | P3 | L | beides | Migration |
+| [B-5206](B-5206-dad-applaus-vortag-erfuellt.md) | Learning Dad klatscht, wenn der Vortag erfüllt war | Wunsch | `abgenommen` | P3 | S | beides | — |
 | [B-5207](B-5207-schon-durchgenommen-aus-hausaufgaben-stoff.md) | Vater-Plan: Positionen im aktuellen Schulstoff markieren (aus bestätigten Hausaufgaben-Stoffen) | Wunsch | `abgenommen` | P3 | S | beides | — |
+| [B-5208](B-5208-tower-level-periode-tagesplaner.md) | Level-Zähler des Spiels nimmt an Tagesplaner-Tagen die falsche Periode | Defekt | `abgenommen` | P3 | S | backend | — |
 | [B-5209](B-5209-turmspiel-zahlt-muenzen-auf-auftragspositionen.md) | Turmspiel zahlt Münzen auch auf Auftragspositionen (B-1761 lückenhaft) | defekt | `abgenommen` | P3 | — | — | — |
 | [B-521](B-521-nachschau-reste-sprint-60-62.md) | Nachschau-Reste Sprint 60–62: eine Zone, die nicht zurückkommt, und Lücken der Fallliste | Defekt | `abgenommen` | P3 | S | beides | — |
 | [B-5212](B-5212-mindestlernzeit-als-pflicht.md) | Mindestlernzeit als tägliche Pflicht (Standard 30 Minuten) | Wunsch | `abgenommen` | P1 | M | backend, frontend | Migration |
+| [B-5213](B-5213-tagesplan-aus-hausaufgaben-und-stundenplan-zwei-tage.md) | Tagesaufgaben folgen Hausaufgaben und Stundenplan, täglich aktualisiert, Stoff für zwei Tage | Wunsch | `abgenommen` | P1 | L | backend | Migration |
 | [B-522](B-522-ueben-nach-test-landet-in-nichts-faellig.md) | „▶ Üben" nach einem verpatzten Test landet bei Leitner-Positionen oft in „Nichts fällig 🎉" | Wunsch | `abgenommen` | P3 | S | beides | — |
 | [B-523](B-523-mutantenprobe-env-und-unittest.md) | `mutant-probe.py` misst weder E2E auf Ausweichports noch Pythons unittest | Aufräumen | `abgenommen` | P3 | XS | .claude/scripts | — |
 | [B-524](B-524-vokabeltest-wie-in-der-schule.md) | Vokabeltest im Format der Schule: englische Lückensätze, deutscher Wortkasten, frei geschrieben | Wunsch | `abgenommen` | P1 | L | beides | — |
@@ -810,12 +812,15 @@ Generiert aus dem Frontmatter der Story-Dateien. Regeln, Stufen und Felder: [REA
 | [B-609](B-609-truhe-rechnet-den-tag-doppelt.md) | Bis die Truhe vergeben ist, rechnet jede Abgabe den Tag zweimal | Aufräumen | `abgenommen` | P3 | M | backend | — |
 | [B-61](B-61-reste-der-schreib-primitiven-runde.md) | Zwei Reste aus der Schreib-Primitiven-Runde | Defekt | `abgenommen` | P3 | S | frontend | — |
 | [B-610](B-610-ki-assign-waehlt-plan-ohne-fach.md) | `ki-creator assign` legt Übungen in den ersten spielbaren Plan – mit einem Plan je Fach womöglich ins falsche Fach | Defekt | `abgenommen` | P2 | XS | agent | — |
+| [B-6101](B-6101-offline-paket-endpunkt.md) | Offline-Paket: Server liefert Wörter, versiegelte IDs und Gültigkeit | Wunsch | `abgenommen` | P2 | M | backend | — |
+| [B-6102](B-6102-offline-sync-endpunkt.md) | Offline-Paket: idempotenter Sync rechnet mit dem echten Grader nach | Wunsch | `abgenommen` | P2 | M | backend | Migration |
 | [B-611](B-611-wochenplan-sperrt-die-truhe-aller-plaene.md) | Ein Plan nur mit Wochenzielen sperrt die Tagestruhe und den Bonus über alle Pläne | Defekt | `abgenommen` | P2 | S | backend | — |
 | [B-612](B-612-startseite-zaehlt-belohnungsziele-anders-als-der-server.md) | Die Startseite zählt die Belohnungsziele anders als der Server – „2/2" neben einer geschlossenen Truhe | Defekt | `abgenommen` | P2 | M | beides | — |
 | [B-613](B-613-rueckdatierter-plan-bricht-die-serie.md) | Eine nachgetragene Pflicht oder ein wieder eingeschalteter Plan bricht die Serie und bucht Malus nachträglich | Defekt | `abgenommen` | P2 | L | backend | Migration |
 | [B-614](B-614-startseite-gruppiert-nach-uebungsfach-statt-planfach.md) | Die Startseite gruppiert nach dem Fach der Übung, nicht nach dem Fach des Plans | Defekt | `abgenommen` | P3 | M | backend | — |
 | [B-62](B-62-reste-aus-dem-b37-review.md) | Drei Reste aus dem B-37-Review (Sohn-Arcade) | Defekt | `abgenommen` | P3 | S | beides | — |
 | [B-620](B-620-friedrich-englisch-lehrwerk-und-plan.md) | Friedrich bekommt Englisch als zweites Fach: Lehrwerk laden und Plan neben Plan 8 | Wunsch | `abgenommen` | P1 | M | doku | — |
+| [B-6200](B-6200-planer-zwei-tage-entwurf-und-ki-auftrag.md) | Planer: Entwurf für morgen und KI-Auftrag für Hausaufgaben ohne Übung | Wunsch | `abgenommen` | P1 | L | backend | — |
 | [B-624](B-624-akzentfehler-nicht-ganzer-fehler.md) | Ein falscher Akzent im Französischen zählt nicht als ganzer Fehler | Wunsch | `abgenommen` | P2 | L | beides | Migration |
 | [B-625](B-625-ein-eingabefeld-je-bedeutung.md) | Ein Eintrag mit mehreren Formen oder Bedeutungen bekommt je Teil ein eigenes Eingabefeld | Wunsch | `abgenommen` | P2 | L | beides | — |
 | [B-626](B-626-antwort-verlangt-mehr-als-die-vokabel.md) | Eine Vokabel verlangt nur das Wort, nicht die Platzhalter und Ergänzungen der Wortliste | Wunsch | `abgenommen` | P2 | M | backend | — |
@@ -1018,7 +1023,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 
 ### Nach der Abnahme entgangen (257)
 
-**Nachgeschaut: 700 von 918 abgenommenen** — und in 220 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 218 sind **unbeobachtet**, nicht sauber.
+**Nachgeschaut: 700 von 924 abgenommenen** — und in 220 davon steckte ein Defekt, der bei der Abnahme durchgekommen war. Der Nenner ist die Zahl der *geprüften*, nicht der abgenommenen Stories; die übrigen 224 sind **unbeobachtet**, nicht sauber.
 
 | Defekt | Titel | Entgangen bei | Stufe |
 | --- | --- | --- | --- |
@@ -1281,7 +1286,7 @@ oder ein Werkzeug außerhalb tun kann. Nicht „in Arbeit" im Sinne von „wird 
 | [B-993](B-993-leerzeichen-um-den-schraegstrich.md) | Ein Leerzeichen am Schrägstrich kostet die Karte | [B-626] | `abgenommen` |
 
 <details>
-<summary>Nie nachgeschaut (218) — Arbeitsvorrat der Nachschau</summary>
+<summary>Nie nachgeschaut (224) — Arbeitsvorrat der Nachschau</summary>
 
 Abgenommen, aber nach der Abnahme nie wieder angesehen. Wer hier einen Blick tut, setzt
 danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst zählt der Blick nicht.
@@ -1457,10 +1462,13 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-5101](B-5101-generierte-typen-in-positionen-spielbar.md) | Generierte Übungstypen in Plan-Positionen spielbar machen |
 | [B-5103](B-5103-generator-je-aufgabenmuster.md) | Generator je Aufgabenmuster, rückwärts aus glatten Lösungen |
 | [B-5203](B-5203-ansicht-als-kind-mischrunde-extra.md) | Ansicht als Kind: Mischrunde und Extra-Training folgenlos spielbar |
+| [B-5206](B-5206-dad-applaus-vortag-erfuellt.md) | Learning Dad klatscht, wenn der Vortag erfüllt war |
 | [B-5207](B-5207-schon-durchgenommen-aus-hausaufgaben-stoff.md) | Vater-Plan: Positionen im aktuellen Schulstoff markieren (aus bestätigten Hausaufgaben-Stoffen) |
+| [B-5208](B-5208-tower-level-periode-tagesplaner.md) | Level-Zähler des Spiels nimmt an Tagesplaner-Tagen die falsche Periode |
 | [B-5209](B-5209-turmspiel-zahlt-muenzen-auf-auftragspositionen.md) | Turmspiel zahlt Münzen auch auf Auftragspositionen (B-1761 lückenhaft) |
 | [B-521](B-521-nachschau-reste-sprint-60-62.md) | Nachschau-Reste Sprint 60–62: eine Zone, die nicht zurückkommt, und Lücken der Fallliste |
 | [B-5212](B-5212-mindestlernzeit-als-pflicht.md) | Mindestlernzeit als tägliche Pflicht (Standard 30 Minuten) |
+| [B-5213](B-5213-tagesplan-aus-hausaufgaben-und-stundenplan-zwei-tage.md) | Tagesaufgaben folgen Hausaufgaben und Stundenplan, täglich aktualisiert, Stoff für zwei Tage |
 | [B-523](B-523-mutantenprobe-env-und-unittest.md) | `mutant-probe.py` misst weder E2E auf Ausweichports noch Pythons unittest |
 | [B-5300](B-5300-pfadzeile-tuerme-level.md) | Pfad-Zeile „Türme: x von y Level“ im Kinder-Web |
 | [B-539](B-539-ein-aktiver-plan-je-fach.md) | Ein aktiver Plan je Fach statt je Kind |
@@ -1473,7 +1481,10 @@ danach `nachgeschaut: <Datum>` — **auch wenn er nichts gefunden hat**, sonst z
 | [B-596](B-596-vokabeluebung-hoechstens-zehn-vokabeln.md) | Eine Vokabelübung hat 5 bis 10 Vokabeln |
 | [B-601](B-601-ki-creator-schreibt-ablenker-je-luecke.md) | Der KI-Creator schreibt Ablenker je Lücke |
 | [B-610](B-610-ki-assign-waehlt-plan-ohne-fach.md) | `ki-creator assign` legt Übungen in den ersten spielbaren Plan – mit einem Plan je Fach womöglich ins falsche Fach |
+| [B-6101](B-6101-offline-paket-endpunkt.md) | Offline-Paket: Server liefert Wörter, versiegelte IDs und Gültigkeit |
+| [B-6102](B-6102-offline-sync-endpunkt.md) | Offline-Paket: idempotenter Sync rechnet mit dem echten Grader nach |
 | [B-620](B-620-friedrich-englisch-lehrwerk-und-plan.md) | Friedrich bekommt Englisch als zweites Fach: Lehrwerk laden und Plan neben Plan 8 |
+| [B-6200](B-6200-planer-zwei-tage-entwurf-und-ki-auftrag.md) | Planer: Entwurf für morgen und KI-Auftrag für Hausaufgaben ohne Übung |
 | [B-625](B-625-ein-eingabefeld-je-bedeutung.md) | Ein Eintrag mit mehreren Formen oder Bedeutungen bekommt je Teil ein eigenes Eingabefeld |
 | [B-650](B-650-vokabel-im-satz-birkenbihl-karte.md) | Vokabel im Satz: Karte mit Birkenbihl-Zeile, nur die Zielvokabel ist offen |
 | [B-652](B-652-abschlussbonus-feld-nachschliff.md) | Das Abschlussbonus-Feld und die beendete Nacharbeit glätten |
@@ -1825,9 +1836,9 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-5202](B-5202-tagesmission-pflicht-level.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-5203](B-5203-ansicht-als-kind-mischrunde-extra.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung" |
 | [B-5204](B-5204-ansicht-als-kind-turmspiel.md) | `idee` | `unverifiziert: true` |
-| [B-5206](B-5206-dad-applaus-vortag-erfuellt.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
+| [B-5206](B-5206-dad-applaus-vortag-erfuellt.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-5207](B-5207-schon-durchgenommen-aus-hausaufgaben-stoff.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
-| [B-5208](B-5208-tower-level-periode-tagesplaner.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
+| [B-5208](B-5208-tower-level-periode-tagesplaner.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung" |
 | [B-5209](B-5209-turmspiel-zahlt-muenzen-auf-auftragspositionen.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung", Feld `groesse`, Feld `wo`, Feld `migration`, Feld `vertragsbruch`, Feld `quelle`, `art` ist kein bekannter Wert |
 | [B-521](B-521-nachschau-reste-sprint-60-62.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung", Feld `migration`, Feld `vertragsbruch` |
 | [B-5211](B-5211-android-huelle-ohne-chrome.md) | `in-arbeit` | Abschnitt „Ist-Stand…", Abschnitt „Schätzung" |
@@ -1846,15 +1857,20 @@ vollständig steht. Entweder nachtragen oder die Stufe zurücknehmen.
 | [B-594](B-594-streak-schutz-und-malus-wiedergutmachung.md) | `abgenommen` | Abschnitt „User Story" |
 | [B-601](B-601-ki-creator-schreibt-ablenker-je-luecke.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Schätzung" |
 | [B-610](B-610-ki-assign-waehlt-plan-ohne-fach.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Schätzung" |
-| [B-6101](B-6101-offline-paket-endpunkt.md) | `idee` | `unverifiziert: true` |
-| [B-6102](B-6102-offline-sync-endpunkt.md) | `idee` | `unverifiziert: true` |
+| [B-6101](B-6101-offline-paket-endpunkt.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung" |
+| [B-6102](B-6102-offline-sync-endpunkt.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung" |
 | [B-6103](B-6103-offline-spiel-und-web-cache.md) | `idee` | `unverifiziert: true` |
-| [B-6200](B-6200-planer-zwei-tage-entwurf-und-ki-auftrag.md) | `in-arbeit` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung" |
+| [B-6200](B-6200-planer-zwei-tage-entwurf-und-ki-auftrag.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung" |
 | [B-657](B-657-kuer-uebungen-zahlen-muenzen.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung", Abschnitt „Verlauf" |
 | [B-658](B-658-positionstest-abgabe-500-unique.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Entscheidungen", Abschnitt „Schätzung", Abschnitt „Verlauf" |
 | [B-664](B-664-diktat-und-einfuegen-beim-vokabeltippen-erkennen.md) | `abgenommen` | Abschnitt „Entscheidungen", Abschnitt „Schätzung", Feld `groesse`, Feld `migration`, Feld `vertragsbruch` |
 | [B-684](B-684-korrigierte-klausur-einscannen.md) | `abgenommen` | Abschnitt „User Story", Abschnitt „Ist-Stand…", Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung", Feld `groesse`, Feld `wo`, Feld `migration`, Feld `vertragsbruch` |
 | [B-686](B-686-direkt-starten-ohne-kenn-ich-frage.md) | `abgenommen` | Abschnitt „Schätzung" |
+| [B-7100](B-7100-abgegebene-hausaufgabe-erfuellt-ihre-pflichtaufgabe.md) | `idee` | `unverifiziert: true` |
+| [B-7101](B-7101-ki-uebung-pruefen-und-agent-verdrahten.md) | `idee` | `unverifiziert: true` |
+| [B-7102](B-7102-tower-level-test-weekly-mit-tages-task.md) | `idee` | `unverifiziert: true` |
+| [B-7201](B-7201-freies-spiel-im-offline-paket.md) | `idee` | `unverifiziert: true` |
+| [B-7202](B-7202-offline-sync-client-und-restrisiken.md) | `idee` | `unverifiziert: true` |
 | [B-773](B-773-dad-sequenz-vortag-verfehlt.md) | `abgenommen` | Abschnitt „Akzeptanzkriterien", Abschnitt „Schätzung", Feld `groesse`, Feld `migration`, Feld `vertragsbruch` |
 | [B-778](B-778-bonus-fokus-ergebnis-und-aufdecken.md) | `abgenommen` | Abschnitt „Ist-Stand…", Abschnitt „Schätzung" |
 | [B-779](B-779-mehr-zufall-und-arcade-mechaniken.md) | `in-arbeit` | Abschnitt „User Story" |
