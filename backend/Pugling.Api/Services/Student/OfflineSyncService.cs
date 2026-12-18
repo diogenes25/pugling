@@ -30,6 +30,14 @@ public class OfflineSyncService(PuglingDbContext db, OfflinePackService packs, T
     public const int MaxLevels = 50;
     /// <summary>Assignments per level and written answers per sync.</summary>
     public const int MaxItems = 500;
+    /// <summary>
+    /// The least play time one assignment counts, whatever the device's time stamps say: a level whose stamps all equal its start
+    /// would otherwise cost no minutes, and the trophies and path gems of a level do not depend on time. Three seconds is below
+    /// a human pick; the minute limit of the day then bounds the answers (and so the trophies) of a day offline as it does online.
+    /// </summary>
+    public const int MinSecondsPerAssignment = 3;
+    /// <summary>Words of a position a level holds - the pack's bound; a reference beyond it names no tower of the level.</summary>
+    private const int MaxWordsPerLevel = 150;
     /// <summary>The device's clock may run this far ahead of the server's.</summary>
     private static readonly TimeSpan ClockSkew = TimeSpan.FromMinutes(5);
 
@@ -80,6 +88,7 @@ public class OfflineSyncService(PuglingDbContext db, OfflinePackService packs, T
             return Rejected(id, "outside_pack_window");
 
         // The position must be playable on the day the level was played, like at an online start: an active plan that runs then.
+        // Mirrors TowerGameService.PlayableAsync, which only knows today; it takes a day parameter once that class is free of other work.
         var startedDay = learningDay.DayOf(report.StartedAt);
         var position = await db.PlanPositions.AsNoTracking()
             .Where(p => p.Id == report.PlanPositionId && p.StudyPlan!.ChildId == childId)
@@ -91,6 +100,8 @@ public class OfflineSyncService(PuglingDbContext db, OfflinePackService packs, T
         var exerciseId = (int?)position.ExerciseId;
         var words = await WordsOfExerciseAsync(exerciseId.Value, ct);
         if (words.Count < TowerGameService.MinWords) return Rejected(id, "too_few_words");
+        // Exactly the words the pack held for the position (same order, same bound): a level of 400 towers earns more than online.
+        words = [.. words.OrderBy(w => w.ItemId).Take(MaxWordsPerLevel)];
         var byItem = words.ToDictionary(w => w.ItemId);
 
         var graded = new List<(DateTime At, Word Tower, Word Token)>();
@@ -107,7 +118,8 @@ public class OfflineSyncService(PuglingDbContext db, OfflinePackService packs, T
         var boxes = await db.ItemProgress.AsNoTracking()
             .Where(p => p.ChildId == childId && byItem.Keys.Contains(p.ItemId)).ToDictionaryAsync(p => p.ItemId, p => p.Box, ct);
         var now = time.GetUtcNow().UtcDateTime;
-        var seconds = (int)Math.Clamp((graded[^1].At - report.StartedAt).TotalSeconds, 0, graded.Count * opts.MaxSecondsPerBeat);
+        var seconds = (int)Math.Clamp(Math.Max((graded[^1].At - report.StartedAt).TotalSeconds, graded.Count * MinSecondsPerAssignment),
+            0, graded.Count * opts.MaxSecondsPerBeat);
         // The minute limit of the day the level was played on holds offline too (online it is checked at the start): the
         // time of a level is the device's claim, so what the day's runs already hold plus this level must fit limit + grace.
         var limit = ((await db.Children.AsNoTracking().Where(c => c.Id == childId).Select(c => c.TowerGameMinutesPerDay)
