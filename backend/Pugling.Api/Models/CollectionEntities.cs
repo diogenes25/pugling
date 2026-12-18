@@ -18,4 +18,24 @@ public class CollectedCard
     public CardRarity Rarity { get; set; }
     /// <summary>The wrong answers of the word before the card - what the rarity is read from.</summary>
     public int Mistakes { get; set; }
+    /// <summary>
+    /// The shiny variant (B-1157 stage c): fixed when the card is won (<see cref="CardService.IsShiny"/>), cosmetic only - it
+    /// changes neither rarity nor coins. Cards won before the column existed stay plain.
+    /// </summary>
+    public bool IsShiny { get; set; }
+}
+
+/// <summary>
+/// The one-off coin bonus for a completed album page (B-1157 stage c): one row per child and unit, written when the child claims
+/// it. The row is what makes the bonus single - a unit that later grows new words does not pay a second time.
+/// </summary>
+public class CardSetBonus
+{
+    public int Id { get; set; }
+    public int ChildId { get; set; }
+    public Child? Child { get; set; }
+    public int SeriesUnitId { get; set; }
+    public SeriesUnit? SeriesUnit { get; set; }
+    public int Coins { get; set; }
+    public DateTime ClaimedAt { get; set; }
 }

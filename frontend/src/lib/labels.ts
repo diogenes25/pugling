@@ -30,6 +30,7 @@ const POINT_KIND_LABELS: Record<PointKind, string> = {
   StreakShieldPurchase: "Streak-Schutz gekauft",
   MiniChest: "Mini-Kiste",
   MiniChestGems: "Mini-Kiste: Gem",
+  CardSetCoins: "Album-Seite komplett",
 };
 /**
  * Die Beschriftungs-Art einer Buchung: die Art selbst, außer bei einem **positiven** Malus-Eintrag – das ist die Rücknahme

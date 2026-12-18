@@ -841,6 +841,7 @@ export type StreakShield = S["StreakShieldResponse"];
 
 // ---- Sammelkarten (B-1157) ----
 export type CardAlbum = S["CardAlbum"];
+export type CardSetBonusClaimed = S["CardSetBonusClaimed"];
 export type AlbumUnit = S["AlbumUnit"];
 export type CollectedCardView = S["CollectedCardView"];
 

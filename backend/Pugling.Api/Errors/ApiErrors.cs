@@ -406,6 +406,10 @@ public static class ApiErrors
 
     /// <summary>No daily reward chest is waiting to be opened (B-527) - none earned yet, or all already opened (409).</summary>
     public static readonly ApiError DailyBoxNone = new("daily_box_none", 409, "No reward chest waiting.");
+    /// <summary>The album page is not complete (or too small to count as a set), so there is no set bonus to claim (409, B-1157).</summary>
+    public static readonly ApiError CardSetIncomplete = new("card_set_incomplete", 409, "Album page is not complete.");
+    /// <summary>The set bonus of this album page was claimed already - also by a parallel tap (409, B-1157).</summary>
+    public static readonly ApiError CardSetClaimed = new("card_set_claimed", 409, "Set bonus already claimed.");
     /// <summary>All test attempts of the period are used up (409).</summary>
     public static readonly ApiError TestAttemptsExhausted = new("test_attempts_exhausted", 409, "No test attempts left.");
     /// <summary>Exercise contains no checkable content (400).</summary>

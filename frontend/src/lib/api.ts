@@ -13,7 +13,7 @@ import type {
   KlassenarbeitResponse, KlassenarbeitStatus, LoginResponse, MissionDef, UpdateMissionDto, MissionStatus, PlanResponse,
   ChildrenDashboard, ChildrenGlance, ChildrenOverview, OverviewGranularity, CreatePositionDto, CreateReviewFromWordsDto, PositionResponse, PositionReport, UpdatePositionDto, OverviewResponse, PositionSession, PracticeCard, HintResponse,
   ProgressResponse, LehrerAuftrag, AuftragErledigung, SchulAuftragKind, PlanAuftragsMarke, ReviewInput, ReviewOutcome, TodayResponse, ProgressCurveResponse, QueueResponse, UpcomingClassTest, ClassTestReadiness, DayPreview,
-  CardAlbum, SkinState, StreakShield, SubjectResponse,
+  CardAlbum, CardSetBonusClaimed, SkinState, StreakShield, SubjectResponse,
   TestAttemptResponse, TestNextResponse, TestAnswerAck, TestSubmitResponse,
   ExtraTrainingOverview, StudyTimeResponse, SetStudyTimeDto, SubjectTarget, TowerGameOverview, ExtraRunResponse, ExtraAnswer, ExtraRunResult, MixedReviewOverview, MixedReviewRunResponse, MixedReviewAnswer, MixedReviewResult, ProbeRunResponse, ProbeAnswerDto, ProbeResult, DailyBoxOpened, UpdateKlassenarbeitDto, UpdatePlanDto, UpdateVocabularyDto,
   VocabBatchResult, VocabularyResponse, VocabTagResponse, ChildTagResponse, Wallet, WalletBalance, PushSettings, WeekCoins, SavingsGoal, MyPraise, PenaltyNotice, Praise, WalletEntry, ChildPointsEntry, Currency,
@@ -222,6 +222,9 @@ const GERMAN_PROBLEM_TEXT: Record<string, string> = {
   extra_run_stale: "Diese Übung wurde geändert, seit du angefangen hast – fang sie im Bonus-Training neu an.",
   extra_cap_reached: "Dein Bonus-Deckel ist voll – diese Übung würde dir jetzt nur die Lösungen zeigen, ohne Münzen. Darum geht sie gerade nicht.",
   daily_box_none: "Gerade wartet keine Truhe auf dich.",
+  // B-1157: der Satz-Bonus einer Album-Seite.
+  card_set_incomplete: "Diese Seite ist noch nicht komplett – dir fehlen noch Karten.",
+  card_set_claimed: "Den Bonus dieser Seite hast du schon geholt.",
   mixed_review_empty: "Gerade ist keine Karte fällig, die in eine Mischrunde darf.",
   // B-1750: die Probeklausur. Jeder Satz nennt nur die Sperre; einen Ausweg nennt allein `probe_stale` (ein neuer Start verwirft die alte Runde).
   class_test_not_upcoming: "Diese Klassenarbeit steht nicht mehr an – proben kannst du nur eine, die noch kommt.",
@@ -1164,6 +1167,9 @@ export const api = {
   skins: () => http<SkinState>(`${V1}/student/me/skins`),
   purchaseSkin: (skinId: string) => http<SkinState>(`${V1}/student/me/skins/${skinId}/purchase`, "POST", {}),
   cardAlbum: (childId: number) => http<CardAlbum>(`${V1}/student/children/${childId}/cards`),
+  // B-1157 Stufe c: die einmaligen Münzen einer kompletten Album-Seite – bucht der Server, nur das Kind selbst.
+  claimCardSetBonus: (childId: number, unitId: number) =>
+    http<CardSetBonusClaimed>(`${V1}/student/children/${childId}/cards/units/${unitId}/set-bonus`, "POST"),
   streakShield: () => http<StreakShield>(`${V1}/student/me/streak-shield`),
   purchaseStreakShield: () => http<StreakShield>(`${V1}/student/me/streak-shield/purchase`, "POST", {}),
   equipSkin: (skinId: string) => http<SkinState>(`${V1}/student/me/skins/${skinId}/equip`, "POST", {}),
