@@ -278,6 +278,34 @@ namespace Pugling.Api.Data.Migrations
                     b.ToTable("AssignmentPositions");
                 });
 
+            modelBuilder.Entity("Pugling.Api.Models.CardSetBonus", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ChildId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("ClaimedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Coins")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SeriesUnitId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SeriesUnitId");
+
+                    b.HasIndex("ChildId", "SeriesUnitId")
+                        .IsUnique();
+
+                    b.ToTable("CardSetBonuses");
+                });
+
             modelBuilder.Entity("Pugling.Api.Models.Child", b =>
                 {
                     b.Property<int>("Id")
@@ -735,6 +763,9 @@ namespace Pugling.Api.Data.Migrations
 
                     b.Property<DateTime>("CollectedAt")
                         .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsShiny")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int>("Mistakes")
                         .HasColumnType("INTEGER");
@@ -4796,6 +4827,25 @@ namespace Pugling.Api.Data.Migrations
                     b.Navigation("Child");
 
                     b.Navigation("PlanPosition");
+                });
+
+            modelBuilder.Entity("Pugling.Api.Models.CardSetBonus", b =>
+                {
+                    b.HasOne("Pugling.Api.Models.Child", "Child")
+                        .WithMany()
+                        .HasForeignKey("ChildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Pugling.Api.Models.SeriesUnit", "SeriesUnit")
+                        .WithMany()
+                        .HasForeignKey("SeriesUnitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Child");
+
+                    b.Navigation("SeriesUnit");
                 });
 
             modelBuilder.Entity("Pugling.Api.Models.Child", b =>
