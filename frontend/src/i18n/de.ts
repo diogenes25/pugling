@@ -939,6 +939,7 @@ export const de = {
       daily_box_none: "Gerade wartet keine Truhe auf dich.",
       card_set_incomplete: "Diese Seite ist noch nicht komplett – dir fehlen noch Karten.",
       card_set_claimed: "Den Bonus dieser Seite hast du schon geholt.",
+      offline_pack_unreadable: "Das Offline-Paket ist nicht mehr gültig. Bitte ein neues laden.",
       mixed_review_empty: "Gerade ist keine Karte fällig, die in eine Mischrunde darf.",
       mixed_review_completed: "Diese Mischrunde ist schon abgegeben.",
       mixed_review_stale: "Diese Mischrunde ist von gestern – starte eine neue.",
