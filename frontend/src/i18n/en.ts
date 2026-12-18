@@ -341,6 +341,7 @@ export const en = {
       StreakShieldPurchase: "Streak shield bought",
       MiniChest: "Mini chest",
       MiniChestGems: "Mini chest: gem",
+      CardSetCoins: "Album page complete",
     },
     bonus: {
       title: "Bonus training",
@@ -883,6 +884,8 @@ export const en = {
       extra_run_stale: "This exercise was changed after you started – start it again from the bonus training.",
       extra_cap_reached: "Your bonus coin limit is reached – this exercise would only show you the solutions, without coins. So it can't be played right now.",
       daily_box_none: "No chest is waiting for you right now.",
+      card_set_incomplete: "This page is not complete yet – some cards are still missing.",
+      card_set_claimed: "You have already claimed this page's bonus.",
       mixed_review_empty: "No card is due right now that a mixed round may use.",
       mixed_review_completed: "This mixed round has already been handed in.",
       mixed_review_stale: "This mixed round is from yesterday – start a new one.",

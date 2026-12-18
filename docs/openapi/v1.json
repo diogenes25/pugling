@@ -12771,6 +12771,88 @@
         }
       }
     },
+    "/api/v1/student/children/{childId}/cards/units/{unitId}/set-bonus": {
+      "post": {
+        "tags": [
+          "Student \u2013 Cards"
+        ],
+        "summary": "Claims the one-off coins of a completed album page. Only the child itself claims (the coins are its own moment, like the\ndaily chest). \u0060409 card_set_incomplete\u0060 when the page is not complete, \u0060409 card_set_claimed\u0060 when it was\nclaimed already (also by a parallel tap), \u0060409 concurrency_conflict\u0060 when another wallet write collided.",
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "unitId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardSetBonusClaimed"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/student/children/{childId}/class-tests/upcoming": {
       "get": {
         "tags": [
@@ -40398,8 +40480,11 @@
       },
       "AlbumUnit": {
         "required": [
+          "bonusClaimed",
+          "bonusCoins",
           "cards",
           "collected",
+          "complete",
           "label",
           "total",
           "unitId"
@@ -40438,9 +40523,23 @@
             "items": {
               "$ref": "#/components/schemas/CollectedCardView"
             }
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "bonusCoins": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "bonusClaimed": {
+            "type": "boolean"
           }
         },
-        "description": "A unit\u0027s page of the album: Collected of Total words (the unit\u0027s distinct words)."
+        "description": "A unit\u0027s page of the album: Collected of Total words (the unit\u0027s distinct words). A page\nis Complete when every word has its card and the unit has enough words to be a set; then\nBonusCoins is the one-off set bonus, claimable until BonusClaimed (B-1157 stage c)."
       },
       "AnswerAck": {
         "required": [
@@ -41430,6 +41529,32 @@
         ],
         "type": "string",
         "description": "How hard a word was won (B-1157): by the mistakes on the way to its card - never by chance.\n\nAllowed values: Common, Rare, Epic."
+      },
+      "CardSetBonusClaimed": {
+        "required": [
+          "coins",
+          "unitId"
+        ],
+        "type": "object",
+        "properties": {
+          "unitId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "coins": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "The set bonus just booked for a completed album page (B-1157 stage c)."
       },
       "CardShownDto": {
         "required": [
@@ -42537,6 +42662,7 @@
           "meaning",
           "mistakes",
           "rarity",
+          "shiny",
           "word"
         ],
         "type": "object",
@@ -42569,6 +42695,9 @@
               "string"
             ],
             "format": "int32"
+          },
+          "shiny": {
+            "type": "boolean"
           }
         },
         "description": "One collected card: the word as it was when it was won (a snapshot - it stays if the catalog word goes). Meaning is\nthe translation, shown because the card exists only once the word is mastered - not a solution to a task (hence not named so)."
@@ -58097,10 +58226,11 @@
           "TowerChestGems",
           "StreakShieldPurchase",
           "MiniChest",
-          "MiniChestGems"
+          "MiniChestGems",
+          "CardSetCoins"
         ],
         "type": "string",
-        "description": "Category of a points ledger entry \u2013 makes bonuses evaluable/cappable (e.g. \u0022how many points\ncame from combo vs. time of day?\u0022). PointKind.Base is the default for legacy entries.\n\nAllowed values: Base, Manual, Combo, Speed, Mission, Achievement, SkinPurchase, Goal, ShopCoins, ShopGems, ManualGems, GoalPenalty, ObjectiveCoins, ObjectiveGems, DailyBoxCoins, DailyBoxGems, ExtraTrainingCoins, RemediationBonus, TowerGameCoins, HomeworkCoins, TowerTrophyGems, TowerChestGems, StreakShieldPurchase, MiniChest, MiniChestGems."
+        "description": "Category of a points ledger entry \u2013 makes bonuses evaluable/cappable (e.g. \u0022how many points\ncame from combo vs. time of day?\u0022). PointKind.Base is the default for legacy entries.\n\nAllowed values: Base, Manual, Combo, Speed, Mission, Achievement, SkinPurchase, Goal, ShopCoins, ShopGems, ManualGems, GoalPenalty, ObjectiveCoins, ObjectiveGems, DailyBoxCoins, DailyBoxGems, ExtraTrainingCoins, RemediationBonus, TowerGameCoins, HomeworkCoins, TowerTrophyGems, TowerChestGems, StreakShieldPurchase, MiniChest, MiniChestGems, CardSetCoins."
       },
       "PointsEntryDto": {
         "required": [
@@ -59890,6 +60020,8 @@
               "build_level_in_play",
               "cannot_ease",
               "cannot_rate_own_exercise",
+              "card_set_claimed",
+              "card_set_incomplete",
               "class_test_not_upcoming",
               "class_test_scan_deleted",
               "class_test_scan_limit",

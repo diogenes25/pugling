@@ -99,6 +99,7 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
     public DbSet<EvaluatedDay> EvaluatedDays => Set<EvaluatedDay>();
     public DbSet<StreakShield> StreakShields => Set<StreakShield>();
     public DbSet<CollectedCard> CollectedCards => Set<CollectedCard>();
+    public DbSet<CardSetBonus> CardSetBonuses => Set<CardSetBonus>();
     public DbSet<DailySummary> DailySummaries => Set<DailySummary>();
     public DbSet<DailyPlan> DailyPlans => Set<DailyPlan>();
     public DbSet<DailyTask> DailyTasks => Set<DailyTask>();
@@ -1020,6 +1021,13 @@ public class PuglingDbContext(DbContextOptions<PuglingDbContext> options) : DbCo
             e.HasIndex(c => new { c.ChildId, c.VocabularyId }).IsUnique();
             e.HasOne(c => c.Child).WithMany().HasForeignKey(c => c.ChildId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(c => c.Vocabulary).WithMany().HasForeignKey(c => c.VocabularyId).OnDelete(DeleteBehavior.SetNull);
+        });
+        modelBuilder.Entity<CardSetBonus>(e =>
+        {
+            // One bonus per child and unit: the loser of a double tap runs into this index and books nothing.
+            e.HasIndex(b => new { b.ChildId, b.SeriesUnitId }).IsUnique();
+            e.HasOne(b => b.Child).WithMany().HasForeignKey(b => b.ChildId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(b => b.SeriesUnit).WithMany().HasForeignKey(b => b.SeriesUnitId).OnDelete(DeleteBehavior.Cascade);
         });
         modelBuilder.Entity<StreakShield>(e =>
         {

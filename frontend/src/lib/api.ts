@@ -220,6 +220,9 @@ const GERMAN_PROBLEM_TEXT: Record<string, string> = {
   extra_run_stale: "Diese Übung wurde geändert, seit du angefangen hast – fang sie im Bonus-Training neu an.",
   extra_cap_reached: "Dein Bonus-Deckel ist voll – diese Übung würde dir jetzt nur die Lösungen zeigen, ohne Münzen. Darum geht sie gerade nicht.",
   daily_box_none: "Gerade wartet keine Truhe auf dich.",
+  // B-1157: der Satz-Bonus einer Album-Seite.
+  card_set_incomplete: "Diese Seite ist noch nicht komplett – dir fehlen noch Karten.",
+  card_set_claimed: "Den Bonus dieser Seite hast du schon geholt.",
   mixed_review_empty: "Gerade ist keine Karte fällig, die in eine Mischrunde darf.",
   // B-1750: die Probeklausur. Jeder Satz nennt nur die Sperre; einen Ausweg nennt allein `probe_stale` (ein neuer Start verwirft die alte Runde).
   class_test_not_upcoming: "Diese Klassenarbeit steht nicht mehr an – proben kannst du nur eine, die noch kommt.",

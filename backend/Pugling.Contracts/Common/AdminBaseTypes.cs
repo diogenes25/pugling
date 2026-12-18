@@ -95,4 +95,6 @@ public enum PointKind
     MiniChest = 23,
     /// <summary>The extra gem of an epic mini chest (B-779).</summary>
     MiniChestGems = 24,
+    /// <summary>Coins for a completed album page, claimed once per unit by the child (B-1157 stage c).</summary>
+    CardSetCoins = 25,
 }
