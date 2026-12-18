@@ -1,7 +1,7 @@
 import type {
   AchievementDef, UpdateAchievementDto, AchievementLadderStatus, AchievementStatus, LearnLevel, AnswerDto, CategoryResponse, ChildResponse, CreateAchievementDto,
   CreateChildDto, CreateExercisePayload, CreateKlassenarbeitDto, CreateMissionDto, CreatePlanDto, CreateVocabularyDto,
-  UpdateChildDto, SupervisorLink, SupervisorRelation, TimetableEntry, TimetableImport, CreateTimetableEntryDto, SchoolAccount, SetSchoolAccountDto, SchoolHomework, SchoolHomeworkCheck, SchoolHomeworkImport, Homework, CreateHomeworkDto, SetHomeworkStoffDto, ChildPause, CreateChildPauseDto, DailyEvaluation, DailyPlan, DailyTask, DailyTaskCandidates, PlannerCutoff, EvaluationProfile, ProblemWord,
+  UpdateChildDto, SupervisorLink, SupervisorRelation, TimetableEntry, TimetableImport, CreateTimetableEntryDto, SchoolAccount, SetSchoolAccountDto, SchoolHomework, SchoolHomeworkCheck, SchoolHomeworkImport, Homework, HomeworkExerciseRequest, CreateHomeworkDto, SetHomeworkStoffDto, ChildPause, CreateChildPauseDto, DailyEvaluation, DailyPlan, DailyTask, DailyTaskCandidates, PlannerCutoff, EvaluationProfile, ProblemWord,
   ClozeResponse, CreateClozeDto, UpdateClozeDto,
   ExerciseGrant, ExerciseRating, GrantPermission,
   CreateFeedbackDto, ExerciseFeedbackSummary, OpenFeedbackExercise, FeedbackEntry, FeedbackNotice, FeedbackReceipt,
@@ -647,6 +647,12 @@ export const api = {
     http<DailyTaskCandidates>(`${V1}/supervisor/children/${childId}/daily-tasks/candidates`),
   addDailyTask: (childId: number, planPositionId: number) =>
     http<DailyTask>(`${V1}/supervisor/children/${childId}/daily-tasks`, "POST", { planPositionId }),
+  // B-6200: der Entwurf des nächsten Pflichttags (nie gespeichert; 204 → `undefined`, wenn der Planer aus ist) und die Hausaufgaben,
+  // zu denen noch keine Übung bereitsteht (Auftrag für den KI-Creator, abgeleitet).
+  childNextDailyPlan: (childId: number) =>
+    http<DailyPlan | undefined>(`${V1}/supervisor/children/${childId}/daily-plans/next`),
+  childHomeworkExerciseRequests: (childId: number) =>
+    http<HomeworkExerciseRequest[]>(`${V1}/supervisor/children/${childId}/homework/exercise-requests`),
   childMissingDailyPlans: (childId: number) =>
     http<string[]>(`${V1}/supervisor/children/${childId}/daily-plans/missing`),
   childEvaluationProfile: (childId: number) =>

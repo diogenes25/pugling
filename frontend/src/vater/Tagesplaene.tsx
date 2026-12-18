@@ -5,7 +5,7 @@ import { ListenAusfall } from "../components/ListenAusfall";
 import { LadenOderAusfall } from "../components/LadenOderAusfall";
 import { api } from "../lib/api";
 import { formatDate, formatDateTime, heuteImLerntag } from "../lib/datum";
-import type { ChildResponse, DailyPlan, DailyTask, DailyTaskCandidate, DailyTaskCandidates } from "../lib/types";
+import type { ChildResponse, DailyPlan, HomeworkExerciseRequest, DailyTask, DailyTaskCandidate, DailyTaskCandidates } from "../lib/types";
 import { confirmAction } from "../lib/ui";
 import { useAction } from "../lib/useAction";
 import { useAsync } from "../lib/useAsync";
@@ -212,6 +212,72 @@ export function TagesplanerSection({ child, onSaved }: { child: ChildResponse; o
               )}
             </article>
           ))}
+          <EntwurfFuerMorgen childId={child.id} childName={child.name} />
+          <HausaufgabenOhneUebung childId={child.id} />
+        </>
+      )}
+    </section>
+  );
+}
+
+/**
+ * Der Entwurf des nächsten Pflichttags (B-6200): der Server rechnet ihn bei jedem Lesen neu und speichert ihn nicht – er folgt also
+ * der neuesten Hausaufgabe, bis der Tag beginnt; der Plan des Tages entsteht ab 6 Uhr und bleibt dann eingefroren. Ein Entwurf wirkt
+ * nie auf Pflicht und Malus. Ein Ladefehler bleibt hier, er blockiert die Pläne darüber nicht.
+ */
+function EntwurfFuerMorgen({ childId, childName }: { childId: number; childName: string }) {
+  const entwurf = useAsync(() => api.childNextDailyPlan(childId), [childId]);
+  const plan = entwurf.data;
+  return (
+    <section aria-label="Entwurf für den nächsten Pflichttag">
+      <ListenAusfall was="Der Entwurf" fehler={entwurf.error} laedt={entwurf.loading} onRetry={entwurf.reload} schluessel={childId} />
+      {plan && (
+        <article className="card" aria-label={`Entwurf ${formatDate(plan.day)}`} style={{ marginTop: 12 }}>
+          <h4 style={{ margin: "0 0 4px" }}>Entwurf für {formatDate(plan.day)}</h4>
+          <p className="sub" style={{ margin: 0 }}>
+            Noch kein Plan: so käme der Tag für {childName}, wenn er jetzt begänne. Der Entwurf folgt der neuesten Hausaufgabe;
+            der Plan entsteht ab 6 Uhr und bleibt dann stehen, spätere Änderungen kommen als Zusatz ohne Malus.
+          </p>
+          {plan.tasks.length === 0 && <p className="muted">Keine Aufgabe vorgesehen.</p>}
+          {plan.tasks.length > 0 && (
+            <ul className="list" aria-label={`Aufgaben im Entwurf ${formatDate(plan.day)}`}>
+              {plan.tasks.map((t) => (
+                <li key={`${t.exerciseId}-${t.order}`}>
+                  {t.subjectName ? `${t.subjectName}: ` : ""}{t.exerciseTitle}
+                  <div className="sub" style={{ margin: 0 }}>{t.reason}</div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </article>
+      )}
+    </section>
+  );
+}
+
+/** Die Zeile eines Auftrags: der Stoff in Worten, soweit der Server ihn bestätigt hat. */
+export function auftragText(r: Pick<HomeworkExerciseRequest, "wordFrom" | "wordTo" | "text" | "dueOn">): string {
+  const stoff = r.wordFrom != null && r.wordTo != null ? `Wörter ${r.wordFrom}–${r.wordTo}` : "ganze Unit";
+  return `${r.text} – ${stoff}, fällig am ${formatDate(r.dueOn)}`;
+}
+
+/**
+ * Hausaufgaben mit bestätigter Unit, aber ohne spielbare Position (B-6200): der Auftrag für den KI-Creator. Bis eine Übung auf der
+ * Unit in einem Plan steht, bleibt die Hausaufgabe beim Aufwärmen; die Liste leert sich von selbst.
+ */
+function HausaufgabenOhneUebung({ childId }: { childId: number }) {
+  const auftraege = useAsync(() => api.childHomeworkExerciseRequests(childId), [childId]);
+  const liste = auftraege.data;
+  return (
+    <section aria-label="Hausaufgaben ohne Übung">
+      <ListenAusfall was="Die Hausaufgaben ohne Übung" fehler={auftraege.error} laedt={auftraege.loading} onRetry={auftraege.reload} schluessel={childId} />
+      {liste && liste.length > 0 && (
+        <>
+          <h4 style={{ margin: "12px 0 4px" }}>Hausaufgaben ohne Übung</h4>
+          <p className="sub">Zu diesen Hausaufgaben gibt es noch keine Übung im Plan – bis dahin bleibt es beim Aufwärmen.</p>
+          <ul className="list" aria-label="Hausaufgaben ohne Übung">
+            {liste.map((r) => <li key={r.homeworkId}>{auftragText(r)}</li>)}
+          </ul>
         </>
       )}
     </section>

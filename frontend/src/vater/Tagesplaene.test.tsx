@@ -4,7 +4,7 @@ import { ApiError, api } from "../lib/api";
 import { AuthProvider } from "../lib/auth";
 import type { ChildResponse, DailyPlan } from "../lib/types";
 import { LeitplankenSection } from "./ChildCarePanels";
-import { TagesplanerSection, dazugelegtVon, dosisText, planWirkung, planerSchalterHinweis, spaetFrage, sperrGrund, stichtagBestaetigt } from "./Tagesplaene";
+import { TagesplanerSection, auftragText, dazugelegtVon, dosisText, planWirkung, planerSchalterHinweis, spaetFrage, sperrGrund, stichtagBestaetigt } from "./Tagesplaene";
 import { heuteImLerntag } from "../lib/datum";
 import type { DailyTaskCandidates } from "../lib/types";
 
@@ -430,5 +430,54 @@ describe("Eigene Aufgabe dazulegen (B-1204 AK 9)", () => {
     render(<AuthProvider><TagesplanerSection child={scharf()} onSaved={vi.fn()} /></AuthProvider>);
     await screen.findAllByRole("table");
     expect(screen.queryByRole("button", { name: "Eigene Aufgabe dazulegen" })).toBeNull();
+  });
+});
+
+describe("Entwurf und Hausaufgaben ohne Übung (B-6200)", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const rendern = () => render(<AuthProvider>
+    <TagesplanerSection child={kind({ ...gesetzt, plannerMode: "Shadow", plannerSince: "2026-11-25" })} onSaved={vi.fn()} />
+  </AuthProvider>);
+
+  // Rot, wenn der Entwurf fehlt oder als eingefrorener Plan statt als Entwurf beschriftet ist.
+  it("zeigt den Entwurf mit Begründung und nennt ihn Entwurf", async () => {
+    vi.spyOn(api, "childDailyPlans").mockResolvedValue([]);
+    vi.spyOn(api, "childMissingDailyPlans").mockResolvedValue([]);
+    vi.spyOn(api, "childNextDailyPlan").mockResolvedValue({ ...plan, day: "2026-12-01" });
+    vi.spyOn(api, "childHomeworkExerciseRequests").mockResolvedValue([]);
+    rendern();
+    expect(await screen.findByRole("heading", { name: "Entwurf für 01.12.2026" })).toBeTruthy();
+    expect(screen.getByText(/Noch kein Plan: so käme der Tag/)).toBeTruthy();
+    expect(screen.getByRole("list", { name: /Aufgaben im Entwurf/ }).textContent).toContain("3 fällige Wiederholungen");
+  });
+
+  // Rot, wenn ein 204 (kein Entwurf) eine leere Karte oder einen Fehler zeigt.
+  it("zeigt ohne Entwurf und ohne Aufträge nichts davon", async () => {
+    vi.spyOn(api, "childDailyPlans").mockResolvedValue([]);
+    vi.spyOn(api, "childMissingDailyPlans").mockResolvedValue([]);
+    vi.spyOn(api, "childNextDailyPlan").mockResolvedValue(undefined);
+    vi.spyOn(api, "childHomeworkExerciseRequests").mockResolvedValue([]);
+    rendern();
+    await screen.findByText(/Noch kein Plan – er entsteht/);
+    await act(async () => {});
+    expect(screen.queryByText(/Entwurf für/)).toBeNull();
+    expect(screen.queryByText("Hausaufgaben ohne Übung")).toBeNull();
+  });
+
+  // Rot, wenn die Aufträge nicht mit Stoff und Fälligkeit erscheinen.
+  it("listet Hausaufgaben ohne Übung mit Stoff und Fälligkeit", async () => {
+    vi.spyOn(api, "childDailyPlans").mockResolvedValue([]);
+    vi.spyOn(api, "childMissingDailyPlans").mockResolvedValue([]);
+    vi.spyOn(api, "childNextDailyPlan").mockResolvedValue(undefined);
+    vi.spyOn(api, "childHomeworkExerciseRequests").mockResolvedValue([
+      { homeworkId: 5, seriesUnitId: 2, wordFrom: 3, wordTo: 9, text: "Vokabeln lernen", dueOn: "2026-12-04", subjectId: 1 }]);
+    rendern();
+    expect((await screen.findByRole("list", { name: "Hausaufgaben ohne Übung" })).textContent)
+      .toBe("Vokabeln lernen – Wörter 3–9, fällig am 04.12.2026");
+  });
+
+  it("nennt ohne Wortbereich die ganze Unit", () => {
+    expect(auftragText({ wordFrom: null, wordTo: null, text: "S. 5", dueOn: "2026-12-04" })).toBe("S. 5 – ganze Unit, fällig am 04.12.2026");
   });
 });
